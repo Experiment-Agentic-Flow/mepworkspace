@@ -4,6 +4,7 @@ import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-acc
 import { StateService } from '../../application-services/state.service';
 import { take, takeUntil } from 'rxjs/operators';
 import { Region } from '@hcworkspace/shared/application-settings/model';
+import { CreateShopRequest } from '@hcworkspace/shared/hvac/standards/model';
 
 @Component({
   selector: 'mep-hvac-standards-shell',
@@ -29,7 +30,8 @@ export class ShellComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     const shopName = "My First Shop";
-    this.hvacStandardsFacade.initializeShop(shopName, this.getCurrencyBasedOnRegion(this.region));
+    let shopRequest: CreateShopRequest = { name: shopName, currency: this.getCurrencyBasedOnRegion(this.region) }
+    this.hvacStandardsFacade.initializeShop(shopRequest);
   }
 
   ngOnDestroy(): void {

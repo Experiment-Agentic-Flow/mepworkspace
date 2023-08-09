@@ -15,7 +15,7 @@ export interface HvacStandardsState {
   dimensions: Dimension[];
   selectedMaterialId: string;
   selectedShopId: string;
-  currency:string;
+  currency: string;
   selectedStandardId: string;
   selectedPressureClassId: string;
   selectedProjectId: string;

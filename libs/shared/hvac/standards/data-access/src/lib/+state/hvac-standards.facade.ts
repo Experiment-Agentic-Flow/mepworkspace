@@ -3,7 +3,7 @@ import { Store } from '@ngrx/store';
 import { HvacStandardsPartialState } from './hvac-standards.reducer';
 import * as hvacStandardsActions from './hvac-standards.actions';
 import { hvacStandardsQuery } from './hvac-standards.selectors';
-import { CreateDimensionRequest, CreatePressureClassRequest, CreateStandardRequest, Gauge, Shape, UpdateDimensionRequest, UpdateMaterialRequest, UpdatePressureClassRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { CreateDimensionRequest, CreatePressureClassRequest, CreateShopRequest, CreateStandardRequest, Gauge, Shape, UpdateDimensionRequest, UpdateMaterialRequest, UpdatePressureClassRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
 
 @Injectable({ providedIn: 'root' })
 export class HvacStandardsFacade {
@@ -32,8 +32,8 @@ export class HvacStandardsFacade {
     this.store.dispatch(hvacStandardsActions.editStandard({ payload: { standardId, request } }));
   }
 
-  initializeShop(shopName: string, currency: string) {
-    this.store.dispatch(hvacStandardsActions.initializeShop({ shopName, currency }));
+  initializeShop(shopRequest: CreateShopRequest) {
+    this.store.dispatch(hvacStandardsActions.initializeShop({ shopRequest }));
   }
 
   loadMaterials(shopId: string) {

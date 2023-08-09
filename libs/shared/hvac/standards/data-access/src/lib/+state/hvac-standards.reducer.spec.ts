@@ -523,7 +523,7 @@ describe('HvacStandards Reducer', () => {
     it('should set selectedShopId and set isSpinnerVisible to false', () => {
       const previousState: HvacStandardsState = <any>{ isSpinnerVisible: true };
 
-      const action = hvacStandardsActions.shopSelectedSuccess({ selectedShopId: 'Shop 1', currency: "USD" });
+      const action = hvacStandardsActions.shopSelectedSuccess({ selectedShopId: 'Shop 1', currency: "DummyCurrency" });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
       expect(result.selectedShopId).toEqual('Shop 1');

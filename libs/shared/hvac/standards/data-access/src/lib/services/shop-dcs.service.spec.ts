@@ -1,128 +1,100 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { HvacShopDataService } from './hvac-shop-data.service';
+import { ShopDCSService } from './shop-dcs.service';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { Gauge, Material, UpdateMaterialRequest, Shop, Standard, UpdateStandardRequest, CreateStandardRequest, Shape, Dimension, PressureClass, UpdateDimensionRequest, CreatePressureClassRequest, UpdatePressureClassRequest, CreateDimensionRequest, CreateShopRequest, PageResponse } from '@hcworkspace/shared/hvac/standards/model';
 import { of } from 'rxjs';
+import { using } from 'jasmine-test-cases';
 
-describe('HvacShopDataService', () => {
+describe('ShopDCSService', () => {
   const config: HvacStandardsConfig = <any>{};
+  let service: ShopDCSService;
+  const shopCreateRequest: CreateShopRequest = {
+    name: 'My first shop',
+    currency: "USD",
+  };
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [HvacShopDataService, { provide: HvacStandardsConfig, useFactory: () => config }],
+      providers: [ShopDCSService, { provide: HvacStandardsConfig, useFactory: () => config }],
     });
+
+    config.shopDCSURI = 'https://ShopDCSTest';
+    service = TestBed.inject(ShopDCSService);
   });
 
-  describe('getShops', () => {
-    it('should get the shops', () => {
-
-      config.hvacShopDCSURI = 'https://HvacShopDCSTest';
-      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
-      const emissions = [];
-      const shopsPage: PageResponse<Shop> = {
-        items: [
-          { 'id': 'shop1Id', 'name': 'Shop 1', currency: "USD" },
-          { 'id': 'shop2Id', 'name': 'Shop 2', currency: "USD" },
-        ],
-        itemCount: 2,
-        totalItems: 2,
-        totalPages: 2
-      };
-
-
-      service.getShops(1).subscribe((e) => emissions.push(e));
-      const req = httpTestController.expectOne({
-        url: config.hvacShopDCSURI + '/shops?pageable.pageNumber=1&Pageable.PageSize=100',
-        method: 'GET',
-      });
-      req.flush(shopsPage);
-
-      expect(emissions[0]).toEqual(shopsPage);
-    });
-  });
   describe('getAllShops', () => {
+    const shopsPageOnePageResulted: PageResponse<Shop> = {
+      items: [
+        { 'id': 'shop1Id', 'name': 'Shop 1', currency: "USD" }
+      ],
+      itemCount: 1,
+      totalItems: 1,
+      totalPages: 1
+    };
 
-  
+    const shopsPageOneItem: PageResponse<Shop> = {
+      items: [
+        { 'id': 'shop1Id', 'name': 'Shop 1', currency: "USD" }
+      ],
+      itemCount: 1,
+      totalItems: 3,
+      totalPages: 2
+    };
+
+    const shopsPageMultipleItems: PageResponse<Shop> = {
+      items: [
+        { 'id': 'shop2Id', 'name': 'Shop 2', currency: "USD" },
+        { 'id': 'shop3Id', 'name': 'Shop 3', currency: "USD" }
+      ],
+      itemCount: 1,
+      totalItems: 3,
+      totalPages: 2
+    };
+
+    const emptyPage: PageResponse<Shop> = {
+      itemCount: 0,
+      totalItems: 0,
+      totalPages: 0
+    };
+
     it('get All shops from multiple pages ', async () => {
+      spyOn((service as any).httpClient, 'get').and.returnValues(of(shopsPageOneItem), of(shopsPageMultipleItems));
 
-      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
-
-      const shopsPage: PageResponse<Shop> = {
-        items: [
-          { 'id': 'shop1Id', 'name': 'Shop 1', currency: "USD" }
-        ],
-        itemCount: 1,
-        totalItems: 2,
-        totalPages: 2
-      };
-
-      spyOn(service, 'getShops').and.returnValue(of(shopsPage));
-
-      service.getAllShops(1).subscribe((result => {
-        expect(result.length).toEqual(2);
+      service.getAllShops().subscribe((result => {
+        expect(result.length).toEqual(3);
         expect(result[0]).toBeDefined();
         expect(result[1]).toBeDefined();
+        expect(result[2]).toBeDefined();
       }));
     });
 
     it('get All shops, second page return undefined ', async () => {
 
-      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      spyOn((service as any).httpClient, 'get').and.returnValue(of(shopsPageOnePageResulted));
 
-      const shopsPage: PageResponse<Shop> = {
-        items: [
-          { 'id': 'shop1Id', 'name': 'Shop 1', currency: "USD" }
-        ],
-        itemCount: 1,
-        totalItems: 2,
-        totalPages: 2
-      };
-      const shopsPageEmpty: PageResponse<Shop> = {
-        items: [],
-        itemCount: 0,
-        totalItems: 0,
-        totalPages: 0
-      };
-      spyOn(service, 'getShops').and.returnValues(of(shopsPage), of(shopsPageEmpty));
-
-      service.getAllShops(1).subscribe((result => {
-        expect(result.length).toEqual(1);
-        expect(result[0]).toBeDefined();
-      }));
-    });
-
-    it('get All shops from one page ', async () => {
-
-      config.hvacShopDCSURI = 'https://HvacShopDCSTest';
-      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
-  
-      const shopsPage: PageResponse<Shop> = {
-        items: [
-          { 'id': 'shop1Id', 'name': 'Shop 1', currency: "USD" }
-        ],
-        itemCount: 1,
-        totalItems: 1,
-        totalPages: 1
-      };
-  
-      spyOn(service, 'getShops').and.returnValue(of(shopsPage));
-  
       service.getAllShops().subscribe((result => {
         expect(result.length).toEqual(1);
         expect(result[0]).toBeDefined();
       }));
     });
 
-    it('get All shops from one page ', async () => {
-      config.hvacShopDCSURI = 'https://HvacShopDCSTest';
-      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
-  
-      spyOn(service, 'getShops').and.returnValue(of(undefined));
-  
+    it('get all shops, exclude the duplicates ', async () => {
+
+      spyOn((service as any).httpClient, 'get').and.returnValues(of(shopsPageOneItem), of(shopsPageOneItem));
+
       service.getAllShops().subscribe((result => {
-        expect(result).toEqual([]);
+        expect(result.length).toEqual(1);
+        expect(result[0]).toBeDefined();
+      }));
+    });
+
+    it('get all shops, no pages', async () => {
+
+      spyOn((service as any).httpClient, 'get').and.returnValue(of(emptyPage));
+
+      service.getAllShops().subscribe((result => {
+        expect(result.length).toEqual(0);
       }));
     });
   });
@@ -130,10 +102,9 @@ describe('HvacShopDataService', () => {
   describe('createShop', () => {
     it('should create a new shop', () => {
 
-      config.hvacShopDCSURI = 'https://HvacShopDCSTest';
 
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const service: ShopDCSService = TestBed.inject(ShopDCSService);
       const emissions = [];
 
       const shopCreateRequest: CreateShopRequest = {
@@ -143,7 +114,7 @@ describe('HvacShopDataService', () => {
 
       service.createShop(shopCreateRequest).subscribe((e) => emissions.push(e));
       const req = httpTestController.expectOne({
-        url: config.hvacShopDCSURI + '/shops',
+        url: config.shopDCSURI + '/shops',
         method: 'POST',
       });
       req.flush(shopCreateRequest);
@@ -154,7 +125,7 @@ describe('HvacShopDataService', () => {
 
   describe('createStandard', () => {
     it('should create a new standard', fakeAsync(() => {
-      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const service: ShopDCSService = TestBed.inject(ShopDCSService);
 
       const createStandardRequest: CreateStandardRequest = {
         name: "New Dummy Standard"
@@ -170,7 +141,7 @@ describe('HvacShopDataService', () => {
     }));
 
     it('should create a new project standard', fakeAsync(() => {
-      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const service: ShopDCSService = TestBed.inject(ShopDCSService);
       const projectId = 'projectId';
       const createStandardRequest: CreateStandardRequest = {
         name: 'New Dummy Standard',
@@ -190,7 +161,7 @@ describe('HvacShopDataService', () => {
 
   describe('editMaterial', () => {
     it('should return an edited material', fakeAsync(() => {
-      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const service: ShopDCSService = TestBed.inject(ShopDCSService);
       const materialId = 'z16'
       const request: UpdateMaterialRequest = { name: 'New material name', };
       const expectedMaterial: Material = { materialId: materialId, name: request.name }
@@ -208,7 +179,7 @@ describe('HvacShopDataService', () => {
 
   describe('editDimension', () => {
     it('should return an edited dimension', fakeAsync(() => {
-      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const service: ShopDCSService = TestBed.inject(ShopDCSService);
       let idCount = 0;
       spyOn(service, 'getUuid').and.callFake(() => {
         return `${idCount++}`;
@@ -235,7 +206,7 @@ describe('HvacShopDataService', () => {
 
   describe('createPressureClass', () => {
     it('should create a new pressure class', fakeAsync(() => {
-      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const service: ShopDCSService = TestBed.inject(ShopDCSService);
       const pressureClassId = '0';
       const standardId = 'zs16';
       spyOn(service, 'getUuid').and.callFake(() => {
@@ -258,7 +229,7 @@ describe('HvacShopDataService', () => {
 
   describe('editStandard', () => {
     it('should return an edited standard', fakeAsync(() => {
-      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const service: ShopDCSService = TestBed.inject(ShopDCSService);
       const name = 'New standard name';
       const standardId = 'zs46';
       const pressureClasses = [{ name: '2" W.G. (Mock)', pressureClassId: 'pressureClassId' }];
@@ -278,7 +249,7 @@ describe('HvacShopDataService', () => {
   // this really can't be tested without a backend
   describe('deleteStandard', () => {
     it('should delete a standard', fakeAsync(() => {
-      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const service: ShopDCSService = TestBed.inject(ShopDCSService);
       // mock the results so that we can test what we get back
       const standardId = 'Aluminum SMACNA';
       const emissions = [];
@@ -293,7 +264,7 @@ describe('HvacShopDataService', () => {
 
   describe('deletePressureClass', () => {
     it('should delete a pressure class', fakeAsync(() => {
-      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const service: ShopDCSService = TestBed.inject(ShopDCSService);
       // mock the results so that we can test what we get back
       const pressureClassId = 'f3b13b31-f62d-4d49-aaed-798db09e259c';
       const emissions = [];
@@ -308,7 +279,7 @@ describe('HvacShopDataService', () => {
 
   describe('editPressureClass', () => {
     it('should return an edited pressure class', fakeAsync(() => {
-      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const service: ShopDCSService = TestBed.inject(ShopDCSService);
       const name = 'New pressure class name';
       const standardId = 'zs29';
       const pressureClassId = '5dc38b4b-964b-4f3d-9ad3-7afb8ad3cd03';
@@ -327,7 +298,7 @@ describe('HvacShopDataService', () => {
 
   describe('deleteDimension', () => {
     it('should delete a dimension', fakeAsync(() => {
-      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const service: ShopDCSService = TestBed.inject(ShopDCSService);
       const dimensionId = '0';
       const emissions = [];
       service.deleteDimension(dimensionId).subscribe((e) => emissions.push(e));
@@ -341,7 +312,7 @@ describe('HvacShopDataService', () => {
 
   describe('createDimension', () => {
     it('should create a new dimension', fakeAsync(() => {
-      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const service: ShopDCSService = TestBed.inject(ShopDCSService);
       const dimensionId = '0';
       const shape = Shape.Rectangular;
       const pressureClassId = '9d1b2222-79f3-42a9-ae2f-7b5ce0654705';
@@ -367,7 +338,7 @@ describe('HvacShopDataService', () => {
 
   describe('getAllMaterials', () => {
     it('should get all materials', fakeAsync(() => {
-      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const service: ShopDCSService = TestBed.inject(ShopDCSService);
       // mock the results so that we can test what we get back
       const testMaterials: Material[] = [
         { "materialId": "Aluminum", "name": "Aluminum (Mock)" },
@@ -389,7 +360,7 @@ describe('HvacShopDataService', () => {
 
   describe('getMockMaterials', () => {
     it('should get materials', () => {
-      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const service: ShopDCSService = TestBed.inject(ShopDCSService);
       const materials = service.getMockMaterials();
       expect(materials[0].materialId).toBe("Aluminum");
       expect(materials[0].name).toBe("Aluminum (Mock)");
@@ -399,7 +370,7 @@ describe('HvacShopDataService', () => {
 
   describe('getGauges', () => {
     it('should get the gauges by the material id', fakeAsync(() => {
-      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const service: ShopDCSService = TestBed.inject(ShopDCSService);
       // mock the results so that we can test what we get back
       const testGauges: Gauge[] = [
         { 'gaugeId': 'gauge1Id', 'materialId': 'material1Id', 'gaugeNumber': 'gaugeNumber1', 'cost': 1.00, 'weight': 1.00, },
@@ -419,7 +390,7 @@ describe('HvacShopDataService', () => {
 
   describe('getDimensions', () => {
     it('should get the dimensions by the material id', fakeAsync(() => {
-      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const service: ShopDCSService = TestBed.inject(ShopDCSService);
       // mock the results so that we can test what we get back
       const testDimensions: Dimension[] = [
         { dimensionId: 'dimensionId1', dimension: 1, gauge: 16, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
@@ -439,7 +410,7 @@ describe('HvacShopDataService', () => {
 
   describe('getPressureClass', () => {
     it('should get the pressureClasss by the material id', fakeAsync(() => {
-      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const service: ShopDCSService = TestBed.inject(ShopDCSService);
       // mock the results so that we can test what we get back
       const testPressureClass: PressureClass = { pressureClassId: 'pressureClassId1', name: 'pressureClass 1', standardId: 'standardId1' };
 
@@ -457,7 +428,7 @@ describe('HvacShopDataService', () => {
 
   describe('getMockGauges', () => {
     it('should get gauges', () => {
-      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const service: ShopDCSService = TestBed.inject(ShopDCSService);
       const gauges = service.getMockGauges('Aluminum');
       expect(gauges.length).toBe(4);
     });
@@ -465,7 +436,7 @@ describe('HvacShopDataService', () => {
 
   describe('getStandards', () => {
     it('should get all standards without a non-"mockProject" projectId if there is no projectId', fakeAsync(() => {
-      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const service: ShopDCSService = TestBed.inject(ShopDCSService);
       // mock the results so that we can test what we get back
       const testStandards: Standard[] = [
         { "standardId": "Aluminum SMACNA", "name": "Aluminum SMACNA (Mock)", projectId: "mockProject", pressureClasses: [{ name: '2" W.G. (Mock)', pressureClassId: 'pressureClassId 1' }] },
@@ -485,7 +456,7 @@ describe('HvacShopDataService', () => {
     }));
 
     it('should get standards with projectId or "mockProject" if there is a projectId', fakeAsync(() => {
-      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const service: ShopDCSService = TestBed.inject(ShopDCSService);
       const projectId = 'projectId';
       // mock the results so that we can test what we get back
       const testStandards: Standard[] = [
@@ -508,7 +479,7 @@ describe('HvacShopDataService', () => {
 
   describe('getStandard', () => {
     it('should get a single standard', fakeAsync(() => {
-      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const service: ShopDCSService = TestBed.inject(ShopDCSService);
       // mock the results so that we can test what we get back
       const testStandard: Standard = { "standardId": "Aluminum SMACNA", "name": "Aluminum SMACNA (Mock)", pressureClasses: [{ name: '2" W.G. (Mock)', pressureClassId: 'pressureClassId' }] };
       const getStandardSpy = spyOn(service, 'getMockStandard').and.returnValue(testStandard);
@@ -525,7 +496,7 @@ describe('HvacShopDataService', () => {
 
   describe('getMockStandards', () => {
     it('should get standards', () => {
-      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const service: ShopDCSService = TestBed.inject(ShopDCSService);
       const standards = service.getMockStandards();
       expect(standards[0].standardId).toBe("Aluminum SMACNA Low Pressure");
       expect(standards[0].name).toBe("Aluminum SMACNA Low Pressure (Mock)");
@@ -535,7 +506,7 @@ describe('HvacShopDataService', () => {
 
   describe('getMockStandard', () => {
     it('should get a single standard', () => {
-      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const service: ShopDCSService = TestBed.inject(ShopDCSService);
       const standard = service.getMockStandard('Aluminum SMACNA Low Pressure');
       expect(standard.standardId).toBe('Aluminum SMACNA Low Pressure');
       expect(standard.name).toBe('Aluminum SMACNA Low Pressure (Mock)');
@@ -544,7 +515,7 @@ describe('HvacShopDataService', () => {
 
   describe('getMockDimensions', () => {
     it('should get dimensions', () => {
-      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const service: ShopDCSService = TestBed.inject(ShopDCSService);
       spyOn(service, 'getUuid').and.returnValue('dimensionId');
       service.dimensions = service.createMockDimensions();
       const dimensions = service.getMockDimensions('9d1b2222-79f3-42a9-ae2f-7b5ce0654705');
@@ -557,7 +528,7 @@ describe('HvacShopDataService', () => {
 
   describe('getMockPressureClass', () => {
     it('should get a single pressure class', () => {
-      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const service: ShopDCSService = TestBed.inject(ShopDCSService);
       const pressureClass = service.getMockPressureClass('9d1b2222-79f3-42a9-ae2f-7b5ce0654705');
       expect(pressureClass.standardId).toBe('Aluminum SMACNA Low Pressure');
       expect(pressureClass.name).toBe('.5" W.G. (Mock)');
