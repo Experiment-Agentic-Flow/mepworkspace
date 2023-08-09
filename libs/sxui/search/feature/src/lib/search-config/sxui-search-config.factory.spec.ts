@@ -13,16 +13,21 @@ import { featureScopeName } from '../transloco.scope';
 import { SxSearchConfigFactory } from './sxui-search-config.factory';
 import { ColumnFactory } from './columns/column.factory';
 import {
+  DiscoveryDataAccessConfig,
   DiscoverySearchAdapter,
-} from "@hcworkspace/shared/content/provider/topaz/discovery/data-access";
+} from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
+import {HttpClientTestingModule} from "@angular/common/http/testing";
 
 describe('SxuiSearchConfigFactory', () => {
   beforeEach(() => {
+    const config: DiscoveryDataAccessConfig = <any>{};
+
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, HttpClientTestingModule],
       providers: [
         SxSearchConfigFactory,
         { provide: DiscoverySearchAdapter, useFactory: () => MockService(DiscoverySearchAdapter) },
+        { provide: DiscoveryDataAccessConfig, useFactory: () => config },
         {
           provide: TRANSLOCO_SCOPE,
           useValue: {
