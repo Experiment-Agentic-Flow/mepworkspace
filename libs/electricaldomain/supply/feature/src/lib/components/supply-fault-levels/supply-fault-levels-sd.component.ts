@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewEncapsulation } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { FaultLevels, FaultLevelOptions, NumberOptions, SystemEarthing, SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { SupplyEntity, setFaultLevelFaultCurrent, setFaultLevelPowerFactor, setFaultLevelZe, setFaultLevelRe, setFaultLevelXe, SupplyFacade, setSystemEarthing } from '@hcworkspace/electricaldomain/supply/data-access';
+import { FaultLevels, FaultLevelOptions, NumberOptions, SystemEarthing, SelectionOptions, TtEarthingSettings } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { SupplyEntity, setFaultLevelFaultCurrent, setFaultLevelPowerFactor, setFaultLevelZe, setFaultLevelRe, setFaultLevelXe, SupplyFacade, setSystemEarthing, setProtectiveEquipotentialBonding } from '@hcworkspace/electricaldomain/supply/data-access';
 import { isNumberValid, numberValidationError, decimalPlaceFormatter } from "../../../../../../common/data-access/src/lib/common.functions";
 
 @Component({
@@ -56,6 +56,7 @@ export class SupplyFaultLevelsComponentSd implements OnInit {
 systemEarthing: SystemEarthing | undefined
 
   systemEarthingOptions: SelectionOptions<SystemEarthing> | undefined;
+  ttEarthingSettings: TtEarthingSettings | undefined;
 
   @Output() isValidPhaseFaultLevels = new EventEmitter();
   @Output() isValidEarthFaultLevels = new EventEmitter();
@@ -76,7 +77,8 @@ systemEarthing: SystemEarthing | undefined
 
     this.supplyFacade.fetchedSupply$.pipe().subscribe(supply => {this.phaseFaultLevels = supply?.phaseFaultLevels,
       this.earthFaultLevels = supply?.earthFaultLevels,
-      this.systemEarthing = supply?.systemEarthing
+      this.systemEarthing = supply?.systemEarthing,
+      this.ttEarthingSettings = supply?.ttEarthingSettings
       });
 
 this.supplyFacade.fetchedPhaseFaultLevelsOptions$.pipe().subscribe(phaseFaultLvlOpts => {this.phaseFaultLevelsOptions = phaseFaultLvlOpts});
@@ -467,5 +469,20 @@ this.chipTt.selected = this.systemEarthing === SystemEarthing.Tt;
 
   numberValidationError(propertyName: string, includePropertyMeasurementUnit: boolean, propertyMeasurementUnit: string, numberOptions: NumberOptions): string {
     return numberValidationError(propertyName, includePropertyMeasurementUnit, propertyMeasurementUnit, numberOptions);
+  }
+
+  enableProtectiveEquipotentialBonding(systemEarthing: SystemEarthing){
+    // System Earthing correspondence: Unspecified -> 0, Tn -> 1, Tt -> 2
+    // The Protective Equipotential Bonding is enabled only when using the TT system earthing
+    return SystemEarthing[systemEarthing] === "Tt";
+  }
+
+  onUpdateProtectiveEquipotentialBonding(): void {
+    console.log("Entered the onUpdateProtectiveEquipotentialBonding");
+
+    console.log("this.ttEarthingSettings!.protectiveEquipotentialBonding: " + this.ttEarthingSettings!.protectiveEquipotentialBonding);
+
+    console.log("Called the \"setProtectiveEquipotentialBonding\" action");
+    this.store.dispatch(setProtectiveEquipotentialBonding({protectiveEquipotentialBonding: this.ttEarthingSettings!.protectiveEquipotentialBonding}));
   }
 }

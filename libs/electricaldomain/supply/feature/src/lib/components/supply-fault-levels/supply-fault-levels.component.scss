@@ -117,7 +117,6 @@ background-color: aqua;
     
     --mdc-chip-label-text-color: #212121;
     --mdc-chip-disabled-label-text-color: #212121;
-    --mdc-chip-disabled-label-align: center;
     --mdc-chip-with-icon-icon-color: #212121;
     --mdc-chip-with-icon-disabled-icon-color: #212121;
     --mdc-chip-with-trailing-icon-disabled-trailing-icon-color: #212121;
@@ -229,3 +228,172 @@ mat-basic-chip {
 //     border: 0.0625rem solid var(--modus-chip-outline-error-border-color, #1f2f70);
 //     color: var(--modus-chip-outline-error-color, #aba21f);
 // }
+
+.compliance-checkbox{
+    display: flex;
+padding: 4px 0px;
+align-items: center;
+gap: 8px;
+}
+
+.compliance-checkbox-label {
+    color: var(--neutral-gray-8, #464B52);
+    font-family: Open Sans;
+    font-size: 11px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 15px; /* 136.364% */
+    letter-spacing: 0.055px;
+
+}
+
+.faultlevelcalculator-content {
+    display: flex;
+width: 622px;
+flex-direction: column;
+align-items: flex-start;
+
+border-radius: 8px;
+border: 1px dashed var(--neutral-gray-0, #E0E1E9);
+}
+
+.faultlevelheadersection {
+    display: flex;
+    padding: 16px;
+    align-items: center;
+    gap: 16px;
+    align-self: stretch;
+
+}
+
+.faultlevelheader{
+    display: flex;
+padding: 7px 0px;
+align-items: center;
+gap: 8px;
+}
+
+.showdetailedcalc-button{
+    display: flex;
+padding: 4px 8px;
+justify-content: center;
+align-items: center;
+gap: 8px;
+
+border-radius: 2px;
+}
+
+.bondingelectrodesection{
+    display: flex;
+align-items: flex-start;
+align-self: stretch;
+}
+
+.bondingconductorcalcsection{
+    display: flex;
+padding: 0px 16px 16px 16px;
+flex-direction: column;
+justify-content: space-between;
+align-items: flex-start;
+flex: 1 0 0;
+align-self: stretch;
+
+border-radius: 2px;
+}
+
+.electrodecalcsection{
+    display: flex;
+padding: 0px 16px 16px 16px;
+flex-direction: column;
+align-items: flex-start;
+gap: 8px;
+flex: 1 0 0;
+align-self: stretch;
+
+border-radius: 2px;
+}
+
+.bondingconductor-label{
+    color: var(--primary-palette-trimble-gray, #252A2E);
+font-feature-settings: 'clig' off, 'liga' off;
+font-family: Open Sans;
+font-size: 12px;
+font-style: normal;
+font-weight: 400;
+line-height: 18px; /* 150% */
+letter-spacing: 0.15px;
+}
+
+.bondingconductor-calc-inputsection{
+    display: flex;
+width: 100px;
+flex-direction: column;
+align-items: flex-start;
+}
+
+
+.resreactcontainer{
+    display: flex;
+width: 100px;
+padding: 7px 8px;
+align-items: center;
+gap: 8px;
+
+border-radius: 2px;
+border: 1px solid var(--neutral-gray-0, #E0E1E9);
+background: var(--neutral-white, #FFF);
+}
+
+.ohmunit{
+    display: flex;
+height: 16px;
+padding: 0px 4px;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+
+border-radius: 4px;
+}
+
+// .ohmunit{
+//     display: flex;
+// width: 10px;
+// height: 16px;
+// flex-direction: column;
+// justify-content: center;
+// flex-shrink: 0;
+
+// color: var(--neutral-gray-8, #464B52);
+// font-family: Open Sans;
+// font-size: 12px;
+// font-style: normal;
+// font-weight: 600;
+// line-height: 24px; /* 200% */
+// letter-spacing: 0.018px;
+// }
+
+.resreacinput{
+    flex: 1 0 0;
+
+color: var(--neutral-gray-2, #B7B9C3);
+
+/* Standard/Small Body */
+font-family: Open Sans;
+font-size: 12px;
+font-style: normal;
+font-weight: 400;
+line-height: 18px; /* 150% */
+letter-spacing: 0.018px;
+}
+
+.electrodecalcsection{
+    display: flex;
+padding: 0px 16px 16px 16px;
+flex-direction: column;
+align-items: flex-start;
+gap: 8px;
+flex: 1 0 0;
+align-self: stretch;
+
+border-radius: 2px;
+}

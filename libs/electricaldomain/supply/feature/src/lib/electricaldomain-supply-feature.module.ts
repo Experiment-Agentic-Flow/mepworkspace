@@ -26,6 +26,8 @@ import {MatButtonModule} from '@angular/material/button';
 import {MatSidenavModule} from '@angular/material/sidenav';
 import {MatListModule} from '@angular/material/list';
 import {MatChipsModule} from '@angular/material/chips';
+import {MatFormFieldModule} from '@angular/material/form-field';
+import {MatInputModule} from '@angular/material/input';
 
 export const supplyRoutes: Route[] = [
   {
@@ -55,6 +57,8 @@ export const supplyRoutes: Route[] = [
     MatListModule,
     MatDividerModule,
     MatChipsModule,
+    MatFormFieldModule,
+    MatInputModule,
   ],
   declarations: [
     SupplyComponent,
