@@ -91,17 +91,17 @@ export class ModelsEffects {
           projectId: _action.psetParams.projectId,
           customerId: _action.psetParams.customerId,
         };
-        return of(ModelsActions.addModel({ model }));
+        return of(ModelsActions.addOrUpdateModel({ model }));
       })
     )
   );
   addModel$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ModelsActions.addModel),
+      ofType(ModelsActions.addOrUpdateModel),
       concatMap((_action) => {
-        return this.modelsService.addModel(_action.model).pipe(
+        return this.modelsService.addOrUpdateModel(_action.model).pipe(
           map((model) => {
-            return ModelsActions.addModelSuccess({ model: _action.model });
+            return ModelsActions.addOrUpdateModelSuccess({ model: _action.model });
           }),
           catchError((error) => {
             if (error.status === 404) {
@@ -112,7 +112,7 @@ export class ModelsEffects {
               };
               return of(ModelsActions.createLibrary({ psetParams }));
             }
-            return of(ModelsActions.addModelError(error));
+            return of(ModelsActions.addOrUpdateModelError(error));
           })
         );
       })
@@ -121,7 +121,7 @@ export class ModelsEffects {
 
   addModelSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ModelsActions.addModelSuccess),
+      ofType(ModelsActions.addOrUpdateModelSuccess),
       switchMap((_action) => {
         let psetParams: PsetParams = {
           estimateId: _action.model.estimateId,

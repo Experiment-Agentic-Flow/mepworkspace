@@ -13,9 +13,9 @@ import { TranslocoService } from '@ngneat/transloco';
 export class ModelGridColumnDefinition implements OnDestroy {
   isAlive = true;
   statusItems = [
-    { id: 0, value: this.translocoService.translate('modelsFeature.newModelsList.modelStatus.none') },
-    { id: 1, value: this.translocoService.translate('modelsFeature.newModelsList.modelStatus.inProgress') },
-    { id: 2, value: this.translocoService.translate('modelsFeature.newModelsList.modelStatus.complete') },
+    { id: "0", value: this.translocoService.translate('modelsFeature.newModelsList.modelStatus.none') },
+    { id: "1", value: this.translocoService.translate('modelsFeature.newModelsList.modelStatus.inProgress') },
+    { id: "2", value: this.translocoService.translate('modelsFeature.newModelsList.modelStatus.complete') },
   ];
 
   constructor(private translocoService: TranslocoService) {}
