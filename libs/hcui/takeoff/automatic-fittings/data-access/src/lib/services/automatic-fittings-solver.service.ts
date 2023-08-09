@@ -117,47 +117,8 @@ export class AutomaticFittingsSolverService {
     }
     return connectorPoints.filter((c) => c.counted);
   }
-  getPartialLineItemBendSolution(
-    bendAngle: number,
-    annotationGroupId: string,
-    annotationId: string,
-    itemDescription: string
-  ): Partial<EstimateLineItem> {
-    let bendDescription = `${this.translocoService.translate(
-      'takeoffAutomaticFittings.automaticFittings.bend'
-    )} ${bendAngle} ${this.translocoService.translate('takeoffAutomaticFittings.automaticFittings.degree')} | ${
-      itemDescription
-    }`;
 
-    return {
-      annotationGroupId: annotationGroupId,
-      annotationId: annotationId,
-      catalog: Catalog.Custom,
-      discountMultiplier: 1,
-      id: Guid.create().toString(),
-      isAutomaticFitting: true,
-      isAssembly: false,
-      itemDescription: itemDescription,
-      itemId: null,
-      itemType: '',
-      labor: 0,
-      laborTotal: 0,
-      manufacturer: '',
-      material: '',
-      measureType: ItemMeasureType.Count,
-      netPrice: 0,
-      origin: Origin.Automatic,
-      priceQuantity: 1,
-      laborQuantity: 1,
-      priceTotal: 0,
-      quantity: 1,
-      sizeString: null,
-      sizes: [],
-      unitPrice: 0,
-    };
-  }
-
-  getBendAngle(line1: any, line2: any): number {
+  private getBendAngle(line1: any, line2: any): number {
     const vector1: Vector = {
       X: +line1.x2 - +line1.x1,
       Y: +line1.y2 - +line1.y1,

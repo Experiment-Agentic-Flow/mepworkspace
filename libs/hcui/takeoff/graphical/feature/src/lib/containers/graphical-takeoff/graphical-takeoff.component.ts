@@ -383,7 +383,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.currentAnnotation$
       .pipe(
         distinctUntilChanged((prev, curr) => prev?.id === curr?.id),
-        switchMap((currentAnnotation) => {
+        switchMap(() => {
           return this.stateService.currentAnnotationQuantities$.pipe(
             skipWhile((quantity: any) => !quantity || quantity.countedLength === 0) // start processing only once a length exists
           );
@@ -637,7 +637,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         takeoffId: this.selectedLineItemId,
         command: takeoffTool,
         isLinkToEstimatingStep: true,
-        canDraw: false,
+        canDraw: false
       });
 
       const selectedAnnotationGroup = this.selectedAnnotationGroup;

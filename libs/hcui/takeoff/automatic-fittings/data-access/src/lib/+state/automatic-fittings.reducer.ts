@@ -1,7 +1,7 @@
 import { createReducer, Action, on } from '@ngrx/store';
 import * as AutomaticFittingsAction from './automatic-fittings.actions';
 import * as AutomaticFittingToggleAction from './automatic-fittings-toggle/automatic-fittings-toggle.actions';
-import { Annotation, LengthTakeoffCircleAnnotation, LengthTakeoffLineAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { LengthTakeoffCircleAnnotation, LengthTakeoffLineAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 
 export const AUTOMATIC_FITTINGS_FEATURE_KEY = 'automaticFittings';
 
@@ -11,7 +11,6 @@ export interface AutomaticFittingsState {
   connectors: LengthTakeoffCircleAnnotation[];
   lines: LengthTakeoffLineAnnotation[];
   nextBendConnector: LengthTakeoffCircleAnnotation;
-  solutions: any[];
 }
 
 export interface AutomaticFittingsPartialState {
@@ -23,8 +22,7 @@ export const initialState: AutomaticFittingsState = {
   nodeSolverResults: [],
   connectors: [],
   lines: [],
-  nextBendConnector: undefined,
-  solutions: []
+  nextBendConnector: undefined
 };
 
 const automaticFittingsReducer = createReducer(
