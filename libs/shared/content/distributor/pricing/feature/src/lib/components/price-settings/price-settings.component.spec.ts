@@ -29,7 +29,7 @@ describe('PriceSettingsComponent', () => {
 
       const stateServiceStub = MockService(StateService, {
         startingBreadcrumb$: of([]),
-        isAlternatesVisible$: EMPTY,
+        isAlternatesVisible$: of(false),
         priceResultsRoute: 'pricing-results',
       });
 
@@ -96,9 +96,12 @@ describe('PriceSettingsComponent', () => {
       .withArgs('distributorPricing.priceSettingsPage.alternates', undefined, 'en')
       .and.returnValue('translated-title');
 
+    const stateService = TestBed.inject(StateService);
+    stateService.isAlternatesVisible$ = of(true);
+
     const fixture = TestBed.createComponent(PriceSettingsComponent);
     component = fixture.componentInstance;
-    component.isAlternatesVisible = true;
+
     fixture.detectChanges();
 
     const alternatesTitle = fixture.debugElement.query(By.css('#alternatesTitle')).nativeElement as HTMLHeadingElement;
@@ -109,15 +112,31 @@ describe('PriceSettingsComponent', () => {
   });
 
   it('should have alternates container and toggle button on if isAlternatesVisible is true', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.isAlternatesVisible$ = of(true);
+
     const fixture = TestBed.createComponent(PriceSettingsComponent);
     component = fixture.componentInstance;
-    component.isAlternatesVisible = true;
     fixture.detectChanges();
 
     const alternatesContainer = fixture.debugElement.query(By.css('#alternatesContainer')).nativeElement as HTMLHeadingElement;
 
     expect(alternatesContainer).toBeTruthy();
     expect(component.isAlternatesEnable).toBeTruthy();
+  });
+
+  describe('onSwitchValueClick', () => {
+    it(`should call the method onSwitchValueClick`, () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isAlternatesVisible$ = of(true);
+      const fixture = TestBed.createComponent(PriceSettingsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const event = { value: true };
+      const resultSpy = spyOn(component, 'onSwitchValueClick').and.callThrough();
+      component.onSwitchValueClick(event);
+      expect(resultSpy).toHaveBeenCalled();
+    });
   });
 
   it('onDistributorsSelectionChanged should assign selected distributors for pricing', () => {
