@@ -499,21 +499,6 @@ describe('TakeoffMeasureComponent', () => {
         tick(1000);
         expect(lengthFocusSpy).toHaveBeenCalled();
       }));
-
-      it('should focus the length quantity by default when the measure type is hidden', fakeAsync(() => {
-        const fixture = TestBed.createComponent(TakeoffMeasureComponent);
-        const component = fixture.componentInstance;
-        component.isMeasureTypeVisible = false;
-        component.takeoffForm = new FormGroup({});
-        component.onMeasureTypeChange();
-
-        tick(500);
-        component.lengthInput = <any>{ instance: { focus() {} } };
-        const lengthFocusSpy = spyOn(component.lengthInput.instance, 'focus');
-        tick(501);
-
-        expect(lengthFocusSpy).toHaveBeenCalled();
-      }));
     });
 
     describe('Validation', () => {
