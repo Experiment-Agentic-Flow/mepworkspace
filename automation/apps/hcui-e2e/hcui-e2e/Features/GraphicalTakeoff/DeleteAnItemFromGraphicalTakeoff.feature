@@ -56,3 +56,25 @@ Scenario: Estimator deletes a Length based Trade Service item
       Examples:
 		  | regionIndustry |
 		  | USElec         |
+
+Scenario: Estimator deletes a Count based Item Library item 
+	  Given the estimator for <regionIndustry> has logged in
+    And the estimator takeoff a Count based Item Library item in Graphical Takeoff
+    When the estimator selects the item in audit trail and click on delete icon
+    Then the item is deleted from audit trail
+    And the Audit Trail Grid does not contain any item
+
+     Examples:
+		  | regionIndustry |
+		  | USElec         |
+
+Scenario: Estimator deletes a Length based Item Library item 
+	  Given the estimator for <regionIndustry> has logged in
+    And the estimator takeoff a Length based Item Library item in Graphical Takeoff
+    When the estimator selects the item in audit trail and click on delete icon
+    Then the item is deleted from audit trail
+    And the Audit Trail Grid does not contain any item
+
+     Examples:
+		  | regionIndustry |
+		  | USElec         |

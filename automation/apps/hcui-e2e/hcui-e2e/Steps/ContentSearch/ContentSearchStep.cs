@@ -404,6 +404,18 @@ namespace hcui_e2e.Steps.ContentSearch
       _commonHelper.CommonStepsToTakeoffALengthAndCountAssemblyItemInGraphical();
     }
 
+    [Given(@"the estimator takeoff a Count based Item Library item in Graphical Takeoff")]
+    public void GivenTheEstimatorTakeoffACountBasedItemLibraryItemInGraphicalTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffACountBasedItemLibraryItemInGraphical();
+    }
+
+    [Given(@"the estimator takeoff a Length based Item Library item in Graphical Takeoff")]
+    public void GivenTheEstimatorTakeoffALengthBasedItemLibraryItemInGraphicalTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffALengthBasedItemLibraryItemInGraphical();
+    }
+
     [Given(@"the estimator takeoff a Count based Trade Service item in Graphical Takeoff")]
     public void GivenTheEstimatorTakesOffACountBasedTradeServiceItemInGraphicalTakeoff()
     {
