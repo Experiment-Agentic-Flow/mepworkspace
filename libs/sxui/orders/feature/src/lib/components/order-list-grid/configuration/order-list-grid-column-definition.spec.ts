@@ -23,7 +23,8 @@ describe('OrderListGridColumnDefinition', () => {
           name: 'number',
           allowResizing: true,
           minWidth: 100,
-          allowSearch: true
+          allowSearch: true,
+          allowSorting:true
         }
       },
       {
@@ -32,7 +33,9 @@ describe('OrderListGridColumnDefinition', () => {
           dataField: 'supplier',
           name: 'supplier',
           allowResizing: true,
-          allowSearch: true
+          allowSearch: true,
+          allowSorting:true,
+          allowFiltering:true
         }
       },
       {
@@ -41,7 +44,9 @@ describe('OrderListGridColumnDefinition', () => {
           dataField: 'phaseType',
           name: 'type',
           allowResizing: true,
-          allowSearch: true
+          allowSearch: true,
+          allowSorting:true,
+          allowFiltering:true
         }
       },
       {
@@ -50,7 +55,9 @@ describe('OrderListGridColumnDefinition', () => {
           dataField: 'projectName',
           name: 'projectName',
           allowResizing: true,
-          allowSearch: true
+          allowSearch: true,
+          allowSorting:true,
+          allowFiltering:true
         }
       },
       {
@@ -59,7 +66,9 @@ describe('OrderListGridColumnDefinition', () => {
           dataField: 'bomName',
           name: 'bomName',
           allowResizing: true,
-          allowSearch: true
+          allowSearch: true,
+          allowSorting:true,
+          allowFiltering:true
         }
       },
       {
@@ -68,7 +77,8 @@ describe('OrderListGridColumnDefinition', () => {
           dataField: 'requiredByDate',
           name: 'needByDate',
           allowResizing: true,
-          dataType: 'date'
+          dataType: 'date',
+          allowSorting:true
         }
       },
       {
@@ -77,7 +87,8 @@ describe('OrderListGridColumnDefinition', () => {
           dataField: 'lastModifiedDate',
           name: 'lastModifiedDate',
           allowResizing: true,
-          dataType: 'date'
+          dataType: 'date',
+          allowSorting:true
         }
       },
       {
@@ -104,7 +115,9 @@ describe('OrderListGridColumnDefinition', () => {
           dataField: 'erpSyncStatus',
           name: 'erpSyncStatus',
           allowResizing: true,
-          allowSearch: true
+          allowSearch: true,
+          allowSorting:true,
+          allowFiltering:true
         }
       },
       {
@@ -113,7 +126,9 @@ describe('OrderListGridColumnDefinition', () => {
           dataField: 'status',
           name: 'status',
           allowResizing: true,
-          allowSearch: true
+          allowSearch: true,
+          allowSorting:true,
+          allowFiltering:true
         }
       }
     ];
