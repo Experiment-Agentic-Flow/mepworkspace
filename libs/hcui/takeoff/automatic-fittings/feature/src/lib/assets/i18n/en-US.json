@@ -6,5 +6,6 @@
     "bend": "Bend",
     "degree": "degree"
   },
-  "failedInsert": "Failed to add to Audit Trail"
+  "failedInsert": "Failed to add to Audit Trail",
+  "automaticFittingsHeader": "Automatic Fittings"
 }
