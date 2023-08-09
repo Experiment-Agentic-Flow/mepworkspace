@@ -8,7 +8,6 @@ export abstract class CloseoutStateService {
   abstract allEstimates$: Observable<Estimate[]>;
   abstract currency$: Observable<string>;
   abstract featureFlagData$: Observable<FeatureToggleData>;
-  abstract hideSystems$: Observable<boolean>;
   abstract selectedEstimate$: Observable<Estimate>;
   abstract selectedEstimateId$: Observable<string>;
   abstract estimateWbsTreeList$: Observable<WorkBreakdownTree[]>;
