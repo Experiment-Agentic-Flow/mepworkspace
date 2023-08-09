@@ -249,6 +249,20 @@ describe('DrawingGridComponent', () => {
     });
   });
 
+  describe('ngAfterViewInit', () => {
+    it('should get the upload button element', fakeAsync(() => {
+      const btn = document.createElement('button');
+      btn.id = 'new-drawing-list-upload-button';
+      document.body.appendChild(btn);
+
+      createComponent();
+      expect(component.uploadButtonElement).not.toBeDefined();
+
+      tick();
+      expect(component.uploadButtonElement).toBe(btn);
+    }));
+  });
+
   describe('onMenuItemClick', () => {
     it("menu type 'all' should call grid's selectAll method", () => {
       createComponent();

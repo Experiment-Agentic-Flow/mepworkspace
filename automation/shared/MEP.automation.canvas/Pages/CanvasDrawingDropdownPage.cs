@@ -13,8 +13,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     #region By Locators
 
-    private By _byActiveDrawingName = By.CssSelector("[class=\"ng-select-container ng-has-value\"]");
-    private By _byCanvasDrawingDropdown = By.CssSelector("[class=\"ng-arrow-wrapper\"]");
+    private By _byActiveDrawingName = By.CssSelector("div[class=\"dropdown-btn\"] div");
+    private By _byCanvasDrawingDropdown = By.CssSelector("div[class=\"dropdown-btn\"]");
     private By _byExpandedListDrawingName = By.ClassName("drawing-option-name");
     private By _byExpandedCanvasScaleDropdown = By.CssSelector("[class=\"ng-dropdown-panel ng-select-bottom\"]");
     private By _bySecondaryDrawingWindowDropdownButton = By.CssSelector("[class=\"ticons ticons-launch\"]");
