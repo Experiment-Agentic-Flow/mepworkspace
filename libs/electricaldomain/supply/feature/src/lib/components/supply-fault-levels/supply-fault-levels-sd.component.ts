@@ -42,6 +42,8 @@ export class SupplyFaultLevelsComponentSd implements OnInit {
   chipTn = {selected: true, name: 'TN'};
   chipTt = {selected: true, name: 'TT'}
 
+  sizes = [{ selected: true, name: 'Foo', selectable: true }, { selected: true, name: 'Bar', selectable: true }];
+
   // @Input() phaseFaultLevels: FaultLevels | null | undefined
   phaseFaultLevels: FaultLevels | null | undefined
   //@Input() earthFaultLevels: FaultLevels | null | undefined

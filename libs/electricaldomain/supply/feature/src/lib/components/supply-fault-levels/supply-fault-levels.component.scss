@@ -77,6 +77,10 @@ align-items: center;
 
 border-radius: 9999px;
 border: 1px solid var(--neutral-gray-4, #90939F);
+&.mat-chip-selected {
+    border: 1px solid #464B52;
+    background-color: yellow;
+}
 }
 
 .system-network-type-chip:click{
@@ -107,25 +111,70 @@ background-color: aqua;
 }
 
 .mat-mdc-standard-chip {
-    --mdc-chip-elevated-container-color: #90939F;
+    --mdc-chip-elevated-container-color: transparent;
     --mdc-chip-elevated-container-border: 1px solid yellow;
     --mdc-chip-elevated-disabled-container-color: #e0e0e0;
     
     --mdc-chip-label-text-color: #212121;
     --mdc-chip-disabled-label-text-color: #212121;
+    --mdc-chip-disabled-label-align: center;
     --mdc-chip-with-icon-icon-color: #212121;
     --mdc-chip-with-icon-disabled-icon-color: #212121;
     --mdc-chip-with-trailing-icon-disabled-trailing-icon-color: #212121;
     --mdc-chip-with-trailing-icon-trailing-icon-color: #212121;
-    --mdc-chip-with-icon-selected-icon-color: var(--blue-blue-pale, #DCEDF9);
+    --mdc-chip-with-icon-selected-icon-color: #red;
+    width: 100px;
+    min-width: 80px;
+    border-radius: 15px;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--neutral-gray-4, #90939F);
+    // padding: 0px 32px;
+    -webkit-tap-highlight-color: var(--blue-blue-light, #217CBB);
 }
 
+.mat-mdc-standard-chip.mat-primary.mat-mdc-chip-selected,
+.mat-mdc-standard-chip.mat-primary.mat-mdc-chip-higlighted {
+    --mdc-chip-elevated-container-color: #DCEDF9;
+    --mdc-chip-elevated-container-border-color: #217CBB;
+    --mdc-chip-label-text-color: #212121;
+        --mdc-chip-disabled-label-text-color: #212121;
+        --mdc-chip-with-icon-icon-color: #212121;
+        --mdc-chip-with-icon-disabled-icon-color: #212121;
+        --mdc-chip-with-trailing-icon-disabled-trailing-icon-color: #212121;
+        --mdc-chip-with-trailing-icon-trailing-icon-color: #212121;
+        --mdc-chip-with-icon-selected-icon-color: #212121
+        border-radius: 50px;
+        border-style: solid;
+        border-width: 2px;
+        border-color: var(--neutral-gray-4, #217CBB);
+}
+
+mat-basic-chip {
+    display: inline-flex;
+    padding: 7px 12px;
+    align-items: center;
+    cursor: pointer;
+    border: 1px solid #9B9B9B;
+    border-radius: 20px;
+    opacity: 1;
+    margin-left: 10px;
+    font: Medium 14px/16px Roboto;
+    &.mat-chip-selected {
+        border: 1px solid #464B52;
+        background-color: yellow;
+    }
+    &:hover{
+        background-color: green($color: #000000);
+    }
+ }
+
 // .mat-mdc-standard-chip .mdc-evolution-chip__checkmark{
-//     visibility: hidden;
+//     visibility: visible;
 // }
 
 // .mat-mdc-standard-chip .mat-mdc-chip-graphic, .mat-mdc-standard-chip .mat-mdc-chip-trailing-icon {
-//     visibility: hidden;
+//     visibility: visible;
 //     width: 0;
 //     padding-left: 0px;
 //     padding-right: 0px;

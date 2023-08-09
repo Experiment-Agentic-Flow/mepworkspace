@@ -1,13 +1,13 @@
 <div>
     <div class="system-network-container">
         <label class="system-network-header">Supply System Network</label>
-        <div class="system-network-type">
+        <!-- <div class="system-network-type">
             <modus-chip class="system-network-type-chip" chip-style="outline" value="TN" [selected]="true" has-error="true"></modus-chip>
             <modus-chip class="system-network-type-chip" chip-style="outline" value="TT"></modus-chip>
-        </div>
+        </div> -->
         <div class="system-network-type">
             <!-- <mat-chip-list>
-                <mat-chip [selected]="chipTn.selected" (click)="onClickTN()">TN</mat-chip>
+                <mat-chip mat-raised-button [selected]="chipTn.selected" (click)="onClickTN()">TN</mat-chip>
                 <mat-chip class="system-network-type-chip" [selected]="chipTt.selected" (click)="onClickTT()">TT</mat-chip>
                 <mat-basic-chip class="system-network-type-chip" [selected]="chipTn.selected" (click)="onClickTN()">TN</mat-basic-chip>
                 <mat-basic-chip class="system-network-type-chip" [selected]="chipTt.selected" (click)="onClickTT()">TT</mat-basic-chip>
@@ -15,21 +15,17 @@
                 <mat-chip-option class="system-network-type-chip" [selected]="chipTt.selected" (click)="onClickTT()">TT</mat-chip-option>
               </mat-chip-list> -->
 
-              <mat-chip-list>
-                <mat-chip-option [selected]="chipTn.selected" (click)="onClickTN()">TN</mat-chip-option>
-                <mat-chip-option [selected]="chipTt.selected" (click)="onClickTT()">TT</mat-chip-option>
+              <mat-chip-list class="system-network-type" >
+                <mat-chip-option  class="system-network-type-chip" [selected]="chipTn.selected" (click)="onClickTN()">TN</mat-chip-option>
+                <mat-chip-option class="system-network-type-chip" [selected]="chipTt.selected" (click)="onClickTT()">TT</mat-chip-option>
                 <!-- <mat-chip-option>Two fish</mat-chip-option>
                 <mat-chip-option color="accent" selected>Accent fish</mat-chip-option>
                 <mat-chip-option color="warn">Warn fish</mat-chip-option> -->
               </mat-chip-list>
 
-              <!-- <mat-chip-listbox aria-label="Fish selection">
-                <mat-chip-option>One fish</mat-chip-option>
-                <mat-chip-option>Two fish</mat-chip-option>
-                <mat-chip-option color="accent" selected>Accent fish</mat-chip-option>
-                <mat-chip-option color="warn">Warn fish</mat-chip-option>
-              </mat-chip-listbox> -->
         </div>
+
+        
         <div class="calculator">
 
         </div>
