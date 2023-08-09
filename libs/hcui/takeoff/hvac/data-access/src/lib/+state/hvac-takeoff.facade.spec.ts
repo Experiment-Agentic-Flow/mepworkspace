@@ -34,7 +34,21 @@ describe('AssemblyTakeoffFacade', () => {
       subject.takeoffContentSelected(<any>{ catalog: 'catalog', itemId: 'item-id' });
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        HvacTakeoffAction.contentSelected({content: <any>{ catalog: 'catalog', itemId: 'item-id' }})
+        HvacTakeoffAction.contentSelected({contentItem: <any>{ catalog: 'catalog', itemId: 'item-id' }})
+      );
+    });
+  });
+
+  describe('takeoffCommitted', () => {
+    it('should dispatch the content committed action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(HvacTakeoffFacade);
+      subject.takeoffCommitted();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        HvacTakeoffAction.takeoffCommitted()
       );
     });
   });

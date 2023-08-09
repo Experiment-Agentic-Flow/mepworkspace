@@ -25,10 +25,10 @@ describe('HvacTakeoffReducer', () => {
       const contentCatalog = 'catalog';
       const result = hvacTakeoffReducer(
         state,
-        HvacTakeoffAction.contentSelected({content: <any>{ catalog: contentCatalog, itemId: '' }})
+        HvacTakeoffAction.contentSelected({contentItem: <any>{ catalog: contentCatalog, itemId: '' }})
       );
 
-      expect(result.contentCatalog).toEqual(contentCatalog);
+      expect(result.contentItem.catalog).toEqual(contentCatalog);
     });
   });
 });
