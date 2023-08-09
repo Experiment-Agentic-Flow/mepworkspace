@@ -1,5 +1,6 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.TestData;
+using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
@@ -25,6 +26,7 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
     private CanvasSetupHelper _canvasSetupHelper;
     private SecondaryDrawingWindowHelper _secondaryDrawingWindowHelper;
     private WaitHelper _waitHelper;
+    private ActionsHelper _actionsHelper;
     #endregion
 
     #region Constructor
@@ -34,7 +36,8 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
      CanvasSetupHelper canvasSetupHelper,
      SecondaryDrawingWindowHelper secondaryDrawingWindowHelper,
-     WaitHelper waitHelper
+     WaitHelper waitHelper,
+     ActionsHelper actionsHelper
      )
     {
       _canvasDrawingDropdownPage = canvasDrawingDropdownPage;
@@ -42,13 +45,18 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       _canvasSetupHelper = canvasSetupHelper;
       _secondaryDrawingWindowHelper = secondaryDrawingWindowHelper;
       _waitHelper = waitHelper;
+      _actionsHelper = actionsHelper;
     }
     #endregion
 
     [When(@"the estimator launches a secondary drawing window from the canvas drawing dropdown")]
     public void WhenTheEstimatorLaunchesASecondaryDrawingWindowFromTheCanvasDrawingDropdown()
     {
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      string currentUrl = _actionsHelper.GetUrl();
+      if (!currentUrl.Contains("/graphical-takeoff"))
+      {
+        _canvasSetupHelper.LaunchCanvasSetActualSize();
+      }
       _secondaryDrawingWindowHelper.LaunchSecondaryDrawingWindowByIndexFromCanvasDrawingDropdown(0);
     }
 

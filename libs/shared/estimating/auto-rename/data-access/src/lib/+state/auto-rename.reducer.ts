@@ -97,21 +97,13 @@ const reducer = createReducer(
     selectedDrawingImages: action.selectedDrawingImages,
   })),
   on(AutoRenameActions.imageTextExtractionSuccess, (state, action) => {
-    const renameDrawings = action.extractedImageTexts
-      .map((extractedImageText) => {
-        let drawingName;
-        let sheetNumber;
-
-        if (extractedImageText.extractedTexts.length == 2) {
-          drawingName = extractedImageText.extractedTexts[0].trim();
-          sheetNumber = extractedImageText.extractedTexts[1].trim();
-        }
-
+    const renameDrawings = action.autoRenameResult
+      .map((autoRenameResult) => {
         const drawingImage = state.selectedDrawingImages.find(
-          (selectedDrawingImage) => selectedDrawingImage.imageUrl === extractedImageText.imageUrl
+          (selectedDrawingImage) => selectedDrawingImage.imageUrl === autoRenameResult.imageUrl
         );
         return {
-          extractedDrawingName: !!drawingName && !!sheetNumber ? `${sheetNumber} - ${drawingName}` : '',
+          extractedDrawingName: autoRenameResult.name,
           id: drawingImage.id,
           originalDrawingName: drawingImage.name,
         } as DrawingRename;

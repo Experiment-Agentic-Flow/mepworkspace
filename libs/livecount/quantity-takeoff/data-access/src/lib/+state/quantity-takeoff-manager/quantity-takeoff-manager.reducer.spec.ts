@@ -50,6 +50,15 @@ describe('QunatityTakeoffItemDetailReducer', () => {
     });
   });
 
+  describe('loadTakeoffManager', () => {
+    it('should set isTakeoffManagerLoaded false on loading', () => {
+      state.isTakeoffManagerLoaded = true;
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.loadTakeoffManager());
+
+      expect(result.isTakeoffManagerLoaded).toBeFalsy();
+    });
+  });
+
   describe('takeoffManagerLoadedSuccess', () => {
     it('should set isTakeoffManagerLoaded true', () => {
       state.isTakeoffManagerLoaded = false;

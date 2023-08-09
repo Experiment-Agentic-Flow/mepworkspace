@@ -3,13 +3,10 @@ import {
   ConversionResult,
   Drawing,
   DrawingOverlay,
-  DrawingsSelection,
-  DrawingsSelectionOptions,
   Page,
   UploadRequestResponse,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import cloneDeep from 'lodash/cloneDeep';
-import isEqual from 'lodash/isEqual';
 import { DrawingsAction, DrawingsActionTypes } from './drawings.actions';
 
 export const DRAWINGS_FEATURE_KEY = 'drawings';
@@ -45,7 +42,6 @@ export interface DrawingsState {
 
   //Overlays
   drawingOverlayList: DrawingOverlay[];
-  currentDrawingsSelection: DrawingsSelection;
 }
 
 export const initialState: DrawingsState = {
@@ -74,7 +70,6 @@ export const initialState: DrawingsState = {
   drawingsListFilterText: '',
 
   drawingOverlayList: [],
-  currentDrawingsSelection: { type: DrawingsSelectionOptions.all },
 };
 
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
@@ -142,19 +137,12 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       break;
     }
     case DrawingsActionTypes.LoadDrawings: {
-      const oldEstimateId = state.drawingsList[0]?.estimateId;
-      const currentDrawingsSelection =
-        action.estimateId !== oldEstimateId
-          ? { type: DrawingsSelectionOptions.all as const }
-          : state.currentDrawingsSelection;
-
       state = {
         ...state,
         drawingsList: [],
         selectedDrawingScaleId: null,
         selectedDrawingIds: [],
         loaded: false,
-        currentDrawingsSelection,
       };
       break;
     }
@@ -782,17 +770,6 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       state = {
         ...state,
         drawingOverlayList: [],
-      };
-      break;
-    }
-    case DrawingsActionTypes.SetCurrentDrawingsSelection: {
-      if (isEqual(state.currentDrawingsSelection, action.currentDrawingsSelection)) {
-        break;
-      }
-
-      state = {
-        ...state,
-        currentDrawingsSelection: action.currentDrawingsSelection,
       };
       break;
     }
