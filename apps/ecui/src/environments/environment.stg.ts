@@ -17,7 +17,6 @@ export const environment = {
   authorizationURI: 'https://stg-services.trimbleplatform.ninja/authorizations',
   licenseURI: 'https://stg-services.trimbleplatform.ninja/licenses/V3',
   licenseURIv4: 'https://stg-services.trimbleplatform.ninja/licenses/v4',
-  estimateURI: 'https://stg-services.trimbleplatform.ninja/estimates/estimate',
   takeoffURI: 'https://stg-services.trimbleplatform.ninja/takeoffs/v2/takeoff',
   batchTakeoffURI: 'https://stg-services.trimbleplatform.ninja/takeoffs/v2/batchtakeoff',
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
