@@ -92,7 +92,7 @@ namespace vnui_e2e.Helper.TakeoffManager
     public void UpdateTakeoffItemDescriptionInJsonFile(TakeoffItemDto takeoffItemDto)
     {
       takeoffItemDto.Description = _randomValueHelper.RandomString(5);
-      string jsonPath = @"TestData/TakeoffManager/AddNewTakeoffItemData.json";
+      string jsonPath = @"TestData/AddTakeoffItem/AddNewTakeoffItemData.json";
       var json = JsonConvert.SerializeObject(takeoffItemDto, Formatting.Indented);
       File.WriteAllText(jsonPath, json);
     }
