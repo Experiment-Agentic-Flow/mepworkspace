@@ -65,4 +65,16 @@ describe('ModelsFacade', () => {
       expect(action).toEqual(ModelsAction.loadModels({ psetParams }));
     });
   });
+
+  describe('addOrUpdateModel', () => {
+    it('should dispatch a addOrUpdateModel action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(ModelsFacade);
+      let model: Model3D = { id: '1', name: "Name", status: '1', createdDate: "", estimateId: "1", thumbnailPath: "", customerId: '1', projectId: '1'};
+      subject.addOrUpdateModel(model);
+      const action = dispatchSpy.calls.first().args[0];
+      expect(action).toEqual(ModelsAction.addOrUpdateModel({ model }));
+    });
+  });
 });
