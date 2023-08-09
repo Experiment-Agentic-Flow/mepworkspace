@@ -1,0 +1,45 @@
+{
+  "search": {
+    "addButton": "Add"
+  },
+  "columns": {
+    "source": "Quelle",
+    "catalogNumber": "Katalognummer",
+    "itemDescription": "Artikel Bezeichnung",
+    "material": "Material",
+    "itemIs": "Artikel ist",
+    "itemType": "Artikeltyp",
+    "manufacturerName": "Hersteller",
+    "quantityIs": "Menge ist",
+    "size": "Abmessung",
+    "quantity": "Menge",
+    "price": "Preis",
+    "discountMultiplier": "Rabattfaktor",
+    "labor": "Arbeit",
+    "hrs": "Std",
+    "priceLaborUnit": "Preis / Arbeitseinheit",
+    "priceUnit": "Preis Einheit",
+    "laborUnit": "Arbeit Einheit",
+    "netPrice": "Nettopreis",
+    "pricePer": "Preis pro",
+    "totalPrice": "Gesamtpreis",
+    "totalLabor": "Gesamtarbeit",
+    "priceQuantity": "Preis Einheit",
+    "laborQuantity": "Arbeit Einheit",
+    "noData": "Keine Daten",
+    "noDataText": "Keine Artikel zum Anzeigen vorhanden.",
+    "count": "Anzahl",
+    "length": "Länge",
+    "workBreakdown": "Gliederung",
+    "drawing": "Zeichnung",
+    "noDrawing": "Keine Zeichnung",
+    "attachments": "Anhänge",
+    "origin": "Ursprung"
+  },
+  "resultFilters": {
+    "componentName": "Abmessung",
+    "manufacturerName": "Hersteller",
+    "productType": "Elementtyp"
+  },
+  "providerName": "Artikelbibliothek"
+}

@@ -303,5 +303,10 @@
   "country-select": {
     "countryPlaceholder": "Enter country",
     "noCountriesFound": "No country found"
+  },
+  "resultFilters": {
+    "componentName": "Size",
+    "manufacturerName": "Manufacturer",
+    "productType": "Item Type"
   }
 }

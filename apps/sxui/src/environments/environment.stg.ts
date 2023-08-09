@@ -56,4 +56,5 @@ export const environment: IEnvironment = {
   relationshipsManagerUrl: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/relationship-manager',
   distributorServiceUrl: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor',
   contractorServiceUrl: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/contractor',
+  topazDiscoveryURI: 'https://cloud.stage.api.trimblecloud.com/topaz',
 };
