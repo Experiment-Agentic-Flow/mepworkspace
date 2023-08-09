@@ -38,7 +38,6 @@ export class SharedDrawingsStateService extends StateService {
   documentManagerRouteLink = undefined;
 
   constructor(
-    // private takeoffService: TakeoffService,
     private licenseFacade: LicenseFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private annotationsFacade: AnnotationsFacade,

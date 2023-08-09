@@ -1,5 +1,5 @@
 import { Component, EventEmitter, OnInit, Output, ViewChild, OnDestroy } from '@angular/core';
-import { MEPGridComponent, MEPGridOptions, createExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, MEPGridOptions, createExtensionMethods, addOrRemoveReadOnlyCSS } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
 import { TakeoffItemGridColumnDefinition } from './configuration/takeoff-item-grid-column-definition';
 import { TranslocoService } from '@ngneat/transloco';
@@ -36,6 +36,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   private isColumnFilterActive = false;
   filter: FilterOptions;
   takeoffItems: DataSource;
+  isGroupingApplied = false;
 
   @Output() addTakeoff = new EventEmitter();
   constructor(
@@ -60,11 +61,11 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         this.filter = {
           estimateId: selectedEstimateId,
         };
-        const requestOptions: RequestOptions = {
+        let requestOptions: RequestOptions = {
           filterOptions: this.filter,
         };
         //takeoff manager items fetch call
-        this.takeoffItems = this.quantityTakeoffService.getDataSourceConfiguration(this.takeoffItems, requestOptions);
+        this.takeoffItems = this.quantityTakeoffService.getDataSourceConfiguration(requestOptions);
         //grid options set up
         this.setUpGridOptions();
       });
@@ -175,12 +176,14 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.onSelectionChanged = (e) => this.onSelectionChanged(e);
     this.gridOptions.onContentReady = this.onContentReady;
     this.gridOptions.onOptionChanged = this.onOptionChanged;
+    this.gridOptions.grouping.onGroupingSelectionChanged = this.onGroupingSelectionChanged.bind(this);
     this.setUpToolbarOptions();
   }
 
   setUpToolbarOptions() {
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.showColumnPicker = true;
+    this.gridOptions.toolbarOptions.showColumnGrouping = true;
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
@@ -206,7 +209,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   setUpColumnsByRowsItemType() {
     //set up the grid's visible columns based on the data
     //after grid initialization, update directly on grid on item type change or on new item addition
-    let columnsToShow = this.loadColumnsByRowsItemType(this.takeoffItems?.items());
+    let gridItems = this.takeoffItems?.items();
+    let uniqueItemTypes = this.getUniqueItemTypes(gridItems);
+    let columnsToShow = this.loadColumnsByRowsItemType(uniqueItemTypes);
     if (this.mepGrid?.dxGrid) {
       const allColumns = this.gridOptions.columns.map((col) => col.name) as string[];
       allColumns.forEach((columnName) => {
@@ -218,7 +223,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     //before grid initialization, update the grid option
     this.gridOptions.columns?.map((column) => {
       let columnName = column?.name;
-      if (
+      if ( columnName &&
         columnName !== 'itemDescription' &&
         columnName !== 'itemType' &&
         columnName !== 'rowSelector' &&
@@ -229,27 +234,39 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     });
   }
 
+  private getUniqueItemTypes(gridItems: any[]) {
+    let uniqueItemTypes = [];
+    if (gridItems) {
+      if (this.isGroupingApplied) {
+        //get ItemType based on the Key and filter for desired ItemType and map ID value
+        let itemTypes = [...new Set(gridItems.map((row) => this.itemTypes[row.key]))];
+        itemTypes = itemTypes?.filter(itemType => itemType?.name === QuantityTakeoffItemType.pipeFitting || itemType?.name === QuantityTakeoffItemType.window);
+        uniqueItemTypes = itemTypes?.map(itemType => itemType.id);
+      }
+      else {
+        gridItems = gridItems?.filter(
+          (row) =>
+            QuantityTakeoffItemType[row.itemType] === QuantityTakeoffItemType.pipeFitting ||
+            QuantityTakeoffItemType[row.itemType] === QuantityTakeoffItemType.window
+        );
+        uniqueItemTypes = [...new Set(gridItems?.map((row) => row.itemType))];
+      }
+    }
+    return uniqueItemTypes;
+  }
   /**
    * load columns based on the rows item type
    * @param rows
    * @returns
    */
-  private loadColumnsByRowsItemType(rows: QuantityTakeoffItem[]) {
+  private loadColumnsByRowsItemType(uniqueItemTypes: string[]) {
     //Remove the below filter line once all the item types implementations are done.
-    if (rows) {
-      rows = rows.filter(
-        (row) =>
-          QuantityTakeoffItemType[row.itemType] === QuantityTakeoffItemType.pipeFitting ||
-          QuantityTakeoffItemType[row.itemType] === QuantityTakeoffItemType.window
-      );
-
-      const uniqueItemTypes = [...new Set(rows.map((row) => row.itemType))];
+    if (uniqueItemTypes) {
       let tempCol = [];
       uniqueItemTypes.forEach((itemType) => {
         let columnNames = this.gridConfig.getValues(QuantityTakeoffItemType[itemType]);
         tempCol.push(...columnNames);
       });
-
       let result = this.removeDuplicateColumns(tempCol);
       return result;
     }
@@ -291,6 +308,11 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       setTimeout(() => noDataSpan.html(replaceNoDataSpan), 100);
     }
   }
+
+  private onGroupingSelectionChanged(groupKeys: string[]) {
+    this.isGroupingApplied = groupKeys.length > 0;
+  }
+
   deleteSelectedRow() {
     this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(this.selectedRow.id);
   }
