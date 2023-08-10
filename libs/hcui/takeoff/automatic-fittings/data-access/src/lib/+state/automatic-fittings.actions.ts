@@ -46,8 +46,8 @@ export const clearNodes = createAction('[AutomaticFittings] Clear Nodes');
 
 export const addConnector = createAction('[Automatic Fittings] Add Connector', props<{
   connector: LengthTakeoffCircleAnnotation,
-  lines: LengthTakeoffLineAnnotation[],
+  lineSegments: LengthTakeoffLineAnnotation[],
   groupInformation: {id: string, description: string}
 }>());
 export const removeLastConnector = createAction('[Automatic Fittings] Remove Last Connector');
-export const setNextBendConnector = createAction('[Automatic Fittings] Set Next Bend Connector', props<{ nextBendConnector: LengthTakeoffCircleAnnotation}>());
+export const setNextConnector = createAction('[Automatic Fittings] Set Next Connector', props<{ nextConnector: LengthTakeoffCircleAnnotation }>());

@@ -9,8 +9,8 @@ export interface AutomaticFittingsState {
   isFittingGenerationEnabled: boolean | undefined;
   nodeSolverResults: any[];
   connectors: LengthTakeoffCircleAnnotation[];
-  lines: LengthTakeoffLineAnnotation[];
-  nextBendConnector: LengthTakeoffCircleAnnotation;
+  lineSegments: LengthTakeoffLineAnnotation[];
+  nextConnector: LengthTakeoffCircleAnnotation;
 }
 
 export interface AutomaticFittingsPartialState {
@@ -21,8 +21,8 @@ export const initialState: AutomaticFittingsState = {
   isFittingGenerationEnabled: undefined,
   nodeSolverResults: [],
   connectors: [],
-  lines: [],
-  nextBendConnector: undefined
+  lineSegments: [],
+  nextConnector: undefined
 };
 
 const automaticFittingsReducer = createReducer(
@@ -47,20 +47,20 @@ const automaticFittingsReducer = createReducer(
   on(AutomaticFittingsAction.addConnector, (state, action) => ({
     ...state,
     connectors: [...state.connectors, action.connector],
-    lines: [...state.lines, ...action.lines],
+    lineSegments: [...state.lineSegments, ...action.lineSegments],
   })),
   on(AutomaticFittingsAction.removeLastConnector, (state) => {
     const connectorsAfterUndo = state.connectors.slice(0, state.connectors.length - 1);
     return {
       ...state,
       connectors: connectorsAfterUndo,
-      lines: state.lines.slice(0, state.lines.length - 1),
-      nextBendConnector: connectorsAfterUndo[connectorsAfterUndo.length - 1],
+      lineSegments: state.lineSegments.slice(0, state.lineSegments.length - 1),
+      nextConnector: connectorsAfterUndo[connectorsAfterUndo.length - 1],
     };
   }),
-  on(AutomaticFittingsAction.setNextBendConnector, (state, action) => ({
+  on(AutomaticFittingsAction.setNextConnector, (state, action) => ({
     ...state,
-    nextBendConnector: action.nextBendConnector,
+    nextConnector: action.nextConnector,
   }))
 );
 

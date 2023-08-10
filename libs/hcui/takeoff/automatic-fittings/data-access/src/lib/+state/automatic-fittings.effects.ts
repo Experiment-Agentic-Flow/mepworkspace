@@ -187,17 +187,16 @@ export class AutomaticFittingsEffects {
   setConnector$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AutomaticFittingsActions.addConnector),
-      withLatestFrom(this.automaticFittingsFacade.nextBendConnector$, this.automaticFittingsFacade.lines$),
-      map(([action, nextBend, lines]) => {
-        if (!nextBend) {
-          return AutomaticFittingsActions.setNextBendConnector({ nextBendConnector: action.connector });
+      withLatestFrom(this.automaticFittingsFacade.nextConnector$, this.automaticFittingsFacade.lineSegments$),
+      map(([action, nextConnector, lineSegments]) => {
+        if (!nextConnector) {
+          return AutomaticFittingsActions.setNextConnector({ nextConnector: action.connector });
         }
-        const endConnection = lines.filter((item) => item.id === nextBend.connectionIds[0].lineId);
-        const startConnection = lines.filter((item) => item.id === nextBend.connectionIds[1].lineId);
-        if (endConnection == null || startConnection == null) {
-          console.log('connections not available');
-        }
-        return AutomaticFittingsActions.setNextBendConnector({ nextBendConnector: action.connector });
+        //this lines will be used on the next task HON-23006
+        // const endLineConnection = lineSegments.filter((item) => item.id === nextConnector.connectionIds[0].lineId);
+        // const startLineConnection = lineSegments.filter((item) => item.id === nextConnector.connectionIds[1].lineId);
+
+        return AutomaticFittingsActions.setNextConnector({ nextConnector: action.connector });
       })
     )
   );
