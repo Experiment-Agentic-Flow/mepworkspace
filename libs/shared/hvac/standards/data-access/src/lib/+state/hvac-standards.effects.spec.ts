@@ -139,7 +139,7 @@ describe('HvacStandardsEffects', () => {
   describe('editMaterial$ effect', () => {
     const materialId = 'materialId';
     const request = { name: 'Material Name 1' };
-    const material = { materialId: materialId, name: 'New Name' };
+    const material = { id: materialId, name: 'New Name' };
     it('should return editMaterialSuccess with the edited material on success', () => {
       actions$ = hot('a', { a: hvacStandardsActions.editMaterial({ payload: { materialId, request } }) });
 
@@ -438,8 +438,8 @@ describe('HvacStandardsEffects', () => {
     it('should return loadMaterialsSuccess action when it is called', () => {
       const shopId = 'shopId';
       const materials: Material[] = [
-        { materialId: 'materialId1', name: 'Material 1' },
-        { materialId: 'materialId2', name: 'Material 2' },
+        { id: 'materialId1', name: 'Material 1' },
+        { id: 'materialId2', name: 'Material 2' },
       ];
       actions$ = hot('a', { a: hvacStandardsActions.loadMaterials({ shopId }) });
 
