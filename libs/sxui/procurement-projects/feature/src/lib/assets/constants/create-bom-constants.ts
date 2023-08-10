@@ -23,6 +23,5 @@ export class CreateBomConstants {
         {displayName: 'McCormick', applicationName: 'McCormick', source: JobContentsSource.Estimation },
         {displayName: 'Sysque/Fabrication', applicationName: 'Sysque', source: JobContentsSource.Estimation },
         {displayName: 'Excel Model Template', applicationName: 'ExcelModelTemplate', source: JobContentsSource.ModelItem },
-        {displayName: 'Excel Fabrication Download Template', applicationName: 'ExcelFabricationDownloadTemplate', source: JobContentsSource.ModelItem }
     ];
 }

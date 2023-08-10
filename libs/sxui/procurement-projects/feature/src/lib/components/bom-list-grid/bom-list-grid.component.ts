@@ -4,8 +4,7 @@ import { ViewChild, Component, EventEmitter, OnDestroy, OnInit, Output } from '@
 import { CreateBomSignalRReceiverService, SxuiProjectsEffects, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import * as $ from 'jquery';
-import { Subject, Subscription, BehaviorSubject, Observable } from 'rxjs';
+import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 import { BomListGridColumnDefinition } from './configuration/bom-list-grid-column-definition';
@@ -15,6 +14,7 @@ import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { DialogRef, DialogService } from '@ngneat/dialog';
 import { StateService } from '../../application-services/state.service';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-sxui-bom-list-grid',
@@ -42,7 +42,8 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     private signalRService: CreateBomSignalRReceiverService,
     public projectsFacade: SxuiProjectsFacade,
     public projetsEffects: SxuiProjectsEffects,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private router: Router
   ) {
  }
 
@@ -57,13 +58,11 @@ export class BomListGridComponent implements OnInit, OnDestroy {
       this.setupToolbarOptions();
       this.signalRService.createBomSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((val) => {
         if (val) {
-          this.projectsFacade.loadBoms(this.projetsEffects.currentProjectId);
-          this.createBomComponent.showSpinner = false;
-
           this.closeDialog();
           this.toastService.success(`${this.translocoService.translate(
             'procurementProjects.createBomDialog.uploadComplete'
           )}`);
+          this.navigateToBOM(val)
           }
       });
 
@@ -113,8 +112,12 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     ]
   }
 
+  navigateToBOM(id: string) {
+    this.router.navigate([`/bom/${id}`]);
+  }
+
   onCreateNewBomClicked(): void{
-    this.dialog.open(CreateBomComponent, { closeButton: false, enableClose: false });
+    this.dialogRef = this.dialog.open(CreateBomComponent, { closeButton: false, enableClose: false });
   }
 
   private onBomRowDblClick(e: RowDblClickEvent<BomModel>) {
