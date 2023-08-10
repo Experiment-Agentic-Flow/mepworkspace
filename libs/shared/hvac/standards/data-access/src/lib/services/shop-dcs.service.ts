@@ -1,6 +1,6 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { EMPTY, Observable, forkJoin, of } from 'rxjs';
+import { Observable, forkJoin, of } from 'rxjs';
 import {
   Gauge, Material, UpdateMaterialRequest, Shop, CreateShopRequest,
   Standard, UpdateStandardRequest, CreateStandardRequest, PressureClass,
@@ -82,7 +82,7 @@ export class ShopDCSService {
   }
 
   createShop(shopCreateRequest: CreateShopRequest): Observable<string> {
-    return this.httpClient.post<string>(this.config.shopDCSURI + '/shops', shopCreateRequest);
+    return this.httpClient.post<string>(this.config.shopDcsURI + '/shops', shopCreateRequest);
 
   }
 
@@ -412,7 +412,7 @@ export class ShopDCSService {
 
 
   private getShops(pageNumber: number, pageSize: number = 100): Observable<PageResponse<Shop>> {
-    return this.httpClient.get<PageResponse<Shop>>(this.config.shopDCSURI + `/shops?pageable.pageNumber=${pageNumber}&pageable.pageSize=${pageSize}`);
+    return this.httpClient.get<PageResponse<Shop>>(this.config.shopDcsURI + `/shops?pageable.pageNumber=${pageNumber}&pageable.pageSize=${pageSize}`);
   }
 
   // adding this so that it can be deleted and all logging will fail, making cleanup easier

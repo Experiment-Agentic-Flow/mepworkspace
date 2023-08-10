@@ -1,3 +1,3 @@
 export abstract class HvacStandardsConfig {
-  shopDCSURI: string;
+  shopDcsURI: string;
 }
