@@ -54,7 +54,7 @@
     "itemSource": "Luckins"
   },
   // Used in CommonHelper to takeoff a Count based Trade Service from Favorites
-  // Used in FavoritesListsHelper to add items to Favorites List
+  // Used in FavoritesListsHelper to add Count based Trade Service item to Favorites List
   {
     "RegionIndustry": "USElec",
     "catalogNumber": "54C3-1-1/4",
