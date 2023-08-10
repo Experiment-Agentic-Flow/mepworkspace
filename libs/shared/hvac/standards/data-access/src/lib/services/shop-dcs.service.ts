@@ -14,7 +14,7 @@ import { v4 as uuidv4 } from 'uuid';
 import cloneDeep from 'lodash/cloneDeep';
 
 @Injectable({ providedIn: 'root' })
-export class ShopDCSService {
+export class ShopDcsService {
   standards: Standard[];
   materials: Material[];
   gauges: Gauge[];
@@ -419,16 +419,16 @@ export class ShopDCSService {
   private debugLogger(action: string, params?): void {
     // TODO remove logging
     if (!params || params.length === 0) {
-      console.log(new Date().toLocaleTimeString(), `ShopDCSService: ${action}`);
+      console.log(new Date().toLocaleTimeString(), `ShopDcsService: ${action}`);
     }
     else if (typeof params !== 'object' && typeof params !== 'function') {
-      console.log(new Date().toLocaleTimeString(), `ShopDCSService: ${action} with parameter `, params);
+      console.log(new Date().toLocaleTimeString(), `ShopDcsService: ${action} with parameter `, params);
     }
     else if (typeof params[Symbol.iterator] === 'function' && params.length > 1) {
-      console.log(new Date().toLocaleTimeString(), `ShopDCSService: ${action} with parameters `, { ...params });
+      console.log(new Date().toLocaleTimeString(), `ShopDcsService: ${action} with parameters `, { ...params });
     }
     else {
-      console.log(new Date().toLocaleTimeString(), `ShopDCSService: ${action} with parameter `, params);
+      console.log(new Date().toLocaleTimeString(), `ShopDcsService: ${action} with parameter `, params);
     }
   }
 }

@@ -1,20 +1,19 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { ShopDCSService } from './shop-dcs.service';
+import { ShopDcsService } from './shop-dcs.service';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { Gauge, Material, UpdateMaterialRequest, Shop, Standard, UpdateStandardRequest, CreateStandardRequest, Shape, Dimension, PressureClass, UpdateDimensionRequest, CreatePressureClassRequest, UpdatePressureClassRequest, CreateDimensionRequest, CreateShopRequest, PageResponse } from '@hcworkspace/shared/hvac/standards/model';
-import { of } from 'rxjs';
-import { using } from 'jasmine-test-cases';
 
-describe('ShopDCSService', () => {
+
+describe('ShopDcsService', () => {
   const config: HvacStandardsConfig = <any>{};
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [ShopDCSService, { provide: HvacStandardsConfig, useFactory: () => config }],
+      providers: [ShopDcsService, { provide: HvacStandardsConfig, useFactory: () => config }],
     });
 
-    config.shopDcsURI = 'https://ShopDCSTest';
+    config.shopDcsURI = 'https://ShopDcsTest';
   });
 
   describe('getAllShops', () => {
@@ -55,7 +54,7 @@ describe('ShopDCSService', () => {
 
     it('get All shops from multiple pages ', async () => {
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const service: ShopDCSService = TestBed.inject(ShopDCSService);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
       const emissions = [];
 
       service.getAllShops().subscribe((e) => emissions.push(e));
@@ -78,7 +77,7 @@ describe('ShopDCSService', () => {
 
     it('get All shops, second page return undefined ', async () => {
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const service: ShopDCSService = TestBed.inject(ShopDCSService);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
       const emissions = [];
 
       service.getAllShops().subscribe((e) => emissions.push(e));
@@ -102,7 +101,7 @@ describe('ShopDCSService', () => {
 
     it('get all shops, exclude the duplicates ', async () => {
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const service: ShopDCSService = TestBed.inject(ShopDCSService);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
       const emissions = [];
 
       service.getAllShops().subscribe((e) => emissions.push(e));
@@ -123,7 +122,7 @@ describe('ShopDCSService', () => {
 
     it('get all shops, only one page', async () => {
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const service: ShopDCSService = TestBed.inject(ShopDCSService);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
       const emissions = [];
 
       service.getAllShops().subscribe((e) => emissions.push(e));
@@ -139,7 +138,7 @@ describe('ShopDCSService', () => {
 
     it('get all shops, no pages', async () => {
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const service: ShopDCSService = TestBed.inject(ShopDCSService);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
       const emissions = [];
 
       service.getAllShops().subscribe((e) => emissions.push(e));
@@ -154,7 +153,7 @@ describe('ShopDCSService', () => {
 
     it('get all shops,multiple requests', async () => {
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const service: ShopDCSService = TestBed.inject(ShopDCSService);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
       const emissions = [];
 
       //multiple requests
@@ -203,7 +202,7 @@ describe('ShopDCSService', () => {
   describe('createShop', () => {
     it('should create a new shop', () => {
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const service: ShopDCSService = TestBed.inject(ShopDCSService);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
       const emissions = [];
 
       const shopCreateRequest: CreateShopRequest = {
@@ -224,7 +223,7 @@ describe('ShopDCSService', () => {
 
   describe('createStandard', () => {
     it('should create a new standard', fakeAsync(() => {
-      const service: ShopDCSService = TestBed.inject(ShopDCSService);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
 
       const createStandardRequest: CreateStandardRequest = {
         name: "New Dummy Standard"
@@ -240,7 +239,7 @@ describe('ShopDCSService', () => {
     }));
 
     it('should create a new project standard', fakeAsync(() => {
-      const service: ShopDCSService = TestBed.inject(ShopDCSService);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
       const projectId = 'projectId';
       const createStandardRequest: CreateStandardRequest = {
         name: 'New Dummy Standard',
@@ -260,7 +259,7 @@ describe('ShopDCSService', () => {
 
   describe('editMaterial', () => {
     it('should return an edited material', fakeAsync(() => {
-      const service: ShopDCSService = TestBed.inject(ShopDCSService);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
       const materialId = 'z16'
       const request: UpdateMaterialRequest = { name: 'New material name', };
       const expectedMaterial: Material = { materialId: materialId, name: request.name }
@@ -278,7 +277,7 @@ describe('ShopDCSService', () => {
 
   describe('editDimension', () => {
     it('should return an edited dimension', fakeAsync(() => {
-      const service: ShopDCSService = TestBed.inject(ShopDCSService);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
       let idCount = 0;
       spyOn(service, 'getUuid').and.callFake(() => {
         return `${idCount++}`;
@@ -305,7 +304,7 @@ describe('ShopDCSService', () => {
 
   describe('createPressureClass', () => {
     it('should create a new pressure class', fakeAsync(() => {
-      const service: ShopDCSService = TestBed.inject(ShopDCSService);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
       const pressureClassId = '0';
       const standardId = 'zs16';
       spyOn(service, 'getUuid').and.callFake(() => {
@@ -328,7 +327,7 @@ describe('ShopDCSService', () => {
 
   describe('editStandard', () => {
     it('should return an edited standard', fakeAsync(() => {
-      const service: ShopDCSService = TestBed.inject(ShopDCSService);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
       const name = 'New standard name';
       const standardId = 'zs46';
       const pressureClasses = [{ name: '2" W.G. (Mock)', pressureClassId: 'pressureClassId' }];
@@ -348,7 +347,7 @@ describe('ShopDCSService', () => {
   // this really can't be tested without a backend
   describe('deleteStandard', () => {
     it('should delete a standard', fakeAsync(() => {
-      const service: ShopDCSService = TestBed.inject(ShopDCSService);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
       // mock the results so that we can test what we get back
       const standardId = 'Aluminum SMACNA';
       const emissions = [];
@@ -363,7 +362,7 @@ describe('ShopDCSService', () => {
 
   describe('deletePressureClass', () => {
     it('should delete a pressure class', fakeAsync(() => {
-      const service: ShopDCSService = TestBed.inject(ShopDCSService);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
       // mock the results so that we can test what we get back
       const pressureClassId = 'f3b13b31-f62d-4d49-aaed-798db09e259c';
       const emissions = [];
@@ -378,7 +377,7 @@ describe('ShopDCSService', () => {
 
   describe('editPressureClass', () => {
     it('should return an edited pressure class', fakeAsync(() => {
-      const service: ShopDCSService = TestBed.inject(ShopDCSService);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
       const name = 'New pressure class name';
       const standardId = 'zs29';
       const pressureClassId = '5dc38b4b-964b-4f3d-9ad3-7afb8ad3cd03';
@@ -397,7 +396,7 @@ describe('ShopDCSService', () => {
 
   describe('deleteDimension', () => {
     it('should delete a dimension', fakeAsync(() => {
-      const service: ShopDCSService = TestBed.inject(ShopDCSService);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
       const dimensionId = '0';
       const emissions = [];
       service.deleteDimension(dimensionId).subscribe((e) => emissions.push(e));
@@ -411,7 +410,7 @@ describe('ShopDCSService', () => {
 
   describe('createDimension', () => {
     it('should create a new dimension', fakeAsync(() => {
-      const service: ShopDCSService = TestBed.inject(ShopDCSService);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
       const dimensionId = '0';
       const shape = Shape.Rectangular;
       const pressureClassId = '9d1b2222-79f3-42a9-ae2f-7b5ce0654705';
@@ -437,7 +436,7 @@ describe('ShopDCSService', () => {
 
   describe('getAllMaterials', () => {
     it('should get all materials', fakeAsync(() => {
-      const service: ShopDCSService = TestBed.inject(ShopDCSService);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
       // mock the results so that we can test what we get back
       const testMaterials: Material[] = [
         { "materialId": "Aluminum", "name": "Aluminum (Mock)" },
@@ -459,7 +458,7 @@ describe('ShopDCSService', () => {
 
   describe('getMockMaterials', () => {
     it('should get materials', () => {
-      const service: ShopDCSService = TestBed.inject(ShopDCSService);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
       const materials = service.getMockMaterials();
       expect(materials[0].materialId).toBe("Aluminum");
       expect(materials[0].name).toBe("Aluminum (Mock)");
@@ -469,7 +468,7 @@ describe('ShopDCSService', () => {
 
   describe('getGauges', () => {
     it('should get the gauges by the material id', fakeAsync(() => {
-      const service: ShopDCSService = TestBed.inject(ShopDCSService);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
       // mock the results so that we can test what we get back
       const testGauges: Gauge[] = [
         { 'gaugeId': 'gauge1Id', 'materialId': 'material1Id', 'gaugeNumber': 'gaugeNumber1', 'cost': 1.00, 'weight': 1.00, },
@@ -489,7 +488,7 @@ describe('ShopDCSService', () => {
 
   describe('getDimensions', () => {
     it('should get the dimensions by the material id', fakeAsync(() => {
-      const service: ShopDCSService = TestBed.inject(ShopDCSService);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
       // mock the results so that we can test what we get back
       const testDimensions: Dimension[] = [
         { dimensionId: 'dimensionId1', dimension: 1, gauge: 16, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
@@ -509,7 +508,7 @@ describe('ShopDCSService', () => {
 
   describe('getPressureClass', () => {
     it('should get the pressureClasss by the material id', fakeAsync(() => {
-      const service: ShopDCSService = TestBed.inject(ShopDCSService);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
       // mock the results so that we can test what we get back
       const testPressureClass: PressureClass = { pressureClassId: 'pressureClassId1', name: 'pressureClass 1', standardId: 'standardId1' };
 
@@ -527,7 +526,7 @@ describe('ShopDCSService', () => {
 
   describe('getMockGauges', () => {
     it('should get gauges', () => {
-      const service: ShopDCSService = TestBed.inject(ShopDCSService);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
       const gauges = service.getMockGauges('Aluminum');
       expect(gauges.length).toBe(4);
     });
@@ -535,7 +534,7 @@ describe('ShopDCSService', () => {
 
   describe('getStandards', () => {
     it('should get all standards without a non-"mockProject" projectId if there is no projectId', fakeAsync(() => {
-      const service: ShopDCSService = TestBed.inject(ShopDCSService);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
       // mock the results so that we can test what we get back
       const testStandards: Standard[] = [
         { "standardId": "Aluminum SMACNA", "name": "Aluminum SMACNA (Mock)", projectId: "mockProject", pressureClasses: [{ name: '2" W.G. (Mock)', pressureClassId: 'pressureClassId 1' }] },
@@ -555,7 +554,7 @@ describe('ShopDCSService', () => {
     }));
 
     it('should get standards with projectId or "mockProject" if there is a projectId', fakeAsync(() => {
-      const service: ShopDCSService = TestBed.inject(ShopDCSService);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
       const projectId = 'projectId';
       // mock the results so that we can test what we get back
       const testStandards: Standard[] = [
@@ -578,7 +577,7 @@ describe('ShopDCSService', () => {
 
   describe('getStandard', () => {
     it('should get a single standard', fakeAsync(() => {
-      const service: ShopDCSService = TestBed.inject(ShopDCSService);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
       // mock the results so that we can test what we get back
       const testStandard: Standard = { "standardId": "Aluminum SMACNA", "name": "Aluminum SMACNA (Mock)", pressureClasses: [{ name: '2" W.G. (Mock)', pressureClassId: 'pressureClassId' }] };
       const getStandardSpy = spyOn(service, 'getMockStandard').and.returnValue(testStandard);
@@ -595,7 +594,7 @@ describe('ShopDCSService', () => {
 
   describe('getMockStandards', () => {
     it('should get standards', () => {
-      const service: ShopDCSService = TestBed.inject(ShopDCSService);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
       const standards = service.getMockStandards();
       expect(standards[0].standardId).toBe("Aluminum SMACNA Low Pressure");
       expect(standards[0].name).toBe("Aluminum SMACNA Low Pressure (Mock)");
@@ -605,7 +604,7 @@ describe('ShopDCSService', () => {
 
   describe('getMockStandard', () => {
     it('should get a single standard', () => {
-      const service: ShopDCSService = TestBed.inject(ShopDCSService);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
       const standard = service.getMockStandard('Aluminum SMACNA Low Pressure');
       expect(standard.standardId).toBe('Aluminum SMACNA Low Pressure');
       expect(standard.name).toBe('Aluminum SMACNA Low Pressure (Mock)');
@@ -614,7 +613,7 @@ describe('ShopDCSService', () => {
 
   describe('getMockDimensions', () => {
     it('should get dimensions', () => {
-      const service: ShopDCSService = TestBed.inject(ShopDCSService);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
       spyOn(service, 'getUuid').and.returnValue('dimensionId');
       service.dimensions = service.createMockDimensions();
       const dimensions = service.getMockDimensions('9d1b2222-79f3-42a9-ae2f-7b5ce0654705');
@@ -627,7 +626,7 @@ describe('ShopDCSService', () => {
 
   describe('getMockPressureClass', () => {
     it('should get a single pressure class', () => {
-      const service: ShopDCSService = TestBed.inject(ShopDCSService);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
       const pressureClass = service.getMockPressureClass('9d1b2222-79f3-42a9-ae2f-7b5ce0654705');
       expect(pressureClass.standardId).toBe('Aluminum SMACNA Low Pressure');
       expect(pressureClass.name).toBe('.5" W.G. (Mock)');
