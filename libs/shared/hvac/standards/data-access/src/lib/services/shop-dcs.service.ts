@@ -27,7 +27,6 @@ export class ShopDcsService {
   ) {
     this.debugLogger('constructor');
     this.standards = mockData.standards as Standard[];
-    this.materials = mockData.materials as Material[];
     this.gauges = mockData.gauges as Gauge[];
     this.pressureClasses = mockData.pressureClasses as PressureClass[];
     this.dimensions = this.createMockDimensions() as Dimension[];
@@ -110,7 +109,7 @@ export class ShopDcsService {
     this.debugLogger('editMaterial start', arguments);
     //return this.httpClient.put<Material>(`${this.config.hvacShopDataURI}/materials/${materialId}`, request);
 
-    const material = this.materials.find(material => material.materialId === materialId);
+    const material = this.materials.find(material => material.id === materialId);
     material.name = request.name;
 
     return of(cloneDeep(material)).pipe(
@@ -140,16 +139,43 @@ export class ShopDcsService {
   }
 
   getAllMaterials(shopId: string): Observable<Material[]> {
-    this.debugLogger('getAllMaterials start', arguments);
-    //return this.httpClient.get<Material[]>(`${this.config.hvacShopDataURI}/materials/${shopId}`);
+    let pageNumber = 1;
+    let materialResponses = undefined;
+    return this.getMaterials(shopId,pageNumber).pipe(
+      mergeMap((response) => {
+        if (!response || response.totalItems == 0) {
+          materialResponses = [];
+          return of([]);
+        }
 
-    const mockMaterials = this.getMockMaterials();
+        materialResponses = response;
+        if (response.totalPages === 1) {
+          return of([]);
+        }
 
-    return of(mockMaterials).pipe(
-      delay(1500),
-      concatMap(materials => {
-        this.debugLogger('Materials loaded:', mockMaterials);
-        return of(materials);
+        const requests = [];
+        for (let page = 2; page <= response.totalPages; page++) {
+          requests.push(this.getMaterials(shopId, page));
+        }
+
+        return forkJoin(requests)
+      }),
+      map((responses) => {
+        let items: Set<Material> = new Set();
+        if (materialResponses && materialResponses.itemCount > 0) {
+          materialResponses.items.forEach((item) => {
+            items.add(item)
+          })
+        }
+
+        responses.forEach((response: PageResponse<Material>) => {
+          if (response.items && response.itemCount > 0) {
+            response.items.forEach((item) => {
+              items.add(item)
+            })
+          }
+        })
+        return Array.from(items);
       })
     );
   }
@@ -410,6 +436,9 @@ export class ShopDcsService {
     );
   }
 
+  private getMaterials(shopId:string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<Material>> {
+    return this.httpClient.get<PageResponse<Material>>(this.config.shopDcsURI + `/materials?shopId=${shopId}&pageable.pageNumber=${pageNumber}&pageable.pageSize=${pageSize}`);
+  }
 
   private getShops(pageNumber: number, pageSize: number = 100): Observable<PageResponse<Shop>> {
     return this.httpClient.get<PageResponse<Shop>>(this.config.shopDcsURI + `/shops?pageable.pageNumber=${pageNumber}&pageable.pageSize=${pageSize}`);

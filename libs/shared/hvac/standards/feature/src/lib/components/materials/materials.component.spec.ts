@@ -93,7 +93,7 @@ describe('MaterialsComponent', () => {
     });
 
     it('should set dataSource to data from hvacStandardsFacade.materials$', () => {
-      const testValue = [{ materialId: 'testId', name: 'testName' }] as Material[];
+      const testValue = [{ id: 'testId', name: 'testName' }] as Material[];
       hvacFacade.selectedMaterialId$ = of(null);
       hvacFacade.materials$ = of(testValue);
 
@@ -107,10 +107,10 @@ describe('MaterialsComponent', () => {
       const selectItemSpy = spyOn(component.mepTree.treeView.instance, 'selectItem');
       const testId = 'testId';
       const testName = 'testName';
-      const testValue = [{ materialId: testId, name: testName }, { materialId: 'testId2', name: 'testName2' }] as Material[];
+      const testValue = [{ id: testId, name: testName }, { id: 'testId2', name: 'testName2' }] as Material[];
       hvacFacade.selectedMaterialId$ = of(testId);
       hvacFacade.materials$ = of(testValue);
-      component.selectedMaterialItem = { materialId: testId, name: 'oldName' };;
+      component.selectedMaterialItem = { id: testId, name: 'oldName' };;
 
       component.ngOnInit();
       tick();
@@ -245,19 +245,19 @@ describe('MaterialsComponent', () => {
     describe('getMaterialsForUniqueNameCheck', () => {
       it('should return the materials from the facade and filter out the selected material', () => {
         const materials = [
-          { materialId: 'Material 1', name: 'Material 1' },
-          { materialId: 'Material 2', name: 'Material 2' },
-          { materialId: 'Material 3', name: 'Material 3' },
+          { id: 'Material 1', name: 'Material 1' },
+          { id: 'Material 2', name: 'Material 2' },
+          { id: 'Material 3', name: 'Material 3' },
         ] as Material[];
-        component.selectedMaterialItem = { materialId: 'Material 2' };
+        component.selectedMaterialItem = { id: 'Material 2' };
 
         hvacFacade.materials$ = of(materials);
 
         component.getMaterialsForUniqueNameCheck().subscribe((filteredMaterials) => {
           expect(filteredMaterials.length).toEqual(2);
-          expect(filteredMaterials.find((m) => m.materialId == 'Material 1')).toBeTruthy();
-          expect(filteredMaterials.find((m) => m.materialId == 'Material 2')).toBeFalsy();
-          expect(filteredMaterials.find((m) => m.materialId == 'Material 3')).toBeTruthy();
+          expect(filteredMaterials.find((m) => m.id == 'Material 1')).toBeTruthy();
+          expect(filteredMaterials.find((m) => m.id == 'Material 2')).toBeFalsy();
+          expect(filteredMaterials.find((m) => m.id == 'Material 3')).toBeTruthy();
         });
       });
     });

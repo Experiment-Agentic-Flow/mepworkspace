@@ -250,8 +250,8 @@ describe('HvacStandardsFacade', () => {
   it('should return the materials', () => {
     const mockStore = TestBed.inject(Store);
     const materials: Material[] = [
-      { materialId: 'materialId1', name: 'Material 1' },
-      { materialId: 'materialId2', name: 'Material 2' },
+      { id: 'materialId1', name: 'Material 1' },
+      { id: 'materialId2', name: 'Material 2' },
     ];
 
     spyOn(mockStore, 'select').and.callFake((selector) => {
