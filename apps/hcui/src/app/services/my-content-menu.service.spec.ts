@@ -13,10 +13,29 @@ import { Menu } from '@hcworkspace/shared/application/navigation/model';
 describe('MyContentMenuService', () => {
   beforeEach(() => {
     const menuDefinitionStub = MockService(MenuDefinition, {
+      assemblies: () => {
+        return {
+          id: 'menuAssemblies',
+        } as Menu;
+      },
+      favorites: () => {
+        return {
+          id: 'menuFavorites',
+        } as Menu;
+      },
+      itemLibrary: () => {
+        return {
+          id: 'menuItemLibrary',
+        } as Menu;
+      },
       myContent: () => {
         return {
           id: 'menuMycontent',
-          items: [{ id: 'menuItemLibrary' }, { id: 'menuFavorites' }, { id: 'menuAssemblies' }],
+          items: [
+            { id: menuDefinitionStub.itemLibrary().id },
+            { id: menuDefinitionStub.favorites().id },
+            { id: menuDefinitionStub.assemblies().id },
+          ],
         } as Menu;
       },
     });
