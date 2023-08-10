@@ -70,48 +70,6 @@ describe('Service: MenuDefinition', () => {
     expect(data.id).toEqual('menuDrawings');
   });
 
-  it(`should provide the systems menu item`, () => {
-    const transloco = TestBed.inject(TranslocoService);
-    transloco.translate = <T>() => {
-      return <any>'caption';
-    };
-
-    const definitions = TestBed.inject(MenuDefinition);
-    const data = definitions.systems();
-    expect(data.link).toEqual('/systems');
-    expect(data.icon).toEqual('icon-systems.svg');
-    expect(data.items.length).toEqual(0);
-    expect(data.id).toEqual('menuSystems');
-  });
-
-  it(`should provide the takeoff menu item`, () => {
-    const transloco = TestBed.inject(TranslocoService);
-    transloco.translate = <T>() => {
-      return <any>'caption';
-    };
-
-    const definitions = TestBed.inject(MenuDefinition);
-    const data = definitions.takeoff();
-    expect(data.link).toEqual('/takeoff');
-    expect(data.icon).toEqual('icon-takeoff.svg');
-    expect(data.items.length).toEqual(0);
-    expect(data.id).toEqual('menuTakeoff');
-  });
-
-  it(`should provide the ticksheet menu item`, () => {
-    const transloco = TestBed.inject(TranslocoService);
-    transloco.translate = <T>() => {
-      return <any>'caption';
-    };
-
-    const definitions = TestBed.inject(MenuDefinition);
-    const data = definitions.ticksheet();
-    expect(data.link).toEqual('/ticksheet');
-    expect(data.icon).toEqual('icon-takeoff.svg');
-    expect(data.items.length).toEqual(0);
-    expect(data.id).toEqual('menuTicksheet');
-  });
-
   it(`should provide the graphicalTakeoff menu item`, () => {
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = <T>() => {

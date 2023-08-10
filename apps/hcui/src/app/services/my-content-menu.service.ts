@@ -37,10 +37,11 @@ export class MyContentMenuService {
       })
     );
   }
+
   private configureCraftableMenu(accessCraftTableEnabled: boolean): Menu {
     const myContentMenu = this.menuDefinition.myContent();
     if (!accessCraftTableEnabled) {
-      myContentMenu.items = myContentMenu.items.filter((menu) => menu.id !== 'menuAssemblies');
+      myContentMenu.items = myContentMenu.items.filter((menu) => menu.id !== this.menuDefinition.assemblies().id);
     }
     return myContentMenu;
   }

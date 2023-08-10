@@ -40,36 +40,6 @@ export class MenuDefinition {
     };
   }
 
-  systems(): Menu {
-    return {
-      id: 'menuSystems',
-      text: this.translocoService.translate('leftNavigation.systems'),
-      link: '/systems',
-      icon: 'icon-systems.svg',
-      items: [],
-    };
-  }
-
-  takeoff(): Menu {
-    return {
-      id: 'menuTakeoff',
-      text: this.translocoService.translate('leftNavigation.takeoff'),
-      link: '/takeoff',
-      icon: 'icon-takeoff.svg',
-      items: [],
-    };
-  }
-
-  ticksheet(): Menu {
-    return {
-      id: 'menuTicksheet',
-      text: this.translocoService.translate('leftNavigation.takeoff'),
-      link: '/ticksheet',
-      icon: 'icon-takeoff.svg',
-      items: [],
-    };
-  }
-
   graphicalTakeoff(): Menu {
     return {
       id: 'menuGraphicalTakeoff',
