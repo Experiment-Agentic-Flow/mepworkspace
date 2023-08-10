@@ -34,10 +34,11 @@ export class DistributorPricingService {
     );
   }
 
-  publishDistributors(pricingRequestId: string, distributors: Distributor[]): Observable<boolean> {
+  publishDistributors(pricingRequestId: string, distributors: Distributor[], acceptAlternates = false): Observable<boolean> {
     const body = {
       pricingRequestId,
       distributors,
+      acceptAlternates
     };
     return this.httpClient.post<boolean>(`${this.env.distributorPricingURI}/publishDistributors`, body);
   }

@@ -29,6 +29,14 @@ export class DistributorPricingFacade {
     );
   }
 
+  publishDistributorsAndAcceptAlternates(distributors: Distributor[]) {
+    this.store.dispatch(
+      DistributorPricingActions.publishDistributorsAndAcceptAlternates({
+        payload: distributors,
+      })
+    );
+  }
+
   publishPricingItems(applicationId: string, aggregateId: string, pricingItems: PricingItem[]) {
     this.store.dispatch(
       DistributorPricingActions.publishPricingItems({

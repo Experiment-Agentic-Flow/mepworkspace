@@ -55,6 +55,23 @@ export class DistributorPricingEffects {
     )
   );
 
+  publishDistributorsAndAcceptAlternates$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributorPricingActions.publishDistributorsAndAcceptAlternates),
+      withLatestFrom(this.distributorPriceFacade.pricingRequestId$),
+      switchMap(([action, pricingRequestId]) =>
+        this.distributorPricingService.publishDistributors(pricingRequestId, action.payload, true).pipe(
+          map(() => {
+            return DistributorPricingActions.publishDistributorsSuccess();
+          }),
+          catchError(() => {
+            return of(DistributorPricingActions.publishDistributorsFailure());
+          })
+        )
+      )
+    )
+  );
+
   applyPricingSelections$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DistributorPricingActions.applyPricingSelections),

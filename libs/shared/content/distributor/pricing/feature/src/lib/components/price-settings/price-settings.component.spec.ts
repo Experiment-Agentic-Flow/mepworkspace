@@ -19,45 +19,45 @@ describe('PriceSettingsComponent', () => {
   let component: PriceSettingsComponent;
   let fixture: ComponentFixture<PriceSettingsComponent>;
 
-  beforeEach(
-    waitForAsync(() => {
-      const distributorPricingFacadeStub = MockService(DistributorPricingFacade, {
-        isPublishDistributorsSuccess$: EMPTY,
-        isPublishDistributorsFailure$: EMPTY,
-        publishDistributors: () => {},
-      });
+  beforeEach(waitForAsync(() => {
+    const distributorPricingFacadeStub = MockService(DistributorPricingFacade, {
+      isPublishDistributorsSuccess$: EMPTY,
+      isPublishDistributorsFailure$: EMPTY,
+      publishDistributors: () => {},
+      publishDistributorsAndAcceptAlternates: () => {},
+    });
 
-      const stateServiceStub = MockService(StateService, {
-        startingBreadcrumb$: of([]),
-        priceResultsRoute: 'pricing-results',
-      });
+    const stateServiceStub = MockService(StateService, {
+      startingBreadcrumb$: of([]),
+      priceResultsRoute: 'pricing-results',
+      featureDevAlternates$: EMPTY,
+    });
 
-      const routes: Routes = [
-        {
-          path: '',
-          component: PriceSettingsComponent,
-          children: [
-            { path: '', component: StubComponent },
-            { path: 'pricing-results', component: StubComponent },
-          ],
-        },
-      ];
-
-      TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule, RouterTestingModule.withRoutes(routes), MockModule(DxTooltipModule)],
-        declarations: [
-          PriceSettingsComponent,
-          MockComponent(DistributorsSelectComponent),
-          MockDirective(SpinnerDirective),
+    const routes: Routes = [
+      {
+        path: '',
+        component: PriceSettingsComponent,
+        children: [
+          { path: '', component: StubComponent },
+          { path: 'pricing-results', component: StubComponent },
         ],
-        providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: DistributorPricingFacade, useFactory: () => distributorPricingFacadeStub },
-          { provide: StateService, useFactory: () => stateServiceStub },
-        ],
-      }).compileComponents();
-    })
-  );
+      },
+    ];
+
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, RouterTestingModule.withRoutes(routes), MockModule(DxTooltipModule)],
+      declarations: [
+        PriceSettingsComponent,
+        MockComponent(DistributorsSelectComponent),
+        MockDirective(SpinnerDirective),
+      ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: DistributorPricingFacade, useFactory: () => distributorPricingFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
+      ],
+    }).compileComponents();
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(PriceSettingsComponent);
@@ -139,6 +139,22 @@ describe('PriceSettingsComponent', () => {
     it('should publish distributor when get prices button clicked', () => {
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
       const selectDistributorsSpy = spyOn(distributorPricingFacade, 'publishDistributors');
+      component.selectedDistributors = <any>[{ distributorId: 'id', name: 'example' }];
+      fixture.detectChanges();
+
+      const btnGetPrices = fixture.debugElement.query(By.css('#btnGetPrices')).nativeElement as HTMLButtonElement;
+      btnGetPrices.click();
+
+      expect(selectDistributorsSpy).toHaveBeenCalledWith(<any>[{ distributorId: 'id', name: 'example' }]);
+    });
+
+    it('should publish distributor and accept alternates when get prices button clicked', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.featureDevAlternates$ = of(true);
+      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+      const selectDistributorsSpy = spyOn(distributorPricingFacade, 'publishDistributorsAndAcceptAlternates');
+      const fixture = TestBed.createComponent(PriceSettingsComponent);
+      component = fixture.componentInstance;
       component.selectedDistributors = <any>[{ distributorId: 'id', name: 'example' }];
       fixture.detectChanges();
 
