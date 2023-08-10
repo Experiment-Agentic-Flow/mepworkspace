@@ -5,5 +5,5 @@ export const getHvacTakeoffState = createFeatureSelector<HvacTakeoffState>(HVAC_
 
 export const getContentCatalog = createSelector(
   getHvacTakeoffState,
-  (state: HvacTakeoffState) => state.contentItem.catalog
+  (state: HvacTakeoffState) => state.catalog
 );
