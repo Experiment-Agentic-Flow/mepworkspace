@@ -29,6 +29,7 @@ export interface ViewCable {
   earthFaultDisconnectionTime?: EarthFaultDisconnectionTime;
   inGroundProperties?: InGroundProperties;
   size?: CableSize;
+  thermalInsulation?: CableThermalInsulation;
 }
 
 export interface CableOptions {
@@ -38,6 +39,7 @@ export interface CableOptions {
   installationMethod?: InstallationMethodOptions;
   inGroundProperties?: InGroundPropertiesOptions;
   configuration?: SelectionOptions<CableConfig>;
+  thermalInsulation?: CableThermalInsulationOptions;
 }
 
 export interface CableType {
@@ -224,11 +226,18 @@ export interface InGroundProperties {
 export interface CalculatedValues {
   calculatedCd?: number | undefined;
   calculatedCs?: number | undefined;
+  calculatedCi?: number | undefined;
 }
 
 export interface CableSize {
   id: number;
   isAuto: boolean;
+}
+
+export interface CableThermalInsulation {
+  distance: number;
+  shouldOverrideCi: boolean;
+  overrideCi: number;
 }
 
 export interface CableTypeOptions {
@@ -289,6 +298,13 @@ export interface InGroundPropertiesOptions {
   shouldShowDropDown: boolean;
 }
 
+export interface CableThermalInsulationOptions {
+  distance: NumberOptions;
+  shouldOverrideCi: BooleanOptions;
+  overrideCi: NumberOptions;
+  calculatedCi: number; 
+}
+
 // Class used for the [FromBody] request of the GetCalculatedCd service.
 export interface CdCalculationRequest extends DeratingFactorsCalcRequest {
   // The depth of lay.
@@ -314,4 +330,10 @@ export interface DeratingFactorsCalcRequest {
   cableSizeId: number;
   // True if the cable size is automatic.
   isCableSizeAuto: boolean;
+}
+
+// Class used for the [FromBody] request of the GetCalculatedCi service.
+export interface CiCalculationRequest {
+  // The distance of the cable run.
+  distance: number;
 }
