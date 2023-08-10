@@ -410,7 +410,7 @@ describe('TakeoffReplaceItemComponent', () => {
       fixture.detectChanges();
 
       fixture.componentInstance.onContentSearchReady(searchOptions);
-      selectedItemSubject.next({ data: undefined });
+      selectedItemSubject.next({ data: null });
       fixture.detectChanges();
 
       const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;
