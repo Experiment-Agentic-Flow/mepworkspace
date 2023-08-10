@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import * as hvacStandardsActions from './hvac-standards.actions';
-import { ShopDCSService } from '../services/shop-dcs.service';
+import { ShopDcsService } from '../services/shop-dcs.service';
 import { map, switchMap, catchError, filter } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { Router } from '@angular/router';
@@ -16,7 +16,7 @@ export class HvacStandardsEffects {
     protected actions$: Actions<ProjectsActions.ProjectsActionsUnion>,
     protected translocoService: TranslocoService,
     protected router: Router,
-    protected shopDCSService: ShopDCSService,
+    protected shopDCSService: ShopDcsService,
     protected toastService: MepToastService
   ) { }
 
