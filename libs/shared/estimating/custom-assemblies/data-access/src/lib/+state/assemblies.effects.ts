@@ -235,12 +235,11 @@ export class AssembliesEffects {
   searchForTopazItems$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.searchForTopazItems),
-      //can be change with switchMap when search for all topazIds in assembly
-      concatMap((action) => {
+      switchMap((action) => {
         return this.stateService.getItemsDetails(action.topazIds).pipe(
           map((items) => {
             const topazItems: TopazItem[] = items.map((item) => mapDiscoveryItemResponseToTopazItem(item));
-            return AssembliesActions.addTopazItem({ topazItems: topazItems });
+            return AssembliesActions.addTopazItem({ topazItems });
           }),
           catchError((error) => {
             this.toastService.error(error.message);
@@ -408,6 +407,15 @@ export class AssembliesEffects {
         )
       )
     )
+  );
+
+  clearInMemoryDatabaseSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AssembliesActions.clearInMemoryDatabaseSuccess),
+        map(() => this.assetManagerService.clearAllItems())
+      ),
+    { dispatch: false }
   );
 
   getRootFolders$ = createEffect(() =>
