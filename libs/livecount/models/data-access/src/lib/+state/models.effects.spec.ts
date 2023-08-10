@@ -264,7 +264,7 @@ describe(ModelsEffects.name, () => {
   });
 
   describe('updateModel$', () => {
-    it('should dispatch addModelSuccess', () => {
+    it('should dispatch updateModelSuccess', () => {
       const serviceStub = TestBed.inject(ModelsService);
       const psetResponse: TC.PSetResponse = <any>{
         link: 'modelId',
@@ -282,7 +282,7 @@ describe(ModelsEffects.name, () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should emit an error action when there has been error adding model', () => {
+    it('should emit an error action when there has been error updating model', () => {
       actions = hot('a', { a: ModelsActions.updateModel({ model }) });
 
       const serviceStub = TestBed.inject(ModelsService);
@@ -292,26 +292,6 @@ describe(ModelsEffects.name, () => {
 
       subject.updateModel$.subscribe((result) => expect(result.type).toEqual(ModelsActions.updateModelError.type));
     });
-    it('should dispatch createLibrary when updateModel returns error status 404', () => {
-      const serviceStub = TestBed.inject(ModelsService);
-      const serviceSpy = spyOn(serviceStub, 'addOrUpdateModel').and.returnValue(throwError({ status: 404 }));
-
-      actions = hot('-a-|', { a: ModelsActions.updateModel({ model }) });
-      const expected = hot('-a-|', {
-        a: ModelsActions.createLibrary({ psetParams }),
-      });
-      expect(effects.updateModel$).toBeObservable(expected);
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
   });
 
-  describe('updateModelSuccess$', () => {
-    it('should dispatch loadModels$', () => {
-      actions = hot('-a-|', { a: ModelsActions.updateModelSuccess({ model }) });
-      const expected = hot('-a-|', {
-        a: ModelsActions.loadModels({ psetParams }),
-      });
-      expect(effects.updateModelSuccess$).toBeObservable(expected);
-    });
-  });
 });

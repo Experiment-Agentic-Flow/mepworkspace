@@ -142,31 +142,9 @@ export class ModelsEffects {
             return ModelsActions.updateModelSuccess({ model: _action.model });
           }),
           catchError((error) => {
-            if (error.status === 404) {
-              let psetParams: PsetParams = {
-                estimateId: _action.model.estimateId,
-                projectId: _action.model.projectId,
-                customerId: _action.model.customerId,
-              };
-              return of(ModelsActions.createLibrary({ psetParams }));
-            }
             return of(ModelsActions.updateModelError(error));
           })
         );
-      })
-    )
-  );
-
-  updateModelSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ModelsActions.updateModelSuccess),
-      switchMap((_action) => {
-        let psetParams: PsetParams = {
-          estimateId: _action.model.estimateId,
-          projectId: _action.model.projectId,
-          customerId: _action.model.customerId,
-        };
-        return of(ModelsActions.loadModels({ psetParams }));
       })
     )
   );
