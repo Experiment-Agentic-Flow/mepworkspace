@@ -71,7 +71,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
     this.estimateTakeoffFacade.selectedLineItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedLineItem) => {
       this.selectedReplacementItem = selectedLineItem;
       let canReplaceItem = false;
-      if (selectedLineItem !== null) {
+      if (selectedLineItem != null) {
         this.showMepBusyForSelection.next(false);
         // if the item has the size selected or no size available the replace item button should be enabled
         canReplaceItem = Boolean(
