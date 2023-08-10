@@ -12,7 +12,7 @@ export class EstimateService {
   private readonly apiUri: string;
 
   constructor(protected client: HttpClient, @Inject(EstimatesConfig) public env: EstimatesConfig) {
-    this.apiUri = env.estimateURI;
+    this.apiUri = env.estimateDataURI;
   }
 
   get(): Observable<MEPEstimateDto[]> {
@@ -31,9 +31,8 @@ export class EstimateService {
     return this.client.delete<boolean>(`${this.apiUri}/${id}`, { headers: this.getHeaders });
   }
 
-  // EstimateProcessor uses add for update!
   update(value: MEPEstimateDto): Observable<MEPEstimateDto> {
-    return this.client.post<MEPEstimateDto>(this.apiUri, value, { headers: this.getHeaders });
+    return this.client.put<MEPEstimateDto>(this.apiUri, value, { headers: this.getHeaders });
   }
 
   private get getHeaders(): HttpHeaders {
