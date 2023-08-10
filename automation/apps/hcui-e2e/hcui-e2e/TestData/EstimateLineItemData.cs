@@ -1,6 +1,6 @@
-namespace hcui_e2e.TestData.CustomItems
+namespace hcui_e2e.TestData
 {
-  public class CustomItemsData
+  public class EstimateLineItemData
   {
     public string itemDescription { get; set; }
     public string catalogueNumber { get; set; }
