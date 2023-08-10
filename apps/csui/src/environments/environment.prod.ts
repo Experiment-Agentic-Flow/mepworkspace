@@ -16,7 +16,7 @@ export const environment: IEnvironment = {
   profilesURI: 'https://cloud.api.trimble.com/access-management/1.0/profiles',
   consumerKey: '4fcfde90-3d97-4ed6-8025-de3449236c45',
   extendedProjectsURI: 'https://cloud.api.trimble.com/estimation-mep/extendedprojects/v1',
-  shopDCSURI: 'https://cloud.api.trimble.com/construction-hvac/shop-dcs/v1',
+  shopDcsURI: 'https://cloud.api.trimble.com/construction-hvac/shop-dcs/v1',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   licenseURI: 'https://services.trimbleplatform.com/licenses/v3',

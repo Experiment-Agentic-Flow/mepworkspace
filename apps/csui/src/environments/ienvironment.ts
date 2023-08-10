@@ -16,7 +16,7 @@ export interface IEnvironment {
   readonly profilesURI: string;
   readonly extendedProjectsURI: string;
   readonly consumerKey: string;
-  readonly shopDCSURI: string;
+  readonly shopDcsURI: string;
   readonly featureFlagURI: string;
   readonly licenseFeatures: Array<Feature>;
   readonly licenseURI: string;
@@ -53,7 +53,7 @@ export class IEnvironmentTest implements IEnvironment {
   profilesURI = null;
   extendedProjectsURI = null;
   consumerKey = null;
-  shopDCSURI = null;
+  shopDcsURI = null;
   featureFlagURI = null;
   licenseFeatures = null;
   licenseURI = null;
