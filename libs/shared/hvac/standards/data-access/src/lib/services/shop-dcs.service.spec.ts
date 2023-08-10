@@ -14,7 +14,7 @@ describe('ShopDCSService', () => {
       providers: [ShopDCSService, { provide: HvacStandardsConfig, useFactory: () => config }],
     });
 
-    config.shopDCSURI = 'https://ShopDCSTest';
+    config.shopDcsURI = 'https://ShopDCSTest';
   });
 
   describe('getAllShops', () => {
@@ -60,13 +60,13 @@ describe('ShopDCSService', () => {
 
       service.getAllShops().subscribe((e) => emissions.push(e));
       const req = httpTestController.expectOne({
-        url: config.shopDCSURI + '/shops?pageable.pageNumber=1&pageable.pageSize=100',
+        url: config.shopDcsURI + '/shops?pageable.pageNumber=1&pageable.pageSize=100',
         method: 'GET',
       });
       req.flush(shopsPageOneItem);
 
       const req2 = httpTestController.expectOne({
-        url: config.shopDCSURI + '/shops?pageable.pageNumber=2&pageable.pageSize=100',
+        url: config.shopDcsURI + '/shops?pageable.pageNumber=2&pageable.pageSize=100',
         method: 'GET',
       });
       req2.flush(shopsPageMultipleItems);
@@ -83,13 +83,13 @@ describe('ShopDCSService', () => {
 
       service.getAllShops().subscribe((e) => emissions.push(e));
       const requestFirstPage = httpTestController.expectOne({
-        url: config.shopDCSURI + '/shops?pageable.pageNumber=1&pageable.pageSize=100',
+        url: config.shopDcsURI + '/shops?pageable.pageNumber=1&pageable.pageSize=100',
         method: 'GET',
       });
       requestFirstPage.flush(shopsPageOneItem);
 
       const requestSecondPage = httpTestController.expectOne({
-        url: config.shopDCSURI + '/shops?pageable.pageNumber=2&pageable.pageSize=100',
+        url: config.shopDcsURI + '/shops?pageable.pageNumber=2&pageable.pageSize=100',
         method: 'GET',
       });
       requestSecondPage.flush([]);
@@ -107,13 +107,13 @@ describe('ShopDCSService', () => {
 
       service.getAllShops().subscribe((e) => emissions.push(e));
       const requestFirstPage = httpTestController.expectOne({
-        url: config.shopDCSURI + '/shops?pageable.pageNumber=1&pageable.pageSize=100',
+        url: config.shopDcsURI + '/shops?pageable.pageNumber=1&pageable.pageSize=100',
         method: 'GET',
       });
       requestFirstPage.flush(shopsPageOneItem);
 
       const requestSecondPage = httpTestController.expectOne({
-        url: config.shopDCSURI + '/shops?pageable.pageNumber=2&pageable.pageSize=100',
+        url: config.shopDcsURI + '/shops?pageable.pageNumber=2&pageable.pageSize=100',
         method: 'GET',
       });
       requestSecondPage.flush(shopsPageOneItem);
@@ -128,7 +128,7 @@ describe('ShopDCSService', () => {
 
       service.getAllShops().subscribe((e) => emissions.push(e));
       const requestOnePage = httpTestController.expectOne({
-        url: config.shopDCSURI + '/shops?pageable.pageNumber=1&pageable.pageSize=100',
+        url: config.shopDcsURI + '/shops?pageable.pageNumber=1&pageable.pageSize=100',
         method: 'GET',
       });
       requestOnePage.flush(shopsPageOnePage);
@@ -144,7 +144,7 @@ describe('ShopDCSService', () => {
 
       service.getAllShops().subscribe((e) => emissions.push(e));
       const requestEmptyPage = httpTestController.expectOne({
-        url: config.shopDCSURI + '/shops?pageable.pageNumber=1&pageable.pageSize=100',
+        url: config.shopDcsURI + '/shops?pageable.pageNumber=1&pageable.pageSize=100',
         method: 'GET',
       });
       requestEmptyPage.flush(emptyPage);
@@ -161,13 +161,13 @@ describe('ShopDCSService', () => {
       //first request
       service.getAllShops().subscribe((e) => emissions.push(e));
       const firstRequestFirstPage = httpTestController.expectOne({
-        url: config.shopDCSURI + '/shops?pageable.pageNumber=1&pageable.pageSize=100',
+        url: config.shopDcsURI + '/shops?pageable.pageNumber=1&pageable.pageSize=100',
         method: 'GET'
       });
       firstRequestFirstPage.flush(shopsPageOneItem);
 
       const firstRequestSecondPage = httpTestController.expectOne({
-        url: config.shopDCSURI + '/shops?pageable.pageNumber=2&pageable.pageSize=100',
+        url: config.shopDcsURI + '/shops?pageable.pageNumber=2&pageable.pageSize=100',
         method: 'GET'
       });
       firstRequestSecondPage.flush(shopsPageMultipleItems);
@@ -175,13 +175,13 @@ describe('ShopDCSService', () => {
       //second request
       service.getAllShops().subscribe((e) => emissions.push(e));
       const secondRequestFirstPage = httpTestController.expectOne({
-        url: config.shopDCSURI + '/shops?pageable.pageNumber=1&pageable.pageSize=100',
+        url: config.shopDcsURI + '/shops?pageable.pageNumber=1&pageable.pageSize=100',
         method: 'GET'
       });
       secondRequestFirstPage.flush(shopsPageOneItem);
 
       const secondRequestSecondPage = httpTestController.expectOne({
-        url: config.shopDCSURI + '/shops?pageable.pageNumber=2&pageable.pageSize=100',
+        url: config.shopDcsURI + '/shops?pageable.pageNumber=2&pageable.pageSize=100',
         method: 'GET'
       });
       secondRequestSecondPage.flush(shopsPageMultipleItems);
@@ -213,7 +213,7 @@ describe('ShopDCSService', () => {
 
       service.createShop(shopCreateRequest).subscribe((e) => emissions.push(e));
       const req = httpTestController.expectOne({
-        url: config.shopDCSURI + '/shops',
+        url: config.shopDcsURI + '/shops',
         method: 'POST',
       });
       req.flush(shopCreateRequest);
