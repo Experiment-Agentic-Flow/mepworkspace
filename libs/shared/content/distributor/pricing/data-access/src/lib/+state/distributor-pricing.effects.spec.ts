@@ -157,6 +157,60 @@ describe('DistributorPricingEffects', () => {
     });
   });
 
+  describe('publishDistributorsAndAcceptAlternates$', () => {
+    it('should emit a success action on publish distributors success', () => {
+      const dummyDistributors: Distributor[] = <any>[
+        {
+          distributorId: '1',
+          distributorName: 'Distributor one',
+        },
+      ];
+      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+      distributorPricingFacade.pricingRequestId$ = new BehaviorSubject('1').asObservable();
+      const distributorPricingService = TestBed.inject(DistributorPricingService);
+      spyOn(distributorPricingService, 'publishDistributors')
+        .withArgs('1', dummyDistributors, true)
+        .and.returnValue(of(true));
+      const effects = TestBed.inject(DistributorPricingEffects);
+      const emits = [];
+      effects.publishDistributorsAndAcceptAlternates$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        DistributorPricingActions.publishDistributorsAndAcceptAlternates({
+          payload: dummyDistributors,
+        })
+      );
+
+      expect(emits[0]).toEqual(DistributorPricingActions.publishDistributorsSuccess());
+    });
+
+    it('should emit a failue action error occured on publish distributors', () => {
+      const dummyDistributors: Distributor[] = <any>[
+        {
+          distributorId: '1',
+          distributorName: 'Distributor one',
+        },
+      ];
+      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+      distributorPricingFacade.pricingRequestId$ = new BehaviorSubject('1').asObservable();
+      const distributorPricingService = TestBed.inject(DistributorPricingService);
+      spyOn(distributorPricingService, 'publishDistributors')
+        .withArgs('1', dummyDistributors, true)
+        .and.returnValue(throwError('Error'));
+      const emits = [];
+      const effects = TestBed.inject(DistributorPricingEffects);
+      effects.publishDistributorsAndAcceptAlternates$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        DistributorPricingActions.publishDistributorsAndAcceptAlternates({
+          payload: dummyDistributors,
+        })
+      );
+
+      expect(emits[0]).toEqual(DistributorPricingActions.publishDistributorsFailure());
+    });
+  });
+
   describe('applyPricingSelections$', () => {
     it('should emit a success action on apply pricing selections success', () => {
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);

@@ -47,6 +47,26 @@ describe('DistributorPricingFacade', () => {
     });
   });
 
+  describe('publishDistributorsAndAcceptAlternates', () => {
+    it('should dispatch an action while publishing distributors', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DistributorPricingFacade);
+      const dummyDistributors = <Distributor[]>[
+        {
+          distributorId: '1',
+        },
+      ];
+      subject.publishDistributorsAndAcceptAlternates(dummyDistributors);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        DistributorPricingActions.publishDistributorsAndAcceptAlternates({
+          payload: dummyDistributors,
+        })
+      );
+    });
+  });
+
   describe('publishPricingItems', () => {
     it('should dispatch an action to publish item for distributor pricing', () => {
       const pricingItems = <PricingItem[]>[

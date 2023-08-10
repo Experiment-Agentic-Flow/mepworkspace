@@ -19,6 +19,7 @@ export class PriceSettingsComponent implements OnInit, OnDestroy {
   selectedDistributors: Distributor[] = [];
   private unsubscribe = new Subject();
   private rootRoutes: Breadcrumb[] = [];
+  private featureDevAlternates = false;
 
   constructor(
     private router: Router,
@@ -28,7 +29,11 @@ export class PriceSettingsComponent implements OnInit, OnDestroy {
     stateService.startingBreadcrumb$.pipe(take(1)).subscribe((routes) => (this.rootRoutes = routes));
   }
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.stateService.featureDevAlternates$
+      .pipe(take(1))
+      .subscribe((featureDevAlternates) => (this.featureDevAlternates = featureDevAlternates));
+  }
 
   onDistributorsSelectionChanged = (event) => {
     this.selectedDistributors = event;
@@ -36,7 +41,12 @@ export class PriceSettingsComponent implements OnInit, OnDestroy {
 
   onGetPrices() {
     this.isBusy = true;
-    this.distributorPricingFacade.publishDistributors(this.selectedDistributors);
+
+    if (this.featureDevAlternates) {
+      this.distributorPricingFacade.publishDistributorsAndAcceptAlternates(this.selectedDistributors);
+    } else {
+      this.distributorPricingFacade.publishDistributors(this.selectedDistributors);
+    }
 
     this.distributorPricingFacade.isPublishDistributorsSuccess$
       .pipe(take(1), takeUntil(this.unsubscribe))
