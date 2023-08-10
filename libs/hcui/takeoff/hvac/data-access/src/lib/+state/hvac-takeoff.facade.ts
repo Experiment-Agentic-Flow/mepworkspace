@@ -8,8 +8,8 @@ import { ContentItem } from '@hcworkspace/data-models/estimate-models';
 export class HvacTakeoffFacade {
   constructor(private store: Store<any>) {}
 
-  takeoffContentSelected(contentItem: ContentItem) {
-    this.store.dispatch(HvacTakeoffAction.contentSelected({ contentItem }));
+  takeoffContentSelected(catalog: string, itemId: string) {
+    this.store.dispatch(HvacTakeoffAction.contentSelected({ catalog, itemId }));
   }
 
   takeoffCommitted() {

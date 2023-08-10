@@ -5,11 +5,11 @@ import { ContentItem } from '@hcworkspace/data-models/estimate-models';
 export const HVAC_TAKEOFF_FEATURE_KEY = 'hvacTakeoff';
 
 export interface HvacTakeoffState {
-    contentItem: ContentItem | undefined;
+    catalog: string | undefined;
 }
 
 export const initialState: HvacTakeoffState = {
-    contentItem: undefined
+    catalog: undefined
 };
 
 export interface HvacTakeoffPartialState {
@@ -20,6 +20,6 @@ export const hvacTakeoffReducer = createReducer(
   initialState,
   on(HvacTakeoffAction.contentSelected, (state, action) => ({
     ...state,
-    contentItem: action.contentItem
+    catalog: action.catalog
   }))
 );

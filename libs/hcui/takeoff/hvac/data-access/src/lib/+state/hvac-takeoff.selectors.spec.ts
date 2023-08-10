@@ -28,7 +28,8 @@ describe('Hvac Takeoff Selectors', () => {
 
   describe('getContentCatalog', () => {
     it('should return the current content catalog', () => {
-      featureState.contentItem = {catalog: 'catalog'} as any;
+      featureState = {catalog: 'catalog'};
+      storeState = { [HVAC_TAKEOFF_FEATURE_KEY]: featureState };
       const result = getContentCatalog(storeState);
 
       expect(result).toEqual('catalog');

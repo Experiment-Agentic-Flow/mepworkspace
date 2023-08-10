@@ -1,12 +1,14 @@
 import { ContentItem } from "@hcworkspace/data-models/estimate-models";
-//import { EstimateLineItem } from "@hcworkspace/takeoff/estimate/model";
 import { createAction, props } from "@ngrx/store";
 
 export const contentSelected = createAction(
   '[HVAC Takeoff] Content Selected', 
-  props<{ contentItem: ContentItem }>()
+  props<{ catalog: string, itemId: string }>()
 );
 
 export const takeoffCommitted = createAction(
   '[HVAC Takeoff] Committed'
 );
+
+export const contentDetailsLoaded = createAction(
+  '[HVAC Takeoff] Content Details Loaded', props<{ content: ContentItem }>());
