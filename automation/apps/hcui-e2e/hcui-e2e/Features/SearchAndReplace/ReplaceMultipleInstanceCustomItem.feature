@@ -1,6 +1,6 @@
-Feature: ReplaceMultipleInstanceCustomItem
+Feature: ReplaceMultipleInstanceCustomItems
 
-To Replace multiple instance of Custom item with another custom item and then verify in the Audit Trail And Custom Items Grid
+To Replace multiple instance of Custom item with a Custom item,Trade Service item and ItemLibrary item and then verify in the Audit Trail
 
 Scenario: Replace Multiple Instance Count based Custom item with another Count based Custom item
   Given the estimator for <regionIndustry> has logged in
@@ -24,23 +24,23 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-Scenario: Replace Multiple Instance Length based Custom item with another Length based Custom item
-  Given the estimator for <regionIndustry> has logged in
-  And the estimator creates two length based custom items
-  And the estimator retakeoff length based custom item as length based custom item
-  When the estimator choose to replace the multiple instance Custom item with another Custom item
-  Then the multiple instance length based Custom item should replace with the length based Custom item in the audit trail
-
-Examples:
-  | regionIndustry |
-  | USElec         |
-
 Scenario: Replace Multiple Instance Length based Custom item with another Count based Custom item
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a length based custom item and count based custom item
   And the estimator retakeoff length based custom item as length based custom item
   When the estimator choose to replace the multiple instance Custom item with another Custom item
   Then the multiple instance length based Custom item should replace with the count based Custom item in the audit trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Replace Multiple Instance Length based Custom item with another Length based Custom item
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates two length based custom items
+  And the estimator retakeoff length based custom item as length based custom item
+  When the estimator choose to replace the multiple instance Custom item with another Custom item
+  Then the multiple instance length based Custom item should replace with the length based Custom item in the audit trail
 
 Examples:
   | regionIndustry |
@@ -68,23 +68,23 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-Scenario: Replace Multiple Instance Length based and Count based Custom item with another Length based Custom item
-  Given the estimator for <regionIndustry> has logged in
-  And the estimator creates two length based custom items
-  And the estimator retakeoff length based custom item as count based custom item
-  When the estimator choose to replace the multiple instance Custom item with another Custom item
-  Then the multiple instance length based and count based Custom item should replace with the length based Custom item in the audit trail
-
-Examples:
-  | regionIndustry |
-  | USElec         |
-
 Scenario: Replace Multiple Instance Length based and Count based Custom item with another Count based Custom item
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a length based custom item and count based custom item
   And the estimator retakeoff length based custom item as count based custom item
   When the estimator choose to replace the multiple instance Custom item with another Custom item
   Then the multiple instance length based and count based Custom item should replace with the count based Custom item in the audit trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Replace Multiple Instance Length based and Count based Custom item with another Length based Custom item
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates two length based custom items
+  And the estimator retakeoff length based custom item as count based custom item
+  When the estimator choose to replace the multiple instance Custom item with another Custom item
+  Then the multiple instance length based and count based Custom item should replace with the length based Custom item in the audit trail
 
 Examples:
   | regionIndustry |
@@ -133,3 +133,4 @@ Scenario: Replace Multiple Instance Length based Custom item with Length based T
 Examples:
   | regionIndustry |
   | USElec         |
+
