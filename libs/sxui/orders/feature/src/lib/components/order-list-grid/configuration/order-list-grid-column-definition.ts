@@ -6,6 +6,7 @@ import { Injectable } from '@angular/core';
 import { OrderStatusCellTemplateComponent } from '../templates/order-status-cell-template.components';
 import { OrderProjectNameCellTemplateComponent } from '../templates/order-project-name-cell-template.component';
 import { OrderErpSyncStatusCellTemplateComponent } from '../templates/order-erp-sync-status-cell-template.component';
+import { OrderTotalCostCellTemplateComponent } from '../templates/order-total-cost-cell-template.component';
 
 @Injectable()
 export class OrderListGridColumnDefinition {
@@ -105,7 +106,10 @@ export class OrderListGridColumnDefinition {
       dataField: 'totalCost',
       alignment: 'right',
       name: 'totalOrderAmount',
-      format: 'currency'
+      customCellTemplate: {
+        templateName: 'orderTotalCostCellTemplate',
+        component: OrderTotalCostCellTemplateComponent
+      }
     });
   }
 
