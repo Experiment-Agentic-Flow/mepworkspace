@@ -302,7 +302,6 @@
     "deleteDrawingOverlayError": "Überlagerung wurde nicht gelöscht"
   },
   "settingsMenu": {
-    "picklistManagement": "Artikelverwaltung",
     "termsOfService": "Nutzungsbedingungen",
     "signOut": "Ausloggen",
     "signOutConfirm": "Wollen Sie sich wirklich abmelden?",

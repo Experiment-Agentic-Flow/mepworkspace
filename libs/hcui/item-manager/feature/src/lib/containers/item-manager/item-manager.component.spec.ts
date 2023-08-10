@@ -276,7 +276,6 @@ describe('ItemManagerComponent', () => {
         industry: DiscriminatorIndustry.Electrical,
         selectedIndustries: [DiscriminatorIndustry.Electrical],
       } as CompanySettings);
-      stateService.accessCraftTableEnabled$ = of(true);
 
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
@@ -307,7 +306,6 @@ describe('ItemManagerComponent', () => {
         industry: DiscriminatorIndustry.Electrical,
         selectedIndustries: [DiscriminatorIndustry.Electrical],
       } as CompanySettings);
-      stateService.accessCraftTableEnabled$ = of(true);
 
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;

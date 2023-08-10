@@ -60,7 +60,7 @@ export class AppComponent implements OnInit, OnDestroy {
     ])
       .pipe(
         takeUntil(this.unsubscribe$),
-        filter(([menu, selectedEstimate, isMenuTypeLoaded]) => isMenuTypeLoaded)
+        filter(([,,isMenuTypeLoaded]) => isMenuTypeLoaded)
       )
       .subscribe(([menu, selectedEstimate]) => {
         if (selectedEstimate && menu === menuType.jobs) {

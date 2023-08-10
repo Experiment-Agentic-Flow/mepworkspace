@@ -302,7 +302,6 @@
     "deleteDrawingOverlayError": "La superposition n'a pas été supprimée"
   },
   "settingsMenu": {
-    "picklistManagement": "Gestion de la liste d'articles",
     "termsOfService": "Conditions d'utilisation",
     "signOut": "Se déconnecter",
     "signOutConfirm": "Voulez-vous vraiment vous déconnecter?",
