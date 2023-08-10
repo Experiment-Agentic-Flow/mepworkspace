@@ -1,4 +1,3 @@
-import { HideSystemsService } from '../services/hide-systems.service';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
@@ -37,7 +36,6 @@ export class SummaryFeatureStateService extends StateService {
   drawings$: Observable<Drawing>;
   estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
   estimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
-  hideSystems$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
   isContactsPanelVisible$: Observable<boolean>;
   isContactsSpinnerVisible$: Observable<boolean>;
@@ -72,7 +70,6 @@ export class SummaryFeatureStateService extends StateService {
     customerFacade: CustomerFacade,
     private contactsFacade: ContactsFacade,
     private luckinsFacade: LuckinsFacade,
-    private hideSystemsService: HideSystemsService,
     private drawingFacade: DrawingsFacade,
     contentViewTypeService: ContentViewTypeService,
     private distributorPricingFacade: DistributorPricingFacade,
@@ -97,7 +94,6 @@ export class SummaryFeatureStateService extends StateService {
     this.isSupplierPricingEnabled$ = licenseFacade.featureTruEstCXSupplierPricing$;
     this.isSupplierPricingUKEnabled$ = licenseFacade.featureTruEstCXSupplierPricingUK$;
     this.isProcurementEnabled$ = licenseFacade.featureProcurement$;
-    this.hideSystems$ = this.hideSystemsService.checkHideSystems();
     this.selectedEstimateId$ = hcuiEstimatesFacade.selectedEstimateId$;
     this.selectedEstimate$ = hcuiEstimatesFacade.selectedEstimate$;
     this.estimatePhysicalDrawings$ = hcuiEstimatesFacade.selectedEstimatePhysicalDrawings$;

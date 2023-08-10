@@ -2090,7 +2090,26 @@ describe('MEPGridComponent', () => {
     });
 
     it('should show selected groupings in selection popup if column have allow grouping enabled', () => {
-      component.allGroups = [{ id: 'supplier', name: 'supplier' }];
+      component.gridOptions.columns = [
+        {
+          name: 'itemType',
+          caption: 'itemType',
+          allowGrouping: true,
+          visible: true,
+        },
+        {
+          name: 'supplier',
+          caption: 'supplier',
+          allowGrouping: true,
+          visible: true,
+        },
+        {
+          name: 'itemDescription',
+          caption: 'itemDescription',
+          visible: true,
+        },
+      ];
+
       component.dxGrid = <any>{
         instance: {
           on: jasmine.createSpy('on'),
@@ -2109,14 +2128,26 @@ describe('MEPGridComponent', () => {
               },
             ];
           },
+          option: jasmine.createSpy('option'),
+          repaint: jasmine.createSpy('repaint'),
+          element: jasmine.createSpy('element').and.returnValue({
+            querySelector: jasmine.createSpy('querySelector'),
+          }),
         },
       };
       spyOn(component.gridOptions.grouping, 'onGroupingSelectionChanged');
 
       component.gridOptions.toolbarOptions.showColumnGrouping = true;
+      component.gridOptions.toolbarOptions.visible = true;
+      component.gridOptions.toolbarOptions.items =  [{ template: '123456', location: 'after' }];
+
       component.ngAfterViewInit();
 
-      expect(component.gridOptions.grouping.onGroupingSelectionChanged).toHaveBeenCalledWith(['supplier']);
+      expect(component.gridOptions.grouping.onGroupingSelectionChanged).toHaveBeenCalledWith(['supplier', 'itemType']);
+      expect(component.allGroups).toEqual([
+        { id: 'itemType', name: 'itemType' },
+        { id: 'supplier', name: 'supplier' },
+      ]);
     });
   });
 

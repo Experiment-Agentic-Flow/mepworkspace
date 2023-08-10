@@ -1,12 +1,13 @@
 @import "trimbleThemes/theme.scss";
 
-.snackbar-container {
+:host {
   display: flex;
   justify-content: center;
+}
+
+.snackbar-container {  
   position: absolute;
   bottom: 48px;
-  left: 0;
-  width: 100%;
 
   & .snackbar {
     z-index: 9999;
