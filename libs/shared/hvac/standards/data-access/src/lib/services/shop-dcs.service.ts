@@ -163,6 +163,7 @@ export class ShopDcsService {
           return of([]);
         }
 
+        // if is only one page return that page 
         if (firstRequestPage.totalPages === 1) {
           return of([firstRequestPage]);
         }
@@ -190,7 +191,6 @@ export class ShopDcsService {
             })
           }
         });
-
         return shopsList;
       })
     );
