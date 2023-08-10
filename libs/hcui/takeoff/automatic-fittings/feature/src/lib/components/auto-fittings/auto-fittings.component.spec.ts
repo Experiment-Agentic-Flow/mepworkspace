@@ -7,6 +7,8 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent } from 'ng-mocks';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
+import { AccordionComponent } from '@hcworkspace/hcui/shared/ui';
+import { By } from '@angular/platform-browser';
 
 describe('AutoFittingsComponent', () => {
   let component: AutoFittingsComponent;
@@ -21,7 +23,7 @@ describe('AutoFittingsComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), FormsModule, ReactiveFormsModule],
-      declarations: [AutoFittingsComponent, MockComponent(MEPGridComponent)],
+      declarations: [AutoFittingsComponent, MockComponent(MEPGridComponent), MockComponent(AccordionComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateServiceStub },
@@ -50,5 +52,10 @@ describe('AutoFittingsComponent', () => {
         expect(component.isAutoFittingsPreviewVisible).toEqual(value);
       });
     });
+  });
+
+  it('should contains mep-accordion component', () => {
+    let autoFittingsSection = fixture.debugElement.query(By.directive(AccordionComponent));
+    expect(autoFittingsSection).not.toBeNull();
   });
 });
