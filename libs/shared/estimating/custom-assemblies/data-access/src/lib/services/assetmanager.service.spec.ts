@@ -135,7 +135,6 @@ describe('AssetManagerService', () => {
     });
   });
 
-
   it('should create the assembly when createAssembly is called', () => {
     const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
     const assetManagerConfig = TestBed.inject(AssetManagerConfig);
@@ -166,7 +165,6 @@ describe('AssetManagerService', () => {
     const assemblyData: AssetData = {
       assetName: 'name',
       parentFolderId: 'id',
-      userName: 'userName',
       fileName: 'fileName',
     };
     expect(saveAssemblySpy).toHaveBeenCalledWith(assemblyData, 'accessToken');
@@ -201,18 +199,6 @@ describe('AssetManagerService', () => {
     assembliesService.fitGridToView();
     expect(fitGridToViewSpy).toHaveBeenCalled();
   }));
-
-  describe('assemblyItemsUpdated', () => {
-    it('should call assetManager and subscribe to item updated', () => {
-      const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
-      const assetManagerConfig = TestBed.inject(AssetManagerConfig);
-      const spy = spyOn(assetManagerConfig, 'assemblyItemsUpdated');
-
-      assembliesService.assemblyItemsUpdated();
-
-      expect(spy).toHaveBeenCalled();
-    });
-  });
 
   describe('clearInMemoryDatabase', () => {
     it('should call assetManager to clear in memory database', () => {

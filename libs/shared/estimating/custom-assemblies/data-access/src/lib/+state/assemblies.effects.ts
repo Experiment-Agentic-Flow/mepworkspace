@@ -4,7 +4,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { MeasureType, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
@@ -41,7 +41,7 @@ export class AssembliesEffects {
   constructor(
     private readonly actions$: Actions,
     private assetManagerService: AssetManagerService,
-    private toastService: ToastService,
+    private toastService: MepToastService,
     private translocoService: TranslocoService,
     private assembliesService: AssembliesService,
     private assembliesFacade: AssembliesFacade,
@@ -413,7 +413,7 @@ export class AssembliesEffects {
     () =>
       this.actions$.pipe(
         ofType(AssembliesActions.clearInMemoryDatabaseSuccess),
-        map(() => this.assetManagerService.clearAllItems())
+        tap(() => this.assetManagerService.clearAllItems())
       ),
     { dispatch: false }
   );
