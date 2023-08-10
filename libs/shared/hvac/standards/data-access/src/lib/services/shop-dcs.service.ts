@@ -1,15 +1,20 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
-import { Gauge, Material, UpdateMaterialRequest, Shop, CreateShopRequest, Standard, UpdateStandardRequest, CreateStandardRequest, PressureClass, Dimension, Shape, UpdateDimensionRequest, CreatePressureClassRequest, UpdatePressureClassRequest, CreateDimensionRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { Observable, forkJoin, of } from 'rxjs';
+import {
+  Gauge, Material, UpdateMaterialRequest, Shop, CreateShopRequest,
+  Standard, UpdateStandardRequest, CreateStandardRequest, PressureClass,
+  Dimension, Shape, UpdateDimensionRequest, CreatePressureClassRequest,
+  UpdatePressureClassRequest, CreateDimensionRequest, PageResponse
+} from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
-import { delay, concatMap } from 'rxjs/operators';
+import { delay, concatMap, map, mergeMap, switchMap } from 'rxjs/operators';
 import mockData from './mock-data.json';
 import { v4 as uuidv4 } from 'uuid';
 import cloneDeep from 'lodash/cloneDeep';
 
 @Injectable({ providedIn: 'root' })
-export class HvacShopDataService {
+export class ShopDcsService {
   standards: Standard[];
   materials: Material[];
   gauges: Gauge[];
@@ -55,18 +60,6 @@ export class HvacShopDataService {
     return cloneDeep(this.materials);
   }
 
-  getMockShopId(): string {
-    //return this.httpClient.post<string>(this.config.hvacShopDataURI + '/shops', shopCreateRequest);
-
-    return 'dummyShopId';
-  }
-
-  // extracted logic for mocking purposes
-  getMockShops(): Shop[] {
-    const shops: Shop[] = mockData.shops;
-    return shops;
-  }
-
   // extracted logic for mocking purposes
   getMockGauges(materialId: string): Gauge[] {
     return this.gauges.filter(gauge => gauge.materialId === materialId);
@@ -89,17 +82,8 @@ export class HvacShopDataService {
   }
 
   createShop(shopCreateRequest: CreateShopRequest): Observable<string> {
-    this.debugLogger('createShop start', arguments);
+    return this.httpClient.post<string>(this.config.shopDcsURI + '/shops', shopCreateRequest);
 
-    const shopId = this.getMockShopId();
-
-    return of(shopId).pipe(
-      delay(1500),
-      concatMap(item => {
-        this.debugLogger('Shop created with id:', shopId);
-        return of(item);
-      })
-    );
   }
 
   createStandard(createRequest: CreateStandardRequest): Observable<string> {
@@ -170,17 +154,53 @@ export class HvacShopDataService {
     );
   }
 
-  getShops(): Observable<Shop[]> {
-    this.debugLogger('getShops start', arguments);
-    //return this.httpClient.get<Shop[]>(this.config.hvacShopDataURI + '/shops'); //TODO enable when the service is running
+  getAllShops(): Observable<Shop[]> {
+    const pageNumber = 1;
 
-    const availableShops: Shop[] = this.getMockShops();
+    // call getShops for first page to get the total pages number
+    return this.getShops(pageNumber).pipe(
+      mergeMap((firsShopPage) => {
 
-    return of(availableShops).pipe(
-      delay(1500),
-      concatMap(item => {
-        this.debugLogger('Shops retrieved:', availableShops);
-        return of(item);
+        if (!firsShopPage || firsShopPage.totalItems == 0) {
+          return of([]);
+        }
+
+        // if it is only one page for this request then return the firts page response
+        if (firsShopPage.totalPages === 1) {
+          return of([firsShopPage]);
+        }
+
+        const requests = [];
+
+        for (let page = 2; page <= firsShopPage.totalPages; page++) {
+          requests.push(this.getShops(page));
+        }
+
+        //combine all requests together, including the first page result
+        return forkJoin([of(firsShopPage),...requests])
+      }),
+      map((shopPages: PageResponse<Shop>[]) => {
+        let shopsList: Shop[] = [];
+
+        shopPages.forEach((shopPage: PageResponse<Shop>) => {
+
+          if (shopPage.items && shopPage.itemCount > 0) {
+
+            //check if are duplicates in responses
+            // we can have duplicates if other shops are added, updated or deleted in the same time, that will influence the page items resulted.
+            // For example if we have pageSize=2 and items: Shop1, Shop2 and Shop3 and someone will add Shop0 while we try get the second page shop, shop 2 will be duplicated. 
+            shopPage.items.forEach((currentShop: Shop) => {
+              let duplicateIndex = shopsList.findIndex(shop =>
+                 shop.id === currentShop.id || shop.name === currentShop.name);
+              if (duplicateIndex != -1) {
+                shopsList[duplicateIndex] = currentShop;
+              } else {
+                shopsList.push(currentShop);
+              }
+            })
+          }
+        });
+        return shopsList;
       })
     );
   }
@@ -190,7 +210,7 @@ export class HvacShopDataService {
     //return this.httpClient.get<Standard[]>(`${this.config.hvacShopDataURI}/standards/${shopId}`);
 
     let mockStandards = this.getMockStandards();
-    if(projectId) {
+    if (projectId) {
       mockStandards = mockStandards.filter(standard => standard.projectId === projectId || standard.projectId === 'mockProject');
     }
     else {
@@ -399,20 +419,25 @@ export class HvacShopDataService {
     );
   }
 
+
+  private getShops(pageNumber: number, pageSize: number = 100): Observable<PageResponse<Shop>> {
+    return this.httpClient.get<PageResponse<Shop>>(this.config.shopDcsURI + `/shops?pageable.pageNumber=${pageNumber}&pageable.pageSize=${pageSize}`);
+  }
+
   // adding this so that it can be deleted and all logging will fail, making cleanup easier
   private debugLogger(action: string, params?): void {
     // TODO remove logging
     if (!params || params.length === 0) {
-      console.log(new Date().toLocaleTimeString(), `HvacShopDataService: ${action}`);
+      console.log(new Date().toLocaleTimeString(), `ShopDcsService: ${action}`);
     }
     else if (typeof params !== 'object' && typeof params !== 'function') {
-      console.log(new Date().toLocaleTimeString(), `HvacShopDataService: ${action} with parameter `, params);
+      console.log(new Date().toLocaleTimeString(), `ShopDcsService: ${action} with parameter `, params);
     }
     else if (typeof params[Symbol.iterator] === 'function' && params.length > 1) {
-      console.log(new Date().toLocaleTimeString(), `HvacShopDataService: ${action} with parameters `, { ...params });
+      console.log(new Date().toLocaleTimeString(), `ShopDcsService: ${action} with parameters `, { ...params });
     }
     else {
-      console.log(new Date().toLocaleTimeString(), `HvacShopDataService: ${action} with parameter `, params);
+      console.log(new Date().toLocaleTimeString(), `ShopDcsService: ${action} with parameter `, params);
     }
   }
 }
