@@ -1,22 +1,54 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { AutoFittingsComponent } from './auto-fittings.component';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { MockComponent } from 'ng-mocks';
+import { StateService } from '../../application-services/state.service';
+import { of } from 'rxjs';
 
 describe('AutoFittingsComponent', () => {
   let component: AutoFittingsComponent;
   let fixture: ComponentFixture<AutoFittingsComponent>;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [AutoFittingsComponent],
+  const stateServiceStub = {
+    get featureDevAutomaticFittingsPreview$() {
+      return of();
+    },
+  };
+
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), FormsModule, ReactiveFormsModule],
+      declarations: [AutoFittingsComponent, MockComponent(MEPGridComponent)],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useFactory: () => stateServiceStub },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AutoFittingsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
+  }));
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('ngOnInit()', () => {
+    [true, false].forEach((value) => {
+      it('should set isAutoFittingsPreviewVisible with the value from featureDevAutomaticFittingsPreview', () => {
+        const stateService: StateService = TestBed.inject(StateService);
+        spyOnProperty(stateService, 'featureDevAutomaticFittingsPreview$').and.returnValue(of(value));
+
+        fixture = TestBed.createComponent(AutoFittingsComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        expect(component.isAutoFittingsPreviewVisible).toEqual(value);
+      });
+    });
   });
 });
