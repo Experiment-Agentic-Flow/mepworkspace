@@ -48,7 +48,6 @@ export class CreateBomComponent implements OnInit, OnDestroy {
     private dialogRef: DialogRef,
     private toastService: MepToastService,
     private translocoService: TranslocoService,
-    private router: Router
     ) {
    }
 
