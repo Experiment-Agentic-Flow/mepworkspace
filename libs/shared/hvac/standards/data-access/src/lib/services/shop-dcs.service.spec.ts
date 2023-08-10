@@ -34,7 +34,7 @@ describe('ShopDcsService', () => {
         service.getAllShops().subscribe((e) => emission = e);
 
         for (let i = 0; i < scenario.pageResponses.length; i++) {
-          TestHelper.getHttpTestController(httpTestController, scenario.pageResponses[i], config.shopDcsURI + `/shops?pageable.pageNumber=${i + 1}&pageable.pageSize=100`, 'GET')
+          TestHelper.setHttpTestRequest(httpTestController, scenario.pageResponses[i], config.shopDcsURI + `/shops?pageable.pageNumber=${i + 1}&pageable.pageSize=100`, 'GET')
         }
         expect(emission.length).toEqual(scenario.expectedItems.length);
 
@@ -58,7 +58,7 @@ describe('ShopDcsService', () => {
 
       service.createShop(shopCreateRequest).subscribe((e) => emissions.push(e));
 
-      TestHelper.getHttpTestController(httpTestController, shopCreateRequest, config.shopDcsURI + '/shops', 'POST')
+      TestHelper.setHttpTestRequest(httpTestController, shopCreateRequest, config.shopDcsURI + '/shops', 'POST')
 
       expect(emissions[0]).toEqual(shopCreateRequest);
     });
