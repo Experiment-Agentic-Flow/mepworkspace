@@ -90,7 +90,7 @@ module.exports = (libPath) => {
     browserDisconnectTimeout: 200000,
     browserSocketTimeout: 8 * 60 * 40000,
     pingTimeout: 8 * 60 * 40000,
-    browsers: ['Chrome'],
+    browsers: ['ChromeHeadless'],
     customLaunchers: {
       ChromeHeadless: {
         base: 'Chrome',
