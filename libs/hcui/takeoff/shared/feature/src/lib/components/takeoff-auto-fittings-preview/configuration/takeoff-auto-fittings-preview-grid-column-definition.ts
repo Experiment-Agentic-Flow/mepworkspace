@@ -7,7 +7,7 @@ export class TakeoffAutoFittingsGridColumnDefinition {
   constructor(private translocoService: TranslocoService) {}
 
   description = createColumnOptions({
-    alignment: 'right',
+    alignment: 'left',
     allowResizing: false,
     allowSorting: false,
     allowReordering: false,
@@ -29,7 +29,7 @@ export class TakeoffAutoFittingsGridColumnDefinition {
   });
 
   quantity = createColumnOptions({
-    alignment: 'right',
+    alignment: 'left',
     allowResizing: false,
     allowSorting: false,
     allowReordering: false,

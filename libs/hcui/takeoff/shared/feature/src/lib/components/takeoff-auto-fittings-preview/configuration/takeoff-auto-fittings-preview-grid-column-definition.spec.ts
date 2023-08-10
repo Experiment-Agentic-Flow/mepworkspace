@@ -24,7 +24,7 @@ describe('TakeoffAutoFittingsGridColumnDefinition', () => {
     {
       propertyName: 'description',
       expected: {
-        alignment: 'right',
+        alignment: 'left',
         allowResizing: false,
         allowSorting: false,
         allowReordering: false,
@@ -48,7 +48,7 @@ describe('TakeoffAutoFittingsGridColumnDefinition', () => {
     {
       propertyName: 'quantity',
       expected: {
-        alignment: 'right',
+        alignment: 'left',
         allowResizing: false,
         allowSorting: false,
         allowReordering: false,
