@@ -187,7 +187,6 @@ export class ShopDcsService {
     return this.getShops(pageNumber).pipe(
       mergeMap((firsShopPage) => {
 
-        // if the first page is empty then return an empty list 
         if (!firsShopPage || firsShopPage.totalItems == 0) {
           return of([]);
         }
@@ -198,7 +197,7 @@ export class ShopDcsService {
         }
 
         const requests = [];
-        // create a list of requests for each page except the first one
+
         for (let page = 2; page <= firsShopPage.totalPages; page++) {
           requests.push(this.getShops(page));
         }
@@ -213,9 +212,9 @@ export class ShopDcsService {
 
           if (shopPage.items && shopPage.itemCount > 0) {
 
-            // check if in the list already exists a shop with same name or same id
-            // if yes, the existing shop will be replaced with the current one
-            // if not the current shop will be pushed to the list
+            //check if are duplicates in responses
+            // we can have duplicates if other shops are added, updated or deleted in the same time, that will influence the page items resulted.
+            // For example if we have pageSize=2 and items: Shop1, Shop2 and Shop3 and someone will add Shop0 while we try get the second page shop, shop 2 will be duplicated. 
             shopPage.items.forEach((currentShop: Shop) => {
               let duplicateIndex = shopsList.findIndex(shop =>
                  shop.id === currentShop.id || shop.name === currentShop.name);
