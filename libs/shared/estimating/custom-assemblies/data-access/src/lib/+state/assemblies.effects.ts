@@ -413,7 +413,7 @@ export class AssembliesEffects {
     () =>
       this.actions$.pipe(
         ofType(AssembliesActions.clearInMemoryDatabaseSuccess),
-        tap(() => this.assetManagerService.clearAllItems())
+        tap(() => this.assetManagerService.reset())
       ),
     { dispatch: false }
   );
