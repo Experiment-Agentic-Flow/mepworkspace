@@ -13,7 +13,7 @@ namespace hcui_e2e.Pages.TakeoffOptions
     #region By Locators
 
     private By _byContinueWithDrawingButton = By.Id("btnNavigateDrawings");
-    private By _byContinueWithoutDrawingButton = By.Id("btnNavigateTicksheet");
+    private By _byContinueWithoutDrawingButton = By.Id("btnNavigateAuditTrail");
 
     #endregion
 
