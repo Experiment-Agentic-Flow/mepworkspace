@@ -100,7 +100,7 @@ describe('CustomItemsTakeoffPanelComponent', () => {
       expect(autoFittingsComponent).not.toBeNull();
     });
 
-    it('should not be displayed when isAutoFittingsEnabled is true', () => {
+    it('should not be displayed when isAutoFittingsEnabled is false', () => {
       initComponent();
       
       component.isAutoFittingsEnabled = false;
