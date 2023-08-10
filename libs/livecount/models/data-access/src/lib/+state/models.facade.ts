@@ -16,8 +16,12 @@ export class ModelsFacade {
     this.store.dispatch(ModelsActions.loadModels({ psetParams }));
   }
 
-  addOrUpdateModel(model: Model3D){
-    this.store.dispatch(ModelsActions.addOrUpdateModel({ model }));
+  addModel(model: Model3D){
+    this.store.dispatch(ModelsActions.addModel({ model }));
+  }
+
+  updateModel(model: Model3D){
+    this.store.dispatch(ModelsActions.updateModel({ model }));
   }
 
   constructor(private store: Store<any>) {}
