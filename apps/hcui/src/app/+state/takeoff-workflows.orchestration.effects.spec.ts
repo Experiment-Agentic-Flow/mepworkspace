@@ -1,4 +1,4 @@
-import { TakeOffWorkflowsOrchestrationEffects } from './takeoff-workflows.orchestration.effects';
+import { TakeoffWorkflowsOrchestrationEffects } from './takeoff-workflows.orchestration.effects';
 import { inject, TestBed } from '@angular/core/testing';
 import { PriceLaborPayload, PriceLaborService } from '@hcworkspace/hcui/shared/feature';
 import * as AutomaticFittingsActions from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
@@ -18,7 +18,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, getTestScheduler, hot } from 'jasmine-marbles';
 import { EMPTY, Observable, of } from 'rxjs';
 
-describe('TakeOffWorkflowsOrchestrationEffects', () => {
+describe('TakeoffWorkflowsOrchestrationEffects', () => {
   let actions$: Observable<any> = <any>{};
 
   beforeEach(() => {
@@ -65,7 +65,7 @@ describe('TakeOffWorkflowsOrchestrationEffects', () => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
-        TakeOffWorkflowsOrchestrationEffects,
+        TakeoffWorkflowsOrchestrationEffects,
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
@@ -77,8 +77,8 @@ describe('TakeOffWorkflowsOrchestrationEffects', () => {
   });
 
   it('should be created', inject(
-    [TakeOffWorkflowsOrchestrationEffects],
-    (service: TakeOffWorkflowsOrchestrationEffects) => {
+    [TakeoffWorkflowsOrchestrationEffects],
+    (service: TakeoffWorkflowsOrchestrationEffects) => {
       expect(service).toBeTruthy();
     }
   ));
@@ -109,7 +109,7 @@ describe('TakeOffWorkflowsOrchestrationEffects', () => {
 
       actions$ = hot('a', { a: EstimateTakeoffActions.updateSelectedLineItemQuantity({ quantity: 3 }) });
 
-      const effect = TestBed.inject(TakeOffWorkflowsOrchestrationEffects);
+      const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
 
       expect(effect.graphicalQuantityChanged$).toBeObservable(
         hot('a', { a: EstimateTakeoffActions.graphicalQuantityChanged({ priceLaborQuantity: response }) })
@@ -143,7 +143,7 @@ describe('TakeOffWorkflowsOrchestrationEffects', () => {
 
       actions$ = hot('a', { a: EstimateTakeoffActions.updateSelectedLineItemQuantity({ quantity: 3 }) });
 
-      const subject = TestBed.inject(TakeOffWorkflowsOrchestrationEffects);
+      const subject = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
 
       subject.graphicalQuantityChanged$.subscribe();
       getTestScheduler().flush();
@@ -171,7 +171,7 @@ describe('TakeOffWorkflowsOrchestrationEffects', () => {
         }),
       });
 
-      const effect = TestBed.inject(TakeOffWorkflowsOrchestrationEffects);
+      const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
 
       expect(effect.createLineItemSuccess$).toBeObservable(
         hot('a', { a: WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: estimateLineItem }) })
@@ -205,7 +205,7 @@ describe('TakeOffWorkflowsOrchestrationEffects', () => {
         }),
       });
 
-      const effect = TestBed.inject(TakeOffWorkflowsOrchestrationEffects);
+      const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
 
       expect(effect.createAssemblySuccess$).toBeObservable(
         hot('a', { a: WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: assemblyLineItem }) })
@@ -225,7 +225,7 @@ describe('TakeOffWorkflowsOrchestrationEffects', () => {
         }),
       });
 
-      const effect = TestBed.inject(TakeOffWorkflowsOrchestrationEffects);
+      const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
       const emits = [];
       effect.generateAutoFittingsWithLineItems$.subscribe((result) => emits.push(result));
 
@@ -255,7 +255,7 @@ describe('TakeOffWorkflowsOrchestrationEffects', () => {
         }),
       });
 
-      const effect = TestBed.inject(TakeOffWorkflowsOrchestrationEffects);
+      const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
 
       expect(effect.updateLineItemAnnotationGroup$).toBeObservable(
         cold('b', {
@@ -294,7 +294,7 @@ describe('TakeOffWorkflowsOrchestrationEffects', () => {
         }),
       });
 
-      const effect = TestBed.inject(TakeOffWorkflowsOrchestrationEffects);
+      const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
 
       expect(effect.createLineItemsWithAutomaticFittings$).toBeObservable(
         cold('b', {
@@ -313,7 +313,7 @@ describe('TakeOffWorkflowsOrchestrationEffects', () => {
       spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
 
       actions$ = hot('a', { a: EstimateTakeoffActions.deleteLineItemsByAnnotationGroupSuccess({ fittingId: 'id' }) });
-      const subject = TestBed.inject(TakeOffWorkflowsOrchestrationEffects);
+      const subject = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
       subject.deleteLineItemsByAnnotationGroupSuccess$.subscribe();
       getTestScheduler().flush();
 
@@ -338,7 +338,7 @@ describe('TakeOffWorkflowsOrchestrationEffects', () => {
         }),
       });
 
-      const effect = TestBed.inject(TakeOffWorkflowsOrchestrationEffects);
+      const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
 
       expect(effect.takeoffCreated$).toBeObservable(
         cold('(abc)', {
@@ -366,7 +366,7 @@ describe('TakeOffWorkflowsOrchestrationEffects', () => {
         a: AnnotationsActions.saveAnnotationGroupBySagaSuccess(annotationGroup),
       });
 
-      const effect = TestBed.inject(TakeOffWorkflowsOrchestrationEffects);
+      const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
 
       expect(effect.saveAnnotationGroupBySagaSuccess$).toBeObservable(
         cold('b', {
@@ -382,7 +382,7 @@ describe('TakeOffWorkflowsOrchestrationEffects', () => {
         }),
       });
 
-      const effect = TestBed.inject(TakeOffWorkflowsOrchestrationEffects);
+      const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
 
       expect(effect.takeoffError$).toBeObservable(
         cold('(ab)', {
@@ -406,7 +406,7 @@ describe('TakeOffWorkflowsOrchestrationEffects', () => {
           }),
         });
 
-        const effect = TestBed.inject(TakeOffWorkflowsOrchestrationEffects);
+        const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
 
         expect(effect.takeoffError$).toBeObservable(
           cold('(ab)', {
@@ -429,7 +429,7 @@ describe('TakeOffWorkflowsOrchestrationEffects', () => {
       }),
     });
 
-    const effect = TestBed.inject(TakeOffWorkflowsOrchestrationEffects);
+    const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
 
     expect(effect.unlinkAnnotation$).toBeObservable(
       hot('a', {
@@ -452,7 +452,7 @@ describe('TakeOffWorkflowsOrchestrationEffects', () => {
       a: AnnotationsActions.unlinkAnnotationSuccess({ unlinkTakeoffIds: [] }),
     });
 
-    const effect = TestBed.inject(TakeOffWorkflowsOrchestrationEffects);
+    const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
 
     expect(effect.unlinkLineItemAnnotationCompleted$).toBeObservable(
       hot('a', {
@@ -472,7 +472,7 @@ describe('TakeOffWorkflowsOrchestrationEffects', () => {
       }),
     });
 
-    const effect = TestBed.inject(TakeOffWorkflowsOrchestrationEffects);
+    const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
 
     expect(effect.deleteTakeoff$).toBeObservable(
       hot('a', {
@@ -491,7 +491,7 @@ describe('TakeOffWorkflowsOrchestrationEffects', () => {
       }),
     });
 
-    const effect = TestBed.inject(TakeOffWorkflowsOrchestrationEffects);
+    const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
 
     expect(effect.deleteTakeoff$).toBeObservable(
       hot('a', {
@@ -509,7 +509,7 @@ describe('TakeOffWorkflowsOrchestrationEffects', () => {
       a: AnnotationsActions.deleteTakeoffSuccess(deletedAnnotationGroupId),
     });
 
-    const effect = TestBed.inject(TakeOffWorkflowsOrchestrationEffects);
+    const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
 
     expect(effect.deleteTakeoffCompleted$).toBeObservable(
       hot('a', {
@@ -532,7 +532,7 @@ describe('TakeOffWorkflowsOrchestrationEffects', () => {
       }),
     });
 
-    const effect = TestBed.inject(TakeOffWorkflowsOrchestrationEffects);
+    const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
     const estimateLineItemId = 'estimateLineItemId';
     const annotationGroupId = 'annoationGroupId';
 
@@ -553,7 +553,7 @@ describe('TakeOffWorkflowsOrchestrationEffects', () => {
       a: AnnotationsActions.linkAnnotationSuccess(estimateLineItemId, annotationGroupId),
     });
 
-    const effect = TestBed.inject(TakeOffWorkflowsOrchestrationEffects);
+    const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
 
     expect(effect.linkLineItemAnnotationCompleted$).toBeObservable(
       hot('a', {

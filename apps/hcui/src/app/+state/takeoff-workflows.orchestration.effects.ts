@@ -14,7 +14,7 @@ import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-ac
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 
 @Injectable()
-export class TakeOffWorkflowsOrchestrationEffects {
+export class TakeoffWorkflowsOrchestrationEffects {
   constructor(
     private actions$: Actions,
     private annotationsFacade: AnnotationsFacade,
