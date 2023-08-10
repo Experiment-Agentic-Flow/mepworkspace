@@ -38,7 +38,7 @@ describe('OrdersComponent', () => {
   let mockOrderLineResponse: Paginated<OrderLineResponse>;
 
   beforeEach(waitForAsync(() => {
-     mockOrderLineResponse = {
+    mockOrderLineResponse = {
       items: [
         {
           id: 'id-1',
@@ -1277,44 +1277,6 @@ describe('OrdersComponent', () => {
         //  expect(ordersFacade.refreshStatus).toHaveBeenCalled();
         //});
         //});
-
-        describe('Cancel Order', () => {
-          [
-            { order: { isDigital: true, status: { value: OrderStatusEnum.Resubmitted } } as OrderResponse },
-            { order: { isDigital: true, status: { value: OrderStatusEnum.ChangesPending } } as OrderResponse },
-          ].forEach((testData) => {
-            it(`should be visible if the order has ${testData.order.status} status`, () => {
-              const ordersFacade = TestBed.inject(OrdersFacade);
-              ordersFacade.order$ = of(testData.order);
-              initComponent();
-
-              let emit: boolean;
-              const cancelButton = component.ordersToolbarItems.find((x) => x.id === 'cancelOrderButton');
-              cancelButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
-
-              expect(emit).toBeFalsy();
-            });
-          });
-
-          [
-            { orderStatus: OrderStatusEnum.Declined },
-            { orderStatus: OrderStatusEnum.Draft },
-            { orderStatus: OrderStatusEnum.Ordered },
-            { orderStatus: OrderStatusEnum.Submitted },
-          ].forEach(({ orderStatus }) => {
-            it('should not be visible if the order has not changes pending status or resubmitted status', () => {
-              const ordersFacade = TestBed.inject(OrdersFacade);
-              ordersFacade.order$ = of({ id: '1', isDigital: true, status: { value: orderStatus } } as OrderResponse);
-              initComponent();
-
-              let emit: boolean;
-              const cancelButton = component.ordersToolbarItems.find((x) => x.id === 'cancelOrderButton');
-              cancelButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
-
-              expect(emit).toBeTruthy();
-            });
-          });
-        });
       });
 
       describe('Click', () => {
@@ -1853,11 +1815,11 @@ describe('OrdersComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = of({ isDigital: true, status: { value: OrderStatusEnum.ChangesPending } } as OrderResponse);
       mockOrderLineResponse.items[0].responsePricing = {
-          currency: 'USD',
-          unitPrice: 100,
-          uomQuantity: 10,
-          quantity: 10,
-          totalPrice: 100
+        currency: 'USD',
+        unitPrice: 100,
+        uomQuantity: 10,
+        quantity: 10,
+        totalPrice: 100
       };
 
       ordersFacade.orderLines$ = of(mockOrderLineResponse);

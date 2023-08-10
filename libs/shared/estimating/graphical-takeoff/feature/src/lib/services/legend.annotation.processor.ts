@@ -36,29 +36,27 @@ export class LegendAnnotationProcessor {
       return [];
     }
 
-    validAnnotations = sortBy(validAnnotations, ['takeoffId', 'groupId', 'userName']);
+    validAnnotations = sortBy(validAnnotations, ['groupId', 'userName']);
 
     const firstAnnotation = validAnnotations[0];
 
     let annotationGroup = [firstAnnotation];
 
-    let lastTakeoff = firstAnnotation.takeoffId;
     let lastGroup = firstAnnotation.groupId;
     let lastUser = firstAnnotation.userName;
 
     const groupChangeDetected = (annotation: AnnotationValidForLegend) => {
-      return lastTakeoff != annotation.takeoffId || lastGroup != annotation.groupId || lastUser != annotation.userName;
+      return lastGroup != annotation.groupId || lastUser != annotation.userName;
     };
 
     for (let i = 1; i < validAnnotations.length; i++) {
       const annotation = validAnnotations[i];
 
-      //new takeoff or group type or user name detected
+      //new group type or user name detected
       if (groupChangeDetected(annotation)) {
         //add current group to annotation groups, and reset it afterwards
         annotationGroups.push(annotationGroup);
 
-        lastTakeoff = annotation.takeoffId;
         lastGroup = annotation.groupId;
         lastUser = annotation.userName;
 
