@@ -8,7 +8,7 @@ import {
   UpdatePressureClassRequest, CreateDimensionRequest, PageResponse
 } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
-import { delay, concatMap, map, mergeMap } from 'rxjs/operators';
+import { delay, concatMap, map, mergeMap, switchMap } from 'rxjs/operators';
 import mockData from './mock-data.json';
 import { v4 as uuidv4 } from 'uuid';
 import cloneDeep from 'lodash/cloneDeep';
@@ -156,42 +156,42 @@ export class ShopDcsService {
 
   getAllShops(): Observable<Shop[]> {
     let pageNumber = 1;
-    let shopResponses = undefined;
+
     return this.getShops(pageNumber).pipe(
-      mergeMap((response) => {
-        if (!response || response.totalItems == 0) {
-          shopResponses = [];
+      mergeMap((firstRequestPage) => {
+        if (!firstRequestPage || firstRequestPage.totalItems == 0) {
           return of([]);
         }
 
-        shopResponses = response;
-        if (response.totalPages === 1) {
-          return of([]);
+        if (firstRequestPage.totalPages === 1) {
+          return of([firstRequestPage]);
         }
 
         const requests = [];
-        for (let page = 2; page <= response.totalPages; page++) {
+        for (let page = 2; page <= firstRequestPage.totalPages; page++) {
           requests.push(this.getShops(page));
         }
 
-        return forkJoin(requests)
+        return forkJoin([of(firstRequestPage),...requests])
       }),
-      map((responses) => {
-        let items: Set<Shop> = new Set();
-        if (shopResponses && shopResponses.itemCount > 0) {
-          shopResponses.items.forEach((item) => {
-            items.add(item)
-          })
-        }
+      map((shopPages: PageResponse<Shop>[]) => {
+        let shopsList: Shop[] = [];
 
-        responses.forEach((response: PageResponse<Shop>) => {
-          if (response.items && response.itemCount > 0) {
-            response.items.forEach((item) => {
-              items.add(item)
+        shopPages.forEach((shopPage: PageResponse<Shop>) => {
+          if (shopPage.items && shopPage.itemCount > 0) {
+            shopPage.items.forEach((shop: Shop) => {
+              let duplicateIndex = shopsList.findIndex(currentShop =>
+                 currentShop.id === shop.id || currentShop.name === shop.name);
+              if (duplicateIndex != -1) {
+                shopsList[duplicateIndex] = shop;
+              } else {
+                shopsList.push(shop);
+              }
             })
           }
-        })
-        return Array.from(items);
+        });
+
+        return shopsList;
       })
     );
   }
