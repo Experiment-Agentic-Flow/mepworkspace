@@ -19,7 +19,7 @@ export class PriceSettingsComponent implements OnInit, OnDestroy {
   selectedDistributors: Distributor[] = [];
   private unsubscribe = new Subject();
   private rootRoutes: Breadcrumb[] = [];
-  isAlternatesEnable = true;
+  isAlternatesEnable = false;
   isAlternatesVisible = false;
 
   constructor(
@@ -32,8 +32,8 @@ export class PriceSettingsComponent implements OnInit, OnDestroy {
     stateService.isAlternatesVisible$.pipe(take(1)).subscribe((isVisible) => {
       this.isAlternatesVisible = isVisible;
 
-      if(!isVisible)
-        this.isAlternatesEnable = false;
+      if(isVisible)
+        this.isAlternatesEnable = true;
     });
   }
 
