@@ -58,19 +58,26 @@ export class BomListGridComponent implements OnInit, OnDestroy {
       this.setupToolbarOptions();
       this.signalRService.createBomSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((val) => {
         if (val) {
+          this.signalRService.createBomRequest.next(undefined)
+
+          if (this.createBomComponent?.showSpinner) {
+            this.createBomComponent.showSpinner = false
+          }
+
           this.closeDialog();
           this.toastService.success(`${this.translocoService.translate(
             'procurementProjects.createBomDialog.uploadComplete'
           )}`);
           this.navigateToBOM(val)
-          }
+        }
       });
 
       this.signalRService.createBomFailed$.pipe(takeUntil(this.unsubscribe$)).subscribe((value) => {
         if (value !== undefined) {
-          this.createBomComponent.showSpinner = false;
+          if (this.createBomComponent?.showSpinner) {
+            this.createBomComponent.showSpinner = false
+          }
 
-          this.closeDialog();
           this.toastService.error(`${this.translocoService.translate(
             'procurementProjects.createBomDialog.processError'
           )}`);

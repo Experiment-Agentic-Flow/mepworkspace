@@ -7,6 +7,7 @@ import { filter } from 'rxjs/operators';
 @Injectable({ providedIn: 'root' })
 export class CreateBomSignalRReceiverService {
   private hubConnection: HubConnection;
+  private subscriptionId: string;
   public createBomSuccessSubject = new BehaviorSubject<string>(undefined);
   public createBomFailedSubject = new BehaviorSubject<string>(undefined);
   public createBomRequest = new BehaviorSubject<string>(undefined);
@@ -28,12 +29,13 @@ export class CreateBomSignalRReceiverService {
 
     this.createBomRequest$
     .pipe(filter((mySubscriptionId) => !mySubscriptionId))
-    .subscribe((mySubscriptionId) =>  {
-      this.stopExistingHubConnection(mySubscriptionId)
+    .subscribe(_ =>  {
+      this.stopExistingHubConnection(this.subscriptionId)
     });
   }
 
   private createHubConnection(mySubscriptionId: string) {
+    this.subscriptionId = mySubscriptionId;
     this.bomResultReceivingSubject.next(true);
     this.hubConnection = this.createBomSignalRService.createHubConnection(mySubscriptionId);
     this.hubConnection
