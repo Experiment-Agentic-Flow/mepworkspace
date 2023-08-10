@@ -70,19 +70,17 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
     this.selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
     this.estimateTakeoffFacade.selectedLineItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedLineItem) => {
       this.selectedReplacementItem = selectedLineItem;
+      let canReplaceItem = false;
       if (selectedLineItem != null) {
         this.showMepBusyForSelection.next(false);
         // if the item has the size selected or no size available the replace item button should be enabled
-        if (
+        canReplaceItem = Boolean(
           selectedLineItem.sizeString ||
-          selectedLineItem.sizeString === '' ||
-          (selectedLineItem.sizeString == null && selectedLineItem.sizes?.length === 0)
-        ) {
-          this.enableReplaceItemButton.next(true);
-        } else {
-          this.enableReplaceItemButton.next(false);
-        }
+            selectedLineItem.sizeString === '' ||
+            (selectedLineItem.sizeString == null && selectedLineItem.sizes?.length === 0)
+        );
       }
+      this.enableReplaceItemButton.next(canReplaceItem);
     });
 
     this.numberOfLineItems$ = this.estimateItemService
@@ -130,7 +128,6 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
     options.api.events.selectedItem$.subscribe((selectedItemEvent) => {
       if (selectedItemEvent.data == null) {
         this.estimateTakeoffFacade.setSelectedLineItem(null);
-        this.enableReplaceItemButton.next(false);
         return;
       }
 
@@ -159,13 +156,11 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
 
   onCustomItemSelectionChanged(selectedItems: EstimateLineItem[]) {
     this.estimateTakeoffFacade.setSelectedLineItem(selectedItems[0]);
-    selectedItems.length > 0 ? this.enableReplaceItemButton.next(true) : this.enableReplaceItemButton.next(false);
   }
 
   onTakeoffToolbarItemClick(toolbarItem: ToolbarOptions) {
     this.activeToolbarItemSubject.next(toolbarItem);
     this.estimateTakeoffFacade.setSelectedLineItem(null);
-    this.enableReplaceItemButton.next(false);
   }
 
   onReplaceItemClicked() {
