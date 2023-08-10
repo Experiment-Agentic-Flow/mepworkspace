@@ -3,7 +3,7 @@ import { ShopDcsService } from './shop-dcs.service';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { Gauge, Material, UpdateMaterialRequest, Shop, Standard, UpdateStandardRequest, CreateStandardRequest, Shape, Dimension, PressureClass, UpdateDimensionRequest, CreatePressureClassRequest, UpdatePressureClassRequest, CreateDimensionRequest, CreateShopRequest, PageResponse } from '@hcworkspace/shared/hvac/standards/model';
-import { TestHelper } from './test-helper'
+import { ShopDcsTestHelper } from './shop-dcs-test-helper'
 
 describe('ShopDcsService', () => {
   const config: HvacStandardsConfig = <any>{};
@@ -19,12 +19,12 @@ describe('ShopDcsService', () => {
 
   describe('getAllShops', () => {
     [
-      TestHelper.getAllShopsOnlyOnePageScenario,
-      TestHelper.getAllShopsMultiplePagesScenario,
-      TestHelper.getAllShopsDuplicateIds,
-      TestHelper.getAllShopsDuplicateNames,
-      TestHelper.getAllShopsDuplicateProperties,
-      TestHelper.getAllShopsNoPagesScenario
+      ShopDcsTestHelper.getAllShopsOnlyOnePageScenario,
+      ShopDcsTestHelper.getAllShopsMultiplePagesScenario,
+      ShopDcsTestHelper.getAllShopsDuplicateIds,
+      ShopDcsTestHelper.getAllShopsDuplicateNames,
+      ShopDcsTestHelper.getAllShopsDuplicateProperties,
+      ShopDcsTestHelper.getAllShopsNoPagesScenario
     ].forEach((scenario) => {
       it(`get All shops - ${scenario.testDescription}`, async () => {
         const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -34,7 +34,7 @@ describe('ShopDcsService', () => {
         service.getAllShops().subscribe((e) => emission = e);
 
         for (let i = 0; i < scenario.pageResponses.length; i++) {
-          TestHelper.setHttpTestRequest(httpTestController, scenario.pageResponses[i], config.shopDcsURI + `/shops?pageable.pageNumber=${i + 1}&pageable.pageSize=100`, 'GET')
+          ShopDcsTestHelper.setHttpTestRequest(httpTestController, scenario.pageResponses[i], config.shopDcsURI + `/shops?pageable.pageNumber=${i + 1}&pageable.pageSize=100`, 'GET')
         }
         expect(emission.length).toEqual(scenario.expectedItems.length);
 
@@ -58,7 +58,7 @@ describe('ShopDcsService', () => {
 
       service.createShop(shopCreateRequest).subscribe((e) => emissions.push(e));
 
-      TestHelper.setHttpTestRequest(httpTestController, shopCreateRequest, config.shopDcsURI + '/shops', 'POST')
+      ShopDcsTestHelper.setHttpTestRequest(httpTestController, shopCreateRequest, config.shopDcsURI + '/shops', 'POST')
 
       expect(emissions[0]).toEqual(shopCreateRequest);
     });
