@@ -8,7 +8,7 @@ import {
   UpdatePressureClassRequest, CreateDimensionRequest, PageResponse
 } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
-import { delay, concatMap, map, mergeMap } from 'rxjs/operators';
+import { delay, concatMap, map, mergeMap, switchMap } from 'rxjs/operators';
 import mockData from './mock-data.json';
 import { v4 as uuidv4 } from 'uuid';
 import cloneDeep from 'lodash/cloneDeep';
@@ -181,43 +181,53 @@ export class ShopDcsService {
   }
 
   getAllShops(): Observable<Shop[]> {
-    let pageNumber = 1;
-    let shopResponses = undefined;
+    const pageNumber = 1;
+
+    // call getShops for first page to get the total pages number
     return this.getShops(pageNumber).pipe(
-      mergeMap((response) => {
-        if (!response || response.totalItems == 0) {
-          shopResponses = [];
+      mergeMap((firsShopPage) => {
+
+        // if the first page is empty then return an empty list 
+        if (!firsShopPage || firsShopPage.totalItems == 0) {
           return of([]);
         }
 
-        shopResponses = response;
-        if (response.totalPages === 1) {
-          return of([]);
+        // if it is only one page for this request then return the firts page response
+        if (firsShopPage.totalPages === 1) {
+          return of([firsShopPage]);
         }
 
         const requests = [];
-        for (let page = 2; page <= response.totalPages; page++) {
+        // create a list of requests for each page except the first one
+        for (let page = 2; page <= firsShopPage.totalPages; page++) {
           requests.push(this.getShops(page));
         }
 
-        return forkJoin(requests)
+        //combine all requests together, including the first page result
+        return forkJoin([of(firsShopPage),...requests])
       }),
-      map((responses) => {
-        let items: Set<Shop> = new Set();
-        if (shopResponses && shopResponses.itemCount > 0) {
-          shopResponses.items.forEach((item) => {
-            items.add(item)
-          })
-        }
+      map((shopPages: PageResponse<Shop>[]) => {
+        let shopsList: Shop[] = [];
 
-        responses.forEach((response: PageResponse<Shop>) => {
-          if (response.items && response.itemCount > 0) {
-            response.items.forEach((item) => {
-              items.add(item)
+        shopPages.forEach((shopPage: PageResponse<Shop>) => {
+
+          if (shopPage.items && shopPage.itemCount > 0) {
+
+            // check if in the list already exists a shop with same name or same id
+            // if yes, the existing shop will be replaced with the current one
+            // if not the current shop will be pushed to the list
+            shopPage.items.forEach((currentShop: Shop) => {
+              let duplicateIndex = shopsList.findIndex(shop =>
+                 shop.id === currentShop.id || shop.name === currentShop.name);
+              if (duplicateIndex != -1) {
+                shopsList[duplicateIndex] = currentShop;
+              } else {
+                shopsList.push(currentShop);
+              }
             })
           }
-        })
-        return Array.from(items);
+        });
+        return shopsList;
       })
     );
   }
