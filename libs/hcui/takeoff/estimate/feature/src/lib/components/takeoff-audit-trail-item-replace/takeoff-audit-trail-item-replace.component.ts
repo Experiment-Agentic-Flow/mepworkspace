@@ -71,13 +71,12 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
     this.estimateTakeoffFacade.selectedLineItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedLineItem) => {
       this.selectedReplacementItem = selectedLineItem;
       let canReplaceItem = false;
-      if (selectedLineItem != null) {
+      if (selectedLineItem !== null) {
         this.showMepBusyForSelection.next(false);
         // if the item has the size selected or no size available the replace item button should be enabled
         canReplaceItem = Boolean(
           selectedLineItem.sizeString ||
-            selectedLineItem.sizeString === '' ||
-            (selectedLineItem.sizeString == null && selectedLineItem.sizes?.length === 0)
+            (selectedLineItem.sizeString === null && selectedLineItem.sizes?.length === 0)
         );
       }
       this.enableReplaceItemButton.next(canReplaceItem);
@@ -126,7 +125,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
 
   onContentSearchReady(options: ContentSearchOptions) {
     options.api.events.selectedItem$.subscribe((selectedItemEvent) => {
-      if (selectedItemEvent.data == null) {
+      if (selectedItemEvent.data === null) {
         this.estimateTakeoffFacade.setSelectedLineItem(null);
         return;
       }
@@ -142,7 +141,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
         catalog = selectedItemEvent.providerKey as Catalog;
       }
 
-      if (this.featureTopazDiscoveryUK && catalog == Catalog.Luckins) {
+      if (this.featureTopazDiscoveryUK && catalog === Catalog.Luckins) {
         this.toastService.error(
           this.translocoService.translate('estimateTakeoffFeature.replaceItem.replaceFavoritesLuckinsError')
         );
