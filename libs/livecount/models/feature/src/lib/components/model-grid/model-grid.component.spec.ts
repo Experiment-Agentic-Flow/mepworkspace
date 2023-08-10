@@ -54,7 +54,7 @@ describe('ModelGridComponent', () => {
         },
       ]),
       modelsLoaded$: of(true),
-      addOrUpdateModel() {},
+      updateModel() {},
     });
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -162,7 +162,7 @@ describe('ModelGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       expect(mepGrid).toBeTruthy();
 
-      const facadeSpy = spyOn(modelsFacade, "addOrUpdateModel");
+      const facadeSpy = spyOn(modelsFacade, "updateModel");
 
       let model : Model3D = { id: '1', name: "old Name", status: '1', createdDate: "", estimateId: "1", thumbnailPath: "", customerId: '1', projectId: '1'};
       const mockEvent = <any>{ newData: {name: 'Edited Name'}, oldData: model};
@@ -178,7 +178,7 @@ describe('ModelGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       expect(mepGrid).toBeTruthy();
 
-      const facadeSpy = spyOn(modelsFacade, "addOrUpdateModel");
+      const facadeSpy = spyOn(modelsFacade, "updateModel");
 
       let model : Model3D = { id: '1', name: "Name", status: '1', createdDate: "", estimateId: "1", thumbnailPath: "", customerId: '1', projectId: '1'};
       const mockEvent = <any>{ newData: {status: '2'}, oldData: model};

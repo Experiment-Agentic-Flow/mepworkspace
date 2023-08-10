@@ -69,7 +69,7 @@ export class ModelGridComponent implements OnInit {
     else if(updatePropertyName === 'status'){
       updatedModel.status = event.newData[updatePropertyName];
     }
-    this.modelsFacade.addOrUpdateModel(updatedModel);
+    this.modelsFacade.updateModel(updatedModel);
   };
 
   //Emits when the header checkbox's value is changed.

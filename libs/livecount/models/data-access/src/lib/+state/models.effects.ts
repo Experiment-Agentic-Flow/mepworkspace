@@ -91,17 +91,17 @@ export class ModelsEffects {
           projectId: _action.psetParams.projectId,
           customerId: _action.psetParams.customerId,
         };
-        return of(ModelsActions.addOrUpdateModel({ model }));
+        return of(ModelsActions.addModel({ model }));
       })
     )
   );
-  addOrUpdateModel$ = createEffect(() =>
+  addModel$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ModelsActions.addOrUpdateModel),
+      ofType(ModelsActions.addModel),
       concatMap((_action) => {
         return this.modelsService.addOrUpdateModel(_action.model).pipe(
           map((model) => {
-            return ModelsActions.addOrUpdateModelSuccess({ model: _action.model });
+            return ModelsActions.addModelSuccess({ model: _action.model });
           }),
           catchError((error) => {
             if (error.status === 404) {
@@ -112,16 +112,54 @@ export class ModelsEffects {
               };
               return of(ModelsActions.createLibrary({ psetParams }));
             }
-            return of(ModelsActions.addOrUpdateModelError(error));
+            return of(ModelsActions.addModelError(error));
           })
         );
       })
     )
   );
 
-  addOrUpdateModelSuccess$ = createEffect(() =>
+  addModelSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ModelsActions.addOrUpdateModelSuccess),
+      ofType(ModelsActions.addModelSuccess),
+      switchMap((_action) => {
+        let psetParams: PsetParams = {
+          estimateId: _action.model.estimateId,
+          projectId: _action.model.projectId,
+          customerId: _action.model.customerId,
+        };
+        return of(ModelsActions.loadModels({ psetParams }));
+      })
+    )
+  );
+
+  updateModel$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ModelsActions.updateModel),
+      concatMap((_action) => {
+        return this.modelsService.addOrUpdateModel(_action.model).pipe(
+          map((model) => {
+            return ModelsActions.updateModelSuccess({ model: _action.model });
+          }),
+          catchError((error) => {
+            if (error.status === 404) {
+              let psetParams: PsetParams = {
+                estimateId: _action.model.estimateId,
+                projectId: _action.model.projectId,
+                customerId: _action.model.customerId,
+              };
+              return of(ModelsActions.createLibrary({ psetParams }));
+            }
+            return of(ModelsActions.updateModelError(error));
+          })
+        );
+      })
+    )
+  );
+
+  updateModelSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ModelsActions.updateModelSuccess),
       switchMap((_action) => {
         let psetParams: PsetParams = {
           estimateId: _action.model.estimateId,
