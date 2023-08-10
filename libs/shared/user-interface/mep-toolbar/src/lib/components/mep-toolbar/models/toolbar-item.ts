@@ -23,6 +23,7 @@ export interface MEPToolbarItem extends dxToolbarItem {
   iconOnly?: boolean;
   itemClicked?: (e: any) => void;
   dataProductAttribute?: string;
+  rowSelected$?: Observable<boolean>;
 }
 
 const defaultToolbarItem: MEPToolbarItem = {
@@ -30,7 +31,8 @@ const defaultToolbarItem: MEPToolbarItem = {
   disableItem$: of(false),
   location: 'after',
   tooltipText$: of(undefined),
-  hideItem$: of(false)
+  hideItem$: of(false),
+  rowSelected$: of(false),
 };
 
 export const createToolbarItem = (item?: Partial<MEPToolbarItem>): MEPToolbarItem => {
