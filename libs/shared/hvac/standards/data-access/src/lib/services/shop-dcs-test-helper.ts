@@ -1,5 +1,5 @@
 import { HttpTestingController } from '@angular/common/http/testing';
-export class TestHelper {
+export class ShopDcsTestHelper {
   // Get shops scenarios 
   static getAllShopsOnlyOnePageScenario = {
     testDescription: 'Only one page',
