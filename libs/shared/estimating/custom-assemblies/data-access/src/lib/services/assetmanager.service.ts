@@ -27,7 +27,7 @@ export class AssetManagerService {
     });
   }
 
-  clearAllItems() {
+  reset() {
     this.updatedItemsSubject.next([]);
   }
 

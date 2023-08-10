@@ -1364,7 +1364,7 @@ describe('AssembliesEffects', () => {
 
   describe('clearInMemoryDatabaseSuccess', () => {
     it('should call clearAllItems', () => {
-      const serviceSpy = spyOn(assetManagerService, 'clearAllItems');
+      const serviceSpy = spyOn(assetManagerService, 'reset');
 
       actions$ = hot('-a-|', { a: AssembliesActions.clearInMemoryDatabaseSuccess });
 
