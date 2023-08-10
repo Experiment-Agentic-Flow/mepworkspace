@@ -16,7 +16,7 @@ export class HvacStandardsEffects {
     protected actions$: Actions<ProjectsActions.ProjectsActionsUnion>,
     protected translocoService: TranslocoService,
     protected router: Router,
-    protected shopDCSService: ShopDcsService,
+    protected shopDcsService: ShopDcsService,
     protected toastService: MepToastService
   ) { }
 
@@ -24,7 +24,7 @@ export class HvacStandardsEffects {
     this.actions$.pipe(
       ofType(hvacStandardsActions.createShop),
       switchMap((action) =>
-        this.shopDCSService.createShop(action.createShopRequest).pipe(
+        this.shopDcsService.createShop(action.createShopRequest).pipe(
           map((createShopResult) => {
             return hvacStandardsActions.shopSelectedSuccess({ selectedShopId: createShopResult, currency: action.createShopRequest.currency });
           }),
@@ -42,7 +42,7 @@ export class HvacStandardsEffects {
     this.actions$.pipe(
       ofType(hvacStandardsActions.createStandard),
       switchMap((action) =>
-        this.shopDCSService.createStandard(action.createStandardRequest).pipe(
+        this.shopDcsService.createStandard(action.createStandardRequest).pipe(
           map((newStandardId) => {
             const newStandard = {
               ...action.createStandardRequest,
@@ -64,7 +64,7 @@ export class HvacStandardsEffects {
     this.actions$.pipe(
       ofType(hvacStandardsActions.editMaterial),
       switchMap((action) =>
-        this.shopDCSService.editMaterial(action.payload.materialId, action.payload.request).pipe(
+        this.shopDcsService.editMaterial(action.payload.materialId, action.payload.request).pipe(
           map((material) => {
             return hvacStandardsActions.editMaterialSuccess({ payload: material });
           }),
@@ -82,7 +82,7 @@ export class HvacStandardsEffects {
     this.actions$.pipe(
       ofType(hvacStandardsActions.editStandard),
       switchMap((action) =>
-        this.shopDCSService.editStandard(action.payload.standardId, action.payload.request).pipe(
+        this.shopDcsService.editStandard(action.payload.standardId, action.payload.request).pipe(
           map((standard) => {
             return hvacStandardsActions.editStandardSuccess({ payload: standard });
           }),
@@ -100,7 +100,7 @@ export class HvacStandardsEffects {
     this.actions$.pipe(
       ofType(hvacStandardsActions.initializeShop),
       switchMap((action) =>
-        this.shopDCSService.getAllShops().pipe(
+        this.shopDcsService.getAllShops().pipe(
           map((allShopsResult: Shop[]) => {
             if (allShopsResult && allShopsResult.length > 0) {
               let selectedShop = allShopsResult.find((shop) => shop.name === action.shopRequest.name);
@@ -108,7 +108,7 @@ export class HvacStandardsEffects {
                 return hvacStandardsActions.shopSelectedSuccess({ selectedShopId: selectedShop.id, currency: selectedShop.currency });
               }
             }
-            return hvacStandardsActions.createShop({ createShopRequest: { name: action.shopRequest.name, currency: action.shopRequest.currency } })
+            return hvacStandardsActions.createShop({ createShopRequest: action.shopRequest})
           }),
           catchError((error) => {
             let innerError = this.createErrorMessage('hvacStandards.shops.getShopsError', error);
@@ -124,7 +124,7 @@ export class HvacStandardsEffects {
     this.actions$.pipe(
       ofType(hvacStandardsActions.loadMaterials),
       switchMap((action) => {
-        return this.shopDCSService.getAllMaterials(action.shopId).pipe(
+        return this.shopDcsService.getAllMaterials(action.shopId).pipe(
           map((materials) => {
             return hvacStandardsActions.loadMaterialsSuccess({ materials });
           }),
@@ -142,7 +142,7 @@ export class HvacStandardsEffects {
     this.actions$.pipe(
       ofType(hvacStandardsActions.loadStandards),
       switchMap((action) => {
-        return this.shopDCSService.getStandards(action.payload.shopId, action.payload.projectId).pipe(
+        return this.shopDcsService.getStandards(action.payload.shopId, action.payload.projectId).pipe(
           map((standards) => {
             return hvacStandardsActions.loadStandardsSuccess({ standards });
           }),
@@ -160,7 +160,7 @@ export class HvacStandardsEffects {
     this.actions$.pipe(
       ofType(hvacStandardsActions.loadStandard),
       switchMap((action) => {
-        return this.shopDCSService.getStandard(action.standardId).pipe(
+        return this.shopDcsService.getStandard(action.standardId).pipe(
           map((standard) => {
             return hvacStandardsActions.loadStandardSuccess({ standard });
           }),
@@ -178,7 +178,7 @@ export class HvacStandardsEffects {
     this.actions$.pipe(
       ofType(hvacStandardsActions.deleteStandard),
       switchMap((action) => {
-        return this.shopDCSService.deleteStandard(action.standardId).pipe(
+        return this.shopDcsService.deleteStandard(action.standardId).pipe(
           map(() => {
             return hvacStandardsActions.deleteStandardSuccess({ standardId: action.standardId });
           }),
@@ -200,7 +200,7 @@ export class HvacStandardsEffects {
         return action != undefined && action.materialId != undefined;
       }),
       switchMap((action) => {
-        return this.shopDCSService.getGauges(action.materialId).pipe(
+        return this.shopDcsService.getGauges(action.materialId).pipe(
           map((gauges) => {
             return hvacStandardsActions.loadGaugesSuccess({ gauges });
           }),
@@ -218,7 +218,7 @@ export class HvacStandardsEffects {
     this.actions$.pipe(
       ofType(hvacStandardsActions.loadDimensions),
       switchMap((action) => {
-        return this.shopDCSService.getDimensions(action.pressureClassId).pipe(
+        return this.shopDcsService.getDimensions(action.pressureClassId).pipe(
           map((dimensions) => {
             return hvacStandardsActions.loadDimensionsSuccess({ dimensions });
           }),
@@ -236,7 +236,7 @@ export class HvacStandardsEffects {
     this.actions$.pipe(
       ofType(hvacStandardsActions.editDimension),
       switchMap((action) =>
-        this.shopDCSService.editDimension(action.payload.dimensionId, action.payload.request).pipe(
+        this.shopDcsService.editDimension(action.payload.dimensionId, action.payload.request).pipe(
           map((dimension) => {
             return hvacStandardsActions.editDimensionSuccess({ payload: dimension });
           }),
@@ -254,7 +254,7 @@ export class HvacStandardsEffects {
     this.actions$.pipe(
       ofType(hvacStandardsActions.createPressureClass),
       switchMap((action) =>
-        this.shopDCSService.createPressureClass(action.request).pipe(
+        this.shopDcsService.createPressureClass(action.request).pipe(
           map((pressureClass) => {
             return hvacStandardsActions.createPressureClassSuccess({ payload: pressureClass });
           }),
@@ -275,7 +275,7 @@ export class HvacStandardsEffects {
     this.actions$.pipe(
       ofType(hvacStandardsActions.deletePressureClass),
       switchMap((action) =>
-        this.shopDCSService.deletePressureClass(action.pressureClassId).pipe(
+        this.shopDcsService.deletePressureClass(action.pressureClassId).pipe(
           map(() => {
             return hvacStandardsActions.deletePressureClassSuccess({ pressureClassId: action.pressureClassId });
           }),
@@ -296,7 +296,7 @@ export class HvacStandardsEffects {
     this.actions$.pipe(
       ofType(hvacStandardsActions.editPressureClass),
       switchMap((action) =>
-        this.shopDCSService.editPressureClass(action.payload.pressureClassId, action.payload.request).pipe(
+        this.shopDcsService.editPressureClass(action.payload.pressureClassId, action.payload.request).pipe(
           map((pressureClass) => {
             return hvacStandardsActions.editPressureClassSuccess({ payload: pressureClass });
           }),
@@ -317,7 +317,7 @@ export class HvacStandardsEffects {
     this.actions$.pipe(
       ofType(hvacStandardsActions.deleteDimension),
       switchMap((action) =>
-        this.shopDCSService.deleteDimension(action.dimensionId).pipe(
+        this.shopDcsService.deleteDimension(action.dimensionId).pipe(
           map(() => {
             return hvacStandardsActions.deleteDimensionSuccess({ dimensionId: action.dimensionId });
           }),
@@ -335,7 +335,7 @@ export class HvacStandardsEffects {
     this.actions$.pipe(
       ofType(hvacStandardsActions.createDimension),
       switchMap((action) =>
-        this.shopDCSService.createDimension(action.request).pipe(
+        this.shopDcsService.createDimension(action.request).pipe(
           map((dimension) => {
             return hvacStandardsActions.createDimensionSuccess({ payload: dimension });
           }),
