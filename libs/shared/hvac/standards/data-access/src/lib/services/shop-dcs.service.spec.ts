@@ -3,7 +3,7 @@ import { ShopDcsService } from './shop-dcs.service';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { Gauge, Material, UpdateMaterialRequest, Shop, Standard, UpdateStandardRequest, CreateStandardRequest, Shape, Dimension, PressureClass, UpdateDimensionRequest, CreatePressureClassRequest, UpdatePressureClassRequest, CreateDimensionRequest, CreateShopRequest, PageResponse } from '@hcworkspace/shared/hvac/standards/model';
-import {TestHelper} from './test-helper'
+import { TestHelper } from './test-helper'
 
 describe('ShopDcsService', () => {
   const config: HvacStandardsConfig = <any>{};
@@ -18,131 +18,13 @@ describe('ShopDcsService', () => {
   });
 
   describe('getAllShops', () => {
-
     [
-
-      {
-        testDescription: 'Only one page',
-        pageResponses: [{
-          items: [
-            { 'id': 'shop1Id', 'name': 'Shop 1', currency: "USD" },
-            { 'id': 'shop2Id', 'name': 'Shop 2', currency: "CHF" }
-          ],
-          itemCount: 1,
-          totalItems: 1,
-          totalPages: 1
-        }],
-        expectedItems: [
-          { 'id': 'shop1Id', 'name': 'Shop 1', currency: "USD" },
-          { 'id': 'shop2Id', 'name': 'Shop 2', currency: "CHF" }
-        ]
-      },
-      {
-        testDescription: 'Multiple pages',
-        pageResponses: [{
-          items: [{ 'id': 'shop1Id', 'name': 'Shop 1', currency: "USD" }],
-          itemCount: 1,
-          totalItems: 4,
-          totalPages: 3
-        },
-        {
-          items: [
-            { 'id': 'shop2Id', 'name': 'Shop 2', currency: "CHF" },
-            { 'id': 'shop3Id', 'name': 'Shop 3', currency: "GBP" }
-          ],
-          itemCount: 2,
-          totalItems: 4,
-          totalPages: 3
-        },
-        {
-          items: [{ 'id': 'shop4Id', 'name': 'Shop 4', currency: "CHF" }],
-          itemCount: 1,
-          totalItems: 4,
-          totalPages: 3
-        }
-        ],
-        expectedItems: [
-          { 'id': 'shop1Id', 'name': 'Shop 1', currency: "USD" },
-          { 'id': 'shop2Id', 'name': 'Shop 2', currency: "CHF" },
-          { 'id': 'shop3Id', 'name': 'Shop 3', currency: "GBP" },
-          { 'id': 'shop4Id', 'name': 'Shop 4', currency: "CHF" }
-        ]
-       },
-      {
-        testDescription: 'Duplicates ids for shops in pages',
-        pageResponses: [{
-          items: [{ 'id': 'shop1Id', 'name': 'Shop 1', currency: "USD" }],
-          itemCount: 1,
-          totalItems: 3,
-          totalPages: 2
-        },
-        {
-          items: [
-            { 'id': 'shop1Id', 'name': 'Duplicate shop by id', currency: "CHF" },
-            { 'id': 'shop2Id', 'name': 'Shop 2', currency: "GBP" }
-          ],
-          itemCount: 2,
-          totalItems: 3,
-          totalPages: 2
-        }],
-        expectedItems: [
-          { 'id': 'shop1Id', 'name': 'Duplicate shop by id', currency: "CHF" },
-          { 'id': 'shop2Id', 'name': 'Shop 2', currency: "GBP" }
-        ]
-      }, 
-      {
-        testDescription: 'Duplicates names for shops in pages',
-        pageResponses: [{
-          items: [{ 'id': 'shop1Id', 'name': 'Shop 1', currency: "USD" }],
-          itemCount: 1,
-          totalItems: 3,
-          totalPages: 2
-        },
-        {
-          items: [
-            { 'id': 'DuplicateShopByName', 'name': 'Shop 1', currency: "CHF" },
-            { 'id': 'shop2Id', 'name': 'Shop 2', currency: "GBP" }
-          ],
-          itemCount: 2,
-          totalItems: 3,
-          totalPages: 2
-        }],
-        expectedItems: [
-          { 'id': 'DuplicateShopByName', 'name': 'Shop 1', currency: "CHF" },
-          { 'id': 'shop2Id', 'name': 'Shop 2', currency: "GBP" }
-        ]
-      },
-
-      {
-        testDescription: 'Duplicates shops by all properties',
-        pageResponses: [{
-          items: [{ 'id': 'shop1Id', 'name': 'Shop 1', currency: "USD" }],
-          itemCount: 1,
-          totalItems: 3,
-          totalPages: 2
-        },
-        {
-          items: [
-            { 'id': 'shop1Id', 'name': 'Shop 1', currency: "USD" },
-            { 'id': 'shop2Id', 'name': 'Shop 2', currency: "GBP" }
-          ],
-          itemCount: 2,
-          totalItems: 3,
-          totalPages: 2
-        }],
-        expectedItems: [
-          { 'id': 'shop1Id', 'name': 'Shop 1', currency: "USD" },
-          { 'id': 'shop2Id', 'name': 'Shop 2', currency: "GBP" }
-        ]
-      }, 
-      {testDescription: 'No items on first page',
-      pageResponses: [{
-        itemCount: 0,
-        totalItems: 0,
-        totalPages: 0
-      }],
-      expectedItems: []
-    }
+      TestHelper.getAllShopsOnlyOnePageScenario,
+      TestHelper.getAllShopsMultiplePagesScenario,
+      TestHelper.getAllShopsDuplicateIds,
+      TestHelper.getAllShopsDuplicateNames,
+      TestHelper.getAllShopsDuplicateProperties,
+      TestHelper.getAllShopsNoPagesScenario
     ].forEach((scenario) => {
       it(`get All shops - ${scenario.testDescription}`, async () => {
         const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -172,11 +54,11 @@ describe('ShopDcsService', () => {
       const shopCreateRequest: CreateShopRequest = {
         name: 'My first shop',
         currency: "USD",
-      }; 
+      };
 
       service.createShop(shopCreateRequest).subscribe((e) => emissions.push(e));
 
-      TestHelper.getHttpTestController(httpTestController,shopCreateRequest,config.shopDcsURI + '/shops',  'POST'  )
+      TestHelper.getHttpTestController(httpTestController, shopCreateRequest, config.shopDcsURI + '/shops', 'POST')
 
       expect(emissions[0]).toEqual(shopCreateRequest);
     });
