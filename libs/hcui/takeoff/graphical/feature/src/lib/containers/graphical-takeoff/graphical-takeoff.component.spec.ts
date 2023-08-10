@@ -54,18 +54,22 @@ import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-pan
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { NavigationStart, Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { TakeoffReplaceItemComponent } from 'libs/hcui/takeoff/estimate/feature/src/lib/components/takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
   let fixture: ComponentFixture<GraphicalTakeoffComponent>;
+  let router: Router;
   let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
 
   const takeoffSubject = new Subject<ActiveTakeoff>();
   const measureTypeChangedSubject = new Subject<{ measureType: ItemMeasureType }>();
   const takeoffFinishedSubject = new Subject<void>();
   const takeoffQtyClearedSubject = new Subject<void>();
+  const routerEventsSubject = new Subject<any>();
 
   beforeEach(async () => {
     const navigationFacadeStub = MockService(NavigationFacade);
@@ -210,7 +214,7 @@ describe('GraphicalTakeoffComponent', () => {
     customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, RouterTestingModule],
       declarations: [
         GraphicalTakeoffComponent,
         MockComponent(MainGraphicalTakeoffComponent),
@@ -221,7 +225,7 @@ describe('GraphicalTakeoffComponent', () => {
         MockDirective(SplitAreaDirective),
         MockDirective(SpinnerDirective),
         MockComponent(SnackbarComponent),
-        MockComponent(TakeoffReplaceItemComponent)
+        MockComponent(TakeoffReplaceItemComponent),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -2966,7 +2970,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(results[0]).toBe(false);
     });
   });
-  
+
   it('should call loadCustomItems when the replacement is successful', () => {
     fixture = TestBed.createComponent(GraphicalTakeoffComponent);
     component = fixture.componentInstance;
@@ -2976,5 +2980,39 @@ describe('GraphicalTakeoffComponent', () => {
     component.onReplacementSuccess();
 
     expect(spy).toHaveBeenCalledOnceWith();
+  });
+
+  describe('routing', () => {
+    it('should set activeBottomPanel with AuditTrail when navigating to the route with the path: /estimate-takeoff/audit-trail ', () => {
+      router = TestBed.inject(Router);
+      (router as any).events = routerEventsSubject.asObservable();
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const onTakeOffToolbarAuditTrailSpy = spyOn(component, 'onTakeOffToolbarAuditTrail');
+
+      const navigationStartEvent = new NavigationStart(1, '/estimate-takeoff/audit-trail');
+      routerEventsSubject.next(navigationStartEvent);
+      expect(component.activeToolbarItem).toBe(ToolbarOptions.AuditTrail);
+      expect(onTakeOffToolbarAuditTrailSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not set activeBottomPanel with AuditTrail if activeToolbarItem is already set as AuditTrail', () => {
+      router = TestBed.inject(Router);
+      (router as any).events = routerEventsSubject.asObservable();
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.activeToolbarItem = ToolbarOptions.AuditTrail
+      fixture.detectChanges();
+
+      const onTakeOffToolbarAuditTrailSpy = spyOn(component, 'onTakeOffToolbarAuditTrail');
+      const navigationStartEvent = new NavigationStart(1, '/estimate-takeoff/audit-trail');
+      routerEventsSubject.next(navigationStartEvent);
+
+      expect(onTakeOffToolbarAuditTrailSpy).toHaveBeenCalledTimes(0);
+    });
   });
 });
