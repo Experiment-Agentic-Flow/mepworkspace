@@ -8,18 +8,18 @@ export const getNodeSolverResults = createSelector(
   (state: AutomaticFittingsState) => state.nodeSolverResults
 );
 
-export const getNextBend = createSelector(
+export const getNextConnector = createSelector(
   getAutomaticFittingsState,
-  (state: AutomaticFittingsState) => state.nextBendConnector
+  (state: AutomaticFittingsState) => state.nextConnector
 );
 
-export const getLines = createSelector(
+export const getLineSegments = createSelector(
   getAutomaticFittingsState,
-  (state: AutomaticFittingsState) => state.lines
+  (state: AutomaticFittingsState) => state.lineSegments
 );
 
 export const automaticFittingsQuery = {
   getNodeSolverResults,
-  getNextBend,
-  getLines
+  getNextConnector,
+  getLineSegments
 };

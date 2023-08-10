@@ -9,8 +9,8 @@ import { automaticFittingsQuery } from './automatic-fittings.selectors';
 export class AutomaticFittingsFacade {
   isFittingGenerationEnabled$ = this.store.select(ToggleQuery.getIsFittingGenerationEnabled);
   nodeSolverResults$ = this.store.select(automaticFittingsQuery.getNodeSolverResults);
-  nextBendConnector$ = this.store.select(automaticFittingsQuery.getNextBend);
-  lines$ = this.store.select(automaticFittingsQuery.getLines);
+  nextConnector$ = this.store.select(automaticFittingsQuery.getNextConnector);
+  lineSegments$ = this.store.select(automaticFittingsQuery.getLineSegments);
 
   constructor(private readonly store: Store) {}
 
@@ -18,15 +18,11 @@ export class AutomaticFittingsFacade {
     this.store.dispatch(AutomaticFittingsActions.setNodeSolverResults({ nodeSolverResults: nodeResponse }));
   }
 
-  addConnector(connector: LengthTakeoffCircleAnnotation, lines: LengthTakeoffLineAnnotation[], groupInformation: {id: string, description: string}) {
-    this.store.dispatch(AutomaticFittingsActions.addConnector({ connector: connector, lines: lines, groupInformation: groupInformation }));
+  addConnector(connector: LengthTakeoffCircleAnnotation, lineSegments: LengthTakeoffLineAnnotation[], groupInformation: {id: string, description: string}) {
+    this.store.dispatch(AutomaticFittingsActions.addConnector({ connector: connector, lineSegments: lineSegments, groupInformation: groupInformation }));
   }
 
   removeLastConnector() {
     this.store.dispatch(AutomaticFittingsActions.removeLastConnector());
-  }
-
-  setNextBendConnector(nextBendConnector: LengthTakeoffCircleAnnotation) {
-    this.store.dispatch(AutomaticFittingsActions.setNextBendConnector({ nextBendConnector: nextBendConnector }));
   }
 }

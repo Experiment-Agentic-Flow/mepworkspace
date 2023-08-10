@@ -5,6 +5,7 @@ import { AutomaticFittingsFacade } from './automatic-fittings.facade';
 import * as AutomaticFittingsActions from './automatic-fittings.actions';
 import * as AutomaticFittingsSelectors from './automatic-fittings.selectors';
 import { of } from 'rxjs';
+import { LengthTakeoffCircleAnnotation, LengthTakeoffLineAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('AutomaticFittingsFacade', () => {
   beforeEach(() => {
@@ -48,5 +49,68 @@ describe('AutomaticFittingsFacade', () => {
     subject.nodeSolverResults$.subscribe((result) => emits.push(result));
 
     expect(emits[0]).toEqual(nodeResponse);
+  });
+
+  it('lineSegments$ should return the line segments stored in state', () => {
+    const storeMock = TestBed.inject(Store);
+    const lineSegments = <LengthTakeoffLineAnnotation[]>[{ id: '11' }, { id: '12' }];
+
+    spyOn(storeMock, 'select').and.callFake((selector) => {
+      if (selector === AutomaticFittingsSelectors.getLineSegments) {
+        return of(lineSegments);
+      }
+      return of([]);
+    });
+
+    const subject = TestBed.inject(AutomaticFittingsFacade);
+
+    const emits = [];
+    subject.lineSegments$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toEqual(lineSegments);
+  });
+
+  it('nextConnector$ should return the next connector stored in state', () => {
+    const storeMock = TestBed.inject(Store);
+    const nextConnector = <LengthTakeoffCircleAnnotation>{ id: '11' };
+
+    spyOn(storeMock, 'select').and.callFake((selector) => {
+      if (selector === AutomaticFittingsSelectors.getNextConnector) {
+        return of(nextConnector);
+      }
+      return of([]);
+    });
+
+    const subject = TestBed.inject(AutomaticFittingsFacade);
+
+    const emits = [];
+    subject.nextConnector$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toEqual(nextConnector);
+  });
+
+  it('addConnector() should dispatch a addConnector() action to set the connectors, lineSegments and groupInformation in state', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(AutomaticFittingsFacade);
+
+    const payload = {
+      connector: <LengthTakeoffCircleAnnotation>{},
+      lineSegments: <LengthTakeoffLineAnnotation[]>[{ id: '13' }],
+      groupInformation: { id: '15', description: 'desc' },
+    };
+    subject.addConnector(payload.connector, payload.lineSegments, payload.groupInformation);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(AutomaticFittingsActions.addConnector(payload));
+  });
+
+  it('removeLastConnector() should dispatch a removeLastConnector() action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(AutomaticFittingsFacade);
+
+    subject.removeLastConnector();
+
+    expect(storeMock.dispatch).toHaveBeenCalledTimes(1);
   });
 });
