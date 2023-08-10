@@ -1,7 +1,7 @@
 using hcui_e2e.Helpers.WBS;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.CustomItem;
-using hcui_e2e.TestData.CustomItems;
+using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
@@ -38,7 +38,7 @@ namespace hcui_e2e.Helpers.CustomItemHelper
       _wbsHelper = wbsHelper;
     }
 
-    public void CheckCustomItemInCustomItemGrid(string regionIndustry, CustomItemsData customItemData, int lineItemRowindex)
+    public void CheckCustomItemInCustomItemGrid(string regionIndustry, EstimateLineItemData customItemData, int lineItemRowindex)
     {
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       Assert.Equal(customItemData.catalogueNumber, _customItemPage.ReturnTextForCatalogNumber(lineItemRowindex));
@@ -55,7 +55,7 @@ namespace hcui_e2e.Helpers.CustomItemHelper
       Assert.Equal(customItemData.laborUnit, _customItemPage.ReturnTextForLaborUnit(lineItemRowindex));
     }
 
-    public void CreateAndCommitCustomItem(string regionIndustry, CustomItemsData customItemData)
+    public void CreateAndCommitCustomItem(string regionIndustry, EstimateLineItemData customItemData)
     {
       _customItemPage.ClickCreateButton();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
@@ -85,7 +85,7 @@ namespace hcui_e2e.Helpers.CustomItemHelper
     }
 
     public void CreateCustomItemUsingCoordinatesInTheCanvas
-      (CustomItemsData customItemData, int[] xyCoords)
+      (EstimateLineItemData customItemData, int[] xyCoords)
     {
       _customItemPage.ClickCreateButton();
       _createAndTakeoffItemSliderPage.EnterItemDescription(customItemData.itemDescription);
@@ -128,7 +128,7 @@ namespace hcui_e2e.Helpers.CustomItemHelper
       _spinners.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
-    public void UpdateCustomItem(CustomItemsData editCustomItemData)
+    public void UpdateCustomItem(EstimateLineItemData editCustomItemData)
     {
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _customItemPage.EnterDataInCatalogNumberTextbox(editCustomItemData.catalogueNumber);

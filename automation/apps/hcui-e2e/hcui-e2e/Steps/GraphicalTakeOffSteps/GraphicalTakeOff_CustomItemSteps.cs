@@ -5,7 +5,7 @@ using hcui_e2e.Helpers.DrawingHelper;
 using hcui_e2e.Helpers.GraphicalTakeOffHelper;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.ContentSearch;
-using hcui_e2e.TestData.CustomItems;
+using hcui_e2e.TestData;
 using liveCount_e2e.Helper;
 using liveCount_e2e.TestData;
 using liveCount_e2e.TestData.Canvas;
@@ -34,16 +34,10 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     private CanvasSetupHelper _canvasSetupHelper;
     private CommonHelper _commonHelper;
     private ContentSearchPage _contentsearchPage;
-    private CustomItemsData _countBasedCustomItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/CustomItem.json"))[0];
-    private CustomItemsData _countBasedCustomItemAfterUndo = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/CustomItem.json"))[2];
-    private CustomItemsData _createCountBasedCustomItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
-    private CustomItemsData _createLengthBasedCustomItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[0];
-    private CustomItemHelper _customItemHelper;
+     private CustomItemHelper _customItemHelper;
     private GraphicalTakeOffHelper _graphicalTakeOffHelper;
     private DrawingHelper _hcuiDrawingHelper;
     private DrawingsHelper _lcuiDrawingHelper;
-    private CustomItemsData _lengthBasedCustomItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/CustomItem.json"))[1];
-    private CustomItemsData _lengthBasedCustomItemAfterUndo = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/CustomItem.json"))[3];
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
@@ -52,6 +46,12 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
 
     private CanvasCoordinates canvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
     private CanvasDrawings canvasDrawing = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"))[0];
+    private EstimateLineItemData _countBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/CustomItem.json"))[0];
+    private EstimateLineItemData _countBasedCustomItemAfterUndo = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/CustomItem.json"))[2];
+    private EstimateLineItemData _createCountBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
+    private EstimateLineItemData _createLengthBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[0];
+    private EstimateLineItemData _lengthBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/CustomItem.json"))[1];
+    private EstimateLineItemData _lengthBasedCustomItemAfterUndo = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/CustomItem.json"))[3];
     private DrawingScale scale = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"))[0];
     private int[] xyCoords = { 200, 200, 400, 400 };
 
