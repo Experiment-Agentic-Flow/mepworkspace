@@ -128,6 +128,7 @@ export class ShopDcsTestHelper {
     }],
     expectedItems: []
   };
+
   static setHttpTestRequest(httpTestController: HttpTestingController, mockedResult: any, expectedURL: string, expectedMethodName: string) {
     const request = httpTestController.expectOne({
       url: expectedURL,

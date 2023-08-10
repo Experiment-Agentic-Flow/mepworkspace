@@ -155,38 +155,48 @@ export class ShopDcsService {
   }
 
   getAllShops(): Observable<Shop[]> {
-    let pageNumber = 1;
+    const pageNumber = 1;
 
+    // call getShops for first page to get the total pages number
     return this.getShops(pageNumber).pipe(
-      mergeMap((firstRequestPage) => {
-        if (!firstRequestPage || firstRequestPage.totalItems == 0) {
+      mergeMap((firsShopPage) => {
+
+        // if the first page is empty then return an empty list 
+        if (!firsShopPage || firsShopPage.totalItems == 0) {
           return of([]);
         }
 
-        // if is only one page return that page 
-        if (firstRequestPage.totalPages === 1) {
-          return of([firstRequestPage]);
+        // if it is only one page for this request then return the firts page response
+        if (firsShopPage.totalPages === 1) {
+          return of([firsShopPage]);
         }
 
         const requests = [];
-        for (let page = 2; page <= firstRequestPage.totalPages; page++) {
+        // create a list of requests for each page except the first one
+        for (let page = 2; page <= firsShopPage.totalPages; page++) {
           requests.push(this.getShops(page));
         }
 
-        return forkJoin([of(firstRequestPage),...requests])
+        //combine all requests together, including the first page result
+        return forkJoin([of(firsShopPage),...requests])
       }),
       map((shopPages: PageResponse<Shop>[]) => {
         let shopsList: Shop[] = [];
 
         shopPages.forEach((shopPage: PageResponse<Shop>) => {
+
           if (shopPage.items && shopPage.itemCount > 0) {
-            shopPage.items.forEach((shop: Shop) => {
-              let duplicateIndex = shopsList.findIndex(currentShop =>
-                 currentShop.id === shop.id || currentShop.name === shop.name);
+
+            // check if in the list already exists a shop with same name or same id
+            // if yes, the existing shop will be replaced with the current one
+            // if not the current shop will be pushed to the list
+            shopPage.items.forEach((currentShop: Shop) => {
+              let duplicateIndex = shopsList.findIndex(shop =>
+                 shop.id === currentShop.id || shop.name === currentShop.name);
               if (duplicateIndex != -1) {
-                shopsList[duplicateIndex] = shop;
+                shopsList[duplicateIndex] = currentShop;
               } else {
-                shopsList.push(shop);
+                shopsList.push(currentShop);
               }
             })
           }
