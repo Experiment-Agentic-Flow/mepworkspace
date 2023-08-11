@@ -51,6 +51,10 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.hoverStateEnabled = true;
     this.gridOptions.onContentReady = this.setLoadingDone;
+    this.gridOptions.sorting.mode = 'multiple';
+    this.gridOptions.headerFilter = {
+      visible: true
+    }
     this.gridOptions.noDataText = `${this.translocoService.translate('orders.orderListGrid.noData')}`;
   }
 

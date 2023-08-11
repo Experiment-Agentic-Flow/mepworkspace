@@ -14,6 +14,8 @@ export class QuantityTakeoffFeatureStateService extends StateService {
   selectedEstimateId$: Observable<string> = this.estimatesFacade.selectedEstimateId$;
   activeDrawingId$: Observable<string> = this.drawingsFacade.selectedId$;
   userId$: Observable<string>;
+  isAnnotationGroupDeleted$: Observable<boolean> = this.annotationsFacade.isAnnotationGroupDeleted$;
+  isAnnotationGroupDeletionFailed$: Observable<boolean> = this.annotationsFacade.isAnnotationGroupError$;
 
   createAnnotationGroup = (payload: any) => this.annotationsFacade.createAnnotationGroup(payload);
   resetCurrentTakeoff = () => this.annotationsFacade.resetCurrentTakeoff();
