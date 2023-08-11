@@ -249,7 +249,8 @@ gap: 8px;
 
 .faultlevelcalculator-content {
     display: flex;
-width: 622px;
+min-width: 630px;
+min-height: 396px;
 flex-direction: column;
 align-items: flex-start;
 
@@ -396,4 +397,25 @@ flex: 1 0 0;
 align-self: stretch;
 
 border-radius: 2px;
+}
+
+.faultlevelssection{
+    display: flex; padding: 16px 16px 24px 16px;
+    flex-direction:  column;
+    align-items: flex-start;
+    align-self: stretch;
+    
+    border-radius: 16px;
+}
+
+.faultlevelssection-text{
+    color: var(--primary-palette-trimble-gray, #252A2E);
+
+/* Button/Button 2 */
+font-family: Open Sans;
+font-size: 14px;
+font-style: normal;
+font-weight: 600;
+line-height: 16px; /* 114.286% */
+letter-spacing: 0.021px;
 }
