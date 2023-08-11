@@ -10,7 +10,7 @@
     "SubfolderName": "TestSubfolderName"
   },
 
-  // NA Elec Count based Item
+  //NA Elec Count based Item Library item - Sample Data1
   {
     "CatalogNumber": "TP7102723",
     "ItemDescription": "Aluminum Gray",
@@ -37,7 +37,7 @@
     "TotalLaborHrs": "5.000",
     "TotalPrice": "280.48"
   },
-  // NA Elec Length based Item
+  //NA Elec Length based Item Library item - Sample Data2
   {
     "CatalogNumber": "TP7102723",
     "ItemDescription": "Aluminum Gray",
@@ -145,6 +145,7 @@
     "source": "Item Library",
     "measure": "C"
   },
+  //NA Elec Count based Item Library item - Sample Data2
   {
     "CatalogNumber": "ITM0206",
     "ItemDescription": "Item list",
@@ -177,7 +178,7 @@
     "ItemListName": "TestItemListName02",
     "SubfolderName": "TestSubfolderName02"
   },
-  // Replace count based item with length based item
+  //NA Elec Length based Item Library item - Sample Data2
   {
     "CatalogNumber": "ITM0206",
     "ItemDescription": "Item list",

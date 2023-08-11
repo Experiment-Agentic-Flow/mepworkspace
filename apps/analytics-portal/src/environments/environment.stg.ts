@@ -67,7 +67,7 @@ export const environment = {
   portalVersionUrl: 'https://stg-analyticsportal.mepdevelopment.net/version.json',
   notificationVersionUrl: 'https://stg-analyticsnotificationservice.mepdevelopment.net/Service/Health',
   userVersionUrl: 'https://stg-analyticsuserservice.mepdevelopment.net/Service/Health',
-  reportsVersionUrl: 'https://stg-analyticsreportservice.mepdevelopment.net/Service/Health',
+  reportsVersionUrl: 'https://stg-analyticsreportservice.mepdevelopment.net/connected/ping',
 
   //Profile Service Trns
   acceptedConsentTrn: 'trn:profiles:consents:062ccbaf-28de-49ef-9f94-a5c0b5f29e96',

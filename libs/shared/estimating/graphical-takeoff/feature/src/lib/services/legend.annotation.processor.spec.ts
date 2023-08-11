@@ -33,10 +33,8 @@ describe('LegendAnnotationProcessor', () => {
       expect(groupedAnnotations).toEqual(groups);
     });
 
-    it('should group annotations by takeoffId, groupType and userName', () => {
+    it('should group annotations by groupType and userName', () => {
       const annotations = AnnotationsHelper.generateAnnotations(4, 'line', 'connectedLine');
-      annotations[0].takeoffId = 'test2';
-      annotations[1].takeoffId = 'test2';
       annotations[0].groupId = 'group2';
       annotations[1].groupId = 'group2';
 
