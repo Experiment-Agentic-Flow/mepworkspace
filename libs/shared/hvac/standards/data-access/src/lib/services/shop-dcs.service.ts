@@ -413,9 +413,7 @@ export class ShopDcsService {
 
   private extractItemsFromPages<T extends Material | Shop>(pageResponses: PageResponse<T>[]): T[] {
     let itemsList: T[] = [];
-
     pageResponses.forEach((itemsPage: PageResponse<T>) => {
-
       if (itemsPage.items && itemsPage.itemCount > 0) {
         itemsPage.items.forEach((currentItem: T) => {
           let duplicateIndex = itemsList.findIndex(item =>
