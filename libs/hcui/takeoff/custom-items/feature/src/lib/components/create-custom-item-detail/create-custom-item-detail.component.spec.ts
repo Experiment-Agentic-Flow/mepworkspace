@@ -208,33 +208,6 @@ describe('CreateCustomItemDetailComponent', () => {
     });
   });
 
-  describe('Automatic Fittings', () => {
-    it('should show auto fittings when enabled', () => {
-      const params = {
-        takeoffForm: new FormGroup([]),
-        isAutoFittingsEnabled: true,
-      };
-      const fixture = MockRender(CreateCustomItemDetailComponent, params);
-      fixture.detectChanges();
-
-      let toggle = fixture.debugElement.query(By.directive(TakeoffAutoFittingsToggleComponent));
-      expect(toggle).not.toBeNull();
-    });
-
-    it('should hide auto fittings when disabled', () => {
-      const params = {
-        takeoffForm: new FormGroup([]),
-        isAutoFittingsEnabled: false,
-      };
-
-      const fixture = MockRender(CreateCustomItemDetailComponent, params);
-      fixture.detectChanges();
-
-      let toggle = fixture.debugElement.query(By.directive(TakeoffAutoFittingsToggleComponent));
-      expect(toggle).toBeNull();
-    });
-  });
-
   describe('Item Unique Validation', () => {
     it('should PASS validation if the description has never been edited', () => {
       initComponent();

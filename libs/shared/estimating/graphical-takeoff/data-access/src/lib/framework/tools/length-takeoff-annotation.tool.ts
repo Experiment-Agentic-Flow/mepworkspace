@@ -515,6 +515,12 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
     this.lineInProgress = null;
     this.objectsToSave.length = 0;
     this.runStarted = false;
+
+    ActiveRun.run = this.objectsToSave;
+
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.getCurrentRunCallBack, {
+      currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run),
+    });
   }
 
   resetToolState() {

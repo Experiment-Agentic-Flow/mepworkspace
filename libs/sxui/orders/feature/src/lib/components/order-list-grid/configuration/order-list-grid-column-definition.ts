@@ -6,6 +6,7 @@ import { Injectable } from '@angular/core';
 import { OrderStatusCellTemplateComponent } from '../templates/order-status-cell-template.components';
 import { OrderProjectNameCellTemplateComponent } from '../templates/order-project-name-cell-template.component';
 import { OrderErpSyncStatusCellTemplateComponent } from '../templates/order-erp-sync-status-cell-template.component';
+import { OrderTotalCostCellTemplateComponent } from '../templates/order-total-cost-cell-template.component';
 
 @Injectable()
 export class OrderListGridColumnDefinition {
@@ -15,11 +16,13 @@ export class OrderListGridColumnDefinition {
 
   get type() {
     return createColumnOptions({
-      allowResizing:true,
+      allowResizing: true,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.type`),
       dataField: 'phaseType',
       name: 'type',
-      allowSearch: true
+      allowSearch: true,
+      allowSorting: true,
+      allowFiltering: true
     })
   }
 
@@ -34,7 +37,10 @@ export class OrderListGridColumnDefinition {
       customCellTemplate: {
         templateName: 'purchaseOrderTemplate',
         component: PurchaseOrderCellTemplateComponent
-      }
+      },
+      allowSorting: true,
+      sortingMethod: (value1, value2) => this.sortByPurchaseOrderNumber(value1, value2),
+      sortOrder: 'desc'
     });
   }
 
@@ -44,7 +50,9 @@ export class OrderListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.supplier`),
       dataField: 'supplier',
       name: 'supplier',
-      allowSearch: true
+      allowSearch: true,
+      allowSorting: true,
+      allowFiltering: true
     });
   }
 
@@ -58,7 +66,9 @@ export class OrderListGridColumnDefinition {
         templateName: 'projectNameTemplate',
         component: OrderProjectNameCellTemplateComponent
       },
-      allowSearch: true
+      allowSearch: true,
+      allowSorting: true,
+      allowFiltering: true
     });
   }
 
@@ -72,7 +82,9 @@ export class OrderListGridColumnDefinition {
       customCellTemplate: {
         templateName: 'bomTemplate',
         component: BomCellTemplateComponent
-      }
+      },
+      allowSorting: true,
+      allowFiltering: true
     });
   }
 
@@ -83,7 +95,8 @@ export class OrderListGridColumnDefinition {
       dataField: 'requiredByDate',
       name: 'needByDate',
       dataType: 'date',
-      format: this.translocoService.translate(`${this.translationBaseSelector}.dateFormat`)
+      format: this.translocoService.translate(`${this.translationBaseSelector}.dateFormat`),
+      allowSorting: true
     });
   }
 
@@ -94,7 +107,8 @@ export class OrderListGridColumnDefinition {
       dataField: 'lastModifiedDate',
       name: 'lastModifiedDate',
       dataType: 'date',
-      format: this.translocoService.translate(`${this.translationBaseSelector}.dateFormat`)
+      format: this.translocoService.translate(`${this.translationBaseSelector}.dateFormat`),
+      allowSorting: true
     });
   }
 
@@ -105,7 +119,10 @@ export class OrderListGridColumnDefinition {
       dataField: 'totalCost',
       alignment: 'right',
       name: 'totalOrderAmount',
-      format: 'currency'
+      customCellTemplate: {
+        templateName: 'orderTotalCostCellTemplate',
+        component: OrderTotalCostCellTemplateComponent
+      }
     });
   }
 
@@ -129,7 +146,9 @@ export class OrderListGridColumnDefinition {
         templateName: 'erpSyncStatusTemplate',
         component: OrderErpSyncStatusCellTemplateComponent
       },
-      allowSearch: true
+      allowSearch: true,
+      allowSorting: true,
+      allowFiltering: true
     });
   }
 
@@ -143,7 +162,21 @@ export class OrderListGridColumnDefinition {
         templateName: 'statusTemplate',
         component: OrderStatusCellTemplateComponent
       },
-      allowSearch: true
+      allowSearch: true,
+      allowSorting: true,
+      allowFiltering: true
     });
+  }
+
+  sortByPurchaseOrderNumber(orderNumber1: string, orderNumber2: string) {
+    // Handling null values
+    if (!orderNumber1 && orderNumber2) return -1;
+    if (!orderNumber1 && !orderNumber2) return 0;
+    if (orderNumber1 && !orderNumber2) return 1;
+
+    const number1 = parseInt(orderNumber1.substring(2));
+    const number2 = parseInt(orderNumber2.substring(2));
+
+    return number1 - number2;
   }
 }
