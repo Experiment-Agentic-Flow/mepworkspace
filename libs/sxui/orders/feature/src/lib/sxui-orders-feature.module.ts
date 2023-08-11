@@ -36,6 +36,7 @@ import { OrderErpSyncStatusCellTemplateComponent } from './components/order-list
 import { TotalCostCellTemplateComponent } from './components/order-items/templates/total-cost-cell-template.component';
 import { SharedMepCivicAddressModule } from '@hcworkspace/shared/user-interface/mep-civic-address';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { OrderTotalCostCellTemplateComponent } from './components/order-list-grid/templates/order-total-cost-cell-template.component';
 
 export const ordersFeatureRoutes: Route[] = [
   {
@@ -103,7 +104,8 @@ export const ordersFeatureRoutes: Route[] = [
     OrderProjectNameCellTemplateComponent,
     BomCellTemplateComponent,
     TotalCostCellTemplateComponent,
-    OrderErpSyncStatusCellTemplateComponent
+    OrderErpSyncStatusCellTemplateComponent,
+    OrderTotalCostCellTemplateComponent
   ],
   providers: [
     {

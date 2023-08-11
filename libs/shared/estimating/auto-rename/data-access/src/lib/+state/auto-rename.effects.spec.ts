@@ -8,6 +8,7 @@ import { delay } from 'rxjs/operators';
 
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import {
+  AutoRenameResult,
   DrawingImage,
   DrawingRename,
   ExtractedImageText,
@@ -21,6 +22,9 @@ import * as AutoRenameSelectors from './auto-rename.selectors';
 import { AutoRenameEffects } from './auto-rename.effects';
 import { AutoRenameDrawingImageService } from '../services/auto-rename-drawing-image.service';
 import { AutoRenameService } from '../services/auto-rename.service';
+import { NameFormatterService } from '../services/name-formatter.service';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('AutoRenameEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -29,6 +33,14 @@ describe('AutoRenameEffects', () => {
     actions$ = new ReplaySubject(1);
     const autoRenameDrawingImageServiceStub = MockService(AutoRenameDrawingImageService);
     const autoRenameServiceStub = MockService(AutoRenameService);
+    const nameFormatterServiceStub = MockService(NameFormatterService);
+    const drawingsFacadeStub = MockService(DrawingsFacade, {
+      allDrawings$: of([
+        { pngPath: 'img-1', id: 'id-1', name: 'name-1' },
+        { pngPath: 'img-2', id: 'id-2', name: 'name-2' },
+      ] as Drawing[]),
+    });
+
     TestBed.configureTestingModule({
       providers: [
         AutoRenameEffects,
@@ -41,6 +53,14 @@ describe('AutoRenameEffects', () => {
         {
           provide: AutoRenameService,
           useFactory: () => autoRenameServiceStub,
+        },
+        {
+          provide: DrawingsFacade,
+          useFactory: () => drawingsFacadeStub,
+        },
+        {
+          provide: NameFormatterService,
+          useFactory: () => nameFormatterServiceStub,
         },
       ],
     });
@@ -108,9 +128,7 @@ describe('AutoRenameEffects', () => {
       expect(emits[0]).toEqual(
         AutoRenameActions.drawingNameSnapshotCropSuccess({ imageUrl: 'croppedSnapshotUrl', coordinates })
       );
-      expect(emits[1]).toEqual(
-        AutoRenameActions.sheetNumberSnapshotAreaSelected()
-      );
+      expect(emits[1]).toEqual(AutoRenameActions.sheetNumberSnapshotAreaSelected());
     }));
 
     it('should dispatch failure event when drawing name snapshot is unable to crop from drawing', fakeAsync(() => {
@@ -341,6 +359,9 @@ describe('AutoRenameEffects', () => {
     });
 
     it('should dispatch success action when image text extraction status is success', () => {
+      const nameFormatterService = TestBed.inject(NameFormatterService);
+      spyOn(nameFormatterService, 'formatOCRDrawingsResults').and.returnValue([{} as AutoRenameResult]);
+
       const effect = TestBed.inject(AutoRenameEffects);
       const emits = [];
       effect.verifyImageTextExtractionStatus$.subscribe((action) => emits.push(action));
@@ -352,8 +373,9 @@ describe('AutoRenameEffects', () => {
       );
 
       expect(emits[0]).toEqual(
-        AutoRenameActions.imageTextExtractionSuccess({ extractedImageTexts: [{} as ExtractedImageText] })
+        AutoRenameActions.imageTextExtractionSuccess({ autoRenameResult: [{} as AutoRenameResult] })
       );
+      expect(nameFormatterService.formatOCRDrawingsResults).toHaveBeenCalledTimes(1);
     });
 
     it('should retry to verify image extraction status again when image text extraction status is processing', fakeAsync(() => {
@@ -400,7 +422,7 @@ describe('AutoRenameEffects', () => {
       expect(autoRenameService.verifyImageTextExtractionStatus).not.toHaveBeenCalled();
     }));
 
-    it('should cancel retry request for verify image text extration status', fakeAsync(() => {
+    it('should cancel retry request for verify image text extraction status', fakeAsync(() => {
       const autoRenameService = TestBed.inject(AutoRenameService);
       spyOn(autoRenameService, 'verifyImageTextExtractionStatus')
         .withArgs('id-1')

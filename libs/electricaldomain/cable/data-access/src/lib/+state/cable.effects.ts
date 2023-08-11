@@ -6,7 +6,7 @@ import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
 
 import { CableService } from '../services/cable.services';
-import { CableEntity, CableEuroClassificationOptions, CdCalculationRequest, CsCalculationRequest } from './cable.models';
+import { CableEntity, CableEuroClassificationOptions, CdCalculationRequest, CsCalculationRequest, CiCalculationRequest } from './cable.models';
 import { ApplyResponse, RegulatoryAuthority } from '../../../../../common/data-access/src/lib/common.models';
 import { CableFacade } from './cable.facade';
 
@@ -206,6 +206,47 @@ this.actions$.pipe(
           console.log(error.error.errors);
           alert(error.message);
           return of(CableActions.getCalculatedCsFailure({error}));
+        }
+        )
+      )
+    }
+  )
+)
+);
+
+callCableActionsGetCalculatedCi$ = createEffect(() =>
+this.actions$.pipe(
+  ofType(CableActions.setDistance),
+  switchMap(
+    (action) => [CableActions.getCalculatedCi()]
+  )
+)
+);
+
+getCalculatedCi$ = createEffect(() =>
+this.actions$.pipe(
+  ofType(CableActions.getCalculatedCi),
+  withLatestFrom(this.cableFacade$.fetchedCable$),
+  switchMap(
+    ([action, cable]) => {
+      let ciCalculationRequest = {} as CiCalculationRequest;
+
+      // console.log("distance: " +  cable?.thermalInsulation?.distance!);
+      ciCalculationRequest = {
+        distance: cable?.thermalInsulation?.distance!
+      };
+
+      return this.cableService$.getCalculatedCi(ciCalculationRequest!).pipe(
+        map(
+          (response: number | undefined) => {
+            // console.log("response: " + response);
+            return CableActions.getCalculatedCiSuccess({calculatedCi: response})
+          }
+        ),
+        catchError((error) => {
+          console.log(error.error.errors);
+          alert(error.message);
+          return of(CableActions.getCalculatedCiFailure({error}));
         }
         )
       )

@@ -27,6 +27,10 @@ export const getCalculatedCs = createAction('[Get Calculated Cs]');
 export const getCalculatedCsSuccess = createAction('Get Calculated Cs Success', props<{calculatedCs: number | undefined}>());
 export const getCalculatedCsFailure = createAction('Get Calculated Cs Failure', props<{error: any}>());
 
+export const getCalculatedCi = createAction('[Get Calculated Ci]');
+export const getCalculatedCiSuccess = createAction('Get Calculated Ci Success', props<{calculatedCi: number | undefined}>());
+export const getCalculatedCiFailure = createAction('Get Calculated Ci Failure', props<{error: any}>());
+
 export const setCableType = createAction('[Set Cable Type]', props<{cableType: CableType}>());
 export const setCableEuroClassification = createAction('[Set Cable Euro Classification]', props<{cableEuroClassification: CableEuroClassification}>());
 export const setInstallationMethod = createAction('[Set Installation Method]', props<{installationMethod: InstallationMethod}>());
@@ -38,3 +42,6 @@ export const setSoilThermalResistivity = createAction('[Set Soil Thermal Resisti
 export const setOverrideCs = createAction('[Set Override Cs]', props<{overrideCs: number}>());
 export const setShouldOverrideCs = createAction('[Set Should Override Cs]', props<{ shouldOverrideCs: boolean }>());
 export const setConfiguration = createAction('[Set Configuration]', props<{ configuration: CableConfig }>());
+export const setDistance = createAction('[Set Distance]', props<{distance: number}>());
+export const setOverrideCi = createAction('[Set Override Ci]', props<{overrideCi: number}>());
+export const setShouldOverrideCi = createAction('[Set Should Override Ci]', props<{shouldOverrideCi: boolean}>());

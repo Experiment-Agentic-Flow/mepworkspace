@@ -91,7 +91,7 @@
 </div>
 
 <div id="customItemsTakeoffContainer" class="h-100" *ngIf="activePanel === takeoffBottomPanelType.CustomItem && featureDevRefactorCustomTakeoff">
- <mep-custom-items-takeoff [isAutoFittingsEnabled]="isAutoFittingsEnabled$ | async"></mep-custom-items-takeoff>
+ <mep-custom-items-takeoff-search [isAutoFittingsEnabled]="isAutoFittingsEnabled$ | async"></mep-custom-items-takeoff-search>
 </div>
 
 <div id="auditTrailContainer" class="h-100" *ngIf="activePanel === takeoffBottomPanelType.AuditTrail">

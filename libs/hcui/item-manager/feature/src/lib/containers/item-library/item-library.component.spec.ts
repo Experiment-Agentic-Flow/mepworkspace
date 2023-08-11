@@ -597,7 +597,7 @@ describe('ItemLibraryComponent', () => {
   });
 
   describe('navigateToChild', () => {
-    it('should call resetActiveElement with true and navigate to "/mycontent/[id]" if activeElement equals the passed in id and getActiveElementType returns "folder"', () => {
+    it('should call resetActiveElement with true and navigate to "/mycontent/item-library/folders/[id]" if activeElement equals the passed in id and getActiveElementType returns "folder"', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
       const routerSub = <Router>TestBed.inject(Router);
@@ -611,10 +611,10 @@ describe('ItemLibraryComponent', () => {
       component.navigateToChild('id1');
 
       expect(component.resetActiveElement).toHaveBeenCalledWith(true);
-      expect(routerSub.navigate).toHaveBeenCalledWith(['/mycontent/', 'id1']);
+      expect(routerSub.navigate).toHaveBeenCalledWith(['/mycontent/item-library/folders/', 'id1']);
     });
 
-    it('should call resetActiveElement with true and navigate to "/mycontent/lists/[id]" if activeElement equals the passed in id and getActiveElementType returns "itemList"', () => {
+    it('should call resetActiveElement with true and navigate to "/mycontent/item-library/lists/[id]" if activeElement equals the passed in id and getActiveElementType returns "itemList"', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
       const routerSub = <Router>TestBed.inject(Router);
@@ -628,7 +628,7 @@ describe('ItemLibraryComponent', () => {
       component.navigateToChild('id1');
 
       expect(component.resetActiveElement).toHaveBeenCalledWith(true);
-      expect(routerSub.navigate).toHaveBeenCalledWith(['/mycontent/lists', 'id1']);
+      expect(routerSub.navigate).toHaveBeenCalledWith(['/mycontent/item-library/lists', 'id1']);
     });
   });
 
@@ -1398,9 +1398,9 @@ describe('ItemLibraryComponent', () => {
       component.populateNavItems(mockFolderInfo);
 
       expect(itemManagerFacadeStub.setBreadcrumbs).toHaveBeenCalledWith([
-        { name: 'Mock Root', path: '/mycontent/' },
-        { name: 'Mock Parent', path: '/mycontent/mock parent' },
-        { name: 'Mock Folder', path: '/mycontent/mock' },
+        { name: 'Mock Root', path: '/mycontent/item-library/' },
+        { name: 'Mock Parent', path: '/mycontent/item-library/folders/mock parent' },
+        { name: 'Mock Folder', path: '/mycontent/item-library/folders/mock' },
       ]);
     }));
   });
