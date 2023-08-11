@@ -1,57 +1,59 @@
-import { Inject, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { forkJoin, Observable, of} from 'rxjs';
-import { map, take} from 'rxjs/operators';
-import { createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService} from '@ngneat/transloco';
-import { ColumnFactory } from './columns/column.factory';
-import { featureScopeName } from '../transloco.scope';
-import {
-  DiscoverySearchAdapterFactory
-} from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
-import { SxuiResultFilterFactory } from './result-filters/results-filter.factory';
-import { SxuiSourceFilterFactory } from "./source-filters/source-filter.factory";
+import { combineLatest, forkJoin, Observable } from 'rxjs';
+import { filter, map, switchMap } from 'rxjs/operators';
+import { DiscriminatorIndustry } from "@hcworkspace/data-models/estimate-models";
+import { TopazComponentProvider } from "@hcworkspace/shared/estimating/content-provider/topaz-component/model";
+import { LicenseFacade } from "@hcworkspace/shared/platform/mep-license/data-access";
+import { ApplicationSettingsFacade } from "@hcworkspace/shared/application-settings/data-access";
+import { ComponentSearchConfigFactory } from "@hcworkspace/shared/estimating/content-provider/topaz-component/feature";
 
 @Injectable({
   providedIn: 'root',
 })
 export class SxSearchConfigFactory {
-  private translationScope: ProviderScope | undefined;
+  private searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   constructor(
-    @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
-    private translocoService: TranslocoService,
-    private columnFactory: ColumnFactory,
-    private adapterFactory: DiscoverySearchAdapterFactory,
-    private resultFilterFactory: SxuiResultFilterFactory,
-    private sourceFilterFactory: SxuiSourceFilterFactory
-  ) {
-    this.translationScope = scopes.find((x) => x.scope === featureScopeName);
-  }
+    private licenseFacade: LicenseFacade,
+    private appSettingsFacade: ApplicationSettingsFacade,
+    private topazComponentSearchConfigFactory: ComponentSearchConfigFactory,
+  ) {}
 
-  getSearchConfigs(): Observable<ContentSearchProviderConfig[]> {
-    return forkJoin([
-      this.translocoService.selectTranslate('providerName', {}, this.translationScope).pipe(take(1)),
-      this.columnFactory.getColumns(),
-      this.resultFilterFactory.getFilterCategories(),
-      of(this.sourceFilterFactory.getFilters()),
+  getSearchConfigs() {
+    this.searchProviderConfigs$ = combineLatest([
+      this.appSettingsFacade.applicationSettings$.pipe(
+         filter((companySettings) => !!companySettings),
+         map((companySettings) => companySettings.industry)
+      ),
+      this.licenseFacade.isUkLicenseFlag$,
+      this.licenseFacade.featureTopazDiscoveryUK$,
+      this.licenseFacade.featureDevTopazDiscoveryNAMech$,
     ]).pipe(
-      map(([providerName, columns, resultFilters, sourceFilters]) => {
-        const config = {
-          searchAdapter: this.adapterFactory.createAdapter(sourceFilters, resultFilters),
-          providerName,
-          providerKey: 'BuildingData',
-          components: {
-            resultsComponent: {
-              componentConfig: {
-                gridOptions: createGridOptions({ columns }),
-              },
-            },
-          },
-        } as ContentSearchProviderConfig;
+      switchMap(([industry, isUKLicense , isTopazUKEnabled, isTopazDiscoveryNAMechEnabled]) => {
+        const configs: Observable<ContentSearchProviderConfig>[] = [];
 
-        return [config];
-      }),
-      take(1)
+        if (isUKLicense) {
+          if (isTopazUKEnabled) {
+            if (industry === DiscriminatorIndustry.Electrical) {
+              configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalUK));
+            }
+            if (industry === DiscriminatorIndustry.Mechanical) {
+              configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.MechanicalUK));
+            }
+          }
+        } else {
+          if (industry === DiscriminatorIndustry.Electrical) {
+            configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalNA));
+          } else {
+            if (isTopazDiscoveryNAMechEnabled) {
+              configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.MechanicalNA));
+            }
+          }
+        }
+
+        return forkJoin(configs);
+      })
     );
+    return this.searchProviderConfigs$;
   }
 }
