@@ -6,5 +6,6 @@
     "bend": "Coude à",
     "degree": "degrés"
   },
-  "failedInsert": "Erreur lors de l'ajout à la liste d'articles"
+  "failedInsert": "Erreur lors de l'ajout à la liste d'articles",
+  "automaticFittingsHeader": "Raccords automatiques"
 }
