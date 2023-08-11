@@ -10,7 +10,7 @@ import { BomListGridConfig } from './configuration/bom-list-grid-config';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
 import { CreateBomSignalRReceiverService, SxuiProjectsEffects, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { BehaviorSubject, EMPTY, Observable, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, Observable, of, Subject } from 'rxjs';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 describe('BomListGridComponent', () => {
@@ -41,7 +41,8 @@ describe('BomListGridComponent', () => {
 
     const signalRServiceStub = MockService(CreateBomSignalRReceiverService, {
       createBomRequest: new BehaviorSubject<string>('aaaa'),
-      createBomSuccess$: of(false),
+      createBomSuccessSubject: new BehaviorSubject<string>(undefined),
+      createBomSuccess$: new Subject<string>().asObservable(),
       createBomFailed$: new BehaviorSubject<string>('aaaa'),
       bomResultReceivingSubject: new BehaviorSubject<boolean>(false)
     });
@@ -129,23 +130,31 @@ describe('BomListGridComponent', () => {
   describe('SignalR events', () => {
 
     it('should react to BOM create success', () => {
-      component.onCreateNewBomClicked();
+      spyOn(component, 'closeDialog')
       const signalR = TestBed.inject(CreateBomSignalRReceiverService);
-
+      signalR.createBomSuccessSubject = new BehaviorSubject<string>(undefined)
+      signalR.createBomSuccess$ = signalR.createBomSuccessSubject.asObservable()
+      component.ngOnInit();
       fixture.detectChanges();
-      signalR.bomResultReceiving$ = of(true);
 
-      expect(component.dialogRef.close).toHaveBeenCalled();
+      component.onCreateNewBomClicked();
+
+      signalR.createBomSuccessSubject.next("7f882a5c-dc14-4248-b85d-059a9dec1b7c")
+
+      expect(component.closeDialog).toHaveBeenCalled();
     });
 
     it('should react to BOM create failure', () => {
+      spyOn(component, 'closeDialog')
       createBomToolbarItem.itemClicked({});
       const signalR = TestBed.inject(CreateBomSignalRReceiverService);
+      signalR.createBomFailedSubject = new BehaviorSubject<string>(undefined)
+      signalR.createBomFailed$ = signalR.createBomFailedSubject.asObservable()
 
       fixture.detectChanges();
       signalR.createBomFailed$ = of('12345');
 
-      expect(component.dialogRef.close).toHaveBeenCalledTimes(0);
+      expect(component.closeDialog).toHaveBeenCalledTimes(0);
     });
 
   });
