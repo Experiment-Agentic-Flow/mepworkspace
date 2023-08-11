@@ -67,6 +67,8 @@ namespace hcui_e2e.Pages.FavoritesLists
 
     public void ClickDeleteFavouriteListButton() => ActionsHelper.Click(_byDeleteFavoriteList);
 
+    public bool IsDeleteFavouriteListButtonEnabled() => ActionsHelper.IsElementEnabled(_byDeleteFavoriteList, Times.FIVE_SECONDS);
+
     public void ClickEditButton() => ActionsHelper.Click(_byEditButton);
 
     public void ClickEditedTitleName(string title) => ActionsHelper.Click(By.CssSelector("[title='" + title + "']"));

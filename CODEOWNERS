@@ -64,7 +64,7 @@ libs/electricaldomain/                                              @@Rocket
 libs/teklamep/				                                        @@TeklaMEP
 
 libs/hcui/	                                                        @@EstimationGroup
-libs/hcui/takeoff/automatic-fittings                                @@Quantum
+libs/hcui/takeoff/automatic-fittings/                               @@Quantum
 libs/hcui/closeout/	                                                @@EstimationGroup
 libs/hcui/content-provider/	                                        @@Willow
 libs/hcui/content-providers/	                                    @@Willow

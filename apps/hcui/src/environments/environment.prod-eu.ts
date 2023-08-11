@@ -45,11 +45,12 @@ export const environment: IEnvironment = {
     craftTableAssemblyTakeoff: false,
     measurementSummary: false,
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.Off,
+    useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,
     isProjectAddressVisible: false,
     showDistributorStock: false,
-    showVendorCode: false
+    showCurrencySymbol: false,
+    showVendorCode: false,
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',
@@ -129,7 +130,9 @@ export const environment: IEnvironment = {
   viewsURI: 'https://euservices.trimbleplatform.com/drawings/view',
   wbsReferenceDataURI: 'https://euservices.trimbleplatform.com/wbsreferencedata',
   workbenchRegionsIndustriesConfig: <RegionsIndustriesConfig>{
-    regionsIndustries: [{ region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },],
+    regionsIndustries: [
+      { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
+    ],
   },
   contentProcurementManagerURI: 'https://euservices.trimbleplatform.com/contentprocurementmanager',
 

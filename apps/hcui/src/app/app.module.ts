@@ -103,6 +103,9 @@ import {
   StateService as AutomaticFittingsDataAccessStateServiceInterface,
 } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import {
+  StateService as AutomaticFittingsFeatureStateServiceInterface,
+} from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
+import {
   HcuiTakeoffCustomItemsDataAccessModule,
   StateService as TakeoffCustomItemsDataAccessStateServiceInterface,
 } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
@@ -307,6 +310,7 @@ import { AssemblyTakeoffDataAccessStateService } from './module-services/assembl
 import { TakeoffAssembliesFeatureStateService } from './module-services/assembly-takeoff-feature-state.service';
 import { AttachmentsStateService } from './module-services/attachments-state.service';
 import { AutomaticFittingsDataAccessStateService } from './module-services/automatic-fittings-data-access-state.service';
+import { AutomaticFittingsFeatureStateService } from './module-services/automatic-fittings-feature-state.service';
 import { CloseoutStateApiService } from './module-services/closeout-state.service';
 import { ContentDataStateService } from './module-services/content-data-state.service';
 import { ContentProviderItemLibraryStateService } from './module-services/content-provider-item-library-feature-state.service';
@@ -501,6 +505,7 @@ import { autoRenameConfig } from './module-configs/auto-rename-data-access.confi
     },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     { provide: AutomaticFittingsDataAccessStateServiceInterface, useExisting: AutomaticFittingsDataAccessStateService },
+    { provide: AutomaticFittingsFeatureStateServiceInterface, useExisting: AutomaticFittingsFeatureStateService },
     OrchestrationFacade,
     MenuConfigFactory,
     { provide: SharedAssembliesStateServiceInterface, useExisting: AssembliesStateService },

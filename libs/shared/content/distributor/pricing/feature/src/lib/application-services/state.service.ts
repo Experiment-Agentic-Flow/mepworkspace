@@ -19,4 +19,5 @@ export abstract class StateService {
   abstract featureDevBreadcrumbs$: Observable<boolean>;
   abstract isDistributorStockVisible$: Observable<boolean>;
   abstract featureDevAlternates$: Observable<boolean>;
+  abstract isCurrencySymbolVisible$: Observable<boolean>;
 }

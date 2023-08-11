@@ -20,12 +20,13 @@ export class SharedContentPricingStateService extends StateService {
   featureDevBreadcrumbs$: Observable<boolean>;
   isDistributorStockVisible$: Observable<boolean>;
   featureDevAlternates$: Observable<boolean>;
+  isCurrencySymbolVisible$: Observable<boolean>;
 
   constructor(
     navigationFacade: NavigationFacade,
     translocoService: TranslocoService,
     mepAuthenticateFacade: MepAuthenticateFacade,
-    licenseFacade: LicenseFacade,
+    licenseFacade: LicenseFacade
   ) {
     super();
     const featureFlagData$ = licenseFacade.featureFlagData$;
@@ -50,5 +51,7 @@ export class SharedContentPricingStateService extends StateService {
     );
     this.isDistributorStockVisible$ = of(environmentFeatures.showDistributorStock);
     this.featureDevAlternates$ = licenseFacade.featureDevAlternates$;
+    this.isCurrencySymbolVisible$ = of(environmentFeatures.showCurrencySymbol);
+
   }
 }

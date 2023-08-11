@@ -123,6 +123,7 @@ interface IEnvironmentFeatures {
   organizeDrawings: boolean;
   isProjectAddressVisible: boolean;
   showDistributorStock: boolean;
+  showCurrencySymbol: boolean;
   showVendorCode: boolean;
 }
 
