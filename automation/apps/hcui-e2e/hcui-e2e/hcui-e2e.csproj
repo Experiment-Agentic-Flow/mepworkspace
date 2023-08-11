@@ -157,4 +157,8 @@
     </Compile>
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Steps\FavoritesStageTestingSteps\" />
+  </ItemGroup>
+
 </Project>
