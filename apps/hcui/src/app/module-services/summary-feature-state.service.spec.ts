@@ -15,7 +15,6 @@ import { Store } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ContentViewTypeService } from '../services/content-view-type.service';
-import { HideSystemsService } from '../services/hide-systems.service';
 import { SummaryFeatureStateService } from './summary-feature-state.service';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
@@ -28,12 +27,6 @@ describe('SummaryFeatureStateService', () => {
       featureTruEstCXSupplierPricing$: EMPTY,
       featureTruEstCXSupplierPricingUK$: EMPTY,
       featureFlagData$: EMPTY
-    };
-
-    const hideSystemsServiceStub = <any>{
-      checkHideSystems() {
-        return of(false);
-      },
     };
 
     const mepAuthenticateFacadeStub = <any>{
@@ -98,7 +91,6 @@ describe('SummaryFeatureStateService', () => {
       providers: [
         SummaryFeatureStateService,
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
-        { provide: HideSystemsService, useFactory: () => hideSystemsServiceStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: LuckinsFacade, useFactory: () => luckinsFacadeStub },
@@ -169,17 +161,6 @@ describe('SummaryFeatureStateService', () => {
     const emits = [];
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.isCHLicense$.subscribe((e) => emits.push(e));
-
-    expect(emits[0]).toBeTruthy();
-  });
-
-  it('should set "hideSystem$ to value of "checkHideSystem in the hide system service', () => {
-    const hideSystemsService = TestBed.inject(HideSystemsService);
-    spyOn(hideSystemsService, 'checkHideSystems').and.returnValue(of(true));
-
-    const emits = [];
-    const subject = TestBed.inject(SummaryFeatureStateService);
-    subject.hideSystems$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toBeTruthy();
   });

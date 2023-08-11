@@ -15,6 +15,7 @@ export interface HvacStandardsState {
   dimensions: Dimension[];
   selectedMaterialId: string;
   selectedShopId: string;
+  currency: string;
   selectedStandardId: string;
   selectedPressureClassId: string;
   selectedProjectId: string;
@@ -28,6 +29,7 @@ export const initialState: HvacStandardsState = {
   dimensions: null,
   selectedMaterialId: null,
   selectedShopId: null,
+  currency: null,
   selectedStandardId: null,
   selectedPressureClassId: null,
   selectedProjectId: null,
@@ -57,7 +59,7 @@ export const hvacStandardsReducer = createReducer(
   })),
   on(hvacStandardsActions.editMaterialSuccess, (state, action) => ({
     ...state,
-    materials: [...state.materials.filter((material) => material.materialId !== action.payload.materialId), action.payload],
+    materials: [...state.materials.filter((material) => material.id !== action.payload.id), action.payload],
     isSpinnerVisible: false,
   })),
   on(hvacStandardsActions.editMaterialFailure, (state) => ({
@@ -189,6 +191,7 @@ export const hvacStandardsReducer = createReducer(
   })),
   on(hvacStandardsActions.shopSelectedSuccess, (state, updatedValue) => ({
     ...state,
+    currency: updatedValue.currency,
     selectedShopId: updatedValue.selectedShopId,
     isSpinnerVisible: false,
   })),
