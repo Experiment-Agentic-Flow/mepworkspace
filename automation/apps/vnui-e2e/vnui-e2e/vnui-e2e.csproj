@@ -35,14 +35,13 @@
   <ItemGroup>
     <Folder Include="Features\TakeoffManager\EditTakeoffItem\" />
     <Folder Include="Features\TakeoffManager\AddTakeoffItem\" />
-    <Folder Include="Features\TakeoffManager\DeleteTakeoffItem\" />
   </ItemGroup>
 
   <ItemGroup>
     <Compile Update="Steps\TakeoffManager\AddTakeoffItem\AddTakeoffItemWithoutDefiningQuantitiesStepDefinitions.cs">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Compile>
-    <Compile Update="Steps\TakeoffManager\DeleteTakeoffItem\DeleteTakeoffItemWithoutQuantitiesLinkedToAnnotationStepDefinitions.cs">
+    <Compile Update="Steps\TakeoffManager\DeleteTakeoffItem\DeleteTakeoffItemStepDefinitions.cs">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Compile>
   </ItemGroup>

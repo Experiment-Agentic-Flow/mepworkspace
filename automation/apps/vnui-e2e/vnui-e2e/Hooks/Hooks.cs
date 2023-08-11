@@ -1,7 +1,6 @@
 using MEP.automation.authentication.Helper;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
-using MEP.automation.core.Pages;
 using OpenQA.Selenium;
 using System.Collections;
 using TechTalk.SpecFlow;
@@ -26,9 +25,7 @@ namespace vnui_e2e.Hooks
 
     public enum TestAccount
     {
-      VnQAPoovin,
-      VnQAVenkat,
-      VnQATest1
+      VnQAPoovin
     }
 
     [BeforeScenario()]
