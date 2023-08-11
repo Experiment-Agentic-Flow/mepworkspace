@@ -10,7 +10,7 @@
     "SubfolderName": "TestSubfolderName"
   },
 
-  // NA Elec Count based Item
+  //NA Elec Count based Item Library item - Sample Data1
   {
     "CatalogNumber": "TP7102723",
     "ItemDescription": "Aluminum Gray",
@@ -29,7 +29,7 @@
     "Drawing": "No drawing",
     "Origin": "Manual",
     "DiscountMultiplier": "1.000",
-    "WorkBreakdown": "",
+    "WorkBreakdown": "WBS",
     "NetPrice": "2,804.82",
     "CountQuantity": "10.00",
     "LengthQuantity": "",
@@ -37,7 +37,7 @@
     "TotalLaborHrs": "5.000",
     "TotalPrice": "280.48"
   },
-  // NA Elec Length based Item
+  //NA Elec Length based Item Library item - Sample Data2
   {
     "CatalogNumber": "TP7102723",
     "ItemDescription": "Aluminum Gray",
@@ -56,7 +56,7 @@
     "Drawing": "No drawing",
     "Origin": "Manual",
     "DiscountMultiplier": "1.000",
-    "WorkBreakdown": "",
+    "WorkBreakdown": "WBS",
     "NetPrice": "2,804.82",
     "LengthQuantity": "10.00",
     "CountQuantity": "",
@@ -69,7 +69,7 @@
     "catalogueNumber": "TP7102723",
     "itemIs": "Count Based",
     "quantity": "10.00",
-    "wbsTag": "",
+    "wbsTag": "WBS",
     "sizeOne": "2",
     "sizeTwo": "D",
     "sizeThree": "1/2",
@@ -96,7 +96,7 @@
     "catalogueNumber": "TP7102723",
     "itemIs": "Length Based",
     "quantity": "10.00",
-    "wbsTag": "",
+    "wbsTag": "WBS",
     "sizeOne": "2",
     "sizeTwo": "D",
     "sizeThree": "1/2",
@@ -123,7 +123,7 @@
     "catalogueNumber": "TP7102723",
     "itemIs": "Count Based",
     "quantity": "100.00",
-    "wbsTag": "",
+    "wbsTag": "WBS",
     "sizeOne": "2",
     "sizeTwo": "D",
     "sizeThree": "1/2",
@@ -145,6 +145,7 @@
     "source": "Item Library",
     "measure": "C"
   },
+  //NA Elec Count based Item Library item - Sample Data2
   {
     "CatalogNumber": "ITM0206",
     "ItemDescription": "Item list",
@@ -177,7 +178,7 @@
     "ItemListName": "TestItemListName02",
     "SubfolderName": "TestSubfolderName02"
   },
-  // Replace count based item with length based item
+  //NA Elec Length based Item Library item - Sample Data2
   {
     "CatalogNumber": "ITM0206",
     "ItemDescription": "Item list",

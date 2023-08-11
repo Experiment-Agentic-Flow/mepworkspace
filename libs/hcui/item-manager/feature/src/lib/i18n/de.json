@@ -100,11 +100,6 @@
     },
     "noItemsMessage": "Hier gibt es keine Verzeichnisse oder Artikellisten! Klicken Sie auf „Neue hinzufügen“, um Ihr erstes Verzeichnis oder Ihre erste Artikelliste hinzuzufügen."
   },
-  "sidebar": {
-    "itemLibrary": "Elementebibliothek",
-    "assemblyLibrary": "Baugruppenbibliothek",
-    "favoriteLists": "Favoritenlisten"
-  },
   "region":{
     "mechanical": "Gebäudetechnik",
     "electrical": "Elektro",

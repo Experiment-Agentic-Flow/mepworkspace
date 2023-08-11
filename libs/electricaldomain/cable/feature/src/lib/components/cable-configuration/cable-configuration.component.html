@@ -1,4 +1,5 @@
 <div *ngIf="configurationOptions !== undefined && configurationOptions.available">
+    <br>
     <label>Configuration</label>
     &nbsp;
     <select [(ngModel)]="configuration" (change)="onUpdateConfiguration()">
