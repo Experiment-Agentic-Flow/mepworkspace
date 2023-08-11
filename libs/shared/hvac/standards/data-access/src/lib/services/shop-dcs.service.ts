@@ -181,14 +181,14 @@ export class ShopDcsService {
           return of([firstShopPage]);
         }
 
-        const requests = [];
+        const shopRequests = [];
 
         for (let page = 2; page <= firstShopPage.totalPages; page++) {
-          requests.push(this.getShops(page));
+          shopRequests.push(this.getShops(page));
         }
 
         //combine all requests together, including the first page result
-        return forkJoin([of(firstShopPage), ...requests])
+        return forkJoin([of(firstShopPage), ...shopRequests])
       }),
       //extractItemsFromPages method checks if are duplicates in responses
       // we can have duplicates if other shops are added, updated or deleted in the same time, that will influence the page items resulted.
@@ -433,11 +433,11 @@ export class ShopDcsService {
   }
 
   private getMaterials(shopId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<Material>> {
-    return this.httpClient.get<PageResponse<Material>>(this.config.shopDcsURI + `/materials?shopId=${shopId}&pageable.pageNumber=${pageNumber}&pageable.pageSize=${pageSize}`);
+    return this.httpClient.get<PageResponse<Material>>(this.config.shopDcsURI + `/materials?shopId=${shopId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
 
   private getShops(pageNumber: number, pageSize: number = 100): Observable<PageResponse<Shop>> {
-    return this.httpClient.get<PageResponse<Shop>>(this.config.shopDcsURI + `/shops?pageable.pageNumber=${pageNumber}&pageable.pageSize=${pageSize}`);
+    return this.httpClient.get<PageResponse<Shop>>(this.config.shopDcsURI + `/shops?pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
 
   // adding this so that it can be deleted and all logging will fail, making cleanup easier
