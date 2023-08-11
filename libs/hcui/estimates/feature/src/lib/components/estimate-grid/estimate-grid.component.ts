@@ -335,6 +335,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
       if (dialogResult) {
         this.estimatesFacade.deleteEstimate(estimate.id);
         this.mepGrid?.dxGrid?.instance.deselectAll();
+        this.isRowSelected$.next(false);
       }
     });
   }
