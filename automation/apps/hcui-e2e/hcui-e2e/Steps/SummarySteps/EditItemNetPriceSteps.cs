@@ -4,7 +4,7 @@ using hcui_e2e.Helpers.Summary;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.Summary;
-using hcui_e2e.TestData.CustomItems;
+using hcui_e2e.TestData;
 using hcui_e2e.TestData.Summary;
 using MEP.automation.core.Helpers;
 using MEP.automation.project.Helper;
@@ -64,7 +64,7 @@ namespace hcui_e2e.Steps.SummarySteps
     public void GivenTheEstimatorCreatesAndCommitsCustomItemsWithFollowingData(Table table)
     {
       _auditTrailPage.ClickCustomItemsLink();
-      var customItems = table.CreateSet<CustomItemsData>();
+      var customItems = table.CreateSet<EstimateLineItemData>();
       foreach (var customItem in customItems)
       {
         _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, customItem);

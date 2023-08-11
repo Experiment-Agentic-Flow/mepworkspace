@@ -70,6 +70,9 @@ export interface IFeatureToggle {
   TruEst_DEV_WorkbenchDrilldowns: boolean;
   TruEst_DEV_Alternates: boolean;
   TruEst_RefactorFavoriteTakeoff: boolean;
+  TruEst_DEV_FavouritesNewUX: boolean;
+  LiveCount_TakeoffManager: boolean;
+  TruEst_DEV_AutomaticFittingsPreview: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -82,7 +85,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_MCAA_Labor: boolean;
   TruEst_Takeoff_FullPricing: boolean;
   TruEst_Dev_SetCountLength: boolean;
-  TruEst_Hide_Systems: boolean;
   TruEst_ServerlessConversion: boolean;
   TruEst_LMP: boolean;
   TruEst_ContractManagement: boolean;
@@ -154,6 +156,9 @@ export class FeatureToggleData implements IFeatureToggle {
   LiveCount_Models: boolean;
   TruEst_DEV_Alternates: boolean;
   TruEst_RefactorFavoriteTakeoff: boolean;
+  TruEst_DEV_FavouritesNewUX: boolean;
+  LiveCount_TakeoffManager: boolean;
+  TruEst_DEV_AutomaticFittingsPreview: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -166,7 +171,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_MCAA_Labor: false,
   TruEst_Takeoff_FullPricing: false,
   TruEst_Dev_SetCountLength: false,
-  TruEst_Hide_Systems: false,
   TruEst_ServerlessConversion: false,
   TruEst_LMP: false,
   TruEst_ContractManagement: false,
@@ -237,5 +241,8 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_WorkbenchDrilldowns: false,
   LiveCount_Models: false,
   TruEst_DEV_Alternates: false,
-  TruEst_RefactorFavoriteTakeoff: false
+  TruEst_RefactorFavoriteTakeoff: false,
+  TruEst_DEV_FavouritesNewUX: false,
+  LiveCount_TakeoffManager: false,
+  TruEst_DEV_AutomaticFittingsPreview: false
 };

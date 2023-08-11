@@ -1,5 +1,7 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { HvacTakeoffDimensionsComponent } from './hvac-takeoff-dimensions.component';
+import { MockComponent } from 'ng-mocks';
+import { HvacTakeoffDimensionsRowComponent } from '../hvac-takeoff-dimensions-row/hvac-takeoff-dimensions-row.component';
 
 describe('HvacTakeoffDimensionsComponent', () => {
   beforeEach(waitForAsync(() => {
@@ -7,7 +9,7 @@ describe('HvacTakeoffDimensionsComponent', () => {
     TestBed.configureTestingModule({      
       declarations: [
         HvacTakeoffDimensionsComponent, 
-     
+        MockComponent(HvacTakeoffDimensionsRowComponent),
       ],
       providers: [
         
