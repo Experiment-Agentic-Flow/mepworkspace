@@ -1,5 +1,5 @@
 import { HttpTestingController } from '@angular/common/http/testing';
-export class ShopDcsTestHelper {
+export class ShopDcsHelper {
   // Get shops scenarios 
   static getAllShopsOnlyOnePageScenario = {
     testDescription: 'Only one page',
@@ -8,8 +8,8 @@ export class ShopDcsTestHelper {
         { 'id': 'shop1Id', 'name': 'Shop 1', currency: "USD" },
         { 'id': 'shop2Id', 'name': 'Shop 2', currency: "CHF" }
       ],
-      itemCount: 1,
-      totalItems: 1,
+      itemCount: 2,
+      totalItems: 2,
       totalPages: 1
     }],
     expectedItems: [
@@ -119,16 +119,6 @@ export class ShopDcsTestHelper {
     ]
   };
 
-  static getAllShopsNoPagesScenario = {
-    testDescription: 'No items on first page',
-    pageResponses: [{
-      itemCount: 0,
-      totalItems: 0,
-      totalPages: 0
-    }],
-    expectedItems: []
-  };
-
   // get all Materials 
   static getAllMaterialsOnlyOnePageScenario = {
     testDescription: 'Only one page',
@@ -137,8 +127,8 @@ export class ShopDcsTestHelper {
         { 'id': 'material1Id', 'name': 'Material 1' },
         { 'id': 'material2Id', 'name': 'Material 2' }
       ],
-      itemCount: 1,
-      totalItems: 1,
+      itemCount: 2,
+      totalItems: 2,
       totalPages: 1
     }],
     expectedItems: [
@@ -248,7 +238,8 @@ export class ShopDcsTestHelper {
     ]
   };
 
-  static getAllMaterialsNoPagesScenario = {
+  // common tests data for getAllMaterials, getAllShops  
+  static getAllItemsNoPagesScenario = {
     testDescription: 'No items on first page',
     pageResponses: [{
       itemCount: 0,

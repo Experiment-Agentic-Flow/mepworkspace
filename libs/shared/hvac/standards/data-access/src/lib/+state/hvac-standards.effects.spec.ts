@@ -20,6 +20,7 @@ import {
   UpdatePressureClassRequest,
   UpdateStandardRequest,
   CreateShopRequest,
+  CreateShopResponse,
 } from '@hcworkspace/shared/hvac/standards/model';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
@@ -396,7 +397,8 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.createShop({ createShopRequest: { name: 'DummyShopName', currency: "DummyCurrency" } }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'createShop').and.returnValue(of('dummyShopId'));
+      let createShopResponse :CreateShopResponse = {shopId:'dummyShopId'}
+      const serviceSpy = spyOn(shopDcsService, 'createShop').and.returnValue(of(createShopResponse));
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 

@@ -5,7 +5,7 @@ import {
   Gauge, Material, UpdateMaterialRequest, Shop, CreateShopRequest,
   Standard, UpdateStandardRequest, CreateStandardRequest, PressureClass,
   Dimension, Shape, UpdateDimensionRequest, CreatePressureClassRequest,
-  UpdatePressureClassRequest, CreateDimensionRequest, PageResponse
+  UpdatePressureClassRequest, CreateDimensionRequest, PageResponse, CreateShopResponse
 } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { delay, concatMap, map, mergeMap, switchMap } from 'rxjs/operators';
@@ -76,8 +76,8 @@ export class ShopDcsService {
     return this.pressureClasses.find(pressureClass => pressureClass.pressureClassId === pressureClassId);
   }
 
-  createShop(shopCreateRequest: CreateShopRequest): Observable<string> {
-    return this.httpClient.post<string>(this.config.shopDcsURI + '/shops', shopCreateRequest);
+  createShop(shopCreateRequest: CreateShopRequest): Observable<CreateShopResponse> {
+    return this.httpClient.post<CreateShopResponse>(this.config.shopDcsURI + '/shops', shopCreateRequest);
 
   }
 
@@ -137,43 +137,31 @@ export class ShopDcsService {
     const pageNumber = 1;
     // call getMaterials for first page to get the total pages number
     return this.getMaterials(shopId, pageNumber).pipe(
-      mergeMap((firsMaterialsPage) => {
+      mergeMap((firstMaterialsPage) => {
 
-        if (!firsMaterialsPage || firsMaterialsPage.totalItems == 0) {
+        if (!firstMaterialsPage || firstMaterialsPage.totalItems == 0) {
           return of([]);
         }
 
         // if it is only one page for this request then return the firts page response
-        if (firsMaterialsPage.totalPages === 1) {
-          return of([firsMaterialsPage]);
+        if (firstMaterialsPage.totalPages === 1) {
+          return of([firstMaterialsPage]);
         }
 
         const materialsRequests = [];
 
-        for (let page = 2; page <= firsMaterialsPage.totalPages; page++) {
+        for (let page = 2; page <= firstMaterialsPage.totalPages; page++) {
           materialsRequests.push(this.getMaterials(shopId, page));
         }
 
         //combine all requests together, including the first page result
-        return forkJoin([of(firsMaterialsPage), ...materialsRequests])
+        return forkJoin([of(firstMaterialsPage), ...materialsRequests])
       }),
-      map((materialsPages: PageResponse<Material>[]) => {
-        let materialsList: Material[] = [];
 
-        materialsPages.forEach((materialsPage: PageResponse<Material>) => {
-
-          if (materialsPage.items && materialsPage.itemCount > 0) {
-
-            //addItemToList method checks if are duplicates in responses
-            // we can have duplicates if other materials are added, updated or deleted in the same time, that will influence the page items resulted.
-            // For example if we have pageSize=2 and items: Material1, Material2 and Material3 and someone will add Material0 while we try get the second page material, Material2 will be duplicated. 
-            materialsPage.items.forEach((currentMaterial: Shop) => {
-              this.addItemToList(materialsList, currentMaterial);
-            })
-          }
-        });
-        return materialsList;
-      })
+      //extractItemsFromPages method checks if are duplicates in responses
+      // we can have duplicates if other materials are added, updated or deleted in the same time, that will influence the page items resulted.
+      // For example if we have pageSize=2 and items: Material1, Material2 and Material3 and someone will add Material0 while we try get the second page material, Material2 will be duplicated. 
+      map((materialsPages: PageResponse<Material>[]) => this.extractItemsFromPages(materialsPages))
     );
   }
 
@@ -182,43 +170,30 @@ export class ShopDcsService {
 
     // call getShops for first page to get the total pages number
     return this.getShops(pageNumber).pipe(
-      mergeMap((firsShopPage) => {
+      mergeMap((firstShopPage) => {
 
-        if (!firsShopPage || firsShopPage.totalItems == 0) {
+        if (!firstShopPage || firstShopPage.totalItems == 0) {
           return of([]);
         }
 
         // if it is only one page for this request then return the firts page response
-        if (firsShopPage.totalPages === 1) {
-          return of([firsShopPage]);
+        if (firstShopPage.totalPages === 1) {
+          return of([firstShopPage]);
         }
 
         const requests = [];
 
-        for (let page = 2; page <= firsShopPage.totalPages; page++) {
+        for (let page = 2; page <= firstShopPage.totalPages; page++) {
           requests.push(this.getShops(page));
         }
 
         //combine all requests together, including the first page result
-        return forkJoin([of(firsShopPage), ...requests])
+        return forkJoin([of(firstShopPage), ...requests])
       }),
-      map((shopPages: PageResponse<Shop>[]) => {
-        let shopsList: Shop[] = [];
-
-        shopPages.forEach((shopPage: PageResponse<Shop>) => {
-
-          if (shopPage.items && shopPage.itemCount > 0) {
-
-            //addItemToList method checks if are duplicates in responses
-            // we can have duplicates if other shops are added, updated or deleted in the same time, that will influence the page items resulted.
-            // For example if we have pageSize=2 and items: Shop1, Shop2 and Shop3 and someone will add Shop0 while we try get the second page shop, shop 2 will be duplicated. 
-            shopPage.items.forEach((currentShop: Shop) => {
-              this.addItemToList(shopsList, currentShop);
-            })
-          }
-        });
-        return shopsList;
-      })
+      //extractItemsFromPages method checks if are duplicates in responses
+      // we can have duplicates if other shops are added, updated or deleted in the same time, that will influence the page items resulted.
+      // For example if we have pageSize=2 and items: Shop1, Shop2 and Shop3 and someone will add Shop0 while we try get the second page shop, shop 2 will be duplicated. 
+      map((shopPages: PageResponse<Shop>[]) => this.extractItemsFromPages(shopPages))
     );
   }
 
@@ -436,14 +411,25 @@ export class ShopDcsService {
     );
   }
 
-  private addItemToList<T extends Material|Shop>(itemsList: T[], newItem: T) {
-    let duplicateIndex = itemsList.findIndex(material =>
-      material.id === newItem.id || material.name === newItem.name);
-    if (duplicateIndex != -1) {
-      itemsList[duplicateIndex] = newItem;
-    } else {
-      itemsList.push(newItem);
-    }
+  private extractItemsFromPages<T extends Material | Shop>(pageResponses: PageResponse<T>[]): T[] {
+    let itemsList: T[] = [];
+
+    pageResponses.forEach((itemsPage: PageResponse<T>) => {
+
+      if (itemsPage.items && itemsPage.itemCount > 0) {
+        itemsPage.items.forEach((currentItem: T) => {
+          let duplicateIndex = itemsList.findIndex(item =>
+            item.id === currentItem.id || item.name === currentItem.name);
+          if (duplicateIndex != -1) {
+            itemsList[duplicateIndex] = currentItem;
+          } else {
+            itemsList.push(currentItem);
+          }
+        })
+      }
+    });
+
+    return itemsList;
   }
 
   private getMaterials(shopId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<Material>> {
