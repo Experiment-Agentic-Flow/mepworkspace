@@ -1,1 +1,5 @@
-<p>takeoff-auto-fittings-preview works!</p>
+<div *transloco="let t; read: 'sharedTakeoffFeature.automaticFittingsGrid'" class="top-margin">
+  <label class="theme-input-label">{{ t('takeoffDetails') }}</label>
+  <mep-grid id="takeoffAutoFittingsGrid" class="mep-grid mep-grid-compact" [gridOptions]="gridOptions"
+    [isLoadPanelDisabled]="true"></mep-grid>
+</div>
