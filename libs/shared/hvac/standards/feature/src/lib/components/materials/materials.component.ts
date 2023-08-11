@@ -53,7 +53,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
         if (materials) {
           this.materialsDataSource = materials.sort((a, b) => a.name.localeCompare(b.name));
           if (selectedMaterialId && this.selectedMaterialItem) {
-            this.selectedMaterialItem.name = materials.find((material) => material.materialId === this.selectedMaterialItem.materialId).name;
+            this.selectedMaterialItem.name = materials.find((material) => material.id === this.selectedMaterialItem.materialId).name;
             // TreeView doesn't show the existing selected record without this timeout
             setTimeout(() => {
               this.mepTree.treeView.instance.selectItem(selectedMaterialId);
@@ -145,7 +145,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
 
   getMaterialsForUniqueNameCheck(): Observable<Material[]> {
     return this.hvacStandardsFacade.materials$.pipe(
-      map((materials) => materials.filter((material) => material.materialId !== this.selectedMaterialItem.materialId))
+      map((materials) => materials.filter((material) => material.id !== this.selectedMaterialItem.materialId))
     );
   }
 

@@ -279,199 +279,34 @@ describe('ShopDcsService', () => {
 
   describe('getAllMaterials', () => {
 
-    const dummyShopId = "DummyShopId";
-    const materialsPageOnePage: PageResponse<Material> = {
-      items: [
-        { id: 'material1Id', 'name': 'Material 1' }
-      ],
-      itemCount: 1,
-      totalItems: 1,
-      totalPages: 1
-    };
+    [
+      ShopDcsTestHelper.getAllMaterialsOnlyOnePageScenario,
+      ShopDcsTestHelper.getAllMaterialsMultiplePagesScenario,
+      ShopDcsTestHelper.getAllMaterialsDuplicateIds,
+      ShopDcsTestHelper.getAllMaterialsDuplicateNames,
+      ShopDcsTestHelper.getAllMaterialsDuplicateProperties,
+      ShopDcsTestHelper.getAllMaterialsNoPagesScenario
+    ].forEach((scenario) => {
+      it(`get All Materials - ${scenario.testDescription}`, async () => {
+        const dummyShopId = "DummyShopId";
+        const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+        const service: ShopDcsService = TestBed.inject(ShopDcsService);
+        let emission = undefined;
 
-    const materialsPageOneItem: PageResponse<Material> = {
-      items: [
-        { 'id': 'material2Id', 'name': 'Material 2',}
-      ],
-      itemCount: 1,
-      totalItems: 3,
-      totalPages: 2
-    };
+        service.getAllMaterials(dummyShopId).subscribe((e) => emission = e);
 
-    const materialsPageMultipleItems: PageResponse<Material> = {
-      items: [
-        { 'id': 'material3Id', 'name': 'Material 3' },
-        { 'id': 'material4Id', 'name': 'Material 4' }
-      ],
-      itemCount: 1,
-      totalItems: 3,
-      totalPages: 2
-    };
+        for (let i = 0; i < scenario.pageResponses.length; i++) {
+          ShopDcsTestHelper.setHttpTestRequest(httpTestController, scenario.pageResponses[i], config.shopDcsURI + `/materials?shopId=${dummyShopId}&pageable.pageNumber=${i + 1}&pageable.pageSize=100`, 'GET')
+        }
+        expect(emission.length).toEqual(scenario.expectedItems.length);
 
-    const emptyPage: PageResponse<Material> = {
-      itemCount: 0,
-      totalItems: 0,
-      totalPages: 0
-    };
-
-    it('get All materials from multiple pages ', async () => {
-      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const service: ShopDcsService = TestBed.inject(ShopDcsService);
-      const emissions = [];
-
-
-      service.getAllMaterials(dummyShopId).subscribe((e) => emissions.push(e));
-      const requestFirstPage = httpTestController.expectOne({
-        url: config.shopDcsURI + `/materials?shopId=${dummyShopId}&pageable.pageNumber=1&pageable.pageSize=100`,
-        method: 'GET',
+        for (let i = 0; i < emission.length; i++) {
+          expect(emission[i]).toEqual(scenario.expectedItems[i]);
+        }
       });
-      requestFirstPage.flush(materialsPageOneItem);
-
-      const requestSecondPage = httpTestController.expectOne({
-        url: config.shopDcsURI + `/materials?shopId=${dummyShopId}&pageable.pageNumber=2&pageable.pageSize=100`,
-        method: 'GET',
-      });
-      requestSecondPage.flush(materialsPageMultipleItems);
-
-      expect(emissions[0].length).toEqual(3);
-      expect(emissions[0][0]).toBeDefined();
-      expect(emissions[0][1]).toBeDefined();
-      expect(emissions[0][2]).toBeDefined();
-    });
-
-    it('get All materials, second page return undefined ', async () => {
-      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const service: ShopDcsService = TestBed.inject(ShopDcsService);
-      const emissions = [];
-
-      service.getAllMaterials(dummyShopId).subscribe((e) => emissions.push(e));
-      const requestFirstPage = httpTestController.expectOne({
-        url: config.shopDcsURI + `/materials?shopId=${dummyShopId}&pageable.pageNumber=1&pageable.pageSize=100`,
-        method: 'GET',
-      });
-      requestFirstPage.flush(materialsPageOneItem);
-
-      const requestSecondPage = httpTestController.expectOne({
-        url: config.shopDcsURI + `/materials?shopId=${dummyShopId}&pageable.pageNumber=2&pageable.pageSize=100`,
-        method: 'GET',
-      });
-      requestSecondPage.flush([]);
-
-
-      expect(emissions[0].length).toEqual(1);
-      expect(emissions[0][0]).toBeDefined();
-
-    });
-
-    it('get all materials, exclude the duplicates ', async () => {
-      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const service: ShopDcsService = TestBed.inject(ShopDcsService);
-      const emissions = [];
-
-      service.getAllMaterials(dummyShopId).subscribe((e) => emissions.push(e));
-      const requestFirstPage = httpTestController.expectOne({
-        url: config.shopDcsURI + `/materials?shopId=${dummyShopId}&pageable.pageNumber=1&pageable.pageSize=100`,
-        method: 'GET',
-      });
-      requestFirstPage.flush(materialsPageOneItem);
-
-      const requestSecondPage = httpTestController.expectOne({
-        url: config.shopDcsURI + `/materials?shopId=${dummyShopId}&pageable.pageNumber=2&pageable.pageSize=100`,
-        method: 'GET',
-      });
-      requestSecondPage.flush(materialsPageOneItem);
-      expect(emissions[0].length).toEqual(1);
-      expect(emissions[0][0]).toBeDefined();
-    });
-
-    it('get all materials, only one page', async () => {
-      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const service: ShopDcsService = TestBed.inject(ShopDcsService);
-      const emissions = [];
-
-      service.getAllMaterials(dummyShopId).subscribe((e) => emissions.push(e));
-      const requestOnePage = httpTestController.expectOne({
-        url: config.shopDcsURI + `/materials?shopId=${dummyShopId}&pageable.pageNumber=1&pageable.pageSize=100`,
-        method: 'GET',
-      });
-      requestOnePage.flush(materialsPageOnePage);
-
-      expect(emissions[0].length).toEqual(1);
-      expect(emissions[0][0]).toBeDefined();
-    });
-
-    it('get all materials, no pages', async () => {
-      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const service: ShopDcsService = TestBed.inject(ShopDcsService);
-      const emissions = [];
-
-      service.getAllMaterials(dummyShopId).subscribe((e) => emissions.push(e));
-      const requestEmptyPage = httpTestController.expectOne({
-        url: config.shopDcsURI + `/materials?shopId=${dummyShopId}&pageable.pageNumber=1&pageable.pageSize=100`,
-        method: 'GET',
-      });
-      requestEmptyPage.flush(emptyPage);
-
-      expect(emissions[0].length).toEqual(0);
-    });
-
-    it('get all materials, multiple requests', async () => {
-      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const service: ShopDcsService = TestBed.inject(ShopDcsService);
-      const emissions = [];
-
-      //multiple requests
-      //first request
-      service.getAllMaterials(dummyShopId).subscribe((e) => emissions.push(e));
-      const firstRequestFirstPage = httpTestController.expectOne({
-        url: config.shopDcsURI +`/materials?shopId=${dummyShopId}&pageable.pageNumber=1&pageable.pageSize=100`,
-        method: 'GET'
-      });
-      firstRequestFirstPage.flush(materialsPageOneItem);
-
-      const firstRequestSecondPage = httpTestController.expectOne({
-        url: config.shopDcsURI + `/materials?shopId=${dummyShopId}&pageable.pageNumber=2&pageable.pageSize=100`,
-        method: 'GET'
-      });
-      firstRequestSecondPage.flush(materialsPageMultipleItems);
-
-      //second request
-      service.getAllMaterials(dummyShopId).subscribe((e) => emissions.push(e));
-      const secondRequestFirstPage = httpTestController.expectOne({
-        url: config.shopDcsURI + `/materials?shopId=${dummyShopId}&pageable.pageNumber=1&pageable.pageSize=100`,
-        method: 'GET'
-      });
-      secondRequestFirstPage.flush(materialsPageOneItem);
-
-      const secondRequestSecondPage = httpTestController.expectOne({
-        url: config.shopDcsURI + `/materials?shopId=${dummyShopId}&pageable.pageNumber=2&pageable.pageSize=100`,
-        method: 'GET'
-      });
-      secondRequestSecondPage.flush(materialsPageMultipleItems);
-
-      //Assert first request 
-      expect(emissions[0].length).toEqual(3);
-      expect(emissions[0][0]).toBeDefined();
-      expect(emissions[0][1]).toBeDefined();
-      expect(emissions[0][2]).toBeDefined();
-
-      //Assert second request 
-      expect(emissions[1].length).toEqual(3);
-      expect(emissions[1][0]).toBeDefined();
-      expect(emissions[1][1]).toBeDefined();
-      expect(emissions[1][2]).toBeDefined();
     });
   });
 
-  describe('getMockMaterials', () => {
-    it('should get materials', () => {
-      const service: ShopDcsService = TestBed.inject(ShopDcsService);
-      const materials = service.getMockMaterials();
-      expect(materials[0].id).toBe("Aluminum");
-      expect(materials[0].name).toBe("Aluminum (Mock)");
-      expect(materials.length).toBe(36);
-    });
-  });
 
   describe('getGauges', () => {
     it('should get the gauges by the material id', fakeAsync(() => {

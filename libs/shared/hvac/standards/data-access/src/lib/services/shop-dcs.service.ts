@@ -55,10 +55,6 @@ export class ShopDcsService {
     return uuidv4();
   }
 
-  getMockMaterials(): Material[] {
-    return cloneDeep(this.materials);
-  }
-
   // extracted logic for mocking purposes
   getMockGauges(materialId: string): Gauge[] {
     return this.gauges.filter(gauge => gauge.materialId === materialId);
@@ -139,43 +135,51 @@ export class ShopDcsService {
   }
 
   getAllMaterials(shopId: string): Observable<Material[]> {
-    let pageNumber = 1;
-    let materialResponses = undefined;
+    const pageNumber = 1;
+    // call getShops for first page to get the total pages number
     return this.getMaterials(shopId,pageNumber).pipe(
-      mergeMap((response) => {
-        if (!response || response.totalItems == 0) {
-          materialResponses = [];
+      mergeMap((firsMaterialsPage) => {
+
+        if (!firsMaterialsPage || firsMaterialsPage.totalItems == 0) {
           return of([]);
         }
 
-        materialResponses = response;
-        if (response.totalPages === 1) {
-          return of([]);
+        // if it is only one page for this request then return the firts page response
+        if (firsMaterialsPage.totalPages === 1) {
+          return of([firsMaterialsPage]);
         }
 
-        const requests = [];
-        for (let page = 2; page <= response.totalPages; page++) {
-          requests.push(this.getMaterials(shopId, page));
+        const materialsRequests = [];
+
+        for (let page = 2; page <= firsMaterialsPage.totalPages; page++) {
+          materialsRequests.push(this.getMaterials(shopId, page));
         }
 
-        return forkJoin(requests)
+        //combine all requests together, including the first page result
+        return forkJoin([of(firsMaterialsPage), ...materialsRequests])
       }),
-      map((responses) => {
-        let items: Set<Material> = new Set();
-        if (materialResponses && materialResponses.itemCount > 0) {
-          materialResponses.items.forEach((item) => {
-            items.add(item)
-          })
-        }
+      map((materialsPages: PageResponse<Material>[]) => {
+        let materialsList: Material[] = [];
 
-        responses.forEach((response: PageResponse<Material>) => {
-          if (response.items && response.itemCount > 0) {
-            response.items.forEach((item) => {
-              items.add(item)
+        materialsPages.forEach((materialsPage: PageResponse<Material>) => {
+
+          if (materialsPage.items && materialsPage.itemCount > 0) {
+
+            //check if are duplicates in responses
+            // we can have duplicates if other materials are added, updated or deleted in the same time, that will influence the page items resulted.
+            // For example if we have pageSize=2 and items: Material1, Material2 and Material3 and someone will add Material0 while we try get the second page material, Material2 will be duplicated. 
+            materialsPage.items.forEach((currentMaterial: Shop) => {
+              let duplicateIndex = materialsList.findIndex(material =>
+                material.id === currentMaterial.id || material.name === currentMaterial.name);
+              if (duplicateIndex != -1) {
+                materialsList[duplicateIndex] = currentMaterial;
+              } else {
+                materialsList.push(currentMaterial);
+              }
             })
           }
-        })
-        return Array.from(items);
+        });
+        return materialsList;
       })
     );
   }
@@ -203,7 +207,7 @@ export class ShopDcsService {
         }
 
         //combine all requests together, including the first page result
-        return forkJoin([of(firsShopPage),...requests])
+        return forkJoin([of(firsShopPage), ...requests])
       }),
       map((shopPages: PageResponse<Shop>[]) => {
         let shopsList: Shop[] = [];
@@ -217,7 +221,7 @@ export class ShopDcsService {
             // For example if we have pageSize=2 and items: Shop1, Shop2 and Shop3 and someone will add Shop0 while we try get the second page shop, shop 2 will be duplicated. 
             shopPage.items.forEach((currentShop: Shop) => {
               let duplicateIndex = shopsList.findIndex(shop =>
-                 shop.id === currentShop.id || shop.name === currentShop.name);
+                shop.id === currentShop.id || shop.name === currentShop.name);
               if (duplicateIndex != -1) {
                 shopsList[duplicateIndex] = currentShop;
               } else {
@@ -445,7 +449,7 @@ export class ShopDcsService {
     );
   }
 
-  private getMaterials(shopId:string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<Material>> {
+  private getMaterials(shopId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<Material>> {
     return this.httpClient.get<PageResponse<Material>>(this.config.shopDcsURI + `/materials?shopId=${shopId}&pageable.pageNumber=${pageNumber}&pageable.pageSize=${pageSize}`);
   }
 
