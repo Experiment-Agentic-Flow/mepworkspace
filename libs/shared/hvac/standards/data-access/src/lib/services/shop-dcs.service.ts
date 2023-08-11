@@ -5,7 +5,7 @@ import {
   Gauge, Material, UpdateMaterialRequest, Shop, CreateShopRequest,
   Standard, UpdateStandardRequest, CreateStandardRequest, PressureClass,
   Dimension, Shape, UpdateDimensionRequest, CreatePressureClassRequest,
-  UpdatePressureClassRequest, CreateDimensionRequest, PageResponse
+  UpdatePressureClassRequest, CreateDimensionRequest, PageResponse, CreateShopResponse
 } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { delay, concatMap, map, mergeMap, switchMap } from 'rxjs/operators';
@@ -27,7 +27,6 @@ export class ShopDcsService {
   ) {
     this.debugLogger('constructor');
     this.standards = mockData.standards as Standard[];
-    this.materials = mockData.materials as Material[];
     this.gauges = mockData.gauges as Gauge[];
     this.pressureClasses = mockData.pressureClasses as PressureClass[];
     this.dimensions = this.createMockDimensions() as Dimension[];
@@ -56,10 +55,6 @@ export class ShopDcsService {
     return uuidv4();
   }
 
-  getMockMaterials(): Material[] {
-    return cloneDeep(this.materials);
-  }
-
   // extracted logic for mocking purposes
   getMockGauges(materialId: string): Gauge[] {
     return this.gauges.filter(gauge => gauge.materialId === materialId);
@@ -81,8 +76,8 @@ export class ShopDcsService {
     return this.pressureClasses.find(pressureClass => pressureClass.pressureClassId === pressureClassId);
   }
 
-  createShop(shopCreateRequest: CreateShopRequest): Observable<string> {
-    return this.httpClient.post<string>(this.config.shopDcsURI + '/shops', shopCreateRequest);
+  createShop(shopCreateRequest: CreateShopRequest): Observable<CreateShopResponse> {
+    return this.httpClient.post<CreateShopResponse>(this.config.shopDcsURI + '/shops', shopCreateRequest);
 
   }
 
@@ -110,9 +105,8 @@ export class ShopDcsService {
     this.debugLogger('editMaterial start', arguments);
     //return this.httpClient.put<Material>(`${this.config.hvacShopDataURI}/materials/${materialId}`, request);
 
-    const material = this.materials.find(material => material.materialId === materialId);
-    material.name = request.name;
-
+    // temporary fix until the update request will be implemented 
+    const material = { id: materialId, name: request.name };
     return of(cloneDeep(material)).pipe(
       delay(1500),
       concatMap(material => {
@@ -140,17 +134,34 @@ export class ShopDcsService {
   }
 
   getAllMaterials(shopId: string): Observable<Material[]> {
-    this.debugLogger('getAllMaterials start', arguments);
-    //return this.httpClient.get<Material[]>(`${this.config.hvacShopDataURI}/materials/${shopId}`);
+    const pageNumber = 1;
+    // call getMaterials for first page to get the total pages number
+    return this.getMaterials(shopId, pageNumber).pipe(
+      mergeMap((firstMaterialsPage) => {
 
-    const mockMaterials = this.getMockMaterials();
+        if (!firstMaterialsPage || firstMaterialsPage.totalItems == 0) {
+          return of([]);
+        }
 
-    return of(mockMaterials).pipe(
-      delay(1500),
-      concatMap(materials => {
-        this.debugLogger('Materials loaded:', mockMaterials);
-        return of(materials);
-      })
+        // if it is only one page for this request then return the firts page response
+        if (firstMaterialsPage.totalPages === 1) {
+          return of([firstMaterialsPage]);
+        }
+
+        const materialsRequests = [];
+
+        for (let page = 2; page <= firstMaterialsPage.totalPages; page++) {
+          materialsRequests.push(this.getMaterials(shopId, page));
+        }
+
+        //combine all requests together, including the first page result
+        return forkJoin([of(firstMaterialsPage), ...materialsRequests])
+      }),
+
+      //extractItemsFromPages method checks if are duplicates in responses
+      // we can have duplicates if other materials are added, updated or deleted in the same time, that will influence the page items resulted.
+      // For example if we have pageSize=2 and items: Material1, Material2 and Material3 and someone will add Material0 while we try get the second page material, Material2 will be duplicated. 
+      map((materialsPages: PageResponse<Material>[]) => this.extractItemsFromPages(materialsPages))
     );
   }
 
@@ -159,49 +170,30 @@ export class ShopDcsService {
 
     // call getShops for first page to get the total pages number
     return this.getShops(pageNumber).pipe(
-      mergeMap((firsShopPage) => {
+      mergeMap((firstShopPage) => {
 
-        if (!firsShopPage || firsShopPage.totalItems == 0) {
+        if (!firstShopPage || firstShopPage.totalItems == 0) {
           return of([]);
         }
 
         // if it is only one page for this request then return the firts page response
-        if (firsShopPage.totalPages === 1) {
-          return of([firsShopPage]);
+        if (firstShopPage.totalPages === 1) {
+          return of([firstShopPage]);
         }
 
-        const requests = [];
+        const shopRequests = [];
 
-        for (let page = 2; page <= firsShopPage.totalPages; page++) {
-          requests.push(this.getShops(page));
+        for (let page = 2; page <= firstShopPage.totalPages; page++) {
+          shopRequests.push(this.getShops(page));
         }
 
         //combine all requests together, including the first page result
-        return forkJoin([of(firsShopPage),...requests])
+        return forkJoin([of(firstShopPage), ...shopRequests])
       }),
-      map((shopPages: PageResponse<Shop>[]) => {
-        let shopsList: Shop[] = [];
-
-        shopPages.forEach((shopPage: PageResponse<Shop>) => {
-
-          if (shopPage.items && shopPage.itemCount > 0) {
-
-            //check if are duplicates in responses
-            // we can have duplicates if other shops are added, updated or deleted in the same time, that will influence the page items resulted.
-            // For example if we have pageSize=2 and items: Shop1, Shop2 and Shop3 and someone will add Shop0 while we try get the second page shop, shop 2 will be duplicated. 
-            shopPage.items.forEach((currentShop: Shop) => {
-              let duplicateIndex = shopsList.findIndex(shop =>
-                 shop.id === currentShop.id || shop.name === currentShop.name);
-              if (duplicateIndex != -1) {
-                shopsList[duplicateIndex] = currentShop;
-              } else {
-                shopsList.push(currentShop);
-              }
-            })
-          }
-        });
-        return shopsList;
-      })
+      //extractItemsFromPages method checks if are duplicates in responses
+      // we can have duplicates if other shops are added, updated or deleted in the same time, that will influence the page items resulted.
+      // For example if we have pageSize=2 and items: Shop1, Shop2 and Shop3 and someone will add Shop0 while we try get the second page shop, shop 2 will be duplicated. 
+      map((shopPages: PageResponse<Shop>[]) => this.extractItemsFromPages(shopPages))
     );
   }
 
@@ -419,9 +411,31 @@ export class ShopDcsService {
     );
   }
 
+  private extractItemsFromPages<T extends Material | Shop>(pageResponses: PageResponse<T>[]): T[] {
+    let itemsList: T[] = [];
+    pageResponses.forEach((itemsPage: PageResponse<T>) => {
+      if (itemsPage.items && itemsPage.itemCount > 0) {
+        itemsPage.items.forEach((currentItem: T) => {
+          let duplicateIndex = itemsList.findIndex(item =>
+            item.id === currentItem.id || item.name === currentItem.name);
+          if (duplicateIndex != -1) {
+            itemsList[duplicateIndex] = currentItem;
+          } else {
+            itemsList.push(currentItem);
+          }
+        })
+      }
+    });
+
+    return itemsList;
+  }
+
+  private getMaterials(shopId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<Material>> {
+    return this.httpClient.get<PageResponse<Material>>(this.config.shopDcsURI + `/materials?shopId=${shopId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
+  }
 
   private getShops(pageNumber: number, pageSize: number = 100): Observable<PageResponse<Shop>> {
-    return this.httpClient.get<PageResponse<Shop>>(this.config.shopDcsURI + `/shops?pageable.pageNumber=${pageNumber}&pageable.pageSize=${pageSize}`);
+    return this.httpClient.get<PageResponse<Shop>>(this.config.shopDcsURI + `/shops?pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
 
   // adding this so that it can be deleted and all logging will fail, making cleanup easier

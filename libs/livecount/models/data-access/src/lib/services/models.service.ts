@@ -40,13 +40,13 @@ export class ModelsService {
     );
   }
 
-  addModel(model3D: Model3D): Observable<TC.ServiceResponse<PSetResponse>> {
+  addOrUpdateModel(model3D: Model3D): Observable<TC.ServiceResponse<PSetResponse>> {
     return this.httpClient.patch<TC.ServiceResponse<PSetResponse>>(
       `${this.models3DConfig.psetsURI}psets/${model3D.id}/${model3D.projectId}/${model3D.estimateId}`,
       this.psetToCreate(model3D)
     );
   }
-
+  
   private psetLibrary(id: string, accountId: string): CreateLibraryRequest {
     let payload: CreateLibraryRequest = {
       id: id,
