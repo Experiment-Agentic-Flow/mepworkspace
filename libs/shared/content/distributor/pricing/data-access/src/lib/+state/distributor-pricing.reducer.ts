@@ -31,14 +31,10 @@ const reducer = createReducer(
     ...state,
     pricingRequestId: action.payload,
   })),
-  on(
-    DistributorPricingActions.publishDistributors,
-    DistributorPricingActions.publishDistributorsAndAcceptAlternates,
-    (state, action) => ({
-      ...state,
-      selectedDistributors: action.payload,
-    })
-  ),
+  on(DistributorPricingActions.publishDistributors, (state, action) => ({
+    ...state,
+    selectedDistributors: action.distributors,
+  })),
   on(DistributorPricingActions.pricingRequestCompleted, DistributorPricingActions.pricingRequestCancelled, () => ({
     ...initialState,
   })),

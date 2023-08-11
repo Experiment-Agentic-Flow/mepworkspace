@@ -24,7 +24,6 @@ describe('PriceSettingsComponent', () => {
       isPublishDistributorsSuccess$: EMPTY,
       isPublishDistributorsFailure$: EMPTY,
       publishDistributors: () => {},
-      publishDistributorsAndAcceptAlternates: () => {},
     });
 
     const stateServiceStub = MockService(StateService, {
@@ -145,14 +144,14 @@ describe('PriceSettingsComponent', () => {
       const btnGetPrices = fixture.debugElement.query(By.css('#btnGetPrices')).nativeElement as HTMLButtonElement;
       btnGetPrices.click();
 
-      expect(selectDistributorsSpy).toHaveBeenCalledWith(<any>[{ distributorId: 'id', name: 'example' }]);
+      expect(selectDistributorsSpy).toHaveBeenCalledWith(<any>[{ distributorId: 'id', name: 'example' }], false);
     });
 
-    it('should publish distributor and accept alternates when get prices button clicked', () => {
+    it('should publish distributor with accepting alternates when get prices button clicked', () => {
       const stateService = TestBed.inject(StateService);
       stateService.featureDevAlternates$ = of(true);
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
-      const selectDistributorsSpy = spyOn(distributorPricingFacade, 'publishDistributorsAndAcceptAlternates');
+      const selectDistributorsSpy = spyOn(distributorPricingFacade, 'publishDistributors');
       const fixture = TestBed.createComponent(PriceSettingsComponent);
       component = fixture.componentInstance;
       component.selectedDistributors = <any>[{ distributorId: 'id', name: 'example' }];
@@ -161,7 +160,7 @@ describe('PriceSettingsComponent', () => {
       const btnGetPrices = fixture.debugElement.query(By.css('#btnGetPrices')).nativeElement as HTMLButtonElement;
       btnGetPrices.click();
 
-      expect(selectDistributorsSpy).toHaveBeenCalledWith(<any>[{ distributorId: 'id', name: 'example' }]);
+      expect(selectDistributorsSpy).toHaveBeenCalledWith(<any>[{ distributorId: 'id', name: 'example' }], true);
     });
 
     it('should show busy when get prices button clicked', () => {
