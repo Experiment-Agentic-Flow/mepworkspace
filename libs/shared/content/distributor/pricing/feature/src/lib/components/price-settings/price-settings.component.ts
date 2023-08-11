@@ -41,12 +41,7 @@ export class PriceSettingsComponent implements OnInit, OnDestroy {
 
   onGetPrices() {
     this.isBusy = true;
-
-    if (this.featureDevAlternates) {
-      this.distributorPricingFacade.publishDistributorsAndAcceptAlternates(this.selectedDistributors);
-    } else {
-      this.distributorPricingFacade.publishDistributors(this.selectedDistributors);
-    }
+    this.distributorPricingFacade.publishDistributors(this.selectedDistributors, this.featureDevAlternates);
 
     this.distributorPricingFacade.isPublishDistributorsSuccess$
       .pipe(take(1), takeUntil(this.unsubscribe))
