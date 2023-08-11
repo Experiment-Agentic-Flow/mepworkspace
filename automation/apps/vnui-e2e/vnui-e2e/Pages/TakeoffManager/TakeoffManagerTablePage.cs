@@ -21,6 +21,8 @@ namespace vnui_e2e.Pages.TakeoffManager
     private By _byItemDescriptionCellWhenTakeoffItemRowIsInEditMode = By.CssSelector("td[class='item-description-class dx-datagrid-validator dx-validator dx-visibility-change-handler'] div[data-test-field='itemDescription']");
     private By _byItemGrabber = By.CssSelector("tr[class='dx-row dx-data-row dx-column-lines'] td[tabindex='0']");
     private By _byItemTypeSelected = By.CssSelector("table[style='table-layout: fixed;'] tbody tr td[class='item-type-class dx-hidden-cell'] div");
+    private By _byToastMessage = By.CssSelector("[class= \"dx-toast-message\"]");
+
     #endregion By Elements
 
     #region Methods
@@ -52,7 +54,13 @@ namespace vnui_e2e.Pages.TakeoffManager
 
     public string ReturnTakeoffItemDescriptionByIndex(int index) => ActionsHelper.ReturnAttributeValue(_byItemDescriptionCell, "title", index);
 
+    public string ReturnToastMessage() => ActionsHelper.ReturnText(_byToastMessage);
+
     public void SelectFirstItemInTheTakeoffManagerTable() => ActionsHelper.Click(_byItemGrabber);
+
+    public void WaitForInvisibilityOfToastMessage() => WaitHelper.WaitUntilElementIsInvisible(_byToastMessage);
+
+    public void WaitForVisibilityOfToastMessage() => WaitHelper.WaitUntilElementIsVisible(_byToastMessage);
     #endregion Methods
   }
 }

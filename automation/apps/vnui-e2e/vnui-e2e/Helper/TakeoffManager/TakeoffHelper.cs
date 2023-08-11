@@ -4,7 +4,6 @@ using MEP.automation.core.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using Newtonsoft.Json;
 using OpenQA.Selenium;
-using vnui_e2e.Helper.Common;
 using vnui_e2e.Models;
 using vnui_e2e.Pages.TakeoffManager;
 using vnui_e2e.TestData.AddTakeoffItemWithQuantitiesLinkedToAnnotations;
@@ -17,18 +16,20 @@ namespace vnui_e2e.Helper.TakeoffManager
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private NewTakeoffItemSidePanelPage _newTakeoffItemSidePanelPage;
-    private RandomValueHelper _randomValueHelper;
     private Spinners _spinners;
     private TakeoffItemConfig _takeoffItemConfig;
     private TakeoffManagerTablePage _takeoffManagerTablePage;
     private WebDriverManager _webDriverManager;
+
+
+    public string TakeoffItemDescription = "VicoNext " + id;
+    private static Guid id = Guid.NewGuid();
     private QuantityBasedXYCoordinatesData quantityBasedXYCoordinatesData = JsonConvert.DeserializeObject<QuantityBasedXYCoordinatesData>(File.ReadAllText(@"../../../TestData/AddTakeoffItemWithQuantitiesLinkedToAnnotations/QuantityBasedXYCoordinatesData.json"));
 
     public TakeoffHelper(
       WebDriverManager webDriverManager,
       NewTakeoffItemSidePanelPage newTakeoffItemSidePanelPage,
       TakeoffManagerTablePage takeoffManagerTablePage,
-      RandomValueHelper randomValueHelper,
       TakeoffItemConfig takeoffItemConfig,
       ActionsHelper actionsHelper,
       CanvasAnnotationHelper canvasAnnotationHelper,
@@ -38,7 +39,6 @@ namespace vnui_e2e.Helper.TakeoffManager
       _webDriverManager = webDriverManager;
       _newTakeoffItemSidePanelPage = newTakeoffItemSidePanelPage;
       _takeoffManagerTablePage = takeoffManagerTablePage;
-      _randomValueHelper = randomValueHelper;
       _takeoffItemConfig = takeoffItemConfig;
       _actionsHelper = actionsHelper;
       _canvasAnnotationHelper = canvasAnnotationHelper;
@@ -80,6 +80,7 @@ namespace vnui_e2e.Helper.TakeoffManager
         _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(takeoffItemDto.Quantities[quantity].ToString());
       }
     }
+
     public string GetAnnotationTypeBasedOnQuantity(string quantity)
     {
       foreach (var mapping in _takeoffItemConfig.AnnotationTypeQuantitiesMapping)
@@ -91,6 +92,7 @@ namespace vnui_e2e.Helper.TakeoffManager
       }
       throw new ArgumentException($"No annotation type found for the {quantity}");
     }
+
     public void LinkQuantitiesOfTheNewTakeoffItemToAnnotationsOnTheDrawing(List<string> quantitiesForTheGivenItemType)
     {
       foreach (var quantity in quantitiesForTheGivenItemType)
@@ -113,7 +115,7 @@ namespace vnui_e2e.Helper.TakeoffManager
     // Since duplicate item descriptions are allowed, we do not need to generate unique descriptions for each one
     public void UpdateTakeoffItemDescriptionInJsonFile(TakeoffItemDto takeoffItemDto)
     {
-      takeoffItemDto.Description = _randomValueHelper.RandomString(5);
+      takeoffItemDto.Description = TakeoffItemDescription;
       string jsonPath = @"TestData/AddTakeoffItem/AddNewTakeoffItemData.json";
       var json = JsonConvert.SerializeObject(takeoffItemDto, Formatting.Indented);
       File.WriteAllText(jsonPath, json);
