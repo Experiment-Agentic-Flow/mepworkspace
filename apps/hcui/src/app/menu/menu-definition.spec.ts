@@ -112,6 +112,48 @@ describe('Service: MenuDefinition', () => {
     expect(data.id).toEqual('menuSummary');
   });
 
+  it(`should provide the assemblies menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.assemblies();
+    expect(data.link).toEqual('/assemblies');
+    expect(data.icon).toEqual('icon-submenu.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuAssemblies');
+  });
+
+  it(`should provide the itemLibrary menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.itemLibrary();
+    expect(data.link).toEqual('/mycontent/item-library');
+    expect(data.icon).toEqual('icon-submenu.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuItemLibrary');
+  });
+
+  it(`should provide the favorites menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.favorites();
+    expect(data.link).toEqual('/mycontent/favorites');
+    expect(data.icon).toEqual('icon-submenu.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuFavorites');
+  });
+
   it(`should provide the myContent menu item`, () => {
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = <T>() => {
@@ -122,7 +164,7 @@ describe('Service: MenuDefinition', () => {
     const data = definitions.myContent();
     expect(data.link).toEqual('/mycontent');
     expect(data.icon).toEqual('icon-mycontent.svg');
-    expect(data.items.length).toEqual(0);
+    expect(data.items.length).toEqual(3);
     expect(data.id).toEqual('menuMycontent');
   });
 

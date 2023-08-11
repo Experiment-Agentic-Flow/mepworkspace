@@ -31,7 +31,6 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { NoItemsComponent } from './components/no-items/no-items.component';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
-import { NavigationSidebarComponent } from './components/navigation-sidebar/navigation-sidebar.component';
 import { MyContentGuard } from './my-content.guard';
 import { CreateCustomItemComponent } from './components/create-custom-item/create-custom-item.component';
 import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -60,6 +59,11 @@ export const itemManagerRoutes: Route[] = [
     component: ItemManagerComponent,
     children: [
       {
+        path: '',
+        redirectTo: 'item-library',
+        pathMatch: 'full',
+      },
+      {
         path: 'favorites/:id',
         pathMatch: 'full',
         component: FavoriteItemsComponent,
@@ -67,6 +71,7 @@ export const itemManagerRoutes: Route[] = [
         data: {
           breadcrumb: { skip: true },
           menuType: 'Home',
+          menuItemIds: ['menuFavorites', 'menuMycontent'],
         },
       },
       {
@@ -77,35 +82,40 @@ export const itemManagerRoutes: Route[] = [
           breadcrumb: { skip: true },
           itemSelected: 'false',
           menuType: 'Home',
-          menuItemIds: ['menuEstimateTakeoff'],
+          menuItemIds: ['menuFavorites', 'menuMycontent'],
         },
       },
       {
-        path: ':folderId',
+        path: 'item-library/folders/:folderId',
         pathMatch: 'full',
         component: ItemLibraryComponent,
         canActivate: [MyContentGuard, MepAuthenticateGuard],
         data: {
           breadcrumb: { skip: true },
           menuType: 'Home',
+          menuItemIds: ['menuItemLibrary', 'menuMycontent'],
         },
       },
       {
-        path: 'lists/:listId',
+        path: 'item-library/lists/:listId',
         pathMatch: 'full',
         component: ItemManagerListComponent,
         canActivate: [MyContentGuard, MepAuthenticateGuard],
         data: {
           breadcrumb: { skip: true },
           menuType: 'Home',
+          menuItemIds: ['menuItemLibrary', 'menuMycontent'],
         },
       },
       {
-        path: '',
+        path: 'item-library',
         component: ItemLibraryComponent,
+        canActivate: [MyContentGuard, MepAuthenticateGuard],
         data: {
           breadcrumb: { skip: true },
           itemSelected: 'false',
+          menuType: 'Home',
+          menuItemIds: ['menuItemLibrary', 'menuMycontent'],
         },
       },
     ],
@@ -172,7 +182,6 @@ export const itemManagerRoutes: Route[] = [
     ItemListGridComponent,
     NoItemsComponent,
     ItemListQuantityIsCellTemplateComponent,
-    NavigationSidebarComponent,
     FavoriteListModalComponent,
     FavoriteItemsComponent,
     FavoriteItemsToolbarComponent,
