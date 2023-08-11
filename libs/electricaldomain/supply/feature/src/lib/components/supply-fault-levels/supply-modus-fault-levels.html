@@ -99,10 +99,36 @@
                     <div style="width: 622px; height: 1px; border: 1px dashed var(--neutral-gray-light, #F1F1F6);">
                         <div class="faultlevelssection">
                             <label class="faultlevelssection-text">Fault Levels</label>
+                            <div style="display: flex;
+                            padding: 16px 0px;
+                            align-items: flex-end;
+                            gap: 16px;
+
+                            align-self: stretch;"></div>
+                            <modus-text-input style="width: 106px" label="Line fault" inputmode="numeric"
+                                max-length="10" value="{{phaseFaultLevelFaultCurrent}}" error-text="Error Demo width: 622px; height: 1px; border: 1px dashed var">
+                            </modus-text-input>
+                            <div class="modus-text-input" style="width: 106px">
+                                <div class="label-container">
+                                    <label>Line fault</label>
+                                </div>
+                                <div class="input-container medium">
+                                    <input inputmode="numeric" maxlength="10" type="text" placeholder="xyz"
+                                        value="{{phaseFaultLevelFaultCurrent}}" />
+                                    <div class="unit-container2">
+                                        <!-- <span class="unit-text" matsuffix>Ω</span> -->
+                                        <span class="unit-text" matsuffix>kA</span>
+                                        
+                                    </div>
+                                </div>
+                                <label class="sub-text error">Error Demo width: 622px; height: 1px; border: 1px dashed var</label>
+                            </div>
+
                         </div>
                     </div>
                 </div>
             </div>
-
         </div>
+
     </div>
+</div>
