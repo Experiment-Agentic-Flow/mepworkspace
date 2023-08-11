@@ -69,9 +69,6 @@
     <None Update="AppExecutionEnv.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="DevEnv_Hema.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
     <None Update="TestData\customAssembly\Assemblies.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
@@ -99,10 +96,10 @@
     <None Update="TestData\ItemLibrary.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\SearchReplace.json">
+    <None Update="TestData\SearchReplaceAssertion\SearchReplaceMultipleInstance.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\SearchReplaceMultipleInstance.json">
+    <None Update="TestData\SearchReplaceAssertion\SearchReplaceSingleInstance.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\Summary\SummaryGridDataEditLabor.json">
@@ -158,6 +155,10 @@
       <DesignTime>true</DesignTime>
       <AutoGen>true</AutoGen>
     </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Steps\FavoritesStageTestingSteps\" />
   </ItemGroup>
 
 </Project>
