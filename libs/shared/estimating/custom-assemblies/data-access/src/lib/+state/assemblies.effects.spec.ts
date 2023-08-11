@@ -1363,7 +1363,7 @@ describe('AssembliesEffects', () => {
   });
 
   describe('clearInMemoryDatabaseSuccess', () => {
-    it('should call clearAllItems', () => {
+    it('should call reset', () => {
       const serviceSpy = spyOn(assetManagerService, 'reset');
 
       actions$ = hot('-a-|', { a: AssembliesActions.clearInMemoryDatabaseSuccess });
@@ -1373,7 +1373,6 @@ describe('AssembliesEffects', () => {
       getTestScheduler().flush();
 
       expect(serviceSpy).toHaveBeenCalled();
-
     });
   });
 });
