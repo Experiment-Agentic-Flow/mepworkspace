@@ -163,7 +163,7 @@ describe('MaterialsComponent', () => {
       it('should set the expected dialog parameters and show the dialog', () => {
         const showSpy = spyOn(component.dialog.instance, 'show');
         const selectedMaterialItemName = 'selectedMaterialItemName';
-        component.selectedMaterialItem = { name: selectedMaterialItemName };
+        component.selectedMaterialItem = { name: selectedMaterialItemName, id: "DummyId" };
 
         const expectedParameters = {
           action: 'edit',
@@ -194,10 +194,10 @@ describe('MaterialsComponent', () => {
 
     describe('isSubmitButtonEnabled', () => {
       [
-        { data : { inputField: { input: 'string' } }, result: true },
-        { data : { inputField: { input: '  string  ' } }, result: true },
-        { data : { inputField: { input: '    ' } }, result: false },
-        { data : { inputField: { input: '' } }, result: false },
+        { data: { inputField: { input: 'string' } }, result: true },
+        { data: { inputField: { input: '  string  ' } }, result: true },
+        { data: { inputField: { input: '    ' } }, result: false },
+        { data: { inputField: { input: '' } }, result: false },
       ].forEach((testCase) => {
         it(`should be called with "${testCase.data}" and return ${testCase.result}`, () => {
           expect(component.isSubmitButtonEnabled(testCase.data)).toEqual(testCase.result);
@@ -209,9 +209,9 @@ describe('MaterialsComponent', () => {
       it('should call editMaterial with the input string and call dialogHide', () => {
         const editSpy = spyOn(component, 'editMaterial');
         const hideSpy = spyOn(component, 'dialogHide');
-        const data = { 
-          inputField: { 
-            input : 'materialName'
+        const data = {
+          inputField: {
+            input: 'materialName'
           }
         };
 
@@ -234,7 +234,7 @@ describe('MaterialsComponent', () => {
 
     describe('onDialogHidden', () => {
       it('should reset the dialog input parameter', () => {
-        component.dialogParameters = { inputField:  { input: 'testInput' } };
+        component.dialogParameters = { inputField: { input: 'testInput' } };
 
         component.onDialogHidden();
 
@@ -249,7 +249,7 @@ describe('MaterialsComponent', () => {
           { id: 'Material 2', name: 'Material 2' },
           { id: 'Material 3', name: 'Material 3' },
         ] as Material[];
-        component.selectedMaterialItem = { id: 'Material 2' };
+        component.selectedMaterialItem = { id: 'Material 2', name: "DummyMaterial" };
 
         hvacFacade.materials$ = of(materials);
 
@@ -267,7 +267,7 @@ describe('MaterialsComponent', () => {
         const materialId = 'materialId';
         const materialName = 'materialName';
         const request = { name: materialName };
-        component.selectedMaterialItem = { materialId: materialId };
+        component.selectedMaterialItem = { id: materialId, name: "DummyMaterial" };
 
         component.editMaterial(materialName);
 
@@ -283,7 +283,7 @@ describe('MaterialsComponent', () => {
       });
 
       it('should re-select the item', fakeAsync(() => {
-        let event = { itemData: { materialId: 'materialId' }, component: componentStub };
+        let event = { itemData: { id: 'materialId' }, component: componentStub };
 
         const unselectSpy = spyOn(event.component, 'unselectAll');
         const selectSpy = spyOn(event.component, 'selectItem');
@@ -305,9 +305,9 @@ describe('MaterialsComponent', () => {
       }));
 
       it('should not set selectedMaterialItem when the selectedMaterialItem.materialId and event.materialId have the same value', fakeAsync(() => {
-        let event = { itemData: { materialId: 'materialId' }, component: componentStub };
+        let event = { itemData: { id: 'materialId', name: "DummyMaterialItem" }, component: componentStub };
 
-        let material = { materialId: 'materialId' };
+        let material = { id: 'materialId', name: "DummyMaterial" };
         component.selectedMaterialItem = material;
 
         component.onItemClick(event);
@@ -319,27 +319,27 @@ describe('MaterialsComponent', () => {
       }));
 
       it('should set selectedMaterialItem when selectedMaterialItem is undefined and event.materialId is defined', fakeAsync(() => {
-        let event = { itemData: { materialId: 'materialId' }, component: componentStub };
+        let event = { itemData: { id: 'materialId' }, component: componentStub };
 
         component.onItemClick(event);
         tick();
 
-        expect(component.selectedMaterialItem).toBe(event.itemData);
+        expect(component.selectedMaterialItem.id).toBe(event.itemData.id);
       }));
 
       it('should set selectedMaterialItem when selectedMaterialItem.materialId has a different value than event.materialId', fakeAsync(() => {
-        let event = { itemData: { materialId: 'newMaterialId' }, component: componentStub };
+        let event = { itemData: { id: 'newMaterialId' }, component: componentStub };
 
-        component.selectedMaterialItem = { materialId: 'materialId' };
+        component.selectedMaterialItem = { id: 'materialId', name: "DummyMaterial" };
 
         component.onItemClick(event);
         tick();
 
-        expect(component.selectedMaterialItem).toBe(event.itemData);
+        expect(component.selectedMaterialItem.id).toBe(event.itemData.id);
       }));
 
       it('should call setSelectedMaterial on the facade with the selected materialId', fakeAsync(() => {
-        let event = { itemData: { materialId: 'materialId' }, component: componentStub };
+        let event = { itemData: { id: 'materialId' }, component: componentStub };
 
         component.onItemClick(event);
         tick();
@@ -348,7 +348,7 @@ describe('MaterialsComponent', () => {
       }));
 
       it('should set isEditDisabled to false', fakeAsync(() => {
-        let event = { itemData: { materialId: 'materialId' }, component: componentStub };
+        let event = { itemData: { id: 'materialId' }, component: componentStub };
 
         component.isEditDisabled$.next(true);
 
