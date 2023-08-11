@@ -10,7 +10,6 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Observable } from 'rxjs';
-import { HideSystemsService } from '../services/hide-systems.service';
 import { environment } from '../../environments/environment';
 import { map } from 'rxjs/operators';
 
@@ -19,7 +18,6 @@ export class CloseoutStateApiService extends CloseoutStateService {
   allEstimates$: Observable<Estimate[]>;
   currency$: Observable<string>;
   featureFlagData$: Observable<FeatureToggleData>;
-  hideSystems$: Observable<boolean>;
   selectedEstimate$: Observable<Estimate>;
   selectedEstimateId$: Observable<string>;
   estimateWbsTreeList$: Observable<WorkBreakdownTree[]>;
@@ -30,7 +28,6 @@ export class CloseoutStateApiService extends CloseoutStateService {
   constructor(
     private estimateExportFacade: EstimateExportFacade,
     private estimateFacade: HcuiEstimatesFacade,
-    private hideSystemsService: HideSystemsService,
     private licenseFacade: LicenseFacade,
     private wbsFacade: WbsFacade,
     private drawingsFacade: DrawingsFacade
@@ -41,7 +38,6 @@ export class CloseoutStateApiService extends CloseoutStateService {
     this.allEstimates$ = this.estimateFacade.allEstimates$;
     this.currency$ = this.estimateFacade.currency$;
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;
-    this.hideSystems$ = this.hideSystemsService.checkHideSystems();
     this.selectedEstimate$ = this.estimateFacade.selectedEstimate$;
     this.selectedEstimateId$ = this.estimateFacade.selectedEstimateId$;
     this.estimateWbsTreeList$ = this.estimateFacade.wbsTreeList$;

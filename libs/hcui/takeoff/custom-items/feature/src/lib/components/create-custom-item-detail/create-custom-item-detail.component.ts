@@ -16,7 +16,6 @@ import { StateService } from '../../application-services/state.service';
 })
 export class CreateCustomItemDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
-  @Input() isAutoFittingsEnabled = false;
 
   private estimateId: string = null;
   private unsubscribe$ = new Subject<void>();
