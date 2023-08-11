@@ -135,7 +135,7 @@ export class ShopDcsService {
 
   getAllMaterials(shopId: string): Observable<Material[]> {
     const pageNumber = 1;
-    // call getShops for first page to get the total pages number
+    // call getMaterials for first page to get the total pages number
     return this.getMaterials(shopId, pageNumber).pipe(
       mergeMap((firsMaterialsPage) => {
 
@@ -164,17 +164,11 @@ export class ShopDcsService {
 
           if (materialsPage.items && materialsPage.itemCount > 0) {
 
-            //check if are duplicates in responses
+            //addItemToList method checks if are duplicates in responses
             // we can have duplicates if other materials are added, updated or deleted in the same time, that will influence the page items resulted.
             // For example if we have pageSize=2 and items: Material1, Material2 and Material3 and someone will add Material0 while we try get the second page material, Material2 will be duplicated. 
             materialsPage.items.forEach((currentMaterial: Shop) => {
-              let duplicateIndex = materialsList.findIndex(material =>
-                material.id === currentMaterial.id || material.name === currentMaterial.name);
-              if (duplicateIndex != -1) {
-                materialsList[duplicateIndex] = currentMaterial;
-              } else {
-                materialsList.push(currentMaterial);
-              }
+              this.addItemToList(materialsList, currentMaterial);
             })
           }
         });
@@ -215,17 +209,11 @@ export class ShopDcsService {
 
           if (shopPage.items && shopPage.itemCount > 0) {
 
-            //check if are duplicates in responses
+            //addItemToList method checks if are duplicates in responses
             // we can have duplicates if other shops are added, updated or deleted in the same time, that will influence the page items resulted.
             // For example if we have pageSize=2 and items: Shop1, Shop2 and Shop3 and someone will add Shop0 while we try get the second page shop, shop 2 will be duplicated. 
             shopPage.items.forEach((currentShop: Shop) => {
-              let duplicateIndex = shopsList.findIndex(shop =>
-                shop.id === currentShop.id || shop.name === currentShop.name);
-              if (duplicateIndex != -1) {
-                shopsList[duplicateIndex] = currentShop;
-              } else {
-                shopsList.push(currentShop);
-              }
+              this.addItemToList(shopsList, currentShop);
             })
           }
         });
@@ -446,6 +434,16 @@ export class ShopDcsService {
         return of(dimension);
       })
     );
+  }
+
+  private addItemToList<T extends Material|Shop>(itemsList: T[], newItem: T) {
+    let duplicateIndex = itemsList.findIndex(material =>
+      material.id === newItem.id || material.name === newItem.name);
+    if (duplicateIndex != -1) {
+      itemsList[duplicateIndex] = newItem;
+    } else {
+      itemsList.push(newItem);
+    }
   }
 
   private getMaterials(shopId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<Material>> {
