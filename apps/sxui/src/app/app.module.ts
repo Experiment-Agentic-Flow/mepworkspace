@@ -235,7 +235,11 @@ import {
         strictActionSerializability: false,
       },
     }),
-    EffectsModule.forRoot([LoginOrchestrationEffects, OrchestrationEffects, MepAuthenticateEffects]),
+    EffectsModule.forRoot([
+      LoginOrchestrationEffects,
+      OrchestrationEffects,
+      MepAuthenticateEffects
+    ]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
     SharedMepLicenseFeatureModule,
@@ -270,7 +274,7 @@ import {
     SxuiJobAnalysisFeatureModule,
     SxuiQuotesAndOrdersFeatureModule,
     SxuiSearchFeatureModule,
-    SxuiPriceFileProcessingDataAccessModule
+    SxuiPriceFileProcessingDataAccessModule,
   ],
 
   bootstrap: [AppComponent],
