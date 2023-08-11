@@ -176,6 +176,7 @@
       "@hcworkspace/hcui/wbs/model": ["libs/hcui/wbs/model/src/index.ts"],
       "@hcworkspace/hcui/wbs/ui": ["libs/hcui/wbs/ui/src/index.ts"],
       "@hcworkspace/item-manager": ["libs/item-manager/src/index.ts"],
+      "@hcworkspace/livecount/connect-viewer/feature": ["libs/livecount/connect-viewer/feature/src/index.ts"],
       "@hcworkspace/livecount/graphical-takeoff/feature": ["libs/livecount/graphical-takeoff/feature/src/index.ts"],
       "@hcworkspace/livecount/jobs/data-access": ["libs/livecount/jobs/data-access/src/index.ts"],
       "@hcworkspace/livecount/jobs/feature": ["libs/livecount/jobs/feature/src/index.ts"],
