@@ -12,6 +12,8 @@ import { HcuiTakeoffHvacDataAccessModule } from '@hcworkspace/hcui/takeoff/hvac/
 import { HvacTakeoffDetailComponent } from './components/hvac-takeoff-detail/hvac-takeoff-detail.component';
 import { HvacTakeoffDimensionsComponent } from './components/hvac-takeoff-dimensions/hvac-takeoff-dimensions.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { DxNumberBoxModule } from 'devextreme-angular';
+import { HvacTakeoffDimensionsRowComponent } from './components/hvac-takeoff-dimensions-row/hvac-takeoff-dimensions-row.component';
 
 export const takeoffHvacFeatureRoutes: Route[] = [
   {
@@ -31,8 +33,15 @@ export const takeoffHvacFeatureRoutes: Route[] = [
     HcuiTakeoffSharedFeatureModule,
     SharedEstimatingUserInterfaceContentModule,
     RouterModule.forChild(takeoffHvacFeatureRoutes),
+    DxNumberBoxModule,
   ],
-  declarations: [HvacTakeoffComponent, HvacTakeoffPanelComponent, HvacTakeoffDetailComponent, HvacTakeoffDimensionsComponent],
+  declarations: [
+    HvacTakeoffComponent, 
+    HvacTakeoffPanelComponent, 
+    HvacTakeoffDetailComponent, 
+    HvacTakeoffDimensionsComponent, 
+    HvacTakeoffDimensionsRowComponent
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -45,4 +54,4 @@ export const takeoffHvacFeatureRoutes: Route[] = [
   ],
   exports: [HvacTakeoffComponent],
 })
-export class HcuiTakeoffHvacFeatureModule {}
+export class HcuiTakeoffHvacFeatureModule { }

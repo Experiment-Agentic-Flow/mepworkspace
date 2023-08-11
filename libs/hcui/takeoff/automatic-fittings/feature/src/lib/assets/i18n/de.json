@@ -6,5 +6,6 @@
     "bend": "Biegung",
     "degree": "Grad"
   },
-  "failedInsert": "Fehler beim Hinzufügen zur Stückliste"
+  "failedInsert": "Fehler beim Hinzufügen zur Stückliste",
+  "automaticFittingsHeader": "Automatic Fittings"
 }

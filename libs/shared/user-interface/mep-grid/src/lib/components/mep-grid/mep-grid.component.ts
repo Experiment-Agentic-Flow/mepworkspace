@@ -96,8 +96,9 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
         }
       });
 
-    this.loadColumnGroupingState();
+    //set up toolbar before loading the Group state
     this.prepareToolbar();
+    this.loadColumnGroupingState();
   }
 
   onSelectionChanged(event: { selectedRowKeys: string[]; selectedRowsData: any[] }) {

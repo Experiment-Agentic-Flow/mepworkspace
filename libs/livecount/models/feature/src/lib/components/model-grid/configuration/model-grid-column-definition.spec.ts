@@ -33,6 +33,7 @@ describe('ModelGridColumnDefinition', () => {
           allowSorting: true,
           cssClass: 'read-only-cell',
           width: '20%',
+          validationRules: [{ type: 'required', message: 'caption' }],
         },
       },
           {
@@ -65,7 +66,15 @@ describe('ModelGridColumnDefinition', () => {
 
         const definitions = TestBed.inject(ModelGridColumnDefinition);
         Object.keys(testData.expected).forEach((key) => {
-          expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
+          switch (key) {
+            case 'validationRules':
+              const rules = definitions[testData.propertyName].validationRules.filter((rule) => rule.type !== 'async');
+              expect(rules).toEqual(testData.expected.validationRules);
+              break;
+
+            default:
+              expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
+          }
         });
       });
     });
