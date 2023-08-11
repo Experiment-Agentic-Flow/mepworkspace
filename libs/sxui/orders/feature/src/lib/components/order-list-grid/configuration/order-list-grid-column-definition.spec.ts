@@ -24,7 +24,8 @@ describe('OrderListGridColumnDefinition', () => {
           allowResizing: true,
           minWidth: 100,
           allowSearch: true,
-          allowSorting:true
+          allowSorting: true,
+          sortOrder: 'desc'
         }
       },
       {
@@ -145,5 +146,57 @@ describe('OrderListGridColumnDefinition', () => {
         });
       })
     });
+  });
+
+  describe('onSortingMethod', () => {
+    const cases = [
+      {
+        value1: null,
+        value2: 'SX431',
+        expected: -1
+      },
+      {
+        value1: 'SX123',
+        value2: null,
+        expected: 1
+      },
+      {
+        value1: null,
+        value2: null,
+        expected: 0
+      },
+      {
+        value1: 'SX123',
+        value2: 'SX431',
+        expected: -308
+      },
+      {
+        value1: 'SX623',
+        value2: 'SX431',
+        expected: 192
+      },
+      {
+        value1: 'SX1234',
+        value2: 'SX124',
+        expected: 1110
+      },
+      {
+        value1: 'SX124',
+        value2: 'SX1234',
+        expected: -1110
+      },
+      {
+        value1: 'SX124',
+        value2: 'SX124',
+        expected: 0
+      },
+    ];
+    cases.forEach((testData) => {
+    it(`should sort orders by PurchaseOrderNumber`, () => {
+      const component = TestBed.inject(OrderListGridColumnDefinition);
+
+      expect(component.po.sortingMethod(testData.value1,testData.value2)).toEqual(testData.expected);
+    });
+  })
   });
 });
