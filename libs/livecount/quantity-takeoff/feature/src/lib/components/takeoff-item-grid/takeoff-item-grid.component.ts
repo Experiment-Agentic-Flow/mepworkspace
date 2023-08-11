@@ -140,7 +140,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.stateService.isAnnotationGroupError$
+    this.stateService.isAnnotationGroupDeletionFailed$
       .pipe(
         filter((error) => error),
         takeUntil(this.unsubscribe$)

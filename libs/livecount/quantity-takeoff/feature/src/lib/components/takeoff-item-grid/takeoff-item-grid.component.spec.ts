@@ -51,7 +51,7 @@ describe('TakeoffItemGridComponent', () => {
     selectedEstimateId$: EMPTY,
     userId$: EMPTY,
     isAnnotationGroupDeleted$: EMPTY,
-    isAnnotationGroupError$: EMPTY,
+    isAnnotationGroupDeletionFailed$: EMPTY,
 
     deleteAnnotationGroupByQuantityTakeoffId: (takeoffId: string) => {},
   })
@@ -698,7 +698,7 @@ describe('TakeoffItemGridComponent', () => {
     );
   });
 
-  it('should show error toast when annotation group has error', () => {
+  it('should show error toast when annotation group deletion has failed', () => {
     createComponent();
     const translocoService = TestBed.inject(TranslocoService);
     const toastService = TestBed.inject(MepToastService);
@@ -718,7 +718,7 @@ describe('TakeoffItemGridComponent', () => {
     });
     component.takeoffItems = dataSource;
 
-    stateService.isAnnotationGroupError$ = of(true);
+    stateService.isAnnotationGroupDeletionFailed$ = of(true);
     component.ngOnInit();
 
     expect(errorSpy).toHaveBeenCalledWith(
