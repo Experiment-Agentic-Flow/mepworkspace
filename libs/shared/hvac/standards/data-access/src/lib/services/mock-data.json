@@ -1,8 +1,4 @@
 {
-  "shops": [
-    { "shopId": "shop1Id", "name": "Shop 1" },
-    { "shopId": "shop2Id", "name": "Shop 2" }
-  ],
   "standards": [
     { "standardId": "Aluminum SMACNA Low Pressure", "name": "Aluminum SMACNA Low Pressure (Mock)", "projectId": "mockProject", "pressureClasses":
     [{"name": ".5\" W.G. (Mock)", "pressureClassId": "9d1b2222-79f3-42a9-ae2f-7b5ce0654705"}, {"name": "10\" W.G. (Mock)", "pressureClassId": "7a3a81ea-efa6-4bda-b248-98291a19cd7e"}, {"name": "2\" W.G. (Mock)", "pressureClassId": "8eefdc94-29cb-4f12-b43b-6a7cf7663415"}, {"name": "6\" W.G. (Mock)", "pressureClassId": "889264b4-ae68-4e43-96dc-23dc82a9335e"}, {"name": "Low Pressure Class (Mock)", "pressureClassId": "954dc07d-0d75-4b53-a4a9-6a9c30d58057"}]},
