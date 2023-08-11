@@ -195,7 +195,6 @@ export class ProjectsComponent implements OnInit {
   createProject() {
     this.isNewProject = true;
     this.isManageProjectPopUpVisible = true;
-    this.isRowSelected$.next(false);
   }
 
   editProject() {
@@ -217,7 +216,6 @@ export class ProjectsComponent implements OnInit {
         }
 
         this.isDataLoaded = false;
-        this.isRowSelected$.next(false);
       }
     });
   }
