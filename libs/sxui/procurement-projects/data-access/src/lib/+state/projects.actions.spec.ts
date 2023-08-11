@@ -63,7 +63,7 @@ describe('Projects Actions', () => {
   });
 
   it('should return createBomDefinitions action', () => {
-    expect(fromProjects.createBomDefinition({createdByName: '', sourceId: '', applicationName: '', projectId: '', description: '', name: ''},
+    expect(fromProjects.createBomDefinition({createdByName: '', sourceId: '', applicationName: '', projectId: '', description: '', name: '', costCode: ''},
      new File([], ''), JobContentsSource.Estimation).type).toBe('[Procurement Projects] Create Bom Definition');
   });
 

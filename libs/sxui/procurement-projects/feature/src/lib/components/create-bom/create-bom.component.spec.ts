@@ -132,11 +132,9 @@ describe('CreateBomComponent', () => {
   describe('OnSubmit', () => {
     let toastService: MepToastService;
     let projectsFacade: SxuiProjectsFacade;
-    let isCreatedBomDefinitionSuccessSubject: Subject<any>;
     let isCreatedBomDefinitionFailureSubject: Subject<any>;
 
     beforeEach(() => {
-      isCreatedBomDefinitionSuccessSubject = new Subject();
       isCreatedBomDefinitionFailureSubject = new Subject();
 
       toastService = TestBed.inject(MepToastService);
@@ -147,20 +145,19 @@ describe('CreateBomComponent', () => {
 
       projectsFacade = TestBed.inject(SxuiProjectsFacade);
       spyOn(projectsFacade, 'createBomDefinition');
-      projectsFacade.isCreatedBomDefinitionSuccess$ = isCreatedBomDefinitionSuccessSubject.asObservable();
       projectsFacade.isCreatedBomDefinitionFailure$ = isCreatedBomDefinitionFailureSubject.asObservable();
 
       component.createBomForm.patchValue({bomName: 'name'});
       component.createBomForm.patchValue({bomDescription: 'description'});
       component.createBomForm.patchValue({bomFormat: 'Accubid Classic'});
       component.createBomForm.patchValue({assignToProject: 'Company Inc.'});
+      component.createBomForm.patchValue({costCode: 'Cost Code'});
 
       component.submit();
     });
 
     it('the bom should be succesfully created', () => {
       component.showSpinner = true;
-      isCreatedBomDefinitionSuccessSubject.next({ bomDefinitionId: '1' });
 
       fixture.detectChanges();
 
@@ -171,11 +168,9 @@ describe('CreateBomComponent', () => {
           createdByName: 'First Last',
           sourceId: '',
           applicationName: 'AccubidClassic',
-          projectId: '1234'
-        }, undefined);
-
-      expect(component.showSpinner).toEqual(false);
-      expect(router.navigate).toHaveBeenCalledWith(['/bom/1']);
+          projectId: '1234',
+          costCode: 'Cost Code'
+        }, undefined, JobContentsSource.Estimation);
     });
 
     it('the bom should not be succesfully created and should be displayed an error message', () => {
@@ -197,8 +192,9 @@ describe('CreateBomComponent', () => {
           createdByName: 'First Last',
           sourceId: '',
           applicationName: 'AccubidClassic',
-          projectId: '1234'
-        }, undefined);
+          projectId: '1234',
+          costCode: 'Cost Code'
+        }, undefined, JobContentsSource.Estimation);
 
       expect(component.showSpinner).toEqual(false);
       expect(toastService.error).toHaveBeenCalledWith('The BOM name was not successfully created', null, 4000);

@@ -3,7 +3,7 @@ import { ProjectsActions, ProjectsEffects, ProjectsService } from '@hcworkspace/
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, act, createEffect, ofType } from '@ngrx/effects';
-import { of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { catchError, map, mergeMap, switchMap } from 'rxjs/operators';
 import { BomService } from '../services/bom.service';
 import * as SxuiProjectsActions from './projects.actions';
@@ -130,12 +130,15 @@ export class SxuiProjectsEffects extends ProjectsEffects {
             );
           }))
         }),
-        mergeMap((x: any) => {          
-          if (x instanceof HttpErrorResponse) {
+        catchError((error: string) => of(error)),
+        mergeMap((x: any) => {   
+          if (x instanceof Observable) {
+            let receivedValue;
+            x.subscribe(val => { receivedValue = val }) 
+            return of(SxuiProjectsActions.createBomDefinitionSuccess({bomDefinitionId: receivedValue.bomDefinitionId}));
+          } else {
             const response = x as HttpErrorResponse;
             return of(SxuiProjectsActions.createBomDefinitionFailed({errorMessage: response.statusText ?? response.message}));
-          } else {
-            return of(SxuiProjectsActions.createBomDefinitionSuccess({bomDefinitionId: x.BomDefinitionId}));
           }
         })
       )
