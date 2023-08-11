@@ -10,17 +10,15 @@ import { map } from 'rxjs/operators';
 })
 export class NavigationService {
   menuItems$: Observable<{ text: string; link: string; dataTest: string }[]>;
-  hideSystems$: Observable<boolean>;
 
   constructor(
     private estimateFacade: HcuiEstimatesFacade,
     private translocoService: TranslocoService,
     private drawingsFacade: DrawingsFacade
   ) {
-    this.hideSystems$ = of(true);
     this.buildMainMenu();
   }
-  
+
   buildMainMenu() {
     const menuText$ = this.translocoService.selectTranslateObject('menu');
 
@@ -31,7 +29,7 @@ export class NavigationService {
         }
         return [];
       })
-    );  
+    );
     this.menuItems$ = takeOffLink$;
   }
 }

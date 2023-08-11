@@ -14,13 +14,18 @@ export class SharedContentPricingStateService extends StateService {
   sessionToken$: Observable<SessionToken>;
   featureDevBreadcrumbs$: Observable<boolean>;
   isDistributorStockVisible$: Observable<boolean>;
+  isCurrencySymbolVisible$: Observable<boolean>;
   isAlternatesVisible$: Observable<boolean>;
 
   pricingRoute = '/pricing';
   priceResultsRoute = '/pricing/pricing-results';
   menuType = 'Home';
 
-  constructor(mepAuthenticateFacade: MepAuthenticateFacade, private licenseFacade: LicenseFacade, private projectsFacade: SxuiProjectsFacade) {
+  constructor(
+    mepAuthenticateFacade: MepAuthenticateFacade,
+    private licenseFacade: LicenseFacade,
+    private projectsFacade: SxuiProjectsFacade
+  ) {
     super();
     const featureFlagData$ = this.licenseFacade.featureFlagData$;
     const environmentFeatures = environment.features;
@@ -31,9 +36,9 @@ export class SharedContentPricingStateService extends StateService {
           {
             id: 'bom',
             name: 'Bom',
-            path: `/bom/${bom.id}`
-          }
-        ]
+            path: `/bom/${bom.id}`,
+          },
+        ];
       })
     );
     this.sessionToken$ = mepAuthenticateFacade.sessionToken$;
@@ -41,6 +46,7 @@ export class SharedContentPricingStateService extends StateService {
       map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.showBreadcrumbs)
     );
     this.isDistributorStockVisible$ = of(environmentFeatures.showDistributorStock);
+    this.isCurrencySymbolVisible$ = of(environmentFeatures.showCurrencySymbol);
 
     this.isAlternatesVisible$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_Alternates));
   }

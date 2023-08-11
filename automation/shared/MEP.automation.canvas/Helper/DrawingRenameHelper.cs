@@ -7,10 +7,10 @@ namespace MEP.automation.graphicalTakeoff.Helper
 {
   public class DrawingRenameHelper
   {
-    private WebDriverManager _webDriverManager;
     private DrawingsPage _drawingsPage;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private WaitHelper _waitHelper;
+    private WebDriverManager _webDriverManager;
 
     public DrawingRenameHelper(WebDriverManager WebDriverManager)
     {
@@ -23,6 +23,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
     public void RenameActiveDrawingCanvas(string updatedDrawingName)
     {
       _graphicalTakeoffAnnotationPage.ClickDrawingRenameButtonCanvas();
+      _graphicalTakeoffAnnotationPage.ClickManualDrawingRenameMenuItem();
       _graphicalTakeoffAnnotationPage.ClickDrawingRenameTextFieldCanvas();
       _graphicalTakeoffAnnotationPage.SendKeysDrawingRenameTextField(updatedDrawingName);
       _graphicalTakeoffAnnotationPage.ClickDrawingRenameCommitButtonCanvas();

@@ -6,3 +6,16 @@
 .mep-spinner-background {
   position: absolute;
 }
+:host ::ng-deep #bomItemsGrid {
+  .dx-template-wrapper {
+    font-size: $font-size-14;
+  }
+
+  .dx-header-row td {
+    background-color: $col_gray_light;
+  }
+
+  .dx-header-row .dx-datagrid-text-content {
+    background-color: $col_gray_light;
+  }
+}

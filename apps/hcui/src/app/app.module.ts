@@ -18,7 +18,7 @@ import {
   HcuiEstimateExportDataAccessModule,
   StateService as EstimateExportStateService,
 } from '@hcworkspace/hcui/estimate-export/data-access';
-import { HcuiEstimatesConfig, HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 import {
   HcuiEstimatesFeatureModule,
   StateService as EstimatesStateServiceInterface,
@@ -72,16 +72,7 @@ import {
   HcuiLegacyLuckinsModule,
   StateService as LuckinsStateServiceInterface,
 } from '@hcworkspace/hcui/legacy/luckinsmodule';
-import {
-  HcuiLegacyPicklistDataAccessModule,
-  StateService as PicklistStateServiceInterface,
-} from '@hcworkspace/hcui/legacy/picklist/data-access';
-import { HcuiLegacyPicklistFeatureModule, PicklistNavigationService } from '@hcworkspace/hcui/legacy/picklist/feature';
 import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-providers/feature';
-import {
-  HcuiLegacyTakeoffDataAccessModule,
-  StateService as TakeoffStateServiceInterface,
-} from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { HcuiMcaaDataAccessModule } from '@hcworkspace/hcui/mcaa/data-access';
 import {
   HcuiMcaaFeatureModule,
@@ -111,6 +102,9 @@ import {
   HcuiAutomaticFittingsDataAccessModule,
   StateService as AutomaticFittingsDataAccessStateServiceInterface,
 } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
+import {
+  StateService as AutomaticFittingsFeatureStateServiceInterface,
+} from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
 import {
   HcuiTakeoffCustomItemsDataAccessModule,
   StateService as TakeoffCustomItemsDataAccessStateServiceInterface,
@@ -293,7 +287,6 @@ import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { myContentDataAccessConfig } from './module-configs/my-content-data-access.config';
 import { navigationConfig } from './module-configs/navigation.config';
 import { patternConfig } from './module-configs/pattern.config';
-import { picklistDataAccessConfig } from './module-configs/picklist-data-access.config';
 import { projectsConfig } from './module-configs/projects.config';
 import { profilesConfig } from './module-configs/profiles.config';
 import { scalesConfig } from './module-configs/scales.config';
@@ -304,7 +297,6 @@ import { summaryConfig } from './module-configs/summary-data-access.config';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 import { assemblyTakeoffConfig } from './module-configs/takeoff-assemblies-data-access.config';
 import { takeoffOrchestratorConfig } from './module-configs/takeoff-orchestrator.config';
-import { takeoffConfig } from './module-configs/takeoff.config';
 import { termsConfig } from './module-configs/terms.config';
 import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
@@ -318,6 +310,7 @@ import { AssemblyTakeoffDataAccessStateService } from './module-services/assembl
 import { TakeoffAssembliesFeatureStateService } from './module-services/assembly-takeoff-feature-state.service';
 import { AttachmentsStateService } from './module-services/attachments-state.service';
 import { AutomaticFittingsDataAccessStateService } from './module-services/automatic-fittings-data-access-state.service';
+import { AutomaticFittingsFeatureStateService } from './module-services/automatic-fittings-feature-state.service';
 import { CloseoutStateApiService } from './module-services/closeout-state.service';
 import { ContentDataStateService } from './module-services/content-data-state.service';
 import { ContentProviderItemLibraryStateService } from './module-services/content-provider-item-library-feature-state.service';
@@ -344,7 +337,6 @@ import { McaaFeatureStateService } from './module-services/mcaa-feature-state.se
 import { MepFeatureApiService } from './module-services/mep-feature-api.service';
 import { MepFeatureAuthService } from './module-services/mep-feature-auth.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
-import { PickListStateService } from './module-services/picklist-state.service';
 import { ProjectsDataAccessStateService } from './module-services/projects-data-access-state.service';
 import { ProjectsFeatureStateService } from './module-services/projects-state.service';
 import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
@@ -367,7 +359,6 @@ import { TakeoffCustomItemsStateService } from './module-services/takeoff-custom
 import { TakeoffHvacStateService } from './module-services/takeoff-hvac-state.service';
 import { TakeoffLibraryStateService } from './module-services/takeoff-library-state.service';
 import { TakeoffOrchestratorDataAccessStateService } from './module-services/takeoff-orchestrator-data-access-state.service';
-import { TakeoffStateService } from './module-services/takeoff-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
@@ -393,7 +384,6 @@ import { autoRenameConfig } from './module-configs/auto-rename-data-access.confi
       useExisting: ContentProvidersMyContentDataAccessStateService,
     },
     { provide: LuckinsStateServiceInterface, useExisting: LuckinsStateService },
-    { provide: TakeoffStateServiceInterface, useExisting: TakeoffStateService },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
     { provide: TakeoffHvacStateServiceInterface, useExisting: TakeoffHvacStateService },
     { provide: TakeoffAssembliesFeatureStateServiceInterface, useExisting: TakeoffAssembliesFeatureStateService },
@@ -417,7 +407,6 @@ import { autoRenameConfig } from './module-configs/auto-rename-data-access.confi
     { provide: SharedDrawingsStateServiceInterface, useExisting: SharedDrawingsStateService },
     { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
     { provide: SharedAnnonationsDataAccessStateServiceInterface, useExisting: SharedAnnotationsDataAccessStateService },
-    { provide: PicklistStateServiceInterface, useExisting: PickListStateService },
     { provide: GraphicalTakeoffSettingsStateServiceInterface, useExisting: SharedGraphicalTakeoffSettingsStateService },
     { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
     { provide: SharedStylesFeatureStateServiceInterface, useExisting: SharedStylesFeatureStateService },
@@ -431,10 +420,6 @@ import { autoRenameConfig } from './module-configs/auto-rename-data-access.confi
     {
       provide: LuckinsDataAccessStateServiceInterface,
       useExisting: LuckinsDataAccessStateService,
-    },
-    {
-      provide: PicklistNavigationService,
-      useExisting: NavigationService,
     },
     {
       provide: TRANSLOCO_CONFIG,
@@ -500,10 +485,6 @@ import { autoRenameConfig } from './module-configs/auto-rename-data-access.confi
     },
     {
       provide: EstimatesConfig,
-      useValue: estimatesConfig as EstimatesConfig,
-    },
-    {
-      provide: HcuiEstimatesConfig,
       useValue: estimatesConfig,
     },
     {
@@ -524,6 +505,7 @@ import { autoRenameConfig } from './module-configs/auto-rename-data-access.confi
     },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     { provide: AutomaticFittingsDataAccessStateServiceInterface, useExisting: AutomaticFittingsDataAccessStateService },
+    { provide: AutomaticFittingsFeatureStateServiceInterface, useExisting: AutomaticFittingsFeatureStateService },
     OrchestrationFacade,
     MenuConfigFactory,
     { provide: SharedAssembliesStateServiceInterface, useExisting: AssembliesStateService },
@@ -562,7 +544,6 @@ import { autoRenameConfig } from './module-configs/auto-rename-data-access.confi
     DxMenuModule,
     HcuiEstimatesFeatureModule.overrideTranslations({}),
     HcuiContentProvidersFeatureModule,
-    HcuiLegacyTakeoffDataAccessModule.forRoot(takeoffConfig),
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
     HcuiItemManagerDataAccessModule.forRoot(itemManagerConfig),
     HcuiItemManagerFeatureModule.forRoot(itemManagerFeatureConfig),
@@ -579,13 +560,11 @@ import { autoRenameConfig } from './module-configs/auto-rename-data-access.confi
     HcuiCloseoutDataAccessModule.forRoot(closeoutConfig),
     HcuiContentProvidersTopazComponentDataAccessModule.forRoot(topazDataAccessConfig),
     HcuiEstimatesDataAccessModule,
-    HcuiLegacyPicklistFeatureModule,
     HcuiProjectsDataAccessModule,
     SharedLegacyUiCommonModule,
     SharedLegacyLoggerModule.forRoot(loggerConfig),
     HcuiLegacyContentDataModule.forRoot(contentDataConfig),
     SharedLegacyIpaddressModule.forRoot(ipAddressConfig),
-    HcuiLegacyPicklistDataAccessModule.forRoot(picklistDataAccessConfig),
     StoreModule.forRoot(reducers, {
       metaReducers,
       runtimeChecks: {
