@@ -105,7 +105,7 @@ export class ShopDcsService {
     this.debugLogger('editMaterial start', arguments);
     //return this.httpClient.put<Material>(`${this.config.hvacShopDataURI}/materials/${materialId}`, request);
 
-    // temporary fix till will be made the update request 
+    // temporary fix until the update request will be implemented 
     const material = { id: materialId, name: request.name };
     return of(cloneDeep(material)).pipe(
       delay(1500),
