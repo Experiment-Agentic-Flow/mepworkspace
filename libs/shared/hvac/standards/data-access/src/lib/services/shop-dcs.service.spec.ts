@@ -108,6 +108,7 @@ describe('ShopDcsService', () => {
       const expectedMaterial: Material = { id: materialId, name: request.name }
 
       const emissions = [];
+      service.materials = [{ id: materialId, name: request.name }]
       service.editMaterial(materialId, request).subscribe((e) => emissions.push(e));
 
       // account for the delay

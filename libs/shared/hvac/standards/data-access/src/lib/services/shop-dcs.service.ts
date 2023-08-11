@@ -105,9 +105,8 @@ export class ShopDcsService {
     this.debugLogger('editMaterial start', arguments);
     //return this.httpClient.put<Material>(`${this.config.hvacShopDataURI}/materials/${materialId}`, request);
 
-    const material = this.materials.find(material => material.id === materialId);
-    material.name = request.name;
-
+    // temporary fix till will be made the update request 
+    const material = { id: materialId, name: request.name };
     return of(cloneDeep(material)).pipe(
       delay(1500),
       concatMap(material => {
@@ -137,7 +136,7 @@ export class ShopDcsService {
   getAllMaterials(shopId: string): Observable<Material[]> {
     const pageNumber = 1;
     // call getShops for first page to get the total pages number
-    return this.getMaterials(shopId,pageNumber).pipe(
+    return this.getMaterials(shopId, pageNumber).pipe(
       mergeMap((firsMaterialsPage) => {
 
         if (!firsMaterialsPage || firsMaterialsPage.totalItems == 0) {

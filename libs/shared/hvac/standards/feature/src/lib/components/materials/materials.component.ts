@@ -30,7 +30,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
   materialsDataSource: Material[];
   dialogParameters = undefined;
   toolbarItems = [];
-  selectedMaterialItem = undefined;
+  selectedMaterialItem: Material = undefined;
   treeView: dxTreeView;
   isEditDisabled$ = new BehaviorSubject(true);
   breadcrumbs: Breadcrumb[] = [];
@@ -53,7 +53,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
         if (materials) {
           this.materialsDataSource = materials.sort((a, b) => a.name.localeCompare(b.name));
           if (selectedMaterialId && this.selectedMaterialItem) {
-            this.selectedMaterialItem.name = materials.find((material) => material.id === this.selectedMaterialItem.materialId).name;
+            this.selectedMaterialItem.name = materials.find((material) => material.id === this.selectedMaterialItem.id).name;
             // TreeView doesn't show the existing selected record without this timeout
             setTimeout(() => {
               this.mepTree.treeView.instance.selectItem(selectedMaterialId);
@@ -145,13 +145,13 @@ export class MaterialsComponent implements OnInit, OnDestroy {
 
   getMaterialsForUniqueNameCheck(): Observable<Material[]> {
     return this.hvacStandardsFacade.materials$.pipe(
-      map((materials) => materials.filter((material) => material.id !== this.selectedMaterialItem.materialId))
+      map((materials) => materials.filter((material) => material.id !== this.selectedMaterialItem.id))
     );
   }
 
   editMaterial(materialName: string): void {
     const materialReplaceRequest = { name: materialName } as UpdateMaterialRequest;
-    this.hvacStandardsFacade.editMaterial(this.selectedMaterialItem.materialId, materialReplaceRequest);
+    this.hvacStandardsFacade.editMaterial(this.selectedMaterialItem.id, materialReplaceRequest);
   }
 
   getEditItemTooltip(): string {
@@ -164,12 +164,12 @@ export class MaterialsComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       event.component.unselectAll();
       event.component.selectItem(event.itemData);
-      if (this.selectedMaterialItem?.materialId === event.itemData.materialId) {
+      if (this.selectedMaterialItem?.id === event.itemData.id) {
         // Same item selected, nothing to do
         return;
       }
       this.selectedMaterialItem = event.itemData;
-      this.hvacStandardsFacade.setSelectedMaterial(this.selectedMaterialItem.materialId);
+      this.hvacStandardsFacade.setSelectedMaterial(this.selectedMaterialItem.id);
       this.isEditDisabled$.next(false);
     });
   }
