@@ -1,12 +1,9 @@
-using MEP.automation.core.Helpers;
-using MEP.automation.core.Pages;
-using MEP.automation.graphicalTakeoff.Pages;
-using MEP.automation.graphicalTakeoff.TestData;
 using Newtonsoft.Json;
 using TechTalk.SpecFlow;
 using vnui_e2e.Helper.TakeoffManager;
 using vnui_e2e.Models;
 using vnui_e2e.Pages.TakeoffManager;
+using vnui_e2e.TestData.Toast;
 using Xunit;
 
 namespace vnui_e2e.Steps.TakeoffManager.DeleteTakeoffItem
@@ -14,31 +11,20 @@ namespace vnui_e2e.Steps.TakeoffManager.DeleteTakeoffItem
   [Binding]
   public class DeleteTakeoffItemStepDefinitions
   {
-    private CanvasToasterPage _canvasToasterPage;
     private ScenarioContext _scenarioContext;
-    private Spinners _spinners;
     private TakeoffHelper _takeoffHelper;
-    private TakeoffItemDto? _takeoffItemDataJson;
+    private TakeoffItemDto _takeoffItemDataJson = JsonConvert.DeserializeObject<TakeoffItemDto>(File.ReadAllText(@"../../../TestData/AddTakeoffItem/AddNewTakeoffItemData.json"));
     private TakeoffManagerTablePage _takeoffManagerTablePage;
-    private WaitHelper _waitHelper;
-    private CanvasToasterMessages deleteTakeoffItemToastMessage = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[3];
+    private ToastMessage _toastMessages = JsonConvert.DeserializeObject<ToastMessage>(File.ReadAllText(@"../../../TestData/Toast/ToastMessages.json"));
 
     public DeleteTakeoffItemStepDefinitions(
       TakeoffManagerTablePage takeoffManagerTablePage,
-      Spinners spinners,
-      WaitHelper waitHelper,
       ScenarioContext scenarioContext,
-      TakeoffHelper takeoffHelper,
-      CanvasToasterPage canvasToasterPage)
+      TakeoffHelper takeoffHelper)
     {
       _takeoffManagerTablePage = takeoffManagerTablePage;
-      _spinners = spinners;
-      _waitHelper = waitHelper;
       _scenarioContext = scenarioContext;
       _takeoffHelper = takeoffHelper;
-      _canvasToasterPage = canvasToasterPage;
-
-      _takeoffItemDataJson = JsonConvert.DeserializeObject<TakeoffItemDto>(File.ReadAllText(@"../../../TestData/AddTakeoffItem/AddNewTakeoffItemData.json"));
     }
 
     [Given(@"the estimator has added a new Takeoff Item")]
@@ -53,9 +39,12 @@ namespace vnui_e2e.Steps.TakeoffManager.DeleteTakeoffItem
     [Then(@"the delete confirmation toast should be displayed")]
     public void ThenTheDeleteConfirmationToastShouldBeDisplayed()
     {
-      _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
-      Assert.Equal(deleteTakeoffItemToastMessage.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
-      _canvasToasterPage.WaitForInvisibilityOfToasterMessageBox();
+      _takeoffManagerTablePage.WaitForVisibilityOfToastMessage();
+      if (_takeoffItemDataJson != null)
+      {
+        Assert.Equal(_toastMessages.TakeoffItemDelete, _takeoffManagerTablePage.ReturnToastMessage());
+      }
+      _takeoffManagerTablePage.WaitForInvisibilityOfToastMessage();
     }
 
     [Then(@"the Takeoff Manager Table should not contain the deleted item")]
