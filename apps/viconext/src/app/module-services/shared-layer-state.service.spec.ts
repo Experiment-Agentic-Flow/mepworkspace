@@ -4,6 +4,7 @@ import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/d
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { of } from 'rxjs';
 import { SharedLayerStateService } from './shared-layer-state.service';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 describe('SharedLayerStateService', () => {
   const stylesFacadeStub = <any>{
@@ -14,6 +15,10 @@ describe('SharedLayerStateService', () => {
   const annotationsFacadeStub = <any>{
     selectedAnnotationLayerId$: of(),
     selectedAnnotationLayerChanged() {},
+  };
+
+  const mepAuthenticateFacadeStub = <any>{
+    userId$: of(),
   };
 
   const JOB_STYLES_MOCK = [
@@ -62,6 +67,7 @@ describe('SharedLayerStateService', () => {
         SharedLayerStateService,
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
       ],
     });
   });
@@ -100,5 +106,15 @@ describe('SharedLayerStateService', () => {
     const subject = TestBed.inject(SharedLayerStateService);
     subject.styles$.subscribe((e) => emits.push(e));
     expect(emits[0]).toEqual(JOB_STYLES_MOCK);
+  });
+
+  it('should return user id', () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.userId$ = of('user-id');
+
+    const emits = [];
+    const subject = TestBed.inject(SharedLayerStateService);
+    subject.userId$.subscribe((e) => emits.push(e));
+    expect(emits[0]).toEqual('user-id');
   });
 });

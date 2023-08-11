@@ -48,6 +48,21 @@ export class EstimateDetailsAndTotalsSection {
         cellValue: new Date().toLocaleDateString(language),
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.exportDate'),
       },
+      companyName: {
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.companyName'),
+      },
+      companyContact: {
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.companyContact'),
+      },
+      clientCompany: {
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.clientCompany'),
+      },
+      clientCompanyContact: {
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.clientCompanyContact'),
+      },
+      workDescription: {
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.workDescription'),
+      },
       contentLanguage: {
         cellValue: estimate.contentLanguage,
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.contentLanguage'),
