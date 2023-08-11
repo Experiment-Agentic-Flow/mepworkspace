@@ -155,7 +155,7 @@ describe('BomService', () => {
   });
 
   describe('file Upload', () => {
-    it('should call endpoint to get bom upload url', () => {
+    it('should call jobContent endpoint to get bom upload url', () => {
       const config: JobContentsConfig = TestBed.inject(JobContentsConfig);
       config.jobContentURI = 'https://cloud.dev.api.trimblecloud.com/estimation-mep/supplychain/v1';
 
@@ -165,6 +165,19 @@ describe('BomService', () => {
 
       const httpTestingController = TestBed.inject(HttpTestingController);
       const req = httpTestingController.expectOne('https://cloud.dev.api.trimblecloud.com/estimation-mep/supplychain/v1/UploadRequest?application-name=Accubid');
+      expect(req.request.method).toEqual('GET');
+    });
+
+    it('should call modelItem endpoint to get bom upload url', () => {
+      const config: JobContentsConfig = TestBed.inject(JobContentsConfig);
+      config.modelItemURI = 'https://cloud.dev.api.trimblecloud.com/estimation-mep/supplychain/v1';
+
+      const bomService = TestBed.inject(BomService);
+
+      bomService.getBomFileUploadUri('Model', JobContentsSource.ModelItem).subscribe();
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const req = httpTestingController.expectOne('https://cloud.dev.api.trimblecloud.com/estimation-mep/supplychain/v1/UploadRequest?application-name=Model');
       expect(req.request.method).toEqual('GET');
     });
 
