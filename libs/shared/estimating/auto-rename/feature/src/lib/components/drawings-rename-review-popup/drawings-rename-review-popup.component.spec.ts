@@ -14,6 +14,32 @@ import { DrawingsRenameReviewGridComponent } from './drawings-rename-review-grid
 import { featureScopeName } from '../../transloco.scope';
 
 describe('DrawingsRenameReviewPopupComponent', () => {
+  const SELECTED_RENAME_DRAWINGS_MOCK = [
+    {
+      extractedDrawingName: 'extracted-drawing-name-1',
+      id: 'id-1',
+      originalDrawingName: 'original-drawing-name-1',
+    },
+    {
+      extractedDrawingName: 'extracted-drawing-name-2',
+      id: 'id-2',
+      originalDrawingName: 'original-drawing-name-2',
+    },
+  ];
+
+  const RENAME_DRAWINGS_MOCK = [
+    {
+      extractedDrawingName: '',
+      id: 'id-1',
+      originalDrawingName: 'original-drawing-name-1',
+    },
+    {
+      extractedDrawingName: '',
+      id: 'id-2',
+      originalDrawingName: 'original-drawing-name-2',
+    },
+  ];
+
   beforeEach(waitForAsync(() => {
     const drawingsRenameReviewPopupFacadeStub = MockService(DrawingsRenameReviewPopupFacade, {
       isOpen$: EMPTY,
@@ -21,6 +47,7 @@ describe('DrawingsRenameReviewPopupComponent', () => {
       renameDrawingsSuccess$: EMPTY,
       renameDrawingsFailure$: EMPTY,
       selectedRenameDrawings$: EMPTY,
+      renameDrawings$: EMPTY,
     });
     const toastServiceStub = MockService(MepToastService);
 
@@ -153,13 +180,7 @@ describe('DrawingsRenameReviewPopupComponent', () => {
       const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
       drawingsRenameReviewPopupFacade.isOpen$ = of(true);
       drawingsRenameReviewPopupFacade.isRenameDrawingsInProgress$ = of(true);
-      drawingsRenameReviewPopupFacade.selectedRenameDrawings$ = of([
-        {
-          extractedDrawingName: 'extracted-drawing-name-1',
-          id: 'id-1',
-          originalDrawingName: 'original-drawing-name-1',
-        },
-      ]);
+      drawingsRenameReviewPopupFacade.selectedRenameDrawings$ = of(SELECTED_RENAME_DRAWINGS_MOCK);
       const fixture = TestBed.createComponent(DrawingsRenameReviewPopupComponent);
       fixture.detectChanges();
 
@@ -172,13 +193,7 @@ describe('DrawingsRenameReviewPopupComponent', () => {
       const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
       drawingsRenameReviewPopupFacade.isOpen$ = of(true);
       drawingsRenameReviewPopupFacade.isRenameDrawingsInProgress$ = of(false);
-      drawingsRenameReviewPopupFacade.selectedRenameDrawings$ = of([
-        {
-          extractedDrawingName: 'extracted-drawing-name-1',
-          id: 'id-1',
-          originalDrawingName: 'original-drawing-name-1',
-        },
-      ]);
+      drawingsRenameReviewPopupFacade.selectedRenameDrawings$ = of(SELECTED_RENAME_DRAWINGS_MOCK);
       const fixture = TestBed.createComponent(DrawingsRenameReviewPopupComponent);
       fixture.detectChanges();
 
@@ -191,13 +206,7 @@ describe('DrawingsRenameReviewPopupComponent', () => {
       const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
       drawingsRenameReviewPopupFacade.isOpen$ = of(true);
       drawingsRenameReviewPopupFacade.isRenameDrawingsInProgress$ = of(false);
-      drawingsRenameReviewPopupFacade.selectedRenameDrawings$ = of([
-        {
-          extractedDrawingName: 'extracted-drawing-name-1',
-          id: 'id-1',
-          originalDrawingName: 'original-drawing-name-1',
-        },
-      ]);
+      drawingsRenameReviewPopupFacade.selectedRenameDrawings$ = of(SELECTED_RENAME_DRAWINGS_MOCK);
       spyOn(drawingsRenameReviewPopupFacade, 'continueClicked');
       const fixture = TestBed.createComponent(DrawingsRenameReviewPopupComponent);
       fixture.detectChanges();
@@ -214,13 +223,7 @@ describe('DrawingsRenameReviewPopupComponent', () => {
       drawingsRenameReviewPopupFacade.isOpen$ = of(true);
       drawingsRenameReviewPopupFacade.isRenameDrawingsInProgress$ = of(false);
       drawingsRenameReviewPopupFacade.renameDrawingsSuccess$ = of({} as any);
-      drawingsRenameReviewPopupFacade.selectedRenameDrawings$ = of([
-        {
-          extractedDrawingName: 'extracted-drawing-name-1',
-          id: 'id-1',
-          originalDrawingName: 'original-drawing-name-1',
-        },
-      ]);
+      drawingsRenameReviewPopupFacade.selectedRenameDrawings$ = of(SELECTED_RENAME_DRAWINGS_MOCK);
       const toastService = TestBed.inject(MepToastService);
       spyOn(toastService, 'success');
       const translocoService = TestBed.inject(TranslocoService);
@@ -246,13 +249,7 @@ describe('DrawingsRenameReviewPopupComponent', () => {
       drawingsRenameReviewPopupFacade.isOpen$ = of(true);
       drawingsRenameReviewPopupFacade.isRenameDrawingsInProgress$ = of(false);
       drawingsRenameReviewPopupFacade.renameDrawingsFailure$ = of({} as any);
-      drawingsRenameReviewPopupFacade.selectedRenameDrawings$ = of([
-        {
-          extractedDrawingName: 'extracted-drawing-name-1',
-          id: 'id-1',
-          originalDrawingName: 'original-drawing-name-1',
-        },
-      ]);
+      drawingsRenameReviewPopupFacade.selectedRenameDrawings$ = of(SELECTED_RENAME_DRAWINGS_MOCK);
       const toastService = TestBed.inject(MepToastService);
       spyOn(toastService, 'error');
       const translocoService = TestBed.inject(TranslocoService);
@@ -272,5 +269,61 @@ describe('DrawingsRenameReviewPopupComponent', () => {
 
       expect(toastService.error).toHaveBeenCalledWith('failure');
     });
+  });
+
+  describe('show messages', () => {
+    [
+      {
+        selectedRenameDrawings: [],
+        renameDrawings: [],
+        successMessage: 'noDrawingsSelected',
+        failedMessage: 'noErrors',
+      },
+      {
+        selectedRenameDrawings: [SELECTED_RENAME_DRAWINGS_MOCK[0]],
+        renameDrawings: [RENAME_DRAWINGS_MOCK[0]],
+        successMessage: 'drawingSelected',
+        failedMessage: 'error',
+      },
+      {
+        selectedRenameDrawings: SELECTED_RENAME_DRAWINGS_MOCK,
+        renameDrawings: RENAME_DRAWINGS_MOCK,
+        successMessage: 'drawingsSelected',
+        failedMessage: 'errors',
+      },
+    ].forEach((testData) =>
+      it('should show how many drawings are selected and how many errors depending of how many drawings cannot be renamed', () => {
+        const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
+        drawingsRenameReviewPopupFacade.isOpen$ = of(true);
+        drawingsRenameReviewPopupFacade.selectedRenameDrawings$ = of(testData.selectedRenameDrawings as any);
+        drawingsRenameReviewPopupFacade.renameDrawings$ = of(testData.renameDrawings as any);
+
+        const translocoService = TestBed.inject(TranslocoService);
+        spyOn(translocoService, 'translate').and.callFake((key) => {
+          if (key === `${featureScopeName}.drawingsRenameReview.${testData.successMessage}`) {
+            return testData.successMessage;
+          }
+          if (key === `${featureScopeName}.drawingsRenameReview.${testData.failedMessage}`) {
+            return testData.failedMessage;
+          }
+
+          return '' as any;
+        });
+        const fixture = TestBed.createComponent(DrawingsRenameReviewPopupComponent);
+        fixture.detectChanges();
+
+        const successText = fixture.debugElement.query(
+          By.css('.drawings-rename-review-footer .drawings-rename-review-messages .success')
+        ).nativeElement as HTMLDivElement;
+
+        expect(successText.textContent).toBe(testData.successMessage);
+
+        const failedText = fixture.debugElement.query(
+          By.css('.drawings-rename-review-footer .drawings-rename-review-messages .failed')
+        ).nativeElement as HTMLDivElement;
+
+        expect(failedText.textContent).toBe(testData.failedMessage);
+      })
+    );
   });
 });

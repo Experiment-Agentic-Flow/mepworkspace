@@ -19,6 +19,7 @@ export class DrawingsRenameReviewPopupComponent implements OnInit, OnDestroy {
   isOpen$: Observable<boolean>;
   isRenameDrawingsInProgress$: Observable<boolean>;
   selectedRenameDrawings$: Observable<Array<DrawingRename>>;
+  renameDrawings: Array<DrawingRename>;
 
   private unsubscribe$ = new Subject();
 
@@ -32,6 +33,12 @@ export class DrawingsRenameReviewPopupComponent implements OnInit, OnDestroy {
     this.isOpen$ = this.drawingsRenameReviewPopupFacade.isOpen$;
     this.isRenameDrawingsInProgress$ = this.drawingsRenameReviewPopupFacade.isRenameDrawingsInProgress$;
     this.selectedRenameDrawings$ = this.drawingsRenameReviewPopupFacade.selectedRenameDrawings$;
+
+    this.drawingsRenameReviewPopupFacade.renameDrawings$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((renameDrawings) => {
+        this.renameDrawings = renameDrawings;
+      });
   }
 
   onCancelButtonClicked() {
@@ -52,10 +59,27 @@ export class DrawingsRenameReviewPopupComponent implements OnInit, OnDestroy {
     this.drawingsRenameReviewPopupFacade.renameDrawingsFailure$
       .pipe(take(1), takeUntil(this.unsubscribe$))
       .subscribe(() => {
-        this.toastService.error(
-          this.translocoService.translate(`${featureScopeName}.drawingsRenameReview.renameDrawingsFailure`)
-        );
+        this.toastService.error(this.translate(`${featureScopeName}.drawingsRenameReview.renameDrawingsFailure`));
       });
+  }
+
+  getSelectedDrawingsMessage(count: number): string {
+    if (count === 0) {
+      return this.translate(`noDrawingsSelected`);
+    }
+    return count === 1 ? this.translate(`drawingSelected`) : this.translate(`drawingsSelected`, count);
+  }
+
+  getFailedMessage(): string {
+    const count = this.renameDrawings?.filter((item) => !!!item.extractedDrawingName).length;
+    if (count === 0) {
+      return this.translate(`noErrors`);
+    }
+    return count === 1 ? this.translate(`error`) : this.translate(`errors`, count);
+  }
+
+  private translate(message: string, param?: number): string {
+    return this.translocoService.translate(`${featureScopeName}.drawingsRenameReview.${message}`, { count: param });
   }
 
   ngOnDestroy(): void {
