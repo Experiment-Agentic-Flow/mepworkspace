@@ -58,7 +58,7 @@ describe('ModelsService', () => {
     });
   });
 
-  describe('addModel', () => {
+  describe('addOrUpdateModel', () => {
     it('should add Model', () => {
       const subject: ModelsService = TestBed.inject(ModelsService);
       let model: Model3D = {
@@ -70,7 +70,7 @@ describe('ModelsService', () => {
         estimateId: 'estimateId',
         projectId: 'projectId',
       };
-      subject.addModel(model).subscribe();
+      subject.addOrUpdateModel(model).subscribe();
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const request = httpTestingController.expectOne(
         `${models3DConfig.psetsURI}psets/${model.id}/${model.projectId}/${model.estimateId}`

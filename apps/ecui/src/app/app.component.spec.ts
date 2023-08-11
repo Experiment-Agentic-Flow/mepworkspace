@@ -3,7 +3,7 @@ import { AppComponent } from './app.component';
 import { Component, Input, NgZone } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Store, StoreModule } from '@ngrx/store';
-import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { TwineLocComponent } from './TwineLocComponent';
 import { HttpClientModule } from '@angular/common/http';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -123,25 +123,15 @@ const navigationFacadeStub = {
   },
 };
 
-const sharedUserSettingsFacadeStub = {
-  get userSettings$() {
-    return of({});
-  },
-};
-
 const utilityServiceStub = {
   signOut$: of(true),
   setSignOut() {},
 };
 
 const sharedEstimateServiceStub = {
-  //setMepEstimates([]) {},
   updateEstimateName(id: '1', name: 'Test Est') {},
   selectEstimate() {},
   setEstimate(undefined) {},
-  // get mepEstimates$() {
-  //   return new Subject<[]>();
-  // },
   get estimateName$() {
     return of({ id: '1', name: 'Test Est' });
   },
@@ -165,7 +155,6 @@ describe('AppComponent', () => {
   let router: Router;
   let component: AppComponent;
   let fixture: ComponentFixture<AppComponent>;
-  let store: Store<TestSchema>;
   let locationSpy;
   let windowsSpy;
   let onMessageSpy;
@@ -230,10 +219,6 @@ describe('AppComponent', () => {
         store[key] = `${value}`;
       }
     };
-    // spyOn(localStorage, 'getItem')
-    //   .and.callFake(mockLocalStorage.getItem);
-    // spyOn(localStorage, 'setItem')
-    //   .and.callFake(mockLocalStorage.setItem);
 
     routes = [{ path: 'libraries', component: AppComponent }, { path: 'estimates', component: AppComponent },
     { path: 'projects', component: AppComponent }, { path: 'drawings', component: AppComponent }, { path: 'eula', component: AppComponent }, { path: 'graphical-takeoff', component: AppComponent }];
@@ -303,7 +288,7 @@ describe('AppComponent', () => {
 
   beforeEach(() => {
     sharedUserSettingsFacade.userSettings$ = of();
-    
+
     fixture = TestBed.createComponent(AppComponent);
     component = fixture.componentInstance;
     component.menuWidths = ['256px', '52px'];
@@ -362,12 +347,7 @@ describe('AppComponent', () => {
     component.menuItems = [
       {
         text: 'en.libraries.costLibraries.title',
-        // link: '/libraries',
-        // icon: 'monetization_on',
-        // isSvgIcon: true,
         selected: false,
-        // featureName: 'Twine_CostLib',
-        // id: 'left-nav-menu-item-cost-library',
       },
     ];
     const userAppSettingManager: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
@@ -454,18 +434,6 @@ describe('AppComponent', () => {
     expect(initLogRocketSpy).toHaveBeenCalled();
   });
 
-  // it('show estimate header', () => {
-  //   const router = TestBed.inject(Router);
-  //   let routeSpy = spyOnProperty(router, 'url', 'get').and.returnValue('/projects/1213');
-
-  //   component.showEstimateHeader(new Estimate('1213', 'est'));
-  //   expect(routeSpy).toHaveBeenCalled();
-
-  //   component.showEstimateHeader(undefined);
-  //   expect(component.estimate).toBeUndefined();
-  //   expect(component.estimateDtos).toBeUndefined();
-  // });
-
   it('should disable gainsight tracking when logging is disabled', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     mepAuthenticateFacade.isLogRocketEnabled$ = of(false);
@@ -474,7 +442,6 @@ describe('AppComponent', () => {
     const aptrinsicSpyOn = spyOn(aptrinsicService, 'initializeGainsight');
 
     const fixture = TestBed.createComponent(AppComponent);
-    const subject = fixture.componentInstance;
     fixture.detectChanges();
 
     expect(aptrinsicSpyOn).not.toHaveBeenCalled();
@@ -580,7 +547,7 @@ describe('AppComponent', () => {
 
     const router: Router = TestBed.inject(Router);
     await fixture.ngZone.run(() => router.navigate(['graphical-takeoff']));
-    
+
     expect(component.showRightNavMenu).toBe(false);
   });
 
@@ -624,7 +591,7 @@ describe('AppComponent', () => {
     component.titleBarItemNameChange(undefined);
     component.titleBarItemNameChange(titleBarItem);
 
-    component.allTitleBarItems = [titleBarItem]; 
+    component.allTitleBarItems = [titleBarItem];
     component.titleBarItemNameChange(titleBarItem);
     component.setTitleBarMode(TitleBarMode.LabEqDatabase);
     component.titleBarItemChanged(titleBarItem);
@@ -852,7 +819,7 @@ describe('AppComponent', () => {
       featureName: component.twine_2DTO,
       id: 'left-nav-menu-item-drawings',
     }];
-    
+
     component.ngOnInit();
     expect(locationSpy).toHaveBeenCalled();
 
@@ -863,7 +830,7 @@ describe('AppComponent', () => {
   it("should update the name on the header on name change",fakeAsync(()=>{
     let setSpy = spyOn(component, "setTitleBarItem");
     let titleSpy = spyOn(component, "titleBarItemNameChange");
-    
+
     component.titleBarItem = {id: '1', name: "new"};
     spyOnProperty(router, 'url', 'get').and.returnValue('/ratetable/1');
     let titleBarService = TestBed.inject(TitleBarService);
@@ -920,7 +887,7 @@ describe('AppComponent', () => {
   it("coverage",()=>{
     expect(environment.drawingCompareSettings).toBeDefined();
     expect(environment.measurementReportURI).toBeDefined();
-  });  
+  });
 
   it('should set false to drawingsMenu selected and set false opening canvas tab when drawingsMenu is selected', () => {
     component.estimateId = '1';

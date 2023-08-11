@@ -10,7 +10,7 @@ Scenario: Add new Takeoff Item with the Takeoff Quantities linked to annotations
   And enters the Item Description
   * selects Window from the Item Type dropdown menu
   * links the Quantities of Window based Takeoff Item to annotations on the drawing
-  * clicks the Create Takeoff button
+  * clicks the Add Takeoff button
   Then the new Takeoff Item should be added to the Takeoff Manager Table
 
   Examples:

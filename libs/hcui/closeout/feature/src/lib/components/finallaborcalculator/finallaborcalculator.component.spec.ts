@@ -117,11 +117,9 @@ describe('FinallaborcalculatorComponent', () => {
 
     const taxBox = fixture.debugElement.query(By.css('#labor-tax-box'));
     expect(taxBox).toBeDefined();
-    expect(taxBox).not.toBe(null);
 
     const overheadBox = fixture.debugElement.query(By.css('#labor-overhead-box'));
     expect(overheadBox).toBeDefined();
-    expect(overheadBox).not.toBe(null);
   });
 
   it('should not update tax/overhead/markup from input change if already defined', () =>{

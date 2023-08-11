@@ -68,13 +68,6 @@
   </div>
 
   <div class="item-manager-content" [ngClass]="{ 'item-manager-content-item-list': isItemListActive }">
-    <div *ngIf="showNavSidebar" id="itemMgrNavSidebar" class="nav-sidebar" data-dismiss="selected">
-      <mep-navigation-sidebar
-        *ngIf="navDataItems"
-        [navData]="navDataItems"
-        [browserLang]="browserLang"
-      ></mep-navigation-sidebar>
-    </div>
     <div class="nav-pane">
       <router-outlet (activate)="onActivate($event)"></router-outlet>
     </div>
