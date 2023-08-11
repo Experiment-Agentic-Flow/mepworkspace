@@ -287,6 +287,11 @@ export class OldEstimateExportService {
       projectSubTotal: null,
       indirectLabour: null,
       indirectLabourSubTotal: null,
+      companyName: null,
+      companyContact: null,
+      clientCompany: null,
+      clientCompanyContact: null,
+      workDescription: null,
       estimateExport: {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.estimateExport'),
       },

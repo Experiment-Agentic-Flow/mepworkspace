@@ -58,9 +58,9 @@ export class DrawingsResolver implements Resolve<boolean> {
       switchMapTo(this.drawingsFacade.allDrawings$),
       map((drawings) => {
         if (drawings.filter((x) => x.isDigitalDrawing).length > 0) {
-          this.router.navigate(['takeoff']);
+          this.router.navigate(['estimate-takeoff']);
         } else {
-          this.router.navigate(['ticksheet']);
+          this.router.navigate(['graphical-takeoff']);
         }
       }),
       mapTo(true)

@@ -3,21 +3,12 @@ import { Observable, combineLatest } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { HideSystemsService } from './hide-systems.service';
 
 @Injectable({ providedIn: 'root' })
 export class NavigationService {
   menuItems$: Observable<{ text: string; link: string; dataTest: string }[]>;
-  hideSystems$: Observable<boolean>;
 
-  constructor(
-    private estimateFacade: EstimatesFacade,
-    private drawingsFacade: DrawingsFacade,
-    private translocoService: TranslocoService,
-    private hideSystemsService: HideSystemsService
-  ) {
-    this.hideSystems$ = this.hideSystemsService.checkHideSystems();
+  constructor(private estimateFacade: EstimatesFacade, private translocoService: TranslocoService) {
     this.buildMainMenu();
   }
 
@@ -35,21 +26,9 @@ export class NavigationService {
         return entry;
       })
     );
-    const systemsLink$ = combineLatest([menuText$, this.hideSystems$]).pipe(
-      map(([menuText, hideSystems]) => {
-        return hideSystems ? [] : [{ text: menuText.systems, link: '/systems', dataTest: 'systems-link' }];
-      })
-    );
-    const takeOffLink$ = combineLatest([
-      menuText$,
-      this.estimateFacade.selectedEstimate$,
-      this.drawingsFacade.allDrawings$,
-    ]).pipe(
-      map(([menuText, estimate, drawings]) => {
-        const showTicksheet =
-          (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length > 0) ||
-          drawings.filter((x) => x.isDigitalDrawing).length === 0;
-        return [{ text: menuText.takeoff, link: showTicksheet ? '/ticksheet' : '/takeoff', dataTest: 'takeoff-link' }];
+    const takeOffLink$ = menuText$.pipe(
+      map((menuText) => {
+        return [{ text: menuText.takeoff, link: '/takeoff', dataTest: 'takeoff-link' }];
       })
     );
     const summaryLink$ = menuText$.pipe(
@@ -59,9 +38,9 @@ export class NavigationService {
       map((menuText) => [{ text: menuText.closeout, link: '/closeout', dataTest: 'closeout-link' }])
     );
 
-    this.menuItems$ = combineLatest([drawingsLink$, systemsLink$, takeOffLink$, summaryLink$, closeOutLink$]).pipe(
-      map(([drawings, systems, takeoff, summary, closeout]) => {
-        return [].concat(drawings, systems, takeoff, summary, closeout);
+    this.menuItems$ = combineLatest([drawingsLink$, takeOffLink$, summaryLink$, closeOutLink$]).pipe(
+      map(([drawings, takeoff, summary, closeout]) => {
+        return [].concat(drawings, takeoff, summary, closeout);
       })
     );
   }
