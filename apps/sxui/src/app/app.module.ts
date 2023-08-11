@@ -125,7 +125,7 @@ import { SxuiSearchFeatureModule } from 'libs/sxui/search/feature/src/lib/sxui-s
 import { discoveryDataAccessConfig } from './module-configs/discovery-data-access.config';
 import {
   SharedContentProviderTopazDiscoveryDataAccessModule
-} from "@hcworkspace/shared/content/provider/topaz/discovery/data-access";
+} from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 
 @NgModule({
   declarations: [AppComponent],
@@ -235,11 +235,7 @@ import {
         strictActionSerializability: false,
       },
     }),
-    EffectsModule.forRoot([
-      LoginOrchestrationEffects,
-      OrchestrationEffects,
-      MepAuthenticateEffects
-    ]),
+    EffectsModule.forRoot([LoginOrchestrationEffects, OrchestrationEffects, MepAuthenticateEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
     SharedMepLicenseFeatureModule,
@@ -265,7 +261,6 @@ import {
     SxuiOrdersDataAccessModule.forRoot(ordersDataAccessConfig),
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SharedContentProviderTopazDiscoveryDataAccessModule.forRoot(discoveryDataAccessConfig),
-
     SxuiManageContractorsFeatureModule,
     SxuiManageContractorsDataAccessModule.forRoot(contractorsManagerDataAccessConfig),
     SxuiJobAnalysisDataAccessModule,
