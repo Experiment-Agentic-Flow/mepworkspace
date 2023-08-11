@@ -177,13 +177,13 @@ describe('QuantityTakeoffFeatureStateService', () => {
     expect(result).toBeTruthy();
   });
 
-  it('should set isAnnotationGroupError$ from AnnotationsFacade', () => {
+  it('should set isAnnotationGroupDeletionFailed$ from AnnotationsFacade', () => {
     const annotationsFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);
     annotationsFacade.isAnnotationGroupError$ = of(true);
 
     const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
     let result = false;
-    service.isAnnotationGroupError$.subscribe((error) => (result = error));
+    service.isAnnotationGroupDeletionFailed$.subscribe((error) => (result = error));
 
     expect(result).toBeTruthy();
   });
