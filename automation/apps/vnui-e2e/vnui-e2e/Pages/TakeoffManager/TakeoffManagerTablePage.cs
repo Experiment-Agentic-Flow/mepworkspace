@@ -16,18 +16,18 @@ namespace vnui_e2e.Pages.TakeoffManager
     #region By Elements
 
     private By _byAddTakeoffButton = By.Id("createButton");
+    private By _byDeleteButton = By.CssSelector("div[class='dx-datagrid-header-panel'] div[id='deleteContainer']");
     private By _byItemDescriptionCell = By.CssSelector("td[class='item-description-class'] div[data-test-field='itemDescription']");
     private By _byItemDescriptionCellWhenTakeoffItemRowIsInEditMode = By.CssSelector("td[class='item-description-class dx-datagrid-validator dx-validator dx-visibility-change-handler'] div[data-test-field='itemDescription']");
+    private By _byItemGrabber = By.CssSelector("tr[class='dx-row dx-data-row dx-column-lines'] td[tabindex='0']");
     private By _byItemTypeSelected = By.CssSelector("table[style='table-layout: fixed;'] tbody tr td[class='item-type-class dx-hidden-cell'] div");
-    private By _byDeleteButton = By.CssSelector("div[class='dx-datagrid-header-panel'] div[id='deleteContainer']");
-    private By _byGreenToastMessage = By.Id("toastSuccess");
-    private By _byItemRow = By.CssSelector("tr[class='dx-row dx-data-row dx-column-lines'] td[tabindex='0']");
-
     #endregion By Elements
 
     #region Methods
 
     public void ClickAddTakeoffButton() => ActionsHelper.Click(_byAddTakeoffButton);
+
+    public void ClickDeleteButton() => ActionsHelper.Click(_byDeleteButton);
 
     public void ClickTakeoffItemDescriptionCellByIndex(int index) => ActionsHelper.Click(_byItemDescriptionCell, index);
 
@@ -52,13 +52,7 @@ namespace vnui_e2e.Pages.TakeoffManager
 
     public string ReturnTakeoffItemDescriptionByIndex(int index) => ActionsHelper.ReturnAttributeValue(_byItemDescriptionCell, "title", index);
 
-    public void ClickTakeoffItemRow() => ActionsHelper.Click(_byItemRow);
-
-    public void ClickDeleteButton() => ActionsHelper.Click(_byDeleteButton);
-
-    public void WaitForGreenToastMessageToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byGreenToastMessage);
-
-
+    public void SelectFirstItemInTheTakeoffManagerTable() => ActionsHelper.Click(_byItemGrabber);
     #endregion Methods
   }
 }

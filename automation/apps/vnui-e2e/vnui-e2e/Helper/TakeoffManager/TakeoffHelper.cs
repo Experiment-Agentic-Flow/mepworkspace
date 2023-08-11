@@ -1,3 +1,4 @@
+using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
@@ -10,20 +11,23 @@ using vnui_e2e.TestData.AddTakeoffItemWithQuantitiesLinkedToAnnotations;
 
 namespace vnui_e2e.Helper.TakeoffManager
 {
-  public class NewTakeoffItemSidePanelHelper
+  public class TakeoffHelper
   {
-    private TakeoffItemConfig _takeoffItemConfig;
-    private NewTakeoffItemSidePanelPage _newTakeoffItemSidePanelPage;
-    private RandomValueHelper _randomValueHelper;
     private ActionsHelper _actionsHelper;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
+    private NewTakeoffItemSidePanelPage _newTakeoffItemSidePanelPage;
+    private RandomValueHelper _randomValueHelper;
     private Spinners _spinners;
-
+    private TakeoffItemConfig _takeoffItemConfig;
+    private TakeoffManagerTablePage _takeoffManagerTablePage;
+    private WebDriverManager _webDriverManager;
     private QuantityBasedXYCoordinatesData quantityBasedXYCoordinatesData = JsonConvert.DeserializeObject<QuantityBasedXYCoordinatesData>(File.ReadAllText(@"../../../TestData/AddTakeoffItemWithQuantitiesLinkedToAnnotations/QuantityBasedXYCoordinatesData.json"));
 
-    public NewTakeoffItemSidePanelHelper(
+    public TakeoffHelper(
+      WebDriverManager webDriverManager,
       NewTakeoffItemSidePanelPage newTakeoffItemSidePanelPage,
+      TakeoffManagerTablePage takeoffManagerTablePage,
       RandomValueHelper randomValueHelper,
       TakeoffItemConfig takeoffItemConfig,
       ActionsHelper actionsHelper,
@@ -31,7 +35,9 @@ namespace vnui_e2e.Helper.TakeoffManager
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
       Spinners spinners)
     {
+      _webDriverManager = webDriverManager;
       _newTakeoffItemSidePanelPage = newTakeoffItemSidePanelPage;
+      _takeoffManagerTablePage = takeoffManagerTablePage;
       _randomValueHelper = randomValueHelper;
       _takeoffItemConfig = takeoffItemConfig;
       _actionsHelper = actionsHelper;
@@ -42,20 +48,38 @@ namespace vnui_e2e.Helper.TakeoffManager
 
     #region
 
-    public void ClickCreateTakeoffButton()
+    public void AddNewTakeoffItem(TakeoffItemDto takeoffItemDto)
     {
-      _newTakeoffItemSidePanelPage.ClickCreateTakeoffButton();
+      _takeoffManagerTablePage.ClickAddTakeoffButton();
+      EnterDetailsForTheNewTakeoffItem(takeoffItemDto);
+      ClickAddTakeoffButtonOnTheSidePanel();
+    }
+
+    public void ClickAddTakeoffButtonOnTheSidePanel()
+    {
+      _newTakeoffItemSidePanelPage.ClickAddTakeoffButton();
       _spinners.WaitForWhiteBlueSpinnerToBeVisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
-    public void EnterItemDetails(TakeoffItemDto takeoffItemDto)
+    public void ClickIntoQuantityField(string quantityFieldIdAttributeValue)
+    {
+      var quantityField = By.CssSelector("dx-number-box[id='" + quantityFieldIdAttributeValue + "']");
+      _actionsHelper.Click(quantityField);
+    }
+
+    public void EnterDetailsForTheNewTakeoffItem(TakeoffItemDto takeoffItemDto)
     {
       UpdateTakeoffItemDescriptionInJsonFile(takeoffItemDto);
       _newTakeoffItemSidePanelPage.EnterTakeoffItemDescription(takeoffItemDto.Description);
       _newTakeoffItemSidePanelPage.SelectItemType(takeoffItemDto.ItemType);
-    }
 
+      foreach (var quantity in _takeoffItemConfig.ItemTypeQuantitiesMapping[takeoffItemDto.ItemType])
+      {
+        ClickIntoQuantityField(quantity);
+        _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(takeoffItemDto.Quantities[quantity].ToString());
+      }
+    }
     public string GetAnnotationTypeBasedOnQuantity(string quantity)
     {
       foreach (var mapping in _takeoffItemConfig.AnnotationTypeQuantitiesMapping)
@@ -67,13 +91,11 @@ namespace vnui_e2e.Helper.TakeoffManager
       }
       throw new ArgumentException($"No annotation type found for the {quantity}");
     }
-
-    public void LinkQuantitiesToAnnotationsOnTheDrawing(List<string> quantitiesForTheGivenItemType)
+    public void LinkQuantitiesOfTheNewTakeoffItemToAnnotationsOnTheDrawing(List<string> quantitiesForTheGivenItemType)
     {
       foreach (var quantity in quantitiesForTheGivenItemType)
       {
-        var quantityField = By.CssSelector("dx-number-box[id='" + quantity + "']");
-        _actionsHelper.Click(quantityField);
+        ClickIntoQuantityField(quantity);
 
         if (quantityBasedXYCoordinatesData.QuantityBasedCanvasCoordinatesData.ContainsKey(quantity))
         {

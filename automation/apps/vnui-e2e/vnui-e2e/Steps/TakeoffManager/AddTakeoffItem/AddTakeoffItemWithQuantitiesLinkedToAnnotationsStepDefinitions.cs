@@ -1,5 +1,4 @@
 using FluentAssertions;
-using Gherkin.Ast;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Pages;
 using Newtonsoft.Json;
@@ -14,23 +13,21 @@ namespace vnui_e2e.Steps.TakeoffManager.AddTakeoffItem
   [Binding]
   public class AddTakeoffItemWithQuantitiesLinkedToAnnotationsStepDefinitions
   {
+    public string TakeoffItemDescription = "VicoNext " + id;
+    private static Guid id = Guid.NewGuid();
+    private ActionsHelper _actionsHelper;
+    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private NewTakeoffItemSidePanelPage _newTakeoffItemSidePanelPage;
-    private NewTakeoffItemSidePanelHelper _newTakeoffItemSidePanelHelper;
+    private TakeoffHelper _takeoffHelper;
     private TakeoffItemConfig _takeoffItemConfig;
     private TakeoffItemDto _takeoffItemDataProvided;
     private TakeoffManagerTablePage _takeoffManagerTablePage;
-    private ActionsHelper _actionsHelper;
-    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
-
-    private static Guid id = Guid.NewGuid();
-    public string TakeoffItemDescription = "VicoNext " + id;
-
     private ItemTypeAndQuantitiesConfig itemTypeAndQuantitiesConfig = JsonConvert.DeserializeObject<ItemTypeAndQuantitiesConfig>(File.ReadAllText(@"../../../TestData/AddTakeoffItemWithQuantitiesLinkedToAnnotations/ItemTypeAndQuantitiesConfig.json"));
     private QuantitiesDerivedFromAnnotations quantitiesDerivedFromAnnotations = JsonConvert.DeserializeObject<QuantitiesDerivedFromAnnotations>(File.ReadAllText(@"../../../TestData/AddTakeoffItemWithQuantitiesLinkedToAnnotations/QuantitiesDerivedFromAnnotations.json"));
 
     public AddTakeoffItemWithQuantitiesLinkedToAnnotationsStepDefinitions(
       NewTakeoffItemSidePanelPage newTakeoffItemSidePanelPage,
-      NewTakeoffItemSidePanelHelper newTakeoffItemSidePanelHelper,
+      TakeoffHelper takeoffHelper,
       TakeoffItemDto takeoffItemDataProvided,
       TakeoffItemConfig takeoffItemConfig,
       TakeoffManagerTablePage takeoffManagerTablePage,
@@ -38,7 +35,7 @@ namespace vnui_e2e.Steps.TakeoffManager.AddTakeoffItem
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage)
     {
       _newTakeoffItemSidePanelPage = newTakeoffItemSidePanelPage;
-      _newTakeoffItemSidePanelHelper = newTakeoffItemSidePanelHelper;
+      _takeoffHelper = takeoffHelper;
       _takeoffItemConfig = takeoffItemConfig;
       _takeoffItemDataProvided = takeoffItemDataProvided;
       _takeoffManagerTablePage = takeoffManagerTablePage;
@@ -46,28 +43,6 @@ namespace vnui_e2e.Steps.TakeoffManager.AddTakeoffItem
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
     }
 
-    [When(@"enters the Item Description")]
-    public void WhenEntersTheItemDescription()
-    {
-      _takeoffItemDataProvided.Description = TakeoffItemDescription;
-      _newTakeoffItemSidePanelPage.EnterTakeoffItemDescription(_takeoffItemDataProvided.Description);
-    }
-
-    [When(@"selects Window from the Item Type dropdown menu")]
-    public void WhenSelectsWindowFromTheItemTypeDropdownMenu()
-    {
-      _takeoffItemDataProvided.ItemType = "Window";
-      _newTakeoffItemSidePanelPage.SelectItemType(_takeoffItemDataProvided.ItemType);
-    }
-
-    [When(@"links the Quantities of Window based Takeoff Item to annotations on the drawing")]
-    public void WhenLinksTheQuantitiesOfWindowBasedTakeoffItemToAnnotationsOnTheDrawing()
-    {
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _newTakeoffItemSidePanelHelper.LinkQuantitiesToAnnotationsOnTheDrawing(_takeoffItemConfig.ItemTypeQuantitiesMapping["Window"]);
-    }
-
-    [When(@"the new Takeoff Item should be added to the Takeoff Manager Table")]
     [Then(@"the new Takeoff Item should be added to the Takeoff Manager Table")]
     public void ThenTheNewTakeoffItemShouldBeAddedToTheTakeoffManagerTable()
     {
@@ -103,6 +78,27 @@ namespace vnui_e2e.Steps.TakeoffManager.AddTakeoffItem
       }
 
       takeoffItemDataReturnedFromTakeoffManagerTable.Should().BeEquivalentTo(_takeoffItemDataProvided);
+    }
+
+    [When(@"enters the Item Description")]
+    public void WhenEntersTheItemDescription()
+    {
+      _takeoffItemDataProvided.Description = TakeoffItemDescription;
+      _newTakeoffItemSidePanelPage.EnterTakeoffItemDescription(_takeoffItemDataProvided.Description);
+    }
+
+    [When(@"links the Quantities of Window based Takeoff Item to annotations on the drawing")]
+    public void WhenLinksTheQuantitiesOfWindowBasedTakeoffItemToAnnotationsOnTheDrawing()
+    {
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _takeoffHelper.LinkQuantitiesOfTheNewTakeoffItemToAnnotationsOnTheDrawing(_takeoffItemConfig.ItemTypeQuantitiesMapping["Window"]);
+    }
+
+    [When(@"selects Window from the Item Type dropdown menu")]
+    public void WhenSelectsWindowFromTheItemTypeDropdownMenu()
+    {
+      _takeoffItemDataProvided.ItemType = "Window";
+      _newTakeoffItemSidePanelPage.SelectItemType(_takeoffItemDataProvided.ItemType);
     }
   }
 }
