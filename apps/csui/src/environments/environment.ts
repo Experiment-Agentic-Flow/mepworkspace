@@ -17,7 +17,7 @@ export const environment: IEnvironment = {
   profilesURI:'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0/profiles',
   extendedProjectsURI: 'https://cloud.stage.api.trimblecloud.com/estimation-mep/extendedprojects/v1',
   consumerKey: 'b020abc0-4d73-497c-bad5-9324dbe4e508',
-  shopDcsURI: 'https://localhost:49652/shop-dcs',
+  shopDcsURI: 'https://cloud.dev.api.trimblecloud.com/construction-hvac/shop-dcs/v1',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }], // TODO - what is the correct core feature(s)
   licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
