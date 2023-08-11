@@ -59,7 +59,9 @@ export class DrawingsRenameReviewPopupComponent implements OnInit, OnDestroy {
     this.drawingsRenameReviewPopupFacade.renameDrawingsFailure$
       .pipe(take(1), takeUntil(this.unsubscribe$))
       .subscribe(() => {
-        this.toastService.error(this.translate(`${featureScopeName}.drawingsRenameReview.renameDrawingsFailure`));
+        this.toastService.error(
+          this.translocoService.translate(`${featureScopeName}.drawingsRenameReview.renameDrawingsFailure`)
+        );
       });
   }
 
