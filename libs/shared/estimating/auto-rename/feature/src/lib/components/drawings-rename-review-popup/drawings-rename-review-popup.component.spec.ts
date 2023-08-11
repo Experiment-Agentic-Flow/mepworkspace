@@ -292,7 +292,7 @@ describe('DrawingsRenameReviewPopupComponent', () => {
         failedMessage: 'errors',
       },
     ].forEach((testData) =>
-      it('should show how many drawings are selected and how many errors depending of how many drawings cannot be renamed', () => {
+      it('should indicate the count of selected drawings and display the number of errors based on the quantity of drawings that cannot be renamed', () => {
         const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
         drawingsRenameReviewPopupFacade.isOpen$ = of(true);
         drawingsRenameReviewPopupFacade.selectedRenameDrawings$ = of(testData.selectedRenameDrawings as any);
@@ -312,16 +312,10 @@ describe('DrawingsRenameReviewPopupComponent', () => {
         const fixture = TestBed.createComponent(DrawingsRenameReviewPopupComponent);
         fixture.detectChanges();
 
-        const successText = fixture.debugElement.query(
-          By.css('.drawings-rename-review-footer .drawings-rename-review-messages .success')
-        ).nativeElement as HTMLDivElement;
-
+        const successText = fixture.debugElement.query(By.css('.success')).nativeElement as HTMLDivElement;
         expect(successText.textContent).toBe(testData.successMessage);
 
-        const failedText = fixture.debugElement.query(
-          By.css('.drawings-rename-review-footer .drawings-rename-review-messages .failed')
-        ).nativeElement as HTMLDivElement;
-
+        const failedText = fixture.debugElement.query(By.css('.failed')).nativeElement as HTMLDivElement;
         expect(failedText.textContent).toBe(testData.failedMessage);
       })
     );

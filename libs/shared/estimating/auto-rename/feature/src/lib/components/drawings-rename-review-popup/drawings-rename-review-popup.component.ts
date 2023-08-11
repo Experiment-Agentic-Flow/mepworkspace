@@ -73,7 +73,7 @@ export class DrawingsRenameReviewPopupComponent implements OnInit, OnDestroy {
   }
 
   getFailedMessage(): string {
-    const count = this.renameDrawings?.filter((item) => !!!item.extractedDrawingName).length;
+    const count = this.renameDrawings?.filter((item) => item.extractedDrawingName === '').length;
     if (count === 0) {
       return this.translate(`noErrors`);
     }
