@@ -20,7 +20,7 @@ export const searchFeatureRoutes: Route[] = [
     RouterModule.forChild(searchFeatureRoutes),
     SharedContentUnifiedSearchFeatureModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot()
+    TranslocoLocaleModule.forRoot(),
   ],
   declarations: [SearchComponent],
   providers: [
