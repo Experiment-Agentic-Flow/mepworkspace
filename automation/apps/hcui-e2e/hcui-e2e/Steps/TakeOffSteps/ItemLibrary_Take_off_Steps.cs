@@ -97,6 +97,18 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemFromFavoritesInFullscreen();
     }
 
+    [Given(@"the estimator takeoff a Count based Trade Service item from Favorites in Graphical Takeoff")]
+    public void GivenTheEstimatorTakeoffACountBasedTradeServiceFromFavoritesInGraphicalTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInGraphical();
+    }
+
+    [Given(@"the estimator takeoff a Length based Trade Service item from Favorites in Graphical Takeoff")]
+    public void GivenTheEstimatorTakeoffALengthBasedTradeServiceFromFavoritesInGraphicalTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemFromFavoritesInGraphical();
+    }
+
     [Then(@"the favorite Assembly item is displayed in the audit trail")]
     public void ThenTheFavoriteAssemblyItemIsDisplayedInTheAuditTrail()
     {
