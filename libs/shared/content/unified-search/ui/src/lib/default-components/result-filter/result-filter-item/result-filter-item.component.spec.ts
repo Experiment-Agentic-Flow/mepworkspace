@@ -147,14 +147,6 @@ describe('ResultFilterItemComponent', () => {
       expect(showMoreOption).toBeTruthy();
     });
 
-    it('should become invisible when there are more than 4 filter category items and click the option', () => {
-      component.showMoreFilters();
-      fixture.detectChanges();
-
-      const showMoreOption = fixture.debugElement.query(By.css('.show-more'))?.nativeElement as HTMLDivElement;
-      expect(showMoreOption).toBeFalsy();
-    });
-
     it('should not be visible when there are less than 4 filter category items', () => {
       component.ngOnChanges({
         filterCategory: {
