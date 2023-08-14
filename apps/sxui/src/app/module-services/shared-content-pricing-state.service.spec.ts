@@ -80,4 +80,19 @@ describe('SharedContentPricingStateService', () => {
       expect(emits[0]).toEqual(testcase);
     });
   });
+
+  describe('isAlternatesVisible$', () => {
+    [true, false].forEach((testcase) =>
+      it(`should provide value (${testcase}) based on feature flag`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacade.featureFlagData$ = of({ SX_DEV_Alternates: testcase } as FeatureToggleData);
+        const subject = TestBed.inject(SharedContentPricingStateService);
+
+        const emits = [];
+        subject.isAlternatesVisible$.subscribe((isAlternatesVisible)=> emits.push(isAlternatesVisible));
+
+        expect(emits[0]).toEqual(testcase);
+      })
+    );
+  });
 });
