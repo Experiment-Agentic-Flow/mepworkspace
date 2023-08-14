@@ -15,11 +15,11 @@
     </dx-tooltip>
   </div>
   <ng-container *ngIf="isExpandFiltersVisible">
-    <div class="show-more" *ngIf="isShowMoreFiltersVisible" (click)="showMoreFilters()">
+    <div class="show show-more" *ngIf="isShowMoreFiltersVisible" (click)="showMoreFilters()">
       <i class="ticons ticons-chevron_down"> </i>
       <div class="show-more-text">{{ t('showMore') }}</div>
     </div>
-    <div class="show-more" *ngIf="!isShowMoreFiltersVisible" (click)="showLessFilters()">
+    <div class="show show-less" *ngIf="!isShowMoreFiltersVisible" (click)="showLessFilters()">
       <i class="ticons ticons-chevron_up"> </i>
       <div class="show-more-text">{{ t('showLess') }}</div>
     </div>
