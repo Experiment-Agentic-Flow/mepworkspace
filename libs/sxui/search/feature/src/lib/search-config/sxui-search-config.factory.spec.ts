@@ -51,7 +51,6 @@ describe('SxuiSearchConfigFactory ', () => {
     let actualConfigs: ContentSearchProviderConfig[];
     subject.getSearchConfigs().subscribe((result) => (actualConfigs = result));
 
-    //expect(actualConfigs.length).toEqual(2);
     expect(actualConfigs).toEqual(expectedConfigs);
   });
 

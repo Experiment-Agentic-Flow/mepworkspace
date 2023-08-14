@@ -1,9 +1,8 @@
 /* tslint:disable:no-unused-variable */
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SearchComponent } from './search.component';
-import { MockService } from 'ng-mocks';
 import { StateService } from '../../application-services/state.service';
-import { EMPTY } from 'rxjs';
+import { of } from 'rxjs';
 import {
   TranslocoTestingModule,
   TRANSLOCO_CONFIG,
@@ -15,16 +14,18 @@ import {
   featureScopeName
 } from '../../../../../../../hcui/takeoff/assemblies/ui/src/lib/transloco.scope';
 
-
 describe('SearchComponent', () => {
   let component: SearchComponent;
   let fixture: ComponentFixture<SearchComponent>;
 
-  const stateServiceStub = MockService(StateService, {
-    isSearchItemEnabled$: EMPTY,
-    searchProviderConfigs$: EMPTY,
-  });
-
+  const stateServiceStub = {
+    get isSearchItemEnabled$() {
+      return of();
+    },
+    get searchProviderConfigs$() {
+      return of();
+    },
+  };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -54,5 +55,33 @@ describe('SearchComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should set provider false', () => {
+    expect(component.contentSearchOptions.search.hideProviderDropdown).toBeTruthy();
+  });
+
+  it('should configure the search add button text for sxui', () => {
+    const fixture = TestBed.createComponent(SearchComponent);
+
+    expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.text).toEqual('');
+  });
+
+  it('should add the content search configuration for each content provider', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'searchProviderConfigs$').and.returnValue(
+      of(<any>[
+        { id: '1', contentSearchConfig: { providerKey: 'first' } },
+        { id: '2', contentSearchConfig: { providerKey: 'second' } },
+      ])
+    );
+
+    const fixture = TestBed.createComponent(SearchComponent);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.contentSearchOptions.providers).toEqual(<any>[
+      { id: '1', contentSearchConfig: { providerKey: 'first' } },
+      { id: '2', contentSearchConfig: { providerKey: 'second' } },
+    ]);
   });
 });
