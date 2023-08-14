@@ -43,6 +43,7 @@ import {
   TakeoffOptionsComponent,
   drawingRoutes,
 } from '@hcworkspace/shared/estimating/drawings/feature';
+import { FavoriteListsContainerComponent } from '@hcworkspace/shared/estimating/favorite-lists/feature';
 import { uiCommonRoutes } from '@hcworkspace/shared/legacy/ui-common';
 import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 import {
@@ -263,6 +264,18 @@ const appRoutes: Routes = [
       menuType: menuType.home,
       menuItemIds: ['menuMycontent'],
       shouldChangeExpanded: true,
+    },
+  },
+  {
+    path: 'mycontent/favorite-lists',
+    component: FavoriteListsContainerComponent,
+    pathMatch: 'full',
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    data: {
+      breadcrumb: { skip: true },
+      featureFlagGuard: { name: 'TruEst_DEV_FavouritesNewUX', redirectTo: 'mycontent', useDefaultRedirect: false },
+      menuType: menuType.home,
+      menuItemIds: ['menuNewFavorites', 'menuMycontent'],
     },
   },
   {
