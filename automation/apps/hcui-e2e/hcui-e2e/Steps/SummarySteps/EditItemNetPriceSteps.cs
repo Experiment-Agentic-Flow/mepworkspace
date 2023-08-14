@@ -38,7 +38,7 @@ namespace hcui_e2e.Steps.SummarySteps
     private SummaryGridData _summaryDataForAssemblyItems = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridDataEditNetPrice.json"))[5];
     private SummaryGridData _summaryDataForContentSearchItems = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridDataEditNetPrice.json"))[1];
     private SummaryGridData _summaryDataForCustomItems = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridDataEditNetPrice.json"))[0];
-    
+
     private string _scenarioRegionIndustry;
     private string quantity = "10";
     private int[] xyCoords = { 0, 0, 500, 0 };
