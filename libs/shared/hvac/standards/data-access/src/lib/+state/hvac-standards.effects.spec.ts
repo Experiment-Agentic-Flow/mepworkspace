@@ -20,6 +20,7 @@ import {
   UpdatePressureClassRequest,
   UpdateStandardRequest,
   CreateShopRequest,
+  CreateShopResponse,
 } from '@hcworkspace/shared/hvac/standards/model';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
@@ -139,7 +140,7 @@ describe('HvacStandardsEffects', () => {
   describe('editMaterial$ effect', () => {
     const materialId = 'materialId';
     const request = { name: 'Material Name 1' };
-    const material = { materialId: materialId, name: 'New Name' };
+    const material = { id: materialId, name: 'New Name' };
     it('should return editMaterialSuccess with the edited material on success', () => {
       actions$ = hot('a', { a: hvacStandardsActions.editMaterial({ payload: { materialId, request } }) });
 
@@ -396,7 +397,8 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.createShop({ createShopRequest: { name: 'DummyShopName', currency: "DummyCurrency" } }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'createShop').and.returnValue(of('dummyShopId'));
+      let createShopResponse: CreateShopResponse = { shopId: 'dummyShopId' }
+      const serviceSpy = spyOn(shopDcsService, 'createShop').and.returnValue(of(createShopResponse));
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
@@ -438,8 +440,8 @@ describe('HvacStandardsEffects', () => {
     it('should return loadMaterialsSuccess action when it is called', () => {
       const shopId = 'shopId';
       const materials: Material[] = [
-        { materialId: 'materialId1', name: 'Material 1' },
-        { materialId: 'materialId2', name: 'Material 2' },
+        { id: 'materialId1', name: 'Material 1' },
+        { id: 'materialId2', name: 'Material 2' },
       ];
       actions$ = hot('a', { a: hvacStandardsActions.loadMaterials({ shopId }) });
 

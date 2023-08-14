@@ -59,7 +59,7 @@ export const hvacStandardsReducer = createReducer(
   })),
   on(hvacStandardsActions.editMaterialSuccess, (state, action) => ({
     ...state,
-    materials: [...state.materials.filter((material) => material.materialId !== action.payload.materialId), action.payload],
+    materials: [...state.materials.filter((material) => material.id !== action.payload.id), action.payload],
     isSpinnerVisible: false,
   })),
   on(hvacStandardsActions.editMaterialFailure, (state) => ({
