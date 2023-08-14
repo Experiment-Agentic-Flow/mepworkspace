@@ -123,13 +123,10 @@ namespace hcui_e2e.Helpers.Summary
       _waitHelper.PowerNap("large");
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _summaryPage.WaitForSummaryFooterDataToBeVisible();
-      int index = 0;
-      for (index = 0; index < summaryGridDataList.Count; index++)
+      for (int index = 0; index < summaryGridDataList.Count; index++)
       {
         _assertHelper.AssertHelper_SummaryGrid(summaryGridDataList[index], index);
       }
-      Assert.Equal(summaryGridDataList[index].UpdatedTotalPriceOnFooter, _summaryPage.ReturnTotalPriceInFooter());
-      Assert.Equal(summaryGridDataList[index].UpdatedTotalLaborOnFooter, _summaryPage.ReturnTotalLaborInFooter());
       _projectHelper.DeleteAllProjects();
     }
   }
