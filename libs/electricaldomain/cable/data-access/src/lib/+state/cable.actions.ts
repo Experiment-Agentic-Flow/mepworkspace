@@ -1,6 +1,6 @@
 import { createAction, props } from '@ngrx/store';
 import { CableEntity, ViewCable, CableType, CableEuroClassification, EuroClass, CableEuroClassificationOptions, InstallationMethod, CableLength,
-    CableConfig } from './cable.models';
+    CableConfig, CableSize } from './cable.models';
 import { ApplyResponse } from '../../../../../common/data-access/src/lib/common.models';
 
 export const getCableOptions = createAction('[Get Cable Options]', props<{projectId: string, cableId: string}>());
@@ -45,3 +45,4 @@ export const setConfiguration = createAction('[Set Configuration]', props<{ conf
 export const setDistance = createAction('[Set Distance]', props<{distance: number}>());
 export const setOverrideCi = createAction('[Set Override Ci]', props<{overrideCi: number}>());
 export const setShouldOverrideCi = createAction('[Set Should Override Ci]', props<{shouldOverrideCi: boolean}>());
+export const setSize = createAction('[Set Size]', props<{size: CableSize}>());

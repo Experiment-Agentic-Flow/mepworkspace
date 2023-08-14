@@ -28,8 +28,8 @@ export interface ViewCable {
   cableThermalSettings?: CableThermalProperties;
   earthFaultDisconnectionTime?: EarthFaultDisconnectionTime;
   inGroundProperties?: InGroundProperties;
-  size?: CableSize;
   thermalInsulation?: CableThermalInsulation;
+  size?: CableSize;
 }
 
 export interface CableOptions {
@@ -40,6 +40,7 @@ export interface CableOptions {
   inGroundProperties?: InGroundPropertiesOptions;
   configuration?: SelectionOptions<CableConfig>;
   thermalInsulation?: CableThermalInsulationOptions;
+  size?: CableSizeOptions;
 }
 
 export interface CableType {
@@ -303,6 +304,22 @@ export interface CableThermalInsulationOptions {
   shouldOverrideCi: BooleanOptions;
   overrideCi: NumberOptions;
   calculatedCi: number; 
+}
+
+export interface CableSizeOptions {
+  id: CableSizeSelectionOptions;
+  isAuto: BooleanOptions;
+}
+
+export interface CableSizeSelectionOptions {
+  availableOptions: Array<CableSizeSelectionOption>;
+}
+
+export interface CableSizeSelectionOption {
+  value: number;
+  size: number;
+  rating: number;
+  available: boolean;
 }
 
 // Class used for the [FromBody] request of the GetCalculatedCd service.
