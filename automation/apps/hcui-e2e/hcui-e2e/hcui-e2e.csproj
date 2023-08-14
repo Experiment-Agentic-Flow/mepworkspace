@@ -28,6 +28,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <SpecFlowObsoleteCodeBehindFiles Remove="Features\GraphicalTakeoff\DeleteAnItemFromGraphicalTakeoff - Copy.feature.cs" />
     <SpecFlowObsoleteCodeBehindFiles Remove="Features\GraphicalTakeoff\GraphicalTakeOff_ContentSearch - Copy.feature.cs" />
   </ItemGroup>
 
@@ -138,6 +139,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <SpecFlowFeatureFiles Update="Features\GraphicalTakeoff\LinkAndUnlinkAnnotation.feature">
+      <Visible>$(UsingMicrosoftNETSdk)</Visible>
+      <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
+    </SpecFlowFeatureFiles>
     <SpecFlowFeatureFiles Update="Features\GraphicalTakeoff\GraphicalTakeOff_CustomItem.feature">
       <Visible>$(UsingMicrosoftNETSdk)</Visible>
       <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
@@ -149,6 +154,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Update="Features\GraphicalTakeoff\LinkAndUnlinkAnnotation.feature.cs">
+      <DependentUpon>LinkAndUnlinkAnnotation.feature</DependentUpon>
+    </Compile>
     <Compile Update="Features\GraphicalTakeoff\GraphicalTakeOff_CustomItem.feature.cs">
       <DependentUpon>GraphicalTakeOff_CustomItem.feature</DependentUpon>
     </Compile>
