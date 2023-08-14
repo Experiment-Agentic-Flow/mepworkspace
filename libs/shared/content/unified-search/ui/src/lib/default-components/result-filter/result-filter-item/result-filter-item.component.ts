@@ -29,4 +29,9 @@ export class ResultFilterItemComponent implements OnChanges {
     this.isShowMoreFiltersVisible = false;
     this.filterCategoryItems = this.filterCategory.filterItems;
   }
+
+  showLessFilters() {
+    this.isShowMoreFiltersVisible = true;
+    this.filterCategoryItems = this.filterCategoryItems.slice(0, this.MAX_INITIAL_ITEMS);
+  }
 }

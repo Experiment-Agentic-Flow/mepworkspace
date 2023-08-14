@@ -25,7 +25,8 @@
       "apply": "Appliquer",
       "cancel": "Annuler",
       "close": "Fermer",
-      "showMore": "Montre plus"
+      "showMore": "Montre plus",
+      "showLess": "Montrer moins"
     },
     "appliedResultFilterPanel": {
       "filtersApplied": "Filtres appliqués",
