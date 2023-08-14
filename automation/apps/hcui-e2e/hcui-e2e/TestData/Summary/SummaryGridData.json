@@ -183,9 +183,7 @@
     "PriceUnit": "1",
     "LaborUnit": "1",
     "TotalPrice": "444.00",
-    "TotalLaborHrs": "999.900",
-    "UpdatedTotalPriceOnFooter": "$444.00",
-    "UpdatedTotalLaborOnFooter": "999.900"
+    "TotalLaborHrs": "999.900"
   },
   // *********************** Count Only Assembly ***********************
   {
@@ -204,9 +202,7 @@
     "PriceUnit": "100",
     "LaborUnit": "100",
     "TotalPrice": "14.61",
-    "TotalLaborHrs": "3.200",
-    "UpdatedTotalPriceOnFooter": "$7,711.81",
-    "UpdatedTotalLaborOnFooter": "15.400"
+    "TotalLaborHrs": "3.200"
   },
   {
     "ItemType": "Fuses",
@@ -224,9 +220,7 @@
     "PriceUnit": "1",
     "LaborUnit": "1",
     "TotalPrice": "934.50",
-    "TotalLaborHrs": "1.200",
-    "UpdatedTotalPriceOnFooter": "$7,711.81",
-    "UpdatedTotalLaborOnFooter": "15.400"
+    "TotalLaborHrs": "1.200"
   },
   {
     "ItemType": "Safety Switches",
@@ -244,9 +238,7 @@
     "PriceUnit": "1",
     "LaborUnit": "1",
     "TotalPrice": "6,762.70",
-    "TotalLaborHrs": "11.000",
-    "UpdatedTotalPriceOnFooter": "$7,711.81",
-    "UpdatedTotalLaborOnFooter": "15.400"
+    "TotalLaborHrs": "11.000"
   },
   // *********************** Length Only Assembly ***********************
   {
@@ -265,9 +257,7 @@
     "PriceUnit": "100",
     "LaborUnit": "100",
     "TotalPrice": "69.95",
-    "TotalLaborHrs": "0.660",
-    "UpdatedTotalPriceOnFooter": "$1,277.22",
-    "UpdatedTotalLaborOnFooter": "0.840"
+    "TotalLaborHrs": "0.660"
   },
   {
     "ItemType": "Duct Spacers",
@@ -285,9 +275,7 @@
     "PriceUnit": "100",
     "LaborUnit": "100",
     "TotalPrice": "28.07",
-    "TotalLaborHrs": "0.120",
-    "UpdatedTotalPriceOnFooter": "$1,277.22",
-    "UpdatedTotalLaborOnFooter": "0.840"
+    "TotalLaborHrs": "0.120"
   },
   {
     "ItemType": "Wire & Cable",
@@ -305,9 +293,7 @@
     "PriceUnit": "1",
     "LaborUnit": "1,000",
     "TotalPrice": "1,179.20",
-    "TotalLaborHrs": "0.060",
-    "UpdatedTotalPriceOnFooter": "$1,277.22",
-    "UpdatedTotalLaborOnFooter": "0.840"
+    "TotalLaborHrs": "0.060"
   },
   // *********************** Length and Count Assembly ***********************
   {
@@ -326,9 +312,7 @@
     "PriceUnit": "1,000",
     "LaborUnit": "1,000",
     "TotalPrice": "65.30",
-    "TotalLaborHrs": "0.340",
-    "UpdatedTotalPriceOnFooter": "$285.72",
-    "UpdatedTotalLaborOnFooter": "4.547"
+    "TotalLaborHrs": "0.340"
   },
   {
     "ItemType": "Building Wire",
@@ -346,9 +330,7 @@
     "PriceUnit": "1,000",
     "LaborUnit": "1,000",
     "TotalPrice": "7.36",
-    "TotalLaborHrs": "0.047",
-    "UpdatedTotalPriceOnFooter": "$285.72",
-    "UpdatedTotalLaborOnFooter": "4.547"
+    "TotalLaborHrs": "0.047"
   },
   {
     "ItemType": "Conduit",
@@ -366,9 +348,7 @@
     "PriceUnit": "100",
     "LaborUnit": "100",
     "TotalPrice": "12.96",
-    "TotalLaborHrs": "0.360",
-    "UpdatedTotalPriceOnFooter": "$285.72",
-    "UpdatedTotalLaborOnFooter": "4.547"
+    "TotalLaborHrs": "0.360"
   },
   {
     "ItemType": "Couplings",
@@ -386,9 +366,7 @@
     "PriceUnit": "100",
     "LaborUnit": "1",
     "TotalPrice": "116.80",
-    "TotalLaborHrs": "0.000",
-    "UpdatedTotalPriceOnFooter": "$285.72",
-    "UpdatedTotalLaborOnFooter": "4.547"
+    "TotalLaborHrs": "0.000"
   },
   {
     "ItemType": "Elbows",
@@ -406,8 +384,6 @@
     "PriceUnit": "100",
     "LaborUnit": "100",
     "TotalPrice": "83.30",
-    "TotalLaborHrs": "3.800",
-    "UpdatedTotalPriceOnFooter": "$285.72",
-    "UpdatedTotalLaborOnFooter": "4.547"
+    "TotalLaborHrs": "3.800"
   }
 ]
