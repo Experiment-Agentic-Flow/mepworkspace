@@ -101,6 +101,16 @@ export class MenuDefinition {
     };
   }
 
+  newFavorites(): Menu {
+    return {
+      id: 'menuNewFavorites',
+      text: this.translocoService.translate('leftNavigation.favoriteLists'),
+      link: '/mycontent/favorite-lists',
+      icon: 'icon-submenu.svg',
+      items: [],
+    };
+  }
+
   myContent(): Menu {
     return {
       id: 'menuMycontent',
