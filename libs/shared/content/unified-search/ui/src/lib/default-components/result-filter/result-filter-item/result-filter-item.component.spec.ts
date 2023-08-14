@@ -102,6 +102,13 @@ describe('ResultFilterItemComponent', () => {
 
       const filterItems = fixture.debugElement.queryAll(By.css('.filter-item'));
       expect(filterItems.length).toEqual(11);
+
+      const showLessOption = fixture.debugElement.query(By.css('.show-less')).nativeElement as HTMLDivElement;
+      showLessOption.click();
+      fixture.detectChanges();
+
+      const filteredItemsLess = fixture.debugElement.queryAll(By.css('.filter-item'));
+      expect(filteredItemsLess.length).toEqual(4);
     });
   });
 
@@ -164,6 +171,46 @@ describe('ResultFilterItemComponent', () => {
 
       const showMoreOption = fixture.debugElement.query(By.css('.show-more'))?.nativeElement as HTMLDivElement;
       expect(showMoreOption).toBeFalsy();
+    });
+  });
+
+  describe('Should handle show less method', () => {
+    it('should be visible when there are more than 4 filter category items', () => {
+      const showMoreOption = fixture.debugElement.query(By.css('.show-more')).nativeElement as HTMLDivElement;
+      fixture.detectChanges();
+
+      expect(showMoreOption).toBeTruthy();
+    });
+
+    it('should not be visible when there are less than 4 filter category items', () => {
+      component.ngOnChanges({
+        filterCategory: {
+          currentValue: {
+            filterTitle: 'Manufacturer',
+            filterItems: [
+              { description: 'manufacturer-1', isSelected: false },
+              { description: 'manufacturer-2', isSelected: false },
+              { description: 'manufacturer-3', isSelected: false },
+              { description: 'manufacturer-4', isSelected: false },
+              { description: 'manufacturer-5', isSelected: false },
+              { description: 'manufacturer-6', isSelected: false },
+              { description: 'manufacturer-7', isSelected: false },
+              { description: 'manufacturer-8', isSelected: false },
+              { description: 'manufacturer-9', isSelected: false },
+              { description: 'manufacturer-10', isSelected: false },
+              { description: 'manufacturer-11', isSelected: false },
+            ],
+          } as ResultFilterCategory,
+        } as any,
+      });
+
+      expect(component.isShowMoreFiltersVisible).toBeTruthy()
+
+      fixture.detectChanges();
+      component.showLessFilters();
+
+      expect(component.isShowMoreFiltersVisible).toBeTruthy()
+      expect(component.filterCategoryItems.length).toEqual(4)
     });
   });
 });
