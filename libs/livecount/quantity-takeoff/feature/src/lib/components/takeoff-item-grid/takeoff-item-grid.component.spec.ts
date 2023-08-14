@@ -19,12 +19,15 @@ import ArrayStore from 'devextreme/data/array_store';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '../../application-services/state.service';
 import { By } from '@angular/platform-browser';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('TakeoffItemGridComponent', () => {
   let component: TakeoffItemGridComponent;
   let fixture: ComponentFixture<TakeoffItemGridComponent>;
   let actions$: Observable<any>;
   let dataSource: DataSource;
+  let quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade;
+  let stateService: StateService;
 
   const takeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
     getUpdatedItemType$: EMPTY,
@@ -56,7 +59,11 @@ describe('TakeoffItemGridComponent', () => {
   const stateServiceStub = MockService(StateService, {
     selectedEstimateId$: EMPTY,
     userId$: EMPTY,
-  });
+    isAnnotationGroupDeleted$: EMPTY,
+    isAnnotationGroupDeletionFailed$: EMPTY,
+
+    deleteAnnotationGroupByQuantityTakeoffId: (takeoffId: string) => {},
+  })
 
   const quantityTakeoffFacadeStub = MockService(QuantityTakeoffFacade, {
     quantityTakeoffCommitted$: EMPTY,
@@ -73,6 +80,7 @@ describe('TakeoffItemGridComponent', () => {
         { provide: QuantityTakeoffService, useFactory: () => quantityTakeoffServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: QuantityTakeoffFacade, useFactory: () => quantityTakeoffFacadeStub },
+        { provide: MepToastService, useFactory: () => MockService(MepToastService) },
         provideMockStore(),
         provideMockActions(() => actions$),
       ],
@@ -89,13 +97,13 @@ describe('TakeoffItemGridComponent', () => {
   function createComponent() {
     const quantityTakeoffService = TestBed.inject(QuantityTakeoffService);
     const getDataSourceConfigurationSpy = spyOn(quantityTakeoffService, 'getDataSourceConfiguration');
-    let quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
+    quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
     quantityTakeoffManagerFacade.getUpdatedItemType$ = of(QuantityTakeoffItemType.manual);
     quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ = of(true);
     quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[{ id: '1' }]);
     quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(undefined);
-    const stateServiceStub = TestBed.inject(StateService);
-    stateServiceStub.selectedEstimateId$ = of('1');
+    stateService = TestBed.inject(StateService);
+    stateService.selectedEstimateId$ = of('1');
     fixture = TestBed.createComponent(TakeoffItemGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -477,6 +485,7 @@ describe('TakeoffItemGridComponent', () => {
     component.ngOnInit();
     expect(setUpColumnsByRowsItemTypeSpy).toHaveBeenCalled();
     expect(resetIsTakeoffManagerLoadedSpy).toHaveBeenCalled();
+    expect(component.hasAnnotation).toBeFalsy();
   });
 
   it('should select the row item when the store is updated', () => {
@@ -530,7 +539,7 @@ describe('TakeoffItemGridComponent', () => {
     }));
   });
   describe('deleteSelectedRow', () => {
-    it('should call deleteLineItem if row has been seleceted', () => {
+    it('should call deleteLineItem if row has been selected', () => {
       createComponent();
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
@@ -617,6 +626,117 @@ describe('TakeoffItemGridComponent', () => {
     mepGrid.gridOptions.grouping.onGroupingSelectionChanged(['itemType']);
     expect(component.isGroupingApplied).toBeTruthy();
   });
+  
+
+  it('should delete annotation group when deleted takeoff item has annotation', () => {
+    createComponent();
+    stateService.selectedEstimateId$ = of(null);
+    const deleteAnnotationGroupSpy = spyOn(stateService, 'deleteAnnotationGroupByQuantityTakeoffId');
+
+    const row = { id: '1', itemDescription: 'Test 1', itemType: 'window', count: { value: 1, annotationId: '1234'}};
+    quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
+    quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(true);
+
+    dataSource = new DataSource({
+      store: new ArrayStore({
+        key: 'id',
+        data: [row],
+      }),
+    });
+    component.takeoffItems = dataSource;
+
+    component.ngOnInit();
+
+    expect(component.hasAnnotation).toBeTruthy();
+    expect(deleteAnnotationGroupSpy).toHaveBeenCalledWith(row.id);
+  });
+
+  it('should delete annotation group and show success toast when deleted takeoff item has no annotation', () => {
+    createComponent();
+    const translocoService = TestBed.inject(TranslocoService);
+    const toastService = TestBed.inject(MepToastService);
+    const successSpy = spyOn(toastService, 'success');
+
+    stateService.selectedEstimateId$ = of(null);
+    const deleteAnnotationGroupSpy = spyOn(stateService, 'deleteAnnotationGroupByQuantityTakeoffId');
+
+    const row = { id: '1', itemDescription: 'Test 1', itemType: 'window', count: { value: 1, annotationId: '1234'}};
+    quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[]);
+    quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(true);
+
+    dataSource = new DataSource({
+      store: new ArrayStore({
+        key: 'id',
+        data: [row],
+      }),
+    });
+    component.takeoffItems = dataSource;
+
+    component.ngOnInit();
+
+    expect(component.hasAnnotation).toBeFalsy();
+    expect(deleteAnnotationGroupSpy).not.toHaveBeenCalled();
+    expect(successSpy).toHaveBeenCalledWith(
+      translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteSuccessful'),
+    );
+  });
+
+  it('should show success toast when annotation group deleted successfully', () => {
+    createComponent();
+    const translocoService = TestBed.inject(TranslocoService);
+    const toastService = TestBed.inject(MepToastService);
+    const successSpy = spyOn(toastService, 'success');
+
+    stateService.selectedEstimateId$ = of(null);
+
+    const row = { id: '1', itemDescription: 'Test 1', itemType: 'window', count: { value: 1, annotationId: '1234'}};
+    quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
+    quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(true);
+
+    dataSource = new DataSource({
+      store: new ArrayStore({
+        key: 'id',
+        data: [row],
+      }),
+    });
+    component.takeoffItems = dataSource;
+
+    stateService.isAnnotationGroupDeleted$ = of(true);
+    component.ngOnInit();
+
+    expect(successSpy).toHaveBeenCalledWith(
+      translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteSuccessful'),
+    );
+  });
+
+  it('should show error toast when annotation group deletion has failed', () => {
+    createComponent();
+    const translocoService = TestBed.inject(TranslocoService);
+    const toastService = TestBed.inject(MepToastService);
+    const errorSpy = spyOn(toastService, 'error');
+
+    stateService.selectedEstimateId$ = of(null);
+    
+    const row = { id: '1', itemDescription: 'Test 1', itemType: 'window', count: { value: 1, annotationId: '1234'}};
+    quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
+    quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(true);
+
+    dataSource = new DataSource({
+      store: new ArrayStore({
+        key: 'id',
+        data: [row],
+      }),
+    });
+    component.takeoffItems = dataSource;
+
+    stateService.isAnnotationGroupDeletionFailed$ = of(true);
+    component.ngOnInit();
+
+    expect(errorSpy).toHaveBeenCalledWith(
+      translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteFailed'),
+    );
+  });
+  
   it('should set show3D on toggle', () => {
     createComponent();
     component.show3D = false;

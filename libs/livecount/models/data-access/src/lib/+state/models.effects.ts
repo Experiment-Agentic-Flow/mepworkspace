@@ -99,7 +99,7 @@ export class ModelsEffects {
     this.actions$.pipe(
       ofType(ModelsActions.addModel),
       concatMap((_action) => {
-        return this.modelsService.addModel(_action.model).pipe(
+        return this.modelsService.addOrUpdateModel(_action.model).pipe(
           map((model) => {
             return ModelsActions.addModelSuccess({ model: _action.model });
           }),
@@ -129,6 +129,22 @@ export class ModelsEffects {
           customerId: _action.model.customerId,
         };
         return of(ModelsActions.loadModels({ psetParams }));
+      })
+    )
+  );
+
+  updateModel$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ModelsActions.updateModel),
+      concatMap((_action) => {
+        return this.modelsService.addOrUpdateModel(_action.model).pipe(
+          map((model) => {
+            return ModelsActions.updateModelSuccess({ model: _action.model });
+          }),
+          catchError((error) => {
+            return of(ModelsActions.updateModelError(error));
+          })
+        );
       })
     )
   );

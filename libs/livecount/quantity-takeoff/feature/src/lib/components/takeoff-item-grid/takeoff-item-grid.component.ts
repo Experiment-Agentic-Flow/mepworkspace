@@ -33,6 +33,7 @@ import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-ta
 import DataSource from 'devextreme/data/data_source';
 import * as $ from 'jquery';
 import { StateService } from '../../application-services/state.service';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({
   selector: 'mep-takeoff-item-grid',
@@ -53,6 +54,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   takeoffItems: DataSource;
   isGroupingApplied = false;
   show3D = false;
+  hasAnnotation: boolean;
 
   @Output() addTakeoff = new EventEmitter();
   @Output() toShow3D: EventEmitter<boolean> = new EventEmitter();
@@ -63,7 +65,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
     private quantityTakeoffService: QuantityTakeoffService,
     private stateService: StateService,
-    private quantityTakeoffFacade: QuantityTakeoffFacade
+    private quantityTakeoffFacade: QuantityTakeoffFacade,
+    private toastService: MepToastService,
   ) {
     this.itemTypes = this.quantityTakeoffService.getItemTypes();
   }
@@ -104,6 +107,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         //on grid setup, all collumns are not available so do this after populating columns
         this.mepGrid.dxGrid?._setOption('filterRow.visible', true);
 
+        this.hasAnnotation = false;
         this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
       });
 
@@ -120,9 +124,48 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
+        this.hasAnnotation =
+          Object.values(this.selectedRow).filter(
+            (value) =>
+              value && typeof value === 'object' && value.hasOwnProperty('annotationId') && value['annotationId']
+          ).length >= 1;
+
+        if (this.hasAnnotation) {
+          this.stateService.deleteAnnotationGroupByQuantityTakeoffId(this.selectedRow.id);
+        }
+
         this.takeoffItems.reload().then(() => {
+          if (!this.hasAnnotation) {
+            this.toastService.success(
+              this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteSuccessful')
+            );
+          }
           this.onSelectionChanged([]);
         });
+      });
+
+    this.stateService.isAnnotationGroupDeleted$
+      .pipe(
+        filter((deleted) => deleted),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        if (this.hasAnnotation) {
+          this.toastService.success(
+            this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteSuccessful')
+          );
+        }
+      });
+
+    this.stateService.isAnnotationGroupDeletionFailed$
+      .pipe(
+        filter((error) => error),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        if (this.hasAnnotation) {
+          this.toastService.error(this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteFailed'));
+        }
       });
 
     window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
