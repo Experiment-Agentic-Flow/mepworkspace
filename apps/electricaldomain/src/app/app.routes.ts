@@ -15,7 +15,7 @@ export const appRoutes: Route[] = [
     //resolve: { ProjectsResolverService, EstimatesResolverService, user: UserResolverService },
     children:[
       // { path: "supply", component: SupplyComponent},
-      {path: "overview", component: SupplyFaultLevelsComponentSd}
+      {path: "faultconditions", component: SupplyFaultLevelsComponentSd}
     ]
   //   data: {
   //     routeTranslationKey: 'supply',
