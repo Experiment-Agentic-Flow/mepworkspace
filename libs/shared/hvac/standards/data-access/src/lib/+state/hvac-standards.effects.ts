@@ -8,7 +8,7 @@ import { of } from 'rxjs';
 import { Router } from '@angular/router';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
-import { Shop, Standard } from '@hcworkspace/shared/hvac/standards/model';
+import { CreateShopResponse, Shop, Standard } from '@hcworkspace/shared/hvac/standards/model';
 
 @Injectable()
 export class HvacStandardsEffects {
@@ -25,8 +25,8 @@ export class HvacStandardsEffects {
       ofType(hvacStandardsActions.createShop),
       switchMap((action) =>
         this.shopDcsService.createShop(action.createShopRequest).pipe(
-          map((createShopResult) => {
-            return hvacStandardsActions.shopSelectedSuccess({ selectedShopId: createShopResult, currency: action.createShopRequest.currency });
+          map((createShopResponse: CreateShopResponse) => {
+            return hvacStandardsActions.shopSelectedSuccess({ selectedShopId: createShopResponse.shopId, currency: action.createShopRequest.currency });
           }),
           catchError((error) => {
             const innerError = this.createErrorMessage('hvacStandards.shops.createShopError', error);
@@ -108,7 +108,7 @@ export class HvacStandardsEffects {
                 return hvacStandardsActions.shopSelectedSuccess({ selectedShopId: selectedShop.id, currency: selectedShop.currency });
               }
             }
-            return hvacStandardsActions.createShop({ createShopRequest: action.shopRequest})
+            return hvacStandardsActions.createShop({ createShopRequest: action.shopRequest })
           }),
           catchError((error) => {
             let innerError = this.createErrorMessage('hvacStandards.shops.getShopsError', error);

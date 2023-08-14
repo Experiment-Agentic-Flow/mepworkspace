@@ -3,7 +3,7 @@ import { ShopDcsService } from './shop-dcs.service';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { Gauge, Material, UpdateMaterialRequest, Shop, Standard, UpdateStandardRequest, CreateStandardRequest, Shape, Dimension, PressureClass, UpdateDimensionRequest, CreatePressureClassRequest, UpdatePressureClassRequest, CreateDimensionRequest, CreateShopRequest, PageResponse } from '@hcworkspace/shared/hvac/standards/model';
-import { ShopDcsTestHelper } from './shop-dcs-test-helper'
+import { ShopDcsHelper } from './shop-dcs-helper.spec'
 
 describe('ShopDcsService', () => {
   const config: HvacStandardsConfig = <any>{};
@@ -19,12 +19,12 @@ describe('ShopDcsService', () => {
 
   describe('getAllShops', () => {
     [
-      ShopDcsTestHelper.getAllShopsOnlyOnePageScenario,
-      ShopDcsTestHelper.getAllShopsMultiplePagesScenario,
-      ShopDcsTestHelper.getAllShopsDuplicateIds,
-      ShopDcsTestHelper.getAllShopsDuplicateNames,
-      ShopDcsTestHelper.getAllShopsDuplicateProperties,
-      ShopDcsTestHelper.getAllShopsNoPagesScenario
+      ShopDcsHelper.getAllShopsOnlyOnePageScenario,
+      ShopDcsHelper.getAllShopsMultiplePagesScenario,
+      ShopDcsHelper.getAllShopsDuplicateIds,
+      ShopDcsHelper.getAllShopsDuplicateNames,
+      ShopDcsHelper.getAllShopsDuplicateProperties,
+      ShopDcsHelper.getAllItemsNoPagesScenario
     ].forEach((scenario) => {
       it(`get All shops - ${scenario.testDescription}`, async () => {
         const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -34,7 +34,36 @@ describe('ShopDcsService', () => {
         service.getAllShops().subscribe((e) => emission = e);
 
         for (let i = 0; i < scenario.pageResponses.length; i++) {
-          ShopDcsTestHelper.setHttpTestRequest(httpTestController, scenario.pageResponses[i], config.shopDcsURI + `/shops?pageable.pageNumber=${i + 1}&pageable.pageSize=100`, 'GET')
+          ShopDcsHelper.setHttpTestRequest(httpTestController, scenario.pageResponses[i], config.shopDcsURI + `/shops?pageNumber=${i + 1}&pageSize=100`, 'GET')
+        }
+        expect(emission.length).toEqual(scenario.expectedItems.length);
+
+        for (let i = 0; i < emission.length; i++) {
+          expect(emission[i]).toEqual(scenario.expectedItems[i]);
+        }
+      });
+    });
+  });
+
+  describe('getAllMaterials', () => {
+    [
+      ShopDcsHelper.getAllMaterialsOnlyOnePageScenario,
+      ShopDcsHelper.getAllMaterialsMultiplePagesScenario,
+      ShopDcsHelper.getAllMaterialsDuplicateIds,
+      ShopDcsHelper.getAllMaterialsDuplicateNames,
+      ShopDcsHelper.getAllMaterialsDuplicateProperties,
+      ShopDcsHelper.getAllItemsNoPagesScenario
+    ].forEach((scenario) => {
+      it(`get All Materials - ${scenario.testDescription}`, async () => {
+        const dummyShopId = "DummyShopId";
+        const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+        const service: ShopDcsService = TestBed.inject(ShopDcsService);
+        let emission = undefined;
+
+        service.getAllMaterials(dummyShopId).subscribe((e) => emission = e);
+
+        for (let i = 0; i < scenario.pageResponses.length; i++) {
+          ShopDcsHelper.setHttpTestRequest(httpTestController, scenario.pageResponses[i], config.shopDcsURI + `/materials?shopId=${dummyShopId}&pageNumber=${i + 1}&pageSize=100`, 'GET')
         }
         expect(emission.length).toEqual(scenario.expectedItems.length);
 
@@ -58,7 +87,7 @@ describe('ShopDcsService', () => {
 
       service.createShop(shopCreateRequest).subscribe((e) => emissions.push(e));
 
-      ShopDcsTestHelper.setHttpTestRequest(httpTestController, shopCreateRequest, config.shopDcsURI + '/shops', 'POST')
+      ShopDcsHelper.setHttpTestRequest(httpTestController, shopCreateRequest, config.shopDcsURI + '/shops', 'POST')
 
       expect(emissions[0]).toEqual(shopCreateRequest);
     });
@@ -105,16 +134,17 @@ describe('ShopDcsService', () => {
       const service: ShopDcsService = TestBed.inject(ShopDcsService);
       const materialId = 'z16'
       const request: UpdateMaterialRequest = { name: 'New material name', };
-      const expectedMaterial: Material = { materialId: materialId, name: request.name }
+      const expectedMaterial: Material = { id: materialId, name: request.name }
 
       const emissions = [];
+      service.materials = [{ id: materialId, name: request.name }]
       service.editMaterial(materialId, request).subscribe((e) => emissions.push(e));
 
       // account for the delay
       tick(1501);
 
       expect(emissions[0]).toEqual(expectedMaterial);
-      expect(service.materials.find(m => m.materialId == materialId)).toEqual(expectedMaterial);
+      expect(service.materials.find(m => m.id == materialId)).toEqual(expectedMaterial);
     }));
   });
 
@@ -275,38 +305,6 @@ describe('ShopDcsService', () => {
       expect(emissions[0]).toEqual(expectedDimension);
       expect(service.dimensions.find(m => m.dimensionId === dimensionId)).toEqual(expectedDimension);
     }));
-  });
-
-  describe('getAllMaterials', () => {
-    it('should get all materials', fakeAsync(() => {
-      const service: ShopDcsService = TestBed.inject(ShopDcsService);
-      // mock the results so that we can test what we get back
-      const testMaterials: Material[] = [
-        { "materialId": "Aluminum", "name": "Aluminum (Mock)" },
-        { "materialId": "GalvanizedSteel", "name": "Galvanized Steel (Mock)" },
-        { "materialId": "StainlessSteel", "name": "Stainless Steel (Mock)" },
-        { "materialId": "Titanium", "name": "Titanium (Mock)" },
-      ];
-      const getMaterialsSpy = spyOn(service, 'getMockMaterials').and.returnValue(testMaterials);
-      const emissions = [];
-      service.getAllMaterials(null).subscribe((e) => emissions.push(e));
-
-      // account for the delay
-      tick(1501);
-
-      expect(getMaterialsSpy).toHaveBeenCalledTimes(1);
-      expect(emissions[0]).toEqual(testMaterials);
-    }));
-  });
-
-  describe('getMockMaterials', () => {
-    it('should get materials', () => {
-      const service: ShopDcsService = TestBed.inject(ShopDcsService);
-      const materials = service.getMockMaterials();
-      expect(materials[0].materialId).toBe("Aluminum");
-      expect(materials[0].name).toBe("Aluminum (Mock)");
-      expect(materials.length).toBe(36);
-    });
   });
 
   describe('getGauges', () => {
