@@ -93,6 +93,8 @@ namespace hcui_e2e.Pages.Summary
 
     public string ReturnTotalPriceInFooter() => ActionsHelper.ReturnText(_byFooterData, index: 0);
 
+    public void WaitForSummaryFooterDataToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byFooterData);
+
     #endregion
   }
 }

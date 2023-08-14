@@ -57,7 +57,7 @@ namespace hcui_e2e.Helpers.AssertHelper
       Assert.Equal(estimateLineItemData.source, _auditTrailPage.ReturnTextForSource(lineItemRowindex));
     }
 
-    public void AssertHelper_SummaryGrid(string regionIndustry, SummaryGridData summaryGridData, int lineItemRowindex)
+    public void AssertHelper_SummaryGrid(SummaryGridData summaryGridData, int lineItemRowindex)
     {
       Assert.Equal(summaryGridData.ItemType, _summaryPage.ReturnTextForItemType(lineItemRowindex));
       Assert.Equal(summaryGridData.CatalogNumber, _summaryPage.ReturnTextForCatalogNumber(lineItemRowindex));
