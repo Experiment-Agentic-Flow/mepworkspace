@@ -1,0 +1,10 @@
+<div *ngIf="showCableSizeAndRatingForm()">
+    <br>
+    <label>Size & Rating</label>
+    &nbsp;
+    <select id="sizeSelect" [(ngModel)]="size!.id" (change)="onUpdateSize()">
+      <option *ngFor="let item of sizeOptions!.id.availableOptions" [ngValue]="item.value" [selected]="item.value == size!.id">
+        {{item.size}}&nbsp;mm²&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{{item.rating}}&nbsp;A
+      </option>    
+    </select>
+</div>
