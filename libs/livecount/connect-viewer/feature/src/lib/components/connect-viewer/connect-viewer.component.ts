@@ -36,7 +36,7 @@ export class ConnectViewerComponent implements OnInit {
 
   async connectViewer() {
     const connectEnvironment = this.connectViewerConfig.trimbleConnectEnvironment as ConnectEnvironment;
-    const currentIframe = document.getElementById('viewer') as HTMLIFrameElement;
+    const currentIframe = document.getElementById('connect-viewer') as HTMLIFrameElement;
     currentIframe.src = workspaceAPI.getConnectEmbedUrl(connectEnvironment);
     currentIframe.hidden = false;
     await workspaceAPI
