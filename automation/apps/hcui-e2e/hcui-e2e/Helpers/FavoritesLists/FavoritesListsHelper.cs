@@ -503,10 +503,13 @@ namespace hcui_e2e.Helpers.FavoritesLists
     private void NavigateToFavoritesHelper()
     {
       WaitForAllThreeSpinnersToBeInvisible();
-      _favoritesListsPage.WaitForMyContentToBeVisible();
-      WaitForAllThreeSpinnersToBeInvisible();
-      _favoritesListsPage.ClickMenuMyContent();
-      WaitForAllThreeSpinnersToBeInvisible();
+      if (_favoritesListsPage.IsMyContentMenuIsCollapsed())
+      {
+        _favoritesListsPage.WaitForMyContentToBeVisible();
+        WaitForAllThreeSpinnersToBeInvisible();
+        _favoritesListsPage.ClickMenuMyContent();
+        WaitForAllThreeSpinnersToBeInvisible();
+      }
       _favoritesListsPage.ClickItemLibraryLink();
       WaitForAllThreeSpinnersToBeInvisible();
       _waitHelper.WaitUntilUrlContains("mycontent");

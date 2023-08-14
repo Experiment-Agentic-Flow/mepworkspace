@@ -25,6 +25,7 @@ export class MyContentMenuService {
     return this.licenseFacade.featureFlagData$.pipe(
       withLatestFrom(this.licenseFacade.license$, this.applicationSettingsFacade.applicationSettings$),
       map(([featureData, license, applicationSettings]) => {
+        const accessFavoriteNewUX = featureData.TruEst_DEV_FavouritesNewUX;
         const accessCraftTableEnabled =
           featureData.TruEst_AccessCraftTable &&
           license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1 &&
@@ -33,16 +34,34 @@ export class MyContentMenuService {
             applicationSettings.region,
             applicationSettings.selectedIndustries
           );
-        return this.configureCraftableMenu(accessCraftTableEnabled);
+        return this.configureMyContentItems(accessCraftTableEnabled, accessFavoriteNewUX);
       })
     );
   }
 
-  private configureCraftableMenu(accessCraftTableEnabled: boolean): Menu {
+  private configureMyContentItems(accessCraftTableEnabled: boolean, accessFavoriteNewUX: boolean): Menu {
     const myContentMenu = this.menuDefinition.myContent();
+
     if (!accessCraftTableEnabled) {
-      myContentMenu.items = myContentMenu.items.filter((menu) => menu.id !== this.menuDefinition.assemblies().id);
+      this.removeMenuItemById(myContentMenu, this.menuDefinition.assemblies().id);
     }
+
+    if (accessFavoriteNewUX) {
+      this.replaceMenuItemById(myContentMenu, this.menuDefinition.favorites().id, this.menuDefinition.newFavorites());
+    }
+
     return myContentMenu;
+  }
+
+  private removeMenuItemById(menu: Menu, itemId: string): void {
+    menu.items = menu.items.filter((item) => item.id !== itemId);
+  }
+
+  private replaceMenuItemById(menu: Menu, itemId: string, newItem: Menu): void {
+    const index = menu.items.findIndex((item) => item.id === itemId);
+
+    if (index !== -1) {
+      menu.items[index] = newItem;
+    }
   }
 }

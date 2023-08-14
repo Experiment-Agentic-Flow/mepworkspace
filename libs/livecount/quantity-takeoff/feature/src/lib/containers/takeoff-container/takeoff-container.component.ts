@@ -37,7 +37,7 @@ export class TakeoffContainerComponent implements OnInit {
   estimateLineItemId = null;
   activeQuantityChanged = false;
   quantitiesResolvedWithAnnotation = false;
-
+  show3D = false;
   constructor(
     private localStorageService: LocalStorageService,
     private quantityTakeoffFacade: QuantityTakeoffFacade,
@@ -86,14 +86,14 @@ export class TakeoffContainerComponent implements OnInit {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(([activeQuantity, takeoff]) => {
-          this.stateService.resetCurrentTakeoff();
+        this.stateService.resetCurrentTakeoff();
 
-          this.activeQuantityChanged = true;
-          this.activeQuantity = activeQuantity;
+        this.activeQuantityChanged = true;
+        this.activeQuantity = activeQuantity;
 
-          setTimeout(() => {
-            this.createAnnotationGroup(takeoff.id, takeoff.itemDescription);
-          });
+        setTimeout(() => {
+          this.createAnnotationGroup(takeoff.id, takeoff.itemDescription);
+        });
       });
   }
 
@@ -184,7 +184,7 @@ export class TakeoffContainerComponent implements OnInit {
 
         // Save annotation group
         this.saveAnnotationGroup(e.data);
-        
+
         this.quantitiesResolvedWithAnnotation = true;
         this.quantityTakeoffFacade.quantityResolved(this.activeQuantity.name);
         break;
@@ -196,7 +196,8 @@ export class TakeoffContainerComponent implements OnInit {
         // NOTE: pressing the cancel shortcut key when a run has not yet been drawn has the same callback args as re-initializing the run and cannot be handled
         const runCancelledWithContextMenuUndoCancel = e.data.isExternal === false;
         const inProgressRunCancelledWithEscapeKey = e.data.isExternal === undefined && !!e.data.groupId;
-        const inCompletedAnnotation = (e.data.isExternal === null || runCancelledWithContextMenuUndoCancel) && !!e.data.groupId;
+        const inCompletedAnnotation =
+          (e.data.isExternal === null || runCancelledWithContextMenuUndoCancel) && !!e.data.groupId;
 
         if (inCompletedAnnotation) {
           this.quantityTakeoffItemQuantitiesFacade.resetQuantityValueByAnnotationId(e.data.groupId);
@@ -227,7 +228,7 @@ export class TakeoffContainerComponent implements OnInit {
       }
     }
   }
-  
+
   private saveAnnotationGroup(group: LegacyAnnotationGroup) {
     let annotationGroup = group;
     annotationGroup.estimateLineItemId = this.estimateLineItemId;
@@ -235,7 +236,7 @@ export class TakeoffContainerComponent implements OnInit {
       annotation.takeoffId = this.estimateLineItemId;
     });
 
-    this.stateService.saveAnnotationGroups([{annotationGroup, crudOperation: CrudOperation.save, actionType: null}]);
+    this.stateService.saveAnnotationGroups([{ annotationGroup, crudOperation: CrudOperation.save, actionType: null }]);
   }
 
   private getLatestSplitSize() {
@@ -268,5 +269,9 @@ export class TakeoffContainerComponent implements OnInit {
       this.splitComponent.unit = 'percent';
       this.getLatestSplitSize();
     }
+  }
+
+  toShow3D($event: boolean) {
+    this.show3D = $event;
   }
 }
