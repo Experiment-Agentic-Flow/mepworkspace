@@ -10,6 +10,7 @@ import { featureScopeName } from 'libs/sxui/manage-contractors/feature/src/lib/t
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { MockService } from "ng-mocks";
 import {CompanySettings} from "@hcworkspace/data-models/estimate-models";
+import {provideMockStore} from "@ngrx/store/testing";
 
 describe('Service: SearchStateService', () => {
   const config: DiscoveryDataAccessConfig = <any>{};
@@ -27,6 +28,7 @@ describe('Service: SearchStateService', () => {
       imports: [TranslocoTestingModule, HttpClientTestingModule],
       providers: [
         SearchFeatureStateService,
+        provideMockStore({}),
         { provide: LicenseFacade, useFactory: () => LicenseFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         {
