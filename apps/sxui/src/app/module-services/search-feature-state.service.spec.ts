@@ -7,6 +7,7 @@ import {TRANSLOCO_CONFIG, TRANSLOCO_SCOPE, TranslocoTestingModule} from '@ngneat
 import { DiscoveryDataAccessConfig } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { featureScopeName } from 'libs/sxui/manage-contractors/feature/src/lib/transloco.scope';
+import {ApplicationSettingsFacade} from "@hcworkspace/shared/application-settings/data-access";
 
 describe('Service: SearchStateService', () => {
   const config: DiscoveryDataAccessConfig = <any>{};
@@ -20,6 +21,7 @@ describe('Service: SearchStateService', () => {
       imports: [TranslocoTestingModule, HttpClientTestingModule],
       providers: [
         SearchFeatureStateService,
+        ApplicationSettingsFacade,
         { provide: LicenseFacade, useFactory: () => LicenseFacadeStub },
         {
           provide: TRANSLOCO_SCOPE,
