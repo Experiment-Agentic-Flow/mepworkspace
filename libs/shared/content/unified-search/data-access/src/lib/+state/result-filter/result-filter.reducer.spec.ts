@@ -28,7 +28,7 @@ describe('Result Filter Reducer', () => {
       ]);
     });
 
-    it('should panel be open after applying result filters', () => {
+    it('should close panel when appling result filters', () => {
       const initialState: ResultFilterState = {
         ...initialResultFilterState,
         isPanelOpen: true,
@@ -38,7 +38,7 @@ describe('Result Filter Reducer', () => {
       });
       const newState = resultFilterReducer(initialState, action);
 
-      expect(newState.isPanelOpen).toBeTruthy();
+      expect(newState.isPanelOpen).toBeFalsy();
     });
   });
 

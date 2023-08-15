@@ -61,7 +61,7 @@ const reducer = createReducer<ResultFilterState>(
     return {
       ...state,
       selectedFilterCategories: filterCategories,
-      isPanelOpen: true,
+      isPanelOpen: false,
     };
   }),
 
