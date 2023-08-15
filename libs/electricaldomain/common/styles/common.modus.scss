@@ -1,0 +1,91 @@
+// @import "../../../../../../../../node_modules/@trimble-oss/modus-web-components/dist/collection/components/modus-text-input/modus-text-input.css";
+
+.mat-mdc-standard-chip {
+    --mdc-chip-elevated-container-color: transparent;
+    --mdc-chip-elevated-container-border: 1px solid yellow;
+    --mdc-chip-elevated-disabled-container-color: #e0e0e0;
+
+    --mdc-chip-label-text-color: #212121;
+    --mdc-chip-disabled-label-text-color: #212121;
+    --mdc-chip-with-icon-icon-color: #212121;
+    --mdc-chip-with-icon-disabled-icon-color: #212121;
+    --mdc-chip-with-trailing-icon-disabled-trailing-icon-color: #212121;
+    --mdc-chip-with-trailing-icon-trailing-icon-color: #212121;
+    --mdc-chip-with-icon-selected-icon-color: #red;
+    width: 100px;
+    min-width: 80px;
+    border-radius: 15px;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--neutral-gray-4, #90939F);
+    // padding: 0px 32px;
+    -webkit-tap-highlight-color: var(--blue-blue-light, #217CBB);
+}
+
+.mat-mdc-standard-chip.mat-primary.mat-mdc-chip-selected,
+.mat-mdc-standard-chip.mat-primary.mat-mdc-chip-higlighted {
+    --mdc-chip-elevated-container-color: #DCEDF9;
+    --mdc-chip-elevated-container-border-color: #217CBB;
+    --mdc-chip-label-text-color: #212121;
+    --mdc-chip-disabled-label-text-color: #212121;
+    --mdc-chip-with-icon-icon-color: #212121;
+    --mdc-chip-with-icon-disabled-icon-color: #212121;
+    --mdc-chip-with-trailing-icon-disabled-trailing-icon-color: #212121;
+    --mdc-chip-with-trailing-icon-trailing-icon-color: #212121;
+    --mdc-chip-with-icon-selected-icon-color: #212121 border-radius: 50px;
+    border-style: solid;
+    border-width: 2px;
+    border-color: var(--neutral-gray-4, #217CBB);
+}
+
+.unit-container {
+    display: flex;
+    height: 16px;
+    padding: 0px 4px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    border-radius: 4px;
+}
+
+.unit-container2 {
+    display: flex;
+    height: 16px;
+    padding: 0px 10px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    border-radius: 4px;
+}
+
+.unit-text {
+    display: flex;
+    width: 10px;
+    height: 16px;
+    flex-direction: column;
+    justify-content: center;
+    flex-shrink: 0;
+
+    color: var(--neutral-gray-8, #464B52);
+    font-family: Open Sans;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 24px;
+    /* 200% */
+    letter-spacing: 0.018px;
+}
+
+//Remove up and down arrows on input fields of type number.
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* Firefox */
+input[type=number] {
+    -moz-appearance: textfield;
+}
