@@ -42,17 +42,11 @@ export class OrderItemsResolutionCellTemplateComponent extends BaseCellTemplateC
   }
 
   isResolutionOptionsVisible(cell) {
-    let supplierPrice = this.getSupplierPrice(cell.data.responsePricing.unitPrice, cell.data.responsePricing.quantity, cell.data.responsePricing.uomQuantity);
-
     return (
       !!cell.data &&
       cell.data.responsePricing.quantity > 0 &&
-      (supplierPrice !== cell.data.totalCost || cell.data.responsePricing.quantity !== cell.data.requestPricing.quantity)
+      (cell.data.responsePricing.totalPrice !== cell.data.requestPricing.totalPrice || cell.data.responsePricing.quantity !== cell.data.requestPricing.quantity)
     );
-  }
-
-  getSupplierPrice(unitPrice: number, quantity: number, uomQuantity: number): number {
-    return uomQuantity > 0 ? (unitPrice * quantity) / uomQuantity : 0;
   }
 
   ngOnDestroy(): void {

@@ -125,5 +125,17 @@ describe('LivecountConnectLicenseService', () => {
         done();
       });
     });
+
+    it('should return false when licenses are NOT loaded', (done) => {
+      licenseFacade.featureFlagData$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
+      licenseFacade.license$ = of(undefined);
+
+      const subject = TestBed.inject(LivecountConnectLicenseService);
+
+      subject.enableTrimbleConnectProjects$.pipe(take(1)).subscribe((enableTrimbleConnectProjects) => {
+        expect(enableTrimbleConnectProjects).toEqual(false);
+        done();
+      });
+    });
   });
 });

@@ -34,10 +34,11 @@
       "catalogNumber": "Référence catalogue",
       "itemDescription": "Description de l'élément",
       "commodity": "Commodité",
-      "estimatePrice": "Prix de l'offre",
+      "costCode": "Cost Code",
+      "estimatePrice": "Prix de l'offre ($)",
       "uom": "UDM",
       "supplier": "Fournisseur",
-      "supplierPrice": "Prix du fournisseur",
+      "supplierPrice": "Prix du fournisseur ($)",
       "lastUpdated": "Dernière mise à jour",
       "requiredQuantity": "Quantité requise",
       "orderedQuantity": "Quantité commandée",
@@ -96,7 +97,7 @@
     "createBom": "Create BOM",
     "cancel": "Cancel"
   },
-  "myOrders": "My Orders",
+  "myQuotesAndOrders": "My Quotes & Orders",
   "placeholder": {
     "estimator": "Enter name of estimator",
     "projectManager": "Enter name of project manager",
@@ -111,5 +112,8 @@
     "postalCode": "PostalCode",
     "state": "State / Province"
   },
-  "createBomFailure": "The BOM {{bomName}} was not successfully created"
+  "createBomFailure": "The BOM {{bomName}} was not successfully created",
+  "updateBomLineSuccess": "The bom line was successfully updated",
+  "updateBomLineFailure": "Failed to update the bom line",
+  "loadBomLinesFailure": "Failed to load bom lines"
 }

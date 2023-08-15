@@ -90,7 +90,7 @@ export class SyncOrderService {
     syncOrder.items[index].componentName = item.componentName;
     syncOrder.items[index].manufacturerName = item.manufacturerName;
     syncOrder.items[index].quantity = item.requestPricing.quantity;
-    syncOrder.items[index].totalCost = item.totalCost;
+    syncOrder.items[index].totalCost = item.requestPricing.totalPrice;
 
     // Items Pricing Fields
     syncOrder.items[index].pricing = new SyncPricing();

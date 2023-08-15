@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { NgModule } from '@angular/core';
-import { HcuiEstimatesConfig, HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 import {
   HcuiEstimatesFeatureModule,
   StateService as EstimatesStateServiceInterface,
@@ -42,7 +42,6 @@ import {
   StateService as SharedAnnonationsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/estimating/annotations/feature';
-import { StateService as SharedAnnotationsUtilStateServiceInterface } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   SharedEstimatingAttachmentsFeatureModule,
   StateService as AttachmentsStateServiceInterface,
@@ -148,7 +147,6 @@ import { MepFeatureAuthService } from './module-services/mep-feature-auth.servic
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
-import { SharedAnnotationsUtilStateService } from './module-services/shared-annotations-util-state.service';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
 import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
 import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
@@ -179,7 +177,19 @@ import { StateService as AutoRenameFeatureStateServiceInterface } from '@hcworks
 import { AutoRenameFeatureStateService } from './module-services/auto-rename-feature-state.service';
 import { SharedEstimatingAutoRenameDataAccessModule } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { autoRenameConfig } from './module-configs/auto-rename-data-access.config';
-
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { models3DConfig } from './module-configs/models-data-access.config';
+import {
+  QuantityTakeoffDataAccessModule,
+  StateService as QuantityTakeoffDataAccessStateServiceInterface,
+} from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import {
+  QuantityTakeoffFeatureModule,
+  StateService as QuantityTakeoffFeatureStateServiceInterface,
+} from '@hcworkspace/livecount/quantity-takeoff/feature';
+import { quantityTakeoffConfig } from './module-configs/quantity-takeoff.config';
+import { QuantityTakeoffDataAccessStateService } from './module-services/quantity-takeoff-data-access-state.service';
+import { QuantityTakeoffFeatureStateService } from './module-services/quantity-takeoff-feature-state.service';
 @NgModule({
   declarations: [AppComponent, SetJobComponent, ApierrorComponent],
   imports: [
@@ -249,8 +259,11 @@ import { autoRenameConfig } from './module-configs/auto-rename-data-access.confi
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SharedEstimatingAttachmentsFeatureModule.forRoot(attachmentsConfig),
     LivecountModelsFeatureModule,
-    LivecountModelsDataAccessModule,
+    LivecountModelsDataAccessModule.forRoot(models3DConfig),
     SharedEstimatingAutoRenameDataAccessModule.forRoot(autoRenameConfig),
+    SharedUserInterfaceMepSpinnerModule,
+    QuantityTakeoffDataAccessModule.forRoot(quantityTakeoffConfig),
+    QuantityTakeoffFeatureModule,
   ],
   providers: [
     JobsGuard,
@@ -275,7 +288,6 @@ import { autoRenameConfig } from './module-configs/auto-rename-data-access.confi
     { provide: SharedAutocountFeatureStateServiceInterface, useExisting: SharedAutocountFeatureStateService },
     { provide: SharedQuickcountFeatureStateServiceInterface, useExisting: SharedQuickcountFeatureStateService },
     { provide: SharedAnnonationsDataAccessStateServiceInterface, useExisting: SharedAnnotationsDataAccessStateService },
-    { provide: SharedAnnotationsUtilStateServiceInterface, useExisting: SharedAnnotationsUtilStateService },
     { provide: AttachmentsStateServiceInterface, useExisting: AttachmentsStateService },
     {
       provide: SharedCanvasFrameworkFeatureStateServiceInterface,
@@ -315,10 +327,6 @@ import { autoRenameConfig } from './module-configs/auto-rename-data-access.confi
       useValue: profilesConfig,
     },
     {
-      provide: HcuiEstimatesConfig,
-      useValue: estimatesConfig as HcuiEstimatesConfig,
-    },
-    {
       provide: GainsightConfigService,
       useValue: gainsightConfig,
     },
@@ -344,6 +352,8 @@ import { autoRenameConfig } from './module-configs/auto-rename-data-access.confi
     },
     LivecountConnectLicenseService,
     { provide: AutoRenameFeatureStateServiceInterface, useExisting: AutoRenameFeatureStateService },
+	{ provide: QuantityTakeoffDataAccessStateServiceInterface, useExisting: QuantityTakeoffDataAccessStateService },
+    { provide: QuantityTakeoffFeatureStateServiceInterface, useExisting: QuantityTakeoffFeatureStateService },
   ],
   bootstrap: [AppComponent],
 })

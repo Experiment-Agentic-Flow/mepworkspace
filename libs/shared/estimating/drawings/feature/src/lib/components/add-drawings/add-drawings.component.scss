@@ -155,9 +155,16 @@
           height: 25px;
         }
 
-        .uploadCompletedIcon {
+        .upload-icon{
           font-size: 25px;
+        }
+
+        .upload-icon-completed {
           color: $col_green;
+        }
+
+        .upload-icon-failed{
+          color: $col_red_dark;
         }
       }
     }

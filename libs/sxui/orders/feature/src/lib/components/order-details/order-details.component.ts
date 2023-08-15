@@ -4,7 +4,6 @@ import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { combineLatest, merge, Observable, of, Subject } from 'rxjs';
 import { filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
-
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { CivicAddress, OrderResponse, OrderStatusEnum } from '@hcworkspace/sxui/orders/model';
@@ -52,10 +51,8 @@ export class OrderDetailsComponent implements OnInit {
   isDeliveryValid: boolean;
   deliveryMethods: string[];
   suppliersObs$: Observable<MyDistributor[]>;
-  suppliers = [""];
-
-  // TEMPORARY
-  isQuote = true;
+  suppliers = [];
+  supplierNames: string[];
 
   private unsubscribe$ = new Subject();
   sameAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
@@ -147,9 +144,9 @@ export class OrderDetailsComponent implements OnInit {
     );
 
     this.sxuiProjectsFacade.approvedDistributors$
-    // .pipe(
-    //   map()
-    .subscribe((distributors) => distributors.forEach(distributor => this.suppliers.push(distributor.name)));
+    .subscribe((distributors) => distributors.forEach(distributor => this.suppliers.push(distributor)));
+
+    this.supplierNames = this.suppliers.map(supplier => supplier.name);
 
     combineLatest([this.ordersFacade.order$, this.ordersTranslocoLoadService.isTranslationLoaded$])
       .pipe(
@@ -273,6 +270,19 @@ export class OrderDetailsComponent implements OnInit {
     this.isSendSubmitted = false;
     this.isSyncSubmitted = false;
     this.isOrderDraft = this.order.status.value === OrderStatusEnum.Draft;
+    this.syncOrderValidationChnaged.emit(false);
+    this.syncOrderEvent.emit(false);
+    this.validateERPFields();
+    this.validate();
+  }
+
+  onSupplierChanged(supplierSelected: MyDistributor) {
+    this.isSendSubmitted = false;
+    this.isSyncSubmitted = false;
+    // why won't this populate or save?
+    // this.order is a deep clone of the response from ordersfacade
+    this.order.supplierName = supplierSelected.name;
+    this.order.supplierId = supplierSelected.distributorId;
     this.syncOrderValidationChnaged.emit(false);
     this.syncOrderEvent.emit(false);
     this.validateERPFields();

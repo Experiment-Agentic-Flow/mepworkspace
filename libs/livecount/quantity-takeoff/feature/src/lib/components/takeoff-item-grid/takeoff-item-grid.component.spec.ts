@@ -99,7 +99,7 @@ describe('TakeoffItemGridComponent', () => {
       },
     };
 
-    expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(component.takeoffItems, expectedRequestOptions);
+    expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(expectedRequestOptions);
 
 
     let row = { id: '1', itemDescription: 'item 1', itemType: 1 };
@@ -204,8 +204,8 @@ describe('TakeoffItemGridComponent', () => {
     });
   });
 
-  describe('readOnlyCellLookupData() ', () => {
-    it('should set the cell as read only or not bassed on the item type ', () => {
+  describe('takeoffQuantityCellLookupData() ', () => {
+    it('should set the cell as read only or not based on the item type ', () => {
       let cellData = {
         column: {
           dataField: 'count',
@@ -213,6 +213,9 @@ describe('TakeoffItemGridComponent', () => {
         },
         row: {
           data: { itemType: 'window' },
+        },
+        data: {
+          count: { value: 12, annotationId: '12-34'}
         },
       };
 
@@ -226,10 +229,10 @@ describe('TakeoffItemGridComponent', () => {
       const config = TestBed.inject(TakeoffItemGridConfig);
       let spy = spyOn(config, 'getValues').and.returnValue([ColumnNames.count]);
 
-      let result = component.readOnlyCellLookupData(cellData);
+      let result = component.takeoffQuantityCellLookupData(cellData);
 
       expect(spy).toHaveBeenCalled();
-      expect(result).toEqual({ isReadOnly: false });
+      expect(result).toEqual({ isReadOnly: true, showAnnotationIcon: true });
 
       cellData = {
         column: {
@@ -239,10 +242,13 @@ describe('TakeoffItemGridComponent', () => {
         row: {
           data: { itemType: 'window' },
         },
+        data: {
+          count: { value: 12, annotationId: '12-34'}
+        }
       };
-      result = component.readOnlyCellLookupData(cellData);
+      result = component.takeoffQuantityCellLookupData(cellData);
       expect(spy).toHaveBeenCalledTimes(1);
-      expect(result).toEqual({ isReadOnly: false });
+      expect(result).toEqual({ isReadOnly: false, showAnnotationIcon: false });
 
     });
   });
@@ -342,6 +348,81 @@ describe('TakeoffItemGridComponent', () => {
         },
       };
 
+      component.setUpColumnsByRowsItemType();
+
+      expect(spy).toHaveBeenCalled();
+      expect(component.gridOptions.columns.length).toEqual(2);
+      expect(component.gridOptions.columns[1].visible).toBeTruthy();
+    });
+
+    it('should SET UP Takeoff manager columns when group row is expanded', () => {
+      const takeoffItemGridColumnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
+      takeoffItemGridColumnDefinition['itemType'] = createColumnOptions({
+        dataField: 'itemType',
+        caption: 'Item Type',
+      });
+
+      takeoffItemGridColumnDefinition['itemDescription'] = createColumnOptions({
+        dataField: 'itemDescription',
+        caption: 'Item Description',
+        allowEditing: true,
+        allowSorting: false,
+        cssClass: 'item-description-class',
+        width: '30%',
+      });
+
+      createComponent();
+      fixture.detectChanges();
+
+      const config = TestBed.inject(TakeoffItemGridConfig);
+      let spy = spyOn(config, 'getValues').and.returnValue([ColumnNames.count]);
+      component.gridOptions.columns = [
+        {
+          dataField: 'itemDescription',
+          name: 'itemDescription',
+          caption: 'Item Description',
+          allowEditing: true,
+          allowSorting: false,
+          cssClass: 'item-description-class',
+          minWidth: 200,
+          width: '30%',
+        },
+        {
+          dataField: 'count',
+          name: 'count',
+          caption: 'count',
+          allowEditing: true,
+          allowSorting: false,
+          cssClass: 'item-description-class',
+          minWidth: 200,
+          width: '30%',
+          visible: false
+        },
+      ];
+
+      component.itemTypes = [{id: "manual", name: "manual"}, {id: "window", name: "Window"}];
+
+      let row1 = { id: '1', itemDescription: 'item', itemType: 'window', estimateId: '1' };
+      let row = { key: '1', items: [row1]};
+      dataSource = new DataSource({
+        store: new ArrayStore({
+          key: 'id',
+          data: [row],
+        }),
+      });
+      dataSource.load();
+      component.takeoffItems = dataSource;
+
+      component.selectedRow = row1;
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          columnOption: jasmine.createSpy('columnOption'),
+          beginUpdate: jasmine.createSpy('beginUpdate'),
+          endUpdate: jasmine.createSpy('endUpdate'),
+          refresh: jasmine.createSpy('refresh'),
+        },
+      };
+      component.isGroupingApplied = true;
       component.setUpColumnsByRowsItemType();
 
       expect(spy).toHaveBeenCalled();
@@ -516,5 +597,15 @@ describe('TakeoffItemGridComponent', () => {
 
       expect(buttonIsDisabled).toBeFalsy();
     });
+  });
+
+
+  it('should update the group applied flag on onGroupingSelectionChanged', () => {
+    createComponent();
+    component.isGroupingApplied = false;
+
+    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+    mepGrid.gridOptions.grouping.onGroupingSelectionChanged(['itemType']);
+    expect(component.isGroupingApplied).toBeTruthy(); 
   });
 });

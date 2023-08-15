@@ -31,7 +31,7 @@ describe('SharedContentPricingStateService', () => {
           provide: SxuiProjectsFacade,
           useFactory: () =>
             MockService(SxuiProjectsFacade, {
-              selectedBom$: EMPTY
+              bom$: EMPTY
             })
         }
       ],
@@ -58,7 +58,7 @@ describe('SharedContentPricingStateService', () => {
     let emits = [];
 
     const projectsFacade = TestBed.inject(SxuiProjectsFacade);
-    projectsFacade.selectedBom$ = new BehaviorSubject({ id: '1', name: 'bom-name-1' } as BomModel).asObservable();
+    projectsFacade.bom$ = new BehaviorSubject({ id: '1', name: 'bom-name-1' } as BomModel).asObservable();
 
     const subject = TestBed.inject(SharedContentPricingStateService);
     subject.startingBreadcrumb$.subscribe((breadcrumb) => (emits = breadcrumb));

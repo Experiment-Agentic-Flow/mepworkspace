@@ -1,6 +1,6 @@
 import { ViewRec, ViewGroupRec, ViewRecParent, ViewRecGroupType } from './view-rec';
 import { ViewRow } from "./view-row";
-import { ChangeType, ChangeMethod, DataType, TrackableChange } from '@hcworkspace/ecui/utils-common';
+import { ChangeType, ChangeMethod, DataType, TrackableChange, ValueToText } from '@hcworkspace/ecui/utils-common';
 import { AddSubtractZero } from "./view-table";
 
 // export enum ChangeType {
@@ -67,7 +67,7 @@ export interface ViewRecManager {
     fieldValueGetter: (dataItem: object, fieldName: string) => any;
     fieldValueSetter: (dataItem: object, fieldName: string, value: any) => any;
     fieldValueCopier: (dataItemDst: object, dataItemSrc: object, fieldName: string) => any;
-    fieldValueFormatter: (dataItem: object, value: any, fieldName: string, dataType: DataType, format: string) => string;
+    fieldValueFormatter: (dataItem: object, value: any, fieldName: string, dataType: DataType, format: string, valueToTextMap: ValueToText[]) => string;
     fieldValueStyler: (row: ViewRow, value: any, fieldName: string, dataType: DataType) => CssStyleOverride;
     fieldChangeCheckerRequiresRetotal: (dataItem: object, fieldName: string) => boolean;
     fieldChangeCheckerAllowed: (dataItem: object, fieldName: string, method: ChangeMethod) => boolean;

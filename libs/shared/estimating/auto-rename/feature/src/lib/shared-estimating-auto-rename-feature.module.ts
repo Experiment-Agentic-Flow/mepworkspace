@@ -18,6 +18,7 @@ import { DrawingsRenameReviewGridComponent } from './components/drawings-rename-
 import { NameNotDetectedNotificationCellTemplate } from './components/drawings-rename-review-popup/drawings-rename-review-grid/templates/name-not-detected-notification-cell-template.component';
 import { AutoRenameDrawingsContainerComponent } from './containers/auto-rename-drawings-containter.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @NgModule({
   imports: [
@@ -29,6 +30,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     SharedUserInterfaceMepSnackbarModule,
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [
     AutoRenameDrawingsContainerComponent,

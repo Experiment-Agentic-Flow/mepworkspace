@@ -4,7 +4,8 @@ import {
   ConnectFileOrFolderItem,
   Drawing,
   DrawingOverlay,
-  Legend
+  DrawingsSelectionOptions,
+  Legend,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -51,7 +52,7 @@ import {
   SetDrawingsListFilterText,
   SortDrawings,
   SwapDrawings,
-  UpdateDrawingOverlay
+  UpdateDrawingOverlay,
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
@@ -245,13 +246,45 @@ describe('DrawingsFacade', () => {
 
   describe('LoadAll', () => {
     it('should dispatch a load drawings action for the specified estimate id', () => {
-      const mockStore = TestBed.inject(Store);
+      const mockStore = TestBed.inject(MockStore);
+      const estimateId = 'estimate-id-1';
+      mockStore.overrideSelector(drawingsQuery.getAllDrawings, [
+        {
+          estimateId,
+        } as Drawing,
+      ]);
       mockStore.dispatch = jasmine.createSpy('dispatch');
+
       const subject = TestBed.inject(DrawingsFacade);
 
-      subject.loadAll('estimate-id-1');
+      subject.loadAll(estimateId);
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new LoadDrawings('estimate-id-1'));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new LoadDrawings(estimateId));
+      expect(mockStore.dispatch).not.toHaveBeenCalledWith(
+        new SetCurrentDrawingsSelection({ type: DrawingsSelectionOptions.all })
+      );
+    });
+
+    it('should dispatch the SetCurrentDrawingsSelection action when the specified estimate id is different from the previous one', () => {
+      const mockStore = TestBed.inject(MockStore);
+      const previousEstimateId = 'previous-estimate-id';
+      const estimateId = 'estimate-id';
+      mockStore.overrideSelector(drawingsQuery.getAllDrawings, [
+        {
+          estimateId: previousEstimateId,
+        } as Drawing,
+      ]);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.loadAll(estimateId);
+
+      expect(mockStore.dispatch).toHaveBeenCalledTimes(2);
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new LoadDrawings(estimateId));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        new SetCurrentDrawingsSelection({ type: DrawingsSelectionOptions.all })
+      );
     });
   });
 
@@ -589,7 +622,7 @@ describe('DrawingsFacade', () => {
     it('should provide the connect Folder Dropdown Selected Value from state', () => {
       const store = TestBed.inject(MockStore);
       store.overrideSelector(drawingsQuery.getCurrentDrawingsSelection, {
-        type: 'folder',
+        type: DrawingsSelectionOptions.folder,
         id: 'connect-id-1',
         name: 'connect-folder-1',
       });
@@ -616,6 +649,23 @@ describe('DrawingsFacade', () => {
       const emits = [];
       subject.drawingsFilesAndFolders$.subscribe((connectFileOrFolderItems) => emits.push(connectFileOrFolderItems));
       expect(emits[0][0].id).toEqual('connect-file-folder-item');
+    });
+  });
+
+  describe('unmanagedDrawings$', () => {
+    it('should provide unmanaged drawings', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getUnmanagedDrawings, <Drawing[]>[
+        {
+          id: 'unmanaged-drawing-id1',
+        },
+      ]);
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      const emits = [];
+      subject.unmanagedDrawings$.subscribe((unmanagedDrawings) => emits.push(unmanagedDrawings));
+      expect(emits[0][0].id).toEqual('unmanaged-drawing-id1');
     });
   });
 
@@ -815,9 +865,11 @@ describe('DrawingsFacade', () => {
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
-      subject.setCurrentDrawingsSelection({ type: 'unmanaged' });
+      subject.setCurrentDrawingsSelection({ type: DrawingsSelectionOptions.unmanaged });
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new SetCurrentDrawingsSelection({ type: 'unmanaged' }));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        new SetCurrentDrawingsSelection({ type: DrawingsSelectionOptions.unmanaged })
+      );
     });
   });
 });

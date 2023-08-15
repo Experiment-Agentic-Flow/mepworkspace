@@ -1,8 +1,8 @@
 import { ImageName } from '@hcworkspace/shared/estimating/annotations/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { AnnotationCanvas, IImageOptions } from 'fabric/fabric-impl';
+import { MepCanvas, IImageOptions } from 'fabric/fabric-impl';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
-import { PositionSettings } from '../extensions/fabric.extensions.annotation-canvas';
+import { PositionSettings } from '../extensions/fabric.extensions.mep-canvas';
 import ActiveCanvas from './active-canvas';
 
 describe('Active Canvas', () => {
@@ -711,7 +711,7 @@ describe('Active Canvas', () => {
         setBackgroundImage: jasmine.createSpy().and.callFake((_image, callback, _options) => {
           callback();
         }) as any,
-      } as AnnotationCanvas;
+      } as MepCanvas;
 
       await ActiveCanvas.setBackgroundImageAsync(imageToLoad, options);
 
@@ -748,7 +748,7 @@ describe('Active Canvas', () => {
         setBackgroundImage: jasmine.createSpy().and.callFake((_image, callback, _options) => {
           callback();
         }) as any,
-      } as AnnotationCanvas;
+      } as MepCanvas;
 
       await ActiveCanvas.setBackgroundImageAsync(imageToLoad, options);
 
@@ -768,7 +768,7 @@ describe('Active Canvas', () => {
         setBackgroundImage: jasmine.createSpy().and.callFake((_image, callback, _options) => {
           callback(null, true);
         }) as any,
-      } as AnnotationCanvas;
+      } as MepCanvas;
 
       ActiveCanvas.setBackgroundImageAsync('test-url').catch(() => {
         done();
@@ -790,7 +790,7 @@ describe('Active Canvas', () => {
           ActiveCanvas.backgroundCanvas.backgroundImage = testImage;
           callback();
         }) as any,
-      } as AnnotationCanvas;
+      } as MepCanvas;
 
       const result = await ActiveCanvas.setBackgroundImageAsync('test-url');
 
@@ -855,7 +855,7 @@ describe('Active Canvas', () => {
         setOverlayImage: jasmine.createSpy().and.callFake((_image, callback, _options) => {
           callback();
         }) as any,
-      } as AnnotationCanvas;
+      } as MepCanvas;
 
       await ActiveCanvas.setOverlayImageAsync(mockImage, options);
 

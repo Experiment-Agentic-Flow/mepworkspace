@@ -595,45 +595,28 @@ describe('ContactsComponent', () => {
     );
   });
 
-  describe('onToolbarPreparing', () => {
-    it('should add id for grid toolbar and set search panel position', () => {
-      const contactsFacade = TestBed.inject(ContactsFacade);
-      spyOnProperty(contactsFacade, 'contacts$').and.returnValue(of(contacts));
+  it('should set hasContacts to true if contacts has a length greater than 0', () => {
+    const contactsFacade = TestBed.inject(ContactsFacade);
+    spyOnProperty(contactsFacade, 'contacts$').and.returnValue(of(contacts));
 
-      const fixture = TestBed.createComponent(ContactsComponent);
-      const component = fixture.componentInstance;
-      component.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+    const testFixture = TestBed.createComponent(ContactsComponent);
+    const component = testFixture.componentInstance;
+    component.hasContacts = false;
 
-      const args = <any>{ toolbarOptions: { items: [] } };
-      component.onToolbarPreparing(args);
-      fixture.detectChanges();
+    testFixture.detectChanges();
 
-      expect(args.toolbarOptions.elementAttr.id).toEqual('contactsGridToolbar');
-    });
+    expect(component.hasContacts).toBeTruthy();
+  });
 
-    it('should set hasContacts to true if contacts has a length greater than 0', () => {
-      const contactsFacade = TestBed.inject(ContactsFacade);
-      spyOnProperty(contactsFacade, 'contacts$').and.returnValue(of(contacts));
+  it('should not set hasContacts to true if contacts does not have a length greater than 0', () => {
+    const contactsFacade = TestBed.inject(ContactsFacade);
+    spyOnProperty(contactsFacade, 'contacts$').and.returnValue(of([]));
 
-      const testFixture = TestBed.createComponent(ContactsComponent);
-      const component = testFixture.componentInstance;
-      component.hasContacts = false;
+    const testFixture = TestBed.createComponent(ContactsComponent);
+    const component = testFixture.componentInstance;
 
-      testFixture.detectChanges();
+    testFixture.detectChanges();
 
-      expect(component.hasContacts).toBeTruthy();
-    });
-
-    it('should not set hasContacts to true if contacts does not have a length greater than 0', () => {
-      const contactsFacade = TestBed.inject(ContactsFacade);
-      spyOnProperty(contactsFacade, 'contacts$').and.returnValue(of([]));
-
-      const testFixture = TestBed.createComponent(ContactsComponent);
-      const component = testFixture.componentInstance;
-
-      testFixture.detectChanges();
-
-      expect(component.hasContacts).toBeFalsy();
-    });
+    expect(component.hasContacts).toBeFalsy();
   });
 });

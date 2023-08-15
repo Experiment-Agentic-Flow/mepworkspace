@@ -105,7 +105,9 @@
               <div id="purchaseOrderNumber" class="order-field-value">{{ order.number }}</div>
             </div>
 
-            <div class="fx-flex-34">
+            <div 
+              *ngIf="isOrderDraft"
+              class="fx-flex-34">
               <label
                 class="theme-input-label margin-bottom-8"
               >
@@ -116,7 +118,10 @@
                 id="supplier"
                 [inputAttr]="{id: 'inputSupplier'}"
                 name="supplier"
-                [dataSource] = "suppliers">
+                [dataSource] = "suppliers"
+                displayExpr="name"
+                (onValueChanged)="onSupplierChanged($event)"
+                >
               </dx-select-box>
             </div>
 
@@ -277,6 +282,10 @@
                   [inputAttr]="{id: 'inputDeliveryMethod'}"
                   name="deliveryMethod"
                   [dataSource] = "deliveryMethods">
+
+                  <div *dxTemplate="let data of 'item'">
+                    <div class="delivery-method-item" [attr.data-test-assign-delivery-select-item]="data">{{data}}</div>
+                  </div>
                 </dx-select-box>
                 </div>
               </div>

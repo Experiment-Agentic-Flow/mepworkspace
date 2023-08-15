@@ -49,7 +49,6 @@ import {
   SelectNextSelectedDrawing,
   SelectPreviouslySelectedDrawing,
   SetCalibratedDrawingScale,
-  SetCurrentDrawingsSelection,
   SetDrawingHasAnnotations,
   SetDrawingHasNoAnnotations,
   SetDrawingsListFilterText,
@@ -100,16 +99,12 @@ describe('Drawings Reducer', () => {
         const state = {
           // initial active sort would be by name, expecting this not to be applied
           activeSort: { sortBy: 'drawingStatus', sortOrder: 'desc' },
-
-          // currentDrawingsSelection not defined, expecting this to be applied
         } as DrawingsState;
 
         const result = drawingsReducer(state, new EffectsInit());
 
         expect(result.activeSort).toBe(state.activeSort);
         expect(result.activeSort).toEqual({ sortBy: 'drawingStatus', sortOrder: 'desc' });
-        expect(state.currentDrawingsSelection).not.toBeDefined();
-        expect(result.currentDrawingsSelection).toEqual({ type: 'all' });
       });
     });
 
@@ -617,11 +612,18 @@ describe('Drawings Reducer', () => {
       expect(result.convertingList).toEqual([]);
     });
 
-    it('LoadDrawings - should clear the selected scale id ', () => {
-      const state = { selectedDrawingScaleId: 'abc' };
-      const result = drawingsReducer(<any>state, new LoadDrawings('estimate-id'));
-      expect(result.selectedDrawingScaleId).toBeFalsy();
-      expect(result.selectedDrawingIds).toEqual([]);
+    describe('LoadDrawings', () => {
+      it('should clear the selected scale id ', () => {
+        const drawings = [
+          { id: 'drawing-1', order: 1, rotation: 0 },
+          { id: 'drawing-2', order: 2, rotation: 0 },
+          { id: 'drawing-3', order: 3, rotation: 0 },
+        ];
+        const state = { selectedDrawingScaleId: 'abc', drawingsList: drawings };
+        const result = drawingsReducer(<any>state, new LoadDrawings('estimate-id'));
+        expect(result.selectedDrawingScaleId).toBeFalsy();
+        expect(result.selectedDrawingIds).toEqual([]);
+      });
     });
 
     it('SelectDrawing - should set the selectedId and clear selectedDrawingScaleId', () => {
@@ -1500,11 +1502,5 @@ describe('Drawings Reducer', () => {
     });
   });
 
-  it('SetConnectFolderDropdownSelectedValue - should set the connect folder dropdown selected value', () => {
-    const state = { currentDrawingsSelection: { type: 'folder', id: 'abc', name: 'abc' } };
-    const action = new SetCurrentDrawingsSelection({ type: 'all' });
-    const result: DrawingsState = drawingsReducer(<any>state, action);
-
-    expect(result.currentDrawingsSelection).toEqual({ type: 'all' });
-  });
+  
 });

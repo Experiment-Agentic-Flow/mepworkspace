@@ -185,12 +185,13 @@ describe('estimateViewRecManager', () => {
         'Q/T',
         'costItemsByCode.Labor.conversionUnit',
         DataType.String,
+        undefined, 
         undefined
       )
     ).toBeDefined();
 
     // else path
-    estimateViewRecManager.fieldValueFormatter(ei, 'Q/T', 'any', DataType.Number, undefined);
+    estimateViewRecManager.fieldValueFormatter(ei, 'Q/T', 'any', DataType.Number, undefined, undefined);
     //const costCenter = new CostCenter();
     //estimateViewRecManager.fieldValueFormatter(costCenter, 'Q/T', 'any', DataType.String, undefined);
 

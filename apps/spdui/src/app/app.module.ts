@@ -3,6 +3,7 @@ import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import {
   HttpInterceptService,
   MepAuthenticateEffects,
@@ -111,7 +112,8 @@ import { TranslocoRootModule } from './transloco-root.module';
     CommonModule,
     HttpClientModule,
     AppRoutingModule,
-    RouterModule.forRoot([], { relativeLinkResolution: 'legacy' }),
+    BrowserAnimationsModule,
+    RouterModule.forRoot([], {}),
     StoreModule.forRoot(reducers, {
       metaReducers,
       runtimeChecks: {

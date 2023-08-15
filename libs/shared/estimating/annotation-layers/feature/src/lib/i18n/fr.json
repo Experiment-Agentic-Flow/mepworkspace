@@ -24,5 +24,12 @@
     "create": "Créer",
     "cancel": "Annuler",
     "save": "Enregistrer"
+  },
+  "layerTemplates": {
+    "templateName": "Nom du modèle",
+    "industry": "Secteur",
+    "description": "Description",
+    "search": "Rechercher",
+    "newTemplate": "Modèle Nouveau"
   }
 }

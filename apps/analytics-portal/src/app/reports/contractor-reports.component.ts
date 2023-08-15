@@ -51,9 +51,6 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
     this.stateService.setHideHeaderFooterAndNav(true);
 
     this.reportName = this.route.snapshot.params['name'];
-    if(this.reportName === 'redirected'){
-      this.displayError('Page not available.'); //Product had a specific message for contractor users here
-    }
   }
 
   //TODO: we need error message for users accessing report which they might not have access to.
