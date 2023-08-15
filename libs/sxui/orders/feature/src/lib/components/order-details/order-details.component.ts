@@ -50,7 +50,6 @@ export class OrderDetailsComponent implements OnInit {
   isBillingValid: boolean;
   isDeliveryValid: boolean;
   deliveryMethods: string[];
-  suppliersObs$: Observable<MyDistributor[]>;
   suppliers = [];
   supplierNames: string[];
 
