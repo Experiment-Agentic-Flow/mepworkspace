@@ -9,8 +9,8 @@ import { BomListGridComponent } from './bom-list-grid.component';
 import { BomListGridConfig } from './configuration/bom-list-grid-config';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
-import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { EMPTY, of } from 'rxjs';
+import { CreateBomSignalRReceiverService, SxuiProjectsEffects, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { BehaviorSubject, EMPTY, Observable, of, Subject } from 'rxjs';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 describe('BomListGridComponent', () => {
@@ -33,8 +33,19 @@ describe('BomListGridComponent', () => {
       boms$: EMPTY,
       loadBoms() {},
     };
+    const sxuiProjectsEffects: SxuiProjectsEffects = <any>{
+
+    }
 
     const dialogServiceStub = <any>{ open() {} };
+
+    const signalRServiceStub = MockService(CreateBomSignalRReceiverService, {
+      createBomRequest: new BehaviorSubject<string>('aaaa'),
+      createBomSuccessSubject: new BehaviorSubject<string>(undefined),
+      createBomSuccess$: new Subject<string>().asObservable(),
+      createBomFailed$: new BehaviorSubject<string>('aaaa'),
+      bomResultReceivingSubject: new BehaviorSubject<boolean>(false)
+    });
 
     const stateServiceStub = MockService(StateService, {
       applicationName: 'app-name',
@@ -57,8 +68,10 @@ describe('BomListGridComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: BomListGridConfig, useFactory: () => gridConfigStub },
         { provide: SxuiProjectsFacade, useFactory: () => sxuiProjectsFacade },
+        { provide: SxuiProjectsEffects, useFactory: () => sxuiProjectsEffects },
         { provide: DialogService, useFactory: () => dialogServiceStub },
-        { provide: StateService, useFactory: () => stateServiceStub }
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: CreateBomSignalRReceiverService, useFactory: () => signalRServiceStub }
       ],
     }).compileComponents();
   });
@@ -112,5 +125,37 @@ describe('BomListGridComponent', () => {
 
       expect(component.onCreateNewBomClicked).toHaveBeenCalled();
     })
+  });
+
+  describe('SignalR events', () => {
+
+    it('should react to BOM create success', () => {
+      spyOn(component, 'closeDialog')
+      const signalR = TestBed.inject(CreateBomSignalRReceiverService);
+      signalR.createBomSuccessSubject = new BehaviorSubject<string>(undefined)
+      signalR.createBomSuccess$ = signalR.createBomSuccessSubject.asObservable()
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      component.onCreateNewBomClicked();
+
+      signalR.createBomSuccessSubject.next("7f882a5c-dc14-4248-b85d-059a9dec1b7c")
+
+      expect(component.closeDialog).toHaveBeenCalled();
+    });
+
+    it('should react to BOM create failure', () => {
+      spyOn(component, 'closeDialog')
+      createBomToolbarItem.itemClicked({});
+      const signalR = TestBed.inject(CreateBomSignalRReceiverService);
+      signalR.createBomFailedSubject = new BehaviorSubject<string>(undefined)
+      signalR.createBomFailed$ = signalR.createBomFailedSubject.asObservable()
+
+      fixture.detectChanges();
+      signalR.createBomFailed$ = of('12345');
+
+      expect(component.closeDialog).toHaveBeenCalledTimes(0);
+    });
+
   });
 });
