@@ -25,6 +25,8 @@ export class ExportProcessor {
   private readonly OFFSET_LEFT = 150;
   private readonly ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR = '#A10000';
   private readonly OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR = '#012394';
+  private readonly ACTIVE_DRAWING_DEFAULT_OVERLAY_OPACITY = 1.0;
+  private readonly OVERLAY_IMAGE_DEFAULT_OVERLAY_OPACITY = 0.65;  
 
   constructor(
     private annotationObjectLoader: AnnotationObjectLoader,
@@ -57,7 +59,7 @@ export class ExportProcessor {
     });
 
     const imagePath = drawing.imagePath || drawing.pngPath;
-    const img = await this.setBackgroundImage(canvas, imagePath, drawing.rotation, drawing.transformMatrix);
+    const img = await this.setBackgroundImage(canvas, imagePath, drawing.rotation, drawing.transformMatrix, 1);
 
     this.setCanvasSizeFromImages([img], canvas);
 
@@ -77,13 +79,15 @@ export class ExportProcessor {
     ActiveCanvas.setCanvasTextureSize([backgroundImage, overlayImage]);
     canvas.requestRenderAll();
 
-    await this.setBackgroundImage(canvas, backgroundImage, 0, overlay.initialDrawingMatrix);
+    let opacity = this.getImageOpacity(false, overlay.initialDrawingTransparency); 
+    await this.setBackgroundImage(canvas, backgroundImage, 0, overlay.initialDrawingMatrix, opacity);
     ActiveCanvas.applyColorToImage(
       backgroundImage,
       overlay.initialDrawingColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR
     );
 
-    await this.setOverlayImage(canvas, overlayImage, overlay.revisedDrawingColor, overlay.revisedDrawingMatrix);
+    opacity = this.getImageOpacity(true, overlay.revisedDrawingTransparency);
+    await this.setOverlayImage(canvas, overlayImage, overlay.revisedDrawingColor, opacity, overlay.revisedDrawingMatrix);
 
     this.setCanvasSizeFromImages([backgroundImage, overlayImage], canvas);
 
@@ -111,11 +115,29 @@ export class ExportProcessor {
     return canvas;
   }
 
+
+
+  public transparencyToOpacity(transparency: number): number {
+    return transparency && transparency <= 100 && transparency >= 0 ? (100 - transparency) / 100 : 1;
+  }
+
+  public getImageOpacity(isOverlayImage: boolean, transparency: number ) {
+    let opacity: number;
+    if (transparency != undefined) {
+      opacity = this.transparencyToOpacity(transparency);
+    } else {
+      opacity = isOverlayImage ? this.OVERLAY_IMAGE_DEFAULT_OVERLAY_OPACITY : this.ACTIVE_DRAWING_DEFAULT_OVERLAY_OPACITY;            
+    }    
+
+    return opacity;
+  }  
+
   private setBackgroundImage(
     canvas: fabric.Canvas,
     image: string | fabric.Image,
     rotation: number,
-    transformMatrix: TransformMatrix
+    transformMatrix: TransformMatrix,
+    opacity: number
   ) {
     return new Promise<fabric.Image>((resolve) => {
       canvas.setBackgroundImage(
@@ -123,7 +145,8 @@ export class ExportProcessor {
         () => {
           const image = canvas.backgroundImage as fabric.Image;
 
-          ActiveCanvas.applyImageOptions(image, transformMatrix, rotation);
+          ActiveCanvas.removeWhiteFromImage(image);          
+          ActiveCanvas.applyImageOptions(image, transformMatrix, rotation, opacity);
 
           resolve(image);
         },
@@ -160,7 +183,8 @@ export class ExportProcessor {
     canvas: fabric.Canvas,
     revisedDrawing: fabric.Image,
     revisedDrawingColor: string,
-    revisedDrawingMatrix: TransformMatrix
+    revisedOpacity: number,
+    revisedDrawingMatrix: TransformMatrix,
   ) {
     return new Promise<fabric.Image>((resolve) => {
       canvas.setOverlayImage(
@@ -170,7 +194,7 @@ export class ExportProcessor {
 
           ActiveCanvas.applyColorToImage(image, revisedDrawingColor || this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR);
           ActiveCanvas.removeWhiteFromImage(image);
-          ActiveCanvas.applyImageOptions(image, revisedDrawingMatrix, 0);
+          ActiveCanvas.applyImageOptions(image, revisedDrawingMatrix, 0, revisedOpacity);
 
           resolve(image);
         },
