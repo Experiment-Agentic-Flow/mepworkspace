@@ -20,6 +20,7 @@ export class SharedContentPricingStateService extends StateService {
   featureDevBreadcrumbs$: Observable<boolean>;
   isDistributorStockVisible$: Observable<boolean>;
   isCurrencySymbolVisible$: Observable<boolean>;
+  isAlternatesVisible$: Observable<boolean>;
 
   constructor(
     navigationFacade: NavigationFacade,
@@ -51,5 +52,7 @@ export class SharedContentPricingStateService extends StateService {
     this.isDistributorStockVisible$ = of(environmentFeatures.showDistributorStock);
     this.isCurrencySymbolVisible$ = of(environmentFeatures.showCurrencySymbol);
 
+
+    this.isAlternatesVisible$ = featureFlagData$.pipe(map((data) => data.SX_DEV_Alternates));
   }
 }
