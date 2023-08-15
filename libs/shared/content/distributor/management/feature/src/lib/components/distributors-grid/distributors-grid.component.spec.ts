@@ -16,7 +16,7 @@ import {
 import { DistributorStatus } from '@hcworkspace/shared/content/distributor/management/model';
 import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { StateService } from '../../application-services/state.service';
 
 describe('DistributorsGridComponent', () => {

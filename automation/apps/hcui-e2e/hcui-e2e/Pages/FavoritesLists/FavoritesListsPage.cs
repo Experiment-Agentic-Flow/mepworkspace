@@ -65,7 +65,7 @@ namespace hcui_e2e.Pages.FavoritesLists
 
     public void ClickDeleteFavouriteItemButton() => ActionsHelper.Click(_byDeleteFavoriteItem);
 
-    public void ClickDeleteFavouriteListButton() => ActionsHelper.Click(_byDeleteFavoriteList, Times.ONE_SECOND);
+    public void ClickDeleteFavouriteListButton() => ActionsHelper.Click(_byDeleteFavoriteList);
 
     public void ClickEditButton() => ActionsHelper.Click(_byEditButton);
 

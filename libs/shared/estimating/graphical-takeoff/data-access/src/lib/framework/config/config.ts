@@ -52,8 +52,6 @@ export default class Config {
   static showPointText = true;
   static perimeter: string = '';
   static area: string = '';
-  static loadScreen: any;
-  static completeLoad: any;
 
   static getDefaultScale(): Scale {
     return {

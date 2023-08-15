@@ -90,12 +90,12 @@ describe('Orders Selectors', () => {
       manufacturerName: 'manufacturer-name-1',
       orderId: 'order-id-1',
       size: 'size-1',
-      totalCost: 100,
       requestPricing: {
         currency: 'USD',
         unitPrice: 10,
         uomQuantity: 1,
-        quantity: 10
+        quantity: 10,
+        totalPrice: 100
       }
     } as OrderLineResponse;
 
@@ -197,16 +197,18 @@ describe('Orders Selectors', () => {
           bomLineId: 'bom-line-id-2',
           catalogNumber: 'catalog-number-2',
           componentId: 'component-id-2',
-          currency: 'USD',
           componentName: 'componentName-2',
           id: 'id-2',
           manufacturerName: 'manufacturer-2',
           orderId: 'order-id-1',
-          quantity: 20,
           size: 'size-2',
-          totalCost: 200,
-          unitPrice: 20,
-          uomQuantity: 1,
+          requestPricing: {
+            currency: 'USD',
+            unitPrice: 10,
+            uomQuantity: 1,
+            quantity: 10,
+            totalPrice: 200
+          }
         },
       ] as OrderLineResponse[];
 

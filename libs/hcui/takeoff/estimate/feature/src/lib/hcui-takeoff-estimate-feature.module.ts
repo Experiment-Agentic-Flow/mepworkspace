@@ -15,7 +15,6 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { EstimateTakeoffConfig } from '@hcworkspace/takeoff/estimate/data-access';
 import { HcuiTakeoffEstimateUiModule } from '@hcworkspace/takeoff/estimate/ui';
-import { HcuiTakeoffSharedUiModule } from '@hcworkspace/takeoff/shared/ui';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
@@ -60,6 +59,7 @@ import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-
 import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { scopeName } from '../translocoFeatureScope';
 import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 export const estimateTakeoffRoutes = (menuType) => [
   {
@@ -109,7 +109,7 @@ export const estimateTakeoffRoutes = (menuType) => [
       },
       {
         path: 'favorite',
-        canActivate:[FeatureFlagGuard],
+        canActivate: [FeatureFlagGuard],
         loadChildren: () =>
           import('@hcworkspace/hcui/takeoff/favorites/feature').then((m) => m.HcuiTakeoffFavoritesFeatureModule),
         data: {
@@ -219,7 +219,6 @@ export const estimateTakeoffRoutes = (menuType) => [
     TranslocoLocaleModule.forRoot(),
     DxButtonModule,
     HcuiWbsFeatureModule,
-    HcuiTakeoffSharedUiModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepSliderPanelModule,
@@ -235,6 +234,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     DxSelectBoxModule,
     SharedUserInterfaceToggleButtonModule,
     HcuiTakeoffCustomItemsFeatureModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [
     EstimateTakeoffComponent,
@@ -282,6 +282,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     TakeoffSearchComponent,
     CustomItemsOverviewComponent,
     AssembliesTakeoffComponent,
+    TakeoffReplaceItemComponent
   ],
 })
 export class HcuiTakeoffEstimateFeatureModule {

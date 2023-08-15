@@ -8,6 +8,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { ScalesWithoutDropdownCellTemplateComponent } from './components/templates/scales-without-dropdown-cell-template/scales-without-dropdown-cell-template.component';
 import { AngularSvgIconModule } from 'angular-svg-icon';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @NgModule({
   imports: [
@@ -17,6 +18,7 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
     AngularSvgIconModule.forRoot(),
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [
     ThumbnailCellTemplateComponent,

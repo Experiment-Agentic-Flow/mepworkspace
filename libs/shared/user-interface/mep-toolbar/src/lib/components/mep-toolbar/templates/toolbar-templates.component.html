@@ -12,6 +12,7 @@
     [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
     class="theme-input-icon ticons ticons-trash_outline action-icon icon-small"
     (click)="onItemClicked('delete', action)"
+    [disabled]="action.disableItem$ | async"
   ></button>
   <ng-container
       *ngTemplateOutlet="tooltipContent; context: { action: action, target: deleteContainer }"
@@ -26,6 +27,7 @@
     [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
     class="theme-input-icon ticons ticons-edit action-icon"
     (click)="onItemClicked('edit', action)"
+    [disabled]="action.disableItem$ | async"
   ></button>
   <ng-container
       *ngTemplateOutlet="tooltipContent; context: { action: action, target: editContainer }"
@@ -40,6 +42,7 @@
     [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
     class="theme-input-icon ticons ticons-add action-icon icon-large"
     (click)="onItemClicked('add', action)"
+    [disabled]="action.disableItem$ | async"
   ></button>
   <ng-container
       *ngTemplateOutlet="tooltipContent; context: { action: action, target: addContainer }"
@@ -74,6 +77,7 @@
     data-dismiss="selected"
     lang="{{ browserLang }}"
     (click)="onItemClicked('select', action)"
+    [disabled]="action.disableItem$ | async"
   >
     {{ action.text }}
   </button>
@@ -86,6 +90,7 @@
   <button
     *ngIf="!(action.hideItem$ | async)"
     id="{{ action.id }}"
+    attr.data-product-button="{{ action.dataProductAttribute }}"
     class="btn btn-secondary action-button"
     type="button"
     data-dismiss="selected"

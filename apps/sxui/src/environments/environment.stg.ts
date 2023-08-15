@@ -52,6 +52,10 @@ export const environment: IEnvironment = {
     useLicenseV4: LicenseV4Using.Off,
     isProjectAddressVisible: true,
     showDistributorStock: true,
-    showVendorCode: true
-  }
+    showCurrencySymbol: true,
+    showVendorCode: true,
+  },
+  relationshipsManagerUrl: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/relationship-manager',
+  distributorServiceUrl: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor',
+  contractorServiceUrl: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/contractor',
 };

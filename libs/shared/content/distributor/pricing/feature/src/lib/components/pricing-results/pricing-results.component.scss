@@ -22,7 +22,7 @@
 }
 
 .price-results-grid-container {
-  height: 100%;
+  height: calc(100vh - 165px);
   margin: 0 14px 20px 14px;
 }
 
@@ -45,7 +45,7 @@
 }
 
 :host ::ng-deep .price-results-container td.distributorColumn {
-  background-color: white !important;
+  background-color: white;
   padding-left: 0 !important;
   padding-right: 0 !important;
 
@@ -67,5 +67,22 @@
 
   .distributor-cell.selected {
     border: 1px solid #009ad9 !important;
+  }
+}
+:host ::ng-deep #priceResultsGrid {
+  .dx-template-wrapper {
+    font-size: $font-size-14;
+  }
+
+  .dx-header-row td {
+    background-color: $col_gray_light;
+  }
+
+  .dx-datagrid-text-content {
+    background-color: $col_gray_light;
+  }
+
+  .dx-datagrid-total-footer .dx-datagrid-text-content {
+    background-color: white;
   }
 }

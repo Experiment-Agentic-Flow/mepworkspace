@@ -5,6 +5,7 @@ import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/es
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 
 @Component({
   selector: 'mep-estimate-takeoff',
@@ -22,7 +23,7 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
   showAssembliesTakeoff$: Observable<boolean>;
   hasBreadcrumbs$: Observable<boolean>;
 
-  constructor(private router: Router, private stateService: StateService) {}
+  constructor(private router: Router, private stateService: StateService, private customItemTakeoffFacade: CustomItemsTakeoffFacade) {}
 
   ngOnInit() {
     this.showHvacTakeoff$ = combineLatest([
@@ -134,6 +135,10 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
           this.router.navigateByUrl(`${this.URL_ROOT}/assemblies`);
         }
       });
+  }
+
+  onReplacementSuccess() {
+    this.customItemTakeoffFacade.loadCustomItems();
   }
 
   ngOnDestroy() {

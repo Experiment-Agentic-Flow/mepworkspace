@@ -3,10 +3,8 @@
     "title": "Automatisches Umbenennen",
     "drawingNameTitle": "Zeichnungsname",
     "drawingNameDescription": "Markieren Sie den Zeichnungsnamen in Ihrem Dokument",
-    "drawingNameTooltip": "",
     "sheetNumberTitle": "Blattnummer",
     "sheetNumberDescription": "Markieren Sie die Blattnummer in Ihrem Dokument",
-    "sheetNumberTooltip": "",
     "edit": "Auswahl bearbeiten",
     "continue": "Fortsetzen",
     "cancel": "Abbrechen"
@@ -26,6 +24,8 @@
     "cancel": "Cancel",
     "instructionalText": "Review the following findings for your drawing rename search.",
     "renameDrawings": "Rename Drawings",
+    "renameDrawingsFailure": "Un problème est survenu lors de la tentative de renommer les dessins",
+    "renameDrawingsSuccess": "Noms de dessin mis à jour avec succès",
     "title": "Drawing Rename Review",
     "grid": {
       "originalName": "Original Name",

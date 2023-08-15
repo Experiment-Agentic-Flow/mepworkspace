@@ -1,5 +1,5 @@
 /*
-* Copyright © 2021, Trimble Inc.
+* Copyright � 2021, Trimble Inc.
 * All rights reserved.
 *
 * The entire contents of this file is protected by U.S. and
@@ -58,9 +58,9 @@ export const environment = {
   */
 
   // Web Service Urls (When running services on localhast)
-  // reportServiceUrl: 'http://localhost:2502/',
+  //reportServiceUrl: 'http://localhost:2502/',
   // notificationServiceUrl: 'http://localhost:43839/',
-  // userServiceUrl: 'http://localhost:42951/',
+  //userServiceUrl: 'http://localhost:42951/',
   // customerListUrl: 'https://stg-services.trimbleplatform.ninja/licenses/Customer/list'
 
   // Web Service Urls (Dev Environment)
@@ -86,7 +86,7 @@ export const environment = {
   portalVersionUrl: 'https://dev-analyticsportal.mepdevelopment.net/version.json',
   notificationVersionUrl: 'https://dev-analyticsnotificationservice.mepdevelopment.net/Service/Health',
   userVersionUrl: 'https://dev-analyticsuserservice.mepdevelopment.net/Service/Health',
-  reportsVersionUrl: 'https://dev-analyticsreportservice.mepdevelopment.net/Service/Health',
+  reportsVersionUrl: 'https://dev-analyticsreportservice.mepdevelopment.net/connected/ping',
 
   //Profile Service Trns
   acceptedConsentTrn: 'trn:profiles:consents:c4aca45e-38f6-422a-adf0-06b92b384741',

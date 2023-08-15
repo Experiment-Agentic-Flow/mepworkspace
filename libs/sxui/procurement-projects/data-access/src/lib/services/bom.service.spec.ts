@@ -1,14 +1,23 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
-import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { provideMockStore } from '@ngrx/store/testing';
 import { BomConfig } from '../config/bomConfig';
 import { BomService } from './bom.service';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import * as $ from 'jquery';
-import { loadBomLinesSuccess } from '../+state/projects.actions';
 import CustomStore from 'devextreme/data/custom_store';
 import { JobContentsConfig } from '../config/job-contents.config';
+import {
+  BomLineResponse,
+  CrossReference,
+  OrderLineModel,
+  Pricing,
+  Product,
+  Supplier,
+  WorkBreakDown,
+ } from '@hcworkspace/sxui/procurement-projects/model';
+import { Paginated } from '@hcworkspace/sxui/orders/model';
 
 describe('BomService', () => {
   const getStore = (options: any) => {
@@ -35,6 +44,60 @@ describe('BomService', () => {
     updateUrl: 'contentProcurementUploadURI',
     errorHandler: (error) => {},
   };
+
+  const mockBomLine = {
+    id: 'id',
+    catalog: 'catalog-1',
+    bomId: 'bomId',
+    lastUpdatedDate: new Date(),
+    orderLines: [
+      {
+        id: 'orderLine-id',
+        isDeleted: false,
+        orderId: 'order-id',
+        quantity: 1
+      } as OrderLineModel
+    ] as OrderLineModel[],
+    pricing: {
+      uomQuantity: 1,
+      sourcePrice: 10,
+      supplierPrice: 1000,
+      unitPrice: 1000
+    } as Pricing,
+    product: {
+      description: 'description',
+      manufacturerName: 'manufacturer-name',
+      type: 'type',
+      size: 'size'
+    } as Product,
+    quantity: 20,
+    references: [
+      {
+        source: 'source',
+        identifier: 'identifier'
+      } as CrossReference
+    ] as CrossReference[],
+    supplier: {
+      id: 'supplier-id',
+      name: 'supplier-name',
+      accountNumber: 'account-number'
+    } as Supplier,
+    workBreakdown: {
+      phase: 'phase',
+      costCode: 'costCode'
+    } as WorkBreakDown
+  } as BomLineResponse
+
+  const mockBomLines = {
+    itemCount: 2,
+    items: [
+      mockBomLine
+  ] as BomLineResponse[],
+    pageNumber: 1,
+    pageSize: 1,
+    totalItems: 1,
+    totalPages: 1
+  } as Paginated<BomLineResponse>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -90,122 +153,6 @@ describe('BomService', () => {
     expect(req.request.method).toEqual('GET');
   });
 
-  describe('getDataSourceConfiguration', () => {
-    it('should validate that an authorization token has been specified', () => {
-      const bomService = TestBed.inject(BomService);
-
-      spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
-
-      expect(() => bomService.getDataSourceConfiguration({ bomId: 'bom-id', authorizationToken: '' })).toThrow();
-    });
-
-    it('should validate that a bom id has been specified', () => {
-      const bomService = TestBed.inject(BomService);
-
-      spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
-
-      expect(() => bomService.getDataSourceConfiguration({ bomId: '', authorizationToken: 'token' })).toThrow();
-    });
-
-    it('should setup datasource for the bom items', () => {
-      const bomService = TestBed.inject(BomService);
-
-      spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
-
-      const result: any = bomService.getDataSourceConfiguration({
-        bomId: 'bom-id',
-        authorizationToken: 'token',
-      });
-
-      expect(result.dataSource.key()).toEqual('id');
-      result.dataSource.load().done((result) => expect(result[0].id).toEqual(123));
-    });
-
-    it('should be configured to load bom lines for the specified bom', () => {
-      const config: BomConfig = TestBed.inject(BomConfig);
-      config.contentProcurementManagerURI = 'http://contentprocurement';
-
-      const bomService = TestBed.inject(BomService);
-
-      const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
-
-      const datasourceConfig = bomService.getDataSourceConfiguration({ bomId: '1', authorizationToken: 'token' });
-
-      expect(createStoreSpy.calls.first().args[0].loadUrl).toEqual('http://contentprocurement/bomlines/1');
-
-      expect(datasourceConfig.dataSource.filter()).toEqual(['bomId', '=', '1']);
-    });
-
-    it('should be configured to update bom lines for the specified bom', () => {
-      const config: BomConfig = TestBed.inject(BomConfig);
-      config.contentProcurementManagerURI = 'http://contentprocurement';
-
-      const bomService = TestBed.inject(BomService);
-
-      const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
-
-      bomService.getDataSourceConfiguration({ bomId: '1', authorizationToken: 'token' });
-
-      expect(createStoreSpy.calls.first().args[0].updateUrl).toEqual('http://contentprocurement/bomlines');
-    });
-
-    it('should be configured to dispatch an action to flag that the bom lines grid has loaded', async () => {
-      const env: BomConfig = TestBed.inject(BomConfig);
-      env.contentProcurementManagerURI = 'http://contentprocurement';
-
-      const store = TestBed.inject(MockStore);
-      store.dispatch = jasmine.createSpy('dispatch');
-
-      const bomService = TestBed.inject(BomService);
-
-      spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
-
-      const config = bomService.getDataSourceConfiguration({
-        bomId: '1',
-        authorizationToken: 'token',
-      });
-      await config.dataSource.load();
-
-      expect(store.dispatch).toHaveBeenCalledWith(loadBomLinesSuccess());
-    });
-  });
-
-  describe('onBeforeSend', () => {
-    it('should amend token on header before making request', () => {
-      const config: BomConfig = TestBed.inject(BomConfig);
-      config.contentProcurementManagerURI = 'http://contentprocurement';
-
-      const bomService = TestBed.inject(BomService);
-
-      const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
-
-      bomService.getDataSourceConfiguration({
-        bomId: 'bom-id',
-        authorizationToken: 'token',
-      });
-      const beforeSendOptions = { headers: <any>{} };
-      createStoreSpy.calls.first().args[0].onBeforeSend(undefined, beforeSendOptions);
-
-      expect(beforeSendOptions.headers.Authorization).toEqual('Bearer token');
-    });
-  });
-
-  it('should handle request error', () => {
-    const bomService = TestBed.inject(BomService);
-    const logsFacade = TestBed.inject(LogsFacade);
-
-    const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
-    spyOn(logsFacade, 'saveLog');
-
-    bomService.getDataSourceConfiguration({
-      bomId: 'bom-id',
-      authorizationToken: 'token',
-    });
-    createStoreSpy.calls.first().args[0].errorHandler(<any>{ message: 'error' });
-
-    expect(logsFacade.saveLog).toHaveBeenCalledWith('There was an issue with the request: error', 'error');
-  });
-
   describe('file Upload', () => {
     it('should call endpoint to get bom upload url', () => {
       const config: JobContentsConfig = TestBed.inject(JobContentsConfig);
@@ -224,17 +171,17 @@ describe('BomService', () => {
       it('should call endpoint to upload bom', () => {
 
         const bomService = TestBed.inject(BomService);
-  
-        bomService.uploadBomFile('url', { 
-          applicationName: '', 
-          userId: '', 
-          sourceId: '', 
-          customerId: '', 
-          fileName: '', 
-          batchStatus: '', 
-          uploadedUtc: '', 
+
+        bomService.uploadBomFile('url', {
+          applicationName: '',
+          userId: '',
+          sourceId: '',
+          customerId: '',
+          fileName: '',
+          batchStatus: '',
+          uploadedUtc: '',
           contentType:'' }, new File([], testCase)).subscribe();
-  
+
         const httpTestingController = TestBed.inject(HttpTestingController);
         const req = httpTestingController.expectOne('url');
         expect(req.request.method).toEqual('PUT');
@@ -254,6 +201,51 @@ describe('BomService', () => {
       const httpTestingController = TestBed.inject(HttpTestingController);
       const req = httpTestingController.expectOne('http://contentprocurementmanager/v2/bomdefinitions');
       expect(req.request.method).toEqual('POST');
+    });
+  });
+
+  describe('getBomLines', () => {
+    it('should get bomLines with provided bomId, pageSize and pageNumber', () => {
+      const config: BomConfig = TestBed.inject(BomConfig);
+      config.contentProcurementManagerURI = 'http://contentprocurementmanager';
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const bomService = TestBed.inject(BomService);
+
+      const results = [];
+
+      bomService.getBomLinesByBomId('bomId', 1, 1).subscribe((result) => results.push(result));
+
+      const request = httpTestingController.expectOne('http://contentprocurementmanager/v2/bomLines/bomId?PageNumber=1&PageSize=1');
+      request.flush(mockBomLines);
+
+      expect(results[0]).toEqual(mockBomLines);
+      expect(request.request.method).toEqual('GET');
+      expect(request.request.url).toEqual('http://contentprocurementmanager/v2/bomLines/bomId?PageNumber=1&PageSize=1')
+    });
+  });
+
+  describe('updateBomLine', () => {
+    it('should update bomLine', () => {
+      const config: BomConfig = TestBed.inject(BomConfig);
+        const bomLineId = '1';
+        const newCostCode = 'newValue';
+        config.contentProcurementManagerURI = 'http://contentprocurementmanager';
+
+        const httpTestingController = TestBed.inject(HttpTestingController);
+        const subject = TestBed.inject(BomService);
+
+        const results = [];
+        mockBomLines.items[0].workBreakdown.costCode = newCostCode;
+
+        subject.updateBomLine(bomLineId, 'add', '/costCode', newCostCode).subscribe((result) => results.push(result));
+
+        const request = httpTestingController.expectOne(`http://contentprocurementmanager/v2/bomLines/${bomLineId}`);
+        request.flush(true);
+
+        expect(results[0]).toBeTruthy();
+        expect(request.request.method).toEqual('PATCH');
+        expect(request.request.url).toEqual(`http://contentprocurementmanager/v2/bomLines/${bomLineId}`);
     });
   });
 });

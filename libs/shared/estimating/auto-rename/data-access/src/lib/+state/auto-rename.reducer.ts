@@ -15,6 +15,7 @@ export interface AutoRenameState {
   isDrawingsRenameReviewPopupOpen: boolean;
   isDrawingsSelectionPopupOpen: boolean;
   isImageTextExtractionInProgress: boolean;
+  isRenameDrawingsInProgress: boolean;
   isSnapshotSelectionPanelOpen: boolean;
   renameDrawings: Array<DrawingRename>;
   selectedDrawingImages: Array<DrawingImage>;
@@ -35,6 +36,7 @@ export const initialAutoRenameState: AutoRenameState = {
   isDrawingsRenameReviewPopupOpen: false,
   isDrawingsSelectionPopupOpen: false,
   isImageTextExtractionInProgress: false,
+  isRenameDrawingsInProgress: false,
   isSnapshotSelectionPanelOpen: false,
   renameDrawings: [],
   selectedDrawingImages: [],
@@ -48,6 +50,7 @@ const reducer = createReducer(
   on(AutoRenameActions.autoRenameStarted, (state, action) => ({
     ...state,
     activeDrawingImage: action.activeDrawingImage,
+    activeSnapshotMode: SnapshotMode.DrawingName,
     isSnapshotSelectionPanelOpen: true,
   })),
   on(AutoRenameActions.drawingNameSnapshotAreaSelected, (state) => ({
@@ -73,6 +76,11 @@ const reducer = createReducer(
   on(AutoRenameActions.drawingsRenameReviewCancelled, (state) => ({
     ...state,
     isDrawingsRenameReviewPopupOpen: false,
+    isRenameDrawingsInProgress: false,
+  })),
+  on(AutoRenameActions.drawingsRenameReviewContinueClicked, (state) => ({
+    ...state,
+    isRenameDrawingsInProgress: true,
   })),
   on(AutoRenameActions.drawingsSelectionContinueClicked, (state) => ({
     ...state,
@@ -89,21 +97,13 @@ const reducer = createReducer(
     selectedDrawingImages: action.selectedDrawingImages,
   })),
   on(AutoRenameActions.imageTextExtractionSuccess, (state, action) => {
-    const renameDrawings = action.extractedImageTexts
-      .map((extractedImageText) => {
-        let drawingName;
-        let sheetNumber;
-
-        if (extractedImageText.extractedTexts.length == 2) {
-          drawingName = extractedImageText.extractedTexts[0].trim();
-          sheetNumber = extractedImageText.extractedTexts[1].trim();
-        }
-
+    const renameDrawings = action.autoRenameResult
+      .map((autoRenameResult) => {
         const drawingImage = state.selectedDrawingImages.find(
-          (selectedDrawingImage) => selectedDrawingImage.imageUrl === extractedImageText.imageUrl
+          (selectedDrawingImage) => selectedDrawingImage.imageUrl === autoRenameResult.imageUrl
         );
         return {
-          extractedDrawingName: !!drawingName && !!sheetNumber ? `${sheetNumber} - ${drawingName}` : '',
+          extractedDrawingName: autoRenameResult.name,
           id: drawingImage.id,
           originalDrawingName: drawingImage.name,
         } as DrawingRename;
@@ -133,6 +133,10 @@ const reducer = createReducer(
   on(AutoRenameActions.imageTextExtractionFailure, (state) => ({
     ...state,
     isImageTextExtractionInProgress: false,
+  })),
+  on(AutoRenameActions.renameDrawingsFailure, (state, action) => ({
+    ...state,
+    isRenameDrawingsInProgress: false,
   })),
   on(AutoRenameActions.renameDrawingsSelected, (state, action) => ({
     ...state,
@@ -172,6 +176,7 @@ export function autoRenameReducer(state: AutoRenameState | undefined, action: Ac
 const clearStateActionTypes = [
   AutoRenameActions.autoRenameContainerDestroyed.type,
   AutoRenameActions.autoRenameCancelled.type,
+  AutoRenameActions.renameDrawingsSuccess.type,
   AutoRenameActions.snapshotSelectionPanelCancelClicked.type,
 ] as string[];
 export const clearFeatureState = <T>(reducer: ActionReducer<T, Action>) => {

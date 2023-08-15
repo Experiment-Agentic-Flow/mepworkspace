@@ -24,4 +24,5 @@ export class OrderResponse {
   totalCost: number;
   totalQuantity: number;
   erpSync: ErpSync;
+  phaseType: string;
 }

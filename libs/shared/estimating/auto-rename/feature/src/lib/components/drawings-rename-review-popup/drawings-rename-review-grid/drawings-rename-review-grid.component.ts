@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
-import dxDataGrid, { EditorPreparingEvent, RowPreparedEvent, SelectionChangedEvent } from 'devextreme/ui/data_grid';
+import dxDataGrid, { EditorPreparingEvent, SelectionChangedEvent } from 'devextreme/ui/data_grid';
 import dxCheckBox, { InitializedEvent, ValueChangedEvent } from 'devextreme/ui/check_box';
 
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';

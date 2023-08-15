@@ -264,6 +264,12 @@
   box-shadow: none !important;
 }
 
+.delivery-method-item {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 ::ng-deep .mat-expansion-indicator::after {
   margin-bottom: 5px !important;
 }

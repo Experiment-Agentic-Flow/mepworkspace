@@ -7,7 +7,6 @@ import {
   UploadRequestResponse,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import cloneDeep from 'lodash/cloneDeep';
-import isEqual from 'lodash/isEqual';
 import { DrawingsAction, DrawingsActionTypes } from './drawings.actions';
 
 export const DRAWINGS_FEATURE_KEY = 'drawings';
@@ -43,7 +42,6 @@ export interface DrawingsState {
 
   //Overlays
   drawingOverlayList: DrawingOverlay[];
-  currentDrawingsSelection: { type: 'all' } | { type: 'unmanaged' } | { type: 'folder'; id: string; name: string };
 }
 
 export const initialState: DrawingsState = {
@@ -72,7 +70,6 @@ export const initialState: DrawingsState = {
   drawingsListFilterText: '',
 
   drawingOverlayList: [],
-  currentDrawingsSelection: { type: 'all' },
 };
 
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
@@ -773,17 +770,6 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       state = {
         ...state,
         drawingOverlayList: [],
-      };
-      break;
-    }
-    case DrawingsActionTypes.SetCurrentDrawingsSelection: {
-      if (isEqual(state.currentDrawingsSelection, action.currentDrawingsSelection)) {
-        break;
-      }
-
-      state = {
-        ...state,
-        currentDrawingsSelection: action.currentDrawingsSelection,
       };
       break;
     }
