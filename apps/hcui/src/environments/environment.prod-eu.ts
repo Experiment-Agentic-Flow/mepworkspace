@@ -17,15 +17,6 @@ export const environment: IEnvironment = {
   consumerKey: '629ceee9-0906-4c02-a148-9753602f7a26',
   productId: 'f91db49a-fa71-4be8-8925-a3bb266290b3',
   aptrinsicKey: 'AP-X1AUUBWKZXTL-2',
-  productSKUs: [
-    <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] },
-    <Product>{ sku: 'SUB-UKEST-ELEC-D', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK'] },
-    <Product>{ sku: 'SUB-UKEST-MECH-D', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK'] },
-    <Product>{ sku: 'SUB-UKEST-COMBO-D', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK'] },
-    <Product>{ sku: 'SUB-UKESTPLUS-ELEC-D', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK'] },
-    <Product>{ sku: 'SUB-UKESTPLUS-MECH-D', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK'] },
-    <Product>{ sku: 'SUB-UKESTPLUS-COMB-D', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK'] },
-  ],
   trimbleConnectEnvironment: 'prod',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   features: {
