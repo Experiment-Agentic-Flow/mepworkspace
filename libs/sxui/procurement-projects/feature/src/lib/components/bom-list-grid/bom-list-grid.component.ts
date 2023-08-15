@@ -36,7 +36,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     private gridConfig: BomListGridConfig,
     private translocoService: TranslocoService,
     private sxuiProjectsFacade: SxuiProjectsFacade,
-    public dialog: DialogService,
+    private dialog: DialogService,
     private stateService: StateService,
     private signalRService: CreateBomSignalRReceiverService,
     public projectsFacade: SxuiProjectsFacade,
