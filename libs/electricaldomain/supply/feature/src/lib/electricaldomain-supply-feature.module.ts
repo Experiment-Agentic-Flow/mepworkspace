@@ -21,13 +21,15 @@ import { SupplyFaultLevelsComponent } from './components/supply-fault-levels/sup
 import { SupplyFaultLevelsComponentSd } from './components/supply-fault-levels/supply-fault-levels-sd.component';
 import { SupplyTnsystemComponent } from './components/supply-tnsystem/supply-tnsystem.component';
 
-import {MatToolbarModule} from '@angular/material/toolbar';
-import {MatButtonModule} from '@angular/material/button';
-import {MatSidenavModule} from '@angular/material/sidenav';
-import {MatListModule} from '@angular/material/list';
-import {MatChipsModule} from '@angular/material/chips';
-import {MatFormFieldModule} from '@angular/material/form-field';
-import {MatInputModule} from '@angular/material/input';
+import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatButtonModule } from '@angular/material/button';
+import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatListModule } from '@angular/material/list';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { SupplyOverviewComponent } from './components/supply-overview/supply-overview.component';
+import { SupplyConnectionVoltageComponent } from './components/supply-connection-voltage/supply-connection-voltage.component';
 
 export const supplyRoutes: Route[] = [
   {
@@ -72,17 +74,16 @@ export const supplyRoutes: Route[] = [
     SupplyFaultLevelsComponent,
     SupplyTnsystemComponent,
     SupplyFaultLevelsComponentSd,
+    SupplyOverviewComponent,
+    SupplyConnectionVoltageComponent,
   ],
-  exports: [SupplyComponent,
-  //   MatToolbarModule,
-  // MatButtonModule
-],
+  exports: [ SupplyComponent, ],
   providers: [
     {
       provide: MAT_RADIO_DEFAULT_OPTIONS,
       useValue: { color: 'accent' },
     },
   ],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ElectricaldomainSupplyFeatureModule {}

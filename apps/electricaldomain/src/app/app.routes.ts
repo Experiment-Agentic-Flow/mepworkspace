@@ -5,6 +5,8 @@ import { CableComponent } from 'libs/electricaldomain/cable/feature/src/lib/comp
 import { SupplyFrequencyComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-frequency/supply-frequency.component';
 import { SupplyFaultLevelsComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-fault-levels/supply-fault-levels.component';
 import { SupplyFaultLevelsComponentSd } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-fault-levels/supply-fault-levels-sd.component';
+import { SupplyOverviewComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-overview/supply-overview.component';
+import { SupplyConnectionVoltageComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-connection-voltage/supply-connection-voltage.component';
 
 export const appRoutes: Route[] = [
   {
@@ -15,7 +17,9 @@ export const appRoutes: Route[] = [
     //resolve: { ProjectsResolverService, EstimatesResolverService, user: UserResolverService },
     children:[
       // { path: "supply", component: SupplyComponent},
-      {path: "faultconditions", component: SupplyFaultLevelsComponentSd}
+      {path: "overview", component: SupplyOverviewComponent},
+      {path: "faultconditions", component: SupplyFaultLevelsComponentSd},
+      {path: "connectionvoltage", component: SupplyConnectionVoltageComponent},
     ]
   //   data: {
   //     routeTranslationKey: 'supply',
