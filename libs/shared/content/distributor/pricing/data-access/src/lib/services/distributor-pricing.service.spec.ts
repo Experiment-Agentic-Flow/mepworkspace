@@ -127,7 +127,6 @@ describe('DistributorPricingService', () => {
       });
       mockRequest.flush({});
 
-      console.log(mockRequest.request.body);
       expect(mockRequest.request.body).toEqual({
         pricingRequestId: '1',
         distributors: [
