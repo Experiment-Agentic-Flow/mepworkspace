@@ -151,8 +151,8 @@
       "@hcworkspace/hcui/takeoff/assemblies/data-access": ["libs/hcui/takeoff/assemblies/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/assemblies/feature": ["libs/hcui/takeoff/assemblies/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/assemblies/model": ["libs/hcui/takeoff/assemblies/model/src/index.ts"],
-      "@hcworkspace/hcui/takeoff/assemblies/util": ["libs/hcui/takeoff/assemblies/util/src/index.ts"],
       "@hcworkspace/hcui/takeoff/assemblies/ui": ["libs/hcui/takeoff/assemblies/ui/src/index.ts"],
+      "@hcworkspace/hcui/takeoff/assemblies/util": ["libs/hcui/takeoff/assemblies/util/src/index.ts"],
       "@hcworkspace/hcui/takeoff/automatic-fittings/data-access": [
         "libs/hcui/takeoff/automatic-fittings/data-access/src/index.ts"
       ],
@@ -176,6 +176,7 @@
       "@hcworkspace/hcui/wbs/model": ["libs/hcui/wbs/model/src/index.ts"],
       "@hcworkspace/hcui/wbs/ui": ["libs/hcui/wbs/ui/src/index.ts"],
       "@hcworkspace/item-manager": ["libs/item-manager/src/index.ts"],
+      "@hcworkspace/livecount/connect-viewer/feature": ["libs/livecount/connect-viewer/feature/src/index.ts"],
       "@hcworkspace/livecount/graphical-takeoff/feature": ["libs/livecount/graphical-takeoff/feature/src/index.ts"],
       "@hcworkspace/livecount/jobs/data-access": ["libs/livecount/jobs/data-access/src/index.ts"],
       "@hcworkspace/livecount/jobs/feature": ["libs/livecount/jobs/feature/src/index.ts"],
@@ -355,6 +356,9 @@
       ],
       "@hcworkspace/shared/estimating/estimates/feature": ["libs/shared/estimating/estimates/feature/src/index.ts"],
       "@hcworkspace/shared/estimating/estimates/model": ["libs/shared/estimating/estimates/model/src/index.ts"],
+      "@hcworkspace/shared/estimating/favorite-lists/feature": [
+        "libs/shared/estimating/favorite-lists/feature/src/index.ts"
+      ],
       "@hcworkspace/shared/estimating/graphical-takeoff-settings-feature": [
         "libs/shared/estimating/graphical-takeoff-settings/feature/src/index.ts"
       ],

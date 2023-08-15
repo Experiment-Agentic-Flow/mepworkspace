@@ -7,6 +7,7 @@ export * from './lib/models/shop.model';
 export * from './lib/models/standard.model';
 export * from './lib/models/dimension.model';
 export * from './lib/models/create-shop-request.model';
+export * from './lib/models/create-shop-response.model';
 export * from './lib/models/create-standard-request.model';
 export * from './lib/models/create-pressure-class-request.model';
 export * from './lib/models/create-dimension-request.model';

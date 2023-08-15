@@ -7,6 +7,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
   public class GraphicalTakeoffAnnotationPage : BasePageModel
   {
     private WebDriverManager _webDriverManager;
+
     public GraphicalTakeoffAnnotationPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
       _webDriverManager = WebDriverManager;
@@ -23,24 +24,25 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byDimensionToolButton = By.Id("canvasToolDimensionLine");
     private By _byDownloadActiveDrawing = By.Id("canvasDownloadActiveDrawing");
     private By _byDrawingRenameCanvas = By.Id("canvasRenameCurrentDrawing");
-    private By _byDrawingRenameCanvasTextField = By.Id("drawingName");
     private By _byDrawingRenameCanvasCommitButton = By.CssSelector("[class=\"btn btn-primary\"]");
+    private By _byDrawingRenameCanvasTextField = By.Id("drawingName");
     private By _byFollowTakeoffLink = By.Id("btnFollowTakeoffLink");
     private By _byFreehandHighlighterButton = By.Id("canvasFreeHandHighlighter");
-    private By _byNoteAnnotationButton = By.Id("canvasToolNote");
     private By _byLengthAnnotationButton = By.Id("canvasToolLength");
     private By _byLineHighligherButton = By.Id("canvasHighlighterLine");
     private By _byLinkedView = By.Id("canvasLinkedView");
+    private By _byManualDrawingRenameMenuItem = By.Id("manualRenameMenuItem");
+    private By _byNoteAnnotationButton = By.Id("canvasToolNote");
     private By _byPolarModeButton = By.Id("canvasToolPolar");
     private By _byPolygonAnnotationButton = By.Id("canvasToolPolygon");
     private By _byPolygonWorkspaceAnnotationButton = By.Id("canvasPolygonWorkspace");
-    private By _byVerticalLengthCommitButton = By.Id("commitButton");
     private By _byRectangleAnnotationButton = By.Id("canvasToolRectangle");
     private By _byRectangularWorkspaceButton = By.Id("canvasRectangleWorkspace");
+    private By _byVerticalLengthCommitButton = By.Id("commitButton");
     private By _byVerticalLengthTextField = By.Id("adderElevationInput");
     private By _byVerticalLengthTextFieldEditable = By.CssSelector(".dx-texteditor-input");
 
-    #endregion
+    #endregion By Locators
 
     #region Methods
 
@@ -48,6 +50,20 @@ namespace MEP.automation.graphicalTakeoff.Pages
     {
       IWebElement element = WaitHelper.WaitUntilElementIsVisible(_byAnnotationCanvas);
       return element;
+    }
+
+    public void ClickAnnotationDrawTool(string annotationTool)
+    {
+      switch (annotationTool)
+      {
+        case "Polar":
+          ActionsHelper.Click(_byPolarModeButton);
+          break;
+
+        default:
+          Console.WriteLine("Annotation Tool is invalid !!!" + annotationTool);
+          break;
+      }
     }
 
     public void ClickAnnotationIconDrawToolbar(string annotationType)
@@ -116,36 +132,34 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
         default:
           Console.WriteLine("Annotation Type is invalid !!!" + annotationType);
-        break;
+          break;
       }
     }
 
-    public void ClickAnnotationDrawTool(string annotationTool)
-    {
-      switch (annotationTool)
-      {
-        case "Polar":
-          ActionsHelper.Click(_byPolarModeButton);
-          break;
-        default:
-          Console.WriteLine("Annotation Tool is invalid !!!" + annotationTool);
-          break;
-      }
-    }
     public void ClickDrawingDownloadButton() => ActionsHelper.Click(_byDownloadActiveDrawing);
-    public void ClickDrawingRenameCommitButtonCanvas() => ActionsHelper.Click(_byDrawingRenameCanvasCommitButton);
+
     public void ClickDrawingRenameButtonCanvas() => ActionsHelper.Click(_byDrawingRenameCanvas);
+
+    public void ClickDrawingRenameCommitButtonCanvas() => ActionsHelper.Click(_byDrawingRenameCanvasCommitButton);
+
     public void ClickDrawingRenameTextFieldCanvas() => ActionsHelper.Click(_byDrawingRenameCanvasTextField);
+
     public void ClickFollowTakeoffLink() => ActionsHelper.Click(_byFollowTakeoffLink);
+
+    public void ClickManualDrawingRenameMenuItem() => ActionsHelper.Click(_byManualDrawingRenameMenuItem);
+
     public void ClickVerticalLengthCommitButton() => ActionsHelper.Click(_byVerticalLengthCommitButton);
+
     public void ClickVerticalLengthTextField() => ActionsHelper.Click(_byVerticalLengthTextField);
+
     public void SendKeysDrawingRenameTextField(string updatedDrawingName)
     {
       ActionsHelper.Clear(_byDrawingRenameCanvasTextField);
       ActionsHelper.SendKeys(_byDrawingRenameCanvasTextField, updatedDrawingName);
     }
+
     public void SendKeysVerticalLengthTextField(string verticalLengthValue) => ActionsHelper.SendKeys(_byVerticalLengthTextFieldEditable, verticalLengthValue);
 
-    #endregion
+    #endregion Methods
   }
 }
