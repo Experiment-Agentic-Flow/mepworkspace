@@ -1,6 +1,6 @@
 import { CreateBomComponent } from './../create-bom/create-bom.component';
 import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { ViewChild, Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { ViewChild, Component, EventEmitter, OnDestroy, OnInit, Output, ComponentRef } from '@angular/core';
 import { CreateBomSignalRReceiverService, SxuiProjectsEffects, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
@@ -29,15 +29,14 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   private readonly bomListGridTranslationKey = 'procurementProjects.projectDetails.bomListGrid';
   private unsubscribe$ : Subject<void>;
   gridOptions: MEPGridOptions;
-  public dialogRef: DialogRef;
+  public dialogRef: DialogRef<any, any, ComponentRef<CreateBomComponent>>;
   private isCreateBomEnabled: boolean;
-  createBomComponent: CreateBomComponent;
 
   constructor(
     private gridConfig: BomListGridConfig,
     private translocoService: TranslocoService,
     private sxuiProjectsFacade: SxuiProjectsFacade,
-    private dialog: DialogService,
+    public dialog: DialogService,
     private stateService: StateService,
     private signalRService: CreateBomSignalRReceiverService,
     public projectsFacade: SxuiProjectsFacade,
@@ -60,8 +59,8 @@ export class BomListGridComponent implements OnInit, OnDestroy {
         if (val) {
           this.signalRService.createBomRequest.next(undefined)
 
-          if (this.createBomComponent?.showSpinner) {
-            this.createBomComponent.showSpinner = false
+          if (this.dialogRef?.ref?.instance?.showSpinner) {
+            this.dialogRef.ref.instance.showSpinner = false
           }
 
           this.closeDialog();
@@ -74,8 +73,8 @@ export class BomListGridComponent implements OnInit, OnDestroy {
 
       this.signalRService.createBomFailed$.pipe(takeUntil(this.unsubscribe$)).subscribe((value) => {
         if (value !== undefined) {
-          if (this.createBomComponent?.showSpinner) {
-            this.createBomComponent.showSpinner = false
+          if (this.dialogRef?.ref?.instance?.showSpinner) {
+            this.dialogRef.ref.instance.showSpinner = false
           }
 
           this.toastService.error(`${this.translocoService.translate(
@@ -124,7 +123,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   }
 
   onCreateNewBomClicked(): void{
-    this.dialogRef = this.dialog.open(CreateBomComponent, { closeButton: false, enableClose: false });
+    this.dialogRef = this.dialog.open(CreateBomComponent, { closeButton: false, enableClose: false }) as DialogRef<any, any, ComponentRef<CreateBomComponent>>;
   }
 
   private onBomRowDblClick(e: RowDblClickEvent<BomModel>) {
