@@ -273,14 +273,8 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   onSupplierChanged(supplierSelected) {
-    this.isSendSubmitted = false;
-    this.isSyncSubmitted = false;
     this.order.supplierName = supplierSelected.value.name;
     this.order.supplierId = supplierSelected.value.distributorId;
-    this.syncOrderValidationChnaged.emit(false);
-    this.syncOrderEvent.emit(false);
-    this.validateERPFields();
-    this.validate();
   }
 
   onSelectedContactsChange(contacts) {
