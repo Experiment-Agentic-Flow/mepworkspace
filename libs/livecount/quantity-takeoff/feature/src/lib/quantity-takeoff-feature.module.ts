@@ -33,7 +33,8 @@ import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/estimating/a
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { customItemTypeGroupingTemplateComponent } from './components/takeoff-item-grid/templates/custom-group-template/custom-item-type-group-template.component';
-
+import { ConnectViewerFeatureModule } from '@hcworkspace/livecount/connect-viewer/feature';
+import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
 export const takeoffRoutes: Route[] = [
   {
     path: '',
@@ -64,7 +65,9 @@ export const takeoffRoutes: Route[] = [
     NgbTooltipModule,
     SharedEstimatingGraphicalTakeoffFeatureModule,
     SharedLegacyUiModule,
-    SharedAnnotationsFeatureModule
+    SharedAnnotationsFeatureModule,
+    ConnectViewerFeatureModule,
+    SharedUserInterfaceToggleButtonModule,
   ],
   declarations: [
     TakeoffManagerOverviewComponent,
@@ -76,7 +79,7 @@ export const takeoffRoutes: Route[] = [
     AddTakeoffItemQuantitiesComponent,
     CellValidationComponent,
     CellValidationEditTemplateComponent,
-    customItemTypeGroupingTemplateComponent
+    customItemTypeGroupingTemplateComponent,
   ],
   providers: [
     {
@@ -89,4 +92,4 @@ export const takeoffRoutes: Route[] = [
     },
   ],
 })
-export class QuantityTakeoffFeatureModule { }
+export class QuantityTakeoffFeatureModule {}

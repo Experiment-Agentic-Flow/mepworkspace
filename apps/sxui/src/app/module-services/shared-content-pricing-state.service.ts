@@ -15,6 +15,7 @@ export class SharedContentPricingStateService extends StateService {
   featureDevBreadcrumbs$: Observable<boolean>;
   isDistributorStockVisible$: Observable<boolean>;
   isCurrencySymbolVisible$: Observable<boolean>;
+  isAlternatesVisible$: Observable<boolean>;
 
   pricingRoute = '/pricing';
   priceResultsRoute = '/pricing/pricing-results';
@@ -46,5 +47,7 @@ export class SharedContentPricingStateService extends StateService {
     );
     this.isDistributorStockVisible$ = of(environmentFeatures.showDistributorStock);
     this.isCurrencySymbolVisible$ = of(environmentFeatures.showCurrencySymbol);
+
+    this.isAlternatesVisible$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_Alternates));
   }
 }

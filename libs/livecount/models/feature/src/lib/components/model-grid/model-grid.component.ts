@@ -4,6 +4,7 @@ import { ModelGridConfig } from './configuration/model-grid.config';
 import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../../transloco.scope';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
+import { Model3D } from '@hcworkspace/livecount/models/model';
 @Component({
   selector: 'mep-model-grid',
   templateUrl: './model-grid.component.html',
@@ -14,18 +15,23 @@ export class ModelGridComponent implements OnInit {
 
   gridOptions: MEPGridOptions;
   selectAll = false;
+  models:  Model3D[];
 
   constructor(
     private newModelsListGridConfig: ModelGridConfig,
     private translocoService: TranslocoService,
-    private modelsFacade: ModelsFacade
+    private modelsFacade: ModelsFacade,
   ) {
     this.configureGridOptions();
   }
 
   ngOnInit(): void {
     this.modelsFacade.models$.subscribe((models) => {
-      this.gridOptions.dataSource = models;
+      this.models = models.map((model) => {
+        model = { ...model };
+        return model;
+      });
+      this.gridOptions.dataSource  = this.models;
     });
   }
 
@@ -51,7 +57,20 @@ export class ModelGridComponent implements OnInit {
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.selection.selectionValueChanged = (e) => this.onHeaderCheckboxSelectionValueChanged(e);
     this.gridOptions.onSelectionChanged = (e) => this.onRowSelectionChanged(e);
+    this.gridOptions.onRowUpdating = this.onRowUpdating;
   }
+
+  onRowUpdating = (event) => {
+    const updatePropertyName = Object.keys(event.newData)[0];
+    let updatedModel = event.oldData;
+    if (updatePropertyName === 'name') {
+      updatedModel.name = event.newData[updatePropertyName];
+    }
+    else if(updatePropertyName === 'status'){
+      updatedModel.status = event.newData[updatePropertyName];
+    }
+    this.modelsFacade.updateModel(updatedModel);
+  };
 
   //Emits when the header checkbox's value is changed.
   onHeaderCheckboxSelectionValueChanged({ value: selectAllChecked }: any) {
