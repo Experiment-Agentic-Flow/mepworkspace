@@ -50,8 +50,7 @@ export class OrderDetailsComponent implements OnInit {
   isBillingValid: boolean;
   isDeliveryValid: boolean;
   deliveryMethods: string[];
-  suppliers = [];
-  supplierNames: string[];
+  suppliers: MyDistributor[] = [];
 
   private unsubscribe$ = new Subject();
   sameAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
@@ -144,8 +143,6 @@ export class OrderDetailsComponent implements OnInit {
 
     this.sxuiProjectsFacade.approvedDistributors$
     .subscribe((distributors) => distributors.forEach(distributor => this.suppliers.push(distributor)));
-
-    this.supplierNames = this.suppliers.map(supplier => supplier.name);
 
     combineLatest([this.ordersFacade.order$, this.ordersTranslocoLoadService.isTranslationLoaded$])
       .pipe(
@@ -275,13 +272,11 @@ export class OrderDetailsComponent implements OnInit {
     this.validate();
   }
 
-  onSupplierChanged(supplierSelected: MyDistributor) {
+  onSupplierChanged(supplierSelected) {
     this.isSendSubmitted = false;
     this.isSyncSubmitted = false;
-    // why won't this populate or save?
-    // this.order is a deep clone of the response from ordersfacade
-    this.order.supplierName = supplierSelected.name;
-    this.order.supplierId = supplierSelected.distributorId;
+    this.order.supplierName = supplierSelected.value.name;
+    this.order.supplierId = supplierSelected.value.distributorId;
     this.syncOrderValidationChnaged.emit(false);
     this.syncOrderEvent.emit(false);
     this.validateERPFields();
