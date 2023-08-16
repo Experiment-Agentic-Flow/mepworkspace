@@ -3,7 +3,6 @@
   [title]="'sharedTakeoffFeature.takeoffPanel.takeoffItem' | transloco"
   data-test="hvacTakeoffPanel"
   (committed)="onTakeoffItemCommitted()"
-  (cancelled)="onTakeoffItemCancelled()"
 >
   <div *mepFormTemplate="let form of 'details'">
     <mep-hvac-takeoff-detail [takeoffForm]="form"></mep-hvac-takeoff-detail>

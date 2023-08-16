@@ -16,7 +16,4 @@ export class HvacTakeoffPanelComponent {
     this.hvacTakeoffFacade.takeoffCommitted();
   }
 
-  onTakeoffItemCancelled() {
-  }
-
 }
