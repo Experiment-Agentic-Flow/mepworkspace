@@ -31,6 +31,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { SupplyOverviewComponent } from './components/supply-overview/supply-overview.component';
 import { SupplyConnectionVoltageComponent } from './components/supply-connection-voltage/supply-connection-voltage.component';
+import { SupplyPhaseConductorSizingComponentSd } from './components/supply-phase-conductor-sizing/supply-phase-conductor-sizing';
 
 export const supplyRoutes: Route[] = [
   {
@@ -78,6 +79,7 @@ export const supplyRoutes: Route[] = [
     SupplyFaultLevelsComponentSd,
     SupplyOverviewComponent,
     SupplyConnectionVoltageComponent,
+    SupplyPhaseConductorSizingComponentSd,
   ],
   exports: [ SupplyComponent, ],
   providers: [

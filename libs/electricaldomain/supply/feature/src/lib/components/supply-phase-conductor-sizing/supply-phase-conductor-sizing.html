@@ -1,0 +1,13 @@
+<div style="display: flex;align-items: flex-start;gap: 8px;">
+
+    <mat-chip-list *ngIf="phaseConductorSizingModeOptions !== null">
+        <mat-chip *ngFor="let opt of phaseConductorSizingModeOptions!.availableOptions!"
+                      [editable]="false" disableRipple="true"
+                      [selected]="opt.value === phaseConductorSizingMode"
+                      (click)="onUpdatePhaseConductorSizingMode(opt!.value!)"
+                      >
+          {{opt.displayValue}}
+        </mat-chip>
+      </mat-chip-list>
+
+</div>
