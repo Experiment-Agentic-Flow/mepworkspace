@@ -27,6 +27,7 @@ import { UserInformationWrapper } from '../models/user-information-wrapper';
 import { UserViewModel } from '../models/user-view-model';
 import { ErrorService } from './error.service';
 import { CustomerViewModel } from '../models/customer-view-model';
+import { AccountViewModel } from '../models/responses/account-view-model';
 
 @Injectable({
   providedIn: 'root'
@@ -71,7 +72,7 @@ export class UserService {
 
   public getAllCustomers(){
     const url = `${this.baseUrl}/AllCustomers`;
-    return this.http.get<CustomerViewModel[]>(url)
+    return this.http.get<AccountViewModel[]>(url)
       .pipe(catchError(ErrorService.handleHttpErrorResponse));
   }
 

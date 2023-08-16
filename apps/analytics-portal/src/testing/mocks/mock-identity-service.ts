@@ -65,4 +65,8 @@ export class MockIdentityService {
   public getUserRelationsList() {
     return new GetUserRelationsResponseModel();
   }
+
+  public createLicenseRequest(accountNumber: string, sku: string): Observable<boolean> {
+    return of(true);
+  }
 }
