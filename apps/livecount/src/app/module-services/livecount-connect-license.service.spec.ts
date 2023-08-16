@@ -9,7 +9,7 @@ import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { LivecountConnectLicenseService } from './livecount-connect-license.service';
 
-fdescribe('LivecountConnectLicenseService', () => {
+describe('LivecountConnectLicenseService', () => {
   let licenseFacade: LicenseFacade;
   let projectsFacade: ProjectsFacade;
 
