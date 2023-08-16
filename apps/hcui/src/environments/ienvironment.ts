@@ -117,7 +117,6 @@ interface IEnvironmentFeatures {
   multiPageRuns: boolean;
   debugTools: boolean;
   craftTableAssemblyTakeoff: boolean;
-  measurementSummary: boolean;
   showBreadcrumbs: boolean;
   useLicenseV4: LicenseV4Using;
   organizeDrawings: boolean;

@@ -336,7 +336,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       })
     );
   });
-
+  
   describe('enableOrganizeDrawings$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -345,17 +345,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_OrganizeDrawings: value } });
         const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
         expect(subject.enableOrganizeDrawings$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('featureMeasurementSummary$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_MeasurementSummary: value } });
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.featureMeasurementSummary$).toBeObservable(hot('a', { a: value }));
       })
     );
   });
