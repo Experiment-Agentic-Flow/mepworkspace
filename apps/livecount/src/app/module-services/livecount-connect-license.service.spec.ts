@@ -31,9 +31,37 @@ describe('LivecountConnectLicenseService', () => {
   });
 
   describe('enableTrimbleConnectProjects$', () => {
-    it('should return true if feature flag for Projects is on and user has named license', (done) => {
+    it('should return true if feature flag for Projects is on, user has named license and has valid connect license', (done) => {
       licenseFacade.featureFlagData$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
       licenseFacade.license$ = of({ features: ['FEA-LC-CORE-NAME'] } as TrimbleLicense);
+      spyOn(projectsFacade, 'getConnectLicenses').and.returnValue(of([{ maxProjects: 99999 }] as ConnectLicense[]));
+
+      const subject = TestBed.inject(LivecountConnectLicenseService);
+
+      subject.enableTrimbleConnectProjects$.pipe(take(1)).subscribe((enableTrimbleConnectProjects) => {
+        expect(enableTrimbleConnectProjects).toEqual(true);
+        done();
+      });
+    });
+
+    it('should return false if feature flag for Projects is on, user has named license and does not have a valid connect license', (done) => {
+      licenseFacade.featureFlagData$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
+      licenseFacade.license$ = of({ features: ['FEA-LC-CORE-NAME'] } as TrimbleLicense);
+      spyOn(projectsFacade, 'getConnectLicenses').and.returnValue(of([{ maxProjects: 1 }] as ConnectLicense[]));
+      
+      const subject = TestBed.inject(LivecountConnectLicenseService);
+
+      subject.enableTrimbleConnectProjects$.pipe(take(1)).subscribe((enableTrimbleConnectProjects) => {
+        expect(enableTrimbleConnectProjects).toEqual(false);
+        done();
+      });
+    });
+
+    it('should return true if feature flag for Projects is on, user has named license, has valid connect license and maxProjects value is increased', (done) => {
+      licenseFacade.featureFlagData$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
+      licenseFacade.license$ = of({ features: ['FEA-LC-CORE-NAME'] } as TrimbleLicense);
+      spyOn(projectsFacade, 'getConnectLicenses').and.returnValue(of([{ maxProjects: 100000 }] as ConnectLicense[]));
+
       const subject = TestBed.inject(LivecountConnectLicenseService);
 
       subject.enableTrimbleConnectProjects$.pipe(take(1)).subscribe((enableTrimbleConnectProjects) => {

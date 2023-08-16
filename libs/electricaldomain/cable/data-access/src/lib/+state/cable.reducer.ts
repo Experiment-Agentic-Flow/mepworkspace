@@ -264,6 +264,30 @@ on(CableActions.setShouldOverrideCi, (state, {shouldOverrideCi}) => ({...state,
     }
   })),
 
+on(CableActions.setSizeId, (state, {sizeId}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        size: 
+        {...state.cableEntity?.currentState?.size!, id: sizeId
+        }
+      }
+    }
+  })),
+
+on(CableActions.setSizeIsAuto, (state, {sizeIsAuto}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        size: 
+        {...state.cableEntity?.currentState?.size!, isAuto: sizeIsAuto
+        }
+      }
+    }
+  })),
+
 );
 
 export function cableReducer(state: CableState | undefined, action: Action) {
