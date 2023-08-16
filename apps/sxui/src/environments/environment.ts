@@ -64,5 +64,5 @@ export const environment: IEnvironment = {
     showCurrencySymbol: true,
     showVendorCode: true,
   },
-  topazDiscoveryURI: 'https://cloud.stage.api.trimblecloud.com/topaz',
+  topazDiscoveryURI: 'https://cloud.dev.api.trimblecloud.com/topaz',
 };
