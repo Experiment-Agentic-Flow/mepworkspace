@@ -19,7 +19,7 @@ export class GaugesGridColumnDefinition {
       allowReordering: false,
       allowEditing: false,
       caption: this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.gauge`),
-      dataField: 'gaugeNumber',
+      dataField: 'label',
       name: 'gauge',
     })
   }
