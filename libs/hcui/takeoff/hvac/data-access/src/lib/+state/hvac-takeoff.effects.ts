@@ -9,7 +9,7 @@ import * as HvacTakeoffQuery from './hvac-takeoff.selectors';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import * as PriceAndLaborTotals from '@hcworkspace/hcui/takeoff/shared/util';
 import { HvacTakeoffDataAccessStateService } from '../application-services/state.service';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class HvacTakeoffEffects {
@@ -43,7 +43,7 @@ export class HvacTakeoffEffects {
       withLatestFrom(this.store.select(HvacTakeoffQuery.getHvacTakeoffState)),
       map(([_, state]) => {
         const line: Partial<EstimateLineItem> = {
-          catalog: state.catalog as any
+          catalog: Catalog.Custom
         };
         return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line });
       })

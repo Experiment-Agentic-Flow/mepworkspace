@@ -77,7 +77,7 @@ describe('HvacTakeoffEffects', () => {
         jasmine.objectContaining(
           TakeoffOrchestratorAction.generateLineItem({
             estimateLineItem: {
-              catalog: 'catalog'
+              catalog: 'Custom'
             },
           } as any)
         )
