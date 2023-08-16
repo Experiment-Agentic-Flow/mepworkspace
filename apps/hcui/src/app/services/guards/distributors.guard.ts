@@ -15,7 +15,6 @@ export class DistributorsGuard implements CanActivate, CanActivateChild {
   constructor(
     private licenseFacade: LicenseFacade,
     private applicationSettingsService: ApplicationSettingsService,
-    private customerFacade: CustomerFacade,
     private router: Router
   ) {}
 
@@ -43,29 +42,25 @@ export class DistributorsGuard implements CanActivate, CanActivateChild {
     return combineLatest([
       this.applicationSettingsService.getApplicationSettings(),
       this.licenseFacade.featureDistributorManagement$,
-      this.licenseFacade.featureDistributorManagementUK$,
-      this.customerFacade.sku$,
+      this.licenseFacade.featureDistributorManagementUK$
     ]).pipe(
       take(1),
       switchMap(
         ([
           companySettings,
           featureDistributorManagement,
-          featureDistributorManagementUK,
-          selectedCustomerSku,
+          featureDistributorManagementUK
         ]) => {
           const viewTypeIndustry = this.getViewTypeIndustry(companySettings);
           switch (viewTypeIndustry) {
             case ContentViewType.NAElectrical:
-              return featureDistributorManagement && !this.isTrialCustomer(selectedCustomerSku)
+              return featureDistributorManagement
                 ? of(true)
                 : this.buildTree(redirect);
             case ContentViewType.UK:
-              return featureDistributorManagementUK && !this.isTrialCustomer(selectedCustomerSku)
+              return featureDistributorManagementUK
                 ? of(true)
                 : this.buildTree(redirect);
-            case ContentViewType.NAMechanical:
-            case ContentViewType.Swiss:
             default:
               return this.buildTree(redirect);
           }
@@ -94,11 +89,5 @@ export class DistributorsGuard implements CanActivate, CanActivateChild {
       case 'CH':
         return ContentViewType.Swiss;
     }
-  }
-
-  private isTrialCustomer(selectedCustomerSku: string): boolean {
-    return environment.productSKUs.filter((productSKU) => productSKU.sku === selectedCustomerSku).length === 0
-      ? true
-      : false;
   }
 }

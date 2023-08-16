@@ -47,6 +47,7 @@ export class ModelGridComponent implements OnInit {
     this.gridOptions.selection.selectAllMode = 'allPages';
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.selection.showCheckBoxesMode = 'always';
+    this.gridOptions.stateStoring.type = 'localStorage';
     this.gridOptions.noDataInfoGraphic = {
       imageSrc: '',//to add the respective img
       title: this.translocoService.translate(`${featureScopeName}.noModelList.title`),
