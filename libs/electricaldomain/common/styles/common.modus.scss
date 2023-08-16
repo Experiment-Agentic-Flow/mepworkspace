@@ -114,7 +114,7 @@ input[type=number] {
 .mat-chip.mat-standard-chip.mat-chip-hover.mat-primary,
 .mat-chip.mat-standard-chip.mat-chip-selected.mat-primary{
     border-radius: 9999px;
-border: 1px solid var(--blue-blue-light, #217CBB);
+// border: 2px solid var(--blue-blue-light, #217CBB);
 background: var(--blue-blue-pale, #DCEDF9);
     
     // --mdc-chip-disabled-label-text-color: #212121;
@@ -126,8 +126,6 @@ background: var(--blue-blue-pale, #DCEDF9);
     border-style: solid;
     border-width: 2px;
     color:#212121;
-    max-width: 100%
-
     // & label{
     //     background-color: #212121;
     // }
@@ -141,7 +139,7 @@ background: var(--blue-blue-pale, #DCEDF9);
 
 .mat-chip.mat-standard-chip {
     border-radius: 9999px;
-border: 1px solid var(--neutral-gray-4, #90939F);
+border: 2px solid var(--neutral-gray-4, #90939F);
 background-color: #fff;
 color: var(--neutral-gray-10, #171C1E);
 text-align: center;
@@ -153,8 +151,19 @@ line-height: 16px; /* 133.333% */
 letter-spacing: 0.03px;
 }
 
+.mat-chip.mat-standard-chip.mat-chip-selected.mat-primary:hover,
 .mat-chip.mat-standard-chip:hover{
     border-radius: 9999px;
     border: 2px solid var(--blue-blue-light, #217CBB);
-    background-color: transparent;
+    background: var(--blue-blue-pale, #DCEDF9);
+}
+
+mat-chip, mat-chip:focus {
+    background-color: white;
+ }
+
+ .mat-chip.mat-standard-chip:focus{
+    border-radius: 9999px;
+    border: 2px solid var(--blue-blue-light, #217CBB);
+    background: var(--blue-blue-pale, #DCEDF9);
 }

@@ -23,34 +23,13 @@
   </div> -->
 
   <div class="supply-voltage-section">
-    <div class="modus-text-input" style="width: 106px">
+    <div class="modus-text-input" style="width: 106px" *ngIf="!hide3pVoltageForm()">
         <div class="label-container">
             <span style="display: flex; align-items: center; gap: 4px;">
                <label class="label-text-normal">Phase /</label> 
                <label class="label-text-normal" style="font-weight: 700;">Phase</label>
             </span>
         </div>
-        <div class="input-container medium"
-            [ngClass]="{'error' : show1pVoltageValidationError() === true }">
-            <input inputmode="numeric" maxlength="10" type="number"
-                [(ngModel)]="nominalSinglePhaseVoltage"
-                (change)="onUpdate1pVoltage()" />
-            <div class="unit-container2">
-                <span class="unit-text" matsuffix>V</span>
-            </div>
-        </div>
-        <label *ngIf="show1pVoltageValidationError()" class="sub-text error">Please
-            enter a valid
-            value!</label>
-    </div>
-
-    <div class="modus-text-input" style="width: 106px">
-      <div class="label-container">
-          <span style="display: flex; align-items: center; gap: 4px;">
-             <label class="label-text-normal">Phase /</label> 
-             <label class="label-text-normal" style="font-weight: 700;">Neutral</label>
-          </span>
-      </div>
       <div class="input-container medium"
           [ngClass]="{'error' : show3pVoltageValidationError() === true }">
           <input inputmode="numeric" maxlength="10" type="number"
@@ -64,4 +43,25 @@
           enter a valid
           value!</label>
   </div>
+  <div class="modus-text-input" style="width: 106px">
+
+    <div class="label-container">
+        <span style="display: flex; align-items: center; gap: 4px;">
+           <label class="label-text-normal">Phase /</label> 
+           <label class="label-text-normal" style="font-weight: 700;">Neutral</label>
+        </span>
+    </div>
+    <div class="input-container medium"
+        [ngClass]="{'error' : show1pVoltageValidationError() === true }">
+        <input inputmode="numeric" maxlength="10" type="number"
+            [(ngModel)]="nominalSinglePhaseVoltage"
+            (change)="onUpdate1pVoltage()" />
+        <div class="unit-container2">
+            <span class="unit-text" matsuffix>V</span>
+        </div>
+    </div>
+    <label *ngIf="show1pVoltageValidationError()" class="sub-text error">Please
+        enter a valid
+        value!</label>
+</div>
   </div>

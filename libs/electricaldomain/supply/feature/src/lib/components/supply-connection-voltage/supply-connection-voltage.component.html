@@ -1,30 +1,24 @@
 <div class="connvltg-content-area">
 
-    <div class="phase-section">
-        <label class="section-header-text">Phase</label>
-        <mat-chip-list class="chips-section" *ngIf="phaseOptions !== null">
-            <mat-chip *ngFor="let phaseOpt of phaseOptions.availableOptions"
-                          [editable]="false" disableRipple="true"
-                          [selected]="phaseOpt.value === phase"
-                          (click)="onClickPhase(phaseOpt?.value)"
-                          >
-              {{phaseOpt.displayValue}}
-            </mat-chip>
-          </mat-chip-list>
-    </div>
+  <div class="phase-section">
+    <label class="section-header-text">Phase</label>
+    <mat-chip-list class="chips-section" *ngIf="phaseOptions !== null">
+      <mat-chip *ngFor="let phaseOpt of phaseOptions.availableOptions" [editable]="false" disableRipple="true"
+        [selected]="phaseOpt.value === phase" (click)="onClickPhase(phaseOpt?.value)">
+        {{phaseOpt.displayValue}}
+      </mat-chip>
+    </mat-chip-list>
+  </div>
 
-    <div class="frequency-section">
-        <label class="section-header-text">Supply Frequency (Hz)</label>
-        <mat-chip-list class="chips-section" *ngIf="frequencyOptions !== null">
-            <mat-chip *ngFor="let freqOpt of frequencyOptions.availableOptions"
-                          [editable]="false"
-                          [selected]="freqOpt.value === frequency"
-                          (click)="onClickFreq(freqOpt?.value)"
-                          >
-              {{freqOpt.displayValue}}
-            </mat-chip>
-          </mat-chip-list>
-          <!-- <mat-chip-listbox class="chips-section" *ngIf="frequencyOptions !== null" multiple="false">
+  <div class="frequency-section">
+    <label class="section-header-text">Supply Frequency (Hz)</label>
+    <mat-chip-list class="chips-section" *ngIf="frequencyOptions !== null">
+      <mat-chip *ngFor="let freqOpt of frequencyOptions.availableOptions" [editable]="false"
+        [selected]="freqOpt.value === frequency" (click)="onClickFreq(freqOpt?.value)">
+        {{freqOpt.displayValue}}
+      </mat-chip>
+    </mat-chip-list>
+    <!-- <mat-chip-listbox class="chips-section" *ngIf="frequencyOptions !== null" multiple="false">
             <mat-chip color="primary" *ngFor="let freqOpt of frequencyOptions.availableOptions"
                         #lbl="matChip"
                           [selected]="freqOpt.value === frequency"
@@ -34,13 +28,18 @@
             </mat-chip>
           </mat-chip-listbox> -->
 
-          
 
-    </div>
-    <div class="frequency-section">
-        <label class="section-header-text">Supply Voltage</label>
-        <mep-supply-voltage-modus></mep-supply-voltage-modus>
-    </div>
+
+  </div>
+  <div class="frequency-section">
+    <label class="section-header-text">Supply Voltage</label>
+    <mep-supply-voltage-modus></mep-supply-voltage-modus>
+  </div>
+
+  <div class="frequency-section">
+    <label class="section-header-text">Phase conductor auto sizing</label>
+    <mep-supply-phase-conductor-sizing-sd></mep-supply-phase-conductor-sizing-sd>
+  </div>
 
 
 </div>
@@ -48,5 +47,3 @@
 <!-- <div id="loading" style="position: relative" class="container-fluid">
     <mat-spinner mode="indeterminate" style="margin:auto;" ></mat-spinner>
   </div> -->
-
-
