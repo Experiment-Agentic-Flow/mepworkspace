@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { LibraryTakeoffDetailFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
-import { CoreTakeoffFacade } from ' from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { Observable, Subject } from 'rxjs';
 import { filter, take, takeUntil } from 'rxjs/operators';

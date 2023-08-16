@@ -5,7 +5,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { BehaviorSubject, ReplaySubject } from 'rxjs';
 import * as TakeoffAction from './core-takeoff.actions';
 import * as TakeoffMeasureActions from './takeoff-measure/takeoff-measure.actions';
-import { CoreTakeoffFacade } from ' from './core-takeoff.facade';
+import { CoreTakeoffFacade } from './core-takeoff.facade';
 import * as TakeoffSelectors from './core-takeoff.selectors';
 
 describe('CoreTakeoffFacade', () => {

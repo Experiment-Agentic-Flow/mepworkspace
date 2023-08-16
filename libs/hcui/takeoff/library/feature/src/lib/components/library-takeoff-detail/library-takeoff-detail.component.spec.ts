@@ -2,7 +2,7 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { LibraryTakeoffDetailFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
-import { CoreTakeoffFacade } from ' from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/core/feature';
 import {
   ItemCatalogNumberComponent,
