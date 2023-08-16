@@ -47,15 +47,15 @@ export class CableSizeAndRatingComponent implements OnInit {
     return this.sizeOptions !== undefined && this.sizeOptions.id !== undefined && this.sizeOptions.id.availableOptions !== undefined;
   }
 
-  onUpdateSize(): void {
-    console.log("Entered the \"onUpdateSize\" function");
+  onUpdateSizeId(): void {
+    console.log("Entered the \"onUpdateSizeId\" function");
 
     console.log("Called the \"setSizeId\" action");
     this.store.dispatch(setSizeId({ sizeId: this.size!.id }));
   }
 
-  onUpdateIsAuto(): void {
-    console.log("Entered the \"onUpdateIsAuto\" function");
+  onUpdateSizeIsAuto(): void {
+    console.log("Entered the \"onUpdateSizeIsAuto\" function");
 
     console.log("Called the \"setSizeIsAuto\" action");
     this.store.dispatch(setSizeIsAuto({ sizeIsAuto: this.size!.isAuto}));
@@ -67,8 +67,7 @@ export class CableSizeAndRatingComponent implements OnInit {
 
   setSizeIdToTheFirstOptionInSizeOptions(): void {
     let firstSizeIdInSizeOptions = this.sizeOptions!.id.availableOptions[0].value;
-
-    // console.log("sizeId: " + firstSizeIdInSizeOptions!);
+    //console.log("sizeId: " + firstSizeIdInSizeOptions!);
 
     console.log("Called the \"setSizeId\" action");
     this.store.dispatch(setSizeId({ sizeId: firstSizeIdInSizeOptions! }));
