@@ -1,3 +1,4 @@
+import { JobContentsSource } from '@hcworkspace/sxui/procurement-projects/model';
 import * as fromProjects from './projects.actions';
 
 describe('Projects Actions', () => {
@@ -62,8 +63,8 @@ describe('Projects Actions', () => {
   });
 
   it('should return createBomDefinitions action', () => {
-    expect(fromProjects.createBomDefinition({createdByName: '', sourceId: '', applicationName: '', projectId: '', description: '', name: ''},
-     new File([], '')).type).toBe('[Procurement Projects] Create Bom Definition');
+    expect(fromProjects.createBomDefinition({createdByName: '', sourceId: '', applicationName: '', projectId: '', description: '', name: '', costCode: ''},
+     new File([], ''), JobContentsSource.Estimation).type).toBe('[Procurement Projects] Create Bom Definition');
   });
 
   it('should return createBomDefinitionsSuccess action', () => {
@@ -72,5 +73,29 @@ describe('Projects Actions', () => {
 
   it('should return createBomDefinitionsFailed action', () => {
     expect(fromProjects.createBomDefinitionFailed({errorMessage: ''}).type).toBe('[Procurement Projects] Create Bom Definition Failed');
+  });
+
+  it('should return loadBomLines action', () => {
+    expect(fromProjects.loadBomLines.type).toBe('[Procurement Projects] Load Bom Lines');
+  });
+
+  it('should return loadBomLinesSuccess action', () => {
+    expect(fromProjects.loadBomLinesSuccess.type).toBe('[Procurement Projects] Load Bom Lines Success');
+  });
+
+  it('should return loadBomLinesFailure action', () => {
+    expect(fromProjects.loadBomLinesFailure.type).toBe('[Procurement Projects] Load Bom Lines Failure');
+  });
+
+  it('should return updateBomLine action', () => {
+    expect(fromProjects.updateBomLine.type).toBe('[Procurement Projects] Update Bom Line');
+  });
+
+  it('should return updateBomLineSuccess action', () => {
+    expect(fromProjects.updateBomLineSuccess.type).toBe('[Procurement Projects] Update Bom Line Success');
+  });
+
+  it('should return updateBomLineFailure action', () => {
+    expect(fromProjects.updateBomLineFailure.type).toBe('[Procurement Projects] Update Bom Line Failure');
   });
 });

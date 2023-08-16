@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 import { FabricExtensionsActiveSelection } from './fabric.extensions.active-selection';
 import { FabricExtensionsAmorphousVertex } from './fabric.extensions.amorphous-vertex';
-import { FabricExtensionsAnnotationCanvas } from './fabric.extensions.annotation-canvas';
+import { FabricExtensionsMepCanvas } from './fabric.extensions.mep-canvas';
 import { FabricExtensionsAnnotationOutline } from './fabric.extensions.annotation-outline';
 import { FabricExtensionsCircleStyled } from './fabric.extensions.circle-styled';
 import { FabricExtensionsLinkedView } from './fabric.extensions.linked-view';
@@ -15,7 +15,7 @@ import { FabricExtensionsStickyNote } from './fabric.extensions.sticky-note';
 
 describe('FabricExtensionsService', () => {
   let fabricExtensionsActiveSelection: FabricExtensionsActiveSelection;
-  let fabricExtensionsAnnotationCanvas: FabricExtensionsAnnotationCanvas;
+  let fabricExtensionsMepCanvas: FabricExtensionsMepCanvas;
   let fabricExtensionsAnnotationOutline: FabricExtensionsAnnotationOutline;
   let fabricExtensionsCircleStyled: FabricExtensionsCircleStyled;
   let fabricExtensionsLinkedView: FabricExtensionsLinkedView;
@@ -26,8 +26,8 @@ describe('FabricExtensionsService', () => {
     fabricExtensionsActiveSelection = MockService(FabricExtensionsActiveSelection);
     spyOnAllFunctions(fabricExtensionsActiveSelection);
 
-    fabricExtensionsAnnotationCanvas = MockService(FabricExtensionsAnnotationCanvas);
-    spyOnAllFunctions(fabricExtensionsAnnotationCanvas);
+    fabricExtensionsMepCanvas = MockService(FabricExtensionsMepCanvas);
+    spyOnAllFunctions(fabricExtensionsMepCanvas);
 
     fabricExtensionsLinkedView = MockService(FabricExtensionsLinkedView);
     spyOnAllFunctions(fabricExtensionsLinkedView);
@@ -50,7 +50,7 @@ describe('FabricExtensionsService', () => {
     fabricExtensionsService = TestBed.configureTestingModule({
       providers: [
         { provide: FabricExtensionsActiveSelection, useValue: fabricExtensionsActiveSelection },
-        { provide: FabricExtensionsAnnotationCanvas, useValue: fabricExtensionsAnnotationCanvas },
+        { provide: FabricExtensionsMepCanvas, useValue: fabricExtensionsMepCanvas },
         { provide: FabricExtensionsAnnotationOutline, useValue: fabricExtensionsAnnotationOutline },
         { provide: FabricExtensionsCircleStyled, useValue: fabricExtensionsCircleStyled },
         { provide: FabricExtensionsLinkedView, useValue: fabricExtensionsLinkedView },
@@ -72,7 +72,7 @@ describe('FabricExtensionsService', () => {
 
     it('should initialize FabricExtensionsAnnotationCanvas', () => {
       fabricExtensionsService.initialize();
-      expect(fabricExtensionsAnnotationCanvas.initialize).toHaveBeenCalledWith();
+      expect(fabricExtensionsMepCanvas.initialize).toHaveBeenCalledWith();
     });
 
     it('should initialize FabricExtensionsCircleStyled', () => {

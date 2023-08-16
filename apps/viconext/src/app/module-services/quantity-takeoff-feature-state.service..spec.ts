@@ -4,6 +4,7 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import { MockService } from 'ng-mocks';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { EMPTY, of } from 'rxjs';
+import { AnnotationGroupSaveObject, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('QuantityTakeoffFeatureStateService', () => {
   let annotationsFacadeStub: AnnotationsFacade;
@@ -11,6 +12,8 @@ describe('QuantityTakeoffFeatureStateService', () => {
 
   beforeEach(() => {
     annotationsFacadeStub = MockService(AnnotationsFacade);
+    annotationsFacadeStub.isAnnotationGroupDeleted$ = EMPTY;
+    annotationsFacadeStub.isAnnotationGroupError$ = EMPTY;
     spyOnAllFunctions(annotationsFacadeStub);
 
     mepAuthenticateFacadeStub = MockService(MepAuthenticateFacade, {
@@ -67,5 +70,79 @@ describe('QuantityTakeoffFeatureStateService', () => {
     service.userId$.subscribe((userId) => (result = userId));
 
     expect(result).toEqual('userId');
+  });
+
+  it('should save annotation groups for quantity takeoff item', () => {
+    const annotationGroups = [
+      {
+        annotationGroup: {
+          id: 'id1',
+          drawingId: 'drawingId',
+          estimateId: 'estimateId',
+          estimateLineItemId: null,
+          measureType: null,
+          annotations: [<any>{ id: 'test' }],
+          user: {
+            id: 'def43',
+            name: 'potter',
+          },
+        },
+        crudOperation: CrudOperation.save,
+        actionType: null,
+      },
+      {
+        annotationGroup: {
+          id: 'id2',
+          drawingId: 'drawingId',
+          estimateId: 'estimateId',
+          estimateLineItemId: null,
+          measureType: null,
+          annotations: [<any>{ id: 'test' }],
+          user: {
+            id: 'def43',
+            name: 'potter',
+          },
+        },
+        crudOperation: CrudOperation.save,
+        actionType: null,
+      },
+    ];
+
+    const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
+
+    service.saveAnnotationGroups(annotationGroups);
+
+    expect(annotationsFacadeStub.saveAnnotationGroups).toHaveBeenCalledWith(annotationGroups);
+  });
+
+  it('should delete annotation groups by quantity takeoff item id', () => {
+    const quantityTakeoffId = 'q-1';
+    const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
+
+    service.deleteAnnotationGroupByQuantityTakeoffId(quantityTakeoffId);
+
+    expect(annotationsFacadeStub.deleteAnnotationGroupByEstimateLineItemId).toHaveBeenCalledWith(quantityTakeoffId);
+  });
+
+  it('should set isAnnotationGroupDeleted$ from AnnotationsFacade', () => {
+    const annotationsFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);
+    annotationsFacade.isAnnotationGroupDeleted$ = of(true);
+
+    const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
+    let result = false;
+    service.isAnnotationGroupDeleted$.subscribe((deleted) => (result = deleted));
+
+    expect(result).toBeTruthy();
+  });
+
+  it('should set isAnnotationGroupDeletionFailed$ from AnnotationsFacade', () => {
+    const annotationsFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);
+    annotationsFacade.isAnnotationGroupError$ = of(true);
+
+    const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
+    let result = false;
+    service.isAnnotationGroupDeletionFailed$.subscribe((error) => (result = error));
+
+    expect(result).toBeTruthy();
   });
 });

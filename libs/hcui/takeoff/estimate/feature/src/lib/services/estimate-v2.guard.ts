@@ -1,7 +1,6 @@
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Injectable } from '@angular/core';
 import { CanActivate, ActivatedRouteSnapshot, UrlTree, Router } from '@angular/router';
-import { combineLatest, Observable, of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 
@@ -9,11 +8,7 @@ import { StateService } from '../application-services/state.service';
   providedIn: 'root',
 })
 export class EstimateV2Guard implements CanActivate {
-  constructor(
-    private estimatesFacade: HcuiEstimatesFacade,
-    private stateService: StateService,
-    private router: Router
-  ) {}
+  constructor(private stateService: StateService, private router: Router) {}
 
   buildTree(url: string): Observable<UrlTree> {
     const tree: UrlTree = this.router.parseUrl(url);
@@ -23,8 +18,8 @@ export class EstimateV2Guard implements CanActivate {
   canActivate(
     next: ActivatedRouteSnapshot
   ): boolean | UrlTree | Observable<boolean | UrlTree> | Promise<boolean | UrlTree> {
-    return combineLatest([this.estimatesFacade.selectedEstimate$, this.stateService.allDrawings$]).pipe(
-      switchMap(([selectedEstimate, allDrawings]) => {
+    return this.stateService.allDrawings$.pipe(
+      switchMap((allDrawings) => {
         const hasDigitalDrawing = allDrawings?.some((d) => d.isDigitalDrawing);
 
         // Else: redirect to new graphical or new estimate takeoff

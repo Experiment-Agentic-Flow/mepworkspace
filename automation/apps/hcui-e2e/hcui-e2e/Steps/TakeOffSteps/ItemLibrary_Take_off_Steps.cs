@@ -35,7 +35,6 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private Content naElecFavTradeItem = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[5];
     private ItemLibrary naElecItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
     private ItemLibrary naElecItem_lengthBased = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
-    
 
     public ItemLibrary_Take_off_Steps(
       AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper,
@@ -43,6 +42,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       EstimateFeatureSteps estimateFeatureSteps, ItemHelper ItemHelper,
       ItemLibraryHelper itemLibraryHelper, ProjectHelper projectHelper
       )
+
     {
       _auditTrailPage = auditTrailPage;
       _contentSearchHelper = contentSearchHelper;
@@ -61,26 +61,38 @@ namespace hcui_e2e.Steps.TakeOffSteps
       CommonStepsTillTakeOffWithoutDrawings();
     }
 
-    [Given(@"the estimator takeoff a count based Item Library item")]
-    public void GivenTheEstimatorTakeoffACountBasedItemLibraryItem()
+    [Given(@"the estimator takeoff a count based Item Library item in Fullscreen Takeoff")]
+    public void GivenTheEstimatorTakeoffACountBasedItemLibraryItemInFullscreenTakeoff()
     {
       _commonHelper.CommonStepsToTakeoffACountBasedItemLibraryItemInFullscreen();
     }
 
-    [Given(@"the estimator takeoff a count based Trade Service item from Favorites")]
-    public void GivenTheEstimatorTakeoffACountBasedTradeServiceFromFavorites()
+    [Given(@"the estimator takeoff a count based Trade Service item from Favorites in Fullscreen Takeoff")]
+    public void GivenTheEstimatorTakeoffACountBasedTradeServiceFromFavoritesInFullscreenTakeoff()
     {
       _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInFullscreen();
     }
 
-    [Given(@"the estimator takeoff a length based Item Library item")]
-    public void GivenTheEstimatorTakeoffALengthBasedItemLibraryItem()
+    [Given(@"the estimator takeoff a length based Item Library item in Fullscreen Takeoff")]
+    public void GivenTheEstimatorTakeoffALengthBasedItemLibraryItemInFullscreenTakeoff()
     {
       _commonHelper.CommonStepsToTakeoffALengthBasedItemLibraryItemInFullscreen();
     }
 
-    [Given(@"the estimator takeoff a length based Trade Service item from Favorites")]
-    public void GivenTheEstimatorTakeoffALengthBasedTradeServiceFromFavorites()
+    [Given(@"the estimator takeoff a Count based Item Library item in Graphical Takeoff")]
+    public void GivenTheEstimatorTakeoffACountBasedItemLibraryItemInGraphicalTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffACountBasedItemLibraryItemInGraphical();
+    }
+
+    [Given(@"the estimator takeoff a Length based Item Library item in Graphical Takeoff")]
+    public void GivenTheEstimatorTakeoffALengthBasedItemLibraryItemInGraphicalTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffALengthBasedItemLibraryItemInGraphical();
+    }
+
+    [Given(@"the estimator takeoff a length based Trade Service item from Favorites in Fullscreen Takeoff")]
+    public void GivenTheEstimatorTakeoffALengthBasedTradeServiceFromFavoritesInFullscreenTakeoff()
     {
       _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemFromFavoritesInFullscreen();
     }
@@ -181,6 +193,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _itemHelper.TakeoffItem(naElecItem_lengthBased, quantity);
       _contentSearchHelper.CommonStepsAfterTakeoffAssembly();
     }
+
     #region private method #1
 
     private void Assertions(ItemLibrary item)
@@ -199,6 +212,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       Assert.Equal(item.NetPrice, _auditTrailPage.ReturnTextForNetPrice(index));
       Assert.Equal(item.TotalPrice, _auditTrailPage.ReturnTextForTotalPrice(index));
       Assert.Equal(item.TotalLaborHrs, _auditTrailPage.ReturnTextForTotalLaborHrs(index));
+      Assert.Equal(item.WorkBreakdown, _auditTrailPage.ReturnTextForWorkBreakdown(index));
 
       if (item.CountQuantity.Equals(""))
       {
@@ -230,6 +244,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       Assert.Equal(content.NetPrice, _auditTrailPage.ReturnTextForNetPrice(index));
       Assert.Equal(content.TotalPrice, _auditTrailPage.ReturnTextForTotalPrice(index));
       Assert.Equal(content.TotalLaborHrs, _auditTrailPage.ReturnTextForTotalLaborHrs(index));
+      Assert.Equal(content.WorkBreakdown, _auditTrailPage.ReturnTextForWorkBreakdown(index));
     }
 
     #endregion private method #2

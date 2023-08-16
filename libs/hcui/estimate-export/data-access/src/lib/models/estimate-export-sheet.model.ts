@@ -8,6 +8,11 @@ export interface FinalPricingSheetTemplate {
   estimateNumber: RowTemplate;
   submitByDate: RowTemplate;
   exportDate: RowTemplate;
+  companyName: RowTemplate;
+  companyContact: RowTemplate;
+  clientCompany: RowTemplate;
+  clientCompanyContact: RowTemplate;
+  workDescription: RowTemplate;
   contentLanguage: RowTemplate;
   laborUnits: RowTemplate;
   measurementUnits: RowTemplate;

@@ -1,7 +1,7 @@
 @import 'trimbleThemes/theme.scss';
 
 :host ::ng-deep #priceRequestDetailListGrid {
-  .action-icons-wrapper {  
+  .action-icons-wrapper {
     .icon-wrapper {
       width: 30%;
       display: inline-block;
@@ -192,7 +192,7 @@
   }
 
   .dx-header-row td {
-    background-color: $col_gray_12;
+    background-color: $col_neutral_gray_light;
   }
 
   .dx-datagrid tr.dx-row.dx-data-row {

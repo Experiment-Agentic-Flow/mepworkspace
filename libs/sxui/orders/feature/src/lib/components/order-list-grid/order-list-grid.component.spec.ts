@@ -11,7 +11,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { By } from '@angular/platform-browser';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 describe('OrderListGridComponent', () => {
   let component: OrderListGridComponent;
@@ -133,6 +133,22 @@ describe('OrderListGridComponent', () => {
 
       expect(mepGrid.gridOptions.columns.find(column => column.dataField === 'projectName')).toEqual(undefined);
       expect(mepGrid.gridOptions.columns.length).toEqual(10);
+    });
+
+    it('should allow sorting on multiple columns', () => {
+      const fixture = TestBed.createComponent(OrderListGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid.gridOptions.sorting.mode).toEqual('multiple');
+    });
+
+    it('should show the icon for filtering', () => {
+      const fixture = TestBed.createComponent(OrderListGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid.gridOptions.headerFilter.visible).toBeTrue();
     });
   });
 

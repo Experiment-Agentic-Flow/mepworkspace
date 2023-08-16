@@ -14,6 +14,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { RegionSelectionComponent } from './region-selection/region-selection.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 const routes: Routes = [
   {
@@ -38,6 +39,7 @@ const routes: Routes = [
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
     RouterModule.forChild(routes),
+    SharedUserInterfaceMepSpinnerModule,
   ],
   providers: [
     {

@@ -76,7 +76,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   gridOptions: MEPGridOptions;
   selectedRows$ = new BehaviorSubject<OrderLineResponse[]>([]);
   isSendToERPEnabled$: Observable<boolean>;
-  orderTotalCost$ = this.calculateOrderTotal(this.ordersColumnsDefinitions.totalCost.name);
+  orderTotalCost$ = this.calculateOrderTotal(this.ordersColumnsDefinitions.totalPrice.name);
   orderTotalQuantity$ = this.calculateOrderTotal(this.ordersColumnsDefinitions.quantity.name);
   isGridInitialized$ = new BehaviorSubject(false);
   isAcceptAllChangesEnabled$: Observable<boolean>;
@@ -257,8 +257,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   private showSupplierQuantityCellNotification = (cell) => {
     let notification: MEPCellNotificationOptions = defaultMEPCellNotificationOptions;
 
-    const isSupplierQuantityExisting = cell.data.responsePricing['quantity'] > 0;
-    const isSupplierQuantitySmaller = cell.data.responsePricing['quantity'] < cell.data.requestPricing['quantity'];
+    const isSupplierQuantityExisting = cell.data.responsePricing.quantity > 0;
+    const isSupplierQuantitySmaller = cell.data.responsePricing.quantity < cell.data.requestPricing.quantity;
 
     switch (true) {
       case !isSupplierQuantityExisting:
@@ -288,9 +288,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     notification.tooltip = this.translocoService.translate(
       `${this.translationBaseSelector}.supplierPriceDifferentTooltip`
     );
-    let supplierPrice = this.getSupplierPrice(cell.data.responsePricing.unitPrice, cell.data.responsePricing.quantity, cell.data.responsePricing.uomQuantity);
 
-    notification.visible = supplierPrice !== cell.data['totalCost'] && cell.data.responsePricing['quantity'] > 0;
+    notification.visible = cell.data.responsePricing.totalPrice !== cell.data.requestPricing.totalPrice && cell.data.responsePricing.quantity > 0;
     return notification;
   };
 
@@ -533,7 +532,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   private validateOrderItems(): boolean {
     let wrongPriceMessage: string;
 
-    const orderLinesCountWithWrongPrice = this.orderLines.filter((orderLine) => orderLine.totalCost === 0).length;
+    const orderLinesCountWithWrongPrice = this.orderLines.filter((orderLine) => orderLine.requestPricing.totalPrice === 0).length;
     const orderLinesValidCostCode = this.orderLines.every((orderLine) => orderLine.costCode);
 
     if (orderLinesCountWithWrongPrice !== 0) {
@@ -594,10 +593,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   private isOrderLineWithChangesNeeded(orderLine: OrderLineResponse): boolean {
-    let supplierPrice = this.getSupplierPrice(orderLine.responsePricing.unitPrice, orderLine.responsePricing.quantity, orderLine.responsePricing.uomQuantity);
-
     return (
-      (supplierPrice !== orderLine.totalCost || orderLine.responsePricing.quantity !== orderLine.requestPricing.quantity) &&
+      (orderLine.responsePricing.totalPrice !== orderLine.requestPricing.totalPrice || orderLine.responsePricing.quantity !== orderLine.requestPricing.quantity) &&
       orderLine.responsePricing.quantity > 0
     );
   }
@@ -685,7 +682,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     const isRenamed =
       order.isDigital &&
       (order.status.value === OrderStatusEnum.ChangesPending || order.status.value === OrderStatusEnum.Resubmitted);
-    const columnsToRename = ['totalCost', 'quantity'];
+    const columnsToRename = ['totalPrice', 'quantity'];
     const currentColumnsCaption = ['price', 'quantity'];
     const newColumnsCaption = ['submittedPrice', 'submittedQuantity'];
 
@@ -697,10 +694,6 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         this.translocoService.translate(`${this.translationBaseSelector}.${caption}`)
       );
     });
-  }
-
-  getSupplierPrice(unitPrice: number, quantity: number, uomQuantity: number): number {
-    return uomQuantity > 0 ? (unitPrice * quantity) / uomQuantity : 0;
   }
 
   ngOnDestroy() {

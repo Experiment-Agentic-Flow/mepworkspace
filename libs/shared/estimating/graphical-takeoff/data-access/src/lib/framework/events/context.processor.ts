@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
-import { AnnotationCanvas } from 'fabric/fabric-impl';
+import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MepCanvas } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
@@ -9,7 +10,6 @@ import ActiveTool from '../+state/active-tool';
 import { ActiveCanvasService } from '../+state/active.canvas.service';
 import { MODES } from '../config/constants';
 import Selector from '../core/selector';
-
 const { GROUP_TYPE } = AnnotationsConstants;
 
 export type ContextInfo = ReturnType<ContextProcessor['buildContextInfo']>;
@@ -58,6 +58,7 @@ export class ContextProcessor {
       estimatingGroupType: this.activeCanvasService.nextTakeoff?.command.tool.name,
       isLinkToEstimatingStep: Boolean(this.activeCanvasService.nextTakeoff?.isLinkToEstimatingStep),
       canvasClickPoint: null,
+      canDrawNextTakeoff:  Boolean(this.activeCanvasService.nextTakeoff?.canDraw)
     };
   }
 
@@ -118,11 +119,11 @@ export class ContextProcessor {
       return false;
     }
 
-    return contextInfo.runType === GROUP_TYPE.pointGroupDrawingCompare;
+    return contextInfo.runType === MiscFabricGroupType.manualDrawingAlign;
   }
 
   nextDisabledInDrawingCompare(contextInfo: ContextInfo) {
-    if (contextInfo.runType === GROUP_TYPE.pointGroupDrawingCompare) {
+    if (contextInfo.runType === MiscFabricGroupType.manualDrawingAlign) {
       return contextInfo.runLength < 2;
     }
     return true;
@@ -142,7 +143,7 @@ export class ContextProcessor {
       case GROUP_TYPE.highlighterLine:
       case GROUP_TYPE.highlighter:
       case GROUP_TYPE.searchResults:
-      case GROUP_TYPE.pointGroupDrawingCompare:
+      case MiscFabricGroupType.manualDrawingAlign:
         return true;
       default:
         return false;
@@ -157,7 +158,7 @@ export class ContextProcessor {
     switch (contextInfo.runType) {
       case GROUP_TYPE.connectedLine:
       case GROUP_TYPE.pointGroup:
-      case GROUP_TYPE.pointGroupDrawingCompare:
+      case MiscFabricGroupType.manualDrawingAlign:
         return true;
       default:
         return false;
@@ -165,7 +166,7 @@ export class ContextProcessor {
   }
 
   undoDisabled(contextInfo: ContextInfo) {
-    if (contextInfo.runType === GROUP_TYPE.pointGroupDrawingCompare) {
+    if (contextInfo.runType === MiscFabricGroupType.manualDrawingAlign) {
       return contextInfo.runLength < 1;
     }
 
@@ -180,7 +181,7 @@ export class ContextProcessor {
     }
 
     switch (selectedObject.groupType) {
-      case GROUP_TYPE.legend:
+      case MiscFabricGroupType.legend:
       case GROUP_TYPE.linkedView:
         return false;
       default:
@@ -258,7 +259,7 @@ export class ContextProcessor {
   }
 
   canLinkToEstimating(contextInfo: ContextInfo) {
-    if (!contextInfo.isLinkToEstimatingStep) {
+    if (!contextInfo.isLinkToEstimatingStep || !contextInfo.canDrawNextTakeoff) {
       return false;
     }
 
@@ -270,7 +271,10 @@ export class ContextProcessor {
   }
 
   canCancelLinkToEstimating(contextInfo: ContextInfo) {
-    return contextInfo.isLinkToEstimatingStep;
+    if (contextInfo.canDrawNextTakeoff) {
+      return contextInfo.isLinkToEstimatingStep;
+    }
+    return false;
   }
 
   canToggleIncludeInCount(contextInfo: ContextInfo) {
@@ -283,7 +287,7 @@ export class ContextProcessor {
     );
   }
 
-  private findSelectionObj(pointer: { x: number; y: number }, canvas: AnnotationCanvas) {
+  private findSelectionObj(pointer: { x: number; y: number }, canvas: MepCanvas) {
     const objectsFound = [];
     let object: any;
 

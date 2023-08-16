@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { DrawingCompareMode, ManualAlignStep } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
+import { ManualAlignStep } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 @Component({
   selector: 'mep-compare-drawings-toolbar',

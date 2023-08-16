@@ -3,10 +3,24 @@
         <div class="cost-icon"><i class="ticons ticons-{{iconName}}"></i></div>
         <span [id]="costLabelId" class="cost-row-label">{{label}}</span>
     </div>
-    <div
-        [ngStyle]="{ 'border-bottom': isEstimateItem ? '1px solid #e9e3e3' : '', 'padding-bottom': isEstimateItem ? '13px' : '' }">
+
+    <ng-container *ngIf="!isEstimateItem">
+      <div>
         <span *ngFor="let dataEntryLogic of dataEntryLogics" style="display: inline-block; vertical-align: top;">
             <data-entry [id]="dataEntryLogic.id" [logic]="dataEntryLogic"></data-entry>
         </span>
-    </div>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="isEstimateItem">  
+      <ng-container *ngFor="let dataEntryLogicBlock of dataEntryLogicBlocks; let ix = index">
+        <div
+            [ngStyle]="{ 'border-bottom': ix === dataEntryLogicBlocks.length-1? '1px solid #e9e3e3' : '', 'padding-bottom': ix === dataEntryLogicBlocks.length-1 ? '13px' : '8px' }">
+            <span *ngFor="let dataEntryLogic of dataEntryLogicBlock" style="display: inline-block; vertical-align: top;">
+                <data-entry [id]="dataEntryLogic.id" [logic]="dataEntryLogic"></data-entry>
+            </span>
+        </div>
+      </ng-container>
+    </ng-container>
+    
 </div>

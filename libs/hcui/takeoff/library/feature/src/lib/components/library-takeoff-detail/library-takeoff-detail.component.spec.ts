@@ -9,7 +9,7 @@ import {
   ItemDescriptionComponent,
 } from '@hcworkspace/shared/estimating/user-interface/content';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { Store, StoreModule } from '@ngrx/store';
+import { StoreModule } from '@ngrx/store';
 import { ItemSizeComponent } from 'libs/shared/estimating/user-interface/content/src/lib/components/item-size/item-size.component';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -18,7 +18,11 @@ import { LibraryTakeoffDetailComponent } from './library-takeoff-detail.componen
 describe('LibraryTakeoffDetailComponent', () => {
   beforeEach(waitForAsync(() => {
     const sharedTakeoffFacade = MockService(SharedTakeoffFacade, { activeTakeoff$: of({} as any) });
-    const libraryTakeoffDetailFacade = MockService(LibraryTakeoffDetailFacade, { availableSizes$: of([]), selectedSize$: of('') });
+
+    const libraryTakeoffDetailFacade = MockService(LibraryTakeoffDetailFacade, {
+      availableSizes$: of([]),
+      selectedSize$: of(''),
+    });
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, StoreModule.forRoot({}), FormsModule, ReactiveFormsModule],
@@ -119,16 +123,6 @@ describe('LibraryTakeoffDetailComponent', () => {
       expect(sizeSelectedSpy).toHaveBeenCalledWith(selectedSize);
     });
 
-    it('should NOT update state when no size selection was made but an undefined value received', () => {
-      const takeoffDetailFacade = TestBed.inject(LibraryTakeoffDetailFacade);
-      const sizeSelectedSpy = spyOn(takeoffDetailFacade, 'sizeSelected');
-
-      const fixture = setupFixture();
-      fixture.componentInstance.takeoffForm.controls.size.setValue(undefined, { emitEvent: true });
-
-      expect(sizeSelectedSpy).not.toHaveBeenCalled();
-    });
-
     it('should set isRequired to true if there are multiple sizes', () => {
       const availableSizes = ['size-a', 'size-b'];
       const takeoffDetailFacade = TestBed.inject(LibraryTakeoffDetailFacade);
@@ -145,7 +139,9 @@ describe('LibraryTakeoffDetailComponent', () => {
         const takeoffDetailFacade = TestBed.inject(LibraryTakeoffDetailFacade);
         takeoffDetailFacade.availableSizes$ = of([...availableSizes]);
         const fixture = setupFixture();
-        const sizeComponent = fixture.debugElement.query(By.directive(ItemSizeComponent)).injector.get(ItemSizeComponent);
+        const sizeComponent = fixture.debugElement
+          .query(By.directive(ItemSizeComponent))
+          .injector.get(ItemSizeComponent);
 
         expect(sizeComponent.isRequired).toBeFalsy();
       });

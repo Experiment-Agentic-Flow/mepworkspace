@@ -110,12 +110,12 @@ describe('Orders Reducer', () => {
       manufacturerName: 'manufacturer-name-1',
       orderId: 'order-id-1',
       size: 'size-1',
-      totalCost: 100,
       requestPricing: {
         currency: 'USD',
         unitPrice: 10,
         uomQuantity: 1,
-        quantity: 10
+        quantity: 10,
+        totalPrice: 100
       }
     }
   ] as OrderLineResponse[];
@@ -358,7 +358,7 @@ describe('Orders Reducer', () => {
       const originalState = { ...initialState, orderLines: mockOrderLineResponse };
       const result = reducer(originalState, action);
 
-      expect(result.orderLines.items[0].totalCost).toEqual(123);
+      expect(result.orderLines.items[0].requestPricing.totalPrice).toEqual(123);
     });
 
     it('should revert the line quantity to its old value when recalculation has failed', () => {
@@ -442,51 +442,51 @@ describe('Orders Reducer', () => {
       {
         id: 'id-1',
         requestPricing: {
-          quantity: 10
-        },
-        totalCost: 100,
+          quantity: 10,
+          totalPrice: 100
+        }
       },
       {
         id: 'id-2',
         requestPricing: {
-          quantity: 10
-        },
-        totalCost: 100,
+          quantity: 10,
+          totalPrice: 100
+        }
       },
       {
         id: 'id-3',
         requestPricing: {
-          quantity: 10
-        },
-        totalCost: 100,
+          quantity: 10,
+          totalPrice: 100
+        }
       },
       {
         id: 'id-4',
         requestPricing: {
-          quantity: 10
-        },
-        totalCost: 100,
+          quantity: 10,
+          totalPrice: 100
+        }
       },
       {
         id: 'id-5',
         requestPricing: {
-          quantity: 10
-        },
-        totalCost: 100,
+          quantity: 10,
+          totalPrice: 100
+        }
       },
       {
         id: 'id-6',
         requestPricing: {
-          quantity: 10
-        },
-        totalCost: 100,
+          quantity: 10,
+          totalPrice: 100
+        }
       },
       {
         id: 'id-7',
         requestPricing: {
-          quantity: 10
-        },
-        totalCost: 100,
+          quantity: 10,
+          totalPrice: 100
+        }
       },
     ] as OrderLineResponse[];
 
@@ -575,23 +575,23 @@ describe('Orders Reducer', () => {
         {
           id: 'id-1',
           requestPricing: {
-            quantity: 10
-          },
-          totalCost: 100,
+            quantity: 10,
+            totalPrice: 100
+          }
         },
         {
           id: 'id-2',
           requestPricing: {
-            quantity: 10
-          },
-          totalCost: 100,
+            quantity: 10,
+            totalPrice: 100
+          }
         },
         {
           id: 'id-3',
           requestPricing: {
-            quantity: 10
+            quantity: 10,
+            totalPrice: 100
           },
-          totalCost: 100,
         },
       ] as OrderLineResponse[];
 
@@ -615,9 +615,9 @@ describe('Orders Reducer', () => {
         {
           id: 'id-1',
           requestPricing: {
-            quantity: 10
+            quantity: 10,
+            totalPrice: 100
           },
-          totalCost: 100,
         }
       ] as OrderLineResponse[];
 

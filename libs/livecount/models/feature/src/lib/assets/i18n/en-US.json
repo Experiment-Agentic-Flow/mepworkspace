@@ -13,5 +13,8 @@
           "inProgress": "In Progress",
           "complete": "Complete"
         }
+      },
+      "validations":{
+        "modelNameRequiredMessage":"Model name is required"
       }
 }

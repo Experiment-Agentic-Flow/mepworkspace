@@ -14,6 +14,7 @@ namespace hcui_e2e.Pages.ContentSearch
 
     private By _byAllAssemblySourcesDisplayed = By.CssSelector(".ng-option-label");
     private By _byAllContentSourcesDisplayed = By.CssSelector(".ng-option-label");
+    private By _byAssemblyDescription = By.CssSelector("[data-test-field=\"itemDescription\"]");
     private By _byAssemblyLink = By.Id("assembliesTakeoff");
     private By _byAssemblySearchInput = By.Id("contentSearchInput");
     private By _byAssemblySources = By.Id("content-sources");
@@ -28,6 +29,7 @@ namespace hcui_e2e.Pages.ContentSearch
     private By _byFirstDataTestRow = By.CssSelector("[data-test-row=\"0\"]");
     private By _byFirstDataTestRowGraphicalAssembly = By.CssSelector("[data-test-field=\"name\"]");
     private By _byFirstDataTestRowGraphicalLibrary = By.CssSelector("[data-test-field=\"itemDescription\"]");
+    private By _byFirstDataTestRowGraphicalMyContent = By.CssSelector("[data-test-field=\"description\"]");
     private By _byFirstItemListName = By.ClassName("dx-treelist-text-content");
     private By _byLengthTxtBox = By.CssSelector("#lengthInput > div > div.dx-texteditor-input-container > input");
     private By _byLibraryLink = By.Id("estimateTakeoffSearch");
@@ -40,6 +42,14 @@ namespace hcui_e2e.Pages.ContentSearch
     #endregion By locators
 
     #region methods
+
+    public bool IsCountQuantityTextBoxDisabled() => ActionsHelper.IsElementEnabled(_byCountTxtBox, Times.FIVE_SECONDS);
+
+    public bool IsCountQuantityTextBoxEnabled() => ActionsHelper.IsElementEnabled(_byCountTxtBox, Times.FIVE_SECONDS);
+
+    public bool IsLengthQuantityTextBoxDisabled() => ActionsHelper.IsElementEnabled(_byLengthTxtBox, Times.FIVE_SECONDS);
+
+    public bool IsLengthQuantityTextBoxEnabled() => ActionsHelper.IsElementEnabled(_byLengthTxtBox, Times.FIVE_SECONDS);
 
     public void ClickAssembliesLink() => ActionsHelper.Click(_byAssemblyLink);
 
@@ -65,6 +75,8 @@ namespace hcui_e2e.Pages.ContentSearch
 
     public void ClickFirstDataRowForGraphicalLibrary() => ActionsHelper.Click(_byFirstDataTestRowGraphicalLibrary);
 
+    public void ClickFirstDataRowForGraphicalMyContent() => ActionsHelper.Click(_byFirstDataTestRowGraphicalMyContent);
+
     public void ClickFirstItemListName() => ActionsHelper.Click(_byFirstItemListName);
 
     public void ClickLibraryLink() => ActionsHelper.Click(_byLibraryLink);
@@ -74,9 +86,7 @@ namespace hcui_e2e.Pages.ContentSearch
     public void ClickTakeoffButton()
     {
       ActionsHelper.Click(_byTakeoffButton);
-
       WaitHelper.WaitUntilElementIsVisible(_byCancelButton);
-
       WaitHelper.WaitUntilElementIsVisible(_bySubmitButton);
     }
 
