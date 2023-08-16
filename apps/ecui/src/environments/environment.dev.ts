@@ -103,7 +103,6 @@ export const environment = {
     multiPageRuns: true,
     debugTools: false,
     craftTableAssemblyTakeoff: false,
-    measurementSummary: false,
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,

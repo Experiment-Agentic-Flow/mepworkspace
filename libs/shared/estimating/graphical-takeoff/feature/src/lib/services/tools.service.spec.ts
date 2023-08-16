@@ -25,7 +25,6 @@ describe('ToolsService', () => {
       enableLegend$: of(false),
       enableDebugTool$: EMPTY,
       selectedDrawing$: EMPTY,
-      featureMeasurementSummary$: EMPTY,
     });
 
     translocoService = {
@@ -129,7 +128,7 @@ describe('ToolsService', () => {
       const tools = TestBed.inject(ToolsService).getTakeoffTools();
 
       expect(tools).toEqual([
-        toolsProvider.areaTakeoffAnnotation,        
+        toolsProvider.areaTakeoffAnnotation,
         toolsProvider.lengthTakeoffAnnotation,
         toolsProvider.manualCountTakeoffAnnotation,
         toolsProvider.autoCount,
@@ -149,7 +148,7 @@ describe('ToolsService', () => {
       expect(tools).toEqual([
         toolsProvider.areaTakeoffAnnotation,
         toolsProvider.lengthTakeoffAnnotation,
-        toolsProvider.manualCountTakeoffAnnotation,        
+        toolsProvider.manualCountTakeoffAnnotation,
       ]);
     });
 
@@ -402,19 +401,7 @@ describe('ToolsService', () => {
       const tools = TestBed.inject(ToolsService).getDrawingTools();
       expect(tools).toContain(toolsProvider.renameCurrentDrawing);
     });
-
-    it('should include measurement summary tool if featureMeasurementSummary is true', () => {
-      stateService.featureMeasurementSummary$ = of(true);
-      const tools = TestBed.inject(ToolsService).getDrawingTools();
-      expect(tools).toContain(toolsProvider.measurementSummary);
-    });
-
-    it('should not include measurement summary tool if featureMeasurementSummary is false', () => {
-      stateService.featureMeasurementSummary$ = of(false);
-      const tools = TestBed.inject(ToolsService).getDrawingTools();
-      expect(tools).not.toContain(toolsProvider.measurementSummary);
-    });
-
+    
     it('should include drawing compare tool', () => {
       const tools = TestBed.inject(ToolsService).getDrawingTools();
       expect(tools).toContain(toolsProvider.downloadActiveDrawing);

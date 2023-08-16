@@ -362,17 +362,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     );
   });
 
-  describe('featureMeasurementSummary$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_MeasurementSummary: value } });
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.featureMeasurementSummary$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
+  
   describe('keyboardShortcuts$', () => {
     it('should emit keyboard shortcuts from user settings', (done) => {
       sharedGraphicalTakeoffSettingsStateService.userSettings$ = of({

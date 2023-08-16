@@ -68,7 +68,6 @@ export const environment: IEnvironment = {
     debugTools: false,
     subJobs: true,
     craftTableAssemblyTakeoff: false,
-    measurementSummary: false,
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,

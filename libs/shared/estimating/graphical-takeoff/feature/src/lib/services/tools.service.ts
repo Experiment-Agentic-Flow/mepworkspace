@@ -17,7 +17,6 @@ export class ToolsService implements OnDestroy {
   private enableLegend = false;
   private enableDebugTool = false;
   private enableAddersAndElevations = false;
-  private isMeasurementSummary = false;
   alive = true;
 
   constructor(private toolsProvider: ToolsProvider, stateService: StateService) {
@@ -44,9 +43,6 @@ export class ToolsService implements OnDestroy {
     });
     stateService.enableAddersElevation$.pipe(takeWhile(() => this.alive)).subscribe((enableAddersElevation) => {
       this.enableAddersAndElevations = enableAddersElevation;
-    });
-    stateService.featureMeasurementSummary$.pipe(takeWhile(() => this.alive)).subscribe((featureMeasurementSummary) => {
-      this.isMeasurementSummary = featureMeasurementSummary;
     });
   }
 
@@ -111,7 +107,7 @@ export class ToolsService implements OnDestroy {
     }
     if (this.enableManualCountTool) {
       tools.push(this.toolsProvider.manualCountTakeoffAnnotation);
-    }    
+    }
     if (this.enableAutoCountTool) {
       !detached && tools.push(this.toolsProvider.autoCount);
     }
@@ -198,10 +194,7 @@ export class ToolsService implements OnDestroy {
     const tools: CanvasCommand[] = [];
     tools.push(this.toolsProvider.drawingCompare);
     tools.push(this.toolsProvider.renameCurrentDrawing);
-
-    if (this.isMeasurementSummary) {
-      tools.push(this.toolsProvider.measurementSummary);
-    }
+    tools.push(this.toolsProvider.measurementSummary);
     tools.push(this.toolsProvider.downloadActiveDrawing);
 
     return tools;

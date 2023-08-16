@@ -81,7 +81,6 @@ interface IEnvironmentFeatures {
   debugTools: boolean;
   subJobs: boolean;
   craftTableAssemblyTakeoff: boolean;
-  measurementSummary: boolean;
   showBreadcrumbs: boolean;
   useLicenseV4: LicenseV4Using;
   organizeDrawings: boolean;
