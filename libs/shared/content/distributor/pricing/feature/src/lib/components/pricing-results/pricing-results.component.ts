@@ -49,7 +49,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   isDistributorStockVisible: boolean;
   dataSource: DataSource<any, any>;
   noDistributorPriceFound = true;
-  count = 0;
+  dataSourceChangedCount = 0;
 
   private isPriceSelectionInProgress = false;
   private requestOptions: PricingResultsRequestOptions = {
@@ -114,20 +114,17 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
                 this.noDistributorPriceFound = false;
              }
           });
+        });
 
-            this.count++;
-          });
+        this.dataSourceChangedCount++;
 
         this.mepGrid.dxGrid.instance.endUpdate();
         this.isGridRefreshing = false;
 
-        console.log(this.count);
-        console.log( this.noDistributorPriceFound);
-
-        if(this.noDistributorPriceFound && this.count === 4) {
+        if(this.noDistributorPriceFound && this.dataSourceChangedCount === 2) {
           const dialogOptions = createDialogOptions({
-            title: 'No Distributor Pricing Found',
-            primaryButtonText: 'OK',
+            title: this.translocoService.translate(`distributorPricing.priceResultsPage.noDistributorPricingFound`),
+            primaryButtonText: this.translocoService.translate(`distributorPricing.priceResultsPage.ok`),
             dialogWidth: '400px'
           });
 
