@@ -877,25 +877,16 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       takeUntil(this.unsubscribe$)
     );
 
-    this.disableGetPriceButton$ = combineLatest([
-      this.stateService.isTrialCustomer$,
-      this.selectedRows$.asObservable(),
-    ]).pipe(
-      map(([isTrialCustomer, rows]) => {
-        return !(!isTrialCustomer && rows.filter((item) => item.catalog !== Catalog.Custom).length > 0);
+    this.disableGetPriceButton$ = this.selectedRows$.asObservable().pipe(
+      map((rows) => {
+        return !(rows.filter((item) => item.catalog !== Catalog.Custom).length > 0);
       }),
       takeUntil(this.unsubscribe$)
     );
 
-    this.tooltipTextGetPriceButton$ = combineLatest([
-      this.stateService.isTrialCustomer$,
-      this.selectedRows$.asObservable(),
-    ]).pipe(
-      map(([isTrialCustomer, rows]) => {
-        return this.translocoService.translate(
-          isTrialCustomer
-            ? 'newSummary.pricing.getPriceTrialUserTooltip'
-            : rows.filter((item) => item.catalog !== Catalog.Custom).length > 0
+    this.tooltipTextGetPriceButton$ = this.selectedRows$.asObservable().pipe(
+      map((rows) => {
+        return this.translocoService.translate(rows.filter((item) => item.catalog !== Catalog.Custom).length > 0
             ? 'newSummary.pricing.getPrice'
             : 'newSummary.pricing.selectToGetPrice'
         );
