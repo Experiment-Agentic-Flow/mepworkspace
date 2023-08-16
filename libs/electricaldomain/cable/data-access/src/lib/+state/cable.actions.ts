@@ -1,6 +1,6 @@
 import { createAction, props } from '@ngrx/store';
 import { CableEntity, ViewCable, CableType, CableEuroClassification, EuroClass, CableEuroClassificationOptions, InstallationMethod, CableLength,
-    CableConfig, CableSize } from './cable.models';
+    CableConfig } from './cable.models';
 import { ApplyResponse } from '../../../../../common/data-access/src/lib/common.models';
 
 export const getCableOptions = createAction('[Get Cable Options]', props<{projectId: string, cableId: string}>());
