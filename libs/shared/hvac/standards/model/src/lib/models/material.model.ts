@@ -1,4 +1,4 @@
 export interface Material {
-  materialId: string;
+  id: string;
   name: string;
 }

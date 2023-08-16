@@ -30,6 +30,7 @@ import { AssemblyBuilderComponent } from './containers/assembly-builder/assembly
 import { AssembliesGuard } from './services/assemblies.guard';
 import { AssemblyItemsUpdateMonitor } from './services/assembly-items-update-monitor';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @NgModule({
   imports: [
@@ -53,6 +54,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     AngularSvgIconModule.forRoot(),
     DxTooltipModule,
     SharedUserInterfaceMepDialogModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [
     FolderTreeComponent,

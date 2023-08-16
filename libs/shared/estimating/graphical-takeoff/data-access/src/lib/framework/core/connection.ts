@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
 import Calculate from './calculate';
+import { ConnectedObject, ObjectConnection } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 /** The Connection class enables the user to connect one or more objects together
  * so that they move in tandem with each other
@@ -35,19 +36,6 @@ import Calculate from './calculate';
  * updateConnections: call to update the position of any connected objects
  * removeConnection: removes the connection by id
  */
-export interface ObjectConnection {
-  attach: 'start' | 'end';
-  line: any;
-  mirrorObj?: any;
-}
-
-export type ConnectedObject = {
-  connections: ObjectConnection[];
-  connectionIds: ObjectConnectionIds[];
-  updateConnections: (ignoreLength: boolean) => void;
-  removeConnection: (lineId: string) => void;
-};
-
 @Injectable({
   providedIn: 'root',
 })
@@ -80,7 +68,7 @@ export default class Connection {
       return connectionIds;
     }
 
-    object.updateConnections ||= (ignoreLength: boolean) => {
+    object.updateConnections ||= (ignoreLength?: boolean) => {
       this.updateConnections(object, ignoreLength);
     };
 
@@ -91,7 +79,7 @@ export default class Connection {
     object.updateConnections(ignoreLengths);
   }
 
-  private updateConnections(object, ignoreLength) {
+  private updateConnections(object, ignoreLength?: boolean) {
     const { left, top } = this.annotationObjectInfo.getAbsoluteCoords(object);
 
     const connections = object.connections as ObjectConnection[];
@@ -120,7 +108,7 @@ export default class Connection {
         mirrorObj.angle = object.angle;
       }
 
-      if (connection.line.decorations) {
+      if ('decorations' in connection.line) {
         connection.line.updateDecorations(true);
         connection.line.showDecorations(true);
       }

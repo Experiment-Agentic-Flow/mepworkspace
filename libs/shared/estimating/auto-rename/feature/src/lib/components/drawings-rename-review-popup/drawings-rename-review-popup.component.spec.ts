@@ -1,30 +1,72 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockComponent, MockModule, MockService } from 'ng-mocks';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { DxPopupComponent, DxPopupModule } from 'devextreme-angular';
 import { By } from '@angular/platform-browser';
 
 import { DrawingsRenameReviewPopupFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 import { DrawingsRenameReviewPopupComponent } from './drawings-rename-review-popup.component';
 import { DrawingsRenameReviewGridComponent } from './drawings-rename-review-grid/drawings-rename-review-grid.component';
+import { featureScopeName } from '../../transloco.scope';
 
 describe('DrawingsRenameReviewPopupComponent', () => {
+  const SELECTED_RENAME_DRAWINGS_MOCK = [
+    {
+      extractedDrawingName: 'extracted-drawing-name-1',
+      id: 'id-1',
+      originalDrawingName: 'original-drawing-name-1',
+    },
+    {
+      extractedDrawingName: 'extracted-drawing-name-2',
+      id: 'id-2',
+      originalDrawingName: 'original-drawing-name-2',
+    },
+  ];
+
+  const RENAME_DRAWINGS_MOCK = [
+    {
+      extractedDrawingName: '',
+      id: 'id-1',
+      originalDrawingName: 'original-drawing-name-1',
+    },
+    {
+      extractedDrawingName: '',
+      id: 'id-2',
+      originalDrawingName: 'original-drawing-name-2',
+    },
+  ];
+
   beforeEach(waitForAsync(() => {
     const drawingsRenameReviewPopupFacadeStub = MockService(DrawingsRenameReviewPopupFacade, {
       isOpen$: EMPTY,
+      isRenameDrawingsInProgress$: EMPTY,
+      renameDrawingsSuccess$: EMPTY,
+      renameDrawingsFailure$: EMPTY,
       selectedRenameDrawings$: EMPTY,
+      renameDrawings$: EMPTY,
     });
+    const toastServiceStub = MockService(MepToastService);
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, MockModule(DxPopupModule)],
-      declarations: [DrawingsRenameReviewPopupComponent, MockComponent(DrawingsRenameReviewGridComponent)],
+      declarations: [
+        DrawingsRenameReviewPopupComponent,
+        MockComponent(DrawingsRenameReviewGridComponent),
+        MockDirective(SpinnerDirective),
+      ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: DrawingsRenameReviewPopupFacade,
           useFactory: () => drawingsRenameReviewPopupFacadeStub,
+        },
+        {
+          provide: MepToastService,
+          useFactory: () => toastServiceStub,
         },
       ],
     })
@@ -124,7 +166,21 @@ describe('DrawingsRenameReviewPopupComponent', () => {
     it('should disable continue button when rename drawings are not selected', () => {
       const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
       drawingsRenameReviewPopupFacade.isOpen$ = of(true);
+      drawingsRenameReviewPopupFacade.isRenameDrawingsInProgress$ = of(false);
       drawingsRenameReviewPopupFacade.selectedRenameDrawings$ = of([]);
+      const fixture = TestBed.createComponent(DrawingsRenameReviewPopupComponent);
+      fixture.detectChanges();
+
+      const continueButton = fixture.debugElement.query(By.css('.drawings-rename-review-footer .theme-button-primary'))
+        .nativeElement as HTMLButtonElement;
+      expect(continueButton.disabled).toBeTruthy();
+    });
+
+    it('should disable continue button when rename drawings in progress', () => {
+      const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
+      drawingsRenameReviewPopupFacade.isOpen$ = of(true);
+      drawingsRenameReviewPopupFacade.isRenameDrawingsInProgress$ = of(true);
+      drawingsRenameReviewPopupFacade.selectedRenameDrawings$ = of(SELECTED_RENAME_DRAWINGS_MOCK);
       const fixture = TestBed.createComponent(DrawingsRenameReviewPopupComponent);
       fixture.detectChanges();
 
@@ -136,13 +192,8 @@ describe('DrawingsRenameReviewPopupComponent', () => {
     it('should not disable continue button when rename drawings are selected', () => {
       const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
       drawingsRenameReviewPopupFacade.isOpen$ = of(true);
-      drawingsRenameReviewPopupFacade.selectedRenameDrawings$ = of([
-        {
-          extractedDrawingName: 'extracted-drawing-name-1',
-          id: 'id-1',
-          originalDrawingName: 'original-drawing-name-1',
-        },
-      ]);
+      drawingsRenameReviewPopupFacade.isRenameDrawingsInProgress$ = of(false);
+      drawingsRenameReviewPopupFacade.selectedRenameDrawings$ = of(SELECTED_RENAME_DRAWINGS_MOCK);
       const fixture = TestBed.createComponent(DrawingsRenameReviewPopupComponent);
       fixture.detectChanges();
 
@@ -150,5 +201,123 @@ describe('DrawingsRenameReviewPopupComponent', () => {
         .nativeElement as HTMLButtonElement;
       expect(continueButton.disabled).toBeFalsy();
     });
+
+    it('should emit an action when continue button is clicked', () => {
+      const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
+      drawingsRenameReviewPopupFacade.isOpen$ = of(true);
+      drawingsRenameReviewPopupFacade.isRenameDrawingsInProgress$ = of(false);
+      drawingsRenameReviewPopupFacade.selectedRenameDrawings$ = of(SELECTED_RENAME_DRAWINGS_MOCK);
+      spyOn(drawingsRenameReviewPopupFacade, 'continueClicked');
+      const fixture = TestBed.createComponent(DrawingsRenameReviewPopupComponent);
+      fixture.detectChanges();
+
+      const continueButton = fixture.debugElement.query(By.css('.drawings-rename-review-footer .theme-button-primary'))
+        .nativeElement as HTMLButtonElement;
+      continueButton.click();
+
+      expect(drawingsRenameReviewPopupFacade.continueClicked).toHaveBeenCalled();
+    });
+
+    it('should show success toast when rename drawings are succeed', () => {
+      const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
+      drawingsRenameReviewPopupFacade.isOpen$ = of(true);
+      drawingsRenameReviewPopupFacade.isRenameDrawingsInProgress$ = of(false);
+      drawingsRenameReviewPopupFacade.renameDrawingsSuccess$ = of({} as any);
+      drawingsRenameReviewPopupFacade.selectedRenameDrawings$ = of(SELECTED_RENAME_DRAWINGS_MOCK);
+      const toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'success');
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.callFake((key) => {
+        if (key === `${featureScopeName}.drawingsRenameReview.renameDrawingsSuccess`) {
+          return 'success';
+        }
+
+        return '' as any;
+      });
+      const fixture = TestBed.createComponent(DrawingsRenameReviewPopupComponent);
+      fixture.detectChanges();
+
+      const continueButton = fixture.debugElement.query(By.css('.drawings-rename-review-footer .theme-button-primary'))
+        .nativeElement as HTMLButtonElement;
+      continueButton.click();
+
+      expect(toastService.success).toHaveBeenCalledWith('success');
+    });
+
+    it('should show error toast when rename drawings are failed', () => {
+      const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
+      drawingsRenameReviewPopupFacade.isOpen$ = of(true);
+      drawingsRenameReviewPopupFacade.isRenameDrawingsInProgress$ = of(false);
+      drawingsRenameReviewPopupFacade.renameDrawingsFailure$ = of({} as any);
+      drawingsRenameReviewPopupFacade.selectedRenameDrawings$ = of(SELECTED_RENAME_DRAWINGS_MOCK);
+      const toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'error');
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.callFake((key) => {
+        if (key === `${featureScopeName}.drawingsRenameReview.renameDrawingsFailure`) {
+          return 'failure';
+        }
+
+        return '' as any;
+      });
+      const fixture = TestBed.createComponent(DrawingsRenameReviewPopupComponent);
+      fixture.detectChanges();
+
+      const continueButton = fixture.debugElement.query(By.css('.drawings-rename-review-footer .theme-button-primary'))
+        .nativeElement as HTMLButtonElement;
+      continueButton.click();
+
+      expect(toastService.error).toHaveBeenCalledWith('failure');
+    });
+  });
+
+  describe('show messages', () => {
+    [
+      {
+        selectedRenameDrawings: [],
+        renameDrawings: [],
+        successMessage: 'noDrawingsSelected',
+        failedMessage: 'noErrors',
+      },
+      {
+        selectedRenameDrawings: [SELECTED_RENAME_DRAWINGS_MOCK[0]],
+        renameDrawings: [RENAME_DRAWINGS_MOCK[0]],
+        successMessage: 'drawingSelected',
+        failedMessage: 'error',
+      },
+      {
+        selectedRenameDrawings: SELECTED_RENAME_DRAWINGS_MOCK,
+        renameDrawings: RENAME_DRAWINGS_MOCK,
+        successMessage: 'drawingsSelected',
+        failedMessage: 'errors',
+      },
+    ].forEach((testData) =>
+      it('should indicate the count of selected drawings and display the number of errors based on the quantity of drawings that cannot be renamed', () => {
+        const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
+        drawingsRenameReviewPopupFacade.isOpen$ = of(true);
+        drawingsRenameReviewPopupFacade.selectedRenameDrawings$ = of(testData.selectedRenameDrawings as any);
+        drawingsRenameReviewPopupFacade.renameDrawings$ = of(testData.renameDrawings as any);
+
+        const translocoService = TestBed.inject(TranslocoService);
+        spyOn(translocoService, 'translate').and.callFake((key) => {
+          if (key === `${featureScopeName}.drawingsRenameReview.${testData.successMessage}`) {
+            return testData.successMessage;
+          }
+          if (key === `${featureScopeName}.drawingsRenameReview.${testData.failedMessage}`) {
+            return testData.failedMessage;
+          }
+
+          return '' as any;
+        });
+        const fixture = TestBed.createComponent(DrawingsRenameReviewPopupComponent);
+        fixture.detectChanges();
+
+        const successText = fixture.debugElement.query(By.css('.success')).nativeElement as HTMLDivElement;
+        expect(successText.textContent).toBe(testData.successMessage);
+
+        const failedText = fixture.debugElement.query(By.css('.failed')).nativeElement as HTMLDivElement;
+        expect(failedText.textContent).toBe(testData.failedMessage);
+      })
+    );
   });
 });

@@ -143,7 +143,6 @@ import {
   SharedAnnotationsFeatureModule,
   StateService as SharedAnnotationsStateServiceInterface,
 } from '@hcworkspace/shared/estimating/annotations/feature';
-import { StateService as SharedAnnotationsUtilStateServiceInterface } from '@hcworkspace/shared/estimating/annotations/util';
 import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/autocount/feature';
 import { StateService as SharedQuickcountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/automate-takeoff/feature';
@@ -198,7 +197,6 @@ import { LayersStateApiService } from './module-services/layers-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
-import { SharedAnnotationsUtilStateService } from './module-services/shared-annotations-util-state.service';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
 import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
 import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
@@ -257,7 +255,6 @@ const env = browserWindow['__environment'] || {};
     { provide: SharedAutocountFeatureStateServiceInterface, useExisting: SharedAutocountFeatureStateService },
     { provide: SharedQuickcountFeatureStateServiceInterface, useExisting: SharedQuickcountFeatureStateService },
     { provide: SharedAnnonationsDataAccessStateServiceInterface, useExisting: SharedAnnotationsDataAccessStateService },
-    { provide: SharedAnnotationsUtilStateServiceInterface, useExisting: SharedAnnotationsUtilStateService },
     {
       provide: SharedCanvasFrameworkFeatureStateServiceInterface,
       useExisting: SharedCanvasFrameworkFeatureStateService,

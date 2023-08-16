@@ -6,8 +6,15 @@
   height: 100%;
 }
 
-:host ::ng-deep #order-list-container mep-grid .dx-sort {
-  display: none !important;
+:host ::ng-deep #order-list-container mep-grid .dx-column-indicators {
+  padding: 10px 15px 0px 0px !important;
+  .dx-sort {
+    color: $col_neutral_gray_8;
+  }
+}
+
+:host ::ng-deep #dx-col-120 .dx-datagrid-text-content .grid-column-header {
+  min-width: 50px !important;
 }
 
 :host ::ng-deep mep-chip .colored-chip {
@@ -29,4 +36,21 @@
 
 :host ::ng-deep.dx-datagrid-search-panel {
   margin: 0;
+}
+:host ::ng-deep #bomListContainer mep-grid .dx-sort {
+  display: none !important;
+}
+
+:host ::ng-deep #order-list-grid {
+  .dx-template-wrapper {
+    font-size: $font-size-14;
+  }
+
+  .dx-header-row td {
+    background-color: $col_gray_light;
+  }
+
+  .dx-datagrid-text-content {
+    background-color: $col_gray_light;
+  }
 }

@@ -20,7 +20,6 @@
   "billingAddress": "Rechnungsadresse",
   "internalNotes": "Interne Notizen",
   "save": "Speichern",
-  "cancelOrder": "Bestellung stornieren",
   "sendOrder": {
     "buttonLabel": "Bestellung senden",
     "enabledButtonTooltip": "Bestellung senden",
@@ -65,7 +64,7 @@
     "acceptAllChanges":"Alle Änderungen akzeptieren",
     "itemDescription": "Artikel Bezeichnung",
     "size": "Abmessung",
-    "price": "Preis",
+    "price": "Preis ($)",
     "costCode": "Cost Code",
     "erpJobCodeLenghtWarning": "Erp Job Code must have less than 50 characters",
     "costCodeItemsWarning": "Please complete the cost code for all purchase order items",
@@ -138,7 +137,7 @@
     "bomName": "Stücklistenname",
     "needByDate": "Erforderlich-bis-Datum",
     "lastModified": "Zuletzt geändert",
-    "totalOrderAmount": "Gesamtkosten",
+    "totalOrderAmount": "Gesamtkosten ($)",
     "totalOfItems": "Gesamtmenge",
     "status": "Status",
     "erpSyncStatus": "ERP Sync Status",
@@ -147,6 +146,7 @@
   },
   "projects": "Projekte",
   "orders": "Bestellungen",
+  "quotesAndOrders": "Quotes & Orders",
   "zeroQtyItemsDialog": {
     "title": "Nullmengen-Positionen",
     "message": "Die Bestellung kann nicht gespeichert werden, wenn sie Positionen mit Nullmengen enthält. Bitte entfernen oder ändern Sie diese",

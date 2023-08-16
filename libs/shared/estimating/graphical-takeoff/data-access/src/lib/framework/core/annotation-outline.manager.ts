@@ -41,10 +41,7 @@ export default class AnnotationOutlineManager implements OnDestroy {
     this.outlines = [];
   }
 
-  /**
-   * @param {any[][]} objectArrays
-   */
-  create(objectArrays) {
+  create(objectArrays: any[][]) {
     this.clear();
 
     if (!Array.isArray(objectArrays) || !this.showOutline) {
@@ -68,7 +65,7 @@ export default class AnnotationOutlineManager implements OnDestroy {
           // should create outline for the latest counted segments
           // O------O     O      O------O-------O
           // OR                  ^--------------^
-          // should create outline for the latest counted circle 
+          // should create outline for the latest counted circle
           // O------O       O
           //                ^
           if (index === objects.length - 1) {
@@ -106,9 +103,6 @@ export default class AnnotationOutlineManager implements OnDestroy {
     });
   }
 
-  /**
-   * @param {fabric.Object} obj
-   */
   private coordsFromObject(obj: fabric.Object) {
     const coords = this.annotationObjectInfo.getAbsoluteCoords(obj);
     return { x: coords.left, y: coords.top };

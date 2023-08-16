@@ -3,18 +3,20 @@ import { HubConnection } from '@microsoft/signalr';
 import { BehaviorSubject } from 'rxjs';
 import { CreateBomSignalrBuilderService } from './create-bom-signalr.service';
 import { filter } from 'rxjs/operators';
-import { SxuiProjectsFacade } from '../+state/projects.facade';
 
 @Injectable({ providedIn: 'root' })
 export class CreateBomSignalRReceiverService {
   private hubConnection: HubConnection;
-  private createBomSuccessfulSubject = new BehaviorSubject<string>(undefined);
-  private createBomFailedSubject = new BehaviorSubject<string>(undefined);
+  private subscriptionId: string;
+  public createBomSuccessSubject = new BehaviorSubject<string>(undefined);
+  public createBomFailedSubject = new BehaviorSubject<string>(undefined);
   public createBomRequest = new BehaviorSubject<string>(undefined);
+  public bomResultReceivingSubject = new BehaviorSubject<boolean>(false);
 
-  public createBomSuccessful$ = this.createBomSuccessfulSubject.asObservable();
+  public createBomSuccess$ = this.createBomSuccessSubject.asObservable();
   public createBomFailed$ = this.createBomFailedSubject.asObservable();
   public createBomRequest$ = this.createBomRequest.asObservable();
+  public bomResultReceiving$ = this.bomResultReceivingSubject.asObservable();
 
   constructor(
     private createBomSignalRService: CreateBomSignalrBuilderService
@@ -27,35 +29,42 @@ export class CreateBomSignalRReceiverService {
 
     this.createBomRequest$
     .pipe(filter((mySubscriptionId) => !mySubscriptionId))
-    .subscribe((mySubscriptionId) =>  {
-      this.stopExistingHubConnection(mySubscriptionId)
+    .subscribe(_ =>  {
+      this.stopExistingHubConnection(this.subscriptionId)
     });
-}
-
-private createHubConnection(mySubscriptionId: string) {
-  this.hubConnection = this.createBomSignalRService.createHubConnection(mySubscriptionId);
-  this.hubConnection
-    .start()
-    .then(() => {
-      this.hubConnection.on('BomDefinitionCompleted', bomId => {
-        this.createBomSuccessfulSubject.next(bomId);
-      });
-      this.hubConnection.on('BomDefinitionFailed', reason => {
-        this.createBomFailedSubject.next(reason);
-      });
-    })
-    .catch(() => {
-      this.createBomSuccessfulSubject.next(undefined);
-      this.createBomFailedSubject.next(undefined);
-    });
-}
-
-private stopExistingHubConnection(mySubscriptionId: string) {
-  if (this.hubConnection) {
-    this.hubConnection.off(mySubscriptionId);
-
-    this.hubConnection.stop();
-    this.createBomSuccessfulSubject.next(undefined);
   }
-}
+
+  private createHubConnection(mySubscriptionId: string) {
+    this.subscriptionId = mySubscriptionId;
+    this.bomResultReceivingSubject.next(true);
+    this.hubConnection = this.createBomSignalRService.createHubConnection(mySubscriptionId);
+    this.hubConnection
+      .start()
+      .then(() => {
+        this.hubConnection.on('BomDefinitionCompleted', bomId => {
+          this.createBomSuccessSubject.next(bomId);
+          this.bomResultReceivingSubject.next(false);
+        });
+        this.hubConnection.on('BomDefinitionFailed', reason => {
+          this.createBomFailedSubject.next(reason);
+          this.bomResultReceivingSubject.next(false);
+        });
+      })
+      .catch((e) => {
+        console.log(e)
+        this.createBomSuccessSubject.next(undefined);
+        this.createBomFailedSubject.next(undefined);
+        this.bomResultReceivingSubject.next(false);
+    });
+  }
+
+  private stopExistingHubConnection(mySubscriptionId: string) {
+    if (this.hubConnection) {
+      this.hubConnection.off(mySubscriptionId);
+      this.hubConnection.stop();
+      this.createBomSuccessSubject.next(undefined);
+      this.createBomFailedSubject.next(undefined);
+      this.bomResultReceivingSubject.next(undefined);
+    }
+  }
 }

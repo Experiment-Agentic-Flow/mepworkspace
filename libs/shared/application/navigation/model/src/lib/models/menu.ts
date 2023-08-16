@@ -5,4 +5,5 @@ export interface Menu {
   icon: string;
   items: Menu[];
   isSeparator?: boolean;
+  dataProductAttribute?: string;
 }

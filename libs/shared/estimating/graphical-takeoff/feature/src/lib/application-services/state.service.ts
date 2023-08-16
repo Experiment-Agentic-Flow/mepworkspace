@@ -78,4 +78,6 @@ export abstract class StateService {
   abstract updateCounts(drawingUrl: string, counts: Count[]);
   abstract updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number);
   abstract updateSelectedMatches(matchSelections: MatchSelection[]);
+  abstract checkDrawingNameExistance(estimateId: string, drawingName: string): Observable<boolean>;
+  abstract renameDrawing(drawingId: string, newName: string, oldName: string);
 }

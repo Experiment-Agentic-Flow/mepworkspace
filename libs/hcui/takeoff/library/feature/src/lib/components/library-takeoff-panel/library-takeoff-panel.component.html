@@ -6,10 +6,10 @@
 >
   <div *mepFormTemplate="let form of 'details'">
     <mep-library-takeoff-detail [takeoffForm]="form"></mep-library-takeoff-detail>
+  </div>
 
-    <div class="theme-form-group" *ngIf="isAutoFittingsEnabled">
-      <mep-takeoff-auto-fittings></mep-takeoff-auto-fittings>
-    </div>
+  <div *mepFormTemplate="let form of 'autoFittings'">
+    <mep-auto-fittings *ngIf="isAutoFittingsEnabled"></mep-auto-fittings>
   </div>
 
   <div *mepFormTemplate="let form of 'priceLaborDetails'">

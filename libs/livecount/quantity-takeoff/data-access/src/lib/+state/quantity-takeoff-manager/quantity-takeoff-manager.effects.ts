@@ -21,9 +21,6 @@ export class QuantityTakeoffManagerEffects {
       concatMap((action) =>
         this.quantityTakeoffService.deleteTakeoffItems([action.itemId]).pipe(
           map(() => {
-            this.toastService.success(
-              this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteSuccessful')
-            );
             return QuantityTakeoffManagerAction.itemDeleteSuccess();
           }),
           catchError(() => {

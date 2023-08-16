@@ -1,7 +1,7 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { TakeoffAutoFittingsToggleComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
+import { AutoFittingsComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
 import { LibraryTakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { TakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
@@ -28,7 +28,7 @@ describe('LibraryTakeoffPanelComponent', () => {
         MockComponent(TakeoffPanelComponent),
         MockComponent(LibraryTakeoffDetailComponent),
         MockDirective(MEPFormTemplateDirective),
-        MockComponent(TakeoffAutoFittingsToggleComponent),
+        MockComponent(AutoFittingsComponent),
       ],
       providers: [
         { provide: HcuiTakeoffLibraryFeatureStateService, useFactory: () => stateService },
@@ -92,11 +92,13 @@ describe('LibraryTakeoffPanelComponent', () => {
       fixture.componentInstance.isAutoFittingsEnabled = true;
       fixture.detectChanges();
 
-      const mockDirective = ngMocks.findInstance(MEPFormTemplateDirective);
+      const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find(x => x.templateName == 'autoFittings');
       ngMocks.render(mockDirective, mockDirective, {});
 
-      let toggle = fixture.debugElement.query(By.directive(TakeoffAutoFittingsToggleComponent));
-      expect(toggle).not.toBeNull();
+      let autoFittingsComponent = fixture.debugElement
+      .query(By.directive(AutoFittingsComponent))
+      .injector.get(AutoFittingsComponent);
+    expect(autoFittingsComponent).not.toBeNull();
     });
 
     it('should hide auto fittings when disabled', () => {
@@ -104,11 +106,11 @@ describe('LibraryTakeoffPanelComponent', () => {
       fixture.componentInstance.isAutoFittingsEnabled = false;
       fixture.detectChanges();
 
-      const mockDirective = ngMocks.findInstance(MEPFormTemplateDirective);
+      const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find(x => x.templateName == 'autoFittings');
       ngMocks.render(mockDirective, mockDirective);
 
-      let toggle = fixture.debugElement.query(By.directive(TakeoffAutoFittingsToggleComponent));
-      expect(toggle).toBeNull();
+      let autoFittingsComponent = fixture.debugElement.query(By.directive(AutoFittingsComponent));
+      expect(autoFittingsComponent).toBeNull();
     });
   });
 

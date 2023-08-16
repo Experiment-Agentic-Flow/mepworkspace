@@ -17,6 +17,8 @@ import { ManageAnnotationLayerComponent } from './components/manage-annotation-l
 import { NewLayerComponent } from './components/new-layer/new-layer.component';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { LayerTemplatesComponent } from './components/layer-templates/layer-templates.component';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+
 @NgModule({
   imports: [
     CommonModule,
@@ -33,6 +35,7 @@ import { LayerTemplatesComponent } from './components/layer-templates/layer-temp
     SharedUserInterfaceMepDialogModule,
     NgxTrimDirectiveModule,
     AngularSvgIconModule.forRoot(),
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [AnnotationLayerComponent, ManageAnnotationLayerComponent, NewLayerComponent, LayerSelectorComponent, LayerTemplatesComponent],
   exports: [AnnotationLayerComponent, LayerSelectorComponent, LayerTemplatesComponent],
