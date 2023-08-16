@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import * as SharedTakeoffAction from '@hcworkspace/hcui/takeoff/shared/data-access';
+import * as SharedTakeoffAction from '@hcworkspace/hcui/takeoff/core/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -16,11 +16,7 @@ describe('HvacTakeoffEffects', () => {
     let initialState = {} as any;
 
     TestBed.configureTestingModule({
-      providers: [
-        HvacTakeoffEffects,
-        provideMockActions(() => actions$),
-        provideMockStore({ initialState }),
-      ],
+      providers: [HvacTakeoffEffects, provideMockActions(() => actions$), provideMockStore({ initialState })],
     });
   });
 
@@ -36,7 +32,7 @@ describe('HvacTakeoffEffects', () => {
   describe('contentLoading$', () => {
     it('should dispatch a contentLoading action when content has been selected for takeoff', () => {
       const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1' };
-      actions$.next(HvacTakeoffAction.contentSelected(<any>{content: selectedContent}));
+      actions$.next(HvacTakeoffAction.contentSelected(<any>{ content: selectedContent }));
       const effect = TestBed.inject(HvacTakeoffEffects);
       const emits = [];
       effect.contentLoading$.subscribe((action) => emits.push(action));
@@ -54,25 +50,27 @@ describe('HvacTakeoffEffects', () => {
         id: 'itemId',
         measureType: ItemMeasureType.Count,
         manufacturer: 'Trimble',
-        itemType: "hvac"
+        itemType: 'hvac',
       };
 
-      actions$.next(HvacTakeoffAction.contentSelected(<any>{content: selectedContent}));
+      actions$.next(HvacTakeoffAction.contentSelected(<any>{ content: selectedContent }));
       const effect = TestBed.inject(HvacTakeoffEffects);
       const emits = [];
       effect.loadContent$.subscribe((action) => emits.push(action));
 
-      expect(emits[0]).toEqual(SharedTakeoffAction.takeoffDetailsLoaded({
-        details: {
-          catalog: 'Hvac',
-          catalogNumber: 'cat-no',
-          description: 'elbow',
-          itemId: 'itemId',
-          measureType: ItemMeasureType.Count,
-          manufacturer: 'Trimble',
-          itemType: "hvac"
-        },
-      }));
+      expect(emits[0]).toEqual(
+        SharedTakeoffAction.takeoffDetailsLoaded({
+          details: {
+            catalog: 'Hvac',
+            catalogNumber: 'cat-no',
+            description: 'elbow',
+            itemId: 'itemId',
+            measureType: ItemMeasureType.Count,
+            manufacturer: 'Trimble',
+            itemType: 'hvac',
+          },
+        })
+      );
     });
 
     it('should set measuretype to count if count is an uppercase string', () => {
@@ -81,27 +79,29 @@ describe('HvacTakeoffEffects', () => {
         catalogNumber: 'cat-no',
         itemDescription: 'elbow',
         id: 'itemId',
-        measureType: "COunT",
+        measureType: 'COunT',
         manufacturer: 'Trimble',
-        itemType: "hvac"
+        itemType: 'hvac',
       };
 
-      actions$.next(HvacTakeoffAction.contentSelected(<any>{content: selectedContent}));
+      actions$.next(HvacTakeoffAction.contentSelected(<any>{ content: selectedContent }));
       const effect = TestBed.inject(HvacTakeoffEffects);
       const emits = [];
       effect.loadContent$.subscribe((action) => emits.push(action));
 
-      expect(emits[0]).toEqual(SharedTakeoffAction.takeoffDetailsLoaded({
-        details: {
-          catalog: 'Hvac',
-          catalogNumber: 'cat-no',
-          description: 'elbow',
-          itemId: 'itemId',
-          measureType: ItemMeasureType.Count,
-          manufacturer: 'Trimble',
-          itemType: "hvac"
-        },
-      }));
+      expect(emits[0]).toEqual(
+        SharedTakeoffAction.takeoffDetailsLoaded({
+          details: {
+            catalog: 'Hvac',
+            catalogNumber: 'cat-no',
+            description: 'elbow',
+            itemId: 'itemId',
+            measureType: ItemMeasureType.Count,
+            manufacturer: 'Trimble',
+            itemType: 'hvac',
+          },
+        })
+      );
     });
 
     it('should set measuretype to length if length is an uppercase string', () => {
@@ -110,27 +110,29 @@ describe('HvacTakeoffEffects', () => {
         catalogNumber: 'cat-no',
         itemDescription: 'elbow',
         id: 'itemId',
-        measureType: "LeNgth",
+        measureType: 'LeNgth',
         manufacturer: 'Trimble',
-        itemType: "hvac"
+        itemType: 'hvac',
       };
 
-      actions$.next(HvacTakeoffAction.contentSelected(<any>{content: selectedContent}));
+      actions$.next(HvacTakeoffAction.contentSelected(<any>{ content: selectedContent }));
       const effect = TestBed.inject(HvacTakeoffEffects);
       const emits = [];
       effect.loadContent$.subscribe((action) => emits.push(action));
 
-      expect(emits[0]).toEqual(SharedTakeoffAction.takeoffDetailsLoaded({
-        details: {
-          catalog: 'Hvac',
-          catalogNumber: 'cat-no',
-          description: 'elbow',
-          itemId: 'itemId',
-          measureType: ItemMeasureType.Length,
-          manufacturer: 'Trimble',
-          itemType: "hvac"
-        },
-      }));
+      expect(emits[0]).toEqual(
+        SharedTakeoffAction.takeoffDetailsLoaded({
+          details: {
+            catalog: 'Hvac',
+            catalogNumber: 'cat-no',
+            description: 'elbow',
+            itemId: 'itemId',
+            measureType: ItemMeasureType.Length,
+            manufacturer: 'Trimble',
+            itemType: 'hvac',
+          },
+        })
+      );
     });
   });
 });

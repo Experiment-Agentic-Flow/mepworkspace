@@ -2,8 +2,8 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { LibraryTakeoffDetailFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
+import { CoreTakeoffFacade } from ' from '@hcworkspace/hcui/takeoff/core/data-access';
+import { TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/core/feature';
 import {
   ItemCatalogNumberComponent,
   ItemDescriptionComponent,
@@ -17,7 +17,7 @@ import { LibraryTakeoffDetailComponent } from './library-takeoff-detail.componen
 
 describe('LibraryTakeoffDetailComponent', () => {
   beforeEach(waitForAsync(() => {
-    const sharedTakeoffFacade = MockService(SharedTakeoffFacade, { activeTakeoff$: of({} as any) });
+    const coreTakeoffFacade = MockService(CoreTakeoffFacade, { activeTakeoff$: of({} as any) });
 
     const libraryTakeoffDetailFacade = MockService(LibraryTakeoffDetailFacade, {
       availableSizes$: of([]),
@@ -34,7 +34,7 @@ describe('LibraryTakeoffDetailComponent', () => {
         MockComponent(TakeoffMeasureComponent),
       ],
       providers: [
-        { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
+        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
@@ -68,8 +68,8 @@ describe('LibraryTakeoffDetailComponent', () => {
 
   it('should display item description', () => {
     const expectedDescription = 'item-description';
-    const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-    sharedTakeoffFacade.activeTakeoff$ = of({ description: expectedDescription } as any);
+    const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+    coreTakeoffFacade.activeTakeoff$ = of({ description: expectedDescription } as any);
 
     const fixture = setupFixture();
 
@@ -82,8 +82,8 @@ describe('LibraryTakeoffDetailComponent', () => {
 
   it('should display item catalog number', () => {
     const expectedCatalogNo = 'item-catalog-no';
-    const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-    sharedTakeoffFacade.activeTakeoff$ = of({ catalogNumber: expectedCatalogNo } as any);
+    const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+    coreTakeoffFacade.activeTakeoff$ = of({ catalogNumber: expectedCatalogNo } as any);
 
     const fixture = setupFixture();
 
