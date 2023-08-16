@@ -1,8 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { CableEntity, CableSize, CableSizeOptions, CableSizeSelectionOption } from "../../../../../data-access/src/lib/+state/cable.models";
+import { CableEntity, CableSize, CableSizeOptions } from "../../../../../data-access/src/lib/+state/cable.models";
 import { CableFacade } from "../../../../../data-access/src/lib/+state/cable.facade";
-import { setSize } from "../../../../../data-access/src/lib/+state/cable.actions";
+import { setSizeId, setSizeIsAuto } from "../../../../../data-access/src/lib/+state/cable.actions";
 
 @Component({
   selector: 'mep-cable-size-and-rating',
@@ -18,13 +18,9 @@ export class CableSizeAndRatingComponent implements OnInit {
   sizeOptions: CableSizeOptions | undefined;
 
   ngOnInit(): void {
-    //TODO
-    //TODO check this logic
-    //TODO
     Promise.resolve().then(() => {
-      if (this.showCableSizeAndRatingForm() &&
-        !this.isSizePresentInSizeOptions()) {
-        this.setSizeToTheFirstOptionInSizeOptions();
+      if (this.showCableSizeAndRatingCombobox() && !this.isSizeIdPresentInSizeOptions()) {
+        this.setSizeIdToTheFirstOptionInSizeOptions();
       }
     })
   }
@@ -47,41 +43,34 @@ export class CableSizeAndRatingComponent implements OnInit {
     });
   }
 
-  showCableSizeAndRatingForm(): boolean {
-    return this.size !== undefined && 
-      this.sizeOptions !== undefined && this.sizeOptions.id !== undefined && this.sizeOptions.id.availableOptions !== undefined;
+  showCableSizeAndRatingCombobox(): boolean {
+    return this.sizeOptions !== undefined && this.sizeOptions.id !== undefined && this.sizeOptions.id.availableOptions !== undefined;
   }
 
   onUpdateSize(): void {
     console.log("Entered the \"onUpdateSize\" function");
 
-    console.log("Called the \"setSize\" action");
-    this.store.dispatch(setSize({ size: this.size! }));
-
-    //TODO
-    //TODO create reducers and effects
-    //TODO
+    console.log("Called the \"setSizeId\" action");
+    this.store.dispatch(setSizeId({ sizeId: this.size!.id }));
   }
 
-  //TODO
-  //TODO check this logic
-  //TODO
-  isSizePresentInSizeOptions(): boolean {
+  onUpdateIsAuto(): void {
+    console.log("Entered the \"onUpdateIsAuto\" function");
+
+    console.log("Called the \"setSizeIsAuto\" action");
+    this.store.dispatch(setSizeIsAuto({ sizeIsAuto: this.size!.isAuto}));
+  }
+
+  isSizeIdPresentInSizeOptions(): boolean {
     return this.sizeOptions!.id.availableOptions.some(sizeOption => sizeOption.value === this.size?.id);
   }
 
-  setSizeToTheFirstOptionInSizeOptions(): void {
-    let firstOptionInSizeOptions = this.sizeOptions!.id.availableOptions[0].value;
+  setSizeIdToTheFirstOptionInSizeOptions(): void {
+    let firstSizeIdInSizeOptions = this.sizeOptions!.id.availableOptions[0].value;
 
-    // console.log("id: " + firstOptionInSizeOptions!);
-    // console.log("isAuto: " + this.size?.isAuto!);
-    let size = {} as CableSize;
-    size = {
-      id: firstOptionInSizeOptions!,
-      isAuto: this.size?.isAuto!
-    }
+    // console.log("sizeId: " + firstSizeIdInSizeOptions!);
 
-    console.log("Called the \"setSize\" action");
-    this.store.dispatch(setSize({ size: size }));
+    console.log("Called the \"setSizeId\" action");
+    this.store.dispatch(setSizeId({ sizeId: firstSizeIdInSizeOptions! }));
   }
 }
