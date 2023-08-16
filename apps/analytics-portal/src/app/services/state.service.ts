@@ -33,6 +33,7 @@ import { CustomerService } from './customer.service';
 import { ErrorService } from './error.service';
 import { ModalService, ModalSize } from './modal.service';
 import { StorageService } from './storage.service';
+import { AccountViewModel } from '../models/responses/account-view-model';
 
 @Injectable({
   providedIn: 'root'
@@ -69,6 +70,7 @@ export class StateService {
   private readonly subjectIsAuthenticated = new BehaviorSubject<boolean>(false);
   private readonly subjectHasContractorLicense = new BehaviorSubject(false);
   private readonly subjectAlerts = new BehaviorSubject<AlertViewModel[]>([]);
+  private readonly subjectLicenseAccounts = new BehaviorSubject<AccountViewModel[]>(null);
   private readonly subjectTokenTimeout = new BehaviorSubject<moment.Moment>(moment().add(1, 'hours'));
 
   constructor(
@@ -133,6 +135,9 @@ export class StateService {
     return this.subjectAlerts.getValue();
   }
 
+  public get licenseAccount(): AccountViewModel[] {
+    return this.subjectLicenseAccounts.getValue();
+  }
   public get tokenTimeout(): moment.Moment {
     return this.subjectTokenTimeout.getValue();
   }
@@ -275,6 +280,10 @@ private get childCustomerFromStorage(): CustomerModel{
     this.subjectAlerts.next(alerts);
   }
 
+  public setLicenseAccounts(accounts: AccountViewModel[]){
+    this.subjectLicenseAccounts.next(accounts);
+  }
+
   public deleteAlert(alert: AlertViewModel){
     let alertList = this.alerts;
     alertList = alertList.filter((x) =>  x.alertDefinitionId !== alert.alertDefinitionId);
@@ -394,7 +403,7 @@ public setSettingClaims(settingClaims: boolean) {
     (this.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase() &&
       this.storageService.getReportRoleChoice() === null) ||
     //or they're a contractor
-    (this.currentUser.customerRole.toLowerCase() === CustomerRole.manufacturer.toLowerCase())
+    (this.currentUser.customerRole.toLowerCase() === CustomerRole.contractor.toLowerCase())
       ){
 
       this.storageService.clearReportRoleChoice();

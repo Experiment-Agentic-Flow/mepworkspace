@@ -8,7 +8,7 @@ import { ProfilesService } from 'libs/shared/data-sharing/util/src/lib/services/
 import * as moment from 'moment';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { Observable, Subscription } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, map } from 'rxjs/operators';
 import { environment } from '../../../src/environments/environment';
 import { LogoutReasons } from '../home/models/logout-reasons';
 import { ClaimType } from '../models/claim-type';
@@ -25,6 +25,8 @@ import { ToastService } from './toast.service';
 import { UserService } from './user.service';
 import { CustomerSelectComponent } from '../reports/contractor/customer-select.component';
 import { CustomerViewModel } from '../models/customer-view-model';
+import { LicenseViewModel } from '../models/responses/license-view-model';
+import { LicenseRequestModel } from '../models/requests/license-request-model';
 
 @Injectable({
   providedIn: 'root'
@@ -70,6 +72,36 @@ export class IdentityService {
     ).pipe(catchError(ErrorService.handleHttpErrorResponse));
   }
 
+  public createLicenseRequest(accountNumber: string, sku: string): Observable<boolean> {
+    const licenseRequest = {
+      accountId: accountNumber,
+      coreFeature: 'FEA-CONANYLT-PREM',
+      licenseType: 1 //emsNamed
+    } as LicenseRequestModel;
+
+    return this.checkOutLicense(licenseRequest).pipe(
+      map((res) => {
+      if(res.sku.includes(sku)){
+        return true;
+      }
+      else{
+        return false;
+      }
+    },
+    (error) => {
+      if(error.status in [401, 404]){
+        return false;
+      }
+      else{
+        throw new Error('Error connecting to licensing');
+      }
+    }));
+  }
+  public checkOutLicense(req: LicenseRequestModel ): Observable<LicenseViewModel>{
+    return this.http.post<LicenseViewModel>(
+      `${environment.authenticationUrl}/licenses/License?api-version=4`, req
+    ).pipe(catchError(ErrorService.handleHttpErrorResponse));
+  }
 
   public async setUser(res: AuthExchangeResponseModel) {
     this.userService.getUserProfile(environment.appId, res.uuid).subscribe(
@@ -263,8 +295,7 @@ export class IdentityService {
     }
     if(this.stateService.currentUser === null || this.stateService.currentUser.customerId === -1) {
       sessionStorage.setItem(LogoutReasons.logoutReason, LogoutReasons.userNotFound);
-      if(this.stateService.currentUser.customerRole.toLowerCase() ===
-      CustomerRole.contractor.toLowerCase()){
+      if(this.storageService.getRedirectUrl().indexOf('contractor') > 0){
         this.stateService.setContractorLicense(false);
       }
       else{

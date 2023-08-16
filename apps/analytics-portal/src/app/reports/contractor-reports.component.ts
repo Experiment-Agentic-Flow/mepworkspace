@@ -15,6 +15,8 @@ import { BsModalRef } from 'ngx-bootstrap/modal';
 import { IdentityService } from '../services/identity.service';
 import { CustomerModel } from '../models/customer-model';
 import { CustomerSelectComponent } from './contractor/customer-select.component';
+import { AccountViewModel } from '../models/responses/account-view-model';
+import { CustomerViewModel } from '../models/customer-view-model';
 
 
 @Component({
@@ -27,9 +29,24 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
   @ViewChild('reportElement', { read: ElementRef }) reportElement: ElementRef;
   public reportName: string = null;
   public expirationTimer: any;
-  public errorMessage = 'There was an error.';
   public modalRef: BsModalRef;
   public selectingCompany = true;
+
+  public errorTitle = 'There was an error.';
+  public errorTitleAccess = 'Access denied.';
+
+  public errorMessage = '';
+  public errorMessageLicense = `You are authorized for this report but your account setup is not complete.
+  \n
+  To complete your account set-up and gain access to the Trimble Construction 1 Contractor reports, `+
+  `please contact your dedicated account representative.`;
+  public errorMessageSnowflake = `It looks like you're trying to access the Trimble Construction 1 Contractor reports,`+
+  ` but it seems you don't have the right license for this feature just yet.
+
+  To access these reports, please get in touch with your dedicated account representative for more information regarding this product.`;
+
+
+
 
   constructor(
     public reportsService: ReportsService,
@@ -101,51 +118,67 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
     super.ngOnInit();
 
       this.userService.getAllCustomers().subscribe((options) => {
-        if(options.length > 1){
+        this.stateService.setLicenseAccounts(options);
+        if(options.length > 1 || this.stateService.currentUser.customerId < 0){
           // customer select
           const initial = {
             companies: options
           };
           this.modalRef = this.modalService.show(CustomerSelectComponent, ModalSize.large, true, initial);
-          this.modalRef.content.selectEvent.subscribe((choice) => {
-            if(choice.id < 0){
-              this.displayError('not in snowflake error');
+          this.modalRef.content.selectEvent.subscribe((choice: AccountViewModel) => {
+            if(!choice.isLicensed){
+              this.displayError(this.errorTitleAccess, this.errorMessageLicense);
             }
-            else if(choice.id === 0){
-              this.displayError('license marketing message');
+            else if(choice.snowflakeId < 0){
+              this.displayError(this.errorTitleAccess, this.errorMessageSnowflake);
             }
             else {
-              this.stateService.setEffectiveParentCustomer(choice);
-              this.stateService.setEffectiveChildCustomer(choice);
-              const sendChoice = {
-                id: choice.id,
-                name: choice.name,
-                role: CustomerRole.contractor
-              } as CustomerModel;
-              this.identityService.addCustomerIdClaims(sendChoice, sendChoice);
               this.selectingCompany = false;
             }
             this.modalService.hide(this.modalRef);
           });
+        this.modalRef.content.errorEvent.subscribe(() => this.displayError('There was an error retrieving licenses.'));
         }
-        else if(options.length < 1 || this.stateService.currentUser.customerId < 0){
-          this.displayError('license marketing message');
+        else if(options.length < 1){
+          this.displayError(this.errorTitleAccess, this.errorMessageLicense);
         }
-        else{
-          this.selectingCompany = false;
-          if(!this.showError){
-            this.embedPowerBIReport(this.reportId, this.reportElement.nativeElement);
+        else{ //if there is only one option
+          if(options[0].customerSource === 'EMS'){
+            this.identityService.createLicenseRequest(options[0].accountNumber, 'sku')
+            .subscribe((res) => {
+              if(res){
+                if(options[0].snowflakeId < 0){
+                  this.displayError(this.errorTitleAccess, this.errorMessageSnowflake);
+                }
+                if(!this.showError){
+                  this.embedPowerBIReport(this.reportId, this.reportElement.nativeElement);
+                }
+              }
+              else{
+                this.displayError(this.errorTitleAccess, this.errorMessageLicense);
+              }
+            },
+            (error) => {
+              this.displayError(this.errorTitleAccess, this.errorMessageLicense);
+            });
+          }
+          else{
+            console.log(this.showError);
+            if(!this.showError){
+              this.embedPowerBIReport(this.reportId, this.reportElement.nativeElement);
+            }
           }
         }
-      });// TODO error handle
-
+      },
+      (error) => {
+        this.displayError('There was an error retrieving user information.');
+      });
   }
 
   ngAfterViewInit() {
     if(!this.showError){
       this.subscriptions.push(this.stateService.settingClaims.subscribe(
         setting => {
-          console.log(setting);
           if(setting || this.selectingCompany){
             return;
           }
@@ -194,8 +227,9 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
     }
   }
 
-  public displayError(msg: string){
+  public displayError(title: string, text: string = ''){
     this.showError = true;
-    this.errorMessage = msg;
+    this.errorTitle = title;
+    this.errorMessage = text;
   }
 }

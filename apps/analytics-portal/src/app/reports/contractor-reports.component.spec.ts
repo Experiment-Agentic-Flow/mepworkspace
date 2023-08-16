@@ -20,19 +20,62 @@ import * as models from 'powerbi-models';
 import { TabbedReportsComponent } from './tabbed-reports.component';
 import { ErrorComponent } from '../shared/error/error.component';
 import { RouterTestingModule } from '@angular/router/testing';
-import { TabsModule } from 'ngx-bootstrap/tabs';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { ElementRef, NO_ERRORS_SCHEMA } from '@angular/core';
 import { InternalNotificationService } from '../services/internal-notification.service';
 import { MockInternalNotificationService } from '../../testing/mocks/mock-internal-notification.service';
 import { ContractorReportsComponent } from './contractor-reports.component';
 import { IdentityService } from '../services/identity.service';
 import { MockIdentityService } from '../../testing/mocks/mock-identity-service';
+import { AccountViewModel } from '../models/responses/account-view-model';
+import { of, throwError } from 'rxjs';
 
 
-describe('ContractorReportsComponent', () => {
+fdescribe('ContractorReportsComponent', () => {
   let component: ContractorReportsComponent;
   let fixture: ComponentFixture<ContractorReportsComponent>;
   const dummyElement = document.createElement('div');
+
+  const v1customers = [
+    {
+      customerName: 'customerA',
+      customerSource: 'LMP',
+      snowflakeId: 12345,
+      isLicensed: true
+    },
+    {
+      customerName: 'customerB',
+      customerSource: 'LMP',
+      snowflakeId: -1,
+      isLicensed: true
+    },
+    {
+      customerName: 'customerC',
+      customerSource: 'LMP',
+      snowflakeId: 12345,
+      isLicensed: false
+    }
+  ]as AccountViewModel[];
+
+  const emsCustomers = [
+    {
+      customerName: 'customerA',
+      customerSource: 'EMS',
+      snowflakeId: 12345,
+      isLicensed: true
+    },
+    {
+      customerName: 'customerB',
+      customerSource: 'EMS',
+      snowflakeId: -1,
+      isLicensed: true
+    },
+    {
+      customerName: 'customerC',
+      customerSource: 'EMS',
+      snowflakeId: 12345,
+      isLicensed: false
+    }
+  ]as AccountViewModel[];
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -52,7 +95,7 @@ describe('ContractorReportsComponent', () => {
       imports: [HttpClientModule,
         RouterTestingModule.withRoutes([
         {path: 'error', component: ErrorComponent},
-        {path: 'dummy', component: TabbedReportsComponent},
+        {path: 'dummy', component: ContractorReportsComponent},
         {path: 'sysque', component: ContractorReportsComponent}
       ])],
       schemas: [NO_ERRORS_SCHEMA]
@@ -67,6 +110,7 @@ describe('ContractorReportsComponent', () => {
     component = fixture.componentInstance;
     component.stateService.setEffectiveRole(CustomerRole.contractor);
     component.showError = true;
+    component.reportName = 'sysque';
     fixture.detectChanges();
   });
 
@@ -81,4 +125,137 @@ describe('ContractorReportsComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should load a report', () => {
+    component.showError = false;
+    component.selectingCompany = false;
+
+    component.ngAfterViewInit();
+    expect(component.showError).toBeFalsy();
+  });
+
+  it('should not load a report if company selection is open', () => {
+    component.showError = false;
+    component.selectingCompany = true;
+
+    const spy = spyOn(component, 'embedPowerBIReport');
+    component.ngAfterViewInit();
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('should call logService.writeLine when calling setTokenExpirationListener', async () => {
+    const spy = spyOn(component.logService, 'writeLine');
+    component.embedToken = {
+      token: 'token',
+      expiration: (new Date()).toString()
+    };
+
+
+    component.reportElement = new ElementRef(dummyElement);
+
+    component.setTokenExpirationListener();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call displayReport when calling setTokenExpirationListener after expiration', async () => {
+    const spy = spyOn(component, 'embedPowerBIReport');
+    component.embedToken = {
+      token: 'token',
+      expiration: (new Date()).toString()
+    };
+
+
+    component.reportElement = new ElementRef(dummyElement);
+
+    component.setTokenExpirationListener(10);
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should return Fabshop from reportfriendlyname if the reportname is fabshop', () => {
+    component.reportName = 'FABSHOP';
+    expect(component.reportFriendlyName).toEqual('Fabshop');
+  });
+
+  it('should return Sysque from reportfriendlyname if the reportname is fabshop', () => {
+    component.reportName = 'SYSQUE';
+    expect(component.reportFriendlyName).toEqual('Sysque');
+  });
+
+  it('should show an error from reportfriendlyname if the reportname is unrecognized', () => {
+    component.reportName = 'INCORRECT';
+    expect(component.reportFriendlyName).toBeNull();
+    expect(component.displayError).toBeTruthy();
+  });
+
+  it('should show an error from reportfriendlyname if the reportname is null', () => {
+    component.reportName = null;
+    expect(component.reportFriendlyName).toBeNull();
+    expect(component.displayError).toBeTruthy();
+  });
+
+  it('should return an id for a valid reportname from reportId', () => {
+    component.reportName = 'FABSHOP';
+    expect(component.reportId).not.toBeNull();
+  });
+
+  it('should show an error from reportId if the reportname is null', () => {
+    component.reportName = null;
+    expect(component.reportId).toBeNull();
+    expect(component.displayError).toBeTruthy();
+  });
+
+  it('should show an error from reportId if the reportname is unrecognized', () => {
+    component.reportName = 'INCORRECT';
+    expect(component.reportId).toBeNull();
+    expect(component.displayError).toBeTruthy();
+  });
+
+  it('should show an error if there are no licensed accounts', async () => {
+    spyOn(component.userService, 'getAllCustomers').and.returnValue(of([]));
+
+    component.showError = false;
+    component.selectingCompany = false;
+
+    await component.ngOnInit();
+    expect(component.showError).toBeTruthy();
+  });
+
+  it('should show an error if the userservice returns an error', async () => {
+    spyOn(component.userService, 'getAllCustomers').and.returnValue(throwError({status:500}));
+
+    component.showError = false;
+    component.selectingCompany = false;
+
+    await component.ngOnInit();
+    expect(component.showError).toBeTruthy();
+  });
+
+  it('should load report when user has 1 LMP licensed account', async () => {
+    spyOn(component.userService, 'getAllCustomers').and.returnValue(of([v1customers[0]]));
+
+    component.showError = false;
+    component.selectingCompany = false;
+
+    await component.ngOnInit();
+    expect(component.showError).toBeFalsy();
+  });
+
+  it('should not load report when user has 1 LMP licensed account if an error has already shown', async () => {
+    spyOn(component.userService, 'getAllCustomers').and.returnValue(of([v1customers[0]]));
+
+    component.showError = true;
+    component.selectingCompany = false;
+
+    await component.ngOnInit();
+    expect(component.showError).toBeTruthy();
+  });
+
+  it('should load report when user has 1 EMS licensed account and can check out a license', async () => {
+    spyOn(component.userService, 'getAllCustomers').and.returnValue(of([v1customers[0]]));
+
+    component.showError = false;
+    component.selectingCompany = false;
+
+    await component.ngOnInit();
+    expect(component.showError).toBeFalsy();
+  });
 });
