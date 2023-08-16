@@ -43,7 +43,7 @@ export class LivecountConnectLicenseService {
       return this.hasNamedLicense$.pipe(
         switchMap((hasNamedLicense) => {
           if (hasNamedLicense) {
-            return of(true);
+            return this.hasConnectLicense();
           }
 
           return this.hasValidPooledLicense$.pipe(
