@@ -27,7 +27,6 @@ export class ShopDcsService {
   ) {
     this.debugLogger('constructor');
     this.standards = mockData.standards as Standard[];
-    this.gauges = mockData.gauges as Gauge[];
     this.pressureClasses = mockData.pressureClasses as PressureClass[];
     this.dimensions = this.createMockDimensions() as Dimension[];
   }
@@ -53,11 +52,6 @@ export class ShopDcsService {
 
   getUuid() {
     return uuidv4();
-  }
-
-  // extracted logic for mocking purposes
-  getMockGauges(materialId: string): Gauge[] {
-    return this.gauges.filter(gauge => gauge.materialId === materialId);
   }
 
   getMockStandards(): Standard[] {
@@ -197,6 +191,38 @@ export class ShopDcsService {
     );
   }
 
+  getAllGauges(materialId: string): Observable<Gauge[]> {
+    const pageNumber = 1;
+
+    // call getGauges for first page to get the total pages number
+    return this.getGauges(materialId, pageNumber).pipe(
+      mergeMap((firstGaugePage) => {
+
+        if (!firstGaugePage || firstGaugePage.totalItems == 0) {
+          return of([]);
+        }
+
+        // if it is only one page for this request then return the firts page response
+        if (firstGaugePage.totalPages === 1) {
+          return of([firstGaugePage]);
+        }
+
+        const gaugeRequests = [];
+
+        for (let page = 2; page <= firstGaugePage.totalPages; page++) {
+          gaugeRequests.push(this.getGauges(materialId, page));
+        }
+
+        //combine all requests together, including the first page result
+        return forkJoin([of(firstGaugePage), ...gaugeRequests])
+      }),
+      //extractItemsFromPages method checks if are duplicates in responses
+      // we can have duplicates if other gauges are added, updated or deleted in the same time, that will influence the page items resulted
+      // to do 
+      map((gaugePages: PageResponse<Gauge>[]) => this.extractGaugesromPages(gaugePages))
+    );
+  }
+
   getStandards(shopId: string, projectId: string = null): Observable<Standard[]> {
     this.debugLogger('getStandards start', arguments);
     //return this.httpClient.get<Standard[]>(`${this.config.hvacShopDataURI}/standards/${shopId}`);
@@ -244,21 +270,6 @@ export class ShopDcsService {
       concatMap(standard => {
         this.debugLogger('Standard deleted:', standard);
         return of(standard);
-      })
-    );
-  }
-
-  getGauges(materialId: string): Observable<Gauge[]> {
-    this.debugLogger('getGauges start', arguments);
-    //return this.httpClient.get<Gauge[]>(`${this.config.hvacShopDataURI}/gauges/${materialId}`);
-
-    const availableGauges: Gauge[] = this.getMockGauges(materialId);
-
-    return of(availableGauges).pipe(
-      delay(1500),
-      concatMap(item => {
-        this.debugLogger('Gauges retrieved:', availableGauges);
-        return of(item);
       })
     );
   }
@@ -426,9 +437,32 @@ export class ShopDcsService {
         })
       }
     });
+    return itemsList;
+  }
+
+  private extractGaugesromPages(pageResponses: PageResponse<Gauge>[]): Gauge[] {
+    let itemsList: Gauge[] = [];
+    pageResponses.forEach((itemsPage: PageResponse<Gauge>) => {
+      if (itemsPage.items && itemsPage.itemCount > 0) {
+        itemsPage.items.forEach((currentItem: Gauge) => {
+          let duplicateIndex = itemsList.findIndex(item =>
+            item.id === currentItem.id || item.label === currentItem.label);
+          if (duplicateIndex != -1) {
+            itemsList[duplicateIndex] = currentItem;
+          } else {
+            itemsList.push(currentItem);
+          }
+        })
+      }
+    });
 
     return itemsList;
   }
+
+  private getGauges(materialId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<Gauge>> {
+    return this.httpClient.get<PageResponse<Gauge>>(this.config.shopDcsURI + `/gauges?materialId=${materialId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
+  }
+
 
   private getMaterials(shopId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<Material>> {
     return this.httpClient.get<PageResponse<Material>>(this.config.shopDcsURI + `/materials?shopId=${shopId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
