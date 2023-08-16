@@ -73,7 +73,7 @@ export class LivecountConnectLicenseService {
 
         // It is sufficient to verify if the user has a Connect license from a different customer
         this._hasConnectLicense = connectLicenses.some((connectLicense) => {
-          return connectLicense.maxProjects === UNLIMITED_CONNECT_PROJECTS_ACCESS_NUMBER;
+          return connectLicense.maxProjects >= UNLIMITED_CONNECT_PROJECTS_ACCESS_NUMBER;
         });
         return this._hasConnectLicense;
       })

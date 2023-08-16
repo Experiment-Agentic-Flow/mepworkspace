@@ -57,6 +57,19 @@ describe('LivecountConnectLicenseService', () => {
       });
     });
 
+    it('should return true if feature flag for Projects is on, user has named license, has valid connect license and maxProjects value is increased', (done) => {
+      licenseFacade.featureFlagData$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
+      licenseFacade.license$ = of({ features: ['FEA-LC-CORE-NAME'] } as TrimbleLicense);
+      spyOn(projectsFacade, 'getConnectLicenses').and.returnValue(of([{ maxProjects: 100000 }] as ConnectLicense[]));
+
+      const subject = TestBed.inject(LivecountConnectLicenseService);
+
+      subject.enableTrimbleConnectProjects$.pipe(take(1)).subscribe((enableTrimbleConnectProjects) => {
+        expect(enableTrimbleConnectProjects).toEqual(true);
+        done();
+      });
+    });
+
     it('should return false if feature flag for Projects is off', (done) => {
       licenseFacade.featureFlagData$ = of({ LC_TrimbleConnectProjects: false } as FeatureToggleData);
       licenseFacade.license$ = of({ features: ['FEA-LC-CORE-NAME'] } as TrimbleLicense);
