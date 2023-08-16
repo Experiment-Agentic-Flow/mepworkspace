@@ -1,5 +1,6 @@
 import { Component, EventEmitter, OnDestroy, Output } from '@angular/core';
-import { LayerNode, LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
@@ -15,8 +16,8 @@ import {
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
-import { Observable, Subject, of } from 'rxjs';
-import { distinctUntilChanged, filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
+import { Observable, of, Subject } from 'rxjs';
+import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
 import { SearchResultService } from '../../application-services/search-result.service';
 
@@ -55,7 +56,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
     private mepDialogService: MepDialogService,
     private searchResultService: SearchResultService,
     private stylesFacade: StylesFacade,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {
     this.dateTimeFormat = this.translocoService.translate('dateTimeFormat');
   }
