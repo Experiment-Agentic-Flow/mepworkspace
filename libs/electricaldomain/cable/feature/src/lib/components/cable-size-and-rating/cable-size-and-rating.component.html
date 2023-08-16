@@ -1,10 +1,17 @@
-<div *ngIf="showCableSizeAndRatingForm()">
-    <br>
-    <label>Size & Rating</label>
-    &nbsp;
-    <select id="sizeSelect" [(ngModel)]="size!.id" (change)="onUpdateSize()">
+<div *ngIf="this.sizeOptions !== undefined">
+  <br>
+  <label>Size & Rating</label>
+  &nbsp;
+  <span *ngIf="showCableSizeAndRatingCombobox()">
+    <select id="sizeSelect" [(ngModel)]="size!.id" (change)="onUpdateSize()" [disabled]="size!.isAuto">
       <option *ngFor="let item of sizeOptions!.id.availableOptions" [ngValue]="item.value" [selected]="item.value == size!.id">
         {{item.size}}&nbsp;mm²&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{{item.rating}}&nbsp;A
       </option>    
     </select>
+  </span>
+  <span *ngIf="sizeOptions!.isAuto !== undefined && sizeOptions!.isAuto.available">
+    <input type="checkbox" [(ngModel)]="size!.isAuto" id="IsAuto" name="IsAuto" (change)="onUpdateIsAuto()"
+    class='isAuto'/>
+    <label for="IsAuto">Auto</label>
+  </span>
 </div>

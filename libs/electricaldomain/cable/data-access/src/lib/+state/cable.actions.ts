@@ -45,4 +45,5 @@ export const setConfiguration = createAction('[Set Configuration]', props<{ conf
 export const setDistance = createAction('[Set Distance]', props<{distance: number}>());
 export const setOverrideCi = createAction('[Set Override Ci]', props<{overrideCi: number}>());
 export const setShouldOverrideCi = createAction('[Set Should Override Ci]', props<{shouldOverrideCi: boolean}>());
-export const setSize = createAction('[Set Size]', props<{size: CableSize}>());
+export const setSizeId = createAction('[Set Size Id]', props<{sizeId: number}>());
+export const setSizeIsAuto = createAction('[Set Size IsAuto]', props<{sizeIsAuto: boolean}>());
