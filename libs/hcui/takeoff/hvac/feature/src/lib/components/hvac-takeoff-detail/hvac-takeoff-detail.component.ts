@@ -1,10 +1,9 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-import { FormControl, FormGroup } from '@angular/forms';
-import { LibraryTakeoffDetailFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
-import { Observable, Subject } from 'rxjs';
-import { filter, takeUntil } from 'rxjs/operators';
+import { FormGroup } from '@angular/forms';
+import { CoreTakeoffFacade } from ' from '@hcworkspace/hcui/takeoff/core/data-access';
+import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-hvac-takeoff-detail',
@@ -16,12 +15,11 @@ export class HvacTakeoffDetailComponent implements OnInit, OnDestroy {
 
   unsubscribe$ = new Subject<void>();
   takeoffDetail: ActiveTakeoff;
-  
-  constructor(private sharedTakeoffFacade: SharedTakeoffFacade) {}
+
+  constructor(private coreTakeoffFacade: CoreTakeoffFacade) {}
 
   ngOnInit(): void {
-    this.sharedTakeoffFacade.activeTakeoff$.pipe(takeUntil(this.unsubscribe$))
-    .subscribe((activeTakeoff) => {
+    this.coreTakeoffFacade.activeTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeTakeoff) => {
       this.takeoffDetail = activeTakeoff;
     });
   }

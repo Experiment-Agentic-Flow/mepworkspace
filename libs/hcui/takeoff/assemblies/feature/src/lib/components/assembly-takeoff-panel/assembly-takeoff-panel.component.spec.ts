@@ -2,13 +2,12 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AssemblyTakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TakeoffAutoFittingsToggleComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
-import { TakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
+import { TakeoffPanelComponent, MEPFormTemplateDirective } from '@hcworkspace/hcui/takeoff/core/feature';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { AssemblyTakeoffPanelComponent } from './assembly-takeoff-panel.component';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
-import { MEPFormTemplateDirective } from 'libs/hcui/takeoff/shared/feature/src/lib/directives/mep-form-template.directive';
 
 describe('AssemblyTakeoffPanelComponent', () => {
   const assemblyTakeoffPanelFacade = MockService(AssemblyTakeoffPanelFacade, { takeoffCommitted: () => {} });
@@ -20,12 +19,15 @@ describe('AssemblyTakeoffPanelComponent', () => {
         AssemblyTakeoffPanelComponent,
         MockComponent(TakeoffPanelComponent),
         MockComponent(TakeoffAutoFittingsToggleComponent),
-        MockDirective(MEPFormTemplateDirective)
+        MockDirective(MEPFormTemplateDirective),
       ],
       providers: [
         Store,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: TakeoffAssembliesFeatureStateServiceInterface, useFactory: () => MockService(TakeoffAssembliesFeatureStateServiceInterface) },
+        {
+          provide: TakeoffAssembliesFeatureStateServiceInterface,
+          useFactory: () => MockService(TakeoffAssembliesFeatureStateServiceInterface),
+        },
       ],
     }).compileComponents();
     TestBed.overrideProvider(AssemblyTakeoffPanelFacade, { useFactory: () => assemblyTakeoffPanelFacade });
