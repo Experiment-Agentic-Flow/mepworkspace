@@ -739,10 +739,10 @@ describe('TakeoffItemGridComponent', () => {
   
   it('should set show3D on toggle', () => {
     createComponent();
-    component.show3D = false;
-    let spy = spyOn(component.toShow3D, 'emit');
-    component.showViewer({ value: true });
-    expect(component.show3D).toBeTrue();
+    component.show3DViewer = false;
+    let spy = spyOn(component.on3DViewerToggleChange, 'emit');
+    component.on3DViewToggleClick({ value: true });
+    expect(component.show3DViewer).toBeTrue();
     expect(spy).toHaveBeenCalled();
   });
 });
