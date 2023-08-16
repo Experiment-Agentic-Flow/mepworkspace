@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { MatChip, MatChipListbox, MatChipOption } from '@angular/material/chips';
+import { MatChip } from '@angular/material/chips';
 import { SupplyEntity, SupplyFacade, setFrequency, setPhase } from '@hcworkspace/electricaldomain/supply/data-access';
 import { Store } from '@ngrx/store';
 import { SelectionOptions, Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
@@ -90,7 +90,7 @@ export class SupplyConnectionVoltageComponent implements OnInit {
 
   selectChip(item: MatChip): void {
     item._animationsDisabled = true;
-    item.highlighted = !item.highlighted;
+    // item.se = !item.highlighted;
      
   }
 }
