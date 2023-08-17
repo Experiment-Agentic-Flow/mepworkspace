@@ -53,11 +53,11 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   filter: FilterOptions;
   takeoffItems: DataSource;
   isGroupingApplied = false;
-  show3D = false;
+  show3DViewer = false;
   hasAnnotation: boolean;
 
   @Output() addTakeoff = new EventEmitter();
-  @Output() toShow3D: EventEmitter<boolean> = new EventEmitter();
+  @Output() on3DViewerToggleChange: EventEmitter<boolean> = new EventEmitter();
   constructor(
     private gridConfig: TakeoffItemGridConfig,
     private takeoffItemGridColumnDefinition: TakeoffItemGridColumnDefinition,
@@ -385,8 +385,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   deleteSelectedRow() {
     this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(this.selectedRow.id);
   }
-  showViewer($event) {
-    this.show3D = $event.value;
-    this.toShow3D.emit(this.show3D);
+  on3DViewToggleClick($event) {
+    this.show3DViewer = $event.value;
+    this.on3DViewerToggleChange.emit(this.show3DViewer);
   }
 }

@@ -113,6 +113,7 @@ import { StateService as TakeoffCustomItemsStateServiceInterface } from '@hcwork
 import { StateService as TakeoffHvacStateServiceInterface } from '@hcworkspace/hcui/takeoff/hvac/feature';
 import { LibraryTakeoffDataAccessStateService } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { HcuiTakeoffLibraryFeatureStateService } from '@hcworkspace/hcui/takeoff/library/feature';
+import { HvacTakeoffStateService } from './module-services/hvac-takeoff-state.service'
 import {
   HcuiWbsDataAccessModule,
   WbsStateService as WbsStateServiceInterface,
@@ -246,6 +247,7 @@ import * as env from '../environments/environment';
 import { metaReducers, reducers } from './+state/app.reducer';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { OrchestrationEffects } from './+state/orchestration.effects';
+import { TakeoffWorkflowsOrchestrationEffects } from './+state/takeoff-orchestration/takeoff-workflows.orchestration.effects';
 import { OrchestrationFacade } from './+state/orchestration.facade';
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { ApierrorComponent } from './apierror/apierror.component';
@@ -369,6 +371,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
 import { TakeoffFavoritesFeatureStateService } from './module-services/takeoff-favorites-state.service';
 import { SharedEstimatingAutoRenameDataAccessModule } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { autoRenameConfig } from './module-configs/auto-rename-data-access.config';
+import { HvacTakeoffDataAccessStateService } from '@hcworkspace/hcui/takeoff/hvac/data-access';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -390,6 +393,7 @@ import { autoRenameConfig } from './module-configs/auto-rename-data-access.confi
     { provide: AssemblyTakeoffDataAccessStateServiceInterface, useExisting: AssemblyTakeoffDataAccessStateService },
     { provide: HcuiTakeoffLibraryFeatureStateService, useExisting: TakeoffLibraryStateService },
     { provide: LibraryTakeoffDataAccessStateService, useExisting: LibraryTakeoffStateService },
+    { provide: HvacTakeoffDataAccessStateService, useExisting: HvacTakeoffStateService },
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
     { provide: AppSettingsDataAccessStateServiceInterface, useExisting: ApplicationSettingsDataAccessStateService },
     { provide: ItemManagerStateServiceInterface, useExisting: ItemManagerStateService },
@@ -574,7 +578,7 @@ import { autoRenameConfig } from './module-configs/auto-rename-data-access.confi
         strictActionSerializability: false,
       },
     }),
-    EffectsModule.forRoot([OrchestrationEffects, LoginOrchestrationEffects, MepAuthenticateEffects]),
+    EffectsModule.forRoot([OrchestrationEffects,TakeoffWorkflowsOrchestrationEffects, LoginOrchestrationEffects, MepAuthenticateEffects]),
     SharedGainsightDataAccessModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
     StoreRouterConnectingModule.forRoot(),
