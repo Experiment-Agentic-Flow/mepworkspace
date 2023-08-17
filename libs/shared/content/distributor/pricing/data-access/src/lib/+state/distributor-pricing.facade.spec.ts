@@ -29,7 +29,7 @@ describe('DistributorPricingFacade', () => {
 
   describe('publishDistributors', () => {
     [true, false].forEach((value) => {
-      it('should dispatch an action while publishing distributros', () => {
+      it('should dispatch an action while publishing distributors', () => {
         const storeMock = TestBed.inject(Store);
         storeMock.dispatch = jasmine.createSpy('dispatch');
         const subject = TestBed.inject(DistributorPricingFacade);
