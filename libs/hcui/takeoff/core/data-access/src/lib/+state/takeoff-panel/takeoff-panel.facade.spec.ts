@@ -4,7 +4,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject } from 'rxjs';
-import * as SharedTakeoffAction from '../shared-takeoff.actions';
+import * as CoreakeoffAction from '../core-takeoff.actions';
 import { getTakeoff } from '../core-takeoff.selectors';
 import * as TakeoffPanelAction from './takeoff-panel.actions';
 import { TakeoffPanelFacade } from './takeoff-panel.facade';
@@ -53,9 +53,9 @@ describe('SharedTakeoffPanelFacade', () => {
 
       subject.commitTakeoff$.subscribe((action) => emits.push(action));
 
-      actions$.next(SharedTakeoffAction.commitTakeoff());
+      actions$.next(CoreakeoffAction.commitTakeoff());
 
-      expect(emits[0]).toEqual(SharedTakeoffAction.commitTakeoff());
+      expect(emits[0]).toEqual(CoreakeoffAction.commitTakeoff());
     });
   });
 
@@ -66,9 +66,9 @@ describe('SharedTakeoffPanelFacade', () => {
 
       subject.cancelTakeoff$.subscribe((action) => emits.push(action));
 
-      actions$.next(SharedTakeoffAction.cancelTakeoff());
+      actions$.next(CoreakeoffAction.cancelTakeoff());
 
-      expect(emits[0]).toEqual(SharedTakeoffAction.cancelTakeoff());
+      expect(emits[0]).toEqual(CoreakeoffAction.cancelTakeoff());
     });
   });
 

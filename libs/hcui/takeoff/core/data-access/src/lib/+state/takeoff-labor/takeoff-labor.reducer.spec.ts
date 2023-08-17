@@ -1,5 +1,5 @@
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import * as SharedTakeoffAction from '../shared-takeoff.actions';
+import * as CoreTakeoffAction from '../core-takeoff.actions';
 import * as TakeoffMeasureAction from '../takeoff-measure/takeoff-measure.actions';
 import * as TakeoffLaborAction from '../takeoff-labor/takeoff-labor.actions';
 import { TakeoffLaborState, initialLaborState, takeoffLaborReducer } from './takeoff-labor.reducer';
@@ -52,7 +52,7 @@ describe('TakeoffLaborReducer', () => {
 
   describe('takeoffLaborCalculated', () => {
     it('should set the calculated labor total', () => {
-      const result = takeoffLaborReducer(state, SharedTakeoffAction.takeoffLaborCalculated({ laborTotal: 100 }));
+      const result = takeoffLaborReducer(state, CoreTakeoffAction.takeoffLaborCalculated({ laborTotal: 100 }));
 
       expect(result.laborTotal).toEqual(100);
     });
@@ -62,14 +62,14 @@ describe('TakeoffLaborReducer', () => {
     it('should set the loaded labor details and initialize the total as 0', () => {
       const result = takeoffLaborReducer(
         state,
-        SharedTakeoffAction.takeoffLaborLoaded({ labor: 1, laborQuantity: 100 })
+        CoreTakeoffAction.takeoffLaborLoaded({ labor: 1, laborQuantity: 100 })
       );
 
       expect(result).toEqual({ labor: 1, laborQuantity: 100, laborTotal: 0 });
 
       const result2 = takeoffLaborReducer(
         state,
-        SharedTakeoffAction.takeoffLaborLoaded({ labor: undefined, laborQuantity: undefined })
+        CoreTakeoffAction.takeoffLaborLoaded({ labor: undefined, laborQuantity: undefined })
       );
 
       expect(result2).toEqual({ labor: 0, laborQuantity: 1, laborTotal: 0 });
@@ -78,7 +78,7 @@ describe('TakeoffLaborReducer', () => {
 
   describe('takeoffContentLoading', () => {
     it('should reset the labor state', () => {
-      const result = takeoffLaborReducer(state, SharedTakeoffAction.takeoffContentLoading({ catalog: '', itemId: '' }));
+      const result = takeoffLaborReducer(state, CoreTakeoffAction.takeoffContentLoading({ catalog: '', itemId: '' }));
 
       expect(result).toEqual(initialLaborState);
     });
@@ -88,7 +88,7 @@ describe('TakeoffLaborReducer', () => {
     it('should set the calculated labor details', () => {
       const result = takeoffLaborReducer(
         state,
-        SharedTakeoffAction.takeoffPriceAndLaborCalculated({
+        CoreTakeoffAction.takeoffPriceAndLaborCalculated({
           labor: 1,
           laborQuantity: 100,
           laborTotal: 10,
@@ -102,7 +102,7 @@ describe('TakeoffLaborReducer', () => {
 
       const result2 = takeoffLaborReducer(
         state,
-        SharedTakeoffAction.takeoffPriceAndLaborCalculated({
+        CoreTakeoffAction.takeoffPriceAndLaborCalculated({
           labor: 1,
           laborQuantity: null,
           laborTotal: 10,

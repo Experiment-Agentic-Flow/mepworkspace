@@ -1,5 +1,5 @@
 import cloneDeep from 'lodash/cloneDeep';
-import * as SharedTakeoffAction from '../shared-takeoff.actions';
+import * as CoreTakeoffAction from '../core-takeoff.actions';
 import * as TakeoffPanelAction from './takeoff-panel.actions';
 import { TakeoffPanelState, initialPanelState, takeoffPanelReducer } from './takeoff-panel.reducer';
 
@@ -44,7 +44,7 @@ describe('TakeoffPanelReducer', () => {
 
   describe('takeoffContentLoading', () => {
     it('should open the panel and show as busy', () => {
-      const result = takeoffPanelReducer(state, SharedTakeoffAction.takeoffContentLoading({} as any));
+      const result = takeoffPanelReducer(state, CoreTakeoffAction.takeoffContentLoading({} as any));
 
       expect(result.isTakeoffPanelBusy).toBeTrue();
       expect(result.isTakeoffPanelOpen).toBeTrue();
@@ -54,14 +54,14 @@ describe('TakeoffPanelReducer', () => {
   describe('takeoffCommitFailure', () => {
     it('should unbusy the panel', () => {
       state.isTakeoffPanelBusy = true;
-      const result = takeoffPanelReducer(state, SharedTakeoffAction.takeoffCommitFailure());
+      const result = takeoffPanelReducer(state, CoreTakeoffAction.takeoffCommitFailure());
 
       expect(result.isTakeoffPanelBusy).toBeFalse();
     });
 
     it('should keep the panel open', () => {
       state.isTakeoffPanelOpen = true;
-      const result = takeoffPanelReducer(state, SharedTakeoffAction.takeoffCommitFailure());
+      const result = takeoffPanelReducer(state, CoreTakeoffAction.takeoffCommitFailure());
 
       expect(result.isTakeoffPanelOpen).toBeTrue();
     });
@@ -70,7 +70,7 @@ describe('TakeoffPanelReducer', () => {
   describe('takeoffDetailsLoaded', () => {
     it('should busy the panel', () => {
       state.isTakeoffPanelBusy = true;
-      const result = takeoffPanelReducer(state, SharedTakeoffAction.takeoffDetailsLoaded({} as any));
+      const result = takeoffPanelReducer(state, CoreTakeoffAction.takeoffDetailsLoaded({} as any));
 
       expect(result.isTakeoffPanelBusy).toBeFalse();
     });
@@ -81,7 +81,7 @@ describe('TakeoffPanelReducer', () => {
       state.isTakeoffPanelBusy = true;
       const testState = Object.freeze({ ...state });
 
-      const takeoffContentLoadingFailureAction = SharedTakeoffAction.takeoffContentLoadingFailure({ error: 'error' });
+      const takeoffContentLoadingFailureAction = CoreTakeoffAction.takeoffContentLoadingFailure({ error: 'error' });
       const newState = takeoffPanelReducer(testState, takeoffContentLoadingFailureAction);
 
       expect(newState).toEqual({ ...testState, isTakeoffPanelBusy: false, isTakeoffPanelOpen: false });
@@ -91,7 +91,7 @@ describe('TakeoffPanelReducer', () => {
       state.isTakeoffPanelOpen = true;
       const testState = Object.freeze({ ...state });
 
-      const takeoffContentLoadingFailureAction = SharedTakeoffAction.takeoffContentLoadingFailure({ error: 'error' });
+      const takeoffContentLoadingFailureAction = CoreTakeoffAction.takeoffContentLoadingFailure({ error: 'error' });
       const newState = takeoffPanelReducer(testState, takeoffContentLoadingFailureAction);
 
       expect(newState).toEqual({ ...testState, isTakeoffPanelOpen: false, isTakeoffPanelBusy: false });
