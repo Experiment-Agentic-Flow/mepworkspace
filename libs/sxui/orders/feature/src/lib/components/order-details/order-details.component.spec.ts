@@ -1605,15 +1605,29 @@ describe('OrderDetailsComponent', () => {
 
             });
 
-            it('should set the supplierName and supplierId of this instance', () => {
+            fit('should set the supplierName and supplierId of this instance', () => {
               fixture = TestBed.createComponent(OrderDetailsComponent);
-              component.order.status.value = OrderStatusEnum.Draft;
               fixture.detectChanges();
 
-                const el = fixture.debugElement.nativeElement.querySelector('#supplierDropdown');
+              // const el = fixture.debugElement.nativeElement.querySelector('#supplierDropdown');
                 
-                //el.value = component.suppliers[0];
+              // el.value = component.suppliers[0];
                 //expect(fixture.componentInstance.onSupplierChanged).toHaveBeenCalledWith(component.suppliers[0]);
+
+                component.isOrderDraft = true;
+
+                const el = fixture.debugElement.query(By.css('#supplierDropdown'));
+                expect(el).toBeTruthy();
+                console.log(el);
+
+                //const cl = el.componentInstance as DxSelectBoxComponent;
+                //expect(cl).toBeTruthy;
+
+                // cl.value = component.suppliers[0];
+
+                // const c1 = e1.componentInstance as DxSelectBoxComponent;
+                // c1.valueChange.emit(newValue);
+                // fixture.detectChanges();
               
             })
 
