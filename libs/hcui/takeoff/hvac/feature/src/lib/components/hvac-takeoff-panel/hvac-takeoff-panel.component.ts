@@ -1,5 +1,5 @@
-import { Component, Input, OnDestroy } from '@angular/core';
-import { Observable, Subject } from 'rxjs';
+import { Component } from '@angular/core';
+import { HvacTakeoffFacade } from '@hcworkspace/hcui/takeoff/hvac/data-access';
 
 
 @Component({
@@ -9,7 +9,11 @@ import { Observable, Subject } from 'rxjs';
 })
 export class HvacTakeoffPanelComponent {
 
-  constructor(
+  constructor(private hvacTakeoffFacade: HvacTakeoffFacade
   ) {}
+
+  onTakeoffItemCommitted() {
+    this.hvacTakeoffFacade.takeoffCommitted();
+  }
 
 }

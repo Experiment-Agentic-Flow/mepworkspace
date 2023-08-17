@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import * as SharedTakeoffActions from '@hcworkspace/hcui/takeoff/shared/data-access';
+import * as CoreTakeoffAction from '@hcworkspace/hcui/takeoff/core/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map, withLatestFrom } from 'rxjs/operators';
 import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
@@ -17,7 +17,7 @@ export class CustomItemsTakeoffEffects {
     this.actions$.pipe(
       ofType(CustomItemsTakeoffAction.contentSelected),
       map((action) =>
-        SharedTakeoffActions.takeoffContentLoading({ catalog: action.content.catalog, itemId: action.content.itemId })
+        CoreTakeoffAction.takeoffContentLoading({ catalog: action.content.catalog, itemId: action.content.itemId })
       )
     )
   );
@@ -25,7 +25,7 @@ export class CustomItemsTakeoffEffects {
   createCustomItem$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CustomItemsTakeoffAction.createCustomItem),
-      map((action) => SharedTakeoffActions.takeoffContentLoading({ catalog: Catalog.Custom, itemId: '' }))
+      map((action) => CoreTakeoffAction.takeoffContentLoading({ catalog: Catalog.Custom, itemId: '' }))
     )
   );
 
@@ -33,7 +33,7 @@ export class CustomItemsTakeoffEffects {
     this.actions$.pipe(
       ofType(CustomItemsTakeoffAction.contentSelected),
       map((action) =>
-        SharedTakeoffActions.takeoffDetailsLoaded({
+        CoreTakeoffAction.takeoffDetailsLoaded({
           details: {
             catalog: action.content.catalog,
             catalogNumber: action.content.catalogNumber,
@@ -51,7 +51,7 @@ export class CustomItemsTakeoffEffects {
     this.actions$.pipe(
       ofType(CustomItemsTakeoffAction.createCustomItem),
       map((action) =>
-        SharedTakeoffActions.takeoffDetailsLoaded({
+        CoreTakeoffAction.takeoffDetailsLoaded({
           details: {
             catalog: Catalog.Custom,
             catalogNumber: '',
@@ -70,7 +70,7 @@ export class CustomItemsTakeoffEffects {
     this.actions$.pipe(
       ofType(CustomItemsTakeoffAction.contentSelected),
       map((action) =>
-        SharedTakeoffActions.takeoffPriceLoaded({
+        CoreTakeoffAction.takeoffPriceLoaded({
           price: action.content.unitPrice,
           priceQuantity: action.content.priceQuantity,
         })
@@ -82,7 +82,7 @@ export class CustomItemsTakeoffEffects {
     this.actions$.pipe(
       ofType(CustomItemsTakeoffAction.contentSelected),
       map((action) =>
-        SharedTakeoffActions.takeoffLaborLoaded({
+        CoreTakeoffAction.takeoffLaborLoaded({
           labor: action.content.labor,
           laborQuantity: action.content.laborQuantity,
         })
