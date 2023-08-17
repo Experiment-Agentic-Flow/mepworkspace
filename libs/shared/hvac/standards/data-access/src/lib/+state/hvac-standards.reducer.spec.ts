@@ -19,8 +19,8 @@ describe('HvacStandards Reducer', () => {
   ];
 
   const defaultMaterials: Material[] = [
-    { materialId: 'materialId1', name: 'Material 1' },
-    { materialId: 'materialId2', name: 'Material 2' },
+    { id: 'materialId1', name: 'Material 1' },
+    { id: 'materialId2', name: 'Material 2' },
   ];
 
   const defaultDimensions: Dimension[] = [
@@ -94,14 +94,14 @@ describe('HvacStandards Reducer', () => {
         isSpinnerVisible: true,
       };
 
-      const material = { materialId: 'materialId1', name: 'Material 1 Edited' };
+      const material = { id: 'materialId1', name: 'Material 1 Edited' };
 
       const action = hvacStandardsActions.editMaterialSuccess({ payload: material });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
       // the state order is not necessarily preserved, so finding them by index won't work
-      expect(result.materials.find((m) => m.materialId == 'materialId1').name).toEqual('Material 1 Edited');
-      expect(result.materials.find((m) => m.materialId == 'materialId2').name).toEqual('Material 2');
+      expect(result.materials.find((m) => m.id == 'materialId1').name).toEqual('Material 1 Edited');
+      expect(result.materials.find((m) => m.id == 'materialId2').name).toEqual('Material 2');
       expect(result.materials.length).toEqual(2);
       expect(result.isSpinnerVisible).toEqual(false);
     });
@@ -403,10 +403,10 @@ describe('HvacStandards Reducer', () => {
     it('should set selectedMaterial and set isSpinnerVisible to true', () => {
       const previousState: HvacStandardsState = <any>{ isSpinnerVisible: false };
 
-      const action = hvacStandardsActions.setSelectedMaterial({ materialId: defaultMaterials[0].materialId });
+      const action = hvacStandardsActions.setSelectedMaterial({ materialId: defaultMaterials[0].id });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
-      expect(result.selectedMaterialId).toEqual(defaultMaterials[0].materialId);
+      expect(result.selectedMaterialId).toEqual(defaultMaterials[0].id);
       expect(result.isSpinnerVisible).toEqual(true);
     });
   });
@@ -523,7 +523,7 @@ describe('HvacStandards Reducer', () => {
     it('should set selectedShopId and set isSpinnerVisible to false', () => {
       const previousState: HvacStandardsState = <any>{ isSpinnerVisible: true };
 
-      const action = hvacStandardsActions.shopSelectedSuccess({ selectedShopId: 'Shop 1' });
+      const action = hvacStandardsActions.shopSelectedSuccess({ selectedShopId: 'Shop 1', currency: "DummyCurrency" });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
       expect(result.selectedShopId).toEqual('Shop 1');

@@ -302,7 +302,6 @@
     "deleteDrawingOverlayError": "La superposition n'a pas été supprimée"
   },
   "settingsMenu": {
-    "picklistManagement": "Gestion de la liste d'articles",
     "termsOfService": "Conditions d'utilisation",
     "signOut": "Se déconnecter",
     "signOutConfirm": "Voulez-vous vraiment vous déconnecter?",
@@ -1342,6 +1341,9 @@
     "subContractors": "Sous-traitants",
     "finalPricing": "Prix final",
     "myContent": "Mes catalogues",
+    "itemLibrary": "Bibliothèque d'articles",
+    "assemblyLibrary": "Bibliothèque des assemblages",
+    "favoriteLists": "Listes préférées",
     "myDistributors": "Mes Fournisseurs",
     "contacts": "Contacts",
     "sites": "Sites",

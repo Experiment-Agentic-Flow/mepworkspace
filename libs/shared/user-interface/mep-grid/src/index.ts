@@ -22,3 +22,4 @@ export * from './lib/models/excel-export-options-type';
 export * from './lib/components/mep-grid/options/scroll-options';
 export * from './lib/models/date-fns-type';
 export * from './lib/components/mep-grid/utils/date-formatter';
+export * from './lib/components/mep-grid/options/editing-options';

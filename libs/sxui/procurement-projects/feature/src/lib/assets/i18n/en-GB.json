@@ -35,10 +35,10 @@
       "itemDescription": "Item Description",
       "commodity": "Commodity",
       "costCode": "Cost Code",
-      "estimatePrice": "Estimate Price",
+      "estimatePrice": "Estimate Price ($)",
       "uom": "UOM",
       "supplier": "Supplier",
-      "supplierPrice": "Supplier Price",
+      "supplierPrice": "Supplier Price ($)",
       "lastUpdated": "Last Updated",
       "requiredQuantity": "Required Quantity",
       "orderedQuantity": "Ordered Quantity",
@@ -95,7 +95,10 @@
     "dragFileText": "Drag files or browse to upload.",
     "supportedFilesText": "Supported File Types: Microsoft Excel™ (.xlsx or .xls), Tab-delimited text (.txt or .tsv), Comma-separated values (.csv)",
     "createBom": "Create BOM",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "uploadError": "Error initiating file upload.",
+    "processError": "Error processing BOM file.",
+    "uploadComplete": "BOM created."
   },
   "myQuotesAndOrders": "My Quotes & Orders",
   "placeholder": {

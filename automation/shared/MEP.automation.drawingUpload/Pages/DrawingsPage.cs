@@ -93,7 +93,7 @@ namespace MEP.automation.drawingUpload.Pages
 
     public bool IsSetScaleButtonDisabledVisible() => ActionsHelper.IsElementVisible(_bySetScaleButtonDisabled);
 
-    public void MoveToFlyoutScaleByIndex(int index) => ActionsHelper.MoveToElement(ScalesFlyout.ElementAt(index), _byScalesFlyout);
+    public void MoveToFlyoutScaleByIndex(int index) => ActionsHelper.MoveToElementByIndex(_byScalesFlyout, index);
 
     public void MoveToScaleDropdown() => ActionsHelper.MoveToLastElement(_byScalesCombobox);
 

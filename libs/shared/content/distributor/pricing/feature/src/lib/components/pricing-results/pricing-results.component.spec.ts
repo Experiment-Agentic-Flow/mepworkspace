@@ -49,7 +49,8 @@ describe('PriceResultsComponent', () => {
     const stateServiceStub = MockService(StateService, {
       sessionToken$: EMPTY,
       startingBreadcrumb$: of([<any>{ path: 'route1' }]),
-      isDistributorStockVisible$: of(false)
+      isDistributorStockVisible$: of(false),
+      isCurrencySymbolVisible$: EMPTY
     });
     const distributorPricingService = MockService(DistributorPricingService, {
       getPricingResultsDataSource: () => {
@@ -92,7 +93,7 @@ describe('PriceResultsComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
         { provide: DistributorPricingService, useFactory: () => distributorPricingService },
-        { provide: PricingResultsGridColumnDefinition, useFactory: () => columnDefinitionsStub }
+        { provide: PricingResultsGridColumnDefinition, useFactory: () => columnDefinitionsStub },
       ],
     }).compileComponents();
   });
