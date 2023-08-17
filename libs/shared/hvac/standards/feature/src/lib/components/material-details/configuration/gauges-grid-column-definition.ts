@@ -4,13 +4,27 @@ import { Injectable } from '@angular/core';
 import { WeightCellTemplateComponent } from '../templates/weight-cell-template.component';
 import { featureScopeName } from '../../../transloco.scope';
 import { FlatSheetPriceCellTemplateComponent } from '../templates/flat-sheet-price-cell-template.component';
+import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
+import { StateService } from '@hcworkspace/shared/hvac/hvac-settings/feature';
+import { Region } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class GaugesGridColumnDefinition {
 
-  isMetric = false;
+  private isMetric: boolean;
+  private currency: string;
+  private readonly transformKgToLbFactor = 0.204816;
+  constructor(private translocoService: TranslocoService, private readonly stateService: StateService) {
 
-  constructor(private translocoService: TranslocoService) { }
+    this.stateService.userSettings$.subscribe((settings) => {
+      this.isMetric = settings['measurementUnit'] === 'MetricScale'
+    });
+
+    this.stateService.region$.subscribe(region => {
+      this.currency = this.getCurrencySymbolBasedOnRegion(region);
+    })
+
+  }
 
   get gauge() {
     return createColumnOptions({
@@ -33,7 +47,7 @@ export class GaugesGridColumnDefinition {
       caption: this.getWeightsCaption(),
       dataField: 'weight',
       name: 'weight',
-      editorOptions: this.getEditorOptions(),
+      editorOptions: this.getWeightEditorOptions(),
       customCellTemplate: {
         templateName: 'weightTemplate',
         component: WeightCellTemplateComponent
@@ -50,7 +64,7 @@ export class GaugesGridColumnDefinition {
       caption: this.getFlatSheetPriceCaption(),
       dataField: 'cost',
       name: 'cost',
-      editorOptions: this.getEditorOptions(),
+      editorOptions: this.getFlatSheetPriceEditorOptions(),
       customCellTemplate: {
         templateName: 'flatSheetPriceTemplate',
         component: FlatSheetPriceCellTemplateComponent
@@ -69,29 +83,60 @@ export class GaugesGridColumnDefinition {
   }
 
   private getFlatSheetPriceCaption() {
-    const currencySymbol = '$';
+
     const weightUnitSymbol = this.isMetric ? this.translocoService.translate(`${featureScopeName}.materials.units.kilogram`)
       : this.translocoService.translate(`${featureScopeName}.materials.units.pound`);
 
     const caption = this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.flatSheetPrice`)
-      + ' ' + `(${currencySymbol}/${weightUnitSymbol})`;
+      + ' ' + `(${this.currency}/${weightUnitSymbol})`;
     return caption;
   }
 
-  private getEditorOptions() {
+  private getWeightEditorOptions() {
+    return {
+      format: '#,##0.#####',
+      mode: 'number',
+      precision: 5,
+      min: 0,
+      max: 999999.99999,
+      pattern: '[^-]+',
+      onChange: this.truncateValue,
+      onInitialized: (event) => this.convertWieghtToMetric(event)
+    };
+  }
+
+  private getFlatSheetPriceEditorOptions() {
     return {
       format: '#,##0.####',
       mode: 'number',
       precision: 4,
       min: 0,
-      pattern:'[^-]+',
+      max: 999999.9999,
+      pattern: '[^-]+',
       onChange: this.truncateValue,
     };
   }
 
   public truncateValue(event) {
     const stringParts = String(event.event.target.value).split('.');
-    stringParts[0] = stringParts[0].replace(/\,+/g, '').slice(0,6);
+    stringParts[0] = stringParts[0].replace(/\,+/g, '').slice(0, 6);
     event.event.target.value = stringParts.join('.');
   };
+
+  private convertWieghtToMetric(event) {
+    if (this.isMetric) {
+      let newV = event.component.option("value") * this.transformKgToLbFactor;
+      event.component.option("value", newV);
+    }
+  }
+
+  // Will return the currency based on the region specified
+  private getCurrencySymbolBasedOnRegion(region: Region): string {
+    switch (region) {
+      case "UK":
+        return "£";
+      default:
+        return "$";
+    }
+  }
 }
