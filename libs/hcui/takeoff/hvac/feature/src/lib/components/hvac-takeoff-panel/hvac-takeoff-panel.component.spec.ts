@@ -11,8 +11,11 @@ import { MockComponent, MockDirective, MockRender, MockService, ngMocks } from '
 import { of } from 'rxjs';
 import { HvacTakeoffDetailComponent } from '../hvac-takeoff-detail/hvac-takeoff-detail.component';
 import { HvacTakeoffPanelComponent } from './hvac-takeoff-panel.component';
+import { HvacTakeoffFacade } from '@hcworkspace/hcui/takeoff/hvac/data-access';
 
 describe('HvacTakeoffPanelComponent', () => {
+  const hvacTakeoffFacade = MockService(HvacTakeoffFacade);
+
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, StoreModule.forRoot({})],
@@ -25,6 +28,7 @@ describe('HvacTakeoffPanelComponent', () => {
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: HvacTakeoffFacade, useFactory: () => hvacTakeoffFacade },
       ],
     }).compileComponents();
   }));
@@ -35,13 +39,23 @@ describe('HvacTakeoffPanelComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  
   it('should set a translated panel title', () => {
     const fixture = TestBed.createComponent(HvacTakeoffPanelComponent);
     fixture.detectChanges();
 
     let panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
     expect(panel.title).toEqual('en.sharedTakeoffFeature.takeoffPanel.takeoffItem');
+  });
+
+  it('should onTakeoffItemCommitted', () => {
+    const fixture = TestBed.createComponent(HvacTakeoffPanelComponent);
+    const component = fixture.componentInstance;
+    spyOn(hvacTakeoffFacade, 'takeoffCommitted');
+
+    fixture.detectChanges();
+    component.onTakeoffItemCommitted();
+
+    expect(hvacTakeoffFacade.takeoffCommitted).toHaveBeenCalled();
   });
 
   describe('Takeoff Details', () => {

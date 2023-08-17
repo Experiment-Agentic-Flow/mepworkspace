@@ -88,10 +88,10 @@ describe('HvacTakeoffComponent', () => {
         api: {
           events: {
             searchItemsAdded$: of({
+              providerKey: Catalog.Topaz,
               data: [
                 {
-                  catalog: Catalog.Topaz,
-                  itemId: 'item-id',
+                  id: 'item-id',
                 },
               ],
             }),
@@ -102,10 +102,10 @@ describe('HvacTakeoffComponent', () => {
       const fixture = TestBed.createComponent(HvacTakeoffComponent);
       fixture.componentInstance.onContentSearchReady(<any>options);
 
-      expect(hvacTakeoffFacade.takeoffContentSelected).toHaveBeenCalledWith(<any>{
-        catalog: Catalog.Topaz,
-        itemId: 'item-id',
-      });
+      expect(hvacTakeoffFacade.takeoffContentSelected).toHaveBeenCalledWith(
+        Catalog.Topaz,
+        'item-id'
+      );
     });
   });
 });
