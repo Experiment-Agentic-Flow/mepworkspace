@@ -3,6 +3,7 @@ using MEP.automation.authentication.Helper;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
+using MEP.automation.project.Pages;
 using OpenQA.Selenium;
 using System;
 using System.Collections;
@@ -65,34 +66,56 @@ namespace liveCount_e2e.Hooks
       {
         outputHelper.WriteLine($"Starting webdriver for : {featureContext.FeatureInfo.Title} ");
         webDriverManager.StartWebDriver(scenarioRegionIndustry);
+
         var _jobsPage = new JobsPage(webDriverManager);
+        var _projectsPage = new ProjectsPage(webDriverManager);
 
         if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
         {
           outputHelper.WriteLine($"Logging in webdriver for : {featureContext.FeatureInfo.Title} ");
 
           var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == scenarioRegionIndustry);
-          WaitHelper waitHelper = new WaitHelper(webDriverManager);
-          new LoginHelper(webDriverManager).LoginToSite(
+
+          new LoginHelper(webDriverManager).LoginToSite
+          (
           login.UserName,
-          login.Password);
-          _jobsPage.IsCreateJobButtonDisplayed();
+          login.Password
+          );
+
+          if (scenarioRegionIndustry == "LcSeleniumProject")
+          {
+            _projectsPage.WaitUntilCreateButtonVisible();
+          }
+          else
+          {
+            _jobsPage.IsCreateJobButtonDisplayed();
+          }
+
           webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
+        }
+        if (scenarioRegionIndustry == "LcSeleniumProject")
+        {
+          webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
+          _projectsPage.WaitUntilCreateButtonVisible();
         }
         else
         {
-          ActionsHelper actionsHelper = new ActionsHelper(webDriverManager);
           webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/jobs");
           _jobsPage.IsCreateJobButtonDisplayed();
         }
       }
 
-      if (webDriverManager.WebDriver.Url != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/jobs")
+      if (scenarioRegionIndustry == "LcSeleniumProject")
+      {
+        var _projectsPage = new ProjectsPage(webDriverManager);
+        webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
+        _projectsPage.WaitUntilCreateButtonVisible();
+      }
+      else
       {
         var _jobsPage = new JobsPage(webDriverManager);
         webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/jobs");
-        WaitHelper waitHelper = new WaitHelper(webDriverManager);
-        // waitHelper.WaitUntilUrlContains("jobs", Times.MINUTE);
+
         _jobsPage.IsCreateJobButtonDisplayed();
       }
       Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
