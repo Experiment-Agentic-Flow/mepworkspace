@@ -1,5 +1,4 @@
 {
   "terminal.integrated.scrollback": 100000000,
   "dotnet.defaultSolution": "disable",
-  "angular.enable-strict-mode-prompt": false,
 }
