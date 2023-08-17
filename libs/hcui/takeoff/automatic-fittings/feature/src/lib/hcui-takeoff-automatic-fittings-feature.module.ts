@@ -7,7 +7,7 @@ import { TakeoffAutoFittingsToggleComponent } from './components/auto-fittings-t
 import { featureScopeFactory } from './transloco.scope';
 import { AutoFittingsComponent } from './components/auto-fittings/auto-fittings.component';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
-import { HcuiTakeoffSharedFeatureModule } from '@hcworkspace/hcui/takeoff/shared/feature';
+import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
 
 @NgModule({
   imports: [
@@ -16,7 +16,7 @@ import { HcuiTakeoffSharedFeatureModule } from '@hcworkspace/hcui/takeoff/shared
     HcuiAutomaticFittingsDataAccessModule,
     TranslocoModule,
     HcuiSharedLegacyUiModule,
-    HcuiTakeoffSharedFeatureModule
+    HcuiTakeoffCoreFeatureModule,
   ],
   declarations: [TakeoffAutoFittingsToggleComponent, AutoFittingsComponent],
   exports: [TakeoffAutoFittingsToggleComponent, AutoFittingsComponent],
