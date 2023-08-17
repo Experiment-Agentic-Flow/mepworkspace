@@ -50,24 +50,6 @@ export class HvacTakeoffEffects {
     )
   );
 
-  // calculateSelectedSizePriceLabor$ = createEffect(() =>
-  //   this.actions$.pipe(
-  //     ofType(HvacTakeoffAction.takeoffCommitted),
-  //     withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$),
-  //     map(([size, takeoff]) => {
-  //       const quantity = takeoff.count || takeoff.length;
-  //       return SharedTakeoffActions.takeoffPriceAndLaborCalculated({
-  //         price: 0,
-  //         priceQuantity: takeoff.pricing.priceQuantity,
-  //         priceTotal: PriceAndLaborTotals.calculateTotalPrice(0, quantity, takeoff.pricing.priceQuantity),
-  //         labor: 0,
-  //         laborQuantity: takeoff.labor.laborQuantity,
-  //         laborTotal: PriceAndLaborTotals.calculateTotalLabor(0, quantity, takeoff.labor.laborQuantity),
-  //       });
-  //     })
-  //   )
-  // );
-
   takeoffDetails$ = createEffect(() =>
     this.actions$.pipe(
       ofType(HvacTakeoffAction.contentDetailsLoaded),
@@ -83,5 +65,4 @@ export class HvacTakeoffEffects {
       )
     )
   );
-
 }
