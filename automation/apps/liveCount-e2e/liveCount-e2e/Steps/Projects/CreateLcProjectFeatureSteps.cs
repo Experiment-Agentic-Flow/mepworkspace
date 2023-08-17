@@ -83,7 +83,7 @@ namespace liveCount_e2e.Steps.Projects
     public void ThenUpdatedProjectDetailsAreNotDisplayedInProjectOverviewPageGrid()
     {
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _jobsPage.IsCreateJobButtonDisplayed();
+      _projectsPage.WaitUntilCreateButtonVisible();
       Assert.True(_projectsPage.IsProjectDisplayedInGrid(CancelEditProjectName1));
       _projectHelper.DeleteAllProjects();
     }
@@ -92,7 +92,7 @@ namespace liveCount_e2e.Steps.Projects
     public void WhenTheEstimatorClickOnTheProjectAndClickOnDeleteIconAndClickCancelButtonInThePrompt()
     {
       _projectHelper.CreateProject(CancelDeleteProjectName);
-      _jobsPage.IsCreateJobButtonDisplayed();
+      _projectsPage.WaitUntilCreateButtonVisible();
       _projectHelper.NavigateToProjects();
       _projectHelper.CancelDeleteProject(CancelDeleteProjectName);
     }
@@ -101,7 +101,7 @@ namespace liveCount_e2e.Steps.Projects
     public void WhenTheEstimatorClickOnTheProjectAndClickOnDeleteIconAndClickYesDeleteButtonInThePrompt()
     {
       _projectHelper.CreateProject(DeleteProjectName);
-      _jobsPage.IsCreateJobButtonDisplayed();
+      _projectsPage.WaitUntilCreateButtonVisible();
       _projectHelper.NavigateToProjects();
       NoOfProjectsBeforeDeletion = _projectsPage.ReturnNumberOfProjects();
       _projectHelper.DeleteProject(DeleteProjectName);
@@ -111,7 +111,7 @@ namespace liveCount_e2e.Steps.Projects
     public void WhenTheEstimatorClickOnTheProjectAndClickOnEditIconAndUpdateDataInTheFieldsAndClickOnCancelButton()
     {
       _projectHelper.CreateProject(CancelEditProjectName1);
-      _jobsPage.IsCreateJobButtonDisplayed();
+      _projectsPage.WaitUntilCreateButtonVisible();
       _projectHelper.NavigateToProjects();
       _projectHelper.CancelEditProject(CancelEditProjectName1, CancelEditProjectName2);
     }
@@ -120,7 +120,7 @@ namespace liveCount_e2e.Steps.Projects
     public void WhenTheEstimatorClickOnTheProjectAndClickOnEditIconAndUpdateDataInTheFieldsAndClickOnSaveButton()
     {
       _projectHelper.CreateProject(EditProjectName1);
-      _jobsPage.IsCreateJobButtonDisplayed();
+      _projectsPage.WaitUntilCreateButtonVisible();
       _projectHelper.NavigateToProjects();
       _projectHelper.EditProject(EditProjectName1, EditProjectName2);
     }
