@@ -28,9 +28,12 @@ import { IdentityService } from '../services/identity.service';
 import { MockIdentityService } from '../../testing/mocks/mock-identity-service';
 import { AccountViewModel } from '../models/responses/account-view-model';
 import { of, throwError } from 'rxjs';
+import { ChooseCompanyComponent } from '../shared/profile/choose-company/choose-company.component';
+import { BsModalRef } from 'ngx-bootstrap/modal';
+import { CustomerSelectComponent } from './contractor/customer-select.component';
 
 
-fdescribe('ContractorReportsComponent', () => {
+describe('ContractorReportsComponent', () => {
   let component: ContractorReportsComponent;
   let fixture: ComponentFixture<ContractorReportsComponent>;
   const dummyElement = document.createElement('div');
@@ -250,12 +253,92 @@ fdescribe('ContractorReportsComponent', () => {
   });
 
   it('should load report when user has 1 EMS licensed account and can check out a license', async () => {
-    spyOn(component.userService, 'getAllCustomers').and.returnValue(of([v1customers[0]]));
+    spyOn(component.userService, 'getAllCustomers').and.returnValue(of([emsCustomers[0]]));
 
     component.showError = false;
     component.selectingCompany = false;
 
     await component.ngOnInit();
     expect(component.showError).toBeFalsy();
+  });
+
+  it('should show error when user has 1 EMS licensed account and cannot check out a license', async () => {
+    spyOn(component.userService, 'getAllCustomers').and.returnValue(of([emsCustomers[0]]));
+    spyOn(component.identityService, 'createLicenseRequest').and.returnValue(of(false));
+
+    component.showError = false;
+    component.selectingCompany = false;
+
+    await component.ngOnInit();
+    expect(component.errorMessage).toEqual(component.errorMessageLicense);
+  });
+
+  it('should show error when user has 1 EMS licensed account and there is an error checking out a license', async () => {
+    spyOn(component.userService, 'getAllCustomers').and.returnValue(of([emsCustomers[0]]));
+    spyOn(component.identityService, 'createLicenseRequest').and.returnValue(throwError({status:500}));
+
+    component.showError = false;
+    component.selectingCompany = false;
+
+    await component.ngOnInit();
+    expect(component.errorMessage).toEqual(component.errorMessageLicense);
+  });
+
+  it('should show error when user has 1 EMS licensed account but no snowflake id', async () => {
+    spyOn(component.userService, 'getAllCustomers').and.returnValue(of([emsCustomers[1]])); //snowflake -1
+
+    component.showError = false;
+    component.selectingCompany = false;
+
+    await component.ngOnInit();
+    expect(component.errorMessage).toEqual(component.errorMessageSnowflake);
+  });
+
+  it('should load report when user selects a licensed customer', async ()=>{
+    spyOn(component.userService, 'getAllCustomers').and.returnValue(of(v1customers));
+
+    component.showError = false;
+    component.selectingCompany = false;
+
+    await component.ngOnInit();
+    component.modalRef.content.selectEvent.emit(v1customers[0]); //valid customer
+
+    expect(component.showError).toBeFalsy();
+  });
+
+  it('should show an error when a user selects an unlicensed customer', async ()=>{
+    spyOn(component.userService, 'getAllCustomers').and.returnValue(of(v1customers));
+
+    component.showError = false;
+    component.selectingCompany = false;
+
+    await component.ngOnInit();
+    component.modalRef.content.selectEvent.emit(v1customers[2]); //unlicensed customer
+
+    expect(component.errorMessage).toEqual(component.errorMessageLicense);
+  });
+
+  it('should show an error when a user selects a customer not in snowflake', async ()=>{
+    spyOn(component.userService, 'getAllCustomers').and.returnValue(of(v1customers));
+
+    component.showError = false;
+    component.selectingCompany = false;
+
+    await component.ngOnInit();
+    component.modalRef.content.selectEvent.emit(v1customers[1]); //snowflake -1
+
+    expect(component.errorMessage).toEqual(component.errorMessageSnowflake);
+  });
+
+  it('should show an error when the customer selection component returns an error', async ()=>{
+    spyOn(component.userService, 'getAllCustomers').and.returnValue(of(v1customers));
+
+    component.showError = false;
+    component.selectingCompany = false;
+
+    await component.ngOnInit();
+    component.modalRef.content.errorEvent.emit();
+
+    expect(component.showError).toBeTruthy();
   });
 });
