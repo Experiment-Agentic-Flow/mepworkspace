@@ -18,6 +18,7 @@ import { DxTooltipModule } from 'devextreme-angular';
 import { defaultCustomButtonToolbarItem, MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { PricingResultsGridColumnDefinition } from './configuration/pricing-results-grid-column-definition';
 import { SelectedPriceItemsCountDetails } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { defaultDialogOptions, MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 class StubComponent {}
 
@@ -25,12 +26,20 @@ describe('PriceResultsComponent', () => {
   let component: PricingResultsComponent;
   let fixture: ComponentFixture<PricingResultsComponent>;
   let dataSourceMock;
+  let dialogServiceStub: MepDialogService;
 
   beforeEach(async () => {
     dataSourceMock = {
       reload() {},
       on() {},
+      items() {}
     };
+
+    dialogServiceStub = MockService(MepDialogService, {
+      customDialog: () => ({
+        afterClosed$: EMPTY,
+      }),
+    });
 
     const distributorPricingFacadeStub = MockService(DistributorPricingFacade, {
       selectedDistributors$: of([]),
@@ -81,6 +90,7 @@ describe('PriceResultsComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: DistributorPricingFacade, useFactory: () => distributorPricingFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: MepDialogService, useFactory: () => dialogServiceStub },
         { provide: DistributorPricingService, useFactory: () => distributorPricingService },
         { provide: PricingResultsGridColumnDefinition, useFactory: () => columnDefinitionsStub }
       ],
@@ -170,7 +180,7 @@ describe('PriceResultsComponent', () => {
       expect(mepGrid.gridOptions.filterRow.visible).toBeTruthy();
     });
 
-    it('should render the datsource updates when the datasource has changes', () => {
+    it('should render the datasource updates when the datasource has changes', () => {
       const stateService = TestBed.inject(StateService);
       stateService.sessionToken$ = of(<any>{});
 
@@ -183,6 +193,7 @@ describe('PriceResultsComponent', () => {
           .and.callFake((_, callback) => {
             changedCallback = callback;
           }),
+        items: jasmine.createSpy('items').and.returnValue([]),
       };
       const pricingServiceStub = TestBed.inject(DistributorPricingService);
       pricingServiceStub.getPricingResultsDataSource = () => {
@@ -200,6 +211,53 @@ describe('PriceResultsComponent', () => {
       changedCallback();
 
       expect(testComponent.mepGrid.dxGrid.instance.endUpdate).toHaveBeenCalled();
+    });
+  });
+
+  describe('Distributor Pricing Not Found', () => {
+    it('should show a dialog for no distributor pricing found', () => {
+      dialogServiceStub = TestBed.inject(MepDialogService);
+      const stateService = TestBed.inject(StateService);
+      stateService.sessionToken$ = of(<any>{});
+
+      let changedCallback;
+      const dataSourceMock = {
+        reload() {},
+        on: jasmine
+          .createSpy('on')
+          .withArgs('changed', jasmine.anything())
+          .and.callFake((_, callback) => {
+            changedCallback = callback;
+          }),
+        items: jasmine.createSpy('items').and.returnValue([]),
+      };
+      const pricingServiceStub = TestBed.inject(DistributorPricingService);
+      pricingServiceStub.getPricingResultsDataSource = () => {
+        return <any>dataSourceMock;
+      };
+
+      const testFixture = TestBed.createComponent(PricingResultsComponent);
+      const testComponent = testFixture.componentInstance;
+      testComponent.pricingRequestId$ = of('pricingRequest-id');
+      testComponent.noDistributorPricingFound = true;
+      testComponent.dataSourceChangedCount = 1;
+      spyOn(dialogServiceStub, 'customDialog').and.callThrough();
+
+      testFixture.detectChanges();
+      testComponent.mepGrid.dxGrid = <any>{ instance: { endUpdate: jasmine.createSpy('endUpdate') } };
+
+      // Act
+      changedCallback();
+
+      // Assert
+      expect(dialogServiceStub.customDialog).toHaveBeenCalledWith({
+        isCloseDisabled: defaultDialogOptions.isCloseDisabled,
+        dialogHeight: defaultDialogOptions.dialogHeight,
+        dialogMinHeight: defaultDialogOptions.dialogMinHeight,
+        dialogWidth: "400px",
+        title: `en.distributorPricing.priceResultsPage.noDistributorPricingFound`,
+        primaryButtonText: `en.distributorPricing.priceResultsPage.ok`,
+      } as MEPDialogOptions);
     });
   });
 
