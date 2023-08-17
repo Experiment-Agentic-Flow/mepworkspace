@@ -69,6 +69,10 @@ describe('HttpInterceptService', () => {
     const nextHandlerStub = { handle: () => {} };
     nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
 
+    const fakeHeader = { 
+      delete() {}
+    }
+
     const fakeRequest = <any>{
       clone(request) {
         return { ...request };
@@ -81,7 +85,7 @@ describe('HttpInterceptService', () => {
     };
 
     const hasSpy = spyOn(fakeRequest.headers, 'has').and.callThrough();
-    const headerDeleteSpy = spyOn(fakeRequest.headers, 'delete');
+    const headerDeleteSpy = spyOn(fakeRequest.headers, 'delete').and.returnValue(fakeHeader);
 
     const translation = TestBed.inject(TranslocoService);
     const activeLangSpyOn = spyOn(translation, 'getActiveLang');
