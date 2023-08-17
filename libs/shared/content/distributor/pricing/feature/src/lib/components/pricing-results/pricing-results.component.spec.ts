@@ -32,7 +32,7 @@ describe('PriceResultsComponent', () => {
     dataSourceMock = {
       reload() {},
       on() {},
-      items() {}
+      items() {},
     };
 
     dialogServiceStub = MockService(MepDialogService, {
@@ -214,8 +214,226 @@ describe('PriceResultsComponent', () => {
     });
   });
 
-  describe('Distributor Pricing Not Found', () => {
+  describe('Distributor Pricing', () => {
     it('should show a dialog for no distributor pricing found', () => {
+      dialogServiceStub = TestBed.inject(MepDialogService);
+      const stateService = TestBed.inject(StateService);
+      stateService.sessionToken$ = of(<any>{});
+
+      let changedCallback;
+      const dataSourceMock = {
+        reload() {},
+        on: jasmine
+          .createSpy('on')
+          .withArgs('changed', jasmine.anything())
+          .and.callFake((_, callback) => {
+            changedCallback = callback;
+          }),
+        items: jasmine.createSpy('items').and.returnValue([
+            {
+              acceptedPrice: 100.0,
+              budget: 103.4,
+              distributors: [
+                {
+                  distributorId: 'id-1',
+                  distributorPrice: 0,
+                  distributorTotalPrice: 0,
+                  isPriceExists: true,
+                  isSelected: false,
+                  name: ' Distribuitor 1',
+                  uom: 0,
+                },
+                {
+                  distributorId: 'id-2',
+                  distributorPrice: 0,
+                  distributorTotalPrice: 0,
+                  isPriceExists: true,
+                  isSelected: false,
+                  name: ' Distribuitor 2',
+                  uom: 0,
+                },
+                {
+                  distributorId: 'id-3',
+                  distributorPrice: 0,
+                  distributorTotalPrice: 0,
+                  isPriceExists: true,
+                  isSelected: false,
+                  name: ' Distribuitor 3',
+                  uom: 0,
+                },
+              ],
+            },
+            {
+              acceptedPrice: 100.0,
+              budget: 103.4,
+              distributors: [
+                {
+                  distributorId: 'id-1',
+                  distributorPrice: 0,
+                  distributorTotalPrice: 0,
+                  isPriceExists: true,
+                  isSelected: false,
+                  name: ' Distribuitor 1',
+                  uom: 0,
+                },
+                {
+                  distributorId: 'id-2',
+                  distributorPrice: 0,
+                  distributorTotalPrice: 0,
+                  isPriceExists: true,
+                  isSelected: false,
+                  name: ' Distribuitor 2',
+                  uom: 0,
+                },
+                {
+                  distributorId: 'id-3',
+                  distributorPrice: 0,
+                  distributorTotalPrice: 0,
+                  isPriceExists: true,
+                  isSelected: false,
+                  name: ' Distribuitor 3',
+                  uom: 0,
+                },
+              ],
+            },
+          ]),
+        };
+      const pricingServiceStub = TestBed.inject(DistributorPricingService);
+      pricingServiceStub.getPricingResultsDataSource = () => {
+        return <any>dataSourceMock;
+      };
+
+      const testFixture = TestBed.createComponent(PricingResultsComponent);
+      const testComponent = testFixture.componentInstance;
+      testComponent.pricingRequestId$ = of('pricingRequest-id');
+      testComponent.dataSourceChangedCount = 1;
+      spyOn(dialogServiceStub, 'customDialog').and.returnValue({
+        afterClosed$: of(false),
+      });
+
+      testFixture.detectChanges();
+      testComponent.mepGrid.dxGrid = <any>{ instance: { endUpdate: jasmine.createSpy('endUpdate') } };
+
+      // Act
+      changedCallback();
+
+      // Assert
+      expect(dialogServiceStub.customDialog).toHaveBeenCalledWith({
+        isCloseDisabled: defaultDialogOptions.isCloseDisabled,
+        dialogHeight: defaultDialogOptions.dialogHeight,
+        dialogMinHeight: defaultDialogOptions.dialogMinHeight,
+        dialogWidth: "400px",
+        title: `en.distributorPricing.priceResultsPage.noDistributorPricingFound`,
+        primaryButtonText: `en.distributorPricing.priceResultsPage.ok`,
+      } as MEPDialogOptions);
+    });
+
+    it('should not show a dialog when distributor pricing is found', () => {
+      dialogServiceStub = TestBed.inject(MepDialogService);
+      const stateService = TestBed.inject(StateService);
+      stateService.sessionToken$ = of(<any>{});
+
+      let changedCallback;
+      const dataSourceMock = {
+        reload() {},
+        on: jasmine
+          .createSpy('on')
+          .withArgs('changed', jasmine.anything())
+          .and.callFake((_, callback) => {
+            changedCallback = callback;
+          }),
+        items: jasmine.createSpy('items').and.returnValue([
+          {
+            acceptedPrice: 100.0,
+            budget: 103.4,
+            distributors: [
+              {
+                distributorId: 'id-1',
+                distributorPrice: 200.0,
+                distributorTotalPrice: 300.0,
+                isPriceExists: true,
+                isSelected: false,
+                name: ' Distribuitor 1',
+                uom: 0,
+              },
+              {
+                distributorId: 'id-2',
+                distributorPrice: 200.0,
+                distributorTotalPrice: 300.0,
+                isPriceExists: true,
+                isSelected: false,
+                name: ' Distribuitor 2',
+                uom: 0,
+              },
+              {
+                distributorId: 'id-3',
+                distributorPrice: 200.0,
+                distributorTotalPrice: 300.0,
+                isPriceExists: true,
+                isSelected: false,
+                name: ' Distribuitor 3',
+                uom: 0,
+              },
+            ],
+          },
+          {
+            acceptedPrice: 100.0,
+            budget: 103.4,
+            distributors: [
+              {
+                distributorId: 'id-1',
+                distributorPrice: 200.0,
+                distributorTotalPrice: 300.0,
+                isPriceExists: true,
+                isSelected: false,
+                name: ' Distribuitor 1',
+                uom: 0,
+              },
+              {
+                distributorId: 'id-2',
+                distributorPrice: 200.0,
+                distributorTotalPrice: 300.0,
+                isPriceExists: true,
+                isSelected: false,
+                name: ' Distribuitor 2',
+                uom: 0,
+              },
+              {
+                distributorId: 'id-3',
+                distributorPrice: 200.0,
+                distributorTotalPrice: 300.0,
+                isPriceExists: true,
+                isSelected: false,
+                name: ' Distribuitor 3',
+                uom: 0,
+              },
+            ],
+          },
+        ]),
+      };
+      const pricingServiceStub = TestBed.inject(DistributorPricingService);
+      pricingServiceStub.getPricingResultsDataSource = () => {
+        return <any>dataSourceMock;
+      };
+
+      const testFixture = TestBed.createComponent(PricingResultsComponent);
+      const testComponent = testFixture.componentInstance;
+      testComponent.pricingRequestId$ = of('pricingRequest-id');
+      spyOn(dialogServiceStub, 'customDialog').and.returnValue({
+        afterClosed$: of(false),
+      });
+
+      testFixture.detectChanges();
+      testComponent.mepGrid.dxGrid = <any>{ instance: { endUpdate: jasmine.createSpy('endUpdate') } };
+
+      // Act
+      changedCallback();
+
+      // Assert
+      expect(dialogServiceStub.customDialog).not.toHaveBeenCalled();
+    });
+
+    it('should navigate to initial route when dialog s closed', () => {
       dialogServiceStub = TestBed.inject(MepDialogService);
       const stateService = TestBed.inject(StateService);
       stateService.sessionToken$ = of(<any>{});
@@ -241,7 +459,11 @@ describe('PriceResultsComponent', () => {
       testComponent.pricingRequestId$ = of('pricingRequest-id');
       testComponent.noDistributorPricingFound = true;
       testComponent.dataSourceChangedCount = 1;
-      spyOn(dialogServiceStub, 'customDialog').and.callThrough();
+      spyOn(dialogServiceStub, 'customDialog').and.returnValue({
+        afterClosed$: of(true),
+      });
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
 
       testFixture.detectChanges();
       testComponent.mepGrid.dxGrid = <any>{ instance: { endUpdate: jasmine.createSpy('endUpdate') } };
@@ -250,14 +472,7 @@ describe('PriceResultsComponent', () => {
       changedCallback();
 
       // Assert
-      expect(dialogServiceStub.customDialog).toHaveBeenCalledWith({
-        isCloseDisabled: defaultDialogOptions.isCloseDisabled,
-        dialogHeight: defaultDialogOptions.dialogHeight,
-        dialogMinHeight: defaultDialogOptions.dialogMinHeight,
-        dialogWidth: "400px",
-        title: `en.distributorPricing.priceResultsPage.noDistributorPricingFound`,
-        primaryButtonText: `en.distributorPricing.priceResultsPage.ok`,
-      } as MEPDialogOptions);
+      expect(router.navigate).toHaveBeenCalledWith(['route1']);
     });
   });
 
