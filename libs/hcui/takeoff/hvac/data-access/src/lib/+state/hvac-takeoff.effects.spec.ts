@@ -1,22 +1,19 @@
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
-import * as SharedTakeoffAction from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { TestBed } from '@angular/core/testing';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import * as CoreTakeoffAction from '@hcworkspace/hcui/takeoff/core/data-access';
+import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Action, Store } from '@ngrx/store';
+import { Action } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import * as cloneDeep from 'lodash/cloneDeep';
 import { ReplaySubject, of } from 'rxjs';
+import { HvacTakeoffDataAccessStateService } from '../application-services/state.service';
 import * as HvacTakeoffAction from './hvac-takeoff.actions';
 import { HvacTakeoffEffects } from './hvac-takeoff.effects';
-import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { HvacTakeoffPartialState, HvacTakeoffState, initialState, HVAC_TAKEOFF_FEATURE_KEY } from './hvac-takeoff.reducer';
+import { HvacTakeoffState, initialState } from './hvac-takeoff.reducer';
 import {
-  getHvacTakeoffState,
-  getContentCatalog,
+  getHvacTakeoffState
 } from './hvac-takeoff.selectors';
-import { getSharedTakeoffState, sharedTakeoffReducer } from 'libs/hcui/takeoff/shared/data-access/src/lib/+state/shared-takeoff.reducer';
-import { TakeoffMeasureState, takeoffMeasureReducer } from 'libs/hcui/takeoff/shared/data-access/src/lib/+state/takeoff-measure/takeoff-measure.reducer';
-import { HvacTakeoffDataAccessStateService } from '../application-services/state.service';
-import * as cloneDeep from 'lodash/cloneDeep';
 
 describe('HvacTakeoffEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -52,7 +49,7 @@ describe('HvacTakeoffEffects', () => {
       const emits = [];
       effect.contentLoading$.subscribe((action) => emits.push(action));
 
-      expect(emits[0]).toEqual(SharedTakeoffAction.takeoffContentLoading(selectedContent));
+      expect(emits[0]).toEqual(CoreTakeoffAction.takeoffContentLoading(selectedContent));
     });
   });
 
@@ -160,7 +157,7 @@ describe('HvacTakeoffEffects', () => {
       effect.takeoffDetails$.subscribe((action) => emits.push(action));
 
       expect(emits[0]).toEqual(
-        SharedTakeoffAction.takeoffDetailsLoaded({
+        CoreTakeoffAction.takeoffDetailsLoaded({
           details: {
             catalog: 'item-catalog',
             itemId: 'item-id',

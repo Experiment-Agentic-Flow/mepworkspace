@@ -1,10 +1,10 @@
 import { Component, Inject, OnInit } from '@angular/core';
-import { featureScopeName } from '@hcworkspace/hcui/takeoff/shared/feature';
+import { featureScopeName } from '@hcworkspace/hcui/takeoff/core/feature';
+import { HvacTakeoffFacade } from '@hcworkspace/hcui/takeoff/hvac/data-access';
 import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
-import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
 import { take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { HvacTakeoffFacade } from '@hcworkspace/hcui/takeoff/hvac/data-access';
 
 @Component({
   selector: 'mep-hvac-takeoff',
