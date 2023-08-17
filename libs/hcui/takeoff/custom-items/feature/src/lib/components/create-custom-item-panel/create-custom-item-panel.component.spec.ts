@@ -2,12 +2,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CreateCustomItemPanelComponent } from './create-custom-item-panel.component';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { TakeoffLaborComponent, TakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
+import { TakeoffLaborComponent, TakeoffPanelComponent, MEPFormTemplateDirective } from '@hcworkspace/hcui/takeoff/core/feature';
 import { By } from '@angular/platform-browser';
 import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
-import { MEPFormTemplateDirective } from 'libs/hcui/takeoff/shared/feature/src/lib/directives/mep-form-template.directive';
 import { AutoFittingsComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
 import { FormGroup } from '@angular/forms';
 import { CreateCustomItemDetailComponent } from '../create-custom-item-detail/create-custom-item-detail.component';
@@ -32,7 +31,7 @@ describe('CreateCustomItemPanelComponent', () => {
         MockDirective(MEPFormTemplateDirective),
         MockComponent(TakeoffLaborComponent),
         MockComponent(CreateCustomItemDetailComponent),
-        MockComponent(AutoFittingsComponent)
+        MockComponent(AutoFittingsComponent),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -77,7 +76,9 @@ describe('CreateCustomItemPanelComponent', () => {
       initComponent();
       const expectedForm = new FormGroup({});
 
-      const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find(x => x.templateName == 'priceLaborDetails');
+      const mockDirective = ngMocks
+        .findInstances(MEPFormTemplateDirective)
+        .find((x) => x.templateName == 'priceLaborDetails');
       ngMocks.render(mockDirective, mockDirective, expectedForm);
 
       const laborComponent = fixture.debugElement
@@ -91,7 +92,9 @@ describe('CreateCustomItemPanelComponent', () => {
       initComponent();
       const expectedForm = new FormGroup({});
 
-      const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find(x => x.templateName == 'priceLaborDetails');
+      const mockDirective = ngMocks
+        .findInstances(MEPFormTemplateDirective)
+        .find((x) => x.templateName == 'priceLaborDetails');
       ngMocks.render(mockDirective, mockDirective, expectedForm);
 
       const laborComponent = fixture.debugElement
@@ -108,7 +111,9 @@ describe('CreateCustomItemPanelComponent', () => {
 
       component.isAutoFittingsEnabled = true;
 
-      const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find(x => x.templateName == 'autoFittings');
+      const mockDirective = ngMocks
+        .findInstances(MEPFormTemplateDirective)
+        .find((x) => x.templateName == 'autoFittings');
       ngMocks.render(mockDirective, mockDirective, {});
 
       let autoFittingsComponent = fixture.debugElement
@@ -120,10 +125,12 @@ describe('CreateCustomItemPanelComponent', () => {
 
     it('should not be displayed when isAutoFittingsEnabled is false', () => {
       initComponent();
-      
+
       component.isAutoFittingsEnabled = false;
 
-      const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find(x => x.templateName == 'autoFittings');
+      const mockDirective = ngMocks
+        .findInstances(MEPFormTemplateDirective)
+        .find((x) => x.templateName == 'autoFittings');
       ngMocks.render(mockDirective, mockDirective, {});
 
       let autoFittingsComponent = fixture.debugElement.query(By.directive(AutoFittingsComponent));

@@ -23,6 +23,7 @@ export const environment: IEnvironment = {
   extendedProjectsURI: 'https://cloud.stage.api.trimblecloud.com/estimation-mep/extendedprojects/v1',
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
   jobContentUrl: 'https://cloud.stage.api.trimblecloud.com/estimation-mep/fileuploads/v1',
+  modelItemUrl: 'https://cloud.stage.api.trimblecloud.com/supplychain/modellineitem/v1',
   licenseFeatures: [{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   licenseURI: 'https://stg-services.trimbleplatform.ninja/licenses/v3',
   licenseURIv4: 'https://stg-services.trimbleplatform.ninja/licenses/v4',
@@ -58,4 +59,5 @@ export const environment: IEnvironment = {
   relationshipsManagerUrl: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/relationship-manager',
   distributorServiceUrl: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor',
   contractorServiceUrl: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/contractor',
+  topazDiscoveryURI: 'https://cloud.stage.api.trimblecloud.com/topaz',
 };

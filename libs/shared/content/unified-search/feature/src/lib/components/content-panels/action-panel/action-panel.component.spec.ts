@@ -27,6 +27,8 @@ describe('ActionPanelComponent', () => {
     const resultFilterFacadeStub = MockService(ResultFilterFacade, {
       isPanelOpen$: EMPTY,
       selectedFilterCategories$: EMPTY,
+      closeResultFilterPanel: () => {},
+      openResultFilterPanel: () => {}
     });
 
     TestBed.configureTestingModule({
@@ -403,6 +405,21 @@ describe('ActionPanelComponent', () => {
       const createSelecteCategoriesCount = fixture.debugElement.query(By.css('#showSelectedSearchResultsCount'));
 
       expect(createSelecteCategoriesCount).toBeFalsy();
+    });
+
+    it('should handle onFilterIconClick', () => {
+      const fixture = TestBed.createComponent(ActionPanelComponent);
+      const component = fixture.componentInstance;
+      fixture.componentInstance.isResultFilteringActive = true;
+      fixture.detectChanges();
+      component.onFilterIconClick();
+
+      fixture.detectChanges();
+
+      fixture.componentInstance.isResultFilteringActive = false;
+      component.onFilterIconClick();
+
+      expect(component.isFilterTooltipVisible).toBeFalsy()
     });
   });
 });
