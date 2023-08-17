@@ -42,6 +42,7 @@ import {
 } from 'rxjs/operators';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
+import { Router, NavigationStart } from '@angular/router';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 
@@ -116,13 +117,28 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private toolsProvider: ToolsProvider,
     private annotationObjectInfo: AnnotationObjectInfo,
     private customItemTakeoffFacade: CustomItemsTakeoffFacade,
-    private automaticFittingsFacade: AutomaticFittingsFacade
+    private automaticFittingsFacade: AutomaticFittingsFacade,
+    private router: Router
   ) {
     stateService.selectedDrawing$
       .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe$))
       .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
 
     this.setDetailWhenIsLinkToEstimateStep(activeCanvasService);
+
+    //We need this code for the breadcrumb component. When you click on the name of an estimate in the breadcrumb, a navigation starts with the following path: /estimate-takeoff/audit-trail.
+    //And when the navigation starts we have to set activeBottomPanel with AuditTrail.
+    this.router.events
+      .pipe(
+        filter((event) => event instanceof NavigationStart && event.url == '/estimate-takeoff/audit-trail'),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        if (this.activeToolbarItem !== ToolbarOptions.AuditTrail) {
+          this.onTakeOffToolbarAuditTrail();
+          this.activeToolbarItem = ToolbarOptions.AuditTrail;
+        }
+      });
   }
   ngOnInit() {
     combineLatest([

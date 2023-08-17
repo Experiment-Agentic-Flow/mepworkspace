@@ -1,27 +1,26 @@
-import { TestBed, fakeAsync, waitForAsync } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AssemblyType, ItemMeasureType, Catalog } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { AssemblyTakeoffDetailFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { ItemDescriptionComponent } from '@hcworkspace/shared/estimating/user-interface/content';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
-import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
-import { MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
-import { ActiveTakeoff, ContentCatalog } from '@hcworkspace/hcui/takeoff/shared/model';
+import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 
 describe('AssemblyTakeoffDetailComponent', () => {
   const assemblyTypeSubject = new Subject<AssemblyType>();
   const assemblyCatalogSubject = new Subject<string>();
-  
+
   beforeEach(waitForAsync(() => {
     const sharedTakeoffFacade = MockService(SharedTakeoffFacade, { takeoffStarted$: of({} as ActiveTakeoff) });
-    const assemblyTakeoffFacade = MockService(AssemblyTakeoffFacade, {
+    const assemblyTakeoffDetailFacade = MockService(AssemblyTakeoffDetailFacade, {
       assemblyType$: assemblyTypeSubject,
       assemblyCatalog$: assemblyCatalogSubject,
     });
@@ -42,7 +41,6 @@ describe('AssemblyTakeoffDetailComponent', () => {
         MockComponent(TakeoffMeasureComponent),
       ],
       providers: [
-        { provide: AssemblyTakeoffFacade, useFactory: () => assemblyTakeoffFacade },
         { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
         { provide: AssemblyTakeoffService, useValue: assemblyTakeoffServiceSpy },
         { provide: TakeoffAssembliesFeatureStateServiceInterface, useValue: stateServiceSpy },
@@ -50,6 +48,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
+    TestBed.overrideProvider(AssemblyTakeoffDetailFacade, { useFactory: () => assemblyTakeoffDetailFacade });
   }));
 
   const setupFixture = () => {
@@ -124,10 +123,10 @@ describe('AssemblyTakeoffDetailComponent', () => {
       it('should PASS when the description is first loaded but not edited', () => {
         const fixture = setupFixture();
         spyOnProperty(fixture.componentInstance.takeoffForm.controls.description, 'dirty').and.returnValue(false);
-        
+
         // Act
         fixture.componentInstance.takeoffForm.controls.description.updateValueAndValidity();
-        
+
         expect(fixture.componentInstance.takeoffForm.controls.description.errors).toEqual(null);
       });
 
@@ -161,7 +160,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
 
       it('should validate when the assembly is customized regardless of the description having been edited', () => {
         const catalogSubject = new BehaviorSubject(Catalog.Assemblies);
-        const assemblyFacade = TestBed.inject(AssemblyTakeoffFacade);
+        const assemblyFacade = TestBed.inject(AssemblyTakeoffDetailFacade);
         assemblyFacade.assemblyCatalog$ = catalogSubject.asObservable();
 
         const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
@@ -175,7 +174,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
 
         expect(itemExistsSpy).toHaveBeenCalled();
       });
-      
+
       it('should validate using the current estimateId and description', () => {
         const stateServiceStub = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
         const estimateId = '123estimateId';
@@ -198,30 +197,30 @@ describe('AssemblyTakeoffDetailComponent', () => {
         it('should display an error message when the description is not unique ', () => {
           const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
           spyOn(validationServiceStub, 'assemblyItemExists').and.returnValue(of(true));
-  
+
           const fixture = setupFixture();
           spyOnProperty(fixture.componentInstance.takeoffForm.controls.description, 'dirty').and.returnValue(true);
-          
+
           // Act
           fixture.componentInstance.takeoffForm.controls.description.updateValueAndValidity();
           fixture.detectChanges();
-  
+
           const errorElement = fixture.debugElement.query(By.css(`[data-test-error='notUniqueDescription']`))
             .nativeElement as HTMLDivElement;
           expect(errorElement.innerText).toEqual('en.assembliesTakeoffFeature.takeoffPanel.assemblyDescriptionNotUnique');
         });
-  
+
         it('shoould NOT display an error message when the description is unique ', () => {
           const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
           spyOn(validationServiceStub, 'assemblyItemExists').and.returnValue(of(false));
-  
+
           const fixture = setupFixture();
           spyOnProperty(fixture.componentInstance.takeoffForm.controls.description, 'dirty').and.returnValue(true);
-  
+
            // Act
            fixture.componentInstance.takeoffForm.controls.description.updateValueAndValidity();
            fixture.detectChanges();
-  
+
           const errorElement = fixture.debugElement.query(By.css(`[data-test-error='notUniqueDescription']`));
           expect(errorElement).toBeNull();
         });
@@ -332,7 +331,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
       const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
       spyOn(sharedTakeoffFacade, 'measureTypeChanged');
       setupFixture();
-  
+
       assemblyTypeSubject.next(AssemblyType.Count);
 
       expect(sharedTakeoffFacade.measureTypeChanged).toHaveBeenCalledWith(ItemMeasureType.Count);
@@ -341,9 +340,9 @@ describe('AssemblyTakeoffDetailComponent', () => {
 
     it('should not call measureTypeChanged if the assembly type changes and the type is undefined', () => {
       const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-      spyOn(sharedTakeoffFacade,"measureTypeChanged");     
+      spyOn(sharedTakeoffFacade,"measureTypeChanged");
       setupFixture();
-  
+
       assemblyTypeSubject.next(undefined)
 
       expect(sharedTakeoffFacade.measureTypeChanged).not.toHaveBeenCalled()
@@ -351,30 +350,30 @@ describe('AssemblyTakeoffDetailComponent', () => {
   });
 
   describe('countChanged', () => {
-    it('should emit count changed to assemblyTakeoffFacade and update count', () => {
-      const assemblyTakeoffFacade = TestBed.inject(AssemblyTakeoffFacade);
-      spyOn(assemblyTakeoffFacade, 'countChanged');
+    it('should emit count changed to assemblyTakeoffDetailFacade and update count', () => {
+      const assemblyTakeoffDetailFacade = TestBed.inject(AssemblyTakeoffDetailFacade);
+      spyOn(assemblyTakeoffDetailFacade, 'countChanged');
 
       const fixture = setupFixture();
       const component = fixture.componentInstance;
 
       component.countChanged(4);
 
-      expect(assemblyTakeoffFacade.countChanged).toHaveBeenCalledWith(4);
+      expect(assemblyTakeoffDetailFacade.countChanged).toHaveBeenCalledWith(4);
     });
   });
 
   describe('lengthChanged', () => {
-    it('should emit length changed to assemblyTakeoffFacade and update length', () => {
-      const assemblyTakeoffFacade = TestBed.inject(AssemblyTakeoffFacade);
-      spyOn(assemblyTakeoffFacade, 'lengthChanged');
+    it('should emit length changed to assemblyTakeoffDetailFacade and update length', () => {
+      const assemblyTakeoffDetailFacade = TestBed.inject(AssemblyTakeoffDetailFacade);
+      spyOn(assemblyTakeoffDetailFacade, 'lengthChanged');
 
       const fixture = setupFixture();
       const component = fixture.componentInstance;
 
       component.lengthChanged(7.77);
 
-      expect(assemblyTakeoffFacade.lengthChanged).toHaveBeenCalledWith(7.77);
+      expect(assemblyTakeoffDetailFacade.lengthChanged).toHaveBeenCalledWith(7.77);
     });
   });
 
@@ -383,10 +382,10 @@ describe('AssemblyTakeoffDetailComponent', () => {
       const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
       const takeoffSubject = new Subject<any>();
       sharedTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
-  
+
       const fixture = setupFixture();
       fixture.destroy();
-  
+
       expect(takeoffSubject.observers.length).toEqual(0);
     });
 
@@ -394,7 +393,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
       const fixture = setupFixture();
       spyOn(fixture.componentInstance.takeoffForm, 'removeControl')
       fixture.destroy();
-  
+
       expect(fixture.componentInstance.takeoffForm.removeControl).toHaveBeenCalledWith('description');
     });
   });

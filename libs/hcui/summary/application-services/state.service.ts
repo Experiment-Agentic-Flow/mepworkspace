@@ -19,7 +19,6 @@ export abstract class StateService {
   abstract currencySymbol$: Observable<string>;
   abstract datePriceUpdateAvailable$: Observable<Date>;
   abstract estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
-  abstract hideSystems$: Observable<boolean>;
   abstract isCHLicense$: Observable<boolean>;
   abstract isContactsPanelVisible$: Observable<boolean>;
   abstract isContactsSpinnerVisible$: Observable<boolean>;
@@ -43,7 +42,6 @@ export abstract class StateService {
   abstract isProcurementEnabled$: Observable<boolean>;
   abstract isPublishItemsForDistributorPricingSuccess$: Observable<any>;
   abstract isPublishItemsForDistributorPricingFailure$: Observable<any>;
-  abstract isTrialCustomer$: Observable<boolean>;
   abstract featureDevBreadcrumbs$:Observable<boolean>;
 
   abstract applyPriceUpdateForLuckinsItems();

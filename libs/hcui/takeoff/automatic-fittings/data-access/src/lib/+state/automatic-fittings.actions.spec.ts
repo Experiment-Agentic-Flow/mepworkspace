@@ -1,4 +1,4 @@
-import { LegacyAnnotation, LengthTakeoffCircleAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { LengthTakeoffCircleAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import * as AutomaticFittingsActions from './automatic-fittings.actions';
 
@@ -39,7 +39,7 @@ describe('AutomaticFittings Actions', () => {
   it('should return getAnnotationDetails action', () => {
     expect(
       AutomaticFittingsActions.getAnnotationDetails({
-        connectorPoints: <LegacyAnnotation[]>{},
+        connectorPoints: <LengthTakeoffCircleAnnotation[]>{},
         estimateLineItem: <EstimateLineItem>{},
       }).type
     ).toBe('[AutomaticFittings] Get Annotation Details');
