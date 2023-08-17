@@ -140,7 +140,7 @@ export class OrderListGridColumnDefinition {
     return createColumnOptions({
       allowResizing: true,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.erpSyncStatus`),
-      dataField: 'erpSyncStatus',
+      dataField: 'erpSyncStatus.value',
       name: 'erpSyncStatus',
       customCellTemplate: {
         templateName: 'erpSyncStatusTemplate',
