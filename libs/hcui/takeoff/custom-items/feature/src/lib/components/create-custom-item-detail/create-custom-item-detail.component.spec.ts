@@ -18,7 +18,7 @@ import {
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
 import { ItemSizeComponent } from 'libs/shared/estimating/user-interface/content/src/lib/components/item-size/item-size.component';
-import { MockComponent, MockDirective, MockRender, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { CreateCustomItemDetailComponent } from './create-custom-item-detail.component';
@@ -125,7 +125,7 @@ describe('CreateCustomItemDetailComponent', () => {
       const description = 'desc-a';
       fixture.componentInstance.takeoffForm.controls.description.setValue(description, { emitEvent: true });
 
-      expect(coreTakeoffFacade.updateTakeoffDescription).toHaveBeenCalledWith(description);
+      expect(coreTakeoffFacade.descriptionUpdated).toHaveBeenCalledWith(description);
     });
   });
 
@@ -146,7 +146,7 @@ describe('CreateCustomItemDetailComponent', () => {
       const catalogNumber = '1234';
       fixture.componentInstance.takeoffForm.controls.catalogNumber.setValue(catalogNumber, { emitEvent: true });
 
-      expect(coreTakeoffFacade.updateTakeoffCatalogNumber).toHaveBeenCalledWith(catalogNumber);
+      expect(coreTakeoffFacade.catalogNumberUpdated).toHaveBeenCalledWith(catalogNumber);
     });
   });
 
@@ -183,7 +183,7 @@ describe('CreateCustomItemDetailComponent', () => {
       const itemType = '1234';
       fixture.componentInstance.takeoffForm.controls.itemType.setValue(itemType, { emitEvent: true });
 
-      expect(coreTakeoffFacade.updateTakeoffItemType).toHaveBeenCalledWith(itemType);
+      expect(coreTakeoffFacade.itemTypeUpdated).toHaveBeenCalledWith(itemType);
     });
   });
 
@@ -204,7 +204,7 @@ describe('CreateCustomItemDetailComponent', () => {
       const manufacturer = '1234';
       fixture.componentInstance.takeoffForm.controls.manufacturer.setValue(manufacturer, { emitEvent: true });
 
-      expect(coreTakeoffFacade.updateTakeoffManufacturer).toHaveBeenCalledWith(manufacturer);
+      expect(coreTakeoffFacade.manufacturerUpdated).toHaveBeenCalledWith(manufacturer);
     });
   });
 

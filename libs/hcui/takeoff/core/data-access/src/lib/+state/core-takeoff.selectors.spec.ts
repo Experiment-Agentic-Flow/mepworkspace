@@ -2,7 +2,7 @@ import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import cloneDeep from 'lodash/cloneDeep';
 import { CORE_TAKEOFF_FEATURE_KEY, CoreTakeoffPartialState, CoreTakeoffState } from './core-takeoff.reducer';
-import { getSharedTakeoffState, getTakeoff, getTakeoffIdState } from './core-takeoff.selectors';
+import { getCoreTakeoffState, getTakeoff, getTakeoffIdState } from './core-takeoff.selectors';
 import { initialDetailState } from './takeoff-detail/takeoff-detail.reducer';
 import { initialLaborState } from './takeoff-labor/takeoff-labor.reducer';
 import { initialMeasureState } from './takeoff-measure/takeoff-measure.reducer';
@@ -28,7 +28,7 @@ describe('Core Takeoff Selectors', () => {
     };
   });
 
-  describe('getSharedTakeoffState', () => {
+  describe('getCoreTakeoffState', () => {
     it('should return the shared takeoff feature state', () => {
       featureState.id.value = 'id';
       featureState.measure.length = 0;
@@ -37,7 +37,7 @@ describe('Core Takeoff Selectors', () => {
       featureState.detail.description = 'description';
       featureState.takeoffPanel.isTakeoffPanelOpen = true;
 
-      const result = getSharedTakeoffState(storeState);
+      const result = getCoreTakeoffState(storeState);
 
       expect(result).toEqual(featureState);
     });
@@ -67,7 +67,7 @@ describe('Core Takeoff Selectors', () => {
         count: 100,
         length: 0,
         measureType: ItemMeasureType.Count,
-        isTakeoffMeasureTypeReadOnly: true,
+        isTakeoffMeasureReadOnly: true,
       };
       featureState.labor = { labor: 1, laborQuantity: 100, laborTotal: 1 };
       featureState.pricing = { price: 100, priceQuantity: 1, priceTotal: 100 };

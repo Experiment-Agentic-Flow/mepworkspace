@@ -1,8 +1,8 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { AbstractControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TakeoffLaborFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
@@ -232,9 +232,9 @@ describe('TakeoffLaborComponent', () => {
   });
 
   describe('onRowUpdating', () => {
-    it('should call laborCleared of TakeoffLaborFacade when the labor cell has been deleted', () => {
+    it('should call laborHoursCleared of TakeoffLaborFacade when the labor cell has been deleted', () => {
       const takeoffLaborFacade = TestBed.inject(TakeoffLaborFacade);
-      spyOn(takeoffLaborFacade, 'laborCleared');
+      spyOn(takeoffLaborFacade, 'laborHoursCleared');
 
       const fixture = TestBed.createComponent(TakeoffLaborComponent);
       const component = fixture.componentInstance;
@@ -246,12 +246,12 @@ describe('TakeoffLaborComponent', () => {
 
       component.onRowUpdating(onRowUpdatingEvent);
 
-      expect(takeoffLaborFacade.laborCleared).toHaveBeenCalledWith();
+      expect(takeoffLaborFacade.laborHoursCleared).toHaveBeenCalledWith();
     });
 
-    it('should call updateLabor of TakeoffLaborFacade when the labor cell has been updated', () => {
+    it('should call laborHoursUpdated of TakeoffLaborFacade when the labor cell has been updated', () => {
       const takeoffLaborFacade = TestBed.inject(TakeoffLaborFacade);
-      spyOn(takeoffLaborFacade, 'updateLabor');
+      spyOn(takeoffLaborFacade, 'laborHoursUpdated');
 
       const fixture = TestBed.createComponent(TakeoffLaborComponent);
       const component = fixture.componentInstance;
@@ -263,12 +263,12 @@ describe('TakeoffLaborComponent', () => {
 
       component.onRowUpdating(onRowUpdatingEvent);
 
-      expect(takeoffLaborFacade.updateLabor).toHaveBeenCalledWith(5);
+      expect(takeoffLaborFacade.laborHoursUpdated).toHaveBeenCalledWith(5);
     });
 
-    it('should call laborUnitCleared of TakeoffLaborFacade when the laborQuantity cell has been deleted', () => {
+    it('should call laborQuantityCleared of TakeoffLaborFacade when the laborQuantity cell has been deleted', () => {
       const takeoffLaborFacade = TestBed.inject(TakeoffLaborFacade);
-      spyOn(takeoffLaborFacade, 'laborUnitCleared');
+      spyOn(takeoffLaborFacade, 'laborQuantityCleared');
 
       const fixture = TestBed.createComponent(TakeoffLaborComponent);
       const component = fixture.componentInstance;
@@ -280,12 +280,12 @@ describe('TakeoffLaborComponent', () => {
 
       component.onRowUpdating(onRowUpdatingEvent);
 
-      expect(takeoffLaborFacade.laborUnitCleared).toHaveBeenCalledWith();
+      expect(takeoffLaborFacade.laborQuantityCleared).toHaveBeenCalledWith();
     });
 
-    it('should call updateLaborUnit of TakeoffLaborFacade when the laborQuantity cell has been updated', () => {
+    it('should call laborQuantityUpdated of TakeoffLaborFacade when the laborQuantity cell has been updated', () => {
       const takeoffLaborFacade = TestBed.inject(TakeoffLaborFacade);
-      spyOn(takeoffLaborFacade, 'updateLaborUnit');
+      spyOn(takeoffLaborFacade, 'laborQuantityUpdated');
 
       const fixture = TestBed.createComponent(TakeoffLaborComponent);
       const component = fixture.componentInstance;
@@ -297,7 +297,7 @@ describe('TakeoffLaborComponent', () => {
 
       component.onRowUpdating(onRowUpdatingEvent);
 
-      expect(takeoffLaborFacade.updateLaborUnit).toHaveBeenCalledWith(5);
+      expect(takeoffLaborFacade.laborQuantityUpdated).toHaveBeenCalledWith(5);
     });
   });
 

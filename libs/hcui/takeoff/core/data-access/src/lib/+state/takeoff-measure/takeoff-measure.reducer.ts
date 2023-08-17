@@ -1,49 +1,49 @@
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { createReducer, on } from '@ngrx/store';
 import * as TakeoffMeasureAction from './takeoff-measure.actions';
-import * as SharedTakeoffAction from '../core-takeoff.actions';
+import * as CoreTakeoffAction from '../core-takeoff.actions';
 import { TakeoffMeasure } from '@hcworkspace/hcui/takeoff/core/model';
 
 export interface TakeoffMeasureState extends TakeoffMeasure {
-  isTakeoffMeasureTypeReadOnly: boolean;
+  isTakeoffMeasureReadOnly: boolean;
 }
 
 export const initialMeasureState: TakeoffMeasureState = {
   count: null,
   length: null,
   measureType: ItemMeasureType.Count,
-  isTakeoffMeasureTypeReadOnly: false,
+  isTakeoffMeasureReadOnly: false,
 };
 
 export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
   initialMeasureState,
-  on(TakeoffMeasureAction.takeoffCountCleared, (state) => ({
+  on(TakeoffMeasureAction.countCleared, (state) => ({
     ...state,
     count: null,
-    isTakeoffMeasureTypeReadOnly: false,
+    isTakeoffMeasureReadOnly: false,
   })),
-  on(TakeoffMeasureAction.takeoffLengthCleared, (state) => ({
+  on(TakeoffMeasureAction.lengthCleared, (state) => ({
     ...state,
     length: null,
-    isTakeoffMeasureTypeReadOnly: false,
+    isTakeoffMeasureReadOnly: false,
   })),
-  on(TakeoffMeasureAction.takeoffCountUpdated, (state, action) => {
+  on(TakeoffMeasureAction.countUpdated, (state, action) => {
     const newState = {
       ...state,
       count: action.count,
     };
     if (!newState.count && !newState.length) {
-      newState.isTakeoffMeasureTypeReadOnly = false;
+      newState.isTakeoffMeasureReadOnly = false;
     }
     return newState;
   }),
-  on(TakeoffMeasureAction.takeoffLengthUpdated, (state, action) => {
+  on(TakeoffMeasureAction.lengthUpdated, (state, action) => {
     const newState = {
       ...state,
       length: action.length,
     };
     if (!newState.length && !newState.count) {
-      newState.isTakeoffMeasureTypeReadOnly = false;
+      newState.isTakeoffMeasureReadOnly = false;
     }
     return newState;
   }),
@@ -55,18 +55,18 @@ export const takeoffMeasureReducer = createReducer<TakeoffMeasureState>(
       length: null,
     };
   }),
-  on(SharedTakeoffAction.updateTakeoffCount, SharedTakeoffAction.updateTakeoffLength, (state) => ({
+  on(CoreTakeoffAction.updateTakeoffCount, CoreTakeoffAction.updateTakeoffLength, (state) => ({
     ...state,
-    isTakeoffMeasureTypeReadOnly: true,
+    isTakeoffMeasureReadOnly: true,
   })),
-  on(SharedTakeoffAction.takeoffContentLoading, (state) => ({
+  on(CoreTakeoffAction.contentLoading, (state) => ({
     ...initialMeasureState,
   })),
-  on(SharedTakeoffAction.takeoffDetailsLoaded, (state, action) => ({
+  on(CoreTakeoffAction.detailsLoaded, (state, action) => ({
     ...state,
     measureType: action.details.measureType,
   })),
-  on(SharedTakeoffAction.measureTypeChanged, (state, action) => ({
+  on(CoreTakeoffAction.measureTypeChanged, (state, action) => ({
     ...state,
     measureType: action.measureType,
   }))

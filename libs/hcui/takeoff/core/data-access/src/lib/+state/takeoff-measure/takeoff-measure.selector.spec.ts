@@ -20,7 +20,7 @@ describe('Takeoff Measure Selectors', () => {
       measureState.count = 1;
       measureState.length = 0;
       measureState.measureType = ItemMeasureType.Count;
-      measureState.isTakeoffMeasureTypeReadOnly = true;
+      measureState.isTakeoffMeasureReadOnly = true;
 
       const result = TakeoffMeasureQuery.getTakeoffMeasureState(storeState);
 
@@ -33,7 +33,7 @@ describe('Takeoff Measure Selectors', () => {
       measureState.count = 1;
       measureState.length = 0;
       measureState.measureType = ItemMeasureType.Count;
-      measureState.isTakeoffMeasureTypeReadOnly = true;
+      measureState.isTakeoffMeasureReadOnly = true;
 
       const result = TakeoffMeasureQuery.getTakeoffMeasureDetails(storeState);
 
@@ -47,9 +47,9 @@ describe('Takeoff Measure Selectors', () => {
 
   describe('getTakeoffMeasureTypeReadOnly', () => {
     it('should return the takeoff measure type readonly flag', () => {
-      measureState.isTakeoffMeasureTypeReadOnly = true;
+      measureState.isTakeoffMeasureReadOnly = true;
 
-      const result = TakeoffMeasureQuery.getIsTakeoffMeasureTypeReadOnly(storeState);
+      const result = TakeoffMeasureQuery.getIsTakeoffMeasureReadOnly(storeState);
 
       expect(result).toEqual(true);
     });

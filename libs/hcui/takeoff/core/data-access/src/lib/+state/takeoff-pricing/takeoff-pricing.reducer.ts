@@ -1,6 +1,6 @@
 import { createReducer, on } from '@ngrx/store';
 import { TakeoffPricing } from '@hcworkspace/hcui/takeoff/core/model';
-import * as SharedTakeoffAction from '../core-takeoff.actions';
+import * as CoreTakeoffAction from '../core-takeoff.actions';
 import * as TakeoffPricingActions from './takeoff-pricing.actions';
 import * as TakeoffMeasureAction from '../takeoff-measure/takeoff-measure.actions';
 
@@ -15,20 +15,20 @@ export const initialPricingState: TakeoffPricingState = {
 export const takeoffPricingReducer = createReducer<TakeoffPricingState>(
   initialPricingState,
   on(
-    TakeoffMeasureAction.takeoffCountCleared,
+    TakeoffMeasureAction.countCleared,
     TakeoffMeasureAction.measureTypeSelected,
-    TakeoffMeasureAction.takeoffLengthCleared,
+    TakeoffMeasureAction.lengthCleared,
     (state) => ({
       ...state,
       priceTotal: 0,
     })
   ),
 
-  on(SharedTakeoffAction.takeoffPriceCalculated, (state, action) => ({
+  on(CoreTakeoffAction.priceTotalCalculated, (state, action) => ({
     ...state,
     priceTotal: action.priceTotal,
   })),
-  on(SharedTakeoffAction.takeoffPriceLoaded, (state, action) => {
+  on(CoreTakeoffAction.pricingLoaded, (state, action) => {
     return {
       ...state,
       price: action.price || 0,
@@ -36,29 +36,29 @@ export const takeoffPricingReducer = createReducer<TakeoffPricingState>(
       priceTotal: 0,
     };
   }),
-  on(SharedTakeoffAction.takeoffContentLoading, (state, action) => ({
+  on(CoreTakeoffAction.contentLoading, (state, action) => ({
     ...initialPricingState,
   })),
-  on(SharedTakeoffAction.takeoffPriceAndLaborCalculated, (state, action) => ({
+  on(CoreTakeoffAction.priceAndLaborCalculated, (state, action) => ({
     ...state,
     price: action.price,
     priceQuantity: action.priceQuantity || 1,
     priceTotal: action.priceTotal,
   })),
-  on(TakeoffPricingActions.takeoffPriceUpdated, (state, action) => ({
+  on(TakeoffPricingActions.priceUpdated, (state, action) => ({
     ...state,
     price: action.price,
   })),
-  on(TakeoffPricingActions.takeoffPriceQuantityUpdated, (state, action) => ({
+  on(TakeoffPricingActions.priceQuantityUpdated, (state, action) => ({
     ...state,
     priceQuantity: action.priceQuantity,
   })),
-  on(TakeoffPricingActions.takeoffPriceCleared, (state, action) => ({
+  on(TakeoffPricingActions.priceCleared, (state, action) => ({
     ...state,
     price: 0,
     priceTotal: 0,
   })),
-  on(TakeoffPricingActions.takeoffPriceQuantityCleared, (state, action) => ({
+  on(TakeoffPricingActions.priceQuantityCleared, (state, action) => ({
     ...state,
     priceQuantity: 1,
   }))
