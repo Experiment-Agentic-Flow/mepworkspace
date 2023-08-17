@@ -45,7 +45,7 @@
       "outstandingQuantity": "Ausstehende Menge",
       "Order#": "Bestellnr.",
       "orderButton": {
-        "tooltip": "Um eine Bestellung zu erstellen, wählen Sie zuerst einen oder mehrere Artikel",
+        "tooltip": "To create an order, supplier pricing must be applied",
         "text": "Bestellung"
       },
       "pricing": {

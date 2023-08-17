@@ -45,7 +45,7 @@
       "outstandingQuantity": "Quantité en souffrance",
       "Order#": "N° de bon de commande",
       "orderButton": {
-        "tooltip": "Pour créer une commande, sélectionnez d'abord un ou plusieurs article(s)",
+        "tooltip": "To create an order, supplier pricing must be applied",
         "text": "Commande"
       },
       "pricing": {
