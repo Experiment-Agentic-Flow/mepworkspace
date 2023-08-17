@@ -1,4 +1,4 @@
-import * as SharedTakeoffAction from '../shared-takeoff.actions';
+import * as CoreTakeoffAction from '../core-takeoff.actions';
 import { TakeoffDetailState, initialDetailState, takeoffDetailReducer } from './takeoff-detail.reducer';
 import cloneDeep from 'lodash/cloneDeep';
 
@@ -23,7 +23,7 @@ describe('TakeoffDetailReducer', () => {
     it('should set the catalog from where the content originates and the itemId', () => {
       const result = takeoffDetailReducer(
         state,
-        SharedTakeoffAction.takeoffContentLoading({ catalog: 'catalog', itemId: 'item-id' })
+        CoreTakeoffAction.takeoffContentLoading({ catalog: 'catalog', itemId: 'item-id' })
       );
 
       expect(result.catalog).toBe('catalog');
@@ -44,7 +44,7 @@ describe('TakeoffDetailReducer', () => {
 
       const result = takeoffDetailReducer(
         state,
-        SharedTakeoffAction.takeoffDetailsLoaded({
+        CoreTakeoffAction.takeoffDetailsLoaded({
           details: loadedDetails,
         })
       );
@@ -59,7 +59,7 @@ describe('TakeoffDetailReducer', () => {
 
       const result = takeoffDetailReducer(
         state,
-        SharedTakeoffAction.updateTakeoffDescription({
+        CoreTakeoffAction.updateTakeoffDescription({
           description: description,
         })
       );
@@ -74,7 +74,7 @@ describe('TakeoffDetailReducer', () => {
 
       const result = takeoffDetailReducer(
         state,
-        SharedTakeoffAction.updateTakeoffCatalogNumber({
+        CoreTakeoffAction.updateTakeoffCatalogNumber({
           catalogNumber: catalogNumber,
         })
       );
@@ -89,7 +89,7 @@ describe('TakeoffDetailReducer', () => {
 
       const result = takeoffDetailReducer(
         state,
-        SharedTakeoffAction.updateTakeoffItemType({
+        CoreTakeoffAction.updateTakeoffItemType({
           itemType: itemType,
         })
       );
@@ -104,7 +104,7 @@ describe('TakeoffDetailReducer', () => {
 
       const result = takeoffDetailReducer(
         state,
-        SharedTakeoffAction.updateTakeoffManufacturer({
+        CoreTakeoffAction.updateTakeoffManufacturer({
           manufacturer: manufacturer,
         })
       );

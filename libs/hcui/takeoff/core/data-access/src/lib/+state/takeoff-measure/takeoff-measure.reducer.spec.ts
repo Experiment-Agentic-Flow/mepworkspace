@@ -1,6 +1,6 @@
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import cloneDeep from 'lodash/cloneDeep';
-import * as SharedTakeoffAction from '../shared-takeoff.actions';
+import * as CoreTakeoffAction from '../core-takeoff.actions';
 import * as TakeoffMeasureAction from './takeoff-measure.actions';
 import { TakeoffMeasureState, initialMeasureState, takeoffMeasureReducer } from './takeoff-measure.reducer';
 
@@ -136,7 +136,7 @@ describe('TakeoffMeasureReducer', () => {
     it('should update the measure type', () => {
       const result = takeoffMeasureReducer(
         state,
-        SharedTakeoffAction.measureTypeChanged({ measureType: ItemMeasureType.Length })
+        CoreTakeoffAction.measureTypeChanged({ measureType: ItemMeasureType.Length })
       );
 
       expect(result.measureType).toEqual(ItemMeasureType.Length);
@@ -145,7 +145,7 @@ describe('TakeoffMeasureReducer', () => {
 
   describe('updateTakeoffCount', () => {
     it('should flag the measure type as readonly', () => {
-      const result = takeoffMeasureReducer(state, SharedTakeoffAction.updateTakeoffCount({ quantity: 0 }));
+      const result = takeoffMeasureReducer(state, CoreTakeoffAction.updateTakeoffCount({ quantity: 0 }));
 
       expect(result.isTakeoffMeasureTypeReadOnly).toBeTrue();
     });
@@ -153,7 +153,7 @@ describe('TakeoffMeasureReducer', () => {
 
   describe('updateTakeoffLength', () => {
     it('should flag the measure type as readonly', () => {
-      const result = takeoffMeasureReducer(state, SharedTakeoffAction.updateTakeoffLength({ quantity: 0 }));
+      const result = takeoffMeasureReducer(state, CoreTakeoffAction.updateTakeoffLength({ quantity: 0 }));
 
       expect(result.isTakeoffMeasureTypeReadOnly).toBeTrue();
     });
@@ -163,7 +163,7 @@ describe('TakeoffMeasureReducer', () => {
     it('should reset the measure state', () => {
       const result = takeoffMeasureReducer(
         state,
-        SharedTakeoffAction.takeoffContentLoading({ catalog: '', itemId: '' })
+        CoreTakeoffAction.takeoffContentLoading({ catalog: '', itemId: '' })
       );
 
       expect(result).toEqual(initialMeasureState);
@@ -174,7 +174,7 @@ describe('TakeoffMeasureReducer', () => {
     it('should update the measure type', () => {
       const result = takeoffMeasureReducer(
         state,
-        SharedTakeoffAction.takeoffDetailsLoaded({ details: { measureType: ItemMeasureType.Length } } as any)
+        CoreTakeoffAction.takeoffDetailsLoaded({ details: { measureType: ItemMeasureType.Length } } as any)
       );
 
       expect(result.measureType).toEqual(ItemMeasureType.Length);

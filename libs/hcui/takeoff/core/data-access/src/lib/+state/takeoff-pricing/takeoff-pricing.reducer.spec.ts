@@ -1,6 +1,6 @@
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import cloneDeep from 'lodash/cloneDeep';
-import * as SharedTakeoffAction from '../shared-takeoff.actions';
+import * as CoreTakeoffAction from '../core-takeoff.actions';
 import * as TakeoffMeasureAction from '../takeoff-measure/takeoff-measure.actions';
 import * as PricingTakeoffAction from './takeoff-pricing.actions';
 import { TakeoffPricingState, initialPricingState, takeoffPricingReducer } from './takeoff-pricing.reducer';
@@ -52,7 +52,7 @@ describe('TakeoffPricingReducer', () => {
 
   describe('takeoffPricingCalculated', () => {
     it('should set the calculated pricing total', () => {
-      const result = takeoffPricingReducer(state, SharedTakeoffAction.takeoffPriceCalculated({ priceTotal: 100 }));
+      const result = takeoffPricingReducer(state, CoreTakeoffAction.takeoffPriceCalculated({ priceTotal: 100 }));
 
       expect(result.priceTotal).toEqual(100);
     });
@@ -62,14 +62,14 @@ describe('TakeoffPricingReducer', () => {
     it('should set loaded pricing details and initalize the total as 0', () => {
       const result = takeoffPricingReducer(
         state,
-        SharedTakeoffAction.takeoffPriceLoaded({ price: 1, priceQuantity: 100 })
+        CoreTakeoffAction.takeoffPriceLoaded({ price: 1, priceQuantity: 100 })
       );
 
       expect(result).toEqual({ price: 1, priceQuantity: 100, priceTotal: 0 });
 
       const result2 = takeoffPricingReducer(
         state,
-        SharedTakeoffAction.takeoffPriceLoaded({ price: undefined, priceQuantity: undefined })
+        CoreTakeoffAction.takeoffPriceLoaded({ price: undefined, priceQuantity: undefined })
       );
 
       expect(result2).toEqual({ price: 0, priceQuantity: 1, priceTotal: 0 });
@@ -80,7 +80,7 @@ describe('TakeoffPricingReducer', () => {
     it('should reset the pricing state', () => {
       const result = takeoffPricingReducer(
         state,
-        SharedTakeoffAction.takeoffContentLoading({ catalog: '', itemId: '' })
+        CoreTakeoffAction.takeoffContentLoading({ catalog: '', itemId: '' })
       );
 
       expect(result).toEqual(initialPricingState);
@@ -91,7 +91,7 @@ describe('TakeoffPricingReducer', () => {
     it('should set the calculated price details', () => {
       const result = takeoffPricingReducer(
         state,
-        SharedTakeoffAction.takeoffPriceAndLaborCalculated({
+        CoreTakeoffAction.takeoffPriceAndLaborCalculated({
           labor: 1,
           laborQuantity: 100,
           laborTotal: 10,
@@ -105,7 +105,7 @@ describe('TakeoffPricingReducer', () => {
 
       const result2 = takeoffPricingReducer(
         state,
-        SharedTakeoffAction.takeoffPriceAndLaborCalculated({
+        CoreTakeoffAction.takeoffPriceAndLaborCalculated({
           labor: 1,
           laborQuantity: 100,
           laborTotal: 10,

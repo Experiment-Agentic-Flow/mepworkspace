@@ -5,7 +5,7 @@ import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject } from 'rxjs';
 import { CoreTakeoffPartialState } from '../core-takeoff.reducer';
-import * as TakeoffActions from '../shared-takeoff.actions';
+import * as TakeoffActions from '../core-takeoff.actions';
 import * as TakeoffMeasureActions from './takeoff-measure.actions';
 import { TakeoffMeasureFacade } from './takeoff-measure.facade';
 
