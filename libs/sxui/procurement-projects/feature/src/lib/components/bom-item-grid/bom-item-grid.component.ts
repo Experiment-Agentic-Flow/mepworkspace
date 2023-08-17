@@ -56,6 +56,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   isGridLoadPanelDisabled = true;
   private orderDialogContent: 'noSupplierSet' | 'someSupplierNotSet' = 'someSupplierNotSet';
   isDigitalOrdersEnabled: boolean;
+  phaseType: string;
 
   constructor(
     private gridConfig: BomItemGridConfig,
@@ -257,10 +258,35 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       },
       {
         ...defaultCustomButtonToolbarItem,
+        id: 'bom-open-quote-page',
+        templateCssClass: 'theme-button-outline',
+        text: this.translocoService.translate(`${this.bomGridTranslationKey}.quoteButton.text`),
+        itemClicked: () => {
+          this.phaseType = PhaseTypeEnum.Quote;
+          this.checkSuppliersName();
+        },
+        tooltipText$: this.selectedRows$
+          .asObservable()
+          .pipe(
+            map((rows) =>
+              this.translocoService.translate(
+                rows.filter((row) => !!row.supplierName?.trim()).length > 0
+                  ? `${this.bomGridTranslationKey}.quoteButton.text`
+                  : `${this.bomGridTranslationKey}.quoteButton.tooltip`
+              )
+            )
+          ),
+        disableItem$: this.selectedRows$.pipe(
+          map((rows) => rows.filter((row) => !!row.supplierName?.trim() && !!row.supplierId).length === 0)
+        ),
+      },
+      {
+        ...defaultCustomButtonToolbarItem,
         id: 'bom-open-order-page',
         templateCssClass: 'theme-button-outline',
         text: this.translocoService.translate(`${this.bomGridTranslationKey}.orderButton.text`),
         itemClicked: () => {
+          this.phaseType = PhaseTypeEnum.Order;
           this.checkSuppliersName();
         },
         tooltipText$: this.selectedRows$
@@ -356,7 +382,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       items: items,
       erpSync: undefined,
       applicationName: this.selectedBom.applicationName,
-      phaseType: PhaseTypeEnum.Order
+      phaseType: this.phaseType
     });
 
     this.stateService.isCreateOrdersSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(({ orderIds }) => {
