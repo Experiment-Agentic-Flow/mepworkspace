@@ -59,6 +59,9 @@
     <None Update="LocalEnv.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\ManufacturerReportsData.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="TestData\ReportsPageData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
