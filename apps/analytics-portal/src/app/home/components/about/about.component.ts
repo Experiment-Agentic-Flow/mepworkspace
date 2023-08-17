@@ -80,7 +80,7 @@ export class AboutComponent implements OnInit, OnDestroy {
     try {
       this.subsciptionArray.push(
         this.versionService.getReportServiceVersion().subscribe((res: any) => {
-          this.reportsVersionNo = this.formatVersion(res.version);
+          this.reportsVersionNo = this.formatVersion(res.buildVersion);
         })
       );
     } catch (error) {
