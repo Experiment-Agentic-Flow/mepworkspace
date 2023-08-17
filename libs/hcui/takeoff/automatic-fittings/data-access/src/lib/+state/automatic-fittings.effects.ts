@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AnnotationGroup,
-  LegacyAnnotationGroup,
+  LengthTakeoffAnnotation,
   TakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -13,7 +13,10 @@ import cloneDeep from 'lodash/cloneDeep';
 import { Observable, of, zip } from 'rxjs';
 import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
-import { AutomaticFittingsSolverService } from '../services/automatic-fittings-solver.service';
+import {
+  AutomaticFittingsAnnotationDetails,
+  AutomaticFittingsSolverService,
+} from '../services/automatic-fittings-solver.service';
 import { NodeSolverService } from '../services/nodesolver.service';
 import * as AutomaticFittingsActions from './automatic-fittings.actions';
 import { AutomaticFittingsFacade } from './automatic-fittings.facade';
@@ -26,7 +29,7 @@ export class AutomaticFittingsEffects {
       withLatestFrom(this.annotationsFacade.currentAnnotation$),
       map(([action, currentAnnotation]) => {
         const connectorPoints = this.automaticFittingsSolverService.getConnectorPoints(
-          currentAnnotation as LegacyAnnotationGroup
+          currentAnnotation as AnnotationGroup<LengthTakeoffAnnotation>
         );
 
         if (connectorPoints.length > 0) {
@@ -48,13 +51,13 @@ export class AutomaticFittingsEffects {
       ofType(AutomaticFittingsActions.getAnnotationDetails),
       withLatestFrom(this.annotationsFacade.currentAnnotation$, this.stateService.featureDevNodeSolver$),
       map(([action, currentAnnotation, featureDevNodeSolver]) => {
-        let annotationDetails: any;
-        let annotationDetailsList: any[] = [];
+        let annotationDetails: AutomaticFittingsAnnotationDetails;
+        let annotationDetailsList: AutomaticFittingsAnnotationDetails[] = [];
 
         action.connectorPoints.forEach((connectorPoint) => {
           annotationDetails = this.automaticFittingsSolverService.getAnnotationDetails(
             connectorPoint,
-            currentAnnotation as LegacyAnnotationGroup
+            currentAnnotation as AnnotationGroup<LengthTakeoffAnnotation>
           );
 
           // get a bend only for angles greater than 0 (45 or 90)
@@ -85,12 +88,10 @@ export class AutomaticFittingsEffects {
       map(([action, currentAnnotation]) => {
         const lineItemsBends: EstimateLineItem[] = [];
         action.annotationDetails.forEach((detail) => {
-          const response = { connectorId: detail.connectorId, bendAngle: detail.bendAngle };
-
           const lineItemBendSolution = this.automaticFittingsSolverService.getLineItemBendSolution(
-            response.bendAngle,
+            detail.bendAngle,
             currentAnnotation.id,
-            response.connectorId,
+            detail.connectorId,
             action.estimateLineItem
           );
 

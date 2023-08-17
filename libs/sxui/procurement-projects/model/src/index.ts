@@ -17,3 +17,4 @@ export * from './lib/models/work-breakdown-model';
 export * from './lib/models/supplier';
 export * from './lib/models/order-line-model';
 export * from './lib/models/source-enum';
+export * from './lib/models/job-contents-source';

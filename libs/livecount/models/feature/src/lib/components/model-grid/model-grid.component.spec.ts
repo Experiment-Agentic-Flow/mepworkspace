@@ -8,6 +8,8 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { ModelGridConfig } from './configuration/model-grid.config';
 import { EMPTY, of } from 'rxjs';
 import { By } from '@angular/platform-browser';
+import { Model3D } from '@hcworkspace/livecount/models/model';
+import { StateService } from '../../application-services/state.service';
 
 describe('ModelGridComponent', () => {
   let component: ModelGridComponent;
@@ -39,6 +41,11 @@ describe('ModelGridComponent', () => {
       mode: 'cell',
     },
   };
+  const stateServiceStub = MockService(StateService, {
+    selectedEstimateId$: EMPTY,
+    userId$: EMPTY,
+  });
+
   beforeEach(async () => {
     modelsFacade = MockService(ModelsFacade, {
       models$: of([
@@ -53,11 +60,13 @@ describe('ModelGridComponent', () => {
         },
       ]),
       modelsLoaded$: of(true),
+      updateModel() {},
     });
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [ModelGridComponent, MockComponent(MEPGridComponent)],
-      providers: [{ provide: ModelsFacade, useFactory: () => modelsFacade }],
+      providers: [{ provide: ModelsFacade, useFactory: () => modelsFacade }, 
+        { provide: StateService, useFactory: () => stateServiceStub },],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ModelGridComponent);
@@ -68,6 +77,34 @@ describe('ModelGridComponent', () => {
   it('should create', () => {
     createComponent();
     expect(component).toBeTruthy();
+    expect(component.gridOptions).toEqual(
+      jasmine.objectContaining({
+        hoverStateEnabled: true,
+        editing: jasmine.objectContaining({
+          mode: 'cell',
+        }),
+        toolbarOptions: jasmine.objectContaining({
+          visible: true,
+        }),
+        stateStoring: jasmine.objectContaining({
+          type: 'localStorage',
+          enabled: true,
+        }),
+        scrolling: jasmine.objectContaining({
+          mode: 'infinite',
+          showScrollbar: 'onHover'
+        }),
+        sorting: jasmine.objectContaining({
+          mode: 'multiple'
+        }),
+        selection: jasmine.objectContaining({
+          mode: 'multiple',
+          selectAllMode: 'allPages',
+          showRowSelector: true,
+          showCheckBoxesMode: 'always'
+        })
+      })
+    );
   });
 
   describe('constructor', () => {
@@ -151,5 +188,39 @@ describe('ModelGridComponent', () => {
       fixture.detectChanges();
       expect(component.selectAll).toBe(undefined);
     });
+  });
+
+  describe('onRowUpdating',()=>{
+    it('should update name on editing',()=>{
+      createComponent();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid).toBeTruthy();
+
+      const facadeSpy = spyOn(modelsFacade, "updateModel");
+
+      let model : Model3D = { id: '1', name: "old Name", status: '1', createdDate: "", estimateId: "1", thumbnailPath: "", customerId: '1', projectId: '1'};
+      const mockEvent = <any>{ newData: {name: 'Edited Name'}, oldData: model};
+      mepGrid.gridOptions.onRowUpdating(mockEvent);
+
+      let updatedModel = { id: '1', name: "Edited Name", status: '1', createdDate: "", estimateId: "1", thumbnailPath: "", customerId: '1', projectId: '1'};
+      expect(facadeSpy).toHaveBeenCalledWith(updatedModel);
+    });
+
+    it('should update status on editing',()=>{
+      createComponent();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid).toBeTruthy();
+
+      const facadeSpy = spyOn(modelsFacade, "updateModel");
+
+      let model : Model3D = { id: '1', name: "Name", status: '1', createdDate: "", estimateId: "1", thumbnailPath: "", customerId: '1', projectId: '1'};
+      const mockEvent = <any>{ newData: {status: '2'}, oldData: model};
+      mepGrid.gridOptions.onRowUpdating(mockEvent);
+
+      let updatedModel = { id: '1', name: "Name", status: '2', createdDate: "", estimateId: "1", thumbnailPath: "", customerId: '1', projectId: '1'};
+      expect(facadeSpy).toHaveBeenCalledWith(updatedModel);
+    })
   });
 });
