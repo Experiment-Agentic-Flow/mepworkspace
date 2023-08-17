@@ -37,7 +37,7 @@ export class TakeoffContainerComponent implements OnInit {
   estimateLineItemId = null;
   activeQuantityChanged = false;
   quantitiesResolvedWithAnnotation = false;
-  show3D = false;
+  show3DViewer = false;
   constructor(
     private localStorageService: LocalStorageService,
     private quantityTakeoffFacade: QuantityTakeoffFacade,
@@ -271,7 +271,7 @@ export class TakeoffContainerComponent implements OnInit {
     }
   }
 
-  toShow3D($event: boolean) {
-    this.show3D = $event;
+  toShow3DViewer($event: boolean) {
+    this.show3DViewer = $event;
   }
 }

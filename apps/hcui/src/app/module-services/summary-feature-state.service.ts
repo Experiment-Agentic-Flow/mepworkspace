@@ -60,7 +60,6 @@ export class SummaryFeatureStateService extends StateService {
   isProcurementEnabled$: Observable<boolean>;
   isPublishItemsForDistributorPricingSuccess$: Observable<any>;
   isPublishItemsForDistributorPricingFailure$: Observable<any>;
-  isTrialCustomer$: Observable<boolean>;
   featureDevBreadcrumbs$: Observable<boolean>;
 
   constructor(
@@ -123,14 +122,7 @@ export class SummaryFeatureStateService extends StateService {
     this.selectedCustomer$ = customerFacade.selectedCustomer$;
     this.isPublishItemsForDistributorPricingSuccess$ = this.distributorPricingFacade.isPublishPricingItemsSuccess$;
     this.isPublishItemsForDistributorPricingFailure$ = this.distributorPricingFacade.isPublishPricingItemsFailure$;
-    this.isTrialCustomer$ = customerFacade.sku$.pipe(
-      take(1),
-      map((selectedCustomerSku) => {
-        return environment.productSKUs.filter((productSKU) => productSKU.sku === selectedCustomerSku).length === 0
-          ? true
-          : false;
-      })
-    );
+    
     this.featureDevBreadcrumbs$ = featureFlagData$.pipe(
       map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.showBreadcrumbs)
     );
