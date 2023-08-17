@@ -37,11 +37,5 @@
   },
   "auditTrailAttachments": {
     "title": "Attachments"
-  },
-  "automaticFittingsGrid": {
-    "takeoffDetails": "Takeoff Details",
-    "description": "Description",
-    "size": "Size",
-    "quantity": "Quantity"
   }
 }
