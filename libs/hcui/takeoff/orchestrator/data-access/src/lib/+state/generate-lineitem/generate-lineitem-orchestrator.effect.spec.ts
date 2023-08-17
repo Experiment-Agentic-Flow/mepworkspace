@@ -2,8 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import * as AutomaticFittingsAction from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
-import * as SharedTakeoffAction from '@hcworkspace/hcui/takeoff/core/data-access';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffFacade, CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as EstimateTakeoffAction from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import {
@@ -661,7 +660,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
         actions$.next(successAction);
 
-        expect(emits[0]).toEqual(jasmine.objectContaining(SharedTakeoffAction.takeoffCommitSuccess()));
+        expect(emits[0]).toEqual(jasmine.objectContaining(CoreTakeoffAction.takeoffCommitSuccess()));
       });
     });
 
@@ -695,7 +694,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
         actions$.next(errorAction);
 
-        expect(emits[0]).toEqual(jasmine.objectContaining(SharedTakeoffAction.takeoffCommitFailure()));
+        expect(emits[0]).toEqual(jasmine.objectContaining(CoreTakeoffAction.takeoffCommitFailure()));
       });
     });
 

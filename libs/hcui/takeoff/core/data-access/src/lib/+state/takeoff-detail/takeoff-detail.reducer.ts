@@ -1,6 +1,6 @@
 import { TakeoffDetail } from '@hcworkspace/hcui/takeoff/core/model';
 import { createReducer, on } from '@ngrx/store';
-import * as SharedTakeoffAction from '../core-takeoff.actions';
+import * as CoreTakeoffAction from '../core-takeoff.actions';
 
 export interface TakeoffDetailState extends TakeoffDetail {}
 
@@ -15,12 +15,12 @@ export const initialDetailState: TakeoffDetailState = {
 
 export const takeoffDetailReducer = createReducer<TakeoffDetailState>(
   initialDetailState,
-  on(SharedTakeoffAction.takeoffContentLoading, (state, action) => ({
+  on(CoreTakeoffAction.contentLoading, (state, action) => ({
     ...initialDetailState,
     catalog: action.catalog,
     itemId: action.itemId,
   })),
-  on(SharedTakeoffAction.takeoffDetailsLoaded, (state, action) => ({
+  on(CoreTakeoffAction.detailsLoaded, (state, action) => ({
     ...state,
     catalog: action.details.catalog,
     catalogNumber: action.details.catalogNumber,
@@ -29,22 +29,22 @@ export const takeoffDetailReducer = createReducer<TakeoffDetailState>(
     itemType: action.details.itemType,
     manufacturer: action.details.manufacturer,
   })),
-  on(SharedTakeoffAction.updateTakeoffDescription, (state, action) => ({
+  on(CoreTakeoffAction.descriptionUpdated, (state, action) => ({
     ...state,
     description: action.description,
   })),
 
-  on(SharedTakeoffAction.updateTakeoffCatalogNumber, (state, action) => ({
+  on(CoreTakeoffAction.catalogNumberUpdated, (state, action) => ({
     ...state,
     catalogNumber: action.catalogNumber,
   })),
 
-  on(SharedTakeoffAction.updateTakeoffItemType, (state, action) => ({
+  on(CoreTakeoffAction.itemTypeUpdated, (state, action) => ({
     ...state,
     itemType: action.itemType,
   })),
 
-  on(SharedTakeoffAction.updateTakeoffManufacturer, (state, action) => ({
+  on(CoreTakeoffAction.manufacturerUpdated, (state, action) => ({
     ...state,
     manufacturer: action.manufacturer,
   }))

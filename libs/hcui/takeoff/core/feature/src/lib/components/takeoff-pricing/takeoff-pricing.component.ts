@@ -16,6 +16,7 @@ import { FormBuilder, FormGroup, NG_VALIDATORS, ValidationErrors, Validator, Val
   templateUrl: './takeoff-pricing.component.html',
   styleUrls: ['./takeoff-pricing.component.scss'],
   providers: [
+    TakeoffPricingFacade,
     TakeoffPricingGridColumnDefinition,
     {
       provide: NG_VALIDATORS,
@@ -116,16 +117,16 @@ export class TakeoffPricingComponent implements OnInit, OnDestroy, Validator {
     switch (this.cellEditDataField) {
       case this.columnDefinitions.price.dataField:
         if (newData.price === null) {
-          this.takeoffPricingFacade.clearPrice();
+          this.takeoffPricingFacade.priceCleared();
         } else {
-          this.takeoffPricingFacade.updatePrice(newData.price);
+          this.takeoffPricingFacade.priceUpdated(newData.price);
         }
         break;
       case this.columnDefinitions.priceQuantity.dataField:
         if (newData.priceQuantity === null) {
-          this.takeoffPricingFacade.clearPriceQuantity();
+          this.takeoffPricingFacade.priceQuantityCleared();
         } else {
-          this.takeoffPricingFacade.updatePriceQuantity(newData.priceQuantity);
+          this.takeoffPricingFacade.priceQuantityUpdated(newData.priceQuantity);
         }
         break;
     }

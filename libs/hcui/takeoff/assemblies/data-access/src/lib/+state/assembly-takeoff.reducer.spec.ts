@@ -2,7 +2,7 @@ import { Action } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
 import { assemblyTakeoffReducer, AssemblyTakeoffState, initialState } from './assembly-takeoff.reducer';
 import * as AssemblyTakeoffAction from './assembly-takeoff.actions';
-import * as SharedTakeoffAction from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssemblyTakeoffReducer', () => {
@@ -1055,7 +1055,7 @@ describe('AssemblyTakeoffReducer', () => {
     });
   });
 
-  describe('SharedTakeoffAction.updateTakeoffDescription', () => {
+  describe('CoreTakeoffAction.descriptionUpdated', () => {
     it('should change catalog from Assemblies to Custom when description is modified', () => {
       const testState: AssemblyTakeoffState = {
         ...state,
@@ -1071,7 +1071,7 @@ describe('AssemblyTakeoffReducer', () => {
 
       const result = assemblyTakeoffReducer(
         testState,
-        SharedTakeoffAction.updateTakeoffDescription({ description: 'test' })
+        CoreTakeoffAction.descriptionUpdated({ description: 'test' })
       );
 
       expect(result.contentCatalog).toEqual(Catalog.Custom);
