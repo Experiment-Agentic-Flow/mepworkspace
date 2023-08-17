@@ -2,6 +2,7 @@ import { Component, Input } from '@angular/core';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { StateService } from 'libs/shared/hvac/hvac-settings/feature/src/lib/application-services/state.service';
 
 @Component({
   selector: 'mep-weight-cell-template',
@@ -22,10 +23,10 @@ export class WeightCellTemplateComponent extends BaseCellTemplateComponent {
 
   isMetric = false;
 
-  constructor(private translocoLocaleService: TranslocoLocaleService, private sharedUserSettingsFacade: SharedUserSettingsFacade) {
+  constructor(private translocoLocaleService: TranslocoLocaleService, private readonly stateService: StateService) {
     super();
 
-    this.sharedUserSettingsFacade.userSettings$.subscribe((settings) => {
+    this.stateService.userSettings$.subscribe((settings) => {
       this.isMetric = settings['measurementUnit'] === 'MetricScale'
     })
   }
