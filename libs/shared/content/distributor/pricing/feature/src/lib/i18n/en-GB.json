@@ -3,6 +3,7 @@
     "priceSettings": "Pricing Settings",
     "getPrices": "Get Prices",
     "pickDistributors": "Pick Suppliers",
+    "alternates": "Alternates",
     "cancel": "Cancel",
     "getPricesTooltip": "Get Prices",
     "getPricesDisableTooltip": "To get prices, select suppliers first"

@@ -19,7 +19,7 @@ describe('TakeoffManagerOverviewComponent', () => {
       id: '1',
       itemDescription: 'desc',
       itemType: QuantityTakeoffItemType.manual,
-      estimateId: '1'
+      estimateId: '1',
     };
 
     const takeoffFacade = MockService(QuantityTakeoffFacade, {
@@ -36,8 +36,6 @@ describe('TakeoffManagerOverviewComponent', () => {
     const quantityTakeoffManagerFacadeStub = MockService(QuantityTakeoffManagerFacade, {
       resetIsTakeoffManagerLoaded: () => <any>{},
     });
-
-    
 
     TestBed.configureTestingModule({
       declarations: [TakeoffManagerOverviewComponent, MockComponent(TakeoffItemGridComponent)],
@@ -58,11 +56,11 @@ describe('TakeoffManagerOverviewComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-  
+
   it('should open slider panel on AddTakeoff Button Click', () => {
     let facade = TestBed.inject(QuantityTakeoffFacade);
     let facadeSpy = spyOn(facade, 'onAddQuantityTakeoffButtonClick');
-    let panelStateSpy = spyOn(component , "quantityTakeoffPanelState");
+    let panelStateSpy = spyOn(component, 'quantityTakeoffPanelState');
     component.onAddTakeoffButtonClick();
     expect(facadeSpy).toHaveBeenCalled();
     expect(panelStateSpy).toHaveBeenCalled();
@@ -76,9 +74,13 @@ describe('TakeoffManagerOverviewComponent', () => {
   });
 
   it('should set close panel variable on Takeoff Panel Close', () => {
-    let panelStateSpy = spyOn(component , "quantityTakeoffPanelState");
+    let panelStateSpy = spyOn(component, 'quantityTakeoffPanelState');
     component.onTakeoffPanelClose();
     expect(panelStateSpy).toHaveBeenCalled();
-
+  });
+  it('should emit toShow3D on toggle', () => {
+    let spy = spyOn(component.on3DViewerToggleChange, 'emit');
+    component.on3DViewToggleClick(true);
+    expect(spy).toHaveBeenCalled();
   });
 });

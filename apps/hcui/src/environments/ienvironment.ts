@@ -16,7 +16,6 @@ export interface IEnvironment {
   readonly consumerKey: string;
   readonly productId: string;
   readonly aptrinsicKey: string;
-  readonly productSKUs: Array<Product>;
   readonly trimbleConnectEnvironment: string;
   readonly regionLocales: LocalesRecord;
   readonly features: IEnvironmentFeatures;
@@ -56,7 +55,6 @@ export interface IEnvironment {
   readonly estimateDataURIV2: string;
   readonly estimateLineItemURI: string;
   readonly estimateLineItemURIV2: string;
-  readonly estimateURI: string;
   readonly extendedProjectsURI: string;
   readonly profilesURI: string;
   readonly favoriteURI: string;
@@ -78,16 +76,13 @@ export interface IEnvironment {
   readonly myTrimbleURI: string;
   readonly nodesolverURI: string;
   readonly organizerURI: string;
-  readonly picklistURI: string;
   readonly pricingUpdateURI: string;
   readonly scalesURI: string;
   readonly sitesURI: string;
   readonly symbolPointsURI: string;
   readonly summaryV2_URI: string;
-  readonly systemURI: string;
   readonly takeoffOrchestratorURI: string;
   readonly takeoffSagaHubConfig: { hubName: string; url: string };
-  readonly takeoffV2_URI: string;
   readonly termsCommonTag: string;
   readonly termsURI: string;
   readonly toolsURI: string;
@@ -127,6 +122,7 @@ interface IEnvironmentFeatures {
   organizeDrawings: boolean;
   isProjectAddressVisible: boolean;
   showDistributorStock: boolean;
+  showCurrencySymbol: boolean;
   showVendorCode: boolean;
 }
 
@@ -144,7 +140,6 @@ export class IEnvironmentTest implements IEnvironment {
   consumerKey = null;
   productId = null;
   aptrinsicKey = null;
-  productSKUs = null;
   trimbleConnectEnvironment = null;
   regionLocales = null;
   workbenchRegionsIndustriesConfig = null;
@@ -179,7 +174,6 @@ export class IEnvironmentTest implements IEnvironment {
   estimateDataURIV2 = null;
   estimateLineItemURI = null;
   estimateLineItemURIV2 = null;
-  estimateURI = null;
   extendedProjectsURI = null;
   profilesURI = null;
   favoriteURI = null;
@@ -201,16 +195,13 @@ export class IEnvironmentTest implements IEnvironment {
   myTrimbleURI = null;
   nodesolverURI = null;
   organizerURI = null;
-  picklistURI = null;
   pricingUpdateURI = null;
   scalesURI = null;
   sitesURI = null;
   symbolPointsURI = null;
   summaryV2_URI = null;
-  systemURI = null;
   takeoffOrchestratorURI = null;
   takeoffSagaHubConfig = null;
-  takeoffV2_URI = null;
   termsCommonTag = null;
   termsURI = null;
   toolsURI = null;

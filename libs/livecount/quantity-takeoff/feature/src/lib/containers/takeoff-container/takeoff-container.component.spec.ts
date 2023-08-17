@@ -1,6 +1,13 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { QuantityTakeoffFacade, QuantityTakeoffItemQuantitiesFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { AnnotationGroup, CrudOperation, LegacyAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  QuantityTakeoffFacade,
+  QuantityTakeoffItemQuantitiesFacade,
+} from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import {
+  AnnotationGroup,
+  CrudOperation,
+  LegacyAnnotationGroup,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
@@ -131,19 +138,18 @@ describe('TakeoffContainerComponent', () => {
 
   describe('onCanvasCallback', () => {
     it('should quantity to be resolved when the callback is endRunCallback', () => {
-      const annotationGroup =
-     {
-          id: 'id1',
-          drawingId: 'drawingId',
-          estimateId: 'estimateId',
-          estimateLineItemId: null,
-          measureType: null,
-          annotations: [<any>{ id: 'test', area: 11 }],
-          user: {
-            id: 'def43',
-            name: 'potter',
-          },
-        };
+      const annotationGroup = {
+        id: 'id1',
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        estimateLineItemId: null,
+        measureType: null,
+        annotations: [<any>{ id: 'test', area: 11 }],
+        user: {
+          id: 'def43',
+          name: 'potter',
+        },
+      };
       const stateService = TestBed.inject(StateService);
       let saveAnnotationGroupsSpy = spyOn(stateService, 'saveAnnotationGroups');
 
@@ -157,7 +163,9 @@ describe('TakeoffContainerComponent', () => {
       component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.endRunCallBack, data: annotationGroup });
 
       expect(updateTakeoffWithAreaAnnotationSpy).toHaveBeenCalledWith(annotationGroup);
-      expect(saveAnnotationGroupsSpy).toHaveBeenCalledWith([{annotationGroup, crudOperation: CrudOperation.save, actionType: null}])
+      expect(saveAnnotationGroupsSpy).toHaveBeenCalledWith([
+        { annotationGroup, crudOperation: CrudOperation.save, actionType: null },
+      ]);
       expect(component.quantitiesResolvedWithAnnotation).toBeTruthy();
       expect(takeoffFacade.quantityResolved).toHaveBeenCalledWith(ColumnNames.perimeter);
     });
@@ -411,5 +419,11 @@ describe('TakeoffContainerComponent', () => {
     fixture.detectChanges();
 
     expect(deleteAnnotationGroupByQuantityTakeoffIdSpy).toHaveBeenCalledWith('ei-1');
+  });
+  it('should set show3D on toggle', () => {
+    createComponent();
+    component.show3DViewer = false;
+    component.toShow3DViewer(true);
+    expect(component.show3DViewer).toBeTrue();
   });
 });

@@ -1393,17 +1393,17 @@ export class ViewState {//extends SpreadsheetViewState {
           //   return ValueToText.lookupValueText(column.valueToTextMap, value);
           // }
 
-          return this.getFormattedText(row.dataItem, column.fieldName, column.dataType, column.format);
+          return this.getFormattedText(row.dataItem, column.fieldName, column.dataType, column.format, column.valueToTextMap);
         }
         return "";
     }
 
-    public getFormattedText(dataItem: object, fieldName: string, dataType: DataType, formatString: string): string {
+    public getFormattedText(dataItem: object, fieldName: string, dataType: DataType, formatString: string, valueToTextMap: ValueToText[]): string {
         const value = this.getFieldValue(dataItem, fieldName);
         let text = "";
 
         if (this.viewRecManager.fieldValueFormatter)
-            text = this.viewRecManager.fieldValueFormatter(dataItem, value, fieldName, dataType, formatString);
+            text = this.viewRecManager.fieldValueFormatter(dataItem, value, fieldName, dataType, formatString, valueToTextMap);
         else if (dataItem)
             text = FormatValue.format(dataItem, value, fieldName, dataType, formatString);
 
