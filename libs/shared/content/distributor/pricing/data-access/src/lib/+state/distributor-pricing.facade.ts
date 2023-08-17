@@ -21,11 +21,11 @@ export class DistributorPricingFacade {
 
   constructor(private store: Store<DistributorPricingPartialState>, private actions$: Actions) {}
 
-  publishDistributors(distributors: Distributor[], acceptAlternates: boolean) {
+  publishDistributors(distributors: Distributor[], includeAlternates: boolean) {
     this.store.dispatch(
       DistributorPricingActions.publishDistributors({
         distributors,
-        acceptAlternates
+        includeAlternates
       })
     );
   }
