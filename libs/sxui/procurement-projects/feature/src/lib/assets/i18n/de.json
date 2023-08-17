@@ -48,6 +48,10 @@
         "tooltip": "Um eine Bestellung zu erstellen, wählen Sie zuerst einen oder mehrere Artikel",
         "text": "Bestellung"
       },
+       "quoteButton": {
+        "tooltip": "To create an quote, select an item(s) first",
+        "text": "Quote"
+      },
       "pricing": {
         "getPrice": "Preise erhalten",
         "selectToGetPrice": "Um Preise zu erhalten, wählen Sie zuerst einen oder mehrere Artikel",
