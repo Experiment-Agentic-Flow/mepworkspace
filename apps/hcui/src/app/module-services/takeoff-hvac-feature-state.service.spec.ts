@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
-import { ContentProviderFactory } from './../services/factories/content-provider.factory';
-import { TakeoffHvacStateService } from './takeoff-hvac-state.service';
+import { ContentProviderFactory } from '../services/factories/content-provider.factory';
+import { TakeoffHvacStateService } from './takeoff-hvac-feature-state.service';
 
 describe('TakeoffHvacStateService', () => {
   beforeEach(() => {

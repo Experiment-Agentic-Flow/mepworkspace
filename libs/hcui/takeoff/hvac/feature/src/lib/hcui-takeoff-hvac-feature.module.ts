@@ -14,6 +14,7 @@ import { HvacTakeoffDimensionsComponent } from './components/hvac-takeoff-dimens
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { DxNumberBoxModule } from 'devextreme-angular';
 import { HvacTakeoffDimensionsRowComponent } from './components/hvac-takeoff-dimensions-row/hvac-takeoff-dimensions-row.component';
+import { SharedUserInterfaceMepDynamicFormModule } from '@hcworkspace/shared/user-interface/mep-dynamic-form';
 
 export const takeoffHvacFeatureRoutes: Route[] = [
   {
@@ -34,6 +35,7 @@ export const takeoffHvacFeatureRoutes: Route[] = [
     SharedEstimatingUserInterfaceContentModule,
     RouterModule.forChild(takeoffHvacFeatureRoutes),
     DxNumberBoxModule,
+    SharedUserInterfaceMepDynamicFormModule
   ],
   declarations: [
     HvacTakeoffComponent, 
