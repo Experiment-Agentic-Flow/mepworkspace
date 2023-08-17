@@ -1,7 +1,7 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -18,7 +18,7 @@ export class CustomItemsTakeoffDetailComponent implements OnInit, OnDestroy {
 
   constructor(
     private customItemsTakeoffFacade: CustomItemsTakeoffFacade,
-    private sharedTakeoffFacade: SharedTakeoffFacade
+    private coreTakeoffFacade: CoreTakeoffFacade
   ) {}
 
   ngOnInit(): void {
@@ -27,7 +27,7 @@ export class CustomItemsTakeoffDetailComponent implements OnInit, OnDestroy {
     this.customItemsTakeoffFacade.contentSize$.pipe(takeUntil(this.unsubscribe$)).subscribe((contentSize) => {
       this.takeoffForm.controls.size.setValue(contentSize, { emitEvent: false });
     });
-    this.sharedTakeoffFacade.activeTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeTakeoff) => {
+    this.coreTakeoffFacade.activeTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeTakeoff) => {
       this.takeoffForm.controls.description.setValue(activeTakeoff.description, { emitEvent: false });
       this.catalogNumber = activeTakeoff.catalogNumber;
     });

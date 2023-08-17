@@ -2,7 +2,7 @@ import { Action } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
 import { assemblyTakeoffReducer, AssemblyTakeoffState, initialState } from './assembly-takeoff.reducer';
 import * as AssemblyTakeoffAction from './assembly-takeoff.actions';
-import * as SharedTakeoffAction from '@hcworkspace/hcui/takeoff/shared/data-access';
+import * as SharedTakeoffAction from '@hcworkspace/hcui/takeoff/core/data-access';
 import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssemblyTakeoffReducer', () => {
@@ -24,15 +24,12 @@ describe('AssemblyTakeoffReducer', () => {
 
   describe('contentSelected', () => {
     [AssemblyTakeoffAction.contentSelected, AssemblyTakeoffAction.takeoffAssemblyContent].forEach((testCaseAction) => {
-    it('should set the catalog the current content being taken off originates from', () => {
-      const contentCatalog = 'catalog';
-      const result = assemblyTakeoffReducer(
-        state,
-        testCaseAction({ catalog: contentCatalog, itemId: '' })
-      );
+      it('should set the catalog the current content being taken off originates from', () => {
+        const contentCatalog = 'catalog';
+        const result = assemblyTakeoffReducer(state, testCaseAction({ catalog: contentCatalog, itemId: '' }));
 
-      expect(result.contentCatalog).toEqual(contentCatalog);
-    });
+        expect(result.contentCatalog).toEqual(contentCatalog);
+      });
     });
   });
 
@@ -64,8 +61,8 @@ describe('AssemblyTakeoffReducer', () => {
 
     it('should account for possible NaN values in the assembly items priceQuantity or laborQuantity and default to 1', () => {
       const items = <any>[
-        {priceQuantity: NaN, laborQuantity: 2},
-        {priceQuantity: 100, laborQuantity: NaN}
+        { priceQuantity: NaN, laborQuantity: 2 },
+        { priceQuantity: 100, laborQuantity: NaN },
       ];
 
       const result = assemblyTakeoffReducer(
@@ -177,7 +174,9 @@ describe('AssemblyTakeoffReducer', () => {
       const testState: AssemblyTakeoffState = {
         ...state,
         assemblyCount: 1,
-        assemblyItems: [<any>{ measureType: ItemMeasureType.Count, quantity: 1, itemId: '1', assemblyItemFrequency: 1  }],
+        assemblyItems: [
+          <any>{ measureType: ItemMeasureType.Count, quantity: 1, itemId: '1', assemblyItemFrequency: 1 },
+        ],
       };
 
       const result = assemblyTakeoffReducer(
@@ -272,7 +271,9 @@ describe('AssemblyTakeoffReducer', () => {
       const testState: AssemblyTakeoffState = {
         ...state,
         assemblyCount: 0,
-        assemblyItems: [<any>{ measureType: ItemMeasureType.Count, quantity: 1, itemId: '1', assemblyItemFrequency: 1 }],
+        assemblyItems: [
+          <any>{ measureType: ItemMeasureType.Count, quantity: 1, itemId: '1', assemblyItemFrequency: 1 },
+        ],
       };
 
       const result = assemblyTakeoffReducer(
@@ -296,7 +297,9 @@ describe('AssemblyTakeoffReducer', () => {
         ...state,
         contentCatalog: Catalog.Assemblies,
         assemblyCount: 1,
-        assemblyItems: [<any>{ measureType: ItemMeasureType.Count, quantity: 1, itemId: '1', assemblyItemFrequency: 1 }],
+        assemblyItems: [
+          <any>{ measureType: ItemMeasureType.Count, quantity: 1, itemId: '1', assemblyItemFrequency: 1 },
+        ],
       };
 
       const result = assemblyTakeoffReducer(
@@ -768,22 +771,19 @@ describe('AssemblyTakeoffReducer', () => {
         ...state,
         contentCatalog: Catalog.Assemblies,
         assemblyItems: [
-          <any> { measureType: ItemMeasureType.Count, quantity: 1, itemId:'1234' },
-          <any> { measureType: ItemMeasureType.Count, quantity: 2, itemId:'5678' },
-          <any> { measureType: ItemMeasureType.Length, quantity: 3, assemblyItemFrequency: 1, itemId:'9101112' },
-          <any> { measureType: ItemMeasureType.Length, quantity: 4, assemblyItemFrequency: 2, itemId:'131415' },
+          <any>{ measureType: ItemMeasureType.Count, quantity: 1, itemId: '1234' },
+          <any>{ measureType: ItemMeasureType.Count, quantity: 2, itemId: '5678' },
+          <any>{ measureType: ItemMeasureType.Length, quantity: 3, assemblyItemFrequency: 1, itemId: '9101112' },
+          <any>{ measureType: ItemMeasureType.Length, quantity: 4, assemblyItemFrequency: 2, itemId: '131415' },
         ],
-        assemblyType: AssemblyType.LengthAndCount
-      }
+        assemblyType: AssemblyType.LengthAndCount,
+      };
 
-      const result = assemblyTakeoffReducer(
-        testState,
-        AssemblyTakeoffAction.assemblyItemDeleted({ itemId: '1234' })
-      );
+      const result = assemblyTakeoffReducer(testState, AssemblyTakeoffAction.assemblyItemDeleted({ itemId: '1234' }));
       expect(result.assemblyItems).toEqual([
-        <any> { measureType: ItemMeasureType.Count, quantity: 2, itemId:'5678' },
-        <any> { measureType: ItemMeasureType.Length, quantity: 3, assemblyItemFrequency: 1, itemId:'9101112' },
-        <any> { measureType: ItemMeasureType.Length, quantity: 4, assemblyItemFrequency: 2, itemId:'131415' },
+        <any>{ measureType: ItemMeasureType.Count, quantity: 2, itemId: '5678' },
+        <any>{ measureType: ItemMeasureType.Length, quantity: 3, assemblyItemFrequency: 1, itemId: '9101112' },
+        <any>{ measureType: ItemMeasureType.Length, quantity: 4, assemblyItemFrequency: 2, itemId: '131415' },
       ]);
       expect(result.assemblyType).toEqual(AssemblyType.LengthAndCount);
       expect(result.contentCatalog).toEqual(Catalog.Custom);
@@ -1045,7 +1045,7 @@ describe('AssemblyTakeoffReducer', () => {
           laborQuantity: 1,
           unitPrice: 0,
           priceQuantity: 1,
-          totalQuantity: 5
+          totalQuantity: 5,
         },
         <any>{ measureType: ItemMeasureType.Length, quantity: 1, itemId: '1234' },
         <any>{ measureType: ItemMeasureType.Length, quantity: 3, assemblyItemFrequency: 1, itemId: '9101112' },
@@ -1061,13 +1061,13 @@ describe('AssemblyTakeoffReducer', () => {
         ...state,
         contentCatalog: Catalog.Assemblies,
         assemblyItems: [
-          <any> { measureType: ItemMeasureType.Count, quantity: 1, itemId:'1234' },
-          <any> { measureType: ItemMeasureType.Count, quantity: 2, itemId:'5678' },
-          <any> { measureType: ItemMeasureType.Length, quantity: 3, assemblyItemFrequency: 1, itemId:'9101112' },
-          <any> { measureType: ItemMeasureType.Length, quantity: 4, assemblyItemFrequency: 2, itemId:'131415' },
+          <any>{ measureType: ItemMeasureType.Count, quantity: 1, itemId: '1234' },
+          <any>{ measureType: ItemMeasureType.Count, quantity: 2, itemId: '5678' },
+          <any>{ measureType: ItemMeasureType.Length, quantity: 3, assemblyItemFrequency: 1, itemId: '9101112' },
+          <any>{ measureType: ItemMeasureType.Length, quantity: 4, assemblyItemFrequency: 2, itemId: '131415' },
         ],
-        assemblyType: AssemblyType.LengthAndCount
-      }
+        assemblyType: AssemblyType.LengthAndCount,
+      };
 
       const result = assemblyTakeoffReducer(
         testState,
