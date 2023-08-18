@@ -3,8 +3,8 @@ import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-mode
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { BehaviorSubject, ReplaySubject } from 'rxjs';
-import * as TakeoffAction from './core-takeoff.actions';
-import * as TakeoffMeasureActions from './takeoff-measure/takeoff-measure.actions';
+import * as CoreTakeoffAction from './core-takeoff.actions';
+import * as TakeoffMeasureAction from './takeoff-measure/takeoff-measure.actions';
 import { CoreTakeoffFacade } from './core-takeoff.facade';
 import * as TakeoffSelectors from './core-takeoff.selectors';
 
@@ -60,9 +60,9 @@ describe('CoreTakeoffFacade', () => {
 
       subject.measureTypeChanged$.subscribe((measureType) => emits.push(measureType));
 
-      actions$.next(TakeoffAction.measureTypeChanged({ measureType: ItemMeasureType.Count }));
+      actions$.next(CoreTakeoffAction.measureTypeChanged({ measureType: ItemMeasureType.Count }));
 
-      expect(emits[0]).toEqual({ measureType: 'count', type: '[Shared Takeoff] Measure Type Changed' });
+      expect(emits[0]).toEqual({ measureType: 'count', type: CoreTakeoffAction.measureTypeChanged.type });
     });
 
     it('should emit when the measureType is selected', () => {
@@ -71,9 +71,9 @@ describe('CoreTakeoffFacade', () => {
 
       subject.measureTypeChanged$.subscribe((measureType) => emits.push(measureType));
 
-      actions$.next(TakeoffMeasureActions.measureTypeSelected({ measureType: ItemMeasureType.Count }));
+      actions$.next(TakeoffMeasureAction.measureTypeSelected({ measureType: ItemMeasureType.Count }));
 
-      expect(emits[0]).toEqual({ measureType: 'count', type: '[Shared Takeoff Measure] Measure Type Selected' });
+      expect(emits[0]).toEqual({ measureType: 'count', type: TakeoffMeasureAction.measureTypeSelected.type });
     });
   });
 
@@ -89,7 +89,7 @@ describe('CoreTakeoffFacade', () => {
       subject.takeoffStarted$.subscribe((success) => emits.push(success));
 
       actions$.next(
-        TakeoffAction.takeoffDetailsLoaded(<any>{
+        CoreTakeoffAction.detailsLoaded(<any>{
           catalog: Catalog.AssemblyLibrary,
           itemId: '',
         })
@@ -110,7 +110,7 @@ describe('CoreTakeoffFacade', () => {
       subject.takeoffStarted$.subscribe((success) => emits.push(success));
 
       actions$.next(
-        TakeoffAction.takeoffDetailsLoaded(<any>{
+        CoreTakeoffAction.detailsLoaded(<any>{
           catalog: Catalog.AssemblyLibrary,
           itemId: '',
         })
@@ -130,7 +130,7 @@ describe('CoreTakeoffFacade', () => {
 
       subject.takeoffSuccess$.subscribe((emit) => emits.push(emit));
 
-      actions$.next(TakeoffAction.takeoffCommitSuccess());
+      actions$.next(CoreTakeoffAction.takeoffCommitSuccess());
 
       expect(emits.length).toEqual(1);
     });
@@ -144,7 +144,7 @@ describe('CoreTakeoffFacade', () => {
       const subject = TestBed.inject(CoreTakeoffFacade);
       subject.updateTakeoffCount(1);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(TakeoffAction.updateTakeoffCount({ quantity: 1 }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(CoreTakeoffAction.updateTakeoffCount({ quantity: 1 }));
     });
   });
 
@@ -156,7 +156,7 @@ describe('CoreTakeoffFacade', () => {
       const subject = TestBed.inject(CoreTakeoffFacade);
       subject.updateTakeoffLength(1);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(TakeoffAction.updateTakeoffLength({ quantity: 1 }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(CoreTakeoffAction.updateTakeoffLength({ quantity: 1 }));
     });
   });
 
@@ -169,7 +169,7 @@ describe('CoreTakeoffFacade', () => {
       subject.measureTypeChanged(ItemMeasureType.Count);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
-        TakeoffAction.measureTypeChanged({ measureType: ItemMeasureType.Count })
+        CoreTakeoffAction.measureTypeChanged({ measureType: ItemMeasureType.Count })
       );
     });
   });
@@ -182,7 +182,7 @@ describe('CoreTakeoffFacade', () => {
       const subject = TestBed.inject(CoreTakeoffFacade);
       subject.cancelTakeoff();
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(TakeoffAction.cancelTakeoff());
+      expect(storeMock.dispatch).toHaveBeenCalledWith(CoreTakeoffAction.cancelTakeoff());
     });
   });
 
@@ -194,59 +194,59 @@ describe('CoreTakeoffFacade', () => {
       const subject = TestBed.inject(CoreTakeoffFacade);
       subject.commitTakeoff();
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(TakeoffAction.commitTakeoff());
+      expect(storeMock.dispatch).toHaveBeenCalledWith(CoreTakeoffAction.commitTakeoff());
     });
   });
 
-  describe('updateTakeoffCatalogNumber', () => {
+  describe('catalogNumberUpdated', () => {
     it('should dispatch an action to update catalog number', () => {
       const storeMock = TestBed.inject(MockStore);
       storeMock.dispatch = jasmine.createSpy('dispatch');
 
       const catalogNumber = '1234';
       const subject = TestBed.inject(CoreTakeoffFacade);
-      subject.updateTakeoffCatalogNumber(catalogNumber);
+      subject.catalogNumberUpdated(catalogNumber);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(TakeoffAction.updateTakeoffCatalogNumber({ catalogNumber }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(CoreTakeoffAction.catalogNumberUpdated({ catalogNumber }));
     });
   });
 
-  describe('updateTakeoffDescription', () => {
+  describe('descriptionUpdated', () => {
     it('should dispatch an action to update description', () => {
       const storeMock = TestBed.inject(MockStore);
       storeMock.dispatch = jasmine.createSpy('dispatch');
 
       const description = 'desc';
       const subject = TestBed.inject(CoreTakeoffFacade);
-      subject.updateTakeoffDescription(description);
+      subject.descriptionUpdated(description);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(TakeoffAction.updateTakeoffDescription({ description }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(CoreTakeoffAction.descriptionUpdated({ description }));
     });
   });
 
-  describe('updateTakeoffItemType', () => {
+  describe('itemTypeUpdated', () => {
     it('should dispatch an action to update item type', () => {
       const storeMock = TestBed.inject(MockStore);
       storeMock.dispatch = jasmine.createSpy('dispatch');
 
       const itemType = 'itemType';
       const subject = TestBed.inject(CoreTakeoffFacade);
-      subject.updateTakeoffItemType(itemType);
+      subject.itemTypeUpdated(itemType);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(TakeoffAction.updateTakeoffItemType({ itemType }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(CoreTakeoffAction.itemTypeUpdated({ itemType }));
     });
   });
 
-  describe('updateTakeoffManufacturer', () => {
+  describe('manufacturerUpdated', () => {
     it('should dispatch an action to update manufacturer', () => {
       const storeMock = TestBed.inject(MockStore);
       storeMock.dispatch = jasmine.createSpy('dispatch');
 
       const manufacturer = 'manufacturer';
       const subject = TestBed.inject(CoreTakeoffFacade);
-      subject.updateTakeoffManufacturer(manufacturer);
+      subject.manufacturerUpdated(manufacturer);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(TakeoffAction.updateTakeoffManufacturer({ manufacturer }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(CoreTakeoffAction.manufacturerUpdated({ manufacturer }));
     });
   });
 });

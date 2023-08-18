@@ -11,6 +11,7 @@ import { DxNumberBoxComponent } from 'devextreme-angular';
   selector: 'mep-takeoff-measure',
   templateUrl: './takeoff-measure.component.html',
   styleUrls: ['./takeoff-measure.component.scss'],
+  providers: [TakeoffMeasureFacade]
 })
 export class TakeoffMeasureComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
@@ -106,17 +107,17 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
   }
 
   onCountCleared() {
-    this.takeoffMeasureFacade.takeoffCountCleared();
+    this.takeoffMeasureFacade.countCleared();
     if (!this.isMeasureTypeVisible) {
-      this.takeoffMeasureFacade.takeoffLengthCleared();
+      this.takeoffMeasureFacade.lengthCleared();
       this.measureForm.controls.length.reset();
     }
   }
 
   onLengthCleared() {
-    this.takeoffMeasureFacade.takeoffLengthCleared();
+    this.takeoffMeasureFacade.lengthCleared();
     if (!this.isMeasureTypeVisible) {
-      this.takeoffMeasureFacade.takeoffCountCleared();
+      this.takeoffMeasureFacade.countCleared();
       this.measureForm.controls.count.reset();
     }
   }
