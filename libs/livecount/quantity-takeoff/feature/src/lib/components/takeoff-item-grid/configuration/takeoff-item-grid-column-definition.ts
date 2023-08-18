@@ -81,7 +81,6 @@ export class TakeoffItemGridColumnDefinition {
       allowEditing: true,
       allowSearch: true,
       allowFiltering: true,
-      visible: false,
       customCellTemplate: {
         templateName: 'cellValidationTemplate',
         component: CellValidationComponent,

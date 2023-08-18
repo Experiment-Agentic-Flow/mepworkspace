@@ -1,12 +1,15 @@
 import { createFeatureSelector, createReducer, on } from '@ngrx/store';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
-import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffItem, View } from '@hcworkspace/livecount/quantity-takeoff/model';
+import cloneDeep from 'lodash/cloneDeep';
 
 export interface QuantityTakeoffManagerState {
   selectedRowTakeoffItem: QuantityTakeoffItem;
   updatedItemType: string;
   isTakeoffManagerLoaded: boolean;
   isTakeoffItemDeleted: boolean;
+  gridViews: any;
+  selectedView: View;
 }
 
 export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
@@ -14,21 +17,23 @@ export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
   updatedItemType: undefined,
   isTakeoffManagerLoaded: false,
   isTakeoffItemDeleted: undefined,
+  gridViews: [],
+  selectedView: undefined,
 };
 
 export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManagerState>(
   initialTakeoffManagerState,
   on(quantityTakeoffManagerAction.rowSelected, (state, action) => ({
     ...state,
-    selectedRowTakeoffItem: action.value
+    selectedRowTakeoffItem: action.value,
   })),
   on(quantityTakeoffManagerAction.itemTypeUpdated, (state, action) => ({
     ...state,
-    updatedItemType: action.value
+    updatedItemType: action.value,
   })),
   on(quantityTakeoffManagerAction.clearItemType, (state) => ({
     ...state,
-    updatedItemType: undefined
+    updatedItemType: undefined,
   })),
   on(quantityTakeoffManagerAction.takeoffManagerLoadedSuccess, (state) => ({
     ...state,
@@ -51,4 +56,24 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
     ...state,
     isTakeoffItemDeleted: false,
   })),
+  on(quantityTakeoffManagerAction.generateDefaultView, (state, action) => {
+    const gridViews = cloneDeep(state.gridViews);
+    const defaultView = state.selectedView;
+    const indexOfGridView = gridViews.findIndex((v) => v.id === defaultView.id);
+
+    if (indexOfGridView < 0) {
+      gridViews.push(defaultView);
+    } else {
+      gridViews[indexOfGridView] = { ...defaultView, gridConfig: action.gridState };
+    }
+
+    return {
+      ...state,
+      gridViews,
+    };
+  }),
+  on(quantityTakeoffManagerAction.setSelectedView, (state, action) => ({
+    ...state,
+    selectedView: action.view
+  }))
 );
