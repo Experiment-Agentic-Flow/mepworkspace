@@ -15,6 +15,7 @@ import {
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { NgSelectModule } from '@ng-select/ng-select';
 import {
+  ProviderScope,
   TranslocoConfig,
   TranslocoService,
   TranslocoTestingModule,
@@ -105,6 +106,18 @@ describe('AutocountSearchPopupComponent', () => {
 
       selectTranslateSubject.next('autoCount.search');
       expect(autocountFacade.setTranslationLoaded).toHaveBeenCalledWith(true);
+    });
+
+    it('should lazily load translations for the current feature scope', () => {
+      const expectedScope = { scope: featureScopeName };
+      let translocoScopes = TestBed.inject<ProviderScope[]>(TRANSLOCO_SCOPE);
+      translocoScopes.push({ scope: 'other-feature-scope' }, expectedScope);
+
+      const selectTranslateSpy = (translocoService.selectTranslate as jasmine.Spy).and.returnValue(of(''));
+
+      createComponent();
+
+      expect(selectTranslateSpy).toHaveBeenCalledWith(jasmine.anything(), jasmine.anything(), expectedScope);
     });
 
     it('should call translation if translation is loaded', () => {
