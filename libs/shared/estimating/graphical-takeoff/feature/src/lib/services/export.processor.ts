@@ -117,11 +117,11 @@ export class ExportProcessor {
 
 
 
-  public transparencyToOpacity(transparency: number): number {
+  private transparencyToOpacity(transparency: number): number {
     return transparency && transparency <= 100 && transparency >= 0 ? (100 - transparency) / 100 : 1;
   }
 
-  public getImageOpacity(isOverlayImage: boolean, transparency: number ) {
+  private getImageOpacity(isOverlayImage: boolean, transparency: number ) {
     let opacity: number;
     if (transparency != undefined) {
       opacity = this.transparencyToOpacity(transparency);

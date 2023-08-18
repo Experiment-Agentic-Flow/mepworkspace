@@ -71,6 +71,8 @@ describe('ExportProcessor', () => {
           bl: { x: -40, y: 400 },
         }) as any,
         setOptions: jasmine.createSpy('backgroundImage.setOptions') as any,
+        filters: [] as any,
+        applyFilters: () => {},
       } as fabric.Image;
       const canvas = {
         add: jasmine.createSpy('canvas.add'),
@@ -159,6 +161,8 @@ describe('ExportProcessor', () => {
           tr: { x: 600, y: -80 },
         }) as any,
         setOptions: jasmine.createSpy('backgroundImage.setOptions') as any,
+        filters: [] as any,
+        applyFilters: () => {},
       } as fabric.Image;
       const canvas = {
         add: jasmine.createSpy('canvas.add'),
@@ -252,7 +256,10 @@ describe('ExportProcessor', () => {
           tl: { x: -40, y: -80 },
           tr: { x: 600, y: -80 },
         }) as any,
+
         setOptions: jasmine.createSpy('backgroundImage.setOptions') as any,
+        filters: [] as any,
+        applyFilters: () => {},
         scaleX: 1,
         scaleY: 1,
       } as fabric.Image;
@@ -351,6 +358,8 @@ describe('ExportProcessor', () => {
           tr: { x: 600, y: -80 },
         }) as any,
         setOptions: jasmine.createSpy('backgroundImage.setOptions') as any,
+        filters: [] as any,
+        applyFilters: () => {},        
       } as fabric.Image;
       const canvas = {
         add: () => {},
@@ -453,6 +462,7 @@ describe('ExportProcessor', () => {
         }) as any,
         setOptions: jasmine.createSpy('backgroundImage.setOptions') as any,
         filters: [] as any,
+        applyFilters: () => {},        
       } as fabric.Image;
 
       const overlayImage = {
@@ -466,6 +476,7 @@ describe('ExportProcessor', () => {
         }) as any,
         setOptions: jasmine.createSpy('overlayImage.setOptions') as any,
         filters: [] as any,
+        applyFilters: () => {},
       } as fabric.Image;
 
       const canvas = {
@@ -526,6 +537,8 @@ describe('ExportProcessor', () => {
         revisedDrawingTransparency: 50
       };
 
+      let expectedOpacity = 0.5;
+
       spyOn(ActiveCanvas, 'applyImageOptions');
       spyOn(ActiveCanvas, 'applyColorToImage');
       spyOn(ActiveCanvas, 'removeWhiteFromImage');
@@ -538,13 +551,11 @@ describe('ExportProcessor', () => {
 
       expect(canvas.setWidth).toHaveBeenCalledWith(640);
       expect(canvas.setHeight).toHaveBeenCalledWith(840);
-      let opacity = exportProcessor.transparencyToOpacity(mockOverlay.revisedDrawingTransparency);
-      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(overlayImage, mockOverlay.revisedDrawingMatrix, 0, opacity);
+      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(overlayImage, mockOverlay.revisedDrawingMatrix, 0, expectedOpacity);
       expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(overlayImage, mockOverlay.revisedDrawingColor);
       expect(ActiveCanvas.removeWhiteFromImage).toHaveBeenCalledWith(overlayImage);
 
-      opacity = exportProcessor.transparencyToOpacity(mockOverlay.initialDrawingTransparency);
-      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(backgroundImage, mockOverlay.initialDrawingMatrix, 0, opacity);
+      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(backgroundImage, mockOverlay.initialDrawingMatrix, 0, expectedOpacity);
       expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, mockOverlay.initialDrawingColor);
       expect(ActiveCanvas.setCanvasTextureSize).toHaveBeenCalledWith([backgroundImage, overlayImage]);
     });
