@@ -5,7 +5,7 @@ import { createAction, props } from '@ngrx/store';
 // The actions define within this file are core to the takeoff feature and are to be consumed by the various takeoff libraries built around it
 // By declaring an action here you are intending for that action to be dispatched by one of those takeoff libraries
 
-// Actions delcared here are NOT intended to be dispatched internally within the shared takeoff libary, this is to ensure we maintain a public / private model.
+// Actions delcared here are NOT intended to be dispatched internally within the Core Takeoff libary, this is to ensure we maintain a public / private model.
 
 // Commands
 // Can be consumed by components directly via a command stream to enact the command resulting in an associated event where
@@ -14,80 +14,60 @@ import { createAction, props } from '@ngrx/store';
 // For example, the commitTakeoff command will be consumed by the takeoff panel component. The component once having performed
 // the operation to commit (form submit) would then dispatch the takeoffPanelCommitted event.
 
-export const updateTakeoffCount = createAction('[Shared Takeoff] Update Takeoff Count', props<{ quantity: number }>());
+export const updateTakeoffCount = createAction('[Core Takeoff] Update Takeoff Count', props<{ quantity: number }>());
 
 export const updateTakeoffLength = createAction(
-  '[Shared Takeoff] Update Takeoff Length',
+  '[Core Takeoff] Update Takeoff Length',
   props<{ quantity: number }>()
 );
 
-export const updateTakeoffDescription = createAction(
-  '[Shared Takeoff] Update Takeoff Description',
-  props<{ description: string }>()
-);
+export const commitTakeoff = createAction('[Core Takeoff] Commit Takeoff');
 
-export const updateTakeoffCatalogNumber = createAction(
-  '[Shared Takeoff] Update Takeoff CatalogNumber',
-  props<{ catalogNumber: string }>()
-);
-
-export const updateTakeoffItemType = createAction(
-  '[Shared Takeoff] Update Takeoff ItemType',
-  props<{ itemType: string }>()
-);
-
-export const updateTakeoffManufacturer = createAction(
-  '[Shared Takeoff] Update Takeoff Manufacturer',
-  props<{ manufacturer: string }>()
-);
-
-export const commitTakeoff = createAction('[Shared Takeoff] Commit Takeoff');
-
-export const cancelTakeoff = createAction('[Shared Takeoff] Cancel Takeoff');
+export const cancelTakeoff = createAction('[Core Takeoff] Cancel Takeoff');
 
 // Events
-// To be dispatched by any of the takeoff library that needs to update the shared takeoff state
-export const takeoffContentLoading = createAction(
-  '[Shared Takeoff] Content Loading',
+// To be dispatched by any of the takeoff library that needs to update the Core Takeoff state
+export const contentLoading = createAction(
+  '[Core Takeoff] Content Loading',
   props<{ catalog: string; itemId: string }>()
 );
 
-export const takeoffContentLoadingFailure = createAction(
-  '[Shared Takeoff] Content Loading Failure',
+export const contentLoadingFailure = createAction(
+  '[Core Takeoff] Content Loading Failure',
   props<{ error: any }>()
 );
 
-export const takeoffCommitSuccess = createAction('[Shared Takeoff] Takeoff Commit Success');
+export const takeoffCommitSuccess = createAction('[Core Takeoff] Takeoff Commit Success');
 
-export const takeoffCommitFailure = createAction('[Shared Takeoff] Takeoff Commit Failure');
+export const takeoffCommitFailure = createAction('[Core Takeoff] Takeoff Commit Failure');
 
-export const takeoffDetailsLoaded = createAction(
-  '[Shared Takeoff] Takeoff Details Loaded',
+export const detailsLoaded = createAction(
+  '[Core Takeoff] Details Loaded',
   props<{ details: TakeoffDetail & { measureType: ItemMeasureType } }>()
 );
 
-export const takeoffPriceLoaded = createAction(
-  '[Shared Takeoff] Takeoff Price Loaded',
+export const pricingLoaded = createAction(
+  '[Core Takeoff] Pricing Loaded',
   props<{ price: number; priceQuantity: number }>()
 );
 
-export const takeoffPriceCalculated = createAction(
-  '[Shared Takeoff] Takeoff Price Calculated',
+export const priceTotalCalculated = createAction(
+  '[Core Takeoff] Price Total Calculated',
   props<{ priceTotal: number }>()
 );
 
-export const takeoffLaborLoaded = createAction(
-  '[Shared Takeoff] Takeoff Labor Loaded',
+export const laborLoaded = createAction(
+  '[Core Takeoff] Labor Loaded',
   props<{ labor: number; laborQuantity: number }>()
 );
 
-export const takeoffLaborCalculated = createAction(
-  '[Shared Takeoff] Takeoff Labor Calculated',
+export const laborTotalCalculated = createAction(
+  '[Core Takeoff] Labor Total Calculated',
   props<{ laborTotal: number }>()
 );
 
-export const takeoffPriceAndLaborCalculated = createAction(
-  '[Shared Takeoff] Takeoff Price And Labor Calculated',
+export const priceAndLaborCalculated = createAction(
+  '[Core Takeoff] Price And Labor Calculated',
   props<{
     price: number;
     priceQuantity: number;
@@ -98,11 +78,31 @@ export const takeoffPriceAndLaborCalculated = createAction(
   }>()
 );
 
-export const takeoffPriceAndLaborCalculatedFailure = createAction(
-  '[Shared Takeoff] Takeoff Price And Labor Calculated Failure'
+export const priceAndLaborCalculatedFailure = createAction(
+  '[Core Takeoff] Price And Labor Calculated Failure'
 );
 
 export const measureTypeChanged = createAction(
-  '[Shared Takeoff] Measure Type Changed',
+  '[Core Takeoff] Measure Type Changed',
   props<{ measureType: ItemMeasureType }>()
+);
+
+export const descriptionUpdated = createAction(
+  '[Core Takeoff] Description Updated',
+  props<{ description: string }>()
+);
+
+export const catalogNumberUpdated = createAction(
+  '[Core Takeoff] CatalogNumber Updated',
+  props<{ catalogNumber: string }>()
+);
+
+export const itemTypeUpdated = createAction(
+  '[Core Takeoff] ItemType Updated',
+  props<{ itemType: string }>()
+);
+
+export const manufacturerUpdated = createAction(
+  '[Core Takeoff] Manufacturer Updated',
+  props<{ manufacturer: string }>()
 );

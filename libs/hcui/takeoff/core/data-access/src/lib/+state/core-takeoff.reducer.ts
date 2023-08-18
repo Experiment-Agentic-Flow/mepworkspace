@@ -1,7 +1,7 @@
 import { TakeoffDetail } from '@hcworkspace/hcui/takeoff/core/model';
 import { Action, ActionReducer, combineReducers, createFeatureSelector, createReducer, INIT, on } from '@ngrx/store';
 import { Guid } from 'guid-typescript';
-import * as SharedTakeoffAction from './core-takeoff.actions';
+import * as CoreTakeoffAction from './core-takeoff.actions';
 import { takeoffDetailReducer } from './takeoff-detail/takeoff-detail.reducer';
 import { takeoffLaborReducer, TakeoffLaborState } from './takeoff-labor/takeoff-labor.reducer';
 import { takeoffMeasureReducer, TakeoffMeasureState } from './takeoff-measure/takeoff-measure.reducer';
@@ -10,7 +10,7 @@ import { takeoffPanelReducer, TakeoffPanelState } from './takeoff-panel/takeoff-
 import { takeoffPricingReducer, TakeoffPricingState } from './takeoff-pricing/takeoff-pricing.reducer';
 
 export const CORE_TAKEOFF_FEATURE_KEY = 'coreTakeoff';
-export const getSharedTakeoffState = createFeatureSelector<CoreTakeoffState>(CORE_TAKEOFF_FEATURE_KEY);
+export const getCoreTakeoffState = createFeatureSelector<CoreTakeoffState>(CORE_TAKEOFF_FEATURE_KEY);
 
 export interface CoreTakeoffPartialState {
   readonly [CORE_TAKEOFF_FEATURE_KEY]: CoreTakeoffState;
@@ -22,7 +22,7 @@ export interface TakeoffIdState {
 
 export const takeoffIdReducer = createReducer(
   { value: undefined },
-  on(SharedTakeoffAction.takeoffContentLoading, (state) => ({
+  on(CoreTakeoffAction.contentLoading, (state) => ({
     ...state,
     value: Guid.create().toString(),
   }))
@@ -47,9 +47,9 @@ export const coreTakeoffReducer = combineReducers<CoreTakeoffState>({
 });
 
 const clearStateActionTypes = [
-  TakeoffPanelAction.takeoffPanelDestroyed.type,
-  SharedTakeoffAction.takeoffCommitSuccess.type,
-  TakeoffPanelAction.takeoffPanelCancelled.type,
+  TakeoffPanelAction.panelDestroyed.type,
+  CoreTakeoffAction.takeoffCommitSuccess.type,
+  TakeoffPanelAction.panelCancelled.type,
 ] as string[];
 export const clearFeatureState = <T>(reducer: ActionReducer<T, Action>) => {
   return (state: T, action: Action) => {

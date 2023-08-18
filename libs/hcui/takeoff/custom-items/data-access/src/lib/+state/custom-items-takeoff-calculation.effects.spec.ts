@@ -1,9 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import {
-  broadcastEvents,
+  CoreTakeoffBroadcast,
   CoreTakeoffFacade,
-  takeoffLaborCalculated,
-  takeoffPriceCalculated,
+  CoreTakeoffAction,
 } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
@@ -49,13 +48,13 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
             priceQuantity: 5,
           },
         });
-        actions$.next(broadcastEvents.takeoffCountChanged({ updatedValue: 35 }));
+        actions$.next(CoreTakeoffBroadcast.takeoffCountChanged({ updatedValue: 35 }));
         const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
 
         const emits = [];
         effect.recalculatePricing$.subscribe((action) => emits.push(action));
 
-        expect(emits).toEqual([takeoffPriceCalculated({ priceTotal: 72.24 })]);
+        expect(emits).toEqual([CoreTakeoffAction.priceTotalCalculated({ priceTotal: 72.24 })]);
       });
 
       it('should ignore count changes made for non customItems takeoff content', () => {
@@ -67,7 +66,7 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
             priceQuantity: 5,
           },
         });
-        actions$.next(broadcastEvents.takeoffCountChanged({ updatedValue: 35 }));
+        actions$.next(CoreTakeoffBroadcast.takeoffCountChanged({ updatedValue: 35 }));
         const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
 
         const emits = [];
@@ -87,13 +86,13 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
             priceQuantity: 5,
           },
         });
-        actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 35 }));
+        actions$.next(CoreTakeoffBroadcast.takeoffLengthChanged({ updatedValue: 35 }));
         const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
 
         const emits = [];
         effect.recalculatePricing$.subscribe((action) => emits.push(action));
 
-        expect(emits).toEqual([takeoffPriceCalculated({ priceTotal: 72.24 })]);
+        expect(emits).toEqual([CoreTakeoffAction.priceTotalCalculated({ priceTotal: 72.24 })]);
       });
 
       it('should ignore length changes made for non customItems takeoff content', () => {
@@ -105,7 +104,7 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
             priceQuantity: 5,
           },
         });
-        actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 35 }));
+        actions$.next(CoreTakeoffBroadcast.takeoffLengthChanged({ updatedValue: 35 }));
         const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
 
         const emits = [];
@@ -116,7 +115,7 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
     });
 
     describe('On takeoffPriceChanged/takeoffPriceCleared action', () => {
-      [broadcastEvents.takeoffPriceChanged({ updatedValue: 35 }), broadcastEvents.takeoffPriceCleared].forEach(
+      [CoreTakeoffBroadcast.takeoffPriceChanged({ updatedValue: 35 }), CoreTakeoffBroadcast.takeoffPriceCleared].forEach(
         (action) => {
           it('should calculate the total price and dispatch a takeoffPriceCalculated action containing the calculated price', () => {
             const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
@@ -134,7 +133,7 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
             const emits = [];
             effect.recalculateTotalPriceOnPricingChange$.subscribe((action) => emits.push(action));
 
-            expect(emits).toEqual([takeoffPriceCalculated({ priceTotal: 4 })]);
+            expect(emits).toEqual([CoreTakeoffAction.priceTotalCalculated({ priceTotal: 4 })]);
           });
         }
       );
@@ -142,8 +141,8 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
 
     describe('On takeoffPriceQuantityChanged/takeoffPriceQuantityCleared action', () => {
       [
-        broadcastEvents.takeoffPriceQuantityChanged({ updatedValue: 35 }),
-        broadcastEvents.takeoffPriceQuantityCleared,
+        CoreTakeoffBroadcast.takeoffPriceQuantityChanged({ updatedValue: 35 }),
+        CoreTakeoffBroadcast.takeoffPriceQuantityCleared,
       ].forEach((action) => {
         it('should calculate the total price and dispatch a takeoffPriceCalculated action containing the calculated price', () => {
           const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
@@ -161,7 +160,7 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
           const emits = [];
           effect.recalculateTotalPriceOnPricingChange$.subscribe((action) => emits.push(action));
 
-          expect(emits).toEqual([takeoffPriceCalculated({ priceTotal: 4 })]);
+          expect(emits).toEqual([CoreTakeoffAction.priceTotalCalculated({ priceTotal: 4 })]);
         });
       });
     });
@@ -176,13 +175,13 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
             priceQuantity: 5,
           },
         });
-        actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 35 }));
+        actions$.next(CoreTakeoffBroadcast.takeoffLengthChanged({ updatedValue: 35 }));
         const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
 
         const emits = [];
         effect.recalculatePricing$.subscribe((action) => emits.push(action));
 
-        expect(emits).toEqual([takeoffPriceCalculated({ priceTotal: 72.28 })]);
+        expect(emits).toEqual([CoreTakeoffAction.priceTotalCalculated({ priceTotal: 72.28 })]);
       });
 
       it('should return 0 if price is 0', () => {
@@ -194,13 +193,13 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
             priceQuantity: 5,
           },
         });
-        actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 35 }));
+        actions$.next(CoreTakeoffBroadcast.takeoffLengthChanged({ updatedValue: 35 }));
         const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
 
         const emits = [];
         effect.recalculatePricing$.subscribe((action) => emits.push(action));
 
-        expect(emits).toEqual([takeoffPriceCalculated({ priceTotal: 0 })]);
+        expect(emits).toEqual([CoreTakeoffAction.priceTotalCalculated({ priceTotal: 0 })]);
       });
 
       it('should return 0 if priceQuantity is 0', () => {
@@ -212,13 +211,13 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
             priceQuantity: 0,
           },
         });
-        actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 35 }));
+        actions$.next(CoreTakeoffBroadcast.takeoffLengthChanged({ updatedValue: 35 }));
         const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
 
         const emits = [];
         effect.recalculatePricing$.subscribe((action) => emits.push(action));
 
-        expect(emits).toEqual([takeoffPriceCalculated({ priceTotal: 0 })]);
+        expect(emits).toEqual([CoreTakeoffAction.priceTotalCalculated({ priceTotal: 0 })]);
       });
 
       it('should return 0 if quantity is 0', () => {
@@ -230,24 +229,24 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
             priceQuantity: 5,
           },
         });
-        actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 0 }));
+        actions$.next(CoreTakeoffBroadcast.takeoffLengthChanged({ updatedValue: 0 }));
         const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
 
         const emits = [];
         effect.recalculatePricing$.subscribe((action) => emits.push(action));
 
-        expect(emits).toEqual([takeoffPriceCalculated({ priceTotal: 0 })]);
+        expect(emits).toEqual([CoreTakeoffAction.priceTotalCalculated({ priceTotal: 0 })]);
       });
     });
   });
 
   describe('recalculateLabor$', () => {
     [
-      broadcastEvents.takeoffCountChanged,
-      broadcastEvents.takeoffLaborChanged,
-      broadcastEvents.takeoffLaborUnitChanged,
-      broadcastEvents.takeoffLaborCleared,
-      broadcastEvents.takeoffLaborUnitCleared,
+      CoreTakeoffBroadcast.takeoffCountChanged,
+      CoreTakeoffBroadcast.takeoffLaborChanged,
+      CoreTakeoffBroadcast.takeoffLaborUnitChanged,
+      CoreTakeoffBroadcast.takeoffLaborCleared,
+      CoreTakeoffBroadcast.takeoffLaborUnitCleared,
     ].forEach((testCase) => {
       it('should recalculate the total labor for count based items and dispatch a takeoffLaborCalculated action containing the calculated labor', () => {
         const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
@@ -266,16 +265,16 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
         const emits = [];
         effect.recalculateLabor$.subscribe((action) => emits.push(action));
 
-        expect(emits).toEqual([takeoffLaborCalculated({ laborTotal: 72.24 })]);
+        expect(emits).toEqual([CoreTakeoffAction.laborTotalCalculated({ laborTotal: 72.24 })]);
       });
     });
 
     [
-      broadcastEvents.takeoffCountChanged,
-      broadcastEvents.takeoffLaborChanged,
-      broadcastEvents.takeoffLaborUnitChanged,
-      broadcastEvents.takeoffLaborCleared,
-      broadcastEvents.takeoffLaborUnitCleared,
+      CoreTakeoffBroadcast.takeoffCountChanged,
+      CoreTakeoffBroadcast.takeoffLaborChanged,
+      CoreTakeoffBroadcast.takeoffLaborUnitChanged,
+      CoreTakeoffBroadcast.takeoffLaborCleared,
+      CoreTakeoffBroadcast.takeoffLaborUnitCleared,
     ].forEach((testCase) => {
       it('should recalculate the total labor for length based items and dispatch a takeoffLaborCalculated action containing the calculated labor', () => {
         const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
@@ -294,7 +293,7 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
         const emits = [];
         effect.recalculateLabor$.subscribe((action) => emits.push(action));
 
-        expect(emits).toEqual([takeoffLaborCalculated({ laborTotal: 72.24 })]);
+        expect(emits).toEqual([CoreTakeoffAction.laborTotalCalculated({ laborTotal: 72.24 })]);
       });
     });
 
@@ -308,7 +307,7 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
         },
         count: 35,
       } as ActiveTakeoff);
-      actions$.next(broadcastEvents.takeoffCountChanged({ updatedValue: 35 }));
+      actions$.next(CoreTakeoffBroadcast.takeoffCountChanged({ updatedValue: 35 }));
       const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
       const emits = [];
       effect.recalculateLabor$.subscribe((action) => emits.push(action));
@@ -327,13 +326,13 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
           },
           length: 35,
         } as ActiveTakeoff);
-        actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 35 }));
+        actions$.next(CoreTakeoffBroadcast.takeoffLengthChanged({ updatedValue: 35 }));
         const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
 
         const emits = [];
         effect.recalculateLabor$.subscribe((action) => emits.push(action));
 
-        expect(emits).toEqual([takeoffLaborCalculated({ laborTotal: 72.281 })]);
+        expect(emits).toEqual([CoreTakeoffAction.laborTotalCalculated({ laborTotal: 72.281 })]);
       });
 
       it('should return 0 if labor is 0', () => {
@@ -346,13 +345,13 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
           },
           length: 35,
         } as ActiveTakeoff);
-        actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 35 }));
+        actions$.next(CoreTakeoffBroadcast.takeoffLengthChanged({ updatedValue: 35 }));
         const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
 
         const emits = [];
         effect.recalculateLabor$.subscribe((action) => emits.push(action));
 
-        expect(emits).toEqual([takeoffLaborCalculated({ laborTotal: 0 })]);
+        expect(emits).toEqual([CoreTakeoffAction.laborTotalCalculated({ laborTotal: 0 })]);
       });
 
       it('should return 0 if laborQuantity is 0', () => {
@@ -365,13 +364,13 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
           },
           length: 35,
         } as ActiveTakeoff);
-        actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 35 }));
+        actions$.next(CoreTakeoffBroadcast.takeoffLengthChanged({ updatedValue: 35 }));
         const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
 
         const emits = [];
         effect.recalculateLabor$.subscribe((action) => emits.push(action));
 
-        expect(emits).toEqual([takeoffLaborCalculated({ laborTotal: 0 })]);
+        expect(emits).toEqual([CoreTakeoffAction.laborTotalCalculated({ laborTotal: 0 })]);
       });
 
       it('should return 0 if quantity is 0', () => {
@@ -384,13 +383,13 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
           },
           length: 0,
         } as ActiveTakeoff);
-        actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 0 }));
+        actions$.next(CoreTakeoffBroadcast.takeoffLengthChanged({ updatedValue: 0 }));
         const effect = TestBed.inject(CustomItemsTakeoffCalculationEffects);
 
         const emits = [];
         effect.recalculateLabor$.subscribe((action) => emits.push(action));
 
-        expect(emits).toEqual([takeoffLaborCalculated({ laborTotal: 0 })]);
+        expect(emits).toEqual([CoreTakeoffAction.laborTotalCalculated({ laborTotal: 0 })]);
       });
     });
   });
