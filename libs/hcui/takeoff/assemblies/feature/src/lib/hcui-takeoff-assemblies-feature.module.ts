@@ -3,7 +3,7 @@ import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
 import { HcuiTakeoffAssembliesDataAccessModule } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { HcuiTakeoffSharedFeatureModule } from '@hcworkspace/hcui/takeoff/shared/feature';
+import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { AssemblyTakeoffDetailComponent } from './components/assembly-takeoff-detail/assembly-takeoff-detail.component';
@@ -33,7 +33,7 @@ export const takeoffAssemblyTakeoffFeatureRoutes: Route[] = [
     ReactiveFormsModule,
     TranslocoModule,
     SharedContentUnifiedSearchFeatureModule,
-    HcuiTakeoffSharedFeatureModule,
+    HcuiTakeoffCoreFeatureModule,
     HcuiTakeoffAssembliesDataAccessModule,
     SharedEstimatingUserInterfaceContentModule,
     RouterModule.forChild(takeoffAssemblyTakeoffFeatureRoutes),

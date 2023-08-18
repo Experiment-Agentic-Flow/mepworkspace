@@ -8,7 +8,7 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 import { AssemblyItemsFacade, AssemblyTakeoffDetailFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { BehaviorSubject, of } from 'rxjs';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { AssemblyType, Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { skip } from 'rxjs/operators';
@@ -43,10 +43,10 @@ describe('AssemblyItemsGridComponent', () => {
     assemblyType$: of(AssemblyType.Count),
     assemblyCount$: of(0),
     assemblyLength$: of(0),
-    assemblyItems$: of([])
+    assemblyItems$: of([]),
   });
 
-  const sharedTakeoffFacadeStub = MockService(SharedTakeoffFacade, {
+  const coreTakeoffFacadeStub = MockService(CoreTakeoffFacade, {
     measureReadOnly$: of(false),
   });
 
@@ -66,7 +66,7 @@ describe('AssemblyItemsGridComponent', () => {
       providers: [
         { provide: AssemblyItemsFacade, useFactory: () => assemblyItemsFacadeStub },
         { provide: AssemblyTakeoffDetailFacade, useFactory: () => assemblyTakeoffDetailFacadeStub },
-        { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacadeStub },
+        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacadeStub },
         {
           provide: AssemblyItemsGridDefinition,
           useFactory: () => assemblyItemsGridDefinitionStub,
@@ -116,7 +116,6 @@ describe('AssemblyItemsGridComponent', () => {
     });
   });
 
-
   describe('deleteSelectedAssemblyItem', () => {
     it('should deleteRow on confirming delete action and the disable the delete button on confirm', fakeAsync(() => {
       const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
@@ -142,9 +141,10 @@ describe('AssemblyItemsGridComponent', () => {
       component.ngOnInit();
       assemblyItemsSubject.next(<any>[{ id: '1' }, { id: '2' }]);
 
-
       const emits = [];
-      component.gridOptions.toolbarOptions.items[0].disableItem$.pipe(skip(1)).subscribe((disabled) => emits.push(disabled));
+      component.gridOptions.toolbarOptions.items[0].disableItem$
+        .pipe(skip(1))
+        .subscribe((disabled) => emits.push(disabled));
       component.deleteSelectedAssemblyItem('1234');
 
       expect(assemblyItemsFacade.assemblyItemDeleted).toHaveBeenCalledWith('1234');
@@ -172,7 +172,7 @@ describe('AssemblyItemsGridComponent', () => {
       spyOn(assemblyItemsFacade, 'assemblyItemDeleted').and.returnValue(null);
       TestBed.inject(AssemblyTakeoffDetailFacade);
       const dialog = TestBed.inject(MepDialogService);
-      spyOn(dialog, 'deleteConfirmation').and.returnValue({afterClosed$: of(false)});
+      spyOn(dialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
 
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       const component = fixture.componentInstance;
@@ -206,7 +206,9 @@ describe('AssemblyItemsGridComponent', () => {
       assemblyItemsSubject.next(<any>[{ id: '1' }, { id: '2' }]);
 
       const emits = [];
-      component.gridOptions.toolbarOptions.items[0].disableItem$.pipe(skip(1)).subscribe((disabled) => emits.push(disabled));
+      component.gridOptions.toolbarOptions.items[0].disableItem$
+        .pipe(skip(1))
+        .subscribe((disabled) => emits.push(disabled));
       component.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
 
       expect(emits[0]).toEqual(false);
@@ -232,7 +234,9 @@ describe('AssemblyItemsGridComponent', () => {
       component.ngOnInit();
 
       const emits = [];
-      component.gridOptions.toolbarOptions.items[0].disableItem$.pipe(skip(1)).subscribe((disabled) => emits.push(disabled));
+      component.gridOptions.toolbarOptions.items[0].disableItem$
+        .pipe(skip(1))
+        .subscribe((disabled) => emits.push(disabled));
       component.onSelectionChanged({ selectedRowsData: [] } as any);
 
       expect(emits[0]).toEqual(true);
@@ -258,8 +262,10 @@ describe('AssemblyItemsGridComponent', () => {
       component.ngOnInit();
 
       const emits = [];
-      component.gridOptions.toolbarOptions.items[0].disableItem$.pipe(skip(1)).subscribe((disabled) => emits.push(disabled));
-      component.onSelectionChanged({ selectedRowsData: [{ id: '1' }]} as any);
+      component.gridOptions.toolbarOptions.items[0].disableItem$
+        .pipe(skip(1))
+        .subscribe((disabled) => emits.push(disabled));
+      component.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
 
       expect(emits[0]).toEqual(true);
     });
@@ -287,7 +293,7 @@ describe('AssemblyItemsGridComponent', () => {
 
       const emits = [];
       component.selectedRow$.pipe(skip(1)).subscribe((disabled) => emits.push(disabled));
-      component.onSelectionChanged({selectedRowData:[]});
+      component.onSelectionChanged({ selectedRowData: [] });
 
       expect(emits[0]).toEqual(undefined);
     });
@@ -456,7 +462,7 @@ describe('AssemblyItemsGridComponent', () => {
       },
     ]);
 
-    expect((component.mepGrid.dxGrid.dataSource)).toEqual([
+    expect(component.mepGrid.dxGrid.dataSource).toEqual([
       {
         itemId: 'item1',
         catalog: Catalog.Assemblies,
@@ -477,8 +483,8 @@ describe('AssemblyItemsGridComponent', () => {
 
   it('should disable editing for `base` column when annotation has been started', async () => {
     const measureTypeSubject = new BehaviorSubject(undefined);
-    const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-    sharedTakeoffFacade.measureReadOnly$ = measureTypeSubject.asObservable();
+    const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+    coreTakeoffFacade.measureReadOnly$ = measureTypeSubject.asObservable();
     TestBed.inject(AssemblyTakeoffDetailFacade);
     fixture = TestBed.createComponent(AssemblyItemsGridComponent);
     const component = fixture.componentInstance;
@@ -514,8 +520,8 @@ describe('AssemblyItemsGridComponent', () => {
 
   it('should not disable editing for `base` column without an annotation', async () => {
     const measureTypeSubject = new BehaviorSubject(undefined);
-    const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-    sharedTakeoffFacade.measureReadOnly$ = measureTypeSubject.asObservable();
+    const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+    coreTakeoffFacade.measureReadOnly$ = measureTypeSubject.asObservable();
     TestBed.inject(AssemblyTakeoffDetailFacade);
     fixture = TestBed.createComponent(AssemblyItemsGridComponent);
     const component = fixture.componentInstance;
@@ -545,8 +551,8 @@ describe('AssemblyItemsGridComponent', () => {
 
   it('should not disable editing for `base` column when column does not exist', async () => {
     const measureTypeSubject = new BehaviorSubject(false);
-    const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-    sharedTakeoffFacade.measureReadOnly$ = measureTypeSubject.asObservable();
+    const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+    coreTakeoffFacade.measureReadOnly$ = measureTypeSubject.asObservable();
     TestBed.inject(AssemblyTakeoffDetailFacade);
     fixture = TestBed.createComponent(AssemblyItemsGridComponent);
     const component = fixture.componentInstance;
@@ -574,8 +580,8 @@ describe('AssemblyItemsGridComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-    sharedTakeoffFacade.measureReadOnly$ = of(true);
+    const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+    coreTakeoffFacade.measureReadOnly$ = of(true);
 
     component.ngOnInit();
 

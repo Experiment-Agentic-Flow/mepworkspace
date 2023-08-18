@@ -115,8 +115,8 @@ export class IdentityService {
         (session: AuthorizationSession) => {
           if(session !== null){
             this.stateService.setAccessToken(session.accessToken);
-            //this.stateService.setIdToken(session.token);
-            //this.stateService.setTokenTimeout(moment(session.expires));
+            this.stateService.setIdToken(session.token);
+            this.stateService.setTokenTimeout(moment(session.expires));
           //set effective child
           this.stateService.setEffectiveChildCustomer(childCustomer);
 

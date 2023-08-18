@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
@@ -20,9 +20,9 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
   styleUrls: ['./takeoff-bottom-panel.component.scss'],
 })
 export class TakeoffBottomPanelComponent {
-  featureRefactorFavoriteTakeoff$: Observable<boolean>
+  featureRefactorFavoriteTakeoff$: Observable<boolean>;
 
-  constructor(stateService: StateService, sharedTakeoffFacade: SharedTakeoffFacade) {
+  constructor(stateService: StateService, coreTakeoffFacade: CoreTakeoffFacade) {
     this.featureRefactorFavoriteTakeoff$ = stateService.featureRefactorFavoriteTakeoff$;
     stateService.featureDevRefactorTakeoff$
       .pipe(take(1))
@@ -45,7 +45,7 @@ export class TakeoffBottomPanelComponent {
     this.isAutoFittingsEnabled$ = combineLatest([
       stateService.featureAutomaticFittings$,
       isDrawingSelected$,
-      sharedTakeoffFacade.activeTakeoff$.pipe(map((takeoff) => takeoff?.measureType === ItemMeasureType.Length)),
+      coreTakeoffFacade.activeTakeoff$.pipe(map((takeoff) => takeoff?.measureType === ItemMeasureType.Length)),
     ]).pipe(
       map(([isAutoFittingsFeatureEnabled, isDrawingSelected, isLengthMeasure]) => {
         return isAutoFittingsFeatureEnabled && isDrawingSelected && isLengthMeasure;

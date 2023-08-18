@@ -3,7 +3,7 @@ import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
 import { HcuiTakeoffLibraryDataAccessModule } from '@hcworkspace/hcui/takeoff/library/data-access';
-import { HcuiTakeoffSharedFeatureModule } from '@hcworkspace/hcui/takeoff/shared/feature';
+import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { SharedEstimatingUserInterfaceContentModule } from '@hcworkspace/shared/estimating/user-interface/content';
 import { TranslocoModule } from '@ngneat/transloco';
@@ -17,8 +17,8 @@ export const takeoffLibraryFeatureRoutes: Route[] = [
     path: 'library-takeoff',
     component: LibraryTakeoffSearchComponent,
     data: {
-      breadcrumb: { skip: true }
-    }
+      breadcrumb: { skip: true },
+    },
   },
 ];
 
@@ -28,7 +28,7 @@ export const takeoffLibraryFeatureRoutes: Route[] = [
     FormsModule,
     HcuiTakeoffAutomaticFittingsFeatureModule,
     HcuiTakeoffLibraryDataAccessModule,
-    HcuiTakeoffSharedFeatureModule,
+    HcuiTakeoffCoreFeatureModule,
     ReactiveFormsModule,
     RouterModule.forChild(takeoffLibraryFeatureRoutes),
     SharedContentUnifiedSearchFeatureModule,
@@ -38,4 +38,4 @@ export const takeoffLibraryFeatureRoutes: Route[] = [
   declarations: [LibraryTakeoffSearchComponent, LibraryTakeoffPanelComponent, LibraryTakeoffDetailComponent],
   exports: [LibraryTakeoffSearchComponent, LibraryTakeoffPanelComponent, LibraryTakeoffDetailComponent],
 })
-export class HcuiTakeoffLibraryFeatureModule { }
+export class HcuiTakeoffLibraryFeatureModule {}

@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import {
   broadcastEvents,
-  SharedTakeoffFacade,
+  CoreTakeoffFacade,
   takeoffLaborCalculated,
   takeoffPriceAndLaborCalculated,
   takeoffPriceCalculated,
-} from '@hcworkspace/hcui/takeoff/shared/data-access';
+} from '@hcworkspace/hcui/takeoff/core/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -23,12 +23,12 @@ describe('LibraryTakeoffCalculationEffects', () => {
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
 
-    const sharedTakeoffFacade = MockService(SharedTakeoffFacade);
+    const coreTakeoffFacade = MockService(CoreTakeoffFacade);
 
     TestBed.configureTestingModule({
       providers: [
         LibraryTakeoffCalculationEffects,
-        { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
+        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
         provideMockActions(() => actions$),
         provideMockStore({ initialState: cloneDeep(initialState) }),
       ],
@@ -56,8 +56,8 @@ describe('LibraryTakeoffCalculationEffects', () => {
     };
     describe('On takeoffCountChanged action', () => {
       it('should take the updated quantity, calulate the total price and dispatch a takeoffPriceCalculated action containing the calculated price', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(getRecalculatePricingTakeoffState());
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.activeTakeoff$ = of(getRecalculatePricingTakeoffState());
         const storeMock = TestBed.inject(MockStore);
         storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
 
@@ -72,8 +72,11 @@ describe('LibraryTakeoffCalculationEffects', () => {
       });
 
       it('should ignore count changes made for non library takeoff content', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of({ ...getRecalculatePricingTakeoffState(), catalog: 'other-content-catalog' });
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.activeTakeoff$ = of({
+          ...getRecalculatePricingTakeoffState(),
+          catalog: 'other-content-catalog',
+        });
         const storeMock = TestBed.inject(MockStore);
         storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
 
@@ -90,8 +93,8 @@ describe('LibraryTakeoffCalculationEffects', () => {
 
     describe('On takeoffLengthChanged action', () => {
       it('should take the updated quantity, calulate the total price and dispatch a takeoffPriceCalculated action containing the calculated price', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(getRecalculatePricingTakeoffState());
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.activeTakeoff$ = of(getRecalculatePricingTakeoffState());
         const storeMock = TestBed.inject(MockStore);
         storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
 
@@ -106,8 +109,8 @@ describe('LibraryTakeoffCalculationEffects', () => {
       });
 
       it('should ignore length changes made for non library takeoff content', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of({
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.activeTakeoff$ = of({
           ...getRecalculatePricingTakeoffState(),
           catalog: 'other-content-catalog',
         });
@@ -128,10 +131,10 @@ describe('LibraryTakeoffCalculationEffects', () => {
 
     describe('calculateTotalPrice', () => {
       it('should return the calulated price to two decimal places if price, quantity AND priceQuantity are greater than 0', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
         const takeoffState = getRecalculatePricingTakeoffState();
         takeoffState.pricing.price = 10.325786;
-        sharedTakeoffFacade.activeTakeoff$ = of(takeoffState);
+        coreTakeoffFacade.activeTakeoff$ = of(takeoffState);
 
         const storeMock = TestBed.inject(MockStore);
         storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
@@ -147,10 +150,10 @@ describe('LibraryTakeoffCalculationEffects', () => {
       });
 
       it('should return 0 if price is 0', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
         const takeoffState = getRecalculatePricingTakeoffState();
         takeoffState.pricing.price = 0;
-        sharedTakeoffFacade.activeTakeoff$ = of(takeoffState);
+        coreTakeoffFacade.activeTakeoff$ = of(takeoffState);
 
         const storeMock = TestBed.inject(MockStore);
         storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
@@ -166,10 +169,10 @@ describe('LibraryTakeoffCalculationEffects', () => {
       });
 
       it('should return 0 if priceQuantity is 0', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
         const takeoffState = getRecalculatePricingTakeoffState();
         takeoffState.pricing.priceQuantity = 0;
-        sharedTakeoffFacade.activeTakeoff$ = of(takeoffState);
+        coreTakeoffFacade.activeTakeoff$ = of(takeoffState);
 
         const storeMock = TestBed.inject(MockStore);
         storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
@@ -185,8 +188,8 @@ describe('LibraryTakeoffCalculationEffects', () => {
       });
 
       it('should return 0 if quantity is 0', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(getRecalculatePricingTakeoffState());
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.activeTakeoff$ = of(getRecalculatePricingTakeoffState());
         const storeMock = TestBed.inject(MockStore);
         storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
 
@@ -215,8 +218,8 @@ describe('LibraryTakeoffCalculationEffects', () => {
 
     describe('On takeoffCountChanged action', () => {
       it('should take the updated quantity, calulate the total labor and dispatch a takeoffLaborCalculated action containing the calculated labor', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(getRecalculateLaborTakeoffState());
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.activeTakeoff$ = of(getRecalculateLaborTakeoffState());
         const storeMock = TestBed.inject(MockStore);
         storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
 
@@ -231,8 +234,8 @@ describe('LibraryTakeoffCalculationEffects', () => {
       });
 
       it('should ignore count changes made for non library takeoff content', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of({
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.activeTakeoff$ = of({
           ...getRecalculateLaborTakeoffState(),
           catalog: 'other-content-catalog',
         });
@@ -252,8 +255,8 @@ describe('LibraryTakeoffCalculationEffects', () => {
 
     describe('On takeoffLengthChanged action', () => {
       it('should take the updated quantity, calulate the total labor and dispatch a takeoffLaborCalculated action containing the calculated labor', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(getRecalculateLaborTakeoffState());
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.activeTakeoff$ = of(getRecalculateLaborTakeoffState());
         const storeMock = TestBed.inject(MockStore);
         storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
 
@@ -268,8 +271,8 @@ describe('LibraryTakeoffCalculationEffects', () => {
       });
 
       it('should ignore length changes made for non library takeoff content', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of({
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.activeTakeoff$ = of({
           ...getRecalculateLaborTakeoffState(),
           catalog: 'other-content-catalog',
         });
@@ -289,10 +292,10 @@ describe('LibraryTakeoffCalculationEffects', () => {
 
     describe('calculateTotalLabor', () => {
       it('should return the calulated labor to three decimal places if labor, quantity and laborQuantity are greater than 0', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
         const takeoffState = getRecalculateLaborTakeoffState();
         takeoffState.labor.labor = 10.325786;
-        sharedTakeoffFacade.activeTakeoff$ = of(takeoffState);
+        coreTakeoffFacade.activeTakeoff$ = of(takeoffState);
         const storeMock = TestBed.inject(MockStore);
         storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
 
@@ -307,10 +310,10 @@ describe('LibraryTakeoffCalculationEffects', () => {
       });
 
       it('should return 0 if labor is 0', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
         const takeoffState = getRecalculateLaborTakeoffState();
         takeoffState.labor.labor = 0;
-        sharedTakeoffFacade.activeTakeoff$ = of(takeoffState);
+        coreTakeoffFacade.activeTakeoff$ = of(takeoffState);
         const storeMock = TestBed.inject(MockStore);
         storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
 
@@ -325,10 +328,10 @@ describe('LibraryTakeoffCalculationEffects', () => {
       });
 
       it('should return 0 if laborQuantity is 0', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
         const takeoffState = getRecalculateLaborTakeoffState();
         takeoffState.labor.laborQuantity = 0;
-        sharedTakeoffFacade.activeTakeoff$ = of(takeoffState);
+        coreTakeoffFacade.activeTakeoff$ = of(takeoffState);
         const storeMock = TestBed.inject(MockStore);
         storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
 
@@ -343,8 +346,8 @@ describe('LibraryTakeoffCalculationEffects', () => {
       });
 
       it('should return 0 if quantity is 0', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(getRecalculateLaborTakeoffState());
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.activeTakeoff$ = of(getRecalculateLaborTakeoffState());
         const storeMock = TestBed.inject(MockStore);
         storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
 
@@ -373,8 +376,8 @@ describe('LibraryTakeoffCalculationEffects', () => {
           laborHours: 5,
         });
 
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.activeTakeoff$ = of(<any>{
           count: testCase.count,
           length: testCase.length,
           labor: {
