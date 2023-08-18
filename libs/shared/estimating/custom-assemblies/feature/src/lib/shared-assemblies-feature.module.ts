@@ -14,7 +14,6 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AngularSplitModule } from 'angular-split';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxFormModule, DxPopupModule, DxToolbarModule, DxTooltipModule, DxTreeListModule } from 'devextreme-angular';
-import { AssembliesIndustryToolbarComponent } from './components/assemblies-industry-toolbar/assemblies-industry-toolbar.component';
 import { AssembliesGridComponent } from './components/assemblies/assemblies-grid.component';
 import { AssemblyContentSearchComponent } from './components/assembly-content-search/assembly-content-search.component';
 import { AssemblyDetailsGridComponent } from './components/assembly-details-grid/assembly-details-grid.component';
@@ -31,6 +30,7 @@ import { AssembliesGuard } from './services/assemblies.guard';
 import { AssemblyItemsUpdateMonitor } from './services/assembly-items-update-monitor';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace/shared/estimating/user-interface/industry-toolbar';
 
 @NgModule({
   imports: [
@@ -55,6 +55,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
     DxTooltipModule,
     SharedUserInterfaceMepDialogModule,
     SharedUserInterfaceMepSpinnerModule,
+    SharedEstimatingUserInterfaceIndustryToolbarModule,
   ],
   declarations: [
     FolderTreeComponent,
@@ -68,7 +69,6 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
     AssemblyPriceLaborGridComponent,
     ManageFolderComponent,
     QuantityCellTemplateComponent,
-    AssembliesIndustryToolbarComponent,
   ],
   providers: [
     {
