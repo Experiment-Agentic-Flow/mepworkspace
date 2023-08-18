@@ -1,12 +1,16 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FavoriteListsContainerComponent } from './favorite-lists-container.component';
-import { EMPTY } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssembliesFeatureConfig, StateService } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { MockService } from 'ng-mocks';
-import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { RegionIndustries, RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 
 describe('FavoriteListsContainerComponent', () => {
+  let component: FavoriteListsContainerComponent;
+  let fixture: ComponentFixture<FavoriteListsContainerComponent>;
   let stateService: StateService;
 
   beforeEach(waitForAsync(() => {
@@ -36,17 +40,40 @@ describe('FavoriteListsContainerComponent', () => {
         },
         { provide: AssembliesFeatureConfig, useValue: () => config },
         { provide: AssembliesHelper, useFactory: () => MockService(AssembliesHelper, assembliesHelperMock) },
-
       ],
     }).compileComponents();
   }));
 
-  it('should create', () => {
-    const fixture = TestBed.createComponent(FavoriteListsContainerComponent);
-    const component = fixture.componentInstance;
+  function initComponent() {
+    fixture = TestBed.createComponent(FavoriteListsContainerComponent);
+    component = fixture.componentInstance;
     fixture.detectChanges();
+  }
 
+  it('should create', () => {
+    initComponent();
     expect(component).toBeTruthy();
+  });
+
+  it('should set selectedIndustries', () => {
+    const expectedIndustries = [
+      DiscriminatorIndustry.Electrical,
+      DiscriminatorIndustry.Mechanical,
+    ] as DiscriminatorIndustry[];
+    const assembliesHelper = TestBed.inject(AssembliesHelper);
+    const spyAssembliesHelper = spyOn(assembliesHelper, 'getOrderedSelectedSupportedIndustries').and.returnValue(
+      expectedIndustries
+    );
+    const assembliesFeatureConfig = TestBed.inject(AssembliesFeatureConfig);
+    assembliesFeatureConfig.regionsIndustriesConfig = {
+      regionsIndustries: [] as RegionIndustries[],
+    };
+    stateService.applicationSettings$ = of({} as ApplicationSettings);
+
+    initComponent();
+
+    expect(component.selectedIndustries).toEqual(expectedIndustries);
+    expect(spyAssembliesHelper).toHaveBeenCalled();
   });
 });
 
