@@ -49,9 +49,10 @@
         "text": "Bestellung"
       },
        "quoteButton": {
-        "tooltip": "To create an quote, select an item(s) first",
-        "text": "Quote"
-      },
+         "tooltipForNoItemSelected": "Um eine Angebot zu erstellen, wählen Sie zuerst einen oder mehrere Artikel",
+         "tooltipForNoSupplier": "To create an quote, supplier pricing must be applied",
+         "text": "Angebot"
+       },
       "pricing": {
         "getPrice": "Preise erhalten",
         "selectToGetPrice": "Um Preise zu erhalten, wählen Sie zuerst einen oder mehrere Artikel",
