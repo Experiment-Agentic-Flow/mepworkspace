@@ -118,4 +118,21 @@ describe('AutomaticFittings Reducer', () => {
     expect(result.lineSegments).toEqual(expectedLineSegments);
     expect(result.nextConnector).toEqual(expectedNextConnector);
   });
+
+  it('should remove the connectors, lineSegments and nextConnector on clearSolutions', () => {
+    const currentConnectors = <LengthTakeoffCircleAnnotation[]>[ { id:'1' }, { id: '2'}];
+    const currentLineSegments = <LengthTakeoffLineAnnotation[]>[ { id:'9' }, { id: '8'}];
+    const state = <AutomaticFittingsState>{
+      ...initialState,
+      connectors: currentConnectors,
+      lineSegments: currentLineSegments,
+      nextConnector: currentConnectors[1]
+    };
+
+    const result = reducer(state, AutomaticFittingsActions.clearSolutions());
+
+    expect(result.connectors).toEqual([]);
+    expect(result.lineSegments).toEqual([]);
+    expect(result.nextConnector).toEqual(undefined);
+  });
 });

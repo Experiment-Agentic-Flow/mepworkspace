@@ -25,4 +25,8 @@ export class AutomaticFittingsFacade {
   removeLastConnector() {
     this.store.dispatch(AutomaticFittingsActions.removeLastConnector());
   }
+
+  clearSolutionsFromState() {
+    this.store.dispatch(AutomaticFittingsActions.clearSolutions());
+  }
 }

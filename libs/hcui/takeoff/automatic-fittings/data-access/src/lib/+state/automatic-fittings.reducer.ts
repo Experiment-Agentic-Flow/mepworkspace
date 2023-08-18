@@ -61,6 +61,12 @@ const automaticFittingsReducer = createReducer(
   on(AutomaticFittingsAction.setNextConnector, (state, action) => ({
     ...state,
     nextConnector: action.nextConnector,
+  })),
+  on(AutomaticFittingsAction.clearSolutions, (state) => ({
+    ...state,
+    connectors: [],
+    lineSegments: [],
+    nextConnector: undefined
   }))
 );
 

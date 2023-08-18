@@ -111,6 +111,16 @@ describe('AutomaticFittingsFacade', () => {
 
     subject.removeLastConnector();
 
-    expect(storeMock.dispatch).toHaveBeenCalledTimes(1);
+    expect(storeMock.dispatch).toHaveBeenCalledWith(AutomaticFittingsActions.removeLastConnector());
+  });
+
+  it('clearSolutionsFromState() should dispatch a clearSolutions() action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(AutomaticFittingsFacade);
+
+    subject.clearSolutionsFromState();
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(AutomaticFittingsActions.clearSolutions());
   });
 });
