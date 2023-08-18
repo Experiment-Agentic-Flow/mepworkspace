@@ -12,7 +12,7 @@ export class TakeoffAutoFittingsGridColumnDefinition {
     allowSorting: false,
     allowReordering: false,
     dataField: 'description',
-    caption: this.translocoService.translate('coreTakeoffFeature.automaticFittingsGrid.description'),
+    caption: this.translocoService.translate('takeoffAutomaticFittings.automaticFittingsGrid.description'),
     minWidth: 178,
     id: 'takeoffAutoFittingsDescription',
   });
@@ -23,7 +23,7 @@ export class TakeoffAutoFittingsGridColumnDefinition {
     allowSorting: false,
     allowReordering: false,
     dataField: 'size',
-    caption: this.translocoService.translate('coreTakeoffFeature.automaticFittingsGrid.size'),
+    caption: this.translocoService.translate('takeoffAutomaticFittings.automaticFittingsGrid.size'),
     width: '80px',
     id: 'takeoffAutoFittingsSize',
   });
@@ -33,7 +33,7 @@ export class TakeoffAutoFittingsGridColumnDefinition {
     allowResizing: false,
     allowSorting: false,
     allowReordering: false,
-    caption: this.translocoService.translate('coreTakeoffFeature.automaticFittingsGrid.quantity'),
+    caption: this.translocoService.translate('takeoffAutomaticFittings.automaticFittingsGrid.quantity'),
     dataField: 'quantity',
     width: '65px',
     id: 'takeoffAutoFittingsQuantity',

@@ -30,12 +30,6 @@
           <mep-wbs-extended-selection [form]="takeoffPanelForm"></mep-wbs-extended-selection>
         </div>
 
-        <div id="autoFittingsSection" class="template-container" *ngIf="autoFittingsTemplate">
-          <ng-container
-            *ngTemplateOutlet="autoFittingsTemplate.tRef; context: { $implicit: takeoffPanelForm }"
-          ></ng-container>
-        </div>
-
         <div class="panel-bottom-spacing"></div>
         <div id="priceLaborSection" class="template-container" *ngIf="priceLaborDetailsTemplate">
           <div class="section-header">{{ t('pricingAndLabor') }}</div>
