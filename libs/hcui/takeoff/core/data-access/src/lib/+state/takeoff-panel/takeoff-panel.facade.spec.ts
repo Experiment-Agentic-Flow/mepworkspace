@@ -10,7 +10,7 @@ import * as TakeoffPanelAction from './takeoff-panel.actions';
 import { TakeoffPanelFacade } from './takeoff-panel.facade';
 import { getIsTakeoffPanelBusy, getIsTakeoffPanelOpen } from './takeoff-panel.selectors';
 
-describe('SharedTakeoffPanelFacade', () => {
+describe('TakeoffPanelFacade', () => {
   let actions$: ReplaySubject<any>;
 
   beforeEach(() => {
@@ -72,44 +72,44 @@ describe('SharedTakeoffPanelFacade', () => {
     });
   });
 
-  it('takeoffPanelCancelled() should dispatch takeoff panel cancelled action', () => {
+  it('panelCancelled() should dispatch takeoff panel cancelled action', () => {
     const store = TestBed.inject(Store);
     const subject = TestBed.inject(TakeoffPanelFacade);
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
     subject.takeoffPanelCancelled();
 
-    expect(dispatchSpy).toHaveBeenCalledWith(TakeoffPanelAction.takeoffPanelCancelled());
+    expect(dispatchSpy).toHaveBeenCalledWith(TakeoffPanelAction.panelCancelled());
   });
 
-  it('takeoffPanelClosed() should dispatch takeoff panel closed action', () => {
+  it('panelClosed() should dispatch takeoff panel closed action', () => {
     const store = TestBed.inject(Store);
     const subject = TestBed.inject(TakeoffPanelFacade);
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
     subject.takeoffPanelClosed();
 
-    expect(dispatchSpy).toHaveBeenCalledWith(TakeoffPanelAction.takeoffPanelClosed());
+    expect(dispatchSpy).toHaveBeenCalledWith(TakeoffPanelAction.panelClosed());
   });
 
-  it('takeoffPanelCommitted() should dispatch takeoff panel committed action', () => {
+  it('panelCommitted() should dispatch takeoff panel committed action', () => {
     const store = TestBed.inject(Store);
     const subject = TestBed.inject(TakeoffPanelFacade);
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
     subject.takeoffPanelCommitted();
 
-    expect(dispatchSpy).toHaveBeenCalledWith(TakeoffPanelAction.takeoffPanelCommitted());
+    expect(dispatchSpy).toHaveBeenCalledWith(TakeoffPanelAction.panelCommitted());
   });
 
-  it('takeoffPanelDestroyed() should dispatch takeoff panel destroyed action', () => {
+  it('panelDestroyed() should dispatch takeoff panel destroyed action', () => {
     const store = TestBed.inject(Store);
     const subject = TestBed.inject(TakeoffPanelFacade);
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
     subject.takeoffPanelDestroyed();
 
-    expect(dispatchSpy).toHaveBeenCalledWith(TakeoffPanelAction.takeoffPanelDestroyed());
+    expect(dispatchSpy).toHaveBeenCalledWith(TakeoffPanelAction.panelDestroyed());
   });
 
   it('activeTakeoff$ should return the active takeoff', () => {

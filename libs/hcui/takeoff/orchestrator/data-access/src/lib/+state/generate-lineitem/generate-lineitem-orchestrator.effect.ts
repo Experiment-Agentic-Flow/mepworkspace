@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import * as AutomaticFittingsAction from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
-import * as CoreTakeoffAction from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as EstimateTakeoffAction from '@hcworkspace/takeoff/estimate/data-access';
 import * as TakeoffOrchestratorAction from '../takeoff-orchestrator.actions';
 import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
@@ -12,7 +11,7 @@ import { TakeoffOrchestratorDataAccessStateServiceInterface } from '../../applic
 import { generateLineItem } from '../takeoff-orchestrator.actions';
 import { mapToEstimateLineItem } from '@hcworkspace/hcui/takeoff/orchestrator/util';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffFacade, CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
@@ -29,7 +28,7 @@ export class GenerateLineItemOrchestratorEffects {
   /**
    * This effect receives a partial line item from a specialized library that has added relevant data to the line item.
    * The responsibility of the effect is to continue to build the line by mapping the remaining information from:
-   * shared takeoff, annotation, drawing, estimate and WBS data.
+   * core takeoff, annotation, drawing, estimate and WBS data.
    **/
   generateEstimateLineItem$ = createEffect(() =>
     this.actions$.pipe(
