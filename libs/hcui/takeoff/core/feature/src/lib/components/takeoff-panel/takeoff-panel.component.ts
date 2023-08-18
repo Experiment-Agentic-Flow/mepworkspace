@@ -39,6 +39,10 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   get priceLaborDetailsTemplate() {
     return this.mepTemplateDirectives?.find((x) => x.templateName === 'priceLaborDetails');
   }
+
+  get wbsTemplate() {
+    return this.mepTemplateDirectives?.find((x) => x.templateName === 'wbsDetails');
+  }
   
   isPanelBusy$: Observable<boolean>;
   isOpen = false;
