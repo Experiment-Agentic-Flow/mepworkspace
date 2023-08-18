@@ -987,7 +987,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.currentAnnotation$
       .pipe(
         pairwise(),
-        filter(([prev, curr]) => (prev?.annotations?.length || -1) > (curr?.annotations?.length || -1)),
+        filter(([prev, curr]) => curr != null && (prev?.annotations?.length || -1) > (curr?.annotations?.length || -1)),
         takeUntil(this.unsubscribeAutomaticFittings$)
       )
       .subscribe(() => {
