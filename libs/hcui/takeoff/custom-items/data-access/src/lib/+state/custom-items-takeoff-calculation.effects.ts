@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
 import {
-  SharedTakeoffFacade,
+  CoreTakeoffFacade,
   broadcastEvents,
   takeoffLaborCalculated,
   takeoffPriceCalculated,
-} from '@hcworkspace/hcui/takeoff/shared/data-access';
-import * as PriceAndLaborTotals from '@hcworkspace/hcui/takeoff/shared/util';
+} from '@hcworkspace/hcui/takeoff/core/data-access';
+import * as PriceAndLaborTotals from '@hcworkspace/hcui/takeoff/core/util';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { filter, switchMap, withLatestFrom } from 'rxjs/operators';
@@ -16,7 +16,7 @@ export class CustomItemsTakeoffCalculationEffects {
   recalculatePricing$ = createEffect(() =>
     this.actions$.pipe(
       ofType(broadcastEvents.takeoffCountChanged, broadcastEvents.takeoffLengthChanged),
-      withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$, this.customItemsTakeoffFacade.contentCatalog$),
+      withLatestFrom(this.coreTakeoffFacade.activeTakeoff$, this.customItemsTakeoffFacade.contentCatalog$),
       filter(
         ([action, activeTakeoff, contentCatalog]) =>
           contentCatalog === activeTakeoff.catalog && action.updatedValue >= 0
@@ -37,12 +37,14 @@ export class CustomItemsTakeoffCalculationEffects {
 
   recalculateTotalPriceOnPricingChange$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(broadcastEvents.takeoffPriceChanged, broadcastEvents.takeoffPriceQuantityChanged, broadcastEvents.takeoffPriceCleared, broadcastEvents.takeoffPriceQuantityCleared),
-      withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$, this.customItemsTakeoffFacade.contentCatalog$),
-      filter(
-        ([action, activeTakeoff, contentCatalog]) =>
-          contentCatalog === activeTakeoff.catalog
+      ofType(
+        broadcastEvents.takeoffPriceChanged,
+        broadcastEvents.takeoffPriceQuantityChanged,
+        broadcastEvents.takeoffPriceCleared,
+        broadcastEvents.takeoffPriceQuantityCleared
       ),
+      withLatestFrom(this.coreTakeoffFacade.activeTakeoff$, this.customItemsTakeoffFacade.contentCatalog$),
+      filter(([action, activeTakeoff, contentCatalog]) => contentCatalog === activeTakeoff.catalog),
       switchMap(([action, takeoff]) => {
         return of(
           takeoffPriceCalculated({
@@ -59,12 +61,16 @@ export class CustomItemsTakeoffCalculationEffects {
 
   recalculateLabor$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(broadcastEvents.takeoffCountChanged, broadcastEvents.takeoffLengthChanged, broadcastEvents.takeoffLaborChanged,broadcastEvents.takeoffLaborUnitChanged, broadcastEvents.takeoffLaborCleared, broadcastEvents.takeoffLaborUnitCleared),
-      withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$, this.customItemsTakeoffFacade.contentCatalog$),
-      filter(
-        ([action, activeTakeoff, contentCatalog]) =>
-          contentCatalog === activeTakeoff.catalog
+      ofType(
+        broadcastEvents.takeoffCountChanged,
+        broadcastEvents.takeoffLengthChanged,
+        broadcastEvents.takeoffLaborChanged,
+        broadcastEvents.takeoffLaborUnitChanged,
+        broadcastEvents.takeoffLaborCleared,
+        broadcastEvents.takeoffLaborUnitCleared
       ),
+      withLatestFrom(this.coreTakeoffFacade.activeTakeoff$, this.customItemsTakeoffFacade.contentCatalog$),
+      filter(([action, activeTakeoff, contentCatalog]) => contentCatalog === activeTakeoff.catalog),
       switchMap(([action, takeoff]) => {
         return of(
           takeoffLaborCalculated({
@@ -81,7 +87,7 @@ export class CustomItemsTakeoffCalculationEffects {
 
   constructor(
     private actions$: Actions,
-    private sharedTakeoffFacade: SharedTakeoffFacade,
+    private coreTakeoffFacade: CoreTakeoffFacade,
     private customItemsTakeoffFacade: CustomItemsTakeoffFacade
   ) {}
 }
