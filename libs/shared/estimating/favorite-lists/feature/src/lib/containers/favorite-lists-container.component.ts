@@ -41,7 +41,7 @@ export class FavoriteListsContainerComponent {
     });
   }
 
-  industryTabChanged(selectedIndustry: DiscriminatorIndustry){
+  industryTabChanged(selectedIndustry: DiscriminatorIndustry) {
     //TODO: to be implemented
   }
 
