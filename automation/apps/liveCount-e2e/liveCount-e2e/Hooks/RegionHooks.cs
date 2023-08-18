@@ -2,7 +2,6 @@ using liveCount_e2e.Pages.Jobs;
 using MEP.automation.authentication.Helper;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
-using MEP.automation.core.Helpers;
 using MEP.automation.project.Pages;
 using OpenQA.Selenium;
 using System;
@@ -23,7 +22,6 @@ namespace liveCount_e2e.Hooks
     private ITestOutputHelper _outputHelper;
     private ScenarioContext _scenarioContext;
     private ISpecFlowOutputHelper _specFlowOutputHelper;
-    private WaitHelper _waitHelper;
 
     public RegionHooks(FeatureContext featureContext, ScenarioContext scenarioContext, ISpecFlowOutputHelper specFlowOutputHelper,
                        ITestOutputHelper outputHelper, WebDriverManager webDriverManager)
@@ -58,10 +56,12 @@ namespace liveCount_e2e.Hooks
     {
       var scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
 
+      // Checks to see if you have passed in valid credentials for login
       if (!Enum.GetValues(typeof(RegionIndustry)).Cast<RegionIndustry>().Any(ri => ri.ToString() == scenarioRegionIndustry))
       {
         throw new Exception($"The specified regionIndustry is invalid: {scenarioRegionIndustry}");
       }
+      // Valid login then continue
       else
       {
         outputHelper.WriteLine($"Starting webdriver for : {featureContext.FeatureInfo.Title} ");
@@ -70,22 +70,21 @@ namespace liveCount_e2e.Hooks
         var _jobsPage = new JobsPage(webDriverManager);
         var _projectsPage = new ProjectsPage(webDriverManager);
 
+        // IF you are not logged in, then login
         if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
         {
           outputHelper.WriteLine($"Logging in webdriver for : {featureContext.FeatureInfo.Title} ");
 
           var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == scenarioRegionIndustry);
 
-          new LoginHelper(webDriverManager).LoginToSite
-          (
-          login.UserName,
-          login.Password
-          );
+          new LoginHelper(webDriverManager).LoginToSite(login.UserName, login.Password);
 
+          // If you are logged in as a projects user, wait for projects to be visible
           if (scenarioRegionIndustry == "LcSeleniumProject")
           {
             _projectsPage.WaitUntilCreateButtonVisible();
           }
+          // if you are not a projects user, wait for jobs
           else
           {
             _jobsPage.IsCreateJobButtonDisplayed();
@@ -93,18 +92,25 @@ namespace liveCount_e2e.Hooks
 
           webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
         }
-        if (scenarioRegionIndustry == "LcSeleniumProject")
-        {
-          webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
-          _projectsPage.WaitUntilCreateButtonVisible();
-        }
+        // You are already logged and next test is using same instance of Chrome > Sets up next test to be on proper landing page
         else
         {
-          webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/jobs");
-          _jobsPage.IsCreateJobButtonDisplayed();
+          // landing page for next text execution set to Projects page
+          if (scenarioRegionIndustry == "LcSeleniumProject")
+          {
+            webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
+            _projectsPage.WaitUntilCreateButtonVisible();
+          }
+          // landing page for next text execution set to Jobs page
+          else
+          {
+            webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/jobs");
+            _jobsPage.IsCreateJobButtonDisplayed();
+          }
         }
       }
 
+      // Safety Net : in case something goes wrong, you will be set to the proper landing page
       if (scenarioRegionIndustry == "LcSeleniumProject")
       {
         var _projectsPage = new ProjectsPage(webDriverManager);
@@ -115,7 +121,6 @@ namespace liveCount_e2e.Hooks
       {
         var _jobsPage = new JobsPage(webDriverManager);
         webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/jobs");
-
         _jobsPage.IsCreateJobButtonDisplayed();
       }
       Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
