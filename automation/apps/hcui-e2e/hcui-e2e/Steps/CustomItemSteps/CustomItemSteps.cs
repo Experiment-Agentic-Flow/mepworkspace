@@ -83,9 +83,25 @@ namespace hcui_e2e.Steps.TakeoffSteps
       _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _countBasedCustomItem);
     }
 
+    [When(@"the estimator creates and commits a count based custom item")]
+    public void WhenTheEstimatorCreatesAndCommitsACountBasedCustomItem()
+    {
+      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
+      _auditTrailPage.ClickCustomItemsLink();
+      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _countBasedCustomItem);
+    }
+
     [Given(@"the estimator creates and commits a length based Custom item")]
     public void GivenTheEstimatorCreatesAndCommitsALengthBasedCustomItem()
     {
+      _auditTrailPage.ClickCustomItemsLink();
+      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _lengthBasedCustomItem);
+    }
+
+    [When(@"the estimator creates and commits a length based custom item")]
+    public void WhenTheEstimatorCreatesAndCommitsALengthBasedCustomItem()
+    {
+      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
       _auditTrailPage.ClickCustomItemsLink();
       _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _lengthBasedCustomItem);
     }

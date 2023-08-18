@@ -110,6 +110,14 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _auditTrailHelper.EditCountQuantityFromAuditTrail(countQuantity, 0);
     }
 
+    [When(@"the estimator edits the WBS in audit trail grid")]
+    public void WhenTheEstimatorEditsTheWbsOfTheCountBasedCustomItem()
+    {
+      string wbsTag = "NEW_WBS";
+
+      _auditTrailHelper.EditWbsFromAuditTrail(wbsTag);
+    }
+
     [When(@"the estimator edits the quantity of the count based Assembly item")]
     [When(@"the estimator edits the quantity of the count based trade service item")]
     public void WhenTheEstimatorEditsTheQuantityOfTheCountBasedTradeServiceItem()

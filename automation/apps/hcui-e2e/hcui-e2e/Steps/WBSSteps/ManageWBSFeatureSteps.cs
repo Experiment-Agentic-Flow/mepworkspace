@@ -38,6 +38,22 @@ namespace hcui_e2e.Steps.WBSSteps
       _customItemPage.ClickCreateButton();
     }
 
+    [When(@"the estimator navigates to custom items and opens create item slider")]
+    public void WhenTheEstimatorNavigatesToCustomItemsAndOpensCreateItemSlider()
+    {
+      _auditTrailPage.ClickCustomItemsLink();
+      _customItemPage.ClickCreateButton();
+    }
+
+    [When(@"the estimator creates a new tag, (.*), if it does not exists, in manage wbs slider")]
+    public void WhenTheEstimatorAddANewTagInManageWbsSlider(string wbsTag)
+    {
+      if (!_wbsComboAndSliderPage.IsWBSTagDisplayedInCombo(wbsTag)) {
+        _wbsHelper.addWBSTag(wbsTag);
+      }
+      _wbsComboAndSliderPage.WaitForWBSComboToBeVisible();
+    }
+
     [When(@"the estimator add a new tag in manage wbs slider")]
     public void WhenTheEstimatorAddANewTagInManageWbsSlider()
     {
