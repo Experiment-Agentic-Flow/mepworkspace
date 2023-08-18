@@ -1,9 +1,13 @@
 import { Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { AssemblyType, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { ActiveCanvasService, CanvasManager, NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  ActiveCanvasService,
+  CanvasManager,
+  NextTakeoff,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   Annotation,
   AnnotationGroup,
@@ -108,7 +112,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
     private navigationFacade: NavigationFacade,
     private toastService: ToastService,
-    private sharedTakeoffFacade: SharedTakeoffFacade,
+    private coreTakeoffFacade: CoreTakeoffFacade,
     private localStorageService: LocalStorageService,
     private drawingSnackbarService: DrawingCanvasSnackbarService,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
@@ -338,7 +342,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private createRunOnTakeoffStarted() {
-    this.sharedTakeoffFacade.takeoffStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
+    this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
       //Temporary flag while operating 2 takeoff panels, can be removed when takeoff refactor is complete
       this.isNewTakeoffInProgress = true;
       this.closeBottomPanel();
@@ -349,7 +353,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private resetOnTakeoffFinished() {
-    this.sharedTakeoffFacade.takeoffFinished$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isNewTakeoffInProgress = false;
       this.openBottomPanel();
       this.stateService.cancelCurrentTakeoff();
@@ -357,8 +361,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private resetRunOnTakeoffMeasureChanged() {
-    this.sharedTakeoffFacade.measureTypeChanged$
-      .pipe(withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$), takeUntil(this.unsubscribe$))
+    this.coreTakeoffFacade.measureTypeChanged$
+      .pipe(withLatestFrom(this.coreTakeoffFacade.activeTakeoff$), takeUntil(this.unsubscribe$))
       .subscribe(([action, takeoff]) => {
         this.stateService.resetCurrentTakeoff();
         setTimeout(() => {
@@ -369,8 +373,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   private resetRunOnTakeoffQuantityCleared() {
     // Reset the current run when takeoff quantity is cleared
-    this.sharedTakeoffFacade.takeoffQuantityCleared$
-      .pipe(withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$), takeUntil(this.unsubscribe$))
+    this.coreTakeoffFacade.takeoffQuantityCleared$
+      .pipe(withLatestFrom(this.coreTakeoffFacade.activeTakeoff$), takeUntil(this.unsubscribe$))
       .subscribe(([_, takeoff]) => {
         this.stateService.resetCurrentTakeoff();
         setTimeout(() => {
@@ -391,7 +395,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((quantity: { countedCount }) => {
-        this.sharedTakeoffFacade.updateTakeoffCount(quantity.countedCount);
+        this.coreTakeoffFacade.updateTakeoffCount(quantity.countedCount);
       });
   }
 
@@ -407,7 +411,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((quantity: { countedLength }) => {
-        this.sharedTakeoffFacade.updateTakeoffLength(quantity.countedLength);
+        this.coreTakeoffFacade.updateTakeoffLength(quantity.countedLength);
       });
   }
 
@@ -560,7 +564,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     switch (e.name) {
       case CANVAS_CALLBACK_NAME.endRunCallBack:
         if (this.isNewTakeoffInProgress) {
-          this.sharedTakeoffFacade.commitTakeoff();
+          this.coreTakeoffFacade.commitTakeoff();
         } else {
           this.takeoffAddItemPanelApi.commit();
         }
@@ -574,7 +578,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         const inProgressRunCancelledWithEscapeKey = e.data.isExternal === undefined && !!e.data.groupId;
         if (runCancelledWithContextMenuUndoCancel || inProgressRunCancelledWithEscapeKey) {
           if (this.isNewTakeoffInProgress) {
-            this.sharedTakeoffFacade.cancelTakeoff();
+            this.coreTakeoffFacade.cancelTakeoff();
           } else {
             this.takeoffAddItemPanelApi?.closeTakeoffPanel();
           }
@@ -653,7 +657,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         takeoffId: this.selectedLineItemId,
         command: takeoffTool,
         isLinkToEstimatingStep: true,
-        canDraw: false
+        canDraw: false,
       });
 
       const selectedAnnotationGroup = this.selectedAnnotationGroup;
