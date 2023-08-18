@@ -152,14 +152,14 @@ describe('TakeoffPanelComponent', () => {
   });
 
   describe('onFormSubmit', () => {
-    it('should emit an event that the panel has been comitted', () => {
+    it('should emit an event that the panel has been committed', () => {
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
-      spyOn(component.takeoffComitted, 'emit');
+      spyOn(component.takeoffCommitted, 'emit');
 
       component.onFormSubmit();
 
-      expect(component.takeoffComitted.emit).toHaveBeenCalled();
+      expect(component.takeoffCommitted.emit).toHaveBeenCalled();
     });
 
     it('should dispatch an action that the panel has been committed', () => {

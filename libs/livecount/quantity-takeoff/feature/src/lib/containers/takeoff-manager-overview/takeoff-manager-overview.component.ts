@@ -34,25 +34,14 @@ export class TakeoffManagerOverviewComponent implements OnInit {
 
   onAddTakeoffButtonClick() {
     this.quantityTakeoffFacade.onAddQuantityTakeoffButtonClick();
-    this.quantityTakeoffPanelState();
   }
 
   onTakeoffPanelAddTakeoff() {
     this.quantityTakeoffFacade.commitQuantityTakeoff();
-    this.quantityTakeoffFacade.quantityTakeoffItem$.pipe(take(1)).subscribe((newTakeoffItem) => {
-      this.quantityTakeoffPanelState();
-    });
   }
 
-  onTakeoffPanelClose() {
-    this.quantityTakeoffPanelState();
-  }
+  onTakeoffPanelClose() {}
 
-  quantityTakeoffPanelState() {
-    this.quantityTakeoffFacade.quantityTakeoffPanelOpened$.pipe(take(1)).subscribe((isPanelOpen: boolean) => {
-      this.isAddTakeoffItemSliderOpened = isPanelOpen;
-    });
-  }
   on3DViewToggleClick(event: boolean) {
     this.on3DViewerToggleChange.emit(event);
   }
