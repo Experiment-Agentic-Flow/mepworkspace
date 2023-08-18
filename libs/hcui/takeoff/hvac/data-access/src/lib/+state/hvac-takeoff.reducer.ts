@@ -1,14 +1,15 @@
 import { createReducer, on } from '@ngrx/store';
 import * as HvacTakeoffAction from './hvac-takeoff.actions';
+import { ContentItem } from '@hcworkspace/data-models/estimate-models';
 
 export const HVAC_TAKEOFF_FEATURE_KEY = 'hvacTakeoff';
 
 export interface HvacTakeoffState {
-    contentCatalog: string | undefined;
+    catalog: string | undefined;
 }
 
 export const initialState: HvacTakeoffState = {
-    contentCatalog: undefined
+    catalog: undefined
 };
 
 export interface HvacTakeoffPartialState {
@@ -19,6 +20,6 @@ export const hvacTakeoffReducer = createReducer(
   initialState,
   on(HvacTakeoffAction.contentSelected, (state, action) => ({
     ...state,
-    contentCatalog: action.content.catalog
+    catalog: action.catalog
   }))
 );

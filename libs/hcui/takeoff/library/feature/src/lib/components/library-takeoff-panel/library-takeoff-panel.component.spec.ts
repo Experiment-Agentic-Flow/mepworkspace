@@ -1,13 +1,11 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { TakeoffAutoFittingsToggleComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
+import { AutoFittingsComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
 import { LibraryTakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
-import { TakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
+import { TakeoffPanelComponent, MEPFormTemplateDirective } from '@hcworkspace/hcui/takeoff/core/feature';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
-
-import { MEPFormTemplateDirective } from 'libs/hcui/takeoff/shared/feature/src/lib/directives/mep-form-template.directive';
 import { MockComponent, MockDirective, MockRender, MockService, ngMocks } from 'ng-mocks';
 import { of } from 'rxjs';
 import { HcuiTakeoffLibraryFeatureStateService } from '../../application-services/state.service';
@@ -28,7 +26,7 @@ describe('LibraryTakeoffPanelComponent', () => {
         MockComponent(TakeoffPanelComponent),
         MockComponent(LibraryTakeoffDetailComponent),
         MockDirective(MEPFormTemplateDirective),
-        MockComponent(TakeoffAutoFittingsToggleComponent),
+        MockComponent(AutoFittingsComponent),
       ],
       providers: [
         { provide: HcuiTakeoffLibraryFeatureStateService, useFactory: () => stateService },
@@ -65,7 +63,7 @@ describe('LibraryTakeoffPanelComponent', () => {
     fixture.detectChanges();
 
     let panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
-    expect(panel.title).toEqual('en.sharedTakeoffFeature.takeoffPanel.takeoffItem');
+    expect(panel.title).toEqual('en.coreTakeoffFeature.takeoffPanel.takeoffItem');
   });
 
   describe('Takeoff Details', () => {
@@ -92,11 +90,15 @@ describe('LibraryTakeoffPanelComponent', () => {
       fixture.componentInstance.isAutoFittingsEnabled = true;
       fixture.detectChanges();
 
-      const mockDirective = ngMocks.findInstance(MEPFormTemplateDirective);
+      const mockDirective = ngMocks
+        .findInstances(MEPFormTemplateDirective)
+        .find((x) => x.templateName == 'autoFittings');
       ngMocks.render(mockDirective, mockDirective, {});
 
-      let toggle = fixture.debugElement.query(By.directive(TakeoffAutoFittingsToggleComponent));
-      expect(toggle).not.toBeNull();
+      let autoFittingsComponent = fixture.debugElement
+        .query(By.directive(AutoFittingsComponent))
+        .injector.get(AutoFittingsComponent);
+      expect(autoFittingsComponent).not.toBeNull();
     });
 
     it('should hide auto fittings when disabled', () => {
@@ -104,11 +106,13 @@ describe('LibraryTakeoffPanelComponent', () => {
       fixture.componentInstance.isAutoFittingsEnabled = false;
       fixture.detectChanges();
 
-      const mockDirective = ngMocks.findInstance(MEPFormTemplateDirective);
+      const mockDirective = ngMocks
+        .findInstances(MEPFormTemplateDirective)
+        .find((x) => x.templateName == 'autoFittings');
       ngMocks.render(mockDirective, mockDirective);
 
-      let toggle = fixture.debugElement.query(By.directive(TakeoffAutoFittingsToggleComponent));
-      expect(toggle).toBeNull();
+      let autoFittingsComponent = fixture.debugElement.query(By.directive(AutoFittingsComponent));
+      expect(autoFittingsComponent).toBeNull();
     });
   });
 

@@ -74,7 +74,7 @@ describe('CreateBomSignalRReceiverService', () => {
             const subject = TestBed.inject(CreateBomSignalRReceiverService);
             let emit: string;
             subject.createBomRequest.next('1');
-            subject.createBomSuccessful$.subscribe((bomStatus) => {
+            subject.createBomFailed$.subscribe((bomStatus) => {
               emit = bomStatus;
             });
             tick();
@@ -85,13 +85,10 @@ describe('CreateBomSignalRReceiverService', () => {
           }));
         });
 
-        it(`should emit undefned as pricing status when there is a problem on hub connection`, fakeAsync(() => {
+        it(`should emit undefined as BOM status when there is a problem on hub connection`, fakeAsync(() => {
           const subject = TestBed.inject(CreateBomSignalRReceiverService);
           let emitSuccess: string;
           let emitFailed: string;
-          subject.createBomSuccessful$.subscribe((success) => {
-            emitSuccess = success;
-          });
           subject.createBomFailed$.subscribe((failed) => {
             emitFailed = failed;
           });

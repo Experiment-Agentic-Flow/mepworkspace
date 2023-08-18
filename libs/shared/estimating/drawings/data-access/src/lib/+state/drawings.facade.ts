@@ -3,14 +3,14 @@ import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   Drawing,
   DrawingOverlay,
-  ConnectFileOrFolderItem,
+  DrawingsSelection,
+  DrawingsSelectionOptions,
   Legend,
   StatusType,
   UploadRequest,
-  DrawingsSelection,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { Store } from '@ngrx/store';
-import { map, withLatestFrom } from 'rxjs/operators';
+import { map, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { DrawingsService } from '../services/drawings.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
@@ -28,8 +28,8 @@ import {
   EditMultipleDrawingsScale,
   GetDrawingOverlays,
   GetDrawingsWithAnnotations,
-  LoadDrawings,
   LoadDrawingScales,
+  LoadDrawings,
   NextDrawing,
   PreviousDrawing,
   QueryUploadedDrawings,
@@ -48,8 +48,8 @@ import {
   SelectNextSelectedDrawing,
   SelectPreviouslySelectedDrawing,
   SetCalibratedDrawingScale,
-  SetDrawingsListFilterText,
   SetCurrentDrawingsSelection,
+  SetDrawingsListFilterText,
   SortDrawings,
   SwapDrawings,
   UpdateDrawingOverlay,
@@ -149,8 +149,20 @@ export class DrawingsFacade {
     return result;
   }
 
-  loadAll(estimateId) {
-    this.store.dispatch(new LoadDrawings(estimateId));
+  loadAll(estimateId: string) {
+    this.store
+      .select(drawingsQuery.getAllDrawings)
+      .pipe(take(1))
+      .subscribe((allDrawings) => {
+        const loadDrawingsAction = new LoadDrawings(estimateId);
+        this.store.dispatch(loadDrawingsAction);
+
+        const previousEstimateId = allDrawings[0]?.estimateId;
+
+        if (estimateId !== previousEstimateId) {
+          this.store.dispatch(new SetCurrentDrawingsSelection({ type: DrawingsSelectionOptions.all }));
+        }
+      });
   }
 
   refreshDrawings(estimateId: string) {
@@ -302,9 +314,7 @@ export class DrawingsFacade {
     this.store.dispatch(new DeleteDrawingOverlay(drawingOverlayId));
   }
 
-  setCurrentDrawingsSelection(
-    currentDrawingsSelection: DrawingsSelection
-  ) {
+  setCurrentDrawingsSelection(currentDrawingsSelection: DrawingsSelection) {
     this.store.dispatch(new SetCurrentDrawingsSelection(currentDrawingsSelection));
   }
 }

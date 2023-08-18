@@ -22,7 +22,7 @@ import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-de
 import { BomItemGridConfig } from './configuration/bom-item-grid.config';
 import { Column } from 'devextreme/ui/data_grid';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { CreateOrderLineViewModel } from '@hcworkspace/sxui/orders/model';
+import { CreateOrderLineViewModel, PhaseTypeEnum } from '@hcworkspace/sxui/orders/model';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { BomOrderCalculationService } from '../../services/bom-order-calculation.service';
 import { Actions } from '@ngrx/effects';
@@ -355,7 +355,8 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       bomName: this.selectedBom.name,
       items: items,
       erpSync: undefined,
-      applicationName: this.selectedBom.applicationName
+      applicationName: this.selectedBom.applicationName,
+      phaseType: PhaseTypeEnum.Order
     });
 
     this.stateService.isCreateOrdersSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(({ orderIds }) => {

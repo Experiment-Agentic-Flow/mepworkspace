@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -8,16 +8,15 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
-  MEPToolbarItem,
   defaultCreateToolbarItem,
   defaultCustomButtonToolbarItem,
   defaultCustomHtmlToolbarItem,
-  defaultDeleteToolbarItem,
+  defaultDeleteToolbarItem, MEPToolbarItem
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { custom } from 'devextreme/ui/dialog';
 import ScrollView from 'devextreme/ui/scroll_view';
-import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, map, take, takeUntil, tap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
@@ -29,7 +28,7 @@ import { DrawingGridConfig } from './configuration/drawing-grid.config';
   templateUrl: './drawing-grid.component.html',
   styleUrls: ['./drawing-grid.component.scss'],
 })
-export class DrawingGridComponent implements OnInit, OnDestroy {
+export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   @ViewChild('connectFoldersDropdown', { static: true }) connectFoldersDropdown: any;
 
@@ -48,7 +47,10 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
   userId: string = undefined;
   selectedEstimateId: string;
   selectedEstimateName: string;
-  uploadButtonId = 'new-drawing-list-upload-button';
+
+  private readonly uploadButtonId = 'new-drawing-list-upload-button';
+  uploadButtonElement: HTMLElement;
+
   noDigitalDrawingsSelected$ = new BehaviorSubject(true);
 
   private isExportInProgress$ = new BehaviorSubject(false);
@@ -81,7 +83,11 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     this.stateService.enableTrimbleConnectProjects$.pipe(take(1)).subscribe((enableState) => {
       this.enableTrimbleConnectProjects = enableState;
     });
+  }
 
+  dialogFns: DialogFnsType = { alert, custom };
+
+  ngOnInit(): void {
     this.configureGridOptions();
 
     this.stateService.userId$
@@ -126,11 +132,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
         };
         this.configureGridOptions();
       });
-  }
 
-  dialogFns: DialogFnsType = { alert, custom };
-
-  ngOnInit(): void {
     this.drawings$ = combineLatest([
       this.drawingsFacade.currentDrawings$,
       this.drawingsFacade.convertingDrawings$,
@@ -253,9 +255,10 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
         ...defaultCustomHtmlToolbarItem,
         location: 'before',
         id: this.connectDropdownToolbarItemId,
+        htmlTemplateRef: this.connectFoldersDropdown,
       });
     }
-    this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
+
     this.gridOptions.onRowUpdating = this.onRowUpdating;
     this.gridOptions.onRowUpdated = this.onRowUpdated;
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
@@ -263,6 +266,14 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
 
     this.gridOptions.onContentReady = ({ component }) => this.setSortingOrderInState(component);
     this.gridOptions.onOptionChanged = (event) => this.onOptionChanged(event);
+  }
+
+  ngAfterViewInit(): void {
+    // we can only reference the upload button after mep-grid has registered
+    // its toolbar buttons in the AfterViewInit hook (see HON-22687)
+    setTimeout(() => {
+      this.uploadButtonElement = document.getElementById(this.uploadButtonId);
+    });
   }
 
   setSortingOrderInState(component) {
@@ -277,18 +288,6 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
       if (col.sortIndex === 0) {
         this.drawingsFacade.sortDrawings(col.name, col.sortOrder);
       }
-    }
-  }
-
-  onToolbarPreparing(e) {
-    const { items } = e.toolbarOptions;
-    const searchPanelIndex = items.findIndex((item) => item.name === 'searchPanel');
-    items[searchPanelIndex].location = 'before';
-    items.unshift(items.splice(searchPanelIndex, 1)[0]);
-
-    const connectDropdownIndex = items.findIndex((item) => item.id === this.connectDropdownToolbarItemId);
-    if (connectDropdownIndex != -1) {
-      items[connectDropdownIndex].htmlTemplateRef = this.connectFoldersDropdown;
     }
   }
 

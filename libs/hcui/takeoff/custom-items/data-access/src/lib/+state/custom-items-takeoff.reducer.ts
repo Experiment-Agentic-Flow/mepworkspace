@@ -1,4 +1,4 @@
-import * as TakeoffPanelAction from '@hcworkspace/hcui/takeoff/shared/data-access';
+import * as CoreTakeoffAction from '@hcworkspace/hcui/takeoff/core/data-access';
 import { createReducer, on } from '@ngrx/store';
 import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
@@ -40,7 +40,7 @@ export const customItemsTakeoffReducer = createReducer(
     isDisplayCreateCustomItemPanel: true,
   })),
 
-  on(TakeoffPanelAction.takeoffPanelCancelled, TakeoffPanelAction.takeoffPanelClosed, (state) => ({
+  on(CoreTakeoffAction.takeoffPanelCancelled, CoreTakeoffAction.takeoffPanelClosed, (state) => ({
     ...state,
     isDisplayTakeoffCustomItemPanel: false,
     isDisplayCreateCustomItemPanel: false,

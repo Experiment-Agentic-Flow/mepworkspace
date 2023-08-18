@@ -1,0 +1,47 @@
+{
+  "takeoff": {
+    "addTakeoffButton": "Takeoff"
+  },
+  "takeoffPanel": {
+    "takeoffItem": "Takeoff Item",
+    "cancel": "Cancel",
+    "commit": "Commit",
+    "pricingAndLabor": "Pricing and Labour",
+    "sizeRequired": "Please enter a size"
+  },
+  "takeoffMeasure": {
+    "countBased": "Count Based",
+    "lengthBased": "Length Based",
+    "itemIs": "Item is",
+    "count": "Count",
+    "length": "Length",
+    "countPlaceholder": "Enter Count",
+    "lengthPlaceholder": "Enter Length",
+    "countRequired": "Quantity is required",
+    "lengthRequired": "Quantity is required"
+  },
+  "takeoffPricing": {
+    "price": "Price",
+    "priceUnit": "Price Unit",
+    "totalPrice": "Total Price",
+    "priceValidationRangeMessage": "Price must be a number between 0.00 and 99999.00",
+    "priceLaborValidationRangeMessage": "Price Unit must be a number greater than 0"
+  },
+  "takeoffLabor": {
+    "labor": "Labour",
+    "laborQuantity": "Labour Unit",
+    "totalLabor": "Total Labour",
+    "hrs": "Hrs",
+    "laborValidationMessage": "Labour must be a number greater than or equal to 0.000",
+    "laborUnitValidationMessage": "Labour Unit must be a number greater than 0"
+  },
+  "auditTrailAttachments": {
+    "title": "Attachments"
+  },
+  "automaticFittingsGrid": {
+    "takeoffDetails": "Takeoff Details",
+    "description": "Description",
+    "size": "Size",
+    "quantity": "Quantity"
+  }
+}

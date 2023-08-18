@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import * as SharedTakeoffAction from '@hcworkspace/hcui/takeoff/shared/data-access';
+import * as CoreTakeoffAction from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
@@ -47,14 +47,14 @@ describe('LibraryTakeoffEffects', () => {
     [LibraryTakeoffAction.contentSelected, LibraryTakeoffAction.takeoffLibraryContent].forEach((testCaseAction) => {
       it('should dispatch a contentLoading action when content has been selected for takeoff', () => {
         const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1' };
-        
+
         actions$.next(testCaseAction(selectedContent));
-        
+
         const effect = TestBed.inject(LibraryTakeoffEffects);
         const emits = [];
         effect.contentLoading$.subscribe((action) => emits.push(action));
 
-        expect(emits[0]).toEqual(SharedTakeoffAction.takeoffContentLoading(selectedContent));
+        expect(emits[0]).toEqual(CoreTakeoffAction.takeoffContentLoading(selectedContent));
       });
     });
   });
@@ -113,7 +113,7 @@ describe('LibraryTakeoffEffects', () => {
         // Assert
         expect(emits[0]).toEqual(LibraryTakeoffAction.contentDetailsLoaded({ content: contentDetails as any }));
       });
-    })
+    });
   });
 
   describe('takeoffDetails$', () => {
@@ -134,7 +134,7 @@ describe('LibraryTakeoffEffects', () => {
       effect.takeoffDetails$.subscribe((action) => emits.push(action));
 
       expect(emits[0]).toEqual(
-        SharedTakeoffAction.takeoffDetailsLoaded({
+        CoreTakeoffAction.takeoffDetailsLoaded({
           details: {
             catalog: 'item-catalog',
             itemId: 'item-id',
@@ -162,7 +162,7 @@ describe('LibraryTakeoffEffects', () => {
       effect.pricingDetails$.subscribe((action) => emits.push(action));
 
       expect(emits[0]).toEqual(
-        SharedTakeoffAction.takeoffPriceLoaded({
+        CoreTakeoffAction.takeoffPriceLoaded({
           price: 1.12,
           priceQuantity: 100,
         })
@@ -183,7 +183,7 @@ describe('LibraryTakeoffEffects', () => {
       effect.laborDetails$.subscribe((action) => emits.push(action));
 
       expect(emits[0]).toEqual(
-        SharedTakeoffAction.takeoffLaborLoaded({
+        CoreTakeoffAction.takeoffLaborLoaded({
           labor: 1.123,
           laborQuantity: 100,
         })

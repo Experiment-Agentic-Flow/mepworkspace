@@ -21,7 +21,7 @@ export interface FieldInfoBase {
 }
 
 export class ValueToText {
-  constructor(public value: string | number | boolean, public text: string) {
+  constructor(public value: string | number | boolean, public text: string, public translationKey?: string) {
   }
 
   static lookupValueText(entries: ValueToText[], value: string | number | boolean): string {
@@ -90,6 +90,15 @@ export class FieldInfo implements FieldInfoBase {
         this.readOnly = readOnly;
         this.nonEditable = false;
         //this.locked = false;
+    }
+
+    static clone(fieldInfo: FieldInfo) {
+        const cloned = new FieldInfo(fieldInfo.fieldName, fieldInfo.fieldDisplayName, fieldInfo.dataType);
+        Object.assign(cloned, fieldInfo);
+        if (fieldInfo.valueToTextMap)
+            cloned.valueToTextMap = fieldInfo.valueToTextMap.map(elem => new ValueToText(elem.value, elem.text, elem.translationKey));
+
+        return cloned;
     }
 }
 

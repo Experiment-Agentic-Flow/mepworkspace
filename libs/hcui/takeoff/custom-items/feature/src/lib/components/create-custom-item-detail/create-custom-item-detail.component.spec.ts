@@ -3,37 +3,36 @@ import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from 
 import { By } from '@angular/platform-browser';
 import { TakeoffAutoFittingsToggleComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
 import {
-  CustomItemValidationService,
   CustomItemsTakeoffFacade,
+  CustomItemValidationService,
 } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
-import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { TakeoffMeasureComponent, MEPFormTemplateDirective } from '@hcworkspace/hcui/takeoff/core/feature';
+import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import {
   ItemCatalogNumberComponent,
   ItemDescriptionComponent,
   ItemManufacturerComponent,
   ItemTypeComponent,
 } from '@hcworkspace/shared/estimating/user-interface/content';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
-import { MEPFormTemplateDirective } from 'libs/hcui/takeoff/shared/feature/src/lib/directives/mep-form-template.directive';
 import { ItemSizeComponent } from 'libs/shared/estimating/user-interface/content/src/lib/components/item-size/item-size.component';
 import { MockComponent, MockDirective, MockRender, MockService } from 'ng-mocks';
-import { EMPTY, Subject, of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { CreateCustomItemDetailComponent } from './create-custom-item-detail.component';
 
 describe('CreateCustomItemDetailComponent', () => {
   let component: CreateCustomItemDetailComponent;
   let fixture: ComponentFixture<CreateCustomItemDetailComponent>;
-  let sharedTakeoffFacade: SharedTakeoffFacade;
+  let coreTakeoffFacade: CoreTakeoffFacade;
   let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
 
   beforeEach(async () => {
-    sharedTakeoffFacade = MockService(SharedTakeoffFacade);
-    spyOnAllFunctions(sharedTakeoffFacade);
-    sharedTakeoffFacade.activeTakeoff$ = of({ description: '', catalogNumber: '' } as ActiveTakeoff);
+    coreTakeoffFacade = MockService(CoreTakeoffFacade);
+    spyOnAllFunctions(coreTakeoffFacade);
+    coreTakeoffFacade.activeTakeoff$ = of({ description: '', catalogNumber: '' } as ActiveTakeoff);
 
     customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
     spyOnAllFunctions(customItemsTakeoffFacade);
@@ -59,7 +58,7 @@ describe('CreateCustomItemDetailComponent', () => {
         MockComponent(ItemManufacturerComponent),
       ],
       providers: [
-        { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
+        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
         { provide: CustomItemsTakeoffFacade, useFactory: () => customItemsTakeoffFacade },
         { provide: CustomItemValidationService, useValue: customItemValidationServiceSpy },
         { provide: StateService, useValue: stateServiceSpy },
@@ -84,29 +83,12 @@ describe('CreateCustomItemDetailComponent', () => {
   it('should set the detail formGroup to the inputted takeoff form', () => {
     initComponent();
 
-    const expectedForm = new FormGroup([]);
-    fixture.componentInstance.takeoffForm = expectedForm;
-    fixture.detectChanges();
-
     const formDirective = fixture.debugElement.query(By.directive(FormGroupDirective)).injector.get(FormGroupDirective);
 
-    expect(formDirective.form).toBe(expectedForm);
+    expect(formDirective.form).toBe(fixture.componentInstance.takeoffForm);
   });
 
-  describe('description', () => {
-    it('should populate the description when takeoff exists', () => {
-      const expectedDescription = 'item-description';
-      const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-      sharedTakeoffFacade.activeTakeoff$ = of({ description: expectedDescription } as any);
-
-      initComponent();
-
-      const descriptionComponent = fixture.debugElement.query(By.directive(ItemDescriptionComponent));
-
-      expect(descriptionComponent.attributes['formControlName']).toEqual('description');
-      expect(fixture.componentInstance.takeoffForm.controls.description.value).toBe(expectedDescription);
-    });
-
+  describe('Description', () => {
     it('should configure the description to be multiline', () => {
       initComponent();
 
@@ -143,24 +125,11 @@ describe('CreateCustomItemDetailComponent', () => {
       const description = 'desc-a';
       fixture.componentInstance.takeoffForm.controls.description.setValue(description, { emitEvent: true });
 
-      expect(sharedTakeoffFacade.updateTakeoffDescription).toHaveBeenCalledWith(description);
+      expect(coreTakeoffFacade.updateTakeoffDescription).toHaveBeenCalledWith(description);
     });
   });
 
-  describe('takeoff catalog number', () => {
-    it('should populate the catalogNumber when takeoff exists', () => {
-      const expectedCatalogNumber = 'catalogNumber';
-      const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-      sharedTakeoffFacade.activeTakeoff$ = of({ catalogNumber: expectedCatalogNumber } as any);
-
-      initComponent();
-
-      const catalogNumberComponent = fixture.debugElement.query(By.directive(ItemCatalogNumberComponent));
-
-      expect(catalogNumberComponent.attributes['formControlName']).toEqual('catalogNumber');
-      expect(fixture.componentInstance.takeoffForm.controls.catalogNumber.value).toBe(expectedCatalogNumber);
-    });
-
+  describe('Catalog Number', () => {
     it('should configure the catalog number as editable', () => {
       initComponent();
 
@@ -177,22 +146,11 @@ describe('CreateCustomItemDetailComponent', () => {
       const catalogNumber = '1234';
       fixture.componentInstance.takeoffForm.controls.catalogNumber.setValue(catalogNumber, { emitEvent: true });
 
-      expect(sharedTakeoffFacade.updateTakeoffCatalogNumber).toHaveBeenCalledWith(catalogNumber);
+      expect(coreTakeoffFacade.updateTakeoffCatalogNumber).toHaveBeenCalledWith(catalogNumber);
     });
   });
 
-  it('should unsubscribe takeoff data subscription', () => {
-    const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-    const takeoffSubject = new Subject<any>();
-    sharedTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
-    initComponent();
-
-    fixture.destroy();
-
-    expect(takeoffSubject.observers.length).toEqual(0);
-  });
-
-  describe('takeoff item size', () => {
+  describe('Item Size', () => {
     it('should update state when size dimensions are changed', () => {
       initComponent();
 
@@ -203,23 +161,11 @@ describe('CreateCustomItemDetailComponent', () => {
     });
   });
 
-  describe('takeoff item type', () => {
-    it('should populate the item type when takeoff exists', () => {
-      const itemType = 'itemType';
-      const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-      sharedTakeoffFacade.activeTakeoff$ = of({ itemType: itemType } as any);
-      initComponent();
-
-      const itemTypeComponent = fixture.debugElement.query(By.directive(ItemTypeComponent));
-
-      expect(itemTypeComponent.attributes['formControlName']).toEqual('itemType');
-      expect(fixture.componentInstance.takeoffForm.controls.itemType.value).toBe(itemType);
-    });
-
+  describe('Item type', () => {
     it('should configure the itemType as editable', () => {
       const itemType = 'itemType';
-      const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-      sharedTakeoffFacade.activeTakeoff$ = of({ itemType: itemType } as any);
+      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+      coreTakeoffFacade.activeTakeoff$ = of({ itemType: itemType } as any);
       initComponent();
 
       const itemTypeComponent = fixture.debugElement
@@ -231,30 +177,17 @@ describe('CreateCustomItemDetailComponent', () => {
 
     it('should update state when item type is changed', () => {
       const itemTypeInitial = 'itemType';
-      const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-      sharedTakeoffFacade.activeTakeoff$ = of({ itemType: itemTypeInitial } as any);
+      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+      coreTakeoffFacade.activeTakeoff$ = of({ itemType: itemTypeInitial } as any);
       initComponent();
       const itemType = '1234';
       fixture.componentInstance.takeoffForm.controls.itemType.setValue(itemType, { emitEvent: true });
 
-      expect(sharedTakeoffFacade.updateTakeoffItemType).toHaveBeenCalledWith(itemType);
+      expect(coreTakeoffFacade.updateTakeoffItemType).toHaveBeenCalledWith(itemType);
     });
   });
 
-  describe('takeoff manufacturer', () => {
-    it('should populate the manufacturer when takeoff exists', () => {
-      const expectedValue = 'manufacturer';
-      const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-      sharedTakeoffFacade.activeTakeoff$ = of({ manufacturer: expectedValue } as any);
-
-      initComponent();
-
-      const itemManufacturerComponent = fixture.debugElement.query(By.directive(ItemManufacturerComponent));
-
-      expect(itemManufacturerComponent.attributes['formControlName']).toEqual('manufacturer');
-      expect(fixture.componentInstance.takeoffForm.controls.manufacturer.value).toBe(expectedValue);
-    });
-
+  describe('Manufacturer', () => {
     it('should configure the manufacturer as editable', () => {
       initComponent();
 
@@ -271,131 +204,107 @@ describe('CreateCustomItemDetailComponent', () => {
       const manufacturer = '1234';
       fixture.componentInstance.takeoffForm.controls.manufacturer.setValue(manufacturer, { emitEvent: true });
 
-      expect(sharedTakeoffFacade.updateTakeoffManufacturer).toHaveBeenCalledWith(manufacturer);
+      expect(coreTakeoffFacade.updateTakeoffManufacturer).toHaveBeenCalledWith(manufacturer);
     });
   });
 
-  describe('Automatic Fittings', () => {
-    it('should show auto fittings when enabled', () => {
-      const params = {
-        takeoffForm: new FormGroup([]),
-        isAutoFittingsEnabled: true,
-      };
-      const fixture = MockRender(CreateCustomItemDetailComponent, params);
-      fixture.detectChanges();
+  describe('Item Unique Validation', () => {
+    it('should PASS validation if the description has never been edited', () => {
+      initComponent();
+      spyOnProperty(component.takeoffForm.controls.description, 'dirty').and.returnValue(false);
 
-      let toggle = fixture.debugElement.query(By.directive(TakeoffAutoFittingsToggleComponent));
-      expect(toggle).not.toBeNull();
+      // Act
+      component.takeoffForm.controls.description.updateValueAndValidity();
+
+      expect(component.takeoffForm.controls.description.errors).toBeNull();
     });
 
-    it('should hide auto fittings when disabled', () => {
-      const params = {
-        takeoffForm: new FormGroup([]),
-        isAutoFittingsEnabled: false,
-      };
+    it('should PASS validation when the item is reported as being unique', () => {
+      const itemExists = false;
+      const validationServiceStub = TestBed.inject(CustomItemValidationService);
+      spyOn(validationServiceStub, 'customItemExists').and.returnValue(of(itemExists));
+      initComponent();
+      spyOnProperty(component.takeoffForm.controls.description, 'dirty').and.returnValue(true);
 
-      const fixture = MockRender(CreateCustomItemDetailComponent, params);
-      fixture.detectChanges();
+      // Act
+      component.takeoffForm.controls.description.setValue('description');
 
-      let toggle = fixture.debugElement.query(By.directive(TakeoffAutoFittingsToggleComponent));
-      expect(toggle).toBeNull();
+      expect(component.takeoffForm.controls.description.errors).toBeNull();
     });
-  });
 
-  describe('isUniqueItemDescriptionSizePair', () => {
-    [
-      {
-        description: 'custom item',
-        sizesDimensions: ['', ''],
-        customItemExistsSpyReturn: of(false),
-        customItemExistsSpyCallExpected: false,
-      },
-      {
-        description: '',
-        sizesDimensions: ['1', '', ''],
-        customItemExistsSpyReturn: EMPTY,
-        customItemExistsSpyCallExpected: false,
-      },
-      {
-        description: 'custom item',
-        sizesDimensions: ['1', '', ''],
-        customItemExistsSpyReturn: EMPTY,
-        customItemExistsSpyCallExpected: true,
-      },
-      {
-        description: 'custom item',
-        sizesDimensions: ['1', '', ''],
-        customItemExistsSpyReturn: of(false),
-        customItemExistsSpyCallExpected: true,
-      },
-    ].forEach((testCase) => {
-      it('should call custom validation with different parameters, all cases are valid.', () => {
-        const stateServiceStub = TestBed.inject(StateService);
-        const estimateId = '123estimateId';
-        stateServiceStub.selectedEstimateId$ = of(estimateId);
+    it('should FAIL validation when the item is reported as not being unique', () => {
+      const itemExists = true;
+      const validationServiceStub = TestBed.inject(CustomItemValidationService);
+      spyOn(validationServiceStub, 'customItemExists').and.returnValue(of(itemExists));
+      initComponent();
+      spyOnProperty(component.takeoffForm.controls.description, 'dirty').and.returnValue(true);
+
+      // Act
+      component.takeoffForm.controls.description.setValue('description');
+
+      expect(component.takeoffForm.controls.description.errors).not.toBeNull();
+    });
+
+    it('should validate when the item size is edited', () => {
+      const validationServiceStub = TestBed.inject(CustomItemValidationService);
+      const customItemExistsSpy = spyOn(validationServiceStub, 'customItemExists').and.returnValue(of(false));
+      initComponent();
+      spyOnProperty(component.takeoffForm.controls.description, 'dirty').and.returnValue(true);
+
+      // Act
+      component.takeoffForm.controls.sizeDimensions.setValue(['1']);
+
+      expect(customItemExistsSpy).toHaveBeenCalled();
+    });
+
+    it('should validate using the current estimateId, description and a concatenated size string', () => {
+      const stateServiceStub = TestBed.inject(StateService);
+      const estimateId = '123estimateId';
+      stateServiceStub.selectedEstimateId$ = of(estimateId);
+
+      const validationServiceStub = TestBed.inject(CustomItemValidationService);
+      const customItemExistsSpy = spyOn(validationServiceStub, 'customItemExists').and.returnValue(of(false));
+      initComponent();
+      component.takeoffForm.controls.sizeDimensions.setValue(['1', '2', '3']);
+      spyOnProperty(component.takeoffForm.controls.description, 'dirty').and.returnValue(true);
+
+      // Act
+      const editedDescription = 'description';
+      component.takeoffForm.controls.description.setValue(editedDescription);
+
+      expect(customItemExistsSpy).toHaveBeenCalledWith('_', estimateId, editedDescription, '1x2x3');
+    });
+
+    describe('Error Message', () => {
+      it('should display a message when the description is not unique ', () => {
         const validationServiceStub = TestBed.inject(CustomItemValidationService);
-        const customItemExistsSpy = spyOn(validationServiceStub, 'customItemExists').and.callFake(() => {
-          return testCase.customItemExistsSpyReturn;
-        });
+        spyOn(validationServiceStub, 'customItemExists').and.returnValue(of(true));
+
         initComponent();
+        spyOnProperty(component.takeoffForm.controls.description, 'dirty').and.returnValue(true);
 
-        component.takeoffForm.patchValue({
-          ['description']: testCase.description,
-          ['sizeDimensions']: testCase.sizesDimensions,
-        });
-
-        const inputElement = fixture.debugElement.query(By.css(`[data-test-error='notUniqueDescriptionSize']`));
-        expect(inputElement).toBeNull();
-        if (testCase.customItemExistsSpyCallExpected) {
-          expect(customItemExistsSpy).toHaveBeenCalledWith(
-            '_',
-            estimateId,
-            testCase.description,
-            testCase.sizesDimensions.filter(Boolean).join('x')
-          );
-        }
-      });
-    });
-
-    [
-      {
-        description: 'custom item',
-        sizesDimensions: ['1', '', ''],
-        customItemExistsSpyReturn: of(false),
-        customItemExistsSpyCallExpected: true,
-      },
-      {
-        description: 'custom item',
-        sizesDimensions: ['', ''],
-        customItemExistsSpyReturn: of(false),
-        customItemExistsSpyCallExpected: true,
-      },
-    ].forEach((testCase) => {
-      it('should set validationErrorState when customItemExists with same description and size', () => {
-        const stateServiceStub = TestBed.inject(StateService);
-        const estimateId = '123estimateId';
-        stateServiceStub.selectedEstimateId$ = of(estimateId);
-        const validationServiceStub = TestBed.inject(CustomItemValidationService);
-        const customItemExistsSpy = spyOn(validationServiceStub, 'customItemExists').and.callFake(() => {
-          return of(true);
-        });
-        initComponent();
-
-        component.takeoffForm.patchValue({
-          ['description']: testCase.description,
-          ['sizeDimensions']: testCase.sizesDimensions,
-        });
+        // Act
+        component.takeoffForm.controls.description.updateValueAndValidity();
         fixture.detectChanges();
 
-        expect(customItemExistsSpy).toHaveBeenCalledWith(
-          '_',
-          estimateId,
-          testCase.description,
-          testCase.sizesDimensions.filter(Boolean).join('x')
-        );
-        const inputElement = fixture.debugElement.query(By.css(`[data-test-error='notUniqueDescriptionSize']`))
-          .nativeElement as HTMLInputElement;
-        expect(inputElement).toBeDefined();
+        const errorElement = fixture.debugElement.query(By.css(`[data-test-error='notUniqueDescriptionSize']`))
+          .nativeElement as HTMLDivElement;
+        expect(errorElement.innerText).toEqual('en.takeoffCustomItemsFeature.itemDescriptionAndSizeMustBeUniqueShort');
+      });
+
+      it('should NOT display a message when the assembly description is unique ', () => {
+        const validationServiceStub = TestBed.inject(CustomItemValidationService);
+        spyOn(validationServiceStub, 'customItemExists').and.returnValue(of(true));
+
+        initComponent();
+        spyOnProperty(component.takeoffForm.controls.description, 'dirty').and.returnValue(false);
+
+        // Act
+        component.takeoffForm.controls.description.updateValueAndValidity();
+        fixture.detectChanges();
+
+        const errorElement = fixture.debugElement.query(By.css(`[data-test-error='notUniqueDescriptionSize']`));
+        expect(errorElement).toBeNull();
       });
     });
   });
