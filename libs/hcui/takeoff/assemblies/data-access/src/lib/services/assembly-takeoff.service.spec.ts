@@ -2,8 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { AssemblyTakeoffService } from './assembly-takeoff.service';
 import { AssemblyTakeoffConfig } from '../config/assembly-takeoff.config';
-import { TakeoffMeasureFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { AssemblyPriceLabor } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { AssemblyPriceLabor } from '@hcworkspace/hcui/takeoff/assemblies/model'
 
 describe('AssemblyTakeoffService', () => {
   beforeEach(() => {
@@ -18,7 +17,6 @@ describe('AssemblyTakeoffService', () => {
       providers: [
         AssemblyTakeoffService,
         { provide: AssemblyTakeoffConfig, useFactory: () => configStub },
-        { provide: TakeoffMeasureFacade, useFactory: () => takeoffMeasureFacadeStub },
       ],
     });
   });
