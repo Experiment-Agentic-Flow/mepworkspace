@@ -23,6 +23,9 @@ export const takeoffAssemblyTakeoffFeatureRoutes: Route[] = [
   {
     path: 'assemblytakeoff',
     component: AssemblyTakeoffSearchComponent,
+    data: {
+      breadcrumb: { skip: true },
+    },
   },
 ];
 

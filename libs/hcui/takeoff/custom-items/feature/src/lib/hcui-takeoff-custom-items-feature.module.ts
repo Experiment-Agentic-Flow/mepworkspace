@@ -23,6 +23,9 @@ export const takeoffCustomItemsFeatureRoutes: Route[] = [
   {
     path: 'customtakeoff',
     component: CustomItemsTakeoffSearchComponent,
+    data: {
+      breadcrumb: { skip: true },
+    },
   },
 ];
 
