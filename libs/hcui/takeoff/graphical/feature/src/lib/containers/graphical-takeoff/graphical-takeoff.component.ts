@@ -107,6 +107,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   selectedAnnotationGroup: AnnotationGroup = null;
   unsubscribeAutomaticFittings$ = new Subject();
   automaticFittingsEnabled = false;
+  //measure type used for AF code
+  measureTypeChanged$ = new BehaviorSubject<{ measureType: ItemMeasureType }>(undefined);
 
   constructor(
     private stateService: StateService,
@@ -318,38 +320,45 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.setupAutoRenamePanel(isAutoRenameSnapshotPanelOpen);
       });
 
+    this.coreTakeoffFacade.measureTypeChanged$.pipe(takeUntil(this.unsubscribe$)).subscribe(this.measureTypeChanged$);
+
     combineLatest([
       this.stateService.featureAutomaticFittings$,
       this.stateService.featureDevAutomaticFittingsPreview$,
       this.automaticFittingsToggleFacade.isFittingGenerationEnabled$,
-      this.coreTakeoffFacade.activeTakeoff$,
+      this.measureTypeChanged$,
     ])
       .pipe(
         filter(
-          ([featureAutomaticFittings, featureDevAutomaticFittingsPreview, isFittingGenerationEnabled, activeTakeoff]) =>
-            featureAutomaticFittings && featureDevAutomaticFittingsPreview && isFittingGenerationEnabled != null
+          ([
+            featureAutomaticFittings,
+            featureDevAutomaticFittingsPreview,
+            isFittingGenerationEnabled,
+            measureTypeChanged,
+          ]) => featureAutomaticFittings && featureDevAutomaticFittingsPreview && isFittingGenerationEnabled != null
         ),
         map(
           ([
             featureAutomaticFittings,
             featureDevAutomaticFittingsPreview,
             isFittingGenerationEnabled,
-            activeTakeoff,
+            measureTypeChanged,
           ]) => {
-            return isFittingGenerationEnabled && activeTakeoff.measureType === ItemMeasureType.Length;
+            //enable/disable AF process when toggle or measure type changes
+            return isFittingGenerationEnabled && measureTypeChanged?.measureType === ItemMeasureType.Length;
           }
         ),
         takeUntil(this.unsubscribe$)
       )
       .subscribe((enableAutomaticFittings) => {
         if (enableAutomaticFittings) {
+          this.automaticFittingsFacade.clearSolutionsFromState();
           this.updateConnectorsOnAnnotationDrawn();
           this.updateConnectorsOnAnnotationUndo();
           this.automaticFittingsEnabled = true;
         } else {
           this.automaticFittingsEnabled = false;
           this.unsubscribeAutomaticFittings$.next();
-          this.automaticFittingsFacade.clearSolutionsFromState();
         }
       });
   }
@@ -385,6 +394,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.stateService.resetCurrentTakeoff();
       this.estimateLineItemId = takeoff.id;
       this.createAnnotationGroup(takeoff.id, takeoff.measureType, takeoff.description);
+
+      //set the measureType on measureTypeChanged$ subject used for AF code
+      this.measureTypeChanged$.next({ measureType: takeoff.measureType });
     });
   }
 
@@ -396,7 +408,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
       if (this.automaticFittingsEnabled) {
         this.unsubscribeAutomaticFittings$.next();
-        this.automaticFittingsFacade.clearSolutionsFromState();
       }
     });
   }
