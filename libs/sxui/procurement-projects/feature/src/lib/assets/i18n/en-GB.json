@@ -45,7 +45,8 @@
       "outstandingQuantity": "Outstanding Quantity",
       "Order#": "Order #",
       "orderButton": {
-        "tooltip": "To create an order, supplier pricing must be applied",
+        "tooltipForNoItemSelected": "To create an order, select an item(s) first",
+        "tooltipForNoSupplier": "To create an order, supplier pricing must be applied",
         "text": "Order"
       },
       "pricing": {
