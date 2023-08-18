@@ -38,11 +38,14 @@ describe('Orchestration effects', () => {
   beforeEach(() => {
     estimatesFacade = MockService(EstimatesFacade);
 
-    const licenseFacadeStub: LicenseFacade = <any>{
+    const licenseFacadeStub = {
       get featureFlagData$() {
-        return EMPTY;
+        return EMPTY as Observable<any>;
       },
-    };
+      get license$() {
+        return of(undefined);
+      }
+    } as LicenseFacade;
 
     const orchestrationFacadeStub: OrchestrationFacade = <any>{
       get actionsWithFeatureFlag$() {
@@ -95,7 +98,7 @@ describe('Orchestration effects', () => {
       expect(subject.companySettingsLoadedOrSaved$).toBeObservable(
         hot('(abc)', {
           a: LoginOrchestrationActions.sendGainsightInfo(),
-          b: LicenseActions.loadFeatureFlagsByGroup({ region }),
+          b: LicenseActions.loadFeatureFlagsByGroups({ groups: [ region, undefined ] }),
           c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
         })
       );
@@ -112,7 +115,7 @@ describe('Orchestration effects', () => {
       expect(subject.companySettingsLoadedOrSaved$).toBeObservable(
         hot('(abc)', {
           a: LoginOrchestrationActions.sendGainsightInfo(),
-          b: LicenseActions.loadFeatureFlagsByGroup({ region }),
+          b: LicenseActions.loadFeatureFlagsByGroups({ groups: [ region, undefined ] }),
           c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
         })
       );
