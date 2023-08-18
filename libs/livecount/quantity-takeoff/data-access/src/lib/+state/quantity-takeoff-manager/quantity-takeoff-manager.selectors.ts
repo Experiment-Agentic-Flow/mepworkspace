@@ -1,15 +1,22 @@
 import { createSelector } from '@ngrx/store';
 import { QuantityTakeoffManagerState } from './quantity-takeoff-manager.reducer';
 import { QuantityTakeoffState, getQuantityTakeoffState } from '../quantity-takeoff.reducer';
+import { View } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 export const getQuantityTakeoffManagerState = createSelector(
   getQuantityTakeoffState,
   (state: QuantityTakeoffState) => state.quantityTakeoffManager
 );
 
-export const getSelectedRowItem = createSelector(getQuantityTakeoffManagerState, (state: QuantityTakeoffManagerState) => state.selectedRowTakeoffItem);
+export const getSelectedRowItem = createSelector(
+  getQuantityTakeoffManagerState,
+  (state: QuantityTakeoffManagerState) => state.selectedRowTakeoffItem
+);
 
-export const getUpdatedItemType = createSelector(getQuantityTakeoffManagerState, (state: QuantityTakeoffManagerState) => state.updatedItemType);
+export const getUpdatedItemType = createSelector(
+  getQuantityTakeoffManagerState,
+  (state: QuantityTakeoffManagerState) => state.updatedItemType
+);
 
 export const getTakeoffManagerLoaded = createSelector(
   getQuantityTakeoffManagerState,
@@ -18,4 +25,24 @@ export const getTakeoffManagerLoaded = createSelector(
 export const getIsTakeoffItemDeleted = createSelector(
   getQuantityTakeoffManagerState,
   (state: QuantityTakeoffManagerState) => state.isTakeoffItemDeleted
+);
+
+export const getGridViews = createSelector(
+  getQuantityTakeoffManagerState,
+  (state: QuantityTakeoffManagerState) => state.gridViews
+);
+
+export const getSelectedView = createSelector(
+  getQuantityTakeoffManagerState,
+  (state: QuantityTakeoffManagerState) => state.selectedView
+)
+
+export const getGridState = createSelector(getQuantityTakeoffManagerState, (state: QuantityTakeoffManagerState) =>
+  state.gridViews.find((view) => view.id === state.selectedView.id)
+);
+
+export const getGridViewsHasDefaultView = createSelector(
+  getQuantityTakeoffManagerState,
+  (state: QuantityTakeoffManagerState) =>
+    !!state.gridViews.find((view) => view.id === 'default' && view?.gridConfig?.filterPanel)
 );
