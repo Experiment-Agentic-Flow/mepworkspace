@@ -13,7 +13,6 @@ import {
 import { By } from '@angular/platform-browser';
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
-import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
@@ -48,7 +47,6 @@ describe('TakeoffPanelComponent', () => {
         MockComponent(TakeoffMeasureComponent),
         MockDirective(CdkTrapFocus),
         MockDirective(SpinnerDirective),
-        MockComponent(WbsExtendedSelectionComponent),
         FormGroupDirective,
       ],
       providers: [
@@ -124,21 +122,18 @@ describe('TakeoffPanelComponent', () => {
     });
   });
 
-  describe('WBS', () => {
-    let fixture;
-    const setupFixture = () => {
-      fixture = TestBed.createComponent(TakeoffPanelComponent);
-      fixture.detectChanges();
-    };
+  describe('wbsDetailsTemplate', () => {
+    it('should return the wbs details template', () => {
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      component.mepTemplateDirectives = <any>[<any>{ templateName: 'wbsDetails' }];
 
-    it('should show WBS extended selection dropdown', () => {
-      setupFixture();
+      const template = component.wbsDetailsTemplate;
 
-      const wbsExtendedSelection = fixture.debugElement.query(By.directive(WbsExtendedSelectionComponent));
-
-      expect(wbsExtendedSelection).not.toBeNull();
+      expect(template).toEqual(<any>{ templateName: 'wbsDetails' });
     });
   });
+
 
   describe('ngOnDestroy', () => {
     it('should publish an action that the panel has been destroyed', () => {
