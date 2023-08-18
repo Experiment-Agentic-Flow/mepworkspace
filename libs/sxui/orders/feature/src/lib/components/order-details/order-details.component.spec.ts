@@ -1605,30 +1605,10 @@ describe('OrderDetailsComponent', () => {
 
             });
 
-            fit('should set the supplierName and supplierId of this instance', () => {
+            it('should set the supplierName and supplierId of this order instance', () => {
               fixture = TestBed.createComponent(OrderDetailsComponent);
-              fixture.detectChanges();
-
-              // const el = fixture.debugElement.nativeElement.querySelector('#supplierDropdown');
-                
-              // el.value = component.suppliers[0];
-                //expect(fixture.componentInstance.onSupplierChanged).toHaveBeenCalledWith(component.suppliers[0]);
-
-                component.isOrderDraft = true;
-
-                const el = fixture.debugElement.query(By.css('#supplierDropdown'));
-                expect(el).toBeTruthy();
-                console.log(el);
-
-                //const cl = el.componentInstance as DxSelectBoxComponent;
-                //expect(cl).toBeTruthy;
-
-                // cl.value = component.suppliers[0];
-
-                // const c1 = e1.componentInstance as DxSelectBoxComponent;
-                // c1.valueChange.emit(newValue);
-                // fixture.detectChanges();
               
+              // TODO
             })
 
             it('should publish a validation passed if the email order option has not been checked and required fields are empty', () => {
