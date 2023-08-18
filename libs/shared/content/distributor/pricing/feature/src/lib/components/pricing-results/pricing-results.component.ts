@@ -108,13 +108,10 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
         this.dataSource = this.gridOptions.dataSource as DataSource<any, any>;
 
         this.gridOptions.dataSource.on('changed', (_) => {
-          this.dataSource.items().forEach((item) => {
-           item.distributors.forEach((distributor) => {
-             if (distributor.distributorTotalPrice != 0) {
-                this.noDistributorPricingFound = false;
-             }
-          });
-        });
+          
+        this.noDistributorPricingFound = !this.dataSource.items().some(item =>
+          item.distributors.some(distributor => distributor.distributorTotalPrice !== 0)
+        );
 
         this.dataSourceChangedCount++;
 
