@@ -2,7 +2,7 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TakeoffLaborFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
@@ -28,7 +28,6 @@ describe('TakeoffLaborComponent', () => {
     const takeoffLaborFacade = MockService(TakeoffLaborFacade, {
       takeoffLabor$: takeoffLaborSubject.asObservable(),
     });
-    const translocoService = MockService(TranslocoService);
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), FormsModule, ReactiveFormsModule],
@@ -36,9 +35,20 @@ describe('TakeoffLaborComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TakeoffLaborFacade, useFactory: () => takeoffLaborFacade },
-        { provide: TakeoffLaborGridColumnDefinition, useFactory: () => columnDefinitionsStub },
+        TakeoffLaborGridColumnDefinition,
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(TakeoffLaborComponent, {
+        set: {
+          providers: [
+            {
+              provide: TakeoffLaborFacade,
+              useFactory: () => takeoffLaborFacade,
+            },
+          ],
+        },
+      })
+      .compileComponents();
   }));
 
   beforeEach(() => {});
