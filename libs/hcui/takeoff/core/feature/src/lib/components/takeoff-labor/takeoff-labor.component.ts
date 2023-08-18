@@ -16,6 +16,7 @@ import { TakeoffLaborGridColumnDefinition } from './configuration/takeoff-labor-
   templateUrl: './takeoff-labor.component.html',
   styleUrls: ['./takeoff-labor.component.scss'],
   providers: [
+    TakeoffLaborFacade,
     TakeoffLaborGridColumnDefinition,
     {
       provide: NG_VALIDATORS,
@@ -110,16 +111,16 @@ export class TakeoffLaborComponent implements OnInit, OnDestroy, Validator {
     switch (this.cellEditDataField) {
       case this.columnDefinitions.labor.dataField:
         if (newData.labor === null) {
-          this.takeoffLaborFacade.laborCleared();
+          this.takeoffLaborFacade.laborHoursCleared();
         } else {
-          this.takeoffLaborFacade.updateLabor(newData.labor);
+          this.takeoffLaborFacade.laborHoursUpdated(newData.labor);
         }
         break;
       case this.columnDefinitions.laborQuantity.dataField:
         if (newData.laborQuantity === null) {
-          this.takeoffLaborFacade.laborUnitCleared();
+          this.takeoffLaborFacade.laborQuantityCleared();
         } else {
-          this.takeoffLaborFacade.updateLaborUnit(newData.laborQuantity);
+          this.takeoffLaborFacade.laborQuantityUpdated(newData.laborQuantity);
         }
         break;
     }
