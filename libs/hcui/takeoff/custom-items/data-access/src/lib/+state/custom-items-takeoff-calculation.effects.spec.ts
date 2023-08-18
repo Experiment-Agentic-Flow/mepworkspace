@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import {
   broadcastEvents,
-  SharedTakeoffFacade,
+  CoreTakeoffFacade,
   takeoffLaborCalculated,
   takeoffPriceCalculated,
-} from '@hcworkspace/hcui/takeoff/shared/data-access';
+} from '@hcworkspace/hcui/takeoff/core/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { of, ReplaySubject } from 'rxjs';
@@ -12,7 +12,7 @@ import { CustomItemsTakeoffCalculationEffects } from './custom-items-takeoff-cal
 import { MockService } from 'ng-mocks';
 import { CustomItemsTakeoffFacade } from './custom-items-takeoff.facade';
 
-import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
+import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 
 describe('CustomItemsTakeoffCalculationEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -20,13 +20,13 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
 
-    const sharedTakeoffFacade = MockService(SharedTakeoffFacade);
+    const coreTakeoffFacade = MockService(CoreTakeoffFacade);
     const customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade, { contentCatalog$: of('') });
 
     TestBed.configureTestingModule({
       providers: [
         CustomItemsTakeoffCalculationEffects,
-        { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
+        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
         { provide: CustomItemsTakeoffFacade, useFactory: () => customItemsTakeoffFacade },
         provideMockActions(() => actions$),
       ],
@@ -41,8 +41,8 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
   describe('recalculatePricing$', () => {
     describe('On takeoffCountChanged action', () => {
       it('should take the updated quantity, calculate the total price and dispatch a takeoffPriceCalculated action containing the calculated price', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.activeTakeoff$ = of(<any>{
           catalog: '',
           pricing: {
             price: 10.32,
@@ -59,8 +59,8 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
       });
 
       it('should ignore count changes made for non customItems takeoff content', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.activeTakeoff$ = of(<any>{
           catalog: 'other-content-catalog',
           pricing: {
             price: 10.32,
@@ -79,8 +79,8 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
 
     describe('On takeoffLengthChanged action', () => {
       it('should take the updated quantity, calculate the total price and dispatch a takeoffPriceCalculated action containing the calculated price', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.activeTakeoff$ = of(<any>{
           catalog: '',
           pricing: {
             price: 10.32,
@@ -97,8 +97,8 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
       });
 
       it('should ignore length changes made for non customItems takeoff content', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.activeTakeoff$ = of(<any>{
           catalog: 'other-content-catalog',
           pricing: {
             price: 10.32,
@@ -119,8 +119,8 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
       [broadcastEvents.takeoffPriceChanged({ updatedValue: 35 }), broadcastEvents.takeoffPriceCleared].forEach(
         (action) => {
           it('should calculate the total price and dispatch a takeoffPriceCalculated action containing the calculated price', () => {
-            const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-            sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+            const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+            coreTakeoffFacade.activeTakeoff$ = of(<any>{
               catalog: '',
               pricing: {
                 price: 10,
@@ -146,8 +146,8 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
         broadcastEvents.takeoffPriceQuantityCleared,
       ].forEach((action) => {
         it('should calculate the total price and dispatch a takeoffPriceCalculated action containing the calculated price', () => {
-          const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-          sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+          const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+          coreTakeoffFacade.activeTakeoff$ = of(<any>{
             catalog: '',
             pricing: {
               price: 10,
@@ -168,8 +168,8 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
 
     describe('calculateTotalPrice', () => {
       it('should return the calculated price to two decimal places if price, quantity AND priceQuantity are greater than 0', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.activeTakeoff$ = of(<any>{
           catalog: '',
           pricing: {
             price: 10.325786,
@@ -186,8 +186,8 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
       });
 
       it('should return 0 if price is 0', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.activeTakeoff$ = of(<any>{
           catalog: '',
           pricing: {
             price: 0,
@@ -204,8 +204,8 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
       });
 
       it('should return 0 if priceQuantity is 0', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.activeTakeoff$ = of(<any>{
           catalog: '',
           pricing: {
             price: 10.325786,
@@ -222,8 +222,8 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
       });
 
       it('should return 0 if quantity is 0', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.activeTakeoff$ = of(<any>{
           catalog: '',
           pricing: {
             price: 10.325786,
@@ -250,8 +250,8 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
       broadcastEvents.takeoffLaborUnitCleared,
     ].forEach((testCase) => {
       it('should recalculate the total labor for count based items and dispatch a takeoffLaborCalculated action containing the calculated labor', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of({
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.activeTakeoff$ = of({
           catalog: '',
           labor: {
             labor: 10.32,
@@ -278,8 +278,8 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
       broadcastEvents.takeoffLaborUnitCleared,
     ].forEach((testCase) => {
       it('should recalculate the total labor for length based items and dispatch a takeoffLaborCalculated action containing the calculated labor', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of({
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.activeTakeoff$ = of({
           catalog: '',
           labor: {
             labor: 10.32,
@@ -299,8 +299,8 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
     });
 
     it('should ignore count changes made for non customItems takeoff content', () => {
-      const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-      sharedTakeoffFacade.activeTakeoff$ = of({
+      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+      coreTakeoffFacade.activeTakeoff$ = of({
         catalog: 'other-content-catalog',
         labor: {
           labor: 10.32,
@@ -318,8 +318,8 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
 
     describe('takeoffLaborCalculated', () => {
       it('should return the calculated labor to three decimal places if labor, quantity and laborQuantity are greater than 0', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of({
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.activeTakeoff$ = of({
           catalog: '',
           labor: {
             labor: 10.325786,
@@ -337,8 +337,8 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
       });
 
       it('should return 0 if labor is 0', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of({
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.activeTakeoff$ = of({
           catalog: '',
           labor: {
             labor: 0,
@@ -356,8 +356,8 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
       });
 
       it('should return 0 if laborQuantity is 0', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of({
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.activeTakeoff$ = of({
           catalog: '',
           labor: {
             labor: 10.325786,
@@ -375,8 +375,8 @@ describe('CustomItemsTakeoffCalculationEffects', () => {
       });
 
       it('should return 0 if quantity is 0', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        sharedTakeoffFacade.activeTakeoff$ = of({
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.activeTakeoff$ = of({
           catalog: '',
           labor: {
             labor: 10.325786,

@@ -2,17 +2,17 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { TakeoffAutoFittingsToggleComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
-import { TakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
+import { TakeoffPanelComponent, MEPFormTemplateDirective } from '@hcworkspace/hcui/takeoff/core/feature';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
-
-import { MEPFormTemplateDirective } from 'libs/hcui/takeoff/shared/feature/src/lib/directives/mep-form-template.directive';
 import { MockComponent, MockDirective, MockRender, MockService, ngMocks } from 'ng-mocks';
-import { of } from 'rxjs';
 import { HvacTakeoffDetailComponent } from '../hvac-takeoff-detail/hvac-takeoff-detail.component';
 import { HvacTakeoffPanelComponent } from './hvac-takeoff-panel.component';
+import { HvacTakeoffFacade } from '@hcworkspace/hcui/takeoff/hvac/data-access';
 
 describe('HvacTakeoffPanelComponent', () => {
+  const hvacTakeoffFacade = MockService(HvacTakeoffFacade);
+
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, StoreModule.forRoot({})],
@@ -25,6 +25,7 @@ describe('HvacTakeoffPanelComponent', () => {
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: HvacTakeoffFacade, useFactory: () => hvacTakeoffFacade },
       ],
     }).compileComponents();
   }));
@@ -35,13 +36,23 @@ describe('HvacTakeoffPanelComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  
   it('should set a translated panel title', () => {
     const fixture = TestBed.createComponent(HvacTakeoffPanelComponent);
     fixture.detectChanges();
 
     let panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
-    expect(panel.title).toEqual('en.sharedTakeoffFeature.takeoffPanel.takeoffItem');
+    expect(panel.title).toEqual('en.coreTakeoffFeature.takeoffPanel.takeoffItem');
+  });
+
+  it('should onTakeoffItemCommitted', () => {
+    const fixture = TestBed.createComponent(HvacTakeoffPanelComponent);
+    const component = fixture.componentInstance;
+    spyOn(hvacTakeoffFacade, 'takeoffCommitted');
+
+    fixture.detectChanges();
+    component.onTakeoffItemCommitted();
+
+    expect(hvacTakeoffFacade.takeoffCommitted).toHaveBeenCalled();
   });
 
   describe('Takeoff Details', () => {
@@ -60,6 +71,4 @@ describe('HvacTakeoffPanelComponent', () => {
       expect(detailsComponent.takeoffForm).toBe(expectedForm);
     });
   });
-
-  
 });
