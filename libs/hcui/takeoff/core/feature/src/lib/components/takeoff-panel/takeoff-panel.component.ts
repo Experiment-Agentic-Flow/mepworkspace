@@ -40,7 +40,7 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
     return this.mepTemplateDirectives?.find((x) => x.templateName === 'priceLaborDetails');
   }
 
-  get wbsTemplate() {
+  get wbsDetailsTemplate() {
     return this.mepTemplateDirectives?.find((x) => x.templateName === 'wbsDetails');
   }
   

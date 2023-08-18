@@ -26,9 +26,9 @@
           ></ng-container>
         </div>
 
-        <div id="wbsSection" class="template-container" *ngIf="wbsTemplate">
+        <div id="wbsSection" class="template-container" *ngIf="wbsDetailsTemplate">
           <ng-container
-            *ngTemplateOutlet="wbsTemplate.tRef; context: { $implicit: takeoffPanelForm }"
+            *ngTemplateOutlet="wbsDetailsTemplate.tRef; context: { $implicit: takeoffPanelForm }"
           ></ng-container>
          
         </div>
