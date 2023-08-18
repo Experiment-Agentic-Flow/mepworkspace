@@ -91,4 +91,9 @@ describe('AutomaticFittings Actions', () => {
       }).type
     ).toBe('[Automatic Fittings] Set Next Connector');
   });
+
+  it('should return clearSolutions action', () => {
+    expect(AutomaticFittingsActions.clearSolutions().type).toBe('[Automatic Fittings] Clear Solutions');
+  });
+
 });

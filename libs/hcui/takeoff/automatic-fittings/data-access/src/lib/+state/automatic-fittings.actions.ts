@@ -52,3 +52,5 @@ export const addConnector = createAction('[Automatic Fittings] Add Connector', p
 }>());
 export const removeLastConnector = createAction('[Automatic Fittings] Remove Last Connector');
 export const setNextConnector = createAction('[Automatic Fittings] Set Next Connector', props<{ nextConnector: LengthTakeoffCircleAnnotation }>());
+export const clearSolutions = createAction('[Automatic Fittings] Clear Solutions');
+
