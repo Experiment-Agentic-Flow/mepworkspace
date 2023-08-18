@@ -1,16 +1,7 @@
 import { createReducer, on } from '@ngrx/store';
-import {
-  takeoffContentLoading,
-  takeoffLaborCalculated,
-  takeoffLaborLoaded,
-  takeoffPriceAndLaborCalculated,
-} from '../core-takeoff.actions';
-import {
-  measureTypeSelected,
-  takeoffCountCleared,
-  takeoffLengthCleared,
-} from '../takeoff-measure/takeoff-measure.actions';
-import { updateLabor, updateLaborUnit, laborCleared, laborUnitCleared } from '../takeoff-labor/takeoff-labor.actions';
+import * as CoreTakeoffAction from '../core-takeoff.actions';
+import * as TakeoffMeasureAction from '../takeoff-measure/takeoff-measure.actions';
+import * as TakeoffLaborAction from '../takeoff-labor/takeoff-labor.actions';
 import { TakeoffLabor } from '@hcworkspace/hcui/takeoff/core/model';
 
 export interface TakeoffLaborState extends TakeoffLabor {}
@@ -23,23 +14,23 @@ export const initialLaborState: TakeoffLaborState = {
 
 export const takeoffLaborReducer = createReducer<TakeoffLaborState>(
   initialLaborState,
-  on(measureTypeSelected, (state) => ({
+  on(TakeoffMeasureAction.measureTypeSelected, (state) => ({
     ...state,
     laborTotal: 0,
   })),
-  on(takeoffCountCleared, (state) => ({
+  on(TakeoffMeasureAction.countCleared, (state) => ({
     ...state,
     laborTotal: 0,
   })),
-  on(takeoffLengthCleared, (state) => ({
+  on(TakeoffMeasureAction.lengthCleared, (state) => ({
     ...state,
     laborTotal: 0,
   })),
-  on(takeoffLaborCalculated, (state, action) => ({
+  on(CoreTakeoffAction.laborTotalCalculated, (state, action) => ({
     ...state,
     laborTotal: action.laborTotal,
   })),
-  on(takeoffLaborLoaded, (state, action) => {
+  on(CoreTakeoffAction.laborLoaded, (state, action) => {
     return {
       ...state,
       labor: action.labor || 0,
@@ -47,28 +38,28 @@ export const takeoffLaborReducer = createReducer<TakeoffLaborState>(
       laborTotal: 0,
     };
   }),
-  on(takeoffContentLoading, (state, action) => ({
+  on(CoreTakeoffAction.contentLoading, (state, action) => ({
     ...initialLaborState,
   })),
-  on(takeoffPriceAndLaborCalculated, (state, action) => ({
+  on(CoreTakeoffAction.priceAndLaborCalculated, (state, action) => ({
     ...state,
     labor: action.labor,
     laborQuantity: action.laborQuantity || 1,
     laborTotal: action.laborTotal,
   })),
-  on(updateLabor, (state, action) => ({
+  on(TakeoffLaborAction.laborHoursUpdated, (state, action) => ({
     ...state,
     labor: action.labor,
   })),
-  on(updateLaborUnit, (state, action) => ({
+  on(TakeoffLaborAction.laborQuantityUpdated, (state, action) => ({
     ...state,
     laborQuantity: action.laborUnit,
   })),
-  on(laborCleared, (state, action) => ({
+  on(TakeoffLaborAction.laborHoursCleared, (state, action) => ({
     ...state,
     labor: 0,
   })),
-  on(laborUnitCleared, (state, action) => ({
+  on(TakeoffLaborAction.laborQuantityCleared, (state, action) => ({
     ...state,
     laborQuantity: 1,
   }))

@@ -7,5 +7,11 @@
     "degree": "degree"
   },
   "failedInsert": "Failed to add to Audit Trail",
-  "automaticFittingsHeader": "Automatic Fittings"
+  "automaticFittingsHeader": "Automatic Fittings",
+  "automaticFittingsGrid": {
+    "takeoffDetails": "Takeoff Details",
+    "description": "Description",
+    "size": "Size",
+    "quantity": "Quantity"
+  }
 }

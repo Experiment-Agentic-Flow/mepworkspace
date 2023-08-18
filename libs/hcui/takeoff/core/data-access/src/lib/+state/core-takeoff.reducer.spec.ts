@@ -52,7 +52,7 @@ describe('CoreTakeoffReducer', () => {
 
   describe('Takeoff Id reducer', () => {
     it('should initialize a new id when takeoff content is being loaded', () => {
-      const result = coreTakeoffReducer(state, CoreTakeoffAction.takeoffContentLoading({} as any));
+      const result = coreTakeoffReducer(state, CoreTakeoffAction.contentLoading({} as any));
 
       expect(result.id.value).toBeDefined();
     });
@@ -60,8 +60,8 @@ describe('CoreTakeoffReducer', () => {
 
   describe('Metareducer clearFeatureState', () => {
     [
-      TakeoffPanelAction.takeoffPanelDestroyed,
-      TakeoffPanelAction.takeoffPanelCancelled,
+      TakeoffPanelAction.panelDestroyed,
+      TakeoffPanelAction.panelCancelled,
       CoreTakeoffAction.takeoffCommitSuccess,
     ].forEach((clearAction) => {
       it(`should clear the state when clear state action ${clearAction.type} type is received`, () => {
