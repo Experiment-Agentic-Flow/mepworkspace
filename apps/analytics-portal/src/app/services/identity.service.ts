@@ -232,7 +232,7 @@ export class IdentityService {
         this.stateService.setHasValidToken(true);
         this.stateService.setAccessToken(res.accessToken);
         this.stateService.setTokenTimeout(moment(res.expires));
-
+        this.stateService.setIdToken(res.idToken);
         if (callback) {
           callback();
         };
