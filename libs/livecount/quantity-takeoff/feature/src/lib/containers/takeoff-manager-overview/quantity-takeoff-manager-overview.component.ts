@@ -9,9 +9,9 @@ import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/mod
 import { Subject } from 'rxjs';
 
 @Component({
-  selector: 'mep-takeoff-manager-overview',
-  templateUrl: './takeoff-manager-overview.component.html',
-  styleUrls: ['./takeoff-manager-overview.component.scss'],
+  selector: 'mep-quantity-takeoff-manager-overview',
+  templateUrl: './quantity-takeoff-manager-overview.component.html',
+  styleUrls: ['./quantity-takeoff-manager-overview.component.scss'],
 })
 export class TakeoffManagerOverviewComponent implements OnInit {
   filter: FilterOptions;

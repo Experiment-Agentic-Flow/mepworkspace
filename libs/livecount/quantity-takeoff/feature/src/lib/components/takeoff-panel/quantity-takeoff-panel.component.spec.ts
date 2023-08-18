@@ -7,7 +7,7 @@ import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-sli
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
-import { TakeoffPanelComponent } from './takeoff-panel.component';
+import { TakeoffPanelComponent } from './quantity-takeoff-panel.component';
 import { QuantityTakeoffItemDetailsFacade, QuantityTakeoffPanelFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { provideMockStore } from '@ngrx/store/testing';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';

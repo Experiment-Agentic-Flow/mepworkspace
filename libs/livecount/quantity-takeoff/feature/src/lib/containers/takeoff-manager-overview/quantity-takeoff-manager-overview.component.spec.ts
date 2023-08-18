@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { TakeoffManagerOverviewComponent } from './takeoff-manager-overview.component';
-import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/takeoff-item-grid.component';
+import { TakeoffManagerOverviewComponent } from './quantity-takeoff-manager-overview.component';
+import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/quantity-takeoff-item-grid.component';
 import { MockComponent, MockService } from 'ng-mocks';
 import {
   QuantityTakeoffFacade,
