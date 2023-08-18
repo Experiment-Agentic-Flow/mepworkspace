@@ -57,6 +57,21 @@ describe('AutoFittingsComponent', () => {
     });
   });
 
+  [true, false].forEach((value) => {
+    it('should set isFittingGenerationEnabled$ with the value from autoFittingsToggleFacade', () => {
+      const toggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
+      toggleFacade.isFittingGenerationEnabled$ = of(value);
+
+      fixture = TestBed.createComponent(AutoFittingsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const emits = [];
+      component.isFittingGenerationEnabled$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toEqual(value);
+    });
+  });
+
   it('should contains mep-accordion component', () => {
     let autoFittingsSection = fixture.debugElement.query(By.directive(AccordionComponent));
     expect(autoFittingsSection).not.toBeNull();
