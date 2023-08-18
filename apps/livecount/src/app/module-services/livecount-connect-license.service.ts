@@ -40,6 +40,10 @@ export class LivecountConnectLicenseService {
         return of(false);
       }
 
+      if (data.LC_TrimbleConnectProjects_OptOut) {
+        return of(false);
+      }
+
       return this.hasNamedLicense$.pipe(
         switchMap((hasNamedLicense) => {
           if (hasNamedLicense) {
