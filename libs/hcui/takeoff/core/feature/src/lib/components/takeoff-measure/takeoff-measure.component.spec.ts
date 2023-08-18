@@ -47,7 +47,18 @@ describe('TakeoffMeasureComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TakeoffMeasureFacade, useFactory: () => mockTakeoffMeasureFacade },
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(TakeoffMeasureComponent, {
+        set: {
+          providers: [
+            {
+              provide: TakeoffMeasureFacade,
+              useFactory: () => mockTakeoffMeasureFacade,
+            },
+          ],
+        },
+      })
+      .compileComponents();
   }));
 
   beforeEach(() => {});
