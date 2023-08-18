@@ -45,7 +45,8 @@
       "outstandingQuantity": "Quantité en souffrance",
       "Order#": "N° de bon de commande",
       "orderButton": {
-        "tooltip": "To create an order, supplier pricing must be applied",
+        "tooltipForNoItemSelected": "Pour créer une commande, sélectionnez d'abord un ou plusieurs article(s)",
+        "tooltipForNoSupplier": "To create an order, supplier pricing must be applied",
         "text": "Commande"
       },
       "pricing": {
@@ -82,10 +83,10 @@
   "accountProjectId": "ID de projet de comptabilité",
   "erpJobCode": "ERP Job Code",
   "editProjectTooltip": "Modifier le projet",
-  "orders":"Commandes",
-  "order":"Commande",
-  "quotesAndOrders":"Quotes & Orders",
-  "quoteAndOrder":"Quote / Order",
+  "orders": "Commandes",
+  "order": "Commande",
+  "quotesAndOrders": "Quotes & Orders",
+  "quoteAndOrder": "Quote / Order",
   "createBomDialog": {
     "assignToPoject": "Assign to Project",
     "bomFormat": "BOM Format",
