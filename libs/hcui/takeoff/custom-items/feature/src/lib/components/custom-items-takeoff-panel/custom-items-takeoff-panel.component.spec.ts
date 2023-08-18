@@ -84,14 +84,14 @@ describe('CustomItemsTakeoffPanelComponent', () => {
   });
 
   describe('AutoFittingsComponent', () => {
-    it('should be displayed when isAutoFittingsEnabled is true', () => {
+    it('should be displayed as part of details template when isAutoFittingsEnabled is true', () => {
       initComponent();
 
       component.isAutoFittingsEnabled = true;
 
       const mockDirective = ngMocks
         .findInstances(MEPFormTemplateDirective)
-        .find((x) => x.templateName == 'autoFittings');
+        .find((x) => x.templateName == 'details');
       ngMocks.render(mockDirective, mockDirective, {});
 
       let autoFittingsComponent = fixture.debugElement
@@ -108,7 +108,7 @@ describe('CustomItemsTakeoffPanelComponent', () => {
 
       const mockDirective = ngMocks
         .findInstances(MEPFormTemplateDirective)
-        .find((x) => x.templateName == 'autoFittings');
+        .find((x) => x.templateName == 'details');
       ngMocks.render(mockDirective, mockDirective, {});
 
       let autoFittingsComponent = fixture.debugElement.query(By.directive(AutoFittingsComponent));

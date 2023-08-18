@@ -88,7 +88,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   private updateTakeoffOnFormEdit() {
     this.takeoffForm.controls.description.valueChanges.pipe(takeUntil(this.isDestroyed$)).subscribe((description) => {
       this.takeoffForm.controls.description.asyncValidator;
-      this.coreTakeoffFacade.updateTakeoffDescription(description);
+      this.coreTakeoffFacade.descriptionUpdated(description);
     });
   }
 

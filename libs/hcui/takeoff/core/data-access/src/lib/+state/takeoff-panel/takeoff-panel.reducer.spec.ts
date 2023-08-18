@@ -25,7 +25,7 @@ describe('TakeoffPanelReducer', () => {
       state.isTakeoffPanelBusy = true;
       state.isTakeoffPanelOpen = true;
 
-      const result = takeoffPanelReducer(state, TakeoffPanelAction.takeoffPanelCancelled());
+      const result = takeoffPanelReducer(state, TakeoffPanelAction.panelCancelled());
 
       expect(result.isTakeoffPanelBusy).toBeFalse();
       expect(result.isTakeoffPanelOpen).toBeFalse();
@@ -36,7 +36,7 @@ describe('TakeoffPanelReducer', () => {
     it('should busy the panel', () => {
       state.isTakeoffPanelBusy = false;
 
-      const result = takeoffPanelReducer(state, TakeoffPanelAction.takeoffPanelCommitted());
+      const result = takeoffPanelReducer(state, TakeoffPanelAction.panelCommitted());
 
       expect(result.isTakeoffPanelBusy).toBeTrue();
     });
@@ -44,7 +44,7 @@ describe('TakeoffPanelReducer', () => {
 
   describe('takeoffContentLoading', () => {
     it('should open the panel and show as busy', () => {
-      const result = takeoffPanelReducer(state, CoreTakeoffAction.takeoffContentLoading({} as any));
+      const result = takeoffPanelReducer(state, CoreTakeoffAction.contentLoading({} as any));
 
       expect(result.isTakeoffPanelBusy).toBeTrue();
       expect(result.isTakeoffPanelOpen).toBeTrue();
@@ -70,7 +70,7 @@ describe('TakeoffPanelReducer', () => {
   describe('takeoffDetailsLoaded', () => {
     it('should busy the panel', () => {
       state.isTakeoffPanelBusy = true;
-      const result = takeoffPanelReducer(state, CoreTakeoffAction.takeoffDetailsLoaded({} as any));
+      const result = takeoffPanelReducer(state, CoreTakeoffAction.detailsLoaded({} as any));
 
       expect(result.isTakeoffPanelBusy).toBeFalse();
     });
@@ -81,7 +81,7 @@ describe('TakeoffPanelReducer', () => {
       state.isTakeoffPanelBusy = true;
       const testState = Object.freeze({ ...state });
 
-      const takeoffContentLoadingFailureAction = CoreTakeoffAction.takeoffContentLoadingFailure({ error: 'error' });
+      const takeoffContentLoadingFailureAction = CoreTakeoffAction.contentLoadingFailure({ error: 'error' });
       const newState = takeoffPanelReducer(testState, takeoffContentLoadingFailureAction);
 
       expect(newState).toEqual({ ...testState, isTakeoffPanelBusy: false, isTakeoffPanelOpen: false });
@@ -91,7 +91,7 @@ describe('TakeoffPanelReducer', () => {
       state.isTakeoffPanelOpen = true;
       const testState = Object.freeze({ ...state });
 
-      const takeoffContentLoadingFailureAction = CoreTakeoffAction.takeoffContentLoadingFailure({ error: 'error' });
+      const takeoffContentLoadingFailureAction = CoreTakeoffAction.contentLoadingFailure({ error: 'error' });
       const newState = takeoffPanelReducer(testState, takeoffContentLoadingFailureAction);
 
       expect(newState).toEqual({ ...testState, isTakeoffPanelOpen: false, isTakeoffPanelBusy: false });

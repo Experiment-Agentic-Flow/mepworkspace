@@ -92,7 +92,7 @@ describe('LibraryTakeoffPanelComponent', () => {
 
       const mockDirective = ngMocks
         .findInstances(MEPFormTemplateDirective)
-        .find((x) => x.templateName == 'autoFittings');
+        .find((x) => x.templateName == 'details');
       ngMocks.render(mockDirective, mockDirective, {});
 
       let autoFittingsComponent = fixture.debugElement
@@ -108,7 +108,7 @@ describe('LibraryTakeoffPanelComponent', () => {
 
       const mockDirective = ngMocks
         .findInstances(MEPFormTemplateDirective)
-        .find((x) => x.templateName == 'autoFittings');
+        .find((x) => x.templateName == 'details');
       ngMocks.render(mockDirective, mockDirective);
 
       let autoFittingsComponent = fixture.debugElement.query(By.directive(AutoFittingsComponent));
