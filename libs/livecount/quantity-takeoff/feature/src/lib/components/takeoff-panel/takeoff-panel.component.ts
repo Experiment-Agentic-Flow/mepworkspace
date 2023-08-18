@@ -23,7 +23,7 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   @Input() panelWidth: string = '382';
   @Input() title: string = '';
 
-  @Output() takeoffComitted = new EventEmitter<void>();
+  @Output() takeoffCommitted = new EventEmitter<void>();
   @Output() takeoffPanelClosed = new EventEmitter<void>();
 
   private unsubscribe$ = new Subject();
@@ -92,7 +92,7 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
     this.isFormSubmitted = true;
     if (this.takeoffPanelForm.valid) {
       this.quantityTakeoffPanelFacade.quantityTakeoffPanelCommitted();
-      this.takeoffComitted.emit();
+      this.takeoffCommitted.emit();
       this.isFormSubmitted = false;
     }
   }

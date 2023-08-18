@@ -13,7 +13,7 @@ import { ColumnNames } from '../../components/takeoff-item-grid/configuration/ta
 import { CrudOperation, LegacyAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Component({
-  selector: 'mep-takeoff-container',
+  selector: 'mep-quantity-takeoff-container',
   templateUrl: './takeoff-container.component.html',
   styleUrls: ['./takeoff-container.component.scss'],
 })
