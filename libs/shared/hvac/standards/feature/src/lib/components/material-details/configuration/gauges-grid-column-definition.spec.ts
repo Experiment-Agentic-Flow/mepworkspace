@@ -1,12 +1,22 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { GaugesGridColumnDefinition } from './gauges-grid-column-definition';
+import { StateService } from 'libs/shared/hvac/hvac-settings/feature/src/lib/application-services/state.service';
+import { of } from 'rxjs';
+
 
 describe('GaugesGridColumnDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      providers: [GaugesGridColumnDefinition],
+      providers: [GaugesGridColumnDefinition,
+        
+        {provide:StateService, useValue:{
+          userSettings$: of({
+            measurementUnit: "MetricScale"
+          }),
+          region$: of('US')
+        }}],
     });
   });
 
@@ -24,13 +34,19 @@ describe('GaugesGridColumnDefinition', () => {
       ];
       cases.forEach((testData) => {
         it(`should configure the weight caption according to the isMetric value`, () => {
+          TestBed.overrideProvider(StateService, {
+            useValue: {
+              userSettings$: of({
+                measurementUnit: testData.isMetric ? 'MetricScale' : "USScale"
+              }),
+              region$: of('US')
+            }
+          });
           const transloco = TestBed.inject(TranslocoService);
           transloco.translate = () => {
             return testData.isMetric ? <any>'metric' : 'imperial';
           };
-
           const definitions = TestBed.inject(GaugesGridColumnDefinition);
-          definitions.isMetric = testData.isMetric;
 
           expect(definitions.weight.caption).toEqual(testData.expectedCaption);
         });
@@ -50,13 +66,22 @@ describe('GaugesGridColumnDefinition', () => {
       ];
       cases.forEach((testData) => {
         it(`should configure the weight caption according to the isMetric value`, () => {
+          TestBed.overrideProvider(StateService, {
+            useValue: {
+              userSettings$: of({
+                measurementUnit: testData.isMetric ? 'MetricScale' : "USScale"
+              }),
+              region$: of('US')
+            }
+          });
+
           const transloco = TestBed.inject(TranslocoService);
           transloco.translate = () => {
             return testData.isMetric ? <any>'metric' : 'imperial';
           };
 
           const definitions = TestBed.inject(GaugesGridColumnDefinition);
-          definitions.isMetric = testData.isMetric;
+      
 
           expect(definitions.flatSheetPrice.caption).toEqual(testData.expectedCaption);
         });
@@ -69,7 +94,7 @@ describe('GaugesGridColumnDefinition', () => {
 
       beforeEach(() => {
         definitions = TestBed.inject(GaugesGridColumnDefinition);
-        event = {event: {target: {value: undefined}}};
+        event = { event: { target: { value: undefined } } };
       });
 
       [
