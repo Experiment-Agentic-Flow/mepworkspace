@@ -14,9 +14,9 @@ import { Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, takeUntil } from 'rxjs/operators';
 
 @Component({
-  selector: 'mep-takeoff-panel',
-  templateUrl: './takeoff-panel.component.html',
-  styleUrls: ['./takeoff-panel.component.scss'],
+  selector: 'mep-quantity-takeoff-panel',
+  templateUrl: './quantity-takeoff-panel.component.html',
+  styleUrls: ['./quantity-takeoff-panel.component.scss'],
 })
 export class TakeoffPanelComponent implements OnInit, OnDestroy {
   @ViewChild(FormGroupDirective) formGroupRef!: FormGroupDirective;
