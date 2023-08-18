@@ -48,11 +48,11 @@
         "tooltip": "Pour créer une commande, sélectionnez d'abord un ou plusieurs article(s)",
         "text": "Commande"
       },
-       "quoteButton": {
-         "tooltipForNoItemSelected": "Pour créer un devis, sélectionnez d'abord un ou plusieurs article(s)",
-         "tooltipForNoSupplier": "To create a quote, supplier pricing must be applied",
-         "text": "Devis"
-       },
+      "quoteButton": {
+        "tooltipForNoItemSelected": "Pour créer un devis, sélectionnez d'abord un ou plusieurs article(s)",
+        "tooltipForNoSupplier": "To create a quote, supplier pricing must be applied",
+        "text": "Devis"
+      },
       "pricing": {
         "getPrice": "Obtenir des prix",
         "selectToGetPrice": "Pour obtenir les prix, sélectionnez d'abord un ou plusieurs articles",
