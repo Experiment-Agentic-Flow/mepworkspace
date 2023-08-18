@@ -3,7 +3,7 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { Observable, of } from 'rxjs';
-import { map, switchMap } from 'rxjs/operators';
+import { catchError, map, switchMap } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
@@ -68,6 +68,10 @@ export class LivecountConnectLicenseService {
     }
 
     return this.projectsFacade.getConnectLicenses().pipe(
+      catchError((err) => {
+        console.error('Failed to get connect licenses.', err);
+        return of([]);
+      }),
       map((connectLicenses) => {
         const UNLIMITED_CONNECT_PROJECTS_ACCESS_NUMBER = 99999;
 
