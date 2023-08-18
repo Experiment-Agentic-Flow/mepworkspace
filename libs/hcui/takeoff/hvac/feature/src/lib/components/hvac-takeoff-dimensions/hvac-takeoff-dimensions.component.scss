@@ -1,0 +1,17 @@
+@import 'trimbleThemes/theme.scss';
+@import 'trimbleStyles/colors.scss';
+
+.top-spacing{
+  margin-top: 16px;
+}
+
+.header-text{ 
+  color: $col_trimble_gray; 
+  font-family: $sans-serif;
+  font-size: $font-size-12; 
+  font-weight: $font-weight-bold;  
+}
+
+.container {
+  margin-top: 10px;
+}

@@ -1,5 +1,5 @@
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
-import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
+import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyContentItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -35,7 +35,7 @@ export const mapToEstimateLineItem = (
     assemblyLength: estimateLineItem.isAssembly ? (takeoff.length === null ? undefined : takeoff.length) : undefined,
     children: estimateLineItem.children ? mapChildEstimateLineItems(drawing, estimateId, estimateLineItem) : null,
     drawingId: drawing?.id,
-    estimateId: estimateId
+    estimateId: estimateId,
   };
 };
 
@@ -44,7 +44,7 @@ const mapChildEstimateLineItems = (drawing: Drawing, estimateId, estimateLineIte
     return {
       ...childItem,
       id: Guid.create().toString(),
-      drawingId: drawing?.id,      
+      drawingId: drawing?.id,
       estimateId: estimateId,
       discountMultiplier: 1,
       labor: childItem.laborHours,

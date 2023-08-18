@@ -48,7 +48,7 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow.SyncFromPrimaryToSecondary
     {
       Thread.Sleep(3000);
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _canvasAnnotationHelper.MoveMouseToXYCoordRightClick(100, 100);
+      _canvasAnnotationHelper.MoveMouseToXYCoordRightClick(150, 105);
       Assert.True(_canvasContextMenuPage.IsContextMenuVisible());
       _secondaryDrawingWindowHelper.CloseOpenSecondaryDrawingTabs();
     }

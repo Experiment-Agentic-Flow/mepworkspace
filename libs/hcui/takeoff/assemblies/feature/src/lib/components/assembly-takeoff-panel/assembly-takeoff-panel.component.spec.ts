@@ -1,16 +1,16 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { AssemblyTakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TakeoffAutoFittingsToggleComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
-import { TakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
+import { TakeoffPanelComponent, MEPFormTemplateDirective } from '@hcworkspace/hcui/takeoff/core/feature';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { AssemblyTakeoffPanelComponent } from './assembly-takeoff-panel.component';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 
 describe('AssemblyTakeoffPanelComponent', () => {
-  const assemblyTakeoffFacade = MockService(AssemblyTakeoffFacade, { takeoffCommitted: () => {} });
+  const assemblyTakeoffPanelFacade = MockService(AssemblyTakeoffPanelFacade, { takeoffCommitted: () => {} });
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -19,14 +19,18 @@ describe('AssemblyTakeoffPanelComponent', () => {
         AssemblyTakeoffPanelComponent,
         MockComponent(TakeoffPanelComponent),
         MockComponent(TakeoffAutoFittingsToggleComponent),
+        MockDirective(MEPFormTemplateDirective),
       ],
       providers: [
         Store,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: AssemblyTakeoffFacade, useFactory: () => assemblyTakeoffFacade },
-        { provide: TakeoffAssembliesFeatureStateServiceInterface, useFactory: () => MockService(TakeoffAssembliesFeatureStateServiceInterface) },
+        {
+          provide: TakeoffAssembliesFeatureStateServiceInterface,
+          useFactory: () => MockService(TakeoffAssembliesFeatureStateServiceInterface),
+        },
       ],
     }).compileComponents();
+    TestBed.overrideProvider(AssemblyTakeoffPanelFacade, { useFactory: () => assemblyTakeoffPanelFacade });
   }));
 
   it('should create', () => {
@@ -34,7 +38,7 @@ describe('AssemblyTakeoffPanelComponent', () => {
     const component = fixture.componentInstance;
     expect(component).toBeTruthy();
   });
- 
+
   it('should set a translated panel title', () => {
     const fixture = TestBed.createComponent(AssemblyTakeoffPanelComponent);
     fixture.detectChanges();
@@ -43,10 +47,10 @@ describe('AssemblyTakeoffPanelComponent', () => {
     expect(panel.title).toEqual('en.assembliesTakeoffFeature.takeoffPanel.takeoffAssembly');
   });
 
-  it('onTakeoffCommitted should call assemblyTakeoffFacade.takeoffCommitted', () => {
+  it('onTakeoffCommitted should call assemblyTakeoffPanelFacade.takeoffCommitted', () => {
     const fixture = TestBed.createComponent(AssemblyTakeoffPanelComponent);
     const component = fixture.componentInstance;
-    const assemblyFacade = TestBed.inject(AssemblyTakeoffFacade);
+    const assemblyFacade = TestBed.inject(AssemblyTakeoffPanelFacade);
     spyOn(assemblyFacade, 'takeoffCommitted');
 
     component.onTakeoffCommitted();

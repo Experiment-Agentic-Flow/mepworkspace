@@ -12,6 +12,10 @@ import { CableEuroClassComponent } from './components/cable-euro-class/cable-eur
 import { CableInstallationMethodComponent } from './components/cable-installation-method/cable-installation-method.component';
 import { CableLengthComponent } from './components/cable-length/cable-length.component';
 import { CableDepthOfLayComponent } from './components/cable-depth-of-lay/cable-depth-of-lay.component';
+import { CableSoilThermalResistivityComponent } from './components/cable-soil-thermal-resistivity/cable-soil-thermal-resistivity.component';
+import { CableConfigurationComponent } from './components/cable-configuration/cable-configuration.component';
+import { CableDistanceComponent } from './components/cable-distance/cable-distance.component';
+import { CableSizeAndRatingComponent } from './components/cable-size-and-rating/cable-size-and-rating.component';
 
 export const cableRoutes: Route[] = [
   {
@@ -37,6 +41,10 @@ export const cableRoutes: Route[] = [
     CableInstallationMethodComponent,
     CableLengthComponent,
     CableDepthOfLayComponent,
+    CableSoilThermalResistivityComponent,
+    CableConfigurationComponent,
+    CableDistanceComponent,
+    CableSizeAndRatingComponent,
   ],
 
   exports: [CableComponent],

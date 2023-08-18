@@ -1,8 +1,8 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AssemblyType, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import {
   CANVAS_CALLBACK_NAME,
@@ -54,21 +54,28 @@ import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-pan
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { NavigationStart, Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
+import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { TakeoffReplaceItemComponent } from 'libs/hcui/takeoff/estimate/feature/src/lib/components/takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
   let fixture: ComponentFixture<GraphicalTakeoffComponent>;
+  let router: Router;
+  let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
 
   const takeoffSubject = new Subject<ActiveTakeoff>();
   const measureTypeChangedSubject = new Subject<{ measureType: ItemMeasureType }>();
   const takeoffFinishedSubject = new Subject<void>();
   const takeoffQtyClearedSubject = new Subject<void>();
+  const routerEventsSubject = new Subject<any>();
 
   beforeEach(async () => {
     const navigationFacadeStub = MockService(NavigationFacade);
     const localStorageServiceStub = MockService(LocalStorageService);
     const toastServiceStub = MockService(ToastService);
-    const sharedTakeoffFacade = MockService(SharedTakeoffFacade, {
+    const coreTakeoffFacade = MockService(CoreTakeoffFacade, {
       activeTakeoff$: takeoffSubject.asObservable(),
       takeoffStarted$: takeoffSubject.asObservable(),
       measureTypeChanged$: measureTypeChangedSubject.asObservable(),
@@ -204,8 +211,10 @@ describe('GraphicalTakeoffComponent', () => {
       },
     };
 
+    customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
+
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, RouterTestingModule],
       declarations: [
         GraphicalTakeoffComponent,
         MockComponent(MainGraphicalTakeoffComponent),
@@ -216,6 +225,7 @@ describe('GraphicalTakeoffComponent', () => {
         MockDirective(SplitAreaDirective),
         MockDirective(SpinnerDirective),
         MockComponent(SnackbarComponent),
+        MockComponent(TakeoffReplaceItemComponent),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -223,7 +233,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: GraphicalTakeoffFacade, useValue: graphicalTakeoffFacadeStub },
         { provide: NavigationFacade, useValue: navigationFacadeStub },
         { provide: ToastService, useValue: toastServiceStub },
-        { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
+        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
         { provide: LocalStorageService, useValue: localStorageServiceStub },
         { provide: DrawingCanvasSnackbarService, useValue: drawingSnackbarServiceStub },
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessorStub },
@@ -231,6 +241,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfoStub },
         { provide: ActiveCanvasService, useValue: activeCanvasServiceStub },
         { provide: ToolsProvider, useValue: toolsProviderStub },
+        { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
       ],
     }).compileComponents();
   });
@@ -423,8 +434,8 @@ describe('GraphicalTakeoffComponent', () => {
         stateService.currentAnnotation$ = of({ id: 'annotation-group-A' } as any);
         stateService.currentAnnotationQuantities$ = quantitySubject.asObservable();
 
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        const updateCountSpy = spyOn(sharedTakeoffFacade, 'updateTakeoffCount');
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        const updateCountSpy = spyOn(coreTakeoffFacade, 'updateTakeoffCount');
 
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         fixture.detectChanges();
@@ -442,8 +453,8 @@ describe('GraphicalTakeoffComponent', () => {
         stateService.currentAnnotation$ = of({ id: 'annotation-group-A' } as any);
         stateService.currentAnnotationQuantities$ = quantitySubject.asObservable();
 
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        const updateCountSpy = spyOn(sharedTakeoffFacade, 'updateTakeoffCount');
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        const updateCountSpy = spyOn(coreTakeoffFacade, 'updateTakeoffCount');
 
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         fixture.detectChanges();
@@ -482,8 +493,8 @@ describe('GraphicalTakeoffComponent', () => {
         stateService.currentAnnotation$ = of({ id: 'annotation-group-A' } as any);
         stateService.currentAnnotationQuantities$ = quantitySubject.asObservable();
 
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        const updateLengthSpy = spyOn(sharedTakeoffFacade, 'updateTakeoffLength');
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        const updateLengthSpy = spyOn(coreTakeoffFacade, 'updateTakeoffLength');
 
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         fixture.detectChanges();
@@ -502,8 +513,8 @@ describe('GraphicalTakeoffComponent', () => {
         stateService.currentAnnotation$ = of({ id: 'annotation-group-A' } as any);
         stateService.currentAnnotationQuantities$ = quantitySubject.asObservable();
 
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        const updateLengthSpy = spyOn(sharedTakeoffFacade, 'updateTakeoffLength');
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        const updateLengthSpy = spyOn(coreTakeoffFacade, 'updateTakeoffLength');
 
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         fixture.detectChanges();
@@ -1541,12 +1552,12 @@ describe('GraphicalTakeoffComponent', () => {
         expect(takeoffAddItemComponentReadyEventArgs.api.commit).toHaveBeenCalled();
       }));
 
-      it('should call commitTakeoff on the sharedTakeoffFacade when using the new takeoff panel', fakeAsync(() => {
+      it('should call commitTakeoff on the coreTakeoffFacade when using the new takeoff panel', fakeAsync(() => {
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         component = fixture.componentInstance;
         component.isNewTakeoffInProgress = true;
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        spyOn(sharedTakeoffFacade, 'commitTakeoff');
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        spyOn(coreTakeoffFacade, 'commitTakeoff');
 
         fixture.detectChanges();
 
@@ -1572,7 +1583,7 @@ describe('GraphicalTakeoffComponent', () => {
         drawingCanvasBaseComponent.canvasCallback.emit({ name: CANVAS_CALLBACK_NAME.endRunCallBack, data: {} });
 
         expect(takeoffAddItemComponentReadyEventArgs.api.commit).not.toHaveBeenCalled();
-        expect(sharedTakeoffFacade.commitTakeoff).toHaveBeenCalled();
+        expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalled();
       }));
     });
 
@@ -1832,8 +1843,8 @@ describe('GraphicalTakeoffComponent', () => {
       }));
 
       it('should cancel takeOff when the user has selected "Cancel" via the conext menu or "Undo" and no more segments exist', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        spyOn(sharedTakeoffFacade, 'cancelTakeoff');
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        spyOn(coreTakeoffFacade, 'cancelTakeoff');
         const takeoffAddItemComponentReadyEventArgs: TakeoffAddItemComponentReadyEventArgs = {
           estimateLineItem: <EstimateLineItem>{ id: '1' },
           api: {
@@ -1848,12 +1859,12 @@ describe('GraphicalTakeoffComponent', () => {
         canvasPanel.canvasCallback.emit({ name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: { isExternal: false } });
 
         expect(takeoffAddItemComponentReadyEventArgs.api.closeTakeoffPanel).not.toHaveBeenCalled();
-        expect(sharedTakeoffFacade.cancelTakeoff).toHaveBeenCalled();
+        expect(coreTakeoffFacade.cancelTakeoff).toHaveBeenCalled();
       });
 
       it('should cancel takeOff when the user has pressed the Escape key and the active run has segments', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        spyOn(sharedTakeoffFacade, 'cancelTakeoff');
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        spyOn(coreTakeoffFacade, 'cancelTakeoff');
         const takeoffAddItemComponentReadyEventArgs: TakeoffAddItemComponentReadyEventArgs = {
           estimateLineItem: <EstimateLineItem>{ id: '1' },
           api: {
@@ -1871,7 +1882,7 @@ describe('GraphicalTakeoffComponent', () => {
         });
 
         expect(takeoffAddItemComponentReadyEventArgs.api.closeTakeoffPanel).not.toHaveBeenCalled();
-        expect(sharedTakeoffFacade.cancelTakeoff).toHaveBeenCalled();
+        expect(coreTakeoffFacade.cancelTakeoff).toHaveBeenCalled();
       });
     });
 
@@ -2957,6 +2968,51 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.isCanvasToolbarDisabled).toBe(false);
       expect(component.isAnnotationDetailsPanelOpen).toBe(true);
       expect(results[0]).toBe(false);
+    });
+  });
+
+  it('should call loadCustomItems when the replacement is successful', () => {
+    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    const spy = spyOn(customItemsTakeoffFacade, 'loadCustomItems');
+
+    component.onReplacementSuccess();
+
+    expect(spy).toHaveBeenCalledOnceWith();
+  });
+
+  describe('routing', () => {
+    it('should set activeBottomPanel with AuditTrail when navigating to the route with the path: /estimate-takeoff/audit-trail ', () => {
+      router = TestBed.inject(Router);
+      (router as any).events = routerEventsSubject.asObservable();
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const onTakeOffToolbarAuditTrailSpy = spyOn(component, 'onTakeOffToolbarAuditTrail');
+
+      const navigationStartEvent = new NavigationStart(1, '/estimate-takeoff/audit-trail');
+      routerEventsSubject.next(navigationStartEvent);
+      expect(component.activeToolbarItem).toBe(ToolbarOptions.AuditTrail);
+      expect(onTakeOffToolbarAuditTrailSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not set activeBottomPanel with AuditTrail if activeToolbarItem is already set as AuditTrail', () => {
+      router = TestBed.inject(Router);
+      (router as any).events = routerEventsSubject.asObservable();
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.activeToolbarItem = ToolbarOptions.AuditTrail;
+      fixture.detectChanges();
+
+      const onTakeOffToolbarAuditTrailSpy = spyOn(component, 'onTakeOffToolbarAuditTrail');
+      const navigationStartEvent = new NavigationStart(1, '/estimate-takeoff/audit-trail');
+      routerEventsSubject.next(navigationStartEvent);
+
+      expect(onTakeOffToolbarAuditTrailSpy).toHaveBeenCalledTimes(0);
     });
   });
 });

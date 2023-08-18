@@ -21,6 +21,7 @@ import { MenuTypeResolverService } from './services/menu-type-resolver.service';
 import { PricingBreadcrumbResolver } from './services/pricing-breadcrumb-resolver';
 import { DistributorStockCellTemplateComponent } from './templates/distributor-stock-cell-template.component';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
 
 export const distributorsPricingFeatureRoutes: Route[] = [
   {
@@ -66,6 +67,7 @@ export const distributorsPricingFeatureRoutes: Route[] = [
     SharedContentDistributorPricingStatusModule,
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepSpinnerModule,
+    SharedUserInterfaceToggleButtonModule
   ],
   declarations: [
     DistributorPricingComponent,

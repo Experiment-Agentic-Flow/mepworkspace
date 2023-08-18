@@ -15,7 +15,6 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { EstimateTakeoffConfig } from '@hcworkspace/takeoff/estimate/data-access';
 import { HcuiTakeoffEstimateUiModule } from '@hcworkspace/takeoff/estimate/ui';
-import { HcuiTakeoffSharedUiModule } from '@hcworkspace/takeoff/shared/ui';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
@@ -220,7 +219,6 @@ export const estimateTakeoffRoutes = (menuType) => [
     TranslocoLocaleModule.forRoot(),
     DxButtonModule,
     HcuiWbsFeatureModule,
-    HcuiTakeoffSharedUiModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepSliderPanelModule,
@@ -284,6 +282,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     TakeoffSearchComponent,
     CustomItemsOverviewComponent,
     AssembliesTakeoffComponent,
+    TakeoffReplaceItemComponent
   ],
 })
 export class HcuiTakeoffEstimateFeatureModule {

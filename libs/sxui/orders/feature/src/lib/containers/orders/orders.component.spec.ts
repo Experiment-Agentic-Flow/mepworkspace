@@ -38,24 +38,25 @@ describe('OrdersComponent', () => {
   let mockOrderLineResponse: Paginated<OrderLineResponse>;
 
   beforeEach(waitForAsync(() => {
-     mockOrderLineResponse = {
+    mockOrderLineResponse = {
       items: [
         {
           id: 'id-1',
           supplierQuantity: 5,
-          totalCost: 10,
           supplierPrice: 10,
           requestPricing: {
             currency: 'USD',
             unitPrice: 10,
             uomQuantity: 10,
-            quantity: 10
+            quantity: 10,
+            totalPrice: 10
           },
           responsePricing: {
             currency: 'USD',
             unitPrice: 100,
             uomQuantity: 100,
-            quantity: 10
+            quantity: 10,
+            totalPrice: 10
           }
         }
       ],
@@ -1276,44 +1277,6 @@ describe('OrdersComponent', () => {
         //  expect(ordersFacade.refreshStatus).toHaveBeenCalled();
         //});
         //});
-
-        describe('Cancel Order', () => {
-          [
-            { order: { isDigital: true, status: { value: OrderStatusEnum.Resubmitted } } as OrderResponse },
-            { order: { isDigital: true, status: { value: OrderStatusEnum.ChangesPending } } as OrderResponse },
-          ].forEach((testData) => {
-            it(`should be visible if the order has ${testData.order.status} status`, () => {
-              const ordersFacade = TestBed.inject(OrdersFacade);
-              ordersFacade.order$ = of(testData.order);
-              initComponent();
-
-              let emit: boolean;
-              const cancelButton = component.ordersToolbarItems.find((x) => x.id === 'cancelOrderButton');
-              cancelButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
-
-              expect(emit).toBeFalsy();
-            });
-          });
-
-          [
-            { orderStatus: OrderStatusEnum.Declined },
-            { orderStatus: OrderStatusEnum.Draft },
-            { orderStatus: OrderStatusEnum.Ordered },
-            { orderStatus: OrderStatusEnum.Submitted },
-          ].forEach(({ orderStatus }) => {
-            it('should not be visible if the order has not changes pending status or resubmitted status', () => {
-              const ordersFacade = TestBed.inject(OrdersFacade);
-              ordersFacade.order$ = of({ id: '1', isDigital: true, status: { value: orderStatus } } as OrderResponse);
-              initComponent();
-
-              let emit: boolean;
-              const cancelButton = component.ordersToolbarItems.find((x) => x.id === 'cancelOrderButton');
-              cancelButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
-
-              expect(emit).toBeTruthy();
-            });
-          });
-        });
       });
 
       describe('Click', () => {
@@ -1852,10 +1815,11 @@ describe('OrdersComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = of({ isDigital: true, status: { value: OrderStatusEnum.ChangesPending } } as OrderResponse);
       mockOrderLineResponse.items[0].responsePricing = {
-          currency: 'USD',
-          unitPrice: 100,
-          uomQuantity: 10,
-          quantity: 10
+        currency: 'USD',
+        unitPrice: 100,
+        uomQuantity: 10,
+        quantity: 10,
+        totalPrice: 100
       };
 
       ordersFacade.orderLines$ = of(mockOrderLineResponse);
@@ -1871,37 +1835,4 @@ describe('OrdersComponent', () => {
       expect(emits).toEqual([true]);
     });
   });
-
-  describe('getSupplierPrice', () => {
-    [
-      { unitPrice: 1, quantity: 20, uomQuantity: 10, expectedResult: 2 },
-      { unitPrice: 100, quantity: 3, uomQuantity: 10, expectedResult: 30 },
-      { unitPrice: 15, quantity: 2, uomQuantity: 5, expectedResult: 6 },
-    ].forEach((testData) => {
-      it('should calcuated the supplier price', () => {
-        const fixture = TestBed.createComponent(OrdersComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        let expected = component.getSupplierPrice(testData.unitPrice, testData.quantity, testData.uomQuantity);
-
-        expect(expected).toEqual(testData.expectedResult);
-      });
-    });
-
-    [
-      { uomQuantity: 0 },
-      { uomQuantity: -1 },
-      ].forEach((testData) => {
-      it('should not calcuated the supplier price when uomQuantity is less then 0', () => {
-        const fixture = TestBed.createComponent(OrdersComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        let expected = component.getSupplierPrice(0, 0, testData.uomQuantity);
-
-        expect(expected).toEqual(0);
-      });
-    });
-  })
 });

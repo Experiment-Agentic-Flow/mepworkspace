@@ -1712,8 +1712,6 @@ export class EstimateItem extends EstimateItemBase {
         const isGroupRow = this instanceof EstimateItemGroupRow  || this instanceof EstimateItemParentHeader;
         const changeMethod = ChangeMethod.Recalculation;
         const trackableChangeUpdate = new TrackableChangeUpdate(this.id, this.id, this.typeId, fieldNameChanged);
-        if (this.estimate === undefined)
-            throw new Error("estimate item must be connected to an estimate");
 
         try {
             let defaultCostItem: CostItem | undefined;
@@ -1764,6 +1762,9 @@ export class EstimateItem extends EstimateItemBase {
             if (totalsAbs === 0) {
                 if (costItems.length === 0) {
                     if (!defaultCostItem) {
+                        if (this.estimate === undefined)
+                          throw new Error("estimate item must be connected to an estimate");
+          
                         // If we did not find the default cost item on this estimateItem, we need to make one
                         defaultCostItem = this.createCostItem(this.estimate.getDefaultCostType());
                     }
@@ -2977,183 +2978,6 @@ export class EstimateItem extends EstimateItemBase {
     //     // it is not really enough that the costItem exists, it needs to have the minimum set of fields filled in.
     //     return costItem.isCostItemFilledIn();
     // }
-    public static categorizeEstimateItemFieldsForReprice(
-      fields: FieldInfo[],
-      costTypes: CostType[],
-      wbsTypes: WbsType[],
-      wbsCategoryLabel: string
-  ): DisplayCategory[] {
-      const displayCategories: DisplayCategory[] = [];
-      let category: DisplayCategory;
-      let match: string;
-      let members: FieldInfo[];
-
-      members = fields.filter(f => (Item.updateableFieldNames.indexOf(f.fieldName) >= 0));
-
-      members = members.filter(f => !(f.fieldName === "id" || f.fieldName.endsWith("Id") || f.fieldName === EstimateItem.nameof("order")));
-      
-      members.sort((f1: FieldInfo, f2: FieldInfo) => f1.fieldDisplayName.compareAlphaNumeric(f2.fieldDisplayName));
-      // no category name will result in a flat list with no header
-          
-      category = new DisplayCategory("", "", members);         
-
-      displayCategories.push(category);
-
-      // all the system levelwbs
-
-      const wbsItemFieldName = EstimateItem.nameof("wbsItemsByCode");
-
-      members = [];
-      wbsTypes.forEach(wt => {
-        match = FieldPath.makeObjectPath(wbsItemFieldName, wt.code);
-        const wbsMember = fields.firstOrDefault((f) => f.fieldName === match);
-        if (wbsMember) {
-          const name = wt.wbsHierarchy.name;
-          const fiHierarchy = new FieldInfo(wbsMember.fieldName, name, wbsMember.dataType);
-          
-          members.push(fiHierarchy);
-        }
-      });
-
-      members.sort((f1: FieldInfo, f2: FieldInfo) => f1.fieldDisplayName.compareAlphaNumeric(f2.fieldDisplayName));
-
-      category = new DisplayCategory(wbsCategoryLabel, "ticons ticons-wbs_type", members);
-      displayCategories.push(category);
-
-      // the cost type fields, one secion per type
-      const costItemFieldName = EstimateItem.nameof("costItemsByCode");
-
-      costTypes.forEach(ct => {
-          let updatableFieldNames;
-          if (ct.isMaterialCostType) {
-              updatableFieldNames = Cost.updatableFieldNamesForMaterial;
-          } else {
-              updatableFieldNames = Cost.updatableFieldNames;
-          }
-
-          members = [];
-          updatableFieldNames.forEach(fn => {
-            match = FieldPath.makeObjectPath(costItemFieldName, ct.code, fn);
-            const matchField = fields.firstOrDefault(fi => fi.fieldName === match);
-            if (matchField)
-              members.push(matchField);
-          });
-          
-          members.sort((f1: FieldInfo, f2: FieldInfo) => f1.fieldDisplayName.compareAlphaNumeric(f2.fieldDisplayName));
-
-          category = new DisplayCategory(ct.name, "ticons ticons-" + ct.iconName, members);
-
-          displayCategories.push(category);
-      });
-
-      displayCategories.forEach(dc => {
-          dc.memberNameProperty = FieldPath.nameof<FieldInfo>("fieldDisplayName");
-          dc.memberKeyProperty = FieldPath.nameof<FieldInfo>("fieldName");
-      });
-
-      return displayCategories;
-  }    
-
-
-
-    // This is for field choosers
-    public static categorizeEstimateItemFields(
-        estimate: Estimate,
-        fields: FieldInfo[],
-        costTypes: { code: string; name: string; iconName: string }[],
-        wbsCategoryLabel: string
-    ): DisplayCategory[] {
-        const environment_production = localStorage.getItem('environment_production') === "true";
-
-        //const frequentLabel = "Frequent Fields"; // TODO: localize
-        //const frequentIcon = "ticons ticons-favorite";
-        const displayCategories: DisplayCategory[] = [];
-        let category: DisplayCategory;
-        let match: string;
-        let members: FieldInfo[];
-
-        // the item-level  fields, like takeoffQuantity, description, etc.
-        members = fields.filter(
-          f => FieldPath.getObjectPathLength(f.fieldName) === 1
-        );
-
-        // remove any any id fields.
-        // NOTE: comment this out if you are debugging and want to insert some id fields
-        if (environment_production) {
-          members = members.filter(f => !(f.fieldName === "id" || f.fieldName.endsWith("Id")));
-        }
-        
-        if ( ! (estimate && estimate.enableKeyQuantityTypes && estimate.keyQuantityTypes.length > 0))
-          members = members.filter(f => f.fieldName != EstimateItem.nameof("keyQuantityType"));
-
-        if ( ! (estimate && estimate.enableRateTables))
-          members = members.filter(f => ! EstimateItem.isCostItemFieldName(f.fieldName, CostItem.nameof("code")));
-
-        // The Takeoff order field is user-addable field in WinEst, and it is helpful for the user at times.
-        // but for now I will make it a dev mode only field, since I suspect Mala will not like it
-        if (environment_production) {
-            const orderField = members.firstOrDefault(f => f.fieldName === EstimateItem.nameof("order"));
-            if (orderField) {
-                members.remove(orderField);
-            }
-        }
-
-        members.sort((f1: FieldInfo, f2: FieldInfo) => f1.fieldDisplayName.compareAlphaNumeric(f2.fieldDisplayName));
-        // no category name will result in a flat list with no header
-
-        category = new DisplayCategory("", "", members);            
-        displayCategories.push(category);
-
-        // this is just a future plan
-        /*
-            let frequentFieldNames = ["description", "takeoffQuantity"];// TODO: get these from settings someday
-            members = fields.filter(f => frequentFieldNames.indexOf(f.fieldName) >= 0);
-            category = new DisplayCategory(frequentLabel, frequentIcon, members);
-            displayCategories.push(category);
-          */
-
-        // all the wbs name and code fields
-        match = FieldPath.makeObjectPath("wbsItemsByCode", "");
-        members = fields.filter((f) => f.fieldName.startsWith(match) && (f.fieldName.endsWith('.name') || f.fieldName.endsWith('.code')));
-
-        members.sort((f1: FieldInfo, f2: FieldInfo) => f1.fieldDisplayName.compareAlphaNumeric(f2.fieldDisplayName));
-
-        category = new DisplayCategory(wbsCategoryLabel, "ticons ticons-wbs_type", members);
-        displayCategories.push(category);
-
-        // the cost type fields, one secion per type
-        const costItemFieldName = EstimateItem.nameof("costItemsByCode");
-        const costIsPopulatedFieldName = CostItem.nameof("isCostItemPopulated");
-
-        if (costTypes) {
-            costTypes.forEach(ct => {
-                match = FieldPath.makeObjectPath(costItemFieldName, ct.code, "");
-                members = fields.filter(f => f.fieldName.startsWith(match));
-
-                // for now I will make costIsPopulatedFieldName a dev mode only field
-                if (false) {//environment.production) {
-                    const populated = members.firstOrDefault(f => f.fieldName.indexOf(costIsPopulatedFieldName) >= 0);
-                    if (populated) {
-                        members.remove(populated);
-                    }
-                }
-
-                members.sort((f1: FieldInfo, f2: FieldInfo) => f1.fieldDisplayName.compareAlphaNumeric(f2.fieldDisplayName));
-
-                category = new DisplayCategory(ct.name, "ticons ticons-" + ct.iconName, members);
-
-                displayCategories.push(category);
-            });
-        }
-
-        displayCategories.forEach(dc => {
-            dc.memberNameProperty = FieldPath.nameof<FieldInfo>("fieldDisplayName");
-            dc.memberKeyProperty = FieldPath.nameof<FieldInfo>("fieldName");
-        });
-
-        return displayCategories;
-    }
-
 }
 
 // This is a GroupRow version of an estimateitem whereby the takeofffQty and unit are acquired from elsewhere (wbsitems, sort-specific qtys etc.)

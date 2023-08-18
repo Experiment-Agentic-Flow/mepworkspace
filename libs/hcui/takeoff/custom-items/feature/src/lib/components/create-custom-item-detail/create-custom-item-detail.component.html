@@ -9,7 +9,7 @@
     <div
       class="theme-input-error-message"
       data-test-error="notUniqueDescriptionSize"
-      *ngIf="validationErrorState?.notUniqueDescriptionSize"
+      *ngIf="takeoffForm.controls.description.errors?.notUniqueDescriptionSize"
     >
       {{ t('itemDescriptionAndSizeMustBeUniqueShort') }}
     </div>
@@ -21,10 +21,6 @@
 
   <div class="theme-form-group">
     <mep-takeoff-measure [takeoffForm]="takeoffForm"></mep-takeoff-measure>
-  </div>
-
-  <div class="theme-form-group" *ngIf="isAutoFittingsEnabled">
-    <mep-takeoff-auto-fittings></mep-takeoff-auto-fittings>
   </div>
 
   <div class="theme-form-group">

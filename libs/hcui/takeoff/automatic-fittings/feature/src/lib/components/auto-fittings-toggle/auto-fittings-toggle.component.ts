@@ -3,7 +3,7 @@ import { Observable } from 'rxjs';
 import { AutomaticFittingsToggleFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 
 @Component({
-  selector: 'mep-takeoff-auto-fittings',
+  selector: 'mep-takeoff-auto-fittings-toggle',
   templateUrl: './auto-fittings-toggle.component.html',
   styleUrls: ['./auto-fittings-toggle.component.scss'],
 })

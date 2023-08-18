@@ -5,6 +5,9 @@ import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { HcuiAutomaticFittingsDataAccessModule } from '../../../data-access/src/lib/hcui-automatic-fittings-data-access.module';
 import { TakeoffAutoFittingsToggleComponent } from './components/auto-fittings-toggle/auto-fittings-toggle.component';
 import { featureScopeFactory } from './transloco.scope';
+import { AutoFittingsComponent } from './components/auto-fittings/auto-fittings.component';
+import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
+import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
 
 @NgModule({
   imports: [
@@ -12,9 +15,11 @@ import { featureScopeFactory } from './transloco.scope';
     SharedUserInterfaceToggleButtonModule,
     HcuiAutomaticFittingsDataAccessModule,
     TranslocoModule,
+    HcuiSharedLegacyUiModule,
+    HcuiTakeoffCoreFeatureModule,
   ],
-  declarations: [TakeoffAutoFittingsToggleComponent],
-  exports: [TakeoffAutoFittingsToggleComponent],
+  declarations: [TakeoffAutoFittingsToggleComponent, AutoFittingsComponent],
+  exports: [TakeoffAutoFittingsToggleComponent, AutoFittingsComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

@@ -4,6 +4,7 @@ import {
   ApplicationSettingsConfig,
   ApplicationSettingsConfigService,
 } from '@hcworkspace/shared/application-settings/data-access';
+import { Menu } from '@hcworkspace/shared/application/navigation/model';
 import { LoggerConfigService } from '@hcworkspace/shared/legacy/logger';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
@@ -11,6 +12,7 @@ import { StoreModule } from '@ngrx/store';
 import { using } from 'jasmine-test-cases';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
+import { MyContentMenuService } from '../services/my-content-menu.service';
 import { MyDistributorsMenuService } from '../services/my-distributors-menu.service';
 import { MenuDefinition } from './menu-definition';
 import { MenuProjectsConfig } from './menu-projects-config';
@@ -37,6 +39,10 @@ describe('MenuProjectsConfig', () => {
       distributorManagement$: of([]),
     };
 
+    const myContentMenuServiceStub = {
+      myContentManagement$: of({ id: 'menuMycontent' } as Menu),
+    };
+
     const projectsFacadeStub = {
       selectedProjectId$: of(undefined),
     };
@@ -53,6 +59,10 @@ describe('MenuProjectsConfig', () => {
         {
           provide: MyDistributorsMenuService,
           useFactory: () => MockService(MyDistributorsMenuService, myDistributorsMenuServiceStub),
+        },
+        {
+          provide: MyContentMenuService,
+          useFactory: () => MockService(MyContentMenuService, myContentMenuServiceStub),
         },
         {
           provide: LicenseFacade,

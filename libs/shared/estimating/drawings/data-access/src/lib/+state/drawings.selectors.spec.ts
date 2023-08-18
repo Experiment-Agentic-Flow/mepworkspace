@@ -6,14 +6,15 @@ import {
   DrawingOverlay,
   DrawingsSelectionOptions,
 } from '@hcworkspace/shared/estimating/drawings/model';
-import { ProjectsState } from '@hcworkspace/shared/platform/projects/data-access';
+import { PROJECTS_FEATURE_KEY, ProjectsState } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { FSObject } from 'trimble-connect-sdk';
 import { StateService } from '../application-services/state.service';
-import { DrawingsState } from './drawings.reducer';
+import { DRAWINGS_FEATURE_KEY, DrawingsState } from './drawings.reducer';
 import { drawingsQuery } from './drawings.selectors';
+import { UNSYNCED_DRAWINGS_FEATURE_KEY, UnSyncedDrawingsState } from './unsynced-drawings.reducer';
 
 describe('Drawings Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -42,7 +43,11 @@ describe('Drawings Selectors', () => {
       isMetric: true,
     } as any);
 
-  let storeState: { drawings: DrawingsState; projects: ProjectsState };
+  let storeState: {
+    [DRAWINGS_FEATURE_KEY]: DrawingsState;
+    [PROJECTS_FEATURE_KEY]: ProjectsState;
+    [UNSYNCED_DRAWINGS_FEATURE_KEY]: UnSyncedDrawingsState;
+  };
 
   beforeEach(() => {
     const stateService = MockService(StateService);
@@ -53,7 +58,7 @@ describe('Drawings Selectors', () => {
     });
 
     storeState = {
-      drawings: {
+      [DRAWINGS_FEATURE_KEY]: {
         drawingsList: [createDrawings('DRAWING-AAA'), createDrawings('DRAWING-BBB'), createDrawings('DRAWING-CCC')],
         selectedId: 'DRAWING-BBB',
         error: ERROR_MSG,
@@ -74,9 +79,8 @@ describe('Drawings Selectors', () => {
         activeSort: { sortBy: 'scale', sortOrder: 'asc' },
         drawingsListFilterText: '',
         drawingOverlayList: [],
-        currentDrawingsSelection: { type: 'all' },
       } as DrawingsState,
-      projects: {
+      [PROJECTS_FEATURE_KEY]: {
         projects: [
           { id: 'test1', name: 'Project 1' },
           { id: 'test2', name: 'Project 2' },
@@ -89,6 +93,9 @@ describe('Drawings Selectors', () => {
         filesAndFolders: [],
         address: undefined,
       } as ProjectsState,
+      [UNSYNCED_DRAWINGS_FEATURE_KEY]: {
+        currentDrawingsSelection: { type: 'all' },
+      } as UnSyncedDrawingsState,
     };
   });
 
@@ -110,6 +117,7 @@ describe('Drawings Selectors', () => {
           activeSort: { sortBy: 'id', sortOrder: 'desc' },
         },
         projects: {} as ProjectsState,
+        [UNSYNCED_DRAWINGS_FEATURE_KEY]: {} as UnSyncedDrawingsState,
       };
 
       const results = drawingsQuery.getAllDrawings(storeState);
@@ -131,6 +139,7 @@ describe('Drawings Selectors', () => {
           activeSort: { sortBy: 'order', sortOrder: 'asc' },
         },
         projects: {} as ProjectsState,
+        [UNSYNCED_DRAWINGS_FEATURE_KEY]: {} as UnSyncedDrawingsState,
       };
       const results = drawingsQuery.getAllDrawings(storeState);
       expect(results[0].name).toEqual('No Drawing');
@@ -150,6 +159,7 @@ describe('Drawings Selectors', () => {
           activeSort: { sortBy: 'scale', sortOrder: 'asc' },
         },
         projects: {} as ProjectsState,
+        [UNSYNCED_DRAWINGS_FEATURE_KEY]: {} as UnSyncedDrawingsState,
       };
       const results = drawingsQuery.getAllDrawings(storeState);
       expect(results[0].name).toEqual('No Drawing');
@@ -169,6 +179,7 @@ describe('Drawings Selectors', () => {
           activeSort: { sortBy: 'scale', sortOrder: 'asc' },
         },
         projects: {} as ProjectsState,
+        [UNSYNCED_DRAWINGS_FEATURE_KEY]: {} as UnSyncedDrawingsState,
       };
 
       const results = drawingsQuery.getAllDrawings(storeState);
@@ -195,6 +206,7 @@ describe('Drawings Selectors', () => {
           activeSort: { sortBy: 'scale', sortOrder: 'desc' },
         },
         projects: {} as ProjectsState,
+        [UNSYNCED_DRAWINGS_FEATURE_KEY]: {} as UnSyncedDrawingsState,
       };
 
       const results = drawingsQuery.getAllDrawings(storeState);
@@ -517,7 +529,7 @@ describe('Drawings Selectors', () => {
 
   describe('getCurrentDrawingsSelection()', () => {
     it('should return the currentDrawingsSelection from state', () => {
-      storeState.drawings.currentDrawingsSelection = {
+      storeState[UNSYNCED_DRAWINGS_FEATURE_KEY].currentDrawingsSelection = {
         type: DrawingsSelectionOptions.folder,
         name: 'folder_1',
         id: 'folder_id',
@@ -537,7 +549,7 @@ describe('Drawings Selectors', () => {
       storeState.drawings.drawingsList[0].connectFileId = 'file1-id';
       storeState.drawings.drawingsList[1].connectFileId = 'file2-id';
 
-      storeState.projects.filesAndFolders = [
+      storeState[PROJECTS_FEATURE_KEY].filesAndFolders = [
         { id: 'folder0-id', pid: 'root1-id', nm: 'folder0', tp: 'FOLDER' },
         { id: 'folder1-id', pid: 'folder0-id', nm: 'folder1', tp: 'FOLDER' },
         { id: 'folder2-id', pid: 'folder0-id', nm: 'folder2', tp: 'FOLDER' },
@@ -546,7 +558,7 @@ describe('Drawings Selectors', () => {
         { id: 'file3-id', pid: 'folder2-id', nm: 'file3', tp: 'FILE' },
       ] as FSObject[];
 
-      storeState.projects.selectedProject = { id: 'test', rootId: 'root1-id' } as ProjectResponse;
+      storeState[PROJECTS_FEATURE_KEY].selectedProject = { id: 'test', rootId: 'root1-id' } as ProjectResponse;
 
       const result = drawingsQuery.getDrawingsFilesAndFolders(storeState);
 
@@ -591,7 +603,7 @@ describe('Drawings Selectors', () => {
     });
 
     it('should return empty array if files or folders from Trimble Connect do NOT exist and selected project is NOT set', () => {
-      const result  = drawingsQuery.getDrawingsFilesAndFolders(storeState);
+      const result = drawingsQuery.getDrawingsFilesAndFolders(storeState);
 
       expect(result).toEqual([]);
     });
@@ -602,7 +614,7 @@ describe('Drawings Selectors', () => {
       storeState.drawings.drawingsList[0].connectFileId = 'file1-id';
       storeState.drawings.drawingsList[1].connectFileId = 'file2-id';
 
-      storeState.projects.filesAndFolders = [
+      storeState[PROJECTS_FEATURE_KEY].filesAndFolders = [
         { id: 'folder0-id', pid: 'root1-id', nm: 'folder0', tp: 'FOLDER' },
         { id: 'folder1-id', pid: 'folder0-id', nm: 'folder1', tp: 'FOLDER' },
         { id: 'folder2-id', pid: 'folder0-id', nm: 'folder2', tp: 'FOLDER' },
@@ -611,8 +623,8 @@ describe('Drawings Selectors', () => {
         { id: 'file3-id', pid: 'folder2-id', nm: 'file3', tp: 'FILE' },
       ] as FSObject[];
 
-      storeState.projects.selectedProject = { id: 'test', rootId: 'root1-id' } as ProjectResponse;
-      storeState.drawings.currentDrawingsSelection = {
+      storeState[PROJECTS_FEATURE_KEY].selectedProject = { id: 'test', rootId: 'root1-id' } as ProjectResponse;
+      storeState[UNSYNCED_DRAWINGS_FEATURE_KEY].currentDrawingsSelection = {
         type: DrawingsSelectionOptions.unmanaged,
       };
       const result = drawingsQuery.getCurrentDrawings(storeState);
@@ -624,7 +636,7 @@ describe('Drawings Selectors', () => {
       storeState.drawings.drawingsList[0].connectFileId = 'file1-id';
       storeState.drawings.drawingsList[1].connectFileId = 'file2-id';
 
-      storeState.projects.filesAndFolders = [
+      storeState[PROJECTS_FEATURE_KEY].filesAndFolders = [
         { id: 'folder0-id', pid: 'root1-id', nm: 'folder0', tp: 'FOLDER' },
         { id: 'folder1-id', pid: 'folder0-id', nm: 'folder1', tp: 'FOLDER' },
         { id: 'folder2-id', pid: 'folder0-id', nm: 'folder2', tp: 'FOLDER' },
@@ -633,8 +645,8 @@ describe('Drawings Selectors', () => {
         { id: 'file3-id', pid: 'folder2-id', nm: 'file3', tp: 'FILE' },
       ] as FSObject[];
 
-      storeState.projects.selectedProject = { id: 'test', rootId: 'root1-id' } as ProjectResponse;
-      storeState.drawings.currentDrawingsSelection = {
+      storeState[PROJECTS_FEATURE_KEY].selectedProject = { id: 'test', rootId: 'root1-id' } as ProjectResponse;
+      storeState[UNSYNCED_DRAWINGS_FEATURE_KEY].currentDrawingsSelection = {
         type: DrawingsSelectionOptions.all,
       };
       const result = drawingsQuery.getCurrentDrawings(storeState);
@@ -650,7 +662,7 @@ describe('Drawings Selectors', () => {
       storeState.drawings.drawingsList[0].connectFileId = 'file1-id';
       storeState.drawings.drawingsList[1].connectFileId = 'file2-id';
 
-      storeState.projects.filesAndFolders = [
+      storeState[PROJECTS_FEATURE_KEY].filesAndFolders = [
         { id: 'folder0-id', pid: 'root1-id', nm: 'folder0', tp: 'FOLDER' },
         { id: 'folder1-id', pid: 'folder0-id', nm: 'folder1', tp: 'FOLDER' },
         { id: 'folder2-id', pid: 'folder0-id', nm: 'folder2', tp: 'FOLDER' },
@@ -659,8 +671,8 @@ describe('Drawings Selectors', () => {
         { id: 'file3-id', pid: 'folder2-id', nm: 'file3', tp: 'FILE' },
       ] as FSObject[];
 
-      storeState.projects.selectedProject = { id: 'test', rootId: 'root1-id' } as ProjectResponse;
-      storeState.drawings.currentDrawingsSelection = {
+      storeState[PROJECTS_FEATURE_KEY].selectedProject = { id: 'test', rootId: 'root1-id' } as ProjectResponse;
+      storeState[UNSYNCED_DRAWINGS_FEATURE_KEY].currentDrawingsSelection = {
         type: DrawingsSelectionOptions.folder,
         id: 'folder1-id',
         name: 'folder1',
@@ -678,22 +690,26 @@ describe('Drawings Selectors', () => {
   describe('getUnmanagedDrawings', () => {
     it('should return the unmanaged drawings from state', () => {
       storeState.drawings.drawingsList[0].connectFileId = 'file1-id';
-      storeState.drawings.drawingsList[1].connectFileId = 'file2-id';
+      storeState.drawings.drawingsList[1].connectFileId = 'file4-id';
 
-      storeState.projects.filesAndFolders = [
+      storeState[PROJECTS_FEATURE_KEY].filesAndFolders = [
         { id: 'folder0-id', pid: 'root1-id', nm: 'folder0', tp: 'FOLDER' },
         { id: 'folder1-id', pid: 'folder0-id', nm: 'folder1', tp: 'FOLDER' },
         { id: 'folder2-id', pid: 'folder0-id', nm: 'folder2', tp: 'FOLDER' },
         { id: 'file1-id', pid: 'folder1-id', nm: 'file1', tp: 'FILE' },
         { id: 'file2-id', pid: 'folder1-id', nm: 'file2', tp: 'FILE' },
         { id: 'file3-id', pid: 'folder2-id', nm: 'file3', tp: 'FILE' },
+        { id: 'file4-id', pid: 'root1-id', nm: 'file4', tp: 'FILE' },
       ] as FSObject[];
 
-      storeState.projects.selectedProject = { id: 'test', rootId: 'root1-id' } as ProjectResponse;
+      storeState[PROJECTS_FEATURE_KEY].selectedProject = { id: 'test', rootId: 'root1-id' } as ProjectResponse;
 
       const result = drawingsQuery.getUnmanagedDrawings(storeState);
 
-      expect(result).toEqual([{ id: 'DRAWING-CCC', name: '', scaleId: '', connectFileId: '' }] as Drawing[]);
+      expect(result).toEqual([
+        { id: 'DRAWING-BBB', name: '', scaleId: '', connectFileId: 'file4-id' },
+        { id: 'DRAWING-CCC', name: '', scaleId: '', connectFileId: '' },
+      ] as Drawing[]);
     });
   });
 });

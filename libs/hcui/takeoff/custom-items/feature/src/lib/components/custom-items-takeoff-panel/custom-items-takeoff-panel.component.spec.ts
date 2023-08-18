@@ -1,11 +1,10 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { TakeoffAutoFittingsToggleComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
+import { AutoFittingsComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { TakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
+import { TakeoffPanelComponent, MEPFormTemplateDirective } from '@hcworkspace/hcui/takeoff/core/feature';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
-import { MEPFormTemplateDirective } from 'libs/hcui/takeoff/shared/feature/src/lib/directives/mep-form-template.directive';
 import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -29,7 +28,7 @@ describe('CustomItemsTakeoffPanelComponent', () => {
         MockComponent(TakeoffPanelComponent),
         MockComponent(CustomItemsTakeoffDetailComponent),
         MockDirective(MEPFormTemplateDirective),
-        MockComponent(TakeoffAutoFittingsToggleComponent),
+        MockComponent(AutoFittingsComponent),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -53,14 +52,14 @@ describe('CustomItemsTakeoffPanelComponent', () => {
   it('should set the translated panel title', () => {
     initComponent();
     let panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
-    expect(panel.title).toEqual('en.sharedTakeoffFeature.takeoffPanel.takeoffItem');
+    expect(panel.title).toEqual('en.coreTakeoffFeature.takeoffPanel.takeoffItem');
   });
 
   it('should send takeoffForm to detail component', () => {
     initComponent();
 
     const expectedForm = new FormGroup({});
-    const mockDirective = ngMocks.findInstance(MEPFormTemplateDirective);
+    const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
     ngMocks.render(mockDirective, mockDirective, expectedForm);
 
     const detailComponent = fixture.debugElement
@@ -84,27 +83,37 @@ describe('CustomItemsTakeoffPanelComponent', () => {
     });
   });
 
-  describe('Automatic Fittings', () => {
-    it('should show auto fittings when enabled', () => {
+  describe('AutoFittingsComponent', () => {
+    it('should be displayed when isAutoFittingsEnabled is true', () => {
       initComponent();
+
       component.isAutoFittingsEnabled = true;
 
-      const mockDirective = ngMocks.findInstance(MEPFormTemplateDirective);
+      const mockDirective = ngMocks
+        .findInstances(MEPFormTemplateDirective)
+        .find((x) => x.templateName == 'autoFittings');
       ngMocks.render(mockDirective, mockDirective, {});
 
-      let toggle = fixture.debugElement.query(By.directive(TakeoffAutoFittingsToggleComponent));
-      expect(toggle).not.toBeNull();
+      let autoFittingsComponent = fixture.debugElement
+        .query(By.directive(AutoFittingsComponent))
+        .injector.get(AutoFittingsComponent);
+
+      expect(autoFittingsComponent).not.toBeNull();
     });
 
-    it('should hide auto fittings when disabled', () => {
+    it('should not be displayed when isAutoFittingsEnabled is false', () => {
       initComponent();
+
       component.isAutoFittingsEnabled = false;
 
-      const mockDirective = ngMocks.findInstance(MEPFormTemplateDirective);
-      ngMocks.render(mockDirective, mockDirective);
+      const mockDirective = ngMocks
+        .findInstances(MEPFormTemplateDirective)
+        .find((x) => x.templateName == 'autoFittings');
+      ngMocks.render(mockDirective, mockDirective, {});
 
-      let toggle = fixture.debugElement.query(By.directive(TakeoffAutoFittingsToggleComponent));
-      expect(toggle).toBeNull();
+      let autoFittingsComponent = fixture.debugElement.query(By.directive(AutoFittingsComponent));
+
+      expect(autoFittingsComponent).toBeNull();
     });
   });
 

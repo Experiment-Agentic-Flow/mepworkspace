@@ -13,8 +13,11 @@ import { map, take, takeUntil } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { TranslocoService } from '@ngneat/transloco';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { CustomItemDataSourceBuilderService } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import {
+  CustomItemDataSourceBuilderService,
+  CustomItemsTakeoffFacade,
+} from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 @Component({
   selector: 'mep-custom-item-takeoff-grid',
@@ -44,7 +47,8 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private translocoService: TranslocoService,
     private customItemDataSourceBuilderService: CustomItemDataSourceBuilderService,
-    private sharedTakeoffFacade: SharedTakeoffFacade
+    private coreTakeoffFacade: CoreTakeoffFacade,
+    private customItemsTakeoffFacade: CustomItemsTakeoffFacade
   ) {
     this.stateService.contentViewType$.pipe(takeUntil(this.unsubscribe$)).subscribe((viewType) => {
       this.gridOptions = this.customItemGridConfigFactory.getGridOptions(viewType);
@@ -69,9 +73,13 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.sharedTakeoffFacade.takeoffSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.coreTakeoffFacade.takeoffSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.refreshGrid();
-    })
+    });
+
+    this.customItemsTakeoffFacade.refreshCustomItems$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.refreshGrid();
+    });
   }
 
   setUpGridOptions() {

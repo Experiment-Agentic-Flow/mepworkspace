@@ -12,6 +12,8 @@ describe('QuantityTakeoffFeatureStateService', () => {
 
   beforeEach(() => {
     annotationsFacadeStub = MockService(AnnotationsFacade);
+    annotationsFacadeStub.isAnnotationGroupDeleted$ = EMPTY;
+    annotationsFacadeStub.isAnnotationGroupError$ = EMPTY;
     spyOnAllFunctions(annotationsFacadeStub);
 
     mepAuthenticateFacadeStub = MockService(MepAuthenticateFacade, {
@@ -120,5 +122,27 @@ describe('QuantityTakeoffFeatureStateService', () => {
     service.deleteAnnotationGroupByQuantityTakeoffId(quantityTakeoffId);
 
     expect(annotationsFacadeStub.deleteAnnotationGroupByEstimateLineItemId).toHaveBeenCalledWith(quantityTakeoffId);
+  });
+
+  it('should set isAnnotationGroupDeleted$ from AnnotationsFacade', () => {
+    const annotationsFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);
+    annotationsFacade.isAnnotationGroupDeleted$ = of(true);
+
+    const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
+    let result = false;
+    service.isAnnotationGroupDeleted$.subscribe((deleted) => (result = deleted));
+
+    expect(result).toBeTruthy();
+  });
+
+  it('should set isAnnotationGroupDeletionFailed$ from AnnotationsFacade', () => {
+    const annotationsFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);
+    annotationsFacade.isAnnotationGroupError$ = of(true);
+
+    const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
+    let result = false;
+    service.isAnnotationGroupDeletionFailed$.subscribe((error) => (result = error));
+
+    expect(result).toBeTruthy();
   });
 });

@@ -1,12 +1,11 @@
 import { Injectable } from '@angular/core';
-import * as SharedTakeoffActions from '@hcworkspace/hcui/takeoff/shared/data-access';
+import * as CoreTakeoffAction from '@hcworkspace/hcui/takeoff/core/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { debounceTime, map, switchMap, withLatestFrom, catchError } from 'rxjs/operators';
 import { AssemblyTakeoffDataAccessStateServiceInterface } from '../application-services/state.service';
 import * as AssemblyTakeoffAction from './assembly-takeoff.actions';
 import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
 import { AssemblyTakeoffService } from '../services/assembly-takeoff.service';
-import { AssemblyTakeoffFacade } from './assembly-takeoff.facade';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Store } from '@ngrx/store';
 import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
@@ -18,53 +17,54 @@ export class AssemblyTakeoffEffects {
   constructor(
     private actions$: Actions,
     private stateService: AssemblyTakeoffDataAccessStateServiceInterface,
-    private assemblyTakeoffFacade: AssemblyTakeoffFacade,
     private assemblyTakeoffService: AssemblyTakeoffService,
-    private store: Store,
+    private store: Store
   ) {}
 
   contentLoading$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AssemblyTakeoffAction.contentSelected),
-      map((action) => SharedTakeoffActions.takeoffContentLoading({ catalog: action.catalog, itemId: action.itemId }))
+      ofType(AssemblyTakeoffAction.contentSelected, AssemblyTakeoffAction.takeoffAssemblyContent),
+      map((action) => CoreTakeoffAction.takeoffContentLoading({ catalog: action.catalog, itemId: action.itemId }))
     )
   );
-  
 
   loadAssemblyItemDetails$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(
-        AssemblyTakeoffAction.assemblyLibraryItemAdded,
-        AssemblyTakeoffAction.assemblyFavoriteItemAdded
-      ),
+      ofType(AssemblyTakeoffAction.assemblyLibraryItemAdded, AssemblyTakeoffAction.assemblyFavoriteItemAdded),
       withLatestFrom(this.stateService.libraryContentProviders$),
       switchMap(([action, providers]) =>
-        providers.find((p) => p.providerKey === action.catalog).getContentDetails(action.itemId).pipe(
-          map((content) => {
-            return AssemblyTakeoffAction.assemblyItemDetailsLoaded({ item: content })
-          }),
-          catchError((error) => {
-            return of(SharedTakeoffActions.takeoffContentLoadingFailure({ error }));
-          })
-        )
-      ),
+        providers
+          .find((p) => p.providerKey === action.catalog)
+          .getContentDetails(action.itemId)
+          .pipe(
+            map((content) => {
+              return AssemblyTakeoffAction.assemblyItemDetailsLoaded({ item: content });
+            }),
+            catchError((error) => {
+              return of(CoreTakeoffAction.takeoffContentLoadingFailure({ error }));
+            })
+          )
+      )
     )
   );
 
   loadContent$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AssemblyTakeoffAction.contentSelected),
+      ofType(AssemblyTakeoffAction.contentSelected, AssemblyTakeoffAction.takeoffAssemblyContent),
       withLatestFrom(this.stateService.assembliesContentProviders$),
       switchMap(([action, providers]) =>
-        providers.find((p) => p.providerKey === action.catalog).getContentDetails(action.itemId).pipe(
-          map((content) => {
-            return AssemblyTakeoffAction.contentDetailsLoaded({ content })
-          }),
-          catchError((error) => {
-            return of(SharedTakeoffActions.takeoffContentLoadingFailure({ error }));
-          })
-        )
-      ),
+        providers
+          .find((p) => p.providerKey === action.catalog)
+          .getContentDetails(action.itemId)
+          .pipe(
+            map((content) => {
+              return AssemblyTakeoffAction.contentDetailsLoaded({ content });
+            }),
+            catchError((error) => {
+              return of(CoreTakeoffAction.takeoffContentLoadingFailure({ error }));
+            })
+          )
+      )
     )
   );
 
@@ -72,7 +72,7 @@ export class AssemblyTakeoffEffects {
     this.actions$.pipe(
       ofType(AssemblyTakeoffAction.contentDetailsLoaded),
       map((action) =>
-        SharedTakeoffActions.takeoffDetailsLoaded({
+        CoreTakeoffAction.takeoffDetailsLoaded({
           details: {
             catalog: action.content.catalog,
             catalogNumber: action.content.catalogNumber,
@@ -109,7 +109,7 @@ export class AssemblyTakeoffEffects {
           assemblyType: state.assemblyType,
           catalog: <Catalog>state.contentCatalog,
           isAssembly: true,
-          children: <any>state.assemblyItems
+          children: <any>state.assemblyItems,
         };
         return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line });
       })
@@ -129,29 +129,27 @@ export class AssemblyTakeoffEffects {
         AssemblyTakeoffAction.assemblyCustomItemAdded
       ),
       withLatestFrom(
-        this.assemblyTakeoffFacade.assemblyCount$,
-        this.assemblyTakeoffFacade.assemblyLength$,
-        this.assemblyTakeoffFacade.assemblyItems$
+        this.store.select(AssemblyTakeoffQuery.getAssemblyCount),
+        this.store.select(AssemblyTakeoffQuery.getAssemblyLength),
+        this.store.select(AssemblyTakeoffQuery.getAssemblyItems)
       ),
       debounceTime(100), // Length/count can both be updated simultaneously for length/count assemblies. We only want to make one request if possible
       switchMap(([action, count, length, items]) => {
-        return this.assemblyTakeoffService
-          .calculateLengthCountAssemblyPriceLabor(length, count, items)
-          .pipe(
-            map((response) =>
-              SharedTakeoffActions.takeoffPriceAndLaborCalculated({
-                price: response.unitPrice,
-                priceQuantity: 1,
-                priceTotal: response.totalPrice,
-                labor: response.unitLabor,
-                laborQuantity: 1,
-                laborTotal: response.totalLabor,
-              })
-            ),
-            catchError(() => {
-              return of(SharedTakeoffActions.takeoffPriceAndLaborCalculatedFailure());
+        return this.assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor(length, count, items).pipe(
+          map((response) =>
+            CoreTakeoffAction.takeoffPriceAndLaborCalculated({
+              price: response.unitPrice,
+              priceQuantity: 1,
+              priceTotal: response.totalPrice,
+              labor: response.unitLabor,
+              laborQuantity: 1,
+              laborTotal: response.totalLabor,
             })
-          );
+          ),
+          catchError(() => {
+            return of(CoreTakeoffAction.takeoffPriceAndLaborCalculatedFailure());
+          })
+        );
       })
     )
   );
