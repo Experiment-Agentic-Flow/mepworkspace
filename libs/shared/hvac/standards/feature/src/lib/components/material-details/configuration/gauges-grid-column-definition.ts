@@ -4,26 +4,24 @@ import { Injectable } from '@angular/core';
 import { WeightCellTemplateComponent } from '../templates/weight-cell-template.component';
 import { featureScopeName } from '../../../transloco.scope';
 import { FlatSheetPriceCellTemplateComponent } from '../templates/flat-sheet-price-cell-template.component';
-import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { StateService } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 import { Region } from '@hcworkspace/data-models/estimate-models';
+import { MaterialDetailsUtils } from '../material-details-utils';
 
 @Injectable()
 export class GaugesGridColumnDefinition {
 
-  private isMetric: boolean;
+  private isMetric: boolean = true;
   private currency: string;
-  private readonly transformKgToLbFactor = 0.204816;
   constructor(private translocoService: TranslocoService, private readonly stateService: StateService) {
 
     this.stateService.userSettings$.subscribe((settings) => {
-      this.isMetric = settings['measurementUnit'] === 'MetricScale'
+      this.isMetric = settings['measurementUnit'] === MaterialDetailsUtils.metricScaleUnit ? true : false
     });
 
     this.stateService.region$.subscribe(region => {
       this.currency = this.getCurrencySymbolBasedOnRegion(region);
     })
-
   }
 
   get gauge() {
@@ -101,7 +99,7 @@ export class GaugesGridColumnDefinition {
       max: 999999.99999,
       pattern: '[^-]+',
       onChange: this.truncateValue,
-      onInitialized: (event) => this.convertWieghtToMetric(event)
+      onInitialized: (event) => this.convertWeightImperialToMetric(event)
     };
   }
 
@@ -123,9 +121,10 @@ export class GaugesGridColumnDefinition {
     event.event.target.value = stringParts.join('.');
   };
 
-  private convertWieghtToMetric(event) {
+  private convertWeightImperialToMetric(event) {
     if (this.isMetric) {
-      let newV = event.component.option("value") * this.transformKgToLbFactor;
+
+      let newV = event.component.option("value") * MaterialDetailsUtils.transformKgToLbFactor;
       event.component.option("value", newV);
     }
   }

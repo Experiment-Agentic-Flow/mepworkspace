@@ -2,6 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { GaugesGridColumnDefinition } from './gauges-grid-column-definition';
 import { GaugesGridConfig } from './gauges-grid-config';
+import { StateService } from 'libs/shared/hvac/hvac-settings/feature/src/lib/application-services/state.service';
+import { of } from 'rxjs';
 
 describe('GaugesGridConfig', () => {
   beforeEach(() => {
@@ -11,13 +13,19 @@ describe('GaugesGridConfig', () => {
         GaugesGridConfig,
         GaugesGridColumnDefinition, //Remove also transloco if this is mocked
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        {provide:StateService, useValue:{
+          userSettings$: of({
+            measurementUnit: "MetricScale"
+          }),
+          region$: of('US')
+        }}
       ],
     });
   });
 
   describe('getGridOptions', () => {
     it('should provide the right columns to the grid', () => {
-      const dataFields = ['gaugeNumber', 'weight', 'cost'];
+      const dataFields = ['label', 'weight', 'cost'];
       const config = TestBed.inject(GaugesGridConfig);
   
       expect(config.getGridOptions().columns.length).toEqual(dataFields.length);
