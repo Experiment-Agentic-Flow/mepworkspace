@@ -8,12 +8,17 @@
 # However the docs also suggest to respect browser diversity, so the list below seems reasonable
 # https://github.com/browserslist/browserslist#best-practices
 
-last 2 Chrome major versions
-last 2 Firefox major versions
-last 2 Edge major versions
-last 2 Safari major versions
-last 2 Opera major versions
-last 2 iOS major versions
-last 2 ChromeAndroid major versions
-Firefox ESR
+# After upgrading to Angular 16, we faced compatibility issues between the ECMAScript version 
+# employed by Revit and the version implemented in the Hangers' Angular dialog. To address this, 
+# we've constrained the browsers Angular supports to ensure only ES2018-specific features are loaded.
+# Refer to the related JIRA ticket for more details: https://jira.trimble.tools/browse/SCAD-9789
+
+Chrome >= 65
+Firefox >= 60
+Safari >= 11.1
+Opera >= 52
+Samsung >= 8.2
+Android >= 65
+ChromeAndroid >= 65
+FirefoxAndroid >= 60
 not IE 9-11
