@@ -76,7 +76,9 @@ export class ActionPanelComponent implements OnInit, OnDestroy {
   }
 
   onFilterIconClick() {
-    this.resultFilterFacade.openResultFilterPanel();
+    this.isResultFilteringActive
+      ? this.resultFilterFacade.closeResultFilterPanel()
+      : this.resultFilterFacade.openResultFilterPanel()
   }
 
   ngOnDestroy() {

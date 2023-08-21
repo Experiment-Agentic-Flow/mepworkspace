@@ -30,7 +30,7 @@ export class HttpInterceptService implements HttpInterceptor {
     const authToken = `Bearer ${this.token}`;
 
     if (noAuthorization) {
-      finalRequest = request.clone({ headers: request.headers.delete('noAuthorization') });
+      finalRequest = request.clone({ headers: request.headers.delete('noAuthorization').delete('Authorization') });
     } else if (skipIntercept) {
       finalRequest = request.clone({ headers: request.headers.delete('skipIntercept', 'true') });
     } else if (this.token) {

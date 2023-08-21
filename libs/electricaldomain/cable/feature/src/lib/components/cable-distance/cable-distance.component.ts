@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { CableEntity, CableThermalInsulation, CableThermalInsulationOptions } from "../../../../../data-access/src/lib/+state/cable.models";
 import { NumberOptions } from "../../../../../../common/data-access/src/lib/common.models";
@@ -21,8 +21,8 @@ export class CableDistanceComponent implements OnInit {
 
   @Output() isValid = new EventEmitter();
 
-  thermalInsulation: CableThermalInsulation| undefined;
-  thermalInsulationOptions: CableThermalInsulationOptions| undefined;
+  thermalInsulation: CableThermalInsulation | undefined;
+  thermalInsulationOptions: CableThermalInsulationOptions | undefined;
   calculatedCi: number | undefined;
 
   isValidDistance: boolean;

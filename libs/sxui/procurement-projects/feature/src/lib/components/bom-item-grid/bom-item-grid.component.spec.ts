@@ -31,7 +31,7 @@ import {
   Supplier,
   WorkBreakDown,
  } from '@hcworkspace/sxui/procurement-projects/model';
-import { Pricing as OrderPricing } from '@hcworkspace/sxui/orders/model';
+import { Pricing as OrderPricing, PhaseTypeEnum } from '@hcworkspace/sxui/orders/model';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('BomGridComponent', () => {
@@ -1110,7 +1110,7 @@ describe('BomGridComponent', () => {
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: undefined } as any);
 
       expect(translocoService.translate).toHaveBeenCalledWith(
-        'procurementProjects.projectDetails.bomGrid.orderButton.tooltip'
+        'procurementProjects.projectDetails.bomGrid.orderButton.tooltipForNoItemSelected'
       );
     });
 
@@ -1121,7 +1121,7 @@ describe('BomGridComponent', () => {
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }] } as any);
 
       expect(translocoService.translate).toHaveBeenCalledWith(
-        'procurementProjects.projectDetails.bomGrid.orderButton.tooltip'
+        'procurementProjects.projectDetails.bomGrid.orderButton.tooltipForNoSupplier'
       );
     });
 
@@ -1179,6 +1179,7 @@ describe('BomGridComponent', () => {
         projectName: 'project-name-1',
         applicationName: 'application-name-1',
         erpSync: undefined,
+        phaseType: PhaseTypeEnum.Order,
         items: [
           {
             bomLineId: 'bom-line-id-1',
@@ -1264,6 +1265,7 @@ describe('BomGridComponent', () => {
         projectName: 'project-name-1',
         applicationName: 'application-name-1',
         erpSync: undefined,
+        phaseType: PhaseTypeEnum.Order,
         items: [
           {
             bomLineId: 'bom-line-id-1',

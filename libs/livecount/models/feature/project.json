@@ -7,7 +7,7 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": ["libs/livecount/models/feature/**/*.ts", "libs/livecount/jobs/feature/**/*.html"]
+        "lintFilePatterns": ["libs/livecount/models/feature/**/*.ts", "libs/livecount/models/feature/**/*.html"]
       }
     },
     "test": {

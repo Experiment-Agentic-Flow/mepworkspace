@@ -7,5 +7,11 @@
     "degree": "degrés"
   },
   "failedInsert": "Erreur lors de l'ajout à la liste d'articles",
-  "automaticFittingsHeader": "Raccords automatiques"
+  "automaticFittingsHeader": "Raccords automatiques",
+  "automaticFittingsGrid": {
+    "takeoffDetails": "Détails de la saisie",
+    "description": "Description",
+    "size": "Dimensions",
+    "quantity": "Quantité"
+  }
 }

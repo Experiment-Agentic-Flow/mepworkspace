@@ -46,7 +46,8 @@
       "outstandingQuantity": "Outstanding Quantity",
       "Order#": "Order #",
       "orderButton": {
-        "tooltip": "To create an order, select an item(s) first",
+        "tooltipForNoItemSelected": "To create an order, select an item(s) first",
+        "tooltipForNoSupplier": "To create an order, supplier pricing must be applied",
         "text": "Order"
       },
       "pricing": {
@@ -96,7 +97,10 @@
     "dragFileText": "Drag files or browse to upload.",
     "supportedFilesText": "Supported File Types: Microsoft Excel™ (.xlsx or .xls), Tab-delimited text (.txt or .tsv), Comma-separated values (.csv)",
     "createBom": "Create BOM",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "uploadError": "Error initiating file upload.",
+    "processError": "Error processing BOM file.",
+    "uploadComplete": "BOM created."
   },
   "myQuotesAndOrders": "My Quotes & Orders",
   "placeholder": {
