@@ -439,7 +439,7 @@ export class ShopDcsService {
     });
     return itemsList;
   }
-  
+
   private getGauges(materialId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<Gauge>> {
     return this.httpClient.get<PageResponse<Gauge>>(this.config.shopDcsURI + `/gauges?materialId=${materialId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }

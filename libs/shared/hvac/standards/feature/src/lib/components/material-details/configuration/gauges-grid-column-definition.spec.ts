@@ -177,7 +177,7 @@ describe('GaugesGridColumnDefinition', () => {
 
       spyOn(event.component, "option").and.callThrough();
       spyOn(MaterialDetailsUtils, "convertMetricToImperial").and.returnValue(expectedValue);
-      definitions.updateInitialValue(event, MaterialDetailsUtils.transformKgToLbWeightFactor);
+      definitions.updateInitialValue(event, MaterialDetailsUtils.kgPerSqMeterToLbPerSqFootFactor);
 
       expect(event.component.option).toHaveBeenCalledWith('value')
       expect(event.component.option).toHaveBeenCalledWith('value', expectedValue)

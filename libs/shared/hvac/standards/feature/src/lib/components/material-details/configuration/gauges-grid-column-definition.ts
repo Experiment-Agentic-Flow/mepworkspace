@@ -46,7 +46,7 @@ export class GaugesGridColumnDefinition {
       caption: this.getWeightsCaption(),
       dataField: 'weight',
       name: 'weight',
-      editorOptions: this.getEditorOptions(MaterialDetailsUtils.transformKgToLbWeightFactor),
+      editorOptions: this.getEditorOptions(MaterialDetailsUtils.kgPerSqMeterToLbPerSqFootFactor),
       customCellTemplate: {
         templateName: 'weightTemplate',
         component: WeightCellTemplateComponent
@@ -63,7 +63,7 @@ export class GaugesGridColumnDefinition {
       caption: this.getFlatSheetPriceCaption(),
       dataField: 'cost',
       name: 'cost',
-      editorOptions: this.getEditorOptions(MaterialDetailsUtils.transformKgToLbCurrencyFactor),
+      editorOptions: this.getEditorOptions(MaterialDetailsUtils.currencyPerKgToCurrencyPerLbFactor),
       customCellTemplate: {
         templateName: 'flatSheetPriceTemplate',
         component: FlatSheetPriceCellTemplateComponent

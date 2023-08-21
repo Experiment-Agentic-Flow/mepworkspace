@@ -31,6 +31,6 @@ export class FlatSheetPriceCellTemplateComponent extends BaseCellTemplateCompone
     })
   }
   public formatFlatSheetPrice = (value) => {
-   return MaterialDetailsUtils.convertMetricToImperial(this.translocoLocaleService, value, MaterialDetailsUtils.transformKgToLbCurrencyFactor, this.isMetric);
+   return MaterialDetailsUtils.convertMetricToImperial(this.translocoLocaleService, value, MaterialDetailsUtils.currencyPerKgToCurrencyPerLbFactor, this.isMetric);
   };
 }
