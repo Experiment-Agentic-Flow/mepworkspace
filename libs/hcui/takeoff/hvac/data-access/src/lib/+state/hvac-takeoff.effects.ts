@@ -1,15 +1,14 @@
 import { Injectable } from '@angular/core';
-import * as SharedTakeoffActions from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map, switchMap, withLatestFrom } from 'rxjs/operators';
 import * as HvacTakeoffAction from './hvac-takeoff.actions';
 import { Store } from '@ngrx/store';
 import * as HvacTakeoffQuery from './hvac-takeoff.selectors';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import * as PriceAndLaborTotals from '@hcworkspace/hcui/takeoff/shared/util';
 import { HvacTakeoffDataAccessStateService } from '../application-services/state.service';
-import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class HvacTakeoffEffects {
@@ -22,7 +21,7 @@ export class HvacTakeoffEffects {
   contentLoading$ = createEffect(() =>
     this.actions$.pipe(
       ofType(HvacTakeoffAction.contentSelected),
-      map((action) => SharedTakeoffActions.takeoffContentLoading({ catalog: action.catalog, itemId: action.itemId}))
+      map((action) => CoreTakeoffAction.contentLoading({ catalog: action.catalog, itemId: action.itemId}))
     )
   );
 
@@ -54,7 +53,7 @@ export class HvacTakeoffEffects {
     this.actions$.pipe(
       ofType(HvacTakeoffAction.contentDetailsLoaded),
       map((action) =>
-        SharedTakeoffActions.takeoffDetailsLoaded({
+        CoreTakeoffAction.detailsLoaded({
           details: {
             catalog: action.content.catalog,
             description: action.content.itemDescription,

@@ -1,6 +1,6 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { featureScopeName } from '@hcworkspace/hcui/takeoff/shared/feature';
+import { featureScopeName } from '@hcworkspace/hcui/takeoff/core/feature';
 import { ContentSearchComponent } from '@hcworkspace/shared/content/unified-search/feature';
 import { TRANSLOCO_CONFIG, TRANSLOCO_SCOPE, TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -92,7 +92,7 @@ describe('FavoriteTakeoffComponent', () => {
       fixture.detectChanges();
 
       expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.text).toEqual(
-        'sharedTakeoffFeatureEn.takeoff.addTakeoffButton'
+        'coreTakeoffFeatureEn.takeoff.addTakeoffButton'
       );
     });
   });
