@@ -4,21 +4,33 @@ import { GaugesGridColumnDefinition } from './gauges-grid-column-definition';
 import { GaugesGridConfig } from './gauges-grid-config';
 import { StateService } from 'libs/shared/hvac/hvac-settings/feature/src/lib/application-services/state.service';
 import { of } from 'rxjs';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 
 describe('GaugesGridConfig', () => {
+
   beforeEach(() => {
+    const translocoLocaleServiceStub = <any>{
+      localizeNumber() { },
+      getLocale() { return 'en-US' },
+    };
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
         GaugesGridConfig,
         GaugesGridColumnDefinition, //Remove also transloco if this is mocked
+        {
+          provide: TranslocoLocaleService,
+          useFactory: () => translocoLocaleServiceStub,
+        },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        {provide:StateService, useValue:{
-          userSettings$: of({
-            measurementUnit: "MetricScale"
-          }),
-          region$: of('US')
-        }}
+        {
+          provide: StateService, useValue: {
+            userSettings$: of({
+              measurementUnit: "MetricScale"
+            }),
+            region$: of('US')
+          }
+        }
       ],
     });
   });
@@ -27,7 +39,7 @@ describe('GaugesGridConfig', () => {
     it('should provide the right columns to the grid', () => {
       const dataFields = ['label', 'weight', 'cost'];
       const config = TestBed.inject(GaugesGridConfig);
-  
+
       expect(config.getGridOptions().columns.length).toEqual(dataFields.length);
       dataFields.forEach((dataField, index) => {
         expect(config.getGridOptions().columns[index].dataField).toEqual(dataField);

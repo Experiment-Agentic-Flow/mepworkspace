@@ -1,4 +1,4 @@
-import { waitForAsync, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed, tick } from '@angular/core/testing';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { WeightCellTemplateComponent } from './weight-cell-template.component';
 import { StateService } from 'libs/shared/hvac/hvac-settings/feature/src/lib/application-services/state.service';
@@ -6,8 +6,8 @@ import { of } from 'rxjs';
 
 describe('WeightCellTemplateComponent', () => {
   const translocoLocaleServiceStub = <any>{
-    localizeNumber() {},
-    getLocale() {return 'en-US'},
+    localizeNumber() { },
+    getLocale() { return 'en-US' },
   };
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -17,13 +17,14 @@ describe('WeightCellTemplateComponent', () => {
           provide: TranslocoLocaleService,
           useFactory: () => translocoLocaleServiceStub,
         },
-        {provide:StateService, useValue:{
-          userSettings$: of({
-            measurementUnit: "MetricScale"
-          }),
-          region$: of('US')
-        }}
-      ],
+        {
+          provide: StateService, useValue: {
+            userSettings$: of({
+              measurementUnit: "USScale"
+            }),
+            region$: of('US')
+          }
+        }],
     }).compileComponents();
   }));
 
@@ -37,15 +38,28 @@ describe('WeightCellTemplateComponent', () => {
       expect(result).toEqual('Meter');
     });
 
-    it('Should format the number value based on the number of decimals', () => {
-      const fixture = TestBed.createComponent(WeightCellTemplateComponent);
-      const component = fixture.componentInstance;
-      const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
-      spyOn(translocoLocaleService, 'localizeNumber');
+    [
+      { isMetric: true, input: 100, output: 100 },
+      { isMetric: false, input: 100, output: 20.4816 }
+    ].forEach((testCase) => {
+      it('Should format the number value based on the number of decimals', () => {
+        const fixture = TestBed.createComponent(WeightCellTemplateComponent);
+        const stateService = TestBed.inject(StateService);
+        stateService.
+          userSettings$ = of({
+            measurementUnit: testCase.isMetric ? 'MetricScale' : "USScale"
+          });
 
-      component.formatWeight(100);
+        stateService.region$ = of('US');
+        const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
+        spyOn(translocoLocaleService, 'localizeNumber');
+        const component = fixture.componentInstance;
 
-      expect(translocoLocaleService.localizeNumber).toHaveBeenCalledWith(20.4816, 'decimal', 'en-US', { maximumFractionDigits: 5 });
+        component.ngOnInit();
+        component.formatWeight(testCase.input);
+
+        expect(translocoLocaleService.localizeNumber).toHaveBeenCalledWith(testCase.output, 'decimal', 'en-US', { maximumFractionDigits: 5, minimumFractionDigits: 5 });
+      });
     });
   });
 });
