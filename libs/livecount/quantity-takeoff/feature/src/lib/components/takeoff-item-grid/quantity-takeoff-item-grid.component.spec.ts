@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
-import { TakeoffItemGridComponent } from './takeoff-item-grid.component';
+import { TakeoffItemGridComponent } from './quantity-takeoff-item-grid.component';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TakeoffItemGridColumnDefinition } from './configuration/takeoff-item-grid-column-definition';
 import { MockComponent, MockService } from 'ng-mocks';
