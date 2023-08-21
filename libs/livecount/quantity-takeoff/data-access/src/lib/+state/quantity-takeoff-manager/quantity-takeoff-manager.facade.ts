@@ -26,8 +26,6 @@ export class QuantityTakeoffManagerFacade {
       .select(quantityTakeoffManagerQuery.getGridState)
       .toPromise()
       .then((res) => (result = res));
-
-    console.log('RESULT ', result);
     return result;
   }
 

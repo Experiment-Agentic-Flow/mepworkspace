@@ -7,8 +7,8 @@
 </ng-template>
 
 <ng-template #viewChooser>
-  <div class="row">
-    <label class="col view-label">Views:</label>
+  <div class="row" *transloco="let t read: 'quantityTakeoffFeature.views'">
+    <label class="col view-label">{{ t('label') }}:</label>
     <div class="col" style="top: 3px;">
       <ng-select [items]="views" bindLabel="name" bindValue="id" [(ngModel)]="selectedView.id" [clearable]="false" [searchable]="false">
       </ng-select>

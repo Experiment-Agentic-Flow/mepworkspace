@@ -60,7 +60,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   gridViewsHasDefaultView: boolean;
   views: View[] = [];
   selectedView: View;
-  defaultView: View = { id: 'default', name: 'Default' };
+  defaultView: View = { id: 'default', name: this.translocoService.translate('quantityTakeoffFeature.views.defaultView') };
 
   @Output() addTakeoff = new EventEmitter();
   @Output() on3DViewerToggleChange: EventEmitter<boolean> = new EventEmitter();
@@ -324,7 +324,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       const allColumns = this.gridOptions.columns.map((col) => col.name) as string[];
       allColumns.forEach((columnName) => {
         if (columnName !== 'itemDescription' && columnName !== 'itemType' && columnName !== 'rowSelector') {
-          this.mepGrid.dxGrid.instance.columnOption(columnName, 'visible', columnsToShow.indexOf(columnName) > -1);
+          this.mepGrid.dxGrid.instance.columnOption(columnName, 'visible', columnsToShow.indexOf(columnName) > -1 || gridItems.length <= 0);
         }
       });
     }
