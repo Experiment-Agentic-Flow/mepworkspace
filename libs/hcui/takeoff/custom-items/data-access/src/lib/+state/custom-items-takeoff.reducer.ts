@@ -40,7 +40,7 @@ export const customItemsTakeoffReducer = createReducer(
     isDisplayCreateCustomItemPanel: true,
   })),
 
-  on(CoreTakeoffAction.takeoffPanelCancelled, CoreTakeoffAction.takeoffPanelClosed, (state) => ({
+  on(CoreTakeoffAction.panelCancelled, CoreTakeoffAction.panelClosed, (state) => ({
     ...state,
     isDisplayTakeoffCustomItemPanel: false,
     isDisplayCreateCustomItemPanel: false,
