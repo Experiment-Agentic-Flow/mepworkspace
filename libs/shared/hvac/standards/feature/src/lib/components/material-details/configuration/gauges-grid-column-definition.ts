@@ -1,6 +1,6 @@
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { WeightCellTemplateComponent } from '../templates/weight-cell-template.component';
 import { featureScopeName } from '../../../transloco.scope';
 import { FlatSheetPriceCellTemplateComponent } from '../templates/flat-sheet-price-cell-template.component';
@@ -8,19 +8,22 @@ import { StateService } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 import { Region } from '@hcworkspace/data-models/estimate-models';
 import { MaterialDetailsUtils } from '../material-details-utils';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 @Injectable()
-export class GaugesGridColumnDefinition {
+export class GaugesGridColumnDefinition implements OnDestroy {
 
   private isMetric: boolean;
   private currency: string;
-  constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService, private readonly stateService: StateService) {
+  private readonly unsubscribe$ = new Subject();
 
-    this.stateService.userSettings$.subscribe((settings) => {
+  constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService, private readonly stateService: StateService) {
+    this.stateService.userSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((settings) => {
       this.isMetric = settings['measurementUnit'] === MaterialDetailsUtils.metricScaleUnit;
     });
 
-    this.stateService.region$.subscribe(region => {
+    this.stateService.region$.pipe(takeUntil(this.unsubscribe$)).subscribe(region => {
       this.currency = this.getCurrencySymbolBasedOnRegion(region);
     })
   }
@@ -63,7 +66,7 @@ export class GaugesGridColumnDefinition {
       caption: this.getFlatSheetPriceCaption(),
       dataField: 'cost',
       name: 'cost',
-      editorOptions: this.getEditorOptions(MaterialDetailsUtils.currencyPerKgToCurrencyPerLbFactor),
+      editorOptions: this.getEditorOptions(MaterialDetailsUtils.KgToLbFactor),
       customCellTemplate: {
         templateName: 'flatSheetPriceTemplate',
         component: FlatSheetPriceCellTemplateComponent
@@ -91,7 +94,7 @@ export class GaugesGridColumnDefinition {
     return caption;
   }
 
-  private getEditorOptions(convertFactor :number ) {
+  private getEditorOptions(convertFactor: number) {
     return {
       format: '#,##0.####',
       mode: 'number',
@@ -123,5 +126,9 @@ export class GaugesGridColumnDefinition {
       default:
         return "$";
     }
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next(false);
   }
 }

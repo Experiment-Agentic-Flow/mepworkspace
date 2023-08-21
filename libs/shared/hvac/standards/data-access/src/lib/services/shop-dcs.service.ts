@@ -155,7 +155,12 @@ export class ShopDcsService {
       //extractItemsFromPages method checks if are duplicates in responses
       // we can have duplicates if other materials are added, updated or deleted in the same time, that will influence the page items resulted.
       // For example if we have pageSize=2 and items: Material1, Material2 and Material3 and someone will add Material0 while we try get the second page material, Material2 will be duplicated. 
-      map((materialsPages: PageResponse<Material>[]) => this.extractItemsFromPages(materialsPages, 'name'))
+      map((materialsPages: PageResponse<Material>[]) => {
+        const duplicateValidationMethod = (material1: Material, material2: Material) => {
+          return material1.id === material2.id || material1.name === material2.name;
+        }
+        return this.extractItemsFromPages(materialsPages, duplicateValidationMethod)
+      })
     );
   }
 
@@ -187,7 +192,12 @@ export class ShopDcsService {
       //extractItemsFromPages method checks if are duplicates in responses
       // we can have duplicates if other shops are added, updated or deleted in the same time, that will influence the page items resulted.
       // For example if we have pageSize=2 and items: Shop1, Shop2 and Shop3 and someone will add Shop0 while we try get the second page shop, shop 2 will be duplicated. 
-      map((shopPages: PageResponse<Shop>[]) => this.extractItemsFromPages(shopPages, 'name'))
+      map((shopPages: PageResponse<Shop>[]) => {
+        const duplicateValidation = (shop1: Shop, shop2: Shop) => {
+          return shop1.id === shop2.id || shop1.name === shop2.name;
+        }
+        return this.extractItemsFromPages(shopPages, duplicateValidation)
+      })
     );
   }
 
@@ -218,8 +228,14 @@ export class ShopDcsService {
       }),
       //extractItemsFromPages method checks if are duplicates in responses
       // we can have duplicates if other gauges are added, updated or deleted in the same time, that will influence the page items resulted
-      // to do 
-      map((gaugePages: PageResponse<Gauge>[]) => this.extractItemsFromPages(gaugePages, 'label'))
+      //For example if we have pageSize=2 and 3 gauges with labels: 22, 24 and 26 and someone will add a gauge with label 18  while we try get the second page gauges, the gauge with label 24 will be duplicated. 
+      map((gaugePages: PageResponse<Gauge>[]) => {
+
+        const duplicateValidation = (gauge1: Gauge, gauge2: Gauge) => {
+          return gauge1.id === gauge2.id || gauge1.label === gauge2.label;
+        }
+        return this.extractItemsFromPages(gaugePages, duplicateValidation)
+      })
     );
   }
 
@@ -422,13 +438,13 @@ export class ShopDcsService {
     );
   }
 
-  private extractItemsFromPages<T extends Material | Shop | Gauge>(pageResponses: PageResponse<T>[], propertyName): T[] {
+  private extractItemsFromPages<T extends Material | Shop | Gauge>(pageResponses: PageResponse<T>[], duplicateValidation: (item1: T, item2: T) => boolean): T[] {
     let itemsList: T[] = [];
     pageResponses.forEach((itemsPage: PageResponse<T>) => {
       if (itemsPage.items && itemsPage.itemCount > 0) {
         itemsPage.items.forEach((currentItem: T) => {
           let duplicateIndex = itemsList.findIndex(item =>
-            item.id === currentItem.id || item[propertyName] === currentItem[propertyName]);
+            duplicateValidation(item, currentItem))
           if (duplicateIndex != -1) {
             itemsList[duplicateIndex] = currentItem;
           } else {
