@@ -79,8 +79,8 @@ describe('TakeoffManagerOverviewComponent', () => {
     expect(panelStateSpy).toHaveBeenCalled();
   });
   it('should emit toShow3D on toggle', () => {
-    let spy = spyOn(component.toShow3D, 'emit');
-    component.show3D(true);
+    let spy = spyOn(component.on3DViewerToggleChange, 'emit');
+    component.on3DViewToggleClick(true);
     expect(spy).toHaveBeenCalled();
   });
 });

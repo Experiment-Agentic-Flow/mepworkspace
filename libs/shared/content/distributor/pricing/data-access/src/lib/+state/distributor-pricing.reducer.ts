@@ -18,7 +18,7 @@ export interface DistributorPricingPartialState {
 export const initialState: DistributorPricingState = {
   pricingRequestId: undefined,
   selectedDistributors: [],
-  isApplyingPrices: false
+  isApplyingPrices: false,
 };
 
 const reducer = createReducer(
@@ -33,10 +33,10 @@ const reducer = createReducer(
   })),
   on(DistributorPricingActions.publishDistributors, (state, action) => ({
     ...state,
-    selectedDistributors: action.payload,
+    selectedDistributors: action.distributors,
   })),
-  on(DistributorPricingActions.pricingRequestCompleted, DistributorPricingActions.pricingRequestCancelled, (state, _) => ({
-    ...initialState
+  on(DistributorPricingActions.pricingRequestCompleted, DistributorPricingActions.pricingRequestCancelled, () => ({
+    ...initialState,
   })),
   on(DistributorPricingActions.applyPricingSelections, (state, _) => ({
     ...state,

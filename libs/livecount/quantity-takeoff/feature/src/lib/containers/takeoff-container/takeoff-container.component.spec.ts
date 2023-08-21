@@ -422,8 +422,8 @@ describe('TakeoffContainerComponent', () => {
   });
   it('should set show3D on toggle', () => {
     createComponent();
-    component.show3D = false;
-    component.toShow3D(true);
-    expect(component.show3D).toBeTrue();
+    component.show3DViewer = false;
+    component.toShow3DViewer(true);
+    expect(component.show3DViewer).toBeTrue();
   });
 });

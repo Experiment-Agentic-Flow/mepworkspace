@@ -5,7 +5,7 @@ import { DiscoveryPropertyFilter } from '@hcworkspace/shared/content/provider/to
 import { DiscoverySearchAdapter } from './discovery-search.adapter';
 import { SharedContentProviderTopazDiscoveryDataAccessModule } from '../shared-content-provider-topaz-discovery-data-access.module';
 
-@Injectable({ providedIn: SharedContentProviderTopazDiscoveryDataAccessModule })
+@Injectable({ providedIn: 'root' })
 export class DiscoverySearchAdapterFactory {
   constructor(private discoverySearchService: DiscoverySearchService, private toastService: MepToastService) {}
 
