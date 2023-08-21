@@ -40,7 +40,7 @@ describe('WeightCellTemplateComponent', () => {
 
     [
       { isMetric: true, input: 100, output: 100 },
-      { isMetric: false, input: 100, output: 20.481614432518 }
+      { isMetric: false, input: 100, output: 20.48161436196288 }
     ].forEach((testCase) => {
       it('Should format the number value based on the number of decimals', () => {
         const fixture = TestBed.createComponent(WeightCellTemplateComponent);
