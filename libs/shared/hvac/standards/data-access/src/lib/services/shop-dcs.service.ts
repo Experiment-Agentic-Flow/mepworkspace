@@ -27,7 +27,6 @@ export class ShopDcsService {
   ) {
     this.debugLogger('constructor');
     this.standards = mockData.standards as Standard[];
-    this.gauges = mockData.gauges as Gauge[];
     this.pressureClasses = mockData.pressureClasses as PressureClass[];
     this.dimensions = this.createMockDimensions() as Dimension[];
   }
@@ -53,11 +52,6 @@ export class ShopDcsService {
 
   getUuid() {
     return uuidv4();
-  }
-
-  // extracted logic for mocking purposes
-  getMockGauges(materialId: string): Gauge[] {
-    return this.gauges.filter(gauge => gauge.materialId === materialId);
   }
 
   getMockStandards(): Standard[] {
@@ -161,7 +155,12 @@ export class ShopDcsService {
       //extractItemsFromPages method checks if are duplicates in responses
       // we can have duplicates if other materials are added, updated or deleted in the same time, that will influence the page items resulted.
       // For example if we have pageSize=2 and items: Material1, Material2 and Material3 and someone will add Material0 while we try get the second page material, Material2 will be duplicated. 
-      map((materialsPages: PageResponse<Material>[]) => this.extractItemsFromPages(materialsPages))
+      map((materialsPages: PageResponse<Material>[]) => {
+        const duplicateValidationMethod = (material1: Material, material2: Material) => {
+          return material1.id === material2.id || material1.name === material2.name;
+        }
+        return this.extractItemsFromPages(materialsPages, duplicateValidationMethod)
+      })
     );
   }
 
@@ -193,7 +192,50 @@ export class ShopDcsService {
       //extractItemsFromPages method checks if are duplicates in responses
       // we can have duplicates if other shops are added, updated or deleted in the same time, that will influence the page items resulted.
       // For example if we have pageSize=2 and items: Shop1, Shop2 and Shop3 and someone will add Shop0 while we try get the second page shop, shop 2 will be duplicated. 
-      map((shopPages: PageResponse<Shop>[]) => this.extractItemsFromPages(shopPages))
+      map((shopPages: PageResponse<Shop>[]) => {
+        const duplicateValidation = (shop1: Shop, shop2: Shop) => {
+          return shop1.id === shop2.id || shop1.name === shop2.name;
+        }
+        return this.extractItemsFromPages(shopPages, duplicateValidation)
+      })
+    );
+  }
+
+  getAllGauges(materialId: string): Observable<Gauge[]> {
+    const pageNumber = 1;
+
+    // call getGauges for first page to get the total pages number
+    return this.getGauges(materialId, pageNumber).pipe(
+      mergeMap((firstGaugePage) => {
+
+        if (!firstGaugePage || firstGaugePage.totalItems == 0) {
+          return of([]);
+        }
+
+        // if it is only one page for this request then return the firts page response
+        if (firstGaugePage.totalPages === 1) {
+          return of([firstGaugePage]);
+        }
+
+        const gaugeRequests = [];
+
+        for (let page = 2; page <= firstGaugePage.totalPages; page++) {
+          gaugeRequests.push(this.getGauges(materialId, page));
+        }
+
+        //combine all requests together, including the first page result
+        return forkJoin([of(firstGaugePage), ...gaugeRequests])
+      }),
+      //extractItemsFromPages method checks if are duplicates in responses
+      // we can have duplicates if other gauges are added, updated or deleted in the same time, that will influence the page items resulted
+      //For example if we have pageSize=2 and 3 gauges with labels: 22, 24 and 26 and someone will add a gauge with label 18  while we try get the second page gauges, the gauge with label 24 will be duplicated. 
+      map((gaugePages: PageResponse<Gauge>[]) => {
+
+        const duplicateValidation = (gauge1: Gauge, gauge2: Gauge) => {
+          return gauge1.id === gauge2.id || gauge1.label === gauge2.label;
+        }
+        return this.extractItemsFromPages(gaugePages, duplicateValidation)
+      })
     );
   }
 
@@ -244,21 +286,6 @@ export class ShopDcsService {
       concatMap(standard => {
         this.debugLogger('Standard deleted:', standard);
         return of(standard);
-      })
-    );
-  }
-
-  getGauges(materialId: string): Observable<Gauge[]> {
-    this.debugLogger('getGauges start', arguments);
-    //return this.httpClient.get<Gauge[]>(`${this.config.hvacShopDataURI}/gauges/${materialId}`);
-
-    const availableGauges: Gauge[] = this.getMockGauges(materialId);
-
-    return of(availableGauges).pipe(
-      delay(1500),
-      concatMap(item => {
-        this.debugLogger('Gauges retrieved:', availableGauges);
-        return of(item);
       })
     );
   }
@@ -411,13 +438,13 @@ export class ShopDcsService {
     );
   }
 
-  private extractItemsFromPages<T extends Material | Shop>(pageResponses: PageResponse<T>[]): T[] {
+  private extractItemsFromPages<T extends Material | Shop | Gauge>(pageResponses: PageResponse<T>[], duplicateValidation: (item1: T, item2: T) => boolean): T[] {
     let itemsList: T[] = [];
     pageResponses.forEach((itemsPage: PageResponse<T>) => {
       if (itemsPage.items && itemsPage.itemCount > 0) {
         itemsPage.items.forEach((currentItem: T) => {
           let duplicateIndex = itemsList.findIndex(item =>
-            item.id === currentItem.id || item.name === currentItem.name);
+            duplicateValidation(item, currentItem))
           if (duplicateIndex != -1) {
             itemsList[duplicateIndex] = currentItem;
           } else {
@@ -426,9 +453,13 @@ export class ShopDcsService {
         })
       }
     });
-
     return itemsList;
   }
+
+  private getGauges(materialId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<Gauge>> {
+    return this.httpClient.get<PageResponse<Gauge>>(this.config.shopDcsURI + `/gauges?materialId=${materialId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
+  }
+
 
   private getMaterials(shopId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<Material>> {
     return this.httpClient.get<PageResponse<Material>>(this.config.shopDcsURI + `/materials?shopId=${shopId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
