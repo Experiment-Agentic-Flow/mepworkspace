@@ -2,7 +2,7 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffSearchFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ContentSearchComponent } from '@hcworkspace/shared/content/unified-search/feature';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -17,7 +17,7 @@ describe('AssemblyTakeoffSearchComponent', () => {
       searchProviderConfigs$: EMPTY,
     });
     const assemblyTakeoffSearchFacade = MockService(AssemblyTakeoffSearchFacade);
-    const sharedTakeoffFacade = MockService(SharedTakeoffFacade, {
+    const coreTakeoffFacade = MockService(CoreTakeoffFacade, {
       activeTakeoff$: of(<any>{
         id: 'takeoff_123',
         description: 'Test_description',
@@ -33,12 +33,12 @@ describe('AssemblyTakeoffSearchComponent', () => {
       ],
       providers: [
         { provide: TakeoffAssembliesFeatureStateServiceInterface, useFactory: () => stateServiceStub },
-        { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
+        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: TRANSLOCO_SCOPE,
           useValue: {
-            scope: 'sharedTakeoffFeature',
+            scope: 'coreTakeoffFeature',
           },
           multi: true,
         },

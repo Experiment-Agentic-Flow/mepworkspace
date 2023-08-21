@@ -24,16 +24,17 @@ describe('SharedContentPricingStateService', () => {
           provide: LicenseFacade,
           useFactory: () =>
             MockService(LicenseFacade, {
-              featureFlagData$: EMPTY
+              featureFlagData$: EMPTY,
+              featureDevAlternates$: EMPTY,
             }),
         },
         {
           provide: SxuiProjectsFacade,
           useFactory: () =>
             MockService(SxuiProjectsFacade, {
-              bom$: EMPTY
-            })
-        }
+              bom$: EMPTY,
+            }),
+        },
       ],
     });
   });
@@ -81,6 +82,20 @@ describe('SharedContentPricingStateService', () => {
     });
   });
 
+  [true, false].forEach((testcase) => {
+    it('should set featureDevAlternates', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureDevAlternates$ = of(testcase);
+      const subject = TestBed.inject(SharedContentPricingStateService);
+
+      const emits = [];
+      subject.featureDevAlternates$.subscribe((featureDevAlternates) => emits.push(featureDevAlternates));
+
+      expect(emits.length).toEqual(1);
+      expect(emits[0]).toEqual(testcase);
+    });
+  });
+
   describe('isAlternatesVisible$', () => {
     [true, false].forEach((testcase) =>
       it(`should provide value (${testcase}) based on feature flag`, () => {
@@ -89,7 +104,7 @@ describe('SharedContentPricingStateService', () => {
         const subject = TestBed.inject(SharedContentPricingStateService);
 
         const emits = [];
-        subject.isAlternatesVisible$.subscribe((isAlternatesVisible)=> emits.push(isAlternatesVisible));
+        subject.isAlternatesVisible$.subscribe((isAlternatesVisible) => emits.push(isAlternatesVisible));
 
         expect(emits[0]).toEqual(testcase);
       })
