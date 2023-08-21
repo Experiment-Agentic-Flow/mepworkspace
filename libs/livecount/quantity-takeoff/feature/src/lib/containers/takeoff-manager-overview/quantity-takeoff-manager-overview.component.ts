@@ -9,9 +9,9 @@ import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/mod
 import { Subject } from 'rxjs';
 
 @Component({
-  selector: 'mep-takeoff-manager-overview',
-  templateUrl: './takeoff-manager-overview.component.html',
-  styleUrls: ['./takeoff-manager-overview.component.scss'],
+  selector: 'mep-quantity-takeoff-manager-overview',
+  templateUrl: './quantity-takeoff-manager-overview.component.html',
+  styleUrls: ['./quantity-takeoff-manager-overview.component.scss'],
 })
 export class TakeoffManagerOverviewComponent implements OnInit {
   filter: FilterOptions;
@@ -34,25 +34,14 @@ export class TakeoffManagerOverviewComponent implements OnInit {
 
   onAddTakeoffButtonClick() {
     this.quantityTakeoffFacade.onAddQuantityTakeoffButtonClick();
-    this.quantityTakeoffPanelState();
   }
 
   onTakeoffPanelAddTakeoff() {
     this.quantityTakeoffFacade.commitQuantityTakeoff();
-    this.quantityTakeoffFacade.quantityTakeoffItem$.pipe(take(1)).subscribe((newTakeoffItem) => {
-      this.quantityTakeoffPanelState();
-    });
   }
 
-  onTakeoffPanelClose() {
-    this.quantityTakeoffPanelState();
-  }
+  onTakeoffPanelClose() {}
 
-  quantityTakeoffPanelState() {
-    this.quantityTakeoffFacade.quantityTakeoffPanelOpened$.pipe(take(1)).subscribe((isPanelOpen: boolean) => {
-      this.isAddTakeoffItemSliderOpened = isPanelOpen;
-    });
-  }
   on3DViewToggleClick(event: boolean) {
     this.on3DViewerToggleChange.emit(event);
   }

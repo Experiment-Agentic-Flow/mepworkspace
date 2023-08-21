@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { TakeoffManagerOverviewComponent } from './takeoff-manager-overview.component';
-import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/takeoff-item-grid.component';
+import { TakeoffManagerOverviewComponent } from './quantity-takeoff-manager-overview.component';
+import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/quantity-takeoff-item-grid.component';
 import { MockComponent, MockService } from 'ng-mocks';
 import {
   QuantityTakeoffFacade,
@@ -60,10 +60,8 @@ describe('TakeoffManagerOverviewComponent', () => {
   it('should open slider panel on AddTakeoff Button Click', () => {
     let facade = TestBed.inject(QuantityTakeoffFacade);
     let facadeSpy = spyOn(facade, 'onAddQuantityTakeoffButtonClick');
-    let panelStateSpy = spyOn(component, 'quantityTakeoffPanelState');
     component.onAddTakeoffButtonClick();
     expect(facadeSpy).toHaveBeenCalled();
-    expect(panelStateSpy).toHaveBeenCalled();
   });
 
   it('should add the new Item on TakeoffPanel Add Takeoff', () => {
@@ -71,12 +69,6 @@ describe('TakeoffManagerOverviewComponent', () => {
     let commitSpy = spyOn(facade, 'commitQuantityTakeoff');
     component.onTakeoffPanelAddTakeoff();
     expect(commitSpy).toHaveBeenCalled();
-  });
-
-  it('should set close panel variable on Takeoff Panel Close', () => {
-    let panelStateSpy = spyOn(component, 'quantityTakeoffPanelState');
-    component.onTakeoffPanelClose();
-    expect(panelStateSpy).toHaveBeenCalled();
   });
   it('should emit toShow3D on toggle', () => {
     let spy = spyOn(component.on3DViewerToggleChange, 'emit');
