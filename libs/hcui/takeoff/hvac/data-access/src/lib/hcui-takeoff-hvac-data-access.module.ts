@@ -4,7 +4,7 @@ import { EffectsModule } from '@ngrx/effects';
 import { HvacTakeoffEffects } from './+state/hvac-takeoff.effects';
 import { StoreModule } from '@ngrx/store';
 import { hvacTakeoffReducer, HVAC_TAKEOFF_FEATURE_KEY } from './+state/hvac-takeoff.reducer';
-import { clearTakeoffFeatureState } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { clearTakeoffFeatureState } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 @NgModule({
   imports: [
