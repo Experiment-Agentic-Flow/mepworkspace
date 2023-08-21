@@ -1,19 +1,22 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { AfterViewInit, Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
 import {
   FilterOptions,
   QuantityTakeoffFacade,
   QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { take } from 'rxjs/operators';
-import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Subject } from 'rxjs';
+import { MEPToolbarItem, defaultCustomHtmlToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/takeoff-item-grid.component';
 
 @Component({
   selector: 'mep-quantity-takeoff-manager-overview',
   templateUrl: './quantity-takeoff-manager-overview.component.html',
   styleUrls: ['./quantity-takeoff-manager-overview.component.scss'],
 })
-export class TakeoffManagerOverviewComponent implements OnInit {
+export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
+  @ViewChild(TakeoffItemGridComponent, { static: false }) takeoffItemGrid: TakeoffItemGridComponent;
+  
   filter: FilterOptions;
   isAddTakeoffItemSliderOpened = false;
   private unsubscribe = new Subject();
@@ -24,6 +27,18 @@ export class TakeoffManagerOverviewComponent implements OnInit {
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade
   ) {
     this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
+  }
+
+  ngAfterViewInit(): void {
+    let toolbarItems = this.takeoffItemGrid.mepGrid.dxGrid.instance.option('toolbar.items') as MEPToolbarItem[];
+    toolbarItems.unshift({
+      ...defaultCustomHtmlToolbarItem,
+      id: 'selectView',
+      location: 'before',
+      htmlTemplateRef: this.takeoffItemGrid.viewSelector,
+    } as MEPToolbarItem),
+
+    this.takeoffItemGrid.mepGrid.dxGrid.instance.option('toolbar.items', toolbarItems)
   }
 
   ngOnInit(): void {}
