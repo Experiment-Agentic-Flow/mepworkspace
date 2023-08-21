@@ -9,51 +9,38 @@
 import { createAction, props } from '@ngrx/store';
 
 export const takeoffCountChanged = createAction(
-  '[Shared Takeoff Broadcast] Takeoff Count Changed',
+  '[Core Takeoff Broadcast] Count Changed',
   props<{ updatedValue: number }>()
 );
 
 export const takeoffLengthChanged = createAction(
-  '[Shared Takeoff Broadcast] Takeoff Length Changed',
+  '[Core Takeoff Broadcast] Length Changed',
   props<{ updatedValue: number }>()
 );
 
 export const takeoffPriceChanged = createAction(
-  '[Shared Takeoff Broadcast] Takeoff Price Changed',
+  '[Core Takeoff Broadcast] Price Changed',
   props<{ updatedValue: number }>()
 );
 
 export const takeoffPriceQuantityChanged = createAction(
-  '[Shared Takeoff Broadcast] Takeoff Price Quantity Changed',
+  '[Core Takeoff Broadcast] Price Quantity Changed',
   props<{ updatedValue: number }>()
 );
 
-export const takeoffPriceCleared = createAction('[Shared Takeoff Broadcast] Takeoff Price Cleared');
+export const takeoffPriceCleared = createAction('[Core Takeoff Broadcast] Price Cleared');
 
-export const takeoffPriceQuantityCleared = createAction('[Shared Takeoff Broadcast] Takeoff Price Quantity Cleared');
+export const takeoffPriceQuantityCleared = createAction('[Core Takeoff Broadcast] Price Quantity Cleared');
 export const takeoffLaborChanged = createAction(
-  '[Shared Takeoff Broadcast] Takeoff Labor Changed',
+  '[Core Takeoff Broadcast] Takeoff Labor Changed',
   props<{ updatedValue: number }>()
 );
 
 export const takeoffLaborUnitChanged = createAction(
-  '[Shared Takeoff Broadcast] Takeoff Labor Unit Changed',
+  '[Core Takeoff Broadcast] Labor Unit Changed',
   props<{ updatedValue: number }>()
 );
 
-export const takeoffLaborCleared = createAction('[Shared Takeoff Broadcast] Takeoff Labor Cleared');
+export const takeoffLaborCleared = createAction('[Core Takeoff Broadcast] Labor Hours Cleared');
 
-export const takeoffLaborUnitCleared = createAction('[Shared Takeoff Broadcast] Takeoff Labor Unit Cleared');
-
-export const broadcastEvents = {
-  takeoffCountChanged,
-  takeoffLengthChanged,
-  takeoffPriceChanged,
-  takeoffPriceQuantityChanged,
-  takeoffPriceCleared,
-  takeoffPriceQuantityCleared,
-  takeoffLaborChanged,
-  takeoffLaborUnitChanged,
-  takeoffLaborCleared,
-  takeoffLaborUnitCleared,
-};
+export const takeoffLaborUnitCleared = createAction('[Core Takeoff Broadcast] Labor Unit Cleared');

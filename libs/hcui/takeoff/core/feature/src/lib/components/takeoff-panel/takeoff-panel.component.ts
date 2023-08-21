@@ -20,6 +20,7 @@ import { MEPFormTemplateDirective } from '../../directives/mep-form-template.dir
   selector: 'mep-takeoff-panel',
   templateUrl: './takeoff-panel.component.html',
   styleUrls: ['./takeoff-panel.component.scss'],
+  providers: [TakeoffPanelFacade]
 })
 export class TakeoffPanelComponent implements OnInit, OnDestroy {
   @ContentChildren(MEPFormTemplateDirective) mepTemplateDirectives: QueryList<MEPFormTemplateDirective>;
