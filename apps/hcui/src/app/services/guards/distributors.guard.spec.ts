@@ -76,154 +76,88 @@ describe('DistributorsGuard', () => {
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: false,
       featureDistributorManagementUK: false,
-      isTrialUser: false,
-    },
-    {
-      region: 'US',
-      industry: DiscriminatorIndustry.Electrical,
-      featureDistributorManagement: false,
-      featureDistributorManagementUK: false,
-      isTrialUser: true,
-    },
-    {
-      region: 'US',
-      industry: DiscriminatorIndustry.Electrical,
-      featureDistributorManagement: true,
-      featureDistributorManagementUK: true,
-      isTrialUser: true,
     },
     {
       region: 'US',
       industry: DiscriminatorIndustry.Mechanical,
       featureDistributorManagement: false,
       featureDistributorManagementUK: false,
-      isTrialUser: false,
     },
     {
       region: 'US',
       industry: DiscriminatorIndustry.Mechanical,
       featureDistributorManagement: false,
-      featureDistributorManagementUK: false,
-      isTrialUser: true,
+      featureDistributorManagementUK: false
     },
     {
       region: 'US',
       industry: DiscriminatorIndustry.Mechanical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: true,
-      isTrialUser: false,
     },
     {
       region: 'US',
       industry: DiscriminatorIndustry.Mechanical,
       featureDistributorManagement: true,
-      featureDistributorManagementUK: false,
-      isTrialUser: true,
+      featureDistributorManagementUK: false
     },
     {
       region: 'CA',
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: false,
       featureDistributorManagementUK: false,
-      isTrialUser: false,
-    },
-    {
-      region: 'CA',
-      industry: DiscriminatorIndustry.Electrical,
-      featureDistributorManagement: false,
-      featureDistributorManagementUK: false,
-      isTrialUser: true,
-    },
-    {
-      region: 'CA',
-      industry: DiscriminatorIndustry.Electrical,
-      featureDistributorManagement: true,
-      featureDistributorManagementUK: false,
-      isTrialUser: true,
     },
     {
       region: 'CA',
       industry: DiscriminatorIndustry.Mechanical,
       featureDistributorManagement: false,
-      featureDistributorManagementUK: false,
-      isTrialUser: false,
-    },
-    {
-      region: 'CA',
-      industry: DiscriminatorIndustry.Mechanical,
-      featureDistributorManagement: false,
-      featureDistributorManagementUK: false,
-      isTrialUser: true,
+      featureDistributorManagementUK: false
     },
     {
       region: 'CA',
       industry: DiscriminatorIndustry.Mechanical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: true,
-      isTrialUser: false,
+      
     },
     {
       region: 'CA',
       industry: DiscriminatorIndustry.Mechanical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: false,
-      isTrialUser: true,
     },
     {
       region: 'UK',
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: false,
       featureDistributorManagementUK: false,
-      isTrialUser: false,
-    },
-    {
-      region: 'UK',
-      industry: DiscriminatorIndustry.Electrical,
-      featureDistributorManagement: false,
-      featureDistributorManagementUK: false,
-      isTrialUser: true,
+      
     },
     {
       region: 'UK',
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: false,
-      isTrialUser: false,
-    },
-    {
-      region: 'UK',
-      industry: DiscriminatorIndustry.Electrical,
-      featureDistributorManagement: true,
-      featureDistributorManagementUK: false,
-      isTrialUser: true,
     },
     {
       region: 'CH',
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: false,
       featureDistributorManagementUK: false,
-      isTrialUser: false,
-    },
-    {
-      region: 'CH',
-      industry: DiscriminatorIndustry.Electrical,
-      featureDistributorManagement: false,
-      featureDistributorManagementUK: false,
-      isTrialUser: true,
+      
     },
     {
       region: 'CH',
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: true,
-      isTrialUser: false,
+      
     },
     {
       region: 'CH',
       industry: DiscriminatorIndustry.Electrical,
       featureDistributorManagement: true,
       featureDistributorManagementUK: false,
-      isTrialUser: true,
     },
   ].forEach((testCase) => {
     describe('canActivate', () => {
@@ -231,14 +165,10 @@ describe('DistributorsGuard', () => {
         testCase.featureDistributorManagement ? 'enabled' : 'not enabled'
       }, CX_Distributor_Management_UK feature flag is ${
         testCase.featureDistributorManagementUK ? 'enabled' : 'not enabled'
-      } and ${testCase.isTrialUser ? 'is a trial customer' : 'is not a trial customer'} for ${testCase.region} ${
-        testCase.industry
-      }`, () => {
+      } for ${testCase.region} ${ testCase.industry }`, () => {
         const licenseFacade = TestBed.inject(LicenseFacade);
-        const customerFacade = TestBed.inject(CustomerFacade);
         licenseFacade.featureDistributorManagement$ = of(testCase.featureDistributorManagement);
         licenseFacade.featureDistributorManagementUK$ = of(testCase.featureDistributorManagementUK);
-        customerFacade.sku$ = testCase.isTrialUser ? of('SOF-TRUEST-TRIAL') : of('SUB-TRUEST-12M');
 
         const next: ActivatedRouteSnapshot = <any>{
           data: {
@@ -264,14 +194,10 @@ describe('DistributorsGuard', () => {
           testCase.featureDistributorManagement ? 'enabled' : 'not enabled'
         }, CX_Distributor_Management_UK feature flag is ${
           testCase.featureDistributorManagementUK ? 'enabled' : 'not enabled'
-        } and ${testCase.isTrialUser ? 'is a trial customer' : 'is not a trial customer'} for ${testCase.region} ${
-          testCase.industry
-        }`, () => {
+        } for ${testCase.region} ${testCase.industry}`, () => {
           const licenseFacade = TestBed.inject(LicenseFacade);
-          const customerFacade = TestBed.inject(CustomerFacade);
           licenseFacade.featureDistributorManagement$ = of(testCase.featureDistributorManagement);
           licenseFacade.featureDistributorManagementUK$ = of(testCase.featureDistributorManagementUK);
-          customerFacade.sku$ = testCase.isTrialUser ? of('SOF-TRUEST-TRIAL') : of('SUB-TRUEST-12M');
 
           const next: ActivatedRouteSnapshot = <any>{
             data: {
@@ -325,12 +251,10 @@ describe('DistributorsGuard', () => {
         testCase.featureDistributorManagement ? 'enabled' : 'not enabled'
       }, CX_Distributor_Management_UK feature flag is ${
         testCase.featureDistributorManagementUK ? 'enabled' : 'not enabled'
-      } and is not a trial customer for ${testCase.region} ${testCase.industry}`, () => {
+      } for ${testCase.region} ${testCase.industry}`, () => {
         const licenseFacade = TestBed.inject(LicenseFacade);
-        const customerFacade = TestBed.inject(CustomerFacade);
         licenseFacade.featureDistributorManagement$ = of(testCase.featureDistributorManagement);
         licenseFacade.featureDistributorManagementUK$ = of(testCase.featureDistributorManagementUK);
-        customerFacade.sku$ = of('SUB-TRUEST-12M');
 
         const next: ActivatedRouteSnapshot = <any>{
           data: {
@@ -358,12 +282,10 @@ describe('DistributorsGuard', () => {
           testCase.featureDistributorManagement ? 'enabled' : 'not enabled'
         }, CX_Distributor_Management_UK feature flag is ${
           testCase.featureDistributorManagementUK ? 'enabled' : 'not enabled'
-        } and is not a trial customer for ${testCase.region} ${testCase.industry}`, () => {
+        } for ${testCase.region} ${testCase.industry}`, () => {
           const licenseFacade = TestBed.inject(LicenseFacade);
-          const customerFacade = TestBed.inject(CustomerFacade);
           licenseFacade.featureDistributorManagement$ = of(testCase.featureDistributorManagement);
           licenseFacade.featureDistributorManagementUK$ = of(testCase.featureDistributorManagementUK);
-          customerFacade.sku$ = of('SUB-TRUEST-12M');
 
           const next: ActivatedRouteSnapshot = <any>{
             data: {
@@ -404,7 +326,6 @@ describe('DistributorsGuard', () => {
       const customerFacade = TestBed.inject(CustomerFacade);
       licenseFacade.featureDistributorManagement$ = of(false);
       licenseFacade.featureDistributorManagementUK$ = of(false);
-      customerFacade.sku$ = of('SUB-TRUEST-12M');
 
       const next: ActivatedRouteSnapshot = <any>{
         data: {
@@ -439,10 +360,8 @@ describe('DistributorsGuard', () => {
   ].forEach((testCase) => {
     it(`should redirect to /${testCase.expected} if all distributor management feature flags are false and the next data is missing`, () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
-      const customerFacade = TestBed.inject(CustomerFacade);
       licenseFacade.featureDistributorManagement$ = of(false);
       licenseFacade.featureDistributorManagementUK$ = of(false);
-      customerFacade.sku$ = of('SUB-TRUEST-12M');
 
       const companySettingsService = TestBed.inject(ApplicationSettingsService);
       const toReturnData: ApplicationSettings = <any>{

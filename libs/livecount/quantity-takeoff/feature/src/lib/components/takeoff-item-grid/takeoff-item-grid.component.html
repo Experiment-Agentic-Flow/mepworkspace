@@ -2,5 +2,5 @@
   <mep-grid id="takeoffItemGrid" [gridOptions]="gridOptions"></mep-grid>
 </div>
 <ng-template #showConnectViewer>
-  <mep-toggle-button id="showConnectViewer" [value]="show3D" (valueChanged)="showViewer($event)"> </mep-toggle-button>
+  <mep-toggle-button id="showConnectViewer" [value]="show3DViewer" (valueChanged)="on3DViewToggleClick($event)"> </mep-toggle-button>
 </ng-template>
