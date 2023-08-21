@@ -10,7 +10,7 @@ export class MaterialDetailsUtils {
     static readonly kgPerSqMeterToLbPerSqFootFactor = 0.2048161436196288;
 
     // used to transform value for flat sheet price from value per Kg to the value per lb 
-    static readonly KgToLbFactor = 0.45359237;
+    static readonly lbToKgFactor = 0.45359237;
 
 
     public static convertMetricToImperial(translocoLocaleService: TranslocoLocaleService, value: any, transformFactor: number, isMetric: boolean): string | number {

@@ -66,7 +66,7 @@ export class GaugesGridColumnDefinition implements OnDestroy {
       caption: this.getFlatSheetPriceCaption(),
       dataField: 'cost',
       name: 'cost',
-      editorOptions: this.getEditorOptions(MaterialDetailsUtils.KgToLbFactor),
+      editorOptions: this.getEditorOptions(MaterialDetailsUtils.lbToKgFactor),
       customCellTemplate: {
         templateName: 'flatSheetPriceTemplate',
         component: FlatSheetPriceCellTemplateComponent

@@ -35,7 +35,7 @@ export class FlatSheetPriceCellTemplateComponent extends BaseCellTemplateCompone
   }
 
   public formatFlatSheetPrice = (value) => {
-   return MaterialDetailsUtils.convertMetricToImperial(this.translocoLocaleService, value, MaterialDetailsUtils.KgToLbFactor, this.isMetric);
+   return MaterialDetailsUtils.convertMetricToImperial(this.translocoLocaleService, value, MaterialDetailsUtils.lbToKgFactor, this.isMetric);
   };
 
   ngOnDestroy(): void {
