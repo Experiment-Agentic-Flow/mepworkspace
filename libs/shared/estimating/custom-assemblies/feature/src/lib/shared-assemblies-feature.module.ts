@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { CUSTOM_ELEMENTS_SCHEMA, ModuleWithProviders, NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
@@ -8,11 +9,12 @@ import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AngularSplitModule } from 'angular-split';
-import { AngularSvgIconModule } from 'angular-svg-icon';
+import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import { DxFormModule, DxPopupModule, DxToolbarModule, DxTooltipModule, DxTreeListModule } from 'devextreme-angular';
 import { AssembliesIndustryToolbarComponent } from './components/assemblies-industry-toolbar/assemblies-industry-toolbar.component';
 import { AssembliesGridComponent } from './components/assemblies/assemblies-grid.component';
@@ -30,7 +32,7 @@ import { AssemblyBuilderComponent } from './containers/assembly-builder/assembly
 import { AssembliesGuard } from './services/assemblies.guard';
 import { AssemblyItemsUpdateMonitor } from './services/assembly-items-update-monitor';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
-import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { svgCustomLoaderFactory } from '@hcworkspace/shared/utilities/routing';
 
 @NgModule({
   imports: [
@@ -51,7 +53,13 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
     SharedAssembliesModelModule,
     SharedContentUnifiedSearchFeatureModule,
     DxToolbarModule,
-    AngularSvgIconModule.forRoot(),
+    AngularSvgIconModule.forRoot({
+      loader: {
+        provide: SvgLoader,
+        useFactory: svgCustomLoaderFactory,
+        deps: [ HttpClient]
+      },
+    }),
     DxTooltipModule,
     SharedUserInterfaceMepDialogModule,
     SharedUserInterfaceMepSpinnerModule,
