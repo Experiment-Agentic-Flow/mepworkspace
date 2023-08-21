@@ -5,12 +5,14 @@ import { TakeoffAutoFittingsToggleComponent } from '@hcworkspace/hcui/takeoff/au
 import { TakeoffPanelComponent, MEPFormTemplateDirective } from '@hcworkspace/hcui/takeoff/core/feature';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
 import { AssemblyTakeoffPanelComponent } from './assembly-takeoff-panel.component';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
+import { FormGroup } from '@angular/forms';
+import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 
 describe('AssemblyTakeoffPanelComponent', () => {
-  const assemblyTakeoffPanelFacade = MockService(AssemblyTakeoffPanelFacade, { takeoffCommitted: () => {} });
+  const assemblyTakeoffPanelFacade = MockService(AssemblyTakeoffPanelFacade, { takeoffCommitted: () => { } });
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -20,6 +22,7 @@ describe('AssemblyTakeoffPanelComponent', () => {
         MockComponent(TakeoffPanelComponent),
         MockComponent(TakeoffAutoFittingsToggleComponent),
         MockDirective(MEPFormTemplateDirective),
+        MockComponent(WbsExtendedSelectionComponent)
       ],
       providers: [
         Store,
@@ -78,6 +81,26 @@ describe('AssemblyTakeoffPanelComponent', () => {
       component.onAssemblyItemSearchClosed();
 
       expect(component.isAssemblyItemSearchVisible).toEqual(false);
+    });
+  });
+
+  describe('WbsComponent', () => {
+    it('should have the takeoffForm set', () => {
+      const fixture = TestBed.createComponent(AssemblyTakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const expectedForm = new FormGroup({});
+
+      const mockDirective = ngMocks
+        .findInstances(MEPFormTemplateDirective)
+        .find((x) => x.templateName == 'wbsDetails');
+      ngMocks.render(mockDirective, mockDirective, expectedForm);
+
+      const wbsComponent = fixture.debugElement
+        .query(By.directive(WbsExtendedSelectionComponent))
+        .injector.get(WbsExtendedSelectionComponent);
+
+      expect(wbsComponent.form).toBe(expectedForm);
     });
   });
 });

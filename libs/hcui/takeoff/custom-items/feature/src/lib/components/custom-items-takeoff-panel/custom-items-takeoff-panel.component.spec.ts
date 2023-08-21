@@ -10,6 +10,7 @@ import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { CustomItemsTakeoffDetailComponent } from '../custom-items-takeoff-detail/custom-items-takeoff-detail.component';
 import { CustomItemsTakeoffPanelComponent } from './custom-items-takeoff-panel.component';
+import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 
 describe('CustomItemsTakeoffPanelComponent', () => {
   let component: CustomItemsTakeoffPanelComponent;
@@ -29,6 +30,7 @@ describe('CustomItemsTakeoffPanelComponent', () => {
         MockComponent(CustomItemsTakeoffDetailComponent),
         MockDirective(MEPFormTemplateDirective),
         MockComponent(AutoFittingsComponent),
+        MockComponent(WbsExtendedSelectionComponent)
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -128,4 +130,23 @@ describe('CustomItemsTakeoffPanelComponent', () => {
       expect(takeoffCommittedSpy).toHaveBeenCalled();
     });
   });
+
+  describe('WbsComponent', () => {
+    it('should have the takeoffForm set', () => {
+      initComponent();
+      const expectedForm = new FormGroup({});
+
+      const mockDirective = ngMocks
+        .findInstances(MEPFormTemplateDirective)
+        .find((x) => x.templateName == 'wbsDetails');
+      ngMocks.render(mockDirective, mockDirective, expectedForm);
+
+      const wbsComponent = fixture.debugElement
+        .query(By.directive(WbsExtendedSelectionComponent))
+        .injector.get(WbsExtendedSelectionComponent);
+
+      expect(wbsComponent.form).toBe(expectedForm);
+    });
+  });
+
 });
