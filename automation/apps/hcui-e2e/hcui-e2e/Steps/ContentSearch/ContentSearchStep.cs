@@ -368,6 +368,28 @@ namespace hcui_e2e.Steps.ContentSearch
       _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemInFullscreen();
     }
 
+    [When(@"the estimator creates and commits multiple instance count based trade service item")]
+    public void WhenTheEstimatorCreatesAndCommitsMultipleInstanceCountBasedTradeServiceItem()
+    {
+      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
+      for(int i=0;i<2;i++)
+      {
+        _contentSearchHelper.SearchForContent(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
+        _contentSearchHelper.TakeoffContent(_countBasedTradeServiceContent, quantity, true);
+      }
+    }
+
+    [When(@"the estimator creates and commits multiple instance length based trade service item")]
+    public void WhenTheEstimatorCreatesAndCommitsMultipleInstanceLengthBasedTradeServiceItem()
+    {
+      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
+      for (int i = 0; i < 2; i++)
+      {
+        _contentSearchHelper.SearchForContent(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber);
+        _contentSearchHelper.TakeoffContent(_lengthBasedTradeService, quantity, true);
+      }
+    }
+
     [Given(@"the estimator takeoff a Count only Assembly item in Fullscreen Takeoff")]
     public void GivenTheEstimatorTakeoffACountOnlyAssemblyItemInFullscreenTakeoff()
     {
