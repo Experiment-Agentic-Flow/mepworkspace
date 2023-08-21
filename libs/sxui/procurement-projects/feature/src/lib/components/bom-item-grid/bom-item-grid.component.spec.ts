@@ -12,7 +12,11 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { IdentifierSource } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { BomService, SxuiProjectsActions, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import {
+  BomService,
+  SxuiProjectsActions,
+  SxuiProjectsFacade,
+} from '@hcworkspace/sxui/procurement-projects/data-access';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
 import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/pricing/feature';
@@ -30,7 +34,7 @@ import {
   Product,
   Supplier,
   WorkBreakDown,
- } from '@hcworkspace/sxui/procurement-projects/model';
+} from '@hcworkspace/sxui/procurement-projects/model';
 import { Pricing as OrderPricing, PhaseTypeEnum } from '@hcworkspace/sxui/orders/model';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
@@ -69,48 +73,46 @@ describe('BomGridComponent', () => {
           id: 'orderLine-id',
           isDeleted: false,
           orderId: 'order-id',
-          quantity: 1
-        } as OrderLineModel
+          quantity: 1,
+        } as OrderLineModel,
       ] as OrderLineModel[],
       pricing: {
         uomQuantity: 1,
         sourcePrice: 10,
         supplierPrice: 1000,
-        unitPrice: 1000
+        unitPrice: 1000,
       } as Pricing,
       product: {
         description: 'description',
         manufacturerName: 'manufacturer-name',
         type: 'type',
-        size: 'size'
+        size: 'size',
       } as Product,
       quantity: 20,
       references: [
         {
           source: 'CatalogNumber',
-          identifier: 'identifier'
-        } as CrossReference
+          identifier: 'identifier',
+        } as CrossReference,
       ] as CrossReference[],
       supplier: {
         id: 'supplier-id',
         name: 'supplier-name',
-        accountNumber: 'account-number'
+        accountNumber: 'account-number',
       } as Supplier,
       workBreakdown: {
         phase: 'phase',
-        costCode: 'costCode'
-      } as WorkBreakDown
-    } as BomLineResponse
+        costCode: 'costCode',
+      } as WorkBreakDown,
+    } as BomLineResponse;
 
     mockBomLines = {
       itemCount: 2,
-      items: [
-        mockBomLine
-    ] as BomLineResponse[],
+      items: [mockBomLine] as BomLineResponse[],
       pageNumber: 1,
       pageSize: 1,
       totalItems: 1,
-      totalPages: 1
+      totalPages: 1,
     } as Paginated<BomLineResponse>;
 
     actions$ = new Subject();
@@ -155,7 +157,7 @@ describe('BomGridComponent', () => {
       isLoadBomLinesSuccess$: EMPTY,
       isLoadBomLinesFailure$: EMPTY,
       isUpdatedBomLineSuccess$: EMPTY,
-      isUpdatedBomLineFailure$: EMPTY
+      isUpdatedBomLineFailure$: EMPTY,
     });
 
     const bomServiceStub = {
@@ -211,7 +213,7 @@ describe('BomGridComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(BomItemGridComponent);
     component = fixture.componentInstance;
-    component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+    component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
     fixture.detectChanges();
   });
 
@@ -262,7 +264,7 @@ describe('BomGridComponent', () => {
     it('should have the spinner disabled initially', () => {
       const fixture = TestBed.createComponent(BomItemGridComponent);
       const component = fixture.componentInstance;
-      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
@@ -272,7 +274,7 @@ describe('BomGridComponent', () => {
     it('should enable column picker', () => {
       const fixture = TestBed.createComponent(BomItemGridComponent);
       const component = fixture.componentInstance;
-      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
       fixture.detectChanges();
 
       expect(component.gridOptions.toolbarOptions.showColumnPicker).toBeTruthy();
@@ -281,7 +283,7 @@ describe('BomGridComponent', () => {
     it('should enable column grouping', () => {
       const fixture = TestBed.createComponent(BomItemGridComponent);
       const component = fixture.componentInstance;
-      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
       fixture.detectChanges();
 
       expect(component.gridOptions.toolbarOptions.showColumnGrouping).toBeTruthy();
@@ -291,7 +293,7 @@ describe('BomGridComponent', () => {
       it('should set configuration for "requiredQuantity", "orderedQuantity" and "outstandingQuantity" columns', () => {
         const fixture = TestBed.createComponent(BomItemGridComponent);
         const component = fixture.componentInstance;
-        component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+        component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
         fixture.detectChanges();
 
         expect(component.gridOptions.summary.groupItems[0]).toEqual(
@@ -323,7 +325,7 @@ describe('BomGridComponent', () => {
       it('should customize text for "requiredQuantity", "orderedQuantity" and "outstandingQuantity', () => {
         const fixture = TestBed.createComponent(BomItemGridComponent);
         const component = fixture.componentInstance;
-        component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+        component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
         fixture.detectChanges();
 
         const requiredQuantityResult = component.gridOptions.summary.groupItems[0].customizeText({ value: 2 });
@@ -354,7 +356,7 @@ describe('BomGridComponent', () => {
 
       fixture = TestBed.createComponent(BomItemGridComponent);
       component = fixture.componentInstance;
-      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
       fixture.detectChanges();
       getPricesToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
         (i) => i.id === 'bom-get-supplier-prices'
@@ -455,7 +457,7 @@ describe('BomGridComponent', () => {
       } as any);
 
       component = fixture.componentInstance;
-      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
 
       getPricesToolbarItem.itemClicked({});
 
@@ -476,7 +478,7 @@ describe('BomGridComponent', () => {
       } as any);
 
       component = fixture.componentInstance;
-      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
 
       getPricesToolbarItem.itemClicked({});
 
@@ -494,7 +496,7 @@ describe('BomGridComponent', () => {
       } as any);
 
       component = fixture.componentInstance;
-      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
 
       // Act
       getPricesToolbarItem.itemClicked({});
@@ -538,7 +540,7 @@ describe('BomGridComponent', () => {
       } as any);
 
       component = fixture.componentInstance;
-      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
 
       // Act
       getPricesToolbarItem.itemClicked({});
@@ -588,7 +590,7 @@ describe('BomGridComponent', () => {
         );
 
         component = fixture.componentInstance;
-        component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+        component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
 
         fixture.componentInstance.gridOptions.onSelectionChanged({ selectedRowsData: [testCase.item] } as any);
 
@@ -607,7 +609,7 @@ describe('BomGridComponent', () => {
       } as any);
 
       component = fixture.componentInstance;
-      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
 
       getPricesToolbarItem.itemClicked({});
       fixture.detectChanges();
@@ -628,7 +630,7 @@ describe('BomGridComponent', () => {
       } as any);
 
       component = fixture.componentInstance;
-      component.selectedBom = { name: 'bom-name-1', id:'BomId' } as BomModel;
+      component.selectedBom = { name: 'bom-name-1', id: 'BomId' } as BomModel;
 
       getPricesToolbarItem.itemClicked({});
       isLoadBomLinesSuccessSubject.next({});
@@ -719,7 +721,7 @@ describe('BomGridComponent', () => {
       } as any);
 
       component = fixture.componentInstance;
-      component.selectedBom = { name: 'bom-name-1', id:'123' } as BomModel;
+      component.selectedBom = { name: 'bom-name-1', id: '123' } as BomModel;
 
       // Act
       getPricesToolbarItem.itemClicked({});
@@ -751,7 +753,7 @@ describe('BomGridComponent', () => {
       } as any);
 
       component = fixture.componentInstance;
-      component.selectedBom = { name: 'BomName', id:'123' } as BomModel;
+      component.selectedBom = { name: 'BomName', id: '123' } as BomModel;
 
       // Act
       getPricesToolbarItem.itemClicked({});
@@ -783,7 +785,7 @@ describe('BomGridComponent', () => {
       } as any);
 
       component = fixture.componentInstance;
-      component.selectedBom = { name: 'BomName', id:'123' } as BomModel;
+      component.selectedBom = { name: 'BomName', id: '123' } as BomModel;
 
       // Act
       getPricesToolbarItem.itemClicked({});
@@ -799,7 +801,7 @@ describe('BomGridComponent', () => {
   it('should reactivate the grid spinner when pricing request completes successfully', () => {
     const fixture = TestBed.createComponent(BomItemGridComponent);
     const component = fixture.componentInstance;
-    component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+    component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
     component.isGridLoadPanelDisabled = true;
     fixture.detectChanges();
     component.mepGrid.dxGrid = {
@@ -822,7 +824,7 @@ describe('BomGridComponent', () => {
 
     const fixture = TestBed.createComponent(BomItemGridComponent);
     const component = fixture.componentInstance;
-    component.selectedBom = { name: 'bom-name-1', id:'123' } as BomModel;
+    component.selectedBom = { name: 'bom-name-1', id: '123' } as BomModel;
     fixture.detectChanges();
 
     component.mepGrid.dxGrid = {
@@ -844,7 +846,7 @@ describe('BomGridComponent', () => {
     it('should item id always have grouping', () => {
       const fixture = TestBed.createComponent(BomItemGridComponent);
       const component = fixture.componentInstance;
-      component.selectedBom = { name: 'bom-name-1', id:'123' } as BomModel;
+      component.selectedBom = { name: 'bom-name-1', id: '123' } as BomModel;
       fixture.detectChanges();
       component.mepGrid.dxGrid = {
         instance: {
@@ -870,7 +872,7 @@ describe('BomGridComponent', () => {
     beforeEach(() => {
       fixture = TestBed.createComponent(BomItemGridComponent);
       component = fixture.componentInstance;
-      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
       fixture.detectChanges();
       event = <any>{
         rowType: 'group',
@@ -927,6 +929,584 @@ describe('BomGridComponent', () => {
       expect(event.rowElement.cells[0].style.visibility).toEqual('hidden');
     });
   });
+  describe('Quote Button', () => {
+    let projectsFacade: SxuiProjectsFacade;
+    let fixture: ComponentFixture<BomItemGridComponent>;
+    let quoteButtonToolbarItem: MEPToolbarItem;
+    let isCreateOrdersSuccessSubject: Subject<any>;
+    let isLoadBomLinesSuccessSubject: Subject<any>;
+    let isCreateOrdersFailureSubject: Subject<any>;
+    let stateService: StateService;
+
+    beforeEach(() => {
+      stateService = TestBed.inject(StateService);
+      isCreateOrdersSuccessSubject = new Subject();
+      isCreateOrdersFailureSubject = new Subject();
+      isLoadBomLinesSuccessSubject = new Subject();
+
+      spyOn(stateService, 'createOrders');
+      stateService.isCreateOrdersSuccess$ = isCreateOrdersSuccessSubject.asObservable();
+      stateService.isCreateOrdersFailure$ = isCreateOrdersFailureSubject.asObservable();
+
+      projectsFacade = TestBed.inject(SxuiProjectsFacade);
+      projectsFacade.selectedBom$ = of(<BomModel>{ id: 'bom-id-1', name: 'bom-name-1' });
+      projectsFacade.selectedProject$ = of(<ProjectResponse>{ id: 'project-id-1', name: 'project-name-1' });
+      spyOn(projectsFacade, 'loadBomLines');
+      spyOn(projectsFacade, 'loadErpRegistrations');
+
+      projectsFacade.isLoadBomLinesSuccess$ = isLoadBomLinesSuccessSubject.asObservable();
+
+      let erpRegistration = { supplierId: '1', isDigital: true };
+      sessionStorage.setItem('erpRegistration', JSON.stringify(erpRegistration));
+
+      fixture = TestBed.createComponent(BomItemGridComponent);
+      const component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
+
+      fixture.detectChanges();
+      quoteButtonToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+        (i) => i.id === 'bom-open-quote-page'
+      );
+    });
+
+    [true, false].forEach((dialogReturnValue) => {
+      it(`should show dialog if there are selected rows without supplier name with dialog return ${dialogReturnValue}`, fakeAsync(() => {
+        spyOn(dialogServiceStub, 'customDialog').and.returnValue({
+          afterClosed$: of(dialogReturnValue),
+        });
+
+        fixture.componentInstance.selectedRows$.next([
+          {
+            id: 'bom-line-id-1',
+            catalogNumber: 'catalog-number-1',
+            componentId: 'component-id-1',
+            description: 'description-1',
+            manufacturerName: 'manufacturer-name-1',
+            requiredQuantity: 10,
+            size: 'size-1',
+            supplierId: 'supplier-id-1',
+            supplierName: 'supplier-name-1',
+            sourcePrice: 100,
+            unitPrice: 10,
+            priceQuantity: 1,
+          },
+          {
+            id: 'bom-line-id-2',
+            catalogNumber: 'catalog-number-2',
+            componentId: 'component-id-2',
+            description: 'description-2',
+            manufacturerName: 'manufacturer-name-2',
+            requiredQuantity: 10,
+            size: 'size-2',
+            supplierId: 'supplier-id-1',
+            sourcePrice: 100,
+            unitPrice: 10,
+            priceQuantity: 1,
+          },
+        ]);
+
+        component = fixture.componentInstance;
+        component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
+
+        quoteButtonToolbarItem.itemClicked({});
+
+        actions$.next(SxuiProjectsActions.loadErpRegistrationsSuccess());
+
+        tick(100);
+
+        fixture.detectChanges();
+
+        expect(stateService.createOrders).toHaveBeenCalledTimes(dialogReturnValue ? 1 : 0);
+      }));
+
+      it(`should show dialog if there are selected rows without supplierId with dialog return ${dialogReturnValue}`, fakeAsync(() => {
+        spyOn(dialogServiceStub, 'customDialog').and.returnValue({
+          afterClosed$: of(dialogReturnValue),
+        });
+
+        fixture.componentInstance.selectedRows$.next([
+          {
+            id: 'bom-line-id-1',
+            catalogNumber: 'catalog-number-1',
+            componentId: 'component-id-1',
+            description: 'description-1',
+            manufacturerName: 'manufacturer-name-1',
+            requiredQuantity: 10,
+            size: 'size-1',
+            supplierId: 'supplier-id-1',
+            supplierName: 'supplier-name-1',
+            sourcePrice: 100,
+            unitPrice: 10,
+            priceQuantity: 1,
+          },
+          {
+            id: 'bom-line-id-2',
+            catalogNumber: 'catalog-number-2',
+            componentId: 'component-id-2',
+            description: 'description-2',
+            manufacturerName: 'manufacturer-name-2',
+            requiredQuantity: 10,
+            size: 'size-2',
+            supplierName: 'supplier-name-1',
+            sourcePrice: 100,
+            unitPrice: 10,
+            priceQuantity: 1,
+          },
+        ]);
+
+        component = fixture.componentInstance;
+        component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
+
+        quoteButtonToolbarItem.itemClicked({});
+        actions$.next(SxuiProjectsActions.loadErpRegistrationsSuccess());
+
+        tick(100);
+
+        fixture.detectChanges();
+
+        expect(stateService.createOrders).toHaveBeenCalledTimes(dialogReturnValue ? 1 : 0);
+      }));
+    });
+
+    it('should disable Quote button if no row is selected', () => {
+      let disabled: boolean;
+      quoteButtonToolbarItem.disableItem$.subscribe((result) => (disabled = result));
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: undefined } as any);
+
+      expect(disabled).toEqual(true);
+    });
+
+    it("should disable Quote button if selected row doesn't have supplier name", () => {
+      let disabled: boolean;
+      quoteButtonToolbarItem.disableItem$.subscribe((result) => (disabled = result));
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }] } as any);
+
+      expect(disabled).toEqual(true);
+    });
+
+    it('should enable Quote button if a row is selected', () => {
+      let disabled: boolean;
+      quoteButtonToolbarItem.disableItem$.subscribe((result) => (disabled = result));
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
+        selectedRowsData: [{ id: 1, supplierId: '1234', supplierName: 'supplier-name-1' }],
+      } as any);
+
+      expect(disabled).toEqual(false);
+    });
+
+    it('should not enable Quote button if selected row has null supplierId', () => {
+      let disabled: boolean;
+      quoteButtonToolbarItem.disableItem$.subscribe((result) => (disabled = result));
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
+        selectedRowsData: [{ id: 1, supplierId: null, supplierName: 'supplier-name-1' }],
+      } as any);
+
+      expect(disabled).toEqual(true);
+    });
+
+    it('should show disable tooltip text from translocoService if no row selected', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+      quoteButtonToolbarItem.tooltipText$.subscribe();
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: undefined } as any);
+
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        'procurementProjects.projectDetails.bomGrid.quoteButton.tooltipForNoItemSelected'
+      );
+    });
+
+    it('should show disable tooltip text from translocoService if selected row doesnot have supplier name', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+      quoteButtonToolbarItem.tooltipText$.subscribe();
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }] } as any);
+
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        'procurementProjects.projectDetails.bomGrid.quoteButton.tooltipForNoSupplier'
+      );
+    });
+
+    it('should show tooltip text from translocoService if atleast 1 row is selected', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+      quoteButtonToolbarItem.tooltipText$.subscribe();
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
+        selectedRowsData: [{ id: 1, supplierName: 'supplier-name-1' }],
+      } as any);
+
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        'procurementProjects.projectDetails.bomGrid.quoteButton.text'
+      );
+    });
+
+    it('should show busy spinner while creating Orders', () => {
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
+        selectedRowsData: [
+          {
+            id: 'bom-line-id-1',
+            catalogNumber: 'catalog-number-1',
+            componentId: 'component-id-1',
+            description: 'description-1',
+            manufacturerName: 'manufacturer-name-1',
+            requiredQuantity: 10,
+            size: 'size-1',
+            supplierId: 'supplier-id-1',
+            supplierName: 'supplier-name-1',
+            sourcePrice: 100,
+            unitPrice: 10,
+            priceQuantity: 1,
+          },
+          {
+            id: 'bom-line-id-2',
+            catalogNumber: 'catalog-number-2',
+            componentId: 'component-id-2',
+            description: 'description-2',
+            manufacturerName: 'manufacturer-name-2',
+            requiredQuantity: 20,
+            size: 'size-2',
+            sourcePrice: 400,
+            supplierId: 'supplier-id-2',
+            supplierName: 'supplier-name-2',
+            unitPrice: 20,
+            priceQuantity: 1,
+          },
+        ],
+      } as any);
+
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
+
+      quoteButtonToolbarItem.itemClicked({});
+      fixture.detectChanges();
+
+      const spinnerDirective = fixture.debugElement
+        .query(By.directive(SpinnerDirective))
+        .injector.get(SpinnerDirective);
+
+      component.hasErpRegistrations('bom-line-id-1');
+      expect(spinnerDirective.mepSpinner).toBeFalsy;
+    });
+
+    it('should emit an event when create Orders got success', fakeAsync(() => {
+      spyOn(fixture.componentInstance.createOrdersSuccess, 'emit');
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
+        selectedRowsData: [
+          {
+            id: 'bom-line-id-1',
+            catalogNumber: 'catalog-number-1',
+            componentId: 'component-id-1',
+            description: 'description-1',
+            manufacturerName: 'manufacturer-name-1',
+            requiredQuantity: 10,
+            size: 'size-1',
+            supplierId: 'supplier-id-1',
+            supplierName: 'supplier-name-1',
+            sourcePrice: 100,
+            unitPrice: 10,
+            priceQuantity: 1,
+          },
+        ],
+      } as any);
+
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
+
+      quoteButtonToolbarItem.itemClicked({});
+
+      component.hasErpRegistrations('bom-line-id-1');
+      actions$.next(SxuiProjectsActions.loadErpRegistrationsSuccess());
+
+      tick(100);
+
+      isCreateOrdersSuccessSubject.next({});
+
+      expect(fixture.componentInstance.createOrdersSuccess.emit).toHaveBeenCalled();
+    }));
+
+    it('should stop busy spinner when create Orders got success', () => {
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
+        selectedRowsData: [
+          {
+            id: 'bom-line-id-1',
+            catalogNumber: 'catalog-number-1',
+            componentId: 'component-id-1',
+            description: 'description-1',
+            manufacturerName: 'manufacturer-name-1',
+            requiredQuantity: 10,
+            size: 'size-1',
+            supplierId: 'supplier-id-1',
+            supplierName: 'supplier-name-1',
+            sourcePrice: 100,
+            unitPrice: 10,
+            priceQuantity: 1,
+          },
+        ],
+      } as any);
+
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
+
+      quoteButtonToolbarItem.itemClicked({});
+
+      isCreateOrdersSuccessSubject.next({});
+      isLoadBomLinesSuccessSubject.next({});
+      fixture.detectChanges();
+
+      const spinnerDirective = fixture.debugElement
+        .query(By.directive(SpinnerDirective))
+        .injector.get(SpinnerDirective);
+      expect(spinnerDirective.mepSpinner).toBeFalsy();
+    });
+
+    it('should emit an event when create Orders got failure', fakeAsync(() => {
+      spyOn(fixture.componentInstance.createOrdersFailure, 'emit');
+
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
+        selectedRowsData: [
+          {
+            id: 'bom-line-id-1',
+            catalogNumber: 'catalog-number-1',
+            componentId: 'component-id-1',
+            description: 'description-1',
+            manufacturerName: 'manufacturer-name-1',
+            requiredQuantity: 10,
+            size: 'size-1',
+            supplierId: 'supplier-id-1',
+            supplierName: 'supplier-name-1',
+            sourcePrice: 100,
+            unitPrice: 10,
+            priceQuantity: 1,
+          },
+        ],
+      } as any);
+
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
+
+      quoteButtonToolbarItem.itemClicked({});
+
+      component.hasErpRegistrations('bom-line-id-1');
+      actions$.next(SxuiProjectsActions.loadErpRegistrationsSuccess());
+
+      tick(100);
+
+      isCreateOrdersFailureSubject.next({});
+
+      expect(fixture.componentInstance.createOrdersFailure.emit).toHaveBeenCalled();
+    }));
+
+    it('should stop busy spinner when create Orders got failure', () => {
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
+        selectedRowsData: [
+          {
+            id: 'bom-line-id-1',
+            catalogNumber: 'catalog-number-1',
+            componentId: 'component-id-1',
+            description: 'description-1',
+            manufacturerName: 'manufacturer-name-1',
+            requiredQuantity: 10,
+            size: 'size-1',
+            supplierId: 'supplier-id-1',
+            supplierName: 'supplier-name-1',
+            sourcePrice: 100,
+            unitPrice: 10,
+            priceQuantity: 1,
+          },
+        ],
+      } as any);
+
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
+
+      quoteButtonToolbarItem.itemClicked({});
+
+      isCreateOrdersFailureSubject.next({});
+      isLoadBomLinesSuccessSubject.next({});
+      fixture.detectChanges();
+
+      const spinnerDirective = fixture.debugElement
+        .query(By.directive(SpinnerDirective))
+        .injector.get(SpinnerDirective);
+      expect(spinnerDirective.mepSpinner).toBeFalsy();
+    });
+
+    it('should create order with data stored on sessionStorage', () => {
+      const selectedRowsData: any[] = [
+        {
+          id: 'bom-line-id-1',
+          catalogNumber: 'catalog-number-1',
+          componentId: 'component-id-1',
+          description: 'component-name-1',
+          manufacturerName: 'manufacturer-name-1',
+          requiredQuantity: 10,
+          size: 'size-1',
+          supplierId: '1',
+          supplierName: 'supplier-name-1',
+          sourcePrice: 100,
+          unitPrice: 10,
+          priceQuantity: 1,
+          costCode: 'cost-code-1',
+          orders: [],
+        },
+      ];
+
+      const bomOrderCalculationService = TestBed.inject(BomOrderCalculationService);
+      spyOn(bomOrderCalculationService, 'calculateOutstandingQuantity')
+        .withArgs(selectedRowsData[0].requiredQuantity, selectedRowsData[0].orders)
+        .and.returnValue(5);
+
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
+        selectedRowsData,
+      } as any);
+
+      component = fixture.componentInstance;
+      component.selectedBom = {
+        name: 'bom-name-1',
+        id: 'bom-id-1',
+        applicationName: 'application-name-1',
+      } as BomModel;
+
+      quoteButtonToolbarItem.itemClicked({});
+
+      expect(stateService.createOrders).toHaveBeenCalledWith({
+        bomId: 'bom-id-1',
+        bomName: 'bom-name-1',
+        projectId: 'project-id-1',
+        projectName: 'project-name-1',
+        applicationName: 'application-name-1',
+        erpSync: undefined,
+        phaseType: PhaseTypeEnum.Quote,
+        items: [
+          {
+            bomLineId: 'bom-line-id-1',
+            catalogNumber: 'catalog-number-1',
+            componentId: 'component-id-1',
+            componentName: 'component-name-1',
+            manufacturerName: 'manufacturer-name-1',
+            size: 'size-1',
+            supplierId: '1',
+            supplierName: 'supplier-name-1',
+            isDigital: true,
+            costCode: 'cost-code-1',
+            requestPricing: {
+              currency: 'USD',
+              unitPrice: 10,
+              uomQuantity: 1,
+              quantity: 5,
+            } as OrderPricing,
+          },
+        ],
+      });
+    });
+
+    it('should create orders when click the quote button', fakeAsync(() => {
+      const selectedRowsData: any[] = [
+        {
+          id: 'bom-line-id-1',
+          catalogNumber: 'catalog-number-1',
+          componentId: 'component-id-1',
+          description: 'component-name-1',
+          manufacturerName: 'manufacturer-name-1',
+          requiredQuantity: 10,
+          size: 'size-1',
+          supplierId: 'supplier-id-1',
+          supplierName: 'supplier-name-1',
+          sourcePrice: 100,
+          unitPrice: 10,
+          priceQuantity: 1,
+          costCode: 'cost-code-1',
+          orders: [],
+        },
+        {
+          id: 'bom-line-id-2',
+          catalogNumber: 'catalog-number-2',
+          componentId: 'component-id-2',
+          description: 'component-name-2',
+          manufacturerName: 'manufacturer-name-2',
+          requiredQuantity: 10,
+          size: 'size-2',
+          supplierId: 'supplier-id-1',
+          supplierName: 'supplier-name-1',
+          sourcePrice: 100,
+          unitPrice: 10,
+          priceQuantity: 1,
+          costCode: 'cost-code-2',
+          orders: [],
+        },
+      ];
+      const bomOrderCalculationService = TestBed.inject(BomOrderCalculationService);
+      spyOn(bomOrderCalculationService, 'calculateOutstandingQuantity')
+        .withArgs(selectedRowsData[0].requiredQuantity, selectedRowsData[0].orders)
+        .and.returnValue(10)
+        .withArgs(selectedRowsData[1].requiredQuantity, selectedRowsData[1].orders)
+        .and.returnValue(10);
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
+        selectedRowsData,
+      } as any);
+
+      component = fixture.componentInstance;
+      component.selectedBom = {
+        name: 'bom-name-1',
+        id: 'bom-id-1',
+        applicationName: 'application-name-1',
+      } as BomModel;
+
+      quoteButtonToolbarItem.itemClicked({});
+
+      component.hasErpRegistrations('bom-line-id-1');
+      actions$.next(SxuiProjectsActions.loadErpRegistrationsSuccess());
+
+      tick(100);
+
+      expect(stateService.createOrders).toHaveBeenCalledWith({
+        bomId: 'bom-id-1',
+        bomName: 'bom-name-1',
+        projectId: 'project-id-1',
+        projectName: 'project-name-1',
+        applicationName: 'application-name-1',
+        erpSync: undefined,
+        phaseType: PhaseTypeEnum.Quote,
+        items: [
+          {
+            bomLineId: 'bom-line-id-1',
+            catalogNumber: 'catalog-number-1',
+            componentId: 'component-id-1',
+            componentName: 'component-name-1',
+            manufacturerName: 'manufacturer-name-1',
+            size: 'size-1',
+            supplierId: 'supplier-id-1',
+            supplierName: 'supplier-name-1',
+            isDigital: false,
+            costCode: 'cost-code-1',
+            requestPricing: {
+              currency: 'USD',
+              unitPrice: 10,
+              uomQuantity: 1,
+              quantity: 10,
+            } as OrderPricing,
+          },
+          {
+            bomLineId: 'bom-line-id-2',
+            catalogNumber: 'catalog-number-2',
+            componentId: 'component-id-2',
+            componentName: 'component-name-2',
+            manufacturerName: 'manufacturer-name-2',
+            size: 'size-2',
+            supplierId: 'supplier-id-1',
+            supplierName: 'supplier-name-1',
+            isDigital: false,
+            costCode: 'cost-code-2',
+            requestPricing: {
+              currency: 'USD',
+              unitPrice: 10,
+              uomQuantity: 1,
+              quantity: 10,
+            } as OrderPricing,
+          },
+        ],
+      });
+    }));
+  });
 
   describe('Order Button', () => {
     let projectsFacade: SxuiProjectsFacade;
@@ -960,7 +1540,7 @@ describe('BomGridComponent', () => {
 
       fixture = TestBed.createComponent(BomItemGridComponent);
       const component = fixture.componentInstance;
-      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
 
       fixture.detectChanges();
       orderButtonToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
@@ -1005,7 +1585,7 @@ describe('BomGridComponent', () => {
         ]);
 
         component = fixture.componentInstance;
-        component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+        component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
 
         orderButtonToolbarItem.itemClicked({});
 
@@ -1054,7 +1634,7 @@ describe('BomGridComponent', () => {
         ]);
 
         component = fixture.componentInstance;
-        component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+        component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
 
         orderButtonToolbarItem.itemClicked({});
         actions$.next(SxuiProjectsActions.loadErpRegistrationsSuccess());
@@ -1087,7 +1667,7 @@ describe('BomGridComponent', () => {
       let disabled: boolean;
       orderButtonToolbarItem.disableItem$.subscribe((result) => (disabled = result));
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
-        selectedRowsData: [{ id: 1, supplierId: '1234' , supplierName: 'supplier-name-1' }],
+        selectedRowsData: [{ id: 1, supplierId: '1234', supplierName: 'supplier-name-1' }],
       } as any);
 
       expect(disabled).toEqual(false);
@@ -1097,7 +1677,7 @@ describe('BomGridComponent', () => {
       let disabled: boolean;
       orderButtonToolbarItem.disableItem$.subscribe((result) => (disabled = result));
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
-        selectedRowsData: [{ id: 1, supplierId: null , supplierName: 'supplier-name-1' }],
+        selectedRowsData: [{ id: 1, supplierId: null, supplierName: 'supplier-name-1' }],
       } as any);
 
       expect(disabled).toEqual(true);
@@ -1154,21 +1734,21 @@ describe('BomGridComponent', () => {
           unitPrice: 10,
           priceQuantity: 1,
           costCode: 'cost-code-1',
-          orders: []
-        }
+          orders: [],
+        },
       ];
 
       const bomOrderCalculationService = TestBed.inject(BomOrderCalculationService);
       spyOn(bomOrderCalculationService, 'calculateOutstandingQuantity')
         .withArgs(selectedRowsData[0].requiredQuantity, selectedRowsData[0].orders)
-        .and.returnValue(5)
+        .and.returnValue(5);
 
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
         selectedRowsData,
       } as any);
 
       component = fixture.componentInstance;
-      component.selectedBom = { name: 'bom-name-1', id:'bom-id-1', applicationName: 'application-name-1' } as BomModel;
+      component.selectedBom = { name: 'bom-name-1', id: 'bom-id-1', applicationName: 'application-name-1' } as BomModel;
 
       orderButtonToolbarItem.itemClicked({});
 
@@ -1196,14 +1776,14 @@ describe('BomGridComponent', () => {
               currency: 'USD',
               unitPrice: 10,
               uomQuantity: 1,
-              quantity: 5
-            } as OrderPricing
-          }
+              quantity: 5,
+            } as OrderPricing,
+          },
         ],
       });
     });
 
-    it('should create orders when click the order button',  fakeAsync(() => {
+    it('should create orders when click the order button', fakeAsync(() => {
       const selectedRowsData: any[] = [
         {
           id: 'bom-line-id-1',
@@ -1219,7 +1799,7 @@ describe('BomGridComponent', () => {
           unitPrice: 10,
           priceQuantity: 1,
           costCode: 'cost-code-1',
-          orders: []
+          orders: [],
         },
         {
           id: 'bom-line-id-2',
@@ -1235,7 +1815,7 @@ describe('BomGridComponent', () => {
           unitPrice: 10,
           priceQuantity: 1,
           costCode: 'cost-code-2',
-          orders: []
+          orders: [],
         },
       ];
       const bomOrderCalculationService = TestBed.inject(BomOrderCalculationService);
@@ -1249,7 +1829,7 @@ describe('BomGridComponent', () => {
       } as any);
 
       component = fixture.componentInstance;
-      component.selectedBom = { name: 'bom-name-1', id:'bom-id-1', applicationName: 'application-name-1' } as BomModel;
+      component.selectedBom = { name: 'bom-name-1', id: 'bom-id-1', applicationName: 'application-name-1' } as BomModel;
 
       orderButtonToolbarItem.itemClicked({});
 
@@ -1282,8 +1862,8 @@ describe('BomGridComponent', () => {
               currency: 'USD',
               unitPrice: 10,
               uomQuantity: 1,
-              quantity: 10
-            } as OrderPricing
+              quantity: 10,
+            } as OrderPricing,
           },
           {
             bomLineId: 'bom-line-id-2',
@@ -1300,8 +1880,8 @@ describe('BomGridComponent', () => {
               currency: 'USD',
               unitPrice: 10,
               uomQuantity: 1,
-              quantity: 10
-            } as OrderPricing
+              quantity: 10,
+            } as OrderPricing,
           },
         ],
       });
@@ -1342,7 +1922,7 @@ describe('BomGridComponent', () => {
       } as any);
 
       component = fixture.componentInstance;
-      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
 
       orderButtonToolbarItem.itemClicked({});
       fixture.detectChanges();
@@ -1355,7 +1935,7 @@ describe('BomGridComponent', () => {
       expect(spinnerDirective.mepSpinner).toBeFalsy;
     });
 
-    it('should emit an event when create orders got success',  fakeAsync(() => {
+    it('should emit an event when create orders got success', fakeAsync(() => {
       spyOn(fixture.componentInstance.createOrdersSuccess, 'emit');
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
         selectedRowsData: [
@@ -1377,7 +1957,7 @@ describe('BomGridComponent', () => {
       } as any);
 
       component = fixture.componentInstance;
-      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
 
       orderButtonToolbarItem.itemClicked({});
 
@@ -1412,7 +1992,7 @@ describe('BomGridComponent', () => {
       } as any);
 
       component = fixture.componentInstance;
-      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
 
       orderButtonToolbarItem.itemClicked({});
 
@@ -1449,7 +2029,7 @@ describe('BomGridComponent', () => {
       } as any);
 
       component = fixture.componentInstance;
-      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
 
       orderButtonToolbarItem.itemClicked({});
 
@@ -1484,7 +2064,7 @@ describe('BomGridComponent', () => {
       } as any);
 
       component = fixture.componentInstance;
-      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
 
       orderButtonToolbarItem.itemClicked({});
 
@@ -1591,7 +2171,7 @@ describe('BomGridComponent', () => {
       const component = fixture.componentInstance;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
 
-      component.selectedBom = { name: 'BomName', id:'1' } as BomModel;
+      component.selectedBom = { name: 'BomName', id: '1' } as BomModel;
 
       projectsFacade.bomLines$ = of(mockBomLines);
       fixture.detectChanges();
@@ -1607,7 +2187,7 @@ describe('BomGridComponent', () => {
       const component = fixture.componentInstance;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
 
-      component.selectedBom = { name: 'BomName', id:'1' } as BomModel;
+      component.selectedBom = { name: 'BomName', id: '1' } as BomModel;
 
       mockBomLines.totalItems = mockBomLines.totalPages = 2;
       mockBomLines.items.push(mockBomLine);
@@ -1628,7 +2208,7 @@ describe('BomGridComponent', () => {
       const component = fixture.componentInstance;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
 
-      component.selectedBom = { name: 'BomName', id:'1' } as BomModel;
+      component.selectedBom = { name: 'BomName', id: '1' } as BomModel;
 
       projectsFacade.bomLines$ = of(undefined);
       fixture.detectChanges();
