@@ -134,3 +134,50 @@ Examples:
   | regionIndustry |
   | USElec         |
 
+Scenario: Replace Multiple Instance Count based Custom item with Count based Item Library item
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a count based Item Library item
+  And the estimator creates and commits a count based Custom item
+  And the estimator retakeoff count based custom item at index 1 as count based custom item
+  When the estimator choose to replace multiple instance Custom item with count based Item Library item
+  Then the multiple instance count based custom item should be replaced with count based Item Library item in the Audit Trail
+ 
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Replace Multiple Instance Count based Custom item with Length based Item Library item
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a length based Item Library item
+  And the estimator creates and commits a count based Custom item
+  And the estimator retakeoff count based custom item at index 1 as count based custom item
+  When the estimator choose to replace multiple instance Custom item with length based Item Library item
+  Then the multiple instance count based custom item should be replaced with length based Item Library item in the Audit Trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Replace Multiple Instance Length based Custom item with Count based Item Library item
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a count based Item Library item
+  And the estimator creates and commits a length based Custom item
+  And the estimator retakeoff length based custom item at index 1 as length based custom item
+  When the estimator choose to replace multiple instance Custom item with count based Item Library item
+  Then the multiple instance length based custom item should be replaced with count based Item Library item in the Audit Trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Replace Multiple Instance Length based Custom item with Length based Item Library item
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a length based Item Library item
+  And the estimator creates and commits a length based Custom item
+  And the estimator retakeoff length based custom item at index 1 as length based custom item
+  When the estimator choose to replace multiple instance Custom item with length based Item Library item
+  Then the multiple instance length based custom item should be replaced with length based Item Library item in the Audit Trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |

@@ -114,9 +114,10 @@ export class IdentityService {
       this.userService.addClaim(claims).subscribe(
         (session: AuthorizationSession) => {
           if(session !== null){
+            //do not override this.stateService.idToken with Token value from session object.
+            //session.Token is jwtToken after customclaim is added
             this.stateService.setAccessToken(session.accessToken);
-            //this.stateService.setIdToken(session.token);
-            //this.stateService.setTokenTimeout(moment(session.expires));
+            this.stateService.setTokenTimeout(moment(session.expires));
           //set effective child
           this.stateService.setEffectiveChildCustomer(childCustomer);
 
@@ -232,7 +233,6 @@ export class IdentityService {
         this.stateService.setAccessToken(res.accessToken);
         this.stateService.setTokenTimeout(moment(res.expires));
         this.stateService.setIdToken(res.idToken);
-
         if (callback) {
           callback();
         };
