@@ -96,10 +96,10 @@ describe('AutomaticFittingsFacade', () => {
 
     const payload = {
       connector: <LengthTakeoffCircleAnnotation>{},
-      lineSegments: <LengthTakeoffLineAnnotation[]>[{ id: '13' }],
+      lineSegment: <LengthTakeoffLineAnnotation>{ id: '13' },
       groupInformation: { id: '15', description: 'desc' },
     };
-    subject.addConnector(payload.connector, payload.lineSegments, payload.groupInformation);
+    subject.addConnector(payload.connector, payload.lineSegment, payload.groupInformation);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(AutomaticFittingsActions.addConnector(payload));
   });

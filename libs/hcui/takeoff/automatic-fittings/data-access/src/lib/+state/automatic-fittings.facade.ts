@@ -18,8 +18,8 @@ export class AutomaticFittingsFacade {
     this.store.dispatch(AutomaticFittingsActions.setNodeSolverResults({ nodeSolverResults: nodeResponse }));
   }
 
-  addConnector(connector: LengthTakeoffCircleAnnotation, lineSegments: LengthTakeoffLineAnnotation[], groupInformation: {id: string, description: string}) {
-    this.store.dispatch(AutomaticFittingsActions.addConnector({ connector: connector, lineSegments: lineSegments, groupInformation: groupInformation }));
+  addConnector(connector: LengthTakeoffCircleAnnotation, lineSegment: LengthTakeoffLineAnnotation, groupInformation: {id: string, description: string}) {
+    this.store.dispatch(AutomaticFittingsActions.addConnector({ connector: connector, lineSegment: lineSegment, groupInformation: groupInformation }));
   }
 
   removeLastConnector() {

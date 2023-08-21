@@ -3189,7 +3189,7 @@ describe('GraphicalTakeoffComponent', () => {
           const expectedLine = testCase.current.annotations[length - 2];
           currentAnnotationSubject.next(testCase.current);
 
-          expect(addConnectorSpy).toHaveBeenCalledOnceWith(expectedCircle, [expectedLine], {
+          expect(addConnectorSpy).toHaveBeenCalledOnceWith(expectedCircle, expectedLine, {
             id: testCase.current.id,
             description: testCase.current.description,
           });

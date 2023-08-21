@@ -1,4 +1,4 @@
-import { LengthTakeoffCircleAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { LengthTakeoffCircleAnnotation, LengthTakeoffLineAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import * as AutomaticFittingsActions from './automatic-fittings.actions';
 
@@ -74,7 +74,7 @@ describe('AutomaticFittings Actions', () => {
     expect(
       AutomaticFittingsActions.addConnector({
         connector: <LengthTakeoffCircleAnnotation>{},
-        lineSegments: [],
+        lineSegment: <LengthTakeoffLineAnnotation>{},
         groupInformation: { id: 'id', description: 'desc' },
       }).type
     ).toBe('[Automatic Fittings] Add Connector');
@@ -95,5 +95,4 @@ describe('AutomaticFittings Actions', () => {
   it('should return clearSolutions action', () => {
     expect(AutomaticFittingsActions.clearSolutions().type).toBe('[Automatic Fittings] Clear Solutions');
   });
-
 });

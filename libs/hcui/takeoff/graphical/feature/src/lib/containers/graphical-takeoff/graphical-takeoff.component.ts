@@ -323,7 +323,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.coreTakeoffFacade.measureTypeChanged$.pipe(takeUntil(this.unsubscribe$)).subscribe(this.measureTypeChanged$);
 
     combineLatest([
-      this.stateService.featureAutomaticFittings$,
       this.stateService.featureDevAutomaticFittingsPreview$,
       this.automaticFittingsToggleFacade.isFittingGenerationEnabled$,
       this.measureTypeChanged$,
@@ -331,15 +330,13 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(
         filter(
           ([
-            featureAutomaticFittings,
             featureDevAutomaticFittingsPreview,
             isFittingGenerationEnabled,
             measureTypeChanged,
-          ]) => featureAutomaticFittings && featureDevAutomaticFittingsPreview && isFittingGenerationEnabled != null
+          ]) => featureDevAutomaticFittingsPreview && isFittingGenerationEnabled != null
         ),
         map(
           ([
-            featureAutomaticFittings,
             featureDevAutomaticFittingsPreview,
             isFittingGenerationEnabled,
             measureTypeChanged,
@@ -395,8 +392,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.estimateLineItemId = takeoff.id;
       this.createAnnotationGroup(takeoff.id, takeoff.measureType, takeoff.description);
 
-      //set the measureType on measureTypeChanged$ subject used for AF code
-      this.measureTypeChanged$.next({ measureType: takeoff.measureType });
+      if (this.isAutomaticFittings) {
+        //set the measureType on measureTypeChanged$ subject used for AF code
+        this.measureTypeChanged$.next({ measureType: takeoff.measureType });
+      }
     });
   }
 
@@ -406,7 +405,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.openBottomPanel();
       this.stateService.cancelCurrentTakeoff();
 
-      if (this.automaticFittingsEnabled) {
+      if (this.automaticFittingsEnabled && this.isAutomaticFittings) {
         this.unsubscribeAutomaticFittings$.next();
       }
     });
@@ -976,7 +975,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         const length = currentAnnotation.annotations.length;
         this.automaticFittingsFacade.addConnector(
           currentAnnotation.annotations[length - 1] as LengthTakeoffCircleAnnotation,
-          [currentAnnotation.annotations[length - 2] as LengthTakeoffLineAnnotation],
+          currentAnnotation.annotations[length - 2] as LengthTakeoffLineAnnotation,
           { id: currentAnnotation.id, description: currentAnnotation.description }
         );
       });

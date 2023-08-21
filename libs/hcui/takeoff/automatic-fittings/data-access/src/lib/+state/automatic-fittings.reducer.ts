@@ -47,7 +47,7 @@ const automaticFittingsReducer = createReducer(
   on(AutomaticFittingsAction.addConnector, (state, action) => ({
     ...state,
     connectors: [...state.connectors, action.connector],
-    lineSegments: [...state.lineSegments, ...action.lineSegments],
+    lineSegments: [...state.lineSegments, action.lineSegment],
   })),
   on(AutomaticFittingsAction.removeLastConnector, (state) => {
     const connectorsAfterUndo = state.connectors.slice(0, state.connectors.length - 1);
