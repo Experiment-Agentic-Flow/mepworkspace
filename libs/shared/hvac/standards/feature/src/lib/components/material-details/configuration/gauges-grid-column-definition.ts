@@ -100,7 +100,7 @@ export class GaugesGridColumnDefinition {
       max: 999999.99999,
       pattern: '[^-]+',
       onChange: this.truncateValue,
-      onInitialized: this.updateInitialWeight
+      onInitialized: (event) => this.updateInitialValue(event, MaterialDetailsUtils.transformKgToLbWeightFactor)
     };
   }
 
@@ -108,11 +108,12 @@ export class GaugesGridColumnDefinition {
     return {
       format: '#,##0.####',
       mode: 'number',
-      precision: 4,
+      precision: 5,
       min: 0,
       max: 999999.9999,
       pattern: '[^-]+',
       onChange: this.truncateValue,
+      onInitialized: (event) => this.updateInitialValue(event, MaterialDetailsUtils.transformKgToLbCurrencyFactor)
     };
   }
 
@@ -122,9 +123,9 @@ export class GaugesGridColumnDefinition {
     event.event.target.value = stringParts.join('.');
   };
 
-  public updateInitialWeight(event) {
+  public updateInitialValue(event, tranformFactor) {
     let newV = event.component.option("value");
-    event.component.option("value", MaterialDetailsUtils.convertMetricToImperial(this.translocoLocaleService, newV,MaterialDetailsUtils.transformKgToLbWeightFactor, this.isMetric));
+    event.component.option("value", MaterialDetailsUtils.convertMetricToImperial(this.translocoLocaleService, newV, tranformFactor, this.isMetric));
   }
 
   // Will return the currency based on the region specified
