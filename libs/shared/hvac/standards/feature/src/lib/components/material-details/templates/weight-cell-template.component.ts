@@ -36,7 +36,7 @@ export class WeightCellTemplateComponent extends BaseCellTemplateComponent imple
   }
 
   formatWeight = (value) => {
-    return MaterialDetailsUtils.convertMetricToImperialWeight(this.translocoLocaleService, value, this.isMetric);
+    return MaterialDetailsUtils.convertMetricToImperial(this.translocoLocaleService, value,MaterialDetailsUtils.transformKgToLbWeightFactor, this.isMetric);
   }
 
 }
