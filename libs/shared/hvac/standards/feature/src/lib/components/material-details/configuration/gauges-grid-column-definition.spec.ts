@@ -62,6 +62,15 @@ describe('GaugesGridColumnDefinition', () => {
           expect(definitions.weight.caption).toEqual(testData.expectedCaption);
         });
       });
+
+      it(`should configure the weight caption `, () => {
+        const definitions = TestBed.inject(GaugesGridColumnDefinition);
+        spyOn(definitions, "updateInitialValue");
+        definitions.weight.editorOptions.onInitialized();
+
+        expect(definitions.updateInitialValue).toHaveBeenCalledTimes(1);
+      });
+
     });
 
     describe('flat sheet price column', () => {
@@ -109,60 +118,69 @@ describe('GaugesGridColumnDefinition', () => {
           expect(definitions.flatSheetPrice.caption).toEqual(testData.expectedCaption);
         });
       });
+
+      it(`should configure the weight caption `, () => {
+        const definitions = TestBed.inject(GaugesGridColumnDefinition);
+        spyOn(definitions, "updateInitialValue");
+        definitions.flatSheetPrice.editorOptions.onInitialized();
+
+        expect(definitions.updateInitialValue).toHaveBeenCalledTimes(1);
+      });
+
+    });
+  });
+
+  describe('truncateValue', () => {
+    let definitions;
+    let event;
+
+    beforeEach(() => {
+      definitions = TestBed.inject(GaugesGridColumnDefinition);
+      event = { event: { target: { value: undefined } } };
     });
 
-    describe('truncateValue', () => {
-      let definitions;
-      let event;
+    [
+      { input: '1234567', output: '123456' },
+      { input: '123', output: '123' },
+      { input: '1234567.1234', output: '123456.1234' },
+      { input: '123,456.789', output: '123456.789' },
+      { input: '123,123,123.123', output: '123123.123' },
+    ].forEach((testCase) => {
+      it(`should return ${testCase.output} given ${testCase.input}`, () => {
+        event.event.target.value = testCase.input;
 
-      beforeEach(() => {
-        definitions = TestBed.inject(GaugesGridColumnDefinition);
-        event = { event: { target: { value: undefined } } };
-      });
+        definitions.truncateValue(event);
 
-      [
-        { input: '1234567', output: '123456' },
-        { input: '123', output: '123' },
-        { input: '1234567.1234', output: '123456.1234' },
-        { input: '123,456.789', output: '123456.789' },
-        { input: '123,123,123.123', output: '123123.123' },
-      ].forEach((testCase) => {
-        it(`should return ${testCase.output} given ${testCase.input}`, () => {
-          event.event.target.value = testCase.input;
-
-          definitions.truncateValue(event);
-
-          expect(event.event.target.value).toEqual(testCase.output);
-        });
+        expect(event.event.target.value).toEqual(testCase.output);
       });
     });
+  });
 
-    describe('updateInitialWeight', () => {
-      let definitions;
-      let event;
+  describe('updateInitialWeight', () => {
+    let definitions;
+    let event;
 
-      beforeEach(() => {
-        definitions = TestBed.inject(GaugesGridColumnDefinition);
+    beforeEach(() => {
+      definitions = TestBed.inject(GaugesGridColumnDefinition);
 
-      });
-        it(`should return '3.12358' given 3.123576666686`, () => {
-          const inputValue = '3.123576666686';
-          const expectedValue = '3.12358';
-          event = {
-            component: {
-              option(value: string, value2?: number): string {
-                return inputValue;
-              }
-            }
-          };
+    });
+    it(`should return '3.12358' given 3.123576666686`, () => {
+      const inputValue = '3.123576666686';
+      const expectedValue = '3.12358';
+      event = {
+        component: {
+          option(value: string, value2?: number): string {
+            return inputValue;
+          }
+        }
+      };
 
-          spyOn(event.component, "option").and.callThrough();
-          spyOn(MaterialDetailsUtils, "convertMetricToImperial").and.returnValue(expectedValue);
-          definitions.updateInitialWeight(event);
+      spyOn(event.component, "option").and.callThrough();
+      spyOn(MaterialDetailsUtils, "convertMetricToImperial").and.returnValue(expectedValue);
+      definitions.updateInitialValue(event, MaterialDetailsUtils.transformKgToLbWeightFactor);
 
-          expect(event.component.option).toHaveBeenCalledWith('value')
-          expect(event.component.option).toHaveBeenCalledWith('value', expectedValue)
-        });
-      });
+      expect(event.component.option).toHaveBeenCalledWith('value')
+      expect(event.component.option).toHaveBeenCalledWith('value', expectedValue)
+    });
   });
 });
