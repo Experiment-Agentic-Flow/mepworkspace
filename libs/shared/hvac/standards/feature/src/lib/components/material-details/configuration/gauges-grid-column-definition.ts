@@ -111,8 +111,8 @@ export class GaugesGridColumnDefinition {
   };
 
   public updateInitialValue(event, tranformFactor) {
-    let newV = event.component.option("value");
-    event.component.option("value", MaterialDetailsUtils.convertMetricToImperial(this.translocoLocaleService, newV, tranformFactor, this.isMetric));
+    let oldValue = event.component.option("value");
+    event.component.option("value", MaterialDetailsUtils.convertMetricToImperial(this.translocoLocaleService, oldValue, tranformFactor, this.isMetric));
   }
 
   // Will return the currency based on the region specified

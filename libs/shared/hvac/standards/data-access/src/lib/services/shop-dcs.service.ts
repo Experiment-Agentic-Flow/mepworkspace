@@ -155,7 +155,7 @@ export class ShopDcsService {
       //extractItemsFromPages method checks if are duplicates in responses
       // we can have duplicates if other materials are added, updated or deleted in the same time, that will influence the page items resulted.
       // For example if we have pageSize=2 and items: Material1, Material2 and Material3 and someone will add Material0 while we try get the second page material, Material2 will be duplicated. 
-      map((materialsPages: PageResponse<Material>[]) => this.extractItemsFromPages(materialsPages))
+      map((materialsPages: PageResponse<Material>[]) => this.extractItemsFromPages(materialsPages, 'name'))
     );
   }
 
@@ -187,7 +187,7 @@ export class ShopDcsService {
       //extractItemsFromPages method checks if are duplicates in responses
       // we can have duplicates if other shops are added, updated or deleted in the same time, that will influence the page items resulted.
       // For example if we have pageSize=2 and items: Shop1, Shop2 and Shop3 and someone will add Shop0 while we try get the second page shop, shop 2 will be duplicated. 
-      map((shopPages: PageResponse<Shop>[]) => this.extractItemsFromPages(shopPages))
+      map((shopPages: PageResponse<Shop>[]) => this.extractItemsFromPages(shopPages, 'name'))
     );
   }
 
@@ -219,7 +219,7 @@ export class ShopDcsService {
       //extractItemsFromPages method checks if are duplicates in responses
       // we can have duplicates if other gauges are added, updated or deleted in the same time, that will influence the page items resulted
       // to do 
-      map((gaugePages: PageResponse<Gauge>[]) => this.extractGaugesromPages(gaugePages))
+      map((gaugePages: PageResponse<Gauge>[]) => this.extractItemsFromPages(gaugePages, 'label'))
     );
   }
 
@@ -422,13 +422,13 @@ export class ShopDcsService {
     );
   }
 
-  private extractItemsFromPages<T extends Material | Shop>(pageResponses: PageResponse<T>[]): T[] {
+  private extractItemsFromPages<T extends Material | Shop | Gauge>(pageResponses: PageResponse<T>[], propertyName): T[] {
     let itemsList: T[] = [];
     pageResponses.forEach((itemsPage: PageResponse<T>) => {
       if (itemsPage.items && itemsPage.itemCount > 0) {
         itemsPage.items.forEach((currentItem: T) => {
           let duplicateIndex = itemsList.findIndex(item =>
-            item.id === currentItem.id || item.name === currentItem.name);
+            item.id === currentItem.id || item[propertyName] === currentItem[propertyName]);
           if (duplicateIndex != -1) {
             itemsList[duplicateIndex] = currentItem;
           } else {
@@ -439,26 +439,7 @@ export class ShopDcsService {
     });
     return itemsList;
   }
-
-  private extractGaugesromPages(pageResponses: PageResponse<Gauge>[]): Gauge[] {
-    let itemsList: Gauge[] = [];
-    pageResponses.forEach((itemsPage: PageResponse<Gauge>) => {
-      if (itemsPage.items && itemsPage.itemCount > 0) {
-        itemsPage.items.forEach((currentItem: Gauge) => {
-          let duplicateIndex = itemsList.findIndex(item =>
-            item.id === currentItem.id || item.label === currentItem.label);
-          if (duplicateIndex != -1) {
-            itemsList[duplicateIndex] = currentItem;
-          } else {
-            itemsList.push(currentItem);
-          }
-        })
-      }
-    });
-
-    return itemsList;
-  }
-
+  
   private getGauges(materialId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<Gauge>> {
     return this.httpClient.get<PageResponse<Gauge>>(this.config.shopDcsURI + `/gauges?materialId=${materialId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
