@@ -2,7 +2,7 @@ import { TranslocoLocaleService } from "@ngneat/transloco-locale";
 
 export class MaterialDetailsUtils {
     static readonly metricScaleUnit = 'MetricScale';
-    static readonly transformKgToLbWeightFactor = 0.20481614432518;
+    static readonly transformKgToLbWeightFactor = 0.2048161436196288;
     static readonly transformKgToLbCurrencyFactor = 0.45359237;
 
 
