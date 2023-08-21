@@ -1,6 +1,6 @@
 import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { AssemblyTakeoffSearchFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { featureScopeName as sharedFeatureScopeName } from '@hcworkspace/hcui/takeoff/shared/feature';
+import { featureScopeName as coreFeatureScopeName } from '@hcworkspace/hcui/takeoff/core/feature';
 import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
@@ -11,7 +11,7 @@ import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application
   selector: 'mep-assembly-takeoff',
   templateUrl: './assembly-takeoff-search.component.html',
   styleUrls: ['./assembly-takeoff-search.component.scss'],
-  providers: [AssemblyTakeoffSearchFacade]
+  providers: [AssemblyTakeoffSearchFacade],
 })
 export class AssemblyTakeoffSearchComponent implements OnInit, OnDestroy {
   contentSearchOptions = new ContentSearchOptions();
@@ -24,7 +24,7 @@ export class AssemblyTakeoffSearchComponent implements OnInit, OnDestroy {
     private assemblyTakeoffSearchFacade: AssemblyTakeoffSearchFacade,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
   ) {
-    const featureScope = scopes.find((x) => x.scope === sharedFeatureScopeName);
+    const featureScope = scopes.find((x) => x.scope === coreFeatureScopeName);
     this.translocoService
       .selectTranslate('takeoff.addTakeoffButton', {}, featureScope)
       .pipe(take(1))

@@ -6,9 +6,6 @@
 >
   <div *mepFormTemplate="let form of 'details'">
     <mep-create-custom-item-detail [takeoffForm]="form"></mep-create-custom-item-detail>
-  </div>
-
-  <div *mepFormTemplate="let form of 'autoFittings'">
     <mep-auto-fittings *ngIf="isAutoFittingsEnabled"></mep-auto-fittings>
   </div>
 

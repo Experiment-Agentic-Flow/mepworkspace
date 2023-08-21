@@ -17,7 +17,7 @@ export class TakeoffManagerOverviewComponent implements OnInit {
   filter: FilterOptions;
   isAddTakeoffItemSliderOpened = false;
   private unsubscribe = new Subject();
-  @Output() toShow3D: EventEmitter<boolean> = new EventEmitter();
+  @Output() on3DViewerToggleChange: EventEmitter<boolean> = new EventEmitter();
 
   constructor(
     private quantityTakeoffFacade: QuantityTakeoffFacade,
@@ -53,7 +53,7 @@ export class TakeoffManagerOverviewComponent implements OnInit {
       this.isAddTakeoffItemSliderOpened = isPanelOpen;
     });
   }
-  show3D(event: boolean) {
-    this.toShow3D.emit(event);
+  on3DViewToggleClick(event: boolean) {
+    this.on3DViewerToggleChange.emit(event);
   }
 }
