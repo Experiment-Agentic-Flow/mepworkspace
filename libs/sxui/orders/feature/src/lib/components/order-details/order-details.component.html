@@ -38,7 +38,7 @@
               <div id="projectName" class="order-field-value">{{ order.projectName }}</div>
             </div>
 
-            <div class="fx-flex-34 order-details-column">
+            <div class="{{ isSupplierDropDownVisible() ? 'fx-flex-34 order-details-column' : 'fx-flex-18 order-details-column' }}">
               <label class="theme-input-label">{{ t('bomName') }}</label>
               <div id="bomName" class="order-field-value">{{ order.bomName }}</div>
             </div>
@@ -105,23 +105,28 @@
               <div id="purchaseOrderNumber" class="order-field-value">{{ order.number }}</div>
             </div>
 
-            <div 
-              *ngIf="isOrderDraft"
+            <div
+              *ngIf="isSupplierDropDownVisible()"
               class="fx-flex-34">
               <label
                 class="theme-input-label margin-bottom-8"
               >
                 {{ t('supplier') }}
               </label>
-              
+
               <dx-select-box
                 id="supplierDropdown"
                 [inputAttr]="{id: 'inputSupplier'}"
                 name="supplier"
                 [dataSource] = "suppliers"
                 displayExpr="name"
-                (onValueChanged)="onSupplierChanged($event)"
+                [title] = "tooltipText"
+                (onSelectionChanged)="updateTextOfTooltip($event)"
                 >
+
+                <div *dxTemplate="let data of 'item'">
+                  <div class="supplier-item" title="{{data.name}}">{{data.name}}</div>
+                </div>
               </dx-select-box>
             </div>
 
@@ -154,8 +159,12 @@
                 {{ t('orderItems.requiredWarning') }}
               </label>
             </div>
+
+            <div *ngIf="!isSupplierDropDownVisible()" class="fx-flex-19"></div>
+
           </div>
-          <div fxLayout="row" fxLayoutAlign="space-between center">
+
+          <div *ngIf="!isSupplierDropDownVisible()" fxLayout="row" fxLayoutAlign="space-between center">
 
             <div fxFlex="100" class="margin-bottom-15">
               <label class="theme-input-label">{{ t('supplier') }}</label>

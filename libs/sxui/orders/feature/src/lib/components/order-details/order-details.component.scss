@@ -244,7 +244,7 @@
 }
 
 #customInternalNotes {
-  height: 216px;
+  height: 270px;
 }
 
 .mat-expansion-panel-header.mat-expanded {
@@ -261,6 +261,12 @@
 }
 
 .delivery-method-item {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.supplier-item {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

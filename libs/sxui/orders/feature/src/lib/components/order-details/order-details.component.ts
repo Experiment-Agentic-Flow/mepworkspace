@@ -6,7 +6,7 @@ import { filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { CivicAddress, OrderResponse, OrderStatusEnum } from '@hcworkspace/sxui/orders/model';
+import { CivicAddress, OrderResponse, OrderStatusEnum, PhaseTypeEnum } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
@@ -41,7 +41,7 @@ export class OrderDetailsComponent implements OnInit {
   order = <OrderResponse>{};
   INTERNAL_NOTES_MAX_LENGTH = 500;
   isOrderReadonly = false;
-  isOrderDraft = false;
+  isDraft = false;
   enableERPValidation = false;
   selectedTab: number;
   sameAddressIsCheck: boolean;
@@ -50,6 +50,7 @@ export class OrderDetailsComponent implements OnInit {
   isBillingValid: boolean;
   isDeliveryValid: boolean;
   deliveryMethods: string[];
+  tooltipText: string;
   suppliers: MyDistributor[] = [];
 
   private unsubscribe$ = new Subject();
@@ -141,8 +142,9 @@ export class OrderDetailsComponent implements OnInit {
       map((order) => (order.contactEmails ? order.contactEmails.map((email) => ({ id: email, email: email })) : []))
     );
 
-    this.sxuiProjectsFacade.approvedDistributors$
-    .subscribe((distributors) => distributors.forEach(distributor => this.suppliers.push(distributor)));
+    this.sxuiProjectsFacade.approvedDistributors$.subscribe((distributors) => {
+      this.suppliers = [...distributors];
+    });
 
     combineLatest([this.ordersFacade.order$, this.ordersTranslocoLoadService.isTranslationLoaded$])
       .pipe(
@@ -167,7 +169,7 @@ export class OrderDetailsComponent implements OnInit {
 
         this.disableOrderFields();
 
-        this.isOrderDraft = this.order.status.value === OrderStatusEnum.Draft;
+        this.isDraft = this.order.status.value === OrderStatusEnum.Draft;
         this.orderStatuses = this.orderStatusService.getOrderStatuses(this.order.isDigital);
         this.contactSelectComponent?.clearSelectedContacts();
         this.orderForm.patchValue(
@@ -265,16 +267,11 @@ export class OrderDetailsComponent implements OnInit {
   onStatusChanged(_: any) {
     this.isSendSubmitted = false;
     this.isSyncSubmitted = false;
-    this.isOrderDraft = this.order.status.value === OrderStatusEnum.Draft;
+    this.isDraft = this.order.status.value === OrderStatusEnum.Draft;
     this.syncOrderValidationChnaged.emit(false);
     this.syncOrderEvent.emit(false);
     this.validateERPFields();
     this.validate();
-  }
-
-  onSupplierChanged(supplierSelected) {
-    this.order.supplierName = supplierSelected.value.name;
-    this.order.supplierId = supplierSelected.value.distributorId;
   }
 
   onSelectedContactsChange(contacts) {
@@ -373,7 +370,7 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   isRequiredByDateMissing(): boolean{
-    return (this.order.isDigital || !this.isOrderDraft || this.orderForm.get('isEmailToSupplier').value) && this.orderForm.get('requiredByDate').errors?.required
+    return (this.order.isDigital || !this.isDraft || this.orderForm.get('isEmailToSupplier').value) && this.orderForm.get('requiredByDate').errors?.required
   }
 
   ngOnDestroy() {
@@ -516,5 +513,15 @@ export class OrderDetailsComponent implements OnInit {
       this.vendorCodeControl.disable();
       this.internalNotesControl.disable();
     }
+  }
+
+  updateTextOfTooltip(event: any) {
+    const selectedItem = event.selectedItem;
+
+    this.tooltipText = selectedItem ? selectedItem.name : "";
+  }
+
+  isSupplierDropDownVisible() {
+    return this.isDraft && this.order.phaseType === PhaseTypeEnum.Quote;
   }
 }
