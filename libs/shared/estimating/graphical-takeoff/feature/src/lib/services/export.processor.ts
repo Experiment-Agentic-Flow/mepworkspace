@@ -123,7 +123,7 @@ export class ExportProcessor {
 
   private getImageOpacity(isOverlayImage: boolean, transparency: number ) {
     let opacity: number;
-    if (transparency != undefined) {
+    if (transparency !== undefined) {
       opacity = this.transparencyToOpacity(transparency);
     } else {
       opacity = isOverlayImage ? this.OVERLAY_IMAGE_DEFAULT_OVERLAY_OPACITY : this.ACTIVE_DRAWING_DEFAULT_OVERLAY_OPACITY;            
