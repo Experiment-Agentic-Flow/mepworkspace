@@ -32,7 +32,7 @@
         </div>
       <div class="input-container medium"
           [ngClass]="{'error' : show3pVoltageValidationError() === true }">
-          <input inputmode="numeric" maxlength="10" type="number"
+          <input name= "3pVoltage" inputmode="numeric" maxlength="10" type="number"
               [(ngModel)]="nominalThreePhaseVoltage"
               (change)="onUpdate3pVoltage()" />
           <div class="unit-container2">
@@ -53,7 +53,7 @@
     </div>
     <div class="input-container medium"
         [ngClass]="{'error' : show1pVoltageValidationError() === true }">
-        <input inputmode="numeric" maxlength="10" type="number"
+        <input inputmode="numeric" maxlength="10" type="number" name= "1pVoltage"
             [(ngModel)]="nominalSinglePhaseVoltage"
             (change)="onUpdate1pVoltage()" />
         <div class="unit-container2">

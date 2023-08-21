@@ -114,6 +114,7 @@
                                     <div class="input-container medium"
                                         [ngClass]="{'error' : isValidPhaseFaultLevelFaultCurrent === false }">
                                         <input inputmode="numeric" maxlength="10" type="number" placeholder="xyz"
+                                        name="linefault"
                                             [(ngModel)]="phaseFaultLevelFaultCurrent"
                                             (change)="onUpdatePhaseFaultLevelFaultCurrent()" />
                                         <div class="unit-container2">
@@ -135,6 +136,7 @@
                                     <div class="input-container medium"
                                         [ngClass]="{'error' : isValidPhaseFaultLevelFaultCurrent === false }">
                                         <input inputmode="numeric" maxlength="10" type="number" placeholder="xyz"
+                                        name="zelinefault"
                                             [(ngModel)]="phaseFaultLevelZe" (change)="onUpdatePhaseFaultLevelZe()" />
                                         <div class="unit-container">
                                             <span class="unit-text" matsuffix>Ω</span>
@@ -152,7 +154,7 @@
                                     </div>
                                     <div class="input-container medium"
                                         [ngClass]="{'error' : isValidPhaseFaultLevelPowerFactor === false }">
-                                        <input inputmode="numeric" maxlength="5" type="number"
+                                        <input inputmode="numeric" maxlength="5" type="number" name="pflinefault"
                                             [(ngModel)]="phaseFaultLevelPowerFactor"
                                             (change)="onUpdatePhaseFaultLevelPowerFactor()" />
                                     </div>
@@ -168,6 +170,7 @@
                                     <div class="input-container medium"
                                         [ngClass]="{'error' : isValidPhaseFaultLevelXe === false }">
                                         <input inputmode="numeric" maxlength="10" type="number" placeholder="xyz"
+                                        name="xelinefault"
                                             [(ngModel)]="phaseFaultLevelXe" (change)="onUpdatePhaseFaultLevelXe()" />
                                         <div class="unit-container">
                                             <span class="unit-text" matsuffix>Ω</span>
@@ -186,6 +189,7 @@
                                     <div class="input-container medium"
                                         [ngClass]="{'error' : isValidPhaseFaultLevelRe === false }">
                                         <input inputmode="numeric" maxlength="10" type="number" placeholder="xyz"
+                                        name="relinefault"
                                             [(ngModel)]="phaseFaultLevelRe" (change)="onUpdatePhaseFaultLevelRe()" />
                                         <div class="unit-container">
                                             <span class="unit-text" matsuffix>Ω</span>
@@ -213,7 +217,7 @@
                                     </div>
                                     <div class="input-container medium"
                                         [ngClass]="{'error' : isValidEarthFaultLevelFaultCurrent === false }">
-                                        <input inputmode="numeric" maxlength="10" type="number" placeholder="xyz"
+                                        <input inputmode="numeric" maxlength="10" type="number" placeholder="xyz" name="earthfault"
                                             [(ngModel)]="earthFaultLevelFaultCurrent"
                                             (change)="onUpdateEarthFaultLevelFaultCurrent()" />
                                         <div class="unit-container2">
@@ -236,6 +240,7 @@
                                     <div class="input-container medium"
                                         [ngClass]="{'error' : isValidEarthFaultLevelZe === false }">
                                         <input inputmode="numeric" maxlength="10" type="number" placeholder="xyz"
+                                        name="zeearthfault"
                                             [(ngModel)]="earthFaultLevelZe" (change)="onUpdateEarthFaultLevelZe()" />
                                         <div class="unit-container">
                                             <span class="unit-text" matsuffix>Ω</span>
@@ -253,7 +258,7 @@
                                     </div>
                                     <div class="input-container medium"
                                         [ngClass]="{'error' : isValidEarthFaultLevelPowerFactor === false }">
-                                        <input inputmode="numeric" maxlength="10" type="number"
+                                        <input inputmode="numeric" maxlength="10" type="number" name="pfearthfault"
                                             [(ngModel)]="earthFaultLevelPowerFactor"
                                             (change)="onUpdateEarthFaultLevelPowerFactor()" />
                                     </div>
@@ -269,7 +274,7 @@
                                     </div>
                                     <div class="input-container medium"
                                         [ngClass]="{'error' : isValidEarthFaultLevelXe === false }">
-                                        <input inputmode="numeric" maxlength="10" type="number" placeholder="xyz"
+                                        <input inputmode="numeric" maxlength="10" type="number" placeholder="xyz" name="xeearthfault"
                                             [(ngModel)]="earthFaultLevelXe" (change)="onUpdateEarthFaultLevelXe()" />
                                         <div class="unit-container">
                                             <span class="unit-text" matsuffix>Ω</span>
@@ -288,6 +293,7 @@
                                     <div class="input-container medium"
                                         [ngClass]="{'error' : isValidEarthFaultLevelRe === false }">
                                         <input inputmode="numeric" maxlength="10" type="number" placeholder="xyz"
+                                        name="reearthfault"
                                             [(ngModel)]="earthFaultLevelRe" (change)="onUpdateEarthFaultLevelRe()" />
                                         <div class="unit-container">
                                             <span class="unit-text" matsuffix>Ω</span>

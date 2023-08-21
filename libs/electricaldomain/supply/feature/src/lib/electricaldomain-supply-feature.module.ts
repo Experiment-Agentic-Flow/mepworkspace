@@ -29,9 +29,11 @@ import { MatListModule } from '@angular/material/list';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import {MatTableModule} from '@angular/material/table';
 import { SupplyOverviewComponent } from './components/supply-overview/supply-overview.component';
 import { SupplyConnectionVoltageComponent } from './components/supply-connection-voltage/supply-connection-voltage.component';
 import { SupplyPhaseConductorSizingComponentSd } from './components/supply-phase-conductor-sizing/supply-phase-conductor-sizing';
+import { SupplyVoltagedropsettingModusComponent } from './components/supply-voltagedropsetting/supply-voltagedrop-setting';
 
 export const supplyRoutes: Route[] = [
   {
@@ -63,6 +65,7 @@ export const supplyRoutes: Route[] = [
     MatChipsModule,
     MatFormFieldModule,
     MatInputModule,
+    MatTableModule,
   ],
   declarations: [
     SupplyComponent,
@@ -80,6 +83,7 @@ export const supplyRoutes: Route[] = [
     SupplyOverviewComponent,
     SupplyConnectionVoltageComponent,
     SupplyPhaseConductorSizingComponentSd,
+    SupplyVoltagedropsettingModusComponent,
   ],
   exports: [ SupplyComponent, ],
   providers: [

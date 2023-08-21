@@ -1,0 +1,51 @@
+<div>
+    <!-- <p>Voltage drop works!!</p> -->
+    <div style="display: flex;align-items: flex-start;gap: 8px; flex-direction: column;">
+        <mat-chip-list class="chips-section">
+            <mat-chip *ngFor="let chip of voltageDropChips" [selected]="chip.selected"
+                (click)="onVoltageDropChipClick(chip)">
+                {{chip.name}}
+            </mat-chip>
+        </mat-chip-list>
+
+        <!-- <mat-chip-list class="chips-section" *ngIf="voltageDropChips !== null">
+            <mat-chip *ngFor="let freqOpt of frequencyOptions.availableOptions" [editable]="false"
+              [selected]="freqOpt.value === frequency" >
+              {{freqOpt.displayValue}}
+            </mat-chip>
+          </mat-chip-list> -->
+
+        <div class="voltage-drop-limits-container">
+            <div class="voltage-drop-limits-table">
+                <!-- <modus-data-table [columns]="columns" [data]="data" [displayOptions]="displayOptions">
+
+                </modus-data-table> -->
+
+                <mat-table *ngIf="voltageDropSettings !== null && voltageDropSettings !== undefined" name="LimitPercentTable" [dataSource]="limitsTableDataSource" style="border-collapse: collapse; border-spacing: 20px 0;">
+                    <div style="align-items: flex-start;" matColumnDef="limit">
+                        <mat-header-cell  *matHeaderCellDef> Limits </mat-header-cell>
+                        <mat-cell class="table-cell" style="align-items: center;" *matCellDef="let limitsTableDataSource"> {{limitsTableDataSource.limit}} </mat-cell>
+                        <!-- Header and Row Declarations -->
+
+                    </div>
+                    <div style="align-items: flex-start;" matColumnDef="percentage">
+                        <mat-header-cell *matHeaderCellDef> Percentage </mat-header-cell>
+                        <mat-cell class="table-cell" style="align-items: center;" *matCellDef="let limitsTableDataSource"> {{limitsTableDataSource.percentage}} %
+                        </mat-cell>
+                        <!-- Header and Row Declarations -->
+
+                    </div>
+                    <div matColumnDef="voltage">
+                        <mat-header-cell *matHeaderCellDef> Voltage </mat-header-cell>
+                        <mat-cell class="table-cell" style="align-items: center;" *matCellDef="let limitsTableDataSource"> {{limitsTableDataSource.voltage}} V </mat-cell>
+                        <!-- Header and Row Declarations -->
+
+                    </div>
+                    <mat-header-row style="border: 0px" *matHeaderRowDef="['limit','percentage', 'voltage']"></mat-header-row>
+                    <mat-row style="border: 0px" *matRowDef="let limitsTableDataSource; columns: ['limit','percentage', 'voltage']"></mat-row>
+                </mat-table>
+            </div>
+        </div>
+
+    </div>
+</div>
