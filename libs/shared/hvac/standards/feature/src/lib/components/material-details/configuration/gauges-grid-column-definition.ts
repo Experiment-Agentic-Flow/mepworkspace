@@ -7,16 +7,17 @@ import { FlatSheetPriceCellTemplateComponent } from '../templates/flat-sheet-pri
 import { StateService } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 import { Region } from '@hcworkspace/data-models/estimate-models';
 import { MaterialDetailsUtils } from '../material-details-utils';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 
 @Injectable()
 export class GaugesGridColumnDefinition {
 
-  private isMetric: boolean = true;
+  private isMetric: boolean;
   private currency: string;
-  constructor(private translocoService: TranslocoService, private readonly stateService: StateService) {
+  constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService, private readonly stateService: StateService) {
 
     this.stateService.userSettings$.subscribe((settings) => {
-      this.isMetric = settings['measurementUnit'] === MaterialDetailsUtils.metricScaleUnit ? true : false
+      this.isMetric = settings['measurementUnit'] === MaterialDetailsUtils.metricScaleUnit;
     });
 
     this.stateService.region$.subscribe(region => {
@@ -99,7 +100,7 @@ export class GaugesGridColumnDefinition {
       max: 999999.99999,
       pattern: '[^-]+',
       onChange: this.truncateValue,
-      onInitialized: (event) => this.convertWeightImperialToMetric(event)
+      onInitialized: this.updateInitialWeight
     };
   }
 
@@ -121,12 +122,9 @@ export class GaugesGridColumnDefinition {
     event.event.target.value = stringParts.join('.');
   };
 
-  private convertWeightImperialToMetric(event) {
-    if (this.isMetric) {
-
-      let newV = event.component.option("value") * MaterialDetailsUtils.transformKgToLbFactor;
-      event.component.option("value", newV);
-    }
+  public updateInitialWeight(event) {
+    let newV = event.component.option("value");
+    event.component.option("value", MaterialDetailsUtils.convertMetricToImperialWeight(this.translocoLocaleService, newV, this.isMetric));
   }
 
   // Will return the currency based on the region specified

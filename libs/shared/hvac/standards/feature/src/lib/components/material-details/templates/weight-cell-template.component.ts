@@ -1,8 +1,8 @@
-import { Component, Input } from '@angular/core';
-import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
+import { Component, Input, OnInit } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { StateService } from 'libs/shared/hvac/hvac-settings/feature/src/lib/application-services/state.service';
+import { MaterialDetailsUtils } from '../material-details-utils';
 
 @Component({
   selector: 'mep-weight-cell-template',
@@ -16,24 +16,27 @@ import { StateService } from 'libs/shared/hvac/hvac-settings/feature/src/lib/app
     </div>
   `,
 })
-export class WeightCellTemplateComponent extends BaseCellTemplateComponent {
+export class WeightCellTemplateComponent extends BaseCellTemplateComponent implements OnInit {
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
-  private readonly transformKgToLbFactor = 0.204816;
 
-  isMetric = false;
 
-  constructor(private translocoLocaleService: TranslocoLocaleService, private readonly stateService: StateService) {
+  private isMetric: boolean;
+
+  constructor(private readonly translocoLocaleService: TranslocoLocaleService, private readonly stateService: StateService) {
     super();
 
+    
+  }
+
+  ngOnInit(){
     this.stateService.userSettings$.subscribe((settings) => {
-      this.isMetric = settings['measurementUnit'] === 'MetricScale'
+      this.isMetric = settings['measurementUnit'] === MaterialDetailsUtils.metricScaleUnit;
     })
   }
 
-  public formatWeight = (value) => {
-    const converted = this.isMetric ? value * this.transformKgToLbFactor : value;
-    return Number.isNaN(converted) ? value : this.translocoLocaleService.localizeNumber(converted, 'decimal',
-      this.translocoLocaleService.getLocale(), { maximumFractionDigits: 5 });
-  };
+  formatWeight = (value) => {
+    return MaterialDetailsUtils.convertMetricToImperialWeight(this.translocoLocaleService, value, this.isMetric);
+  }
+
 }

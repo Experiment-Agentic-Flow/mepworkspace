@@ -3,20 +3,31 @@ import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { GaugesGridColumnDefinition } from './gauges-grid-column-definition';
 import { StateService } from 'libs/shared/hvac/hvac-settings/feature/src/lib/application-services/state.service';
 import { of } from 'rxjs';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { MaterialDetailsUtils } from '../material-details-utils';
 
 
 describe('GaugesGridColumnDefinition', () => {
+  const translocoLocaleServiceStub = <any>{
+    localizeNumber() { },
+    getLocale() { return 'en-US' },
+  };
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [GaugesGridColumnDefinition,
-        
-        {provide:StateService, useValue:{
-          userSettings$: of({
-            measurementUnit: "MetricScale"
-          }),
-          region$: of('US')
-        }}],
+        {
+          provide: TranslocoLocaleService,
+          useFactory: () => translocoLocaleServiceStub,
+        },
+        {
+          provide: StateService, useValue: {
+            userSettings$: of({
+              measurementUnit: "MetricScale"
+            }),
+            region$: of('US')
+          }
+        }],
     });
   });
 
@@ -57,11 +68,23 @@ describe('GaugesGridColumnDefinition', () => {
       const cases = [
         {
           isMetric: true,
-          expectedCaption: 'metric ($/metric)'
+          expectedCaption: 'metric ($/metric)',
+          region: "US"
         },
         {
           isMetric: false,
-          expectedCaption: 'imperial ($/imperial)'
+          expectedCaption: 'imperial ($/imperial)',
+          region: "US"
+        },
+        {
+          isMetric: true,
+          expectedCaption: 'metric (£/metric)',
+          region: "UK"
+        },
+        {
+          isMetric: false,
+          expectedCaption: 'imperial (£/imperial)',
+          region: "UK"
         },
       ];
       cases.forEach((testData) => {
@@ -71,7 +94,7 @@ describe('GaugesGridColumnDefinition', () => {
               userSettings$: of({
                 measurementUnit: testData.isMetric ? 'MetricScale' : "USScale"
               }),
-              region$: of('US')
+              region$: of(testData.region)
             }
           });
 
@@ -81,7 +104,7 @@ describe('GaugesGridColumnDefinition', () => {
           };
 
           const definitions = TestBed.inject(GaugesGridColumnDefinition);
-      
+
 
           expect(definitions.flatSheetPrice.caption).toEqual(testData.expectedCaption);
         });
@@ -113,5 +136,33 @@ describe('GaugesGridColumnDefinition', () => {
         });
       });
     });
-  })
+
+    describe('updateInitialWeight', () => {
+      let definitions;
+      let event;
+
+      beforeEach(() => {
+        definitions = TestBed.inject(GaugesGridColumnDefinition);
+
+      });
+        it(`should return '3.12358' given 3.123576666686`, () => {
+          const inputValue = '3.123576666686';
+          const expectedValue = '3.12358';
+          event = {
+            component: {
+              option(value: string, value2?: number): string {
+                return inputValue;
+              }
+            }
+          };
+
+          spyOn(event.component, "option").and.callThrough();
+          spyOn(MaterialDetailsUtils, "convertMetricToImperialWeight").and.returnValue(expectedValue);
+          definitions.updateInitialWeight(event);
+
+          expect(event.component.option).toHaveBeenCalledWith('value')
+          expect(event.component.option).toHaveBeenCalledWith('value', expectedValue)
+        });
+      });
+  });
 });
