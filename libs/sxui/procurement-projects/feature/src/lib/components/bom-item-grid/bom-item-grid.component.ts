@@ -270,7 +270,9 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
               this.translocoService.translate(
                 rows.filter((row) => !!row.supplierName?.trim()).length > 0
                   ? `${this.bomGridTranslationKey}.orderButton.text`
-                  : `${this.bomGridTranslationKey}.orderButton.tooltip`
+                  : rows.length === 0
+                    ? `${this.bomGridTranslationKey}.orderButton.tooltipForNoItemSelected`
+                    : `${this.bomGridTranslationKey}.orderButton.tooltipForNoSupplier`
               )
             )
           ),
