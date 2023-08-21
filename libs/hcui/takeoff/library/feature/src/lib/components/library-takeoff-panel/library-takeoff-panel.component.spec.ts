@@ -11,6 +11,7 @@ import { of } from 'rxjs';
 import { HcuiTakeoffLibraryFeatureStateService } from '../../application-services/state.service';
 import { LibraryTakeoffDetailComponent } from '../library-takeoff-detail/library-takeoff-detail.component';
 import { LibraryTakeoffPanelComponent } from './library-takeoff-panel.component';
+import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 
 describe('LibraryTakeoffPanelComponent', () => {
   beforeEach(waitForAsync(() => {
@@ -27,6 +28,7 @@ describe('LibraryTakeoffPanelComponent', () => {
         MockComponent(LibraryTakeoffDetailComponent),
         MockDirective(MEPFormTemplateDirective),
         MockComponent(AutoFittingsComponent),
+        MockComponent(WbsExtendedSelectionComponent)
       ],
       providers: [
         { provide: HcuiTakeoffLibraryFeatureStateService, useFactory: () => stateService },
@@ -127,6 +129,26 @@ describe('LibraryTakeoffPanelComponent', () => {
       component.onTakeoffCommitted();
 
       expect(takeoffCommittedSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('WbsComponent', () => {
+    it('should have the takeoffForm set', () => {
+      const fixture = TestBed.createComponent(LibraryTakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const expectedForm = new FormGroup({});
+
+      const mockDirective = ngMocks
+        .findInstances(MEPFormTemplateDirective)
+        .find((x) => x.templateName == 'wbsDetails');
+      ngMocks.render(mockDirective, mockDirective, expectedForm);
+
+      const wbsComponent = fixture.debugElement
+        .query(By.directive(WbsExtendedSelectionComponent))
+        .injector.get(WbsExtendedSelectionComponent);
+
+      expect(wbsComponent.form).toBe(expectedForm);
     });
   });
 });

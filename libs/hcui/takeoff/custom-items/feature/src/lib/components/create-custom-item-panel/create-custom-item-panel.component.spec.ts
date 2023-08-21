@@ -11,6 +11,7 @@ import { AutoFittingsComponent } from '@hcworkspace/hcui/takeoff/automatic-fitti
 import { FormGroup } from '@angular/forms';
 import { CreateCustomItemDetailComponent } from '../create-custom-item-detail/create-custom-item-detail.component';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 
 describe('CreateCustomItemPanelComponent', () => {
   let component: CreateCustomItemPanelComponent;
@@ -32,7 +33,8 @@ describe('CreateCustomItemPanelComponent', () => {
         MockComponent(TakeoffLaborComponent),
         MockComponent(CreateCustomItemDetailComponent),
         MockComponent(AutoFittingsComponent),
-      ],
+        MockComponent(WbsExtendedSelectionComponent)
+      ], 
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useValue: () => stateServiceStub },
@@ -152,6 +154,24 @@ describe('CreateCustomItemPanelComponent', () => {
         .injector.get(CreateCustomItemDetailComponent);
 
       expect(createCustomItemDetailComponent.takeoffForm).toBe(expectedForm);
+    });
+  });
+
+  describe('WbsComponent', () => {
+    it('should have the takeoffForm set', () => {
+      initComponent();
+      const expectedForm = new FormGroup({});
+
+      const mockDirective = ngMocks
+        .findInstances(MEPFormTemplateDirective)
+        .find((x) => x.templateName == 'wbsDetails');
+      ngMocks.render(mockDirective, mockDirective, expectedForm);
+
+      const wbsComponent = fixture.debugElement
+        .query(By.directive(WbsExtendedSelectionComponent))
+        .injector.get(WbsExtendedSelectionComponent);
+
+      expect(wbsComponent.form).toBe(expectedForm);
     });
   });
 
