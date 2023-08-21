@@ -8,6 +8,7 @@ import * as quantityTakeoffQuery from './quantity-takeoff.selectors';
 import { QuantityTakeoffItem } from "@hcworkspace/livecount/quantity-takeoff/model";
 import { of } from 'rxjs';
 import { StateService } from "../application-services/state.service";
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 
 @Injectable()
 export class QuantityTakeoffEffects {
@@ -16,7 +17,8 @@ export class QuantityTakeoffEffects {
     private actions$: Actions,
     private quantityTakeoffService: QuantityTakeoffService,
     private store: Store,
-    private stateService: StateService
+    private stateService: StateService,
+    private readonly canvasManager: CanvasManager,
   ) { }
 
   addTakeoff$ = createEffect(() =>
@@ -40,4 +42,14 @@ export class QuantityTakeoffEffects {
         );
       })
     ));
+
+    selectAnnotationGroupInCanvas$ = createEffect(() =>
+        this.actions$.pipe(
+          ofType(QuantityTakeoffAction.selectAnnotationGroupInCanvas),
+          map((action) => {
+            this.canvasManager.selectObjectsByGroupId(action.annotationId, true);
+          })
+        ),
+      { dispatch: false }
+    );
 }
