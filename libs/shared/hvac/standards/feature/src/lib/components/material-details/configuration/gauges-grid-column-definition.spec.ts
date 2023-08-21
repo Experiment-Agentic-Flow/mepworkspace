@@ -65,6 +65,7 @@ describe('GaugesGridColumnDefinition', () => {
 
       it(`should configure the weight caption `, () => {
         const definitions = TestBed.inject(GaugesGridColumnDefinition);
+
         spyOn(definitions, "updateInitialValue");
         definitions.weight.editorOptions.onInitialized();
 
@@ -97,7 +98,7 @@ describe('GaugesGridColumnDefinition', () => {
         },
       ];
       cases.forEach((testData) => {
-        it(`should configure the weight caption according to the isMetric value`, () => {
+        it(`should configure the flat sheet price caption according to the isMetric value`, () => {
           TestBed.overrideProvider(StateService, {
             useValue: {
               userSettings$: of({
@@ -106,6 +107,7 @@ describe('GaugesGridColumnDefinition', () => {
               region$: of(testData.region)
             }
           });
+
 
           const transloco = TestBed.inject(TranslocoService);
           transloco.translate = () => {
