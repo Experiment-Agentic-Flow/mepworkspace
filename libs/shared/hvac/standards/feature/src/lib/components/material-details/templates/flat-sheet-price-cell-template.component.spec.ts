@@ -41,25 +41,26 @@ describe('FlatSheetPriceCellTemplateComponent', () => {
       { isMetric: true, input: 100, output: 100 },
       { isMetric: false, input: 100, output: 45.359237 }
     ].forEach((testCase) => {
-    it('Should format the number value based on the number of decimals', () => {
-      const fixture = TestBed.createComponent(FlatSheetPriceCellTemplateComponent);
+      it('Should format the number value based on the number of decimals', () => {
+        const fixture = TestBed.createComponent(FlatSheetPriceCellTemplateComponent);
 
-      const stateService = TestBed.inject(StateService);
-      stateService.
-        userSettings$ = of({
-          measurementUnit: testCase.isMetric ? 'MetricScale' : "USScale"
-        });
+        const stateService = TestBed.inject(StateService);
+        stateService.
+          userSettings$ = of({
+            measurementUnit: testCase.isMetric ? 'MetricScale' : "USScale"
+          });
 
-      stateService.region$ = of('US');
+        stateService.region$ = of('US');
 
-      const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
-      spyOn(translocoLocaleService, 'localizeNumber');
-     const component = fixture.componentInstance;
-      component.ngOnInit();
-      component.formatFlatSheetPrice(testCase.input);
+        const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
+        spyOn(translocoLocaleService, 'localizeNumber');
+        const component = fixture.componentInstance;
 
-      expect(translocoLocaleService.localizeNumber).toHaveBeenCalledWith(testCase.output, 'decimal', 'en-US', {maximumFractionDigits: 5, minimumFractionDigits: 5 });
+        component.ngOnInit();
+        component.formatFlatSheetPrice(testCase.input);
+
+        expect(translocoLocaleService.localizeNumber).toHaveBeenCalledWith(testCase.output, 'decimal', 'en-US', { maximumFractionDigits: 5, minimumFractionDigits: 5 });
+      });
     });
-  });
   });
 });
