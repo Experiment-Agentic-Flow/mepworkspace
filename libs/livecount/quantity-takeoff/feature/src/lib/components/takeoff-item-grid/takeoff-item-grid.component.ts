@@ -3,7 +3,6 @@ import {
   MEPGridComponent,
   MEPGridOptions,
   createExtensionMethods,
-  addOrRemoveReadOnlyCSS,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
 import { TakeoffItemGridColumnDefinition } from './configuration/takeoff-item-grid-column-definition';
@@ -26,16 +25,14 @@ import {
   QuantityTakeoffService,
   RequestOptions,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { filter, first, map, takeUntil } from 'rxjs/operators';
+import { filter, map, takeUntil } from 'rxjs/operators';
 import { BehaviorSubject, Subject } from 'rxjs';
-import cloneDeep from 'lodash/cloneDeep';
 import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-takeoff-grid-extension-methods';
 import DataSource from 'devextreme/data/data_source';
 import * as $ from 'jquery';
 import { StateService } from '../../application-services/state.service';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
-import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 
 @Component({
   selector: 'mep-takeoff-item-grid',
@@ -69,7 +66,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     private stateService: StateService,
     private quantityTakeoffFacade: QuantityTakeoffFacade,
     private toastService: MepToastService,
-    private canvasManager: CanvasManager,
   ) {
     this.itemTypes = this.quantityTakeoffService.getItemTypes();
   }
@@ -317,7 +313,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       if (data) {
         let cellData = data[column];
         if (cellData) {
-          this.canvasManager.selectObjectsByGroupId(cellData.annotationId, true);
+          this.quantityTakeoffFacade.selectAnnotationGroupInCanvas(cellData.annotationId);
         }
       }
     }
