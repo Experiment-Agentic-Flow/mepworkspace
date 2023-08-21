@@ -45,7 +45,7 @@ describe('HvacStandardsEffects', () => {
       createStandard() { },
       getAllMaterials() { },
       editMaterial() { },
-      getGauges() { },
+      getAllGauges() { },
       getStandards() { },
       getStandard() { },
       editStandard() { },
@@ -856,14 +856,14 @@ describe('HvacStandardsEffects', () => {
   describe('setSelectedMaterial$ effect', () => {
     const materialId = 'materialId';
     const gauges: Gauge[] = [
-      { gaugeId: 'gauge1Id', materialId: materialId, gaugeNumber: 'gaugeNumber1', cost: 1.0, weight: 1.0 },
-      { gaugeId: 'gauge2Id', materialId: materialId, gaugeNumber: 'gaugeNumber2', cost: 2.0, weight: 2.0 },
+      { id: 'gauge1Id',  label: 16, cost: 1.0, weight: 1.0 },
+      { id: 'gauge2Id',  label: 12, cost: 2.0, weight: 2.0 },
     ];
     it('should return loadGaugesSuccess when a material is selected', () => {
       actions$ = hot('a', { a: hvacStandardsActions.setSelectedMaterial({ materialId: materialId }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'getGauges').and.returnValue(of(gauges));
+      const serviceSpy = spyOn(shopDcsService, 'getAllGauges').and.returnValue(of(gauges));
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
@@ -879,7 +879,7 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.setSelectedMaterial({ materialId: undefined }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'getGauges').and.returnValue(of(gauges));
+      const serviceSpy = spyOn(shopDcsService, 'getAllGauges').and.returnValue(of(gauges));
 
       expect(serviceSpy).not.toHaveBeenCalled();
     });
@@ -891,7 +891,7 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.setSelectedMaterial({ materialId: materialId }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'getGauges').and.returnValue(cold('#', {}, 'error!'));
+      const serviceSpy = spyOn(shopDcsService, 'getAllGauges').and.returnValue(cold('#', {}, 'error!'));
 
       const expectedError = { message: 'en.en.hvacStandards.materials.loadGaugesError', error: 'error!' };
 
