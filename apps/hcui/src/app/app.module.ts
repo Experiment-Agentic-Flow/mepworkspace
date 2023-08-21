@@ -370,6 +370,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
 import { TakeoffFavoritesFeatureStateService } from './module-services/takeoff-favorites-state.service';
 import { SharedEstimatingAutoRenameDataAccessModule } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { autoRenameConfig } from './module-configs/auto-rename-data-access.config';
+import { SharedEstimatingFavoriteListsDataAccessModule } from '@hcworkspace/shared/estimating/favorite-lists/data-access';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -642,6 +643,7 @@ import { autoRenameConfig } from './module-configs/auto-rename-data-access.confi
     HcuiTakeoffAssembliesDataAccessModule.forRoot(assemblyTakeoffConfig),
     SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule,
     SharedEstimatingAutoRenameDataAccessModule.forRoot(autoRenameConfig),
+    SharedEstimatingFavoriteListsDataAccessModule,
   ],
   bootstrap: [AppComponent],
 })
