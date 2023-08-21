@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
+import { Component, EventEmitter, Inject, Input, OnDestroy, Output } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
   PatternSearchArea,
@@ -7,12 +7,12 @@ import {
   SearchResult,
   SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import isEqual from 'lodash/isEqual';
 import { Subject } from 'rxjs';
-import { filter, take, takeUntil } from 'rxjs/operators';
+import { takeUntil } from 'rxjs/operators';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
 import { featureScopeName } from '../../transloco.scope';
-import isEqual from 'lodash/isEqual';
 @Component({
   selector: 'mep-autocount-search-popup',
   templateUrl: './autocount-search-popup.component.html',
@@ -53,13 +53,15 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
   constructor(
     private autocountFacade: AutocountFacade,
     private translocoService: TranslocoService,
-    private autocountImageService: AutocountImageService
+    private autocountImageService: AutocountImageService,
+    @Inject(TRANSLOCO_SCOPE) private scopes: ProviderScope[]
   ) {
-    this.translocoService.events$
-      .pipe(
-        filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === featureScopeName),
-        take(1)
-      )
+    const translationScope = this.scopes.find((x) => x.scope === featureScopeName);
+    const KEY_FROM_TRANSLATION_FILE = 'search';
+
+    this.translocoService
+      .selectTranslate(KEY_FROM_TRANSLATION_FILE, {}, translationScope)
+      .pipe(takeUntil(this.unsubscribe$))
       .subscribe(() => {
         this.autocountFacade.setTranslationLoaded(true);
       });
