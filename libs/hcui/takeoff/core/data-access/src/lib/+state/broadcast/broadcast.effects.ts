@@ -1,15 +1,10 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map } from 'rxjs/operators';
-import { broadcastEvents } from './broadcast.actions';
-import { takeoffCountUpdated, takeoffLengthUpdated } from '../takeoff-measure/takeoff-measure.actions';
-import {
-  takeoffPriceUpdated,
-  takeoffPriceQuantityUpdated,
-  takeoffPriceCleared,
-  takeoffPriceQuantityCleared,
-} from '../takeoff-pricing/takeoff-pricing.actions';
-import { updateLabor, updateLaborUnit, laborCleared, laborUnitCleared } from '../takeoff-labor/takeoff-labor.actions';
+import * as BroadcastEvent from './broadcast.actions';
+import { countUpdated, lengthUpdated } from '../takeoff-measure/takeoff-measure.actions';
+import * as TakeoffPricingAction from '../takeoff-pricing/takeoff-pricing.actions';
+import * as TakeoffLaborAction from '../takeoff-labor/takeoff-labor.actions';
 
 /**
  * Publishes feature level events that are important to consumers of takeoff
@@ -19,71 +14,71 @@ import { updateLabor, updateLaborUnit, laborCleared, laborUnitCleared } from '..
 export class BroadcastEffects {
   takeoffCountChanged$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(takeoffCountUpdated),
-      map((action) => broadcastEvents.takeoffCountChanged({ updatedValue: action.count }))
+      ofType(countUpdated),
+      map((action) => BroadcastEvent.takeoffCountChanged({ updatedValue: action.count }))
     )
   );
 
   takeoffLengthChanged$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(takeoffLengthUpdated),
-      map((action) => broadcastEvents.takeoffLengthChanged({ updatedValue: action.length }))
+      ofType(lengthUpdated),
+      map((action) => BroadcastEvent.takeoffLengthChanged({ updatedValue: action.length }))
     )
   );
 
   takeoffPriceChanged$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(takeoffPriceUpdated),
-      map((action) => broadcastEvents.takeoffPriceChanged({ updatedValue: action.price }))
+      ofType(TakeoffPricingAction.priceUpdated),
+      map((action) => BroadcastEvent.takeoffPriceChanged({ updatedValue: action.price }))
     )
   );
 
   takeoffPriceQuantityChanged$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(takeoffPriceQuantityUpdated),
-      map((action) => broadcastEvents.takeoffPriceQuantityChanged({ updatedValue: action.priceQuantity }))
+      ofType(TakeoffPricingAction.priceQuantityUpdated),
+      map((action) => BroadcastEvent.takeoffPriceQuantityChanged({ updatedValue: action.priceQuantity }))
     )
   );
 
   takeoffPriceCleared$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(takeoffPriceCleared),
-      map((action) => broadcastEvents.takeoffPriceCleared())
+      ofType(TakeoffPricingAction.priceCleared),
+      map((action) => BroadcastEvent.takeoffPriceCleared())
     )
   );
 
   takeoffPriceQuantityCleared$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(takeoffPriceQuantityCleared),
-      map((action) => broadcastEvents.takeoffPriceQuantityCleared())
+      ofType(TakeoffPricingAction.priceQuantityCleared),
+      map((action) => BroadcastEvent.takeoffPriceQuantityCleared())
     )
   );
 
   takeoffLaborChanged$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(updateLabor),
-      map((action) => broadcastEvents.takeoffLaborChanged({ updatedValue: action.labor }))
+      ofType(TakeoffLaborAction.laborHoursUpdated),
+      map((action) => BroadcastEvent.takeoffLaborChanged({ updatedValue: action.labor }))
     )
   );
 
   takeoffLaborUnitChanged$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(updateLaborUnit),
-      map((action) => broadcastEvents.takeoffLaborUnitChanged({ updatedValue: action.laborUnit }))
+      ofType(TakeoffLaborAction.laborQuantityUpdated),
+      map((action) => BroadcastEvent.takeoffLaborUnitChanged({ updatedValue: action.laborUnit }))
     )
   );
 
   takeoffLaborCleared$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(laborCleared),
-      map((action) => broadcastEvents.takeoffLaborCleared())
+      ofType(TakeoffLaborAction.laborHoursCleared),
+      map((action) => BroadcastEvent.takeoffLaborCleared())
     )
   );
 
   takeoffLaborUnitCleared$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(laborUnitCleared),
-      map((action) => broadcastEvents.takeoffLaborUnitCleared())
+      ofType(TakeoffLaborAction.laborQuantityCleared),
+      map((action) => BroadcastEvent.takeoffLaborUnitCleared())
     )
   );
 

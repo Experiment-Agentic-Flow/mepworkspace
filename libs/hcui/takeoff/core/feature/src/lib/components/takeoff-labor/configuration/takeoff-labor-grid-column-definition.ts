@@ -1,11 +1,10 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 
 @Injectable()
 export class TakeoffLaborGridColumnDefinition {
-  constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {}
+  constructor(private translocoService: TranslocoService) {}
 
   labor = createColumnOptions({
     alignment: 'right',

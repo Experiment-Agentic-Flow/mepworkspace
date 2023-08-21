@@ -7,5 +7,11 @@
     "degree": "Grad"
   },
   "failedInsert": "Fehler beim Hinzufügen zur Stückliste",
-  "automaticFittingsHeader": "Automatic Fittings"
+  "automaticFittingsHeader": "Automatic Fittings",
+  "automaticFittingsGrid": {
+    "takeoffDetails": "Takeoff Details",
+    "description": "Description",
+    "size": "Size",
+    "quantity": "Quantity"
+  }
 }

@@ -1,13 +1,13 @@
 import { Injectable } from '@angular/core';
-import * as CoreTakeoffAction from '@hcworkspace/hcui/takeoff/core/data-access';
+import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
 import { map, withLatestFrom } from 'rxjs/operators';
 import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
-import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { Store } from '@ngrx/store';
 import * as CustomItemsTakeoffQuery from './custom-items-takeoff.selectors';
-import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 
 @Injectable()
 export class CustomItemsTakeoffEffects {
@@ -17,7 +17,7 @@ export class CustomItemsTakeoffEffects {
     this.actions$.pipe(
       ofType(CustomItemsTakeoffAction.contentSelected),
       map((action) =>
-        CoreTakeoffAction.takeoffContentLoading({ catalog: action.content.catalog, itemId: action.content.itemId })
+        CoreTakeoffAction.contentLoading({ catalog: action.content.catalog, itemId: action.content.itemId })
       )
     )
   );
@@ -25,7 +25,7 @@ export class CustomItemsTakeoffEffects {
   createCustomItem$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CustomItemsTakeoffAction.createCustomItem),
-      map((action) => CoreTakeoffAction.takeoffContentLoading({ catalog: Catalog.Custom, itemId: '' }))
+      map((action) => CoreTakeoffAction.contentLoading({ catalog: Catalog.Custom, itemId: '' }))
     )
   );
 
@@ -33,7 +33,7 @@ export class CustomItemsTakeoffEffects {
     this.actions$.pipe(
       ofType(CustomItemsTakeoffAction.contentSelected),
       map((action) =>
-        CoreTakeoffAction.takeoffDetailsLoaded({
+        CoreTakeoffAction.detailsLoaded({
           details: {
             catalog: action.content.catalog,
             catalogNumber: action.content.catalogNumber,
@@ -51,7 +51,7 @@ export class CustomItemsTakeoffEffects {
     this.actions$.pipe(
       ofType(CustomItemsTakeoffAction.createCustomItem),
       map((action) =>
-        CoreTakeoffAction.takeoffDetailsLoaded({
+        CoreTakeoffAction.detailsLoaded({
           details: {
             catalog: Catalog.Custom,
             catalogNumber: '',
@@ -70,7 +70,7 @@ export class CustomItemsTakeoffEffects {
     this.actions$.pipe(
       ofType(CustomItemsTakeoffAction.contentSelected),
       map((action) =>
-        CoreTakeoffAction.takeoffPriceLoaded({
+        CoreTakeoffAction.pricingLoaded({
           price: action.content.unitPrice,
           priceQuantity: action.content.priceQuantity,
         })
@@ -82,7 +82,7 @@ export class CustomItemsTakeoffEffects {
     this.actions$.pipe(
       ofType(CustomItemsTakeoffAction.contentSelected),
       map((action) =>
-        CoreTakeoffAction.takeoffLaborLoaded({
+        CoreTakeoffAction.laborLoaded({
           labor: action.content.labor,
           laborQuantity: action.content.laborQuantity,
         })
