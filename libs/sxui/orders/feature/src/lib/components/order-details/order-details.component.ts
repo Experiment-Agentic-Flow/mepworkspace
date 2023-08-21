@@ -518,7 +518,7 @@ export class OrderDetailsComponent implements OnInit {
   updateTextOfTooltip(event: any) {
     const selectedItem = event.selectedItem;
 
-    this.tooltipText = selectedItem ? selectedItem.name : "";
+    this.tooltipText = selectedItem.name ? selectedItem.name : "";
   }
 
   isSupplierDropDownVisible() {

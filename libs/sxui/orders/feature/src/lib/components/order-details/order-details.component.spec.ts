@@ -7,9 +7,9 @@ import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderDetailsComponent } from './order-details.component';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
-import { DxCheckBoxComponent, DxCheckBoxModule, DxDateBoxModule, DxTooltipModule, DxSelectBoxModule, DxSelectBoxComponent } from 'devextreme-angular';
+import { DxCheckBoxComponent, DxCheckBoxModule, DxDateBoxModule, DxTooltipModule, DxSelectBoxModule } from 'devextreme-angular';
 import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
-import { CivicAddress, ErpSync, OrderResponse, OrderStatusEnum, ProgressStatusEnum } from '@hcworkspace/sxui/orders/model';
+import { CivicAddress, ErpSync, OrderResponse, OrderStatusEnum, PhaseTypeEnum, ProgressStatusEnum } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { By } from '@angular/platform-browser';
 import { OrderStatusService } from '../../services/order-status.service';
@@ -150,7 +150,7 @@ describe('OrderDetailsComponent', () => {
 
     const projectsFacadeStub = MockService(SxuiProjectsFacade, {
       approvedDistributors$: of([
-        { 
+        {
           distributorId: "1",
           name: "Distributor 1",
           address: {
@@ -168,7 +168,7 @@ describe('OrderDetailsComponent', () => {
         {
           distributorId: "2",
           name: "Distributor 2",
-          address: { 
+          address: {
             address1: "987 blue street",
             address2: "654 red ave",
             city: "knoxville",
@@ -1597,19 +1597,13 @@ describe('OrderDetailsComponent', () => {
             it('should populate a dropdown list with all approved distributors', () => {
               fixture = TestBed.createComponent(OrderDetailsComponent);
               fixture.detectChanges();
-            
+
               const supplierList = component.suppliers;
               expect(component.suppliers.length).toBe(2);
               expect(supplierList[0].name).toBe("Distributor 1");
               expect(supplierList[1].name).toBe("Distributor 2");
 
             });
-
-            it('should set the supplierName and supplierId of this order instance', () => {
-              fixture = TestBed.createComponent(OrderDetailsComponent);
-              
-              // TODO
-            })
 
             it('should publish a validation passed if the email order option has not been checked and required fields are empty', () => {
               component.order.status.value = OrderStatusEnum.Draft;
@@ -2348,6 +2342,85 @@ describe('OrderDetailsComponent', () => {
       component["changeTab"](false, true);
 
       expect(component.selectedTab).toEqual(1);
+    });
+  });
+
+  describe('IsSupplierDropDownVisible', () => {
+    it('should return true when status is Draft and phaseType is Quote', () => {
+      const fixture = TestBed.createComponent(OrderDetailsComponent);
+      const orderFacade = TestBed.inject(OrdersFacade);
+      const component = fixture.componentInstance;
+
+      mockOrder.status = {value: OrderStatusEnum.Draft};
+      mockOrder.phaseType = PhaseTypeEnum.Quote;
+      orderFacade.order$ = of(mockOrder);
+
+      fixture.detectChanges();
+      const result = component.isSupplierDropDownVisible();
+
+      expect(result).toEqual(true);
+    });
+
+    [
+      OrderStatusEnum.ChangesPending,
+      OrderStatusEnum.Declined,
+      OrderStatusEnum.Ordered,
+      OrderStatusEnum.Resubmitted,
+      OrderStatusEnum.Submitted
+    ].forEach((status) => {
+      it(`should return false when status is ${status} and phaseType is Quote`, () => {
+        const fixture = TestBed.createComponent(OrderDetailsComponent);
+        const orderFacade = TestBed.inject(OrdersFacade);
+        const component = fixture.componentInstance;
+
+        mockOrder.status = {value: status};
+        mockOrder.phaseType = PhaseTypeEnum.Quote;
+        orderFacade.order$ = of(mockOrder);
+
+        fixture.detectChanges();
+        const result = component.isSupplierDropDownVisible();
+
+        expect(result).toEqual(false);
+      });
+    });
+
+    it('should return false when status is draft and phaseType is Order', () => {
+      const fixture = TestBed.createComponent(OrderDetailsComponent);
+      const orderFacade = TestBed.inject(OrdersFacade);
+      const component = fixture.componentInstance;
+
+      mockOrder.status = {value: OrderStatusEnum.Draft};
+      mockOrder.phaseType = PhaseTypeEnum.Order;
+      orderFacade.order$ = of(mockOrder);
+
+      fixture.detectChanges();
+      const result = component.isSupplierDropDownVisible();
+
+      expect(result).toEqual(false);
+    });
+  });
+
+  describe('UpdateTextOfTooltip', () => {
+    it('should set the tooltipText to empty when no one supplier was selected', () => {
+      const event = ({ selectedItem: { name: "" }});
+      const fixture = TestBed.createComponent(OrderDetailsComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+      component.updateTextOfTooltip(event);
+
+      expect(component.tooltipText).toEqual("");
+    });
+
+    it('should set the tooltipText to name of item selected by user from dropdown', () => {
+      const event = ({ selectedItem: {name:"test" }});
+      const fixture = TestBed.createComponent(OrderDetailsComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+      component.updateTextOfTooltip(event);
+
+      expect(component.tooltipText).toEqual("test");
     });
   });
 });
