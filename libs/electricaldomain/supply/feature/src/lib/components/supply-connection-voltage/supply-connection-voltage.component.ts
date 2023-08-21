@@ -19,7 +19,6 @@ export class SupplyConnectionVoltageComponent implements OnInit {
     this.frequencyOptions = null;
   }
 
-
   //#region Properties
 
   //Phase
