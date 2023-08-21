@@ -159,6 +159,10 @@
       "@hcworkspace/hcui/takeoff/automatic-fittings/feature": [
         "libs/hcui/takeoff/automatic-fittings/feature/src/index.ts"
       ],
+      "@hcworkspace/hcui/takeoff/core/data-access": ["libs/hcui/takeoff/core/data-access/src/index.ts"],
+      "@hcworkspace/hcui/takeoff/core/feature": ["libs/hcui/takeoff/core/feature/src/index.ts"],
+      "@hcworkspace/hcui/takeoff/core/model": ["libs/hcui/takeoff/core/model/src/index.ts"],
+      "@hcworkspace/hcui/takeoff/core/util": ["libs/hcui/takeoff/core/util/src/index.ts"],
       "@hcworkspace/hcui/takeoff/custom-items/data-access": ["libs/hcui/takeoff/custom-items/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/custom-items/feature": ["libs/hcui/takeoff/custom-items/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/favorites/feature": ["libs/hcui/takeoff/favorites/feature/src/index.ts"],
@@ -167,10 +171,6 @@
       "@hcworkspace/hcui/takeoff/library/data-access": ["libs/hcui/takeoff/library/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/library/feature": ["libs/hcui/takeoff/library/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/orchestrator/util": ["libs/hcui/takeoff/orchestrator/util/src/index.ts"],
-      "@hcworkspace/hcui/takeoff/shared/data-access": ["libs/hcui/takeoff/shared/data-access/src/index.ts"],
-      "@hcworkspace/hcui/takeoff/shared/feature": ["libs/hcui/takeoff/shared/feature/src/index.ts"],
-      "@hcworkspace/hcui/takeoff/shared/model": ["libs/hcui/takeoff/shared/model/src/index.ts"],
-      "@hcworkspace/hcui/takeoff/shared/util": ["libs/hcui/takeoff/shared/util/src/index.ts"],
       "@hcworkspace/hcui/wbs/data-access": ["libs/hcui/wbs/data-access/src/index.ts"],
       "@hcworkspace/hcui/wbs/feature": ["libs/hcui/wbs/feature/src/index.ts"],
       "@hcworkspace/hcui/wbs/model": ["libs/hcui/wbs/model/src/index.ts"],

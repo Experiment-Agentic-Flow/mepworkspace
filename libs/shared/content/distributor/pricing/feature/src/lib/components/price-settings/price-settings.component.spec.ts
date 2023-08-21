@@ -19,46 +19,45 @@ describe('PriceSettingsComponent', () => {
   let component: PriceSettingsComponent;
   let fixture: ComponentFixture<PriceSettingsComponent>;
 
-  beforeEach(
-    waitForAsync(() => {
-      const distributorPricingFacadeStub = MockService(DistributorPricingFacade, {
-        isPublishDistributorsSuccess$: EMPTY,
-        isPublishDistributorsFailure$: EMPTY,
-        publishDistributors: () => {},
-      });
+  beforeEach(waitForAsync(() => {
+    const distributorPricingFacadeStub = MockService(DistributorPricingFacade, {
+      isPublishDistributorsSuccess$: EMPTY,
+      isPublishDistributorsFailure$: EMPTY,
+      publishDistributors: () => {},
+    });
 
-      const stateServiceStub = MockService(StateService, {
-        startingBreadcrumb$: of([]),
-        isAlternatesVisible$: of(false),
-        priceResultsRoute: 'pricing-results',
-      });
+    const stateServiceStub = MockService(StateService, {
+      startingBreadcrumb$: of([]),
+      isAlternatesVisible$: of(false),
+      priceResultsRoute: 'pricing-results',
+      featureDevAlternates$: EMPTY,
+    });
 
-      const routes: Routes = [
-        {
-          path: '',
-          component: PriceSettingsComponent,
-          children: [
-            { path: '', component: StubComponent },
-            { path: 'pricing-results', component: StubComponent },
-          ],
-        },
-      ];
-
-      TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule, RouterTestingModule.withRoutes(routes), MockModule(DxTooltipModule)],
-        declarations: [
-          PriceSettingsComponent,
-          MockComponent(DistributorsSelectComponent),
-          MockDirective(SpinnerDirective),
+    const routes: Routes = [
+      {
+        path: '',
+        component: PriceSettingsComponent,
+        children: [
+          { path: '', component: StubComponent },
+          { path: 'pricing-results', component: StubComponent },
         ],
-        providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: DistributorPricingFacade, useFactory: () => distributorPricingFacadeStub },
-          { provide: StateService, useFactory: () => stateServiceStub },
-        ],
-      }).compileComponents();
-    })
-  );
+      },
+    ];
+
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, RouterTestingModule.withRoutes(routes), MockModule(DxTooltipModule)],
+      declarations: [
+        PriceSettingsComponent,
+        MockComponent(DistributorsSelectComponent),
+        MockDirective(SpinnerDirective),
+      ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: DistributorPricingFacade, useFactory: () => distributorPricingFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
+      ],
+    }).compileComponents();
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(PriceSettingsComponent);
@@ -105,7 +104,8 @@ describe('PriceSettingsComponent', () => {
     fixture.detectChanges();
 
     const alternatesTitle = fixture.debugElement.query(By.css('#alternatesTitle')).nativeElement as HTMLHeadingElement;
-    const alternatesContainer = fixture.debugElement.query(By.css('#alternatesContainer')).nativeElement as HTMLHeadingElement;
+    const alternatesContainer = fixture.debugElement.query(By.css('#alternatesContainer'))
+      .nativeElement as HTMLHeadingElement;
 
     expect(alternatesContainer).toBeTruthy();
     expect(alternatesTitle.textContent).toContain('translated-title');
@@ -119,7 +119,8 @@ describe('PriceSettingsComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const alternatesContainer = fixture.debugElement.query(By.css('#alternatesContainer')).nativeElement as HTMLHeadingElement;
+    const alternatesContainer = fixture.debugElement.query(By.css('#alternatesContainer'))
+      .nativeElement as HTMLHeadingElement;
 
     expect(alternatesContainer).toBeTruthy();
     expect(component.isAlternatesEnable).toBeTruthy();
@@ -198,7 +199,23 @@ describe('PriceSettingsComponent', () => {
       const btnGetPrices = fixture.debugElement.query(By.css('#btnGetPrices')).nativeElement as HTMLButtonElement;
       btnGetPrices.click();
 
-      expect(selectDistributorsSpy).toHaveBeenCalledWith(<any>[{ distributorId: 'id', name: 'example' }]);
+      expect(selectDistributorsSpy).toHaveBeenCalledWith(<any>[{ distributorId: 'id', name: 'example' }], false);
+    });
+
+    it('should publish distributor with accepting alternates when get prices button clicked', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.featureDevAlternates$ = of(true);
+      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+      const selectDistributorsSpy = spyOn(distributorPricingFacade, 'publishDistributors');
+      const fixture = TestBed.createComponent(PriceSettingsComponent);
+      component = fixture.componentInstance;
+      component.selectedDistributors = <any>[{ distributorId: 'id', name: 'example' }];
+      fixture.detectChanges();
+
+      const btnGetPrices = fixture.debugElement.query(By.css('#btnGetPrices')).nativeElement as HTMLButtonElement;
+      btnGetPrices.click();
+
+      expect(selectDistributorsSpy).toHaveBeenCalledWith(<any>[{ distributorId: 'id', name: 'example' }], true);
     });
 
     it('should show busy when get prices button clicked', () => {
