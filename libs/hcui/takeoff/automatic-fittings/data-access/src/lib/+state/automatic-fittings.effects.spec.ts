@@ -545,11 +545,11 @@ describe('AutomaticFittingsEffects', () => {
         const effects = TestBed.inject(AutomaticFittingsEffects);
 
         const connector = <LengthTakeoffCircleAnnotation>{ id: '1' };
-        const lineSegments = <LengthTakeoffLineAnnotation[]>[{ id: '9' }, { id: '8' }];
+        const lineSegment = <LengthTakeoffLineAnnotation>{ id: '9' };
         actions$ = hot('a', {
           a: AutomaticFittingsActions.addConnector({
             connector: connector,
-            lineSegments: lineSegments,
+            lineSegment: lineSegment,
             groupInformation: undefined,
           }),
         });
@@ -572,11 +572,11 @@ describe('AutomaticFittingsEffects', () => {
       const effects = TestBed.inject(AutomaticFittingsEffects);
 
       const connector = <LengthTakeoffCircleAnnotation>{ id: '1' };
-      const lineSegments = <LengthTakeoffLineAnnotation[]>[{ id: '9' }, { id: '8' }];
+      const lineSegment = <LengthTakeoffLineAnnotation>{ id: '9' };
       actions$ = hot('a', {
         a: AutomaticFittingsActions.addConnector({
           connector: connector,
-          lineSegments: lineSegments,
+          lineSegment: lineSegment,
           groupInformation: undefined,
         }),
       });

@@ -86,13 +86,13 @@ describe('AutomaticFittings Reducer', () => {
       connectors: currentConnectors,
       lineSegments: currentLineSegments
     };
-    const connectorOnAction = <LengthTakeoffCircleAnnotation>{ id: '3'};
-    const lineSegmentsOnAction = <LengthTakeoffLineAnnotation[]>[ { id:'7' }, { id: '6'}];
+    const connectorOnAction = <LengthTakeoffCircleAnnotation>{ id: '3' };
+    const lineSegmentOnAction = <LengthTakeoffLineAnnotation>{ id: '6' };
 
-    const result = reducer(state, AutomaticFittingsActions.addConnector({ connector: connectorOnAction, lineSegments: lineSegmentsOnAction, groupInformation: undefined }));
+    const result = reducer(state, AutomaticFittingsActions.addConnector({ connector: connectorOnAction, lineSegment: lineSegmentOnAction, groupInformation: undefined }));
 
     const expectedConnectors = [...currentConnectors, connectorOnAction];
-    const expectedLineSegments = [...currentLineSegments, ...lineSegmentsOnAction];
+    const expectedLineSegments = [...currentLineSegments, lineSegmentOnAction];
 
     expect(result.connectors).toEqual(expectedConnectors);
     expect(result.lineSegments).toEqual(expectedLineSegments);
