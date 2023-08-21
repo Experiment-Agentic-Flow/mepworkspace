@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { AbstractControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TakeoffPricingFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
@@ -31,17 +31,27 @@ describe('TakeoffPricingComponent', () => {
     const takeoffPricingFacade = MockService(TakeoffPricingFacade, {
       takeoffPricing$: takeoffPricingSubject.asObservable(),
     });
-    const translocoService = MockService(TranslocoService);
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), FormsModule, ReactiveFormsModule],
       declarations: [TakeoffPricingComponent, MockComponent(MEPGridComponent)],
       providers: [
+        TakeoffPricingGridColumnDefinition,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TakeoffPricingFacade, useFactory: () => takeoffPricingFacade },
-        { provide: TakeoffPricingGridColumnDefinition, useFactory: () => columnDefinitionsStub },
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(TakeoffPricingComponent, {
+        set: {
+          providers: [
+            {
+              provide: TakeoffPricingFacade,
+              useFactory: () => takeoffPricingFacade,
+            }
+          ],
+        },
+      })
+      .compileComponents();
   }));
 
   beforeEach(() => {});
@@ -237,7 +247,7 @@ describe('TakeoffPricingComponent', () => {
   describe('onRowUpdating', () => {
     it('should call priceClear of TakeoffPricingFacade when the price cell has been deleted', () => {
       const takeoffPricingFacade = TestBed.inject(TakeoffPricingFacade);
-      spyOn(takeoffPricingFacade, 'clearPrice');
+      spyOn(takeoffPricingFacade, 'priceCleared');
 
       initComponent();
 
@@ -247,12 +257,12 @@ describe('TakeoffPricingComponent', () => {
 
       component.onRowUpdating(onRowUpdatingEvent);
 
-      expect(takeoffPricingFacade.clearPrice).toHaveBeenCalledWith();
+      expect(takeoffPricingFacade.priceCleared).toHaveBeenCalledWith();
     });
 
     it('should call updatePrice of TakeoffPricingFacade when the price cell has been updated', () => {
       const takeoffPricingFacade = TestBed.inject(TakeoffPricingFacade);
-      spyOn(takeoffPricingFacade, 'updatePrice');
+      spyOn(takeoffPricingFacade, 'priceUpdated');
 
       initComponent();
 
@@ -262,12 +272,12 @@ describe('TakeoffPricingComponent', () => {
 
       component.onRowUpdating(onRowUpdatingEvent);
 
-      expect(takeoffPricingFacade.updatePrice).toHaveBeenCalledWith(5);
+      expect(takeoffPricingFacade.priceUpdated).toHaveBeenCalledWith(5);
     });
 
     it('should call clearPriceQuantity of TakeoffPricingFacade when the priceQuantity cell has been deleted', () => {
       const takeoffPricingFacade = TestBed.inject(TakeoffPricingFacade);
-      spyOn(takeoffPricingFacade, 'clearPriceQuantity');
+      spyOn(takeoffPricingFacade, 'priceQuantityCleared');
 
       initComponent();
 
@@ -277,12 +287,12 @@ describe('TakeoffPricingComponent', () => {
 
       component.onRowUpdating(onRowUpdatingEvent);
 
-      expect(takeoffPricingFacade.clearPriceQuantity).toHaveBeenCalledWith();
+      expect(takeoffPricingFacade.priceQuantityCleared).toHaveBeenCalledWith();
     });
 
     it('should call updatePriceQuantity of TakeoffPricingFacade when the priceQuantity cell has been updated', () => {
       const takeoffPricingFacade = TestBed.inject(TakeoffPricingFacade);
-      spyOn(takeoffPricingFacade, 'updatePriceQuantity');
+      spyOn(takeoffPricingFacade, 'priceQuantityUpdated');
 
       initComponent();
 
@@ -292,7 +302,7 @@ describe('TakeoffPricingComponent', () => {
 
       component.onRowUpdating(onRowUpdatingEvent);
 
-      expect(takeoffPricingFacade.updatePriceQuantity).toHaveBeenCalledWith(5);
+      expect(takeoffPricingFacade.priceQuantityUpdated).toHaveBeenCalledWith(5);
     });
   });
 

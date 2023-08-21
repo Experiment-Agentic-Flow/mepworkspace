@@ -1,19 +1,19 @@
 import { createSelector } from '@ngrx/store';
-import { CoreTakeoffState, getSharedTakeoffState } from '../core-takeoff.reducer';
+import { CoreTakeoffState, getCoreTakeoffState } from '../core-takeoff.reducer';
 import { TakeoffMeasureState } from './takeoff-measure.reducer';
 import { TakeoffMeasure } from '@hcworkspace/hcui/takeoff/core/model';
 
 export const getTakeoffMeasureState = createSelector(
-  getSharedTakeoffState,
+  getCoreTakeoffState,
   (state: CoreTakeoffState) => state.measure
 );
 
-export const getIsTakeoffMeasureTypeReadOnly = createSelector(
+export const getIsTakeoffMeasureReadOnly = createSelector(
   getTakeoffMeasureState,
-  (state: TakeoffMeasureState) => state.isTakeoffMeasureTypeReadOnly
+  (state: TakeoffMeasureState) => state.isTakeoffMeasureReadOnly
 );
 
 export const getTakeoffMeasureDetails = createSelector(getTakeoffMeasureState, (state: TakeoffMeasureState) => {
-  const { isTakeoffMeasureTypeReadOnly, ...measureDetail } = state;
+  const { isTakeoffMeasureReadOnly: isTakeoffMeasureTypeReadOnly, ...measureDetail } = state;
   return measureDetail as TakeoffMeasure;
 });

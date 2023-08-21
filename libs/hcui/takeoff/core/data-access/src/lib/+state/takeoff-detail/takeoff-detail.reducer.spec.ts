@@ -19,11 +19,11 @@ describe('TakeoffDetailReducer', () => {
     });
   });
 
-  describe('takeoffContentLoading', () => {
+  describe('contentLoading', () => {
     it('should set the catalog from where the content originates and the itemId', () => {
       const result = takeoffDetailReducer(
         state,
-        CoreTakeoffAction.takeoffContentLoading({ catalog: 'catalog', itemId: 'item-id' })
+        CoreTakeoffAction.contentLoading({ catalog: 'catalog', itemId: 'item-id' })
       );
 
       expect(result.catalog).toBe('catalog');
@@ -31,7 +31,7 @@ describe('TakeoffDetailReducer', () => {
     });
   });
 
-  describe('takeoffDetailsLoaded', () => {
+  describe('detailsLoaded', () => {
     it('should set the content details', () => {
       const loadedDetails = {
         catalog: 'catalog',
@@ -44,7 +44,7 @@ describe('TakeoffDetailReducer', () => {
 
       const result = takeoffDetailReducer(
         state,
-        CoreTakeoffAction.takeoffDetailsLoaded({
+        CoreTakeoffAction.detailsLoaded({
           details: loadedDetails,
         })
       );
@@ -53,13 +53,13 @@ describe('TakeoffDetailReducer', () => {
     });
   });
 
-  describe('updateTakeoffDescription', () => {
+  describe('descriptionUpdated', () => {
     it('should set the description', () => {
       const description = 'desc';
 
       const result = takeoffDetailReducer(
         state,
-        CoreTakeoffAction.updateTakeoffDescription({
+        CoreTakeoffAction.descriptionUpdated({
           description: description,
         })
       );
@@ -68,13 +68,13 @@ describe('TakeoffDetailReducer', () => {
     });
   });
 
-  describe('updateTakeoffCatalogNumber', () => {
+  describe('catalogNumberUpdated', () => {
     it('should set the catalog number', () => {
       const catalogNumber = '34234';
 
       const result = takeoffDetailReducer(
         state,
-        CoreTakeoffAction.updateTakeoffCatalogNumber({
+        CoreTakeoffAction.catalogNumberUpdated({
           catalogNumber: catalogNumber,
         })
       );
@@ -83,13 +83,13 @@ describe('TakeoffDetailReducer', () => {
     });
   });
 
-  describe('updateTakeoffItemType', () => {
+  describe('itemTypeUpdated', () => {
     it('should set the item type', () => {
       const itemType = 'itemType';
 
       const result = takeoffDetailReducer(
         state,
-        CoreTakeoffAction.updateTakeoffItemType({
+        CoreTakeoffAction.itemTypeUpdated({
           itemType: itemType,
         })
       );
@@ -98,13 +98,13 @@ describe('TakeoffDetailReducer', () => {
     });
   });
 
-  describe('updateTakeoffManufacturer', () => {
+  describe('manufacturerUpdated', () => {
     it('should set the manufacturer', () => {
       const manufacturer = 'manufacturer';
 
       const result = takeoffDetailReducer(
         state,
-        CoreTakeoffAction.updateTakeoffManufacturer({
+        CoreTakeoffAction.manufacturerUpdated({
           manufacturer: manufacturer,
         })
       );

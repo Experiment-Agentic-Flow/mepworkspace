@@ -4,7 +4,7 @@ import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import { switchMap, take } from 'rxjs/operators';
-import * as SharedTakeoffAction from './core-takeoff.actions';
+import * as CoreTakeoffAction from './core-takeoff.actions';
 import * as TakeoffQuery from './core-takeoff.selectors';
 import * as TakeoffMeasureAction from './takeoff-measure/takeoff-measure.actions';
 import * as TakeoffPanelAction from './takeoff-panel/takeoff-panel.actions';
@@ -30,65 +30,65 @@ export class CoreTakeoffFacade {
     this.activeTakeoff$ = this.store.select(TakeoffQuery.getTakeoff);
 
     this.takeoffStarted$ = this.actions$.pipe(
-      ofType(SharedTakeoffAction.takeoffDetailsLoaded),
+      ofType(CoreTakeoffAction.detailsLoaded),
       switchMap(() => this.store.select(TakeoffQuery.getTakeoff).pipe(take(1)))
     );
     this.measureTypeChanged$ = this.actions$.pipe(
-      ofType(TakeoffMeasureAction.measureTypeSelected, SharedTakeoffAction.measureTypeChanged)
+      ofType(TakeoffMeasureAction.measureTypeSelected, CoreTakeoffAction.measureTypeChanged)
     );
 
     this.takeoffQuantityCleared$ = this.actions$.pipe(
-      ofType(TakeoffMeasureAction.takeoffCountCleared, TakeoffMeasureAction.takeoffLengthCleared)
+      ofType(TakeoffMeasureAction.countCleared, TakeoffMeasureAction.lengthCleared)
     );
 
     this.takeoffFinished$ = this.actions$.pipe(
       ofType(
-        TakeoffPanelAction.takeoffPanelCancelled,
-        TakeoffPanelAction.takeoffPanelClosed,
-        SharedTakeoffAction.takeoffCommitSuccess
+        TakeoffPanelAction.panelCancelled,
+        TakeoffPanelAction.panelClosed,
+        CoreTakeoffAction.takeoffCommitSuccess
       )
     );
 
-    this.takeoffSuccess$ = this.actions$.pipe(ofType(SharedTakeoffAction.takeoffCommitSuccess));
+    this.takeoffSuccess$ = this.actions$.pipe(ofType(CoreTakeoffAction.takeoffCommitSuccess));
 
-    this.measureReadOnly$ = this.store.select(TakeoffMeasureQuery.getIsTakeoffMeasureTypeReadOnly);
+    this.measureReadOnly$ = this.store.select(TakeoffMeasureQuery.getIsTakeoffMeasureReadOnly);
 
-    this.takeoffError$ = this.actions$.pipe(ofType(SharedTakeoffAction.takeoffCommitFailure));
-  }
-
-  updateTakeoffCount(quantity: number) {
-    this.store.dispatch(SharedTakeoffAction.updateTakeoffCount({ quantity }));
-  }
-
-  updateTakeoffLength(quantity: number) {
-    this.store.dispatch(SharedTakeoffAction.updateTakeoffLength({ quantity }));
+    this.takeoffError$ = this.actions$.pipe(ofType(CoreTakeoffAction.takeoffCommitFailure));
   }
 
   cancelTakeoff() {
-    this.store.dispatch(SharedTakeoffAction.cancelTakeoff());
+    this.store.dispatch(CoreTakeoffAction.cancelTakeoff());
   }
 
   commitTakeoff() {
-    this.store.dispatch(SharedTakeoffAction.commitTakeoff());
+    this.store.dispatch(CoreTakeoffAction.commitTakeoff());
   }
 
-  updateTakeoffDescription(description: string) {
-    this.store.dispatch(SharedTakeoffAction.updateTakeoffDescription({ description }));
+  updateTakeoffCount(quantity: number) {
+    this.store.dispatch(CoreTakeoffAction.updateTakeoffCount({ quantity }));
   }
 
-  updateTakeoffCatalogNumber(catalogNumber: string) {
-    this.store.dispatch(SharedTakeoffAction.updateTakeoffCatalogNumber({ catalogNumber }));
+  updateTakeoffLength(quantity: number) {
+    this.store.dispatch(CoreTakeoffAction.updateTakeoffLength({ quantity }));
   }
 
-  updateTakeoffItemType(itemType: string) {
-    this.store.dispatch(SharedTakeoffAction.updateTakeoffItemType({ itemType }));
+  descriptionUpdated(description: string) {
+    this.store.dispatch(CoreTakeoffAction.descriptionUpdated({ description }));
   }
 
-  updateTakeoffManufacturer(manufacturer: string) {
-    this.store.dispatch(SharedTakeoffAction.updateTakeoffManufacturer({ manufacturer }));
+  catalogNumberUpdated(catalogNumber: string) {
+    this.store.dispatch(CoreTakeoffAction.catalogNumberUpdated({ catalogNumber }));
+  }
+
+  itemTypeUpdated(itemType: string) {
+    this.store.dispatch(CoreTakeoffAction.itemTypeUpdated({ itemType }));
+  }
+
+  manufacturerUpdated(manufacturer: string) {
+    this.store.dispatch(CoreTakeoffAction.manufacturerUpdated({ manufacturer }));
   }
 
   measureTypeChanged(measureType: ItemMeasureType) {
-    this.store.dispatch(SharedTakeoffAction.measureTypeChanged({ measureType }));
+    this.store.dispatch(CoreTakeoffAction.measureTypeChanged({ measureType }));
   }
 }

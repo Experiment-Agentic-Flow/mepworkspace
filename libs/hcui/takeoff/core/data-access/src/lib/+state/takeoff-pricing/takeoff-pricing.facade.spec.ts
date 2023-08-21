@@ -44,55 +44,55 @@ describe('TakeoffPricingFacade', () => {
     });
   });
 
-  describe('updatePrice', () => {
-    it('should dispatch takeoffCountUpdated action', () => {
+  describe('priceUpdated', () => {
+    it('should dispatch priceUpdated action', () => {
       const subject = TestBed.inject(TakeoffPricingFacade);
       const storeMock = TestBed.inject(MockStore);
 
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
-      subject.updatePrice(1);
+      subject.priceUpdated(1);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(TakeoffPricingActions.takeoffPriceUpdated({ price: 1 }));
+      expect(dispatchSpy).toHaveBeenCalledWith(TakeoffPricingActions.priceUpdated({ price: 1 }));
     });
   });
 
-  describe('clearPrice', () => {
+  describe('priceCleared', () => {
     it('should dispatch takeoffPriceCleared action', () => {
       const subject = TestBed.inject(TakeoffPricingFacade);
       const storeMock = TestBed.inject(MockStore);
 
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
-      subject.clearPrice();
+      subject.priceCleared();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(TakeoffPricingActions.takeoffPriceCleared());
+      expect(dispatchSpy).toHaveBeenCalledWith(TakeoffPricingActions.priceCleared());
     });
   });
 
-  describe('updatePriceQuantity', () => {
-    it('should dispatch takeoffPriceQuantityUpdated action', () => {
+  describe('priceQuantityUpdated', () => {
+    it('should dispatch priceQuantityUpdated action', () => {
       const subject = TestBed.inject(TakeoffPricingFacade);
       const storeMock = TestBed.inject(MockStore);
 
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
-      subject.updatePriceQuantity(1);
+      subject.priceQuantityUpdated(1);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(TakeoffPricingActions.takeoffPriceQuantityUpdated({ priceQuantity: 1 }));
+      expect(dispatchSpy).toHaveBeenCalledWith(TakeoffPricingActions.priceQuantityUpdated({ priceQuantity: 1 }));
     });
   });
 
-  describe('clearPriceQuantity', () => {
-    it('should dispatch takeoffPriceQuantityCleared action', () => {
+  describe('priceQuantityCleared', () => {
+    it('should dispatch priceQuantityCleared action', () => {
       const subject = TestBed.inject(TakeoffPricingFacade);
       const storeMock = TestBed.inject(MockStore);
 
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
-      subject.clearPriceQuantity();
+      subject.priceQuantityCleared();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(TakeoffPricingActions.takeoffPriceQuantityCleared());
+      expect(dispatchSpy).toHaveBeenCalledWith(TakeoffPricingActions.priceQuantityCleared());
     });
   });
 });
