@@ -17,7 +17,6 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { TakeoffPricingComponent } from './components/takeoff-pricing/takeoff-pricing.component';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { TakeoffLaborComponent } from './components/takeoff-labor/takeoff-labor.component';
-import { TakeoffAutoFittingsPreviewComponent } from './components/takeoff-auto-fittings-preview/takeoff-auto-fittings-preview.component';
 
 @NgModule({
   imports: [
@@ -40,8 +39,7 @@ import { TakeoffAutoFittingsPreviewComponent } from './components/takeoff-auto-f
     TakeoffMeasureComponent,
     MEPFormTemplateDirective,
     TakeoffPricingComponent,
-    TakeoffLaborComponent,
-    TakeoffAutoFittingsPreviewComponent,
+    TakeoffLaborComponent
   ],
   providers: [
     {
@@ -58,8 +56,7 @@ import { TakeoffAutoFittingsPreviewComponent } from './components/takeoff-auto-f
     TakeoffMeasureComponent,
     MEPFormTemplateDirective,
     TakeoffPricingComponent,
-    TakeoffLaborComponent,
-    TakeoffAutoFittingsPreviewComponent,
+    TakeoffLaborComponent
   ],
 })
 export class HcuiTakeoffCoreFeatureModule {}

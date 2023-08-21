@@ -1,10 +1,10 @@
 import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { createReducer, on } from '@ngrx/store';
-import * as AssemblyTakeoffAction from './assembly-takeoff.actions';
-import * as CoreTakeoffAction from '@hcworkspace/hcui/takeoff/core/data-access';
 import { AssemblyContentItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
-import cloneDeep from 'lodash/cloneDeep';
 import * as AssemblyCalc from '@hcworkspace/hcui/takeoff/assemblies/util';
+import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { createReducer, on } from '@ngrx/store';
+import cloneDeep from 'lodash/cloneDeep';
+import * as AssemblyTakeoffAction from './assembly-takeoff.actions';
 export const ASSEMBLY_TAKEOFF_FEATURE_KEY = 'assemblyTakeoff';
 
 export interface AssemblyTakeoffState {
@@ -227,7 +227,7 @@ export const assemblyTakeoffReducer = createReducer(
       assemblyType: AssemblyCalc.recalculateAssemblyType(assemblyItems),
     };
   }),
-  on(CoreTakeoffAction.updateTakeoffDescription, (state, action) => ({
+  on(CoreTakeoffAction.descriptionUpdated, (state, action) => ({
     ...state,
     contentCatalog: Catalog.Custom,
   }))

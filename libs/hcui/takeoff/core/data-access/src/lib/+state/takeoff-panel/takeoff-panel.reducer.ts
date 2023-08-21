@@ -1,6 +1,6 @@
 import { createReducer, on } from '@ngrx/store';
 import * as TakeoffPanelAction from './takeoff-panel.actions';
-import * as SharedTakeoffAction from '../core-takeoff.actions';
+import * as CoreTakeoffAction from '../core-takeoff.actions';
 
 export interface TakeoffPanelState {
   isTakeoffPanelOpen: boolean;
@@ -14,30 +14,30 @@ export const initialPanelState: TakeoffPanelState = {
 
 export const takeoffPanelReducer = createReducer<TakeoffPanelState>(
   initialPanelState,
-  on(TakeoffPanelAction.takeoffPanelCancelled, TakeoffPanelAction.takeoffPanelClosed, (state) => ({
+  on(TakeoffPanelAction.panelCancelled, TakeoffPanelAction.panelClosed, (state) => ({
     ...state,
     isTakeoffPanelOpen: false,
     isTakeoffPanelBusy: false,
   })),
-  on(TakeoffPanelAction.takeoffPanelCommitted, (state) => ({
+  on(TakeoffPanelAction.panelCommitted, (state) => ({
     ...state,
     isTakeoffPanelBusy: true,
   })),
-  on(SharedTakeoffAction.takeoffContentLoading, (state) => ({
+  on(CoreTakeoffAction.contentLoading, (state) => ({
     ...state,
     isTakeoffPanelBusy: true,
     isTakeoffPanelOpen: true,
   })),
-  on(SharedTakeoffAction.takeoffContentLoadingFailure, (state) => ({
+  on(CoreTakeoffAction.contentLoadingFailure, (state) => ({
     ...state,
     isTakeoffPanelBusy: false,
     isTakeoffPanelOpen: false,
   })),
-  on(SharedTakeoffAction.takeoffCommitFailure, (state) => ({
+  on(CoreTakeoffAction.takeoffCommitFailure, (state) => ({
     ...state,
     isTakeoffPanelBusy: false,
   })),
-  on(SharedTakeoffAction.takeoffDetailsLoaded, (state) => ({
+  on(CoreTakeoffAction.detailsLoaded, (state) => ({
     ...state,
     isTakeoffPanelBusy: false,
   }))

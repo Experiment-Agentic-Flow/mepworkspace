@@ -1690,7 +1690,7 @@ describe('BomGridComponent', () => {
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: undefined } as any);
 
       expect(translocoService.translate).toHaveBeenCalledWith(
-        'procurementProjects.projectDetails.bomGrid.orderButton.tooltip'
+        'procurementProjects.projectDetails.bomGrid.orderButton.tooltipForNoItemSelected'
       );
     });
 
@@ -1701,7 +1701,7 @@ describe('BomGridComponent', () => {
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }] } as any);
 
       expect(translocoService.translate).toHaveBeenCalledWith(
-        'procurementProjects.projectDetails.bomGrid.orderButton.tooltip'
+        'procurementProjects.projectDetails.bomGrid.orderButton.tooltipForNoSupplier'
       );
     });
 

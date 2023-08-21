@@ -57,7 +57,7 @@ describe('CustomItemsTakeoffReducer', () => {
 
   describe('takeoffPanelCancelled', () => {
     it('should reset isDisplayTakeoffCustomItemPanel and isDisplayCreateCustomItemPanel to false', () => {
-      const result = customItemsTakeoffReducer(state, CoreTakeoffAction.takeoffPanelCancelled());
+      const result = customItemsTakeoffReducer(state, CoreTakeoffAction.panelCancelled());
 
       expect(result.isDisplayTakeoffCustomItemPanel).toEqual(false);
       expect(result.isDisplayCreateCustomItemPanel).toEqual(false);
@@ -66,7 +66,7 @@ describe('CustomItemsTakeoffReducer', () => {
 
   describe('takeoffPanelClosed', () => {
     it('should reset isDisplayTakeoffCustomItemPanel and isDisplayCreateCustomItemPanel to false', () => {
-      const result = customItemsTakeoffReducer(state, CoreTakeoffAction.takeoffPanelClosed());
+      const result = customItemsTakeoffReducer(state, CoreTakeoffAction.panelClosed());
 
       expect(result.isDisplayTakeoffCustomItemPanel).toEqual(false);
       expect(result.isDisplayCreateCustomItemPanel).toEqual(false);

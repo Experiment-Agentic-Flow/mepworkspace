@@ -47,7 +47,18 @@ describe('TakeoffMeasureComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TakeoffMeasureFacade, useFactory: () => mockTakeoffMeasureFacade },
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(TakeoffMeasureComponent, {
+        set: {
+          providers: [
+            {
+              provide: TakeoffMeasureFacade,
+              useFactory: () => mockTakeoffMeasureFacade,
+            },
+          ],
+        },
+      })
+      .compileComponents();
   }));
 
   beforeEach(() => {});
@@ -198,26 +209,26 @@ describe('TakeoffMeasureComponent', () => {
     describe('Measure Type Hidden', () => {
       it('should also clear the length value when the count is cleared', () => {
         const measureFacade = TestBed.inject(TakeoffMeasureFacade);
-        spyOn(measureFacade, 'takeoffLengthCleared');
+        spyOn(measureFacade, 'lengthCleared');
         const { fixture, component } = setupFixture();
         component.isMeasureTypeVisible = false;
 
         component.onCountCleared();
         fixture.detectChanges();
 
-        expect(measureFacade.takeoffLengthCleared).toHaveBeenCalled();
+        expect(measureFacade.lengthCleared).toHaveBeenCalled();
       });
 
       it('should also clear count value when length is cleared', () => {
         const measureFacade = TestBed.inject(TakeoffMeasureFacade);
-        spyOn(measureFacade, 'takeoffCountCleared');
+        spyOn(measureFacade, 'countCleared');
         const { fixture, component } = setupFixture();
         component.isMeasureTypeVisible = false;
 
         component.onLengthCleared();
         fixture.detectChanges();
 
-        expect(measureFacade.takeoffCountCleared).toHaveBeenCalled();
+        expect(measureFacade.countCleared).toHaveBeenCalled();
       });
 
       it('should pass validation when both the count and length value are valid', () => {
@@ -389,7 +400,7 @@ describe('TakeoffMeasureComponent', () => {
 
       it('should clear the count value in state and emit when the control is cleared', () => {
         const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
-        const spyTakeoffCountCleared = spyOn(mockTakeoffMeasureFacade, 'takeoffCountCleared');
+        const spyTakeoffCountCleared = spyOn(mockTakeoffMeasureFacade, 'countCleared');
 
         const { fixture, component } = setupFixture();
         fixture.detectChanges();
@@ -636,7 +647,7 @@ describe('TakeoffMeasureComponent', () => {
 
       it('should clear the length value in state when the control is cleared', () => {
         const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
-        const spyTakeoffLengthCleared = spyOn(mockTakeoffMeasureFacade, 'takeoffLengthCleared');
+        const spyTakeoffLengthCleared = spyOn(mockTakeoffMeasureFacade, 'lengthCleared');
 
         const { fixture, component } = setupFixture();
         fixture.detectChanges();
