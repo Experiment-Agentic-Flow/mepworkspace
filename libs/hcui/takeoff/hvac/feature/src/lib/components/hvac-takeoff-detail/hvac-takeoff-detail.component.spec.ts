@@ -1,8 +1,8 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/core/feature';
 import {
   ItemCatalogNumberComponent,
   ItemDescriptionComponent,
@@ -18,7 +18,7 @@ import { HvacTakeoffDimensionsComponent } from '../hvac-takeoff-dimensions/hvac-
 
 describe('HvacTakeoffDetailComponent', () => {
   beforeEach(waitForAsync(() => {
-    const sharedTakeoffFacade = MockService(SharedTakeoffFacade, { activeTakeoff$: of({} as any) });
+    const coreTakeoffFacade = MockService(CoreTakeoffFacade, { activeTakeoff$: of({} as any) });
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, StoreModule.forRoot({}), FormsModule, ReactiveFormsModule],
@@ -31,11 +31,10 @@ describe('HvacTakeoffDetailComponent', () => {
         MockComponent(HvacTakeoffDimensionsComponent),
       ],
       providers: [
-        { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
+        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
-
   }));
 
   const setupFixture = () => {
@@ -64,8 +63,8 @@ describe('HvacTakeoffDetailComponent', () => {
 
   it('should display item description', () => {
     const expectedDescription = 'item-description';
-    const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-    sharedTakeoffFacade.activeTakeoff$ = of({ description: expectedDescription } as any);
+    const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+    coreTakeoffFacade.activeTakeoff$ = of({ description: expectedDescription } as any);
 
     const fixture = setupFixture();
 
@@ -78,8 +77,8 @@ describe('HvacTakeoffDetailComponent', () => {
 
   it('should display the measure type and set to read only', () => {
     const expectedDescription = 'item-description';
-    const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-    sharedTakeoffFacade.activeTakeoff$ = of({ measureType: ItemMeasureType.Count } as any);
+    const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+    coreTakeoffFacade.activeTakeoff$ = of({ measureType: ItemMeasureType.Count } as any);
 
     const fixture = setupFixture();
 
@@ -89,5 +88,4 @@ describe('HvacTakeoffDetailComponent', () => {
 
     expect(measureTypeComponent.isMeasureTypeReadOnly).toBe(true);
   });
-  
 });

@@ -1,14 +1,11 @@
 <mep-takeoff-panel
   id="libraryTakeoffPanel"
   data-test="libraryTakeoffPanel"
-  [title]="'sharedTakeoffFeature.takeoffPanel.takeoffItem' | transloco"
+  [title]="'coreTakeoffFeature.takeoffPanel.takeoffItem' | transloco"
   (committed)="onTakeoffCommitted()"
 >
   <div *mepFormTemplate="let form of 'details'">
     <mep-library-takeoff-detail [takeoffForm]="form"></mep-library-takeoff-detail>
-  </div>
-
-  <div *mepFormTemplate="let form of 'autoFittings'">
     <mep-auto-fittings *ngIf="isAutoFittingsEnabled"></mep-auto-fittings>
   </div>
 

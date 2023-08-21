@@ -28,6 +28,11 @@ describe('MyContentMenuService', () => {
           id: 'menuItemLibrary',
         } as Menu;
       },
+      newFavorites: () => {
+        return {
+          id: 'menuNewFavorites',
+        } as Menu;
+      },
       myContent: () => {
         return {
           id: 'menuMycontent',
@@ -64,7 +69,7 @@ describe('MyContentMenuService', () => {
     });
   });
 
-  describe('accessCraftTableEnabled$', () => {
+  describe('Access CraftTable', () => {
     [
       {
         featureFlag: true,
@@ -121,7 +126,7 @@ describe('MyContentMenuService', () => {
       })
     );
 
-    it('should contain the assemblies sub-menu in myContentManagement when feature flag is true, feature is FEA-MEP-CRAFTTABLE and checkIfSelectedRegionAndIndustriesAreSupported is true', (done) => {
+    it('should contain the assemblies sub-menu in myContentManagement when TruEst_AccessCraftTable feature flag is true, feature is FEA-MEP-CRAFTTABLE and checkIfSelectedRegionAndIndustriesAreSupported is true', (done) => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       const assembliesHelper = TestBed.inject(AssembliesHelper);
 
@@ -135,6 +140,64 @@ describe('MyContentMenuService', () => {
       } as TrimbleLicense;
 
       licenseFacade.featureFlagData$ = of({ TruEst_AccessCraftTable: true } as FeatureToggleData);
+      licenseFacade.license$ = of(trimbleLicense);
+
+      (assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(true);
+
+      const subject = TestBed.inject(MyContentMenuService);
+      subject.myContentManagement$.subscribe((result) => {
+        expect(result).toEqual(expectedResult);
+        done();
+      });
+    });
+  });
+
+  describe('Favorite List New UX', () => {
+    it('should contain the old favorite sub-menu in myContentManagement when TruEst_DEV_FavouritesNewUX feature flag is false', (done) => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      const assembliesHelper = TestBed.inject(AssembliesHelper);
+
+      const expectedResult = {
+        id: 'menuMycontent',
+        items: [{ id: 'menuItemLibrary' }, { id: 'menuFavorites' }, { id: 'menuAssemblies' }],
+      } as Menu;
+
+      const trimbleLicense = {
+        features: ['FEA-MEP-CRAFTTABLE'],
+      } as TrimbleLicense;
+
+      licenseFacade.featureFlagData$ = of({
+        TruEst_AccessCraftTable: true,
+        TruEst_DEV_FavouritesNewUX: false,
+      } as FeatureToggleData);
+      licenseFacade.license$ = of(trimbleLicense);
+
+      (assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(true);
+
+      const subject = TestBed.inject(MyContentMenuService);
+      subject.myContentManagement$.subscribe((result) => {
+        expect(result).toEqual(expectedResult);
+        done();
+      });
+    });
+
+    it('should contain the new favorite sub-menu in myContentManagement when TruEst_DEV_FavouritesNewUX feature flag is true', (done) => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      const assembliesHelper = TestBed.inject(AssembliesHelper);
+
+      const expectedResult = {
+        id: 'menuMycontent',
+        items: [{ id: 'menuItemLibrary' }, { id: 'menuNewFavorites' }, { id: 'menuAssemblies' }],
+      } as Menu;
+
+      const trimbleLicense = {
+        features: ['FEA-MEP-CRAFTTABLE'],
+      } as TrimbleLicense;
+
+      licenseFacade.featureFlagData$ = of({
+        TruEst_AccessCraftTable: true,
+        TruEst_DEV_FavouritesNewUX: true,
+      } as FeatureToggleData);
       licenseFacade.license$ = of(trimbleLicense);
 
       (assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(true);
