@@ -44,7 +44,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   @ViewChild('showConnectViewer', { static: true }) showConnectViewer: TemplateRef<any>;
-  @ViewChild('viewChooser', { static: true }) viewChooser: TemplateRef<any>;
+  @ViewChild('viewSelector', { static: true }) viewSelector: TemplateRef<any>;
 
   gridOptions: MEPGridOptions;
   itemTypes: ItemType[];
@@ -281,12 +281,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.toolbarOptions.showColumnPicker = true;
     this.gridOptions.toolbarOptions.showColumnGrouping = true;
     this.gridOptions.toolbarOptions.items = [
-      {
-        ...defaultCustomHtmlToolbarItem,
-        id: 'selectView',
-        location: 'before',
-        htmlTemplateRef: this.viewChooser,
-      },
       {
         ...defaultCustomHtmlToolbarItem,
         id: 'showConnectViewer',
