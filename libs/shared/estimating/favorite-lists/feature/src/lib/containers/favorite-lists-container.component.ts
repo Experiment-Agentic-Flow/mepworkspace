@@ -4,6 +4,7 @@ import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssembliesFeatureConfig, StateService } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
+import { FavoriteListsFacade } from '@hcworkspace/shared/estimating/favorite-lists/data-access';
 
 @Component({
   selector: 'mep-favorite-lists-container',
@@ -16,17 +17,18 @@ export class FavoriteListsContainerComponent {
   selectedIndustry: DiscriminatorIndustry | undefined;
 
   ngOnInit(): void {
-    /*if (selectedRootFolderId) {
-      this.selectedIndustry = this.rootFolders.find((item) => item.id === selectedRootFolderId).folderName as DiscriminatorIndustry;
+    this.favoriteListsFacade.activeIndustry$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeIndustry) => {
+      this.selectedIndustry = activeIndustry as DiscriminatorIndustry;
       const isSelectedIndustryAvailable = this.selectedIndustries.includes(this.selectedIndustry);
       if (!isSelectedIndustryAvailable) {
         const firstPreferredIndustry = this.selectedIndustries[0];
         this.industryTabChanged(firstPreferredIndustry);
       }
-    }*/
+    });
   }
 
   constructor(
+    private favoriteListsFacade: FavoriteListsFacade,
     private stateService: StateService,
     private assembliesHelper: AssembliesHelper,
     @Inject(AssembliesFeatureConfig) private assembliesFeatureConfig: AssembliesFeatureConfig
@@ -42,7 +44,7 @@ export class FavoriteListsContainerComponent {
   }
 
   industryTabChanged(selectedIndustry: DiscriminatorIndustry) {
-    //TODO: to be implemented
+    this.favoriteListsFacade.setActiveIndustry(selectedIndustry);
   }
 
   ngOnDestroy(): void {
