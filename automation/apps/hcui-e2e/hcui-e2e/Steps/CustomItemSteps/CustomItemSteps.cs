@@ -86,9 +86,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
     [When(@"the estimator creates and commits a count based custom item")]
     public void WhenTheEstimatorCreatesAndCommitsACountBasedCustomItem()
     {
-      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
-      _auditTrailPage.ClickCustomItemsLink();
-      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _countBasedCustomItem);
+      _commonHelper.CommonStepsToTakeoffACountBasedCustomItemInFullscreen();
     }
 
     [Given(@"the estimator creates and commits a length based Custom item")]
@@ -101,9 +99,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
     [When(@"the estimator creates and commits a length based custom item")]
     public void WhenTheEstimatorCreatesAndCommitsALengthBasedCustomItem()
     {
-      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
-      _auditTrailPage.ClickCustomItemsLink();
-      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _lengthBasedCustomItem);
+      _commonHelper.CommonStepsToTakeoffALengthBasedCustomItemInFullscreen();
     }
 
     [Given(@"the estimator has selected to continue without drawing")]
