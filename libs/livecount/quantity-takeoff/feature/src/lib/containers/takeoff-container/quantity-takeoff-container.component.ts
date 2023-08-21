@@ -13,9 +13,9 @@ import { ColumnNames } from '../../components/takeoff-item-grid/configuration/ta
 import { CrudOperation, LegacyAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Component({
-  selector: 'mep-takeoff-container',
-  templateUrl: './takeoff-container.component.html',
-  styleUrls: ['./takeoff-container.component.scss'],
+  selector: 'mep-quantity-takeoff-container',
+  templateUrl: './quantity-takeoff-container.component.html',
+  styleUrls: ['./quantity-takeoff-container.component.scss'],
 })
 export class TakeoffContainerComponent implements OnInit {
   @ViewChildren(SplitAreaDirective) splitArea: QueryList<SplitAreaDirective>;
