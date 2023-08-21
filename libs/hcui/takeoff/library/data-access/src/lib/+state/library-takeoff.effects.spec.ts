@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import * as CoreTakeoffAction from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
@@ -54,7 +54,7 @@ describe('LibraryTakeoffEffects', () => {
         const emits = [];
         effect.contentLoading$.subscribe((action) => emits.push(action));
 
-        expect(emits[0]).toEqual(CoreTakeoffAction.takeoffContentLoading(selectedContent));
+        expect(emits[0]).toEqual(CoreTakeoffAction.contentLoading(selectedContent));
       });
     });
   });
@@ -134,7 +134,7 @@ describe('LibraryTakeoffEffects', () => {
       effect.takeoffDetails$.subscribe((action) => emits.push(action));
 
       expect(emits[0]).toEqual(
-        CoreTakeoffAction.takeoffDetailsLoaded({
+        CoreTakeoffAction.detailsLoaded({
           details: {
             catalog: 'item-catalog',
             itemId: 'item-id',
@@ -162,7 +162,7 @@ describe('LibraryTakeoffEffects', () => {
       effect.pricingDetails$.subscribe((action) => emits.push(action));
 
       expect(emits[0]).toEqual(
-        CoreTakeoffAction.takeoffPriceLoaded({
+        CoreTakeoffAction.pricingLoaded({
           price: 1.12,
           priceQuantity: 100,
         })
@@ -183,7 +183,7 @@ describe('LibraryTakeoffEffects', () => {
       effect.laborDetails$.subscribe((action) => emits.push(action));
 
       expect(emits[0]).toEqual(
-        CoreTakeoffAction.takeoffLaborLoaded({
+        CoreTakeoffAction.laborLoaded({
           labor: 1.123,
           laborQuantity: 100,
         })

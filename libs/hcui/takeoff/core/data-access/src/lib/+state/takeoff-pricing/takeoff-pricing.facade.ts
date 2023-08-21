@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { TakeoffPricing } from '@hcworkspace/hcui/takeoff/core/model';
-import { Actions } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import * as TakeoffPricingQuery from './takeoff-pricing.selectors';
@@ -10,27 +9,27 @@ import * as TakeoffPricingActions from './takeoff-pricing.actions';
  * Ngrx facade for the TakeoffPricingComponent
  * @remarks For use by the component only
  */
-@Injectable({ providedIn: 'any' })
+@Injectable()
 export class TakeoffPricingFacade {
   readonly takeoffPricing$: Observable<TakeoffPricing>;
 
-  constructor(private actions$: Actions, private store: Store<any>) {
+  constructor(private store: Store<any>) {
     this.takeoffPricing$ = this.store.select(TakeoffPricingQuery.getTakeoffPricing);
   }
 
-  updatePrice(price: number) {
-    this.store.dispatch(TakeoffPricingActions.takeoffPriceUpdated({ price }));
+  priceUpdated(price: number) {
+    this.store.dispatch(TakeoffPricingActions.priceUpdated({ price }));
   }
 
-  clearPrice() {
-    this.store.dispatch(TakeoffPricingActions.takeoffPriceCleared());
+  priceCleared() {
+    this.store.dispatch(TakeoffPricingActions.priceCleared());
   }
 
-  updatePriceQuantity(priceQuantity: number) {
-    this.store.dispatch(TakeoffPricingActions.takeoffPriceQuantityUpdated({ priceQuantity }));
+  priceQuantityUpdated(priceQuantity: number) {
+    this.store.dispatch(TakeoffPricingActions.priceQuantityUpdated({ priceQuantity }));
   }
 
-  clearPriceQuantity() {
-    this.store.dispatch(TakeoffPricingActions.takeoffPriceQuantityCleared());
+  priceQuantityCleared() {
+    this.store.dispatch(TakeoffPricingActions.priceQuantityCleared());
   }
 }

@@ -34,17 +34,17 @@ describe('TakeoffLaborReducer', () => {
     });
   });
 
-  describe('takeoffCountCleared', () => {
+  describe('countCleared', () => {
     it('should zero the price total', () => {
-      const result = takeoffLaborReducer(state, TakeoffMeasureAction.takeoffCountCleared());
+      const result = takeoffLaborReducer(state, TakeoffMeasureAction.countCleared());
 
       expect(result.laborTotal).toEqual(0);
     });
   });
 
-  describe('takeoffLengthCleared', () => {
+  describe('lengthCleared', () => {
     it('should zero the price total', () => {
-      const result = takeoffLaborReducer(state, TakeoffMeasureAction.takeoffLengthCleared());
+      const result = takeoffLaborReducer(state, TakeoffMeasureAction.lengthCleared());
 
       expect(result.laborTotal).toEqual(0);
     });
@@ -52,7 +52,7 @@ describe('TakeoffLaborReducer', () => {
 
   describe('takeoffLaborCalculated', () => {
     it('should set the calculated labor total', () => {
-      const result = takeoffLaborReducer(state, CoreTakeoffAction.takeoffLaborCalculated({ laborTotal: 100 }));
+      const result = takeoffLaborReducer(state, CoreTakeoffAction.laborTotalCalculated({ laborTotal: 100 }));
 
       expect(result.laborTotal).toEqual(100);
     });
@@ -62,14 +62,14 @@ describe('TakeoffLaborReducer', () => {
     it('should set the loaded labor details and initialize the total as 0', () => {
       const result = takeoffLaborReducer(
         state,
-        CoreTakeoffAction.takeoffLaborLoaded({ labor: 1, laborQuantity: 100 })
+        CoreTakeoffAction.laborLoaded({ labor: 1, laborQuantity: 100 })
       );
 
       expect(result).toEqual({ labor: 1, laborQuantity: 100, laborTotal: 0 });
 
       const result2 = takeoffLaborReducer(
         state,
-        CoreTakeoffAction.takeoffLaborLoaded({ labor: undefined, laborQuantity: undefined })
+        CoreTakeoffAction.laborLoaded({ labor: undefined, laborQuantity: undefined })
       );
 
       expect(result2).toEqual({ labor: 0, laborQuantity: 1, laborTotal: 0 });
@@ -78,7 +78,7 @@ describe('TakeoffLaborReducer', () => {
 
   describe('takeoffContentLoading', () => {
     it('should reset the labor state', () => {
-      const result = takeoffLaborReducer(state, CoreTakeoffAction.takeoffContentLoading({ catalog: '', itemId: '' }));
+      const result = takeoffLaborReducer(state, CoreTakeoffAction.contentLoading({ catalog: '', itemId: '' }));
 
       expect(result).toEqual(initialLaborState);
     });
@@ -88,7 +88,7 @@ describe('TakeoffLaborReducer', () => {
     it('should set the calculated labor details', () => {
       const result = takeoffLaborReducer(
         state,
-        CoreTakeoffAction.takeoffPriceAndLaborCalculated({
+        CoreTakeoffAction.priceAndLaborCalculated({
           labor: 1,
           laborQuantity: 100,
           laborTotal: 10,
@@ -102,7 +102,7 @@ describe('TakeoffLaborReducer', () => {
 
       const result2 = takeoffLaborReducer(
         state,
-        CoreTakeoffAction.takeoffPriceAndLaborCalculated({
+        CoreTakeoffAction.priceAndLaborCalculated({
           labor: 1,
           laborQuantity: null,
           laborTotal: 10,
@@ -116,25 +116,25 @@ describe('TakeoffLaborReducer', () => {
     });
   });
 
-  describe('updateLabor', () => {
+  describe('laborHoursUpdated', () => {
     it('should update labor', () => {
-      const result = takeoffLaborReducer(state, TakeoffLaborAction.updateLabor({ labor: 5 }));
+      const result = takeoffLaborReducer(state, TakeoffLaborAction.laborHoursUpdated({ labor: 5 }));
 
       expect(result.labor).toEqual(5);
     });
   });
 
-  describe('updateLaborUnit', () => {
+  describe('laborUnitUpdated', () => {
     it('should update labor unit', () => {
-      const result = takeoffLaborReducer(state, TakeoffLaborAction.updateLaborUnit({ laborUnit: 5 }));
+      const result = takeoffLaborReducer(state, TakeoffLaborAction.laborQuantityUpdated({ laborUnit: 5 }));
 
       expect(result.laborQuantity).toEqual(5);
     });
   });
 
-  describe('laborCleared', () => {
+  describe('laborHoursCleared', () => {
     it('should zero the labor', () => {
-      const result = takeoffLaborReducer(state, TakeoffLaborAction.laborCleared());
+      const result = takeoffLaborReducer(state, TakeoffLaborAction.laborHoursCleared());
 
       expect(result.labor).toEqual(0);
     });
@@ -142,7 +142,7 @@ describe('TakeoffLaborReducer', () => {
 
   describe('laborUnitCleared', () => {
     it('should make the labor unit 1', () => {
-      const result = takeoffLaborReducer(state, TakeoffLaborAction.laborUnitCleared());
+      const result = takeoffLaborReducer(state, TakeoffLaborAction.laborQuantityCleared());
 
       expect(result.laborQuantity).toEqual(1);
     });
