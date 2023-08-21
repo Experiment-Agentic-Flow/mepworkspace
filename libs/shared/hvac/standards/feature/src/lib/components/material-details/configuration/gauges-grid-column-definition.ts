@@ -124,7 +124,7 @@ export class GaugesGridColumnDefinition {
 
   public updateInitialWeight(event) {
     let newV = event.component.option("value");
-    event.component.option("value", MaterialDetailsUtils.convertMetricToImperialWeight(this.translocoLocaleService, newV, this.isMetric));
+    event.component.option("value", MaterialDetailsUtils.convertMetricToImperial(this.translocoLocaleService, newV,MaterialDetailsUtils.transformKgToLbWeightFactor, this.isMetric));
   }
 
   // Will return the currency based on the region specified

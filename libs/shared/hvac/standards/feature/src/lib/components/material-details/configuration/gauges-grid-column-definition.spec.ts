@@ -157,7 +157,7 @@ describe('GaugesGridColumnDefinition', () => {
           };
 
           spyOn(event.component, "option").and.callThrough();
-          spyOn(MaterialDetailsUtils, "convertMetricToImperialWeight").and.returnValue(expectedValue);
+          spyOn(MaterialDetailsUtils, "convertMetricToImperial").and.returnValue(expectedValue);
           definitions.updateInitialWeight(event);
 
           expect(event.component.option).toHaveBeenCalledWith('value')
