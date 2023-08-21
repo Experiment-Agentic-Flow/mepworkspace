@@ -7,7 +7,7 @@ import {
 import { take } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { MEPToolbarItem, defaultCustomHtmlToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/takeoff-item-grid.component';
+import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/quantity-takeoff-item-grid.component';
 
 @Component({
   selector: 'mep-quantity-takeoff-manager-overview',
