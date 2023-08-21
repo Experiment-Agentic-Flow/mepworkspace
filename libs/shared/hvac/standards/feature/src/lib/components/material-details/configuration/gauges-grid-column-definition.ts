@@ -46,7 +46,7 @@ export class GaugesGridColumnDefinition {
       caption: this.getWeightsCaption(),
       dataField: 'weight',
       name: 'weight',
-      editorOptions: this.getWeightEditorOptions(),
+      editorOptions: this.getEditorOptions(MaterialDetailsUtils.transformKgToLbWeightFactor),
       customCellTemplate: {
         templateName: 'weightTemplate',
         component: WeightCellTemplateComponent
@@ -63,7 +63,7 @@ export class GaugesGridColumnDefinition {
       caption: this.getFlatSheetPriceCaption(),
       dataField: 'cost',
       name: 'cost',
-      editorOptions: this.getFlatSheetPriceEditorOptions(),
+      editorOptions: this.getEditorOptions(MaterialDetailsUtils.transformKgToLbCurrencyFactor),
       customCellTemplate: {
         templateName: 'flatSheetPriceTemplate',
         component: FlatSheetPriceCellTemplateComponent
@@ -91,20 +91,7 @@ export class GaugesGridColumnDefinition {
     return caption;
   }
 
-  private getWeightEditorOptions() {
-    return {
-      format: '#,##0.#####',
-      mode: 'number',
-      precision: 5,
-      min: 0,
-      max: 999999.99999,
-      pattern: '[^-]+',
-      onChange: this.truncateValue,
-      onInitialized: (event) => this.updateInitialValue(event, MaterialDetailsUtils.transformKgToLbWeightFactor)
-    };
-  }
-
-  private getFlatSheetPriceEditorOptions() {
+  private getEditorOptions(convertFactor :number ) {
     return {
       format: '#,##0.####',
       mode: 'number',
@@ -113,7 +100,7 @@ export class GaugesGridColumnDefinition {
       max: 999999.9999,
       pattern: '[^-]+',
       onChange: this.truncateValue,
-      onInitialized: (event) => this.updateInitialValue(event, MaterialDetailsUtils.transformKgToLbCurrencyFactor)
+      onInitialized: (event) => this.updateInitialValue(event, convertFactor)
     };
   }
 
