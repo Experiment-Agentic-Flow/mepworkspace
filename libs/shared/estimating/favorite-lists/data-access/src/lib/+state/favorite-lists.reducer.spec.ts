@@ -6,21 +6,30 @@ describe('FavoriteLists Reducer', () => {
 
   beforeEach(() => {
     initialState = {
-      activeIndustry: undefined,
+      activeIndustry: null,
     };
   });
 
-  describe('setActiveIndustry', () => {
-    it('should set setActiveIndustry with received value from action', () => {
+  describe('industrySelected', () => {
+    it('should set activeIndustry with received value from action', () => {
       initialState.activeIndustry = 'Electrical';
       const state = Object.freeze({ ...initialState });
 
-      const newState = reducer(state, FavoriteListsActions.setActiveIndustry({ industry: 'Mechanical' }));
+      const newState = reducer(state, FavoriteListsActions.industrySelected({ industry: 'Mechanical' }));
       expect(newState).toEqual({
         ...state,
         activeIndustry: 'Mechanical',
       });
     });
   });
-});
 
+  it('should clear state by using the initial state defined', () => {
+    const state = Object.freeze({ ...initialState });
+
+    const newState = reducer(state, FavoriteListsActions.clearState());
+    expect(newState).toEqual({
+      ...state,
+      activeIndustry: initialState.activeIndustry,
+    });
+  });
+});

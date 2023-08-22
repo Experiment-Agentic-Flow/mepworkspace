@@ -12,7 +12,11 @@ export class FavoriteListsFacade {
 
   activeIndustry$ = this.store.select(favoriteListsQuery.getActiveIndustry);
 
-  setActiveIndustry(industry: string) {
-    this.store.dispatch(FavoriteListsActions.setActiveIndustry({ industry }));
+  industrySelected(industry: string) {
+    this.store.dispatch(FavoriteListsActions.industrySelected({ industry }));
+  }
+
+  clearState(){
+    this.store.dispatch(FavoriteListsActions.clearState());
   }
 }

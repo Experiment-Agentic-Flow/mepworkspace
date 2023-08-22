@@ -12,20 +12,10 @@ import { FavoriteListsFacade } from '@hcworkspace/shared/estimating/favorite-lis
   styleUrls: ['./favorite-lists-container.component.scss'],
 })
 export class FavoriteListsContainerComponent {
-  selectedIndustries: DiscriminatorIndustry[] = [];
+  availableIndustries: DiscriminatorIndustry[] = [];
   private unsubscribe$ = new Subject<void>();
-  selectedIndustry: DiscriminatorIndustry | undefined;
 
-  ngOnInit(): void {
-    this.favoriteListsFacade.activeIndustry$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeIndustry) => {
-      this.selectedIndustry = activeIndustry as DiscriminatorIndustry;
-      const isSelectedIndustryAvailable = this.selectedIndustries.includes(this.selectedIndustry);
-      if (!isSelectedIndustryAvailable) {
-        const firstPreferredIndustry = this.selectedIndustries[0];
-        this.industryTabChanged(firstPreferredIndustry);
-      }
-    });
-  }
+  ngOnInit(): void {}
 
   constructor(
     private favoriteListsFacade: FavoriteListsFacade,
@@ -35,7 +25,7 @@ export class FavoriteListsContainerComponent {
   ) {
     this.stateService.applicationSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((settings) => {
       const regionsIndustriesConfig = this.assembliesFeatureConfig.regionsIndustriesConfig.regionsIndustries;
-      this.selectedIndustries = this.assembliesHelper.getOrderedSelectedSupportedIndustries(
+      this.availableIndustries = this.assembliesHelper.getOrderedSelectedSupportedIndustries(
         regionsIndustriesConfig,
         settings.region,
         settings.selectedIndustries
@@ -44,10 +34,11 @@ export class FavoriteListsContainerComponent {
   }
 
   industryTabChanged(selectedIndustry: DiscriminatorIndustry) {
-    this.favoriteListsFacade.setActiveIndustry(selectedIndustry);
+    this.favoriteListsFacade.industrySelected(selectedIndustry);
   }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+    this.favoriteListsFacade.clearState();
   }
 }

@@ -113,19 +113,19 @@ describe('AssembliesComponent', () => {
 
     initComponent();
 
-    expect(component.selectedIndustries).toEqual(expectedIndustries);
+    expect(component.availableIndustries).toEqual(expectedIndustries);
     expect(spyAssembliesHelper).toHaveBeenCalled();
   });
 
   describe('ngOnInit', () => {
     it('should not update the selectedRootFolderId if the industry previously selected is still available in the industries selected by the user', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
-      const selectedIndustries = [
+      const availableIndustries = [
         DiscriminatorIndustry.Electrical,
         DiscriminatorIndustry.Mechanical,
       ] as DiscriminatorIndustry[];
       const assembliesHelper = TestBed.inject(AssembliesHelper);
-      spyOn(assembliesHelper, 'getOrderedSelectedSupportedIndustries').and.returnValue(selectedIndustries);
+      spyOn(assembliesHelper, 'getOrderedSelectedSupportedIndustries').and.returnValue(availableIndustries);
       const assembliesFeatureConfig = TestBed.inject(AssembliesFeatureConfig);
       assembliesFeatureConfig.regionsIndustriesConfig = {
         regionsIndustries: [] as RegionIndustries[],
@@ -151,9 +151,9 @@ describe('AssembliesComponent', () => {
 
     it('should  update the selectedRootFolderId with the first preferred industry if the industry previously selected is not available anymore in the industries selected by the user', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
-      const selectedIndustries = [DiscriminatorIndustry.Electrical] as DiscriminatorIndustry[];
+      const availableIndustries = [DiscriminatorIndustry.Electrical] as DiscriminatorIndustry[];
       const assembliesHelper = TestBed.inject(AssembliesHelper);
-      spyOn(assembliesHelper, 'getOrderedSelectedSupportedIndustries').and.returnValue(selectedIndustries);
+      spyOn(assembliesHelper, 'getOrderedSelectedSupportedIndustries').and.returnValue(availableIndustries);
       const assembliesFeatureConfig = TestBed.inject(AssembliesFeatureConfig);
       assembliesFeatureConfig.regionsIndustriesConfig = {
         regionsIndustries: [] as RegionIndustries[],
