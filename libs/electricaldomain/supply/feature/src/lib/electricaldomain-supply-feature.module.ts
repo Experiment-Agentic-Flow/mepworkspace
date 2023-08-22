@@ -34,6 +34,7 @@ import { SupplyOverviewComponent } from './components/supply-overview/supply-ove
 import { SupplyConnectionVoltageComponent } from './components/supply-connection-voltage/supply-connection-voltage.component';
 import { SupplyPhaseConductorSizingComponentSd } from './components/supply-phase-conductor-sizing/supply-phase-conductor-sizing';
 import { SupplyVoltagedropsettingModusComponent } from './components/supply-voltagedropsetting/supply-voltagedrop-setting';
+import { SupplyParallelSuppliesModusComponent } from './components/supply-parallel-supplies/supply-parallel-supplies';
 
 export const supplyRoutes: Route[] = [
   {
@@ -84,6 +85,7 @@ export const supplyRoutes: Route[] = [
     SupplyConnectionVoltageComponent,
     SupplyPhaseConductorSizingComponentSd,
     SupplyVoltagedropsettingModusComponent,
+    SupplyParallelSuppliesModusComponent,
   ],
   exports: [ SupplyComponent, ],
   providers: [
