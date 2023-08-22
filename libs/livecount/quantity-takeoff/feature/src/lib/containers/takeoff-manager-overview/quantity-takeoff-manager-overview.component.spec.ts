@@ -7,12 +7,14 @@ import {
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('TakeoffManagerOverviewComponent', () => {
   let component: TakeoffManagerOverviewComponent;
   let fixture: ComponentFixture<TakeoffManagerOverviewComponent>;
+  let takeoffItemGridStub: any;
 
   beforeEach(waitForAsync(() => {
     const newItem = {
@@ -37,12 +39,23 @@ describe('TakeoffManagerOverviewComponent', () => {
       resetIsTakeoffManagerLoaded: () => <any>{},
     });
 
+    takeoffItemGridStub = <any> {
+      viewSelector: EMPTY,
+      mepGrid: <any>{
+        dxGrid: {
+          instance: { option() {} },
+        },
+    }};
+
     TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
       declarations: [TakeoffManagerOverviewComponent, MockComponent(TakeoffItemGridComponent)],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: QuantityTakeoffFacade, useFactory: () => takeoffFacade },
         { provide: QuantityTakeoffService, useFactory: () => quantityTakeoffServiceStub },
         { provide: QuantityTakeoffManagerFacade, useFactory: () => quantityTakeoffManagerFacadeStub },
+        { provide: TakeoffItemGridComponent, useFactory: () => takeoffItemGridStub },
       ],
     }).compileComponents();
   }));
@@ -50,6 +63,8 @@ describe('TakeoffManagerOverviewComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffManagerOverviewComponent);
     component = fixture.componentInstance;
+
+    component.takeoffItemGrid = takeoffItemGridStub;
     fixture.detectChanges();
   });
 
