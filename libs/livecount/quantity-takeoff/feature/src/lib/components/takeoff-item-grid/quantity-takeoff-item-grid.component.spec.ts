@@ -38,6 +38,9 @@ describe('TakeoffItemGridComponent', () => {
       estimateId: '1',
     }),
     isTakeoffManagerLoaded$: EMPTY,
+    isGridViewsHasDefaultView$: EMPTY,
+    gridViews$: EMPTY,
+    selectedView$: EMPTY,
     resetIsTakeoffManagerLoaded: () => {},
     rowSelected: () => {
       return of(undefined);
@@ -45,6 +48,8 @@ describe('TakeoffItemGridComponent', () => {
     deleteQuantityTakeoffItem: () => {
       return of(undefined);
     },
+    generateDefaultView: () => {},
+    setSelectedView: () => {},
   });
 
   const columnDefinitionsStub = MockService(TakeoffItemGridColumnDefinition, {
@@ -74,12 +79,12 @@ describe('TakeoffItemGridComponent', () => {
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       declarations: [TakeoffItemGridComponent, MockComponent(MEPGridComponent)],
       providers: [
-        { provide: QuantityTakeoffManagerFacade, useFactor: () => takeoffManagerFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TakeoffItemGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: QuantityTakeoffService, useFactory: () => quantityTakeoffServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: QuantityTakeoffFacade, useFactory: () => quantityTakeoffFacadeStub },
+        { provide: QuantityTakeoffManagerFacade, useFactor: () => takeoffManagerFacade },
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
         provideMockStore(),
         provideMockActions(() => actions$),
@@ -177,7 +182,7 @@ describe('TakeoffItemGridComponent', () => {
             showColumnPicker: true,
           }),
           stateStoring: jasmine.objectContaining({
-            type: 'localStorage',
+            type: 'custom',
             enabled: true,
           }),
         })

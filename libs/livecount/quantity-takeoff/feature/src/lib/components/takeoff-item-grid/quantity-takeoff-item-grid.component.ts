@@ -72,7 +72,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     private quantityTakeoffService: QuantityTakeoffService,
     private stateService: StateService,
     private quantityTakeoffFacade: QuantityTakeoffFacade,
-    private toastService: MepToastService
+    private toastService: MepToastService,
   ) {
     this.itemTypes = this.quantityTakeoffService.getItemTypes();
 
@@ -269,8 +269,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.setUpToolbarOptions();
   }
 
-  generateDefaultView(gridState) {
-    console.log('generateDefaultView gridState ', gridState);
+  generateDefaultView(gridState: any) {
     if (!this.gridViewsHasDefaultView) {
       this.quantityTakeoffManagerFacade.generateDefaultView(gridState)
     }
