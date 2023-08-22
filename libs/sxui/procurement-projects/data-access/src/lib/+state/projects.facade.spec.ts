@@ -10,6 +10,7 @@ import {
   Product,
   Supplier,
   WorkBreakDown,
+  JobContentsSource
  } from '@hcworkspace/sxui/procurement-projects/model';
 import { Distributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { Store } from '@ngrx/store';
@@ -406,23 +407,11 @@ describe('ProjectsFacade', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(SxuiProjectsFacade);
-      subject.createBomDefinition({createdByName: '', sourceId: '', applicationName: '', projectId: '', description: '', name: ''},
-      new File([], ''));
+      subject.createBomDefinition({createdByName: '', sourceId: '', applicationName: '', projectId: '', description: '', name: '', costCode: ''},
+      new File([], ''), JobContentsSource.Estimation);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.createBomDefinition({createdByName: '', sourceId: '', applicationName: '', projectId: '', description: '', name: ''},
-      new File([], '')));
-    });
-  });
-
-  describe('isCreatedBomDefinitionSuccess$', () => {
-    it('should capture BOM definition created success action', () => {
-      const subject = TestBed.inject(SxuiProjectsFacade);
-      const emits = [];
-      subject.isCreatedBomDefinitionSuccess$.subscribe((success) => emits.push(success));
-
-      actions$.next(SxuiProjectsActions.createBomDefinitionSuccess({ bomDefinitionId: '1' }));
-
-      expect(emits[0]).toEqual(SxuiProjectsActions.createBomDefinitionSuccess({ bomDefinitionId: '1' }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.createBomDefinition({createdByName: '', sourceId: '', applicationName: '', projectId: '', description: '', name: '', costCode: ''},
+      new File([], ''), JobContentsSource.Estimation));
     });
   });
 

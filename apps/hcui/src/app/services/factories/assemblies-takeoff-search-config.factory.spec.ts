@@ -120,7 +120,7 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
       expect(emits[0]).toEqual([topazAssembliesSearchConfig, workbenchAssembliesSearchConfig]);
     });
 
-    it('should not return the assemblies content providers if customer has root folders loaded and NA Mechanical', () => {
+    it('should not return the trimbles assemblies content providers if customer has root folders loaded and NA Mechanical', () => {
       const topazAssembliesContentSearchProvidersConfig = TestBed.inject(TopazAssembliesSearchConfigFactory);
       const topazAssembliesSearchConfig = {
         providerKey: TOPAZ_ASSEMBLIES_PROVIDER_KEY,
@@ -153,7 +153,7 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
 
       subject.getSearchConfigs().subscribe((providerConfigs) => emits.push(providerConfigs));
 
-      expect(emits[0]).toEqual([topazAssembliesSearchConfig]);
+      expect(emits[0]).toEqual(undefined);
     });
 
     it('should only return Trimble assemblies content provider if customer does not have root folders loaded and is NA Electrical', () => {
@@ -237,7 +237,7 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
           () => {}
         );
 
-        expect(assembliesProviderConfigs).toEqual([topazAssembliesSearchConfig, workbenchAssembliesSearchConfig]);
+        expect(assembliesProviderConfigs).toEqual([ workbenchAssembliesSearchConfig]);
       });
     });
 
@@ -279,12 +279,9 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
 
         const subject = TestBed.inject(AssembliesTakeoffSearchConfigFactory);
         let assembliesProviderConfigs;
-        subject.getSearchConfigs().subscribe(
-          (providerConfigs) => (assembliesProviderConfigs = providerConfigs),
-          () => {}
-        );
+        subject.getSearchConfigs().subscribe(providerConfigs => assembliesProviderConfigs = providerConfigs);
 
-        expect(assembliesProviderConfigs).toEqual([topazAssembliesSearchConfig]);
+        expect(assembliesProviderConfigs).toEqual(undefined);
       });
     });
   });

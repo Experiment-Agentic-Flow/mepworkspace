@@ -67,6 +67,11 @@ describe('EstimateDetailsAndTotalsSection', () => {
         estimateNumber: { cellValue: '123456', translatedHeader: 'en.estimateExport.finalPricing.estimateNumber' },
         submitByDate: { cellValue: currentDate, translatedHeader: 'en.estimateExport.finalPricing.submitByDate' },
         exportDate: { cellValue: currentDate, translatedHeader: 'en.estimateExport.finalPricing.exportDate' },
+        companyName: { translatedHeader: 'en.estimateExport.finalPricing.companyName' },
+        companyContact: { translatedHeader: 'en.estimateExport.finalPricing.companyContact' },
+        clientCompany: { translatedHeader: 'en.estimateExport.finalPricing.clientCompany' },
+        clientCompanyContact: { translatedHeader: 'en.estimateExport.finalPricing.clientCompanyContact' },
+        workDescription: { translatedHeader: 'en.estimateExport.finalPricing.workDescription' },
         contentLanguage: { cellValue: 'english', translatedHeader: 'en.estimateExport.finalPricing.contentLanguage' },
         laborUnits: {
           cellValue: undefined,

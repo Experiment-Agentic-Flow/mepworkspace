@@ -7,7 +7,7 @@ using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.CustomItem;
 using hcui_e2e.Pages.Takeoff;
 using hcui_e2e.Pages.TakeoffOptions;
-using hcui_e2e.TestData.CustomItems;
+using hcui_e2e.TestData;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
@@ -28,18 +28,18 @@ namespace hcui_e2e.Steps.TakeoffSteps
     private AuditTrailPage _auditTrailPage;
     private CommonHelper _commonHelper;
     private ContentSearchPage _contentSearchPage;
-    private CustomItemsData _countBasedCustomItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
+    private EstimateLineItemData _countBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
     private CreateAndTakeoffItemSliderPage _createAndTakeoffItemSliderPage;
-    private CustomItemsData _customCountItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
+    private EstimateLineItemData _customCountItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
     private CustomItemHelper _customItemHelper;
     private CustomItemPage _customItemPage;
-    private CustomItemsData _editCustomItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[2];
-    private CustomItemsData _lengthBasedCustomItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[0];
+    private EstimateLineItemData _editCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[2];
+    private EstimateLineItemData _lengthBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[0];
     private ProjectHelper _projectHelper;
-    private CustomItemsData _reTakeoffCountBasedCustomItemAsCountBased = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/RetakeoffCustomItemsData.json"))[0];
-    private CustomItemsData _reTakeoffCountBasedCustomItemAsLengthBased = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/RetakeoffCustomItemsData.json"))[2];
-    private CustomItemsData _reTakeoffLengthBasedCustomItemAsCountBased = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/RetakeoffCustomItemsData.json"))[3];
-    private CustomItemsData _reTakeoffLengthBasedCustomItemAsLengthBased = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/RetakeoffCustomItemsData.json"))[1];
+    private EstimateLineItemData _reTakeoffCountBasedCustomItemAsCountBased = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/RetakeoffCustomItemsData.json"))[0];
+    private EstimateLineItemData _reTakeoffCountBasedCustomItemAsLengthBased = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/RetakeoffCustomItemsData.json"))[2];
+    private EstimateLineItemData _reTakeoffLengthBasedCustomItemAsCountBased = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/RetakeoffCustomItemsData.json"))[3];
+    private EstimateLineItemData _reTakeoffLengthBasedCustomItemAsLengthBased = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/RetakeoffCustomItemsData.json"))[1];
     private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
     private Spinners _spinner;
@@ -69,6 +69,73 @@ namespace hcui_e2e.Steps.TakeoffSteps
       _takeoffPage = takeoffPage;
     }
 
+    [Given(@"the estimator creates a custom item")]
+    public void GivenTheEstimatorCreatesACustomItem()
+    {
+      _auditTrailPage.ClickCustomItemsLink();
+      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _customCountItem);
+    }
+
+    [Given(@"the estimator creates and commits a count based Custom item")]
+    public void GivenTheEstimatorCreatesAndCommitsACountBasedCustomItem()
+    {
+      _auditTrailPage.ClickCustomItemsLink();
+      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _countBasedCustomItem);
+    }
+
+    [Given(@"the estimator creates and commits a length based Custom item")]
+    public void GivenTheEstimatorCreatesAndCommitsALengthBasedCustomItem()
+    {
+      _auditTrailPage.ClickCustomItemsLink();
+      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _lengthBasedCustomItem);
+    }
+
+    [Given(@"the estimator has selected to continue without drawing")]
+    public void GivenTheEstimatorHasSelectedToContinueWithoutDrawing()
+    {
+      _takeoffOptionsPage.WaitForPageLoad();
+      _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _takeoffPage.WaitForURLToContainEstimateTakeoff();
+    }
+
+    [Given(@"the estimator retakeoff count based custom item as count based custom item")]
+    public void GivenTheEstimatorRetakeoffCountBasedCustomItemAsCountBasedCustomItem()
+    {
+      _customItemHelper.RetakeoffCustomItem(2, _reTakeoffCountBasedCustomItemAsCountBased.itemDescription, _reTakeoffCountBasedCustomItemAsCountBased.itemIs, _reTakeoffCountBasedCustomItemAsCountBased.quantity);
+    }
+
+    [Given(@"the estimator retakeoff count based custom item as length based custom item")]
+    public void GivenTheEstimatorRetakeoffCountBasedCustomItemAsLengthBasedCustomItem()
+    {
+      _customItemHelper.RetakeoffCustomItem(2, _reTakeoffCountBasedCustomItemAsLengthBased.itemDescription, _reTakeoffCountBasedCustomItemAsLengthBased.itemIs, _reTakeoffCountBasedCustomItemAsLengthBased.quantity);
+    }
+
+    [Given(@"the estimator retakeoff count based custom item at index (.*) as count based custom item")]
+    public void GivenTheEstimatorRetakeoffCountBasedCustomItemAtIndexAsCountBasedCustomItem(int index)
+    {
+      _customItemHelper.RetakeoffCustomItem(index, _reTakeoffCountBasedCustomItemAsCountBased.itemDescription, _reTakeoffCountBasedCustomItemAsCountBased.itemIs, _reTakeoffCountBasedCustomItemAsCountBased.quantity);
+    }
+
+    [Given(@"the estimator retakeoff length based custom item as count based custom item")]
+    public void GivenTheEstimatorRetakeoffLengthBasedCustomItemAsCountBasedCustomItem()
+    {
+      _customItemHelper.RetakeoffCustomItem(2, _reTakeoffLengthBasedCustomItemAsCountBased.itemDescription, _reTakeoffLengthBasedCustomItemAsCountBased.itemIs, _reTakeoffLengthBasedCustomItemAsCountBased.quantity);
+    }
+
+    [Given(@"the estimator retakeoff length based custom item as length based custom item")]
+    public void GivenTheEstimatorRetakeoffLengthBasedCustomItemAsLengthBasedCustomItem()
+    {
+      _customItemHelper.RetakeoffCustomItem(2, _reTakeoffLengthBasedCustomItemAsLengthBased.itemDescription, _reTakeoffLengthBasedCustomItemAsLengthBased.itemIs, _reTakeoffLengthBasedCustomItemAsLengthBased.quantity);
+    }
+
+    [Given(@"the estimator retakeoff length based custom item at index (.*) as length based custom item")]
+    public void GivenTheEstimatorRetakeoffLengthBasedCustomItemAtIndexAsLengthBasedCustomItem(int index)
+    {
+      _customItemHelper.RetakeoffCustomItem(index, _reTakeoffLengthBasedCustomItemAsLengthBased.itemDescription, _reTakeoffLengthBasedCustomItemAsLengthBased.itemIs, _reTakeoffLengthBasedCustomItemAsLengthBased.quantity);
+    }
+
     [Given(@"the estimator selects to Create and Takeoff Custom Item slider")]
     public void GivenTheEstimatorSelectsToCreateAndTakeoffCustomItemSlider()
     {
@@ -88,14 +155,16 @@ namespace hcui_e2e.Steps.TakeoffSteps
       _commonHelper.CommonStepsToTakeoffALengthBasedCustomItemInFullscreen();
     }
 
-    [Given(@"the estimator has selected to continue without drawing")]
-    public void GivenTheEstimatorHasSelectedToContinueWithoutDrawing()
+    [Given(@"the estimator takeoff a Count based Custom item in Graphical Takeoff")]
+    public void GivenTheEstimatorTakesOffACountBasedCustomItemInGraphicalTakeoff()
     {
-      _takeoffOptionsPage.WaitForPageLoad();
-      _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _takeoffPage.WaitForURLToContainEstimateTakeoff();
+      _commonHelper.CommonStepsToTakeoffACountBasedCustomItemInGraphical();
+    }
+
+    [Given(@"the estimator takeoff a Length based Custom item in Graphical Takeoff")]
+    public void GivenTheEstimatorTakesOffALengthBasedCustomItemInGraphicalTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffALengthBasedCustomItemInGraphical();
     }
 
     [Then(@"the count based custom item is created and displayed in custom item grid")]
@@ -113,6 +182,33 @@ namespace hcui_e2e.Steps.TakeoffSteps
       _projectHelper.DeleteAllProjects();
     }
 
+    [Then(@"the custom item is committed again in audit trail")]
+    public void ThenTheCustomItemIsCommittedAgainInAuditTrail()
+    {
+      _contentSearchPage.ClickAuditTrailLink();
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      Assert.Equal(2, _auditTrailPage.ReturnNoOfRowsInGrid());
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _reTakeoffCountBasedCustomItemAsCountBased, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _customCountItem, 1);
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"the custom item is deleted from audit trail")]
+    public void ThenTheCustomItemIsDeletedFromAuditTrail()
+    {
+      Assert.Equal(0, _auditTrailPage.ReturnNoOfRowsInGrid());
+    }
+
+    [Then(@"the custom item is deleted in custom items page")]
+    public void ThenTheCustomItemIsDeletedInCustomItemsPage()
+    {
+      _auditTrailPage.ClickCustomItemsLink();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _customItemPage.WaitForCatalogNumberHeaderToBeVisible();
+      Assert.Equal(0, _customItemPage.ReturnNoOfRowsInGrid());
+      _projectHelper.DeleteAllProjects();
+    }
+
     [Then(@"the custom item is displayed in audit trail grid")]
     public void ThenTheCustomItemIsDisplayedInAuditTrailGrid()
     {
@@ -125,6 +221,21 @@ namespace hcui_e2e.Steps.TakeoffSteps
     {
       Assert.True(_customItemPage.IsCreateItemButtonDisplayed());
       _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"the custom item values are updated in audit trail page grid")]
+    public void ThenTheCustomItemValuesAreUpdatedInAuditTrailPageGrid()
+    {
+      _contentSearchPage.ClickAuditTrailLink();
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _editCustomItem, 0);
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"the custom item values are updated in custom items page grid")]
+    public void ThenTheCustomItemValuesAreUpdatedInCustomItemsPageGrid()
+    {
+      _customItemHelper.CheckCustomItemInCustomItemGrid(_scenarioRegionIndustry, _editCustomItem, 0);
     }
 
     [Then(@"the Custom Length Based Item is displayed in audit trail grid")]
@@ -155,13 +266,6 @@ namespace hcui_e2e.Steps.TakeoffSteps
       _createAndTakeoffItemSliderPage.ClickCancelButton();
     }
 
-    [When(@"the estimator creates and commits a count based custom item")]
-    public void WhenTheEstimatorCreatesAndCommitsACountBasedCustomItem()
-    {
-      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
-      WhenTheEstimatorCreatesAndCommitsACountCustomItem();
-    }
-
     [When(@"the estimator creates and commits a count custom item")]
     public void WhenTheEstimatorCreatesAndCommitsACountCustomItem()
     {
@@ -169,67 +273,11 @@ namespace hcui_e2e.Steps.TakeoffSteps
       _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _countBasedCustomItem);
     }
 
-    [When(@"the estimator creates and commits a length based custom item")]
-    public void WhenTheEstimatorCreatesAndCommitsALengthBasedCustomItem()
-    {
-      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
-      WhenTheEstimatorCreatesAndCommitsALengthCustomItem();
-    }
-
     [When(@"the estimator creates and commits a length custom item")]
     public void WhenTheEstimatorCreatesAndCommitsALengthCustomItem()
     {
       _auditTrailPage.ClickCustomItemsLink();
       _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _lengthBasedCustomItem);
-    }
-
-    [Given(@"the estimator creates a custom item")]
-    public void GivenTheEstimatorCreatesACustomItem()
-    {
-      _auditTrailPage.ClickCustomItemsLink();
-      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _customCountItem);
-    }
-
-    [Then(@"the custom item is committed again in audit trail")]
-    public void ThenTheCustomItemIsCommittedAgainInAuditTrail()
-    {
-      _contentSearchPage.ClickAuditTrailLink();
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      Assert.Equal(2, _auditTrailPage.ReturnNoOfRowsInGrid());
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _reTakeoffCountBasedCustomItemAsCountBased, 0);
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _customCountItem, 1);
-      _projectHelper.DeleteAllProjects();
-    }
-
-    [Then(@"the custom item is deleted from audit trail")]
-    public void ThenTheCustomItemIsDeletedFromAuditTrail()
-    {
-      Assert.Equal(0, _auditTrailPage.ReturnNoOfRowsInGrid());
-    }
-
-    [Then(@"the custom item is deleted in custom items page")]
-    public void ThenTheCustomItemIsDeletedInCustomItemsPage()
-    {
-      _auditTrailPage.ClickCustomItemsLink();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _customItemPage.WaitForCatalogNumberHeaderToBeVisible();
-      Assert.Equal(0, _customItemPage.ReturnNoOfRowsInGrid());
-      _projectHelper.DeleteAllProjects();
-    }
-
-    [Then(@"the custom item values are updated in audit trail page grid")]
-    public void ThenTheCustomItemValuesAreUpdatedInAuditTrailPageGrid()
-    {
-      _contentSearchPage.ClickAuditTrailLink();
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _editCustomItem, 0);
-      _projectHelper.DeleteAllProjects();
-    }
-
-    [Then(@"the custom item values are updated in custom items page grid")]
-    public void ThenTheCustomItemValuesAreUpdatedInCustomItemsPageGrid()
-    {
-      _customItemHelper.CheckCustomItemInCustomItemGrid(_scenarioRegionIndustry, _editCustomItem, 0);
     }
 
     [When(@"the estimator edits custom item values")]
@@ -255,42 +303,6 @@ namespace hcui_e2e.Steps.TakeoffSteps
     public void WhenTheEstimatorSelectsTheCustomItemAndClickOnDeleteIcon()
     {
       _auditTrailHelper.DeleteItemFromAuditTrail(0);
-    }
-
-    [Given(@"the estimator retakeoff count based custom item as count based custom item")]
-    public void GivenTheEstimatorRetakeoffCountBasedCustomItemAsCountBasedCustomItem()
-    {
-      _customItemHelper.RetakeoffCustomItem(2, _reTakeoffCountBasedCustomItemAsCountBased.itemDescription, _reTakeoffCountBasedCustomItemAsCountBased.itemIs, _reTakeoffCountBasedCustomItemAsCountBased.quantity);
-    }
-
-    [Given(@"the estimator retakeoff length based custom item as length based custom item")]
-    public void GivenTheEstimatorRetakeoffLengthBasedCustomItemAsLengthBasedCustomItem()
-    {
-      _customItemHelper.RetakeoffCustomItem(2, _reTakeoffLengthBasedCustomItemAsLengthBased.itemDescription, _reTakeoffLengthBasedCustomItemAsLengthBased.itemIs, _reTakeoffLengthBasedCustomItemAsLengthBased.quantity);
-    }
-
-    [Given(@"the estimator retakeoff count based custom item as length based custom item")]
-    public void GivenTheEstimatorRetakeoffCountBasedCustomItemAsLengthBasedCustomItem()
-    {
-      _customItemHelper.RetakeoffCustomItem(2, _reTakeoffCountBasedCustomItemAsLengthBased.itemDescription, _reTakeoffCountBasedCustomItemAsLengthBased.itemIs, _reTakeoffCountBasedCustomItemAsLengthBased.quantity);
-    }
-
-    [Given(@"the estimator retakeoff length based custom item as count based custom item")]
-    public void GivenTheEstimatorRetakeoffLengthBasedCustomItemAsCountBasedCustomItem()
-    {
-      _customItemHelper.RetakeoffCustomItem(2, _reTakeoffLengthBasedCustomItemAsCountBased.itemDescription, _reTakeoffLengthBasedCustomItemAsCountBased.itemIs, _reTakeoffLengthBasedCustomItemAsCountBased.quantity);
-    }
-
-    [Given(@"the estimator retakeoff count based custom item at index (.*) as count based custom item")]
-    public void GivenTheEstimatorRetakeoffCountBasedCustomItemAtIndexAsCountBasedCustomItem(int index)
-    {
-      _customItemHelper.RetakeoffCustomItem(index, _reTakeoffCountBasedCustomItemAsCountBased.itemDescription, _reTakeoffCountBasedCustomItemAsCountBased.itemIs, _reTakeoffCountBasedCustomItemAsCountBased.quantity);
-    }
-
-    [Given(@"the estimator retakeoff length based custom item at index (.*) as length based custom item")]
-    public void GivenTheEstimatorRetakeoffLengthBasedCustomItemAtIndexAsLengthBasedCustomItem(int index)
-    {
-      _customItemHelper.RetakeoffCustomItem(index, _reTakeoffLengthBasedCustomItemAsLengthBased.itemDescription, _reTakeoffLengthBasedCustomItemAsLengthBased.itemIs, _reTakeoffLengthBasedCustomItemAsLengthBased.quantity);
     }
   }
 }

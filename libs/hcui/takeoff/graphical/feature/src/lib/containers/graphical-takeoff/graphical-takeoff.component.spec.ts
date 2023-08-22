@@ -1,8 +1,8 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AssemblyType, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import {
   CANVAS_CALLBACK_NAME,
@@ -54,24 +54,29 @@ import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-pan
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { NavigationStart, Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { TakeoffReplaceItemComponent } from 'libs/hcui/takeoff/estimate/feature/src/lib/components/takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
+import { AutomaticFittingsFacade, AutomaticFittingsToggleFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
   let fixture: ComponentFixture<GraphicalTakeoffComponent>;
+  let router: Router;
   let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
 
   const takeoffSubject = new Subject<ActiveTakeoff>();
   const measureTypeChangedSubject = new Subject<{ measureType: ItemMeasureType }>();
   const takeoffFinishedSubject = new Subject<void>();
   const takeoffQtyClearedSubject = new Subject<void>();
+  const routerEventsSubject = new Subject<any>();
 
   beforeEach(async () => {
     const navigationFacadeStub = MockService(NavigationFacade);
     const localStorageServiceStub = MockService(LocalStorageService);
     const toastServiceStub = MockService(ToastService);
-    const sharedTakeoffFacade = MockService(SharedTakeoffFacade, {
+    const coreTakeoffFacade = MockService(CoreTakeoffFacade, {
       activeTakeoff$: takeoffSubject.asObservable(),
       takeoffStarted$: takeoffSubject.asObservable(),
       measureTypeChanged$: measureTypeChangedSubject.asObservable(),
@@ -122,6 +127,7 @@ describe('GraphicalTakeoffComponent', () => {
       get deleteErrorInformation$() {
         return EMPTY;
       },
+      featureDevAutomaticFittingsPreview$: of(false)
     });
 
     const graphicalTakeoffFacadeStub = MockService(GraphicalTakeoffFacade, {
@@ -209,8 +215,18 @@ describe('GraphicalTakeoffComponent', () => {
 
     customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
 
+    const automaticFittingsFacadeStub = MockService(AutomaticFittingsFacade, {
+      clearSolutionsFromState() {},
+      addConnector() {},
+      removeLastConnector() {}
+    });
+
+    const automaticFittingsToggleFacadeStub = MockService(AutomaticFittingsToggleFacade, {
+      isFittingGenerationEnabled$: of(false)
+    });
+
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, RouterTestingModule],
       declarations: [
         GraphicalTakeoffComponent,
         MockComponent(MainGraphicalTakeoffComponent),
@@ -221,7 +237,7 @@ describe('GraphicalTakeoffComponent', () => {
         MockDirective(SplitAreaDirective),
         MockDirective(SpinnerDirective),
         MockComponent(SnackbarComponent),
-        MockComponent(TakeoffReplaceItemComponent)
+        MockComponent(TakeoffReplaceItemComponent),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -229,7 +245,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: GraphicalTakeoffFacade, useValue: graphicalTakeoffFacadeStub },
         { provide: NavigationFacade, useValue: navigationFacadeStub },
         { provide: ToastService, useValue: toastServiceStub },
-        { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
+        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
         { provide: LocalStorageService, useValue: localStorageServiceStub },
         { provide: DrawingCanvasSnackbarService, useValue: drawingSnackbarServiceStub },
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessorStub },
@@ -238,6 +254,8 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: ActiveCanvasService, useValue: activeCanvasServiceStub },
         { provide: ToolsProvider, useValue: toolsProviderStub },
         { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
+        { provide: AutomaticFittingsFacade, useValue: automaticFittingsFacadeStub },
+        { provide: AutomaticFittingsToggleFacade, useValue: automaticFittingsToggleFacadeStub },
       ],
     }).compileComponents();
   });
@@ -430,8 +448,8 @@ describe('GraphicalTakeoffComponent', () => {
         stateService.currentAnnotation$ = of({ id: 'annotation-group-A' } as any);
         stateService.currentAnnotationQuantities$ = quantitySubject.asObservable();
 
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        const updateCountSpy = spyOn(sharedTakeoffFacade, 'updateTakeoffCount');
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        const updateCountSpy = spyOn(coreTakeoffFacade, 'updateTakeoffCount');
 
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         fixture.detectChanges();
@@ -449,8 +467,8 @@ describe('GraphicalTakeoffComponent', () => {
         stateService.currentAnnotation$ = of({ id: 'annotation-group-A' } as any);
         stateService.currentAnnotationQuantities$ = quantitySubject.asObservable();
 
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        const updateCountSpy = spyOn(sharedTakeoffFacade, 'updateTakeoffCount');
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        const updateCountSpy = spyOn(coreTakeoffFacade, 'updateTakeoffCount');
 
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         fixture.detectChanges();
@@ -489,8 +507,8 @@ describe('GraphicalTakeoffComponent', () => {
         stateService.currentAnnotation$ = of({ id: 'annotation-group-A' } as any);
         stateService.currentAnnotationQuantities$ = quantitySubject.asObservable();
 
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        const updateLengthSpy = spyOn(sharedTakeoffFacade, 'updateTakeoffLength');
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        const updateLengthSpy = spyOn(coreTakeoffFacade, 'updateTakeoffLength');
 
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         fixture.detectChanges();
@@ -509,8 +527,8 @@ describe('GraphicalTakeoffComponent', () => {
         stateService.currentAnnotation$ = of({ id: 'annotation-group-A' } as any);
         stateService.currentAnnotationQuantities$ = quantitySubject.asObservable();
 
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        const updateLengthSpy = spyOn(sharedTakeoffFacade, 'updateTakeoffLength');
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        const updateLengthSpy = spyOn(coreTakeoffFacade, 'updateTakeoffLength');
 
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         fixture.detectChanges();
@@ -1548,12 +1566,12 @@ describe('GraphicalTakeoffComponent', () => {
         expect(takeoffAddItemComponentReadyEventArgs.api.commit).toHaveBeenCalled();
       }));
 
-      it('should call commitTakeoff on the sharedTakeoffFacade when using the new takeoff panel', fakeAsync(() => {
+      it('should call commitTakeoff on the coreTakeoffFacade when using the new takeoff panel', fakeAsync(() => {
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         component = fixture.componentInstance;
         component.isNewTakeoffInProgress = true;
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        spyOn(sharedTakeoffFacade, 'commitTakeoff');
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        spyOn(coreTakeoffFacade, 'commitTakeoff');
 
         fixture.detectChanges();
 
@@ -1579,7 +1597,7 @@ describe('GraphicalTakeoffComponent', () => {
         drawingCanvasBaseComponent.canvasCallback.emit({ name: CANVAS_CALLBACK_NAME.endRunCallBack, data: {} });
 
         expect(takeoffAddItemComponentReadyEventArgs.api.commit).not.toHaveBeenCalled();
-        expect(sharedTakeoffFacade.commitTakeoff).toHaveBeenCalled();
+        expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalled();
       }));
     });
 
@@ -1839,8 +1857,8 @@ describe('GraphicalTakeoffComponent', () => {
       }));
 
       it('should cancel takeOff when the user has selected "Cancel" via the conext menu or "Undo" and no more segments exist', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        spyOn(sharedTakeoffFacade, 'cancelTakeoff');
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        spyOn(coreTakeoffFacade, 'cancelTakeoff');
         const takeoffAddItemComponentReadyEventArgs: TakeoffAddItemComponentReadyEventArgs = {
           estimateLineItem: <EstimateLineItem>{ id: '1' },
           api: {
@@ -1855,12 +1873,12 @@ describe('GraphicalTakeoffComponent', () => {
         canvasPanel.canvasCallback.emit({ name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: { isExternal: false } });
 
         expect(takeoffAddItemComponentReadyEventArgs.api.closeTakeoffPanel).not.toHaveBeenCalled();
-        expect(sharedTakeoffFacade.cancelTakeoff).toHaveBeenCalled();
+        expect(coreTakeoffFacade.cancelTakeoff).toHaveBeenCalled();
       });
 
       it('should cancel takeOff when the user has pressed the Escape key and the active run has segments', () => {
-        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-        spyOn(sharedTakeoffFacade, 'cancelTakeoff');
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        spyOn(coreTakeoffFacade, 'cancelTakeoff');
         const takeoffAddItemComponentReadyEventArgs: TakeoffAddItemComponentReadyEventArgs = {
           estimateLineItem: <EstimateLineItem>{ id: '1' },
           api: {
@@ -1878,7 +1896,7 @@ describe('GraphicalTakeoffComponent', () => {
         });
 
         expect(takeoffAddItemComponentReadyEventArgs.api.closeTakeoffPanel).not.toHaveBeenCalled();
-        expect(sharedTakeoffFacade.cancelTakeoff).toHaveBeenCalled();
+        expect(coreTakeoffFacade.cancelTakeoff).toHaveBeenCalled();
       });
     });
 
@@ -2966,7 +2984,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(results[0]).toBe(false);
     });
   });
-  
+
   it('should call loadCustomItems when the replacement is successful', () => {
     fixture = TestBed.createComponent(GraphicalTakeoffComponent);
     component = fixture.componentInstance;
@@ -2976,5 +2994,298 @@ describe('GraphicalTakeoffComponent', () => {
     component.onReplacementSuccess();
 
     expect(spy).toHaveBeenCalledOnceWith();
+  });
+
+  describe('routing', () => {
+    it('should set activeBottomPanel with AuditTrail when navigating to the route with the path: /estimate-takeoff/audit-trail ', () => {
+      router = TestBed.inject(Router);
+      (router as any).events = routerEventsSubject.asObservable();
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const onTakeOffToolbarAuditTrailSpy = spyOn(component, 'onTakeOffToolbarAuditTrail');
+
+      const navigationStartEvent = new NavigationStart(1, '/estimate-takeoff/audit-trail');
+      routerEventsSubject.next(navigationStartEvent);
+      expect(component.activeToolbarItem).toBe(ToolbarOptions.AuditTrail);
+      expect(onTakeOffToolbarAuditTrailSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not set activeBottomPanel with AuditTrail if activeToolbarItem is already set as AuditTrail', () => {
+      router = TestBed.inject(Router);
+      (router as any).events = routerEventsSubject.asObservable();
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.activeToolbarItem = ToolbarOptions.AuditTrail;
+      fixture.detectChanges();
+
+      const onTakeOffToolbarAuditTrailSpy = spyOn(component, 'onTakeOffToolbarAuditTrail');
+      const navigationStartEvent = new NavigationStart(1, '/estimate-takeoff/audit-trail');
+      routerEventsSubject.next(navigationStartEvent);
+
+      expect(onTakeOffToolbarAuditTrailSpy).toHaveBeenCalledTimes(0);
+    });
+  });
+
+  describe('automatic fittings preview', () => {
+    it('should set automaticFittingsEnabled to true and clear solutions from state when the automatic fittings process is enabled from the toggle and the measure type is length when takeoff started', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.featureDevRefactorTakeoff$ = of(true);
+      stateService.featureAutomaticFittings$ = of(true);
+      stateService.featureDevAutomaticFittingsPreview$ = of(true);
+      stateService.currentAnnotation$ = of(<any>{});
+
+      const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
+      automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);
+
+      const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
+      const clearSolutionsFromStateSpy = spyOn(automaticFittingsFacade, 'clearSolutionsFromState');
+
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length});
+
+      expect(component.automaticFittingsEnabled).toEqual(true);
+      expect(clearSolutionsFromStateSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should set automaticFittingsEnabled to true and clear solutions from state when the automatic fittings process is enabled and measure type changes to length', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.featureDevRefactorTakeoff$ = of(true);
+      stateService.featureAutomaticFittings$ = of(true);
+      stateService.featureDevAutomaticFittingsPreview$ = of(true);
+      stateService.currentAnnotation$ = of(<any>{});
+
+      const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
+      automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);
+
+      const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
+      const clearSolutionsFromStateSpy = spyOn(automaticFittingsFacade, 'clearSolutionsFromState');
+
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Count});
+      measureTypeChangedSubject.next({ measureType: ItemMeasureType.Length });
+
+      expect(component.automaticFittingsEnabled).toEqual(true);
+      expect(clearSolutionsFromStateSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should set automaticFittingsEnabled to false and unsubscribe AF events when the automatic fittings process is disabled from the toggle', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.featureDevRefactorTakeoff$ = of(true);
+      stateService.featureAutomaticFittings$ = of(true);
+      stateService.featureDevAutomaticFittingsPreview$ = of(true);
+      stateService.currentAnnotation$ = of(<any>{});
+
+      const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
+      automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(false);
+
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      component.measureTypeChanged$ = new BehaviorSubject({ measureType: ItemMeasureType.Length });
+      const unsubscribeAutomaticFittingsSpy = spyOn(component.unsubscribeAutomaticFittings$, 'next');
+
+      fixture.detectChanges();
+
+      expect(component.automaticFittingsEnabled).toEqual(false);
+      expect(unsubscribeAutomaticFittingsSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should set automaticFittingsEnabled to false and unsubscribe AF events when the automatic fittings process is disabled on changing measure type to count', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.featureDevRefactorTakeoff$ = of(true);
+      stateService.featureAutomaticFittings$ = of(true);
+      stateService.featureDevAutomaticFittingsPreview$ = of(true);
+      stateService.currentAnnotation$ = of(<any>{});
+
+      const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
+      automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);
+
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      component.measureTypeChanged$ = new BehaviorSubject({ measureType: ItemMeasureType.Length });
+      const unsubscribeAutomaticFittingsSpy = spyOn(component.unsubscribeAutomaticFittings$, 'next');
+
+      fixture.detectChanges();
+      measureTypeChangedSubject.next({ measureType: ItemMeasureType.Count });
+
+      expect(component.automaticFittingsEnabled).toEqual(false);
+      expect(unsubscribeAutomaticFittingsSpy).toHaveBeenCalledTimes(1);
+    });
+
+    describe('drawing a line segment', () => {
+      [
+        {
+          previous: <any>{
+            id: '3',
+            description: 'description',
+            annotations: [],
+          },
+          current: <any>{
+            id: '3',
+            description: 'description',
+            annotations: [
+              <any>{ id: '11', connectionIds: [<any>{ lineId: '12' }] },
+              <any>{ id: '12' },
+              <any>{ id: '13', connectionIds: [<any>{ lineId: '12' }, <any>{ lineId: '14' }] },
+            ],
+          },
+        },
+        {
+          previous: <any>{
+            id: '2',
+            description: 'description',
+            annotations: [
+              <any>{ id: '11', connectionIds: [<any>{ lineId: '12' }] },
+              <any>{ id: '12' },
+              <any>{ id: '13', connectionIds: [<any>{ lineId: '12' }, <any>{ lineId: '14' }] },
+            ],
+          },
+          current: <any>{
+            id: '2',
+            description: 'description',
+            annotations: [
+              <any>{ id: '11', connectionIds: [<any>{ lineId: '12' }] },
+              <any>{ id: '12' },
+              <any>{ id: '13', connectionIds: [<any>{ lineId: '12' }, <any>{ lineId: '14' }] },
+              <any>{ id: '15', connectionIds: [<any>{ lineId: '14' }, <any>{ lineId: '16' }] },
+              <any>{ id: '14' },
+            ],
+          },
+        },
+      ].forEach((testCase) => {
+        it('should call addConnector with the last circle and line drawn when the automatic fittings process is enabled', () => {
+          const currentAnnotationSubject = new Subject<AnnotationGroup<Annotation>>();
+          const stateService = TestBed.inject(StateService);
+          stateService.featureDevRefactorTakeoff$ = of(true);
+          stateService.featureAutomaticFittings$ = of(true);
+          stateService.featureDevAutomaticFittingsPreview$ = of(true);
+          stateService.currentAnnotation$ = currentAnnotationSubject.asObservable();
+
+          const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
+          automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);
+
+          const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
+          const addConnectorSpy = spyOn(automaticFittingsFacade, 'addConnector');
+
+          const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+          fixture.componentInstance;
+          fixture.detectChanges();
+
+          takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length });
+
+          currentAnnotationSubject.next(testCase.previous);
+
+          const length = testCase.current.annotations.length;
+          const expectedCircle = testCase.current.annotations[length - 1];
+          const expectedLine = testCase.current.annotations[length - 2];
+          currentAnnotationSubject.next(testCase.current);
+
+          expect(addConnectorSpy).toHaveBeenCalledOnceWith(expectedCircle, expectedLine, {
+            id: testCase.current.id,
+            description: testCase.current.description,
+          });
+        });
+      });
+    });
+
+    describe('undo of a line segment', () => {
+      [
+        {
+          previous: <any>{
+            id: '3',
+            description: 'description',
+            annotations: [
+              <any>{ id: '11', connectionIds: [<any>{ lineId: '12' }] },
+              <any>{ id: '12' },
+              <any>{ id: '13', connectionIds: [<any>{ lineId: '12' }, <any>{ lineId: '14' }] },
+            ],
+          },
+          current: <any>{
+            id: '3',
+            description: 'description',
+            annotations: [],
+          },
+        },
+        {
+          previous: <any>{
+            id: '2',
+            description: 'description',
+            annotations: [
+              <any>{ id: '11', connectionIds: [<any>{ lineId: '12' }] },
+              <any>{ id: '12' },
+              <any>{ id: '13', connectionIds: [<any>{ lineId: '12' }, <any>{ lineId: '14' }] },
+              <any>{ id: '15', connectionIds: [<any>{ lineId: '14' }, <any>{ lineId: '16' }] },
+              <any>{ id: '14' },
+            ],
+          },
+          current: <any>{
+            id: '2',
+            description: 'description',
+            annotations: [
+              <any>{ id: '11', connectionIds: [<any>{ lineId: '12' }] },
+              <any>{ id: '12' },
+              <any>{ id: '13', connectionIds: [<any>{ lineId: '12' }, <any>{ lineId: '14' }] },
+            ],
+          },
+        },
+      ].forEach((testCase) => {
+        it('should call removeLastConnector on undo of a line segment when the automatic fittings process is enabled', () => {
+          const currentAnnotationSubject = new Subject<AnnotationGroup<Annotation>>();
+          const stateService = TestBed.inject(StateService);
+          stateService.featureDevRefactorTakeoff$ = of(true);
+          stateService.featureAutomaticFittings$ = of(true);
+          stateService.featureDevAutomaticFittingsPreview$ = of(true);
+          stateService.currentAnnotation$ = currentAnnotationSubject.asObservable();
+
+          const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
+          automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);
+
+          const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
+          const removeLastConnectorSpy = spyOn(automaticFittingsFacade, 'removeLastConnector');
+
+          const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+          fixture.componentInstance;
+          fixture.detectChanges();
+
+          takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length });
+
+          currentAnnotationSubject.next(testCase.previous);
+          currentAnnotationSubject.next(testCase.current);
+
+          expect(removeLastConnectorSpy).toHaveBeenCalledTimes(1);
+        });
+      });
+    });
+
+    it('should unsubscribe AF events when takeoffFinished$ emits and automaticFittingsEnabled is true', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.featureDevRefactorTakeoff$ = of(true);
+      stateService.featureAutomaticFittings$ = of(true);
+      stateService.featureDevAutomaticFittingsPreview$ = of(true);
+      stateService.currentAnnotation$ = of(<any>{});
+
+      const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
+      automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);
+
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      component.measureTypeChanged$ = new BehaviorSubject({ measureType: ItemMeasureType.Length });
+      const unsubscribeAutomaticFittingsSpy = spyOn(component.unsubscribeAutomaticFittings$, 'next');
+      fixture.detectChanges();
+
+      expect(component.automaticFittingsEnabled).toEqual(true);
+
+      takeoffFinishedSubject.next();
+      expect(unsubscribeAutomaticFittingsSpy).toHaveBeenCalledTimes(1);
+    });
   });
 });

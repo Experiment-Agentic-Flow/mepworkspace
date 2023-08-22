@@ -23,6 +23,7 @@ import {
   Supplier,
   UploadBomFileResponse,
   WorkBreakDown,
+  JobContentsSource
  } from '@hcworkspace/sxui/procurement-projects/model';
 import { ContractorIntegrationService } from '../services/contractor-integration.service';
 import { BomConfig } from '../config/bomConfig';
@@ -340,6 +341,44 @@ describe('ProjectsEffects', () => {
   });
 
   describe('Create Bom Definition', () => {
+    it('should set cost code in metadata when present in request', () => {
+      const bomService = TestBed.inject(BomService);
+      const signalRService = TestBed.inject(CreateBomSignalRReceiverService);
+      const mockUploadResponse =
+        {
+          metadata: mockMetaDataResonse,
+          fileUrn: '',
+          sharedUploadUrl: '',
+          metadataHeaderKey: ''
+        } as UploadBomFileResponse;
+
+      bomService.getBomFileUploadUri = jasmine.createSpy('getBomFileUploadUri').and.returnValue(of(mockUploadResponse));
+      signalRService.createBomRequest = new BehaviorSubject<string>('');
+      signalRService.createBomRequest.next = jasmine.createSpy('next');
+      bomService.createBomDefinition = jasmine.createSpy('createBomDefinition').and.returnValue(of({ bomDefinitionId: 'bc6cb418-236c-44b8-aef1-4da4826e42d3' }));
+      bomService.uploadBomFile = jasmine.createSpy('uploadBomFile').and.returnValue(of({}));
+
+      let result;
+      effects.createBomDefinition$.subscribe((action) => (result = action));
+
+      actions$.next(SxuiProjectsActions.createBomDefinition(
+        {
+          createdByName: '', 
+          sourceId: '', 
+          applicationName: '', 
+          projectId: '', 
+          description: '', 
+          name: '',
+          costCode: 'Cost Code'
+        }, 
+        new File([], ''),
+        JobContentsSource.Estimation));
+
+        const mockMetadata = {...mockUploadResponse.metadata, costCode: 'Cost Code'}
+
+        expect(bomService.uploadBomFile).toHaveBeenCalledWith('', mockMetadata, new File([], ''))
+    });
+
     it('should GET the file upload url, POST the bom definition, and PATCH the file upload', () => {
       const bomService = TestBed.inject(BomService);
       const signalRService = TestBed.inject(CreateBomSignalRReceiverService);
@@ -362,14 +401,16 @@ describe('ProjectsEffects', () => {
 
       actions$.next(SxuiProjectsActions.createBomDefinition(
         {
-          createdByName: '',
-          sourceId: '',
-          applicationName: '',
-          projectId: '',
-          description: '',
-          name: ''
-        },
-        new File([], '')));
+          createdByName: '', 
+          sourceId: '', 
+          applicationName: '', 
+          projectId: '', 
+          description: '', 
+          name: '',
+          costCode: ''
+        }, 
+        new File([], ''),
+        JobContentsSource.Estimation));
 
       expect(bomService.getBomFileUploadUri).toHaveBeenCalledTimes(1);
       expect(bomService.createBomDefinition).toHaveBeenCalledTimes(1);
@@ -392,14 +433,16 @@ describe('ProjectsEffects', () => {
 
       actions$.next(SxuiProjectsActions.createBomDefinition(
         {
-          createdByName: '',
-          sourceId: '',
-          applicationName: '',
-          projectId: '',
-          description: '',
-          name: ''
-        },
-        new File([], '')));
+          createdByName: '', 
+          sourceId: '', 
+          applicationName: '', 
+          projectId: '', 
+          description: '', 
+          name: '',
+          costCode: ''
+        }, 
+        new File([], ''),
+        JobContentsSource.Estimation));
 
       expect(bomService.getBomFileUploadUri).toHaveBeenCalledTimes(1);
       expect(bomService.createBomDefinition).toHaveBeenCalledTimes(0);

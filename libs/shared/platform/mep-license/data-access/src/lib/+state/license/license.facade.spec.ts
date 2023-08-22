@@ -388,21 +388,6 @@ describe('LicenseFacade', () => {
     expect(emits).toEqual([true]);
   });
 
-  it('hideSystems$ should return whether the current user has the TruEst_Hide_Systems feature flag', () => {
-    const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === licenseQuery.getFlagsData) {
-        return of(<FeatureToggleData>{ TruEst_Hide_Systems: true });
-      }
-    });
-    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-    const emits = [];
-    facade.hideSystems$.subscribe((data) => emits.push(data));
-
-    expect(emits).toEqual([true]);
-  });
-
   it('featureImproveFavorites$ should return whether the current user has the TruEst_ImproveFavorites feature flag', () => {
     const mockStore = TestBed.inject(Store);
     spyOn(mockStore, 'select').and.callFake((selector) => {
@@ -432,7 +417,6 @@ describe('LicenseFacade', () => {
 
     expect(emits).toEqual([true]);
   });
-
 
   it('featureHvacIndustry$ should return whether the current user has the TruEst_HVAC feature flag', () => {
     const mockStore = TestBed.inject(Store);
@@ -674,6 +658,38 @@ describe('LicenseFacade', () => {
 
       const emits = [];
       facade.featureDevTopazDiscoveryNAMech$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([value]);
+    });
+  });
+
+  [true, false].forEach((value) => {
+    it('featureDevAutomaticFittingsPreview$ should return TruEst_DEV_AutomaticFittingsPreview FF value', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.getFlagsData) {
+          return of(<FeatureToggleData>{ TruEst_DEV_AutomaticFittingsPreview: value });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+      const emits = [];
+      facade.featureDevAutomaticFittingsPreview$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([value]);
+    });
+  });
+
+  [true, false].forEach((value) => {
+    it('featureDevAlternates$ should return TruEst_DEV_Alternates FF value', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.getFlagsData) {
+          return of(<FeatureToggleData>{ TruEst_DEV_Alternates: value });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+      const emits = [];
+      facade.featureDevAlternates$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([value]);
     });

@@ -103,10 +103,7 @@ describe('TrimbleConversionService', () => {
         fileName: 'file-name',
         outputFormat: 'svg;png',
         dpi: 150,
-        pageToConvert: null,
-        colorize: true,
         userId: 'current-user-id',
-        outputQueue: 1,
       });
       req.flush('👌');
     });

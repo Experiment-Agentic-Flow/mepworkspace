@@ -1,0 +1,9 @@
+<div *transloco="let t; read: 'coreTakeoffFeature.takeoffPricing'" class="top-margin">
+  <label class="theme-input-label">{{ t('price') }}</label>
+  <mep-grid
+    id="takeoffPricingGrid"
+    class="mep-grid mep-grid-compact"
+    [gridOptions]="gridOptions"
+    [isLoadPanelDisabled]="true"
+  ></mep-grid>
+</div>
