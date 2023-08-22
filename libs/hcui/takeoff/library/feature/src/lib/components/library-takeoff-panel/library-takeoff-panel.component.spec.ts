@@ -3,7 +3,7 @@ import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AutoFittingsComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
 import { LibraryTakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
-import { TakeoffPanelComponent, MEPFormTemplateDirective } from '@hcworkspace/hcui/takeoff/core/feature';
+import { TakeoffPanelComponent, MEPFormTemplateDirective, TakeoffPricingAndLaborComponent } from '@hcworkspace/hcui/takeoff/core/feature';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockComponent, MockDirective, MockRender, MockService, ngMocks } from 'ng-mocks';
@@ -28,7 +28,8 @@ describe('LibraryTakeoffPanelComponent', () => {
         MockComponent(LibraryTakeoffDetailComponent),
         MockDirective(MEPFormTemplateDirective),
         MockComponent(AutoFittingsComponent),
-        MockComponent(WbsExtendedSelectionComponent)
+        MockComponent(WbsExtendedSelectionComponent),
+        MockComponent(TakeoffPricingAndLaborComponent)
       ],
       providers: [
         { provide: HcuiTakeoffLibraryFeatureStateService, useFactory: () => stateService },
@@ -135,13 +136,12 @@ describe('LibraryTakeoffPanelComponent', () => {
   describe('WbsComponent', () => {
     it('should have the takeoffForm set', () => {
       const fixture = TestBed.createComponent(LibraryTakeoffPanelComponent);
-      const component = fixture.componentInstance;
       fixture.detectChanges();
       const expectedForm = new FormGroup({});
 
       const mockDirective = ngMocks
         .findInstances(MEPFormTemplateDirective)
-        .find((x) => x.templateName == 'wbsDetails');
+        .find((x) => x.templateName == 'details');
       ngMocks.render(mockDirective, mockDirective, expectedForm);
 
       const wbsComponent = fixture.debugElement
@@ -149,6 +149,27 @@ describe('LibraryTakeoffPanelComponent', () => {
         .injector.get(WbsExtendedSelectionComponent);
 
       expect(wbsComponent.form).toBe(expectedForm);
+    });
+  });
+
+  describe('TakeoffPricingAndLaborComponent', () => {
+    it('should set the currency', () => {
+      const expectedCurrency = 'USD';
+      let stateService = TestBed.inject(HcuiTakeoffLibraryFeatureStateService);
+      stateService.currency$ = of(expectedCurrency);
+      const fixture = TestBed.createComponent(LibraryTakeoffPanelComponent);
+      fixture.detectChanges();
+     
+      const mockDirective = ngMocks
+        .findInstances(MEPFormTemplateDirective)
+        .find((x) => x.templateName == 'details');
+      ngMocks.render(mockDirective, mockDirective, {});
+
+      let pricingAndLaborComponent = fixture.debugElement
+        .query(By.directive(TakeoffPricingAndLaborComponent))
+        .injector.get(TakeoffPricingAndLaborComponent);
+
+      expect(pricingAndLaborComponent.currency).toBe('USD');
     });
   });
 });
