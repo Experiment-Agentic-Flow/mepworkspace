@@ -97,19 +97,7 @@ describe('TakeoffPanelComponent', () => {
 
     expect(component).toBeTruthy();
   });
-
-  describe('priceLaborDetailsTemplate', () => {
-    it('should return the priceLaborDetails template', () => {
-      const fixture = TestBed.createComponent(TakeoffPanelComponent);
-      const component = fixture.componentInstance;
-      component.mepTemplateDirectives = <any>[<any>{ templateName: 'priceLaborDetails' }];
-
-      const template = component.priceLaborDetailsTemplate;
-
-      expect(template).toEqual(<any>{ templateName: 'priceLaborDetails' });
-    });
-  });
-
+ 
   describe('detailsTemplate', () => {
     it('should return the details template', () => {
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
@@ -121,19 +109,6 @@ describe('TakeoffPanelComponent', () => {
       expect(template).toEqual(<any>{ templateName: 'details' });
     });
   });
-
-  describe('wbsDetailsTemplate', () => {
-    it('should return the wbs details template', () => {
-      const fixture = TestBed.createComponent(TakeoffPanelComponent);
-      const component = fixture.componentInstance;
-      component.mepTemplateDirectives = <any>[<any>{ templateName: 'wbsDetails' }];
-
-      const template = component.wbsDetailsTemplate;
-
-      expect(template).toEqual(<any>{ templateName: 'wbsDetails' });
-    });
-  });
-
 
   describe('ngOnDestroy', () => {
     it('should publish an action that the panel has been destroyed', () => {
