@@ -1,5 +1,5 @@
 import { Route } from '@angular/router';
-import { SupplyComponent } from '@hcworkspace/electricaldomain/supply/feature';
+import { SupplyComponent, SupplyComponentModus } from '@hcworkspace/electricaldomain/supply/feature';
 import { ProjectSummaryComponent } from '@hcworkspace/electricaldomain/controlpanel/feature';
 import { CableComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable/cable.component';
 import { SupplyFrequencyComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-frequency/supply-frequency.component';
@@ -11,46 +11,51 @@ import { SupplyConnectionVoltageComponent } from 'libs/electricaldomain/supply/f
 export const appRoutes: Route[] = [
   {
     path: 'supply/:projectId/:supplyId',
-    component: SupplyComponent,
+    component: SupplyComponentModus,
     //loadChildren: () => import('@hcworkspace/electricaldomain/supply/feature').then((m) => m.ElectricaldomainSupplyFeatureModule),
     //canActivate: [MepAuthenticateGuard, AccessGuard],
     //resolve: { ProjectsResolverService, EstimatesResolverService, user: UserResolverService },
-    children:[
+    children: [
       // { path: "supply", component: SupplyComponent},
-      {path: "overview", component: SupplyOverviewComponent},
-      {path: "faultconditions", component: SupplyFaultLevelsComponentSd},
-      {path: "connectionvoltage", component: SupplyConnectionVoltageComponent},
+      { path: "overview", component: SupplyOverviewComponent },
+      { path: "faultconditions", component: SupplyFaultLevelsComponentSd },
+      { path: "connectionvoltage", component: SupplyConnectionVoltageComponent },
     ]
-  //   data: {
-  //     routeTranslationKey: 'supply',
-  //     component: SupplyComponent
-  // //     breadcrumb: { skip: true },
-  // //     featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
-  // //     menuType: menuType.home,
-  // //     menuItemIds: ['menuProjects'],
-  //     },
-
-    },
-    {
-      path: 'projectsummary/:projectId',
-        loadChildren: () => import('@hcworkspace/electricaldomain/controlpanel/feature').then((m) => m.ElectricaldomainControlpanelFeatureModule),
-        //canActivate: [MepAuthenticateGuard, AccessGuard],
-        //resolve: { ProjectsResolverService, EstimatesResolverService, user: UserResolverService },
-        data: {
-          routeTranslationKey: 'projectsummary',
-          component: ProjectSummaryComponent
+  },
+  {
+    path: 'supplyold/:projectId/:supplyId',
+    loadChildren: () => import('@hcworkspace/electricaldomain/supply/feature').then((m) => m.ElectricaldomainSupplyFeatureModule),
+    //canActivate: [MepAuthenticateGuard, AccessGuard],
+    //resolve: { ProjectsResolverService, EstimatesResolverService, user: UserResolverService },
+    data: {
+      routeTranslationKey: 'supply',
+      component: SupplyComponent
       //     breadcrumb: { skip: true },
       //     featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
       //     menuType: menuType.home,
       //     menuItemIds: ['menuProjects'],
-          },
-        },
-        {
-          path: 'cable/:projectId/:cableId',
-          loadChildren: () => import('@hcworkspace/electricaldomain/cable/feature').then((m) => m.ElectricaldomainCableFeatureModule),
-          data: {
-            routeTranslationKey: 'cable',
-            component: CableComponent
-            },
-        }
+    },
+  },
+  {
+    path: 'projectsummary/:projectId',
+    loadChildren: () => import('@hcworkspace/electricaldomain/controlpanel/feature').then((m) => m.ElectricaldomainControlpanelFeatureModule),
+    //canActivate: [MepAuthenticateGuard, AccessGuard],
+    //resolve: { ProjectsResolverService, EstimatesResolverService, user: UserResolverService },
+    data: {
+      routeTranslationKey: 'projectsummary',
+      component: ProjectSummaryComponent
+      //     breadcrumb: { skip: true },
+      //     featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
+      //     menuType: menuType.home,
+      //     menuItemIds: ['menuProjects'],
+    },
+  },
+  {
+    path: 'cable/:projectId/:cableId',
+    loadChildren: () => import('@hcworkspace/electricaldomain/cable/feature').then((m) => m.ElectricaldomainCableFeatureModule),
+    data: {
+      routeTranslationKey: 'cable',
+      component: CableComponent
+    },
+  }
 ];
