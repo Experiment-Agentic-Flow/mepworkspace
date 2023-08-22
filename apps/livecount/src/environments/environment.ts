@@ -109,8 +109,6 @@ export const environment: IEnvironment = {
     drawingLegend: true,
     symbolPoints: false,
     layerTemplates: false,
-    manualCountTool: true,
-    lengthTool: true,
     autoCountTool: false,
     automateTakeoffTool: false,
     areaTool: true,

@@ -9,8 +9,6 @@ import { ToolsProvider } from './tools.provider';
   providedIn: 'root',
 })
 export class ToolsService implements OnDestroy {
-  private enableManualCountTool = false;
-  private enableLengthTool = false;
   private enableAutoCountTool = false;
   private enableAutomateTakeoff = false;
   private enableAreaTool = false;
@@ -21,12 +19,6 @@ export class ToolsService implements OnDestroy {
   alive = true;
 
   constructor(private toolsProvider: ToolsProvider, stateService: StateService) {
-    stateService.enableManualCountTool$.pipe(takeWhile(() => this.alive)).subscribe((enableManualCountTool) => {
-      this.enableManualCountTool = enableManualCountTool;
-    });
-    stateService.enableLengthTool$.pipe(takeWhile(() => this.alive)).subscribe((enableLengthTool) => {
-      this.enableLengthTool = enableLengthTool;
-    });
     stateService.enableAutoCountTool$.pipe(takeWhile(() => this.alive)).subscribe((enableAutoCountTool) => {
       this.enableAutoCountTool = enableAutoCountTool;
     });
@@ -106,12 +98,11 @@ export class ToolsService implements OnDestroy {
     if (this.enableAreaTool) {
       tools.push(this.toolsProvider.areaTakeoffAnnotation);
     }
-    if (this.enableLengthTool) {
+
       tools.push(this.toolsProvider.lengthTakeoffAnnotation);
-    }
-    if (this.enableManualCountTool) {
-      tools.push(this.toolsProvider.manualCountTakeoffAnnotation);
-    }    
+    
+    tools.push(this.toolsProvider.manualCountTakeoffAnnotation);
+
     if (this.enableAutoCountTool) {
       !detached && tools.push(this.toolsProvider.autoCount);
     }
