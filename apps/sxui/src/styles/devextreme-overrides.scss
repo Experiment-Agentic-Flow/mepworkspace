@@ -76,13 +76,26 @@
   border-bottom-color: $red_dark;
 }
 
+
 .dx-datagrid {
   color: $trimble_gray;
 
   .dx-datagrid-content tr.dx-data-row td {
     border-right: 1px solid $gray_2;
   }
+
+  .dx-datagrid-table .dx-row > td {
+    border-right: 1px solid $gray_2;
+    border-top: 0 !important;
+    border-bottom: 0;
+  }
+
+  .dx-gridbase-container dx-datagrid-headers {
+    border-top: 0;
+    border-bottom: 0;
+  }
 }
+
 
 //To show toaster above all other components
 .dx-overlay-wrapper.dx-toast-wrapper {
@@ -104,6 +117,11 @@
 
 .dx-datagrid-headers .dx-header-row {
   background-color: $gray_light;
+  height: 48px;
+
+  .dx-datagrid-text-content {
+    margin-top: 4px;
+  }
 }
 
 .dx-fileuploader-files-container {
