@@ -233,7 +233,7 @@ export const estimateTakeoffRoutes = (menuType) => [
       loader: {
         provide: SvgLoader,
         useClass: SvgCustomLoader,
-        deps: [ HttpClient]
+        deps: [HttpClient],
       },
     }),
     NgbTooltipModule,
@@ -290,7 +290,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     TakeoffSearchComponent,
     CustomItemsOverviewComponent,
     AssembliesTakeoffComponent,
-    TakeoffReplaceItemComponent
+    TakeoffReplaceItemComponent,
   ],
 })
 export class HcuiTakeoffEstimateFeatureModule {
