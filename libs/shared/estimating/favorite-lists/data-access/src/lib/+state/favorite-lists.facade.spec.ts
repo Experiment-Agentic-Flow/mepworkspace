@@ -30,14 +30,24 @@ describe('FavoriteListsFacade', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('setActiveIndustry should dispatch setActiveIndustry action', () => {
+  it('industrySelected should dispatch industrySelected action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(FavoriteListsFacade);
     const selectedIndustry = 'Mechanical';
 
-    subject.setActiveIndustry(selectedIndustry);
+    subject.industrySelected(selectedIndustry);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(FavoriteListsActions.setActiveIndustry({ industry: selectedIndustry }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(FavoriteListsActions.industrySelected({ industry: selectedIndustry }));
+  });
+
+  it('industrySelected should dispatch industrySelected action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(FavoriteListsFacade);
+
+    subject.clearState();
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(FavoriteListsActions.clearState());
   });
 });

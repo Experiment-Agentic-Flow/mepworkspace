@@ -66,7 +66,7 @@ describe('FavoriteListsContainerComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set selectedIndustries', () => {
+  it('should set availableIndustries', () => {
     const expectedIndustries = [
       DiscriminatorIndustry.Electrical,
       DiscriminatorIndustry.Mechanical,
@@ -83,55 +83,17 @@ describe('FavoriteListsContainerComponent', () => {
 
     initComponent();
 
-    expect(component.selectedIndustries).toEqual(expectedIndustries);
+    expect(component.availableIndustries).toEqual(expectedIndustries);
     expect(spyAssembliesHelper).toHaveBeenCalled();
   });
 
-  describe('ngOnInit', () => {
-    it('should not update the activeIndustry if the industry previously selected is still available in the industries selected by the user', () => {
-      const favoriteListsFacade = TestBed.inject(FavoriteListsFacade);
-      const selectedIndustries = [
-        DiscriminatorIndustry.Electrical,
-        DiscriminatorIndustry.Mechanical,
-      ] as DiscriminatorIndustry[];
-      const assembliesHelper = TestBed.inject(AssembliesHelper);
-      spyOn(assembliesHelper, 'getOrderedSelectedSupportedIndustries').and.returnValue(selectedIndustries);
-      const assembliesFeatureConfig = TestBed.inject(AssembliesFeatureConfig);
-      assembliesFeatureConfig.regionsIndustriesConfig = {
-        regionsIndustries: [] as RegionIndustries[],
-      };
-      stateService.applicationSettings$ = of({} as ApplicationSettings);
+  it('should  update the activeIndustry with the selected industry', () => {
+    const favoriteListsFacade = TestBed.inject(FavoriteListsFacade);
+    initComponent();
 
-      favoriteListsFacade.activeIndustry$ = cold('--a', { a: 'Electrical' });
+    component.industryTabChanged(DiscriminatorIndustry.Electrical);
 
-      initComponent();
-      // flush the observable
-      getTestScheduler().flush();
-      fixture.detectChanges();
-
-      expect(favoriteListsFacade.setActiveIndustry).not.toHaveBeenCalled();
-    });
-
-    it('should  update the activeIndustry with the first preferred industry if the industry previously selected is not available anymore in the industries selected by the user', () => {
-      const favoriteListsFacade = TestBed.inject(FavoriteListsFacade);
-      const selectedIndustries = [DiscriminatorIndustry.Electrical] as DiscriminatorIndustry[];
-      const assembliesHelper = TestBed.inject(AssembliesHelper);
-      spyOn(assembliesHelper, 'getOrderedSelectedSupportedIndustries').and.returnValue(selectedIndustries);
-      const assembliesFeatureConfig = TestBed.inject(AssembliesFeatureConfig);
-      assembliesFeatureConfig.regionsIndustriesConfig = {
-        regionsIndustries: [] as RegionIndustries[],
-      };
-      stateService.applicationSettings$ = of({} as ApplicationSettings);
-
-      favoriteListsFacade.activeIndustry$ = cold('--a', { a: 'Mechanical' });
-
-      initComponent();
-      // flush the observable
-      getTestScheduler().flush();
-      fixture.detectChanges();
-
-      expect(favoriteListsFacade.setActiveIndustry).toHaveBeenCalledWith('Electrical');
-    });
+    expect(favoriteListsFacade.industrySelected).toHaveBeenCalledWith('Electrical');
   });
 });
 

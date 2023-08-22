@@ -17,10 +17,13 @@ export const initialState: FavoriteListsState = {
 
 const favoriteListsReducer = createReducer(
   initialState,
-  on(FavoriteListsActions.setActiveIndustry, (state, action) => ({
+  on(FavoriteListsActions.industrySelected, (state, action) => ({
     ...state,
     activeIndustry: action.industry,
   })),
+  on(FavoriteListsActions.clearState, () => ({
+    ...initialState,
+  }))
 );
 
 export function reducer(state: FavoriteListsState | undefined, action: Action) {

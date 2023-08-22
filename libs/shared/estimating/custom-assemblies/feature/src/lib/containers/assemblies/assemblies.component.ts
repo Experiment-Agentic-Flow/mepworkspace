@@ -18,7 +18,7 @@ export class AssembliesComponent implements OnInit, OnDestroy {
   assembliesDragAndDropGroup = 'AssembliesDragAndDropGroup';
   config: SplitterConfig;
 
-  selectedIndustries: DiscriminatorIndustry[] = [];
+  availableIndustries: DiscriminatorIndustry[] = [];
   private unsubscribe$ = new Subject<void>();
   rootFolders: AssemblyFolder[];
   selectedIndustry: DiscriminatorIndustry;
@@ -40,7 +40,7 @@ export class AssembliesComponent implements OnInit, OnDestroy {
   ) {
     this.stateService.applicationSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((settings) => {
       const regionsIndustriesConfig = this.assembliesFeatureConfig.regionsIndustriesConfig.regionsIndustries;
-      this.selectedIndustries = this.assembliesHelper.getOrderedSelectedSupportedIndustries(
+      this.availableIndustries = this.assembliesHelper.getOrderedSelectedSupportedIndustries(
         regionsIndustriesConfig,
         settings.region,
         settings.selectedIndustries
@@ -57,18 +57,22 @@ export class AssembliesComponent implements OnInit, OnDestroy {
     this.assembliesFacade.saveSplitterConfiguration(cloneDeep(this.config));
   }
 
+  onIndustryTabClicked(selectedIndustry: DiscriminatorIndustry){
+    this.setRootFolderId(selectedIndustry);
+  }
+
   private updateSelectedRootFolderId(selectedRootFolderId: string) {
     if (selectedRootFolderId) {
       this.selectedIndustry = this.rootFolders.find((item) => item.id === selectedRootFolderId).folderName as DiscriminatorIndustry;
-      const isSelectedIndustryAvailable = this.selectedIndustries.includes(this.selectedIndustry);
+      const isSelectedIndustryAvailable = this.availableIndustries.includes(this.selectedIndustry);
       if (!isSelectedIndustryAvailable) {
-        const firstPreferredIndustry = this.selectedIndustries[0];
-        this.setRootFolderId(firstPreferredIndustry);
+        this.selectedIndustry = this.availableIndustries[0];
+        this.setRootFolderId(this.selectedIndustry);
       }
     }
   }
 
-  setRootFolderId(selectedIndustry: DiscriminatorIndustry) {
+  private setRootFolderId(selectedIndustry: DiscriminatorIndustry) {
     const industryFolderId = this.rootFolders.find(
       (folder) => folder.folderName.toLowerCase() === selectedIndustry.toLowerCase()
     ).id;

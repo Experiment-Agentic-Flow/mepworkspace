@@ -1,8 +1,8 @@
 <div class="assemblies-container grid-container">
   <mep-industry-toolbar
-    [industries]="selectedIndustries"
+    [industries]="availableIndustries"
     [selectedIndustry]="selectedIndustry"
-    (industryTabClicked)="setRootFolderId($event)"
+    (industryTabClicked)="onIndustryTabClicked($event)"
   ></mep-industry-toolbar>
 
   <as-split direction="horizontal" class="horizontal-splitter-container" (dragEnd)="onDragEnd($event)">
