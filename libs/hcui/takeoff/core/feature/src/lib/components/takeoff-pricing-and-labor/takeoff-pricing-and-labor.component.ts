@@ -6,7 +6,7 @@ import { FormGroup } from '@angular/forms';
   templateUrl: './takeoff-pricing-and-labor.component.html',
   styleUrls: ['./takeoff-pricing-and-labor.component.scss'], 
 })
-export class TakeoffPricingAndLaborComponent implements OnInit {
+export class TakeoffPricingAndLaborComponent {
   @Input() laborColumnCaption: string = null;
   @Input() showLaborQuantity = true;
   @Input() laborIsEditable = false;
@@ -17,8 +17,4 @@ export class TakeoffPricingAndLaborComponent implements OnInit {
   @Input() showPriceQuantity = true;
 
   constructor( ) {  }
-
-  ngOnInit(): void { }
-
-  
 }
