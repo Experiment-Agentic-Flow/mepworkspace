@@ -37,8 +37,8 @@ describe('Content search transloco scope', () => {
               apply: 'Apply',
               cancel: 'Cancel',
               close: 'Close',
-              showMore: 'Show More',
-              showLess: 'Show Less',
+              seeMore: 'See More',
+              seeLess: 'See Less',
             },
             appliedResultFilterPanel: {
               filtersApplied: 'Filters Applied',
@@ -79,8 +79,8 @@ describe('Content search transloco scope', () => {
               apply: 'Apply',
               cancel: 'Cancel',
               close: 'Close',
-              showMore: 'Show More',
-              showLess: 'Show Less',
+              seeMore: 'See More',
+              seeLess: 'See Less',
             },
             appliedResultFilterPanel: {
               filtersApplied: 'Filters Applied',
@@ -121,8 +121,8 @@ describe('Content search transloco scope', () => {
               apply: 'Übernehmen',
               cancel: 'Abbrechen',
               close: 'Schliessen',
-              showMore: 'Zeig mehr',
-              showLess: 'Zeige weniger',
+              seeMore: 'Mehr sehen',
+              seeLess: 'Weniger sehen',
             },
             appliedResultFilterPanel: {
               filtersApplied: 'Angewandte Filter',
@@ -163,8 +163,8 @@ describe('Content search transloco scope', () => {
               apply: 'Appliquer',
               cancel: 'Annuler',
               close: 'Fermer',
-              showMore: 'Montre plus',
-              showLess: 'Montrer moins',
+              seeMore: 'Voir plus',
+              seeLess: 'Voir moins',
             },
             appliedResultFilterPanel: {
               filtersApplied: 'Filtres appliqués',
