@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { ModuleWithProviders, NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -13,13 +14,14 @@ import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-int
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { EstimateTakeoffConfig } from '@hcworkspace/takeoff/estimate/data-access';
 import { HcuiTakeoffEstimateUiModule } from '@hcworkspace/takeoff/estimate/ui';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { AngularSvgIconModule } from 'angular-svg-icon';
+import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import {
   DxButtonModule,
   DxCheckBoxModule,
@@ -227,7 +229,13 @@ export const estimateTakeoffRoutes = (menuType) => [
     SharedDrawingsFeatureModule,
     DxTooltipModule,
     DxCheckBoxModule,
-    AngularSvgIconModule.forRoot(),
+    AngularSvgIconModule.forRoot({
+      loader: {
+        provide: SvgLoader,
+        useClass: SvgCustomLoader,
+        deps: [ HttpClient]
+      },
+    }),
     NgbTooltipModule,
     HcuiSharedFeatureModule,
     SharedUserInterfaceMepDialogModule,
