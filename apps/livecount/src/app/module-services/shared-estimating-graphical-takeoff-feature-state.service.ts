@@ -56,12 +56,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   enableDebugTool$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.LC_DebugTools || environment.features.debugTools)
   );
-  enableLengthTool$ = this.licenseFacade.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_LengthAnnotation || environment.features.lengthTool)
-  );
-  enableManualCountTool$ = this.licenseFacade.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_ManualCountAnnotation || environment.features.manualCountTool)
-  );
   enableLegend$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_DrawingLegend || environment.features.drawingLegend)
   );

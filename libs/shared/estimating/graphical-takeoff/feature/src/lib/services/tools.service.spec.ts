@@ -16,8 +16,6 @@ describe('ToolsService', () => {
   beforeEach(() => {
     stateService = MockService(StateService, {
       enableAreaTool$: of(true),
-      enableManualCountTool$: of(true),
-      enableLengthTool$: of(true),
       enableAutoCountTool$: of(true),
       enableAutomateTakeoffTool$: of(true),
       enableAddersElevation$: of(true),
@@ -120,8 +118,6 @@ describe('ToolsService', () => {
 
   describe('getTakeoffTools()', () => {
     it('should return all takeoff tools if all features are enabled', () => {
-      stateService.enableManualCountTool$ = of(true);
-      stateService.enableLengthTool$ = of(true);
       stateService.enableAutoCountTool$ = of(true);
       stateService.enableAutomateTakeoffTool$ = of(true);
       stateService.enableAreaTool$ = of(true);
@@ -129,7 +125,7 @@ describe('ToolsService', () => {
       const tools = TestBed.inject(ToolsService).getTakeoffTools();
 
       expect(tools).toEqual([
-        toolsProvider.areaTakeoffAnnotation,        
+        toolsProvider.areaTakeoffAnnotation,
         toolsProvider.lengthTakeoffAnnotation,
         toolsProvider.manualCountTakeoffAnnotation,
         toolsProvider.autoCount,
@@ -138,8 +134,6 @@ describe('ToolsService', () => {
     });
 
     it('should only include tools that work on detached if requested', () => {
-      stateService.enableManualCountTool$ = of(true);
-      stateService.enableLengthTool$ = of(true);
       stateService.enableAutoCountTool$ = of(true);
       stateService.enableAutomateTakeoffTool$ = of(true);
       stateService.enableAreaTool$ = of(true);
@@ -149,20 +143,8 @@ describe('ToolsService', () => {
       expect(tools).toEqual([
         toolsProvider.areaTakeoffAnnotation,
         toolsProvider.lengthTakeoffAnnotation,
-        toolsProvider.manualCountTakeoffAnnotation,        
+        toolsProvider.manualCountTakeoffAnnotation,
       ]);
-    });
-
-    it('should not include manual count if not enabled', () => {
-      stateService.enableManualCountTool$ = of(false);
-      const tools = TestBed.inject(ToolsService).getTakeoffTools();
-      expect(tools).not.toContain(toolsProvider.manualCountTakeoffAnnotation);
-    });
-
-    it('should not include length if not enabled', () => {
-      stateService.enableLengthTool$ = of(false);
-      const tools = TestBed.inject(ToolsService).getTakeoffTools();
-      expect(tools).not.toContain(toolsProvider.lengthTakeoffAnnotation);
     });
 
     it('should not include auto count if not enabled', () => {
@@ -185,9 +167,7 @@ describe('ToolsService', () => {
   });
 
   describe('getAdditionTool()', () => {
-    it('should return connectedLine tool if enabled', () => {
-      stateService.enableLengthTool$ = of(true);
-
+    it('should return connectedLine tool', () => {
       const tool = TestBed.inject(ToolsService).getAdditionTool({
         groupType: AnnotationGroupType.lengthTakeoff,
         groupId: 'gid',
@@ -215,9 +195,7 @@ describe('ToolsService', () => {
       });
     });
 
-    it('should return pointGroup tool if enabled', () => {
-      stateService.enableManualCountTool$ = of(true);
-
+    it('should return pointGroup tool', () => {
       const tool = TestBed.inject(ToolsService).getAdditionTool({
         groupType: AnnotationGroupType.manualCountTakeoff,
         groupId: 'gid',

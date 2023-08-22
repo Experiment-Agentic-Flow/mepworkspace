@@ -266,31 +266,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       })
     );
   });
-
-  describe('enableLengthTool$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        environment.features.lengthTool = false;
-        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_LengthAnnotation: value } });
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.enableLengthTool$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('enableManualCountTool$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
-        environment.features.manualCountTool = false;
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_ManualCountAnnotation: value } });
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.enableManualCountTool$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
+  
   describe('enableLegend$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
