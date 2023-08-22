@@ -25,21 +25,16 @@
                     <div style="align-items: flex-start;" matColumnDef="limit">
                         <mat-header-cell  *matHeaderCellDef> Limits </mat-header-cell>
                         <mat-cell class="table-cell" style="align-items: center;" *matCellDef="let limitsTableDataSource"> {{limitsTableDataSource.limit}} </mat-cell>
-                        <!-- Header and Row Declarations -->
-
                     </div>
                     <div style="align-items: flex-start;" matColumnDef="percentage">
                         <mat-header-cell *matHeaderCellDef> Percentage </mat-header-cell>
                         <mat-cell class="table-cell" style="align-items: center;" *matCellDef="let limitsTableDataSource"> {{limitsTableDataSource.percentage}} %
                         </mat-cell>
-                        <!-- Header and Row Declarations -->
 
                     </div>
                     <div matColumnDef="voltage">
                         <mat-header-cell *matHeaderCellDef> Voltage </mat-header-cell>
                         <mat-cell class="table-cell" style="align-items: center;" *matCellDef="let limitsTableDataSource"> {{limitsTableDataSource.voltage}} V </mat-cell>
-                        <!-- Header and Row Declarations -->
-
                     </div>
                     <mat-header-row style="border: 0px" *matHeaderRowDef="['limit','percentage', 'voltage']"></mat-header-row>
                     <mat-row style="border: 0px" *matRowDef="let limitsTableDataSource; columns: ['limit','percentage', 'voltage']"></mat-row>
@@ -47,5 +42,25 @@
             </div>
         </div>
 
+        <!-- <modus-switch *ngIf="voltageDropSettings !== undefined && voltageDropSettings !== null"
+                      [checked]="voltageDropSettings.addAdditionalDropAllowance" 
+                      [(ngModel)]="voltageDropSettings.addAdditionalDropAllowance"
+                      name="switchallowance"
+                      [disabled]="voltageDropSettings.voltageDropMode !== VoltageDropMode.Standard"
+                      (switchClick)="onChangeAllowance"
+                      label="Add additional allowance for wiring system over 100 m"></modus-switch> -->
+                      <modus-switch *ngIf="voltageDropSettings !== undefined && voltageDropSettings !== null && 
+                      voltageDropSettingsOptions !== undefined && voltageDropSettingsOptions !== null "
+                      [checked]="voltageDropSettings.addAdditionalDropAllowance" 
+                      [disabled]="!voltageDropSettingsOptions.addAdditionalDropAllowance.available" 
+                      (switchClick)="onAddAdditionalWiringSystems()"
+                      label="Add additional allowance for wiring system over 100 m"></modus-switch>
+<!-- 
+                      <mat-slide-toggle name="slidetoggelallowance"
+                      *ngIf="voltageDropSettings !== undefined && voltageDropSettings !== null"
+                        [(ngModel)]="voltageDropSettings.addAdditionalDropAllowance">
+                        Add additional allowance for wiring system over 100 m
+                      </mat-slide-toggle> -->
+                      
     </div>
 </div>
