@@ -2,7 +2,7 @@
   <div class="section-header">{{ t('pricingAndLabor') }}</div>
   <div class="form-group theme-form-grid-group">
     <mep-takeoff-pricing 
-      [currency]="currency$ | async" 
+      [currency]="currency" 
       [takeoffForm]="takeoffForm"
       [isEditable]="pricingIsEditable"
       [showPriceQuantity]="showPriceQuantity"
@@ -12,6 +12,7 @@
       [takeoffForm]="takeoffForm" 
       [isEditable]="laborIsEditable"
       [showLaborQuantity]="showLaborQuantity"
+      [laborColumnCaption]="laborColumnCaption"
     ></mep-takeoff-labor>
   </div>
 </div>
