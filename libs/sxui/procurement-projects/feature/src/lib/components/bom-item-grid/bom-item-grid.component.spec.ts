@@ -372,26 +372,33 @@ describe('BomGridComponent', () => {
     it('should not disable get prices button if there is a row selected in the grid', () => {
       let emit: boolean;
       getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }] } as any);
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1, componentId: 'componentId' }] } as any);
 
       expect(emit).toEqual(false);
     });
 
-    it('should disable get prices button if all the selected items are custom items in the grid', () => {
+    [
+      "MISSING",
+      "",
+      undefined,
+      null
+    ].forEach((componentId) => {
+    it(`should disable get prices button if all the selected items are custom items and have componentId = ${componentId} in the grid`, () => {
       let emit: boolean;
       getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
-        selectedRowsData: [{ id: 1, catalog: 'Custom' }],
+        selectedRowsData: [{ id: 1, catalog: 'Custom', componentId: componentId }],
       } as any);
 
       expect(emit).toEqual(true);
+      });
     });
 
     it('should enable get prices button if at least one non custom item selected in the grid', () => {
       let emit: boolean;
       getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
-        selectedRowsData: [{ id: 1 }, { id: 1, catalog: 'Custom' }],
+        selectedRowsData: [{ id: 1, componentId: 'componentId' }, { id: 1, catalog: 'Custom' }],
       } as any);
 
       expect(emit).toEqual(false);
@@ -407,6 +414,24 @@ describe('BomGridComponent', () => {
         'procurementProjects.projectDetails.bomGrid.pricing.selectToGetPrice'
       );
     });
+
+    [
+      "MISSING",
+      "",
+      undefined,
+      null
+    ].forEach((componentId) => {
+    it(`should show disabled tooltip text of get prices button if every rows selected from the grid have componentId = ${componentId}`, () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+      getPricesToolbarItem.tooltipText$.subscribe();
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1, componentId: componentId, catalog: 'Luckins' }] } as any);
+
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        'procurementProjects.projectDetails.bomGrid.pricing.operationNotAllowed'
+      );
+      });
+    })
 
     it('should show disabled tooltip text of get prices button if only custom items are selected from the grid', () => {
       const translocoService = TestBed.inject(TranslocoService);
@@ -426,7 +451,7 @@ describe('BomGridComponent', () => {
       spyOn(translocoService, 'translate');
       getPricesToolbarItem.tooltipText$.subscribe();
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
-        selectedRowsData: [{ id: 1 }, { id: 2, catalog: 'Custom' }],
+        selectedRowsData: [{ id: 1, componentId: 'componentId' }, { id: 2, catalog: 'Custom' }],
       } as any);
 
       expect(translocoService.translate).toHaveBeenCalledWith(
@@ -434,11 +459,11 @@ describe('BomGridComponent', () => {
       );
     });
 
-    it('should show enabled tooltip text of get prices button if there is a row selected in the grid', () => {
+    it('should show enabled tooltip text of get prices button if there is a row selected in the grid and which has valid componentId', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate');
       getPricesToolbarItem.tooltipText$.subscribe();
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }] } as any);
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1, componentId: 'componentId' }] } as any);
 
       expect(translocoService.translate).toHaveBeenCalledWith(
         'procurementProjects.projectDetails.bomGrid.pricing.getPrice'
@@ -451,7 +476,7 @@ describe('BomGridComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isPublishItemsForDistributorPricingSuccess$ = of(true);
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
-        selectedRowsData: [{ id: 1, bomId: '123' }],
+        selectedRowsData: [{ id: 1, bomId: '123', componentId: 'componentId' }],
       } as any);
 
       component = fixture.componentInstance;
@@ -461,6 +486,33 @@ describe('BomGridComponent', () => {
 
       expect(router.navigate).toHaveBeenCalledWith(['/pricing']);
     });
+
+    [
+      "MISSING",
+      "",
+      undefined,
+      null
+    ].forEach((componentId) => {
+      it('should show dialog if there are selected rows without componentId', () => {
+        const stateService = TestBed.inject(StateService);
+
+        spyOn(stateService, 'publishItemsForDistributorPricing');
+        spyOn(dialogServiceStub, 'customDialog').and.returnValue({
+          afterClosed$: of(true),
+        });
+
+        fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
+          selectedRowsData: [{ id: 1, bomId: '123', componentId: componentId }],
+        } as any);
+
+        component = fixture.componentInstance;
+        component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+
+        getPricesToolbarItem.itemClicked({});
+
+        expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalledTimes(1);
+      });
+    })
 
     it('should show error toast if publish items for distributor pricing is failure', () => {
       const toastService = TestBed.inject(ToastService);
@@ -472,7 +524,7 @@ describe('BomGridComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isPublishItemsForDistributorPricingFailure$ = of(true);
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
-        selectedRowsData: [{ id: 1, bomId: '123' }],
+        selectedRowsData: [{ id: 1, bomId: '123', componentId: 'componentId' }],
       } as any);
 
       component = fixture.componentInstance;

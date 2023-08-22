@@ -52,6 +52,7 @@
       "pricing": {
         "getPrice": "Preise erhalten",
         "selectToGetPrice": "Um Preise zu erhalten, wählen Sie zuerst einen oder mehrere Artikel",
+        "operationNotAllowed": "Operation not allowed for items not matched",
         "getPriceRequestFailedMessage": "Artikel können nicht zur Preisfindung gesendet werden",
         "priceUpdateSuccessMessage": "Die Preise wurden aktualisiert",
         "priceUpdateFailedMessage": "Preisaktualisierungen konnten nicht angewendet, bitte versuchen Sie es erneut",
@@ -69,6 +70,12 @@
           "noSupplierSet": "Alle ausgewählten Artikel haben keinen Lieferanten. Eine Bestellung kann nicht erstellt werden.",
           "someSupplierNotSet": "Sie haben Artikel ausgewählt, die keinen Lieferanten haben. Diese werden nicht in die Bestellung aufgenommen."
         }
+      },
+      "getPriceDialog": {
+        "continue": "Continue",
+        "cancel": "Cancel",
+        "title": "Not Matched Items",
+        "message": "You've selected items that are not matched.  These will be excluded."
       },
       "grouping": {
         "noSupplier": "Kein Lieferant"
@@ -119,5 +126,6 @@
   "createBomFailure": "The BOM {{bomName}} was not successfully created",
   "updateBomLineSuccess": "The bom line was successfully updated",
   "updateBomLineFailure": "Failed to update the bom line",
-  "loadBomLinesFailure": "Failed to load bom lines"
+  "loadBomLinesFailure": "Failed to load bom lines",
+  "notMatched": "Items not matched"
 }
