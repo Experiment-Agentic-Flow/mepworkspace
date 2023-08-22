@@ -107,29 +107,32 @@ input[type='number'] {
     display: flex;
     align-items: flex-start;
     gap: 8px;
+    width: 56px;
+    height: 24px;
 }
 
 .common-expand-button {
     display: flex;
 
-    width: 24px;
-    height: 24px;
+    width: 14px;
+    height: 14px;
     padding: 5px;
     justify-content: center;
     align-items: center;
-    gap: 50px;
+    gap: 10px;
     background-image: url('../../../../../../common/assets/images/vector.svg');
     background-color: #0063A3;
 
     background-position: center center;
     background-size: cover;
+    
     border-color: #0063A3;
 }
 
 .common-close-button {
     display: flex;
-    width: 24px;
-    height: 24px;
+    width: 16px;
+    height: 16px;
     padding: 5px;
     justify-content: center;
     align-items: center;
