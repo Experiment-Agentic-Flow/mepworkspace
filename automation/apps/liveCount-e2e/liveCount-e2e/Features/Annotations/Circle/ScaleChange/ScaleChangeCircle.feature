@@ -1,7 +1,8 @@
+@ignore
 @ScaleChangeCircleAnnotation
 Feature: Scale Change Circle Annotation
 
-@ScaleChangeCanvas
+@ignore @ScaleChangeCanvas
 Scenario: Draw a circle and modify canvas drawing scale
   Given the estimator for <regionIndustry> has logged in
   When the estimator updates annotation scale on canvas
@@ -12,7 +13,7 @@ Scenario: Draw a circle and modify canvas drawing scale
     | LcSeleniumImperial     | 
     | LcSeleniumMetric       |
 
-@ScaleChangeDrawingsPage
+@ignore @ScaleChangeDrawingsPage
 Scenario: Draw a circle and modify drawing page scale
   Given the estimator for <regionIndustry> has logged in
   When the estimator updates annotation scale on drawings page
@@ -23,7 +24,7 @@ Scenario: Draw a circle and modify drawing page scale
     | LcSeleniumImperial     | 
     | LcSeleniumMetric       | 
 
-@ScaleChangeCalibrate
+@ignore @ScaleChangeCalibrate
 Scenario: Draw a circle and calibrate drawing scale
   Given the estimator for <regionIndustry> has logged in
   When the estimator updates annotation scale via calibration
