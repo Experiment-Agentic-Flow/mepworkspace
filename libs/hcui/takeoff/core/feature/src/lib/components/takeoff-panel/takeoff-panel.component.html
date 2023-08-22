@@ -25,25 +25,6 @@
             *ngTemplateOutlet="detailsTemplate.tRef; context: { $implicit: takeoffPanelForm }"
           ></ng-container>
         </div>
-
-        <div id="wbsSection" class="template-container" *ngIf="wbsDetailsTemplate">
-          <ng-container
-            *ngTemplateOutlet="wbsDetailsTemplate.tRef; context: { $implicit: takeoffPanelForm }"
-          ></ng-container>
-         
-        </div>
-
-        <div class="panel-bottom-spacing"></div>
-        <div id="priceLaborSection" class="template-container" *ngIf="priceLaborDetailsTemplate">
-          <div class="section-header">{{ t('pricingAndLabor') }}</div>
-          <div class="form-group theme-form-grid-group">
-            <ng-container
-              *ngTemplateOutlet="priceLaborDetailsTemplate.tRef; context: { $implicit: takeoffPanelForm }"
-            ></ng-container>
-          </div>
-        </div>
-
-        <div class="panel-bottom-spacing"></div>
       </form>
     </ng-template>
 
