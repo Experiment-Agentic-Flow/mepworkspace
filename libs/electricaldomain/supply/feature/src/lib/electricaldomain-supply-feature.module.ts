@@ -2,6 +2,7 @@ import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { RouterModule, Route } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { SupplyComponentModus } from './components/supply/supply.modus.component';
 import { SupplyComponent } from './components/supply/supply.component';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
@@ -70,6 +71,7 @@ export const supplyRoutes: Route[] = [
   ],
   declarations: [
     SupplyComponent,
+    SupplyComponentModus,
     SupplyPhaseComponent,
     SupplyFrequencyComponent,
     SupplyVoltageComponent,
@@ -87,7 +89,7 @@ export const supplyRoutes: Route[] = [
     SupplyVoltagedropsettingModusComponent,
     SupplyParallelSuppliesModusComponent,
   ],
-  exports: [ SupplyComponent, ],
+  exports: [ SupplyComponent,SupplyComponentModus, ],
   providers: [
     {
       provide: MAT_RADIO_DEFAULT_OPTIONS,
