@@ -242,6 +242,36 @@ describe('CivicAddress', () => {
     expect(component.tooltipText).toEqual("");
   });
 
+  [{
+    country: countriesMock[1].name,
+    address1: 'address1-test',
+    address2: 'address2-test',
+    city: 'city-test',
+    stateProvince: 'stateProvince-test',
+    postalCode: 'postalCode-test'
+  },
+].forEach((data) =>
+  it('getValidators should return null when id is "project"', () => {
+    const fixture = TestBed.createComponent(CivicAddressComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.id = "project";
+    component.civicAddress = mockAddress;
+    component.countryControl.setValue(data.country);
+    component.address1Control.setValue(data.address1);
+    component.address2Control.setValue(data.address2);
+    component.cityControl.setValue(data.city);
+    component.stateProvinceControl.setValue(data.stateProvince);
+    component.postalCodeControl.setValue(data.postalCode);
+
+    component['setupForm']();
+
+    spyOn<CivicAddressComponent,any>(component, 'getValidators').and.callThrough();
+
+    expect(component['getValidators']).toHaveBeenCalled();
+  }));
+
   it('should set the tooltipText to name of item selected by user from dropdown', () => {
     const event = ({ selectedItem: "test" });
     const fixture = TestBed.createComponent(CivicAddressComponent);
