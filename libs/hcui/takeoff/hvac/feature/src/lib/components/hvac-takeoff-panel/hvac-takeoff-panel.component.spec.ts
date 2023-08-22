@@ -83,7 +83,7 @@ describe('HvacTakeoffPanelComponent', () => {
 
       const mockDirective = ngMocks
         .findInstances(MEPFormTemplateDirective)
-        .find((x) => x.templateName == 'wbsDetails');
+        .find((x) => x.templateName == 'details');
       ngMocks.render(mockDirective, mockDirective, expectedForm);
 
       const wbsComponent = fixture.debugElement
