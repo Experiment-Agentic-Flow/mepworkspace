@@ -62,8 +62,8 @@ describe('Hvac standards Selectors', () => {
   describe('getGauges', () => {
     it('should return the gauges', () => {
       const gauges: Gauge[] = [
-        { 'gaugeId': 'gauge1Id', 'materialId': 'materialId', 'gaugeNumber': 'gaugeNumber1', 'cost': 1.00, 'weight': 1.00, },
-        { 'gaugeId': 'gauge2Id', 'materialId': 'materialId', 'gaugeNumber': 'gaugeNumber2', 'cost': 2.00, 'weight': 2.00, },
+        { 'id': 'gauge1Id', 'label': 16, 'cost': 1.00, 'weight': 1.00, },
+        { 'id': 'gauge2Id', 'label': 18, 'cost': 2.00, 'weight': 2.00, },
       ];
       const storeState = {
         'hvac-standards': {
@@ -78,8 +78,8 @@ describe('Hvac standards Selectors', () => {
   describe('getMaterials', () => {
     it('should return the materials', () => {
       const materials: Material[] = [
-        { materialId: 'materialId1', name: 'Material 1' },
-        { materialId: 'materialId2', name: 'Material 2' },
+        { id: 'materialId1', name: 'Material 1' },
+        { id: 'materialId2', name: 'Material 2' },
       ];
       const storeState = {
         'hvac-standards': {

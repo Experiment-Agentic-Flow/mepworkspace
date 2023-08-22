@@ -1,4 +1,4 @@
-import { Component, forwardRef, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, forwardRef, Input } from '@angular/core';
 import {
   ControlValueAccessor,
   FormBuilder,
@@ -26,10 +26,10 @@ import {
     },
   ],
 })
-export class ItemSizeComponent implements ControlValueAccessor, Validator, OnChanges {
+export class ItemSizeComponent implements ControlValueAccessor, Validator {
   @Input() availableSizes: string[] = [];
   @Input() isEditable = false;
-  @Input() isRequired=false;
+  @Input() isRequired = false;
 
   onTouched: any;
   onChange: any;
@@ -38,13 +38,7 @@ export class ItemSizeComponent implements ControlValueAccessor, Validator, OnCha
   validationResult;
   sizeForm: FormGroup;
 
-  constructor(private formBuilder: FormBuilder) { }
-
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes['isRequired']?.currentValue !== changes['isRequired']?.previousValue) {
-      this.onChange?.(this.selectedSize);
-    }
-  }
+  constructor(private formBuilder: FormBuilder) {}
 
   validate(): ValidationErrors {
     const sizeOne = this.sizeDimensions[0];

@@ -284,22 +284,6 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       //  },
       //},
       {
-        ...defaultCustomButtonToolbarItem,
-        templateCssClass: 'theme-button-outline',
-        id: 'cancelOrderButton',
-        text: this.translocoService.translateObject('orders.cancelOrder'),
-        hideItem$: this.ordersFacade.order$.pipe(
-          filter((order) => !!order),
-          map(
-            (order) =>
-              !(
-                order.status.value === OrderStatusEnum.Resubmitted ||
-                order.status.value === OrderStatusEnum.ChangesPending
-              )
-          )
-        ),
-      },
-      {
         ...defaultSecondaryButtonToolbarItem,
         id: 'saveOrderButton',
         text: this.translocoService.translateObject('orders.save'),

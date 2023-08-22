@@ -2,7 +2,7 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { LibraryTakeoffSearchFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
-import { featureScopeName } from '@hcworkspace/hcui/takeoff/shared/feature';
+import { featureScopeName } from '@hcworkspace/hcui/takeoff/core/feature';
 import { ContentSearchComponent } from '@hcworkspace/shared/content/unified-search/feature';
 import { TRANSLOCO_CONFIG, TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -68,7 +68,7 @@ describe('LibraryTakeoffSearchComponent', () => {
       const fixture = TestBed.createComponent(LibraryTakeoffSearchComponent);
 
       expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.text).toEqual(
-        'sharedTakeoffFeatureEn.takeoff.addTakeoffButton'
+        'coreTakeoffFeatureEn.takeoff.addTakeoffButton'
       );
     });
   });

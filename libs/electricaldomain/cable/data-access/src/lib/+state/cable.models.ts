@@ -28,6 +28,7 @@ export interface ViewCable {
   cableThermalSettings?: CableThermalProperties;
   earthFaultDisconnectionTime?: EarthFaultDisconnectionTime;
   inGroundProperties?: InGroundProperties;
+  thermalInsulation?: CableThermalInsulation;
   size?: CableSize;
 }
 
@@ -38,6 +39,8 @@ export interface CableOptions {
   installationMethod?: InstallationMethodOptions;
   inGroundProperties?: InGroundPropertiesOptions;
   configuration?: SelectionOptions<CableConfig>;
+  thermalInsulation?: CableThermalInsulationOptions;
+  size?: CableSizeOptions;
 }
 
 export interface CableType {
@@ -224,11 +227,18 @@ export interface InGroundProperties {
 export interface CalculatedValues {
   calculatedCd?: number | undefined;
   calculatedCs?: number | undefined;
+  calculatedCi?: number | undefined;
 }
 
 export interface CableSize {
   id: number;
   isAuto: boolean;
+}
+
+export interface CableThermalInsulation {
+  distance: number;
+  shouldOverrideCi: boolean;
+  overrideCi: number;
 }
 
 export interface CableTypeOptions {
@@ -289,6 +299,29 @@ export interface InGroundPropertiesOptions {
   shouldShowDropDown: boolean;
 }
 
+export interface CableThermalInsulationOptions {
+  distance: NumberOptions;
+  shouldOverrideCi: BooleanOptions;
+  overrideCi: NumberOptions;
+  calculatedCi: number; 
+}
+
+export interface CableSizeOptions {
+  id: CableSizeSelectionOptions;
+  isAuto: BooleanOptions;
+}
+
+export interface CableSizeSelectionOptions {
+  availableOptions: Array<CableSizeSelectionOption>;
+}
+
+export interface CableSizeSelectionOption {
+  value: number;
+  size: number;
+  rating: number;
+  available: boolean;
+}
+
 // Class used for the [FromBody] request of the GetCalculatedCd service.
 export interface CdCalculationRequest extends DeratingFactorsCalcRequest {
   // The depth of lay.
@@ -314,4 +347,10 @@ export interface DeratingFactorsCalcRequest {
   cableSizeId: number;
   // True if the cable size is automatic.
   isCableSizeAuto: boolean;
+}
+
+// Class used for the [FromBody] request of the GetCalculatedCi service.
+export interface CiCalculationRequest {
+  // The distance of the cable run.
+  distance: number;
 }

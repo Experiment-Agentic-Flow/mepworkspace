@@ -82,6 +82,8 @@
   }
 
   .dx-template-wrapper {
+    font-size: $font-size-14;
+
     .dx-header-filter-menu {
       .dx-overlay-content {
         padding-bottom: 16px;
@@ -98,11 +100,11 @@
   }
 
   .dx-header-row td {
-    background-color: $col_gray_12;
+    background-color: $col_neutral_gray_light;
   }
 
   .dx-datagrid-text-content {
-    background-color: $col_gray_12;
+    background-color: $col_neutral_gray_light;
     color: #464b52;
   }
 

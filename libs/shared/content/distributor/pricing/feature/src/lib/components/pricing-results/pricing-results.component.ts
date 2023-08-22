@@ -16,6 +16,7 @@ import { filter, take, takeUntil, switchMap } from 'rxjs/operators';
 import { PricingResultsGridDistributorColumnDefinition } from './configuration/pricing-results-grid-distributor-column-definition';
 import { combineLatest, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { PricingResultsRequestOptions } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { Router } from '@angular/router';
@@ -33,7 +34,7 @@ import cloneDeep from 'lodash/cloneDeep';
   providers: [
     PricingResultsGridConfig,
     PricingResultsGridColumnDefinition,
-    PricingResultsGridDistributorColumnDefinition
+    PricingResultsGridDistributorColumnDefinition,
   ],
 })
 export class PricingResultsComponent implements OnInit, OnDestroy {
@@ -46,6 +47,10 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   isGridLoadPanelDisabled = true;
   isGridRefreshing = false;
   isDistributorStockVisible: boolean;
+  isCurrencySymbolVisible: boolean;
+  dataSource: DataSource<any, any>;
+  noDistributorPricingFound = true;
+  dataSourceChangedCount = 0;
 
   private isPriceSelectionInProgress = false;
   private requestOptions: PricingResultsRequestOptions = {
@@ -59,21 +64,21 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     private gridConfig: PricingResultsGridConfig,
     private distributorPricingFacade: DistributorPricingFacade,
     private stateService: StateService,
+    private dialogService: MepDialogService,
     private distributorPricingService: DistributorPricingService,
     private router: Router,
     private translocoService: TranslocoService,
     private pricingResultsGridColumnDefinition: PricingResultsGridColumnDefinition,
     private translocoLocaleService: TranslocoLocaleService
   ) {
-
-    combineLatest([this.distributorPricingFacade.selectedDistributors$, this.stateService.isDistributorStockVisible$]).pipe(
-      take(1), takeUntil(this.unsubscribe)
-    ).subscribe(([selectedDistributors, isDistributorStockVisible]) => {
-      this.isDistributorStockVisible = isDistributorStockVisible;
-      this.selectedDistributors = cloneDeep(selectedDistributors);
+    combineLatest([this.distributorPricingFacade.selectedDistributors$, this.stateService.isDistributorStockVisible$])
+      .pipe(take(1), takeUntil(this.unsubscribe))
+      .subscribe(([selectedDistributors, isDistributorStockVisible]) => {
+        this.isDistributorStockVisible = isDistributorStockVisible;
+        this.selectedDistributors = cloneDeep(selectedDistributors);
         this.gridOptions = this.gridConfig.getGridOptions(this.selectedDistributors, this.isDistributorStockVisible);
         this.setupGridOptions();
-    })
+      });
 
     stateService.startingBreadcrumb$.pipe(take(1)).subscribe((routes) => (this.rootRoutes = routes));
   }
@@ -100,12 +105,35 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
         this.requestOptions.pricingRequestId = pricingRequestId;
         this.requestOptions.authorizationToken = sessionToken.accessToken;
         this.gridOptions.dataSource = this.distributorPricingService.getPricingResultsDataSource(this.requestOptions);
+        this.dataSource = this.gridOptions.dataSource as DataSource<any, any>;
 
         this.gridOptions.dataSource.on('changed', (_) => {
-          this.mepGrid.dxGrid.instance.endUpdate();
-          this.isGridRefreshing = false;
-        });
+          
+        this.noDistributorPricingFound = !this.dataSource.items().some(item =>
+          item.distributors.some(distributor => distributor.distributorTotalPrice !== 0)
+        );
+
+        this.dataSourceChangedCount++;
+
+        this.mepGrid.dxGrid.instance.endUpdate();
+        this.isGridRefreshing = false;
+
+        if(this.noDistributorPricingFound && this.dataSourceChangedCount === 2) {
+          const dialogOptions = createDialogOptions({
+            title: this.translocoService.translate(`distributorPricing.priceResultsPage.noDistributorPricingFound`),
+            primaryButtonText: this.translocoService.translate(`distributorPricing.priceResultsPage.ok`),
+            dialogWidth: '400px'
+          });
+
+          const result = this.dialogService.customDialog(dialogOptions);
+          result.afterClosed$.pipe(take(1)).subscribe((dialogResult) => {
+            if (dialogResult) {
+              this.router.navigate([this.rootRoutes[0].path]);
+            }
+          });
+        }
       });
+    });
   }
 
   private setupGridOptions() {

@@ -3,6 +3,7 @@
     "priceSettings": "Einstellungen zur Preisgestaltung",
     "getPrices": "Preise erhalten",
     "pickDistributors": "Lieferanten auswählen",
+    "alternates": "Alternates",
     "cancel": "Abbrechen",
     "getPricesTooltip": "Preise erhalten",
     "getPricesDisableTooltip": "Um Preise zu erhalten, wählen Sie zuerst die Lieferanten"
@@ -15,7 +16,9 @@
     "selectLowestPrice": "Niedrigsten Preis auswählen",
     "of": "von",
     "itemsSelected": "Artikeln ausgewählt",
-    "totals": "Summe"
+    "totals": "Summe",
+    "noDistributorPricingFound": "No Distributor Pricing Found",
+    "ok": "OK"
   },
   "priceResultsGrid": {
     "itemDescription": "Artikelbeschreibung",
