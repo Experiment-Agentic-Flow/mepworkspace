@@ -11,6 +11,7 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AngularSplitModule } from 'angular-split';
@@ -32,7 +33,6 @@ import { AssemblyBuilderComponent } from './containers/assembly-builder/assembly
 import { AssembliesGuard } from './services/assemblies.guard';
 import { AssemblyItemsUpdateMonitor } from './services/assembly-items-update-monitor';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
-import { svgCustomLoaderFactory } from '@hcworkspace/shared/utilities/routing';
 
 @NgModule({
   imports: [
@@ -56,8 +56,8 @@ import { svgCustomLoaderFactory } from '@hcworkspace/shared/utilities/routing';
     AngularSvgIconModule.forRoot({
       loader: {
         provide: SvgLoader,
-        useFactory: svgCustomLoaderFactory,
-        deps: [ HttpClient]
+        useClass: SvgCustomLoader,
+         deps: [HttpClient],
       },
     }),
     DxTooltipModule,

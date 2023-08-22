@@ -14,7 +14,3 @@ export class SvgCustomLoader extends SvgLoader {
     return this.http.get(url, { responseType: 'text', headers: httpHeaders });
   }
 }
-
-export function svgCustomLoaderFactory(http: HttpClient) {
-  return new SvgCustomLoader(http);
-}
