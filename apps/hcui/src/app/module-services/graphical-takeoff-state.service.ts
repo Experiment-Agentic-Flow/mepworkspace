@@ -52,6 +52,7 @@ export class GraphicalTakeoffStateService extends StateService {
   isDeleteTakeoffSuccessfully$: Observable<boolean>;
   deleteErrorInformation$: Observable<{ errorMessage?: string }>;
   isAutoRenameSnapshotPanelOpen$: Observable<boolean>;
+  featureDevAutomaticFittingsPreview$: Observable<boolean>;
 
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
@@ -123,6 +124,7 @@ export class GraphicalTakeoffStateService extends StateService {
     this.isDeleteTakeoffSuccessfully$ = this.takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$;
     this.deleteErrorInformation$ = this.takeoffOrchestratorFacade.deleteErrorInformation$;
     this.isAutoRenameSnapshotPanelOpen$ = this.autoRenameFacade.isAutoRenameSnapshotPanelOpen$;
+    this.featureDevAutomaticFittingsPreview$ = this.licenseFacade.featureDevAutomaticFittingsPreview$;
   }
 
   updateSelectedAssemblyQuantities(assemblyLength: number, assemblyCount: number) {
