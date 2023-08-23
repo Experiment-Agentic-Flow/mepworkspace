@@ -90,6 +90,7 @@ describe('GraphicalTakeoffStateService', () => {
       get featureLinkUnlinkAnnotation$() {
         return of(false);
       },
+      featureDevAutomaticFittingsPreview$: of(),
     };
 
     const wbsFacadeStub = <any>{
@@ -759,6 +760,20 @@ describe('GraphicalTakeoffStateService', () => {
 
       const emit = [];
       subject.isAutoRenameSnapshotPanelOpen$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set featureDevAutomaticFittingsPreview$', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureDevAutomaticFittingsPreview$ = of(testcase);
+
+      const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+      const emit = [];
+      subject.featureDevAutomaticFittingsPreview$.subscribe((result) => emit.push(result));
 
       expect(emit[0]).toEqual(testcase);
     });

@@ -74,6 +74,35 @@ describe('ShopDcsService', () => {
     });
   });
 
+  describe('getAllGauges', () => {
+    [
+      ShopDcsHelper.getAllGaugesOnlyOnePageScenario,
+      ShopDcsHelper.getAllGaugesMultiplePagesScenario,
+      ShopDcsHelper.getAllGaugesDuplicateIds,
+      ShopDcsHelper.getAllGaugesDuplicateLabels,
+      ShopDcsHelper.getAllGaugesDuplicateProperties,
+      ShopDcsHelper.getAllItemsNoPagesScenario
+    ].forEach((scenario) => {
+      it(`get All gauges - ${scenario.testDescription}`, async () => {
+        const materialId = "DummyMaterialId"; 
+        const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+        const service: ShopDcsService = TestBed.inject(ShopDcsService);
+        let emission = undefined;
+
+        service.getAllGauges(materialId).subscribe((e) => emission = e);
+
+        for (let i = 0; i < scenario.pageResponses.length; i++) {
+          ShopDcsHelper.setHttpTestRequest(httpTestController, scenario.pageResponses[i], config.shopDcsURI + `/gauges?materialId=${materialId}&pageNumber=${i + 1}&pageSize=100`, 'GET')
+        }
+        expect(emission.length).toEqual(scenario.expectedItems.length);
+
+        for (let i = 0; i < emission.length; i++) {
+          expect(emission[i]).toEqual(scenario.expectedItems[i]);
+        }
+      });
+    });
+  });
+
   describe('createShop', () => {
     it('should create a new shop', () => {
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -307,26 +336,6 @@ describe('ShopDcsService', () => {
     }));
   });
 
-  describe('getGauges', () => {
-    it('should get the gauges by the material id', fakeAsync(() => {
-      const service: ShopDcsService = TestBed.inject(ShopDcsService);
-      // mock the results so that we can test what we get back
-      const testGauges: Gauge[] = [
-        { 'gaugeId': 'gauge1Id', 'materialId': 'material1Id', 'gaugeNumber': 'gaugeNumber1', 'cost': 1.00, 'weight': 1.00, },
-        { 'gaugeId': 'gauge2Id', 'materialId': 'material2Id', 'gaugeNumber': 'gaugeNumber2', 'cost': 2.00, 'weight': 2.00, },
-      ];
-      const getGaugesSpy = spyOn(service, 'getMockGauges').and.returnValue(testGauges);
-      const emissions = [];
-      service.getGauges('material1Id').subscribe((e) => emissions.push(e));
-
-      // account for the delay
-      tick(1501);
-
-      expect(getGaugesSpy).toHaveBeenCalledTimes(1);
-      expect(emissions[0]).toEqual(testGauges);
-    }));
-  });
-
   describe('getDimensions', () => {
     it('should get the dimensions by the material id', fakeAsync(() => {
       const service: ShopDcsService = TestBed.inject(ShopDcsService);
@@ -363,14 +372,6 @@ describe('ShopDcsService', () => {
       expect(getPressureClassSpy).toHaveBeenCalledTimes(1);
       expect(emissions[0]).toEqual(testPressureClass);
     }));
-  });
-
-  describe('getMockGauges', () => {
-    it('should get gauges', () => {
-      const service: ShopDcsService = TestBed.inject(ShopDcsService);
-      const gauges = service.getMockGauges('Aluminum');
-      expect(gauges.length).toBe(4);
-    });
   });
 
   describe('getStandards', () => {
