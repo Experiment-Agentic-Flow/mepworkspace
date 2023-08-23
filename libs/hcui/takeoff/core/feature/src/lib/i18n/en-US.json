@@ -6,8 +6,10 @@
     "takeoffItem": "Takeoff Item",
     "cancel": "Cancel",
     "commit": "Commit",
-    "pricingAndLabor": "Pricing and Labor",
     "sizeRequired": "Please enter a size"
+  },
+  "takeoffPricingAndLabor": {
+    "pricingAndLabor": "Pricing and Labor"
   },
   "takeoffMeasure": {
     "countBased": "Count Based",
