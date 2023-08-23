@@ -265,11 +265,11 @@ describe('CivicAddress', () => {
     component.stateProvinceControl.setValue(data.stateProvince);
     component.postalCodeControl.setValue(data.postalCode);
 
-    spyOn<any>(component, 'getValidators').and.callThrough();
+    const response = spyOn<any>(component, 'getValidators').and.callThrough();
 
     component['setupForm']();
 
-    expect(component['getValidators']).toHaveBeenCalled();
+    expect(response).toHaveBeenCalled();
   }));
 
   it('should set the tooltipText to name of item selected by user from dropdown', () => {
