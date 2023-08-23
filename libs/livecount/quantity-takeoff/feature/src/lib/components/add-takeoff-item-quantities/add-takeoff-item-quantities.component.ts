@@ -171,8 +171,8 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
   }
 
   onCountChange(count: any) {
-    this.itemQuantitiesFacade.countUpdated({ value: count.value, annotationId: this.hasAnnotation && count.value ? this.currentAnnotationId : null });
-    this.itemQuantitiesFacade.countUpdated({ quantityTakeoffId: this.currentQuantityTakeoffId ?? Guid.create().toString(), value: count.value, annotationId: this.hasAnnotation && count.value ? this.currentAnnotationId : null });
+    const id = this.hasAnnotation ? this.currentQuantityTakeoffId: Guid.create().toString();
+    this.itemQuantitiesFacade.countUpdated({ quantityTakeoffId: id, value: count.value, annotationId: this.hasAnnotation && count.value ? this.currentAnnotationId : null });
 
     if (this.hasAnnotation && count.value !== null) {
       this.setQuantityFieldAsReadOnly(ColumnNames.count, true);
@@ -180,7 +180,8 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
   }
 
   onWidthChange(width: any) {
-    this.itemQuantitiesFacade.widthUpdated({ quantityTakeoffId: this.currentQuantityTakeoffId ?? Guid.create().toString(), value: width.value, annotationId: this.hasAnnotation && width.value ? this.currentAnnotationId : null });
+    const id = this.hasAnnotation ? this.currentQuantityTakeoffId: Guid.create().toString();
+    this.itemQuantitiesFacade.widthUpdated({ quantityTakeoffId: id, value: width.value, annotationId: this.hasAnnotation && width.value ? this.currentAnnotationId : null });
 
     if (this.hasAnnotation && width.value !== null) {
       this.setQuantityFieldAsReadOnly(ColumnNames.width, true);
@@ -188,7 +189,8 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
   }
 
   onHeightChange(height: any) {
-    this.itemQuantitiesFacade.heightUpdated({ quantityTakeoffId: this.currentQuantityTakeoffId ?? Guid.create().toString(), value: height.value, annotationId: this.hasAnnotation && height.value ? this.currentAnnotationId : null });
+    const id = this.hasAnnotation ? this.currentQuantityTakeoffId: Guid.create().toString();
+    this.itemQuantitiesFacade.heightUpdated({ quantityTakeoffId: id, value: height.value, annotationId: this.hasAnnotation && height.value ? this.currentAnnotationId : null });
 
     if (this.hasAnnotation && height.value !== null) {
       this.setQuantityFieldAsReadOnly(ColumnNames.height, true);
@@ -197,7 +199,7 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
 
   onPerimeterChange(perimeter: any) {
     if (!this.hasAnnotation) {
-      this.itemQuantitiesFacade.perimeterUpdated({ quantityTakeoffId: this.currentQuantityTakeoffId ?? Guid.create().toString(), value: perimeter.value });
+      this.itemQuantitiesFacade.perimeterUpdated({ quantityTakeoffId: Guid.create().toString(), value: perimeter.value });
       this.hasAnnotation = false;
     }
 
@@ -208,7 +210,7 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
 
   onElementSurfaceAreaChange(elementSurfaceArea: any) {
     if (!this.hasAnnotation) {
-      this.itemQuantitiesFacade.elementSurfaceAreaUpdated({ quantityTakeoffId: this.currentQuantityTakeoffId ?? Guid.create().toString(), value: elementSurfaceArea.value });
+      this.itemQuantitiesFacade.elementSurfaceAreaUpdated({ quantityTakeoffId: Guid.create().toString(), value: elementSurfaceArea.value });
       this.hasAnnotation = false;
     }
 
