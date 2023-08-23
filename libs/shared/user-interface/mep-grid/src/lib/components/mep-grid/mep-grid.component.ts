@@ -452,10 +452,6 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.gridOptions.filterRow.showAllText = '(' + this.translocoService.translate('allText') + ')';
   }
 
-  private updateTooltipsOnSelectionChanged() {
-
-  }
-
   onRowUpdating(event) {
     if (this.gridOptions.trimValues) {
       const key = Object.keys(event.newData)[0];
