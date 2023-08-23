@@ -6,14 +6,16 @@ import { expect } from '@playwright/test';
 import { test } from '../../playwright.base';
 import { AppPage } from '../support/app.po';
 import { ClassNames } from '../support/class-constants';
+import { AzureConfigProvider } from '../../../azure-config-provider/azure-config-provider';
 
 test.describe('Content Browser basic tests', () => {
   let pageObject: AppPage;
   let accessToken: string;
   const localhost = 'http://localhost:4200/';
 
-  test.beforeAll(async ({ url, username, password }) => {
-    pageObject = new AppPage(url, username, password);
+  test.beforeAll(async ({ environment, url }) => {
+    await AzureConfigProvider.SetPlaywrightCredeantials(environment);
+    pageObject = new AppPage(environment, url);
     const requestResponse = await pageObject.getAccessToken();
     accessToken = requestResponse.accessToken;
   });
