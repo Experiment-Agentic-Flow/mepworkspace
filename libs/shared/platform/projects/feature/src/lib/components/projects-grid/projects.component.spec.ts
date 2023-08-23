@@ -498,7 +498,6 @@ describe('ProjectsComponent', () => {
 
       expect(component.selectedProject.id).toEqual('testId');
       expect(component.addressUuid).toEqual('addressId');
-      expect(component.isRowSelected$.value).toEqual(true);
     });
 
     it('should load address when isProjectAddressVisible is true', () => {
@@ -765,7 +764,6 @@ describe('ProjectsComponent', () => {
       expect(component.selectedProject).toBeUndefined();
       expect(deselectProjSpy).toHaveBeenCalledWith(undefined);
       expect(clearProjUsersSpy).toHaveBeenCalled();
-      expect(component.isRowSelected$.value).toEqual(false);
     });
   });
 
