@@ -10,7 +10,7 @@ import { of } from 'rxjs';
 import { AutoFittingsComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
 import { FormGroup } from '@angular/forms';
 import { CreateCustomItemDetailComponent } from '../create-custom-item-detail/create-custom-item-detail.component';
-import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { CreateCustomItemPanelFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 
 describe('CreateCustomItemPanelComponent', () => {
   let component: CreateCustomItemPanelComponent;
@@ -20,7 +20,7 @@ describe('CreateCustomItemPanelComponent', () => {
   });
 
   beforeEach(async () => {
-    const customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade, { takeoffCommitted() {} });
+    const customItemsPanelFacade = MockService(CreateCustomItemPanelFacade, { takeoffCommitted() {} });
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -36,9 +36,10 @@ describe('CreateCustomItemPanelComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useValue: () => stateServiceStub },
-        { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
       ],
     }).compileComponents();
+    
+    TestBed.overrideProvider(CreateCustomItemPanelFacade, { useFactory: () => customItemsPanelFacade });
   });
 
   function initComponent() {
@@ -159,7 +160,7 @@ describe('CreateCustomItemPanelComponent', () => {
     it('should call takeoffCommitted()', () => {
       initComponent();
 
-      const facade = TestBed.inject(CustomItemsTakeoffFacade);
+      const facade = TestBed.inject(CreateCustomItemPanelFacade);
       const takeoffCommittedSpy = spyOn(facade, 'takeoffCommitted');
       component.onTakeoffCommitted();
 
