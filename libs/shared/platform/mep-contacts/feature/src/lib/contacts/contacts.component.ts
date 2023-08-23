@@ -45,7 +45,6 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate, OnDest
   isNewContact: boolean;
   contactViewModel: Contact;
   isCreateContactPopUpVisible: boolean;
-  isRowSelected$ = new BehaviorSubject(false);
 
   private selectedRows = new BehaviorSubject<Contact[]>([]);
 
@@ -89,7 +88,6 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate, OnDest
   }
 
   onSelectionChanged(e) {
-    this.isRowSelected$.next(true);
     this.selectedRows.next(e.selectedRowsData || []);
     if (this.isCreateContactPopUpVisible) {
       this.editContact();
@@ -114,7 +112,6 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate, OnDest
       if (dialogResult) {
         this.contactsFacade.deleteContact(contact.id);
         this.mepGrid?.dxGrid?.instance.deselectAll();
-        this.isRowSelected$.next(false);
       }
     });
   }
@@ -230,7 +227,6 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate, OnDest
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
-        rowSelected$: this.isRowSelected$,
         id: 'deleteContact',
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
         itemClicked: (action: MEPToolbarItem) => {
@@ -239,7 +235,6 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate, OnDest
       },
       {
         ...defaultEditToolbarItem,
-        rowSelected$: this.isRowSelected$,
         id: 'editContact',
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
         itemClicked: (action: MEPToolbarItem) => {

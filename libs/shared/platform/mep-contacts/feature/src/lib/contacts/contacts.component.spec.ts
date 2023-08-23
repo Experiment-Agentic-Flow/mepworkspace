@@ -239,7 +239,6 @@ describe('ContactsComponent', () => {
       fixture.detectChanges();
 
       expect(openPanelSpy).toHaveBeenCalled();
-      expect(component.isRowSelected$.value).toEqual(true);
     });
   });
 
@@ -453,7 +452,6 @@ describe('ContactsComponent', () => {
       tick(1000);
 
       expect(contactsFacadeStub.deleteContact).toHaveBeenCalledWith(id);
-      expect(component.isRowSelected$.value).toEqual(false);
     }));
   });
 

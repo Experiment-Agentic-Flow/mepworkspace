@@ -48,7 +48,6 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   private selectedRows = new BehaviorSubject<HcuiEstimateViewModel[]>([]);
   hideCreateEstimateButton$ = new BehaviorSubject(false);
   hideCopyEstimateButton$ = new BehaviorSubject(false);
-  isRowSelected$ = new BehaviorSubject(false);
 
   @ViewChild(DxPopupComponent, { static: true }) estimatePopup: DxPopupComponent;
   isCreateEstimatePopUpVisible: boolean;
@@ -244,7 +243,6 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
-        rowSelected$: this.isRowSelected$,
         id: 'deleteEstimate',
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
         itemClicked: (action: MEPToolbarItem) => {
@@ -253,7 +251,6 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
       },
       {
         ...defaultEditToolbarItem,
-        rowSelected$: this.isRowSelected$,
         id: 'editEstimate',
         hideItem$: of(this.applicationId !== ApplicationType.Mep),
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
@@ -325,7 +322,6 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
 
   onSelectionChanged(e) {
     this.selectedRows.next(e.selectedRowsData || []);
-    this.isRowSelected$.next(true);
   }
 
   deleteSelectedEstimate(estimate: HcuiEstimateViewModel) {
@@ -335,7 +331,6 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
       if (dialogResult) {
         this.estimatesFacade.deleteEstimate(estimate.id);
         this.mepGrid?.dxGrid?.instance.deselectAll();
-        this.isRowSelected$.next(false);
       }
     });
   }

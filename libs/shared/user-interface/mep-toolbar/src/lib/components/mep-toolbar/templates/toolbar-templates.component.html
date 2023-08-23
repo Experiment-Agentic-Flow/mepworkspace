@@ -236,11 +236,11 @@
     (onShowing)="onShowing($event)"
     *transloco="let t; read: 'mepToolbar.templates'"
   >
-    <span *ngIf="action.template == 'deleteAction'">{{ (action.rowSelected$ | async) ? t('deleteTagEnabled') : t('deleteTagDisabled') }}</span>
-    <span *ngIf="action.template == 'editAction'">{{ (action.rowSelected$ | async) ? t('editTagEnabled') : t('editTagDisabled') }}</span>
+    <span *ngIf="action.template == 'deleteAction'">{{ showNoSelectionText ? t('deleteTagDisabled') : t('deleteTagEnabled') }}</span>
+    <span *ngIf="action.template == 'editAction'">{{ showNoSelectionText ? t('editTagDisabled') : t('editTagEnabled') }}</span>
     <div *dxTemplate="let data of 'content'">
-      <span *ngIf="action.template == 'deleteAction'">{{ (action.rowSelected$ | async) ? t('deleteTagEnabled') : t('deleteTagDisabled') }}</span>
-      <span *ngIf="action.template == 'editAction'">{{ (action.rowSelected$ | async) ? t('editTagEnabled') : t('editTagDisabled') }}</span>
+      <span *ngIf="action.template == 'deleteAction'">{{ showNoSelectionText ? t('deleteTagDisabled') : t('deleteTagEnabled') }}</span>
+      <span *ngIf="action.template == 'editAction'">{{ showNoSelectionText ? t('editTagDisabled') : t('editTagEnabled') }}</span>
     </div>
   </dx-tooltip>
 </ng-template>

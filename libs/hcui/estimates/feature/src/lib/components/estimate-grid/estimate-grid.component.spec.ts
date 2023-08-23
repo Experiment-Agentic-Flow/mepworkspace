@@ -203,7 +203,6 @@ describe('EstimateGridComponent', () => {
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
 
       expect(expected).toBeFalsy();
-      expect(component.isRowSelected$.value).toEqual(true);
     });
 
     it('should call estimatefacade.deleteEstimate if dialogResult is true', async () => {
@@ -224,7 +223,6 @@ describe('EstimateGridComponent', () => {
       await fixture.whenStable();
 
       expect(deleteEstimateSpy).toHaveBeenCalledWith('test');
-      expect(component.isRowSelected$.value).toEqual(false);
     });
 
     it('should not call estimatefacade.deleteEstimate and deselect all rows if dialogResult is false', async () => {

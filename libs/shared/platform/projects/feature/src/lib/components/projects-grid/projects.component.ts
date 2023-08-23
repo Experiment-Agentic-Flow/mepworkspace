@@ -39,7 +39,6 @@ export class ProjectsComponent implements OnInit {
   selectedProject: ProjectModel;
   toolbarItems = [];
   toolbarItemDisabled$ = new BehaviorSubject(true);
-  isRowSelected$ = new BehaviorSubject(false);
   projectIdDeleting = null;
   currentUserId: string;
   initialLoadDone = false;
@@ -128,7 +127,6 @@ export class ProjectsComponent implements OnInit {
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
-        rowSelected$: this.isRowSelected$,
         disableItem$: this.toolbarItemDisabled$,
         hideItem$: of(this.isDeleteButtonHidden),
         itemClicked: (action: MEPToolbarItem) => {
@@ -138,7 +136,6 @@ export class ProjectsComponent implements OnInit {
       },
       {
         ...defaultEditToolbarItem,
-        rowSelected$: this.isRowSelected$,
         disableItem$: this.toolbarItemDisabled$,
         itemClicked: (e) => {
           this.editProject();
@@ -222,7 +219,6 @@ export class ProjectsComponent implements OnInit {
 
   onProjectSelected(project: ProjectModel[]) {
     if (project?.length > 0) {
-      this.isRowSelected$.next(true);
       this.selectedProject = project[0];
       this.projectsFacade.selectProject(this.selectedProject.id);
 
@@ -252,7 +248,6 @@ export class ProjectsComponent implements OnInit {
     this.projectsFacade.clearSelectedProjectUsers();
     this.projectsFacade.selectProject(undefined);
     this.toolbarItemDisabled$.next(true);
-    this.isRowSelected$.next(false);
   }
 
   onRowDblClick = (e) => {
