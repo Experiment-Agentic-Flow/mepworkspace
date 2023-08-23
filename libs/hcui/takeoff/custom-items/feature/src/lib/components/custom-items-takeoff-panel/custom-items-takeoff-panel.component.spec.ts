@@ -3,14 +3,14 @@ import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AutoFittingsComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { TakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
+import { TakeoffPanelComponent, MEPFormTemplateDirective, TakeoffPricingAndLaborComponent } from '@hcworkspace/hcui/takeoff/core/feature';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
-import { MEPFormTemplateDirective } from 'libs/hcui/takeoff/shared/feature/src/lib/directives/mep-form-template.directive';
 import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { CustomItemsTakeoffDetailComponent } from '../custom-items-takeoff-detail/custom-items-takeoff-detail.component';
 import { CustomItemsTakeoffPanelComponent } from './custom-items-takeoff-panel.component';
+import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 
 describe('CustomItemsTakeoffPanelComponent', () => {
   let component: CustomItemsTakeoffPanelComponent;
@@ -29,7 +29,9 @@ describe('CustomItemsTakeoffPanelComponent', () => {
         MockComponent(TakeoffPanelComponent),
         MockComponent(CustomItemsTakeoffDetailComponent),
         MockDirective(MEPFormTemplateDirective),
-        MockComponent(AutoFittingsComponent)
+        MockComponent(AutoFittingsComponent),
+        MockComponent(WbsExtendedSelectionComponent),
+        MockComponent(TakeoffPricingAndLaborComponent)
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -53,14 +55,14 @@ describe('CustomItemsTakeoffPanelComponent', () => {
   it('should set the translated panel title', () => {
     initComponent();
     let panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
-    expect(panel.title).toEqual('en.sharedTakeoffFeature.takeoffPanel.takeoffItem');
+    expect(panel.title).toEqual('en.coreTakeoffFeature.takeoffPanel.takeoffItem');
   });
 
   it('should send takeoffForm to detail component', () => {
     initComponent();
 
     const expectedForm = new FormGroup({});
-    const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find(x => x.templateName == 'details');
+    const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
     ngMocks.render(mockDirective, mockDirective, expectedForm);
 
     const detailComponent = fixture.debugElement
@@ -85,12 +87,14 @@ describe('CustomItemsTakeoffPanelComponent', () => {
   });
 
   describe('AutoFittingsComponent', () => {
-    it('should be displayed when isAutoFittingsEnabled is true', () => {
+    it('should be displayed as part of details template when isAutoFittingsEnabled is true', () => {
       initComponent();
 
       component.isAutoFittingsEnabled = true;
 
-      const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find(x => x.templateName == 'autoFittings');
+      const mockDirective = ngMocks
+        .findInstances(MEPFormTemplateDirective)
+        .find((x) => x.templateName == 'details');
       ngMocks.render(mockDirective, mockDirective, {});
 
       let autoFittingsComponent = fixture.debugElement
@@ -102,15 +106,37 @@ describe('CustomItemsTakeoffPanelComponent', () => {
 
     it('should not be displayed when isAutoFittingsEnabled is false', () => {
       initComponent();
-      
+
       component.isAutoFittingsEnabled = false;
 
-      const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find(x => x.templateName == 'autoFittings');
+      const mockDirective = ngMocks
+        .findInstances(MEPFormTemplateDirective)
+        .find((x) => x.templateName == 'details');
       ngMocks.render(mockDirective, mockDirective, {});
 
       let autoFittingsComponent = fixture.debugElement.query(By.directive(AutoFittingsComponent));
 
       expect(autoFittingsComponent).toBeNull();
+    });
+  });
+
+  describe('TakeoffPricingAndLaborComponent', () => {
+    it('should set the currency', () => {
+      const expectedCurrency = 'USD';
+      let stateService = TestBed.inject(StateService);
+      stateService.currencySymbol$ = of(expectedCurrency);
+      initComponent();
+     
+      const mockDirective = ngMocks
+        .findInstances(MEPFormTemplateDirective)
+        .find((x) => x.templateName == 'details');
+      ngMocks.render(mockDirective, mockDirective, {});
+
+      let pricingAndLaborComponent = fixture.debugElement
+        .query(By.directive(TakeoffPricingAndLaborComponent))
+        .injector.get(TakeoffPricingAndLaborComponent);
+
+      expect(pricingAndLaborComponent.currency).toBe('USD');
     });
   });
 
@@ -123,6 +149,23 @@ describe('CustomItemsTakeoffPanelComponent', () => {
       component.onTakeoffCommitted();
 
       expect(takeoffCommittedSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('WbsComponent', () => {
+    it('should have the takeoffForm set', () => {
+      initComponent();
+      const expectedForm = new FormGroup({});
+      const mockDirective = ngMocks
+        .findInstances(MEPFormTemplateDirective)
+        .find((x) => x.templateName == 'details');
+      ngMocks.render(mockDirective, mockDirective, expectedForm);
+
+      const wbsComponent = fixture.debugElement
+        .query(By.directive(WbsExtendedSelectionComponent))
+        .injector.get(WbsExtendedSelectionComponent);
+
+      expect(wbsComponent.form).toBe(expectedForm);
     });
   });
 });
