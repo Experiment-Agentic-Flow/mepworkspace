@@ -49,18 +49,32 @@ export const assemblyTakeoffReducer = createReducer(
     ...state,
     assemblyCount: action.count,
     assemblyItems: state.assemblyItems.map((item) => {
-      if (!Number.isNaN(action.count) && item.measureType === ItemMeasureType.Count)
-        return { ...item, totalQuantity: (item.quantity * action.count) / item.assemblyItemFrequency };
-      return { ...item, totalQuantity: item.totalQuantity ?? 0 };
+      let totalQuantity = item.totalQuantity ?? 0;
+      if (item.measureType === ItemMeasureType.Count) {
+        if (typeof action.count === "number" && ! Number.isNaN(action.count)) {
+          totalQuantity = (item.quantity * action.count) / item.assemblyItemFrequency;
+        } else {
+          totalQuantity = 0;
+        }
+      }
+
+      return { ...item, totalQuantity: totalQuantity };
     }),
   })),
   on(AssemblyTakeoffAction.assemblyLengthChanged, (state, action) => ({
     ...state,
     assemblyLength: action.length,
     assemblyItems: state.assemblyItems.map((item) => {
-      if (!Number.isNaN(action.length) && item.measureType === ItemMeasureType.Length)
-        return { ...item, totalQuantity: (item.quantity * action.length) / item.assemblyItemFrequency };
-      return { ...item, totalQuantity: item.totalQuantity ?? 0 };
+      let totalQuantity = item.totalQuantity ?? 0;
+      if (item.measureType === ItemMeasureType.Length) {
+        if (typeof action.length === "number" && ! Number.isNaN(action.length)) {
+          totalQuantity = (item.quantity * action.length) / item.assemblyItemFrequency;
+        } else {
+          totalQuantity = 0;
+        }
+      }
+
+      return { ...item, totalQuantity: totalQuantity };
     }),
   })),
   on(AssemblyTakeoffAction.assemblyItemHowManyChanged, (state, action) => {
