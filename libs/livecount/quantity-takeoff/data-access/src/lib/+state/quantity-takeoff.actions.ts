@@ -45,5 +45,3 @@ export const updateQuantityTakeoffElementSurfaceArea = createAction(
 );
 
 export const quantityResolved = createAction('[Quantity Takeoff] Quantity Resolved', props<{ quantityName: string }>());
-
-export const selectAnnotationGroupInCanvas = createAction('[Quantity Takeoff] Select Annotation Group In Canvas', props<{ annotationId: string }>())
