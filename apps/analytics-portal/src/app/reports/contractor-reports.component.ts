@@ -67,12 +67,12 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
       modalService,
       errorService);
     //redirect all users who are not Contractors to /home. If they got this far then the user at the least has a valid TID
-    if(this.stateService.currentUser.customerRole !== '' &&//allow empty role bc if a user's company isn't in db they. won't have a role
-       this.customerService.getCustomerRoleFromString(this.stateService.currentUser.customerRole)
-    !== CustomerRole.contractor){
-      this.router.navigateByUrl('/home');
-      return;
-    }
+    // if(this.stateService.currentUser.customerRole !== '' &&//allow empty role bc if a user's company isn't in db they. won't have a role
+    //    this.customerService.getCustomerRoleFromString(this.stateService.currentUser.customerRole)
+    // !== CustomerRole.contractor){
+    //   this.router.navigateByUrl('/home');
+    //   return;
+    // }
     //contractor reports don't have any header or footer navigational controls, including logout
     this.stateService.setHideHeaderFooterAndNav(true);
 
@@ -137,7 +137,10 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
             }
             this.modalService.hide(this.modalRef);
           });
-        this.modalRef.content.errorEvent.subscribe(() => this.displayError('There was an error retrieving licenses.'));
+        this.modalRef.content.errorEvent.subscribe(() => {
+          this.modalService.hide(this.modalRef);
+          this.displayError('There was an error retrieving licenses.');
+        });
         }
         else if(options.length < 1){
           this.displayError(this.errorTitleAccess, this.errorMessageLicense);

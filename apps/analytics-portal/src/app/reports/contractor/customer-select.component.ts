@@ -55,7 +55,9 @@ export class CustomerSelectComponent implements OnInit {
             this.stateService.setEffectiveParentCustomer(choiceCustomer);
             this.stateService.setEffectiveChildCustomer(choiceCustomer);
 
-            this.identityService.addCustomerIdClaims(choiceCustomer, choiceCustomer);
+            if(this.selection.snowflakeId > 0){
+              this.identityService.addCustomerIdClaims(choiceCustomer, choiceCustomer);
+            }
           }
           else{
             this.selection.isLicensed = false;
