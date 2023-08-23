@@ -745,4 +745,13 @@ describe('TakeoffItemGridComponent', () => {
     expect(component.show3DViewer).toBeTrue();
     expect(spy).toHaveBeenCalled();
   });
+
+  it('On Cell click it should select the annotation that is linked',()=>{
+    createComponent();
+    let quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
+    let facadeSpy = spyOn(quantityTakeoffManagerFacade, 'selectAnnotationGroupInCanvas');
+
+    component.onCellClick({column: {name: "count"}, data: {count: {annotationId: '1'}}} as any);
+    expect(facadeSpy).toHaveBeenCalledWith('1');
+  });
 });

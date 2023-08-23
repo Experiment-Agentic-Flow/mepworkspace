@@ -76,8 +76,4 @@ export class QuantityTakeoffFacade {
   updateQuantityTakeoffElementSurfaceArea(quantity: QuantityValue) {
     this.store.dispatch(QuantityTakeoffAction.updateQuantityTakeoffElementSurfaceArea({ quantity }));
   }
-
-  selectAnnotationGroupInCanvas(annotationId: string) {
-    this.store.dispatch(QuantityTakeoffAction.selectAnnotationGroupInCanvas({ annotationId }));
-  }
 }

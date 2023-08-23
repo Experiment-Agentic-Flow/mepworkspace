@@ -10,6 +10,7 @@ import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 import { ColumnNames } from '../takeoff-item-grid/configuration/takeoff-item-grid-config';
 import { StateService } from '../../application-services/state.service';
 import { DxNumberBoxComponent } from 'devextreme-angular';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-add-takeoff-item-quantities',
@@ -36,6 +37,7 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
   readonly formControlName = 'takeoffItemQuantities';
   minCountValue = 0;
   currentAnnotationId: string = null;
+  currentQuantityTakeoffId: string = null;
   hasAnnotation = false;
   private unsubscribe$ = new Subject();
 
@@ -52,56 +54,61 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
     this.itemQuantitiesFacade.updateQuantityTakeoffCount$
     .pipe(
       filter(() => this.takeoffQuantitiesForm.controls.count.enabled),
-     map((count) => (count.quantity.value >= this.minCountValue ? count.quantity.value : undefined)),
+     map((count) => (count.quantity.value >= this.minCountValue ? count.quantity : undefined)),
       takeUntil(this.unsubscribe$)
     )
     .subscribe((count) => {
       this.hasAnnotation = true;
-      this.takeoffQuantitiesForm.controls.count.setValue(count);
+      this.currentQuantityTakeoffId = count.quantityTakeoffId;
+      this.takeoffQuantitiesForm.controls.count.setValue(count.value);
     });
 
     this.itemQuantitiesFacade.updateQuantityTakeoffWidth$
     .pipe(
       filter(() => this.takeoffQuantitiesForm.controls.width.enabled),
-      map((width) => (width.quantity.value >= this.minCountValue ? width.quantity.value : undefined)),
+      map((width) => (width.quantity.value >= this.minCountValue ? width.quantity : undefined)),
       takeUntil(this.unsubscribe$)
     )
     .subscribe((width) => {
       this.hasAnnotation = true;
-      this.takeoffQuantitiesForm.controls.width.setValue(width);
+      this.currentQuantityTakeoffId = width.quantityTakeoffId;
+      this.takeoffQuantitiesForm.controls.width.setValue(width.value);
     });
 
     this.itemQuantitiesFacade.updateQuantityTakeoffHeight$
     .pipe(
       filter(() => this.takeoffQuantitiesForm.controls.height.enabled),
-      map((height) => (height.quantity.value >= this.minCountValue ? height.quantity.value : undefined)),
+      map((height) => (height.quantity.value >= this.minCountValue ? height.quantity : undefined)),
       takeUntil(this.unsubscribe$)
     )
     .subscribe((height) => {
       this.hasAnnotation = true;
-      this.takeoffQuantitiesForm.controls.height.setValue(height);
+      this.currentQuantityTakeoffId = height.quantityTakeoffId;
+      this.takeoffQuantitiesForm.controls.height.setValue(height.value);
     });
 
     this.itemQuantitiesFacade.takeoffItemQuantitiesPerimeter$
     .pipe(
       filter(perimeter => perimeter && this.takeoffQuantitiesForm.controls.perimeter.enabled),
-      map((perimeter) => (perimeter.value >= this.minCountValue ? perimeter.value : undefined)),
+      map((perimeter) => (perimeter.value >= this.minCountValue ? perimeter : undefined)),
       takeUntil(this.unsubscribe$)
     )
     .subscribe((perimeter) => {
       this.hasAnnotation = true;
-      this.takeoffQuantitiesForm.controls.perimeter.setValue(perimeter);
+      this.currentQuantityTakeoffId = perimeter.quantityTakeoffId;
+      this.takeoffQuantitiesForm.controls.perimeter.setValue(perimeter.value);
     });
 
     this.itemQuantitiesFacade.takeoffItemQuantitiesElementSurfaceArea$
     .pipe(
       filter(elementSurfaceArea => elementSurfaceArea && this.takeoffQuantitiesForm.controls.elementSurfaceArea.enabled),
-      map((elementSurfaceArea) => (elementSurfaceArea.value >= this.minCountValue ? elementSurfaceArea.value : undefined)),
+      map((elementSurfaceArea) => (elementSurfaceArea.value >= this.minCountValue ? elementSurfaceArea : undefined)),
       takeUntil(this.unsubscribe$)
     )
     .subscribe((elementSurfaceArea) => {
       this.hasAnnotation = true;
-      this.takeoffQuantitiesForm.controls.elementSurfaceArea.setValue(elementSurfaceArea);
+      this.currentQuantityTakeoffId = elementSurfaceArea.quantityTakeoffId;
+      this.takeoffQuantitiesForm.controls.elementSurfaceArea.setValue(elementSurfaceArea.value);
     });
 
     this.quantityTakeoffItemDetailsFacade.takeoffItemTypeUpdated$
@@ -165,6 +172,7 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
 
   onCountChange(count: any) {
     this.itemQuantitiesFacade.countUpdated({ value: count.value, annotationId: this.hasAnnotation && count.value ? this.currentAnnotationId : null });
+    this.itemQuantitiesFacade.countUpdated({ quantityTakeoffId: this.currentQuantityTakeoffId ?? Guid.create().toString(), value: count.value, annotationId: this.hasAnnotation && count.value ? this.currentAnnotationId : null });
 
     if (this.hasAnnotation && count.value !== null) {
       this.setQuantityFieldAsReadOnly(ColumnNames.count, true);
@@ -172,7 +180,7 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
   }
 
   onWidthChange(width: any) {
-    this.itemQuantitiesFacade.widthUpdated({ value: width.value, annotationId: this.hasAnnotation && width.value ? this.currentAnnotationId : null });
+    this.itemQuantitiesFacade.widthUpdated({ quantityTakeoffId: this.currentQuantityTakeoffId ?? Guid.create().toString(), value: width.value, annotationId: this.hasAnnotation && width.value ? this.currentAnnotationId : null });
 
     if (this.hasAnnotation && width.value !== null) {
       this.setQuantityFieldAsReadOnly(ColumnNames.width, true);
@@ -180,7 +188,7 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
   }
 
   onHeightChange(height: any) {
-    this.itemQuantitiesFacade.heightUpdated({ value: height.value, annotationId: this.hasAnnotation && height.value ? this.currentAnnotationId : null });
+    this.itemQuantitiesFacade.heightUpdated({ quantityTakeoffId: this.currentQuantityTakeoffId ?? Guid.create().toString(), value: height.value, annotationId: this.hasAnnotation && height.value ? this.currentAnnotationId : null });
 
     if (this.hasAnnotation && height.value !== null) {
       this.setQuantityFieldAsReadOnly(ColumnNames.height, true);
@@ -189,7 +197,7 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
 
   onPerimeterChange(perimeter: any) {
     if (!this.hasAnnotation) {
-      this.itemQuantitiesFacade.perimeterUpdated({ value: perimeter.value });
+      this.itemQuantitiesFacade.perimeterUpdated({ quantityTakeoffId: this.currentQuantityTakeoffId ?? Guid.create().toString(), value: perimeter.value });
       this.hasAnnotation = false;
     }
 
@@ -200,7 +208,7 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
 
   onElementSurfaceAreaChange(elementSurfaceArea: any) {
     if (!this.hasAnnotation) {
-      this.itemQuantitiesFacade.elementSurfaceAreaUpdated({ value: elementSurfaceArea.value });
+      this.itemQuantitiesFacade.elementSurfaceAreaUpdated({ quantityTakeoffId: this.currentQuantityTakeoffId ?? Guid.create().toString(), value: elementSurfaceArea.value });
       this.hasAnnotation = false;
     }
 

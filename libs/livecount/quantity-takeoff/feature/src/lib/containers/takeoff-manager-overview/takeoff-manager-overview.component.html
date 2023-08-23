@@ -1,5 +1,5 @@
 <div class="takeoff-item-grid-container h-100">
-  <mep-takeoff-item-grid (addTakeoff)="onAddTakeoffButtonClick()" (on3DViewerToggleChange)="on3DViewToggleClick($event)"></mep-takeoff-item-grid>
+  <mep-takeoff-item-grid (addTakeoff)="onAddTakeoffButtonClick()" (on3DViewerToggleChange)="on3DViewToggleClick($event)" (selectedTakeoffId)="selectedTakeoffIdFromGrid($event)"></mep-takeoff-item-grid>
   <mep-takeoff-panel
     *ngIf="isAddTakeoffItemSliderOpened"
     id="addTakeoffItem"

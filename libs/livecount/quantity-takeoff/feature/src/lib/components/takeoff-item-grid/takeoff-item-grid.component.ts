@@ -57,6 +57,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
   @Output() addTakeoff = new EventEmitter();
   @Output() on3DViewerToggleChange: EventEmitter<boolean> = new EventEmitter();
+  @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
+
   constructor(
     private gridConfig: TakeoffItemGridConfig,
     private takeoffItemGridColumnDefinition: TakeoffItemGridColumnDefinition,
@@ -312,9 +314,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
       if (data) {
         let cellData = data[column];
-        if (cellData) {
-          this.quantityTakeoffFacade.selectAnnotationGroupInCanvas(cellData.annotationId);
-        }
+        //emitted empty string in order to deselect the selected annotation on clicking away from the cell
+        this.selectedTakeoffId.emit(cellData?.quantityTakeoffId ?? '');
       }
     }
   };
