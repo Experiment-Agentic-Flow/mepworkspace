@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
-import { SupplyEntity, SupplyFacade, ViewSupply } from '@hcworkspace/electricaldomain/supply/data-access';
+import { SupplyEntity, SupplyFacade, ViewSupply, setSupplyDesc, setSupplyName } from '@hcworkspace/electricaldomain/supply/data-access';
+import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 
 @Component({
@@ -8,14 +9,12 @@ import { Observable } from 'rxjs';
   styleUrls: ['./supply-overview.component.scss'],
 })
 export class SupplyOverviewComponent implements OnInit{
-
-  constructor(private readonly supplyFacade: SupplyFacade){
+  supply$ : Observable<ViewSupply|undefined|null>;
+  constructor(private readonly supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>){
     this.supply$ = {} as Observable<ViewSupply>;
-
   }
 
-  supply$ : Observable<ViewSupply|undefined|null>;
-
+ 
 
   ngOnInit(): void {
     if(this.supplyFacade.fetchedSupply$ !== null && this.supplyFacade.fetchedSupply$ !== undefined){
@@ -23,12 +22,12 @@ export class SupplyOverviewComponent implements OnInit{
     }
   }
 
-  onUpdateSupplyName() : void{
-    //dispatch action to update supply name
+  onUpdateSupplyName(supplyName : string) : void{
+    this.store.dispatch(setSupplyName({ supplyName}));
   }
 
-  onUpdateSupplyDesc() : void{
-    //dispatch action to update supply desc
+  onUpdateSupplyDesc(supplyDesc: string) : void{
+    this.store.dispatch(setSupplyDesc({supplyDesc}));
   }
 }
 
