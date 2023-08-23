@@ -23,11 +23,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import * as LayersAction from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { loadCompanyStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import {
-  AssembliesActions,
-  AssembliesHelper,
-  FEA_MEP_CRAFTTABLE,
-} from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesActions, FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
   CustomerActions,
   LicenseActions,
@@ -42,6 +38,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import * as OrchestrationActions from '../orchestration.actions';
 import { OrchestrationFacade } from '../orchestration.facade';
 import { environment } from '../../../environments/environment';
+import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 
 // LoginOrchestrationEffects class is used to handle the actions dispatched in the login+customer selection process
 // The login+customer selection process is built in a synchronous way so each action waits for another action to be completely executed before continuing the process
@@ -78,7 +75,7 @@ export class LoginOrchestrationEffects {
     private aptrinsicService: AptrinsicService,
     private orchestrationFacade: OrchestrationFacade,
     private tokenParserService: TokenParserService,
-    private assembliesHelper: AssembliesHelper
+    private regionsIndustriesHelper: RegionsIndustriesHelper
   ) {}
 
   userAccessError$ = createEffect(
@@ -201,7 +198,7 @@ export class LoginOrchestrationEffects {
         if (
           featureFlagData.TruEst_AccessCraftTable &&
           license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1 &&
-          this.assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
+          this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
             environment.workbenchRegionsIndustriesConfig.regionsIndustries,
             action.applicationSettings.region,
             action.applicationSettings.selectedIndustries
@@ -223,7 +220,7 @@ export class LoginOrchestrationEffects {
       })
     )
   );
-  
+
   navigateToHome$ = createEffect(() =>
     this.actions$.pipe(
       ofType(OrchestrationActions.navigateToHome),

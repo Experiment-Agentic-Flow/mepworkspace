@@ -7,8 +7,9 @@ import { StateService } from '@hcworkspace/shared/estimating/custom-assemblies/f
 import { Observable } from 'rxjs';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { AssembliesContentProviderFactory } from '../services/factories/assemblies-content-provider.factory';
-import { AssembliesHelper, FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { environment } from '../../environments/environment';
+import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 
 @Injectable({ providedIn: 'root' })
 export class AssembliesStateService extends StateService {
@@ -23,7 +24,7 @@ export class AssembliesStateService extends StateService {
     private customerFacade: CustomerFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private licenseFacade: LicenseFacade,
-    private assembliesHelper: AssembliesHelper
+    private regionsIndustriesHelper: RegionsIndustriesHelper
   ) {
     super();
 
@@ -38,7 +39,7 @@ export class AssembliesStateService extends StateService {
         return (
           featureFlagData.TruEst_AccessCraftTable &&
           license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1 &&
-          this.assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
+          this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
             environment.workbenchRegionsIndustriesConfig.regionsIndustries,
             applicationSettings.region,
             applicationSettings.selectedIndustries
@@ -52,7 +53,7 @@ export class AssembliesStateService extends StateService {
       map(([featureFlagData, applicationSettings]) => {
         return (
           featureFlagData.TruEst_CraftTableAssemblyTakeoff &&
-          this.assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
+          this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
             environment.workbenchRegionsIndustriesConfig.regionsIndustries,
             applicationSettings.region,
             applicationSettings.selectedIndustries

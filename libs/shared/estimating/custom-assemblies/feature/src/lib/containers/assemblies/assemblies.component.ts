@@ -5,8 +5,7 @@ import { AssemblyFolder, SplitterConfig } from '@hcworkspace/shared/estimating/c
 import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { cloneDeep } from 'lodash';
-import { AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssembliesFeatureConfig } from '../../config/assemblies-feature.config';
+import { RegionsIndustriesHelper, RegionsIndustriesHelperConfig } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { Subject } from 'rxjs';
 
 @Component({
@@ -34,13 +33,13 @@ export class AssembliesComponent implements OnInit, OnDestroy {
 
   constructor(
     private stateService: StateService,
-    private assembliesHelper: AssembliesHelper,
+    private regionsIndustriesHelper: RegionsIndustriesHelper,
     private assembliesFacade: AssembliesFacade,
-    @Inject(AssembliesFeatureConfig) private assembliesFeatureConfig: AssembliesFeatureConfig
+    @Inject(RegionsIndustriesHelperConfig) private regionsIndustriesHelperConfig: RegionsIndustriesHelperConfig
   ) {
     this.stateService.applicationSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((settings) => {
-      const regionsIndustriesConfig = this.assembliesFeatureConfig.regionsIndustriesConfig.regionsIndustries;
-      this.availableIndustries = this.assembliesHelper.getOrderedSelectedSupportedIndustries(
+      const regionsIndustriesConfig = this.regionsIndustriesHelperConfig.regionsIndustriesConfig.regionsIndustries;
+      this.availableIndustries = this.regionsIndustriesHelper.getOrderedSelectedSupportedIndustries(
         regionsIndustriesConfig,
         settings.region,
         settings.selectedIndustries

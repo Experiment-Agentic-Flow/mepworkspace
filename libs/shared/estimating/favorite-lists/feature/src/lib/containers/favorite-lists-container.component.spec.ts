@@ -1,14 +1,12 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FavoriteListsContainerComponent } from './favorite-lists-container.component';
 import { EMPTY, Subject, of } from 'rxjs';
-import { AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssembliesFeatureConfig, StateService } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
+import { RegionsIndustriesHelper, RegionsIndustriesHelperConfig, RegionIndustries, RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/utilities/regions-industries';
+import { StateService } from '../application-services/state.service';
 import { MockService } from 'ng-mocks';
-import { RegionIndustries, RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { FavoriteListsFacade } from '@hcworkspace/shared/estimating/favorite-lists/data-access';
-import { cold, getTestScheduler } from 'jasmine-marbles';
 
 describe('FavoriteListsContainerComponent', () => {
   let component: FavoriteListsContainerComponent;
@@ -25,13 +23,13 @@ describe('FavoriteListsContainerComponent', () => {
     spyOnAllFunctions(favoriteListsFacade);
     favoriteListsFacade.activeIndustry$ = new Subject<string>();
 
-    const config: AssembliesFeatureConfig = {
+    const config: RegionsIndustriesHelperConfig = {
       regionsIndustriesConfig: <RegionsIndustriesConfig>{
         regionsIndustries: [],
       },
     };
 
-    const assembliesHelperMock = {
+    const regionsIndustriesHelperMock = {
       getOrderedSelectedSupportedIndustries() {
         return [];
       },
@@ -45,8 +43,8 @@ describe('FavoriteListsContainerComponent', () => {
           provide: StateService,
           useValue: stateService,
         },
-        { provide: AssembliesFeatureConfig, useValue: () => config },
-        { provide: AssembliesHelper, useFactory: () => MockService(AssembliesHelper, assembliesHelperMock) },
+        { provide: RegionsIndustriesHelperConfig, useValue: () => config },
+        { provide: RegionsIndustriesHelper, useFactory: () => MockService(RegionsIndustriesHelper, regionsIndustriesHelperMock) },
         {
           provide: FavoriteListsFacade,
           useValue: favoriteListsFacade,
@@ -71,12 +69,12 @@ describe('FavoriteListsContainerComponent', () => {
       DiscriminatorIndustry.Electrical,
       DiscriminatorIndustry.Mechanical,
     ] as DiscriminatorIndustry[];
-    const assembliesHelper = TestBed.inject(AssembliesHelper);
-    const spyAssembliesHelper = spyOn(assembliesHelper, 'getOrderedSelectedSupportedIndustries').and.returnValue(
+    const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
+    const spyRegionsIndustriesHelper= spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').and.returnValue(
       expectedIndustries
     );
-    const assembliesFeatureConfig = TestBed.inject(AssembliesFeatureConfig);
-    assembliesFeatureConfig.regionsIndustriesConfig = {
+    const regionsIndustriesHelperConfig = TestBed.inject(RegionsIndustriesHelperConfig);
+    regionsIndustriesHelperConfig.regionsIndustriesConfig = {
       regionsIndustries: [] as RegionIndustries[],
     };
     stateService.applicationSettings$ = of({} as ApplicationSettings);
@@ -84,7 +82,7 @@ describe('FavoriteListsContainerComponent', () => {
     initComponent();
 
     expect(component.availableIndustries).toEqual(expectedIndustries);
-    expect(spyAssembliesHelper).toHaveBeenCalled();
+    expect(spyRegionsIndustriesHelper).toHaveBeenCalled();
   });
 
   it('should  update the activeIndustry with the selected industry', () => {

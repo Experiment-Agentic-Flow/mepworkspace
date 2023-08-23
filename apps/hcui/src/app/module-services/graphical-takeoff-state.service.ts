@@ -13,10 +13,11 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { environment } from '../../environments/environment';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { AssembliesFacade, AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { NotifyDetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
+import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 
 @Injectable({ providedIn: 'root' })
 export class GraphicalTakeoffStateService extends StateService {
@@ -67,7 +68,7 @@ export class GraphicalTakeoffStateService extends StateService {
     private licenseFacade: LicenseFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade,
-    private assembliesHelper: AssembliesHelper,
+    private regionsIndustriesHelper: RegionsIndustriesHelper,
     private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
     private notifyDetachedWindowService: NotifyDetachedWindowService,
     private assembliesFacade: AssembliesFacade,
@@ -91,7 +92,7 @@ export class GraphicalTakeoffStateService extends StateService {
       map(([isRootFoldersLoaded, estimateIndustry, featureData, applicationSettings, isNALicense]) => {
         const regionsIndustriesConfig = environment.workbenchRegionsIndustriesConfig.regionsIndustries;
         if (featureData.TruEst_CraftTableAssemblyTakeoff && isRootFoldersLoaded) {
-          return this.assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
+          return this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
             regionsIndustriesConfig,
             applicationSettings.region,
             [estimateIndustry]

@@ -3,7 +3,7 @@ import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/e
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { TopazAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
-import { AssembliesFacade, AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable, Subject, combineLatest, forkJoin } from 'rxjs';
@@ -11,6 +11,7 @@ import { filter, map, switchMap, takeUntil } from 'rxjs/operators';
 import * as env from '../../../environments/environment';
 import { WorkbenchAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
 import { WorkbenchAssembliesProvider } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
+import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 
 @Injectable({ providedIn: 'root' })
 export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
@@ -24,7 +25,7 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
     private estimatesFacade: EstimatesFacade,
     private appSettingsFacade: ApplicationSettingsFacade,
     private workbenchAssembliesSearchConfigFactory: WorkbenchAssembliesSearchConfigFactory,
-    private assembliesHelper: AssembliesHelper,
+    private regionsIndustriesHelper: RegionsIndustriesHelper,
     private assembliesFacade: AssembliesFacade
   ) {}
 
@@ -70,7 +71,7 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
     const regionsIndustriesConfig = env.environment.workbenchRegionsIndustriesConfig.regionsIndustries;
 
     if (
-      (customerRegion === Discriminator.US || customerRegion === Discriminator.CA) 
+      (customerRegion === Discriminator.US || customerRegion === Discriminator.CA)
       && estimateIndustry === DiscriminatorIndustry.Electrical){
         contentSearchProviderConfigs.push(this.topazAssembliesSearchConfigFactory.getSearchConfig().pipe(map((config) => config)));
     }
@@ -78,7 +79,7 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
     if (
       isCraftTableAssembliesEnabled &&
       isRootFoldersLoaded &&
-      this.assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported(regionsIndustriesConfig, customerRegion, [
+      this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(regionsIndustriesConfig, customerRegion, [
         estimateIndustry,
       ])
     ) {
