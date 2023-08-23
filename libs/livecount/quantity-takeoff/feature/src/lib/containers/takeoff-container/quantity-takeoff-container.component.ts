@@ -14,9 +14,9 @@ import { CrudOperation, LegacyAnnotationGroup } from '@hcworkspace/shared/estima
 import { Guid } from 'guid-typescript';
 
 @Component({
-  selector: 'mep-takeoff-container',
-  templateUrl: './takeoff-container.component.html',
-  styleUrls: ['./takeoff-container.component.scss'],
+  selector: 'mep-quantity-takeoff-container',
+  templateUrl: './quantity-takeoff-container.component.html',
+  styleUrls: ['./quantity-takeoff-container.component.scss'],
 })
 export class TakeoffContainerComponent implements OnInit {
   @ViewChildren(SplitAreaDirective) splitArea: QueryList<SplitAreaDirective>;
