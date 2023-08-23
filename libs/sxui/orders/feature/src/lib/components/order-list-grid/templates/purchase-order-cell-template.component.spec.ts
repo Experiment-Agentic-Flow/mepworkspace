@@ -82,8 +82,8 @@ describe('PurchaseOrderCellTemplateComponent', () => {
     spyOn(translocoService, 'translateObject').and.callFake((key) => {
       if (key === 'orders.projects') {
         return 'projects';
-      } else if (key === 'orders.orders') {
-        return 'orders';
+      }  else if (key === 'orders.myQuotesAndOrders') {
+        return 'Quotes & Orders';
       }
       return '' as any;
     });
@@ -105,7 +105,7 @@ describe('PurchaseOrderCellTemplateComponent', () => {
         breadCrumbs: [
           { name: 'projects', path: '/projects' },
           { name: 'test', path: '/projects/1' },
-          { name: 'orders', path: '/orders/orderlist' },
+          { name: 'Quotes & Orders', path: '/orders/quoteandorderlist' },
         ],
       },
     });
