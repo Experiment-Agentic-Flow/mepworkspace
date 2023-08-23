@@ -10,6 +10,8 @@ import {
 import { EMPTY, of } from 'rxjs';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TakeoffPanelComponent } from '../../components/takeoff-panel/quantity-takeoff-panel.component';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 
 describe('TakeoffManagerOverviewComponent', () => {
   let component: TakeoffManagerOverviewComponent;
@@ -49,7 +51,7 @@ describe('TakeoffManagerOverviewComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [TakeoffManagerOverviewComponent, MockComponent(TakeoffItemGridComponent)],
+      declarations: [TakeoffManagerOverviewComponent, MockComponent(MEPGridComponent), MockComponent(TakeoffItemGridComponent), MockComponent(TakeoffPanelComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: QuantityTakeoffFacade, useFactory: () => takeoffFacade },
@@ -63,8 +65,8 @@ describe('TakeoffManagerOverviewComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffManagerOverviewComponent);
     component = fixture.componentInstance;
-
     component.takeoffItemGrid = takeoffItemGridStub;
+    
     fixture.detectChanges();
   });
 
