@@ -6,7 +6,8 @@ import { MenuDefinition } from '../menu/menu-definition';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { environment } from '../../environments/environment';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { AssembliesHelper, FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 
 @Injectable({ providedIn: 'root' })
 export class MyContentMenuService {
@@ -16,7 +17,7 @@ export class MyContentMenuService {
     private menuDefinition: MenuDefinition,
     private licenseFacade: LicenseFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade,
-    private assembliesHelper: AssembliesHelper
+    private regionsIndustriesHelper: RegionsIndustriesHelper
   ) {
     this.myContentManagement$ = this.configureMyContentMenu();
   }
@@ -29,7 +30,7 @@ export class MyContentMenuService {
         const accessCraftTableEnabled =
           featureData.TruEst_AccessCraftTable &&
           license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1 &&
-          this.assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
+          this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
             environment.workbenchRegionsIndustriesConfig.regionsIndustries,
             applicationSettings.region,
             applicationSettings.selectedIndustries

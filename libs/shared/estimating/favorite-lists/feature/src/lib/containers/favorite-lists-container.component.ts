@@ -2,9 +2,10 @@ import { Component, Inject } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
-import { AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssembliesFeatureConfig, StateService } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
+import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { FavoriteListsFacade } from '@hcworkspace/shared/estimating/favorite-lists/data-access';
+import { RegionsIndustriesHelperConfig } from '@hcworkspace/shared/estimating/utilities/regions-industries';
+import { StateService } from '../application-services/state.service';
 
 @Component({
   selector: 'mep-favorite-lists-container',
@@ -20,12 +21,12 @@ export class FavoriteListsContainerComponent {
   constructor(
     private favoriteListsFacade: FavoriteListsFacade,
     private stateService: StateService,
-    private assembliesHelper: AssembliesHelper,
-    @Inject(AssembliesFeatureConfig) private assembliesFeatureConfig: AssembliesFeatureConfig
+    private regionsIndustriesHelper: RegionsIndustriesHelper,
+    @Inject(RegionsIndustriesHelperConfig) private regionsIndustriesHelperConfig: RegionsIndustriesHelperConfig
   ) {
     this.stateService.applicationSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((settings) => {
-      const regionsIndustriesConfig = this.assembliesFeatureConfig.regionsIndustriesConfig.regionsIndustries;
-      this.availableIndustries = this.assembliesHelper.getOrderedSelectedSupportedIndustries(
+      const regionsIndustriesConfig = this.regionsIndustriesHelperConfig.regionsIndustriesConfig.regionsIndustries;
+      this.availableIndustries = this.regionsIndustriesHelper.getOrderedSelectedSupportedIndustries(
         regionsIndustriesConfig,
         settings.region,
         settings.selectedIndustries

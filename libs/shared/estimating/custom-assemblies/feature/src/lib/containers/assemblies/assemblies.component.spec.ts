@@ -2,17 +2,16 @@ import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { ApplicationSettings, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import { AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
-  AssemblyFolder,
-  RegionIndustries,
+  RegionsIndustriesHelper,
+  RegionsIndustriesHelperConfig,
   RegionsIndustriesConfig,
-  SplitterConfig,
-} from '@hcworkspace/shared/estimating/custom-assemblies/model';
+  RegionIndustries,
+} from '@hcworkspace/shared/estimating/utilities/regions-industries';
+import { AssemblyFolder, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { AssembliesFeatureConfig } from '../../config/assemblies-feature.config';
 import { AssembliesComponent } from './assemblies.component';
 import { cold, getTestScheduler } from 'jasmine-marbles';
 
@@ -48,13 +47,13 @@ describe('AssembliesComponent', () => {
     assembliesFacade.rootFolders$ = new Subject<AssemblyFolder[]>();
     assembliesFacade.splitterConfigurationForAssemblies$ = of(defaultAssembliesConfig);
     assembliesFacade.selectedRootFolderId$ = new Subject<string>();
-    const config: AssembliesFeatureConfig = {
+    const config: RegionsIndustriesHelperConfig = {
       regionsIndustriesConfig: <RegionsIndustriesConfig>{
         regionsIndustries: [],
       },
     };
 
-    const assembliesHelperMock = {
+    const regionsIndustriesHelperMock = {
       getOrderedSelectedSupportedIndustries() {
         return [];
       },
@@ -68,8 +67,8 @@ describe('AssembliesComponent', () => {
           provide: StateService,
           useValue: stateService,
         },
-        { provide: AssembliesFeatureConfig, useValue: () => config },
-        { provide: AssembliesHelper, useFactory: () => MockService(AssembliesHelper, assembliesHelperMock) },
+        { provide: RegionsIndustriesHelperConfig, useValue: () => config },
+        { provide: RegionsIndustriesHelper, useFactory: () => MockService(RegionsIndustriesHelper, regionsIndustriesHelperMock) },
         {
           provide: AssembliesFacade,
           useValue: assembliesFacade,
@@ -101,12 +100,12 @@ describe('AssembliesComponent', () => {
       DiscriminatorIndustry.Electrical,
       DiscriminatorIndustry.Mechanical,
     ] as DiscriminatorIndustry[];
-    const assembliesHelper = TestBed.inject(AssembliesHelper);
-    const spyAssembliesHelper = spyOn(assembliesHelper, 'getOrderedSelectedSupportedIndustries').and.returnValue(
+    const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
+    const spyRegionsIndustriesHelper = spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').and.returnValue(
       expectedIndustries
     );
-    const assembliesFeatureConfig = TestBed.inject(AssembliesFeatureConfig);
-    assembliesFeatureConfig.regionsIndustriesConfig = {
+    const regionsIndustriesHelperConfig = TestBed.inject(RegionsIndustriesHelperConfig);
+    regionsIndustriesHelperConfig.regionsIndustriesConfig = {
       regionsIndustries: [] as RegionIndustries[],
     };
     stateService.applicationSettings$ = of({} as ApplicationSettings);
@@ -114,7 +113,7 @@ describe('AssembliesComponent', () => {
     initComponent();
 
     expect(component.availableIndustries).toEqual(expectedIndustries);
-    expect(spyAssembliesHelper).toHaveBeenCalled();
+    expect(spyRegionsIndustriesHelper).toHaveBeenCalled();
   });
 
   describe('ngOnInit', () => {
@@ -124,10 +123,10 @@ describe('AssembliesComponent', () => {
         DiscriminatorIndustry.Electrical,
         DiscriminatorIndustry.Mechanical,
       ] as DiscriminatorIndustry[];
-      const assembliesHelper = TestBed.inject(AssembliesHelper);
-      spyOn(assembliesHelper, 'getOrderedSelectedSupportedIndustries').and.returnValue(availableIndustries);
-      const assembliesFeatureConfig = TestBed.inject(AssembliesFeatureConfig);
-      assembliesFeatureConfig.regionsIndustriesConfig = {
+      const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
+      spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').and.returnValue(availableIndustries);
+      const regionsIndustriesHelperConfig = TestBed.inject(RegionsIndustriesHelperConfig);
+      regionsIndustriesHelperConfig.regionsIndustriesConfig = {
         regionsIndustries: [] as RegionIndustries[],
       };
       stateService.applicationSettings$ = of({} as ApplicationSettings);
@@ -152,10 +151,10 @@ describe('AssembliesComponent', () => {
     it('should  update the selectedRootFolderId with the first preferred industry if the industry previously selected is not available anymore in the industries selected by the user', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       const availableIndustries = [DiscriminatorIndustry.Electrical] as DiscriminatorIndustry[];
-      const assembliesHelper = TestBed.inject(AssembliesHelper);
-      spyOn(assembliesHelper, 'getOrderedSelectedSupportedIndustries').and.returnValue(availableIndustries);
-      const assembliesFeatureConfig = TestBed.inject(AssembliesFeatureConfig);
-      assembliesFeatureConfig.regionsIndustriesConfig = {
+      const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
+      spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').and.returnValue(availableIndustries);
+      const regionsIndustriesHelperConfig = TestBed.inject(RegionsIndustriesHelperConfig);
+      regionsIndustriesHelperConfig.regionsIndustriesConfig = {
         regionsIndustries: [] as RegionIndustries[],
       };
       stateService.applicationSettings$ = of({} as ApplicationSettings);

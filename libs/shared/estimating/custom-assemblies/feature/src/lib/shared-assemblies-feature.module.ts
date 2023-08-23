@@ -23,7 +23,6 @@ import { AssemblyPriceLaborGridComponent } from './components/assembly-price-lab
 import { AssemblyPriceLaborComponent } from './components/assembly-price-labor/assembly-price-labor.component';
 import { FolderTreeComponent } from './components/folder-tree/folder-tree.component';
 import { ManageFolderComponent } from './components/manage-folder/manage-folder.component';
-import { AssembliesFeatureConfig } from './config/assemblies-feature.config';
 import { AssembliesComponent } from './containers/assemblies/assemblies.component';
 import { AssemblyBuilderComponent } from './containers/assembly-builder/assembly-builder.component';
 import { AssembliesGuard } from './services/assemblies.guard';
@@ -81,11 +80,4 @@ import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class SharedAssembliesFeatureModule {
-  static forRoot(config: AssembliesFeatureConfig): ModuleWithProviders<SharedAssembliesFeatureModule> {
-    return {
-      ngModule: SharedAssembliesFeatureModule,
-      providers: [{ provide: AssembliesFeatureConfig, useValue: config }],
-    };
-  }
-}
+export class SharedAssembliesFeatureModule {}

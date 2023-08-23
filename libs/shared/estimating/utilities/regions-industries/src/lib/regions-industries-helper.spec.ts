@@ -1,16 +1,16 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { RegionIndustries } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { AssembliesHelper } from './assemblies-helper';
+import { RegionsIndustriesHelper } from './regions-industries-helper';
 
-describe('Service: AssembliesHelper', () => {
+describe('Service: RegionsIndustriesHelper', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [AssembliesHelper],
+      providers: [RegionsIndustriesHelper],
     });
   });
 
-  it('should ...', inject([AssembliesHelper], (service: AssembliesHelper) => {
+  it('should ...', inject([RegionsIndustriesHelper], (service: RegionsIndustriesHelper) => {
     expect(service).toBeTruthy();
   }));
 
@@ -57,8 +57,8 @@ describe('Service: AssembliesHelper', () => {
       it(`should return true when region=${testCase.region} and industry=${testCase.industry} are in ${JSON.stringify(
         testCase.regionsIndustries
       )}`, () => {
-        const assembliesHelper: AssembliesHelper = TestBed.inject(AssembliesHelper);
-        const result = assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
+        const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
+        const result = regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
           testCase.regionsIndustries,
           testCase.region,
           testCase.industry
@@ -169,8 +169,8 @@ describe('Service: AssembliesHelper', () => {
       it(`should return false when region=${testCase.region} and industry=${JSON.stringify(
         testCase.industry
       )} are not in: ${JSON.stringify(testCase.regionsIndustries)}`, () => {
-        const assembliesHelper: AssembliesHelper = TestBed.inject(AssembliesHelper);
-        const result = assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
+        const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
+        const result = regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
           testCase.regionsIndustries,
           testCase.region,
           testCase.industry
@@ -256,8 +256,8 @@ describe('Service: AssembliesHelper', () => {
       it(`should return empty array when region=${testCase.region} and industry=${JSON.stringify(
         testCase.industry
       )} are not in: ${JSON.stringify(testCase.regionsIndustries)}`, () => {
-        const assembliesHelper: AssembliesHelper = TestBed.inject(AssembliesHelper);
-        const result = assembliesHelper.getOrderedSelectedSupportedIndustries(
+        const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
+        const result = regionsIndustriesHelper.getOrderedSelectedSupportedIndustries(
           testCase.regionsIndustries,
           testCase.region,
           testCase.industry
@@ -267,7 +267,7 @@ describe('Service: AssembliesHelper', () => {
     );
 
     it('should return the region industries in the preferred order', () => {
-      const assembliesHelper: AssembliesHelper = TestBed.inject(AssembliesHelper);
+      const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
       const expectedIndustries: DiscriminatorIndustry[] = [
         DiscriminatorIndustry.Electrical,
         DiscriminatorIndustry.Mechanical,
@@ -280,7 +280,7 @@ describe('Service: AssembliesHelper', () => {
         DiscriminatorIndustry.Electrical,
         DiscriminatorIndustry.Mechanical,
       ];
-      const result = assembliesHelper.getOrderedSelectedSupportedIndustries(
+      const result = regionsIndustriesHelper.getOrderedSelectedSupportedIndustries(
         supportedRegionsWithIndustries,
         Discriminator.UK,
         industries
