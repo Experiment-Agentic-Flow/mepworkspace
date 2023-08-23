@@ -76,7 +76,7 @@ this.actions$.pipe(
 
 callCableActionsGetCableOptions$ = createEffect(() =>
 this.actions$.pipe(
-  ofType(CableActions.setCableType, CableActions.setInstallationMethod, CableActions.setConfiguration),
+  ofType(CableActions.setCableType, CableActions.setInstallationMethod, CableActions.setConfiguration, CableActions.setSizeIsAuto),
   withLatestFrom(this.cableFacade$.fetchedProjectId$),
   withLatestFrom(this.cableFacade$.fetchedCableId$),
   withLatestFrom(this.cableFacade$.fetchedCable$),
@@ -104,7 +104,7 @@ this.actions$.pipe(
 
 callCableActionsGetCalculatedCd$ = createEffect(() =>
 this.actions$.pipe(
-  ofType(CableActions.setDepthOfLay),
+  ofType(CableActions.setDepthOfLay, CableActions.setSizeId),
   switchMap(
     (action) => [CableActions.getCalculatedCd()]
   )

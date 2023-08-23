@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import * as SharedTakeoffAction from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -33,7 +33,7 @@ describe('CustomItemsTakeoffEffects', () => {
   });
 
   describe('contentLoading$', () => {
-    it('should dispatch a SharedTakeoffActions.takeoffContentLoading action when content has been selected for takeoff', () => {
+    it('should dispatch a CoreTakeoffAction.takeoffContentLoading action when content has been selected for takeoff', () => {
       const content = {
         catalog: Catalog.Custom,
         itemId: 'itemId',
@@ -45,13 +45,13 @@ describe('CustomItemsTakeoffEffects', () => {
       effect.contentLoading$.subscribe((action) => emits.push(action));
 
       expect(emits[0]).toEqual(
-        SharedTakeoffAction.takeoffContentLoading({ catalog: content.catalog, itemId: content.itemId })
+        CoreTakeoffAction.contentLoading({ catalog: content.catalog, itemId: content.itemId })
       );
     });
   });
 
   describe('loadContent$', () => {
-    it('should dispatch a SharedTakeoffActions.takeoffDetailsLoaded action with mapped content details form action EstimateLineItem object', () => {
+    it('should dispatch a CoreTakeoffAction.takeoffDetailsLoaded action with mapped content details form action EstimateLineItem object', () => {
       const content = {
         catalog: Catalog.Custom,
         itemId: 'itemId',
@@ -68,7 +68,7 @@ describe('CustomItemsTakeoffEffects', () => {
       effect.loadContent$.subscribe((action) => emits.push(action));
 
       expect(emits[0]).toEqual(
-        SharedTakeoffAction.takeoffDetailsLoaded({
+        CoreTakeoffAction.detailsLoaded({
           details: {
             catalog: 'Custom',
             catalogNumber: 'cat-no',
@@ -83,18 +83,18 @@ describe('CustomItemsTakeoffEffects', () => {
   });
 
   describe('createCustomItem$', () => {
-    it('should dispatch a SharedTakeoffActions.takeoffContentLoading action when create new custom item', () => {
+    it('should dispatch a CoreTakeoffAction.takeoffContentLoading action when create new custom item', () => {
       actions$.next(CustomItemsTakeoffAction.createCustomItem());
       const effect = TestBed.inject(CustomItemsTakeoffEffects);
       const emits = [];
       effect.createCustomItem$.subscribe((action) => emits.push(action));
 
-      expect(emits[0]).toEqual(SharedTakeoffAction.takeoffContentLoading({ catalog: Catalog.Custom, itemId: '' }));
+      expect(emits[0]).toEqual(CoreTakeoffAction.contentLoading({ catalog: Catalog.Custom, itemId: '' }));
     });
   });
 
   describe('loadContentCreateCustomItem$', () => {
-    it('should dispatch a SharedTakeoffActions.takeoffDetailsLoaded action with the default values', () => {
+    it('should dispatch a CoreTakeoffAction.takeoffDetailsLoaded action with the default values', () => {
       actions$.next(CustomItemsTakeoffAction.createCustomItem());
       const effect = TestBed.inject(CustomItemsTakeoffEffects);
 
@@ -102,7 +102,7 @@ describe('CustomItemsTakeoffEffects', () => {
       effect.loadContentCreateCustomItem$.subscribe((action) => emits.push(action));
 
       expect(emits[0]).toEqual(
-        SharedTakeoffAction.takeoffDetailsLoaded({
+        CoreTakeoffAction.detailsLoaded({
           details: {
             catalog: 'Custom',
             catalogNumber: '',
@@ -110,7 +110,7 @@ describe('CustomItemsTakeoffEffects', () => {
             itemId: '',
             measureType: ItemMeasureType.Count,
             manufacturer: '',
-            itemType: ''
+            itemType: '',
           },
         })
       );
@@ -130,7 +130,7 @@ describe('CustomItemsTakeoffEffects', () => {
       effect.pricingDetails$.subscribe((action) => emits.push(action));
 
       expect(emits[0]).toEqual(
-        SharedTakeoffAction.takeoffPriceLoaded({
+        CoreTakeoffAction.pricingLoaded({
           price: 1.12,
           priceQuantity: 100,
         })
@@ -151,7 +151,7 @@ describe('CustomItemsTakeoffEffects', () => {
       effect.laborDetails$.subscribe((action) => emits.push(action));
 
       expect(emits[0]).toEqual(
-        SharedTakeoffAction.takeoffLaborLoaded({
+        CoreTakeoffAction.laborLoaded({
           labor: 1.123,
           laborQuantity: 100,
         })
@@ -164,7 +164,11 @@ describe('CustomItemsTakeoffEffects', () => {
       const store = TestBed.inject(Store) as MockStore<CustomItemsTakeoffState>;
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === CustomItemsTakeoffQuery.getCustomItemsTakeoffState) {
-          return of({ contentSize: '123DIM', sizeDimensions: ['1','2','3'], contentCatalog: 'catalog' } as CustomItemsTakeoffState);
+          return of({
+            contentSize: '123DIM',
+            sizeDimensions: ['1', '2', '3'],
+            contentCatalog: 'catalog',
+          } as CustomItemsTakeoffState);
         }
       });
       actions$.next(CustomItemsTakeoffAction.takeoffCommitted);
@@ -175,7 +179,9 @@ describe('CustomItemsTakeoffEffects', () => {
 
       expect(emits[0]).toEqual(
         jasmine.objectContaining(
-          TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: { sizeString: '123DIM', sizes: ['1','2','3'], catalog: <Catalog>'catalog' } })
+          TakeoffOrchestratorAction.generateLineItem({
+            estimateLineItem: { sizeString: '123DIM', sizes: ['1', '2', '3'], catalog: <Catalog>'catalog' },
+          })
         )
       );
     });
