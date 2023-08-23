@@ -1,5 +1,6 @@
 {
   "name": "ctui",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/ctui/src",
   "projectType": "application",
   "prefix": "mep",
