@@ -6,6 +6,7 @@ import { expect } from '@playwright/test';
 import { test } from '../../playwright.base';
 import { AppPage } from '../support/app.po';
 import { ClassNames } from '../support/class-constants';
+import { AzureConfigProvider } from '../../../azure-config-provider/azure-config-provider';
 
 test.describe('Content Browser edit tests', () => {
   let pageObject: AppPage;
@@ -13,8 +14,9 @@ test.describe('Content Browser edit tests', () => {
   const ballValveId = '5e68045a-91da-45a7-b420-e5da092532bd';
   const category = 'Ball Valve';
 
-  test.beforeAll(async ({ url, username, password }) => {
-    pageObject = new AppPage(url, username, password);
+  test.beforeAll(async ({ environment, url }) => {
+    await AzureConfigProvider.SetPlaywrightCredeantials(environment);
+    pageObject = new AppPage(environment, url);
     const requestResponse = await pageObject.getAccessToken();
     accessToken = requestResponse.accessToken;
   });
