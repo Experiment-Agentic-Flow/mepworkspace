@@ -1,5 +1,6 @@
-import { Component, ViewChild } from '@angular/core';
-import { getMockedLayerTemplates, LayerTemplate } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { Component, OnDestroy, ViewChild } from '@angular/core';
+import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { LayerTemplate } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   defaultCreateToolbarItem,
@@ -8,9 +9,10 @@ import {
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { of } from 'rxjs';
-import { map, take, tap } from 'rxjs/operators';
+import { of, Subject } from 'rxjs';
+import { map, take, takeUntil, tap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { scopeName } from '../../transloco.scope';
 import { LayerTemplatesGridConfig } from './configuration/layer-templates.grid.config';
 
 @Component({
@@ -18,20 +20,21 @@ import { LayerTemplatesGridConfig } from './configuration/layer-templates.grid.c
   templateUrl: './layer-templates.component.html',
   styleUrls: ['./layer-templates.component.scss'],
 })
-export class LayerTemplatesComponent {
+export class LayerTemplatesComponent implements OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
-  layerTemplates: LayerTemplate[];
   gridOptions: MEPGridOptions;
-  toolbarItems: MEPToolbarItem[];
   userId: string;
+  createEditPopupTitle: string;
+  createEditLayerTemplateDialogOpenState$ = this.layersFacade.isSaveTemplateDialogOpen$;
+  private unsubscribe$ = new Subject();
 
   constructor(
+    private layersFacade: LayersFacade,
     private stateService: StateService,
     private translocoService: TranslocoService,
     private layerGridConfig: LayerTemplatesGridConfig
   ) {
-    this.layerTemplates = getMockedLayerTemplates();
     this.configureGridOptions();
 
     this.stateService.userId$
@@ -48,7 +51,7 @@ export class LayerTemplatesComponent {
     this.gridOptions.searchPanel = {
       visible: true,
       width: 240,
-      placeholder: this.translocoService.translate(`layersFeature.layerTemplates.search`),
+      placeholder: this.translocoService.translate(`${scopeName}.layerTemplates.search`),
     };
     this.gridOptions.toolbarOptions.items = [
       {
@@ -68,12 +71,22 @@ export class LayerTemplatesComponent {
       {
         ...defaultCreateToolbarItem,
         id: 'add-layer-template-button',
-        text: this.translocoService.translate(`layersFeature.layerTemplates.newTemplate`),
-        itemClicked: () => {},
+        text: this.translocoService.translate(`${scopeName}.layerTemplates.newTemplate`),
+        itemClicked: () => {
+          this.createLayerTemplate();
+        },
       },
     ];
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
-    this.gridOptions.dataSource = this.layerTemplates;
+
+    this.layersFacade.layerTemplates$.pipe(takeUntil(this.unsubscribe$)).subscribe((layerTemplates) => {
+      this.gridOptions.dataSource = layerTemplates;
+    });
+  }
+
+  private createLayerTemplate() {
+    this.createEditPopupTitle = this.translocoService.translate(`${scopeName}.layerTemplates.newLayerTemplate`);
+    this.layersFacade.toggleSaveLayerTemplateDialog();
   }
 
   private onToolbarPreparing(e) {
@@ -81,5 +94,13 @@ export class LayerTemplatesComponent {
     const searchPanelIndex = items.findIndex((item) => item.name === 'searchPanel');
     items[searchPanelIndex].location = 'before';
     items.unshift(items.splice(searchPanelIndex, 1)[0]);
+  }
+
+  onCreateStyleCanceled() {
+    this.layersFacade.toggleSaveLayerTemplateDialog();
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
   }
 }
