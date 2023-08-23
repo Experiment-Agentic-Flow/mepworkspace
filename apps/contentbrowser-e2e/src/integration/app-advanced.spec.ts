@@ -16,7 +16,7 @@ test.describe('Content Browser advanced tests', () => {
   const selectColor = 'rgb(0, 95, 158)';
 
   test.beforeAll(async ({ environment, url }) => {
-    await AzureConfigProvider.SetPlaywrightCredeantials(environment);
+    await AzureConfigProvider.SetPlaywrightCredentials(environment);
     pageObject = new AppPage(environment, url);
     const requestResponse = await pageObject.getAccessToken();
     accessToken = requestResponse.accessToken;

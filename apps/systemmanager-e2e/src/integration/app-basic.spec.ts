@@ -16,7 +16,7 @@ test.describe('System Manager basic tests', () => {
   const initialColor = 'rgba(0, 0, 0, 0)';
 
   test.beforeAll(async ({ environment, url }) => {
-    await AzureConfigProvider.SetPlaywrightCredeantials(environment);
+    await AzureConfigProvider.SetPlaywrightCredentials(environment);
     pageObject = new AppPage(environment, url);
     const requestResponse = await pageObject.getAccessToken();
     accessToken = requestResponse.accessToken;

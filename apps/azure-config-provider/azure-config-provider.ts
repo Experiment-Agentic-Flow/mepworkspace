@@ -8,7 +8,7 @@ const usernameKeyName = 'TeklaMEP:E2ETestUser:Username';
 export class AzureConfigProvider{
     static UserPassword: string;
 
-    static async SetPlaywrightCredeantials(environment: string){
+    static async SetPlaywrightCredentials(environment: string){
         const azureReader = ConfigReaderFactory.createAzureReader();
         var azureSettings = {
           Engineering: [

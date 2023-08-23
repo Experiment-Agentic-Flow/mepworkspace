@@ -18,7 +18,7 @@ test.describe('Quick connector App - advanced tests', async () => {
   const availableConnections = 'Available connections';
 
   test.beforeAll(async ({ environment, url }) => {
-    await AzureConfigProvider.SetPlaywrightCredeantials(environment);
+    await AzureConfigProvider.SetPlaywrightCredentials(environment);
     pageObject = new AppPage(url, environment);
     const requestResponse = await pageObject.getAccessToken();
     accessToken = requestResponse.accessToken;

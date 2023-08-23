@@ -15,7 +15,7 @@ test.describe('Content Browser edit tests', () => {
   const category = 'Ball Valve';
 
   test.beforeAll(async ({ environment, url }) => {
-    await AzureConfigProvider.SetPlaywrightCredeantials(environment);
+    await AzureConfigProvider.SetPlaywrightCredentials(environment);
     pageObject = new AppPage(environment, url);
     const requestResponse = await pageObject.getAccessToken();
     accessToken = requestResponse.accessToken;
