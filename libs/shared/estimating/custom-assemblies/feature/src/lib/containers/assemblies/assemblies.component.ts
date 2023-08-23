@@ -1,4 +1,4 @@
-import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyFolder, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
@@ -31,10 +31,15 @@ export class AssembliesComponent implements OnInit, OnDestroy {
       });
   }
 
+  ngAfterViewChecked() {
+    this.changeDetectionRef.detectChanges();
+  }
+
   constructor(
     private stateService: StateService,
     private regionsIndustriesHelper: RegionsIndustriesHelper,
     private assembliesFacade: AssembliesFacade,
+    private changeDetectionRef: ChangeDetectorRef,
     @Inject(RegionsIndustriesHelperConfig) private regionsIndustriesHelperConfig: RegionsIndustriesHelperConfig
   ) {
     this.stateService.applicationSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((settings) => {
@@ -62,11 +67,10 @@ export class AssembliesComponent implements OnInit, OnDestroy {
 
   private updateSelectedRootFolderId(selectedRootFolderId: string) {
     if (selectedRootFolderId) {
-      this.selectedIndustry = this.rootFolders.find((item) => item.id === selectedRootFolderId).folderName as DiscriminatorIndustry;
-      const isSelectedIndustryAvailable = this.availableIndustries.includes(this.selectedIndustry);
-      if (!isSelectedIndustryAvailable) {
-        this.selectedIndustry = this.availableIndustries[0];
-        this.setRootFolderId(this.selectedIndustry);
+      const selectedIndustry = this.rootFolders.find((item) => item.id === selectedRootFolderId).folderName as DiscriminatorIndustry;
+      const isSelectedIndustryAvailable = this.availableIndustries.includes(selectedIndustry);
+      if (isSelectedIndustryAvailable) {
+        this.selectedIndustry = selectedIndustry;
       }
     }
   }
