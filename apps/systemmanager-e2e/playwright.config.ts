@@ -22,7 +22,7 @@ const config: PlaywrightTestConfig<TestOptions> = {
     trace: 'off',
   },
   webServer: {
-    command: `nx run systemmanager:serve:${process.env.npm_lifecycle_script!.match('project=([A-Za-z]*)')!}`,
+    command: `nx run systemmanager:serve:${process.env.npm_lifecycle_script!.match('project=([A-Za-z]*)')![1]}`,
     port: 4200,
     timeout: 120 * 1000,
   },
