@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, EventEmitter, Output, ViewChild } from '@angular/core';
 import {
   FilterOptions,
   QuantityTakeoffFacade,
@@ -13,7 +13,7 @@ import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/qua
   templateUrl: './quantity-takeoff-manager-overview.component.html',
   styleUrls: ['./quantity-takeoff-manager-overview.component.scss'],
 })
-export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
+export class TakeoffManagerOverviewComponent implements AfterViewInit {
   @ViewChild(TakeoffItemGridComponent, { static: false }) takeoffItemGrid: TakeoffItemGridComponent;
   
   filter: FilterOptions;
@@ -29,18 +29,16 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit(): void {
-    let toolbarItems = this.takeoffItemGrid.mepGrid.dxGrid.instance.option('toolbar.items') as MEPToolbarItem[];
-    toolbarItems.unshift({
+    let toolbarItems = this.takeoffItemGrid.mepGrid?.dxGrid?.instance.option('toolbar.items') as MEPToolbarItem[];
+    toolbarItems?.unshift({
       ...defaultCustomHtmlToolbarItem,
       id: 'selectView',
       location: 'before',
       htmlTemplateRef: this.takeoffItemGrid.viewSelector,
     } as MEPToolbarItem),
 
-    this.takeoffItemGrid.mepGrid.dxGrid.instance.option('toolbar.items', toolbarItems)
+    this.takeoffItemGrid.mepGrid?.dxGrid?.instance.option('toolbar.items', toolbarItems)
   }
-
-  ngOnInit(): void {}
 
   ngOnDestroy() {
     this.unsubscribe.next();
