@@ -35,9 +35,9 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
 
 @Component({
-  selector: 'mep-takeoff-item-grid',
-  templateUrl: './takeoff-item-grid.component.html',
-  styleUrls: ['./takeoff-item-grid.component.scss'],
+  selector: 'mep-quantity-takeoff-item-grid',
+  templateUrl: './quantity-takeoff-item-grid.component.html',
+  styleUrls: ['./quantity-takeoff-item-grid.component.scss'],
 })
 export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
