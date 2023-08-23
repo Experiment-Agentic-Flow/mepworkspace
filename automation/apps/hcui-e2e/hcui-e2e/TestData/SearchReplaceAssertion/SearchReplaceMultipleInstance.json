@@ -648,5 +648,57 @@
     "origin": "Manual",
     "source": "Trade Service",
     "measure": "L"
+  },
+  //2nd Instance - Two instance of count based custom item replaced as count based item library item
+  //2nd Instance - Two instance of count based custom item replaced as length based item library item
+  {
+    "itemDescription": "Aluminum Gray",
+    "catalogueNumber": "TP7102723",
+    "itemIs": "Count Based",
+    "quantity": "6.00",
+    "wbsTag": "WBS",
+    "sizeOne": "2",
+    "sizeTwo": "D",
+    "sizeThree": "1/2",
+    "sizes": "2xDx1/2",
+    "itemType": "Cable",
+    "manufacturer": "manufacturer",
+    "price": "2,804.82",
+    "priceUnit": "100",
+    "labor": "0.500",
+    "laborUnit": "1",
+    "drawing": "No drawing",
+    "length": "",
+    "count": "6.00",
+    "discountMultiplier": "1.000",
+    "netPrice": "2,804.82",
+    "totalPrice": "168.29",
+    "totalLabor": "3.000",
+    "origin": "Manual",
+    "source": "Item Library",
+    "measure": "C"
+  },
+  //2nd Instance - Two instance of length based custom item replaced as count based item library item
+  //2nd Instance - Two instance of length based custom item replaced as length based item library item
+  {
+    "itemDescription": "Aluminum Gray",
+    "catalogueNumber": "TP7102723",
+    "itemIs": "Length Based",
+    "wbsTag": "WBS",
+    "sizes": "2xDx1/2",
+    "manufacturer": "manufacturer",
+    "price": "2,804.82",
+    "priceUnit": "100",
+    "labor": "0.500",
+    "laborUnit": "1",
+    "drawing": "No drawing",
+    "length": "7.30",
+    "discountMultiplier": "1.000",
+    "netPrice": "2,804.82",
+    "totalPrice": "204.75",
+    "totalLabor": "3.650",
+    "origin": "Manual",
+    "source": "Item Library",
+    "measure": "L"
   }
 ]
