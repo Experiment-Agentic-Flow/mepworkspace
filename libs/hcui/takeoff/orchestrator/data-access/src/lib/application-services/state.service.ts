@@ -1,4 +1,3 @@
-import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';

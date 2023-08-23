@@ -11,8 +11,11 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
-import { CustomItemDataSourceBuilderService, CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import {
+  CustomItemDataSourceBuilderService,
+  CustomItemsTakeoffFacade,
+} from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 describe('CustomItemGridComponent', () => {
   let customItemDataSourceBuilderService = MockService(CustomItemDataSourceBuilderService);
@@ -43,10 +46,10 @@ describe('CustomItemGridComponent', () => {
       userId$: EMPTY,
     };
 
-    const sharedTakeoffFacade = {
-      takeoffSuccess$: EMPTY
+    const coreTakeoffFacade = {
+      takeoffSuccess$: EMPTY,
     };
-    
+
     customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
     spyOnAllFunctions(customItemsTakeoffFacade);
     customItemsTakeoffFacade.refreshCustomItems$ = new Subject();
@@ -57,7 +60,7 @@ describe('CustomItemGridComponent', () => {
       providers: [
         { provide: CustomItemGridConfigFactory, useFactory: () => gridConfigFactoryStub },
         { provide: StateService, useFactory: () => stateService },
-        { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
+        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CustomItemDataSourceBuilderService, useValue: customItemDataSourceBuilderService },
         { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
@@ -81,7 +84,7 @@ describe('CustomItemGridComponent', () => {
   describe('ngOnInit', () => {
     it('should use the CustomItemDataSourceBuilderService to get the data source', () => {
       const customItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
-      spyOn(customItemDataSourceBuilderService, "getDataSourceConfiguration");
+      spyOn(customItemDataSourceBuilderService, 'getDataSourceConfiguration');
       const stateservice = TestBed.inject(StateService);
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
@@ -95,8 +98,8 @@ describe('CustomItemGridComponent', () => {
 
     it('should refresh grid when the takeoffSuccess$ emits a value', () => {
       const customItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
-      spyOn(customItemDataSourceBuilderService, "getDataSourceConfiguration");
-      const facade = TestBed.inject(SharedTakeoffFacade);
+      spyOn(customItemDataSourceBuilderService, 'getDataSourceConfiguration');
+      const facade = TestBed.inject(CoreTakeoffFacade);
       facade.takeoffSuccess$ = new BehaviorSubject(undefined);
       const stateservice = TestBed.inject(StateService);
       stateservice.contentViewType$ = of(ContentViewType.UK);
@@ -109,10 +112,10 @@ describe('CustomItemGridComponent', () => {
 
       expect(spy).toHaveBeenCalledTimes(1);
     });
-    
+
     it('should refresh grid when the takeoffSuccess$ emits a value', () => {
       const customItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
-      spyOn(customItemDataSourceBuilderService, "getDataSourceConfiguration");
+      spyOn(customItemDataSourceBuilderService, 'getDataSourceConfiguration');
       const facade = TestBed.inject(CustomItemsTakeoffFacade);
       facade.refreshCustomItems$ = new BehaviorSubject(undefined);
       const stateservice = TestBed.inject(StateService);

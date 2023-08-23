@@ -12,6 +12,9 @@ export const featureRoutes: Route[] = [
   {
     path: 'favorite-takeoff',
     component: FavoriteTakeoffSearchComponent,
+    data: {
+      breadcrumb: { skip: true },
+    },
   },
 ];
 
