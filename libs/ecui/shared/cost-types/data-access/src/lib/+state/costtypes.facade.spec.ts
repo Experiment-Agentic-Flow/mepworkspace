@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { readFirst } from '@nrwl/angular/testing';
+import { readFirst } from '@nx/angular/testing';
 
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
@@ -9,7 +9,22 @@ import { CosttypesEffects } from './costtypes.effects';
 import { CosttypesFacade } from './costtypes.facade';
 
 import { costtypesQuery } from './costtypes.selectors';
-import { LoadCosttypes, CosttypesLoaded, CreateCostType, CostTypeEdit, CostTypeDelete, RestoreCostType, DuplicateCostType, ClearCostType, ClearCostTypeEditError, ClearDeletedCostType, ClearRestoredCostType, CostTypeHardDelete, ClearCreatedCostType, ClearDuplicatedCostType } from './costtypes.actions';
+import {
+  LoadCosttypes,
+  CosttypesLoaded,
+  CreateCostType,
+  CostTypeEdit,
+  CostTypeDelete,
+  RestoreCostType,
+  DuplicateCostType,
+  ClearCostType,
+  ClearCostTypeEditError,
+  ClearDeletedCostType,
+  ClearRestoredCostType,
+  CostTypeHardDelete,
+  ClearCreatedCostType,
+  ClearDuplicatedCostType,
+} from './costtypes.actions';
 import { CosttypesState, initialCostTypeState, costtypesReducer } from './costtypes.reducer';
 import { HttpClientModule } from '@angular/common/http';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
@@ -94,7 +109,7 @@ describe('CosttypesFacade', () => {
       displayNameUnit,
       displayNameUnitCost,
       displayNameUnitCostAdjusted,
-      conversionFlags
+      conversionFlags,
     });
   });
 
@@ -104,17 +119,22 @@ describe('CosttypesFacade', () => {
       @NgModule({
         imports: [
           StoreModule.forFeature('costtypes', costtypesReducer, { initialState: initialCostTypeState }),
-          EffectsModule.forFeature([CosttypesEffects])
+          EffectsModule.forFeature([CosttypesEffects]),
         ],
-        providers: [CosttypesFacade, Store, CosttypeService, { provide: CostLibraryConfig, useValue: { costLibraryURI: "http://localhost:49792/costlibraries" } }]
+        providers: [
+          CosttypesFacade,
+          Store,
+          CosttypeService,
+          { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } },
+        ],
       })
-      class CustomFeatureModule { }
+      class CustomFeatureModule {}
 
       @NgModule({
-        imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
+        imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule],
       })
-      class RootModule { }
-      TestBed.configureTestingModule({ imports: [RootModule,RouterTestingModule] });
+      class RootModule {}
+      TestBed.configureTestingModule({ imports: [RootModule, RouterTestingModule] });
 
       store = TestBed.inject(Store);
       facade = TestBed.inject(CosttypesFacade);
@@ -124,149 +144,148 @@ describe('CosttypesFacade', () => {
      * The initially generated facade::loadAll() returns empty array
      */
     it('loadAll() should return empty list with loaded == true', async () => {
-        let list = await readFirst(facade.allCosttypes$);
-        let isLoaded = await readFirst(facade.loaded$);
+      let list = await readFirst(facade.allCosttypes$);
+      let isLoaded = await readFirst(facade.loaded$);
 
-        expect(list.length).toBe(0);
-        expect(isLoaded).toBe(false);
+      expect(list.length).toBe(0);
+      expect(isLoaded).toBe(false);
 
-        //facade.loadAllCostTypes();
+      //facade.loadAllCostTypes();
 
-        store.dispatch(new CosttypesLoaded([createCosttypes('AAA'), createCosttypes('BBB')]));
+      store.dispatch(new CosttypesLoaded([createCosttypes('AAA'), createCosttypes('BBB')]));
 
-        list = await readFirst(facade.allCosttypes$);
-        isLoaded = await readFirst(facade.loaded$);
+      list = await readFirst(facade.allCosttypes$);
+      isLoaded = await readFirst(facade.loaded$);
 
-        expect(list.length).toBe(2);
-        expect(isLoaded).toBe(true);
+      expect(list.length).toBe(2);
+      expect(isLoaded).toBe(true);
     });
 
     /**
      * Use `CosttypesLoaded` to manually submit list for state management
      */
     it('allCosttypes$ should return the loaded list; and loaded flag == true', async () => {
-        let list = await readFirst(facade.allCosttypes$);
-        let isLoaded = await readFirst(facade.loaded$);
+      let list = await readFirst(facade.allCosttypes$);
+      let isLoaded = await readFirst(facade.loaded$);
 
-        expect(list.length).toBe(0);
-        expect(isLoaded).toBe(false);
+      expect(list.length).toBe(0);
+      expect(isLoaded).toBe(false);
 
-        store.dispatch(new CosttypesLoaded([createCosttypes('AAA'), createCosttypes('BBB')]));
+      store.dispatch(new CosttypesLoaded([createCosttypes('AAA'), createCosttypes('BBB')]));
 
-        list = await readFirst(facade.allCosttypes$);
-        isLoaded = await readFirst(facade.loaded$);
+      list = await readFirst(facade.allCosttypes$);
+      isLoaded = await readFirst(facade.loaded$);
 
-        expect(list.length).toBe(2);
-        expect(isLoaded).toBe(true);
+      expect(list.length).toBe(2);
+      expect(isLoaded).toBe(true);
     });
 
     it('loadAllCosttype should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        facade.loadAllCostTypes();
-        expect(dispatchSpy).toHaveBeenCalledWith(new LoadCosttypes());
+      facade.loadAllCostTypes();
+      expect(dispatchSpy).toHaveBeenCalledWith(new LoadCosttypes());
     });
 
     it('createCostType should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        const costtype = createCosttypes('Product-AAA');
-        facade.createCostType(costtype);
-        expect(dispatchSpy).toHaveBeenCalledWith(new CreateCostType(costtype));
+      const costtype = createCosttypes('Product-AAA');
+      facade.createCostType(costtype);
+      expect(dispatchSpy).toHaveBeenCalledWith(new CreateCostType(costtype));
     });
 
     it('editCostType should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        const unit = createCosttypes('Product-AAA');
-        const patch = new JsonPatch();
-        facade.editCostType(unit, patch);
-        expect(dispatchSpy).toHaveBeenCalledWith(new CostTypeEdit(unit, patch));
+      const unit = createCosttypes('Product-AAA');
+      const patch = new JsonPatch();
+      facade.editCostType(unit, patch);
+      expect(dispatchSpy).toHaveBeenCalledWith(new CostTypeEdit(unit, patch));
     });
 
     it('duplicateCostType should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        const unit = createCosttypes('Product-AAA');
-        facade.duplicateCostType(unit);
-        expect(dispatchSpy).toHaveBeenCalledWith(new DuplicateCostType(unit));
+      const unit = createCosttypes('Product-AAA');
+      facade.duplicateCostType(unit);
+      expect(dispatchSpy).toHaveBeenCalledWith(new DuplicateCostType(unit));
     });
 
     it('deleteCostType should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        facade.deleteCostType('2');
-        expect(dispatchSpy).toHaveBeenCalledWith(new CostTypeDelete('2'));
+      facade.deleteCostType('2');
+      expect(dispatchSpy).toHaveBeenCalledWith(new CostTypeDelete('2'));
     });
 
     it('harddeleteCostType should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        facade.hardDeleteCostType('2');
-        expect(dispatchSpy).toHaveBeenCalledWith(new CostTypeHardDelete('2'));
+      facade.hardDeleteCostType('2');
+      expect(dispatchSpy).toHaveBeenCalledWith(new CostTypeHardDelete('2'));
     });
 
     it('restoreCostType should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        facade.restoreCostType('2');
-        expect(dispatchSpy).toHaveBeenCalledWith(new RestoreCostType('2'));
+      facade.restoreCostType('2');
+      expect(dispatchSpy).toHaveBeenCalledWith(new RestoreCostType('2'));
     });
 
     it('clearCostTypes should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        facade.clearCostType();
-        expect(dispatchSpy).toHaveBeenCalledWith(new ClearCostType());
+      facade.clearCostType();
+      expect(dispatchSpy).toHaveBeenCalledWith(new ClearCostType());
     });
 
     it('clearCreatedCostTypes should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        facade.clearCreatedCostType();
-        expect(dispatchSpy).toHaveBeenCalledWith(new ClearCreatedCostType());
+      facade.clearCreatedCostType();
+      expect(dispatchSpy).toHaveBeenCalledWith(new ClearCreatedCostType());
     });
 
     it('clearDuplicatedCostTypes should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        facade.clearDuplicatedCostType();
-        expect(dispatchSpy).toHaveBeenCalledWith(new ClearDuplicatedCostType());
+      facade.clearDuplicatedCostType();
+      expect(dispatchSpy).toHaveBeenCalledWith(new ClearDuplicatedCostType());
     });
 
     it('clearCostTypesError should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        facade.clearCostTypeEditError();
-        expect(dispatchSpy).toHaveBeenCalledWith(new ClearCostTypeEditError());
+      facade.clearCostTypeEditError();
+      expect(dispatchSpy).toHaveBeenCalledWith(new ClearCostTypeEditError());
     });
 
     it('clearDeletedCostType should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        facade.clearDeletedCostType();
-        expect(dispatchSpy).toHaveBeenCalledWith(new ClearDeletedCostType());
+      facade.clearDeletedCostType();
+      expect(dispatchSpy).toHaveBeenCalledWith(new ClearDeletedCostType());
     });
 
     it('clearRestoredCostType should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        facade.clearRestoredCostType();
-        expect(dispatchSpy).toHaveBeenCalledWith(new ClearRestoredCostType());
+      facade.clearRestoredCostType();
+      expect(dispatchSpy).toHaveBeenCalledWith(new ClearRestoredCostType());
     });
-
   });
 });

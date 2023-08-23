@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { CanActivate, Router, UrlTree } from '@angular/router';
+import { Router, UrlTree } from '@angular/router';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { Observable, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
@@ -7,7 +7,7 @@ import { switchMap } from 'rxjs/operators';
 @Injectable({
   providedIn: 'root'
 })
-export class ShopGuard implements CanActivate {
+export class ShopGuard  {
   constructor(private hvacStandardsFacade: HvacStandardsFacade, private router: Router) { }
   canActivate(): Observable<boolean | UrlTree> {
     return this.hvacStandardsFacade.selectedShopId$.pipe(
