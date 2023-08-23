@@ -76,17 +76,22 @@ export class IdentityService {
     const licenseRequest = {
       accountId: accountNumber,
       coreFeature: 'FEA-CONANYLT-PREM',
+      deviceId: 0,
       licenseType: 1 //emsNamed
     } as LicenseRequestModel;
 
     return this.checkOutLicense(licenseRequest).pipe(
+      // bcs i assume we'll look at skus im disabling the lint
+      // eslint-disable-next-line arrow-body-style
       map((res) => {
-      if(res.sku.includes(sku)){
         return true;
-      }
-      else{
-        return false;
-      }
+        //dont need sku check rn?
+      // if(res.sku in []){
+      //   return true;
+      // }
+      // else{
+      //   return false;
+      // }
     },
     (error) => {
       if(error.status in [401, 404]){
@@ -104,7 +109,12 @@ export class IdentityService {
   }
 
   public async setUser(res: AuthExchangeResponseModel) {
-    this.userService.getUserProfile(environment.appId, res.uuid).subscribe(
+    let personaOverride = '';
+    if(this.storageService.getRedirectUrl().indexOf('contractor') > 0){
+      // treat all workcenter users as contractors
+      personaOverride = CustomerRole.contractor;
+    }
+    this.userService.getUserProfile(personaOverride).subscribe(
       (user: UserViewModel) => {
 
         this.stateService.setCurrentUser(user);
@@ -241,6 +251,10 @@ export class IdentityService {
     user.lastLogin = new Date();
     user.loginCount = 1;
 
+    if(this.storageService.getRedirectUrl().indexOf('contractor') > 0){
+      // treat all workcenter users as contractors
+      return this.userService.postUserViewModel(user, CustomerRole.contractor);
+    }
     return this.userService.postUserViewModel(user);
   }
 
@@ -294,11 +308,13 @@ export class IdentityService {
       return false;
     }
     if(this.stateService.currentUser === null || this.stateService.currentUser.customerId === -1) {
-      sessionStorage.setItem(LogoutReasons.logoutReason, LogoutReasons.userNotFound);
       if(this.storageService.getRedirectUrl().indexOf('contractor') > 0){
+        // we don't want to log out unlicensed users coming from Work Center
         this.stateService.setContractorLicense(false);
+        return false;
       }
       else{
+        sessionStorage.setItem(LogoutReasons.logoutReason, LogoutReasons.userNotFound);
         this.logout();
         return false;
       }
@@ -309,6 +325,7 @@ export class IdentityService {
   }
 
   public navigateToRedirectUrl() {
+    console.log(this.storageService.getRedirectUrl());
     this.router.navigateByUrl(this.storageService.getRedirectUrl() === '/' ?
     this.stateService.getDefaultRouterPath() :
     this.storageService.getRedirectUrl(), {replaceUrl: true});

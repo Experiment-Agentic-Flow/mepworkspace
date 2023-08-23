@@ -37,7 +37,9 @@ export class UserService {
 
   constructor(private http: HttpClient) { }
 
-  public postUserViewModel(userViewModel: UserViewModel): Observable<UserViewModel> {
+  public postUserViewModel(userViewModel: UserViewModel, customerRole: string = ''): Observable<UserViewModel> {
+    const url = `${this.baseUrl}persona=${customerRole}`;
+
     return this.http.post<UserViewModel>(this.baseUrl, userViewModel)
       .pipe(catchError(ErrorService.handleHttpErrorResponse));
   }
@@ -47,8 +49,8 @@ export class UserService {
       .pipe(catchError(ErrorService.handleHttpErrorResponse));
   }
 
-  public getUserProfile(appId: string, userId: string): Observable<UserViewModel> {
-    const url = `${this.baseUrl}/Applications`;
+  public getUserProfile(customerRole: string = ''): Observable<UserViewModel> {
+    const url = `${this.baseUrl}/Applications?persona=${customerRole}`;
     return this.http.get<UserViewModel>(url)
       .pipe(catchError(ErrorService.handleHttpErrorResponse));
   }
