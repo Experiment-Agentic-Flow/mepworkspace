@@ -1,1 +1,44 @@
-<p>supply-overview works!</p>
+<div class="overview-container" *ngIf="(supply$ | async)">
+    <div style="display: flex;align-items: flex-start;align-self: stretch;">
+        <div class="overview-section1-container" style="width:123px; height: 240px;">
+            <div class="overview-section1-content">
+                <label class="overview-label">Name</label>
+            </div>
+            <div class="overview-section1-content">
+                <label class="overview-label">Description</label>
+            </div>
+        </div>
+        <div class="overview-section2" style="width:586px; height: 240px;">
+            <div class="overview-section2-container2">
+                <div class="overview-section2-container3">
+                    <div class="overview-section2-inputtext-container">
+                        <div class="overview-section2-inputtext-content">
+                            <modus-text-input placeholder="Enter supply name" 
+                                              value={{(supply$|async)?.name}} 
+                                              (valueChange)="onUpdateSupplyName()" 
+                                              max-length=50
+                                              type="text"
+                                              inputmode="text"></modus-text-input>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <div class="overview-section2-container2">
+                <div class="overview-section2-container3">
+                    <div class="overview-section2-inputtext-container">
+                        <div class="overview-section2-inputtext-content">
+                            <modus-text-input placeholder="Enter supply description" 
+                                              value={{(supply$|async)?.description}} 
+                                              (valueChange)="onUpdateSupplyDesc()" 
+                                              max-length=100
+                                              type="text"
+                                              inputmode="text"></modus-text-input>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
