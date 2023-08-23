@@ -265,9 +265,9 @@ describe('CivicAddress', () => {
     component.stateProvinceControl.setValue(data.stateProvince);
     component.postalCodeControl.setValue(data.postalCode);
 
-    component['setupForm']();
+    spyOn<any>(component, 'getValidators').and.callThrough();
 
-    spyOn<CivicAddressComponent,any>(component, 'getValidators').and.callThrough();
+    component['setupForm']();
 
     expect(component['getValidators']).toHaveBeenCalled();
   }));
