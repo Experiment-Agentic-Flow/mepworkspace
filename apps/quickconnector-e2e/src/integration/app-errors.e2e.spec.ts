@@ -16,7 +16,7 @@ test.describe('Quick connector App - errors tests', async () => {
     const noDataToDisplayMessage = 'No data to display';
 
     test.beforeAll(async ({ environment, url }) => {
-        await AzureConfigProvider.SetPlaywrightCredeantials(environment);
+        await AzureConfigProvider.SetPlaywrightCredentials(environment);
         pageObject = new AppPage(url, environment);
         const requestResponse = await pageObject.getAccessToken();
         accessToken = requestResponse.accessToken;
