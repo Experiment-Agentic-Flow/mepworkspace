@@ -21,12 +21,9 @@ export class QuantityTakeoffManagerFacade {
   isGridViewsHasDefaultView$ = this.store.select(quantityTakeoffManagerQuery.getGridViewsHasDefaultView);
 
   async loadView() {
-    let result = null;
-    await this.store
+    return await this.store
       .select(quantityTakeoffManagerQuery.getGridState)
       .toPromise()
-      .then((res) => (result = res));
-    return result;
   }
 
   constructor(private store: Store<any>, actions$: Actions) {}
