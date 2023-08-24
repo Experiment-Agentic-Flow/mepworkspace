@@ -23,7 +23,7 @@ describe('MaterialDetailsComponent', () => {
   let hvacFacade: HvacStandardsFacade;
   let gridConfigStub: GaugesGridConfig;
 
-  const mockGridOptions : MEPGridOptions = {
+  const mockGridOptions: MEPGridOptions = {
     columns: null,
     editing: {
       mode: 'cell'
@@ -31,14 +31,14 @@ describe('MaterialDetailsComponent', () => {
     wordWrapEnabled: true,
     height: '100%',
     width: '100%',
-    scrolling : {
-      showScrollbar : 'onHover'
+    scrolling: {
+      showScrollbar: 'onHover'
     },
-    dataSource : null,
-    showBorders : false,
-    hoverStateEnabled : false,
-    showColumnLines : true,
-    showRowLines : true
+    dataSource: null,
+    showBorders: false,
+    hoverStateEnabled: false,
+    showColumnLines: true,
+    showRowLines: true
   };
 
   beforeEach(
@@ -53,7 +53,7 @@ describe('MaterialDetailsComponent', () => {
           return mockGridOptions;
         },
       });
-      
+
       // GaugeGridConfig is configured as a component provider, so we have to override it in a different way
       TestBed.overrideComponent(
         MaterialDetailsComponent,
@@ -87,9 +87,9 @@ describe('MaterialDetailsComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    const gauges : Gauge[] = [
-      { 'gaugeId': 'gauge1Id', 'materialId': 'materialId', 'gaugeNumber': 'gaugeNumber1', 'cost': 1.00, 'weight': 1.00, },
-      { 'gaugeId': 'gauge2Id', 'materialId': 'materialId', 'gaugeNumber': 'gaugeNumber2', 'cost': 2.00, 'weight': 2.00, },
+    const gauges: Gauge[] = [
+      { 'id': 'gauge1Id', 'label': 2, 'cost': 1.00, 'weight': 1.00, },
+      { 'id': 'gauge2Id', 'label': 4, 'cost': 2.00, 'weight': 2.00, },
     ];
 
     it('should set isGaugesGridVisible to false on selectedMaterialId$', () => {
@@ -118,7 +118,7 @@ describe('MaterialDetailsComponent', () => {
       const materialId = 'materialId';
       hvacFacade.selectedMaterialId$ = of(materialId);
 
-      const gauges : Gauge[] = [];
+      const gauges: Gauge[] = [];
       hvacFacade.gauges$ = of(gauges);
 
       component.ngOnInit();

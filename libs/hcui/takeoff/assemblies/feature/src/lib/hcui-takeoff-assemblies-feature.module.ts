@@ -18,11 +18,15 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
 import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { HcuiTakeoffEstimateUiModule } from '@hcworkspace/takeoff/estimate/ui';
 import { AssemblyTakeoffItemSearchComponent } from './components/assembly-takeoff-item-search/assembly-takeoff-item-search.component';
+import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
 
 export const takeoffAssemblyTakeoffFeatureRoutes: Route[] = [
   {
     path: 'assemblytakeoff',
     component: AssemblyTakeoffSearchComponent,
+    data: {
+      breadcrumb: { skip: true },
+    },
   },
 ];
 
@@ -42,6 +46,7 @@ export const takeoffAssemblyTakeoffFeatureRoutes: Route[] = [
     SharedUserInterfaceMepSliderPanelModule,
     HcuiTakeoffEstimateUiModule,
     HcuiTakeoffCustomItemsFeatureModule,
+    HcuiWbsFeatureModule,
   ],
   declarations: [
     AssemblyTakeoffSearchComponent,

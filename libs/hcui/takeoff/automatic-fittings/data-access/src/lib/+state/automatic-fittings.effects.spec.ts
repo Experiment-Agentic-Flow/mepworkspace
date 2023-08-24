@@ -4,6 +4,7 @@ import {
   Annotation,
   AnnotationGroup,
   LengthTakeoffCircleAnnotation,
+  LengthTakeoffLineAnnotation,
   TakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -33,7 +34,9 @@ describe('AutomaticFittingsEffects', () => {
 
     const automaticFittingsFacadeStub = {
       setNodeSolverResults(nodeSolverResults: any[]) {},
-    };
+      nextConnector$: of(),
+      lineSegments$: of()
+    } as AutomaticFittingsFacade;
 
     const nodeSolverServiceStub = <any>{
       getSolution: () => of([]),
@@ -530,5 +533,61 @@ describe('AutomaticFittingsEffects', () => {
     );
 
     expect(updateCurrentAnnotationSpy).toHaveBeenCalledWith(expectedAnnotation);
+  });
+
+  describe('setConnector$', () => {
+    [null, undefined].forEach((nextConnector) => {
+      it('should dispatch setNextConnector when nextConnector in state is undefined or null', () => {
+        const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
+        automaticFittingsFacade.nextConnector$ = of(nextConnector);
+        automaticFittingsFacade.lineSegments$ = of([]);
+
+        const effects = TestBed.inject(AutomaticFittingsEffects);
+
+        const connector = <LengthTakeoffCircleAnnotation>{ id: '1' };
+        const lineSegment = <LengthTakeoffLineAnnotation>{ id: '9' };
+        actions$ = hot('a', {
+          a: AutomaticFittingsActions.addConnector({
+            connector: connector,
+            lineSegment: lineSegment,
+            groupInformation: undefined,
+          }),
+        });
+
+        expect(effects.setConnector$).toBeObservable(
+          hot('(a)', {
+            a: AutomaticFittingsActions.setNextConnector({
+              nextConnector: connector,
+            }),
+          })
+        );
+      });
+    });
+
+    it('should dispatch setNextConnector when nextConnector in state is undefined or null', () => {
+      const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
+      automaticFittingsFacade.nextConnector$ = of(<LengthTakeoffCircleAnnotation>{ id: '123' });
+      automaticFittingsFacade.lineSegments$ = of([]);
+
+      const effects = TestBed.inject(AutomaticFittingsEffects);
+
+      const connector = <LengthTakeoffCircleAnnotation>{ id: '1' };
+      const lineSegment = <LengthTakeoffLineAnnotation>{ id: '9' };
+      actions$ = hot('a', {
+        a: AutomaticFittingsActions.addConnector({
+          connector: connector,
+          lineSegment: lineSegment,
+          groupInformation: undefined,
+        }),
+      });
+
+      expect(effects.setConnector$).toBeObservable(
+        hot('(a)', {
+          a: AutomaticFittingsActions.setNextConnector({
+            nextConnector: connector,
+          }),
+        })
+      );
+    });
   });
 });

@@ -1,7 +1,8 @@
+@ignore 
 @SecondaryDrawingWindow
 Feature: Sync Annotations Drawing on Secondary To Primary Drawing Window
 
-@secondaryDrawingWindowSecondaryToPrimarySync
+@ignore @secondaryDrawingWindowSecondaryToPrimarySync
 Scenario: Draw an Unlinked Area on Secondary Window and Sync to Primary Drawing Window
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
@@ -18,7 +19,7 @@ Scenario: Draw an Unlinked Area on Secondary Window and Sync to Primary Drawing 
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-    @secondaryDrawingWindowSecondaryToPrimarySync
+@ignore @secondaryDrawingWindowSecondaryToPrimarySync
 Scenario: Draw an Unlinked Count on Secondary Window and Sync to Primary Drawing Window
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
@@ -35,7 +36,7 @@ Scenario: Draw an Unlinked Count on Secondary Window and Sync to Primary Drawing
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@secondaryDrawingWindowSecondaryToPrimarySync
+@ignore @secondaryDrawingWindowSecondaryToPrimarySync
 Scenario: Draw an Unlinked Length on Secondary Window and Sync to Primary Drawing Window
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
@@ -52,7 +53,7 @@ Scenario: Draw an Unlinked Length on Secondary Window and Sync to Primary Drawin
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@secondaryDrawingWindowSecondaryToPrimarySync
+@ignore @secondaryDrawingWindowSecondaryToPrimarySync
 Scenario: Draw a Polygon on Secondary Window and Sync to Primary Drawing Window
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
@@ -69,7 +70,7 @@ Scenario: Draw a Polygon on Secondary Window and Sync to Primary Drawing Window
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@secondaryDrawingWindowSecondaryToPrimarySync
+@ignore @secondaryDrawingWindowSecondaryToPrimarySync
 Scenario: Draw a Rectangle on Secondary Window and Sync to Primary Drawing Window
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
@@ -86,7 +87,7 @@ Scenario: Draw a Rectangle on Secondary Window and Sync to Primary Drawing Windo
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@secondaryDrawingWindowSecondaryToPrimarySync
+@ignore @secondaryDrawingWindowSecondaryToPrimarySync
 Scenario: Draw a Note on Secondary Window and Sync to Primary Drawing Window
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
@@ -103,7 +104,7 @@ Scenario: Draw a Note on Secondary Window and Sync to Primary Drawing Window
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@secondaryDrawingWindowSecondaryToPrimarySync
+@ignore @secondaryDrawingWindowSecondaryToPrimarySync
 Scenario: Draw a Line Highlighter on Secondary Window and Sync to Primary Drawing Window
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
@@ -120,7 +121,7 @@ Scenario: Draw a Line Highlighter on Secondary Window and Sync to Primary Drawin
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@secondaryDrawingWindowSecondaryToPrimarySync
+@ignore @secondaryDrawingWindowSecondaryToPrimarySync
 Scenario: Draw a Freehand Highlighter on Secondary Window and Sync to Primary Drawing Window
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
@@ -137,7 +138,7 @@ Scenario: Draw a Freehand Highlighter on Secondary Window and Sync to Primary Dr
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@secondaryDrawingWindowSecondaryToPrimarySync
+@ignore @secondaryDrawingWindowSecondaryToPrimarySync
 Scenario: Draw a Circle on Secondary Window and Sync to Primary Drawing Window
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job

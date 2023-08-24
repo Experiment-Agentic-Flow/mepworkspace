@@ -4,11 +4,12 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
 import { AccordionComponent } from '@hcworkspace/hcui/shared/ui';
 import { By } from '@angular/platform-browser';
+import { AutomaticFittingsToggleFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 
 describe('AutoFittingsComponent', () => {
   let component: AutoFittingsComponent;
@@ -21,10 +22,12 @@ describe('AutoFittingsComponent', () => {
   };
 
   beforeEach(waitForAsync(() => {
+    const toggleFacade = MockService(AutomaticFittingsToggleFacade);
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), FormsModule, ReactiveFormsModule],
       declarations: [AutoFittingsComponent, MockComponent(MEPGridComponent), MockComponent(AccordionComponent)],
       providers: [
+        { provide: AutomaticFittingsToggleFacade, useFactory: () => toggleFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
@@ -51,6 +54,21 @@ describe('AutoFittingsComponent', () => {
 
         expect(component.isAutoFittingsPreviewVisible).toEqual(value);
       });
+    });
+  });
+
+  [true, false].forEach((value) => {
+    it('should set isFittingGenerationEnabled$ with the value from autoFittingsToggleFacade', () => {
+      const toggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
+      toggleFacade.isFittingGenerationEnabled$ = of(value);
+
+      fixture = TestBed.createComponent(AutoFittingsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const emits = [];
+      component.isFittingGenerationEnabled$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toEqual(value);
     });
   });
 
