@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, Resolve } from '@angular/router';
+import { ActivatedRouteSnapshot } from '@angular/router';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
 import { Observable, combineLatest } from 'rxjs';
@@ -10,7 +10,7 @@ import { BreadcrumbsStateService } from '../application-services/state.service';
 @Injectable({
   providedIn: 'root',
 })
-export class ProjectNameBreadcrumbResolver implements Resolve<BreadcrumbData[]> {
+export class ProjectNameBreadcrumbResolver  {
   private projectsTranslated$: Observable<string[]>;
 
   constructor(

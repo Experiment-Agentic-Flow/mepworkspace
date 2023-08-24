@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
-import { Resolve } from '@angular/router';
+
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { Observable, of } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
-export class UnitsResolver implements Resolve<boolean> {
+export class UnitsResolver  {
   constructor(public unitRepository: UnitRepository) {}
 
   resolve(): Observable<boolean> {

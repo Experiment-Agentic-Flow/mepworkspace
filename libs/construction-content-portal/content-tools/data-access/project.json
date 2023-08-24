@@ -1,5 +1,6 @@
 {
   "name": "construction-content-portal-content-tools-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/construction-content-portal/content-tools/data-access/src",
   "prefix": "mep",
@@ -20,7 +21,7 @@
         "tsConfig": "libs/construction-content-portal/content-tools/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/construction-content-portal/content-tools/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/construction-content-portal-content-tools-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/construction-content-portal-content-tools-data-access"]
     }
   },
   "generators": {

@@ -1,5 +1,6 @@
 {
   "name": "hcui-legacy-content-data",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/hcui/legacy/content-data/src",
   "prefix": "hcworkspace",
@@ -21,7 +22,7 @@
     }
   },
   "generators": {
-    "@nrwl/angular:component": {
+    "@nx/angular:component": {
       "styleext": "scss"
     }
   },

@@ -6,14 +6,11 @@
   "prefix": "mep",
   "targets": {
     "lint": {
-    "executor": "@angular-eslint/builder:lint",
-    "options": {
-      "lintFilePatterns": [
-        "libs/electricaldomain/cable/model/**/*.ts",
-        "libs/electricaldomain/cable/model/**/*.html"
-      ]
-    }
-  },
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/electricaldomain/cable/model/**/*.ts", "libs/electricaldomain/cable/model/**/*.html"]
+      }
+    },
     "test": {
       "executor": "@angular-devkit/build-angular:karma",
       "options": {
@@ -21,7 +18,7 @@
         "tsConfig": "libs/electricaldomain/cable/model/tsconfig.spec.json",
         "karmaConfig": "libs/electricaldomain/cable/model/karma.conf.js"
       },
-      "outputs": ["testreports/electricaldomain-cable-model"]
+      "outputs": ["{workspaceRoot}/testreports/electricaldomain-cable-model"]
     }
   },
   "tags": ["scope:electricaldomain", "type:model"]

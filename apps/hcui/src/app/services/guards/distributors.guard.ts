@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, CanActivate, CanActivateChild, Router, UrlTree } from '@angular/router';
+import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
@@ -11,7 +11,7 @@ import { switchMap, take } from 'rxjs/operators';
 @Injectable({
   providedIn: 'root',
 })
-export class DistributorsGuard implements CanActivate, CanActivateChild {
+export class DistributorsGuard  {
   constructor(
     private licenseFacade: LicenseFacade,
     private applicationSettingsService: ApplicationSettingsService,

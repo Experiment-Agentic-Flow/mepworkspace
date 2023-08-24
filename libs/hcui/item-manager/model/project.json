@@ -1,5 +1,6 @@
 {
   "name": "hcui-item-manager-model",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/hcui/item-manager/model/src",
   "prefix": "hcworkspace",
