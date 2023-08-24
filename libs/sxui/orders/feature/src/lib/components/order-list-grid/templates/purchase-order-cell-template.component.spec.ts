@@ -72,7 +72,7 @@ describe('PurchaseOrderCellTemplateComponent', () => {
     expect(projectElement.innerText.trim()).toEqual('test');
   }));
 
-  it('should navigate to orders page with orderId when clicking on PO', fakeAsync(() => {
+  it('should navigate to orders page with orderId when clicking on PO with Quotes & Orders when currentRoute is quoteandorderlist', fakeAsync(() => {
     const router = TestBed.inject(Router);
 
     const stateService = TestBed.inject(StateService);
@@ -82,13 +82,15 @@ describe('PurchaseOrderCellTemplateComponent', () => {
     spyOn(translocoService, 'translateObject').and.callFake((key) => {
       if (key === 'orders.projects') {
         return 'projects';
-      }  else if (key === 'orders.myQuotesAndOrders') {
+      } else if (key === 'orders.quotesAndOrders') {
         return 'Quotes & Orders';
       }
       return '' as any;
     });
 
     const navigateSpyOn = spyOn(router, 'navigate');
+
+    spyOnProperty(router, 'url', 'get').and.returnValue('/orders/quoteandorderlist');
 
     const fixture = TestBed.createComponent(WrapperComponent);
 
@@ -107,6 +109,39 @@ describe('PurchaseOrderCellTemplateComponent', () => {
           { name: 'test', path: '/projects/1' },
           { name: 'Quotes & Orders', path: '/orders/quoteandorderlist' },
         ],
+      },
+    });
+
+    flush();
+  }));
+
+  it('should navigate to orders page with orderId when clicking on PO with My Quotes & Orders when currentRoute is myquotesandorders', fakeAsync(() => {
+    const router = TestBed.inject(Router);
+
+    const translocoService = TestBed.inject(TranslocoService);
+    spyOn(translocoService, 'translateObject').and.callFake((key) => {
+      if (key === 'orders.myQuotesAndOrders') {
+        return 'My Quotes & Orders';
+      }
+      return '' as any;
+    });
+
+    const navigateSpyOn = spyOn(router, 'navigate');
+    spyOnProperty(router, 'url', 'get').and.returnValue('/orders/myquotesandorders');
+
+    const fixture = TestBed.createComponent(WrapperComponent);
+
+    fixture.detectChanges();
+    tick(100);
+
+    const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+    const purchaseOrderNo = cellTemplate.querySelector('a') as HTMLAnchorElement;
+    purchaseOrderNo.click();
+
+    expect(navigateSpyOn.calls.all()[0].args[1]).toEqual({
+      queryParams: { orderIds: ['1'] },
+      state: {
+        breadCrumbs: [{ name: 'My Quotes & Orders', path: '/orders/myquotesandorders' }],
       },
     });
 
