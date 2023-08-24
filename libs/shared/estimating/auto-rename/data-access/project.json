@@ -12,7 +12,7 @@
         "tsConfig": "libs/shared/estimating/auto-rename/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/shared/estimating/auto-rename/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/shared-estimating-auto-rename-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-auto-rename-data-access"]
     },
     "lint": {
       "executor": "@nrwl/linter:eslint",

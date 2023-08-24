@@ -1,5 +1,6 @@
 {
   "name": "hcui-projects-model",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/hcui/projects/model/src",
   "prefix": "mep",

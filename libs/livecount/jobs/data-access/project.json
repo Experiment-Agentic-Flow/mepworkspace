@@ -1,5 +1,6 @@
 {
   "name": "livecount-jobs-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/livecount/jobs/data-access/src",
   "prefix": "mep",
