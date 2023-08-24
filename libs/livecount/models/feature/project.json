@@ -1,5 +1,6 @@
 {
   "name": "livecount-models-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/livecount/models/feature/src",
   "prefix": "hcworkspace",
@@ -7,7 +8,7 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": ["libs/livecount/models/feature/**/*.ts", "libs/livecount/jobs/feature/**/*.html"]
+        "lintFilePatterns": ["libs/livecount/models/feature/**/*.ts", "libs/livecount/models/feature/**/*.html"]
       }
     },
     "test": {

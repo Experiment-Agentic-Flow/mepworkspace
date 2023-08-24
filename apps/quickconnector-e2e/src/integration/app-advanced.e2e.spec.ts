@@ -5,6 +5,7 @@
 import { expect } from '@playwright/test';
 import { AppPage } from '../support/app.po';
 import { test } from '../../playwright.base';
+import { AzureConfigProvider } from '../../../azure-config-provider/azure-config-provider';
 
 test.describe('Quick connector App - advanced tests', async () => {
   let pageObject: AppPage;
@@ -16,8 +17,9 @@ test.describe('Quick connector App - advanced tests', async () => {
   const hoverColor = 'rgb(33, 124, 187)'; // light blue
   const availableConnections = 'Available connections';
 
-  test.beforeAll(async ({ url, username, password }) => {
-    pageObject = new AppPage(url, username, password);
+  test.beforeAll(async ({ environment, url }) => {
+    await AzureConfigProvider.SetPlaywrightCredentials(environment);
+    pageObject = new AppPage(url, environment);
     const requestResponse = await pageObject.getAccessToken();
     accessToken = requestResponse.accessToken;
   });
@@ -25,7 +27,7 @@ test.describe('Quick connector App - advanced tests', async () => {
   test.beforeEach(async ({ page }) => {
     pageObject.page = page;
     const computedUrl = pageObject.computeUrl(accessToken);
-    await pageObject.navigateToUrl(computedUrl);
+    await pageObject.navigateToUrl(computedUrl!);
   });
 
   test('Test 01 - should be light blue when mouse is over', async () => {

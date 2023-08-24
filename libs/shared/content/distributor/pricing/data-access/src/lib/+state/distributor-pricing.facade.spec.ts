@@ -28,22 +28,25 @@ describe('DistributorPricingFacade', () => {
   });
 
   describe('publishDistributors', () => {
-    it('should dispatch an action while publishing distributros', () => {
-      const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
-      const subject = TestBed.inject(DistributorPricingFacade);
-      const dummyDistributors = <Distributor[]>[
-        {
-          distributorId: '1',
-        },
-      ];
-      subject.publishDistributors(dummyDistributors);
+    [true, false].forEach((value) => {
+      it('should dispatch an action while publishing distributors', () => {
+        const storeMock = TestBed.inject(Store);
+        storeMock.dispatch = jasmine.createSpy('dispatch');
+        const subject = TestBed.inject(DistributorPricingFacade);
+        const dummyDistributors = <Distributor[]>[
+          {
+            distributorId: '1',
+          },
+        ];
+        subject.publishDistributors(dummyDistributors, value);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(
-        DistributorPricingActions.publishDistributors({
-          payload: dummyDistributors,
-        })
-      );
+        expect(storeMock.dispatch).toHaveBeenCalledWith(
+          DistributorPricingActions.publishDistributors({
+            distributors: dummyDistributors,
+            includeAlternates: value
+          })
+        );
+      });
     });
   });
 

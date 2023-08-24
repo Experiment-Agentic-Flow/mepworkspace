@@ -1,5 +1,5 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { CustomItemsTakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 
@@ -7,18 +7,19 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-custom-items-takeoff-panel',
   templateUrl: './custom-items-takeoff-panel.component.html',
   styleUrls: ['./custom-items-takeoff-panel.component.scss'],
+  providers: [CustomItemsTakeoffPanelFacade]
 })
 export class CustomItemsTakeoffPanelComponent implements OnInit {
   @Input() isAutoFittingsEnabled = false;
   currency$: Observable<string>;
 
-  constructor(private takeoffStateService: StateService, private customItemsFacade: CustomItemsTakeoffFacade) {}
+  constructor(private takeoffStateService: StateService, private customItemsTakeoffPanelFacade: CustomItemsTakeoffPanelFacade) {}
 
   ngOnInit() {
     this.currency$ = this.takeoffStateService.currencySymbol$;
   }
 
   onTakeoffCommitted() {
-    this.customItemsFacade.takeoffCommitted();
+    this.customItemsTakeoffPanelFacade.takeoffCommitted();
   }
 }
