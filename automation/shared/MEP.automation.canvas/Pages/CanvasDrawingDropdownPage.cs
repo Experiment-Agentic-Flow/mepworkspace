@@ -24,7 +24,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     #region Methods
 
     public void ClickCanvasDrawingByIndex(int index) => ActionsHelper.Click(_byExpandedListDrawingName, index: index);
-    public void ClickDrawingDropdown() => ActionsHelper.Click(_byCanvasDrawingDropdown, index: 0);
+    public void ClickDrawingDropdown() => ActionsHelper.Click(_byCanvasDrawingDropdown);
     public void ClickDrawingDropdownSecondaryDrawingWindowButton(int index) => ActionsHelper.Click(_bySecondaryDrawingWindowDropdownButton, index: index);
     public string GetTextActiveDrawingName() => ActionsHelper.ReturnText(_byActiveDrawingName, index: 0 );
     public void WaitForInvisibilityOfExpandedCanvasScaleDropdown() => ActionsHelper.IsElementInvisible(_byExpandedCanvasScaleDropdown);
