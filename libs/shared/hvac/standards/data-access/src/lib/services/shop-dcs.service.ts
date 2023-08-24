@@ -478,7 +478,7 @@ export class ShopDcsService {
   }
 
   private getShopStandards(shopId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<ShopStandard>> {
-    return this.httpClient.get<PageResponse<ShopStandard>>(this.config.shopDcsURI + `/gauges?shopId=${shopId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
+    return this.httpClient.get<PageResponse<ShopStandard>>(this.config.shopDcsURI + `/shopstandards?shopId=${shopId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
 
   private getMaterials(shopId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<Material>> {
