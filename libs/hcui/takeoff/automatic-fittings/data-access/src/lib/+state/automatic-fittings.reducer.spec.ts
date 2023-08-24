@@ -106,14 +106,16 @@ describe('AutomaticFittings Reducer', () => {
     expect(result.lineSegments).toEqual(expectedLineSegments);
   });
 
-  it('should remove the last item in the connectors, lineSegments lists and update connectorToSolve on removeLastConnector', () => {
+  it('should remove the last item in the connectors, lineSegments lists, fittingSolutions and update connectorToSolve on removeLastConnector', () => {
     const currentConnectors = <LengthTakeoffCircleAnnotation[]>[{ id: '1' }, { id: '2' }];
     const currentLineSegments = <LengthTakeoffLineAnnotation[]>[{ id: '9' }, { id: '8' }];
+    const fittingSolutions = <EstimateLineItem[]>[{ id: '112' }, { id: '1122' }];
     const state = <AutomaticFittingsState>{
       ...initialState,
       connectors: currentConnectors,
       lineSegments: currentLineSegments,
       connectorToSolve: currentConnectors[1],
+      fittingSolutions: fittingSolutions
     };
 
     const result = reducer(state, AutomaticFittingsActions.removeLastConnector());
@@ -121,10 +123,12 @@ describe('AutomaticFittings Reducer', () => {
     const expectedConnectors = [currentConnectors[0]];
     const expectedLineSegments = [currentLineSegments[0]];
     const expectedConnectorToSolve = currentConnectors[0];
+    const expectedFittingSolutions = [fittingSolutions[0]];
 
     expect(result.connectors).toEqual(expectedConnectors);
     expect(result.lineSegments).toEqual(expectedLineSegments);
     expect(result.connectorToSolve).toEqual(expectedConnectorToSolve);
+    expect(result.fittingSolutions).toEqual(expectedFittingSolutions);
   });
 
   it('should remove the connectors, lineSegments and connectorToSolve on clearSolutions', () => {

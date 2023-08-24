@@ -59,6 +59,7 @@ const automaticFittingsReducer = createReducer(
       connectors: connectorsAfterUndo,
       lineSegments: state.lineSegments.slice(0, state.lineSegments.length - 1),
       connectorToSolve: connectorsAfterUndo[connectorsAfterUndo.length - 1],
+      fittingSolutions: state.fittingSolutions.slice(0, state.fittingSolutions.length-1)
     };
   }),
   on(AutomaticFittingsAction.setNextConnector, (state, action) => ({
