@@ -28,7 +28,7 @@ describe('FavoriteLists Reducer', () => {
     [
       FavoriteListsActions.clearState,
     ].forEach((clearAction) => {
-      fit(`should clear the state when clear state action ${clearAction.type} type is received`, () => {
+      it(`should clear the state when clear state action ${clearAction.type} type is received`, () => {
         const populatedState = cloneDeep(initialState);
         populatedState.activeIndustry = 'Electrical';
         const favoritesReducer = clearFeatureState(reducer);
