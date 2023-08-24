@@ -5,3 +5,4 @@ export * from './lib/components/takeoff-measure/takeoff-measure.component';
 export * from './lib/components/takeoff-pricing/takeoff-pricing.component';
 export * from './lib/components/takeoff-labor/takeoff-labor.component';
 export * from './lib/transloco.scope';
+export * from './lib/components/takeoff-pricing-and-labor/takeoff-pricing-and-labor.component';

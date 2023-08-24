@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { CanActivate, Router, UrlTree } from '@angular/router';
+import { Router, UrlTree } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { MepAuthenticateFacade } from '../+state/mep-authenticate.facade';
@@ -7,7 +7,7 @@ import { MepAuthenticateFacade } from '../+state/mep-authenticate.facade';
 @Injectable({
   providedIn: 'root',
 })
-export class MepAuthenticateGuard implements CanActivate {
+export class MepAuthenticateGuard  {
   constructor(private mepAuthenticateFacade: MepAuthenticateFacade, private router: Router) {}
 
   buildTree(): Observable<UrlTree> {

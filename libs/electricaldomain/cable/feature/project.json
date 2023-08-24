@@ -21,7 +21,7 @@
         "tsConfig": "libs/electricaldomain/cable/feature/tsconfig.spec.json",
         "karmaConfig": "libs/electricaldomain/cable/feature/karma.conf.js"
       },
-      "outputs": ["testreports/electricaldomain-cable-feature"]
+      "outputs": ["{workspaceRoot}/testreports/electricaldomain-cable-feature"]
     }
   },
   "tags": ["scope:electricaldomain", "type:feature"]
