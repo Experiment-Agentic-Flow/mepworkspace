@@ -1,5 +1,4 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Product } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { environment as prodEuEnvironment } from './environment.prod-eu';
@@ -18,15 +17,6 @@ export const environment: IEnvironment = {
   consumerKey: '629ceee9-0906-4c02-a148-9753602f7a26',
   productId: '63032d2e-b4c5-425b-ae12-67033101ce6b',
   aptrinsicKey: 'AP-X1AUUBWKZXTL-2',
-  productSKUs: [
-    <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] },
-    <Product>{ sku: 'SUB-UKEST-ELEC-D', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK'] },
-    <Product>{ sku: 'SUB-UKEST-MECH-D', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK'] },
-    <Product>{ sku: 'SUB-UKEST-COMBO-D', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK'] },
-    <Product>{ sku: 'SUB-UKESTPLUS-ELEC-D', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK'] },
-    <Product>{ sku: 'SUB-UKESTPLUS-MECH-D', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK'] },
-    <Product>{ sku: 'SUB-UKESTPLUS-COMB-D', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK'] },
-  ],
   trimbleConnectEnvironment: 'prod',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   features: {
@@ -50,7 +40,8 @@ export const environment: IEnvironment = {
     organizeDrawings: false,
     isProjectAddressVisible: false,
     showDistributorStock: false,
-    showVendorCode: false
+    showCurrencySymbol: false,
+    showVendorCode: false,
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',

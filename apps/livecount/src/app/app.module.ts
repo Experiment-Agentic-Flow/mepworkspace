@@ -190,6 +190,13 @@ import {
 import { quantityTakeoffConfig } from './module-configs/quantity-takeoff.config';
 import { QuantityTakeoffDataAccessStateService } from './module-services/quantity-takeoff-data-access-state.service';
 import { QuantityTakeoffFeatureStateService } from './module-services/quantity-takeoff-feature-state.service';
+import {
+  ConnectViewerFeatureModule,
+  ConnectViewerStateService as ConnectViewerFeatureStateServiceInterface,
+} from '@hcworkspace/livecount/connect-viewer/feature';
+import { ConnectViewerFeatureStateService } from './module-services/connect-viewer-feature-state.service';
+import { connectViewerConfig } from './module-configs/connect-viewer.config';
+
 @NgModule({
   declarations: [AppComponent, SetJobComponent, ApierrorComponent],
   imports: [
@@ -264,6 +271,7 @@ import { QuantityTakeoffFeatureStateService } from './module-services/quantity-t
     SharedUserInterfaceMepSpinnerModule,
     QuantityTakeoffDataAccessModule.forRoot(quantityTakeoffConfig),
     QuantityTakeoffFeatureModule,
+    ConnectViewerFeatureModule.forRoot(connectViewerConfig)
   ],
   providers: [
     JobsGuard,
@@ -354,6 +362,7 @@ import { QuantityTakeoffFeatureStateService } from './module-services/quantity-t
     { provide: AutoRenameFeatureStateServiceInterface, useExisting: AutoRenameFeatureStateService },
 	{ provide: QuantityTakeoffDataAccessStateServiceInterface, useExisting: QuantityTakeoffDataAccessStateService },
     { provide: QuantityTakeoffFeatureStateServiceInterface, useExisting: QuantityTakeoffFeatureStateService },
+    { provide: ConnectViewerFeatureStateServiceInterface, useExisting: ConnectViewerFeatureStateService },
   ],
   bootstrap: [AppComponent],
 })

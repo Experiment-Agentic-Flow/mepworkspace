@@ -3,21 +3,21 @@ import { AnnotationsFacade, AnnotationsState } from '@hcworkspace/shared/estimat
 import {
   Annotation,
   AnnotationGroup,
-  LegacyAnnotation,
+  LengthTakeoffCircleAnnotation,
+  LengthTakeoffLineAnnotation,
   TakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
+import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { Observable, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { AutomaticFittingsSolverService } from '../services/automatic-fittings-solver.service';
 import { jsonNode90 } from '../services/nodesolver-template-nodes';
 import { NodeSolverService } from '../services/nodesolver.service';
-
-import { cold, hot } from 'jasmine-marbles';
 import * as AutomaticFittingsActions from './automatic-fittings.actions';
 import { AutomaticFittingsEffects } from './automatic-fittings.effects';
 import { AutomaticFittingsFacade } from './automatic-fittings.facade';
@@ -34,7 +34,9 @@ describe('AutomaticFittingsEffects', () => {
 
     const automaticFittingsFacadeStub = {
       setNodeSolverResults(nodeSolverResults: any[]) {},
-    };
+      nextConnector$: of(),
+      lineSegments$: of()
+    } as AutomaticFittingsFacade;
 
     const nodeSolverServiceStub = <any>{
       getSolution: () => of([]),
@@ -73,7 +75,7 @@ describe('AutomaticFittingsEffects', () => {
     const connectorPoints = [
       { id: '123', type: 'circle' },
       { id: '456', type: 'circle' },
-    ] as LegacyAnnotation[];
+    ] as LengthTakeoffCircleAnnotation[];
     const afSolverServiceStub = TestBed.inject(AutomaticFittingsSolverService);
     spyOn(afSolverServiceStub, 'getConnectorPoints').and.returnValue(connectorPoints);
 
@@ -163,7 +165,7 @@ describe('AutomaticFittingsEffects', () => {
     const connectorPoints = [
       { id: '123', type: 'circle' },
       { id: '456', type: 'circle' },
-    ] as LegacyAnnotation[];
+    ] as LengthTakeoffCircleAnnotation[];
     actions$ = hot('a', {
       a: AutomaticFittingsActions.getAnnotationDetails({
         connectorPoints: connectorPoints,
@@ -210,7 +212,7 @@ describe('AutomaticFittingsEffects', () => {
     const connectorPoints = [
       { id: '123', type: 'circle' },
       { id: '456', type: 'circle' },
-    ] as LegacyAnnotation[];
+    ] as LengthTakeoffCircleAnnotation[];
     actions$ = hot('a', {
       a: AutomaticFittingsActions.getAnnotationDetails({
         connectorPoints: connectorPoints,
@@ -255,7 +257,7 @@ describe('AutomaticFittingsEffects', () => {
       const connectorPoints = [
         { id: '123', type: 'circle' },
         { id: '456', type: 'circle' },
-      ] as LegacyAnnotation[];
+      ] as LengthTakeoffCircleAnnotation[];
       actions$ = hot('a', {
         a: AutomaticFittingsActions.getAnnotationDetails({
           connectorPoints: connectorPoints,
@@ -531,5 +533,61 @@ describe('AutomaticFittingsEffects', () => {
     );
 
     expect(updateCurrentAnnotationSpy).toHaveBeenCalledWith(expectedAnnotation);
+  });
+
+  describe('setConnector$', () => {
+    [null, undefined].forEach((nextConnector) => {
+      it('should dispatch setNextConnector when nextConnector in state is undefined or null', () => {
+        const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
+        automaticFittingsFacade.nextConnector$ = of(nextConnector);
+        automaticFittingsFacade.lineSegments$ = of([]);
+
+        const effects = TestBed.inject(AutomaticFittingsEffects);
+
+        const connector = <LengthTakeoffCircleAnnotation>{ id: '1' };
+        const lineSegment = <LengthTakeoffLineAnnotation>{ id: '9' };
+        actions$ = hot('a', {
+          a: AutomaticFittingsActions.addConnector({
+            connector: connector,
+            lineSegment: lineSegment,
+            groupInformation: undefined,
+          }),
+        });
+
+        expect(effects.setConnector$).toBeObservable(
+          hot('(a)', {
+            a: AutomaticFittingsActions.setNextConnector({
+              nextConnector: connector,
+            }),
+          })
+        );
+      });
+    });
+
+    it('should dispatch setNextConnector when nextConnector in state is undefined or null', () => {
+      const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
+      automaticFittingsFacade.nextConnector$ = of(<LengthTakeoffCircleAnnotation>{ id: '123' });
+      automaticFittingsFacade.lineSegments$ = of([]);
+
+      const effects = TestBed.inject(AutomaticFittingsEffects);
+
+      const connector = <LengthTakeoffCircleAnnotation>{ id: '1' };
+      const lineSegment = <LengthTakeoffLineAnnotation>{ id: '9' };
+      actions$ = hot('a', {
+        a: AutomaticFittingsActions.addConnector({
+          connector: connector,
+          lineSegment: lineSegment,
+          groupInformation: undefined,
+        }),
+      });
+
+      expect(effects.setConnector$).toBeObservable(
+        hot('(a)', {
+          a: AutomaticFittingsActions.setNextConnector({
+            nextConnector: connector,
+          }),
+        })
+      );
+    });
   });
 });

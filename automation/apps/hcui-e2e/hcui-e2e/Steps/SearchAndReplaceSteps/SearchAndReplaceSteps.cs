@@ -1,16 +1,10 @@
-using hcui_e2e.Helpers.AssertHelper;
-using hcui_e2e.Helpers.AuditTrail;
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.Content;
 using hcui_e2e.Helpers.CustomItemHelper;
 using hcui_e2e.Helpers.ItemLibrary;
 using hcui_e2e.Helpers.SearchReplace;
 using hcui_e2e.Pages.AuditTrail;
-using hcui_e2e.Pages.ContentSearch;
-using hcui_e2e.Pages.SearchAndReplace;
-using hcui_e2e.TestData.CustomItems;
-using MEP.automation.core.Pages;
-using MEP.automation.project.Helper;
+using hcui_e2e.TestData;
 using Newtonsoft.Json;
 using System.Collections;
 using System.Collections.Generic;
@@ -23,69 +17,58 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
   [Binding]
   public class SearchAndReplaceSteps
   {
-    private AssertHelper _assertHelper;
-    private AuditTrailHelper _auditTrailHelper;
-    private AuditTrailPage _auditTrailPage;
-    private ContentSearchPage _contentSearchPage;
-    private CustomItemsData _countItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[4];
-    private CustomItemsData _countItem02 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[6];
-    private CustomItemsData _countItem03 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/SearchReplace.json"))[9];
-    private CustomItemsData _countItem04 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/SearchReplace.json"))[11];
-    private CustomItemsData _countTradeServiceItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/SearchReplace.json"))[0];
-    private CustomItemsData _countTradeServiceItem02 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/SearchReplace.json"))[3];
-    private CustomItemsData _countTradeServiceItem03 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/SearchReplace.json"))[5];
-    private CustomItemsData _countTradeServiceItem04 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/SearchReplace.json"))[6];
-    private CustomItemsData _countTradeServiceItem05 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/SearchReplace.json"))[8];
-    private CustomItemHelper _customItemHelper;
-    private CustomItemsData _lengthItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[5];
-    private CustomItemsData _lengthItem02 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/SearchReplace.json"))[14];
-    private CustomItemsData _lengthItem03 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/SearchReplace.json"))[10];
-    private CustomItemsData _lengthTradeServiceItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/SearchReplace.json"))[1];
-    private CustomItemsData _lengthTradeServiceItem02 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/SearchReplace.json"))[2];
-    private CustomItemsData _lengthTradeServiceItem03 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/SearchReplace.json"))[7];
-    private CustomItemsData _replaceWithcountTradeServiceItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/SearchReplace.json"))[12];
-    private CustomItemsData _replaceWithLengthTradeServiceItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/SearchReplace.json"))[13];
-    private ProjectHelper _projectHelper;
-    private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
-    private SearchAndReplacePage _searchAndReplacePage;
-    private SearchReplaceHelper _searchReplaceHelper;
-    private Spinners _spinner;
-    private List<CustomItemsData> customItemsList = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"));
-    private List<CustomItemsData> searchReplaceMultipleInstanceItemsList = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/SearchReplaceMultipleInstance.json"));
     private int itemToReplaceindex = 0;
     private int lineItemRowindex = 0;
-    private ItemLibrary naElecItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
-    private ItemLibrary naElecItem02 = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[7];
-    private ItemLibrary naElecLengthItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
-    private ItemLibrary naElecLengthItem02 = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[9];
-    private Content naElecTradeServiceCountBasedItem = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[1];
-    private Content naElecTradeServiceLengthBasedItem = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
+    private AuditTrailPage _auditTrailPage;
     private CommonHelper _commonHelper;
+    private CustomItemHelper _customItemHelper;
+    private ScenarioContext _scenarioContext;
+    private SearchReplaceHelper _searchReplaceHelper;
     
-    public SearchAndReplaceSteps(AssertHelper assertHelper, CommonHelper commonHelper, ScenarioContext scenarioContext, AuditTrailPage auditTrailPage, CustomItemHelper customItemHelper, AuditTrailHelper auditTrailHelper, SearchAndReplacePage searchAndReplacePage, ProjectHelper projectHelper, ContentSearchPage contentSearchPage, SearchReplaceHelper searchReplaceHelper, Spinners spinners)
+    private List<EstimateLineItemData> customItemDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"));
+    private List<EstimateLineItemData> searchReplaceMultipleInstanceItemsList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/SearchReplaceAssertion/SearchReplaceMultipleInstance.json"));
+    private List<EstimateLineItemData> searchReplaceSingleInstanceItemsList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/SearchReplaceAssertion/SearchReplaceSingleInstance.json"));
+
+    private EstimateLineItemData _countBasedCustomItem1 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
+    private EstimateLineItemData _countBasedCustomItem2 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[4];
+    private EstimateLineItemData _lengthBasedCustomItem1 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[0];
+    private EstimateLineItemData _lengthBasedCustomItem2 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[3];
+
+    private Content naElecCountBasedTradeServiceItem1 = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[1];
+    private Content naElecLengthBasedTradeServiceItem1 = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
+    private Content naElecCountBasedTradeServiceItem2 = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[19];
+    private Content naElecLengthBasedTradeServiceItem2 = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[20];
+    private Content naElecCountBasedTradeServiceItem3 = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[21];
+
+    private ItemLibrary naElecCountBasedItemLibraryItem1 = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
+    private ItemLibrary naElecLengthBasedItemLibraryItem1 = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
+    private ItemLibrary naElecCountBasedItemLibraryItem2 = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[7];
+    private ItemLibrary naElecLengthBasedItemLibraryItem2 = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[9];
+
+     public SearchAndReplaceSteps(CommonHelper commonHelper, ScenarioContext scenarioContext, AuditTrailPage auditTrailPage, CustomItemHelper customItemHelper, SearchReplaceHelper searchReplaceHelper)
     {
-      _assertHelper = assertHelper;
-      _auditTrailHelper = auditTrailHelper;
       _auditTrailPage = auditTrailPage;
       _commonHelper = commonHelper;
-      _contentSearchPage = contentSearchPage;
       _customItemHelper = customItemHelper;
-      _projectHelper = projectHelper;
       _scenarioContext = scenarioContext;
       _searchReplaceHelper = searchReplaceHelper;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
-      _searchAndReplacePage = searchAndReplacePage;
-      _spinner = spinners;
     }
+
+    /* Given steps to create
+    Two count based custom item
+    Two length based custom item
+    First a count and second a length based custom item
+    First a length and second a count based custom item */
 
     [Given(@"the estimator creates a count based custom item and length based custom item")]
     public void GivenTheEstimatorCreatesACountBasedCustomItemAndLengthBasedCustomItem()
     {
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
       _auditTrailPage.ClickCustomItemsLink();
-      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, customItemsList[1]);
-      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, customItemsList[0]);
+      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _countBasedCustomItem1);
+      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _lengthBasedCustomItem1);
     }
 
     [Given(@"the estimator creates a length based custom item and count based custom item")]
@@ -93,8 +76,8 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     {
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
       _auditTrailPage.ClickCustomItemsLink();
-      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, customItemsList[0]);
-      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, customItemsList[1]);
+      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _lengthBasedCustomItem1);
+      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _countBasedCustomItem1);
     }
 
     [Given(@"the estimator creates two count based custom items")]
@@ -102,8 +85,8 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     {
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
       _auditTrailPage.ClickCustomItemsLink();
-      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, customItemsList[1]);
-      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, customItemsList[10]);
+      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _countBasedCustomItem1);
+      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _countBasedCustomItem2);
     }
 
     [Given(@"the estimator creates two length based custom items")]
@@ -111,476 +94,486 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     {
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
       _auditTrailPage.ClickCustomItemsLink();
-      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, customItemsList[0]);
-      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, customItemsList[11]);
+      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _lengthBasedCustomItem1);
+      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _lengthBasedCustomItem2);
     }
 
-    [Then(@"the Audit trail contains the count based Trade service item after replacement")]
-    [Then(@"after replacement the Trade Service item that is count based should be present in the Audit Trail")]
-    public void ThenAfterReplacementTheTradeServiceItemThatIsCountBasedShouldBePresentInTheAuditTrail()
+    // When step to replace a single instance custom item with another custom item
+    [When(@"the estimator choose to replace the Custom item with another Custom item")]
+    public void WhenTheEstimatorChooseToReplaceTheCustomItemWithAnotherCustomItem()
     {
-      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _countTradeServiceItem05, 0);
+      _searchReplaceHelper.SearchReplaceWithCustomItemInAuditTrail(1);
     }
 
-    [Then(@"Custom item that is length based should be present in the Audit Trail")]
-    public void ThenCustomItemThatIsLengthBasedShouldBePresentInTheAuditTrail()
+    // Then steps to verify single instance of custom item replaced with another cusom item
+    [Then(@"the count based Custom item should replace with the count based Custom item in the audit trail")]
+    public void ThenTheCountBasedCustomItemShouldReplaceWithTheCountBasedCustomItemInTheAuditTrail()
     {
-      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, customItemsList[6], 1);
-    }
-
-    [Then(@"the length based Custom item should replace with the count based Custom item in the audit trail")]
-    public void ThenTheLengthBasedCustomItemShouldReplaceWithTheCountBasedCustomItemInTheAuditTrail()
-    {
-      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, customItemsList[9], 1);
-    }
-
-    [Then(@"the length based Custom item should replace with the length based Custom item in the audit trail")]
-    public void ThenTheLengthBasedCustomItemShouldReplaceWithTheLengthBasedCustomItemInTheAuditTrail()
-    {
-      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, customItemsList[12], 1);
+      _searchReplaceHelper.VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceSingleInstanceItemsList[0], 1);
     }
 
     [Then(@"the count based Custom item should replace with the length based Custom item in the audit trail")]
     public void ThenTheCountBasedCustomItemShouldReplaceWithTheLengthBasedCustomItemInTheAuditTrail()
     {
-      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, customItemsList[3], 1);
+      _searchReplaceHelper.VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceSingleInstanceItemsList[1], 1);
     }
 
-    [Then(@"the count based Custom item should replace with the count based Custom item in the audit trail")]
-    public void ThenTheCountBasedCustomItemShouldReplaceWithTheCountBasedCustomItemInTheAuditTrail()
+    [Then(@"the length based Custom item should replace with the count based Custom item in the audit trail")]
+    public void ThenTheLengthBasedCustomItemShouldReplaceWithTheCountBasedCustomItemInTheAuditTrail()
     {
-      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, customItemsList[10], 1);
+      _searchReplaceHelper.VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceSingleInstanceItemsList[2], 1);
     }
 
-    [Then(@"the count based Custom item should be present in the Audit Trail")]
-    public void ThenTheCountBasedCustomItemShouldBePresentInTheAuditTrail()
+    [Then(@"the length based Custom item should replace with the length based Custom item in the audit trail")]
+    public void ThenTheLengthBasedCustomItemShouldReplaceWithTheLengthBasedCustomItemInTheAuditTrail()
     {
-      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, customItemsList[8], 1);
+      _searchReplaceHelper.VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceSingleInstanceItemsList[3], 1);
     }
 
-    [Then(@"the count based Custom item should replace the count based Trade service item in the Audit Trail")]
-    public void ThenTheCountBasedCustomItemShouldReplaceTheCountBasedTradeServiceItemInTheAuditTrail()
-    {
-      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, customItemsList[5], 0);
-    }
-
-    [Then(@"the count based Item Library item should be present in the Audit Trail")]
-    public void ThenTheCountBasedItemLibraryItemShouldBePresentInTheAuditTrail()
-    {
-      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _countItem02, 0);
-    }
-
-    [Then(@"the length based Item Library item should replace the count based Trade service item in the Audit Trail")]
-    [Then(@"the count based Item Library item should replace the count based Trade service item in the Audit Trail")]
-    public void ThenTheCountBasedItemLibraryItemShouldReplaceTheCountBasedTradeServiceItemInTheAuditTrail()
-    {
-      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _countItem, 0);
-    }
-
-    [Then(@"the Trade service item should be present in the Audit Trail")]
-    public void ThenTheTradeServiceItemShouldBePresentInTheAuditTrail()
-    {
-      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _replaceWithcountTradeServiceItem, 0);
-    }
-
-    [Then(@"the Audit trail contains the length based Trade service item after replacement")]
-    public void ThenTheAuditTrailContainsTheLengthBasedTradeServiceItemAfterReplacement()
-    {
-      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _replaceWithLengthTradeServiceItem, 0);
-    }
-
-    [Then(@"the length based Item Library item should replace the length based Trade service item in the Audit Trail")]
-    [Then(@"the count based Item Library item should replace the length based Trade service item in the Audit Trail")]
-    public void ThenTheCountBasedItemLibraryItemShouldReplaceTheLengthBasedTradeServiceItemInTheAuditTrail()
-    {
-      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _lengthItem, 0);
-    }
-
-    [Then(@"the count based item should be present in the Audit Trail")]
-    public void ThenTheCountBasedItemShouldBePresentInTheAuditTrail()
-    {
-      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _countItem04, 0);
-    }
-
-    [Then(@"the count based Trade Service item should be present in the Audit Trail")]
-    public void ThenTheCountBasedTradeServiceItemShouldBePresentInTheAuditTrail()
-    {
-      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _countTradeServiceItem, 0);
-    }
-
-    [Then(@"the count based Trade Service item should be present in the Audit Trail after replacement")]
-    public void ThenTheCountBasedTradeServiceItemShouldBePresentInTheAuditTrailAfterReplacement()
-    {
-      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _countTradeServiceItem02, 0);
-    }
-
-    [Then(@"the Custom item that is count based should be present in the Audit Trail")]
-    public void ThenTheCustomItemThatIsCountBasedShouldBePresentInTheAuditTrail()
-    {
-      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, customItemsList[5], 1);
-    }
-
-    [Then(@"the item should be present in the Audit Trail")]
-    public void ThenTheItemShouldBePresentInTheAuditTrail()
-    {
-      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _countItem03, 0);
-    }
-
-    [Then(@"the length based Custom item should be present in the Audit Trail")]
-    public void ThenTheLengthBasedCustomItemShouldBePresentInTheAuditTrail()
-    {
-      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, customItemsList[7], 1);
-    }
-
-    [Then(@"the length based Custom item should replace the count based Trade service item in the Audit Trail")]
-    public void ThenTheLengthBasedCustomItemShouldReplaceTheCountBasedTradeServiceItemInTheAuditTrail()
-    {
-      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, customItemsList[8], 0);
-    }
-
-    [Then(@"the length based Custom item should replace the length based Trade service item in the Audit Trail")]
-    public void ThenTheLengthBasedCustomItemShouldReplaceTheLengthBasedTradeServiceItemInTheAuditTrail()
-    {
-      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, customItemsList[7], 0);
-    }
-
-    [Then(@"the length based Custom item should replace the Trade service item in the Audit Trail")]
-    public void ThenTheLengthBasedCustomItemShouldReplaceTheTradeServiceItemInTheAuditTrail()
-    {
-      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, customItemsList[6], 0);
-    }
-
-    [Then(@"the length based Item Library item should be present in the Audit Trail")]
-    public void ThenTheLengthBasedItemLibraryItemShouldBePresentInTheAuditTrail()
-    {
-      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _lengthItem02, 0);
-    }
-
-    [Then(@"the length based item should be present in the Audit Trail")]
-    public void ThenTheLengthBasedItemShouldBePresentInTheAuditTrail()
-    {
-      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _lengthItem03, 0);
-    }
-
-    [Then(@"the length based Trade Service item should be present in the Audit Trail")]
-    public void ThenTheLengthBasedTradeServiceItemShouldBePresentInTheAuditTrail()
-    {
-      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _lengthTradeServiceItem, 0);
-    }
-
-    [Then(@"the length based Trade Service item should be present in the Audit Trail after replacement")]
-    public void ThenTheLengthBasedTradeServiceItemShouldBePresentInTheAuditTrailAfterReplacement()
-    {
-      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _lengthTradeServiceItem02, 0);
-    }
-
-    [Then(@"the Trade Service item that is count based should be present in the Audit Trail")]
-    public void ThenTheTradeServiceItemThatIsCountBasedShouldBePresentInTheAuditTrail()
-    {
-      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _countTradeServiceItem03, 0);
-    }
-
-    [Then(@"the Trade Service item that is count based should be present in the Audit Trail after replacement")]
-    public void ThenTheTradeServiceItemThatIsCountBasedShouldBePresentInTheAuditTrailAfterReplacement()
-    {
-      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _countTradeServiceItem04, 0);
-    }
-
-    [Then(@"after replacement the Audit trail contains the length based Trade service item")]
-    [Then(@"the Trade Service item that is length based should be present in the Audit Trail after replacement")]
-    public void ThenTheTradeServiceItemThatIsLengthBasedShouldBePresentInTheAuditTrailAfterReplacement()
-    {
-      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _lengthTradeServiceItem03, 0);
-    }
-
-    [When(@"the estimator choose to replace the length based Trade service item with length based Custom item")]
-    [When(@"the estimator choose to replace the count based Trade service item with length based Custom item")]
-    [When(@"the estimator choose to replace the count based Trade service item with count based Custom item")]
-    [When(@"the estimator choose to replace the length based Trade service item with count based Custom item")]
-    public void WhenTheEstimatorChooseToReplaceTheCountBasedTradeServiceItemWithCountBasedCustomItem()
-    {
-      ReplaceItemInTheAuditGrid(itemToReplaceindex, lineItemRowindex);
-    }
-
-    [When(@"the estimator choose to replace the length based Trade service item with count based Item Library item")]
-    [When(@"the estimator choose to replace the count based Trade service item with count based Item Library item")]
-    public void WhenTheEstimatorChooseToReplaceTheCountBasedTradeServiceItemWithCountBasedItemLibraryItem()
-    {
-      SelectAnItemToReplace(itemToReplaceindex);
-      _searchReplaceHelper.ChooseToReplaceWithTradeService(naElecItem.Source, naElecItem.CatalogNumber);
-    }
-
-    [When(@"the estimator choose to replace the Custom item with count based Item Library item")]
-    public void WhenTheEstimatorChooseToReplaceTheCustomItemWithCountBasedItemLibraryItem()
-    {
-      SelectAnItemToReplace(itemToReplaceindex);
-      _searchReplaceHelper.ChooseToReplaceWithItemLibrary(naElecItem.Source);
-    }
-
-    [When(@"the estimator choose to replace the Custom item with count based Trade Service item")]
-    public void WhenTheEstimatorChooseToReplaceTheCustomItemWithCountBasedTradeServiceItem()
-    {
-      _contentSearchPage.ClickAuditTrailLink();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      WhenTheEstimatorSelectsAnItemToReplaceAndClickOnReplaceIcon();
-      _searchReplaceHelper.ChooseToReplaceWithTradeService(naElecTradeServiceCountBasedItem.Source, naElecTradeServiceCountBasedItem.CatalogNumber);
-    }
-
-    [When(@"the estimator choose to replace the Custom item with length based Item Library item")]
-    public void WhenTheEstimatorChooseToReplaceTheCustomItemWithLengthBasedItemLibraryItem()
-    {
-      SelectAnItemToReplace(itemToReplaceindex);
-      _searchReplaceHelper.ChooseToReplaceWithItemLibrary(naElecLengthItem.Source);
-    }
-
-    [When(@"the estimator choose to replace the Custom item with length based Trade Service item")]
-    public void WhenTheEstimatorChooseToReplaceTheCustomItemWithLengthBasedTradeServiceItem()
-    {
-      _contentSearchPage.ClickAuditTrailLink();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      WhenTheEstimatorSelectsAnItemToReplaceAndClickOnReplaceIcon();
-      _searchReplaceHelper.ChooseToReplaceWithTradeService(naElecTradeServiceLengthBasedItem.Source, naElecTradeServiceLengthBasedItem.CatalogNumber);
-    }
-
-    [When(@"the estimator choose to replace the Item Library item with length based Custom item")]
-    [When(@"the estimator choose to replace the Item Library item with count based Custom item")]
-    public void WhenTheEstimatorChooseToReplaceTheItemLibraryItemWithCountBasedCustomItem()
-    {
-      ReplaceItemInTheAuditGrid(1, lineItemRowindex);
-    }
-
-    [When(@"the estimator choose to replace the Item Library item with count based Item Library item")]
-    public void WhenTheEstimatorChooseToReplaceTheItemLibraryItemWithCountBasedItemLibraryItem()
-    {
-      SelectAnItemToReplace(itemToReplaceindex);
-      _searchReplaceHelper.ChooseToReplaceWithSecondItemLibrary(naElecItem02.Source);
-    }
-
-    [When(@"the estimator choose to replace the Item Library item with count based Trade Service item")]
-    public void WhenTheEstimatorChooseToReplaceTheItemLibraryItemWithCountBasedTradeServiceItem()
-    {
-      SelectAnItemToReplace(itemToReplaceindex);
-      _searchReplaceHelper.ChooseToReplaceWithTradeService(_countTradeServiceItem.source, _countTradeServiceItem.catalogueNumber);
-    }
-
-    [When(@"the estimator choose to replace the Item Library item with length based Item Library item")]
-    public void WhenTheEstimatorChooseToReplaceTheItemLibraryItemWithLengthBasedItemLibraryItem()
-    {
-      SelectAnItemToReplace(itemToReplaceindex);
-      _searchReplaceHelper.ChooseToReplaceWithSecondItemLibrary(naElecLengthItem02.Source);
-    }
-
-    [When(@"the estimator choose to replace the Trade service item with length based Trade Service item")]
-    [When(@"the estimator choose to replace the Item Library item with length based Trade Service item")]
-    public void WhenTheEstimatorChooseToReplaceTheItemLibraryItemWithLengthBasedTradeServiceItem()
-    {
-      SelectAnItemToReplace(itemToReplaceindex);
-      _searchReplaceHelper.ChooseToReplaceWithTradeService(_lengthTradeServiceItem02.source, _lengthTradeServiceItem02.catalogueNumber);
-    }
-
-    [When(@"the estimator choose to replace the length based Trade service item with length based Item Library item")]
-    [When(@"the estimator choose to replace the count based Trade service item with length based Item Library item")]
-    public void WhenTheEstimatorChooseToReplaceTheLengthBasedTradeServiceItemWithLengthBasedItemLibraryItem()
-    {
-      SelectAnItemToReplace(itemToReplaceindex);
-      _searchReplaceHelper.ChooseToReplaceWithTradeService(naElecLengthItem.Source, naElecLengthItem.CatalogNumber);
-    }
-
-    [When(@"the estimator choose to replace the Trade service item with count based Trade Service item")]
-    public void WhenTheEstimatorChooseToReplaceTheTradeServiceItemWithCountBasedTradeServiceItem()
-    {
-      SelectAnItemToReplace(itemToReplaceindex);
-      _searchReplaceHelper.ChooseToReplaceWithTradeService(_replaceWithcountTradeServiceItem.source, _replaceWithcountTradeServiceItem.catalogueNumber);
-    }
-
-    [When(@"the estimator navigates to custom item tab in search and replace panel")]
-    public void WhenTheEstimatorNavigatesToCustomItemTabInSearchAndReplacePanel()
-    {
-      _searchAndReplacePage.ClickCustomItemsLink();
-      _searchAndReplacePage.WaitForCatalogNumberHeaderToBeVisible();
-    }
-
-    [When(@"the estimator search and selects a custom item to replace and click on Replace Item button")]
-    public void WhenTheEstimatorSearchAndSelectsACustomItemToReplaceAndClickOnReplaceItemButton()
-    {
-      _searchAndReplacePage.ClickOnLineItem(0);
-      _searchAndReplacePage.ClickReplaceItemButton();
-    }
-
-    [When(@"the estimator choose to replace the Custom item with another Custom item")]
-    public void WhenTheEstimatorChooseToReplaceTheCustomItemWithAnotherCustomItem()
-    {
-      ReplaceItemInTheAuditGrid(1, 0);
-    }
-
-    [When(@"the estimator selects an item to replace and click on replace icon")]
-    public void WhenTheEstimatorSelectsAnItemToReplaceAndClickOnReplaceIcon()
-    {
-      _auditTrailHelper.SelectAnItemToReplace(0);
-    }
-
+    // When step to replace multiple instance custom item with another custom item
     [When(@"the estimator choose to replace the multiple instance Custom item with another Custom item")]
     public void WhenTheEstimatorChooseToReplaceTheMultipleInstanceCustomItemWithAnotherCustomItem()
     {
-      ReplaceItemInTheAuditGrid(2, 0,true);
+      _searchReplaceHelper.SearchReplaceWithCustomItemInAuditTrail(2, 0, true);
     }
 
+    // Then steps to verify multiple instance of custom items replace with another custom item
     [Then(@"the multiple instance count based Custom item should replace with the count based Custom item in the audit trail")]
     public void ThenTheMultipleInstanceCountBasedCustomItemShouldReplaceWithTheCountBasedCustomItemInTheAuditTrail()
     {
-      var searchReplaceItemsDataList = new List<CustomItemsData>() { searchReplaceMultipleInstanceItemsList[1], customItemsList[10], searchReplaceMultipleInstanceItemsList[0] };
-      VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceItemsDataList);
+      var _cbCustomItemsReplacedAsCBCustomItemList = new List<EstimateLineItemData>() { searchReplaceMultipleInstanceItemsList[1], customItemDataList[4], searchReplaceMultipleInstanceItemsList[0] };
+      _searchReplaceHelper.VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _cbCustomItemsReplacedAsCBCustomItemList);
     }
 
     [Then(@"the multiple instance count based Custom item should replace with the length based Custom item in the audit trail")]
     public void ThenTheMultipleInstanceCountBasedCustomItemShouldReplaceWithTheLengthBasedCustomItemInTheAuditTrail()
     {
-      var searchReplaceItemsDataList = new List<CustomItemsData>() { searchReplaceMultipleInstanceItemsList[3], customItemsList[0], searchReplaceMultipleInstanceItemsList[2] };
-      VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceItemsDataList);
+      var _cbCustomItemsReplacedAsLBCustomItemList = new List<EstimateLineItemData>() { searchReplaceMultipleInstanceItemsList[3], customItemDataList[0], searchReplaceMultipleInstanceItemsList[2] };
+      _searchReplaceHelper.VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _cbCustomItemsReplacedAsLBCustomItemList);
     }
 
     [Then(@"the multiple instance length based Custom item should replace with the length based Custom item in the audit trail")]
     public void ThenTheMultipleInstanceLengthBasedCustomItemShouldReplaceWithTheLengthBasedCustomItemInTheAuditTrail()
     {
-      var searchReplaceItemsDataList = new List<CustomItemsData>() { searchReplaceMultipleInstanceItemsList[5], customItemsList[11], searchReplaceMultipleInstanceItemsList[4] };
-      VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceItemsDataList);
+      var _lbCustomItemsReplacedAsCBCustomItemList = new List<EstimateLineItemData>() { searchReplaceMultipleInstanceItemsList[5], customItemDataList[3], searchReplaceMultipleInstanceItemsList[4] };
+      _searchReplaceHelper.VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _lbCustomItemsReplacedAsCBCustomItemList);
     }
 
     [Then(@"the multiple instance length based Custom item should replace with the count based Custom item in the audit trail")]
     public void ThenTheMultipleInstanceLengthBasedCustomItemShouldReplaceWithTheCountBasedCustomItemInTheAuditTrail()
     {
-      var searchReplaceItemsDataList = new List<CustomItemsData>() { searchReplaceMultipleInstanceItemsList[7], customItemsList[1], searchReplaceMultipleInstanceItemsList[6] };
-      VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceItemsDataList);
+      var _lbCustomItemsReplacedAsLBCustomItemList = new List<EstimateLineItemData>() { searchReplaceMultipleInstanceItemsList[7], customItemDataList[1], searchReplaceMultipleInstanceItemsList[6] };
+      _searchReplaceHelper.VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _lbCustomItemsReplacedAsLBCustomItemList);
     }
 
     [Then(@"the multiple instance count based and length based Custom item should replace with the count based Custom item in the audit trail")]
     public void ThenTheMultipleInstanceCountBasedAndLengthBasedCustomItemShouldReplaceWithTheCountBasedCustomItemInTheAuditTrail()
     {
-      var searchReplaceItemsDataList = new List<CustomItemsData>() { searchReplaceMultipleInstanceItemsList[9], customItemsList[10], searchReplaceMultipleInstanceItemsList[8] };
-      VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceItemsDataList);
+      var _clbCustomItemsReplacedAsCBCustomItemList = new List<EstimateLineItemData>() { searchReplaceMultipleInstanceItemsList[9], customItemDataList[4], searchReplaceMultipleInstanceItemsList[8] };
+      _searchReplaceHelper.VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _clbCustomItemsReplacedAsCBCustomItemList);
     }
 
     [Then(@"the multiple instance count based and length based Custom item should replace with the length based Custom item in the audit trail")]
     public void ThenTheMultipleInstanceCountBasedAndLengthBasedCustomItemShouldReplaceWithTheLengthBasedCustomItemInTheAuditTrail()
     {
-      var searchReplaceItemsDataList = new List<CustomItemsData>() { searchReplaceMultipleInstanceItemsList[11], customItemsList[0], searchReplaceMultipleInstanceItemsList[10] };
-      VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceItemsDataList);
-    }
-
-    [Then(@"the multiple instance length based and count based Custom item should replace with the length based Custom item in the audit trail")]
-    public void ThenTheMultipleInstanceLengthBasedAndCountBasedCustomItemShouldReplaceWithTheLengthBasedCustomItemInTheAuditTrail()
-    {
-      var searchReplaceItemsDataList = new List<CustomItemsData>() { searchReplaceMultipleInstanceItemsList[13], customItemsList[14], searchReplaceMultipleInstanceItemsList[12] };
-      VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceItemsDataList);
+      var _clbCustomItemsReplacedAsLBCustomItemList = new List<EstimateLineItemData>() { searchReplaceMultipleInstanceItemsList[11], customItemDataList[0], searchReplaceMultipleInstanceItemsList[10] };
+      _searchReplaceHelper.VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _clbCustomItemsReplacedAsLBCustomItemList);
     }
 
     [Then(@"the multiple instance length based and count based Custom item should replace with the count based Custom item in the audit trail")]
     public void ThenTheMultipleInstanceLengthBasedAndCountBasedCustomItemShouldReplaceWithTheCountBasedCustomItemInTheAuditTrail()
     {
-      var searchReplaceItemsDataList = new List<CustomItemsData>() { searchReplaceMultipleInstanceItemsList[15], customItemsList[1], searchReplaceMultipleInstanceItemsList[14] };
-      VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceItemsDataList);
+      var _lcbCustomItemsReplacedAsCBCustomItemList = new List<EstimateLineItemData>() { searchReplaceMultipleInstanceItemsList[13], customItemDataList[1], searchReplaceMultipleInstanceItemsList[12] };
+      _searchReplaceHelper.VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _lcbCustomItemsReplacedAsCBCustomItemList);
+    }
+
+    [Then(@"the multiple instance length based and count based Custom item should replace with the length based Custom item in the audit trail")]
+    public void ThenTheMultipleInstanceLengthBasedAndCountBasedCustomItemShouldReplaceWithTheLengthBasedCustomItemInTheAuditTrail()
+    {
+      var _lcbCustomItemsReplacedAsLBCustomItemList = new List<EstimateLineItemData>() { searchReplaceMultipleInstanceItemsList[15], customItemDataList[3], searchReplaceMultipleInstanceItemsList[14] };
+      _searchReplaceHelper.VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _lcbCustomItemsReplacedAsLBCustomItemList);
+    }
+
+    // When steps to replace single instance custom item with trade service item
+    [When(@"the estimator choose to replace the Custom item with count based Trade Service item")]
+    public void WhenTheEstimatorChooseToReplaceTheCustomItemWithCountBasedTradeServiceItem()
+    {
+      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(0, naElecCountBasedTradeServiceItem1, false);
+    }
+
+    [When(@"the estimator choose to replace the Custom item with length based Trade Service item")]
+    public void WhenTheEstimatorChooseToReplaceTheCustomItemWithLengthBasedTradeServiceItem()
+    {
+      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(0, naElecLengthBasedTradeServiceItem1, false);
+    }
+
+    // Then steps to verify single instance of custom item replaced with trade service item
+    [Then(@"the count based custom item should replace with count based Trade Service item in the Audit Trail")]
+    public void ThenTheCountBasedCustomItemShouldReplaceWithCountBasedTradeServiceItemInTheAuditTrail()
+    {
+      _searchReplaceHelper.VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceSingleInstanceItemsList[4], 0);
+    }
+
+    [Then(@"the count based custom item should replace with length based Trade Service item in the Audit Trail")]
+    public void ThenTheCountBasedCustomItemShouldReplaceWithLengthBasedTradeServiceItemInTheAuditTrail()
+    {
+      _searchReplaceHelper.VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceSingleInstanceItemsList[5], 0);
+    }
+
+    [Then(@"the length based custom item should replace with count based Trade Service item in the Audit Trail")]
+    public void ThenTheLengthBasedCustomItemShouldReplaceWithCountBasedTradeServiceItemInTheAuditTrail()
+    {
+      _searchReplaceHelper.VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceSingleInstanceItemsList[6], 0);
+    }
+
+    [Then(@"the length based custom item should replace with length based Trade Service item in the Audit Trail")]
+    public void ThenTheLengthBasedCustomItemShouldReplaceWithLengthBasedTradeServiceItemInTheAuditTrail()
+    {
+      _searchReplaceHelper.VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceSingleInstanceItemsList[7], 0);
     }
 
     // When steps to replace multiple instance custom items with trade service item
     [When(@"the estimator choose to replace multiple instance Custom item with count based Trade Service item")]
     public void WhenTheEstimatorChooseToReplaceMultipleInstanceCustomItemWithCountBasedTradeServiceItem()
     {
-      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(1, naElecTradeServiceCountBasedItem, true);
+      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(1, naElecCountBasedTradeServiceItem1, true);
     }
 
     [When(@"the estimator choose to replace multiple instance Custom item with length based Trade Service item")]
     public void WhenTheEstimatorChooseToReplaceMultipleInstanceCustomItemWithLengthBasedTradeServiceItem()
     {
-      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(1, naElecTradeServiceLengthBasedItem, true);
+      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(1, naElecLengthBasedTradeServiceItem1, true);
     }
 
     // Then steps to verify multiple instance of custom item replaced with trade service item
     [Then(@"the multiple instance count based Custom item should replace with the count based Trade Service item in the audit trail")]
     public void ThenTheMultipleInstanceCountBasedCustomItemShouldReplaceWithTheCountBasedTradeServiceItemInTheAuditTrail()
     {
-      var _cbCustomItemsReplacedAsCBTradeServiceItemList = new List<CustomItemsData>() { searchReplaceMultipleInstanceItemsList[17], searchReplaceMultipleInstanceItemsList[16] };
+      var _cbCustomItemsReplacedAsCBTradeServiceItemList = new List<EstimateLineItemData>() { searchReplaceMultipleInstanceItemsList[17], searchReplaceMultipleInstanceItemsList[16] };
       _searchReplaceHelper.VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _cbCustomItemsReplacedAsCBTradeServiceItemList);
     }
 
     [Then(@"the multiple instance count based Custom item should replace with the length based Trade Service item in the audit trail")]
     public void ThenTheMultipleInstanceCountBasedCustomItemShouldReplaceWithTheLengthBasedTradeServiceItemInTheAuditTrail()
     {
-      var _cbCustomItemsReplacedAsLBTradeServiceItemList = new List<CustomItemsData>() { searchReplaceMultipleInstanceItemsList[19], searchReplaceMultipleInstanceItemsList[18] };
+      var _cbCustomItemsReplacedAsLBTradeServiceItemList = new List<EstimateLineItemData>() { searchReplaceMultipleInstanceItemsList[19], searchReplaceMultipleInstanceItemsList[18] };
       _searchReplaceHelper.VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _cbCustomItemsReplacedAsLBTradeServiceItemList);
     }
 
     [Then(@"the multiple instance length based Custom item should replace with the count based Trade Service item in the audit trail")]
     public void ThenTheMultipleInstanceLengthBasedCustomItemShouldReplaceWithTheCountBasedTradeServiceItemInTheAuditTrail()
     {
-      var _lbCustomItemsReplacedAsCBTradeServiceItemList = new List<CustomItemsData>() { searchReplaceMultipleInstanceItemsList[21], searchReplaceMultipleInstanceItemsList[20] };
+      var _lbCustomItemsReplacedAsCBTradeServiceItemList = new List<EstimateLineItemData>() { searchReplaceMultipleInstanceItemsList[21], searchReplaceMultipleInstanceItemsList[20] };
       _searchReplaceHelper.VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _lbCustomItemsReplacedAsCBTradeServiceItemList);
     }
 
     [Then(@"the multiple instance length based Custom item should replace with the length based Trade Service item in the audit trail")]
     public void ThenTheMultipleInstanceLengthBasedCustomItemShouldReplaceWithTheLengthBasedTradeServiceItemInTheAuditTrail()
     {
-      var _lbCustomItemsReplacedAsLBTradeServiceItemList = new List<CustomItemsData>() { searchReplaceMultipleInstanceItemsList[23], searchReplaceMultipleInstanceItemsList[22] };
+      var _lbCustomItemsReplacedAsLBTradeServiceItemList = new List<EstimateLineItemData>() { searchReplaceMultipleInstanceItemsList[23], searchReplaceMultipleInstanceItemsList[22] };
       _searchReplaceHelper.VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _lbCustomItemsReplacedAsLBTradeServiceItemList);
     }
-    /* *************************************************************************************************************************
-    The below methods will be refactored/removed as part of this task https://jira.trimble.tools/browse/HON-22969 in next sprint
-    Please don't make any changes to this file
-    **************************************************************************************************************************** */
-    #region private methods
 
-    public void VerifyAfterReplaceInTheAuditGrid(string region, CustomItemsData customItemData, int lineItemRowindex)
+    // When steps to replace single instance custom item with item library item
+    [When(@"the estimator choose to replace the Custom item with count based Item Library item")]
+    public void WhenTheEstimatorChooseToReplaceTheCustomItemWithCountBasedItemLibraryItem()
     {
-      _searchAndReplacePage.WaitForReplaceItemButtontoBeInvisible();
-      _auditTrailPage.ClickCustomItemsLink();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _contentSearchPage.ClickAuditTrailLink();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(region, customItemData, lineItemRowindex);
-      _projectHelper.DeleteAllProjects();
+      _searchReplaceHelper.SearchReplaceWithItemLibraryItemInAuditTrail(0, naElecCountBasedItemLibraryItem1, false);
     }
 
-    private void ReplaceItemInTheAuditGrid(int itemToReplaceindex, int lineItemRowindex,bool shouldReplaceMultipleInstance=false)
+    [When(@"the estimator choose to replace the Custom item with length based Item Library item")]
+    public void WhenTheEstimatorChooseToReplaceTheCustomItemWithLengthBasedItemLibraryItem()
     {
-      _contentSearchPage.ClickAuditTrailLink();
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      _auditTrailHelper.SelectAnItemToReplace(itemToReplaceindex);
-      if (shouldReplaceMultipleInstance)
-      {
-        _searchAndReplacePage.ClickReplaceMultipleInstanceCheckBox();
-      }
-      WhenTheEstimatorNavigatesToCustomItemTabInSearchAndReplacePanel();
-      _searchAndReplacePage.ClickOnLineItem(lineItemRowindex);
-      _searchAndReplacePage.ClickReplaceItemButton();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _searchReplaceHelper.SearchReplaceWithItemLibraryItemInAuditTrail(0, naElecLengthBasedItemLibraryItem1, false);
     }
 
-    private void SelectAnItemToReplace(int itemToReplaceindex)
+    // Then steps to verify single instance of custom item replaced with item library item
+    [Then(@"the count based custom item should be replaced with length based Item Library item in the Audit Trail")]
+    [Then(@"the count based custom item should be replaced with count based Item Library item in the Audit Trail")]
+    public void ThenTheCountBasedCustomItemShouldBeReplacedWithCountBasedItemLibraryItemInTheAuditTrail()
     {
-      _contentSearchPage.ClickAuditTrailLink();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      _auditTrailHelper.SelectAnItemToReplace(itemToReplaceindex);
+      _searchReplaceHelper.VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceSingleInstanceItemsList[8], 0);
     }
 
-    public void VerifyMultipleRowsAfterReplaceInTheAuditGrid(string region, List<CustomItemsData> customItemsDataList)
+    [Then(@"the length based custom item should be replaced with count based Item Library item in the Audit Trail")]
+    [Then(@"the length based custom item should be replaced with length based Item Library item in the Audit Trail")]
+    public void ThenTheLengthBasedCustomItemShouldBeReplacedWithLengthBasedItemLibraryItemInTheAuditTrail()
     {
-      _searchAndReplacePage.WaitForReplaceItemButtontoBeInvisible();
-      _auditTrailPage.ClickCustomItemsLink();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _contentSearchPage.ClickAuditTrailLink();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      for (int index = 0; index < customItemsDataList.Count; index++)
-      {
-        _assertHelper.AssertHelper_AuditTrailGrid(region, customItemsDataList[index],index);
-      }
-      _projectHelper.DeleteAllProjects();
+      _searchReplaceHelper.VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceSingleInstanceItemsList[9], 0);
     }
 
-    #endregion private methods
+    // When steps to replace multiple instance custom item with item library item
+    [When(@"the estimator choose to replace multiple instance Custom item with count based Item Library item")]
+    public void WhenTheEstimatorChooseToReplaceMultipleInstanceCustomItemWithCountBasedItemLibraryItem()
+    {
+      _searchReplaceHelper.SearchReplaceWithItemLibraryItemInAuditTrail(0, naElecCountBasedItemLibraryItem1, true);
+    }
+
+    [When(@"the estimator choose to replace multiple instance Custom item with length based Item Library item")]
+    public void WhenTheEstimatorChooseToReplaceMultipleInstanceCustomItemWithLengthBasedItemLibraryItem()
+    {
+      _searchReplaceHelper.SearchReplaceWithItemLibraryItemInAuditTrail(0, naElecLengthBasedItemLibraryItem1, true);
+    }
+
+    // Then steps to verify multiple instance of custom item replaced with item library item
+    [Then(@"the multiple instance count based custom item should be replaced with count based Item Library item in the Audit Trail")]
+    [Then(@"the multiple instance count based custom item should be replaced with length based Item Library item in the Audit Trail")]
+    public void ThenTheMultipleInstanceCountBasedCustomItemShouldBeReplacedWithCountBasedItemLibraryItemInTheAuditTrail()
+    {
+      var _cbCustomItemsReplacedAsCBLBItemLibraryItemList = new List<EstimateLineItemData>() { searchReplaceMultipleInstanceItemsList[24], searchReplaceSingleInstanceItemsList[8] };
+      _searchReplaceHelper.VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _cbCustomItemsReplacedAsCBLBItemLibraryItemList);
+    }
+
+    [Then(@"the multiple instance length based custom item should be replaced with count based Item Library item in the Audit Trail")]
+    [Then(@"the multiple instance length based custom item should be replaced with length based Item Library item in the Audit Trail")]
+    public void ThenTheMultipleInstanceLengthBasedCustomItemShouldBeReplacedWithCountBasedItemLibraryItemInTheAuditTrail()
+    {
+      var _lbCustomItemsReplacedAsCBLBItemLibraryItemList = new List<EstimateLineItemData>() { searchReplaceMultipleInstanceItemsList[25], searchReplaceSingleInstanceItemsList[9] };
+      _searchReplaceHelper.VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _lbCustomItemsReplacedAsCBLBItemLibraryItemList);
+    }
+
+    // When steps to replace single instance trade service item with custom item
+    [When(@"the estimator choose to replace the length based Trade service item with length based Custom item")]
+    [When(@"the estimator choose to replace the count based Trade service item with length based Custom item")]
+    [When(@"the estimator choose to replace the count based Trade service item with count based Custom item")]
+    [When(@"the estimator choose to replace the length based Trade service item with count based Custom item")]
+    public void WhenTheEstimatorChooseToReplaceTheCountBasedTradeServiceItemWithCountBasedCustomItem()
+    {
+      _searchReplaceHelper.SearchReplaceWithCustomItemInAuditTrail(itemToReplaceindex, lineItemRowindex);
+    }
+
+    // Then steps to verify single instance of trade service item replaced with custom item
+    [Then(@"the count based Trade service item should replace with the count based Custom item in the Audit Trail")]
+    public void ThenTheCountBasedTradeServiceItemShouldReplaceWithTheCountBasedCustomItemInTheAuditTrail()
+    {
+      _searchReplaceHelper.VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceSingleInstanceItemsList[10], 0);
+    }
+
+    [Then(@"the count based Trade service item should replace the length based Custom item in the Audit Trail")]
+    public void ThenTheCountBasedTradeServiceItemShouldReplaceTheLengthBasedCustomItemInTheAuditTrail()
+    {
+      _searchReplaceHelper.VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceSingleInstanceItemsList[11], 0);
+    }
+
+    [Then(@"the length based Trade service item should replace with the count based Custom item in the Audit Trail")]
+    public void ThenTheLengthBasedTradeServiceItemShouldReplaceWithTheCountBasedCustomItemInTheAuditTrail()
+    {
+      _searchReplaceHelper.VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceSingleInstanceItemsList[12], 0);
+    }
+
+    [Then(@"the length based Trade service item should replace with the length based Custom item in the Audit Trail")]
+    public void ThenTheLengthBasedTradeServiceItemShouldReplaceWithTheLengthBasedCustomItemInTheAuditTrail()
+    {
+      _searchReplaceHelper.VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceSingleInstanceItemsList[13], 0);
+    }
+
+    // When steps to replace single instance trade service item with another trade service item
+    [When(@"the estimator choose to replace the Trade service item with count based Trade Service item")]
+    public void WhenTheEstimatorChooseToReplaceTheTradeServiceItemWithCountBasedTradeServiceItem()
+    {
+      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(0,naElecCountBasedTradeServiceItem2);
+    }
+
+    [When(@"the estimator choose to replace the Trade service item with length based Trade Service item")]
+    public void WhenTheEstimatorChooseToReplaceTheTradeServiceItemWithLengthBasedTradeServiceItem()
+    {
+      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(0,naElecLengthBasedTradeServiceItem2);
+    }
+
+    // Then steps to verify single instance of trade service item replaced with another trade service item
+    [Then(@"the count based Trade service item should replace with the count based Trade service item in the Audit Trail")]
+    public void ThenTheCountBasedTradeServiceItemShouldReplaceWithTheCountBasedTradeServiceItemInTheAuditTrail()
+    {
+      _searchReplaceHelper.VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceSingleInstanceItemsList[14], 0);
+    }
+
+    [Then(@"the count based Trade service item should replace with the length based Trade service item in the Audit Trail")]
+    public void ThenTheCountBasedTradeServiceItemShouldReplaceWithTheLengthBasedTradeServiceItemInTheAuditTrail()
+    {
+      _searchReplaceHelper.VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceSingleInstanceItemsList[15], 0);
+    }
+
+    [Then(@"the length based Trade service item should replace with the count based Trade service item in the Audit Trail")]
+    public void ThenTheLengthBasedTradeServiceItemShouldReplaceWithTheCountBasedTradeServiceItemInTheAuditTrail()
+    {
+      _searchReplaceHelper.VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceSingleInstanceItemsList[16], 0);
+    }
+
+    [Then(@"the length based Trade service item should replace with the length based Trade service item in the Audit Trail")]
+    public void ThenTheLengthBasedTradeServiceItemShouldReplaceWithTheLengthBasedTradeServiceItemInTheAuditTrail()
+    {
+      _searchReplaceHelper.VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceSingleInstanceItemsList[17], 0);
+    }
+
+    // When steps to replace multiple  instance trade service item with another trade service item
+    [When(@"the estimator choose to replace multiple instance Trade service item with count based Trade Service item")]
+    public void WhenTheEstimatorChooseToReplaceMultipleInstanceTradeServiceItemWithCountBasedTradeServiceItem()
+    {
+      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(0, naElecCountBasedTradeServiceItem2, true);
+    }
+    [When(@"the estimator choose to replace multiple instance Trade service item with length based Trade Service item")]
+    public void WhenTheEstimatorChooseToReplaceMultipleInstanceTradeServiceItemWithLengthBasedTradeServiceItem()
+    {
+      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(0, naElecLengthBasedTradeServiceItem2, true);
+    }
+
+    // Then steps to verify multiple instance of trade service item replaced with another trade service item
+    [Then(@"the multiple instance count based Trade service item should replace with the count based Trade service item in the Audit Trail")]
+    public void ThenTheMultipleInstanceCountBasedTradeServiceItemShouldReplaceWithTheCountBasedTradeServiceItemInTheAuditTrail()
+    {
+      var _cbTradeServiceItemsReplacedAsCBTradeServiceItemList = new List<EstimateLineItemData>() { searchReplaceSingleInstanceItemsList[14], searchReplaceSingleInstanceItemsList[14] };
+      _searchReplaceHelper.VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _cbTradeServiceItemsReplacedAsCBTradeServiceItemList);
+    }
+    [Then(@"the multiple instance count based Trade service item should replace with the length based Trade service item in the Audit Trail")]
+    public void ThenTheMultipleInstanceCountBasedTradeServiceItemShouldReplaceWithTheLengthBasedTradeServiceItemInTheAuditTrail()
+    {
+      var _cbTradeServiceItemsReplacedAsLBTradeServiceItemList = new List<EstimateLineItemData>() { searchReplaceSingleInstanceItemsList[15], searchReplaceSingleInstanceItemsList[15] };
+      _searchReplaceHelper.VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _cbTradeServiceItemsReplacedAsLBTradeServiceItemList);
+    }
+    [Then(@"the multiple instance length based Trade service item should replace with the count based Trade service item in the Audit Trail")]
+    public void ThenTheMultipleInstanceLengthBasedTradeServiceItemShouldReplaceWithTheCountBasedTradeServiceItemInTheAuditTrail()
+    {
+      var _cbTradeServiceItemsReplacedAsCBTradeServiceItemList = new List<EstimateLineItemData>() { searchReplaceSingleInstanceItemsList[16], searchReplaceSingleInstanceItemsList[16] };
+      _searchReplaceHelper.VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _cbTradeServiceItemsReplacedAsCBTradeServiceItemList);
+    }
+    [Then(@"the multiple instance length based Trade service item should replace with the length based Trade service item in the Audit Trail")]
+    public void ThenTheMultipleInstanceLengthBasedTradeServiceItemShouldReplaceWithTheLengthBasedTradeServiceItemInTheAuditTrail()
+    {
+      var _cbTradeServiceItemsReplacedAsCBTradeServiceItemList = new List<EstimateLineItemData>() { searchReplaceSingleInstanceItemsList[17], searchReplaceSingleInstanceItemsList[17] };
+      _searchReplaceHelper.VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _cbTradeServiceItemsReplacedAsCBTradeServiceItemList);
+    }
+
+    // When steps to replace single instance trade service item with item library item
+    [When(@"the estimator choose to replace the length based Trade service item with count based Item Library item")]
+    [When(@"the estimator choose to replace the count based Trade service item with count based Item Library item")]
+    public void WhenTheEstimatorChooseToReplaceTheCountBasedTradeServiceItemWithCountBasedItemLibraryItem()
+    {
+      _searchReplaceHelper.SearchReplaceWithItemLibraryItemInAuditTrail(0,naElecCountBasedItemLibraryItem1);
+    }
+
+    [When(@"the estimator choose to replace the length based Trade service item with length based Item Library item")]
+    [When(@"the estimator choose to replace the count based Trade service item with length based Item Library item")]
+    public void WhenTheEstimatorChooseToReplaceTheLengthBasedTradeServiceItemWithLengthBasedItemLibraryItem()
+    {
+      _searchReplaceHelper.SearchReplaceWithItemLibraryItemInAuditTrail(0,naElecLengthBasedItemLibraryItem1);
+    }
+
+    // Then steps to verify single instance of trade service item replaced with item library item
+    [Then(@"the count based Trade service item should replace with the count based Item Library item in the Audit Trail")]
+    [Then(@"the count based Trade service item should replace with the length based Item Library item in the Audit Trail")]
+    public void ThenTheCountBasedTradeServiceItemShouldReplaceWithTheCountBasedItemLibraryItemInTheAuditTrail()
+    {
+      _searchReplaceHelper.VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceSingleInstanceItemsList[18], 0);
+    }
+
+    [Then(@"the length based Trade service item should replace with the length based Item Library item in the Audit Trail")]
+    [Then(@"the length based Trade service item should replace with the count based Item Library item in the Audit Trail")]
+    public void ThenTheLengthBasedTradeServiceItemShouldReplaceWithTheLengthBasedItemLibraryItemInTheAuditTrail()
+    {
+      _searchReplaceHelper.VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceSingleInstanceItemsList[19], 0);
+    }
+
+    // When steps to replace single instance item library item with custom item
+    [When(@"the estimator choose to replace the Item Library item with length based Custom item")]
+    [When(@"the estimator choose to replace the Item Library item with count based Custom item")]
+    public void WhenTheEstimatorChooseToReplaceTheItemLibraryItemWithCountBasedCustomItem()
+    {
+      _searchReplaceHelper.SearchReplaceWithCustomItemInAuditTrail(1, lineItemRowindex);
+    }
+
+    // Then steps to verify single instance of item library item replaced with custom item
+    [Then(@"the count based Item Library item should replace with the count based Custom item in the Audit Trail")]
+    public void ThenTheCountBasedItemLibraryItemShouldReplaceWithTheCountBasedCustomItemInTheAuditTrail()
+    {
+      _searchReplaceHelper.VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceSingleInstanceItemsList[10], 1);
+    }
+
+    [Then(@"the count based Item Library item should replace with the length based Custom item in the Audit Trail")]
+    public void ThenTheCountBasedItemLibraryItemShouldReplaceWithTheLengthBasedCustomItemInTheAuditTrail()
+    {
+      _searchReplaceHelper.VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceSingleInstanceItemsList[20], 1);
+    }
+
+    [Then(@"the length based Item Library item should replace with the count based Custom item in the Audit Trail")]
+    public void ThenTheLengthBasedItemLibraryItemShouldReplaceWithTheCountBasedCustomItemInTheAuditTrail()
+    {
+      _searchReplaceHelper.VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceSingleInstanceItemsList[12], 1);
+    }
+
+    [Then(@"the length based Item Library item should replace with the length based Custom item in the Audit Trail")]
+    public void ThenTheLengthBasedItemLibraryItemShouldReplaceWithTheLengthBasedCustomItemInTheAuditTrail()
+    {
+      _searchReplaceHelper.VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceSingleInstanceItemsList[21], 1);
+    }
+
+    // When steps to replace single instance item library item with trade service item
+    [When(@"the estimator choose to replace the Item Library item with count based Trade Service item")]
+    public void WhenTheEstimatorChooseToReplaceTheItemLibraryItemWithCountBasedTradeServiceItem()
+    {
+      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(0, naElecCountBasedTradeServiceItem3);
+    }
+    [When(@"the estimator choose to replace the Item Library item with length based Trade Service item")]
+    public void WhenTheEstimatorChooseToReplaceTheItemLibraryItemWithLengthBasedTradeServiceItem()
+    {
+      _searchReplaceHelper.SearchReplaceWithTradeServiceItemInAuditTrail(0, naElecLengthBasedTradeServiceItem2);
+    }
+
+    // Then steps to verify single instance of item library item replaced with trade service item
+    [Then(@"Then the count based Item Library item should replace with the count based Trade service item in the Audit Trail")]
+    public void ThenThenTheCountBasedItemLibraryItemShouldReplaceWithTheCountBasedTradeServiceItemInTheAuditTrail()
+    {
+      _searchReplaceHelper.VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceSingleInstanceItemsList[22], 0);
+    }
+
+    [Then(@"Then the count based Item Library item should replace with the length based Trade service item in the Audit Trail")]
+    public void ThenThenTheCountBasedItemLibraryItemShouldReplaceWithTheLengthBasedTradeServiceItemInTheAuditTrail()
+    {
+      _searchReplaceHelper.VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceSingleInstanceItemsList[15], 0);
+    }
+
+    [Then(@"Then the length based Item Library item should replace with the count based Trade service item in the Audit Trail")]
+    public void ThenThenTheLengthBasedItemLibraryItemShouldReplaceWithTheCountBasedTradeServiceItemInTheAuditTrail()
+    {
+      _searchReplaceHelper.VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceSingleInstanceItemsList[23], 0);
+    }
+
+    [Then(@"Then the length based Item Library item should replace with the length based Trade service item in the Audit Trail")]
+    public void ThenThenTheLengthBasedItemLibraryItemShouldReplaceWithTheLengthBasedTradeServiceItemInTheAuditTrail()
+    {
+      _searchReplaceHelper.VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceSingleInstanceItemsList[17], 0);
+    }
+
+    // When steps to replace single instance item library item with another item library item
+    [When(@"the estimator choose to replace the Item Library item with count based Item Library item")]
+    public void WhenTheEstimatorChooseToReplaceTheItemLibraryItemWithCountBasedItemLibraryItem()
+    {
+      _searchReplaceHelper.SearchReplaceWithSecondItemLibraryItemInAuditTrail(0,naElecCountBasedItemLibraryItem2);
+    }
+
+    [When(@"the estimator choose to replace the Item Library item with length based Item Library item")]
+    public void WhenTheEstimatorChooseToReplaceTheItemLibraryItemWithLengthBasedItemLibraryItem()
+    {
+      _searchReplaceHelper.SearchReplaceWithSecondItemLibraryItemInAuditTrail(0,naElecLengthBasedItemLibraryItem2);
+    }
+
+    // Then steps to verify single instance of item library item replaced with another item library item
+    [Then(@"the count based Item Library item should replace with the count based Item Library item in the Audit Trail")]
+    public void ThenTheCountBasedItemLibraryItemShouldReplaceWithTheCountBasedItemLibraryItemInTheAuditTrail()
+    {
+      _searchReplaceHelper.VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceSingleInstanceItemsList[24], 0);
+    }
+
+    [Then(@"the count based Item Library item should replace with the length based Item Library item in the Audit Trail")]
+    public void ThenTheCountBasedItemLibraryItemShouldReplaceWithTheLengthBasedItemLibraryItemInTheAuditTrail()
+    {
+      _searchReplaceHelper.VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceSingleInstanceItemsList[25], 0);
+    }
+
+    [Then(@"the length based Item Library item should replace with the count based Item Library item in the Audit Trail")]
+    [Then(@"the length based Item Library item should replace with the length based Item Library item in the Audit Trail")]
+    public void ThenTheLengthBasedItemLibraryItemShouldReplaceWithTheCountBasedItemLibraryItemInTheAuditTrail()
+    {
+      _searchReplaceHelper.VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceSingleInstanceItemsList[26], 0);
+    }
   }
 }

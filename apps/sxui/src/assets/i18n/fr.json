@@ -303,5 +303,26 @@
   "country-select": {
     "countryPlaceholder": "Land eingeben",
     "noCountriesFound": "Kein Land gefunden"
+  },
+  "resultFilters": {
+    "componentName": "Size",
+    "manufacturerName": "Manufacturer",
+    "productType": "Item Type"
+  },
+  "columns": {
+    "catalogNumber": "Référence catalogue",
+    "itemDescription": "Description de l'article",
+    "itemType": "Type d'article",
+    "laborHours": "Main d'oeuvre (Heures)",
+    "manufacturer": "Fabricant",
+    "priceQuantity": "Unité de prix",
+    "size": "Dimension",
+    "unitPrice": "Prix"
+  },
+  "providers": {
+    "topazElectricalNA": "Trade Service",
+    "topazMechanicalNA": "Trade Service",
+    "topazElectricalUK": "Luckins",
+    "topazMechanicalUK": "Luckins"
   }
 }

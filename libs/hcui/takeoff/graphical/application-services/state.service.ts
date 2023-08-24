@@ -33,6 +33,7 @@ export abstract class StateService {
   abstract deleteErrorInformation$: Observable<{ errorMessage?: string; }>;
   abstract featureRefactorFavoriteTakeoff$:  Observable<boolean>;
   abstract isAutoRenameSnapshotPanelOpen$:  Observable<boolean>;
+  abstract featureDevAutomaticFittingsPreview$: Observable<boolean>;
 
   abstract cancelCurrentTakeoff();
   abstract createAnnotationGroup(payload: any);

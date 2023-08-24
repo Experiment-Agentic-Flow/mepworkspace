@@ -31,7 +31,13 @@
       "originalName": "Original Name",
       "nameBasedOnSearch": "Name Based on Search",
       "nameNotDetected": "Name not detected"
-    }
+    },
+    "noDrawingsSelected": "No drawings selected",
+    "drawingSelected": "1 drawing selected",
+    "drawingsSelected": "{{ count }} drawings selected",
+    "noErrors": "No errors",
+    "error": "1 error",
+    "errors": "{{ count }} errors"
   },
   "selectSnapshot": {
     "toast":{

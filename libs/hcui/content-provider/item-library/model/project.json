@@ -1,5 +1,6 @@
 {
   "name": "hcui-content-provider-item-library-model",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/hcui/content-provider/item-library/model/src",
   "prefix": "mep",
@@ -20,7 +21,7 @@
         "tsConfig": "libs/hcui/content-provider/item-library/model/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/content-provider/item-library/model/karma.conf.js"
       },
-      "outputs": ["testreports/hcui-content-provider-item-library-model"]
+      "outputs": ["{workspaceRoot}/testreports/hcui-content-provider-item-library-model"]
     }
   },
   "generators": {

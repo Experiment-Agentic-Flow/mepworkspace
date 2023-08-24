@@ -21,7 +21,7 @@
         "tsConfig": "libs/electricaldomain/controlpanel/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/electricaldomain/controlpanel/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/electricaldomain-controlpanel-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/electricaldomain-controlpanel-data-access"]
     }
   },
   "tags": ["scope:electricaldomain", "type:data-access"]

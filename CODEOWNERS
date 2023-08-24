@@ -64,7 +64,7 @@ libs/electricaldomain/                                              @@Rocket
 libs/teklamep/				                                        @@TeklaMEP
 
 libs/hcui/	                                                        @@EstimationGroup
-libs/hcui/takeoff/automatic-fittings                                @@Quantum
+libs/hcui/takeoff/automatic-fittings/                               @@Quantum
 libs/hcui/closeout/	                                                @@EstimationGroup
 libs/hcui/content-provider/	                                        @@Willow
 libs/hcui/content-providers/	                                    @@Willow
@@ -102,6 +102,7 @@ libs/fmsconnect/                                                    @@A-Team
 libs/livecount/	                                                    @@PinkPanther @@Phoenix @@Galaxy
 libs/livecount/quantity-takeoff/                                    @@BlackPanthers
 libs/livecount/models/                                              @@BlackPanthers
+libs/livecount/connect-viewer/                                      @@BlackPanthers
 
 libs/shared/	                                                      @@EstimationGroup
 libs/shared/platform/mep-license/	                                  @@EstimationGroup
