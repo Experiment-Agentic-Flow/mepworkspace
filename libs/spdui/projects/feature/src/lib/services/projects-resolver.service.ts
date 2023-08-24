@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Resolve } from '@angular/router';
+
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { SharedProjectsDesktopUiProjectsFacade } from '@hcworkspace/spdui/projects/data-access';
 import { Actions, ofType } from '@ngrx/effects';
@@ -9,7 +9,7 @@ import { mapTo, take } from 'rxjs/operators';
 @Injectable({
   providedIn: 'root',
 })
-export class ProjectsResolverService implements Resolve<boolean> {
+export class ProjectsResolverService  {
   constructor(private actions$: Actions, private projectsFacade: SharedProjectsDesktopUiProjectsFacade) {}
 
   resolve() {

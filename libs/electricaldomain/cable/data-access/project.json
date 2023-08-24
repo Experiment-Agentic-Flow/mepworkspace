@@ -21,7 +21,7 @@
         "tsConfig": "libs/electricaldomain/cable/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/electricaldomain/cable/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/electricaldomain-cable-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/electricaldomain-cable-data-access"]
     }
   },
   "tags": ["scope:electricaldomain", "type:data-access"]
