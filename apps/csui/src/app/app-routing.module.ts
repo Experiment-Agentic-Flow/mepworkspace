@@ -211,7 +211,7 @@ const routes: Routes = [
         isUserSettingsHidden: false,
       } as TopBarElements,
       isSidebarShown: false,
-    },
+    }
   },
 ];
 
