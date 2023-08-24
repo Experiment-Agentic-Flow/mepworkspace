@@ -8,7 +8,10 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": ["libs/livecount/quantity-takeoff/feature/**/*.ts", "libs/livecount/quantity-takeoff/feature/**/*.html"]
+        "lintFilePatterns": [
+          "libs/livecount/quantity-takeoff/feature/**/*.ts",
+          "libs/livecount/quantity-takeoff/feature/**/*.html"
+        ]
       }
     },
     "test": {
@@ -23,7 +26,7 @@
     }
   },
   "generators": {
-    "@nrwl/angular:component": {
+    "@nx/angular:component": {
       "style": "scss"
     }
   },

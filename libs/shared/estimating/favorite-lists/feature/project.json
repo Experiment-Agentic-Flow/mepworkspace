@@ -12,7 +12,7 @@
         "tsConfig": "libs/shared/estimating/favorite-lists/feature/tsconfig.spec.json",
         "karmaConfig": "libs/shared/estimating/favorite-lists/feature/karma.conf.js"
       },
-      "outputs": ["testreports/shared-estimating-favorite-lists-feature"]
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-favorite-lists-feature"]
     },
     "lint": {
       "executor": "@nrwl/linter:eslint",
