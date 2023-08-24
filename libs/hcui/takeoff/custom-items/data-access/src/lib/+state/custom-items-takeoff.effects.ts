@@ -6,8 +6,10 @@ import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/dat
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { map, withLatestFrom } from 'rxjs/operators';
-import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
 import * as CustomItemsTakeoffQuery from './custom-items-takeoff.selectors';
+import * as createCustomItemPanelActions from './create-custom-item-panel/create-custom-item-panel.actions';
+import * as customItemTakeoffPanelActions from './custom-items-takeoff-panel/custom-items-takeoff-panel.actions';
+import * as CustomItemsTakeoffSearchActions from './containers/custom-items-takeoff-search/custom-items-takeoff-search.actions';
 
 @Injectable()
 export class CustomItemsTakeoffEffects {
@@ -15,7 +17,7 @@ export class CustomItemsTakeoffEffects {
 
   contentLoading$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(CustomItemsTakeoffAction.contentSelected),
+      ofType(CustomItemsTakeoffSearchActions.contentSelected),
       map((action) =>
         CoreTakeoffAction.contentLoading({ catalog: action.content.catalog, itemId: action.content.itemId })
       )
@@ -24,14 +26,14 @@ export class CustomItemsTakeoffEffects {
 
   createCustomItem$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(CustomItemsTakeoffAction.createCustomItem),
+      ofType(CustomItemsTakeoffSearchActions.createCustomItem),
       map((action) => CoreTakeoffAction.contentLoading({ catalog: Catalog.Custom, itemId: '' }))
     )
   );
 
   loadContent$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(CustomItemsTakeoffAction.contentSelected),
+      ofType(CustomItemsTakeoffSearchActions.contentSelected),
       map((action) =>
         CoreTakeoffAction.detailsLoaded({
           details: {
@@ -49,7 +51,7 @@ export class CustomItemsTakeoffEffects {
 
   loadContentCreateCustomItem$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(CustomItemsTakeoffAction.createCustomItem),
+      ofType(CustomItemsTakeoffSearchActions.createCustomItem),
       map((action) =>
         CoreTakeoffAction.detailsLoaded({
           details: {
@@ -68,7 +70,7 @@ export class CustomItemsTakeoffEffects {
 
   pricingDetails$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(CustomItemsTakeoffAction.contentSelected),
+      ofType(CustomItemsTakeoffSearchActions.contentSelected),
       map((action) =>
         CoreTakeoffAction.pricingLoaded({
           price: action.content.unitPrice,
@@ -80,7 +82,7 @@ export class CustomItemsTakeoffEffects {
 
   laborDetails$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(CustomItemsTakeoffAction.contentSelected),
+      ofType(CustomItemsTakeoffSearchActions.contentSelected),
       map((action) =>
         CoreTakeoffAction.laborLoaded({
           labor: action.content.labor,
@@ -92,7 +94,7 @@ export class CustomItemsTakeoffEffects {
 
   generateLineItem$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(CustomItemsTakeoffAction.takeoffCommitted),
+      ofType(createCustomItemPanelActions.takeoffCommitted,customItemTakeoffPanelActions.takeoffCommitted),
       withLatestFrom(this.store.select(CustomItemsTakeoffQuery.getCustomItemsTakeoffState)),
       map(([_, state]) => {
         const line: Partial<EstimateLineItem> = {

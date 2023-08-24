@@ -301,7 +301,7 @@ const routes: Routes = [
   declarations: [RedirectGuard],
   imports: [
     BrowserModule,
-    RouterModule.forRoot(routes, { relativeLinkResolution: 'legacy', paramsInheritanceStrategy: 'always' }),
+    RouterModule.forRoot(routes, { paramsInheritanceStrategy: 'always' }),
   ],
   exports: [RouterModule],
 })

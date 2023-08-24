@@ -8,10 +8,7 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/hcui/takeoff/assemblies/util/**/*.ts",
-          "libs/hcui/takeoff/assemblies/util/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/hcui/takeoff/assemblies/util/**/*.ts", "libs/hcui/takeoff/assemblies/util/**/*.html"]
       }
     },
     "test": {
@@ -25,7 +22,7 @@
     }
   },
   "generators": {
-    "@nrwl/angular:component": {
+    "@nx/angular:component": {
       "styleext": "scss"
     }
   },
