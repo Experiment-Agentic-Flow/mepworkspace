@@ -40,7 +40,7 @@ export class UserService {
   public postUserViewModel(userViewModel: UserViewModel, customerRole: string = ''): Observable<UserViewModel> {
     const url = `${this.baseUrl}persona=${customerRole}`;
 
-    return this.http.post<UserViewModel>(this.baseUrl, userViewModel)
+    return this.http.post<UserViewModel>(url, userViewModel)
       .pipe(catchError(ErrorService.handleHttpErrorResponse));
   }
 
