@@ -1,0 +1,14 @@
+<div id="hvacTakeoffDimensionsContainer"
+  *ngIf="activeToolbarOption === toolbarOptions.Dimensions">
+  <div class="theme-form-group">
+    <mep-hvac-takeoff-dimensions [isRequired]="true" ></mep-hvac-takeoff-dimensions>
+  </div>
+
+</div>
+
+<div id="hvacTakeoffContainer"
+  *ngIf="activeToolbarOption === toolbarOptions.Takeoff">
+  <mep-hvac-takeoff-detail [takeoffForm]="takeoffForm"></mep-hvac-takeoff-detail>
+</div>
+
+

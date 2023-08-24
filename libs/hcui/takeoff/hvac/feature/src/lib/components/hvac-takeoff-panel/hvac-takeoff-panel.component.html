@@ -10,35 +10,14 @@
       <mep-item-description [description]="takeoffDetail.description"></mep-item-description>
     </div>
 
-
-    <mep-hvac-takeoff-toolbar
-      [activeToolbarItem]="activeToolbarOption"
-      (activeToolbarItemChange)="onActiveToolbarItemChange($event)"
+    <mep-hvac-takeoff-toolbar    
+      [activeToolbarOption]="activeToolbarOption"  
+      (activeToolbarOptionChange)="onactiveToolbarOptionChange($event)"
     ></mep-hvac-takeoff-toolbar>
 
-
-    <!-- <div id="librarySearchContainer"
-      *ngIf="_activeFavoriteToolbarOption === favoriteToolbarOptionsType.Library && showLibrarySearch"
-    >
-      <mep-content-search
-        data-test="new-content-search"
-        [options]="contentSearchOptions"
-        (searchReady)="onContentSearchReady($event)"
-      ></mep-content-search>
-    </div>
-
-    <div id="assembliesContainer"
-      *ngIf="_activeFavoriteToolbarOption === favoriteToolbarOptionsType.Assemblies && showAssembliesSearch"
-    >
-      <mep-content-search
-        data-test="new-assemblies-search"
-        [options]="contentSearchOptions"
-        (searchReady)="onContentSearchReady($event)"
-      ></mep-content-search>
-    </div> -->
-
-    <mep-hvac-takeoff-detail [takeoffForm]="form"></mep-hvac-takeoff-detail>
-
-    
+    <mep-hvac-takeoff-sections
+      [activeToolbarOption]="activeToolbarOption"
+      [takeoffForm]="form"
+    ></mep-hvac-takeoff-sections>
   </div>
 </mep-takeoff-panel>
