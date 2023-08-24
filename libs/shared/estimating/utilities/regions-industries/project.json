@@ -12,7 +12,7 @@
         "tsConfig": "libs/shared/estimating/utilities/regions-industries/tsconfig.spec.json",
         "karmaConfig": "libs/shared/estimating/utilities/regions-industries/karma.conf.js"
       },
-      "outputs": ["testreports/shared-estimating-utilities-regions-industries"]
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-utilities-regions-industries"]
     },
     "lint": {
       "executor": "@nrwl/linter:eslint",
