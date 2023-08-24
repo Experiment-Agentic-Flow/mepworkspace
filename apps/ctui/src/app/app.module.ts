@@ -69,7 +69,6 @@ import { LoginOrchestrationEffects } from './+state/login-orchestration/login-or
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
-import { regionsIndustriesHelperConfig } from './module-configs/regions-industries-helper.config';
 import { assembliesConfig } from './module-configs/assemblies.config';
 import { discoveryDataAccessConfig } from './module-configs/discovery-data-access.config';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
@@ -134,7 +133,7 @@ import { SharedEstimatingUtilitiesRegionsIndustriesModule } from '@hcworkspace/s
     CtuiContentProvidersFeatureModule,
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SharedEstimatingContentProviderTopazComponentFeatureModule,
-    SharedEstimatingUtilitiesRegionsIndustriesModule(regionsIndustriesHelperConfig),
+    SharedEstimatingUtilitiesRegionsIndustriesModule,
   ],
   providers: [
     {

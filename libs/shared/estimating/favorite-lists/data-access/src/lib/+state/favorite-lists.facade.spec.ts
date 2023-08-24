@@ -41,7 +41,7 @@ describe('FavoriteListsFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(FavoriteListsActions.industrySelected({ industry: selectedIndustry }));
   });
 
-  it('industrySelected should dispatch industrySelected action', () => {
+  it('clearState should dispatch clearState action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(FavoriteListsFacade);
