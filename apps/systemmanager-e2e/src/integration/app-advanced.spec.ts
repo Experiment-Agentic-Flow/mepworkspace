@@ -5,13 +5,15 @@
 import { expect } from '@playwright/test';
 import { test } from '../../playwright.base';
 import { AppPage } from '../support/app.po';
+import { AzureConfigProvider } from '../../../azure-config-provider/azure-config-provider';
 
 test.describe('System Manager advanced tests', () => {
   let pageObject: AppPage;
   let accessToken: string;
 
-  test.beforeAll(async ({ url, username, password }) => {
-    pageObject = new AppPage(url, username, password);
+  test.beforeAll(async ({ environment, url }) => {
+    await AzureConfigProvider.SetPlaywrightCredentials(environment);
+    pageObject = new AppPage(environment, url);
     const requestResponse = await pageObject.getAccessToken();
     accessToken = requestResponse.accessToken;
   });

@@ -6,6 +6,7 @@ import { expect } from '@playwright/test';
 import { AppPage } from '../support/app.po';
 import { test } from '../../playwright.base';
 import { ClassNames } from '../support/class-constants';
+import { AzureConfigProvider } from '../../../azure-config-provider/azure-config-provider';
 
 test.describe('Content Browser advanced tests', () => {
   let pageObject: AppPage;
@@ -14,8 +15,9 @@ test.describe('Content Browser advanced tests', () => {
   const initialColor = 'rgba(0, 0, 0, 0)';
   const selectColor = 'rgb(0, 95, 158)';
 
-  test.beforeAll(async ({ url, username, password }) => {
-    pageObject = new AppPage(url, username, password);
+  test.beforeAll(async ({ environment, url }) => {
+    await AzureConfigProvider.SetPlaywrightCredentials(environment);
+    pageObject = new AppPage(environment, url);
     const requestResponse = await pageObject.getAccessToken();
     accessToken = requestResponse.accessToken;
   });
