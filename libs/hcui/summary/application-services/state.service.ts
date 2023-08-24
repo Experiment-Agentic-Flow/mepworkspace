@@ -42,7 +42,6 @@ export abstract class StateService {
   abstract isProcurementEnabled$: Observable<boolean>;
   abstract isPublishItemsForDistributorPricingSuccess$: Observable<any>;
   abstract isPublishItemsForDistributorPricingFailure$: Observable<any>;
-  abstract isTrialCustomer$: Observable<boolean>;
   abstract featureDevBreadcrumbs$:Observable<boolean>;
 
   abstract applyPriceUpdateForLuckinsItems();

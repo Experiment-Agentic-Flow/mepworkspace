@@ -1,3 +1,4 @@
+import { JobContentsSource } from '@hcworkspace/sxui/procurement-projects/model';
 import * as fromProjects from './projects.actions';
 
 describe('Projects Actions', () => {
@@ -62,8 +63,8 @@ describe('Projects Actions', () => {
   });
 
   it('should return createBomDefinitions action', () => {
-    expect(fromProjects.createBomDefinition({createdByName: '', sourceId: '', applicationName: '', projectId: '', description: '', name: ''},
-     new File([], '')).type).toBe('[Procurement Projects] Create Bom Definition');
+    expect(fromProjects.createBomDefinition({createdByName: '', sourceId: '', applicationName: '', projectId: '', description: '', name: '', costCode: ''},
+     new File([], ''), JobContentsSource.Estimation).type).toBe('[Procurement Projects] Create Bom Definition');
   });
 
   it('should return createBomDefinitionsSuccess action', () => {

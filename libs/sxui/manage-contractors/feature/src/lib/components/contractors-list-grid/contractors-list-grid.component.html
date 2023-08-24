@@ -55,6 +55,7 @@
           <dx-data-grid
             id="contractorsDataGrid"
             [dataSource] = "contractors"
+            [hoverStateEnabled]="true"
             [remoteOperations]="false"
             [allowColumnReordering]="false"
             [allowColumnResizing]="true"
@@ -80,7 +81,7 @@
                 }"
               ></dxi-item>
               <dxi-item location="before" id="ContractorRelationShipsCount" cssClass="list-count" name="listCount">
-                {{ contractorsDataSource.totalCount() }} {{ t(getTranslation(contractorsDataSource.totalCount())) }}
+                {{ contractors.length }} {{ t(getTranslation(contractors.length)) }}
               </dxi-item>
             </dxo-toolbar>
             <dxi-column name="groupHeaderSupplier" caption="{{ t('supplier') }}" headerCellTemplate="customGroupHeaderCellTemplate">
