@@ -38,7 +38,7 @@ export class UserService {
   constructor(private http: HttpClient) { }
 
   public postUserViewModel(userViewModel: UserViewModel, customerRole: string = ''): Observable<UserViewModel> {
-    const url = `${this.baseUrl}persona=${customerRole}`;
+    const url = `${this.baseUrl}?persona=${customerRole}`;
 
     return this.http.post<UserViewModel>(url, userViewModel)
       .pipe(catchError(ErrorService.handleHttpErrorResponse));
