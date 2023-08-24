@@ -1,5 +1,6 @@
 {
   "name": "hcui-takeoff-assemblies-feature",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/hcui/takeoff/assemblies/feature/src",
   "prefix": "mep",
@@ -20,7 +21,7 @@
         "tsConfig": "libs/hcui/takeoff/assemblies/feature/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/takeoff/assemblies/feature/karma.conf.js"
       },
-      "outputs": ["testreports/hcui-takeoff-assemblies-feature"]
+      "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-assemblies-feature"]
     }
   },
   "generators": {

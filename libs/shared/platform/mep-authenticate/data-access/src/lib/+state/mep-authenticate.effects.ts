@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { pessimisticUpdate } from '@nrwl/angular';
+import { pessimisticUpdate } from '@ngrx/router-store/data-persistence';
 import { of, throwError } from 'rxjs';
 import { catchError, delay, filter, map, mergeMap, retryWhen, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { MepCredentialService } from '../services/mep-credential.service';
@@ -87,9 +87,9 @@ export class MepAuthenticateEffects {
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.GetSession),
       pessimisticUpdate({
-            run: (action: GetSession) =>
-              this.mepCredentialService.isSessionValid().pipe(map((data) => new SessionAcquired())),
-            onError: (action: GetSession, error) => new GetSessionError(error)
+        run: (action: GetSession) =>
+          this.mepCredentialService.isSessionValid().pipe(map((data) => new SessionAcquired())),
+        onError: (action: GetSession, error) => new GetSessionError(error),
       })
     )
   );

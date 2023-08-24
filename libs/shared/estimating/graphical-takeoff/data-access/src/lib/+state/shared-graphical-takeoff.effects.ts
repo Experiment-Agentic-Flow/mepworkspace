@@ -12,7 +12,7 @@ import {
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Actions, createEffect, ofType, OnInitEffects } from '@ngrx/effects';
 import { Action, Store } from '@ngrx/store';
-import { fetch } from '@nrwl/angular';
+import { fetch } from '@ngrx/router-store/data-persistence';
 import { Observable, of, Subject, zip } from 'rxjs';
 import { filter, map, skip, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 
@@ -123,16 +123,16 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
     { dispatch: false }
   );
 
-  deleteAnnotationGroupByIdError$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(AnnotationsActions.deleteAnnotationGroupByIdError),
-        map((action) => {
+  deleteAnnotationGroupByIdError$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationsActions.deleteAnnotationGroupByIdError),
+      map((action) => {
         return SharedGraphicalTakeoffActions.restoreAnnotationGroupInCanvas({
-          groupId: action.groupId
+          groupId: action.groupId,
         });
       })
-  ));
+    )
+  );
 
   constructor(
     private readonly actions$: Actions,

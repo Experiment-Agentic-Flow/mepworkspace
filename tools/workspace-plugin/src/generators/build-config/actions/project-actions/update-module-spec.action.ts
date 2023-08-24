@@ -4,7 +4,7 @@ export const updateModuleSpec = (tree: Tree, projectName: string, projectSourceP
   const moduleSpecPath = `${projectSourcePath}/lib/${projectName}.module.spec.ts`;
   const moduleSpecContent = tree.read(moduleSpecPath);
 
-  if(!moduleSpecContent) {
+  if (!moduleSpecContent) {
     console.log(`Updating module spec failed. Can't find the ${projectName}.module.spec.ts`);
     return;
   }
