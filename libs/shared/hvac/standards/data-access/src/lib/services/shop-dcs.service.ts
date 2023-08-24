@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, forkJoin, of } from 'rxjs';
 import {
   Gauge, Material, UpdateMaterialRequest, Shop, CreateShopRequest,
-  Standard, UpdateStandardRequest, CreateStandardRequest, PressureClass,
+  ShopStandard, UpdateStandardRequest, CreateStandardRequest, PressureClass,
   Dimension, Shape, UpdateDimensionRequest, CreatePressureClassRequest,
   UpdatePressureClassRequest, CreateDimensionRequest, PageResponse, CreateShopResponse
 } from '@hcworkspace/shared/hvac/standards/model';
@@ -15,7 +15,7 @@ import cloneDeep from 'lodash/cloneDeep';
 
 @Injectable({ providedIn: 'root' })
 export class ShopDcsService {
-  standards: Standard[];
+  standards: ShopStandard[];
   materials: Material[];
   gauges: Gauge[];
   pressureClasses: PressureClass[];
@@ -26,7 +26,6 @@ export class ShopDcsService {
     private readonly httpClient: HttpClient
   ) {
     this.debugLogger('constructor');
-    this.standards = mockData.standards as Standard[];
     this.pressureClasses = mockData.pressureClasses as PressureClass[];
     this.dimensions = this.createMockDimensions() as Dimension[];
   }
@@ -54,12 +53,12 @@ export class ShopDcsService {
     return uuidv4();
   }
 
-  getMockStandards(): Standard[] {
+  getMockStandards(): ShopStandard[] {
     return cloneDeep(this.standards);
   }
 
-  getMockStandard(standardId: string): Standard {
-    return this.getMockStandards().find(standard => standard.standardId === standardId);
+  getMockStandard(standardId: string): ShopStandard {
+    return this.getMockStandards().find(standard => standard.id === standardId);
   }
 
   getMockDimensions(pressureClassId): Dimension[] {
@@ -80,13 +79,13 @@ export class ShopDcsService {
 
     const newStandard = {
       ...createRequest,
-      standardId: `New Standard ${Math.floor((Math.random() * 1000) + 1)}`,
+      id: `New Standard ${Math.floor((Math.random() * 1000) + 1)}`,
       pressureClasses: []
-    } as Standard;
+    } as ShopStandard;
 
     this.standards.push(newStandard);
 
-    return of(newStandard.standardId).pipe(
+    return of(newStandard.id).pipe(
       delay(1500),
       concatMap(standard => {
         this.debugLogger('Standard added:', newStandard);
@@ -110,11 +109,11 @@ export class ShopDcsService {
     );
   }
 
-  editStandard(standardId: string, request: UpdateStandardRequest): Observable<Standard> {
+  editStandard(standardId: string, request: UpdateStandardRequest): Observable<ShopStandard> {
     this.debugLogger('editStandard start', arguments);
     //return this.httpClient.put<Standard>(`${this.config.hvacShopDataURI}/standards/${standardId}`, request);
 
-    const standard = this.standards.find(standard => standard.standardId === standardId);
+    const standard = this.standards.find(standard => standard.id === standardId);
     standard.name = request.name;
     standard.pressureClasses = request.pressureClasses;
 
@@ -239,28 +238,46 @@ export class ShopDcsService {
     );
   }
 
-  getStandards(shopId: string, projectId: string = null): Observable<Standard[]> {
-    this.debugLogger('getStandards start', arguments);
-    //return this.httpClient.get<Standard[]>(`${this.config.hvacShopDataURI}/standards/${shopId}`);
+  getAllShopStandards(shopId: string): Observable<ShopStandard[]> {
+    const pageNumber = 1;
 
-    let mockStandards = this.getMockStandards();
-    if (projectId) {
-      mockStandards = mockStandards.filter(standard => standard.projectId === projectId || standard.projectId === 'mockProject');
-    }
-    else {
-      mockStandards = mockStandards.filter(standard => !standard.projectId || standard.projectId === 'mockProject');
-    }
+    // call getGauges for first page to get the total pages number
+    return this.getShopStandards(shopId, pageNumber).pipe(
+      mergeMap((firstShopStandardPage) => {
 
-    return of(mockStandards).pipe(
-      delay(1500),
-      concatMap(standards => {
-        this.debugLogger('Standards loaded:', mockStandards);
-        return of(standards);
+        if (!firstShopStandardPage || firstShopStandardPage.totalItems == 0) {
+          return of([]);
+        }
+
+        // if it is only one page for this request then return the firts page response
+        if (firstShopStandardPage.totalPages === 1) {
+          return of([firstShopStandardPage]);
+        }
+
+        const gaugeRequests = [];
+
+        for (let page = 2; page <= firstShopStandardPage.totalPages; page++) {
+          gaugeRequests.push(this.getGauges(shopId, page));
+        }
+
+        //combine all requests together, including the first page result
+        return forkJoin([of(firstShopStandardPage), ...gaugeRequests])
+      }),
+      //extractItemsFromPages method checks if are duplicates in responses
+      // we can have duplicates if other gauges are added, updated or deleted in the same time, that will influence the page items resulted
+      //For example if we have pageSize=2 and 3 gauges with labels: 22, 24 and 26 and someone will add a gauge with label 18  while we try get the second page gauges, the gauge with label 24 will be duplicated. 
+      map((shopStandardPages: PageResponse<ShopStandard>[]) => {
+
+        const duplicateValidation = (shopStandard1: ShopStandard, shopStandard2: ShopStandard) => {
+          return shopStandard1.id === shopStandard2.id || shopStandard1.name === shopStandard2.name;
+        }
+        return this.extractItemsFromPages(shopStandardPages, duplicateValidation)
       })
     );
+
   }
 
-  getStandard(standardId: string): Observable<Standard> {
+  getStandard(standardId: string): Observable<ShopStandard> {
     this.debugLogger('getStandard start', arguments);
     //return this.httpClient.get<Standard>(`${this.config.hvacShopDataURI}/standards/${standardId}`);
 
@@ -279,7 +296,7 @@ export class ShopDcsService {
     this.debugLogger('deleteStandard start', arguments);
     //return this.httpClient.delete<Standard>(`${this.config.hvacShopDataURI}/standards/${standardId}`);
 
-    this.standards = this.standards.filter(standard => standard.standardId !== standardId);
+    this.standards = this.standards.filter(standard => standard.id !== standardId);
 
     return of(standardId).pipe(
       delay(1500),
@@ -348,7 +365,7 @@ export class ShopDcsService {
     } as PressureClass;
 
     this.pressureClasses.push(newPressureClass);
-    this.standards.find(standard => standard.standardId === request.standardId).pressureClasses.push(
+    this.standards.find(standard => standard.id === request.standardId).pressureClasses.push(
       // we need to remove the standardId because the tree breaks if there are duplicate ids
       {
         pressureClassId: newPressureClass.pressureClassId,
@@ -390,7 +407,7 @@ export class ShopDcsService {
     const pressureClass = this.pressureClasses.find(pressure => pressure.pressureClassId === pressureClassId);
     pressureClass.name = request.name;
 
-    this.standards.find(standard => standard.standardId === pressureClass.standardId).pressureClasses.find(
+    this.standards.find(standard => standard.id === pressureClass.standardId).pressureClasses.find(
       pressure => pressure.pressureClassId === pressureClassId
     ).name = request.name;
 
@@ -438,7 +455,7 @@ export class ShopDcsService {
     );
   }
 
-  private extractItemsFromPages<T extends Material | Shop | Gauge>(pageResponses: PageResponse<T>[], duplicateValidation: (item1: T, item2: T) => boolean): T[] {
+  private extractItemsFromPages<T extends Material | Shop | Gauge | ShopStandard>(pageResponses: PageResponse<T>[], duplicateValidation: (item1: T, item2: T) => boolean): T[] {
     let itemsList: T[] = [];
     pageResponses.forEach((itemsPage: PageResponse<T>) => {
       if (itemsPage.items && itemsPage.itemCount > 0) {
@@ -460,6 +477,9 @@ export class ShopDcsService {
     return this.httpClient.get<PageResponse<Gauge>>(this.config.shopDcsURI + `/gauges?materialId=${materialId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
 
+  private getShopStandards(shopId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<ShopStandard>> {
+    return this.httpClient.get<PageResponse<ShopStandard>>(this.config.shopDcsURI + `/gauges?shopId=${shopId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
+  }
 
   private getMaterials(shopId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<Material>> {
     return this.httpClient.get<PageResponse<Material>>(this.config.shopDcsURI + `/materials?shopId=${shopId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
