@@ -8,7 +8,7 @@
           class="theme-input"
           placeholder="{{ t('enterName') }}"
           formControlName="name"
-          [mepUniqueItemName]="styleForm?.get('name').value"
+          [mepUniqueItemName]="layerTemplateForm?.get('name').value"
           [sourceListToCompare]="layerTemplates$"
           trim="blur"
         />

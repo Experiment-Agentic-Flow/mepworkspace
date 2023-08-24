@@ -31,8 +31,6 @@ describe('CreateEditLayerTemplateComponent', () => {
       ],
       declarations: [CreateEditLayerTemplateComponent],
       providers: [
-        FormBuilder,
-        { provide: FormBuilder, useValue: formBuilder },
         { provide: TranslocoService },
         { provide: LayersFacade, useValue: layersFacadeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

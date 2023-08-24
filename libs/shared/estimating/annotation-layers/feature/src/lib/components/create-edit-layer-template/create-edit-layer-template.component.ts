@@ -1,5 +1,5 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { IndustryType, LayerTemplate } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -20,11 +20,7 @@ export class CreateEditLayerTemplateComponent implements OnInit {
   submitted = false;
   layerTemplates$ = this.layersFacade.layerTemplates$;
 
-  constructor(
-    public formBuilder: FormBuilder,
-    private layersFacade: LayersFacade,
-    private transloco: TranslocoService
-  ) {}
+  constructor(private layersFacade: LayersFacade, private transloco: TranslocoService) {}
 
   ngOnInit(): void {
     this.setupIndustriesDataSource();
@@ -32,10 +28,10 @@ export class CreateEditLayerTemplateComponent implements OnInit {
   }
 
   private setupForm() {
-    this.layerTemplateForm = this.formBuilder.group({
-      name: [this.layerTemplate?.name ?? '', Validators.required],
-      industries: [this.layerTemplate?.industries ?? null, [this.industriesValidator.bind(this)]],
-      description: [this.layerTemplate?.description ?? ''],
+    this.layerTemplateForm = new FormGroup({
+      name: new FormControl(this.layerTemplate?.name ?? '', Validators.required),
+      industries: new FormControl(this.layerTemplate?.industries ?? null, [this.industriesValidator.bind(this)]),
+      description: new FormControl(this.layerTemplate?.description ?? ''),
     });
   }
 
