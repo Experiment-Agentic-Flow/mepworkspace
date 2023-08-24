@@ -1,5 +1,6 @@
 {
   "name": "ecui-utils-common",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/ecui/utils-common/src",
   "projectType": "library",
   "prefix": "mep",

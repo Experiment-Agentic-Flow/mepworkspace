@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Resolve } from '@angular/router';
+
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { take } from 'rxjs/operators';
@@ -7,7 +7,7 @@ import { take } from 'rxjs/operators';
 @Injectable({
   providedIn: 'root',
 })
-export class SetProjectsResolverService implements Resolve<boolean> {
+export class SetProjectsResolverService  {
   constructor(private projectsFacade: ProjectsFacade, private licenseFacade: LicenseFacade) {}
 
   resolve() {

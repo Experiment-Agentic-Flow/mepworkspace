@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, CanActivate } from '@angular/router';
+import { ActivatedRouteSnapshot } from '@angular/router';
 import { SharedProjectsDesktopUiProjectsFacade } from '@hcworkspace/spdui/projects/data-access';
 
 @Injectable({
@@ -9,7 +9,7 @@ import { SharedProjectsDesktopUiProjectsFacade } from '@hcworkspace/spdui/projec
  * The purpose of this class is not to block the access to any route, but to
  * store the licenseId passed in as an argument to the load url (when the app is called from the desktop app browser)
  */
-export class ConnectLicenseIdGuard implements CanActivate {
+export class ConnectLicenseIdGuard  {
   public window = window;
 
     constructor(
