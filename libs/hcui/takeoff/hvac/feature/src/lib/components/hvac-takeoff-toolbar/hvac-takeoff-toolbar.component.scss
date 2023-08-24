@@ -3,7 +3,9 @@
 #hvacTakeoffToolbarContainer { 
   height: 48px;
   border-top: 1px solid $col_gray_2;
+  border-bottom: 1px solid $col_gray_2;
   margin-top: 17px;
+  box-sizing: content-box;
 
   .dx-toolbar {
     

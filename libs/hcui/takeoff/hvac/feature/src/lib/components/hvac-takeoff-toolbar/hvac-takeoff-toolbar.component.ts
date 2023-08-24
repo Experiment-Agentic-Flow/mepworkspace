@@ -8,18 +8,16 @@ import { HvacTakeoffToolbarOptions } from '../../models/HvacTakeoffToolbarOption
 })
 export class HvacTakeoffToolbarComponent implements OnInit {
 
-  @Output() activeToolbarItemChange = new EventEmitter<HvacTakeoffToolbarOptions>();
-  
-  private _activeToolbarItem: HvacTakeoffToolbarOptions;
-  get activeToolbarItem() {
-    return this._activeToolbarItem;
+  @Output() activeToolbarOptionChange = new EventEmitter<HvacTakeoffToolbarOptions>();
+
+  private _activeToolbarOption: HvacTakeoffToolbarOptions;
+  get activeToolbarOption() {
+    return this._activeToolbarOption;
   }
 
-  @Input() set activeToolbarItem(value: HvacTakeoffToolbarOptions) {
-    this._activeToolbarItem = value;
+  @Input() set activeToolbarOption(value: HvacTakeoffToolbarOptions) {
+    this._activeToolbarOption = value;
   }
-
-  @Input() showAssemblies = false;
 
   constructor() { }
 
@@ -27,8 +25,7 @@ export class HvacTakeoffToolbarComponent implements OnInit {
   }
 
   onHvacTakeoffToolbarItemClick(toolbarItem: HvacTakeoffToolbarOptions) {
-    this._activeToolbarItem = toolbarItem;
-    this.activeToolbarItemChange.emit(toolbarItem);
+    this.activeToolbarOptionChange.emit(toolbarItem);
   }
 
   get toolbarOptions() {
