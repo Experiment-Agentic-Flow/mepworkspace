@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Resolve } from '@angular/router';
+
 import { take, map } from 'rxjs/operators';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 import { BreadcrumbsStateService } from '../application-services/state.service';
@@ -7,7 +7,7 @@ import { BreadcrumbsStateService } from '../application-services/state.service';
 @Injectable({
   providedIn: 'root',
 })
-export class EstimateNameBreadcrumbResolver implements Resolve<BreadcrumbData[]> {
+export class EstimateNameBreadcrumbResolver  {
   constructor(private stateService: BreadcrumbsStateService) { }
 
   resolve() {

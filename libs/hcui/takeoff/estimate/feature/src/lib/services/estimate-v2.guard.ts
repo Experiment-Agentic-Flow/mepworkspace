@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { CanActivate, ActivatedRouteSnapshot, UrlTree, Router } from '@angular/router';
+import { ActivatedRouteSnapshot, UrlTree, Router } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
@@ -7,7 +7,7 @@ import { StateService } from '../application-services/state.service';
 @Injectable({
   providedIn: 'root',
 })
-export class EstimateV2Guard implements CanActivate {
+export class EstimateV2Guard  {
   constructor(private stateService: StateService, private router: Router) {}
 
   buildTree(url: string): Observable<UrlTree> {
