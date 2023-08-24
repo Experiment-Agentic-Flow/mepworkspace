@@ -1,5 +1,6 @@
 {
   "name": "ecui-shared-estimates-data-access",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/ecui/shared/estimates/data-access/src",
   "prefix": "twineworkspace",
@@ -25,7 +26,7 @@
     "allowedCommonJsDependencies": ["lodash", "jquery", "flat", "rxjs/Rx", "bootstrap"]
   },
   "generators": {
-    "@nrwl/angular:component": {
+    "@nx/angular:component": {
       "style": "scss"
     }
   }

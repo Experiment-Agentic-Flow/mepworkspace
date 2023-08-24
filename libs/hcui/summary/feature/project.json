@@ -1,5 +1,6 @@
 {
   "name": "hcui-summary-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/hcui/summary/feature/src",
   "projectType": "library",
   "prefix": "mep",

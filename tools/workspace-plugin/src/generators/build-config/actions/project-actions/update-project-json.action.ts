@@ -5,11 +5,10 @@ import { ProjectConfiguration } from 'nx/src/config/workspace-json-project-json'
 export const updateProjectJson = (tree: Tree, projectConfig: ProjectConfiguration) => {
   const projectName = projectConfig?.name;
 
-  if(projectName){
+  if (projectName) {
     const overwriteProjectJson = getProjectJson(projectName, projectConfig.root, projectConfig?.tags ?? []);
     tree.write(`${projectConfig.root}/project.json`, JSON.stringify(overwriteProjectJson));
-  }
-  else {
+  } else {
     console.log(`Updating project.json failed. Project configuration does not have a valid name`);
   }
 };
