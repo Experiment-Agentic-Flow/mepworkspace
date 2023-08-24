@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, Resolve, Router, RouterStateSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
 import { Actions, ofType } from '@ngrx/effects';
 import { StateService } from '../application-services/state.service';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
@@ -11,7 +11,7 @@ import { PsetParams } from '@hcworkspace/livecount/models/model';
 @Injectable({
   providedIn: 'root',
 })
-export class ModelsResolver implements Resolve<boolean> {
+export class ModelsResolver  {
   constructor(
     private actions$: Actions,
     private modelsFacade: ModelsFacade,

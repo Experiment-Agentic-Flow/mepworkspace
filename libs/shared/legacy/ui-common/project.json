@@ -1,5 +1,6 @@
 {
   "name": "shared-legacy-ui-common",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/shared/legacy/ui-common/src",
   "projectType": "library",
   "prefix": "hcworkspace",
