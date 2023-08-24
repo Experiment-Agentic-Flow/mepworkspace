@@ -5,7 +5,7 @@ import { AssemblyFolder, SplitterConfig } from '@hcworkspace/shared/estimating/c
 import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { cloneDeep } from 'lodash';
-import { RegionsIndustriesHelper, RegionsIndustriesHelperConfig } from '@hcworkspace/shared/estimating/utilities/regions-industries';
+import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { Subject } from 'rxjs';
 
 @Component({
@@ -27,7 +27,7 @@ export class AssembliesComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.assembliesFacade.rootFolders$))
       .subscribe(([selectedRootFolderId, rootFolders]) => {
         this.rootFolders = rootFolders;
-        this.updateSelectedRootFolderId(selectedRootFolderId);
+        this.updateSelectedIndustry(selectedRootFolderId);
       });
   }
 
@@ -39,13 +39,12 @@ export class AssembliesComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private regionsIndustriesHelper: RegionsIndustriesHelper,
     private assembliesFacade: AssembliesFacade,
-    private changeDetectionRef: ChangeDetectorRef,
-    @Inject(RegionsIndustriesHelperConfig) private regionsIndustriesHelperConfig: RegionsIndustriesHelperConfig
+    private changeDetectionRef: ChangeDetectorRef
   ) {
     this.stateService.applicationSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((settings) => {
-      const regionsIndustriesConfig = this.regionsIndustriesHelperConfig.regionsIndustriesConfig.regionsIndustries;
+      const regionsIndustries = this.stateService.supportedRegionIndustries;
       this.availableIndustries = this.regionsIndustriesHelper.getOrderedSelectedSupportedIndustries(
-        regionsIndustriesConfig,
+        regionsIndustries,
         settings.region,
         settings.selectedIndustries
       );
@@ -65,7 +64,7 @@ export class AssembliesComponent implements OnInit, OnDestroy {
     this.setRootFolderId(selectedIndustry);
   }
 
-  private updateSelectedRootFolderId(selectedRootFolderId: string) {
+  private updateSelectedIndustry(selectedRootFolderId: string) {
     if (selectedRootFolderId) {
       const selectedIndustry = this.rootFolders.find((item) => item.id === selectedRootFolderId).folderName as DiscriminatorIndustry;
       const isSelectedIndustryAvailable = this.availableIndustries.includes(selectedIndustry);

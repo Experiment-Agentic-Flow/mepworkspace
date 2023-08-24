@@ -9,16 +9,10 @@ import * as fromFavoriteLists from './+state/favorite-lists.reducer';
   imports: [
     CommonModule,
     StoreModule.forFeature(fromFavoriteLists.FAVORITE_LISTS_FEATURE_KEY, fromFavoriteLists.reducer, {
-      initialState: fromFavoriteLists.initialState,
-    }),
+      initialState: fromFavoriteLists.initialState, metaReducers: [fromFavoriteLists.clearFeatureState] }
+    ),
   ],
   providers: [FavoriteListsFacade],
 })
 
-export class SharedEstimatingFavoriteListsDataAccessModule {
-  static forRoot() {
-    return {
-      ngModule: SharedEstimatingFavoriteListsDataAccessModule,
-    };
-  }
-}
+export class SharedEstimatingFavoriteListsDataAccessModule {}

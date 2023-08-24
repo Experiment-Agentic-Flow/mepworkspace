@@ -91,10 +91,9 @@ export class GraphicalTakeoffStateService extends StateService {
     ]).pipe(
       takeWhile(() => this.alive),
       map(([isRootFoldersLoaded, estimateIndustry, featureData, applicationSettings, isNALicense]) => {
-        const regionsIndustriesConfig = environment.workbenchRegionsIndustriesConfig.regionsIndustries;
         if (featureData.TruEst_CraftTableAssemblyTakeoff && isRootFoldersLoaded) {
           return this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
-            regionsIndustriesConfig,
+            environment.workbenchRegionsIndustries,
             applicationSettings.region,
             [estimateIndustry]
           );

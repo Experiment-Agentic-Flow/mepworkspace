@@ -4,9 +4,7 @@ import * as FavoriteListsActions from './favorite-lists.actions';
 import { FavoriteListsPartialState } from './favorite-lists.reducer';
 import { favoriteListsQuery } from './favorite-lists.selectors';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable()
 export class FavoriteListsFacade {
   constructor(protected store: Store<FavoriteListsPartialState>) {}
 

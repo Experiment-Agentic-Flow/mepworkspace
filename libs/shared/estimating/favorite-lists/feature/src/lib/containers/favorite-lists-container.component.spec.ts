@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FavoriteListsContainerComponent } from './favorite-lists-container.component';
 import { EMPTY, Subject, of } from 'rxjs';
-import { RegionsIndustriesHelper, RegionsIndustriesHelperConfig, RegionIndustries, RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/utilities/regions-industries';
+import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { StateService } from '../application-services/state.service';
 import { MockService } from 'ng-mocks';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
@@ -23,12 +23,6 @@ describe('FavoriteListsContainerComponent', () => {
     spyOnAllFunctions(favoriteListsFacade);
     favoriteListsFacade.activeIndustry$ = new Subject<string>();
 
-    const config: RegionsIndustriesHelperConfig = {
-      regionsIndustriesConfig: <RegionsIndustriesConfig>{
-        regionsIndustries: [],
-      },
-    };
-
     const regionsIndustriesHelperMock = {
       getOrderedSelectedSupportedIndustries() {
         return [];
@@ -43,7 +37,6 @@ describe('FavoriteListsContainerComponent', () => {
           provide: StateService,
           useValue: stateService,
         },
-        { provide: RegionsIndustriesHelperConfig, useValue: () => config },
         { provide: RegionsIndustriesHelper, useFactory: () => MockService(RegionsIndustriesHelper, regionsIndustriesHelperMock) },
         {
           provide: FavoriteListsFacade,
@@ -73,10 +66,6 @@ describe('FavoriteListsContainerComponent', () => {
     const spyRegionsIndustriesHelper= spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').and.returnValue(
       expectedIndustries
     );
-    const regionsIndustriesHelperConfig = TestBed.inject(RegionsIndustriesHelperConfig);
-    regionsIndustriesHelperConfig.regionsIndustriesConfig = {
-      regionsIndustries: [] as RegionIndustries[],
-    };
     stateService.applicationSettings$ = of({} as ApplicationSettings);
 
     initComponent();
