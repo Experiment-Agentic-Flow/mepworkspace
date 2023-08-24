@@ -68,6 +68,7 @@
     "@ngx-formly/bootstrap": "6.1.8",
     "@ngx-formly/core": "6.1.8",
     "@nrwl/angular": "15.8.7",
+    "@technology/config-reader": "0.1.0-beta.15030",
     "@technology/web3d": "^3.0.4102",
     "@technology/web3d-plugin-trimbim": "^3.0.4102",
     "@trimble-creator/assembly": "^0.0.2",
