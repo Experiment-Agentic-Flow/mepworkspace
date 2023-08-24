@@ -2017,6 +2017,26 @@ describe('WbsExtendedSelectionComponent', () => {
     });
   });
 
+
+  describe('manageSliderPanelDisplayChanged', () => {
+    it('should emit true when ManageWbs panel opens', () => {
+      spyOn(component.manageSliderPanelDisplayChanged, 'emit');
+
+      component.onManageWbsClicked();
+
+      expect(component.manageSliderPanelDisplayChanged.emit).toHaveBeenCalledWith(true);
+    });
+
+    it('should emit false when ManageWbs panel closes', () => {
+      spyOn(component.manageSliderPanelDisplayChanged, 'emit');
+     
+      component.onCloseManageWbsSliderClicked();
+
+      expect(component.manageSliderPanelDisplayChanged.emit).toHaveBeenCalledWith(false);
+    });
+  });
+
+
   it('should set the manage panel width', () => {
     component.managePanelWidth = '581';
     component.onManageWbsClicked();

@@ -27,7 +27,7 @@
         </div>
 
         <div id="wbsSection">
-          <mep-wbs-extended-selection [form]="takeoffPanelForm"></mep-wbs-extended-selection>
+          <mep-wbs-extended-selection [form]="takeoffPanelForm" (manageSliderPanelDisplayChanged)="manageWbsDisplayChange($event)"></mep-wbs-extended-selection>
         </div>
 
         <div class="panel-bottom-spacing"></div>
@@ -58,7 +58,7 @@
         data-test-button="commit"
         type="submit"
         class="theme-button-primary submit-button"
-        [disabled]="isCommitButtonDisabled$ | async"
+        [disabled]="manageWbsIsDisplayed || (isAnyFormControlInvalid$ | async)"
         form="takeoffPanelForm"
       >
         {{ t('commit') }}

@@ -26,6 +26,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   @Input('managePanelWidth') managePanelWidth: string = '382';
 
   @Output() itemSelected = new EventEmitter();
+  @Output() manageSliderPanelDisplayChanged = new EventEmitter<boolean>();
 
   @ViewChild(DxDropDownBoxComponent) dxDropdownBox: DxDropDownBoxComponent;
   gridOptions: MEPGridOptions;
@@ -156,6 +157,8 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   onManageWbsClicked() {
     this.openDropDown.next(false);
     this.isManageWbsVisible = true;
+    if (this.manageSliderPanelDisplayChanged)
+      this.manageSliderPanelDisplayChanged.emit(this.isManageWbsVisible);
   }
 
   onRowClick = (event) => {
@@ -245,6 +248,8 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
 
   onCloseManageWbsSliderClicked() {
     this.isManageWbsVisible = false;
+    if (this.manageSliderPanelDisplayChanged)
+      this.manageSliderPanelDisplayChanged.emit(this.isManageWbsVisible);
   }
 
   //set selected nodes from active nodes list
