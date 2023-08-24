@@ -2,14 +2,17 @@
   <dx-menu (onItemClick)="onItemClick($event)">
     <dxi-item icon="assets/images/more-horizontal.svg">
       <dxi-item [text]="t('viewOptions')" [template]="'headerTemplate'"></dxi-item>
-      <dxi-item [text]="t('saveAs')"></dxi-item>
-      <dxi-item [text]="t('deleteView')"[template]="'alertTemplate'"></dxi-item>
+      <dxi-item [text]="t('saveAs')" [disabled]="disableMenuItem" [template]="'menusTemplate'"></dxi-item>
+      <dxi-item [text]="t('deleteView')" [disabled]="disableMenuItem" [template]="'alertTemplate'"></dxi-item>
     </dxi-item>
     <div *dxTemplate="let data of 'alertTemplate'">
       <span class="alertMenu"> {{ data.text }}</span>
     </div>
     <div *dxTemplate="let data of 'headerTemplate'">
       <span class="header"> {{ data.text }}</span>
+    </div>
+    <div *dxTemplate="let data of 'menusTemplate'">
+      <span class="menus"> {{ data.text }}</span>
     </div>
   </dx-menu>
 </div>
