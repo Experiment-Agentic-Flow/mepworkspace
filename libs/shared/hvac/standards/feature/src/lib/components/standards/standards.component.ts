@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
-import { PressureClass, Shape, Standard } from '@hcworkspace/shared/hvac/standards/model';
+import { PressureClass, Shape, ShopStandard } from '@hcworkspace/shared/hvac/standards/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   createToolbarItem,
@@ -33,11 +33,11 @@ export class StandardsComponent implements OnInit, OnDestroy {
   @ViewChild('pressureClasses') pressureClasses: PressureClassesComponent;
 
   private readonly unsubscribe$ = new Subject();
-  standardsDataSource: Standard[];
+  standardsDataSource: ShopStandard[];
   dialogParameters = undefined;
   toolbarItems = [];
   isSpinnerVisible = false;
-  selectedStandardItem: Standard = undefined;
+  selectedStandardItem: ShopStandard = undefined;
   selectedPressureClassItem: PressureClass = undefined;
   treeView: dxTreeView;
   expandedStandards = [];
@@ -78,7 +78,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
             if (standard.pressureClasses) {
               this.standardsDataSource?.map((dataSourceStandard) => {
                 // this only needs to happen if a pressure is added
-                if (dataSourceStandard.standardId === standard.standardId && dataSourceStandard.pressureClasses?.length < standard.pressureClasses?.length) {
+                if (dataSourceStandard.id === standard.id && dataSourceStandard.pressureClasses?.length < standard.pressureClasses?.length) {
                   standard.pressureClasses.forEach((pressureClass) => {
                     // this is needed to stop dx from showing the wrong item as selected after sort
                     pressureClass['selected'] = false;
@@ -92,7 +92,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
           this.standardsDataSource = standards.sort((a, b) => a.name.localeCompare(b.name));
 
           if (selectedStandardId) {
-            this.selectedStandardItem = standards.find((standard) => standard.standardId === selectedStandardId);
+            this.selectedStandardItem = standards.find((standard) => standard.id === selectedStandardId);
             this.setStandardBreadcrumbs(selectedStandardId, this.selectedStandardItem.name);
             this.isPressureClassSelected$.next(false);
             this.selectedPressureClassItem = null;
@@ -207,7 +207,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
       this.deletePressureClass(this.selectedPressureClassItem.pressureClassId);
     }
     else {
-      this.deleteStandard(this.selectedStandardItem.standardId);
+      this.deleteStandard(this.selectedStandardItem.id);
     }
   }
 
@@ -225,7 +225,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
         this.selectedStandardItem = undefined;
         this.isEditDisabled$.next(true);
         this.isDeleteDisabled$.next(true);
-        this.standardsDataSource = [...this.standardsDataSource.filter(standard => standard.standardId !== standardId)];
+        this.standardsDataSource = [...this.standardsDataSource.filter(standard => standard.id !== standardId)];
         this.onBreadcrumbSelected(1);
       }
     });
@@ -287,7 +287,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
     this.dialog.instance.show();
   }
 
-  getSelectedStandard(): Standard {
+  getSelectedStandard(): ShopStandard {
     if (this.selectedStandardItem) {
       return this.selectedStandardItem;
     }
@@ -347,7 +347,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
   }
 
   setSelectedStandard(standardId) {
-    if (this.selectedStandardItem?.standardId === standardId) {
+    if (this.selectedStandardItem?.id === standardId) {
       // Same item selected, nothing to do
       return;
     }
@@ -388,7 +388,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
 
     this.mepTree.treeView.instance.beginUpdate();
     setTimeout(() => {
-      this.mepTree.treeView.instance.expandItem(pressureClassStandard.standardId);
+      this.mepTree.treeView.instance.expandItem(pressureClassStandard.id);
       this.mepTree.treeView.instance.endUpdate();
     });
   }
@@ -397,7 +397,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
     const selectedStandard = this.getSelectedStandard();
     this.breadcrumbs = [...this.defaultBreadcrumbs,
     {
-      id: selectedStandard.standardId,
+      id: selectedStandard.id,
       name: selectedStandard.name
     },
     {
