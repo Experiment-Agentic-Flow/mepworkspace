@@ -4,7 +4,6 @@ import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { FavoriteListsFacade } from '@hcworkspace/shared/estimating/favorite-lists/data-access';
-import { RegionsIndustriesHelperConfig } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { StateService } from '../application-services/state.service';
 
 @Component({
@@ -21,13 +20,12 @@ export class FavoriteListsContainerComponent {
   constructor(
     private favoriteListsFacade: FavoriteListsFacade,
     private stateService: StateService,
-    private regionsIndustriesHelper: RegionsIndustriesHelper,
-    @Inject(RegionsIndustriesHelperConfig) private regionsIndustriesHelperConfig: RegionsIndustriesHelperConfig
+    private regionsIndustriesHelper: RegionsIndustriesHelper
   ) {
     this.stateService.applicationSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((settings) => {
-      const regionsIndustriesConfig = this.regionsIndustriesHelperConfig.regionsIndustriesConfig.regionsIndustries;
+      const regionsIndustries = this.stateService.supportedRegionIndustries;
       this.availableIndustries = this.regionsIndustriesHelper.getOrderedSelectedSupportedIndustries(
-        regionsIndustriesConfig,
+        regionsIndustries,
         settings.region,
         settings.selectedIndustries
       );

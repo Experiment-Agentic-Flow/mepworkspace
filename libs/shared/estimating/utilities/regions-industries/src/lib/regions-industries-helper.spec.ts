@@ -1,7 +1,7 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import { RegionIndustries } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { RegionsIndustriesHelper } from './regions-industries-helper';
+import { RegionIndustries } from './model/region-industries';
 
 describe('Service: RegionsIndustriesHelper', () => {
   beforeEach(() => {

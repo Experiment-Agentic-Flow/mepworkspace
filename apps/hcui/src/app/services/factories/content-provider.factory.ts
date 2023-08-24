@@ -345,7 +345,7 @@ export class ContentProviderFactory {
     isWorkbenchDrilldownEnabled: boolean
   ) {
     const contentProviders: ContentProvider[] = [];
-    const regionsIndustriesConfig = env.environment.workbenchRegionsIndustriesConfig.regionsIndustries;
+    const regionsIndustries = env.environment.workbenchRegionsIndustries;
     if (
       estimateIndustry === DiscriminatorIndustry.Electrical &&
       (customerRegion === Discriminator.US || customerRegion === Discriminator.CA)
@@ -359,7 +359,7 @@ export class ContentProviderFactory {
     if (
       isCraftTableAssembliesEnabled &&
       isRootFoldersLoaded &&
-      this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(regionsIndustriesConfig, customerRegion, [
+      this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(regionsIndustries, customerRegion, [
         estimateIndustry,
       ])
     ) {

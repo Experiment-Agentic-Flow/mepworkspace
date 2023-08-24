@@ -68,7 +68,7 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
     isWorkbenchDrilldownEnabled: boolean
   ): Observable<ContentSearchProviderConfig>[] {
     const contentSearchProviderConfigs: Observable<ContentSearchProviderConfig>[] = [];
-    const regionsIndustriesConfig = env.environment.workbenchRegionsIndustriesConfig.regionsIndustries;
+    const regionsIndustries = env.environment.workbenchRegionsIndustries;
 
     if (
       (customerRegion === Discriminator.US || customerRegion === Discriminator.CA)
@@ -79,7 +79,7 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
     if (
       isCraftTableAssembliesEnabled &&
       isRootFoldersLoaded &&
-      this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(regionsIndustriesConfig, customerRegion, [
+      this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(regionsIndustries, customerRegion, [
         estimateIndustry,
       ])
     ) {

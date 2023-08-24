@@ -258,7 +258,6 @@ import { MenuConfigFactory } from './menu/menu-config-factory';
 import { annotationsConfig } from './module-configs/annotations.config';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { assembliesDataAccessConfig } from './module-configs/assemblies-data-access.config';
-import { regionsIndustriesHelperConfig } from './module-configs/regions-industries-helper.config';
 import { assembliesConfig } from './module-configs/assemblies.config';
 import { assemblyLibraryDataAccessConfig } from './module-configs/assembly-library-data-access.config';
 import { attachmentsConfig } from './module-configs/attachments.config';
@@ -651,7 +650,7 @@ import { FavoriteListsFeatureStateService } from './module-services/favorite-lis
     SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule,
     SharedEstimatingAutoRenameDataAccessModule.forRoot(autoRenameConfig),
     SharedEstimatingFavoriteListsDataAccessModule,
-    SharedEstimatingUtilitiesRegionsIndustriesModule.forRoot(regionsIndustriesHelperConfig),
+    SharedEstimatingUtilitiesRegionsIndustriesModule,
   ],
   bootstrap: [AppComponent],
 })

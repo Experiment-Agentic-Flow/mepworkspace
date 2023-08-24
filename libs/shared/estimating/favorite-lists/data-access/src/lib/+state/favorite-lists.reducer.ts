@@ -1,4 +1,4 @@
-import { Action, createReducer, on } from '@ngrx/store';
+import { Action, ActionReducer, INIT, createReducer, on } from '@ngrx/store';
 import * as FavoriteListsActions from './favorite-lists.actions';
 
 export const FAVORITE_LISTS_FEATURE_KEY = 'favoriteLists';
@@ -20,12 +20,21 @@ const favoriteListsReducer = createReducer(
   on(FavoriteListsActions.industrySelected, (state, action) => ({
     ...state,
     activeIndustry: action.industry,
-  })),
-  on(FavoriteListsActions.clearState, () => ({
-    ...initialState,
   }))
 );
 
 export function reducer(state: FavoriteListsState | undefined, action: Action) {
   return favoriteListsReducer(state, action);
 }
+
+const clearStateActionTypes = [
+  FavoriteListsActions.clearState.type,
+] as string[];
+export const clearFeatureState = <T>(reducer: ActionReducer<T, Action>) => {
+  return (state: T, action: Action) => {
+    if (clearStateActionTypes.includes(action?.type)) {
+      return reducer(undefined, { type: INIT });
+    }
+    return reducer(state, action);
+  };
+};
