@@ -33,6 +33,7 @@ export class AssembliesComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   ngAfterViewChecked() {
     // NOTE: this is used to fix error: "ExpressionChangedAfterItHasBeenCheckedError: Expression has changed after it was checked"
+    // temporary workaround that will be removed by https://jira.trimble.tools/browse/HON-23280
     this.changeDetectionRef.detectChanges();
   }
 
