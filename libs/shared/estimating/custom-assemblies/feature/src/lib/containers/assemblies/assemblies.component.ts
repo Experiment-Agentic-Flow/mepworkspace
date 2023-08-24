@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Inject, OnDestroy, OnInit } from '@angular/core';
+import { AfterViewChecked, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyFolder, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
@@ -13,7 +13,7 @@ import { Subject } from 'rxjs';
   templateUrl: './assemblies.component.html',
   styleUrls: ['./assemblies.component.scss'],
 })
-export class AssembliesComponent implements OnInit, OnDestroy {
+export class AssembliesComponent implements OnInit, OnDestroy, AfterViewChecked {
   assembliesDragAndDropGroup = 'AssembliesDragAndDropGroup';
   config: SplitterConfig;
 
@@ -32,6 +32,7 @@ export class AssembliesComponent implements OnInit, OnDestroy {
   }
 
   ngAfterViewChecked() {
+    // NOTE: this is used to fix error: "ExpressionChangedAfterItHasBeenCheckedError: Expression has changed after it was checked"
     this.changeDetectionRef.detectChanges();
   }
 
