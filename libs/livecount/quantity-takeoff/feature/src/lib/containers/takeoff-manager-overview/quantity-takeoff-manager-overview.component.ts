@@ -15,7 +15,7 @@ import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/qua
 })
 export class TakeoffManagerOverviewComponent implements AfterViewInit {
   @ViewChild(TakeoffItemGridComponent, { static: false }) takeoffItemGrid: TakeoffItemGridComponent;
-  
+
   filter: FilterOptions;
   isAddTakeoffItemSliderOpened = false;
   private unsubscribe = new Subject();
@@ -29,15 +29,22 @@ export class TakeoffManagerOverviewComponent implements AfterViewInit {
   }
 
   ngAfterViewInit(): void {
-    let toolbarItems = this.takeoffItemGrid.mepGrid?.dxGrid?.instance.option('toolbar.items') as MEPToolbarItem[];
-    toolbarItems?.unshift({
-      ...defaultCustomHtmlToolbarItem,
-      id: 'selectView',
-      location: 'before',
-      htmlTemplateRef: this.takeoffItemGrid.viewSelector,
-    } as MEPToolbarItem),
-
-    this.takeoffItemGrid.mepGrid?.dxGrid?.instance.option('toolbar.items', toolbarItems)
+    let toolbarItems = this.takeoffItemGrid.mepGrid.dxGrid.instance.option('toolbar.items') as MEPToolbarItem[];
+    toolbarItems.unshift(
+      {
+        ...defaultCustomHtmlToolbarItem,
+        id: 'selectView',
+        location: 'before',
+        htmlTemplateRef: this.takeoffItemGrid.viewSelector,
+      } as MEPToolbarItem,
+      {
+        ...defaultCustomHtmlToolbarItem,
+        id: 'viewMenus',
+        location: 'before',
+        htmlTemplateRef: this.takeoffItemGrid.viewMenus,
+      } as MEPToolbarItem,
+    ),
+      this.takeoffItemGrid.mepGrid.dxGrid.instance.option('toolbar.items', toolbarItems);
   }
 
   ngOnDestroy() {

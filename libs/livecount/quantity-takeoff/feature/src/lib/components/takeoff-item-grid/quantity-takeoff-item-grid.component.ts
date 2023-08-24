@@ -45,6 +45,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   @ViewChild('showConnectViewer', { static: true }) showConnectViewer: TemplateRef<any>;
   @ViewChild('viewSelector', { static: true }) viewSelector: TemplateRef<any>;
+  @ViewChild('viewMenus', { static: true }) viewMenus: TemplateRef<any>;
 
   gridOptions: MEPGridOptions;
   itemTypes: ItemType[];
@@ -80,7 +81,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.quantityTakeoffManagerFacade.setSelectedView(this.defaultView);
   }
 
-  ngOnInit(): void {
+  ngOnInit(): void { 
     this.stateService.selectedEstimateId$
       .pipe(
         takeUntil(this.unsubscribe$),
