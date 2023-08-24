@@ -70,9 +70,16 @@ describe('TakeoffManagerOverviewComponent', () => {
     component.onTakeoffPanelAddTakeoff();
     expect(commitSpy).toHaveBeenCalled();
   });
+
   it('should emit toShow3D on toggle', () => {
     let spy = spyOn(component.on3DViewerToggleChange, 'emit');
     component.on3DViewToggleClick(true);
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('should emit selected Takeoff Id From Grid', () => {
+    let spy = spyOn(component.takeoffIdToSelect, 'emit');
+    component.selectedTakeoffIdFromGrid('123');
+    expect(spy).toHaveBeenCalledWith('123');
   });
 });

@@ -323,9 +323,10 @@ describe('TakeoffContainerComponent', () => {
 
     createComponent();
     component.activeQuantity = { name: ColumnNames.count, annotationType: 'count' };
+    component.activeQuantityTakeoffId = '1';
     fixture.detectChanges();
 
-    expect(takeoffFacade.updateQuantityTakeoffCount).toHaveBeenCalledWith({ value: 1 });
+    expect(takeoffFacade.updateQuantityTakeoffCount).toHaveBeenCalledWith({quantityTakeoffId: '1', value: 1 });
   });
 
   it('should update takeoff width value with current annotation quantities counted count length', () => {
@@ -342,9 +343,10 @@ describe('TakeoffContainerComponent', () => {
 
     createComponent();
     component.activeQuantity = { name: ColumnNames.width, annotationType: 'length' };
+    component.activeQuantityTakeoffId = '1';
     fixture.detectChanges();
 
-    expect(takeoffFacade.updateQuantityTakeoffWidth).toHaveBeenCalledWith({ value: 1 });
+    expect(takeoffFacade.updateQuantityTakeoffWidth).toHaveBeenCalledWith({ quantityTakeoffId: '1', value: 1 });
   });
 
   it('should update takeoff height value with current annotation quantities counted count length', () => {
@@ -361,9 +363,10 @@ describe('TakeoffContainerComponent', () => {
 
     createComponent();
     component.activeQuantity = { name: ColumnNames.height, annotationType: 'length' };
+    component.activeQuantityTakeoffId = '1';
     fixture.detectChanges();
 
-    expect(takeoffFacade.updateQuantityTakeoffHeight).toHaveBeenCalledWith({ value: 1 });
+    expect(takeoffFacade.updateQuantityTakeoffHeight).toHaveBeenCalledWith({ quantityTakeoffId: '1', value: 1 });
   });
 
   it('should update takeoff perimeter value when annotation updated', () => {
@@ -376,11 +379,13 @@ describe('TakeoffContainerComponent', () => {
       annotations: [{ length: 12 }],
     } as LegacyAnnotationGroup;
     component.activeQuantity = { name: ColumnNames.perimeter, annotationType: 'area' };
+    component.activeQuantityTakeoffId = '1';
     component.updateTakeoffWithAreaAnnotation(annotationGroup);
 
     fixture.detectChanges();
 
     expect(quantityTakeoffItemQuantitiesFacadeStub.perimeterUpdated).toHaveBeenCalledWith({
+      quantityTakeoffId: '1', 
       value: 12,
       annotationId: annotationGroup.id,
     });
@@ -396,11 +401,13 @@ describe('TakeoffContainerComponent', () => {
       annotations: [{ area: 33 }],
     } as LegacyAnnotationGroup;
     component.activeQuantity = { name: ColumnNames.elementSurfaceArea, annotationType: 'area' };
+    component.activeQuantityTakeoffId = '1';
     component.updateTakeoffWithAreaAnnotation(annotationGroup);
 
     fixture.detectChanges();
 
     expect(quantityTakeoffItemQuantitiesFacadeStub.elementSurfaceAreaUpdated).toHaveBeenCalledWith({
+      quantityTakeoffId: '1',
       value: 33,
       annotationId: annotationGroup.id,
     });
@@ -425,5 +432,12 @@ describe('TakeoffContainerComponent', () => {
     component.show3DViewer = false;
     component.toShow3DViewer(true);
     expect(component.show3DViewer).toBeTrue();
+  });
+  
+  it('should emit selected Takeoff Id From Grid', () => {
+    createComponent();
+    let spy = spyOn(component.selectedTakeoffId$, 'next');
+    component.selectedTakeoffIdFromGrid('123');
+    expect(spy).toHaveBeenCalledWith('123');
   });
 });

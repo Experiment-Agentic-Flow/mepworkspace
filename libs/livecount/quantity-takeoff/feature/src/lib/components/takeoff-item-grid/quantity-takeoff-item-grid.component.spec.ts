@@ -748,10 +748,9 @@ describe('TakeoffItemGridComponent', () => {
 
   it('On Cell click it should select the annotation that is linked',()=>{
     createComponent();
-    let quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
-    let facadeSpy = spyOn(quantityTakeoffManagerFacade, 'selectAnnotationGroupInCanvas');
+    let emitterSpy = spyOn(component.selectedTakeoffId, 'emit');
 
-    component.onCellClick({column: {name: "count"}, data: {count: {annotationId: '1'}}} as any);
-    expect(facadeSpy).toHaveBeenCalledWith('1');
+    component.onCellClick({column: {name: "count"}, data: {count: {annotationId: '1234', quantityTakeoffId:'1'}}} as any);
+    expect(emitterSpy).toHaveBeenCalledWith('1');
   });
 });

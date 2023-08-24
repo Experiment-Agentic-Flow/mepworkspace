@@ -36,11 +36,11 @@ describe('Takeoff Selectors', () => {
       };
       featureState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: false };
       featureState.quantityTakeoffItemQuantities = {
-        count: { value: 1, annotationId: '1' },
-        elementSurfaceArea: { value: 2, annotationId: '2' },
-        height: { value: 3, annotationId: '3' },
-        perimeter: { value: 4, annotationId: '4' },
-        width: { value: 5, annotationId: '5' },
+        count: { quantityTakeoffId: '1', value: 1, annotationId: '1' },
+        elementSurfaceArea: { quantityTakeoffId: '1', value: 2, annotationId: '2' },
+        height: { quantityTakeoffId: '1', value: 3, annotationId: '3' },
+        perimeter: { quantityTakeoffId: '1', value: 4, annotationId: '4' },
+        width: { quantityTakeoffId: '1', value: 5, annotationId: '5' },
         activeQuantity: { name: 'count', annotationType: 'count'},
         inActiveQuantityName: 'length',
       };
@@ -60,11 +60,11 @@ describe('Takeoff Selectors', () => {
       };
       featureState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: false };
       featureState.quantityTakeoffItemQuantities = {
-        count: { value: 1, annotationId: '1' },
-        elementSurfaceArea: { value: 2, annotationId: '2' },
-        height: { value: 3, annotationId: '3' },
-        perimeter: { value: 4, annotationId: '4' },
-        width: { value: 5, annotationId: '5' },
+        count: { quantityTakeoffId: '1', value: 1, annotationId: '1' },
+        elementSurfaceArea: { quantityTakeoffId: '1', value: 2, annotationId: '2' },
+        height: { quantityTakeoffId: '1', value: 3, annotationId: '3' },
+        perimeter: { quantityTakeoffId: '1', value: 4, annotationId: '4' },
+        width: { quantityTakeoffId: '1', value: 5, annotationId: '5' },
         activeQuantity: { name: 'count', annotationType: 'count'},
         inActiveQuantityName: 'length',
       };
@@ -90,11 +90,11 @@ describe('Takeoff Selectors', () => {
       };
       featureState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: false };
       featureState.quantityTakeoffItemQuantities = {
-        count: { value: 1, annotationId: '1' },
-        elementSurfaceArea: { value: 2, annotationId: '2' },
-        height: { value: 3, annotationId: '3' },
-        perimeter: { value: 4, annotationId: '4' },
-        width: { value: 5, annotationId: '5' },
+        count: { quantityTakeoffId: '1', value: 1, annotationId: '1' },
+        elementSurfaceArea: { quantityTakeoffId: '1', value: 2, annotationId: '2' },
+        height: { quantityTakeoffId: '1', value: 3, annotationId: '3' },
+        perimeter: { quantityTakeoffId: '1', value: 4, annotationId: '4' },
+        width: { quantityTakeoffId: '1', value: 5, annotationId: '5' },
         activeQuantity: { name: 'count', annotationType: 'count'},
         inActiveQuantityName: 'length',
       };
