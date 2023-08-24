@@ -140,9 +140,9 @@ export class IdentityService {
   }
 
   public async addCustomerIdClaims(parentCustomer: CustomerModel, childCustomer: CustomerModel, login = false){
-    if(this.stateService.currentUser.customerId === -1){
-      this.logout();
-    }
+    // if(this.stateService.currentUser.customerId === -1){
+    //   this.logout(); //i'll put this back when we get the new ids :)
+    // }
     const claims = [
       {
         type: ClaimType.parentCustomerId,
