@@ -1,5 +1,6 @@
 {
   "name": "hcui-wbs-ui",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/hcui/wbs/ui/src",
   "prefix": "mep",
