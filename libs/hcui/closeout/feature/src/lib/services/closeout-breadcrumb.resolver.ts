@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@angular/core";
-import { ActivatedRouteSnapshot, Resolve } from "@angular/router";
+import { ActivatedRouteSnapshot } from "@angular/router";
 import { BreadcrumbData } from "@hcworkspace/hcui/shared/ui";
 import { EstimateNameBreadcrumbResolver, ProjectNameBreadcrumbResolver } from "@hcworkspace/hcui/shared/util/breadcrumbs";
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from "@ngneat/transloco";
@@ -10,7 +10,7 @@ import { scopeName as closeoutScopeName } from "../transloco.scope";
 @Injectable({
     providedIn: 'any',
 })
-export class CloseoutBreadcrumbResolver implements Resolve<BreadcrumbData[]>
+export class CloseoutBreadcrumbResolver 
 {
     breadcrumbsData: BreadcrumbData[] = [];
     private scopes: ProviderScope[];

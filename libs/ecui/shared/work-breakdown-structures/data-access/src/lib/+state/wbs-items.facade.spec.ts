@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { readFirst } from '@nrwl/angular/testing';
+import { readFirst } from '@nx/angular/testing';
 import { HttpClientModule } from '@angular/common/http';
 
 import { EffectsModule } from '@ngrx/effects';
@@ -17,7 +17,7 @@ import {
   ClearUpdatedWbsItem,
   CreateWbsItem,
   WbsItemEdit,
-  WbsItemDelete
+  WbsItemDelete,
 } from './wbs-items.actions';
 import { WbsItemsState, WbsItem, initialStateWbsItems, wbsItemsReducer } from './wbs-items.reducer';
 import { WorkBreakdownStructuresConfig } from '../config/work-breakdown-structures.config';
@@ -40,7 +40,7 @@ describe('WbsItemsFacade', () => {
       libraryId: string,
       name: string,
       unit: string,
-      keyQuantityType: string,      
+      keyQuantityType: string,
       parentWorkBreakDownId: string,
       workBreakDownTypeId: string,
       lastModified: Date,
@@ -52,12 +52,12 @@ describe('WbsItemsFacade', () => {
       libraryId: null,
       name: name,
       unit: unit,
-      keyQuantityType: keyQuantityType,            
+      keyQuantityType: keyQuantityType,
       parentWorkBreakDownId: null,
       workBreakDownTypeId: null,
       lastModified: new Date(),
       lastModifiedBy: null,
-      rootWorkBreakDownTypeId
+      rootWorkBreakDownTypeId,
     });
   });
 
@@ -67,18 +67,18 @@ describe('WbsItemsFacade', () => {
         imports: [
           StoreModule.forFeature('wbsItems', wbsItemsReducer, { initialState: initialStateWbsItems }),
           EffectsModule.forFeature([WbsItemsEffects]),
-          HttpClientModule
+          HttpClientModule,
         ],
         providers: [
           WbsItemsFacade,
           Store,
-          { provide: WorkBreakdownStructuresConfig, useValue: { wbsURI: 'http://localhost:60888/workbreakdowns' } }
-        ]
+          { provide: WorkBreakdownStructuresConfig, useValue: { wbsURI: 'http://localhost:60888/workbreakdowns' } },
+        ],
       })
       class CustomFeatureModule {}
 
       @NgModule({
-        imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
+        imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule],
       })
       class RootModule {}
       TestBed.configureTestingModule({ imports: [RootModule, RouterTestingModule] });
@@ -91,83 +91,83 @@ describe('WbsItemsFacade', () => {
      * The initially generated facade::loadAll() returns empty array
      */
     xit('loadAll() should return empty list with loaded == true', async () => {
-        let list = await readFirst(facade.allWbsItems$);
-        let isLoaded = await readFirst(facade.loaded$);
+      let list = await readFirst(facade.allWbsItems$);
+      let isLoaded = await readFirst(facade.loaded$);
 
-        if (list) {
-          expect(list.length).toBe(0);
-        }
-        expect(isLoaded).toBe(false);
+      if (list) {
+        expect(list.length).toBe(0);
+      }
+      expect(isLoaded).toBe(false);
 
-        facade.loadAll();
+      facade.loadAll();
 
-        list = await readFirst(facade.allWbsItems$);
-        isLoaded = await readFirst(facade.loaded$);
+      list = await readFirst(facade.allWbsItems$);
+      isLoaded = await readFirst(facade.loaded$);
 
-        if (list) {
-          expect(list.length).toBe(0);
-        }
+      if (list) {
+        expect(list.length).toBe(0);
+      }
     });
 
     /**
      * Use `WbsItemsLoaded` to manually submit list for state management
      */
     xit('allWbsItems$ should return the loaded list; and loaded flag == true', async () => {
-        let list = await readFirst(facade.allWbsItems$);
-        let isLoaded = await readFirst(facade.loaded$);
+      let list = await readFirst(facade.allWbsItems$);
+      let isLoaded = await readFirst(facade.loaded$);
 
-        if (list) {
-          expect(list.length).toBe(0);
-        }
-        expect(isLoaded).toBe(false);
+      if (list) {
+        expect(list.length).toBe(0);
+      }
+      expect(isLoaded).toBe(false);
 
-        store.dispatch(new WbsItemsLoaded([createWbsItems('AAA'), createWbsItems('BBB')]));
+      store.dispatch(new WbsItemsLoaded([createWbsItems('AAA'), createWbsItems('BBB')]));
 
-        list = await readFirst(facade.allWbsItems$);
-        isLoaded = await readFirst(facade.loaded$);
+      list = await readFirst(facade.allWbsItems$);
+      isLoaded = await readFirst(facade.loaded$);
 
-        if (list) {
-          expect(list.length).toBe(2);
-        }
-        expect(isLoaded).toBe(true);
+      if (list) {
+        expect(list.length).toBe(2);
+      }
+      expect(isLoaded).toBe(true);
     });
     it('ClearCreatedWbsItem should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        facade.clearCreatedWbsItem();
-        expect(dispatchSpy).toHaveBeenCalledWith(new ClearCreatedWbsItem());
+      facade.clearCreatedWbsItem();
+      expect(dispatchSpy).toHaveBeenCalledWith(new ClearCreatedWbsItem());
     });
     it('clearUpdatedWbsItem should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        facade.clearUpdatedWbsItem();
-        expect(dispatchSpy).toHaveBeenCalledWith(new ClearUpdatedWbsItem());
+      facade.clearUpdatedWbsItem();
+      expect(dispatchSpy).toHaveBeenCalledWith(new ClearUpdatedWbsItem());
     });
     it('CreateWbsItem should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        const wbsItem = createWbsItems('Product-AAA');
-        facade.createWbsItem(wbsItem);
-        expect(dispatchSpy).toHaveBeenCalledWith(new CreateWbsItem(wbsItem));
+      const wbsItem = createWbsItems('Product-AAA');
+      facade.createWbsItem(wbsItem);
+      expect(dispatchSpy).toHaveBeenCalledWith(new CreateWbsItem(wbsItem));
     });
     it('editWbsItem should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        const wbsItem = createWbsItems('Product-AAA');
-        const patch = new JsonPatch();
-        facade.editWbsItem(wbsItem, patch);
-        expect(dispatchSpy).toHaveBeenCalledWith(new WbsItemEdit(wbsItem, patch));
+      const wbsItem = createWbsItems('Product-AAA');
+      const patch = new JsonPatch();
+      facade.editWbsItem(wbsItem, patch);
+      expect(dispatchSpy).toHaveBeenCalledWith(new WbsItemEdit(wbsItem, patch));
     });
     it('deleteWbsItem should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        facade.deleteWbsItem('2');
-        expect(dispatchSpy).toHaveBeenCalledWith(new WbsItemDelete('2'));
+      facade.deleteWbsItem('2');
+      expect(dispatchSpy).toHaveBeenCalledWith(new WbsItemDelete('2'));
     });
   });
 });

@@ -1,5 +1,6 @@
 {
   "name": "construction-content-portal-content-tools-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/construction-content-portal/content-tools/feature/src",
   "prefix": "mep",
