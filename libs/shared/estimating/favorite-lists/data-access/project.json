@@ -11,7 +11,8 @@
         "main": "libs/shared/estimating/favorite-lists/data-access/src/test.ts",
         "tsConfig": "libs/shared/estimating/favorite-lists/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/shared/estimating/favorite-lists/data-access/karma.conf.js"
-      }
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-favorite-lists-data-access"]
     },
     "lint": {
       "executor": "@nrwl/linter:eslint",

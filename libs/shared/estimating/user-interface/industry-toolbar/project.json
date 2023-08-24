@@ -21,7 +21,7 @@
         "tsConfig": "libs/shared/estimating/user-interface/industry-toolbar/tsconfig.spec.json",
         "karmaConfig": "libs/shared/estimating/user-interface/industry-toolbar/karma.conf.js"
       },
-      "outputs": ["testreports/shared-estimating-user-interface-industry-toolbar"]
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-user-interface-industry-toolbar"]
     }
   },
   "generators": {
