@@ -3134,8 +3134,8 @@ describe('GraphicalTakeoffComponent', () => {
             description: 'description',
             annotations: [
               <any>{ id: '11', connectionIds: [<any>{ lineId: '12' }] },
-              <any>{ id: '12' },
-              <any>{ id: '13', connectionIds: [<any>{ lineId: '12' }, <any>{ lineId: '14' }] },
+              <any>{ id: '12', counted: true },
+              <any>{ id: '13', connectionIds: [<any>{ lineId: '12' }, <any>{ lineId: '14' }], counted: true },
             ],
           },
         },
@@ -3145,8 +3145,8 @@ describe('GraphicalTakeoffComponent', () => {
             description: 'description',
             annotations: [
               <any>{ id: '11', connectionIds: [<any>{ lineId: '12' }] },
-              <any>{ id: '12' },
-              <any>{ id: '13', connectionIds: [<any>{ lineId: '12' }, <any>{ lineId: '14' }] },
+              <any>{ id: '12', counted: true },
+              <any>{ id: '13', connectionIds: [<any>{ lineId: '12' }, <any>{ lineId: '14' }], counted: true },
             ],
           },
           current: <any>{
@@ -3154,15 +3154,15 @@ describe('GraphicalTakeoffComponent', () => {
             description: 'description',
             annotations: [
               <any>{ id: '11', connectionIds: [<any>{ lineId: '12' }] },
-              <any>{ id: '12' },
-              <any>{ id: '13', connectionIds: [<any>{ lineId: '12' }, <any>{ lineId: '14' }] },
-              <any>{ id: '15', connectionIds: [<any>{ lineId: '14' }, <any>{ lineId: '16' }] },
-              <any>{ id: '14' },
+              <any>{ id: '12', counted: true },
+              <any>{ id: '13', connectionIds: [<any>{ lineId: '12' }, <any>{ lineId: '14' }], counted: true },
+              <any>{ id: '14', counted: true },
+              <any>{ id: '15', connectionIds: [<any>{ lineId: '14' }, <any>{ lineId: '16' }], counted: true },
             ],
           },
         },
       ].forEach((testCase) => {
-        it('should call addConnector with the last circle and line drawn when the automatic fittings process is enabled', () => {
+        it('should call addConnector with the last circle and line drawn when the automatic fittings process is enabled and both are counted elements', () => {
           const currentAnnotationSubject = new Subject<AnnotationGroup<Annotation>>();
           const stateService = TestBed.inject(StateService);
           stateService.featureDevRefactorTakeoff$ = of(true);
@@ -3195,6 +3195,73 @@ describe('GraphicalTakeoffComponent', () => {
           });
         });
       });
+
+      [
+        {
+          previous: <any>{
+            id: '3',
+            description: 'description',
+            annotations: [],
+          },
+          current: <any>{
+            id: '3',
+            description: 'description',
+            annotations: [
+              <any>{ id: '11', connectionIds: [<any>{ lineId: '12' }] },
+              <any>{ id: '12' },
+              <any>{ id: '13', connectionIds: [<any>{ lineId: '12' }, <any>{ lineId: '14' }], counted: true },
+            ],
+          },
+        },
+        {
+          previous: <any>{
+            id: '2',
+            description: 'description',
+            annotations: [
+              <any>{ id: '11', connectionIds: [<any>{ lineId: '12' }] },
+              <any>{ id: '12' },
+              <any>{ id: '13', connectionIds: [<any>{ lineId: '12' }, <any>{ lineId: '14' }], counted: true },
+            ],
+          },
+          current: <any>{
+            id: '2',
+            description: 'description',
+            annotations: [
+              <any>{ id: '11', connectionIds: [<any>{ lineId: '12' }] },
+              <any>{ id: '12' },
+              <any>{ id: '13', connectionIds: [<any>{ lineId: '12' }, <any>{ lineId: '14' }], counted: true },
+              <any>{ id: '14', counted: true },
+              <any>{ id: '15', connectionIds: [<any>{ lineId: '14' }, <any>{ lineId: '16' }] },
+            ],
+          },
+        },
+      ].forEach((testCase) => {
+        it('should not call addConnector when the automatic fittings process is enabled and one of the drawn elements is not counted', () => {
+          const currentAnnotationSubject = new Subject<AnnotationGroup<Annotation>>();
+          const stateService = TestBed.inject(StateService);
+          stateService.featureDevRefactorTakeoff$ = of(true);
+          stateService.featureAutomaticFittings$ = of(true);
+          stateService.featureDevAutomaticFittingsPreview$ = of(true);
+          stateService.currentAnnotation$ = currentAnnotationSubject.asObservable();
+
+          const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
+          automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);
+
+          const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
+          const addConnectorSpy = spyOn(automaticFittingsFacade, 'addConnector');
+
+          const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+          fixture.componentInstance;
+          fixture.detectChanges();
+
+          takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length });
+
+          currentAnnotationSubject.next(testCase.previous);
+          currentAnnotationSubject.next(testCase.current);
+
+          expect(addConnectorSpy).not.toHaveBeenCalled();
+        });
+      });
     });
 
     describe('undo of a line segment', () => {
@@ -3205,8 +3272,8 @@ describe('GraphicalTakeoffComponent', () => {
             description: 'description',
             annotations: [
               <any>{ id: '11', connectionIds: [<any>{ lineId: '12' }] },
-              <any>{ id: '12' },
-              <any>{ id: '13', connectionIds: [<any>{ lineId: '12' }, <any>{ lineId: '14' }] },
+              <any>{ id: '12', counted: true },
+              <any>{ id: '13', connectionIds: [<any>{ lineId: '12' }, <any>{ lineId: '14' }], counted: true },
             ],
           },
           current: <any>{
@@ -3221,10 +3288,10 @@ describe('GraphicalTakeoffComponent', () => {
             description: 'description',
             annotations: [
               <any>{ id: '11', connectionIds: [<any>{ lineId: '12' }] },
-              <any>{ id: '12' },
-              <any>{ id: '13', connectionIds: [<any>{ lineId: '12' }, <any>{ lineId: '14' }] },
-              <any>{ id: '15', connectionIds: [<any>{ lineId: '14' }, <any>{ lineId: '16' }] },
-              <any>{ id: '14' },
+              <any>{ id: '12', counted: true },
+              <any>{ id: '13', connectionIds: [<any>{ lineId: '12' }, <any>{ lineId: '14' }], counted: true },
+              <any>{ id: '14', counted: true },
+              <any>{ id: '15', connectionIds: [<any>{ lineId: '14' }, <any>{ lineId: '16' }], counted: true },
             ],
           },
           current: <any>{
@@ -3232,13 +3299,13 @@ describe('GraphicalTakeoffComponent', () => {
             description: 'description',
             annotations: [
               <any>{ id: '11', connectionIds: [<any>{ lineId: '12' }] },
-              <any>{ id: '12' },
-              <any>{ id: '13', connectionIds: [<any>{ lineId: '12' }, <any>{ lineId: '14' }] },
+              <any>{ id: '12', counted: true },
+              <any>{ id: '13', connectionIds: [<any>{ lineId: '12' }, <any>{ lineId: '14' }], counted: true },
             ],
           },
         },
       ].forEach((testCase) => {
-        it('should call removeLastConnector on undo of a line segment when the automatic fittings process is enabled', () => {
+        it('should call removeLastConnector on undo of a line segment when the automatic fittings process is enabled and undone elements are counted', () => {
           const currentAnnotationSubject = new Subject<AnnotationGroup<Annotation>>();
           const stateService = TestBed.inject(StateService);
           stateService.featureDevRefactorTakeoff$ = of(true);
@@ -3262,6 +3329,67 @@ describe('GraphicalTakeoffComponent', () => {
           currentAnnotationSubject.next(testCase.current);
 
           expect(removeLastConnectorSpy).toHaveBeenCalledTimes(1);
+        });
+      });
+
+      [
+        {
+          previous: <any>{
+            id: '3',
+            description: 'description',
+            annotations: [
+              <any>{ id: '11', connectionIds: [<any>{ lineId: '12' }] },
+              <any>{ id: '12', counted: true },
+              <any>{ id: '13', connectionIds: [<any>{ lineId: '12' }, <any>{ lineId: '14' }] },
+            ],
+          },
+          current: <any>{
+            id: '3',
+            description: 'description',
+            annotations: [],
+          },
+        },
+        {
+          previous: <any>{
+            id: '2',
+            description: 'description',
+            annotations: [
+              <any>{ id: '11', connectionIds: [<any>{ lineId: '12' }] },
+              <any>{ id: '12' },
+              <any>{ id: '13', connectionIds: [<any>{ lineId: '12' }, <any>{ lineId: '14' }], counted: true },
+            ],
+          },
+          current: <any>{
+            id: '2',
+            description: 'description',
+            annotations: [],
+          },
+        },
+      ].forEach((testCase) => {
+        it('should not call removeLastConnector when the automatic fittings process is enabled but one of the undone elements is not counted', () => {
+          const currentAnnotationSubject = new Subject<AnnotationGroup<Annotation>>();
+          const stateService = TestBed.inject(StateService);
+          stateService.featureDevRefactorTakeoff$ = of(true);
+          stateService.featureAutomaticFittings$ = of(true);
+          stateService.featureDevAutomaticFittingsPreview$ = of(true);
+          stateService.currentAnnotation$ = currentAnnotationSubject.asObservable();
+
+          const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
+          automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);
+
+          const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
+          const removeLastConnectorSpy = spyOn(automaticFittingsFacade, 'removeLastConnector');
+
+          const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+          fixture.componentInstance;
+          fixture.detectChanges();
+
+          takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length });
+
+          currentAnnotationSubject.next(testCase.previous);
+          currentAnnotationSubject.next(testCase.current);
+
+          expect(removeLastConnectorSpy).not.toHaveBeenCalled();
         });
       });
     });
