@@ -1,5 +1,6 @@
 {
   "name": "hcui-shared-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/hcui/shared/feature/src",
   "prefix": "mep",

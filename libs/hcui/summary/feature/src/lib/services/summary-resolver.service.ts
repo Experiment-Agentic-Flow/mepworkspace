@@ -1,4 +1,4 @@
-import { ActivatedRouteSnapshot, RouterStateSnapshot, Resolve } from '@angular/router';
+import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { switchMap, take, switchMapTo, filter, tap } from 'rxjs/operators';
 import { ofType, Actions } from '@ngrx/effects';
 import { Injectable } from '@angular/core';
@@ -9,7 +9,7 @@ import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 @Injectable({
   providedIn: 'root',
 })
-export class SummaryResolverService implements Resolve<boolean> {
+export class SummaryResolverService  {
   constructor(
     private summaryFacade: SummaryFacade,
     private actions$: Actions,

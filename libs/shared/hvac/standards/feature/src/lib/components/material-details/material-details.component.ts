@@ -20,7 +20,7 @@ export class MaterialDetailsComponent implements OnInit, OnDestroy {
   constructor(
     readonly hvacStandardsFacade: HvacStandardsFacade,
     private readonly gridConfig: GaugesGridConfig
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.setupGridOptions();
@@ -30,14 +30,18 @@ export class MaterialDetailsComponent implements OnInit, OnDestroy {
       .subscribe((selectedMaterialId) => {
         this.clearGaugesDataSource();
         this.hvacStandardsFacade.setGauges(undefined);
-    });
+      });
 
     this.hvacStandardsFacade.gauges$
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacStandardsFacade.selectedMaterialId$))
       .subscribe(([gauges, selectedMaterialId]) => {
         if (selectedMaterialId && gauges) {
           if (gauges?.length > 0) {
-            this.gridOptions.dataSource = gauges;
+
+            this.gridOptions.dataSource = gauges.sort((a, b) =>
+              a.label > b.label ? -1 : 1
+            );
+
             this.isGaugesGridVisible$.next(true);
           }
         }

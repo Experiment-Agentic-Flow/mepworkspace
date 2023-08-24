@@ -1,10 +1,10 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup } from '@angular/forms';
 import {
-  CustomItemsTakeoffFacade,
+  CreateCustomItemDetailFacade,
   CustomItemValidationService
 } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { of, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -13,6 +13,7 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-create-custom-item-detail',
   templateUrl: './create-custom-item-detail.component.html',
   styleUrls: ['./create-custom-item-detail.component.scss'],
+  providers: [CreateCustomItemDetailFacade]
 })
 export class CreateCustomItemDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
@@ -21,8 +22,8 @@ export class CreateCustomItemDetailComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
 
   constructor(
-    private sharedTakeoffFacade: SharedTakeoffFacade,
-    private customItemsTakeoffFacade: CustomItemsTakeoffFacade,
+    private coreTakeoffFacade: CoreTakeoffFacade,
+    private createCustomItemDetailFacade: CreateCustomItemDetailFacade,
     private customItemValidationService: CustomItemValidationService,
     private stateService: StateService
   ) {}
@@ -64,27 +65,27 @@ export class CreateCustomItemDetailComponent implements OnInit, OnDestroy {
 
   private updateTakeoffOnFormEdit() {
     this.takeoffForm.controls.description.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((description) => {
-      this.sharedTakeoffFacade.updateTakeoffDescription(description);
+      this.coreTakeoffFacade.descriptionUpdated(description);
     });
 
     this.takeoffForm.controls.catalogNumber.valueChanges
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((catalogNumber) => {
-        this.sharedTakeoffFacade.updateTakeoffCatalogNumber(catalogNumber);
+        this.coreTakeoffFacade.catalogNumberUpdated(catalogNumber);
       });
 
     this.takeoffForm.controls.itemType.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((itemType) => {
-      this.sharedTakeoffFacade.updateTakeoffItemType(itemType);
+      this.coreTakeoffFacade.itemTypeUpdated(itemType);
     });
 
     this.takeoffForm.controls.sizeDimensions.valueChanges
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((sizeDimensions) => {
-        this.customItemsTakeoffFacade.updateSizeDimensions(sizeDimensions);
+        this.createCustomItemDetailFacade.updateSizeDimensions(sizeDimensions);
       });
 
     this.takeoffForm.controls.manufacturer.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((manufacturer) => {
-      this.sharedTakeoffFacade.updateTakeoffManufacturer(manufacturer);
+      this.coreTakeoffFacade.manufacturerUpdated(manufacturer);
     });
   }
 

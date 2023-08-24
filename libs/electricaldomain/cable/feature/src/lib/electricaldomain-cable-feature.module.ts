@@ -4,8 +4,8 @@ import { CommonModule } from '@angular/common';
 import { CableComponent } from './components/cable/cable.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
-import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatLegacyTooltipModule as MatTooltipModule } from '@angular/material/legacy-tooltip';
+import { MatLegacyProgressSpinnerModule as MatProgressSpinnerModule } from '@angular/material/legacy-progress-spinner';
 
 import { CableTypeComponent } from './components/cable-type/cable-type.component';
 import { CableEuroClassComponent } from './components/cable-euro-class/cable-euro-class.component';
@@ -15,6 +15,7 @@ import { CableDepthOfLayComponent } from './components/cable-depth-of-lay/cable-
 import { CableSoilThermalResistivityComponent } from './components/cable-soil-thermal-resistivity/cable-soil-thermal-resistivity.component';
 import { CableConfigurationComponent } from './components/cable-configuration/cable-configuration.component';
 import { CableDistanceComponent } from './components/cable-distance/cable-distance.component';
+import { CableSizeAndRatingComponent } from './components/cable-size-and-rating/cable-size-and-rating.component';
 
 export const cableRoutes: Route[] = [
   {
@@ -43,6 +44,7 @@ export const cableRoutes: Route[] = [
     CableSoilThermalResistivityComponent,
     CableConfigurationComponent,
     CableDistanceComponent,
+    CableSizeAndRatingComponent,
   ],
 
   exports: [CableComponent],

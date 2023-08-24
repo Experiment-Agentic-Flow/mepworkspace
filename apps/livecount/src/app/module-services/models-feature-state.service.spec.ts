@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { ModelsFeatureStateService } from './models-feature-state.service';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 describe('ModelsFeatureStateService', () => {
   const customerFacadeStub = <any>{
@@ -17,6 +18,10 @@ describe('ModelsFeatureStateService', () => {
     selectedProjectId$: of('project-id'),
   };
 
+  const mepAuthenticateFacadeStub = <any>{
+    userId$: of('user-id')
+  }
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
@@ -24,6 +29,7 @@ describe('ModelsFeatureStateService', () => {
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub}
       ],
     });
   });

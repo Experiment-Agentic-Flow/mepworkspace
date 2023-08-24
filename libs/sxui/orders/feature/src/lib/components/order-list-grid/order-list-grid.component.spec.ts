@@ -134,6 +134,22 @@ describe('OrderListGridComponent', () => {
       expect(mepGrid.gridOptions.columns.find(column => column.dataField === 'projectName')).toEqual(undefined);
       expect(mepGrid.gridOptions.columns.length).toEqual(10);
     });
+
+    it('should allow sorting on multiple columns', () => {
+      const fixture = TestBed.createComponent(OrderListGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid.gridOptions.sorting.mode).toEqual('multiple');
+    });
+
+    it('should show the icon for filtering', () => {
+      const fixture = TestBed.createComponent(OrderListGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid.gridOptions.headerFilter.visible).toBeTrue();
+    });
   });
 
   describe('ngOnChanges', () => {
