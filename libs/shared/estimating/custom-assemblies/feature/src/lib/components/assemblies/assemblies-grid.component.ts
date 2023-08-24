@@ -160,13 +160,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         ...defaultDeleteToolbarItem,
         id: 'deleteAssemblyButton',
         disableItem$: this.assembliesFacade.selectedAssembly$.pipe(map((row) => !Boolean(row))),
-        tooltipText$: this.assembliesFacade.selectedAssembly$.pipe(
-          map((row) =>
-            row
-              ? this.translocoService.translate('assemblies.assembliesGrid.deleteButtonTooltip')
-              : this.translocoService.translate('assemblies.assembliesGrid.deleteButtonDisabledTooltip')
-          )
-        ),
         itemClicked: (action: MEPToolbarItem) => {
           this.deleteSelectedAssembly(this.selectedAssemblyId);
         },
@@ -175,13 +168,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         ...defaultEditToolbarItem,
         id: 'editAssemblyButton',
         disableItem$: this.assembliesFacade.selectedAssembly$.pipe(map((row) => !Boolean(row))),
-        tooltipText$: this.assembliesFacade.selectedAssembly$.pipe(
-          map((row) =>
-            row
-              ? this.translocoService.translate('assemblies.assembliesGrid.editButtonTooltip')
-              : this.translocoService.translate('assemblies.assembliesGrid.editButtonDisabledTooltip')
-          )
-        ),
         itemClicked: (action: MEPToolbarItem) => {
           this.editAssembly();
         },

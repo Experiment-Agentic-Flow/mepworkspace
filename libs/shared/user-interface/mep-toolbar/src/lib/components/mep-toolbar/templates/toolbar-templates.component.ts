@@ -9,7 +9,7 @@ import { getBrowserCultureLang } from '@ngneat/transloco';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ToolbarTemplatesComponent {
-  @Input() showNoSelectionText = false;
+  @Input() itemSelected = false;
   @Output() toolbarItemClicked: EventEmitter<any> = new EventEmitter();
   activeItemId;
   activeActionPopupTarget;

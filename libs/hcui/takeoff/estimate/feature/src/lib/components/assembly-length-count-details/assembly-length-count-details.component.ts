@@ -235,13 +235,15 @@ export class AssemblyLengthCountDetailsComponent implements OnInit, OnChanges, O
         tooltipText$: this.selectedRows
           .asObservable()
           .pipe(
-            map((rows) =>
-              rows?.length > 0
-                ? this.assemblyItems.length > this.minimumAssemblyItemsRequied
-                  ? this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.deleteAssemblyItem')
-                  : this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.listCannotBeEmpty')
-                : this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.selectRowToDelete')
-            )
+            map((rows) => {
+              let tooltipText = '';
+              if (rows?.length > 0) {
+                if (this.assemblyItems.length <= this.minimumAssemblyItemsRequied) {
+                  tooltipText = this.translocoService.translate('estimateTakeoffFeature.assemblyDetails.listCannotBeEmpty');
+                }
+              }
+              return tooltipText;
+            })
           ),
         disableItem$: combineLatest([this.selectedRows.asObservable(), this.isAnnotationStarted$]).pipe(
           map(
