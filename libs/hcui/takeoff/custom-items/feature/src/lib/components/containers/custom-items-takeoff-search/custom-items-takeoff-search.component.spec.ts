@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { CustomItemsTakeoffSearchFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -14,11 +14,16 @@ import { By } from '@angular/platform-browser';
 describe('CustomItemsTakeoffSearchComponent', () => {
   let component: CustomItemsTakeoffSearchComponent;
   let fixture: ComponentFixture<CustomItemsTakeoffSearchComponent>;
-  let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
+  let customItemsTakeoffSearchFacade: CustomItemsTakeoffSearchFacade;
 
   let mockLineItem: EstimateLineItem;
   
   beforeEach(waitForAsync(() => {
+    const initialState = {
+      isDisplayTakeoffCustomItemPanel: false,
+      isDisplayCreateCustomItemPanel: false,
+    };
+    
     mockLineItem = {
       id: '345667',
       catalog: Catalog.Luckins,
@@ -49,12 +54,13 @@ describe('CustomItemsTakeoffSearchComponent', () => {
     const stateServiceStub = MockService(StateService, {
       selectedEstimateId$: EMPTY,
       currencySymbol$: EMPTY,
+
     });
 
-    customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
-    spyOnAllFunctions(customItemsTakeoffFacade);
-    customItemsTakeoffFacade.isDisplayCreateCustomItemPanel$ = of(false);
-    customItemsTakeoffFacade.isDisplayTakeoffCustomItemPanel$ = of(false);
+    customItemsTakeoffSearchFacade = MockService(CustomItemsTakeoffSearchFacade);
+    spyOnAllFunctions(customItemsTakeoffSearchFacade);
+    customItemsTakeoffSearchFacade.isDisplayCreateCustomItemPanel$ = of(false);
+    customItemsTakeoffSearchFacade.isDisplayTakeoffCustomItemPanel$ = of(false);
 
     TestBed.configureTestingModule({
       declarations: [
@@ -63,11 +69,11 @@ describe('CustomItemsTakeoffSearchComponent', () => {
         MockComponent(CustomItemsTakeoffPanelComponent),
         MockComponent(CreateCustomItemPanelComponent),
       ],
-      providers: [
-        { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
-      ],
+      // imports: [provideMockStore({ initialState })],
+      providers: [{ provide: StateService, useFactory: () => stateServiceStub }],
     }).compileComponents();
+
+    TestBed.overrideProvider(CustomItemsTakeoffSearchFacade, { useFactory: () => customItemsTakeoffSearchFacade });
 
     fixture = TestBed.createComponent(CustomItemsTakeoffSearchComponent);
     component = fixture.componentInstance;
@@ -83,7 +89,7 @@ describe('CustomItemsTakeoffSearchComponent', () => {
     it('should call takeoffContentSelected from customItemsTakeoffFacade with selected estimate line item', () => {
       const estimateLineItem = { catalog: Catalog.Custom, itemId: 'itemId' } as EstimateLineItem;
       component.onTakeoffContentSelected(estimateLineItem);
-      expect(customItemsTakeoffFacade.takeoffContentSelected).toHaveBeenCalledWith(estimateLineItem);
+      expect(customItemsTakeoffSearchFacade.takeoffContentSelected).toHaveBeenCalledWith(estimateLineItem);
     });
   });
 
@@ -91,7 +97,7 @@ describe('CustomItemsTakeoffSearchComponent', () => {
     it('should call createCustomItem from customItemsTakeoffFacade', () => {
       component.onCreateCustomItem();
       
-      expect(customItemsTakeoffFacade.createCustomItem).toHaveBeenCalled();
+      expect(customItemsTakeoffSearchFacade.createCustomItem).toHaveBeenCalled();
     });
   });
 
@@ -101,7 +107,7 @@ describe('CustomItemsTakeoffSearchComponent', () => {
 
       component.onReplaceSelectedItem(item);
       
-      expect(customItemsTakeoffFacade.initiateReplaceItem).toHaveBeenCalledOnceWith(item);
+      expect(customItemsTakeoffSearchFacade.initiateReplaceItem).toHaveBeenCalledOnceWith(item);
     });
 
     it('should reaplce the id array with a single string id and call initiateReplaceItem from customItemsTakeoffFacade', () => {
@@ -109,12 +115,12 @@ describe('CustomItemsTakeoffSearchComponent', () => {
 
       component.onReplaceSelectedItem(item);
 
-      expect(customItemsTakeoffFacade.initiateReplaceItem).toHaveBeenCalledOnceWith({ ...item, id: 'id' });
+      expect(customItemsTakeoffSearchFacade.initiateReplaceItem).toHaveBeenCalledOnceWith({ ...item, id: 'id' });
     });
   });
 
   it('should display CreateCustomItemPanel when isDisplayCreateCustomItemPanel is true', () => {
-    customItemsTakeoffFacade.isDisplayCreateCustomItemPanel$ = of(true);
+    customItemsTakeoffSearchFacade.isDisplayCreateCustomItemPanel$ = of(true);
     const fixture = TestBed.createComponent(CustomItemsTakeoffSearchComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -127,7 +133,7 @@ describe('CustomItemsTakeoffSearchComponent', () => {
   });
 
   it('should display CustomItemsTakeoffPanel when isDisplayTakeoffCustomItemPanel is true', () => {
-    customItemsTakeoffFacade.isDisplayTakeoffCustomItemPanel$ = of(true);
+    customItemsTakeoffSearchFacade.isDisplayTakeoffCustomItemPanel$ = of(true);
     const fixture = TestBed.createComponent(CustomItemsTakeoffSearchComponent);
     component = fixture.componentInstance;
 
