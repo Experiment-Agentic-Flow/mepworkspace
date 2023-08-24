@@ -15,7 +15,7 @@ import { By } from '@angular/platform-browser';
 import { OrderStatusService } from '../../services/order-status.service';
 import { StateService } from '../../application-services/state.service';
 import { ProcurementProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
-import { MatTabsModule } from '@angular/material/tabs';
+import { MatLegacyTabsModule as MatTabsModule } from '@angular/material/legacy-tabs';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
@@ -2345,58 +2345,31 @@ describe('OrderDetailsComponent', () => {
     });
   });
 
-  describe('IsSupplierDropDownVisible', () => {
-    it('should return true when status is Draft and phaseType is Quote', () => {
+  describe('IsQuote', () => {
+    it('should return true when the phaseType is Quote', () => {
       const fixture = TestBed.createComponent(OrderDetailsComponent);
       const orderFacade = TestBed.inject(OrdersFacade);
       const component = fixture.componentInstance;
 
-      mockOrder.status = {value: OrderStatusEnum.Draft};
       mockOrder.phaseType = PhaseTypeEnum.Quote;
       orderFacade.order$ = of(mockOrder);
 
       fixture.detectChanges();
-      const result = component.isSupplierDropDownVisible();
 
-      expect(result).toEqual(true);
+      expect(component.isQuote).toEqual(true);
     });
 
-    [
-      OrderStatusEnum.ChangesPending,
-      OrderStatusEnum.Declined,
-      OrderStatusEnum.Ordered,
-      OrderStatusEnum.Resubmitted,
-      OrderStatusEnum.Submitted
-    ].forEach((status) => {
-      it(`should return false when status is ${status} and phaseType is Quote`, () => {
-        const fixture = TestBed.createComponent(OrderDetailsComponent);
-        const orderFacade = TestBed.inject(OrdersFacade);
-        const component = fixture.componentInstance;
-
-        mockOrder.status = {value: status};
-        mockOrder.phaseType = PhaseTypeEnum.Quote;
-        orderFacade.order$ = of(mockOrder);
-
-        fixture.detectChanges();
-        const result = component.isSupplierDropDownVisible();
-
-        expect(result).toEqual(false);
-      });
-    });
-
-    it('should return false when status is draft and phaseType is Order', () => {
+    it('should return false when the phaseType is Order', () => {
       const fixture = TestBed.createComponent(OrderDetailsComponent);
       const orderFacade = TestBed.inject(OrdersFacade);
       const component = fixture.componentInstance;
 
-      mockOrder.status = {value: OrderStatusEnum.Draft};
       mockOrder.phaseType = PhaseTypeEnum.Order;
       orderFacade.order$ = of(mockOrder);
 
       fixture.detectChanges();
-      const result = component.isSupplierDropDownVisible();
 
-      expect(result).toEqual(false);
+      expect(component.isQuote).toEqual(false);
     });
   });
 

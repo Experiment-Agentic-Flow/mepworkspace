@@ -6,8 +6,10 @@
     "takeoffItem": "Ajouter un article",
     "cancel": "Annuler",
     "commit": "Valider",
-    "pricingAndLabor": "Prix et Main-d'œuvre",
     "sizeRequired": "Veuillez entrer une dimension"
+  },
+  "takeoffPricingAndLabor": {
+    "pricingAndLabor": "Prix et Main-d'œuvre"
   },
   "takeoffMeasure": {
     "countBased": "Coût",

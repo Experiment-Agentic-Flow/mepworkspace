@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, CanActivate, Router, UrlTree } from '@angular/router';
+import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
@@ -7,7 +7,7 @@ import { AssembliesFeatureConfig } from '../config/assemblies-feature.config';
 import { AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 @Injectable()
-export class AssembliesGuard implements CanActivate {
+export class AssembliesGuard  {
   constructor(
     private router: Router,
     private stateService: StateService,
