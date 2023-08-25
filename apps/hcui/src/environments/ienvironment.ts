@@ -1,6 +1,5 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { Product } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { RegionIndustries} from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { Feature, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 // NOTE: Do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
@@ -92,7 +91,7 @@ export interface IEnvironment {
   readonly trimbleEcom: string;
   readonly viewsURI: string;
   readonly wbsReferenceDataURI: string;
-  readonly workbenchRegionsIndustriesConfig: RegionsIndustriesConfig;
+  readonly workbenchRegionsIndustries: RegionIndustries[];
   readonly contentProcurementManagerURI: string;
   readonly mantaEmailServiceURI: string;
   readonly requestSupplierFromAddress: string;
@@ -142,7 +141,7 @@ export class IEnvironmentTest implements IEnvironment {
   aptrinsicKey = null;
   trimbleConnectEnvironment = null;
   regionLocales = null;
-  workbenchRegionsIndustriesConfig = null;
+  workbenchRegionsIndustries = null;
   features = null;
 
   ampURI = null;

@@ -1,5 +1,6 @@
 {
   "name": "shared-utilities-image",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/shared/utilities/image/src",
   "prefix": "mep",
@@ -7,10 +8,7 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/shared/utilities/image/**/*.ts",
-          "libs/shared/utilities/image/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/shared/utilities/image/**/*.ts", "libs/shared/utilities/image/**/*.html"]
       }
     },
     "test": {
@@ -20,7 +18,7 @@
         "tsConfig": "libs/shared/utilities/image/tsconfig.spec.json",
         "karmaConfig": "libs/shared/utilities/image/karma.conf.js"
       },
-      "outputs": ["testreports/shared-utilities-image"]
+      "outputs": ["{workspaceRoot}/testreports/shared-utilities-image"]
     }
   },
   "generators": {

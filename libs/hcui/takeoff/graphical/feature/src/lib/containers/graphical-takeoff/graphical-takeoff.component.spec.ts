@@ -54,7 +54,7 @@ import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-pan
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { NavigationStart, Router } from '@angular/router';
+import { NavigationStart, Router, RouterEvent } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { TakeoffReplaceItemComponent } from 'libs/hcui/takeoff/estimate/feature/src/lib/components/takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
@@ -2999,7 +2999,7 @@ describe('GraphicalTakeoffComponent', () => {
   describe('routing', () => {
     it('should set activeBottomPanel with AuditTrail when navigating to the route with the path: /estimate-takeoff/audit-trail ', () => {
       router = TestBed.inject(Router);
-      (router as any).events = routerEventsSubject.asObservable();
+      spyOnProperty(router, 'events').and.returnValue(routerEventsSubject.asObservable());
 
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
@@ -3015,7 +3015,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should not set activeBottomPanel with AuditTrail if activeToolbarItem is already set as AuditTrail', () => {
       router = TestBed.inject(Router);
-      (router as any).events = routerEventsSubject.asObservable();
+      spyOnProperty(router, 'events').and.returnValue(routerEventsSubject.asObservable());
 
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;

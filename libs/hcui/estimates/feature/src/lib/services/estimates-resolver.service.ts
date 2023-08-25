@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, Resolve, Router, RouterStateSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -12,7 +12,7 @@ import { filter, mapTo, switchMap, switchMapTo, take, tap } from 'rxjs/operators
 @Injectable({
   providedIn: 'root',
 })
-export class EstimatesResolverService implements Resolve<boolean> {
+export class EstimatesResolverService  {
   constructor(
     private estimatesFacade: HcuiEstimatesFacade,
     private actions$: Actions,

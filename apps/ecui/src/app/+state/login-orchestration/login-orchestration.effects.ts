@@ -6,7 +6,7 @@ import {
   MepAuthenticateFacade,
   TokenParserService,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import * as LayersAction from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { loadCompanyStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
@@ -87,7 +87,8 @@ export class LoginOrchestrationEffects {
       mergeMap(() => [
         LicenseActions.loadInitialFeatureFlags(),
         loadScales(),
-        LayersAction.initializeLayersForest(),
+        LayersActions.initializeLayersForest(),
+        LayersActions.initializeLayerTemplatesForest(),
         loadCompanyStyles(),
       ])
     )

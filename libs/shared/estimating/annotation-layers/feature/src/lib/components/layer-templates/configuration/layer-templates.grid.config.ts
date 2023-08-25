@@ -27,7 +27,7 @@ export class LayerTemplatesGridConfig {
   }
 
   private getGridColumns() {
-    const { name, industry, description } = this.columnDefinitions;
-    return [name, industry, description];
+    const { name, industries, description } = this.columnDefinitions;
+    return [name, industries, description];
   }
 }
