@@ -2007,6 +2007,16 @@ describe('WbsExtendedSelectionComponent', () => {
     expect(component.activeWbsNodesExtended).toEqual(expectedActiveNodes);
   });
 
+  describe('ManageExtendedWbsComponent', () => {
+    it('should not be visible if isManageWbsVisible is false', () => {
+      component.onCloseManageWbsSliderClicked();
+      fixture.detectChanges();
+
+      const manageExtendedWbsComponent = fixture.debugElement.query(By.directive(ManageExtendedWbsComponent));
+      expect(manageExtendedWbsComponent).toBeNull();
+    });
+  });
+    
   it('should set the manage panel width', () => {
     component.managePanelWidth = '581';
     component.onManageWbsClicked();
