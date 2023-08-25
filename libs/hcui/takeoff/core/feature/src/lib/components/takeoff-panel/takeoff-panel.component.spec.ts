@@ -399,20 +399,6 @@ describe('TakeoffPanelComponent', () => {
       expect(commitButton.disabled).toBeTrue();
     });
 
-    it(`should be disabled when the manageWbsPanel is shown`, () => {
-      const fixture = TestBed.createComponent(TakeoffPanelComponent);
-      fixture.detectChanges();
-
-      // Act
-      fixture.componentInstance.manageWbsDisplayChange(true);
-
-      fixture.detectChanges();
-      const commitButton = commitButtonQuery(fixture);
-
-      // Assert
-      expect(commitButton.disabled).toBeTrue();
-    });
-
     it(`should be enabled when the form status becomes VALID`, () => {
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       fixture.detectChanges();

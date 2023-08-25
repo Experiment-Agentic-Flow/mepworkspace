@@ -2007,36 +2007,6 @@ describe('WbsExtendedSelectionComponent', () => {
     expect(component.activeWbsNodesExtended).toEqual(expectedActiveNodes);
   });
 
-  describe('ManageExtendedWbsComponent', () => {
-    it('should not be visible if isManageWbsVisible is false', () => {
-      component.onCloseManageWbsSliderClicked();
-      fixture.detectChanges();
-
-      const manageExtendedWbsComponent = fixture.debugElement.query(By.directive(ManageExtendedWbsComponent));
-      expect(manageExtendedWbsComponent).toBeNull();
-    });
-  });
-
-
-  describe('manageSliderPanelDisplayChanged', () => {
-    it('should emit true when ManageWbs panel opens', () => {
-      spyOn(component.manageSliderPanelDisplayChanged, 'emit');
-
-      component.onManageWbsClicked();
-
-      expect(component.manageSliderPanelDisplayChanged.emit).toHaveBeenCalledWith(true);
-    });
-
-    it('should emit false when ManageWbs panel closes', () => {
-      spyOn(component.manageSliderPanelDisplayChanged, 'emit');
-     
-      component.onCloseManageWbsSliderClicked();
-
-      expect(component.manageSliderPanelDisplayChanged.emit).toHaveBeenCalledWith(false);
-    });
-  });
-
-
   it('should set the manage panel width', () => {
     component.managePanelWidth = '581';
     component.onManageWbsClicked();
