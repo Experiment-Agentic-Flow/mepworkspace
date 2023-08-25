@@ -102,7 +102,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
             setTimeout(() => {
               const scrollTop = this.mepTree.treeView.instance.getScrollable().scrollTop();
               this.mepTree.treeView.instance.unselectAll();
-              this.mepTree.treeView.instance.selectItem(this.selectedStandardItem);
+              this.mepTree.treeView.instance.selectItem(selectedStandardId);
               if (this.expandedStandards.find(expandedStandardId => expandedStandardId === selectedStandardId)) {
                 this.mepTree.treeView.instance.expandItem(selectedStandardId);
               }
