@@ -1,6 +1,7 @@
 {
   "industryToolbar": {
     "electrical": "Électricité",
-    "mechanical": "CVS"
+    "mechanical": "CVS",
+    "hvac": "HVAC"
   }
 }

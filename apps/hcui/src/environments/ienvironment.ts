@@ -98,7 +98,6 @@ export interface IEnvironment {
   readonly requestSupplierFromName: string;
   readonly requestSupplierToAddress: string;
   readonly requestSupplierToName: string;
-  readonly favoritesRegionsIndustries: RegionIndustries[];
 }
 
 interface IEnvironmentFeatures {
@@ -218,5 +217,4 @@ export class IEnvironmentTest implements IEnvironment {
   requestSupplierFromName = null;
   requestSupplierToAddress = null;
   requestSupplierToName = null;
-  favoritesRegionsIndustries = null;
 }

@@ -1,8 +1,7 @@
-import { Component, Inject } from '@angular/core';
+import { Component } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
-import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { FavoriteListsFacade } from '@hcworkspace/shared/estimating/favorite-lists/data-access';
 import { StateService } from '../application-services/state.service';
 
@@ -20,15 +19,9 @@ export class FavoriteListsContainerComponent {
   constructor(
     private favoriteListsFacade: FavoriteListsFacade,
     private stateService: StateService,
-    private regionsIndustriesHelper: RegionsIndustriesHelper
   ) {
     this.stateService.applicationSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((settings) => {
-      const regionsIndustries = this.stateService.supportedRegionIndustries;
-      this.availableIndustries = this.regionsIndustriesHelper.getOrderedSelectedSupportedIndustries(
-        regionsIndustries,
-        settings.region,
-        settings.selectedIndustries
-      );
+      this.availableIndustries = settings.selectedIndustries;
     });
   }
 

@@ -124,10 +124,6 @@ export const environment: IEnvironment = {
     { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
     { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
   ],
-  favoritesRegionsIndustries: <RegionIndustries[]>[
-    { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
-    { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
-  ],
   contentProcurementManagerURI: 'https://services.trimbleplatform.com/contentprocurementmanager',
 
   mantaEmailServiceURI: 'https://services.trimbleplatform.com/emails',

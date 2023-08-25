@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FavoriteListsContainerComponent } from './favorite-lists-container.component';
 import { EMPTY, Subject, of } from 'rxjs';
-import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { StateService } from '../application-services/state.service';
 import { MockService } from 'ng-mocks';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
@@ -23,12 +22,6 @@ describe('FavoriteListsContainerComponent', () => {
     spyOnAllFunctions(favoriteListsFacade);
     favoriteListsFacade.activeIndustry$ = new Subject<string>();
 
-    const regionsIndustriesHelperMock = {
-      getOrderedSelectedSupportedIndustries() {
-        return [];
-      },
-    };
-
     TestBed.configureTestingModule({
       imports: [],
       declarations: [FavoriteListsContainerComponent],
@@ -37,7 +30,6 @@ describe('FavoriteListsContainerComponent', () => {
           provide: StateService,
           useValue: stateService,
         },
-        { provide: RegionsIndustriesHelper, useFactory: () => MockService(RegionsIndustriesHelper, regionsIndustriesHelperMock) },
         {
           provide: FavoriteListsFacade,
           useValue: favoriteListsFacade,
@@ -62,16 +54,13 @@ describe('FavoriteListsContainerComponent', () => {
       DiscriminatorIndustry.Electrical,
       DiscriminatorIndustry.Mechanical,
     ] as DiscriminatorIndustry[];
-    const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
-    const spyRegionsIndustriesHelper= spyOn(regionsIndustriesHelper, 'getOrderedSelectedSupportedIndustries').and.returnValue(
-      expectedIndustries
-    );
-    stateService.applicationSettings$ = of({} as ApplicationSettings);
+    const applicationSettings = new ApplicationSettings();
+    applicationSettings.selectedIndustries = expectedIndustries;
+    stateService.applicationSettings$ = of(applicationSettings);
 
     initComponent();
 
     expect(component.availableIndustries).toEqual(expectedIndustries);
-    expect(spyRegionsIndustriesHelper).toHaveBeenCalled();
   });
 
   it('should  update the activeIndustry with the selected industry', () => {
