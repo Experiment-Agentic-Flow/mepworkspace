@@ -10,21 +10,11 @@ import { takeUntil } from 'rxjs/operators';
   templateUrl: './hvac-takeoff-detail.component.html',
   styleUrls: ['./hvac-takeoff-detail.component.scss'],
 })
-export class HvacTakeoffDetailComponent implements OnInit, OnDestroy {
+export class HvacTakeoffDetailComponent {
   @Input() takeoffForm: FormGroup;
 
-  unsubscribe$ = new Subject<void>();
-  takeoffDetail: ActiveTakeoff;
-
-  constructor(private coreTakeoffFacade: CoreTakeoffFacade) {}
+  constructor() {}
 
   ngOnInit(): void {
-    this.coreTakeoffFacade.activeTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeTakeoff) => {
-      this.takeoffDetail = activeTakeoff;
-    });
-  }
-
-  ngOnDestroy() {
-    this.unsubscribe$.next();
   }
 }

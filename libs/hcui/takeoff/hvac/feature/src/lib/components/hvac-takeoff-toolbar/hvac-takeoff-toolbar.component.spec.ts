@@ -3,13 +3,13 @@ import { By } from '@angular/platform-browser';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxToolbarModule } from 'devextreme-angular';
-import { FavoriteToolbarOptions } from '../../models/FavoriteToolbarOptions';
-import { FavoriteItemsToolbarComponent } from './favorite-items-toolbar.component';
+import { HvacTakeoffToolbarComponent } from './hvac-takeoff-toolbar.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { HvacTakeoffToolbarOptions } from '../../models/HvacTakeoffToolbarOptions';
 
-describe('FavoriteItemsToolbarComponent', () => {
-  let component: FavoriteItemsToolbarComponent;
-  let fixture: ComponentFixture<FavoriteItemsToolbarComponent>;
+describe('HvacTakeoffToolbarComponent', () => {
+  let component: HvacTakeoffToolbarComponent;
+  let fixture: ComponentFixture<HvacTakeoffToolbarComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -20,7 +20,7 @@ describe('FavoriteItemsToolbarComponent', () => {
         HttpClientTestingModule,
 
       ],
-      declarations: [ FavoriteItemsToolbarComponent ],
+      declarations: [ HvacTakeoffToolbarComponent ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
@@ -29,7 +29,7 @@ describe('FavoriteItemsToolbarComponent', () => {
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(FavoriteItemsToolbarComponent);
+    fixture = TestBed.createComponent(HvacTakeoffToolbarComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -38,26 +38,14 @@ describe('FavoriteItemsToolbarComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('onFavoritesToolbarItemClick', () => {
-    it('should set the activeToolBarItem to Library parameter and emit an activeToolBarChange event with toolbar item library when FavoriteToolbarOptions.Library is the item clicked', () => {
-      spyOn(component.activeToolbarItemChange, 'emit');
-      
-      component.onFavoritesToolbarItemClick(FavoriteToolbarOptions.Library);
-
-      expect(component.activeToolbarItem).toEqual(FavoriteToolbarOptions.Library);
-      expect(component.activeToolbarItemChange.emit).toHaveBeenCalledWith(FavoriteToolbarOptions.Library);
-    });
-  });
-
   describe('SetActiveToolbarItem', () => {
     [
-      { toolbarOption: FavoriteToolbarOptions.Library, expectedResult: "librarySearch" },
-      { toolbarOption: FavoriteToolbarOptions.Assemblies, expectedResult: "assembliesSearch" }
+      { toolbarOption: HvacTakeoffToolbarOptions.Takeoff, expectedResult: "takeoffDetails" },
+      { toolbarOption: HvacTakeoffToolbarOptions.Dimensions, expectedResult: "dimensionDetails" }
     ].forEach((testCase) => {
-      it(`should set the active tool bar item to ${testCase.toolbarOption} if FavoriteToolbarOption is ${testCase.toolbarOption}`, async () => {
-        const fixture = TestBed.createComponent(FavoriteItemsToolbarComponent);
-        fixture.componentInstance.showAssemblies = true;
-        fixture.componentInstance.activeToolbarItem = testCase.toolbarOption;
+      it(`should set the active tool bar option to ${testCase.toolbarOption} if activeToolbarOption is ${testCase.toolbarOption}`, async () => {
+        const fixture = TestBed.createComponent(HvacTakeoffToolbarComponent);        
+        fixture.componentInstance.activeToolbarOption = testCase.toolbarOption;
         fixture.detectChanges();
         await fixture.whenStable();
 
@@ -69,35 +57,26 @@ describe('FavoriteItemsToolbarComponent', () => {
     });
   });
 
-  describe('ShowAssemblies', () => {
-    it(`should show the assemblies tab if showAsemblies is true`, async () => {
-      const fixture = TestBed.createComponent(FavoriteItemsToolbarComponent);
-      fixture.componentInstance.showAssemblies = true;
+  describe('onHvacTakeoffToolbarItemClick', () => {
+    it('should emit an activeToolbarOptionChange event with toolbar option clicked', () => {
+      fixture = TestBed.createComponent(HvacTakeoffToolbarComponent);
+      component = fixture.componentInstance;
+      spyOn(component.activeToolbarOptionChange, 'emit');
       fixture.detectChanges();
-      await fixture.whenStable();
-     
-      const assembliesTab = fixture.debugElement.query(By.css('#assembliesSearch'));
-
-      expect(assembliesTab).toBeTruthy();
-    });
-
-    it(`should not show the assemblies tab if showAsemblies is false`, async () => {
-      const fixture = TestBed.createComponent(FavoriteItemsToolbarComponent);
-      fixture.componentInstance.showAssemblies = false;
-      fixture.detectChanges();
-      await fixture.whenStable();
-     
-      const assembliesTab = fixture.debugElement.query(By.css('#assembliesSearch'));
-
-      expect(assembliesTab).toBeFalsy();
+      
+      component.onHvacTakeoffToolbarItemClick(HvacTakeoffToolbarOptions.Takeoff);
+      
+      expect(component.activeToolbarOptionChange.emit).toHaveBeenCalledWith(HvacTakeoffToolbarOptions.Takeoff);
     });
   });
 
   describe('get toolbarOptions', () => {
-    it('should return the FavoriteToolbarOptions enumerator', async () => {
+    it('should return the HvacTakeoffToolbarOptions enumerator', async () => {
+      const fixture = TestBed.createComponent(HvacTakeoffToolbarComponent);
+      const component = fixture.componentInstance;
       const value = component.toolbarOptions;
 
-      expect(typeof value).toBe(typeof FavoriteToolbarOptions);
+      expect(typeof value).toBe(typeof HvacTakeoffToolbarOptions);
     });
   });
 });

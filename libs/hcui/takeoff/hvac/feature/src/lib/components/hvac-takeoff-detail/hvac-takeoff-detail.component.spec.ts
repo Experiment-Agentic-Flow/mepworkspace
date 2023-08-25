@@ -1,7 +1,6 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/core/feature';
 import {
   ItemCatalogNumberComponent,
@@ -10,28 +9,23 @@ import {
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { StoreModule } from '@ngrx/store';
 import { ItemSizeComponent } from 'libs/shared/estimating/user-interface/content/src/lib/components/item-size/item-size.component';
-import { MockComponent, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { MockComponent } from 'ng-mocks';
 import { HvacTakeoffDetailComponent } from './hvac-takeoff-detail.component';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { HvacTakeoffDimensionsComponent } from '../hvac-takeoff-dimensions/hvac-takeoff-dimensions.component';
+import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 
 describe('HvacTakeoffDetailComponent', () => {
   beforeEach(waitForAsync(() => {
-    const coreTakeoffFacade = MockService(CoreTakeoffFacade, { activeTakeoff$: of({} as any) });
+
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, StoreModule.forRoot({}), FormsModule, ReactiveFormsModule],
       declarations: [
         HvacTakeoffDetailComponent,
-        MockComponent(ItemCatalogNumberComponent),
-        MockComponent(ItemDescriptionComponent),
-        MockComponent(ItemSizeComponent),
         MockComponent(TakeoffMeasureComponent),
-        MockComponent(HvacTakeoffDimensionsComponent),
+        MockComponent(WbsExtendedSelectionComponent),
       ],
       providers: [
-        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
@@ -51,41 +45,34 @@ describe('HvacTakeoffDetailComponent', () => {
   });
 
   it('should set the detail formGroup to the inputted takeoff form', () => {
-    const expectedForm = new FormGroup([]);
     const fixture = setupFixture();
-    fixture.componentInstance.takeoffForm = expectedForm;
     fixture.detectChanges();
 
     const formDirective = fixture.debugElement.query(By.directive(FormGroupDirective)).injector.get(FormGroupDirective);
 
-    expect(formDirective.form).toBe(expectedForm);
+    expect(formDirective.form).toBe(fixture.componentInstance.takeoffForm);
   });
 
-  it('should display item description', () => {
-    const expectedDescription = 'item-description';
-    const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-    coreTakeoffFacade.activeTakeoff$ = of({ description: expectedDescription } as any);
+  describe('WbsComponent', () => {
+    it('should have the takeoffForm set', () => {
+      const fixture = setupFixture();
+      const wbsComponent = fixture.debugElement
+        .query(By.directive(WbsExtendedSelectionComponent))
+        .injector.get(WbsExtendedSelectionComponent);
 
-    const fixture = setupFixture();
-
-    const descriptionComponent = fixture.debugElement
-      .query(By.directive(ItemDescriptionComponent))
-      .injector.get(ItemDescriptionComponent);
-
-    expect(descriptionComponent.description).toBe(expectedDescription);
+      expect(wbsComponent.form).toBe(fixture.componentInstance.takeoffForm);
+    });
   });
 
-  it('should display the measure type and set to read only', () => {
-    const expectedDescription = 'item-description';
-    const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-    coreTakeoffFacade.activeTakeoff$ = of({ measureType: ItemMeasureType.Count } as any);
+  describe('TakeoffMeasureComponent', () => {
+    it('should display the measure type and set to read only', () => {
+      const fixture = setupFixture();
 
-    const fixture = setupFixture();
+      const measureTypeComponent = fixture.debugElement
+        .query(By.directive(TakeoffMeasureComponent))
+        .injector.get(TakeoffMeasureComponent);
 
-    const measureTypeComponent = fixture.debugElement
-      .query(By.directive(TakeoffMeasureComponent))
-      .injector.get(TakeoffMeasureComponent);
-
-    expect(measureTypeComponent.isMeasureTypeReadOnly).toBe(true);
+      expect(measureTypeComponent.isMeasureTypeReadOnly).toBe(true);
+    });
   });
 });
