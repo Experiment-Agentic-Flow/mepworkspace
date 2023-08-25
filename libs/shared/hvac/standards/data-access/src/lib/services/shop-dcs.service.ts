@@ -272,9 +272,6 @@ export class ShopDcsService {
   }
 
   getStandard(standardId: string): Observable<ShopStandard> {
-    this.debugLogger('getStandard start', arguments);
-    //return this.httpClient.get<Standard>(`${this.config.hvacShopDataURI}/standards/${standardId}`);
-
     const mockStandard = this.shopStandards.find(standard => standard.id === standardId);
 
     return of(mockStandard).pipe(
