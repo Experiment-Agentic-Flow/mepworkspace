@@ -100,7 +100,7 @@ namespace ctui_e2e.Helpers.Assemblies
       _assembliesPage.ClickCancelCreateFolder();
     }
 
-    public void ClickCloseAssemblyAndDeleteFolders()
+    public void ClickCloseAssembly()
     {
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _assemblyBuilderPage.ClickCloseAssembly();
@@ -127,16 +127,10 @@ namespace ctui_e2e.Helpers.Assemblies
     {
       _spinner.WaitForTinyBlueSpinnerToBeVisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      var count = _assembliesPage.GetFolderElements().Count;
 
-      while (true)
+      for (int i = 0; i < count; i++)
       {
-        var folderElements = _assembliesPage.GetFolderElements();
-
-        if (folderElements.Count == 0)
-        {
-          break; // No folders to delete, exit the loop
-        }
-
         _assembliesPage.SelectFolderByIndex(0);
         _spinner.WaitForTinyBlueSpinnerToBeInvisible();
         _assembliesPage.ClickDeleteButton();
