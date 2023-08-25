@@ -258,7 +258,6 @@ import { MenuConfigFactory } from './menu/menu-config-factory';
 import { annotationsConfig } from './module-configs/annotations.config';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { assembliesDataAccessConfig } from './module-configs/assemblies-data-access.config';
-import { assembliesFeatureConfig } from './module-configs/assemblies-feature.config';
 import { assembliesConfig } from './module-configs/assemblies.config';
 import { assemblyLibraryDataAccessConfig } from './module-configs/assembly-library-data-access.config';
 import { attachmentsConfig } from './module-configs/attachments.config';
@@ -371,7 +370,11 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
 import { TakeoffFavoritesFeatureStateService } from './module-services/takeoff-favorites-state.service';
 import { SharedEstimatingAutoRenameDataAccessModule } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { autoRenameConfig } from './module-configs/auto-rename-data-access.config';
+import { SharedEstimatingFavoriteListsDataAccessModule } from '@hcworkspace/shared/estimating/favorite-lists/data-access';
 import { HvacTakeoffDataAccessStateService } from '@hcworkspace/hcui/takeoff/hvac/data-access';
+import { SharedEstimatingUtilitiesRegionsIndustriesModule } from '@hcworkspace/shared/estimating/utilities/regions-industries';
+import { StateService as FavoriteListsFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/favorite-lists/feature';
+import { FavoriteListsFeatureStateService } from './module-services/favorite-lists-feature-state.service';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -534,6 +537,7 @@ import { HvacTakeoffDataAccessStateService } from '@hcworkspace/hcui/takeoff/hva
     { provide: TakeoffCustomItemsStateServiceInterface, useExisting: TakeoffCustomItemsStateService },
     { provide: BreadcrumbsStateServiceInterface, useExisting: BreadcrumbsApiStateService },
     { provide: AutoRenameFeatureStateServiceInterface, useExisting: AutoRenameFeatureStateService },
+    { provide: FavoriteListsFeatureStateServiceInterface, useExisting: FavoriteListsFeatureStateService },
   ],
   imports: [
     HcuiContentProviderLuckinsFeatureModule,
@@ -636,7 +640,7 @@ import { HvacTakeoffDataAccessStateService } from '@hcworkspace/hcui/takeoff/hva
     }),
     HcuiTakeoffOrchestratorDataAccessModule.forRoot(takeoffOrchestratorConfig),
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
-    SharedAssembliesFeatureModule.forRoot(assembliesFeatureConfig),
+    SharedAssembliesFeatureModule,
     SharedAssembliesDataAccessModule.forRoot(assembliesConfig),
     CtuiContentProvidersFeatureModule,
     SharedEstimatingContentProviderTopazAssembliesFeatureModule,
@@ -645,6 +649,8 @@ import { HvacTakeoffDataAccessStateService } from '@hcworkspace/hcui/takeoff/hva
     HcuiTakeoffAssembliesDataAccessModule.forRoot(assemblyTakeoffConfig),
     SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule,
     SharedEstimatingAutoRenameDataAccessModule.forRoot(autoRenameConfig),
+    SharedEstimatingFavoriteListsDataAccessModule,
+    SharedEstimatingUtilitiesRegionsIndustriesModule,
   ],
   bootstrap: [AppComponent],
 })

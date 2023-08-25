@@ -22,7 +22,8 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { loadCompanyStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { AssembliesActions, AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
@@ -48,11 +49,11 @@ import { LoginOrchestrationEffects } from './login-orchestration.effects';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$;
-  let assembliesHelper: AssembliesHelper;
+  let regionsIndustriesHelper: RegionsIndustriesHelper;
 
   beforeEach(() => {
-    assembliesHelper = MockService(AssembliesHelper);
-    spyOnAllFunctions(assembliesHelper);
+    regionsIndustriesHelper = MockService(RegionsIndustriesHelper);
+    spyOnAllFunctions(regionsIndustriesHelper);
 
     const router: Router = <any>{
       navigate() {},
@@ -117,7 +118,7 @@ describe('LoginOrchestrationEffects', () => {
         { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
         { provide: TokenParserService, useFactory: () => tokenParserService },
         { provide: OrchestrationFacade, useFactory: () => orchestrationFacadeStub },
-        { provide: AssembliesHelper, useValue: assembliesHelper },
+        { provide: RegionsIndustriesHelper, useValue: regionsIndustriesHelper },
         provideMockActions(() => actions$),
       ],
     });
@@ -303,7 +304,7 @@ describe('LoginOrchestrationEffects', () => {
 
         licenseFacade.license$ = of(trimbleLicense);
 
-        (assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(true);
+        (regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(true);
 
         const payload = 'UK';
         actions$ = hot('a', {
@@ -349,7 +350,7 @@ describe('LoginOrchestrationEffects', () => {
           } as TrimbleLicense;
           licenseFacade.license$ = of(trimbleLicense);
 
-          (assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(
+          (regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(
             testCase.checkRegionWithIndustries
           );
 
@@ -392,7 +393,7 @@ describe('LoginOrchestrationEffects', () => {
           features: ['FEA-MEP-CRAFTTABLE'],
         } as TrimbleLicense;
         licenseFacade.license$ = of(trimbleLicense);
-        (assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(true);
+        (regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(true);
 
         const payload = 'UK';
         actions$ = hot('a', {
@@ -437,7 +438,7 @@ describe('LoginOrchestrationEffects', () => {
             features: [testCase.feature],
           } as TrimbleLicense;
           licenseFacade.license$ = of(trimbleLicense);
-          (assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(
+          (regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(
             testCase.checkRegionWithIndustries
           );
 

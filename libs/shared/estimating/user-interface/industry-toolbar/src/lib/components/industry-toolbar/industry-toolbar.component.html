@@ -1,14 +1,14 @@
 <div
-  id="assembliesIndustryToolbar"
-  class="assemblies-industry-toolbar-container"
-  *transloco="let t; read: 'assemblies.assembliesIndustryToolbar'"
+  id="industryToolbar"
+  class="industry-toolbar-container"
+  *transloco="let t; read: 'sharedEstimatingUserInterfaceIndustryToolbar.industryToolbar'"
 >
-  <dx-toolbar class="assemblies-industry-dx-toolbar">
+  <dx-toolbar class="industry-dx-toolbar">
     <dxi-item location="before" *ngFor="let industry of industries">
       <a
-        [attr.id]="'assemblies' + industry + 'Btn'"
+        [attr.id]="industry + 'Btn'"
         class="btn btn-light trimble-icon-anchor toolbar-button"
-        [class.active]="activeAssembliesIndustryTab === industry"
+        [class.active]="activeIndustryTab === industry"
         (click)="onToolbarItemClick(industry)"
       >
         <svg-icon
