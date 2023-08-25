@@ -233,7 +233,7 @@ export class ShopDcsService {
   getAllShopStandards(shopId: string): Observable<ShopStandard[]> {
     const pageNumber = 1;
 
-    // call getGauges for first page to get the total pages number
+    // call getShopStandards for first page to get the total pages number
     return this.getShopStandards(shopId, pageNumber).pipe(
       mergeMap((firstShopStandardPage) => {
 
