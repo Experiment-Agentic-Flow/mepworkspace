@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import { RegionIndustries } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { RegionIndustries } from './model/region-industries';
 
 @Injectable({
   providedIn: 'root',
 })
-export class AssembliesHelper {
+export class RegionsIndustriesHelper {
   checkIfSelectedRegionAndIndustriesAreSupported(
     supportedRegionsWithIndustries: RegionIndustries[],
     selectedRegion: string,
