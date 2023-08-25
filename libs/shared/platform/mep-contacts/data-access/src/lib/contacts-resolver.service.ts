@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Resolve, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { ContactsFacade } from './+state/contacts.facade';
 import { Actions, ofType } from '@ngrx/effects';
 import { ContactsActionTypes } from './+state/contacts.actions';
@@ -7,7 +7,7 @@ import { filter, take, switchMap } from 'rxjs/operators';
 import { merge, throwError, Observable } from 'rxjs';
 
 @Injectable()
-export class ContactsResolverService implements Resolve<boolean> {
+export class ContactsResolverService  {
   constructor(private contactsFacade: ContactsFacade, private actions$: Actions) {}
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean> {

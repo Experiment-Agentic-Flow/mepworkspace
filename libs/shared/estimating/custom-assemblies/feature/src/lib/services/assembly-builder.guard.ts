@@ -1,4 +1,4 @@
-import { ActivatedRouteSnapshot, CanActivate, Router, UrlTree } from '@angular/router';
+import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
@@ -7,7 +7,7 @@ import { switchMap } from 'rxjs/operators';
 @Injectable({
   providedIn: 'root',
 })
-export class AssemblyBuilderGuard implements CanActivate {
+export class AssemblyBuilderGuard  {
   constructor(private router: Router, private assembliesFacade: AssembliesFacade) {}
 
   canActivate(route: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
