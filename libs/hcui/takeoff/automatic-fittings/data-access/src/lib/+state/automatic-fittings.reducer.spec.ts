@@ -131,7 +131,7 @@ describe('AutomaticFittings Reducer', () => {
     expect(result.fittingSolutions).toEqual(expectedFittingSolutions);
   });
 
-  it('should remove the connectors, lineSegments and connectorToSolve on clearSolutions', () => {
+  it('should remove the connectors, lineSegments, fittingSolutions and connectorToSolve on clearSolutions', () => {
     const currentConnectors = <LengthTakeoffCircleAnnotation[]>[{ id: '1' }, { id: '2' }];
     const currentLineSegments = <LengthTakeoffLineAnnotation[]>[{ id: '9' }, { id: '8' }];
     const state = <AutomaticFittingsState>{
@@ -139,6 +139,7 @@ describe('AutomaticFittings Reducer', () => {
       connectors: currentConnectors,
       lineSegments: currentLineSegments,
       connectorToSolve: currentConnectors[1],
+      fittingSolutions: [<EstimateLineItem>{ id: '12' }]
     };
 
     const result = reducer(state, AutomaticFittingsActions.clearSolutions());
@@ -146,6 +147,7 @@ describe('AutomaticFittings Reducer', () => {
     expect(result.connectors).toEqual([]);
     expect(result.lineSegments).toEqual([]);
     expect(result.connectorToSolve).toEqual(undefined);
+    expect(result.fittingSolutions).toEqual([]);
   });
 
   it('should set fittingSolutions on generateCustomSolutionSuccess', () => {

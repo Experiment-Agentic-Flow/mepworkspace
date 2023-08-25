@@ -70,7 +70,8 @@ const automaticFittingsReducer = createReducer(
     ...state,
     connectors: [],
     lineSegments: [],
-    connectorToSolve: undefined
+    connectorToSolve: undefined,
+    fittingSolutions: []
   })),
   on(AutomaticFittingsAction.generateCustomSolutionSuccess, (state, action) => ({
     ...state,
