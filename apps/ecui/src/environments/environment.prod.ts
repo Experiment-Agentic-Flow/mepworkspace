@@ -103,7 +103,6 @@ export const environment = {
     measurementSummary: false,
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.Off,
-    organizeDrawings: false,
   },
 };
 
