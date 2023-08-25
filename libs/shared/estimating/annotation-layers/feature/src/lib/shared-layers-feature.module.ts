@@ -5,19 +5,20 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
-import { DxPopupModule, DxSelectBoxModule } from 'devextreme-angular';
+import { DxPopupModule, DxSelectBoxModule, DxTagBoxModule } from 'devextreme-angular';
 import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
 import { AnnotationLayerComponent } from './components/annotation-layer/annotation-layer.component';
+import { CreateEditLayerTemplateComponent } from './components/create-edit-layer-template/create-edit-layer-template.component';
 import { LayerSelectorComponent } from './components/layer-selector/layer-selector.component';
+import { LayerTemplatesComponent } from './components/layer-templates/layer-templates.component';
 import { ManageAnnotationLayerComponent } from './components/manage-annotation-layer/manage-annotation-layer.component';
 import { NewLayerComponent } from './components/new-layer/new-layer.component';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
-import { LayerTemplatesComponent } from './components/layer-templates/layer-templates.component';
-import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @NgModule({
   imports: [
@@ -36,8 +37,16 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
     NgxTrimDirectiveModule,
     AngularSvgIconModule.forRoot(),
     SharedUserInterfaceMepSpinnerModule,
+    DxTagBoxModule,
   ],
-  declarations: [AnnotationLayerComponent, ManageAnnotationLayerComponent, NewLayerComponent, LayerSelectorComponent, LayerTemplatesComponent],
+  declarations: [
+    AnnotationLayerComponent,
+    ManageAnnotationLayerComponent,
+    NewLayerComponent,
+    LayerSelectorComponent,
+    LayerTemplatesComponent,
+    CreateEditLayerTemplateComponent,
+  ],
   exports: [AnnotationLayerComponent, LayerSelectorComponent, LayerTemplatesComponent],
   providers: [
     {

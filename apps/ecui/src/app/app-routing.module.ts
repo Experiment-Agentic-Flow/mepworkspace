@@ -22,7 +22,6 @@ import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shar
 import {
   drawingRoutes,
   DrawingsResolver,
-  TakeoffOptionsComponent,
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { ROUTE_PATHS } from './app.constants';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
@@ -33,7 +32,6 @@ import {
   DatabaseTablesResolver,
   LabEqDatabaseTablesContainer,
   RateTableMemberResolverService,
-  LabEqCrewFleetComponent,
   LabEqCrewContainerComponent
 } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { KeyQuantityTypeTableComponent } from '@hcworkspace/ecui/shared/keyquantitytypes/feature';
@@ -80,7 +78,6 @@ const appRoutes: Routes = [
   { path: 'units/unitstable', component: UnitComponent, canActivate: [...authGuards] },
   { path: 'formulas/formulastable', component: FormulasComponent, canActivate: [...authGuards] },
   { path: 'formulas/formulastable/:formulaId', component: EditFormulaComponent, canActivate: [...authGuards] },
-  //{ path: 'error', component: LicenseErrorsComponent },
   { path: ROUTE_PATHS.PROJECTS, children: [...projectsRoutes], canActivate: [...authGuards] },
   { path: 'projects/estimates', children: [...estimatingRoutes], canActivate: [...authGuards] },
   { path: 'libraries/cost/costtypetable', component: CostTypeTableComponent, canActivate: [...authGuards] },

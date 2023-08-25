@@ -48,7 +48,7 @@ export class MockVersionService {
       ping: 'connected',
       serviceDescription: '',
       serviceName: '',
-      version: MockVersionService.mockVersion
+      buildVersion: MockVersionService.mockVersion
     });
   }
 }

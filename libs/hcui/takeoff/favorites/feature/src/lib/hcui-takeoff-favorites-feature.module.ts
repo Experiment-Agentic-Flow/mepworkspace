@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { HcuiTakeoffLibraryFeatureModule } from '@hcworkspace/hcui/takeoff/library/feature';
+import { HcuiTakeoffAssembliesFeatureModule } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { FavoriteTakeoffSearchComponent } from './container/favorite-takeoff-search.component';
 import { Route, RouterModule } from '@angular/router';
@@ -11,6 +12,9 @@ export const featureRoutes: Route[] = [
   {
     path: 'favorite-takeoff',
     component: FavoriteTakeoffSearchComponent,
+    data: {
+      breadcrumb: { skip: true },
+    },
   },
 ];
 
@@ -19,6 +23,7 @@ export const featureRoutes: Route[] = [
     CommonModule,
     SharedContentUnifiedSearchFeatureModule,
     HcuiTakeoffLibraryFeatureModule,
+    HcuiTakeoffAssembliesFeatureModule,
     RouterModule.forChild(featureRoutes),
     TranslocoModule
   ],

@@ -1,6 +1,10 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { MaterialDetailsUtils } from '../material-details-utils';
+import { StateService } from 'libs/shared/hvac/hvac-settings/feature/src/lib/application-services/state.service';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-flat-sheet-price-cell-template',
@@ -14,17 +18,27 @@ import { TranslocoLocaleService } from '@ngneat/transloco-locale';
     </div>
   `,
 })
-export class FlatSheetPriceCellTemplateComponent extends BaseCellTemplateComponent {
+export class FlatSheetPriceCellTemplateComponent extends BaseCellTemplateComponent implements OnInit, OnDestroy {
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
+  private isMetric: boolean;
+  private readonly unsubscribe$ = new Subject();
 
-  constructor(private translocoLocaleService: TranslocoLocaleService) {
+  constructor(private translocoLocaleService: TranslocoLocaleService, private readonly stateService: StateService) {
     super();
   }
 
+  ngOnInit() {
+    this.stateService.userSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((settings) => {
+      this.isMetric = settings['measurementUnit'] === MaterialDetailsUtils.metricScaleUnit;
+    })
+  }
+
   public formatFlatSheetPrice = (value) => {
-    const converted = Number(value);
-    return Number.isNaN(converted) ? value : this.translocoLocaleService.localizeNumber(converted, 'decimal',
-      this.translocoLocaleService.getLocale(), { maximumFractionDigits: 4 });
+   return MaterialDetailsUtils.convertMetricToImperial(this.translocoLocaleService, value, MaterialDetailsUtils.lbToKgFactor, this.isMetric);
   };
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next(false);
+  }
 }

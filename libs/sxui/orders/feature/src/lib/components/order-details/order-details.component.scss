@@ -5,8 +5,6 @@
   padding: 2px 16px 42px 16px;
 }
 
-
-
 .order-status-select {
   width: 150px;
 }
@@ -166,6 +164,10 @@
   @include fx-flex-width(28%);
 }
 
+.fx-flex-34 {
+  @include fx-flex-width(34%);
+}
+
 .fx-flex-47 {
   @include fx-flex-width(47%);
 }
@@ -242,7 +244,7 @@
 }
 
 #customInternalNotes {
-  height: 216px;
+  height: 270px;
 }
 
 .mat-expansion-panel-header.mat-expanded {
@@ -256,6 +258,18 @@
 
 .mat-expansion-panel{
   box-shadow: none !important;
+}
+
+.delivery-method-item {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.supplier-item {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 ::ng-deep .mat-expansion-indicator::after {

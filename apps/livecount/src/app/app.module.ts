@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { NgModule } from '@angular/core';
-import { HcuiEstimatesConfig, HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 import {
   HcuiEstimatesFeatureModule,
   StateService as EstimatesStateServiceInterface,
@@ -179,6 +179,23 @@ import { SharedEstimatingAutoRenameDataAccessModule } from '@hcworkspace/shared/
 import { autoRenameConfig } from './module-configs/auto-rename-data-access.config';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { models3DConfig } from './module-configs/models-data-access.config';
+import {
+  QuantityTakeoffDataAccessModule,
+  StateService as QuantityTakeoffDataAccessStateServiceInterface,
+} from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import {
+  QuantityTakeoffFeatureModule,
+  StateService as QuantityTakeoffFeatureStateServiceInterface,
+} from '@hcworkspace/livecount/quantity-takeoff/feature';
+import { quantityTakeoffConfig } from './module-configs/quantity-takeoff.config';
+import { QuantityTakeoffDataAccessStateService } from './module-services/quantity-takeoff-data-access-state.service';
+import { QuantityTakeoffFeatureStateService } from './module-services/quantity-takeoff-feature-state.service';
+import {
+  ConnectViewerFeatureModule,
+  ConnectViewerStateService as ConnectViewerFeatureStateServiceInterface,
+} from '@hcworkspace/livecount/connect-viewer/feature';
+import { ConnectViewerFeatureStateService } from './module-services/connect-viewer-feature-state.service';
+import { connectViewerConfig } from './module-configs/connect-viewer.config';
 
 @NgModule({
   declarations: [AppComponent, SetJobComponent, ApierrorComponent],
@@ -252,6 +269,9 @@ import { models3DConfig } from './module-configs/models-data-access.config';
     LivecountModelsDataAccessModule.forRoot(models3DConfig),
     SharedEstimatingAutoRenameDataAccessModule.forRoot(autoRenameConfig),
     SharedUserInterfaceMepSpinnerModule,
+    QuantityTakeoffDataAccessModule.forRoot(quantityTakeoffConfig),
+    QuantityTakeoffFeatureModule,
+    ConnectViewerFeatureModule.forRoot(connectViewerConfig)
   ],
   providers: [
     JobsGuard,
@@ -315,10 +335,6 @@ import { models3DConfig } from './module-configs/models-data-access.config';
       useValue: profilesConfig,
     },
     {
-      provide: HcuiEstimatesConfig,
-      useValue: estimatesConfig as HcuiEstimatesConfig,
-    },
-    {
       provide: GainsightConfigService,
       useValue: gainsightConfig,
     },
@@ -344,6 +360,9 @@ import { models3DConfig } from './module-configs/models-data-access.config';
     },
     LivecountConnectLicenseService,
     { provide: AutoRenameFeatureStateServiceInterface, useExisting: AutoRenameFeatureStateService },
+	{ provide: QuantityTakeoffDataAccessStateServiceInterface, useExisting: QuantityTakeoffDataAccessStateService },
+    { provide: QuantityTakeoffFeatureStateServiceInterface, useExisting: QuantityTakeoffFeatureStateService },
+    { provide: ConnectViewerFeatureStateServiceInterface, useExisting: ConnectViewerFeatureStateService },
   ],
   bootstrap: [AppComponent],
 })

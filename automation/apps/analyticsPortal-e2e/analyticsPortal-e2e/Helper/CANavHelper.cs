@@ -19,6 +19,7 @@ namespace analyticsPortal_e2e.Helper
     private readonly HelpPage _helpPage;
     private ITestOutputHelper _output;
     private readonly DataHelper _dataHelper;
+    private CALoginHelper _caLoginHelper;
 
     public CANavHelper(WebDriverManager webDriverManager, ITestOutputHelper output)
     {
@@ -261,7 +262,7 @@ namespace analyticsPortal_e2e.Helper
             _waitHelper.WaitUntilUrlContains("contentHealth");
             break;
           case "Item Search":
-            _reportsPage.ClickReportTab("reportsTabItemSearch");
+            _reportsPage.ClickItemSearchReportTab();
             _waitHelper.WaitUntilUrlContains("itemSearch");
             break;
           case "Trimble Construction Content":
@@ -322,6 +323,24 @@ namespace analyticsPortal_e2e.Helper
         _reportsPage.WaitForLoadingDataModalToClose();
       }
       _waitHelper.PowerNap("small");
+    }
+
+    public int ReportsPageRefresh(string reportName)
+    {
+      int iFrameIndex = 1;
+      if (_webDriverManager.WebDriver.Url.Contains("reports"))
+      {
+        _caLoginHelper = new CALoginHelper(_webDriverManager, _output);
+        _caLoginHelper.WaitForPageToRefresh();
+        if (!_webDriverManager.WebDriver.Url.Contains("reports/" + reportName)) ClickReportTab(reportName);
+        iFrameIndex = 0;
+      }
+      else
+      {
+        NavigateToPage("ReportsMFG");
+        ClickReportTab(reportName);
+      }
+      return iFrameIndex;
     }
 
   }
