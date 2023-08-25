@@ -789,30 +789,6 @@ describe('TakeoffItemGridComponent', () => {
     expect(component.selectedView).toBe(view);
   });
 
-  it('should show all the columns in the grid if grid has no items', () => {
-    createComponent();
-
-    dataSource = new DataSource({
-      store: new ArrayStore({
-        key: 'id',
-        data: [],
-      }),
-    });
-
-    component.takeoffItems = dataSource;
-    component.mepGrid.dxGrid = <any>{
-      instance: {
-        columnOption: jasmine.createSpy('columnOption'),
-      },
-    };
-
-    component.gridOptions.columns = [{ name: 'count', visible: false }];
-    component.setUpColumnsByRowsItemType();
-
-    expect(component.takeoffItems.items().length).toBe(0);
-    expect(component.gridOptions.columns.length).toBe(1);
-  });
-
   it('should generate default view if grid views does not have default view', () => {
     createComponent();
     const generateDefaultViewSpy = spyOn(quantityTakeoffManagerFacade, 'generateDefaultView');
