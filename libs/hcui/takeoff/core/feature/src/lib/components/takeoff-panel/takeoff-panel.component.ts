@@ -44,7 +44,6 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   isOpen = false;
   takeoffPanelForm: FormGroup;
   isAnyFormControlInvalid$: Observable<boolean>;
-  manageWbsIsDisplayed = false;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -100,10 +99,6 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
     } else {
       this.validateAllFormFields(this.takeoffPanelForm);
     }
-  }
-
-  manageWbsDisplayChange(event: boolean) {
-    this.manageWbsIsDisplayed = event;
   }
 
   ngOnDestroy() {
