@@ -15,7 +15,7 @@ import cloneDeep from 'lodash/cloneDeep';
 
 @Injectable({ providedIn: 'root' })
 export class ShopDcsService {
-  standards: ShopStandard[];
+  shopStandards: ShopStandard[];
   materials: Material[];
   gauges: Gauge[];
   pressureClasses: PressureClass[];
@@ -53,14 +53,6 @@ export class ShopDcsService {
     return uuidv4();
   }
 
-  getMockStandards(): ShopStandard[] {
-    return cloneDeep(this.standards);
-  }
-
-  getMockStandard(standardId: string): ShopStandard {
-    return this.getMockStandards().find(standard => standard.id === standardId);
-  }
-
   getMockDimensions(pressureClassId): Dimension[] {
     return this.dimensions.filter(dimension => dimension.pressureClassId === pressureClassId);
   }
@@ -83,7 +75,7 @@ export class ShopDcsService {
       pressureClasses: []
     } as ShopStandard;
 
-    this.standards.push(newStandard);
+    this.shopStandards.push(newStandard);
 
     return of(newStandard.id).pipe(
       delay(1500),
@@ -113,7 +105,7 @@ export class ShopDcsService {
     this.debugLogger('editStandard start', arguments);
     //return this.httpClient.put<Standard>(`${this.config.hvacShopDataURI}/standards/${standardId}`, request);
 
-    const standard = this.standards.find(standard => standard.id === standardId);
+    const standard = this.shopStandards.find(standard => standard.id === standardId);
     standard.name = request.name;
     standard.pressureClasses = request.pressureClasses;
 
@@ -254,24 +246,27 @@ export class ShopDcsService {
           return of([firstShopStandardPage]);
         }
 
-        const gaugeRequests = [];
+        const standardRequests = [];
 
         for (let page = 2; page <= firstShopStandardPage.totalPages; page++) {
-          gaugeRequests.push(this.getGauges(shopId, page));
+          standardRequests.push(this.getShopStandards(shopId, page));
         }
 
         //combine all requests together, including the first page result
-        return forkJoin([of(firstShopStandardPage), ...gaugeRequests])
+        return forkJoin([of(firstShopStandardPage), ...standardRequests])
       }),
       //extractItemsFromPages method checks if are duplicates in responses
-      // we can have duplicates if other gauges are added, updated or deleted in the same time, that will influence the page items resulted
-      //For example if we have pageSize=2 and 3 gauges with labels: 22, 24 and 26 and someone will add a gauge with label 18  while we try get the second page gauges, the gauge with label 24 will be duplicated. 
+      // we can have duplicates if other shopstandards are added, updated or deleted in the same time, that will influence the page items resulted
+      // For example if we have pageSize=2 and items: ShopStandard1, ShopStandard2 and ShopStandard3 and someone will add ShopStandard0 while we try get the second page ShopStandard, ShopStandard2 will be duplicated. 
       map((shopStandardPages: PageResponse<ShopStandard>[]) => {
 
         const duplicateValidation = (shopStandard1: ShopStandard, shopStandard2: ShopStandard) => {
           return shopStandard1.id === shopStandard2.id || shopStandard1.name === shopStandard2.name;
         }
-        return this.extractItemsFromPages(shopStandardPages, duplicateValidation)
+
+        //Temporary fix until the pressure class endpoint integration will be done
+        this.shopStandards = this.extractItemsFromPages(shopStandardPages, duplicateValidation);
+        return this.shopStandards;
       })
     );
   }
@@ -280,7 +275,7 @@ export class ShopDcsService {
     this.debugLogger('getStandard start', arguments);
     //return this.httpClient.get<Standard>(`${this.config.hvacShopDataURI}/standards/${standardId}`);
 
-    const mockStandard = this.getMockStandard(standardId);
+    const mockStandard = this.shopStandards.find(standard => standard.id === standardId);
 
     return of(mockStandard).pipe(
       delay(1500),
@@ -295,7 +290,7 @@ export class ShopDcsService {
     this.debugLogger('deleteStandard start', arguments);
     //return this.httpClient.delete<Standard>(`${this.config.hvacShopDataURI}/standards/${standardId}`);
 
-    this.standards = this.standards.filter(standard => standard.id !== standardId);
+    this.shopStandards = this.shopStandards.filter(standard => standard.id !== standardId);
 
     return of(standardId).pipe(
       delay(1500),
@@ -364,7 +359,7 @@ export class ShopDcsService {
     } as PressureClass;
 
     this.pressureClasses.push(newPressureClass);
-    this.standards.find(standard => standard.id === request.standardId).pressureClasses.push(
+    this.shopStandards.find(standard => standard.id === request.standardId).pressureClasses.push(
       // we need to remove the standardId because the tree breaks if there are duplicate ids
       {
         pressureClassId: newPressureClass.pressureClassId,
@@ -386,7 +381,7 @@ export class ShopDcsService {
     //return this.httpClient.delete<PressureClass>(`${this.config.hvacShopDataURI}/pressureClasses/${pressureClassId}`);
 
     this.pressureClasses = this.pressureClasses.filter(pressure => pressure.pressureClassId !== pressureClassId);
-    this.standards.forEach(standard => {
+    this.shopStandards.forEach(standard => {
       standard.pressureClasses = standard.pressureClasses.filter(pressure => pressure.pressureClassId !== pressureClassId);
     });
 
@@ -406,7 +401,7 @@ export class ShopDcsService {
     const pressureClass = this.pressureClasses.find(pressure => pressure.pressureClassId === pressureClassId);
     pressureClass.name = request.name;
 
-    this.standards.find(standard => standard.id === pressureClass.standardId).pressureClasses.find(
+    this.shopStandards.find(standard => standard.id === pressureClass.standardId).pressureClasses.find(
       pressure => pressure.pressureClassId === pressureClassId
     ).name = request.name;
 
