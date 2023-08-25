@@ -11,6 +11,7 @@ export class ResultFilterItemComponent implements OnChanges {
   private MAX_INITIAL_ITEMS = 4;
   filterCategoryItems: Array<ResultFilterCategoryItem> = [];
   isShowMoreFiltersVisible = true;
+  isExpandFiltersVisible: boolean = true;
   @Input() filterCategory: ResultFilterCategory;
   @Output() filterItemSelectionChanged = new EventEmitter<void>();
 
@@ -18,7 +19,7 @@ export class ResultFilterItemComponent implements OnChanges {
     const filterCategory = changes.filterCategory.currentValue as ResultFilterCategory;
 
     this.filterCategoryItems = filterCategory.filterItems.slice(0, this.MAX_INITIAL_ITEMS);
-    this.isShowMoreFiltersVisible = filterCategory.filterItems.length > this.MAX_INITIAL_ITEMS;
+    this.isExpandFiltersVisible = filterCategory.filterItems.length > this.MAX_INITIAL_ITEMS;
   }
 
   onFilterItemSelectionChanged() {
@@ -28,5 +29,10 @@ export class ResultFilterItemComponent implements OnChanges {
   showMoreFilters() {
     this.isShowMoreFiltersVisible = false;
     this.filterCategoryItems = this.filterCategory.filterItems;
+  }
+
+  showLessFilters() {
+    this.isShowMoreFiltersVisible = true;
+    this.filterCategoryItems = this.filterCategoryItems.slice(0, this.MAX_INITIAL_ITEMS);
   }
 }

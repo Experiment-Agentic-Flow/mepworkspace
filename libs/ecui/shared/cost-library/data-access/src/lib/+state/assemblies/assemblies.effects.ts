@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { fetch } from '@nrwl/angular';
+import { fetch } from '@ngrx/router-store/data-persistence';
 
 import * as fromAssemblies from './assemblies.reducer';
 import * as AssembliesActions from './assemblies.actions';
@@ -12,49 +12,51 @@ import { CostLibraryService } from '../../services/costlibrary.service';
 
 @Injectable()
 export class AssembliesEffects {
-  loadAssemblies$ = createEffect(() => this.actions$.pipe(
-    ofType(AssembliesActions.loadAssemblies),
-    fetch({
-      run: action => {
-        return this.assemblyService.getAssemblies().pipe(
-          map(data => {
-            return AssembliesActions.loadAssembliesSuccess({ payload: data });
-          })
-        );
-      },
+  loadAssemblies$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.loadAssemblies),
+      fetch({
+        run: (action) => {
+          return this.assemblyService.getAssemblies().pipe(
+            map((data) => {
+              return AssembliesActions.loadAssembliesSuccess({ payload: data });
+            })
+          );
+        },
 
-      onError: (action, error) => {
-        console.error('Error', error);
-        return AssembliesActions.loadAssembliesFailure({ error });
-      }
-    })
-  ));
+        onError: (action, error) => {
+          console.error('Error', error);
+          return AssembliesActions.loadAssembliesFailure({ error });
+        },
+      })
+    )
+  );
 
   loadAssembliesByLibraryId$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(AssembliesActions.loadAssembliesByLibraryId),
-    switchMap(action => {
-      return this.costLibraryService.getCostLibraryAssemblies(action.payload).pipe(
-        map((assemblies: AssemblyDto[]) => {
-          return AssembliesActions.loadAssembliesByLibraryIdSuccess({ payload: assemblies });
-        }),
-        catchError(error => {
-          return of(AssembliesActions.loadAssembliesByLibraryIdFailure({ error: error }));
-        })
-      );
-    })
-  )
-);
+    this.actions$.pipe(
+      ofType(AssembliesActions.loadAssembliesByLibraryId),
+      switchMap((action) => {
+        return this.costLibraryService.getCostLibraryAssemblies(action.payload).pipe(
+          map((assemblies: AssemblyDto[]) => {
+            return AssembliesActions.loadAssembliesByLibraryIdSuccess({ payload: assemblies });
+          }),
+          catchError((error) => {
+            return of(AssembliesActions.loadAssembliesByLibraryIdFailure({ error: error }));
+          })
+        );
+      })
+    )
+  );
 
   addAssembly$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.addAssembly),
-      switchMap(action => {
+      switchMap((action) => {
         return this.assemblyService.add(action.payload).pipe(
           map((addedAssembly: AssemblyDto) => {
             return AssembliesActions.addAssemblySuccess({ payload: addedAssembly });
           }),
-          catchError(error => {
+          catchError((error) => {
             return of(AssembliesActions.addAssemblyFailure({ error: error }));
           })
         );
@@ -65,12 +67,12 @@ export class AssembliesEffects {
   updateAssembly$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.updateAssembly),
-      switchMap(action => {
+      switchMap((action) => {
         return this.assemblyService.update(action.id, action.patch).pipe(
           map((updatedAssembly: AssemblyDto) => {
             return AssembliesActions.updateAssemblySuccess({ payload: updatedAssembly });
           }),
-          catchError(error => {
+          catchError((error) => {
             return of(AssembliesActions.updateAssemblyFailure({ error: error }));
           })
         );
@@ -81,10 +83,10 @@ export class AssembliesEffects {
   deleteAssembly$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.deleteAssembly),
-      switchMap(action => {
+      switchMap((action) => {
         return this.assemblyService.delete(action.payload).pipe(
           map(() => AssembliesActions.deleteAssemblySuccess({ payload: action.payload })),
-          catchError(error => {
+          catchError((error) => {
             return of(AssembliesActions.deleteAssemblyFailure({ error: error }));
           })
         );
@@ -93,12 +95,12 @@ export class AssembliesEffects {
   );
 
   uploadImage$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(AssembliesActions.uploadImage), 
-    switchMap(action => {
+    this.actions$.pipe(
+      ofType(AssembliesActions.uploadImage),
+      switchMap((action) => {
         return this.assemblyService.uploadImage(action.payload).pipe(
           map((imageId: string) => AssembliesActions.uploadImageSuccess({ payload: imageId })),
-          catchError(error => {
+          catchError((error) => {
             return of(AssembliesActions.uploadImageFailure({ error: error }));
           })
         );
@@ -107,12 +109,12 @@ export class AssembliesEffects {
   );
 
   deleteImage$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(AssembliesActions.deleteImage), 
-    switchMap(action => {
+    this.actions$.pipe(
+      ofType(AssembliesActions.deleteImage),
+      switchMap((action) => {
         return this.assemblyService.deleteImage(action.payload).pipe(
           map((isDeleted: boolean) => AssembliesActions.deleteImageSuccess({ payload: isDeleted })),
-          catchError(error => {
+          catchError((error) => {
             return of(AssembliesActions.deleteImageFailure({ error: error }));
           })
         );
@@ -121,12 +123,12 @@ export class AssembliesEffects {
   );
 
   downloadImage$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(AssembliesActions.downloadImage), 
-    switchMap(action => {
+    this.actions$.pipe(
+      ofType(AssembliesActions.downloadImage),
+      switchMap((action) => {
         return this.assemblyService.downloadImage(action.payload).pipe(
           map((imageArray: ArrayBuffer) => AssembliesActions.downloadImageSuccess({ payload: imageArray })),
-          catchError(error => {
+          catchError((error) => {
             return of(AssembliesActions.downloadImageFailure({ error: error }));
           })
         );

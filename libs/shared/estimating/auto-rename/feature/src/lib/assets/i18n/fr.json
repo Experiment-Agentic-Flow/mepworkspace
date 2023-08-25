@@ -31,7 +31,13 @@
     "renameDrawings": "Renommer les dessins",
     "renameDrawingsFailure": "Un problème est survenu lors de la tentative de renommer les dessins",
     "renameDrawingsSuccess": "Noms de dessin mis à jour avec succès",
-    "title": "Révision du changement de nom de dessin"
+    "title": "Révision du changement de nom de dessin",
+    "noDrawingsSelected": "Aucun dessin sélectionné",
+    "drawingSelected": "1 dessin sélectionné",
+    "drawingsSelected": "{{ count }} dessins sélectionnés",
+    "noErrors": "Aucune erreur",
+    "error": "1 erreur",
+    "errors": "{{ count }} erreurs"
   },
   "selectSnapshot": {
     "toast": {

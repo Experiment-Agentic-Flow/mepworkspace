@@ -29,11 +29,12 @@ namespace hcui_e2e.Pages.ContentSearch
     private By _byFirstDataTestRow = By.CssSelector("[data-test-row=\"0\"]");
     private By _byFirstDataTestRowGraphicalAssembly = By.CssSelector("[data-test-field=\"name\"]");
     private By _byFirstDataTestRowGraphicalLibrary = By.CssSelector("[data-test-field=\"itemDescription\"]");
+    private By _byFirstDataTestRowGraphicalMyContent = By.CssSelector("[data-test-field=\"description\"]");
     private By _byFirstItemListName = By.ClassName("dx-treelist-text-content");
     private By _byLengthTxtBox = By.CssSelector("#lengthInput > div > div.dx-texteditor-input-container > input");
     private By _byLibraryLink = By.Id("estimateTakeoffSearch");
     private By _byPriceField = By.CssSelector("[data-test-field=\"price\"]");
-    private By _byQuantityTextbox = By.CssSelector("#quantityInput > div > div.dx-texteditor-input-container > input");
+    private By _byQuantityTextbox = By.CssSelector("dx-number-box[data-test-field='quantity'] > div > div.dx-texteditor-input-container > input");
     private By _bySearchButton = By.Id("btnSearch");
     private By _bySubmitButton = By.Id("submitButton");
     private By _byTakeoffButton = By.Id("add-search-item");
@@ -73,6 +74,8 @@ namespace hcui_e2e.Pages.ContentSearch
     public void ClickFirstDataRowForGraphicalAssembly() => ActionsHelper.Click(_byFirstDataTestRowGraphicalAssembly);
 
     public void ClickFirstDataRowForGraphicalLibrary() => ActionsHelper.Click(_byFirstDataTestRowGraphicalLibrary);
+
+    public void ClickFirstDataRowForGraphicalMyContent() => ActionsHelper.Click(_byFirstDataTestRowGraphicalMyContent);
 
     public void ClickFirstItemListName() => ActionsHelper.Click(_byFirstItemListName);
 

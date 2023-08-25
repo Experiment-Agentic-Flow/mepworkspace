@@ -24,5 +24,24 @@
     "create": "Créer",
     "cancel": "Annuler",
     "save": "Enregistrer"
+  },
+  "layerTemplates": {
+    "templateName": "Nom du modèle",
+    "enterName": "Entrer le nom",
+    "nameRequired": "Le nom est requis",
+    "duplicateName": "Veuillez entrer un nom du modèle unique",
+    "industry": "Secteur",
+    "industryRequired": "Le secteur est requis",
+    "description": "Description",
+    "enterDescription": "Entrer la description",
+    "search": "Rechercher",
+    "newTemplate": "Nouveau modèle",
+    "newLayerTemplate": "Nouveau modèle de calque",
+    "mechanical": "CVS",
+    "electrical": "Électricité",
+    "hvac": "CVC",
+    "ict": "TIC",
+    "saveLayerTemplate": "Enregistrer le modèle",
+    "cancel": "Annuler"
   }
 }

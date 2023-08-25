@@ -37,6 +37,7 @@ namespace analyticsPortal_e2e.Pages
     private By _byReportsIcon = By.Id("navIconReports");
     private By _byForecastIcon = By.Id("navIconForecast");
     private By _byHelpIcon = By.Id("navIconHelp");
+    private By _byMainSidebar = By.Id("mainSidebar");
 
     #endregion
 
@@ -53,6 +54,7 @@ namespace analyticsPortal_e2e.Pages
     public string GetMyProfileEmailAddress() => ActionsHelper.ReturnText(_byProfileEmailAddress);
     public void ClickMyProfileCancelButton() => ActionsHelper.Click(_byProfileCancelButton);
     public string GetCurrentUrl() => ActionsHelper.GetUrl();
+    public void ClickMainSidebar() => ActionsHelper.Click(_byMainSidebar);
 
     public void MenuBtnClickableWait()
     {
