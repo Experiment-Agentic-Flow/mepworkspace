@@ -107,6 +107,22 @@ describe('LicenseFacade', () => {
     });
   });
 
+  [true, false].forEach((value) => {
+    it('featureHvacDynamicForms$ should return TruEst_Hvac_Dynamic_Forms FF value', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.getFlagsData) {
+          return of(<FeatureToggleData>{ TruEst_Hvac_Dynamic_Forms: value });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+      const emits = [];
+      facade.featureHvacDynamicForms$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([value]);
+    });
+  });
+
   it('newCustomerSelection() should dispatch a newCustomerSelection action', () => {
     const facade = TestBed.inject(LicenseFacade);
     const store = TestBed.inject(Store);

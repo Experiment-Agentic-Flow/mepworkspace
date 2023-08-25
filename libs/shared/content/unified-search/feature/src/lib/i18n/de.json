@@ -25,8 +25,8 @@
       "apply": "Übernehmen",
       "cancel": "Abbrechen",
       "close": "Schliessen",
-      "showMore": "Zeig mehr",
-      "showLess": "Zeige weniger"
+      "seeMore": "Mehr sehen",
+      "seeLess": "Weniger sehen"
     },
     "appliedResultFilterPanel": {
       "filtersApplied": "Angewandte Filter",

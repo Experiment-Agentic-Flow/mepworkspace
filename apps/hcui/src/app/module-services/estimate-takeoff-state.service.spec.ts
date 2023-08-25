@@ -22,9 +22,10 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { AssembliesFacade, AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { MockService } from 'ng-mocks';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 
 describe('EstimateTakeoffStateService', () => {
   let assembliesFacade: AssembliesFacade;
@@ -156,7 +157,7 @@ describe('EstimateTakeoffStateService', () => {
     applicationSettings$: of(),
   };
 
-  const assembliesHelperMock = {
+  const regionsIndustriesHelperMock = {
     checkIfSelectedRegionAndIndustriesAreSupported() {
       return false;
     },
@@ -219,8 +220,8 @@ describe('EstimateTakeoffStateService', () => {
           useFactory: () => applicationSettingsStub,
         },
         {
-          provide: AssembliesHelper,
-          useFactory: () => MockService(AssembliesHelper, assembliesHelperMock),
+          provide: RegionsIndustriesHelper,
+          useFactory: () => MockService(RegionsIndustriesHelper, regionsIndustriesHelperMock),
         },
         { provide: AssembliesFacade, useValue: assembliesFacade },
       ],
@@ -755,7 +756,7 @@ describe('EstimateTakeoffStateService', () => {
         const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         const applicationSettings: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-        const assembliesHelper: AssembliesHelper = TestBed.inject(AssembliesHelper);
+        const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
 
         assembliesFacade.isRootFoldersLoaded$ = of(testCase.isRootFoldersLoaded);
         spyOnProperty(estimatesFacade, 'selectedEstimateIndustry$').and.returnValue(of(testCase.estimateIndustry));
@@ -764,7 +765,7 @@ describe('EstimateTakeoffStateService', () => {
         } as FeatureToggleData);
         applicationSettings.applicationSettings$ = of({ region: testCase.region } as ApplicationSettings);
         spyOnProperty(licenseFacade, 'isNALicenseFlag$').and.returnValue(of(testCase.isNaLicenseFlag));
-        spyOn(assembliesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(
+        spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(
           testCase.assemblyHelperResult
         );
 
