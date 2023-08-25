@@ -126,11 +126,6 @@ export const environment: IEnvironment = {
     { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
     { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
   ],
-  favoritesRegionsIndustries: <RegionIndustries[]>[
-    { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
-    { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
-    { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
-  ],
   contentProcurementManagerURI: 'https://stg-services.trimbleplatform.ninja/contentprocurementmanager',
 
   mantaEmailServiceURI: 'https://stg-services.trimbleplatform.ninja/emails',

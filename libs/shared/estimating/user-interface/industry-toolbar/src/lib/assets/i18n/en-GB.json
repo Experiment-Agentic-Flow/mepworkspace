@@ -1,6 +1,7 @@
 {
   "industryToolbar": {
     "electrical": "Electrical",
-    "mechanical": "Mechanical"
+    "mechanical": "Mechanical",
+    "hvac": "HVAC"
   }
 }
