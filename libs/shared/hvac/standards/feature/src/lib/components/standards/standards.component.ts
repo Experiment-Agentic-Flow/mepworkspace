@@ -330,7 +330,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
   onItemClick(event): void {
     // if it doesn't have a pressureClassId, it's a standard
     if (!event.itemData.pressureClassId) {
-      this.setSelectedStandard(event.itemData.standardId);
+      this.setSelectedStandard(event.itemData.id);
       this.selectedStandardItem = event.itemData;
     }
     // otherwise, it's a pressure class
