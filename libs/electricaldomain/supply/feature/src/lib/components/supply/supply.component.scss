@@ -48,14 +48,16 @@ input[type='number'] {
     max-width: 500px !important;
 }
 
+
+//New UI changes start here;
 .toolbar-spacer {
     flex: 1 1 auto;
 }
 
 .common-toolbar {
     display: flex;
-    //width: 1262px;
-    width: 100%;
+    width: 1302px;
+    // width: 100%;
     height: 72px;
     padding: 8px 16px;
     justify-content: space-between;
@@ -85,7 +87,8 @@ input[type='number'] {
 
 .common-contentarea {
     display: flex;
-    width: 100%;
+    width: 1262px;
+    height: 794px;
     padding: 20px;
     align-items: flex-start;
     gap: 20px;
@@ -160,7 +163,7 @@ input[type='number'] {
 .common-side-nav {
     display: flex;
     width: 187px;
-    height: 100vh;
+    // height: 100vh;
     flex-direction: column;
     align-items: flex-start;
     flex-shrink: 0;
@@ -220,3 +223,38 @@ input[type='number'] {
     height: 100%;
     background-color: #FFF;
 }
+
+.common-nav-button-area {
+    display: flex;
+width: 1262px;
+padding: 20px 16px;
+justify-content: flex-end;
+align-items: center;
+gap: 8px;
+
+border-radius: 2px;
+// background-color: #E0E1E9;
+}
+
+.common-apply-button-container{
+    display: flex;
+width: 117px;
+padding: 4px 24px;
+justify-content: center;
+align-items: center;
+gap: 8px;
+flex-shrink: 0;
+
+border-radius: 2px;
+background: var(--primary-palette-trimble-blue, #0063A3);
+}
+
+.common-window-container{
+    display: inline-flex;
+height: 978px;
+flex-direction: column;
+align-items: flex-start;
+
+background: var(--neutral-gray-light, #F1F1F6);
+}
+

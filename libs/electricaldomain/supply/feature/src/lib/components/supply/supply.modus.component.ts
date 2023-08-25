@@ -42,6 +42,7 @@ export class SupplyComponentModus implements OnInit {
     this.isValidSystemEarthing = true;
     this.isValidPhaseFaultLevels = true;
     this.isValidEarthFaultLevels = true;
+    this.loaded = false;
   }
 
   supplies: SupplyEntity[];
@@ -64,6 +65,7 @@ export class SupplyComponentModus implements OnInit {
   systemEarthingOptions: SelectionOptions<SystemEarthing> | undefined;
   phaseFaultLevelsOptions: FaultLevelOptions | undefined;
   earthFaultLevelsOptions: FaultLevelOptions | undefined;
+  loaded:boolean;
 
   // "mep-supply-tnsystem" is disabled for the moment, so members "tnEarthingSettingsOptions" and "systemEarthing" are commented.
   // tnEarthingSettingsOptions: TnEarthingSettingsOptions | undefined;
@@ -82,6 +84,8 @@ export class SupplyComponentModus implements OnInit {
   isValidEarthFaultLevels: boolean;
 
   ngOnInit(): void {
+
+    this.supplyFacade.isLoaded$.pipe().subscribe(isloaded => this.loaded = isloaded);
     this.route.params.subscribe(routeParams => {
       this.isLoaded$ = this.supplyFacade.isLoaded$;
       this.projectId = routeParams['projectId'];
@@ -89,6 +93,8 @@ export class SupplyComponentModus implements OnInit {
       console.log('InitializeSupply Params:' + 'ProjectId:', this.projectId + ' SupplyId:' + this.supplyId);
       this.initializeSupply(this.projectId, this.supplyId);
     });
+
+    
   }
 
   
@@ -122,8 +128,10 @@ export class SupplyComponentModus implements OnInit {
   }
 
   saveSupply(projectId: string, supplyId: string, supply: ViewSupply): void {
-    this.store.dispatch(updateSupply({projectId: projectId, supplyId: supplyId, viewSupply: supply}));
+    console.log("Saving supply..")
     console.log(supply);
+    this.store.dispatch(updateSupply({projectId: projectId, supplyId: supplyId, viewSupply: supply}));
+    
   }
 
   isFormValid(): boolean {
