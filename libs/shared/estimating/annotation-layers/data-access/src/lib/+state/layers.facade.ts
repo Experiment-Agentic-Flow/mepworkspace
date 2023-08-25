@@ -3,6 +3,7 @@ import { select, Store } from '@ngrx/store';
 import * as fromLayers from './layers.reducer';
 import { layersQuery } from './layers.selectors';
 import * as LayersActions from './layers.actions';
+import { LayerTemplate } from '@hcworkspace/shared/estimating/annotation-layers/model';
 
 @Injectable()
 export class LayersFacade {
@@ -18,6 +19,9 @@ export class LayersFacade {
   selectedLayerId$ = this.store.select(layersQuery.getSelectedLayerId);
   activeLayer$ = this.store.select(layersQuery.getActiveLayer);
   activeLayerId$ = this.store.select(layersQuery.getActiveLayerId);
+  layerTemplates$ = this.store.select(layersQuery.getLayerTemplates);
+  isSaveTemplateDialogOpen$ = this.store.select(layersQuery.getIsSaveTemplateDialogOpen);
+  layerTemplatesForestId$ = this.store.select(layersQuery.getLayerTemplatesForestId);
 
   constructor(private store: Store<fromLayers.LayersPartialState>) {}
 
@@ -52,4 +56,12 @@ export class LayersFacade {
   setActiveLayer = (layerId: string) => {
     this.store.dispatch(LayersActions.setActiveLayer({ layerId }));
   };
+
+  toggleSaveLayerTemplateDialog() {
+    this.store.dispatch(LayersActions.toggleSaveLayerTemplateDialog());
+  }
+
+  createLayerTemplate(layerTemplate: Omit<LayerTemplate, 'id'>) {
+    this.store.dispatch(LayersActions.createLayerTemplate({ layerTemplate }));
+  }
 }
