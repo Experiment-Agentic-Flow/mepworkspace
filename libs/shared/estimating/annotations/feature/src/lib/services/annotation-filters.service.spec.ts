@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AnnotationBaseFilter,
