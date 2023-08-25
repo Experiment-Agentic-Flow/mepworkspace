@@ -11,15 +11,13 @@ export class AppPage {
   readonly shapeId="#shape";
   readonly disciplineId="#discipline"
   readonly url: string;
-  readonly username: string;
-  readonly password: string;
+  readonly environment: string;
   page: Page;
   fetch = require('node-fetch');
 
-  constructor(url: string, username: string, password: string) {
+  constructor(environment :string, url: string) {
     this.url = url;
-    this.username = username;
-    this.password = password;
+    this.environment = environment;
   }
 
   set setPage(page: Page) {
@@ -65,8 +63,8 @@ export class AppPage {
 
   async getAccessToken() {
     const jsonContent = {
-      username: `${this.username}`,
-      password: `${this.password}`,
+      username: `${process.env.PlaywrightUsername}`,
+      password: `${process.env.PlaywrightPassword}`,
     };
 
     const result = await this.fetch(`${this.url}authentications/v3/Authentication/testing/`, {

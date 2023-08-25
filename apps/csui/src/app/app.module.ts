@@ -6,7 +6,7 @@ import { RouterModule } from '@angular/router';
 
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
-// eslint-disable-next-line @nrwl/nx/enforce-module-boundaries
+// eslint-disable-next-line @nx/enforce-module-boundaries
 import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import { StateService as AppSettingsDataAccessStateServiceInterface } from '@hcworkspace/shared/application-settings/data-access';
 
@@ -70,20 +70,19 @@ import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-acce
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
 import {
   AdditionalProjectFieldsService,
-  SharedHvacStandardsFeatureModule
+  SharedHvacStandardsFeatureModule,
 } from '@hcworkspace/shared/hvac/standards/feature';
-import { HvacProjectsService, SharedHvacStandardsDataAccessModule } from '@hcworkspace/shared/hvac/standards/data-access';
 import {
-  StateService as SharedHvacStandardsFeatureStateServiceInterface,
-} from '@hcworkspace/shared/hvac/standards/feature';
+  HvacProjectsService,
+  SharedHvacStandardsDataAccessModule,
+} from '@hcworkspace/shared/hvac/standards/data-access';
+import { StateService as SharedHvacStandardsFeatureStateServiceInterface } from '@hcworkspace/shared/hvac/standards/feature';
 import {
   SharedPlatformProjectsFeatureModule,
-  StateService as SharedProjectsStateServiceInterface
-} from '@hcworkspace/shared/platform/projects/feature'
-import { ProjectsStateService } from './module-services/project-state.service'
-import {
-  StateService as SharedHvacSettingsFeatureStateServiceInterface,
-} from '@hcworkspace/shared/hvac/hvac-settings/feature';
+  StateService as SharedProjectsStateServiceInterface,
+} from '@hcworkspace/shared/platform/projects/feature';
+import { ProjectsStateService } from './module-services/project-state.service';
+import { StateService as SharedHvacSettingsFeatureStateServiceInterface } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 import { HvacStandardsFeatureStateService } from './module-services/hvac-standards-feature-state.service';
 import { HvacSettingsStateService } from './module-services/hvac-settings-state.service';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
@@ -146,7 +145,7 @@ import { ProjectsService, ProjectsConfig, ProfilesConfig } from '@hcworkspace/sh
     SharedHvacStandardsFeatureModule,
     SharedHvacStandardsDataAccessModule.forRoot(hvacStandardsConfig),
     AppRoutingModule,
-    RouterModule.forRoot([], { relativeLinkResolution: 'legacy' }),
+    RouterModule.forRoot([], {}),
     StoreModule.forRoot(reducers, {
       metaReducers,
       runtimeChecks: {
@@ -183,4 +182,4 @@ import { ProjectsService, ProjectsConfig, ProfilesConfig } from '@hcworkspace/sh
 
   bootstrap: [AppComponent],
 })
-export class AppModule { }
+export class AppModule {}

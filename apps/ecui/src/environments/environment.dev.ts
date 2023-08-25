@@ -106,7 +106,6 @@ export const environment = {
     measurementSummary: false,
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On,
-    organizeDrawings: false,
   },
 };
 ///log rocket account: vasistan account

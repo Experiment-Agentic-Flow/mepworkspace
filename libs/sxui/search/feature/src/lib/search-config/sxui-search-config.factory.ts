@@ -44,10 +44,9 @@ export class SxSearchConfigFactory {
         } else {
           if (industry === DiscriminatorIndustry.Electrical) {
             configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalNA));
-          } else {
-            if (isTopazDiscoveryNAMechEnabled) {
-              configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.MechanicalNA));
-            }
+          }
+          if (isTopazDiscoveryNAMechEnabled) {
+            configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.MechanicalNA));
           }
         }
 

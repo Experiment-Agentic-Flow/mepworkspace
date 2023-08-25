@@ -2,8 +2,8 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AutoFittingsComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
-import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { TakeoffPanelComponent, MEPFormTemplateDirective, TakeoffPricingAndLaborComponent } from '@hcworkspace/hcui/takeoff/core/feature';
+import { CustomItemsTakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -20,7 +20,7 @@ describe('CustomItemsTakeoffPanelComponent', () => {
   });
 
   beforeEach(waitForAsync(() => {
-    const customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade, { takeoffCommitted() {} });
+    const customItemsTakeoffPanelFacade = MockService(CustomItemsTakeoffPanelFacade, { takeoffCommitted() {} });
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -36,9 +36,10 @@ describe('CustomItemsTakeoffPanelComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useValue: () => stateServiceStub },
-        { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
       ],
     }).compileComponents();
+    
+    TestBed.overrideProvider(CustomItemsTakeoffPanelFacade, { useFactory: () => customItemsTakeoffPanelFacade });
   }));
 
   function initComponent() {
@@ -144,7 +145,7 @@ describe('CustomItemsTakeoffPanelComponent', () => {
     it('should call takeoffCommitted()', () => {
       initComponent();
 
-      const facade = TestBed.inject(CustomItemsTakeoffFacade);
+      const facade = TestBed.inject(CustomItemsTakeoffPanelFacade);
       const takeoffCommittedSpy = spyOn(facade, 'takeoffCommitted');
       component.onTakeoffCommitted();
 
