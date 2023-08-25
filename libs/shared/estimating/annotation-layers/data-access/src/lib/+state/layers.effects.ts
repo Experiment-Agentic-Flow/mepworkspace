@@ -3,22 +3,30 @@ import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { retryRequestWithIncrementalDelay } from '@hcworkspace/shared/utilities/retry-strategy';
 import { TranslocoService } from '@ngneat/transloco';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { Actions, createEffect, ofType, OnInitEffects } from '@ngrx/effects';
 import { fetch } from '@ngrx/router-store/data-persistence';
 import { of } from 'rxjs';
 import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { LayersStateService } from '../application-services/layers-state.service';
 import { LayersConfig } from '../config/layersConfig';
-import { LayerMetadata, LayerNode } from '../models/layerNode';
-import { LayerTreeToCreate } from '../models/layerTreeToCreate';
+import {
+  LayerMetadata,
+  LayerNode,
+  LayerTemplate,
+  LayerTemplateToCreate,
+  LayerTreeToCreate,
+} from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { LayersOrganizerService } from '../services/layers-organizer.service';
 import * as LayersActions from './layers.actions';
 import { LayersFacade } from './layers.facade';
+import { Action } from '@ngrx/store';
 
 @Injectable()
-export class LayersEffects {
+export class LayersEffects implements OnInitEffects {
   LAYERS_FOREST_KEY = 'MepLayersCustomerForest';
+  LAYER_TEMPLATES_FOREST_KEY = 'MepLayerTemplatesCustomerForest';
   LAYERS_TREE_KEY = 'LayersTree';
+  LAYER_TEMPLATES_TREE_KEY = 'LayerTemplatesTree';
 
   constructor(
     private actions$: Actions<LayersActions.layersActionsUnion>,
@@ -30,6 +38,10 @@ export class LayersEffects {
     private translocoService: TranslocoService,
     @Inject(LayersConfig) private layersConfig: LayersConfig
   ) {}
+
+  ngrxOnInitEffects(): Action {
+    return { type: LayersActions.layersEffectsInit.type };
+  }
 
   initializeLayersForest$ = createEffect(() =>
     this.actions$.pipe(
@@ -383,6 +395,98 @@ export class LayersEffects {
           catchError((error) => {
             this.logsFacade.saveLog(`${error.message}`, 'error');
             return of(LayersActions.setLayerStyleFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  initializeLayerTemplatesForest$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LayersActions.initializeLayerTemplatesForest),
+      withLatestFrom(this.stateService.customerId$),
+      map(([action, customerId]) => {
+        const customerLayerTemplatesForestId = `${this.LAYER_TEMPLATES_FOREST_KEY}_${customerId}_${this.layersConfig.environmentType}`;
+        return LayersActions.initializeLayerTemplatesForestSuccess({ forestId: customerLayerTemplatesForestId });
+      })
+    )
+  );
+
+  initializeLayerTemplatesForestSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LayersActions.initializeLayerTemplatesForestSuccess),
+      switchMap((action) => {
+        return of(LayersActions.loadLayerTemplates({ forestId: action.forestId }));
+      })
+    )
+  );
+
+  loadLayerTemplates$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LayersActions.loadLayerTemplates),
+      switchMap((action) => {
+        return this.organizerService.listTrees(action.forestId).pipe(
+          map((result) => {
+            if (result.response.ok) {
+              const layerTemplates: LayerTemplate[] = result.data.items.map((item) => ({
+                id: item.id,
+                name: item.name,
+                description: (item.metadata as any)?.description,
+                industries: (item.metadata as any)?.industries,
+              }));
+              return LayersActions.loadLayerTemplatesSuccess({
+                layerTemplates,
+              });
+            } else {
+              this.logsFacade.saveLog(`${result.response.statusText}`, 'error');
+              return LayersActions.loadLayerTemplatesFailure({
+                error: result.response.statusText,
+              });
+            }
+          }),
+          catchError((error) => {
+            this.logsFacade.saveLog(`${error?.message}`, 'error');
+            return of(LayersActions.loadLayerTemplatesFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  createLayerTemplate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LayersActions.createLayerTemplate),
+      withLatestFrom(this.layersFacade.layerTemplatesForestId$, this.stateService.customerId$),
+      switchMap(([action, forestId, customerId]) => {
+        const treeToCreate: LayerTemplateToCreate = {
+          forestId,
+          treeName: action.layerTemplate.name,
+          accountPolicyClaim: customerId,
+          metadata: {
+            description: action.layerTemplate.description,
+            industries: action.layerTemplate.industries,
+          },
+        };
+
+        return this.organizerService.createTreeWithRetry(treeToCreate).pipe(
+          map((result) => {
+            if (result.response.ok) {
+              const layerTemplate: LayerTemplate = {
+                id: result.data.id,
+                name: result.data.name,
+                description: (result.data?.metadata as any)?.description,
+                industries: (result.data?.metadata as any)?.industries,
+              };
+              return LayersActions.createLayerTemplateSuccess({
+                newLayerTemplate: layerTemplate,
+              });
+            }
+            this.logsFacade.saveLog(`${result.response.statusText}`, 'error');
+            return LayersActions.createLayerTemplateFailure({ error: result.response.statusText });
+          }),
+          catchError((error) => {
+            this.logsFacade.saveLog(`${error.message}`, 'error');
+            return of(LayersActions.createLayerTemplateFailure({ error }));
           })
         );
       })

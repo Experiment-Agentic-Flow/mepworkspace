@@ -34,7 +34,7 @@ namespace hcui_e2e.Pages.ContentSearch
     private By _byLengthTxtBox = By.CssSelector("#lengthInput > div > div.dx-texteditor-input-container > input");
     private By _byLibraryLink = By.Id("estimateTakeoffSearch");
     private By _byPriceField = By.CssSelector("[data-test-field=\"price\"]");
-    private By _byQuantityTextbox = By.CssSelector("#quantityInput > div > div.dx-texteditor-input-container > input");
+    private By _byQuantityTextbox = By.CssSelector("dx-number-box[data-test-field='quantity'] > div > div.dx-texteditor-input-container > input");
     private By _bySearchButton = By.Id("btnSearch");
     private By _bySubmitButton = By.Id("submitButton");
     private By _byTakeoffButton = By.Id("add-search-item");
