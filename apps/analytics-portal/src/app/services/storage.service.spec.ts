@@ -45,7 +45,7 @@ describe('StorageService', () => {
     'when calling setReportParentCustomerId() and getReportParentCustomerId()', () => {
       service.isClientStorageSupported = true;
       service.setParentCustomer(sampleValue, sampleValue);
-      const result = service.getParentCustomerId();
+      const result = service.getParent();
       expect(result).toEqual(sampleValue);
     });
 

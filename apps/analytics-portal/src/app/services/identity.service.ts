@@ -140,9 +140,9 @@ export class IdentityService {
   }
 
   public async addCustomerIdClaims(parentCustomer: CustomerModel, childCustomer: CustomerModel, login = false){
-    // if(this.stateService.currentUser.customerId === -1){
-    //   this.logout(); //i'll put this back when we get the new ids :)
-    // }
+    if(this.stateService.currentUser.customerId === -1){
+      this.logout();
+    }
     const claims = [
       {
         type: ClaimType.parentCustomerId,
@@ -307,7 +307,7 @@ export class IdentityService {
       this.logout();
       return false;
     }
-    if(this.stateService.currentUser === null || this.stateService.currentUser.customerId === -1) {
+    if(this.stateService.currentUser === null || this.stateService.currentUser.customerId < 0) {
       if(this.storageService.getRedirectUrl().indexOf('contractor') > 0){
         // we don't want to log out unlicensed users coming from Work Center
         this.stateService.setContractorLicense(false);
