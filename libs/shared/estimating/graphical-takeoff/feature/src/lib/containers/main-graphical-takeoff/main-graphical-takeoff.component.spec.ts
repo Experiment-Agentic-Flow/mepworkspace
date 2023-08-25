@@ -3,7 +3,7 @@ import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core
 import { By } from '@angular/platform-browser';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { StateService as CanvasStateService } from '@hcworkspace/shared/canvas-framework/feature';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { PopupType, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import {
@@ -40,6 +40,8 @@ import {
   AnnotationsConstants,
   AnnotationSerializer,
 } from '@hcworkspace/shared/estimating/annotations/util';
+import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
+import { AutoRenameDrawingsContainerComponent } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import {
   AutocountRepeatSearchComponent,
   AutoCountSearchPopupComponent,
@@ -76,11 +78,10 @@ import {
   COMMAND,
   LinkType,
   MultiPageRunInfo,
-  TOOL_CATEGORY,
   RenameMenuOptions,
+  TOOL_CATEGORY,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import {
   DxoPositionTestDoubleComponent,
   DxPopupTestDoubleComponent,
@@ -89,6 +90,9 @@ import {
 import { AutoSelectDirective } from '@hcworkspace/shared/user-interface/auto-select';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoEvents, TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { DxPopupComponent } from 'devextreme-angular';
@@ -104,6 +108,8 @@ import { DrawingCompareSidePanelComponent } from '../../components/compare-drawi
 import { CompareDrawingsListComponent } from '../../components/compare-drawings-list/compare-drawings-list.component';
 import { HoverPanelComponent } from '../../components/hover-panel/hover-panel.component';
 import { MainGraphicalTakeoffToolbarComponent } from '../../components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
+import { RenameDrawingMenuComponent } from '../../components/rename-drawing-menu/rename-drawing-menu.component';
+import { RenameDrawingComponent } from '../../components/rename-drawing/rename-drawing.component';
 import {
   CanvasCallbackHandler,
   DataHandlerOptions,
@@ -115,12 +121,6 @@ import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { ToolsProvider } from '../../services/tools.provider';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
-import { AutoRenameDrawingsContainerComponent } from '@hcworkspace/shared/estimating/auto-rename/feature';
-import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
-import { RenameDrawingComponent } from '../../components/rename-drawing/rename-drawing.component';
-import { RenameDrawingMenuComponent } from '../../components/rename-drawing-menu/rename-drawing-menu.component';
 
 describe('MainGraphicalTakeoffComponent', () => {
   let component: MainGraphicalTakeoffComponent;
@@ -423,7 +423,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(AutoRenameDrawingsContainerComponent),
         MockComponent(SnackbarComponent),
         MockComponent(RenameDrawingMenuComponent),
-        MockComponent(RenameDrawingComponent)
+        MockComponent(RenameDrawingComponent),
       ],
       imports: [TranslocoTestingModule, MultiWindowModule, SharedLegacyUiModule],
       providers: [
@@ -5383,7 +5383,9 @@ describe('MainGraphicalTakeoffComponent', () => {
       describe('Configuration', () => {
         let renameMenu: DxPopupTestDoubleComponent;
         beforeEach(() => {
-          renameMenu = fixture.debugElement.query(By.css('#renameDrawingMenuDropdown')).injector.get(DxPopupTestDoubleComponent);
+          renameMenu = fixture.debugElement
+            .query(By.css('#renameDrawingMenuDropdown'))
+            .injector.get(DxPopupTestDoubleComponent);
         });
 
         it('should set auto height', () => {
@@ -5418,7 +5420,9 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.showAutoRenameDrawingPanel = false;
         fixture.detectChanges();
 
-        const renameDrawingMenu = fixture.debugElement.query(By.directive(RenameDrawingMenuComponent)).injector.get(RenameDrawingMenuComponent);
+        const renameDrawingMenu = fixture.debugElement
+          .query(By.directive(RenameDrawingMenuComponent))
+          .injector.get(RenameDrawingMenuComponent);
         expect(renameDrawingMenu).not.toBeNull();
       });
 
@@ -5427,7 +5431,9 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.showManualRenameDrawing = true;
         fixture.detectChanges();
 
-        const manualDrawingRename = fixture.debugElement.query(By.directive(RenameDrawingComponent)).injector.get(RenameDrawingComponent);
+        const manualDrawingRename = fixture.debugElement
+          .query(By.directive(RenameDrawingComponent))
+          .injector.get(RenameDrawingComponent);
         expect(manualDrawingRename).not.toBeNull();
       });
     });
