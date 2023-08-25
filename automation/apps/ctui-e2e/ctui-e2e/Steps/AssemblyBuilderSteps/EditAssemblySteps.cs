@@ -86,7 +86,7 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
     public void ThenTheCountOfItemsIsCorrect()
     {
       Assert.Equal(2, _assemblyBuilderPage.ReturnNumberOfItemsFromAssembly());
-      _assembliesHelper.ClickCloseAssemblyAndDeleteFolders();
+      _assembliesHelper.ClickCloseAssembly();
     }
 
     [Then(@"the edited assembly is saved successfully")]
@@ -105,7 +105,7 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
     public void ThenTheQuantityIsCorrect()
     {
       Assert.Equal(_assembliesData.newQuantity, _assemblyBuilderPage.ReturnTextForQuanity());
-      _assembliesHelper.ClickCloseAssemblyAndDeleteFolders();
+      _assembliesHelper.ClickCloseAssembly();
     }
   }
 }
