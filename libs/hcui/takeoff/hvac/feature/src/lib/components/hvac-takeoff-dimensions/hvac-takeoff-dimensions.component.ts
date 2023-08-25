@@ -1,5 +1,7 @@
 import { Component, Input } from '@angular/core';
-import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
+import { StateService } from '../../application-services/state.service';
+import { takeUntil } from 'rxjs/operators';
+import { Observable, Subject } from 'rxjs';
 
 @Component({
   selector: 'mep-hvac-takeoff-dimensions',
@@ -8,7 +10,11 @@ import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search
 })
 export class HvacTakeoffDimensionsComponent {
   @Input() isRequired = false;
+  private unsubscribe = new Subject<void>();
 
-  constructor( ) { 
+  isDynamicFormsEnabled$: Observable<boolean>;
+
+  constructor(private stateService: StateService ) { 
+    this.isDynamicFormsEnabled$ = this.stateService.featureHvacDynamicForms$;
   }
 }

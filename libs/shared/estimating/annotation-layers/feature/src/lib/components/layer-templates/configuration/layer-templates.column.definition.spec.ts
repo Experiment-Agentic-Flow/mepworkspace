@@ -29,9 +29,9 @@ describe('LayerTemplatesGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'industry',
+        propertyName: 'industries',
         expected: {
-          dataField: 'industry',
+          dataField: 'industries',
           cssClass: 'read-only-cell',
           width: '200px',
           allowSorting: true,
@@ -109,6 +109,22 @@ describe('LayerTemplatesGridColumnDefinition', () => {
       const nameColumn = definitions.name;
 
       const result = nameColumn.sortingMethod('test 2', 'test 1');
+      expect(result).toBe(1);
+    });
+
+    it('should return -1 when comparing string arrays ascending', () => {
+      const definitions = TestBed.inject(LayerTemplatesGridColumnDefinition);
+      const industriesColumn = definitions.industries;
+
+      const result = industriesColumn.sortingMethod(['test 1', 'test 2'], ['test 2', 'test 3']);
+      expect(result).toBe(-1);
+    });
+
+    it('should return 1 when comparing string arrays descending', () => {
+      const definitions = TestBed.inject(LayerTemplatesGridColumnDefinition);
+      const industriesColumn = definitions.industries;
+
+      const result = industriesColumn.sortingMethod(['test 4', 'test 5'], ['test 2', 'test 3']);
       expect(result).toBe(1);
     });
   });

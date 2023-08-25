@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AnnotationBaseFilter,
@@ -9,7 +10,6 @@ import {
   UNKNOWN_USER,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject } from 'rxjs';
 import { take } from 'rxjs/operators';
