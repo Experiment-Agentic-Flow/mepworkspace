@@ -42,24 +42,6 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
       _assemblyBuilderHelper.AddAssemblyName(_assembliesData.assemblyName);
     }
 
-    [Then(@"the assembly is saved successfully")]
-    public void ThenTheAssemblyIsSavedSuccessfully()
-    {
-      _assertHelper.AssertHelper_AssembliesGrid(_assembliesData.assemblyName);
-    }
-
-    [Then(@"the estimator cancels creation of the assembly")]
-    public void ThenTheEstimatorCancelsCreationOfTheAssembly()
-    {
-      _assertHelper.AssertHelper_NoAssemblyCardPresent(_assembliesData.noAssemblyMessage);
-    }
-
-    [Then(@"the estimator remains with the assembly opened")]
-    public void ThenTheEstimatorRemainsWithTheAssemblyOpened()
-    {
-      _assertHelper.AssertHelper_AssemblyBuilderPageOpened();
-    }
-
     [When(@"the estimatior clicks on leave button")]
     public void WhenTheEstimatiorClicksOnLeaveButton()
     {
@@ -88,6 +70,24 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
     public void WhenTheEstimatorClicksOnSaveButton()
     {
       _assemblyBuilderHelper.SaveAssembly();
+    }
+
+    [Then(@"the assembly is saved successfully")]
+    public void ThenTheAssemblyIsSavedSuccessfully()
+    {
+      _assertHelper.AssertHelper_AssembliesGrid(_assembliesData.assemblyName);
+    }
+
+    [Then(@"the estimator cancels creation of the assembly")]
+    public void ThenTheEstimatorCancelsCreationOfTheAssembly()
+    {
+      _assertHelper.AssertHelper_NoAssemblyCardPresent(_assembliesData.noAssemblyMessage);
+    }
+
+    [Then(@"the estimator remains with the assembly opened")]
+    public void ThenTheEstimatorRemainsWithTheAssemblyOpened()
+    {
+      _assertHelper.AssertHelper_AssemblyBuilderPageOpened();
     }
   }
 }

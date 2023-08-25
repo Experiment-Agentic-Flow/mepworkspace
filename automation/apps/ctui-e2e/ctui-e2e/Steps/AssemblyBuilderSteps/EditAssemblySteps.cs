@@ -52,6 +52,30 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
       _assembliesHelper.OpenAssemblyClickingEditButton();
     }
 
+    [When(@"the estimator adds an item")]
+    public void WhenTheEstimatorAddsAnItem()
+    {
+      _assemblyBuilderHelper.AddItem(_assembliesData.itemName);
+    }
+
+    [When(@"the estimator changes the name of the assembly")]
+    public void WhenTheEstimatorChangesTheNameOfTheAssembly()
+    {
+      _assemblyBuilderHelper.EditAssemblyName(_assembliesData.assemblyNameEdited);
+    }
+
+    [When(@"the estimator changes the quantity of the existing item")]
+    public void WhenTheEstimatorChangesTheQuantityOfTheExistingItem()
+    {
+      _assemblyBuilderHelper.ChangeQuantity(_assembliesData.newQuantity);
+    }
+
+    [When(@"the estimator deletes the item")]
+    public void WhenTheEstimatorDeletesTheItem()
+    {
+      _assemblyBuilderHelper.DeleteItem();
+    }
+
     [Then(@"the assembly is saved successfully with the new name")]
     public void ThenTheAssemblyIsSavedSuccessfullyWithTheNewName()
     {
@@ -82,30 +106,6 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
     {
       Assert.Equal(_assembliesData.newQuantity, _assemblyBuilderPage.ReturnTextForQuanity());
       _assembliesHelper.ClickCloseAssemblyAndDeleteFolders();
-    }
-
-    [When(@"the estimator adds an item")]
-    public void WhenTheEstimatorAddsAnItem()
-    {
-      _assemblyBuilderHelper.AddItem(_assembliesData.itemName);
-    }
-
-    [When(@"the estimator changes the name of the assembly")]
-    public void WhenTheEstimatorChangesTheNameOfTheAssembly()
-    {
-      _assemblyBuilderHelper.EditAssemblyName(_assembliesData.assemblyNameEdited);
-    }
-
-    [When(@"the estimator changes the quantity of the existing item")]
-    public void WhenTheEstimatorChangesTheQuantityOfTheExistingItem()
-    {
-      _assemblyBuilderHelper.ChangeQuantity(_assembliesData.newQuantity);
-    }
-
-    [When(@"the estimator deletes the item")]
-    public void WhenTheEstimatorDeletesTheItem()
-    {
-      _assemblyBuilderHelper.DeleteItem();
     }
   }
 }

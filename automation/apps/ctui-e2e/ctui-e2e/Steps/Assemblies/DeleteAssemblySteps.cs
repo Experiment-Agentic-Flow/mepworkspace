@@ -21,18 +21,6 @@ namespace ctui_e2e.Steps.Assemblies
       _assertHelper = assertHelper;
     }
 
-    [Then(@"the assembly is deleted")]
-    public void ThenTheAssemblyIsDeleted()
-    {
-      _assertHelper.AssertHelper_NoAssemblyCardPresent(_assembliesData.noAssemblyMessage);
-    }
-
-    [Then(@"the assembly is not deleted")]
-    public void ThenTheAssemblyIsNotDeleted()
-    {
-      _assertHelper.AssertHelper_AssembliesGrid(_assembliesData.assemblyName);
-    }
-
     [When(@"the estimator cancel deleting assembly")]
     public void WhenTheEstimatorCancelDeletingAssembly()
     {
@@ -43,6 +31,18 @@ namespace ctui_e2e.Steps.Assemblies
     public void WhenTheEstimatorClicksOnDeleteButton()
     {
       _assembliesHelper.DeleteAssembly();
+    }
+
+    [Then(@"the assembly is deleted")]
+    public void ThenTheAssemblyIsDeleted()
+    {
+      _assertHelper.AssertHelper_NoAssemblyCardPresent(_assembliesData.noAssemblyMessage);
+    }
+
+    [Then(@"the assembly is not deleted")]
+    public void ThenTheAssemblyIsNotDeleted()
+    {
+      _assertHelper.AssertHelper_AssembliesGrid(_assembliesData.assemblyName);
     }
   }
 }

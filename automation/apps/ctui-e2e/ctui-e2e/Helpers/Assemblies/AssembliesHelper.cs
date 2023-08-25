@@ -142,7 +142,6 @@ namespace ctui_e2e.Helpers.Assemblies
         _assembliesPage.ClickDeleteButton();
         _assembliesPage.ClickDeleteFolder();
         _assembliesPage.WaitUntilCreateAssemblyButtonIsInvisible();
-        _waitHelper.PowerNap("large");
       }
     }
 
