@@ -1,16 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { EMPTY, of } from 'rxjs';
-import { hot, getTestScheduler } from 'jasmine-marbles';
-import {
-  CustomerActions,
-  LicenseActions,
-  CustomerFacade,
-  LicenseFacade,
-} from '@hcworkspace/shared/platform/mep-license/data-access';
-import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { Router } from '@angular/router';
 import { EstimationSettings } from '@hcworkspace/data-models/estimate-models';
 import {
@@ -29,22 +17,34 @@ import {
   SessionAcquired,
   TokenParserService,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
-import * as LayersAction from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { loadCompanyStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { AssembliesActions, AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
+import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import {
+  CustomerActions,
+  CustomerFacade,
+  LicenseActions,
+  LicenseFacade,
+} from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Customer, LicenseType, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
+import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { getTestScheduler, hot } from 'jasmine-marbles';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 import * as OrchestrationActions from '../orchestration.actions';
 import { OrchestrationFacade } from '../orchestration.facade';
 import { ActionWithFeatureFlag } from '../orchestration.reducer';
-import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
-import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
-import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
-import { AssembliesActions, AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { Customer, TrimbleLicense, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
-import { MockService } from 'ng-mocks';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$;
@@ -257,12 +257,13 @@ describe('LoginOrchestrationEffects', () => {
     actions$ = hot('a', { a: new SessionAcquired() });
 
     expect(subject.loadFeatureFlags$).toBeObservable(
-      hot('(abcde)', {
+      hot('(abcdef)', {
         a: LicenseActions.loadInitialFeatureFlags(),
         b: new RequestLoadUserSettings(),
         c: loadScales(),
-        d: LayersAction.initializeLayersForest(),
-        e: loadCompanyStyles(),
+        d: LayersActions.initializeLayersForest(),
+        e: LayersActions.initializeLayerTemplatesForest(),
+        f: loadCompanyStyles(),
       })
     );
   });
@@ -273,7 +274,9 @@ describe('LoginOrchestrationEffects', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
     const settings: ApplicationSettings = {} as ApplicationSettings;
 
-    actions$ = hot('a', { a: ApplicationSettingsActionTypes.selectRegionForApplicationSettings({ applicationSettings: settings }) });
+    actions$ = hot('a', {
+      a: ApplicationSettingsActionTypes.selectRegionForApplicationSettings({ applicationSettings: settings }),
+    });
 
     expect(subject.selectRegion$).toBeObservable(actions$);
     expect(routerSpy).toHaveBeenCalledWith(['region']);

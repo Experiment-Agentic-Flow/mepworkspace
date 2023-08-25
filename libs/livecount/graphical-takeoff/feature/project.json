@@ -1,5 +1,6 @@
 {
   "name": "livecount-graphical-takeoff-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/livecount/graphical-takeoff/feature/src",
   "prefix": "hcworkspace",
