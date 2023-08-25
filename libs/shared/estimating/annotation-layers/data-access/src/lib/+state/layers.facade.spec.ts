@@ -1,17 +1,21 @@
 import { TestBed } from '@angular/core/testing';
+import {
+  LayerMetadata,
+  LayerNode,
+  LayerTemplate,
+  LayerTreeResponse,
+} from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { Store } from '@ngrx/store';
-import { LayersFacade } from './layers.facade';
-import * as LayersActions from './layers.actions';
-import { LayersState, LayersPartialState } from './layers.reducer';
-import { LayerTreeResponse } from '../models/layerTreeResponse';
-import { LayerMetadata, LayerNode } from '../models/layerNode';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import * as LayersActions from './layers.actions';
+import { LayersFacade } from './layers.facade';
+import { LayersPartialState, LayersState } from './layers.reducer';
 import { layersQuery } from './layers.selectors';
 
 describe('LayersFacade', () => {
   let facade: LayersFacade;
   const initialState: LayersState = {
-    customerForestId: 'customer_forest',
+    customerLayerForestId: 'customer_forest',
     estimateTreeId: 'customer_tree',
     currentTree: <LayerTreeResponse>{
       forestId: 'f-id',
@@ -35,6 +39,9 @@ describe('LayersFacade', () => {
     isLayerDeleteInProgress: false,
     selectedLayerId: null,
     activeLayerId: null,
+    customerLayerTemplateForestId: null,
+    layerTemplates: [],
+    isSaveTemplateDialogOpen: false,
   };
   let store: MockStore<LayersPartialState>;
 
@@ -202,6 +209,52 @@ describe('LayersFacade', () => {
       expect(mockStore.dispatch).toHaveBeenCalledWith(
         LayersActions.setLayerStyle({ layerName: 'layer-name', layerId: 'layer-id', styleId: 'style-id' })
       );
+    });
+  });
+
+  describe('layerTemplates$', () => {
+    it('should provide all the layer templates from state', () => {
+      const mockLayerTemplates = [
+        <LayerTemplate>{
+          name: 'Layer template',
+        },
+      ];
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(layersQuery.getLayerTemplates, mockLayerTemplates);
+
+      const subject = TestBed.inject(LayersFacade);
+
+      const emits = [];
+      subject.layerTemplates$.subscribe((id) => emits.push(id));
+      expect(emits[0]).toEqual(mockLayerTemplates);
+    });
+  });
+
+  describe('toggleSaveLayerTemplateDialog', () => {
+    it('should dispatch the action toggleSaveLayerTemplateDialog', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+      const action = LayersActions.toggleSaveLayerTemplateDialog();
+
+      const subject = TestBed.inject(LayersFacade);
+      subject.toggleSaveLayerTemplateDialog();
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+    });
+  });
+
+  describe('createLayerTemplate', () => {
+    it('should dispatch the action createLayerTemplate', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+
+      const layerTemplate = <LayerTemplate>{ name: 'Layer template' };
+      const action = LayersActions.createLayerTemplate({ layerTemplate });
+
+      const subject = TestBed.inject(LayersFacade);
+      subject.createLayerTemplate(layerTemplate);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
     });
   });
 });
