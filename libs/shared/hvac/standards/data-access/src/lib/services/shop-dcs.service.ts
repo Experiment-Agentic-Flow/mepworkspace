@@ -274,7 +274,6 @@ export class ShopDcsService {
         return this.extractItemsFromPages(shopStandardPages, duplicateValidation)
       })
     );
-
   }
 
   getStandard(standardId: string): Observable<ShopStandard> {
