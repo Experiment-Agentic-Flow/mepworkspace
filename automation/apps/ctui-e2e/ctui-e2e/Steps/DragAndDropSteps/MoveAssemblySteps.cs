@@ -39,17 +39,17 @@ namespace ctui_e2e.Steps.DragAndDropSteps
       _assembliesHelper.SelectAssembly(0);
     }
 
+    [When(@"the estimator moves an assembly into another folder")]
+    public void WhenTheEstimatorMovesAnAssemblyIntoAnotherFolder()
+    {
+      _assembliesHelper.MoveAssemblyIntoAnotherFolder();
+    }
+
     [Then(@"the assembly is present in the destination folder")]
     public void ThenTheAssemblyIsPresentInTheDestinationFolder()
     {
       _assembliesHelper.SelectFolder(1);
       _assertHelper.AssertHelper_AssembliesGrid(_assembliesData.assemblyName);
-    }
-
-    [When(@"the estimator moves an assembly into another folder")]
-    public void WhenTheEstimatorMovesAnAssemblyIntoAnotherFolder()
-    {
-      _assembliesHelper.MoveAssemblyIntoAnotherFolder();
     }
   }
 }
