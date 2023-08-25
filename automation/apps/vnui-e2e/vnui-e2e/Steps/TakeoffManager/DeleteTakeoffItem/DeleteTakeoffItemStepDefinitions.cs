@@ -13,7 +13,7 @@ namespace vnui_e2e.Steps.TakeoffManager.DeleteTakeoffItem
   {
     private ScenarioContext _scenarioContext;
     private TakeoffHelper _takeoffHelper;
-    private TakeoffItemDto _takeoffItemDataJson = JsonConvert.DeserializeObject<TakeoffItemDto>(File.ReadAllText(@"../../../TestData/AddTakeoffItem/AddNewTakeoffItemData.json"));
+    private TakeoffItemDto _takeoffItemDataJson = JsonConvert.DeserializeObject<TakeoffItemDto>(File.ReadAllText(@"../../../TestData/AddTakeoffItemWithManuallyEnteredQuantityValues/NewTakeoffItemData.json"));
     private TakeoffManagerTablePage _takeoffManagerTablePage;
     private ToastMessage _toastMessages = JsonConvert.DeserializeObject<ToastMessage>(File.ReadAllText(@"../../../TestData/Toast/ToastMessages.json"));
 

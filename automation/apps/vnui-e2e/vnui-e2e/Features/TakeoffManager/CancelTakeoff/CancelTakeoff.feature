@@ -1,19 +1,8 @@
-Feature: AddTakeoffItemWithoutDefiningQuantities
+Feature: CancelTakeoff
 
-As an estimator, I want to add new Takeoff Items so that I can link the Takeoff Quantities from these items to annotations on my drawing.
-
-@Smoke
-Scenario: Add new Takeoff Items without defining the Takeoff Quantities
-  Given the <estimator> has logged in
-  And the estimator is on the graphical takeoff page
-  When the estimator clicks the Add Takeoff button
-  And enters the takeoff item details
-  * clicks the Add Takeoff button
-  Then the takeoff item should be added to the Takeoff Manager Table
-
-  Examples:
-    | estimator  |
-    | VnQAPoovin |
+As an estimator, I would like to cancel Takeoff.
+This will allow me to close the side panel  for adding a new Takeoff Item,
+and any annotations I've drawn for that new Takeoff Item should be removed from the drawing.
 
 Scenario: Clicking on the Cancel button in the New Takeoff Item side panel should cancel Takeoff
   Given the <estimator> has logged in
@@ -27,7 +16,6 @@ Scenario: Clicking on the Cancel button in the New Takeoff Item side panel shoul
   Examples:
     | estimator  |
     | VnQAPoovin |
-
 
  Scenario: Clicking on the Close icon in the New Takeoff Item side panel should cancel Takeoff
   Given the <estimator> has logged in
