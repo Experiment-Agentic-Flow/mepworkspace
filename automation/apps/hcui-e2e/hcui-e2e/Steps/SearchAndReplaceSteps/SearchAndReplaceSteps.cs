@@ -372,7 +372,7 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     [When(@"the estimator choose to replace multiple instance count based Trade service item with length based Custom item")]
     [When(@"the estimator choose to replace multiple instance length based Trade service item with count based Custom item")]
     [When(@"the estimator choose to replace multiple instance length based Trade service item with length based Custom item")]
-    public void WhenTheEstimatorChooseToReplaceMultipleInstanceCountBasedTradeServiceItemWithCountBasedCustomItem()
+    public void WhenTheEstimatorChooseToReplaceMultipleInstanceTradeServiceItemWithCustomItem()
     {
       _searchReplaceHelper.SearchReplaceWithCustomItemInAuditTrail(1, lineItemRowindex,true);
     }
