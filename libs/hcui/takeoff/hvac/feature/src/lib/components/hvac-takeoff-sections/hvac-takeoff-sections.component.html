@@ -1,13 +1,11 @@
+<!-- Used hidden instead of ngIf otherwise the values are reset when the tab is clicked off and back on -->
 <div id="hvacTakeoffDimensionsContainer"
-  *ngIf="activeToolbarOption === toolbarOptions.Dimensions">
-  <div class="theme-form-group">
-    <mep-hvac-takeoff-dimensions [isRequired]="true" ></mep-hvac-takeoff-dimensions>
-  </div>
-
+  [hidden]="activeToolbarOption !== toolbarOptions.Dimensions">
+  <mep-hvac-takeoff-dimensions [isRequired]="true" ></mep-hvac-takeoff-dimensions>
 </div>
 
 <div id="hvacTakeoffContainer"
-  *ngIf="activeToolbarOption === toolbarOptions.Takeoff">
+  [hidden]="activeToolbarOption !== toolbarOptions.Takeoff">
   <mep-hvac-takeoff-detail [takeoffForm]="takeoffForm"></mep-hvac-takeoff-detail>
 </div>
 

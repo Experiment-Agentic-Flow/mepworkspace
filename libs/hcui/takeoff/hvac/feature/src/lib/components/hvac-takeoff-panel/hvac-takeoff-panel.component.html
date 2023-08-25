@@ -5,14 +5,13 @@
   (committed)="onTakeoffItemCommitted()"
 >
   <div *mepFormTemplate="let form of 'details'">
-
     <div class="theme-form-group">
       <mep-item-description [description]="takeoffDetail.description"></mep-item-description>
     </div>
 
     <mep-hvac-takeoff-toolbar    
       [activeToolbarOption]="activeToolbarOption"  
-      (activeToolbarOptionChange)="onactiveToolbarOptionChange($event)"
+      (activeToolbarOptionChange)="onActiveToolbarOptionChange($event)"
     ></mep-hvac-takeoff-toolbar>
 
     <mep-hvac-takeoff-sections
