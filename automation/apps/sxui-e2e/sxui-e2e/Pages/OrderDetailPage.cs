@@ -30,6 +30,8 @@ namespace sxui_e2e.Pages
     private By _byDeleteItemIcon = By.Id("deleteItem");
     private By _byDeliveryDetailsTab = By.CssSelector(".mat-tab-label[aria-posinset='2']");
     private By _byDeliveryMethodDropDownArrow = By.Id("deliveryMethod");
+    private By _byDeliveryMethodDropDownItem = By.CssSelector(".delivery-method-item");
+    private By _byDeliveryMethodEntry = By.Id("inputDeliveryMethod");
     private By _byDigitalOrderStatus = By.Id("orderStatus");
     private By _byEmailOrderToSupplierCheckbox = By.Id("emailOrderToSupplierCheckbox");
     private By _byEmailOrderToSupplierCheckboxReady = By.CssSelector("#emailOrderToSupplierCheckbox[aria-checked='false']");
@@ -122,6 +124,7 @@ namespace sxui_e2e.Pages
     public void EnterDeliveryMethod(string method)
     {
       ActionsHelper.Click(_byDeliveryMethodDropDownArrow);
+      ActionsHelper.ClickOnEqualText(_byDeliveryMethodDropDownItem, method);
     }
 
     public void EnterInternalNote(string note) => ActionsHelper.SendKeys(_byInternalNote, note);
@@ -141,6 +144,8 @@ namespace sxui_e2e.Pages
     public string ReturnBillingPostalCode(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byBillingPostalCode, attributeValue);
 
     public string ReturnBillingState(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byBillingStateEntry, attributeValue);
+
+    public string ReturnDeliveryMethod(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byDeliveryMethodEntry, attributeValue);
 
     public string ReturnDigitalOrderStatus() => ActionsHelper.ReturnText(_byDigitalOrderStatus);
 
