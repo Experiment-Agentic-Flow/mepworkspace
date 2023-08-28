@@ -115,12 +115,6 @@ export class CableComponent implements OnInit {
       this.cableLengthOptions = options;
     });
 
-    this.cableFacade.fetchedCableThermalSettingsOptions$.pipe().subscribe(opts => {
-      //console.log('%cIn fetchedCableThermalSettingsOptions$.pipe()', 'background: black; color: LightGreen');
-    
-      this.cableThermalSettingsOptions = opts;      
-    })
-
     this.cableFacade.fetchedInGroundPropertiesOptions$.pipe().subscribe(inGroundPropertiesOpts => {
       //console.log('%cIn fetchedInGroundPropertiesOptions$.pipe()', 'background: black; color: LightGreen');
       
@@ -133,13 +127,6 @@ export class CableComponent implements OnInit {
 
       this.calculatedCd = calculatedCd;
     });
-
-    this.cableFacade.fetchedCalculatedCa$.pipe().subscribe(calculatedCa => {
-      // console.log('%cIn fetchedCalculatedCa$.pipe()', 'background: black; color: LightGreen');
-      // console.log("calculatedCa: ", calculatedCa);
-      
-      this.calculatedCa = calculatedCa;
-    })
 
     this.cableFacade.fetchedCalculatedCs$.pipe().subscribe(calculatedCs => {
       //console.log('%cIn fetchedCalculatedCs$.pipe()', 'background: black; color: LightGreen');
