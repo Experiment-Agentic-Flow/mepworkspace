@@ -1,5 +1,5 @@
 import { Injectable, Inject } from "@angular/core";
-import { ActivatedRouteSnapshot, Resolve } from "@angular/router";
+import { ActivatedRouteSnapshot } from "@angular/router";
 import { BreadcrumbData } from "@hcworkspace/hcui/shared/ui";
 import { TRANSLOCO_SCOPE, TranslocoService, ProviderScope } from "@ngneat/transloco";
 import { combineLatest, zip } from "rxjs";
@@ -11,7 +11,7 @@ import cloneDeep from 'lodash/cloneDeep';
 @Injectable({
     providedIn: 'any',
 })
-export class SummaryBreadcrumbResolver implements Resolve<BreadcrumbData[]>
+export class SummaryBreadcrumbResolver 
 {
     breadcrumbsData: BreadcrumbData[] = [];
     constructor(

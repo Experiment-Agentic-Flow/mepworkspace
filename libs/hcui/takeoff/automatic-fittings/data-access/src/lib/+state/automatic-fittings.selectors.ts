@@ -7,6 +7,19 @@ export const getNodeSolverResults = createSelector(
   getAutomaticFittingsState,
   (state: AutomaticFittingsState) => state.nodeSolverResults
 );
+
+export const getNextConnector = createSelector(
+  getAutomaticFittingsState,
+  (state: AutomaticFittingsState) => state.nextConnector
+);
+
+export const getLineSegments = createSelector(
+  getAutomaticFittingsState,
+  (state: AutomaticFittingsState) => state.lineSegments
+);
+
 export const automaticFittingsQuery = {
-  getNodeSolverResults
+  getNodeSolverResults,
+  getNextConnector,
+  getLineSegments
 };

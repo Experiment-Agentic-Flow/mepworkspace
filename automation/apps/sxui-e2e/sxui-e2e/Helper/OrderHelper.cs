@@ -56,7 +56,7 @@ namespace sxui_e2e.Helper
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _projectDetailPage.WaitUntilFeatureCardsIsVisible();
       _projectDetailPage.WaitUntilBOMCountIsVisible();
-      _bOMHelper.CreateBOM(_orderFieldsData);
+      _bOMHelper.CreateBOM(_bOMFieldsData);
       _bOMListPage.ClickBOMCancelButton();
       _bOMListPage.DoubleClickFirstBOM();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
@@ -112,8 +112,8 @@ namespace sxui_e2e.Helper
 
     public void EditItemQuantity(string value)
     {
-      if (value == "greater") EnterQuantity(_bOMFieldsData.BOMItemGreaterQuantity);
-      else EnterQuantity(_bOMFieldsData.BOMItemLesserQuantity);
+      if (value == "greater") EnterQuantity(_bOMFieldsData.ItemGreaterQuantity);
+      else EnterQuantity(_bOMFieldsData.ItemLesserQuantity);
       SendOrder();
       _orderDetailPage.ClickBreadcrumbBom();
     }
@@ -205,6 +205,7 @@ namespace sxui_e2e.Helper
       Assert.Equal(orderFieldsData.BillingCity, _orderDetailPage.ReturnBillingCity(attributeValue));
       Assert.Equal(orderFieldsData.BillingState, _orderDetailPage.ReturnBillingState(attributeValue));
       Assert.Equal(orderFieldsData.BillingPostalCode, _orderDetailPage.ReturnBillingPostalCode(attributeValue));
+      Assert.Equal(orderFieldsData.DeliveryMethod, _orderDetailPage.ReturnDeliveryMethod(attributeValue));
       Assert.Equal(orderFieldsData.NewTotalCost, _orderDetailPage.ReturnTotalCost());
       Assert.Equal(orderFieldsData.NewTotalQuantity, _orderDetailPage.ReturnTotalQuantity());
     }

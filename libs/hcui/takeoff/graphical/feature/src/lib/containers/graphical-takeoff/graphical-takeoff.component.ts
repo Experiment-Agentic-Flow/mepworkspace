@@ -12,6 +12,8 @@ import {
   AnnotationGroup,
   AnnotationGroupType,
   DrawingCompareConfig,
+  LengthTakeoffCircleAnnotation,
+  LengthTakeoffLineAnnotation,
   TakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
@@ -34,6 +36,7 @@ import {
   distinctUntilChanged,
   filter,
   map,
+  pairwise,
   skipWhile,
   switchMap,
   take,
@@ -44,6 +47,7 @@ import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-pan
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { Router, NavigationStart } from '@angular/router';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { AutomaticFittingsFacade, AutomaticFittingsToggleFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -101,6 +105,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isDeleteTakeoffSagaEnabled = false;
   selectedLineItemId: string;
   selectedAnnotationGroup: AnnotationGroup = null;
+  unsubscribeAutomaticFittings$ = new Subject();
+  automaticFittingsEnabled = false;
+  //measure type used for AF code
+  measureTypeChanged$ = new BehaviorSubject<{ measureType: ItemMeasureType }>(undefined);
 
   constructor(
     private stateService: StateService,
@@ -116,7 +124,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private toolsProvider: ToolsProvider,
     private annotationObjectInfo: AnnotationObjectInfo,
     private customItemTakeoffFacade: CustomItemsTakeoffFacade,
-    private router: Router
+    private router: Router,
+    private automaticFittingsFacade: AutomaticFittingsFacade,
+    private automaticFittingsToggleFacade: AutomaticFittingsToggleFacade
   ) {
     stateService.selectedDrawing$
       .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe$))
@@ -309,6 +319,45 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe((isAutoRenameSnapshotPanelOpen) => {
         this.setupAutoRenamePanel(isAutoRenameSnapshotPanelOpen);
       });
+
+    this.coreTakeoffFacade.measureTypeChanged$.pipe(takeUntil(this.unsubscribe$)).subscribe(this.measureTypeChanged$);
+
+    combineLatest([
+      this.stateService.featureDevAutomaticFittingsPreview$,
+      this.automaticFittingsToggleFacade.isFittingGenerationEnabled$,
+      this.measureTypeChanged$,
+    ])
+      .pipe(
+        filter(
+          ([
+            featureDevAutomaticFittingsPreview,
+            isFittingGenerationEnabled,
+            measureTypeChanged,
+          ]) => featureDevAutomaticFittingsPreview && isFittingGenerationEnabled != null
+        ),
+        map(
+          ([
+            featureDevAutomaticFittingsPreview,
+            isFittingGenerationEnabled,
+            measureTypeChanged,
+          ]) => {
+            //enable/disable AF process when toggle or measure type changes
+            return isFittingGenerationEnabled && measureTypeChanged?.measureType === ItemMeasureType.Length;
+          }
+        ),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((enableAutomaticFittings) => {
+        if (enableAutomaticFittings) {
+          this.automaticFittingsFacade.clearSolutionsFromState();
+          this.updateConnectorsOnAnnotationDrawn();
+          this.updateConnectorsOnAnnotationUndo();
+          this.automaticFittingsEnabled = true;
+        } else {
+          this.automaticFittingsEnabled = false;
+          this.unsubscribeAutomaticFittings$.next();
+        }
+      });
   }
 
   private setupSaveAnnotations() {
@@ -342,6 +391,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.stateService.resetCurrentTakeoff();
       this.estimateLineItemId = takeoff.id;
       this.createAnnotationGroup(takeoff.id, takeoff.measureType, takeoff.description);
+
+      if (this.isAutomaticFittings) {
+        //set the measureType on measureTypeChanged$ subject used for AF code
+        this.measureTypeChanged$.next({ measureType: takeoff.measureType });
+      }
     });
   }
 
@@ -350,6 +404,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.isNewTakeoffInProgress = false;
       this.openBottomPanel();
       this.stateService.cancelCurrentTakeoff();
+
+      if (this.automaticFittingsEnabled && this.isAutomaticFittings) {
+        this.unsubscribeAutomaticFittings$.next();
+      }
     });
   }
 
@@ -900,6 +958,40 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.isAnnotationDetailsPanelOpen = !nextTakeoff;
       this.drawingSnackbarService.toggleAnnotationLink(!!nextTakeoff);
     });
+  }
+
+  private updateConnectorsOnAnnotationDrawn() {
+    //drawing a line segment
+    this.stateService.currentAnnotation$
+      .pipe(
+        pairwise(),
+        filter(
+          ([prev, curr]) =>
+            curr != null && curr.annotations.length > 2 && (prev?.annotations?.length || -1) < curr.annotations.length
+        ),
+        takeUntil(this.unsubscribeAutomaticFittings$)
+      )
+      .subscribe(([_, currentAnnotation]) => {
+        const length = currentAnnotation.annotations.length;
+        this.automaticFittingsFacade.addConnector(
+          currentAnnotation.annotations[length - 1] as LengthTakeoffCircleAnnotation,
+          currentAnnotation.annotations[length - 2] as LengthTakeoffLineAnnotation,
+          { id: currentAnnotation.id, description: currentAnnotation.description }
+        );
+      });
+  }
+
+  private updateConnectorsOnAnnotationUndo() {
+    //undo of a line segment
+    this.stateService.currentAnnotation$
+      .pipe(
+        pairwise(),
+        filter(([prev, curr]) => curr != null && (prev?.annotations?.length || -1) > (curr?.annotations?.length || -1)),
+        takeUntil(this.unsubscribeAutomaticFittings$)
+      )
+      .subscribe(() => {
+        this.automaticFittingsFacade.removeLastConnector();
+      });
   }
 
   ngOnDestroy(): void {
