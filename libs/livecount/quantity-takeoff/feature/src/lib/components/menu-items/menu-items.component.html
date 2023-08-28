@@ -1,18 +1,19 @@
 <div *transloco="let t; read: 'quantityTakeoffFeature.views'">
   <dx-menu (onItemClick)="onItemClick($event)">
-    <dxi-item icon="assets/images/more-horizontal.svg">
+    <dxi-item>
+      <dx-button class="modus-icons modus-icon" icon="assets/images/more-horizontal.svg"> </dx-button>
       <dxi-item [text]="t('viewOptions')" [template]="'headerTemplate'"></dxi-item>
       <dxi-item [text]="t('saveAs')" [disabled]="disableMenuItem" [template]="'menusTemplate'"></dxi-item>
       <dxi-item [text]="t('deleteView')" [disabled]="disableMenuItem" [template]="'alertTemplate'"></dxi-item>
     </dxi-item>
     <div *dxTemplate="let data of 'alertTemplate'">
-      <span class="alertMenu"> {{ data.text }}</span>
+      <span class="viewMenus alertMenu"> {{ data.text }}</span>
     </div>
     <div *dxTemplate="let data of 'headerTemplate'">
-      <span class="header"> {{ data.text }}</span>
+      <span class="viewMenus header"> {{ data.text }}</span>
     </div>
     <div *dxTemplate="let data of 'menusTemplate'">
-      <span class="menus"> {{ data.text }}</span>
+      <span class="viewMenus menus"> {{ data.text }}</span>
     </div>
   </dx-menu>
 </div>

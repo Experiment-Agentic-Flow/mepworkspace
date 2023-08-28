@@ -16,6 +16,7 @@ import {
   DxSelectBoxModule,
   DxTemplateModule,
   DxMenuModule,
+  DxButtonModule,
 } from 'devextreme-angular';
 import { TakeoffPanelComponent } from './components/takeoff-panel/quantity-takeoff-panel.component';
 import { AddTakeoffItemDetailsComponent } from './components/add-takeoff-item-details/add-takeoff-item-details.component';
@@ -57,6 +58,7 @@ export const takeoffRoutes: Route[] = [
     DxListModule,
     DxSelectBoxModule,
     DxTemplateModule,
+    DxButtonModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepSliderPanelModule,
     HcuiSharedLegacyUiModule,
