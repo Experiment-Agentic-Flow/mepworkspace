@@ -258,3 +258,10 @@ align-items: flex-start;
 background: var(--neutral-gray-light, #F1F1F6);
 }
 
+::-webkit-scrollbar {
+    width: 8px;
+height: 652px;
+border-radius: 8px;
+background: var(--neutral-gray-2, #B7B9C3);
+}
+
