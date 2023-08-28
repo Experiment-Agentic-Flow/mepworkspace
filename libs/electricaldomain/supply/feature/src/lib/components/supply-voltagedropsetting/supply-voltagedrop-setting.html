@@ -17,50 +17,130 @@
 
         <div class="voltage-drop-limits-container">
             <div class="voltage-drop-limits-table">
-                <!-- <modus-data-table [columns]="columns" [data]="data" [displayOptions]="displayOptions">
-
-                </modus-data-table> -->
-
-                <mat-table *ngIf="voltageDropSettings !== null && voltageDropSettings !== undefined" name="LimitPercentTable" [dataSource]="limitsTableDataSource" style="border-collapse: collapse; border-spacing: 20px 0;">
+                <mat-table
+                    *ngIf="voltageDropSettings !== null && voltageDropSettings !== undefined && voltageDropSettings.voltageDropMode == VoltageDropMode.Standard"
+                    name="LimitPercentTable" [dataSource]="limitsTableDataSource"
+                    style="border-collapse: collapse; border-spacing: 20px 0;">
                     <div style="align-items: flex-start;" matColumnDef="limit">
-                        <mat-header-cell  *matHeaderCellDef> Limits </mat-header-cell>
-                        <mat-cell class="table-cell" style="align-items: center;" *matCellDef="let limitsTableDataSource"> {{limitsTableDataSource.limit}} </mat-cell>
+                        <mat-header-cell *matHeaderCellDef> Limits </mat-header-cell>
+                        <mat-cell class="table-cell" style="align-items: center;"
+                            *matCellDef="let limitsTableDataSource"> {{limitsTableDataSource.limit}} </mat-cell>
                     </div>
                     <div style="align-items: flex-start;" matColumnDef="percentage">
                         <mat-header-cell *matHeaderCellDef> Percentage </mat-header-cell>
-                        <mat-cell class="table-cell" style="align-items: center;" *matCellDef="let limitsTableDataSource"> {{limitsTableDataSource.percentage}} %
+                        <mat-cell class="table-cell" style="align-items: center;"
+                            *matCellDef="let limitsTableDataSource"> {{limitsTableDataSource.percentage}} %
                         </mat-cell>
 
                     </div>
                     <div matColumnDef="voltage">
                         <mat-header-cell *matHeaderCellDef> Voltage </mat-header-cell>
-                        <mat-cell class="table-cell" style="align-items: center;" *matCellDef="let limitsTableDataSource"> {{limitsTableDataSource.voltage}} V </mat-cell>
+                        <mat-cell class="table-cell" style="align-items: center;"
+                            *matCellDef="let limitsTableDataSource"> {{limitsTableDataSource.voltage}} V </mat-cell>
                     </div>
-                    <mat-header-row style="border: 0px" *matHeaderRowDef="['limit','percentage', 'voltage']"></mat-header-row>
-                    <mat-row style="border: 0px" *matRowDef="let limitsTableDataSource; columns: ['limit','percentage', 'voltage']"></mat-row>
+                    <mat-header-row style="border: 0px"
+                        *matHeaderRowDef="['limit','percentage', 'voltage']"></mat-header-row>
+                    <mat-row style="border: 0px"
+                        *matRowDef="let limitsTableDataSource; columns: ['limit','percentage', 'voltage']"></mat-row>
                 </mat-table>
-            </div>
-        </div>
 
-        <!-- <modus-switch *ngIf="voltageDropSettings !== undefined && voltageDropSettings !== null"
+                
+            </div>
+
+            <div class="user-defined-limits-container"
+                *ngIf="voltageDropSettings !== null && voltageDropSettings !== undefined && voltageDropSettings.voltageDropMode == VoltageDropMode.UserDefined">
+
+                <div class="user-defined-limits-input">
+                    <label class="user-defined-limits-label">Limit</label>
+                    <div class="modus-text-input" style="width: 106px">
+                        <div class="input-container medium"
+                            [ngClass]="{'error' : showLimitPercentValidationError() === true }"
+                            *ngIf="voltageDropSettings !== undefined && voltageDropSettingsOptions !== undefined && voltageDropSettingsOptions.voltageDropLimits !== undefined">
+
+                            <input type="number" inputmode="numeric" [(ngModel)]="voltageDropSettings.limitsPercent!"
+                                name="LimitPercent" (change)="onUpdateLimitPercent()"
+                                [disabled]="!voltageDropSettingsOptions.limitsPercent.available"
+                                (min)="voltageDropSettingsOptions.limitsPercent.minValue"
+                                (max)="voltageDropSettingsOptions.limitsPercent.maxValue"
+                                (decimals)="voltageDropSettingsOptions.limitsPercent.decimalPlaces" />
+                            <div class="unit-container2">
+                                <span class="unit-text" matsuffix>%</span>
+                            </div>
+                            <label *ngIf="showLimitPercentValidationError()" class="sub-text error">Please
+                                enter a valid
+                                value!</label>
+                        </div>
+                    </div>
+                    <div class="modus-text-input" style="width: 106px">
+                        <div class="input-container medium"
+                            [ngClass]="{'error' : showLimitVoltageValidationError(false) === true }"
+                            *ngIf="voltageDropSettings !== undefined && voltageDropSettingsOptions !== undefined && voltageDropSettingsOptions.voltageDropLimits !== undefined">
+                            <input type="number" [(ngModel)]="limitVoltage" name="VoltDropLimit"
+                                (change)="onUpdateLimitVoltage(false)"
+                                [disabled]="!voltageDropSettingsOptions.voltageDropLimits.available"
+                                (min)="voltageDropSettingsOptions.voltageDropLimits.minValue"
+                                (max)="voltageDropSettingsOptions.voltageDropLimits.maxValue"
+                                (decimals)="voltageDropSettingsOptions.voltageDropLimits.decimalPlaces" />
+
+                            <div class="unit-container2">
+                                <span class="unit-text" matsuffix>V</span>
+                            </div>
+                            <label *ngIf="showLimitVoltageValidationError(false)" class="sub-text error">Please
+                                enter a valid
+                                value!</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="user-defined-limits-input">
+                    <label class="user-defined-limits-label" style="width: 196px;">Minimum voltage at load
+                        terminals</label>
+                    <div class="modus-text-input" style="width: 106px">
+                        <div class="input-container medium"
+                            [ngClass]="{'error' : showLimitVoltageValidationError(false) === true }"
+                            *ngIf="voltageDropSettings !== undefined && voltageDropSettingsOptions !== undefined && voltageDropSettingsOptions.voltageDropLimits !== undefined">
+                            <input type="number" [(ngModel)]="minimumVoltage" name="MinVoltDropLimit"
+                                (change)="onUpdateLimitVoltage(true)"
+                                [disabled]="!voltageDropSettingsOptions.minVoltageDropLimits.available"
+                                (min)="voltageDropSettingsOptions.minVoltageDropLimits.minValue"
+                                (max)="voltageDropSettingsOptions.minVoltageDropLimits.maxValue"
+                                (decimals)="voltageDropSettingsOptions.minVoltageDropLimits.decimalPlaces" />
+
+                            <div class="unit-container2">
+                                <span class="unit-text" matsuffix>V</span>
+                            </div>
+                            <label *ngIf="showLimitVoltageValidationError(true)" class="sub-text error">Please
+                                enter a valid
+                                value!</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <modus-switch *ngIf="voltageDropSettings !== undefined && voltageDropSettings !== null && 
+                      voltageDropSettingsOptions !== undefined && voltageDropSettingsOptions !== null 
+                      && voltageDropSettings.voltageDropMode == VoltageDropMode.Standard"
+                    [checked]="voltageDropSettings.addAdditionalDropAllowance"
+                    (switchClick)="onAddAdditionalWiringSystems()"
+                    label="Add additional allowance for wiring system over 100 m"></modus-switch>
+        </div>
+    </div>
+
+
+
+    <!-- <modus-switch *ngIf="voltageDropSettings !== undefined && voltageDropSettings !== null"
                       [checked]="voltageDropSettings.addAdditionalDropAllowance" 
                       [(ngModel)]="voltageDropSettings.addAdditionalDropAllowance"
                       name="switchallowance"
                       [disabled]="voltageDropSettings.voltageDropMode !== VoltageDropMode.Standard"
                       (switchClick)="onChangeAllowance"
                       label="Add additional allowance for wiring system over 100 m"></modus-switch> -->
-                      <modus-switch *ngIf="voltageDropSettings !== undefined && voltageDropSettings !== null && 
-                      voltageDropSettingsOptions !== undefined && voltageDropSettingsOptions !== null "
-                      [checked]="voltageDropSettings.addAdditionalDropAllowance" 
-                      [disabled]="!voltageDropSettingsOptions.addAdditionalDropAllowance.available" 
-                      (switchClick)="onAddAdditionalWiringSystems()"
-                      label="Add additional allowance for wiring system over 100 m"></modus-switch>
-<!-- 
+
+    <!-- 
                       <mat-slide-toggle name="slidetoggelallowance"
                       *ngIf="voltageDropSettings !== undefined && voltageDropSettings !== null"
                         [(ngModel)]="voltageDropSettings.addAdditionalDropAllowance">
                         Add additional allowance for wiring system over 100 m
                       </mat-slide-toggle> -->
-                      
-    </div>
+
 </div>
