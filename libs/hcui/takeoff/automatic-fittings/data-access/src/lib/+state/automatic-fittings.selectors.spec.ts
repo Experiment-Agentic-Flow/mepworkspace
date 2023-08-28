@@ -15,12 +15,12 @@ describe('AutomaticFittings Selectors', () => {
     expect(result).toEqual([nodeSolverResults]);
   });
 
-  it("getNextConnector() should return the value of 'nextConnector'", () => {
-    const nextConnector = <LengthTakeoffCircleAnnotation>{ id: '123' };
-    const storeState = { automaticFittings: { nextConnector: nextConnector } };
-    const result = automaticFittingsQuery.getNextConnector(storeState);
+  it("getConnectorToSolve() should return the value of 'connectorToSolve'", () => {
+    const connectorToSolve = <LengthTakeoffCircleAnnotation>{ id: '123' };
+    const storeState = { automaticFittings: { connectorToSolve: connectorToSolve } };
+    const result = automaticFittingsQuery.getConnectorToSolve(storeState);
 
-    expect(result).toEqual(nextConnector);
+    expect(result).toEqual(connectorToSolve);
   });
 
   it("getLineSegments() should return the value of 'lineSegments'", () => {
