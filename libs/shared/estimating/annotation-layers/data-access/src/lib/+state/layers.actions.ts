@@ -153,8 +153,9 @@ export const loadLayerTemplatesFailure = createAction(
   props<{ error: any }>()
 );
 
+//TODO: de modificat actiunea asta sa faca si edit si crearea de layer nodes
 export const createLayerTemplate = createAction(
-  '[LayerTemplates] Create Layer Template Tree for a Customer',
+  '[LayerTemplates] Create Layer Template Tree for a customer',
   props<{
     layerTemplate: Omit<LayerTemplate, 'id'>;
   }>()
