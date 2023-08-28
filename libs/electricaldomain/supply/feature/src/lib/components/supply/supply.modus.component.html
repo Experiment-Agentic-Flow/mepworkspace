@@ -93,9 +93,9 @@
       </mat-sidenav>
 
     </mat-sidenav-container>
-    <!-- <mat-divider [vertical]="true" class="common-vertical-divider"></mat-divider>-->
+    <mat-divider [vertical]="true" class="common-vertical-divider"></mat-divider>
     <mat-sidenav-container class="common-nav-content-area">
-      <mat-sidenav-content opened="true">
+      <mat-sidenav-content opened="true" style="width:100%">
         <router-outlet></router-outlet>
       </mat-sidenav-content>
     </mat-sidenav-container>
@@ -111,7 +111,7 @@
           &nbsp;Applying...
         </span>
 
-        <span *ngIf="loaded">!            Apply       !</span>
+        <span *ngIf="loaded">Apply</span>
 
 
       </modus-button>
