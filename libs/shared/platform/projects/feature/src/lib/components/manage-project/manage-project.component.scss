@@ -67,7 +67,7 @@ textarea {
   top: 0;
   bottom: 0;
   width: 1px;
-  background-color: #D8D9E0;
+  background-color: #d8d9e0;
   left: 50%;
   transform: translateX(-50%);
 }
@@ -102,7 +102,7 @@ textarea {
   padding: 1px 8px 7px 0px;
 }
 
-::ng-deep {
+:host ::ng-deep {
   .dx-editor-outlined {
     border-radius: 2px !important;
   }

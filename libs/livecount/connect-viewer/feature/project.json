@@ -1,5 +1,6 @@
 {
   "name": "livecount-connect-viewer-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/livecount/connect-viewer/feature/src",
   "prefix": "hcworkspace",
@@ -7,7 +8,10 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": ["libs/livecount/connect-viewer/feature/**/*.ts", "libs/livecount/connect-viewer/feature/**/*.html"]
+        "lintFilePatterns": [
+          "libs/livecount/connect-viewer/feature/**/*.ts",
+          "libs/livecount/connect-viewer/feature/**/*.html"
+        ]
       }
     },
     "test": {

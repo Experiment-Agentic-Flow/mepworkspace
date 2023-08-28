@@ -1,7 +1,8 @@
 import * as CoreTakeoffAction from '@hcworkspace/hcui/takeoff/core/data-access';
 import { createReducer, on } from '@ngrx/store';
-import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import * as createCustomItemDetailActions from './create-custom-item-detail/create-custom-item-detail.actions';
+import * as CustomItemsTakeoffSearchActions from './containers/custom-items-takeoff-search/custom-items-takeoff-search.actions';
 
 export const CUSTOM_ITEMS_TAKEOFF_FEATURE_KEY = 'customItemsTakeoff';
 
@@ -27,14 +28,14 @@ export interface CustomItemsTakeoffPartialState {
 
 export const customItemsTakeoffReducer = createReducer(
   initialState,
-  on(CustomItemsTakeoffAction.contentSelected, (state, action) => ({
+  on(CustomItemsTakeoffSearchActions.contentSelected, (state, action) => ({
     ...state,
     contentCatalog: action.content.catalog,
     contentSize: action.content.sizeString,
     isDisplayTakeoffCustomItemPanel: true,
   })),
 
-  on(CustomItemsTakeoffAction.createCustomItem, (state, action) => ({
+  on(CustomItemsTakeoffSearchActions.createCustomItem, (state, action) => ({
     ...state,
     contentCatalog: Catalog.Custom,
     isDisplayCreateCustomItemPanel: true,
@@ -45,7 +46,7 @@ export const customItemsTakeoffReducer = createReducer(
     isDisplayTakeoffCustomItemPanel: false,
     isDisplayCreateCustomItemPanel: false,
   })),
-  on(CustomItemsTakeoffAction.updateSizeDimensions, (state, action) => ({
+  on(createCustomItemDetailActions.updateSizeDimensions, (state, action) => ({
     ...state,
     sizeDimensions: action.sizeDimensions,
     contentSize: action.sizeDimensions.filter(Boolean).join('x'),

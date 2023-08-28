@@ -11,15 +11,12 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
-import {
-  CustomItemDataSourceBuilderService,
-  CustomItemsTakeoffFacade,
-} from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CustomItemDataSourceBuilderService, CustomItemGridFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 
 describe('CustomItemGridComponent', () => {
   let customItemDataSourceBuilderService = MockService(CustomItemDataSourceBuilderService);
-  let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
+  let customItemGridFacade: CustomItemGridFacade;
 
   beforeEach(() => {
     const mockGridOptions = (): Partial<MEPGridOptions> => {
@@ -49,10 +46,10 @@ describe('CustomItemGridComponent', () => {
     const coreTakeoffFacade = {
       takeoffSuccess$: EMPTY,
     };
-
-    customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
-    spyOnAllFunctions(customItemsTakeoffFacade);
-    customItemsTakeoffFacade.refreshCustomItems$ = new Subject();
+    
+    customItemGridFacade = MockService(CustomItemGridFacade);
+    spyOnAllFunctions(customItemGridFacade);
+    customItemGridFacade.refreshCustomItems$ = new Subject();
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
@@ -63,9 +60,10 @@ describe('CustomItemGridComponent', () => {
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CustomItemDataSourceBuilderService, useValue: customItemDataSourceBuilderService },
-        { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
       ],
     }).compileComponents();
+    
+    TestBed.overrideProvider(CustomItemGridFacade, { useFactory: () => customItemGridFacade });
   });
 
   it('should create', () => {
@@ -115,8 +113,8 @@ describe('CustomItemGridComponent', () => {
 
     it('should refresh grid when the takeoffSuccess$ emits a value', () => {
       const customItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
-      spyOn(customItemDataSourceBuilderService, 'getDataSourceConfiguration');
-      const facade = TestBed.inject(CustomItemsTakeoffFacade);
+      spyOn(customItemDataSourceBuilderService, "getDataSourceConfiguration");
+      const facade = TestBed.inject(CustomItemGridFacade);
       facade.refreshCustomItems$ = new BehaviorSubject(undefined);
       const stateservice = TestBed.inject(StateService);
       stateservice.contentViewType$ = of(ContentViewType.UK);

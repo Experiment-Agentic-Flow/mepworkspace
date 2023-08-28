@@ -47,7 +47,7 @@ describe('EstimateTakeoffComponent', () => {
     }).compileComponents();
 
     router = TestBed.inject(Router);
-    (<any>router).events = routerEvent$.asObservable();
+    spyOnProperty(router, 'events').and.returnValue(routerEvent$.asObservable());
   }));
 
   beforeEach(() => {
@@ -74,7 +74,7 @@ describe('EstimateTakeoffComponent', () => {
     it('should navigate to /estimate-takeoff/custom-items/customtakeoff on onTakeoffToolbarSearch call with featureDevRefactorCustomTakeoff on', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigateByUrl');
-      
+
       const stateService = TestBed.inject(StateService);
       stateService.featureDevRefactorCustomTakeoff$ = of(true);
       component.onTakeoffToolbarCustomItem();
