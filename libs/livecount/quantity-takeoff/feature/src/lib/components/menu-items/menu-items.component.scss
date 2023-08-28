@@ -13,6 +13,7 @@
   color: #000;
   font-feature-settings: 'clig' off, 'liga' off;
   font-weight: 700;
+  cursor: default !important;
 }
 .menus {
   color: var(--primary-palette-trimble-gray, #252a2e);
@@ -29,8 +30,7 @@
   align-items: center;
   gap: 4px;
   align-self: stretch;
-  &:disabled{
-
+  &:disabled {
   }
 }
 
