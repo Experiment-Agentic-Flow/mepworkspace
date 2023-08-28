@@ -87,6 +87,7 @@ export class LayersOrganizerService {
     return defer(() => from(this.organizerClient.listNodes(forestId, treeId, params)));
   }
 
+  // TODO: de facut metoda saveTreeAndNodes sau cum vrei sa ii zici, pentru create si edit, unde  daca nu are tree id si node id sa faca insert, si daca le are sa faca update
   bulkUpdateNodes(
     layerNodes: LayerNode[],
     forestId: string,

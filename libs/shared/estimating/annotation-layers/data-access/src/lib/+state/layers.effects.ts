@@ -433,6 +433,7 @@ export class LayersEffects implements OnInitEffects {
                 name: item.name,
                 description: (item.metadata as any)?.description,
                 industries: (item.metadata as any)?.industries,
+                layers: undefined,
               }));
               return LayersActions.loadLayerTemplatesSuccess({
                 layerTemplates,
@@ -453,6 +454,7 @@ export class LayersEffects implements OnInitEffects {
     )
   );
 
+  // TODO: de modificat acest effect sa nu mai apeleze metoda de createTreeWithRetry, ci pe cea noua de saveTreeAndNodes
   createLayerTemplate$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LayersActions.createLayerTemplate),
@@ -476,6 +478,7 @@ export class LayersEffects implements OnInitEffects {
                 name: result.data.name,
                 description: (result.data?.metadata as any)?.description,
                 industries: (result.data?.metadata as any)?.industries,
+                layers: action.layerTemplate.layers,
               };
               return LayersActions.createLayerTemplateSuccess({
                 newLayerTemplate: layerTemplate,
@@ -492,4 +495,40 @@ export class LayersEffects implements OnInitEffects {
       })
     )
   );
+
+  // createLayerTemplateSuccess$ = createEffect(() =>
+  //   this.actions$.pipe(
+  //     ofType(LayersActions.createLayerTemplateSuccess),
+  //     switchMap((action) => {
+  //       return of(LayersActions.createLayerTemplateLayerNodes({ layerTemplate: action.newLayerTemplate }));
+  //     })
+  //   )
+  // );
+
+  // createLayerTemplateLayerNodes$ = createEffect(() =>
+  //   this.actions$.pipe(
+  //     ofType(LayersActions.createLayerTemplateLayerNodes),
+  //     withLatestFrom(this.layersFacade.layerTemplatesForestId$),
+  //     switchMap(([action, forestId]) => {
+  //       return this.organizerService
+  //         .bulkUpdateNodes(action.layerTemplate.layers, forestId, action.layerTemplate.id)
+  //         .pipe(
+  //           retryRequestWithIncrementalDelay(3, 300),
+  //           map((result) => {
+  //             if (result.response.ok) {
+  //               return LayersActions.createLayerTemplateLayerNodesSuccess({ layerNodes: result.response. });
+  //             } else {
+  //               const statusText = result.response.statusText;
+  //               this.logsFacade.saveLog(`${statusText} - ${result.response.status}`);
+  //               return LayersActions.createLayerTemplateLayerNodesFailure({ error: statusText });
+  //             }
+  //           }),
+  //           catchError((error) => {
+  //             this.logsFacade.saveLog(`${error.message}`, 'error');
+  //             return of(LayersActions.createLayerTemplateLayerNodesFailure({ error }));
+  //           })
+  //         );
+  //     })
+  //   )
+  // );
 }
