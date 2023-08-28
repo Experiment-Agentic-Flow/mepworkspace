@@ -7,6 +7,7 @@ import {
   UploadRequestResponse,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import cloneDeep from 'lodash/cloneDeep';
+import isEqual from 'lodash/isEqual';
 import { DrawingsAction, DrawingsActionTypes } from './drawings.actions';
 
 export const DRAWINGS_FEATURE_KEY = 'drawings';
@@ -533,10 +534,11 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
         };
       });
 
+      const drawingsListHasChanges = !isEqual(drawingsList, state.drawingsList);
       state = {
         ...state,
+        drawingsList: drawingsListHasChanges ? drawingsList : state.drawingsList,
         idsOfDrawingsWithAnnotations,
-        drawingsList,
         isLoadDrawingsWithAnnotationsSuccess: true,
       };
       break;
