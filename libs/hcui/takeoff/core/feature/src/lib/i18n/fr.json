@@ -6,8 +6,10 @@
     "takeoffItem": "Ajouter un article",
     "cancel": "Annuler",
     "commit": "Valider",
-    "pricingAndLabor": "Prix et Main-d'œuvre",
     "sizeRequired": "Veuillez entrer une dimension"
+  },
+  "takeoffPricingAndLabor": {
+    "pricingAndLabor": "Prix et Main-d'œuvre"
   },
   "takeoffMeasure": {
     "countBased": "Coût",
@@ -37,11 +39,5 @@
   },
   "auditTrailAttachments": {
     "title": "Pièces jointes"
-  },
-  "automaticFittingsGrid": {
-    "takeoffDetails": "Détails de la saisie",
-    "description": "Description",
-    "size": "Dimensions",
-    "quantity": "Quantité"
   }
 }

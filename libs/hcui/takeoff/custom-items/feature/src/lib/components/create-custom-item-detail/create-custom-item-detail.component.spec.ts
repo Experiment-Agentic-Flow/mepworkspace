@@ -3,7 +3,7 @@ import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from 
 import { By } from '@angular/platform-browser';
 import { TakeoffAutoFittingsToggleComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
 import {
-  CustomItemsTakeoffFacade,
+  CreateCustomItemDetailFacade,
   CustomItemValidationService,
 } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -18,7 +18,7 @@ import {
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
 import { ItemSizeComponent } from 'libs/shared/estimating/user-interface/content/src/lib/components/item-size/item-size.component';
-import { MockComponent, MockDirective, MockRender, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { CreateCustomItemDetailComponent } from './create-custom-item-detail.component';
@@ -27,15 +27,15 @@ describe('CreateCustomItemDetailComponent', () => {
   let component: CreateCustomItemDetailComponent;
   let fixture: ComponentFixture<CreateCustomItemDetailComponent>;
   let coreTakeoffFacade: CoreTakeoffFacade;
-  let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
+  let createCustomItemDetailFacade: CreateCustomItemDetailFacade;
 
   beforeEach(async () => {
     coreTakeoffFacade = MockService(CoreTakeoffFacade);
     spyOnAllFunctions(coreTakeoffFacade);
     coreTakeoffFacade.activeTakeoff$ = of({ description: '', catalogNumber: '' } as ActiveTakeoff);
 
-    customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
-    spyOnAllFunctions(customItemsTakeoffFacade);
+    createCustomItemDetailFacade = MockService(CreateCustomItemDetailFacade);
+    spyOnAllFunctions(createCustomItemDetailFacade);
     const stateServiceSpy = {
       selectedEstimateId$: EMPTY,
     };
@@ -59,13 +59,14 @@ describe('CreateCustomItemDetailComponent', () => {
       ],
       providers: [
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
-        { provide: CustomItemsTakeoffFacade, useFactory: () => customItemsTakeoffFacade },
         { provide: CustomItemValidationService, useValue: customItemValidationServiceSpy },
         { provide: StateService, useValue: stateServiceSpy },
         Store,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
+    
+    TestBed.overrideProvider(CreateCustomItemDetailFacade, { useFactory: () => createCustomItemDetailFacade });
   });
 
   function initComponent() {
@@ -125,7 +126,7 @@ describe('CreateCustomItemDetailComponent', () => {
       const description = 'desc-a';
       fixture.componentInstance.takeoffForm.controls.description.setValue(description, { emitEvent: true });
 
-      expect(coreTakeoffFacade.updateTakeoffDescription).toHaveBeenCalledWith(description);
+      expect(coreTakeoffFacade.descriptionUpdated).toHaveBeenCalledWith(description);
     });
   });
 
@@ -146,7 +147,7 @@ describe('CreateCustomItemDetailComponent', () => {
       const catalogNumber = '1234';
       fixture.componentInstance.takeoffForm.controls.catalogNumber.setValue(catalogNumber, { emitEvent: true });
 
-      expect(coreTakeoffFacade.updateTakeoffCatalogNumber).toHaveBeenCalledWith(catalogNumber);
+      expect(coreTakeoffFacade.catalogNumberUpdated).toHaveBeenCalledWith(catalogNumber);
     });
   });
 
@@ -157,7 +158,7 @@ describe('CreateCustomItemDetailComponent', () => {
       const sizeDimensions = ['1', 'a', '1/2'];
       component.takeoffForm.controls.sizeDimensions.setValue(sizeDimensions);
 
-      expect(customItemsTakeoffFacade.updateSizeDimensions).toHaveBeenCalledWith(sizeDimensions);
+      expect(createCustomItemDetailFacade.updateSizeDimensions).toHaveBeenCalledWith(sizeDimensions);
     });
   });
 
@@ -183,7 +184,7 @@ describe('CreateCustomItemDetailComponent', () => {
       const itemType = '1234';
       fixture.componentInstance.takeoffForm.controls.itemType.setValue(itemType, { emitEvent: true });
 
-      expect(coreTakeoffFacade.updateTakeoffItemType).toHaveBeenCalledWith(itemType);
+      expect(coreTakeoffFacade.itemTypeUpdated).toHaveBeenCalledWith(itemType);
     });
   });
 
@@ -204,7 +205,7 @@ describe('CreateCustomItemDetailComponent', () => {
       const manufacturer = '1234';
       fixture.componentInstance.takeoffForm.controls.manufacturer.setValue(manufacturer, { emitEvent: true });
 
-      expect(coreTakeoffFacade.updateTakeoffManufacturer).toHaveBeenCalledWith(manufacturer);
+      expect(coreTakeoffFacade.manufacturerUpdated).toHaveBeenCalledWith(manufacturer);
     });
   });
 

@@ -1,6 +1,5 @@
 import { createReducer, on } from '@ngrx/store';
 import * as HvacTakeoffAction from './hvac-takeoff.actions';
-import { ContentItem } from '@hcworkspace/data-models/estimate-models';
 
 export const HVAC_TAKEOFF_FEATURE_KEY = 'hvacTakeoff';
 

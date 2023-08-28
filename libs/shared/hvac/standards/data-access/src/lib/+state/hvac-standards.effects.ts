@@ -200,7 +200,7 @@ export class HvacStandardsEffects {
         return action != undefined && action.materialId != undefined;
       }),
       switchMap((action) => {
-        return this.shopDcsService.getGauges(action.materialId).pipe(
+        return this.shopDcsService.getAllGauges(action.materialId).pipe(
           map((gauges) => {
             return hvacStandardsActions.loadGaugesSuccess({ gauges });
           }),

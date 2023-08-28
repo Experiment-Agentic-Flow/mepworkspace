@@ -5,6 +5,7 @@
 import { expect } from '@playwright/test';
 import { AppPage } from '../support/app.po';
 import { test } from '../../playwright.base';
+import { AzureConfigProvider } from '../../../azure-config-provider/azure-config-provider';
 
 test.describe('Quick connector App - errors tests', async () => {
     let pageObject: AppPage;
@@ -14,8 +15,9 @@ test.describe('Quick connector App - errors tests', async () => {
     const availableConnections = 'Available connections (0)';
     const noDataToDisplayMessage = 'No data to display';
 
-    test.beforeAll(async ({ url, username, password }) => {
-        pageObject = new AppPage(url, username, password);
+    test.beforeAll(async ({ environment, url }) => {
+        await AzureConfigProvider.SetPlaywrightCredentials(environment);
+        pageObject = new AppPage(url, environment);
         const requestResponse = await pageObject.getAccessToken();
         accessToken = requestResponse.accessToken;
     });
@@ -24,7 +26,7 @@ test.describe('Quick connector App - errors tests', async () => {
         test.beforeEach(async ({ page }) => {
             pageObject.page = page;
             const computedUrl = pageObject.computeUrlForUndefinedEnvironment(accessToken);
-            await pageObject.navigateToUrl(computedUrl);
+            await pageObject.navigateToUrl(computedUrl!);
         });
 
         test('Test 01 - should display unknown error message', async () => {
@@ -44,7 +46,7 @@ test.describe('Quick connector App - errors tests', async () => {
         test.beforeEach(async ({ page }) => {
             pageObject.page = page;
             const computedUrl = pageObject.computeUrlNoSolutions(accessToken);
-            await pageObject.navigateToUrl(computedUrl);
+            await pageObject.navigateToUrl(computedUrl!);
         });
 
         test('Test 01 - should display "No solutions found" error message', async () => {

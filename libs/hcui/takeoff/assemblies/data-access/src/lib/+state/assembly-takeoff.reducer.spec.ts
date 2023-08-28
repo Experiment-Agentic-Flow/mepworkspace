@@ -2,7 +2,7 @@ import { Action } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
 import { assemblyTakeoffReducer, AssemblyTakeoffState, initialState } from './assembly-takeoff.reducer';
 import * as AssemblyTakeoffAction from './assembly-takeoff.actions';
-import * as SharedTakeoffAction from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssemblyTakeoffReducer', () => {
@@ -104,7 +104,7 @@ describe('AssemblyTakeoffReducer', () => {
       expect(result.contentCatalog).toEqual(Catalog.Assemblies);
     });
 
-    it('should set assemblyItems with AssemblyType count totalQuantity to zero when count is zeroed', () => {
+    it('should set assemblyItems with AssemblyType count totalQuantity to zero when count is ${testCase.assemblyCount}', () => {
       const testState: AssemblyTakeoffState = {
         ...state,
         assemblyItems: [
@@ -115,13 +115,18 @@ describe('AssemblyTakeoffReducer', () => {
         ],
       };
 
-      const result = assemblyTakeoffReducer(testState, AssemblyTakeoffAction.assemblyCountChanged({ count: 0 }));
-      expect(result.assemblyItems).toEqual([
+      const expectation = [
         <any>{ measureType: ItemMeasureType.Count, quantity: 1, totalQuantity: 0, assemblyItemFrequency: 1 },
         <any>{ measureType: ItemMeasureType.Count, quantity: 2, totalQuantity: 0, assemblyItemFrequency: 1 },
         <any>{ measureType: ItemMeasureType.Length, quantity: 3, totalQuantity: 3, assemblyItemFrequency: 1 },
         <any>{ measureType: ItemMeasureType.Length, quantity: 4, totalQuantity: 4, assemblyItemFrequency: 1 },
-      ]);
+      ];
+
+      const testCases = [ { assemblyCount: 0 }, { assemblyCount: undefined } ];
+      testCases.forEach(testCase => {
+        const result = assemblyTakeoffReducer(testState, AssemblyTakeoffAction.assemblyCountChanged({ count: testCase.assemblyCount }));
+        expect(result.assemblyItems).toEqual(expectation);
+      });
     });
   });
 
@@ -148,7 +153,7 @@ describe('AssemblyTakeoffReducer', () => {
       expect(result.contentCatalog).toEqual(Catalog.Assemblies);
     });
 
-    it('should set assemblyItems with AssemblyType length totalQuantity to zero when length is zeroed', () => {
+    it('should set assemblyItems with AssemblyType length totalQuantity to zero when count is ${testCase.assemblyLength}', () => {
       const testState: AssemblyTakeoffState = {
         ...state,
         assemblyItems: [
@@ -159,13 +164,18 @@ describe('AssemblyTakeoffReducer', () => {
         ],
       };
 
-      const result = assemblyTakeoffReducer(testState, AssemblyTakeoffAction.assemblyLengthChanged({ length: 0 }));
-      expect(result.assemblyItems).toEqual([
+      let expectation = [
         <any>{ measureType: ItemMeasureType.Count, quantity: 1, totalQuantity: 1, assemblyItemFrequency: 1 },
         <any>{ measureType: ItemMeasureType.Count, quantity: 2, totalQuantity: 2, assemblyItemFrequency: 1 },
         <any>{ measureType: ItemMeasureType.Length, quantity: 3, totalQuantity: 0, assemblyItemFrequency: 1 },
         <any>{ measureType: ItemMeasureType.Length, quantity: 4, totalQuantity: 0, assemblyItemFrequency: 2 },
-      ]);
+      ];
+
+      const testCases = [ { assemblyLength: 0 }, { assemblyLength: undefined } ];
+      testCases.forEach(testCase => {
+        const result = assemblyTakeoffReducer(testState, AssemblyTakeoffAction.assemblyLengthChanged({ length: testCase.assemblyLength }));
+        expect(result.assemblyItems).toEqual(expectation);
+      });
     });
   });
 
@@ -1055,7 +1065,7 @@ describe('AssemblyTakeoffReducer', () => {
     });
   });
 
-  describe('SharedTakeoffAction.updateTakeoffDescription', () => {
+  describe('CoreTakeoffAction.descriptionUpdated', () => {
     it('should change catalog from Assemblies to Custom when description is modified', () => {
       const testState: AssemblyTakeoffState = {
         ...state,
@@ -1071,7 +1081,7 @@ describe('AssemblyTakeoffReducer', () => {
 
       const result = assemblyTakeoffReducer(
         testState,
-        SharedTakeoffAction.updateTakeoffDescription({ description: 'test' })
+        CoreTakeoffAction.descriptionUpdated({ description: 'test' })
       );
 
       expect(result.contentCatalog).toEqual(Catalog.Custom);

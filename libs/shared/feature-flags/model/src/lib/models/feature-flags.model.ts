@@ -73,6 +73,7 @@ export interface IFeatureToggle {
   TruEst_DEV_FavouritesNewUX: boolean;
   LiveCount_TakeoffManager: boolean;
   TruEst_DEV_AutomaticFittingsPreview: boolean;
+  TruEst_Hvac_Dynamic_Forms: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -142,6 +143,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_RefactorTakeoff: boolean;
   TruEst_DEV_RefactorAssemblyTakeoff: boolean;
   LC_TrimbleConnectProjects: boolean;
+  LC_TrimbleConnectProjects_OptOut: boolean;
   TruEst_DEV_Assemblies_UK: boolean;
   CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_DEV_TopazDiscoveryNAMech: boolean;
@@ -160,6 +162,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_FavouritesNewUX: boolean;
   LiveCount_TakeoffManager: boolean;
   TruEst_DEV_AutomaticFittingsPreview: boolean;
+  TruEst_Hvac_Dynamic_Forms: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -229,6 +232,7 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_RefactorTakeoff: false,
   TruEst_DEV_RefactorAssemblyTakeoff: false,
   LC_TrimbleConnectProjects: false,
+  LC_TrimbleConnectProjects_OptOut: false,
   TruEst_DEV_Assemblies_UK: false,
   CSUI_ShowSiteUnderConstruction: false,
   TruEst_DEV_TopazDiscoveryNAMech: false,
@@ -246,5 +250,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_RefactorFavoriteTakeoff: false,
   TruEst_DEV_FavouritesNewUX: false,
   LiveCount_TakeoffManager: false,
-  TruEst_DEV_AutomaticFittingsPreview: false
+  TruEst_DEV_AutomaticFittingsPreview: false,
+  TruEst_Hvac_Dynamic_Forms: false
 };

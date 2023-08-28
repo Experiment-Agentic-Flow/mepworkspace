@@ -6,8 +6,10 @@
     "takeoffItem": "Takeoff Item",
     "cancel": "Cancel",
     "commit": "Commit",
-    "pricingAndLabor": "Pricing and Labour",
     "sizeRequired": "Please enter a size"
+  },
+  "takeoffPricingAndLabor": {
+    "pricingAndLabor": "Pricing and Labour"
   },
   "takeoffMeasure": {
     "countBased": "Count Based",
@@ -37,11 +39,5 @@
   },
   "auditTrailAttachments": {
     "title": "Attachments"
-  },
-  "automaticFittingsGrid": {
-    "takeoffDetails": "Takeoff Details",
-    "description": "Description",
-    "size": "Size",
-    "quantity": "Quantity"
   }
 }

@@ -20,6 +20,7 @@ import { MEPFormTemplateDirective } from '../../directives/mep-form-template.dir
   selector: 'mep-takeoff-panel',
   templateUrl: './takeoff-panel.component.html',
   styleUrls: ['./takeoff-panel.component.scss'],
+  providers: [TakeoffPanelFacade]
 })
 export class TakeoffPanelComponent implements OnInit, OnDestroy {
   @ContentChildren(MEPFormTemplateDirective) mepTemplateDirectives: QueryList<MEPFormTemplateDirective>;
@@ -33,14 +34,6 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
 
   get detailsTemplate() {
     return this.mepTemplateDirectives?.find((x) => x.templateName === 'details');
-  }
-
-  get priceLaborDetailsTemplate() {
-    return this.mepTemplateDirectives?.find((x) => x.templateName === 'priceLaborDetails');
-  }
-
-  get autoFittingsTemplate() {
-    return this.mepTemplateDirectives?.find((x) => x.templateName === 'autoFittings');
   }
 
   isPanelBusy$: Observable<boolean>;
