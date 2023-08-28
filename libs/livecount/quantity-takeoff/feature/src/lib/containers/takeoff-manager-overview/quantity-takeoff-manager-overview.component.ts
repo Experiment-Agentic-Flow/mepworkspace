@@ -43,13 +43,9 @@ export class TakeoffManagerOverviewComponent implements AfterViewInit {
         location: 'before',
         htmlTemplateRef: this.takeoffItemGrid.viewMenus,
       } as MEPToolbarItem,
-    ),
+    )
       this.takeoffItemGrid.mepGrid.dxGrid.instance.option('toolbar.items', toolbarItems);
   }
-
-    this.takeoffItemGrid.mepGrid?.dxGrid?.instance.option('toolbar.items', toolbarItems)
-  }
-
   ngOnDestroy() {
     this.unsubscribe.next();
   }
