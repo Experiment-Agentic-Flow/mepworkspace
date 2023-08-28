@@ -1,5 +1,6 @@
 {
   "name": "hcui-takeoff-favorites-feature",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/hcui/takeoff/favorites/feature/src",
   "prefix": "mep",
@@ -20,9 +21,13 @@
         "tsConfig": "libs/hcui/takeoff/favorites/feature/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/takeoff/favorites/feature/karma.conf.js"
       },
-      "outputs": ["testreports/hcui-takeoff-favorites-feature"]
+      "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-favorites-feature"]
     }
   },
-  "generators": { "@schematics/angular:component": { "style": "scss" } },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
   "tags": ["scope:hcui", "type:feature"]
 }
