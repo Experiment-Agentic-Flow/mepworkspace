@@ -5,7 +5,7 @@ import { Observable, of } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
 import { SelectionOptions } from "../../../../../../common/data-access/src/lib/common.models";
 import { CableEntity, ViewCable, CableTypeOptions, CableEuroClassificationOptions, InstallationMethodOptions, CableLengthOptions,
-  InGroundPropertiesOptions, CableConfig } from "../../../../../data-access/src/lib/+state/cable.models";
+  InGroundPropertiesOptions, CableConfig, CableThermalPropertiesOptions } from "../../../../../data-access/src/lib/+state/cable.models";
 import { CableFacade } from "../../../../../data-access/src/lib/+state/cable.facade";
 import { getCableOptions, applyCableChanges } from "../../../../../data-access/src/lib/+state/cable.actions";
 import { CableLengthComponent } from '../cable-length/cable-length.component';
@@ -27,8 +27,10 @@ export class CableComponent implements OnInit {
     this.installationMethodOptions = {} as InstallationMethodOptions;
     this.cableLengthOptions = {} as CableLengthOptions;
     this.inGroundPropertiesOptions = {} as InGroundPropertiesOptions;
+    this.cableThermalSettingsOptions = {} as CableThermalPropertiesOptions;
     this.calculatedCd = {} as number | undefined;
     this.calculatedCs = {} as number | undefined;
+    this.calculatedCa = {} as number | undefined;
     this.configurationOptions = {} as SelectionOptions<CableConfig>;
 
     // Proprieties used for Validation
@@ -36,6 +38,7 @@ export class CableComponent implements OnInit {
     this.isValidDepthOfLay = true;
     this.isValidSoilThermalResistivity = true;
     this.isValidDistance = true;
+    this.isValidTemperature = true;
   }
 
   isLoaded$: Observable<boolean>;
@@ -48,8 +51,10 @@ export class CableComponent implements OnInit {
   installationMethodOptions: InstallationMethodOptions | undefined;
   cableLengthOptions: CableLengthOptions | undefined;
   inGroundPropertiesOptions: InGroundPropertiesOptions | undefined;
+  cableThermalSettingsOptions: CableThermalPropertiesOptions | undefined;
   calculatedCd: number | undefined;
   calculatedCs: number | undefined;
+  calculatedCa: number | undefined;
   configurationOptions: SelectionOptions<CableConfig> | undefined;
 
   @ViewChild(CableLengthComponent) cableLengthComponent!: CableLengthComponent;
@@ -59,6 +64,7 @@ export class CableComponent implements OnInit {
   isValidDepthOfLay: boolean;
   isValidSoilThermalResistivity: boolean;
   isValidDistance: boolean;
+  isValidTemperature: boolean;
 
   ngOnInit(): void {
     // Do an async call to isFormValid() to ensure that Change Detection doesn't find any inconsistencies:
@@ -109,6 +115,12 @@ export class CableComponent implements OnInit {
       this.cableLengthOptions = options;
     });
 
+    this.cableFacade.fetchedCableThermalSettingsOptions$.pipe().subscribe(opts => {
+      //console.log('%cIn fetchedCableThermalSettingsOptions$.pipe()', 'background: black; color: LightGreen');
+    
+      this.cableThermalSettingsOptions = opts;      
+    })
+
     this.cableFacade.fetchedInGroundPropertiesOptions$.pipe().subscribe(inGroundPropertiesOpts => {
       //console.log('%cIn fetchedInGroundPropertiesOptions$.pipe()', 'background: black; color: LightGreen');
       
@@ -121,6 +133,13 @@ export class CableComponent implements OnInit {
 
       this.calculatedCd = calculatedCd;
     });
+
+    this.cableFacade.fetchedCalculatedCa$.pipe().subscribe(calculatedCa => {
+      // console.log('%cIn fetchedCalculatedCa$.pipe()', 'background: black; color: LightGreen');
+      // console.log("calculatedCa: ", calculatedCa);
+      
+      this.calculatedCa = calculatedCa;
+    })
 
     this.cableFacade.fetchedCalculatedCs$.pipe().subscribe(calculatedCs => {
       //console.log('%cIn fetchedCalculatedCs$.pipe()', 'background: black; color: LightGreen');
@@ -143,7 +162,7 @@ export class CableComponent implements OnInit {
 
   isFormValid(): boolean {
     var isFormValid = this.isValidCableType && (this.cableLengthComponent?.valid ?? false) &&
-      this.isValidDepthOfLay && this.isValidSoilThermalResistivity && this.isValidDistance;
+      this.isValidDepthOfLay && this.isValidSoilThermalResistivity && this.isValidDistance && this.isValidTemperature;
     return isFormValid;
   }
 }
