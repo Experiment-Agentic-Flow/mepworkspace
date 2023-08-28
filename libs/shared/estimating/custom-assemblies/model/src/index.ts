@@ -6,6 +6,4 @@ export * from './lib/models/folder-status-mode';
 export * from './lib/models/topaz-item';
 export * from './lib/models/assembly-item';
 export * from './lib/models/assembly-item-view';
-export * from './lib/models/regions-industries-config';
-export * from './lib/models/region-industries';
 export * from './lib/models/splitter-config';

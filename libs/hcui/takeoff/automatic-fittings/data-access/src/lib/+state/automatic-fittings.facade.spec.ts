@@ -70,13 +70,13 @@ describe('AutomaticFittingsFacade', () => {
     expect(emits[0]).toEqual(lineSegments);
   });
 
-  it('nextConnector$ should return the next connector stored in state', () => {
+  it('connectorToSolve$ should return the connector to solve stored in state', () => {
     const storeMock = TestBed.inject(Store);
-    const nextConnector = <LengthTakeoffCircleAnnotation>{ id: '11' };
+    const connectorToSolve = <LengthTakeoffCircleAnnotation>{ id: '11' };
 
     spyOn(storeMock, 'select').and.callFake((selector) => {
-      if (selector === AutomaticFittingsSelectors.getNextConnector) {
-        return of(nextConnector);
+      if (selector === AutomaticFittingsSelectors.getConnectorToSolve) {
+        return of(connectorToSolve);
       }
       return of([]);
     });
@@ -84,9 +84,9 @@ describe('AutomaticFittingsFacade', () => {
     const subject = TestBed.inject(AutomaticFittingsFacade);
 
     const emits = [];
-    subject.nextConnector$.subscribe((result) => emits.push(result));
+    subject.connectorToSolve$.subscribe((result) => emits.push(result));
 
-    expect(emits[0]).toEqual(nextConnector);
+    expect(emits[0]).toEqual(connectorToSolve);
   });
 
   it('addConnector() should dispatch a addConnector() action to set the connectors, lineSegments and groupInformation in state', () => {

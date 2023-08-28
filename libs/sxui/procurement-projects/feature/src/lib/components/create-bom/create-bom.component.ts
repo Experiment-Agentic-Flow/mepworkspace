@@ -8,7 +8,6 @@ import { CreateBomConstants } from '../../assets/constants/create-bom-constants'
 import { Subject } from 'rxjs';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
-import { Router } from '@angular/router';
 @Component({
   selector: 'mep-app-create-bom',
   templateUrl: './create-bom.component.html',
@@ -54,7 +53,6 @@ export class CreateBomComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.setupBomForm();
     this.bomFormatList = CreateBomConstants.bomFormatList;
-    this.costCodes = CreateBomConstants.costCodes;
     this.bomDisplayList = this.bomFormatList.map(x => x.displayName);
     this.projectsFacade.allUserProjects$.pipe(take(1)).subscribe(
       (projects) => {
@@ -64,9 +62,10 @@ export class CreateBomComponent implements OnInit, OnDestroy {
       this.createBomForm.get('bomFormat').valueChanges.subscribe(val => {
         this.costCodeRequired = val === 'Accubid Classic';
         if (this.costCodeRequired) {
+          this.costCodes = CreateBomConstants.costCodes;
           this.createBomForm.controls['costCode'].setValidators([Validators.required]);
         } else {
-          this.createBomForm.patchValue({costCode: null});
+          this.costCodes = [];
           this.createBomForm.controls['costCode'].clearValidators();
         }
         this.createBomForm.controls['costCode'].updateValueAndValidity();
@@ -79,7 +78,7 @@ export class CreateBomComponent implements OnInit, OnDestroy {
       bomName: [null, Validators.required],
       assignToProject: [null, Validators.required],
       bomFormat:  [null, Validators.required],
-      costCode:  [null],
+      costCode:  [{ value: null, disabled: !(this.costCodeRequired) }],
       bomDescription:  [null, Validators.required],
       bomFile: [null, Validators.required]
     });

@@ -15,7 +15,7 @@ import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/qua
 })
 export class TakeoffManagerOverviewComponent implements AfterViewInit {
   @ViewChild(TakeoffItemGridComponent, { static: false }) takeoffItemGrid: TakeoffItemGridComponent;
-
+  
   filter: FilterOptions;
   isAddTakeoffItemSliderOpened = false;
   private unsubscribe = new Subject();
@@ -45,6 +45,9 @@ export class TakeoffManagerOverviewComponent implements AfterViewInit {
       } as MEPToolbarItem,
     ),
       this.takeoffItemGrid.mepGrid.dxGrid.instance.option('toolbar.items', toolbarItems);
+  }
+
+    this.takeoffItemGrid.mepGrid?.dxGrid?.instance.option('toolbar.items', toolbarItems)
   }
 
   ngOnDestroy() {
