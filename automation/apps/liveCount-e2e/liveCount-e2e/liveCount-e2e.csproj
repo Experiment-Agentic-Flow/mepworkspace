@@ -351,7 +351,7 @@
     <None Update="TestData\Dimension\DimensionCommon.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\Dimension\DimensionLength.json">
+    <None Update="TestData\Dimension\DimensionData.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TestData\DrawingCompare\Common\Common.json">
@@ -369,10 +369,10 @@
     <None Update="TestData\FreehandHighlighter\Common.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\GeneralDrawData\CustomCommonData.json">
+    <None Update="TestData\GeneralDrawData\GeneralStyleCommonData.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\GeneralDrawData\DefaultCommonData.json">
+    <None Update="TestData\GeneralDrawData\GeneralStyleData.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TestData\LineHighlighter\Common.json">
