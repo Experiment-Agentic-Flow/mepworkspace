@@ -1,12 +1,13 @@
 import { Component, OnInit, OnDestroy, Input } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { CreateCustomItemPanelFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 
 @Component({
   selector: 'mep-create-custom-item-panel',
   templateUrl: './create-custom-item-panel.component.html',
   styleUrls: ['./create-custom-item-panel.component.scss'],
+  providers: [CreateCustomItemPanelFacade]
 })
 export class CreateCustomItemPanelComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject();
@@ -14,14 +15,14 @@ export class CreateCustomItemPanelComponent implements OnInit, OnDestroy {
 
   currency$: Observable<string>;
 
-  constructor(private takeoffStateService: StateService, private customItemsFacade: CustomItemsTakeoffFacade) {}
+  constructor(private takeoffStateService: StateService, private customItemsPanelFacade: CreateCustomItemPanelFacade) {}
 
   ngOnInit() {
     this.currency$ = this.takeoffStateService.currencySymbol$;
   }
 
   onTakeoffCommitted() {
-    this.customItemsFacade.takeoffCommitted();
+    this.customItemsPanelFacade.takeoffCommitted();
   }
 
   ngOnDestroy() {

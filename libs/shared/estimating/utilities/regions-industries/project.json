@@ -1,0 +1,33 @@
+{
+  "name": "shared-estimating-utilities-regions-industries",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/estimating/utilities/regions-industries/src",
+  "prefix": "mep",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/estimating/utilities/regions-industries/src/test.ts",
+        "tsConfig": "libs/shared/estimating/utilities/regions-industries/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/estimating/utilities/regions-industries/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-utilities-regions-industries"]
+    },
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/utilities/regions-industries/**/*.ts",
+          "libs/shared/estimating/utilities/regions-industries/**/*.html"
+        ]
+      }
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:estimating", "type:util"]
+}

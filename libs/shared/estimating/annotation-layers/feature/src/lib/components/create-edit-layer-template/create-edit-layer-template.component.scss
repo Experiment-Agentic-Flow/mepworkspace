@@ -1,0 +1,27 @@
+.form-container {
+  display: flex;
+  justify-content: space-between;
+  flex-direction: column;
+  gap: 16px;
+
+  .inputs-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    .description-input {
+      height: 100px;
+      resize: none;
+    }
+  }
+
+  .buttons-section {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+}
+
+:host ::ng-deep .dx-texteditor.dx-editor-outlined {
+  border-radius: 0px;
+}

@@ -4,6 +4,7 @@ using liveCount_e2e.TestData;
 using liveCount_e2e.TestData.LinkedLength.BasicDraw;
 using liveCount_e2e.TestData.PolygonWorkspace.BasicDraw;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Values;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
@@ -11,8 +12,10 @@ using MEP.automation.settings.Helper;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading;
 using TechTalk.SpecFlow;
 using Xunit;
+using Xunit.Sdk;
 
 
 namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.CopyPaste
@@ -180,7 +183,12 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.CopyPaste
         xy500CanvasCoordinates.yCoord,
       };
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord, "copy");
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
+      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
+      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
+      _waitHelper.PowerNap("large");
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy500CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord, "paste");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
