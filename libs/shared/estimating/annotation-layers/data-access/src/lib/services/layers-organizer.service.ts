@@ -1,5 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
+import {
+  LayerNode,
+  LayerTemplateToCreate,
+  LayerTreeResponse,
+  LayerTreeToCreate,
+} from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { defer, from, Observable, throwError } from 'rxjs';
 import { catchError, concatMap, switchMap } from 'rxjs/operators';
@@ -14,9 +20,6 @@ import {
   UpdateNodeRequest,
 } from 'trimble-connect-sdk';
 import { LayersConfig } from '../config/layersConfig';
-import { LayerNode } from '../models/layerNode';
-import { LayerTreeResponse } from '../models/layerTreeResponse';
-import { LayerTreeToCreate } from '../models/layerTreeToCreate';
 import { OrganizerClient } from './organizer.client';
 
 @Injectable({
@@ -31,14 +34,15 @@ export class LayersOrganizerService {
   ) {}
 
   //creates a tree using the account claim policy set with customer id in order to allow read/write operations only for users who are part of that customer
-  createTree(treeToCreate: LayerTreeToCreate): Observable<TC.ServiceResponse<LayerTreeResponse>> {
+  createTree(
+    treeToCreate: LayerTreeToCreate | LayerTemplateToCreate
+  ): Observable<TC.ServiceResponse<LayerTreeResponse>> {
     this.validateConfiguration();
 
     const aclPrincipal =
       this.layersConfig.applicationName === 'livecount-next' ? '*' : `account:${treeToCreate.accountPolicyClaim}`;
 
     const treeRequest: TC.CreateTreeRequest = {
-      id: treeToCreate.id,
       type: 'MEP Estimation Layers',
       name: treeToCreate.treeName,
       policy: {
@@ -52,8 +56,19 @@ export class LayersOrganizerService {
         ],
       },
     };
+    if ('id' in treeToCreate) {
+      treeRequest.id = treeToCreate.id;
+    }
 
-    const createTreeResult = this.organizerClient.createTree(treeToCreate.forestId, treeRequest) as Promise<
+    let params: TC.ListTreesOptions = undefined;
+    if ('metadata' in treeToCreate) {
+      treeRequest.metadata = treeToCreate.metadata;
+      params = {
+        fields: 'metadata',
+      };
+    }
+
+    const createTreeResult = this.organizerClient.createTree(treeToCreate.forestId, treeRequest, params) as Promise<
       TC.ServiceResponse<LayerTreeResponse>
     >;
     return from(createTreeResult);
@@ -109,6 +124,17 @@ export class LayersOrganizerService {
     return from(getTreeResult);
   }
 
+  listTrees(forestId: string) {
+    const params: TC.ListTreesOptions = {
+      fields: 'metadata',
+      top: 500, // number of returned trees
+    };
+    const listTreesResult = this.organizerClient.listTrees(forestId, params) as Promise<
+      TC.ServiceResponse<TC.ListTreesResponse>
+    >;
+    return from(listTreesResult);
+  }
+
   createNode(layerNode: LayerNode): Observable<TC.ServiceResponse<TC.NodeResponse>> {
     const nodeRequest: TC.CreateNodeRequest = {
       id: null,
@@ -130,7 +156,9 @@ export class LayersOrganizerService {
   //A retry mechanism was introduced here which checks if the user already contains a tree with the same id (there is the assumption that each forest should contain only unique trees based on the wbs reference data trees)
   //In case it is a 409 error (the tree already exists), it means the user was not authorized to access it on the first login so the calls to refresh Connect Activations and Claims Cache are done and an error set with 'retry' boolean on true is thrown (which will be handled in effect)
   //If there is another error, that error is thrown
-  createTreeWithRetry(treeToCreate: LayerTreeToCreate): Observable<TC.ServiceResponse<LayerTreeResponse>> {
+  createTreeWithRetry(
+    treeToCreate: LayerTreeToCreate | LayerTemplateToCreate
+  ): Observable<TC.ServiceResponse<LayerTreeResponse>> {
     return this.createTree(treeToCreate).pipe(
       catchError((error) => {
         if (error.response.status === 409) {

@@ -1,5 +1,6 @@
 {
   "name": "livecount-models-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/livecount/models/data-access/src",
   "prefix": "mep",
@@ -7,10 +8,7 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/livecount/models/data-access/**/*.ts",
-          "libs/livecount/models/data-access/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/livecount/models/data-access/**/*.ts", "libs/livecount/models/data-access/**/*.html"]
       }
     },
     "test": {
@@ -24,7 +22,7 @@
     }
   },
   "generators": {
-    "@nrwl/angular:component": {
+    "@nx/angular:component": {
       "styleext": "scss"
     }
   },

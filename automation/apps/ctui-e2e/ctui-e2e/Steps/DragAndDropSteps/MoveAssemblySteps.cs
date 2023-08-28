@@ -9,10 +9,10 @@ namespace ctui_e2e.Steps.DragAndDropSteps
   [Binding]
   public class MoveAssemblySteps
   {
-    private WebDriverManager _webDriverManager;
+    private AssembliesData _assembliesData = AssembliesData.LoadFromJsonFile(@"../../../TestData/Assemblies/AssembliesData.json");
     private AssembliesHelper _assembliesHelper;
     private AssertHelper _assertHelper;
-    private AssembliesData _assembliesData = AssembliesData.LoadFromJsonFile(@"../../../TestData/Assemblies/AssembliesData.json");
+    private WebDriverManager _webDriverManager;
 
     public MoveAssemblySteps(WebDriverManager webDriverManager, AssembliesHelper assembliesHelper, AssertHelper assertHelper)
     {
@@ -50,7 +50,6 @@ namespace ctui_e2e.Steps.DragAndDropSteps
     {
       _assembliesHelper.SelectFolder(1);
       _assertHelper.AssertHelper_AssembliesGrid(_assembliesData.assemblyName);
-      _assembliesHelper.DeleteAllFolders();
     }
   }
 }

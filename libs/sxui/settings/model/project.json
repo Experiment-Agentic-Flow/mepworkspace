@@ -1,5 +1,6 @@
 {
   "name": "sxui-settings-model",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/sxui/settings/model/src",
   "prefix": "mep",
@@ -7,10 +8,7 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/sxui/settings/model/**/*.ts",
-          "libs/sxui/settings/model/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/sxui/settings/model/**/*.ts", "libs/sxui/settings/model/**/*.html"]
       }
     },
     "test": {

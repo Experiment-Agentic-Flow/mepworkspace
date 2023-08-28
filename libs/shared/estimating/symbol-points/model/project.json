@@ -1,5 +1,6 @@
 {
   "name": "shared-estimating-symbol-points-model",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/symbol-points/model/src",
   "prefix": "hcworkspace",
