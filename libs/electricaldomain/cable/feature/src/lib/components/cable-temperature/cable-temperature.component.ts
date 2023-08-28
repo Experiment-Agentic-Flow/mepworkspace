@@ -54,13 +54,6 @@ export class CableTemperatureComponent implements OnInit {
     })
   }
 
-  showOverrideCaSection(): boolean {
-    return this.cableThermalSettings !== undefined &&
-      this.cableThermalSettingsOptions!.overrideCa !== undefined &&
-      this.cableThermalSettingsOptions!.overrideCa.available &&
-      this.cableThermalSettings!.shouldOverrideCa;
-  }
-
   onUpdateTemperature(): void {
     console.log("Entered the \"onUpdateTemperature\" function");
 

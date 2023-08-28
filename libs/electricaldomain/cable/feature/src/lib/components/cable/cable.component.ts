@@ -27,10 +27,8 @@ export class CableComponent implements OnInit {
     this.installationMethodOptions = {} as InstallationMethodOptions;
     this.cableLengthOptions = {} as CableLengthOptions;
     this.inGroundPropertiesOptions = {} as InGroundPropertiesOptions;
-    this.cableThermalSettingsOptions = {} as CableThermalPropertiesOptions;
     this.calculatedCd = {} as number | undefined;
     this.calculatedCs = {} as number | undefined;
-    this.calculatedCa = {} as number | undefined;
     this.configurationOptions = {} as SelectionOptions<CableConfig>;
 
     // Proprieties used for Validation
@@ -51,10 +49,8 @@ export class CableComponent implements OnInit {
   installationMethodOptions: InstallationMethodOptions | undefined;
   cableLengthOptions: CableLengthOptions | undefined;
   inGroundPropertiesOptions: InGroundPropertiesOptions | undefined;
-  cableThermalSettingsOptions: CableThermalPropertiesOptions | undefined;
   calculatedCd: number | undefined;
   calculatedCs: number | undefined;
-  calculatedCa: number | undefined;
   configurationOptions: SelectionOptions<CableConfig> | undefined;
 
   @ViewChild(CableLengthComponent) cableLengthComponent!: CableLengthComponent;
