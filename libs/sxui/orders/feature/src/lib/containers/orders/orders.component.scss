@@ -37,6 +37,11 @@
   }
 }
 
+.order-detail {
+  height: 100%;
+  display: grid;
+}
+
 :host ::ng-deep .breadcrumb-inactive {
   color: $col_blue;
 }

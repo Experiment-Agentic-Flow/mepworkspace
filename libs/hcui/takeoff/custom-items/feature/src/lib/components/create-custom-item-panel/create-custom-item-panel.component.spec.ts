@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CreateCustomItemPanelComponent } from './create-custom-item-panel.component';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { TakeoffLaborComponent, TakeoffPanelComponent, MEPFormTemplateDirective } from '@hcworkspace/hcui/takeoff/core/feature';
+import { TakeoffLaborComponent, TakeoffPanelComponent, MEPFormTemplateDirective, TakeoffPricingAndLaborComponent } from '@hcworkspace/hcui/takeoff/core/feature';
 import { By } from '@angular/platform-browser';
 import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
 import { StateService } from '../../application-services/state.service';
@@ -10,7 +10,8 @@ import { of } from 'rxjs';
 import { AutoFittingsComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
 import { FormGroup } from '@angular/forms';
 import { CreateCustomItemDetailComponent } from '../create-custom-item-detail/create-custom-item-detail.component';
-import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { CreateCustomItemPanelFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 
 describe('CreateCustomItemPanelComponent', () => {
   let component: CreateCustomItemPanelComponent;
@@ -20,7 +21,7 @@ describe('CreateCustomItemPanelComponent', () => {
   });
 
   beforeEach(async () => {
-    const customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade, { takeoffCommitted() {} });
+    const customItemsPanelFacade = MockService(CreateCustomItemPanelFacade, { takeoffCommitted() {} });
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -32,13 +33,16 @@ describe('CreateCustomItemPanelComponent', () => {
         MockComponent(TakeoffLaborComponent),
         MockComponent(CreateCustomItemDetailComponent),
         MockComponent(AutoFittingsComponent),
-      ],
+        MockComponent(WbsExtendedSelectionComponent),
+        MockComponent(TakeoffPricingAndLaborComponent)
+      ], 
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useValue: () => stateServiceStub },
-        { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
       ],
     }).compileComponents();
+    
+    TestBed.overrideProvider(CreateCustomItemPanelFacade, { useFactory: () => customItemsPanelFacade });
   });
 
   function initComponent() {
@@ -71,49 +75,16 @@ describe('CreateCustomItemPanelComponent', () => {
     });
   });
 
-  describe('TakeoffLaborComponent', () => {
-    it('should have the takeoffForm set', () => {
-      initComponent();
-      const expectedForm = new FormGroup({});
-
-      const mockDirective = ngMocks
-        .findInstances(MEPFormTemplateDirective)
-        .find((x) => x.templateName == 'priceLaborDetails');
-      ngMocks.render(mockDirective, mockDirective, expectedForm);
-
-      const laborComponent = fixture.debugElement
-        .query(By.directive(TakeoffLaborComponent))
-        .injector.get(TakeoffLaborComponent);
-
-      expect(laborComponent.takeoffForm).toBe(expectedForm);
-    });
-
-    it('should be editable', () => {
-      initComponent();
-      const expectedForm = new FormGroup({});
-
-      const mockDirective = ngMocks
-        .findInstances(MEPFormTemplateDirective)
-        .find((x) => x.templateName == 'priceLaborDetails');
-      ngMocks.render(mockDirective, mockDirective, expectedForm);
-
-      const laborComponent = fixture.debugElement
-        .query(By.directive(TakeoffLaborComponent))
-        .injector.get(TakeoffLaborComponent);
-
-      expect(laborComponent.isEditable).toBe(true);
-    });
-  });
-
+ 
   describe('AutoFittingsComponent', () => {
-    it('should be displayed when isAutoFittingsEnabled is true', () => {
+    it('should be displayed as part of details template when isAutoFittingsEnabled is true', () => {
       initComponent();
 
       component.isAutoFittingsEnabled = true;
 
       const mockDirective = ngMocks
         .findInstances(MEPFormTemplateDirective)
-        .find((x) => x.templateName == 'autoFittings');
+        .find((x) => x.templateName == 'details');
       ngMocks.render(mockDirective, mockDirective, {});
 
       let autoFittingsComponent = fixture.debugElement
@@ -130,12 +101,52 @@ describe('CreateCustomItemPanelComponent', () => {
 
       const mockDirective = ngMocks
         .findInstances(MEPFormTemplateDirective)
-        .find((x) => x.templateName == 'autoFittings');
+        .find((x) => x.templateName == 'details');
       ngMocks.render(mockDirective, mockDirective, {});
 
       let autoFittingsComponent = fixture.debugElement.query(By.directive(AutoFittingsComponent));
 
       expect(autoFittingsComponent).toBeNull();
+    });
+  });
+
+  describe('TakeoffPricingAndLaborComponent', () => {
+    it('should make labor and pricing editable pass the takeoff form and set the currency', () => {
+      const expectedCurrency = 'USD';
+      let stateService = TestBed.inject(StateService);
+      stateService.currencySymbol$ = of(expectedCurrency);
+      initComponent();
+      const expectedForm = new FormGroup({});  
+      const mockDirective = ngMocks
+        .findInstances(MEPFormTemplateDirective)
+        .find((x) => x.templateName == 'details');
+      ngMocks.render(mockDirective, mockDirective, expectedForm);
+
+      let pricingAndLaborComponent = fixture.debugElement
+        .query(By.directive(TakeoffPricingAndLaborComponent))
+        .injector.get(TakeoffPricingAndLaborComponent);
+
+      expect(pricingAndLaborComponent.laborIsEditable).toBe(true);
+      expect(pricingAndLaborComponent.pricingIsEditable).toBe(true);
+      expect(pricingAndLaborComponent.takeoffForm).toBe(expectedForm);
+      expect(pricingAndLaborComponent.currency).toBe('USD');
+    });
+  });
+
+  describe('WbsComponent', () => {
+    it('should have the takeoffForm set', () => {   
+      initComponent();
+      const expectedForm = new FormGroup({});  
+      const mockDirective = ngMocks
+        .findInstances(MEPFormTemplateDirective)
+        .find((x) => x.templateName == 'details');
+      ngMocks.render(mockDirective, mockDirective, expectedForm);
+
+      let wbsComponent = fixture.debugElement
+        .query(By.directive(WbsExtendedSelectionComponent))
+        .injector.get(WbsExtendedSelectionComponent);
+     
+      expect(wbsComponent.form).toBe(expectedForm);
     });
   });
 
@@ -159,7 +170,7 @@ describe('CreateCustomItemPanelComponent', () => {
     it('should call takeoffCommitted()', () => {
       initComponent();
 
-      const facade = TestBed.inject(CustomItemsTakeoffFacade);
+      const facade = TestBed.inject(CreateCustomItemPanelFacade);
       const takeoffCommittedSpy = spyOn(facade, 'takeoffCommitted');
       component.onTakeoffCommitted();
 

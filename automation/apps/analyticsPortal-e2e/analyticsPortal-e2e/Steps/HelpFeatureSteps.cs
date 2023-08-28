@@ -52,7 +52,7 @@ namespace analyticsPortal_e2e.Steps
     [Given(@"User opens the Help page")]
     public void GivenUserOpensTheHelpPage()
     {
-      _waitHelper.PowerNap("large");
+      _waitHelper.PowerNap("medium");
       _modusNavHelper.NavigateToPage("Help");
       if (testRole == "Manufacturer")
         pageLoaded.Add(_modusNavHelper.VerifyPageLoaded("HelpMFG"));

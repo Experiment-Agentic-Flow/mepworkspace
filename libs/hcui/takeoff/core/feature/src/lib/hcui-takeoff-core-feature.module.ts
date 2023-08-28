@@ -6,7 +6,6 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxNumberBoxModule } from 'devextreme-angular';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { HcuiTakeoffCoreDataAccessModule } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -17,7 +16,7 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { TakeoffPricingComponent } from './components/takeoff-pricing/takeoff-pricing.component';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { TakeoffLaborComponent } from './components/takeoff-labor/takeoff-labor.component';
-import { TakeoffAutoFittingsPreviewComponent } from './components/takeoff-auto-fittings-preview/takeoff-auto-fittings-preview.component';
+import { TakeoffPricingAndLaborComponent } from './components/takeoff-pricing-and-labor/takeoff-pricing-and-labor.component';
 
 @NgModule({
   imports: [
@@ -33,7 +32,6 @@ import { TakeoffAutoFittingsPreviewComponent } from './components/takeoff-auto-f
     NgSelectModule,
     SharedUserInterfaceMepGridModule,
     HcuiSharedLegacyUiModule,
-    HcuiWbsFeatureModule,
   ],
   declarations: [
     TakeoffPanelComponent,
@@ -41,7 +39,7 @@ import { TakeoffAutoFittingsPreviewComponent } from './components/takeoff-auto-f
     MEPFormTemplateDirective,
     TakeoffPricingComponent,
     TakeoffLaborComponent,
-    TakeoffAutoFittingsPreviewComponent,
+    TakeoffPricingAndLaborComponent
   ],
   providers: [
     {
@@ -59,7 +57,7 @@ import { TakeoffAutoFittingsPreviewComponent } from './components/takeoff-auto-f
     MEPFormTemplateDirective,
     TakeoffPricingComponent,
     TakeoffLaborComponent,
-    TakeoffAutoFittingsPreviewComponent,
+    TakeoffPricingAndLaborComponent
   ],
 })
 export class HcuiTakeoffCoreFeatureModule {}

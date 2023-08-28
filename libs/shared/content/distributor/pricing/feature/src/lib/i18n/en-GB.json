@@ -16,7 +16,9 @@
     "selectLowestPrice": "Select Lowest Price",
     "of": "of",
     "itemsSelected": "Items Selected",
-    "totals": "Totals"
+    "totals": "Totals",
+    "noDistributorPricingFound": "No Distributor Pricing Found",
+    "ok": "OK"
   },
   "priceResultsGrid": {
     "itemDescription": "Item Description",

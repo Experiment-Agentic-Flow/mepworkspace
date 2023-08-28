@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import * as CoreTakeoffAction from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { debounceTime, map, switchMap, withLatestFrom, catchError } from 'rxjs/operators';
 import { AssemblyTakeoffDataAccessStateServiceInterface } from '../application-services/state.service';
@@ -24,7 +24,7 @@ export class AssemblyTakeoffEffects {
   contentLoading$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssemblyTakeoffAction.contentSelected, AssemblyTakeoffAction.takeoffAssemblyContent),
-      map((action) => CoreTakeoffAction.takeoffContentLoading({ catalog: action.catalog, itemId: action.itemId }))
+      map((action) => CoreTakeoffAction.contentLoading({ catalog: action.catalog, itemId: action.itemId }))
     )
   );
 
@@ -41,7 +41,7 @@ export class AssemblyTakeoffEffects {
               return AssemblyTakeoffAction.assemblyItemDetailsLoaded({ item: content });
             }),
             catchError((error) => {
-              return of(CoreTakeoffAction.takeoffContentLoadingFailure({ error }));
+              return of(CoreTakeoffAction.contentLoadingFailure({ error }));
             })
           )
       )
@@ -61,7 +61,7 @@ export class AssemblyTakeoffEffects {
               return AssemblyTakeoffAction.contentDetailsLoaded({ content });
             }),
             catchError((error) => {
-              return of(CoreTakeoffAction.takeoffContentLoadingFailure({ error }));
+              return of(CoreTakeoffAction.contentLoadingFailure({ error }));
             })
           )
       )
@@ -72,7 +72,7 @@ export class AssemblyTakeoffEffects {
     this.actions$.pipe(
       ofType(AssemblyTakeoffAction.contentDetailsLoaded),
       map((action) =>
-        CoreTakeoffAction.takeoffDetailsLoaded({
+        CoreTakeoffAction.detailsLoaded({
           details: {
             catalog: action.content.catalog,
             catalogNumber: action.content.catalogNumber,
@@ -137,7 +137,7 @@ export class AssemblyTakeoffEffects {
       switchMap(([action, count, length, items]) => {
         return this.assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor(length, count, items).pipe(
           map((response) =>
-            CoreTakeoffAction.takeoffPriceAndLaborCalculated({
+            CoreTakeoffAction.priceAndLaborCalculated({
               price: response.unitPrice,
               priceQuantity: 1,
               priceTotal: response.totalPrice,
@@ -147,7 +147,7 @@ export class AssemblyTakeoffEffects {
             })
           ),
           catchError(() => {
-            return of(CoreTakeoffAction.takeoffPriceAndLaborCalculatedFailure());
+            return of(CoreTakeoffAction.priceAndLaborCalculatedFailure());
           })
         );
       })

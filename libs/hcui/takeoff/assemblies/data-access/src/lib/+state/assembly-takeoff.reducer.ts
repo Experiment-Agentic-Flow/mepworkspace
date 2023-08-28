@@ -1,10 +1,10 @@
 import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { createReducer, on } from '@ngrx/store';
-import * as AssemblyTakeoffAction from './assembly-takeoff.actions';
-import * as CoreTakeoffAction from '@hcworkspace/hcui/takeoff/core/data-access';
 import { AssemblyContentItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
-import cloneDeep from 'lodash/cloneDeep';
 import * as AssemblyCalc from '@hcworkspace/hcui/takeoff/assemblies/util';
+import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { createReducer, on } from '@ngrx/store';
+import cloneDeep from 'lodash/cloneDeep';
+import * as AssemblyTakeoffAction from './assembly-takeoff.actions';
 export const ASSEMBLY_TAKEOFF_FEATURE_KEY = 'assemblyTakeoff';
 
 export interface AssemblyTakeoffState {
@@ -49,18 +49,32 @@ export const assemblyTakeoffReducer = createReducer(
     ...state,
     assemblyCount: action.count,
     assemblyItems: state.assemblyItems.map((item) => {
-      if (!Number.isNaN(action.count) && item.measureType === ItemMeasureType.Count)
-        return { ...item, totalQuantity: (item.quantity * action.count) / item.assemblyItemFrequency };
-      return { ...item, totalQuantity: item.totalQuantity ?? 0 };
+      let totalQuantity = item.totalQuantity ?? 0;
+      if (item.measureType === ItemMeasureType.Count) {
+        if (typeof action.count === "number" && ! Number.isNaN(action.count)) {
+          totalQuantity = (item.quantity * action.count) / item.assemblyItemFrequency;
+        } else {
+          totalQuantity = 0;
+        }
+      }
+
+      return { ...item, totalQuantity: totalQuantity };
     }),
   })),
   on(AssemblyTakeoffAction.assemblyLengthChanged, (state, action) => ({
     ...state,
     assemblyLength: action.length,
     assemblyItems: state.assemblyItems.map((item) => {
-      if (!Number.isNaN(action.length) && item.measureType === ItemMeasureType.Length)
-        return { ...item, totalQuantity: (item.quantity * action.length) / item.assemblyItemFrequency };
-      return { ...item, totalQuantity: item.totalQuantity ?? 0 };
+      let totalQuantity = item.totalQuantity ?? 0;
+      if (item.measureType === ItemMeasureType.Length) {
+        if (typeof action.length === "number" && ! Number.isNaN(action.length)) {
+          totalQuantity = (item.quantity * action.length) / item.assemblyItemFrequency;
+        } else {
+          totalQuantity = 0;
+        }
+      }
+
+      return { ...item, totalQuantity: totalQuantity };
     }),
   })),
   on(AssemblyTakeoffAction.assemblyItemHowManyChanged, (state, action) => {
@@ -227,7 +241,7 @@ export const assemblyTakeoffReducer = createReducer(
       assemblyType: AssemblyCalc.recalculateAssemblyType(assemblyItems),
     };
   }),
-  on(CoreTakeoffAction.updateTakeoffDescription, (state, action) => ({
+  on(CoreTakeoffAction.descriptionUpdated, (state, action) => ({
     ...state,
     contentCatalog: Catalog.Custom,
   }))

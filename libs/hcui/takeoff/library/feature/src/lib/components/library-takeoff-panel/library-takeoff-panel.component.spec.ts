@@ -3,7 +3,7 @@ import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AutoFittingsComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
 import { LibraryTakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
-import { TakeoffPanelComponent, MEPFormTemplateDirective } from '@hcworkspace/hcui/takeoff/core/feature';
+import { TakeoffPanelComponent, MEPFormTemplateDirective, TakeoffPricingAndLaborComponent } from '@hcworkspace/hcui/takeoff/core/feature';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockComponent, MockDirective, MockRender, MockService, ngMocks } from 'ng-mocks';
@@ -11,6 +11,7 @@ import { of } from 'rxjs';
 import { HcuiTakeoffLibraryFeatureStateService } from '../../application-services/state.service';
 import { LibraryTakeoffDetailComponent } from '../library-takeoff-detail/library-takeoff-detail.component';
 import { LibraryTakeoffPanelComponent } from './library-takeoff-panel.component';
+import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 
 describe('LibraryTakeoffPanelComponent', () => {
   beforeEach(waitForAsync(() => {
@@ -27,6 +28,8 @@ describe('LibraryTakeoffPanelComponent', () => {
         MockComponent(LibraryTakeoffDetailComponent),
         MockDirective(MEPFormTemplateDirective),
         MockComponent(AutoFittingsComponent),
+        MockComponent(WbsExtendedSelectionComponent),
+        MockComponent(TakeoffPricingAndLaborComponent)
       ],
       providers: [
         { provide: HcuiTakeoffLibraryFeatureStateService, useFactory: () => stateService },
@@ -92,7 +95,7 @@ describe('LibraryTakeoffPanelComponent', () => {
 
       const mockDirective = ngMocks
         .findInstances(MEPFormTemplateDirective)
-        .find((x) => x.templateName == 'autoFittings');
+        .find((x) => x.templateName == 'details');
       ngMocks.render(mockDirective, mockDirective, {});
 
       let autoFittingsComponent = fixture.debugElement
@@ -108,7 +111,7 @@ describe('LibraryTakeoffPanelComponent', () => {
 
       const mockDirective = ngMocks
         .findInstances(MEPFormTemplateDirective)
-        .find((x) => x.templateName == 'autoFittings');
+        .find((x) => x.templateName == 'details');
       ngMocks.render(mockDirective, mockDirective);
 
       let autoFittingsComponent = fixture.debugElement.query(By.directive(AutoFittingsComponent));
@@ -127,6 +130,46 @@ describe('LibraryTakeoffPanelComponent', () => {
       component.onTakeoffCommitted();
 
       expect(takeoffCommittedSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('WbsComponent', () => {
+    it('should have the takeoffForm set', () => {
+      const fixture = TestBed.createComponent(LibraryTakeoffPanelComponent);
+      fixture.detectChanges();
+      const expectedForm = new FormGroup({});
+
+      const mockDirective = ngMocks
+        .findInstances(MEPFormTemplateDirective)
+        .find((x) => x.templateName == 'details');
+      ngMocks.render(mockDirective, mockDirective, expectedForm);
+
+      const wbsComponent = fixture.debugElement
+        .query(By.directive(WbsExtendedSelectionComponent))
+        .injector.get(WbsExtendedSelectionComponent);
+
+      expect(wbsComponent.form).toBe(expectedForm);
+    });
+  });
+
+  describe('TakeoffPricingAndLaborComponent', () => {
+    it('should set the currency', () => {
+      const expectedCurrency = 'USD';
+      let stateService = TestBed.inject(HcuiTakeoffLibraryFeatureStateService);
+      stateService.currency$ = of(expectedCurrency);
+      const fixture = TestBed.createComponent(LibraryTakeoffPanelComponent);
+      fixture.detectChanges();
+     
+      const mockDirective = ngMocks
+        .findInstances(MEPFormTemplateDirective)
+        .find((x) => x.templateName == 'details');
+      ngMocks.render(mockDirective, mockDirective, {});
+
+      let pricingAndLaborComponent = fixture.debugElement
+        .query(By.directive(TakeoffPricingAndLaborComponent))
+        .injector.get(TakeoffPricingAndLaborComponent);
+
+      expect(pricingAndLaborComponent.currency).toBe('USD');
     });
   });
 });

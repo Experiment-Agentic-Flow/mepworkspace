@@ -22,7 +22,7 @@ describe('TakeoffMeasureFacade', () => {
     store = TestBed.inject(Store) as MockStore<CoreTakeoffPartialState>;
   });
 
-  it('countUpdated() should dispatch takeoffCountUpdated action', () => {
+  it('countUpdated() should dispatch countUpdated action', () => {
     actions$.next(TakeoffActions.updateTakeoffCount({ quantity: 1 }));
 
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
@@ -30,10 +30,10 @@ describe('TakeoffMeasureFacade', () => {
 
     takeoffMeasureFacade.countUpdated(123);
 
-    expect(dispatchSpy).toHaveBeenCalledWith(TakeoffMeasureActions.takeoffCountUpdated({ count: 123 }));
+    expect(dispatchSpy).toHaveBeenCalledWith(TakeoffMeasureActions.countUpdated({ count: 123 }));
   });
 
-  it('lengthUpdated() should dispatch takeoffLengthUpdated action', () => {
+  it('lengthUpdated() should dispatch lengthUpdated action', () => {
     actions$.next(TakeoffActions.updateTakeoffLength({ quantity: 1 }));
 
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
@@ -41,7 +41,7 @@ describe('TakeoffMeasureFacade', () => {
 
     takeoffMeasureFacade.lengthUpdated(123);
 
-    expect(dispatchSpy).toHaveBeenCalledWith(TakeoffMeasureActions.takeoffLengthUpdated({ length: 123 }));
+    expect(dispatchSpy).toHaveBeenCalledWith(TakeoffMeasureActions.lengthUpdated({ length: 123 }));
   });
 
   it('measureTypeSelected() should dispatch measureTypeSelected action', () => {
@@ -55,21 +55,21 @@ describe('TakeoffMeasureFacade', () => {
     );
   });
 
-  it('takeoffCountCleared() should dispatch takeoffCountCleared action', () => {
+  it('countCleared() should dispatch countCleared action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
     const takeoffMeasureFacade = new TakeoffMeasureFacade(store, actions$);
 
-    takeoffMeasureFacade.takeoffCountCleared();
+    takeoffMeasureFacade.countCleared();
 
-    expect(dispatchSpy).toHaveBeenCalledWith(TakeoffMeasureActions.takeoffCountCleared());
+    expect(dispatchSpy).toHaveBeenCalledWith(TakeoffMeasureActions.countCleared());
   });
 
-  it('takeoffLengthCleared() should dispatch takeoffLengthCleared action', () => {
+  it('lengthCleared() should dispatch lengthCleared action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
     const takeoffMeasureFacade = new TakeoffMeasureFacade(store, actions$);
 
-    takeoffMeasureFacade.takeoffLengthCleared();
+    takeoffMeasureFacade.lengthCleared();
 
-    expect(dispatchSpy).toHaveBeenCalledWith(TakeoffMeasureActions.takeoffLengthCleared());
+    expect(dispatchSpy).toHaveBeenCalledWith(TakeoffMeasureActions.lengthCleared());
   });
 });

@@ -49,39 +49,39 @@ describe('TakeoffLaborFacade', () => {
     });
   });
 
-  it('updateLabor() should dispatch updateLabor action', () => {
+  it('laborHoursUpdated() should dispatch laborHoursUpdated action', () => {
     const dispatchSpy = spyOn(store, 'dispatch');
     const subject = TestBed.inject(TakeoffLaborFacade);
 
-    subject.updateLabor(3);
+    subject.laborHoursUpdated(3);
 
-    expect(dispatchSpy).toHaveBeenCalledWith(TakeoffLaborActions.updateLabor({ labor: 3 }));
+    expect(dispatchSpy).toHaveBeenCalledWith(TakeoffLaborActions.laborHoursUpdated({ labor: 3 }));
   });
 
-  it('updateLaborUnit() should dispatch updateLaborUnit action', () => {
+  it('laborUnitUpdated() should dispatch laborUnitUpdated action', () => {
     const dispatchSpy = spyOn(store, 'dispatch');
     const subject = TestBed.inject(TakeoffLaborFacade);
 
-    subject.updateLaborUnit(3);
+    subject.laborQuantityUpdated(3);
 
-    expect(dispatchSpy).toHaveBeenCalledWith(TakeoffLaborActions.updateLaborUnit({ laborUnit: 3 }));
+    expect(dispatchSpy).toHaveBeenCalledWith(TakeoffLaborActions.laborQuantityUpdated({ laborUnit: 3 }));
   });
 
-  it('laborCleared() should dispatch laborCleared action', () => {
+  it('laborHoursCleared() should dispatch laborHoursCleared action', () => {
     const dispatchSpy = spyOn(store, 'dispatch');
     const subject = TestBed.inject(TakeoffLaborFacade);
 
-    subject.laborCleared();
+    subject.laborHoursCleared();
 
-    expect(dispatchSpy).toHaveBeenCalledWith(TakeoffLaborActions.laborCleared());
+    expect(dispatchSpy).toHaveBeenCalledWith(TakeoffLaborActions.laborHoursCleared());
   });
 
-  it('laborUnitCleared() should dispatch laborUnitCleared action', () => {
+  it('laborQuantityCleared() should dispatch laborUnitCleared action', () => {
     const dispatchSpy = spyOn(store, 'dispatch');
     const subject = TestBed.inject(TakeoffLaborFacade);
 
-    subject.laborUnitCleared();
+    subject.laborQuantityCleared();
 
-    expect(dispatchSpy).toHaveBeenCalledWith(TakeoffLaborActions.laborUnitCleared());
+    expect(dispatchSpy).toHaveBeenCalledWith(TakeoffLaborActions.laborQuantityCleared());
   });
 });
