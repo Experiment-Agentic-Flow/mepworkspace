@@ -52,8 +52,11 @@
                 (isValid)="isValidDepthOfLay=$event">     
             </mep-cable-depth-of-lay>
             <mep-cable-soil-thermal-resistivity
-                (isValid)="isValidSoilThermalResistivity=$event">     
-            </mep-cable-soil-thermal-resistivity>
+                [inGroundProperties]="cable.inGroundProperties"
+                [inGroundPropertiesOptions]="inGroundPropertiesOptions"
+                [calculatedCs]="calculatedCs"
+                (isValid)="isValidSoilThermalResistivity=$event">
+            </mep-cable-soil-thermal-resistivity>     
             <mep-cable-temperature (isValid)="isValidTemperature=$event">
             </mep-cable-temperature>
         </section>
