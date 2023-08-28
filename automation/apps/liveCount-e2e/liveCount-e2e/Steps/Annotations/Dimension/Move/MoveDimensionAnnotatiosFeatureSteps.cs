@@ -54,83 +54,83 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.Move
       }
     }
 
-    [Then(@"the estimator validates the dimension drawn on default layer and style via the Annotation Properties Side Panel for (.*) and (.*)")]
-    public void ThenTheEstimatorValidatesTheDimensionDrawnOnDefaultLayerAndStyleViaTheAnnotationPropertiesSidePanelForAnd(string unitOfMeasure, string point)
-    {
-      var expectedDefaultDimensionData = DimensionDrawData.GetAnnotationPropertiesGeneralImperialMetricDimension();
-      var expectedDefaultData = GeneralDrawData.GetAnnotationPropertiesDefault();
+    //[Then(@"the estimator validates the dimension drawn on default layer and style via the Annotation Properties Side Panel for (.*) and (.*)")]
+    //public void ThenTheEstimatorValidatesTheDimensionDrawnOnDefaultLayerAndStyleViaTheAnnotationPropertiesSidePanelForAnd(string unitOfMeasure, string point)
+    //{
+    //  var expectedDefaultDimensionData = DimensionDrawData.GetAnnotationPropertiesGeneralImperialMetricDimension();
+    //  var expectedDefaultData = GeneralDrawData.GetAnnotationPropertiesDefault();
 
-      DimensionDrawData expectedDimensionDrawData;
-      switch (unitOfMeasure + "|" + point)
-      {
-        case "Imperial (feet, inches)|start":
-          expectedDimensionDrawData = DimensionDrawData.GetAnnotationPropertiesImperialDimension();
-          break;
+    //  DimensionDrawData expectedDimensionDrawData;
+    //  switch (unitOfMeasure + "|" + point)
+    //  {
+    //    case "Imperial (feet, inches)|start":
+    //      expectedDimensionDrawData = DimensionDrawData.GetAnnotationPropertiesImperialDimension();
+    //      break;
 
-        case "Imperial (feet, inches)|end":
-          expectedDimensionDrawData = DimensionDrawData.GetAnnotationPropertiesImperialDimension();
-          break;
+    //    case "Imperial (feet, inches)|end":
+    //      expectedDimensionDrawData = DimensionDrawData.GetAnnotationPropertiesImperialDimension();
+    //      break;
 
-        case "Metric (centimeters, meters)|start":
-          expectedDimensionDrawData = DimensionDrawData.GetAnnotationPropertiesMetriclDimension();
-          break;
+    //    case "Metric (centimeters, meters)|start":
+    //      expectedDimensionDrawData = DimensionDrawData.GetAnnotationPropertiesMetriclDimension();
+    //      break;
 
-        case "Metric (centimeters, meters)|end":
-          expectedDimensionDrawData = DimensionDrawData.GetAnnotationPropertiesMetriclDimension();
-          break;
+    //    case "Metric (centimeters, meters)|end":
+    //      expectedDimensionDrawData = DimensionDrawData.GetAnnotationPropertiesMetriclDimension();
+    //      break;
 
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          return;
-      }
+    //    default:
+    //      Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
+    //      return;
+    //  }
 
-      Assert.Equal(expectedDefaultData.Style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(expectedDefaultData.Layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(expectedDefaultDimensionData.AnnotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-      Assert.Equal(expectedDefaultData.UserName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-      Assert.Equal(expectedDefaultData.LineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineColorValue());
-      Assert.Equal(expectedDefaultData.LineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
-      Assert.Equal(expectedDimensionDrawData.MoveTotalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-    }
+    //  Assert.Equal(expectedDefaultData.Style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+    //  Assert.Equal(expectedDefaultData.Layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+    //  Assert.Equal(expectedDefaultDimensionData.AnnotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
+    //  Assert.Equal(expectedDefaultData.UserName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
+    //  Assert.Equal(expectedDefaultData.LineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineColorValue());
+    //  Assert.Equal(expectedDefaultData.LineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
+    //  Assert.Equal(expectedDimensionDrawData.MoveTotalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+    //}
 
-    [Then(@"the estimator validates the dimension drawn on custom layer and style via Annotation Properties Side Panel for (.*) and (.*)")]
-    public void ThenTheEstimatorValidatesTheDimensionDrawnOnCustomLayerAndStyleViaAnnotationPropertiesSidePanelForAnd(string unitOfMeasure, string point)
-    {
-      var expectedDefaultDimensionData = DimensionDrawData.GetAnnotationPropertiesGeneralImperialMetricDimension();
-      var expectedCustomData = GeneralDrawData.GetAnnotationPropertiesCustom();
+    //[Then(@"the estimator validates the dimension drawn on custom layer and style via Annotation Properties Side Panel for (.*) and (.*)")]
+    //public void ThenTheEstimatorValidatesTheDimensionDrawnOnCustomLayerAndStyleViaAnnotationPropertiesSidePanelForAnd(string unitOfMeasure, string point)
+    //{
+    //  var expectedDefaultDimensionData = DimensionDrawData.GetAnnotationPropertiesGeneralImperialMetricDimension();
+    //  var expectedCustomData = GeneralDrawData.GetAnnotationPropertiesCustom();
 
-      DimensionDrawData expectedDimensionDrawData;
-      switch (unitOfMeasure + "|" + point)
-      {
-        case "Imperial (feet, inches)|start":
-          expectedDimensionDrawData = DimensionDrawData.GetAnnotationPropertiesImperialDimension();
-          break;
+    //  DimensionDrawData expectedDimensionDrawData;
+    //  switch (unitOfMeasure + "|" + point)
+    //  {
+    //    case "Imperial (feet, inches)|start":
+    //      expectedDimensionDrawData = DimensionDrawData.GetAnnotationPropertiesImperialDimension();
+    //      break;
 
-        case "Imperial (feet, inches)|end":
-          expectedDimensionDrawData = DimensionDrawData.GetAnnotationPropertiesImperialDimension();
-          break;
+    //    case "Imperial (feet, inches)|end":
+    //      expectedDimensionDrawData = DimensionDrawData.GetAnnotationPropertiesImperialDimension();
+    //      break;
 
-        case "Metric (centimeters, meters)|start":
-          expectedDimensionDrawData = DimensionDrawData.GetAnnotationPropertiesMetriclDimension();
-          break;
+    //    case "Metric (centimeters, meters)|start":
+    //      expectedDimensionDrawData = DimensionDrawData.GetAnnotationPropertiesMetriclDimension();
+    //      break;
 
-        case "Metric (centimeters, meters)|end":
-          expectedDimensionDrawData = DimensionDrawData.GetAnnotationPropertiesMetriclDimension();
-          break;
+    //    case "Metric (centimeters, meters)|end":
+    //      expectedDimensionDrawData = DimensionDrawData.GetAnnotationPropertiesMetriclDimension();
+    //      break;
 
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          return;
-      }
+    //    default:
+    //      Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
+    //      return;
+    //  }
 
-      Assert.Equal(expectedCustomData.Style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(expectedCustomData.Layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(expectedDefaultDimensionData.AnnotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-      Assert.Equal(expectedCustomData.UserName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-      Assert.Equal(expectedCustomData.LineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineColorValue());
-      Assert.Equal(expectedCustomData.LineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
-      Assert.Equal(expectedDimensionDrawData.MoveTotalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+    //  Assert.Equal(expectedCustomData.Style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+    //  Assert.Equal(expectedCustomData.Layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+    //  Assert.Equal(expectedDefaultDimensionData.AnnotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
+    //  Assert.Equal(expectedCustomData.UserName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
+    //  Assert.Equal(expectedCustomData.LineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineColorValue());
+    //  Assert.Equal(expectedCustomData.LineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
+    //  Assert.Equal(expectedDimensionDrawData.MoveTotalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
 
-    }
+    //}
   }
 }

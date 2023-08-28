@@ -1,6 +1,5 @@
 using liveCount_e2e.TestData.Circle;
 using liveCount_e2e.TestData.Dimension;
-using liveCount_e2e.TestData.GeneralDrawData;
 using MEP.automation.graphicalTakeoff.Pages;
 using TechTalk.SpecFlow;
 using Xunit;
@@ -22,12 +21,16 @@ namespace liveCount_e2e.Helper
       Assert.Equal(scaleChangeData.perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
     }
 
-    public void DimensionCommonDataAssertHelper(DimensionCommon dimensionCommonData)
+    public void DimensionAssertHelper(DimensionData dimensionData, string defaultTotalLength = null, string polarModeTotalLength = null, string moveTotalLength = null)
     {
-      Assert.Equal(dimensionCommonData.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-    }
-    public void DimensionLengthDataAssertHelper(string defaultTotalLength = null, string polarModeTotalLength = null, string moveTotalLength = null)
-    {
+      Assert.Equal(dimensionData.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
+      Assert.Equal(dimensionData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      Assert.Equal(dimensionData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      Assert.Equal(dimensionData.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
+      Assert.Equal(dimensionData.lineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineColorValue());
+      Assert.Equal(dimensionData.lineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
+      Assert.Equal(dimensionData.strokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
+
       if (!string.IsNullOrWhiteSpace(defaultTotalLength))
       {
         Assert.Equal(defaultTotalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
@@ -40,22 +43,6 @@ namespace liveCount_e2e.Helper
       {
         Assert.Equal(moveTotalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
       }
-    }
-    public void GeneralDefaultDataAssertHelper(DefaultCommonData defaultCommonData)
-    {
-      Assert.Equal(defaultCommonData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(defaultCommonData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(defaultCommonData.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-      Assert.Equal(defaultCommonData.lineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineColorValue());
-      Assert.Equal(defaultCommonData.lineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
-    }
-    public void GeneralCustomDataAssertHelper(CustomCommonData customCommonData)
-    {
-      Assert.Equal(customCommonData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(customCommonData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(customCommonData.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-      Assert.Equal(customCommonData.lineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineColorValue());
-      Assert.Equal(customCommonData.lineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
     }
   }
 }

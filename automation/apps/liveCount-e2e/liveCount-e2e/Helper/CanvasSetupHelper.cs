@@ -1,6 +1,7 @@
 using liveCount_e2e.Pages.Header;
 using liveCount_e2e.Pages.Jobs;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
+using liveCount_e2e.TestData;
 using liveCount_e2e.TestData.Canvas;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
@@ -22,8 +23,9 @@ namespace liveCount_e2e.Helper
   public class CanvasSetupHelper
   {
     #region Data
-
+    private static List<CanvasDrawings> canvasDrawingsPages = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"));
     private static List<DrawingScale> scales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"));
+    private CanvasDrawings canvasDrawings = canvasDrawingsPages[0];
     private DrawingScale _imperialScales = scales[0];
     private DrawingScale _metricScales = scales[1];
 
@@ -107,6 +109,39 @@ namespace liveCount_e2e.Helper
       _jobsPage.DoubleClickFirstJobDisplayed();
       _drawingsHelper.UploadAnyDrawing(drawingName, FileExtension.Png);
       _drawingsHelper.WaitForDrawingToBeUploaded(drawingName);
+      SetScale(scale, "drawingsPage");
+      LaunchCanvasSetActualSize();
+    }
+
+    public void CreateJobUploadMultipleDrawings(string drawings)
+    {
+      var scale = _imperialScales.oneEighthToOne;
+      var unitOfMeasure = "Imperial (feet, inches)";
+
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+
+      if (_scenarioRegionIndustry != "LcSeleniumImperial")
+      {
+        scale = _metricScales.oneTo500;
+        unitOfMeasure = "Metric (centimeters, meters)";
+      }
+
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+
+      if (_jobsPage.IsFirstJobDisplayed())
+      {
+        _jobsHelper.DeleteAllJobs();
+      }
+
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _jobsHelper.CreateJob(unitOfMeasure);
+      _jobsPage.IsFirstJobDisplayed();
+      _jobsPage.ClickFirstJobDisplayed();
+      _jobsPage.DoubleClickFirstJobDisplayed();
+      _drawingsHelper.UploadDrawingsAndWaitToBeUploaded(new List<(string fileName, FileExtension fileExtension)> {
+        (canvasDrawings.autoCountDrawing1, FileExtension.Png),
+        (canvasDrawings.autoCountDrawing2, FileExtension.Png),
+      });
       SetScale(scale, "drawingsPage");
       LaunchCanvasSetActualSize();
     }
