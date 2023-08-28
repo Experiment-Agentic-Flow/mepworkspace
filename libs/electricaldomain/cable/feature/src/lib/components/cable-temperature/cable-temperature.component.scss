@@ -1,0 +1,42 @@
+@import "~bootstrap-icons/font/bootstrap-icons.css";
+
+label.measurementUnit {
+    margin-left: 5px;
+}
+
+.icon-container {
+    display: inline-flex;
+    align-items: center;
+  }
+  
+  input[type="checkbox"] {
+    display: none; /* Hide the default checkbox */
+  }
+  
+  .checkbox-label {
+    font-size: 24px;
+    cursor: pointer;
+    position: relative;
+    width: 24px;
+    height: 24px;
+  }
+  
+  .checked-icon,
+  .unchecked-icon {
+      position: absolute; /* Position icons absolutely within the label */
+      top: 7px;
+      left: 0;
+      opacity: 0; /* Initially hide both icons */
+      transition: opacity 0.1s ease;
+      transform: scale(0.8);
+  }
+  
+  /* Show the checked icon when checkbox is checked */
+  :checked + .checkbox-label .checked-icon {
+    opacity: 1;
+  }
+  
+  /* Show the unchecked icon when checkbox is not checked */
+  :not(:checked) + .checkbox-label .unchecked-icon {
+    opacity: 1;
+  }  

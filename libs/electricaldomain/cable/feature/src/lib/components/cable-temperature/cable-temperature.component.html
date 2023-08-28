@@ -1,0 +1,59 @@
+<div>
+  <span *ngIf="
+      cableThermalSettings!.temperature !== undefined
+    ">
+    <br>
+    <label *ngIf="cableThermalSettingsOptions!.isInGround === false; else inGround ">Ambient Temperature</label>
+    <ng-template #inGround>
+      <label>Ground Temperature</label>
+    </ng-template>
+    &nbsp;
+    <input type="number" [(ngModel)]="cableThermalSettings!.temperature!" name="Temperature"
+      (change)="onUpdateTemperature()" [ngStyle]="{ 'background-color': isValidTemperature ? 'white' : 'pink' }" />
+    <label class="measurementUnit">°C</label>
+  </span>
+  <!-- Override Ca -->
+  <span *ngIf="
+    cableThermalSettingsOptions!.overrideCa !== undefined &&
+    cableThermalSettingsOptions!.overrideCa.available &&
+    cableThermalSettings!.shouldOverrideCa
+    ">
+    &nbsp;&nbsp;&nbsp;&nbsp;
+    <label>Ca</label>
+    &nbsp;
+    <input type="number" step="1" [(ngModel)]="cableThermalSettings!.overrideCa" name="OverrideCa"
+      (change)="onUpdateOverrideCa()" [ngStyle]="{ 'background-color': isValidOverrideCa ? 'white' : 'pink' }" />
+  </span>
+  <!-- Calculated Ca -->
+  <span *ngIf="
+    cableThermalSettingsOptions!.overrideCa !== undefined &&
+    cableThermalSettingsOptions!.overrideCa.available &&
+      !cableThermalSettings!.shouldOverrideCa
+    ">
+    &nbsp;&nbsp;&nbsp;&nbsp;
+    <label>Ca</label>
+    &nbsp;
+    <input type="number" [(ngModel)]="uiCalculatedCa" name="CalculatedCa" [disabled]="true" />
+  </span>
+  <span *ngIf="
+    cableThermalSettingsOptions!.shouldOverrideCa !== undefined && cableThermalSettingsOptions!.shouldOverrideCa.available
+    " class="icon-container">
+    <input type="checkbox" [(ngModel)]="cableThermalSettings!.shouldOverrideCa" id="ShouldOverrideCa"
+      name="ShouldOverrideCa" (change)="onUpdateShouldOverrideCa()" class="override" />
+    <label for="ShouldOverrideCa" class="checkbox-label">
+      <i class="bi bi-lock unchecked-icon"></i>
+      <i class="bi bi-unlock checked-icon"></i>
+    </label>
+  </span>
+
+  <!-- Validations -->
+  <div *ngIf="!isValidTemperature" class="validationError">
+    {{
+    numberValidationError(cableThermalSettingsOptions!.isInGround === false ?'Ambient Temperature' : 'Ground
+    Temperature', true, '°C', cableThermalSettingsOptions!.temperature!)
+    }}
+  </div>
+  <div *ngIf="!isValidOverrideCa" class="validationError">
+    {{ numberValidationError('Override Ca', false, '°C', cableThermalSettingsOptions!.overrideCa!) }}
+  </div>
+</div>
