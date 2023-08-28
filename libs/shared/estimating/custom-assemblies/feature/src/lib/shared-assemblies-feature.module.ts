@@ -17,7 +17,6 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AngularSplitModule } from 'angular-split';
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import { DxFormModule, DxPopupModule, DxToolbarModule, DxTooltipModule, DxTreeListModule } from 'devextreme-angular';
-import { AssembliesIndustryToolbarComponent } from './components/assemblies-industry-toolbar/assemblies-industry-toolbar.component';
 import { AssembliesGridComponent } from './components/assemblies/assemblies-grid.component';
 import { AssemblyContentSearchComponent } from './components/assembly-content-search/assembly-content-search.component';
 import { AssemblyDetailsGridComponent } from './components/assembly-details-grid/assembly-details-grid.component';
@@ -27,12 +26,12 @@ import { AssemblyPriceLaborGridComponent } from './components/assembly-price-lab
 import { AssemblyPriceLaborComponent } from './components/assembly-price-labor/assembly-price-labor.component';
 import { FolderTreeComponent } from './components/folder-tree/folder-tree.component';
 import { ManageFolderComponent } from './components/manage-folder/manage-folder.component';
-import { AssembliesFeatureConfig } from './config/assemblies-feature.config';
 import { AssembliesComponent } from './containers/assemblies/assemblies.component';
 import { AssemblyBuilderComponent } from './containers/assembly-builder/assembly-builder.component';
 import { AssembliesGuard } from './services/assemblies.guard';
 import { AssemblyItemsUpdateMonitor } from './services/assembly-items-update-monitor';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace/shared/estimating/user-interface/industry-toolbar';
 
 @NgModule({
   imports: [
@@ -63,6 +62,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     DxTooltipModule,
     SharedUserInterfaceMepDialogModule,
     SharedUserInterfaceMepSpinnerModule,
+    SharedEstimatingUserInterfaceIndustryToolbarModule,
   ],
   declarations: [
     FolderTreeComponent,
@@ -76,7 +76,6 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     AssemblyPriceLaborGridComponent,
     ManageFolderComponent,
     QuantityCellTemplateComponent,
-    AssembliesIndustryToolbarComponent,
   ],
   providers: [
     {
@@ -89,11 +88,4 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class SharedAssembliesFeatureModule {
-  static forRoot(config: AssembliesFeatureConfig): ModuleWithProviders<SharedAssembliesFeatureModule> {
-    return {
-      ngModule: SharedAssembliesFeatureModule,
-      providers: [{ provide: AssembliesFeatureConfig, useValue: config }],
-    };
-  }
-}
+export class SharedAssembliesFeatureModule {}
