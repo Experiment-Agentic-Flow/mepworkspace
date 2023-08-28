@@ -239,6 +239,7 @@ export class ShopDcsHelper {
   };
 
    // get all ShopStandards 
+   // Remove pressureClasses after the pressureClasses endpoint will be implemented
    static getAllShopStandardsOnlyOnePageScenario = {
     testDescription: 'Only one page',
     pageResponses: [{
@@ -251,8 +252,8 @@ export class ShopDcsHelper {
       totalPages: 1
     }],
     expectedItems: [
-      { 'id': 'shopStandard1Id', 'name': 'ShopStandard 1' },
-      { 'id': 'shopStandard2Id', 'name': 'ShopStandard 2' }
+      { 'id': 'shopStandard1Id', 'name': 'ShopStandard 1', 'pressureClasses': [] },
+      { 'id': 'shopStandard2Id', 'name': 'ShopStandard 2', 'pressureClasses': [] }
     ]
   };
 
@@ -281,10 +282,10 @@ export class ShopDcsHelper {
     }
     ],
     expectedItems: [
-      { 'id': 'shopStandard1Id', 'name': 'ShopStandard 1' },
-      { 'id': 'shopStandard2Id', 'name': 'ShopStandard 2' },
-      { 'id': 'shopStandard3Id', 'name': 'ShopStandard 3' },
-      { 'id': 'shopStandard4Id', 'name': 'ShopStandard 4' }
+      { 'id': 'shopStandard1Id', 'name': 'ShopStandard 1', 'pressureClasses': [] },
+      { 'id': 'shopStandard2Id', 'name': 'ShopStandard 2', 'pressureClasses': [] },
+      { 'id': 'shopStandard3Id', 'name': 'ShopStandard 3', 'pressureClasses': [] },
+      { 'id': 'shopStandard4Id', 'name': 'ShopStandard 4', 'pressureClasses': [] }
     ]
   };
 
@@ -306,8 +307,8 @@ export class ShopDcsHelper {
       totalPages: 2
     }],
     expectedItems: [
-      { 'id': 'shopStandard1Id', 'name': 'Duplicate shopStandard by id' },
-      { 'id': 'shopStandard2Id', 'name': 'ShopStandard 2' }
+      { 'id': 'shopStandard1Id', 'name': 'Duplicate shopStandard by id', 'pressureClasses': [] },
+      { 'id': 'shopStandard2Id', 'name': 'ShopStandard 2', 'pressureClasses': [] }
     ]
   };
 
@@ -329,8 +330,8 @@ export class ShopDcsHelper {
       totalPages: 2
     }],
     expectedItems: [
-      { 'id': 'DuplicateShopStandardByName', 'name': 'ShopStandard 1' },
-      { 'id': 'shopStandard2Id', 'name': 'ShopStandard 2' }
+      { 'id': 'DuplicateShopStandardByName', 'name': 'ShopStandard 1', 'pressureClasses': [] },
+      { 'id': 'shopStandard2Id', 'name': 'ShopStandard 2', 'pressureClasses': [] }
     ]
   };
 
@@ -352,8 +353,8 @@ export class ShopDcsHelper {
       totalPages: 2
     }],
     expectedItems: [
-      { 'id': 'shopStandard1Id', 'name': 'ShopStandard 1' },
-      { 'id': 'shopStandard2Id', 'name': 'ShopStandard 2' }
+      { 'id': 'shopStandard1Id', 'name': 'ShopStandard 1', 'pressureClasses': [] },
+      { 'id': 'shopStandard2Id', 'name': 'ShopStandard 2', 'pressureClasses': [] }
     ]
   };
 

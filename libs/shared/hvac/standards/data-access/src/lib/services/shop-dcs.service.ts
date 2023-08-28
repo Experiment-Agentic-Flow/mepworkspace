@@ -8,7 +8,7 @@ import {
   UpdatePressureClassRequest, CreateDimensionRequest, PageResponse, CreateShopResponse
 } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
-import { delay, concatMap, map, mergeMap, switchMap } from 'rxjs/operators';
+import { delay, concatMap, map, mergeMap } from 'rxjs/operators';
 import mockData from './mock-data.json';
 import { v4 as uuidv4 } from 'uuid';
 import cloneDeep from 'lodash/cloneDeep';
@@ -63,7 +63,6 @@ export class ShopDcsService {
 
   createShop(shopCreateRequest: CreateShopRequest): Observable<CreateShopResponse> {
     return this.httpClient.post<CreateShopResponse>(this.config.shopDcsURI + '/shops', shopCreateRequest);
-
   }
 
   createStandard(createRequest: CreateStandardRequest): Observable<string> {
@@ -264,8 +263,11 @@ export class ShopDcsService {
           return shopStandard1.id === shopStandard2.id || shopStandard1.name === shopStandard2.name;
         }
 
-        //Temporary fix until the pressure class endpoint integration will be done
         this.shopStandards = this.extractItemsFromPages(shopStandardPages, duplicateValidation);
+        
+        //Temporary fix until the pressure class endpoint integration will be done
+        this.shopStandards.forEach((standard) => standard.pressureClasses = []);
+       
         return this.shopStandards;
       })
     );
@@ -356,13 +358,15 @@ export class ShopDcsService {
     } as PressureClass;
 
     this.pressureClasses.push(newPressureClass);
-    this.shopStandards.find(standard => standard.id === request.standardId).pressureClasses.push(
-      // we need to remove the standardId because the tree breaks if there are duplicate ids
-      {
-        pressureClassId: newPressureClass.pressureClassId,
-        name: newPressureClass.name,
-      }
-    );
+
+    //Disable until the pressure class endpoint integration will be done
+    // this.shopStandards.find(standard => standard.id === request.standardId).pressureClasses.push(
+    //   // we need to remove the standardId because the tree breaks if there are duplicate ids
+    //   {
+    //     pressureClassId: newPressureClass.pressureClassId,
+    //     name: newPressureClass.name,
+    //   }
+    // );
 
     return of(newPressureClass).pipe(
       delay(1500),
