@@ -11,21 +11,16 @@ import { StateService } from '@hcworkspace/hcui/summary/data-access';
   styleUrls: ['./summary.component.scss'],
 })
 export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
-  isNewSummary$: Observable<boolean>;
   isAlive = true;
   cannotDeactivate = false;
+  showBreadcrumbs$: Observable<boolean>;
 
-  constructor(private stateService: StateService, private dialogService: MepDialogService) {
-    //Checking new summary feature flag removed. Estimate version only need
-    //Summary is aggregation of takeoff items. Estimate version 2 represents new takeoff and new estimate line item api
-    //Summary is populated from new estimate line item api.
-    this.isNewSummary$ = this.stateService.selectedEstimate$.pipe(
-      takeWhile(() => this.isAlive),
-      filter((selectedEstimate) => !!selectedEstimate),
-      map((selectedEstimate) => {
-        return selectedEstimate.version === 2;
-      })
-    );
+  constructor(stateService: StateService, private dialogService: MepDialogService) {
+   this.showBreadcrumbs$ = stateService.featureDevBreadcrumbs$;
+  }
+
+  onQuoteContactFormChanged(event) {
+    this.cannotDeactivate = event;
   }
 
   canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {
@@ -37,10 +32,6 @@ export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
       navigateAway$.next(dialogResult);
     });
     return navigateAway$;
-  }
-
-  onCanDeactivateChanged(event) {
-    this.cannotDeactivate = event;
   }
 
   ngOnDestroy() {

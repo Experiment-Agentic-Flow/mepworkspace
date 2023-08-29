@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SummaryComponent } from './containers/summary.component';
-import { SummaryNewComponent } from './containers/summary-new.component';
 import {
   DxDataGridModule,
   DxCheckBoxModule,
@@ -138,7 +137,6 @@ export const summaryRoutes: Route[] = [
     SendToProcurementComponent,
     SendQuoteComponent,
     UniqueQuoteNameValidatorDirective,
-    SummaryNewComponent,
     SummaryGridComponent,
     SummaryNotificationsComponent,
     SummaryDiscountMultiplierCellTemplateComponent,
