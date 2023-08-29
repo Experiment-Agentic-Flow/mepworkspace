@@ -1,5 +1,6 @@
 {
   "name": "ecui-shared-projects-feature",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/ecui/shared/projects/feature/src",
   "prefix": "twineworkspace",

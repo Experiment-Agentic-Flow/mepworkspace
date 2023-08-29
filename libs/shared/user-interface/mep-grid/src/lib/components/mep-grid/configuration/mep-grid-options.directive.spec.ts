@@ -111,6 +111,30 @@ describe('MEPGridOptionsDirective', () => {
         expect(gridState).toEqual({ showBorders: true, columns: [] });
       });
 
+      it('should NOT load the existing grid state if the grid state is already defined', () => {
+        const fixture = TestBed.createComponent(WrapperComponent);
+        const gridOptions = {
+          columns: [],
+          stateStoring: {
+            storageKey: 'storage-key',
+            customLoad: () => {
+              return {};
+            },
+            customSave: (state: any) => {},
+          },
+        };
+        fixture.componentInstance.gridOptions = gridOptions;
+        const storedGridState = { showBorders: true };
+        window.localStorage.getItem = jasmine
+          .createSpy('getItem')
+          .withArgs('storage-key')
+          .and.returnValue(JSON.stringify(storedGridState));
+        fixture.detectChanges();
+
+        const gridState = gridOptions.stateStoring.customLoad();
+        expect(gridState).not.toEqual({ showBorders: true });
+      });
+
       it('should NOT load the existing grid state when columns have been added', () => {
         const fixture = TestBed.createComponent(WrapperComponent);
         const gridOptions = {
@@ -230,6 +254,28 @@ describe('MEPGridOptionsDirective', () => {
         window.localStorage.setItem = jasmine.createSpy('setItem');
         gridOptions.stateStoring.customSave({ showBorders: true });
         expect(window.localStorage.setItem).toHaveBeenCalledWith('storage-key', JSON.stringify({ showBorders: true }));
+      });
+
+      it('should NOT save the grid state if the grid state is already defined', () => {
+        const fixture = TestBed.createComponent(WrapperComponent);
+        const gridOptions = {
+          stateStoring: {
+            storageKey: 'storage-key',
+            customLoad: () => {
+              return {};
+            },
+            customSave: (state: any) => {},
+          },
+        };
+        fixture.componentInstance.gridOptions = gridOptions;
+        fixture.detectChanges();
+
+        window.localStorage.setItem = jasmine.createSpy('setItem');
+        gridOptions.stateStoring.customSave({ showBorders: true });
+        expect(window.localStorage.setItem).not.toHaveBeenCalledWith(
+          'storage-key',
+          JSON.stringify({ showBorders: true })
+        );
       });
 
       it('should NOT save the selected rows', () => {

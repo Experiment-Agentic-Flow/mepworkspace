@@ -12,12 +12,12 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
   [Binding]
   public class EditAssemblySteps
   {
-    private WebDriverManager _webDriverManager;
-    private AssemblyBuilderHelper _assemblyBuilderHelper;
-    private AssembliesHelper _assembliesHelper;
-    private AssertHelper _assertHelper;
-    private AssemblyBuilderPage _assemblyBuilderPage;
     private AssembliesData _assembliesData = AssembliesData.LoadFromJsonFile(@"../../../TestData/Assemblies/AssembliesData.json");
+    private AssembliesHelper _assembliesHelper;
+    private AssemblyBuilderHelper _assemblyBuilderHelper;
+    private AssemblyBuilderPage _assemblyBuilderPage;
+    private AssertHelper _assertHelper;
+    private WebDriverManager _webDriverManager;
 
     public EditAssemblySteps(WebDriverManager webDriverManager, AssemblyBuilderHelper assemblyBuilderHelper, AssembliesHelper assembliesHelper, AssertHelper assertHelper, AssemblyBuilderPage assemblyBuilderPage)
     {
@@ -28,16 +28,16 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
       _assemblyBuilderPage = assemblyBuilderPage;
     }
 
-    [Given(@"the estimator clicks on save button")]
-    public void GivenTheEstimatorClicksOnSaveButton()
-    {
-      _assemblyBuilderHelper.SaveAssembly();
-    }
-
     [Given(@"the estimator clicks on close button")]
     public void GivenTheEstimatorClicksOnCloseButton()
     {
       _assemblyBuilderHelper.CloseAssembly();
+    }
+
+    [Given(@"the estimator clicks on save button")]
+    public void GivenTheEstimatorClicksOnSaveButton()
+    {
+      _assemblyBuilderHelper.SaveAssembly();
     }
 
     [Given(@"the estimator opens the assembly")]
@@ -52,10 +52,10 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
       _assembliesHelper.OpenAssemblyClickingEditButton();
     }
 
-    [When(@"the estimator changes the quantity of the existing item")]
-    public void WhenTheEstimatorChangesTheQuantityOfTheExistingItem()
+    [When(@"the estimator adds an item")]
+    public void WhenTheEstimatorAddsAnItem()
     {
-      _assemblyBuilderHelper.ChangeQuantity(_assembliesData.newQuantity);
+      _assemblyBuilderHelper.AddItem(_assembliesData.itemName);
     }
 
     [When(@"the estimator changes the name of the assembly")]
@@ -64,10 +64,10 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
       _assemblyBuilderHelper.EditAssemblyName(_assembliesData.assemblyNameEdited);
     }
 
-    [When(@"the estimator adds an item")]
-    public void WhenTheEstimatorAddsAnItem()
+    [When(@"the estimator changes the quantity of the existing item")]
+    public void WhenTheEstimatorChangesTheQuantityOfTheExistingItem()
     {
-      _assemblyBuilderHelper.AddItem(_assembliesData.itemName);
+      _assemblyBuilderHelper.ChangeQuantity(_assembliesData.newQuantity);
     }
 
     [When(@"the estimator deletes the item")]
@@ -76,17 +76,23 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
       _assemblyBuilderHelper.DeleteItem();
     }
 
-    [Then(@"the edited assembly is saved successfully")]
-    public void ThenTheEditedAssemblyIsSavedSuccessfully()
-    {
-      _assertHelper.AssertHelper_AssembliesGrid(_assembliesData.assemblyName);
-    }
-
     [Then(@"the assembly is saved successfully with the new name")]
     public void ThenTheAssemblyIsSavedSuccessfullyWithTheNewName()
     {
       _assertHelper.AssertHelper_AssembliesGrid(_assembliesData.assemblyNameEdited);
-      _assembliesHelper.DeleteAllFolders();
+    }
+
+    [Then(@"the count of items is correct")]
+    public void ThenTheCountOfItemsIsCorrect()
+    {
+      Assert.Equal(2, _assemblyBuilderPage.ReturnNumberOfItemsFromAssembly());
+      _assembliesHelper.ClickCloseAssembly();
+    }
+
+    [Then(@"the edited assembly is saved successfully")]
+    public void ThenTheEditedAssemblyIsSavedSuccessfully()
+    {
+      _assertHelper.AssertHelper_AssembliesGrid(_assembliesData.assemblyName);
     }
 
     [Then(@"the estimator opens the assembly")]
@@ -99,14 +105,7 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
     public void ThenTheQuantityIsCorrect()
     {
       Assert.Equal(_assembliesData.newQuantity, _assemblyBuilderPage.ReturnTextForQuanity());
-      _assembliesHelper.ClickCloseAssemblyAndDeleteFolders();
-    }
-
-    [Then(@"the count of items is correct")]
-    public void ThenTheCountOfItemsIsCorrect()
-    {
-      Assert.Equal(2, _assemblyBuilderPage.ReturnNumberOfItemsFromAssembly());
-      _assembliesHelper.ClickCloseAssemblyAndDeleteFolders();
+      _assembliesHelper.ClickCloseAssembly();
     }
   }
 }

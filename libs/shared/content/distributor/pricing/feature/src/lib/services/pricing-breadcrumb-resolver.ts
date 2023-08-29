@@ -1,5 +1,5 @@
 import { Injectable, Inject } from "@angular/core";
-import { ActivatedRouteSnapshot, Resolve } from "@angular/router";
+import { ActivatedRouteSnapshot } from "@angular/router";
 import { BreadcrumbData } from "@hcworkspace/hcui/shared/ui";
 import { TRANSLOCO_SCOPE, TranslocoService, ProviderScope } from "@ngneat/transloco";
 import { map, take } from "rxjs/operators";
@@ -8,7 +8,7 @@ import { scopeName } from "../transloco.scope";
 @Injectable({
     providedIn: 'any',
 })
-export class PricingBreadcrumbResolver implements Resolve<BreadcrumbData[]>
+export class PricingBreadcrumbResolver 
 {
     breadcrumbsData: BreadcrumbData[] = [];
     constructor(

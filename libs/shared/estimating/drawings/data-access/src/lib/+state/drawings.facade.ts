@@ -96,7 +96,7 @@ export class DrawingsFacade {
     })
   );
 
-  allScales$ = this.store.select(drawingsQuery.getAllScales);
+  allScales$ = this.store.select(drawingsQuery.getLoadedScales);
 
   convertingDrawings$ = this.store.select(drawingsQuery.getConvertingDrawings).pipe(
     withLatestFrom(this.stateService.selectedEstimateId$),
