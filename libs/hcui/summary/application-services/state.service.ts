@@ -6,6 +6,7 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { Observable } from 'rxjs';
 
@@ -14,6 +15,7 @@ export abstract class StateService {
   abstract alterActionContactStatus$: Observable<boolean>;
   abstract contacts$: Observable<Contact[]>;
   abstract contentViewType$: Observable<ContentViewType>;
+  abstract currency$: Observable<Currency>;
   abstract currencySymbol$: Observable<string>;
   abstract datePriceUpdateAvailable$: Observable<Date>;
   abstract estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
@@ -38,4 +40,3 @@ export abstract class StateService {
   abstract saveContact(contact);
   abstract publishItemsForDistributorPricing(applicationId: string, aggregateId: string, pricingItem: PricingItem[]);
   }
- 
