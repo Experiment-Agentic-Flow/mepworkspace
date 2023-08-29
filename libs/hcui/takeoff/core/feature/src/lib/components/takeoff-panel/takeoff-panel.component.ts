@@ -39,7 +39,7 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   isPanelBusy$: Observable<boolean>;
   isOpen = false;
   takeoffPanelForm: FormGroup;
-  isCommitButtonDisabled$: Observable<boolean>;
+  isAnyFormControlInvalid$: Observable<boolean>;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -51,7 +51,7 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.isCommitButtonDisabled$ = this.takeoffPanelForm.statusChanges.pipe(
+    this.isAnyFormControlInvalid$ = this.takeoffPanelForm.statusChanges.pipe(
       startWith('INVALID' as FormControlStatus),
       filter((status) => status !== 'PENDING'),
       map((status) => status === 'INVALID')
