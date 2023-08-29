@@ -1,11 +1,13 @@
 import { SharedUserInterfaceMepCardModule } from '@hcworkspace/shared/user-interface/mep-card';
 import { CommonModule, DatePipe } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
+import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
@@ -15,7 +17,13 @@ import { SharedUserInterfaceMepTreeModule } from '@hcworkspace/shared/user-inter
 import { MaterialsComponent } from './components/materials/materials.component';
 import { AngularSplitModule } from 'angular-split';
 import { ManageDialogComponent } from './components/manage-dialog/manage-dialog.component';
-import { DxPopupModule, DxDropDownBoxModule, DxLookupModule, DxTemplateModule, DxToolbarModule } from 'devextreme-angular';
+import {
+  DxPopupModule,
+  DxDropDownBoxModule,
+  DxLookupModule,
+  DxTemplateModule,
+  DxToolbarModule,
+} from 'devextreme-angular';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { WeightCellTemplateComponent } from './components/material-details/templates/weight-cell-template.component';
 import { MaterialDetailsComponent } from './components/material-details/material-details.component';
@@ -25,7 +33,7 @@ import { StandardsComponent } from './components/standards/standards.component';
 import { StandardPropertiesComponent } from './components/standard-properties/standard-properties.component';
 import { GeneralPropertiesComponent } from './components/standard-properties/general-properties/general-properties.component';
 import { SharedHvacStandardsModelModule } from '@hcworkspace/shared/hvac/standards/model';
-import { AngularSvgIconModule } from 'angular-svg-icon';
+import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { PressureClassesComponent } from './components/pressure-classes/pressure-classes.component';
@@ -36,7 +44,10 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
 import { DimensionPanelComponent } from './components/dimensions/dimension-panel/dimension-panel.component';
 import { HvacProjectsComponent } from './components/projects/hvac-projects.component';
 import { SharedPlatformProjectsModelModule } from '@hcworkspace/shared/platform/projects/model';
-import { ProjectsEffects, SharedPlatformProjectsDataAccessModule } from '@hcworkspace/shared/platform/projects/data-access';
+import {
+  ProjectsEffects,
+  SharedPlatformProjectsDataAccessModule,
+} from '@hcworkspace/shared/platform/projects/data-access';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { AdditionalProjectFieldsComponent } from './components/projects/additional-project-fields/additional-project-fields.component';
 import { EffectsModule } from '@ngrx/effects';
@@ -47,7 +58,13 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
     BrowserAnimationsModule,
     CommonModule,
     AngularSplitModule,
-    AngularSvgIconModule.forRoot(),
+    AngularSvgIconModule.forRoot({
+      loader: {
+        provide: SvgLoader,
+        useClass: SvgCustomLoader,
+        deps: [HttpClient],
+      },
+    }),
     SharedPlatformProjectsFeatureModule,
     DxPopupModule,
     DxTemplateModule,

@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -7,9 +8,10 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { AngularSvgIconModule } from 'angular-svg-icon';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import { DxPopupModule, DxSelectBoxModule, DxTagBoxModule } from 'devextreme-angular';
 import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
 import { AnnotationLayerComponent } from './components/annotation-layer/annotation-layer.component';
@@ -35,7 +37,13 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepDialogModule,
     NgxTrimDirectiveModule,
-    AngularSvgIconModule.forRoot(),
+    AngularSvgIconModule.forRoot({
+      loader: {
+        provide: SvgLoader,
+        useClass: SvgCustomLoader,
+        deps: [HttpClient],
+      },
+    }),
     SharedUserInterfaceMepSpinnerModule,
     DxTagBoxModule,
   ],

@@ -8,7 +8,7 @@ import { of } from 'rxjs';
 import { Router } from '@angular/router';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
-import { CreateShopResponse, Shop, Standard } from '@hcworkspace/shared/hvac/standards/model';
+import { CreateShopResponse, Shop, ShopStandard } from '@hcworkspace/shared/hvac/standards/model';
 
 @Injectable()
 export class HvacStandardsEffects {
@@ -46,8 +46,8 @@ export class HvacStandardsEffects {
           map((newStandardId) => {
             const newStandard = {
               ...action.createStandardRequest,
-              standardId: newStandardId,
-            } as Standard;
+              id: newStandardId,
+            } as ShopStandard;
             return hvacStandardsActions.createStandardSuccess({ standard: newStandard });
           }),
           catchError((error) => {
@@ -142,7 +142,7 @@ export class HvacStandardsEffects {
     this.actions$.pipe(
       ofType(hvacStandardsActions.loadStandards),
       switchMap((action) => {
-        return this.shopDcsService.getStandards(action.payload.shopId, action.payload.projectId).pipe(
+        return this.shopDcsService.getAllShopStandards(action.payload.shopId).pipe(
           map((standards) => {
             return hvacStandardsActions.loadStandardsSuccess({ standards });
           }),
