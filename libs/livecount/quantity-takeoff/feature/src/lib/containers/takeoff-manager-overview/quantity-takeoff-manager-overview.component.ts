@@ -20,6 +20,7 @@ export class TakeoffManagerOverviewComponent implements AfterViewInit {
   isAddTakeoffItemSliderOpened = false;
   private unsubscribe = new Subject();
   @Output() on3DViewerToggleChange: EventEmitter<boolean> = new EventEmitter();
+  @Output() takeoffIdToSelect: EventEmitter<string> = new EventEmitter();
 
   constructor(
     private quantityTakeoffFacade: QuantityTakeoffFacade,
@@ -56,5 +57,9 @@ export class TakeoffManagerOverviewComponent implements AfterViewInit {
 
   on3DViewToggleClick(event: boolean) {
     this.on3DViewerToggleChange.emit(event);
+  }
+
+  selectedTakeoffIdFromGrid(id: string){
+    this.takeoffIdToSelect.emit(id);
   }
 }
