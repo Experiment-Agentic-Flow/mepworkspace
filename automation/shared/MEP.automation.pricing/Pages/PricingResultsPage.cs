@@ -19,7 +19,7 @@ namespace MEP.automation.pricing.Pages
     private By _byItemDescription = By.CssSelector("[data-test-field='itemDescription']");
     private By _byItemDescriptionColumnHeader = By.CssSelector("[data-test-header='itemDescription']");
     private By _byItemQuantity = By.CssSelector("[data-test-field='quantity']");
-    private By _byLowestPrice = By.CssSelector("[data-test-field='Trimble Dev Testing - Distributor 3']");
+    private By _byLowestPrice = By.CssSelector("[data-test-field='Trimble Tech - XMEN Distributing 1 ($)']");
     private By _byPageHeader = By.Id("priceResultsTitle");
     private By _byPriceUnitColumnHeader = By.CssSelector("[data-test-header='uom']");
     private By _byQuantityColumnHeader = By.CssSelector("[data-test-header='quantity']");

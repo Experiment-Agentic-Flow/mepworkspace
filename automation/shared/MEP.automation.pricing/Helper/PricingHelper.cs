@@ -1,12 +1,18 @@
+using System.Collections.Generic;
+using System.IO;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.pricing.Pages;
+using MEP.automation.pricing.TestData;
+using Newtonsoft.Json;
 
 namespace MEP.automation.pricing.Helper
 {
   public class PricingHelper
   {
+    private static List<PricingFields> _pricingDataAll;
     private PickSuppliersPage _pickSuppliersPage;
+    private PricingFields _pricingFields;
     private PricingResultsPage _pricingResultsPage;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
@@ -17,6 +23,17 @@ namespace MEP.automation.pricing.Helper
       _pricingResultsPage = pricingResultsPage;
       _spinner = spinner;
       _waitHelper = waitHelper;
+      _pricingDataAll = JsonConvert.DeserializeObject<List<PricingFields>>(File.ReadAllText(@"TestData/PricingData.json"));
+      _pricingFields = _pricingDataAll[0];
+    }
+
+    public void ApplyPickedSuppliers()
+    {
+      _pickSuppliersPage.ClickGetPrices();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _pricingResultsPage.WaitUntilStatusContainerVisible();
+      _pricingResultsPage.WaitUntilStatusContainerInvisible();
     }
 
     public void ApplyPriceSelections()
@@ -40,8 +57,8 @@ namespace MEP.automation.pricing.Helper
       var supplierCount = _pickSuppliersPage.ReturnNumberOfSuppliers();
       string supplierChoice;
 
-      if (ordertype == "manual") supplierChoice = "Trimble Dev Testing - Distributor 3";
-      else supplierChoice = "Trimble Dev Testing - Distributor 4";
+      if (ordertype == "manual") supplierChoice = _pricingFields.ManualSupplierName;
+      else supplierChoice = _pricingFields.DigitalSupplierName;
 
       for (int i = 0; i < supplierCount; i++)
       {
@@ -58,10 +75,7 @@ namespace MEP.automation.pricing.Helper
 
     public void SelectLowestPrice()
     {
-      _pickSuppliersPage.ClickGetPrices();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _pricingResultsPage.WaitUntilStatusContainerVisible();
-      _pricingResultsPage.WaitUntilStatusContainerInvisible();
+      ApplyPickedSuppliers();
       _pricingResultsPage.WaitUntilItemDescriptionVisible();
       _pricingResultsPage.ClickSelectLowestPriceButton();
       _spinner.WaitForWhiteBlueSpinnerToBeVisible();
