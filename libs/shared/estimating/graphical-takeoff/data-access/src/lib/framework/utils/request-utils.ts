@@ -4,10 +4,19 @@
   providedIn: 'root',
 })
 export class RequestUtils {
-  private requestsByTag = {
+  private requestsByTag = {    
     honorMostRecent: new Map<string, { inProgress: boolean; promise: Promise<any>; func: () => Promise<any> }>(),
     honorInProgress: new Map<string, Promise<any>>(),
   };
+
+  waitHonorMostRecent(tag: string) {
+    const request = this.requestsByTag.honorMostRecent.get(tag);
+    if (request.inProgress) {
+      return request.promise;
+    }
+  }
+
+
 
   /**
    * Honors the last given function regardless of the time it takes to resolve any launched request.
