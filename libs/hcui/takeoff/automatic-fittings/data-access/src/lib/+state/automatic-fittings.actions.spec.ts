@@ -95,4 +95,46 @@ describe('AutomaticFittings Actions', () => {
   it('should return clearSolutions action', () => {
     expect(AutomaticFittingsActions.clearSolutions().type).toBe('[Automatic Fittings] Clear Solutions');
   });
+
+  it('should return getFittingSolution action', () => {
+    expect(
+      AutomaticFittingsActions.getFittingSolution({
+        connector: <LengthTakeoffCircleAnnotation>{},
+        groupInformation: { id: 'id', description: 'desc' },
+      }).type
+    ).toBe('[Automatic Fittings] Get Fitting Solution');
+  });
+
+  it('should return generateCustomSolution action', () => {
+    expect(
+      AutomaticFittingsActions.generateCustomSolution({
+        lineSegments: {
+          firstLine: <LengthTakeoffLineAnnotation>{ id: '2' },
+          secondLine: <LengthTakeoffLineAnnotation>{ id: '3' },
+        },
+        groupInformation: { id: 'id', description: 'desc' },
+        connectorId: '1',
+      }).type
+    ).toBe('[Automatic Fittings] Generate Custom Solution');
+  });
+
+  it('should return generateCustomSolutionSuccess action', () => {
+    expect(
+      AutomaticFittingsActions.generateCustomSolutionSuccess({
+        lineItemFittingSolution: <EstimateLineItem>{ id: '4' },
+      }).type
+    ).toBe('[Automatic Fittings] Generate Custom Solution Success');
+  });
+
+  it('should return noSolutionForUncountedElements action', () => {
+    expect(AutomaticFittingsActions.noSolutionForUncountedElements().type).toBe(
+      '[Automatic Fittings] No Solution For Uncounted Elements'
+    );
+  });
+
+  it('should return generateNodeSolverSolution action', () => {
+    expect(AutomaticFittingsActions.generateNodeSolverSolution().type).toBe(
+      '[Automatic Fittings] Generate Node Solver Solution'
+    );
+  });
 });
