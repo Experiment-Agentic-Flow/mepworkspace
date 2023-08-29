@@ -14,7 +14,4 @@ export class HvacTakeoffDetailComponent {
   @Input() takeoffForm: FormGroup;
 
   constructor() {}
-
-  ngOnInit(): void {
-  }
 }
