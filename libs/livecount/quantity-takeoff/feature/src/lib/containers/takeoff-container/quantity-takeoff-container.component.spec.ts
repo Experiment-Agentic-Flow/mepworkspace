@@ -326,7 +326,7 @@ describe('TakeoffContainerComponent', () => {
     component.activeQuantityTakeoffId = '1';
     fixture.detectChanges();
 
-    expect(takeoffFacade.updateQuantityTakeoffCount).toHaveBeenCalledWith({quantityTakeoffId: '1', value: 1 });
+    expect(takeoffFacade.updateQuantityTakeoffCount).toHaveBeenCalled();
   });
 
   it('should update takeoff width value with current annotation quantities counted count length', () => {

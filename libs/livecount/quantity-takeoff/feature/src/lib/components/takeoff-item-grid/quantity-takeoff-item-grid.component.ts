@@ -267,9 +267,15 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       {
         ...defaultCreateToolbarItem,
         text: this.translocoService.translate('quantityTakeoffFeature.addTakeoff.addTakeoffButtonText'),
-        itemClicked: (_) => this.addTakeoff.emit(),
+        itemClicked: (_) => this.onAddTakeoffItemClick(),
       },
     ];
+  }
+
+  onAddTakeoffItemClick(){
+    //on Add Item Click, deselect the annotation selected
+    this.selectedTakeoffId.emit('');
+    this.addTakeoff.emit();
   }
 
   onSelectionChanged(e) {
