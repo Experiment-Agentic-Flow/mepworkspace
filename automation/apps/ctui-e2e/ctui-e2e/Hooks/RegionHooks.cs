@@ -1,8 +1,12 @@
+using ctui_e2e.Helpers.Assemblies;
+using ctui_e2e.Helpers.AssemblyBuilder;
 using ctui_e2e.Pages.Assemblies;
+using ctui_e2e.Pages.AssemblyBuilder;
 using MEP.automation.authentication.Helper;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Pages;
 using OpenQA.Selenium;
 using System;
 using System.Collections;
@@ -17,9 +21,9 @@ namespace ctui_e2e.Hooks
   [Binding]
   public class RegionHooks
   {
-    private ISpecFlowOutputHelper _specFlowOutputHelper;
-    private ScenarioContext _scenarioContext;
     private static WebDriverManager _webDriverManager;
+    private ScenarioContext _scenarioContext;
+    private ISpecFlowOutputHelper _specFlowOutputHelper;
 
     public RegionHooks(ScenarioContext scenarioContext, ISpecFlowOutputHelper specFlowOutputHelper, WebDriverManager webDriverManager)
     {
@@ -27,6 +31,7 @@ namespace ctui_e2e.Hooks
       _specFlowOutputHelper = specFlowOutputHelper;
       _webDriverManager = webDriverManager;
     }
+
     public enum RegionIndustry
     {
       CAElec,
@@ -39,16 +44,21 @@ namespace ctui_e2e.Hooks
       USMech
     }
 
+    [AfterTestRun]
+    public static void AfterTestRun(WebDriverManager webDriverManager)
+    {
+      webDriverManager.ReleaseWebDrivers();
+    }
+
     [BeforeScenario()]
     public static void BeforeScenarioRun(FeatureContext featureContext, ScenarioContext scenarioContext, WebDriverManager webDriverManager,
       ITestOutputHelper outputHelper)
     {
       var scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
 
-
       if (!Enum.GetValues(typeof(RegionIndustry)).Cast<RegionIndustry>().Any(ri => ri.ToString() == scenarioRegionIndustry))
       {
-        throw new Exception($"The specified regionIndustry is invalid: { scenarioRegionIndustry }");
+        throw new Exception($"The specified regionIndustry is invalid: {scenarioRegionIndustry}");
       }
       else
       {
@@ -86,6 +96,13 @@ namespace ctui_e2e.Hooks
       Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
     }
 
+    [AfterScenario()]
+    public void AfterScenarioRun(WebDriverManager webDriverManager, Spinners spinner, AssembliesPage assembliesPage, AssemblyBuilderPage assemblyBuilderPage, AssemblyBuilderHelper assemblyBuilderHelper)
+    {
+      var _assembliesHelper = new AssembliesHelper(webDriverManager, spinner, assembliesPage, assemblyBuilderPage, assemblyBuilderHelper);
+      _assembliesHelper.DeleteAllFolders();
+    }
+
     [AfterStep()]
     public void MakeScrenshotOnError()
     {
@@ -102,12 +119,6 @@ namespace ctui_e2e.Hooks
         _specFlowOutputHelper.WriteLine("An error was encountered: " + _scenarioContext.TestError.Message);
         _specFlowOutputHelper.WriteLine("Error was of type: " + _scenarioContext.TestError.GetType().Name);
       }
-    }
-
-    [AfterTestRun]
-    public static void AfterTestRun(WebDriverManager webDriverManager)
-    {
-      webDriverManager.ReleaseWebDrivers();
     }
   }
 }
