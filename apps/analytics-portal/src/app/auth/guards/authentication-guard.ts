@@ -51,7 +51,7 @@ export class AuthenticationGuard implements CanActivate, OnDestroy{
       return false;
     }
     // Users without license
-    if(this.stateService.currentUser.customerId < 0 -1 && this.storageService.getRedirectUrl().indexOf('contractor') < 0){
+    if(this.stateService.currentUser.customerId < 0 -1){
       return false;
     }
     // // Contractor users should only access the contractor page

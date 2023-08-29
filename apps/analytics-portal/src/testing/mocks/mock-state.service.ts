@@ -184,7 +184,7 @@ export class MockStateService {
   public editAlert(){
   }
 
-  public setLicenseAccounts(accs: AccountViewModel[]) {
+  public setLicenseAccounts(accounts: AccountViewModel[]) {
 
   };
 

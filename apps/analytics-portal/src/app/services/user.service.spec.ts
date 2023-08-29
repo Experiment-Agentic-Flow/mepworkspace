@@ -52,7 +52,7 @@ describe('UserService', () => {
   it('should call an http get when calling getUserProfile', async () => {
     const payload = new UserViewModel();
     const spy = spyOn(service['http'], 'get').and.returnValue(of(payload));
-    service.getUserProfile('appId', 'userId').subscribe(() => {
+    service.getUserProfile('userId').subscribe(() => {
       expect(spy).toHaveBeenCalled();
     });
   });

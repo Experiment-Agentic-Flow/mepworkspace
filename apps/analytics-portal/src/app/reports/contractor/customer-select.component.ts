@@ -27,7 +27,6 @@ export class CustomerSelectComponent implements OnInit {
 
   }
   public ngOnInit(){
-    console.log(this.companies);
   }
 
   public pick(item: AccountViewModel){
@@ -36,7 +35,6 @@ export class CustomerSelectComponent implements OnInit {
 
   public select(){
     // call # 2 to licensing
-    console.log(this.stateService.licenseAccount);
     if(this.selection.customerSource === 'EMS'){
       this.loading = true;
       this.identityService.createLicenseRequest(this.selection.accountNumber, 'sku')
@@ -62,10 +60,10 @@ export class CustomerSelectComponent implements OnInit {
           else{
             this.selection.isLicensed = false;
           }
-          console.log(this.stateService.licenseAccount);
           this.selectEvent.emit(this.selection);
         },
         (error) => {
+          this.selection.isLicensed = false;
           this.errorEvent.emit(true);
         });
     }
