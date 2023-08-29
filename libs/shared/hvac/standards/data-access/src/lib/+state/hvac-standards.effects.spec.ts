@@ -15,7 +15,7 @@ import {
   PressureClass,
   Shape,
   Shop,
-  Standard,
+  ShopStandard,
   UpdateDimensionRequest,
   UpdatePressureClassRequest,
   UpdateStandardRequest,
@@ -46,7 +46,7 @@ describe('HvacStandardsEffects', () => {
       getAllMaterials() { },
       editMaterial() { },
       getAllGauges() { },
-      getStandards() { },
+      getAllShopStandards() { },
       getStandard() { },
       editStandard() { },
       getDimensions() { },
@@ -93,10 +93,10 @@ describe('HvacStandardsEffects', () => {
       name: 'New dummy standard',
     };
 
-    const standard: Standard = {
-      standardId: standardId,
+    const standard: ShopStandard = {
+      id: standardId,
       name: createStandardRequest.name,
-    } as Standard;
+    } as ShopStandard;
 
     it('should return createStandardSuccess with the create standard on success', () => {
       actions$ = hot('a', { a: hvacStandardsActions.createStandard({ createStandardRequest: createStandardRequest }) });
@@ -280,8 +280,8 @@ describe('HvacStandardsEffects', () => {
       name: 'Standard Name 1',
       pressureClasses: [{ name: 'pressureClass1', pressureClassId: 'pressureClassId' }],
     };
-    const standard: Standard = {
-      standardId: standardId,
+    const standard: ShopStandard = {
+      id: standardId,
       name: 'New Name',
       pressureClasses: [{ name: 'New Pressure Class', pressureClassId: 'pressureClassId' }],
     };
@@ -533,14 +533,14 @@ describe('HvacStandardsEffects', () => {
     it('should return loadStandardsSuccess action when it is called', () => {
       const shopId = 'shopId';
       const projectId = 'projectId';
-      const standards: Standard[] = [
+      const standards: ShopStandard[] = [
         {
-          standardId: 'standardId1',
+          id: 'standardId1',
           name: 'Standard 1',
           pressureClasses: [{ name: 'pressureClass 1', pressureClassId: 'pressureClassId1' }],
         },
         {
-          standardId: 'standardId2',
+          id: 'standardId2',
           name: 'Standard 2',
           pressureClasses: [{ name: 'pressureClass 2', pressureClassId: 'pressureClassId2' }],
         },
@@ -548,7 +548,7 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.loadStandards({ payload: { shopId, projectId } }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'getStandards').and.returnValue(of(standards));
+      const serviceSpy = spyOn(shopDcsService, 'getAllShopStandards').and.returnValue(of(standards));
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
@@ -558,7 +558,7 @@ describe('HvacStandardsEffects', () => {
       expect(serviceSpy).toHaveBeenCalled();
     });
 
-    it('should redirect to /apiError when an error occurs on getStandards', () => {
+    it('should redirect to /apiError when an error occurs on getAllShopStandards', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
       const toastServiceStub = TestBed.inject(MepToastService);
@@ -567,7 +567,7 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.loadStandards({ payload: { shopId: 'shopId', projectId: 'projectId' } }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'getStandards').and.returnValue(cold('#', {}, 'error!'));
+      const serviceSpy = spyOn(shopDcsService, 'getAllShopStandards').and.returnValue(cold('#', {}, 'error!'));
 
       const expectedError = { message: 'en.en.hvacStandards.standards.loadStandardsError', error: 'error!' };
 
@@ -587,8 +587,8 @@ describe('HvacStandardsEffects', () => {
   describe('loadStandard$', () => {
     it('should return loadStandardSuccess action when it is called', () => {
       const standardId = 'standardId';
-      const standard: Standard = {
-        standardId: 'standardId1',
+      const standard: ShopStandard = {
+        id: 'standardId1',
         name: 'Standard 1',
         pressureClasses: [{ name: 'pressureClass1', pressureClassId: 'pressureClassId' }],
       };
