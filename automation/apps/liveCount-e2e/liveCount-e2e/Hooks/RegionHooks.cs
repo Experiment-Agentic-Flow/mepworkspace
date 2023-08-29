@@ -2,6 +2,8 @@ using liveCount_e2e.Pages.Jobs;
 using MEP.automation.authentication.Helper;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
+using MEP.automation.core.Helpers;
+using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.project.Pages;
 using OpenQA.Selenium;
 using System;
@@ -127,15 +129,26 @@ namespace liveCount_e2e.Hooks
     }
 
     [AfterScenario]
-    public void OnError()
+    public void AfterScenarioActions()
+    {
+      if (_scenarioContext.ScenarioInfo.Tags.Contains("secondaryDrawingWindow"))
+      {
+        var _secondaryDrawingWindowHelper = new SecondaryDrawingWindowHelper(_webDriverManager);
+        _secondaryDrawingWindowHelper.CloseOpenSecondaryDrawingTabs();
+      }
+
+      OnError();
+    }
+
+    private void OnError()
     {
       if (_scenarioContext.TestError != null)
       {
         string scenarioTitle = _scenarioContext.ScenarioInfo.Title;
         string imperialOrMetricValue = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().LastOrDefault().Value.ToString();
         scenarioTitle = scenarioTitle + imperialOrMetricValue;
-        scenarioTitle = scenarioTitle.Replace(" ", String.Empty);
-        scenarioTitle = scenarioTitle.Replace("/", String.Empty);
+        scenarioTitle = scenarioTitle.Replace(" ", string.Empty);
+        scenarioTitle = scenarioTitle.Replace("/", string.Empty);
         var fileName = Path.ChangeExtension(scenarioTitle, "png");
         Screenshot ss = ((ITakesScreenshot)_webDriverManager.WebDriver).GetScreenshot();
         ss.SaveAsFile(fileName);
@@ -146,3 +159,5 @@ namespace liveCount_e2e.Hooks
     }
   }
 }
+
+

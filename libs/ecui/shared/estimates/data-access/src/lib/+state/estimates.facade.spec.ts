@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { readFirst } from '@nrwl/angular/testing';
+import { readFirst } from '@nx/angular/testing';
 
 import { EffectsModule } from '@ngrx/effects';
 import { Store, StoreModule } from '@ngrx/store';
@@ -11,11 +11,27 @@ import { EstimatesFacade } from './estimates.facade';
 import { HttpClientModule } from '@angular/common/http';
 import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { Currency } from '@hcworkspace/ecui/utils-common';
-import { EstimateStatus, LaborUnits, MeasurementSystem, PhysicalDrawing, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import {
+  EstimateStatus,
+  LaborUnits,
+  MeasurementSystem,
+  PhysicalDrawing,
+  SubJob,
+} from '@hcworkspace/shared/estimating/estimates/model';
 import { EMPTY, of } from 'rxjs';
 import { EstimatesConfig } from '../config/estimate.config';
 import { CreateMEPEstimateDto, MEPEstimateDto } from '../models/dto/estimate';
-import { ClearCreatedEstimate, ClearDeletedEstimate, ClearEstimatesState, CreateEstimate, DeleteEstimate, LoadEstimates, OpeningCanvasTab, SelectEstimate, UpdateEstimate } from './estimates.actions';
+import {
+  ClearCreatedEstimate,
+  ClearDeletedEstimate,
+  ClearEstimatesState,
+  CreateEstimate,
+  DeleteEstimate,
+  LoadEstimates,
+  OpeningCanvasTab,
+  SelectEstimate,
+  UpdateEstimate,
+} from './estimates.actions';
 import { estimatesReducer, EstimatesState, initialEstimatesState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
 
@@ -57,7 +73,7 @@ describe('EstimatesFacade', () => {
     firstDrawingRotation?: number,
     firstDrawingThumbUri?: string,
     version?: number,
-    subJobs?: SubJob[],
+    subJobs?: SubJob[]
   ): MEPEstimateDto => ({
     id,
     name: name || `name-${id}`,
@@ -89,15 +105,18 @@ describe('EstimatesFacade', () => {
 
   beforeEach(() => {
     @NgModule({
-      imports: [StoreModule.forFeature('estimates', estimatesReducer, { initialState: initialEstimatesState }), EffectsModule.forFeature([EstimatesEffects])],
-      providers: [EstimatesFacade, { provide: EstimatesConfig, useFactory: () => config }]
+      imports: [
+        StoreModule.forFeature('estimates', estimatesReducer, { initialState: initialEstimatesState }),
+        EffectsModule.forFeature([EstimatesEffects]),
+      ],
+      providers: [EstimatesFacade, { provide: EstimatesConfig, useFactory: () => config }],
     })
-    class CustomFeatureModule { }
+    class CustomFeatureModule {}
 
     @NgModule({
-      imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
+      imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule],
     })
-    class RootModule { }
+    class RootModule {}
     TestBed.configureTestingModule({ imports: [RootModule] });
 
     store = TestBed.inject(Store);
@@ -106,15 +125,14 @@ describe('EstimatesFacade', () => {
   });
 
   it('loadAll should dispatch appropriate action', async () => {
-      const list = await readFirst(facade.allEstimates$);
-      const isLoaded = await readFirst(facade.loaded$);
+    const list = await readFirst(facade.allEstimates$);
+    const isLoaded = await readFirst(facade.loaded$);
 
-      expect(list.length).toBe(0);
-      expect(isLoaded).toBe(false);
+    expect(list.length).toBe(0);
+    expect(isLoaded).toBe(false);
 
-      facade.loadAll();
-      expect(dispatchSpy).toHaveBeenCalledWith(new LoadEstimates());
-
+    facade.loadAll();
+    expect(dispatchSpy).toHaveBeenCalledWith(new LoadEstimates());
   });
   describe('selectedEstimateId$', () => {
     it('should provide the selected estimate id from state', () => {
@@ -137,43 +155,70 @@ describe('EstimatesFacade', () => {
   });
 
   it('createEstimate should dispatch appropriate action', () => {
-      const estimate = new CreateMEPEstimateDto('user', 'test');
-      facade.createEstimate(estimate);
-      expect(dispatchSpy).toHaveBeenCalledWith(new CreateEstimate(estimate));
+    const estimate = new CreateMEPEstimateDto('user', 'test');
+    facade.createEstimate(estimate);
+    expect(dispatchSpy).toHaveBeenCalledWith(new CreateEstimate(estimate));
   });
 
   // FIX this:
   // TypeError: Cannot read property 'length' of null
   xit('updateEstimate should dispatch appropriate action', () => {
-      const estimate = createEstimate('1', 'test 1', 'XYZ', new Date(), new Date(), 'something', false, '2', '1', new Date(), null, null, false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []);
-      facade.updateEstimate(estimate);
-      expect(dispatchSpy).toHaveBeenCalledWith(new UpdateEstimate(estimate));
+    const estimate = createEstimate(
+      '1',
+      'test 1',
+      'XYZ',
+      new Date(),
+      new Date(),
+      'something',
+      false,
+      '2',
+      '1',
+      new Date(),
+      null,
+      null,
+      false,
+      new Date(),
+      [],
+      null,
+      false,
+      null,
+      null,
+      null,
+      '',
+      false,
+      1,
+      '',
+      1,
+      []
+    );
+    facade.updateEstimate(estimate);
+    expect(dispatchSpy).toHaveBeenCalledWith(new UpdateEstimate(estimate));
   });
 
   it('deleteEstimate should dispatch appropriate action', () => {
-      facade.deleteEstimate('1');
-      expect(dispatchSpy).toHaveBeenCalledWith(new DeleteEstimate('1'));
+    facade.deleteEstimate('1');
+    expect(dispatchSpy).toHaveBeenCalledWith(new DeleteEstimate('1'));
   });
 
   it('selectEstimate should dispatch appropriate action', () => {
-      facade.selectEstimate('1');
-      expect(dispatchSpy).toHaveBeenCalledWith(new SelectEstimate('1'));
+    facade.selectEstimate('1');
+    expect(dispatchSpy).toHaveBeenCalledWith(new SelectEstimate('1'));
   });
 
   it('clearDeletedEstimate should dispatch appropriate action', () => {
-      facade.clearDeletedEstimate();
-      expect(dispatchSpy).toHaveBeenCalledWith(new ClearDeletedEstimate());
+    facade.clearDeletedEstimate();
+    expect(dispatchSpy).toHaveBeenCalledWith(new ClearDeletedEstimate());
   });
 
   it('clearEstimatesState should dispatch appropriate action', () => {
-      facade.clearEstimatesState();
-      expect(dispatchSpy).toHaveBeenCalledWith(new ClearEstimatesState());
+    facade.clearEstimatesState();
+    expect(dispatchSpy).toHaveBeenCalledWith(new ClearEstimatesState());
   });
 
   it('clearCreatedEstimate should dispatch appropriate action', () => {
     facade.clearCreatedEstimate();
     expect(dispatchSpy).toHaveBeenCalledWith(new ClearCreatedEstimate());
-});
+  });
 
   it('openingCanvasTab should dispatch OpeningCanvasTab action', () => {
     facade.openingCanvasTab(true);
@@ -183,16 +228,34 @@ describe('EstimatesFacade', () => {
 
 // TODO: Finish
 export class EstimatesFacadeStub {
-  static provide() { return { provide: EstimatesFacade, useFactory: () => new EstimatesFacadeStub() } }
+  static provide() {
+    return { provide: EstimatesFacade, useFactory: () => new EstimatesFacadeStub() };
+  }
 
-  get loaded$() { return of([]); }
-  get allEstimates$() { return of([]); }
-  get seletedEstimate$() { return of(undefined); }
-  get deletedEstimate$() { return of(undefined); }
-  get error$() { return of(null); } // Use undefined?
-  get createdEstimate$() { return of(undefined); }
-  get getUpdated$() { return of(undefined); }
-  get isCanvasTabOpening$() { return of(false); }
+  get loaded$() {
+    return of([]);
+  }
+  get allEstimates$() {
+    return of([]);
+  }
+  get selectedEstimate$() {
+    return of(undefined);
+  }
+  get deletedEstimate$() {
+    return of(undefined);
+  }
+  get error$() {
+    return of(null);
+  } // Use undefined?
+  get createdEstimate$() {
+    return of(undefined);
+  }
+  get getUpdated$() {
+    return of(undefined);
+  }
+  get isCanvasTabOpening$() {
+    return of(false);
+  }
 
   loadAll() {}
   deleteEstimate() {}
@@ -200,7 +263,7 @@ export class EstimatesFacadeStub {
   clearEstimatesState() {}
   clearDeletedEstimate() {}
   createEstimate() {}
-  selectEstimate () {}
+  selectEstimate() {}
   clearCreatedEstimate() {}
   clearUpdatedEstimate() {}
   openingCanvasTab() {}

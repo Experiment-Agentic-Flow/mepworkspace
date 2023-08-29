@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Resolve } from '@angular/router';
+
 import { Actions, ofType } from '@ngrx/effects';
 import { switchMapTo, filter, switchMap, take } from 'rxjs/operators';
 import { throwError, merge } from 'rxjs';
@@ -9,7 +9,7 @@ import { CostLibrariesActionTypes } from '../+state/costlibraries/costlibraries.
 @Injectable({
   providedIn: 'root'
 })
-export class CostLibraryWithCostCenterResolverService implements Resolve<any>  {
+export class CostLibraryWithCostCenterResolverService   {
 
   constructor(private costLibrariesFacade: CostLibrariesFacade, private actions$: Actions) { }
 

@@ -7,10 +7,12 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Action, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject, of } from 'rxjs';
-import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
 import { CustomItemsTakeoffEffects } from './custom-items-takeoff.effects';
 import { CustomItemsTakeoffState, initialState } from './custom-items-takeoff.reducer';
 import * as CustomItemsTakeoffQuery from './custom-items-takeoff.selectors';
+import * as createCustomItemPanelActions from './create-custom-item-panel/create-custom-item-panel.actions';
+import * as customItemTakeoffPanelActions from './custom-items-takeoff-panel/custom-items-takeoff-panel.actions';
+import * as CustomItemsTakeoffSearchActions from './containers/custom-items-takeoff-search/custom-items-takeoff-search.actions';
 
 describe('CustomItemsTakeoffEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -39,7 +41,7 @@ describe('CustomItemsTakeoffEffects', () => {
         itemId: 'itemId',
       } as EstimateLineItem;
 
-      actions$.next(CustomItemsTakeoffAction.contentSelected({ content }));
+      actions$.next(CustomItemsTakeoffSearchActions.contentSelected({ content }));
       const effect = TestBed.inject(CustomItemsTakeoffEffects);
       const emits = [];
       effect.contentLoading$.subscribe((action) => emits.push(action));
@@ -61,7 +63,7 @@ describe('CustomItemsTakeoffEffects', () => {
         manufacturer: 'Trimble',
       } as EstimateLineItem;
 
-      actions$.next(CustomItemsTakeoffAction.contentSelected({ content }));
+      actions$.next(CustomItemsTakeoffSearchActions.contentSelected({ content }));
       const effect = TestBed.inject(CustomItemsTakeoffEffects);
 
       const emits = [];
@@ -84,7 +86,7 @@ describe('CustomItemsTakeoffEffects', () => {
 
   describe('createCustomItem$', () => {
     it('should dispatch a CoreTakeoffAction.takeoffContentLoading action when create new custom item', () => {
-      actions$.next(CustomItemsTakeoffAction.createCustomItem());
+      actions$.next(CustomItemsTakeoffSearchActions.createCustomItem());
       const effect = TestBed.inject(CustomItemsTakeoffEffects);
       const emits = [];
       effect.createCustomItem$.subscribe((action) => emits.push(action));
@@ -95,7 +97,7 @@ describe('CustomItemsTakeoffEffects', () => {
 
   describe('loadContentCreateCustomItem$', () => {
     it('should dispatch a CoreTakeoffAction.takeoffDetailsLoaded action with the default values', () => {
-      actions$.next(CustomItemsTakeoffAction.createCustomItem());
+      actions$.next(CustomItemsTakeoffSearchActions.createCustomItem());
       const effect = TestBed.inject(CustomItemsTakeoffEffects);
 
       const emits = [];
@@ -123,7 +125,7 @@ describe('CustomItemsTakeoffEffects', () => {
         unitPrice: 1.12,
         priceQuantity: 100,
       } as EstimateLineItem;
-      actions$.next(CustomItemsTakeoffAction.contentSelected({ content }));
+      actions$.next(CustomItemsTakeoffSearchActions.contentSelected({ content }));
       const effect = TestBed.inject(CustomItemsTakeoffEffects);
 
       const emits = [];
@@ -144,7 +146,7 @@ describe('CustomItemsTakeoffEffects', () => {
         labor: 1.123,
         laborQuantity: 100,
       } as EstimateLineItem;
-      actions$.next(CustomItemsTakeoffAction.contentSelected({ content }));
+      actions$.next(CustomItemsTakeoffSearchActions.contentSelected({ content }));
       const effect = TestBed.inject(CustomItemsTakeoffEffects);
 
       const emits = [];
@@ -160,8 +162,12 @@ describe('CustomItemsTakeoffEffects', () => {
   });
 
   describe('generateLineItem$', () => {
-    it('should dispatch the takeoff orchestrator generateLineItem action', () => {
-      const store = TestBed.inject(Store) as MockStore<CustomItemsTakeoffState>;
+    [
+      createCustomItemPanelActions.takeoffCommitted,
+      customItemTakeoffPanelActions.takeoffCommitted
+    ].forEach(commitAction => {
+      it('should dispatch the takeoff orchestrator generateLineItem action', () => {
+        const store = TestBed.inject(Store) as MockStore<CustomItemsTakeoffState>;
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === CustomItemsTakeoffQuery.getCustomItemsTakeoffState) {
           return of({
@@ -171,12 +177,12 @@ describe('CustomItemsTakeoffEffects', () => {
           } as CustomItemsTakeoffState);
         }
       });
-      actions$.next(CustomItemsTakeoffAction.takeoffCommitted);
+      actions$.next(commitAction);
       const effect = TestBed.inject(CustomItemsTakeoffEffects);
 
       const emits = [];
       effect.generateLineItem$.subscribe((action) => emits.push(action));
-
+      
       expect(emits[0]).toEqual(
         jasmine.objectContaining(
           TakeoffOrchestratorAction.generateLineItem({
@@ -185,5 +191,6 @@ describe('CustomItemsTakeoffEffects', () => {
         )
       );
     });
+  });
   });
 });
