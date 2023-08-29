@@ -78,10 +78,12 @@
     "moveDown": "Move Down"
   },
   "importOptions": {
+    "stepOne": "Step 1: Pick a file, then optionally check the Header Row checkbox",
+    "stepTwo": "Step 2: Set up how to map from the file to the data fields that you are trying to create",
     "importFileName": "Import File Name",
     "importFileHasAColumnHeaderRow": "Import File Has A Column Header Row",
-    "instructions": "Below on the left is a list of fields we detected from your import file. Select a <i>Column From Your Data</i> then double-click a <i>Field Label Option</i> from the list on the right, or select it and click the <i>Assign</i> '&lt;&lt;' button. This will be used while importing to map your data to the correct fields. Double-click an <i>Import Field Label</i> or select it and click the <i>Remove</i> '&gt;&gt;' button to unassign it.",
-    "codeFieldMandatory": "Item Code is mandatory field."
+    "instructions": "The list on the left maps <i>Columns from your data</i> detected in your import file to <i>Import into Fields</i>. Select a row in the left list, then select a <i>List of all Fields</i> row and click the <i>Assign</i> '&lt;&lt;' button (or double-click the row). This will create the mapping.  Select a row in the left list and click the <i>Remove</i> '&gt;&gt;' button (or double-click it) to unassign it.",
+    "importFieldsMandatory": "Missing mandatory fields: {{fieldNames}}"
   },
   "gridOptions": {
     "gridOptions": "Grid Options",
@@ -183,9 +185,9 @@
     },
     "import": {
       "importWBS": "Import WBS",
-      "columnsFromYourData": "Columns From Your Data",
-      "importFieldLabels": "Import Field Labels",
-      "fieldLabelOptions": "Field Label Options"
+      "columnsFromYourData": "Columns from your data",
+      "importFieldLabels": "Import into Fields",
+      "fieldLabelOptions": "List of all Fields"
     }
   },
   "createCostLibrary": {
@@ -520,9 +522,9 @@
     },
     "importItems": {
       "importCostLibraryItems": "Import Cost Library Items",
-      "columnsFromYourData": "Columns From Your Data",
-      "importFieldLabels": "Import Field Labels",
-      "fieldLabelOptions": "Field Label Options"
+      "columnsFromYourData": "Columns from your data",
+      "importFieldLabels": "Import into Fields",
+      "fieldLabelOptions": "List of all Fields"
     },
     "mergeLibrary": {
       "mergeCostLibrary": "Merge Cost Library",
