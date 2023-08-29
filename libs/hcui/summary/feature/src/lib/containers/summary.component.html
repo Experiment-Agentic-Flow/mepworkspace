@@ -1,4 +1,7 @@
-<ng-template #newSummary [ngIf]="isNewSummary$ | async">
-  <mep-summary-new (canDeactivateChanged)="onCanDeactivateChanged($event)"> </mep-summary-new>
-</ng-template>
-
+<div class="summary-container" [ngClass]="{ hasBreadcrumbs: (showBreadcrumbs$ | async) }">
+  <mep-summary-grid
+    (emptyValueChanged)="onEmptyValueChanged($event)"
+    (quoteContactFormChanged)="onQuoteContactFormChanged($event)"
+  >
+  </mep-summary-grid>
+</div>
