@@ -468,8 +468,11 @@ describe('TakeoffItemGridComponent', () => {
       fixture.detectChanges();
 
       let spy = spyOn(component.addTakeoff, 'emit');
+      let selectedTakeoffIdSpy = spyOn(component.selectedTakeoffId, 'emit');
+      
       component.gridOptions.toolbarOptions.items[2].itemClicked({});
       expect(spy).toHaveBeenCalled();
+      expect(selectedTakeoffIdSpy).toHaveBeenCalled();
     });
   });
 
