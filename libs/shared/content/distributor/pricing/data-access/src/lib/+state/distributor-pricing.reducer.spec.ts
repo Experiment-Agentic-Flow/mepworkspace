@@ -57,11 +57,12 @@ describe('Distributor Pricing Reducer', () => {
       const newState = distributorPricingReducer(
         initialState,
         DistributorPricingActions.publishDistributors({
-          payload: <Distributor[]>[
+          distributors: <Distributor[]>[
             {
               distributorId: '1',
             },
           ],
+          acceptMockAlternates: false,
         })
       );
 

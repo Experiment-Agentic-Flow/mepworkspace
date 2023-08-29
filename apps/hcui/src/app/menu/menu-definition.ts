@@ -40,36 +40,6 @@ export class MenuDefinition {
     };
   }
 
-  systems(): Menu {
-    return {
-      id: 'menuSystems',
-      text: this.translocoService.translate('leftNavigation.systems'),
-      link: '/systems',
-      icon: 'icon-systems.svg',
-      items: [],
-    };
-  }
-
-  takeoff(): Menu {
-    return {
-      id: 'menuTakeoff',
-      text: this.translocoService.translate('leftNavigation.takeoff'),
-      link: '/takeoff',
-      icon: 'icon-takeoff.svg',
-      items: [],
-    };
-  }
-
-  ticksheet(): Menu {
-    return {
-      id: 'menuTicksheet',
-      text: this.translocoService.translate('leftNavigation.takeoff'),
-      link: '/ticksheet',
-      icon: 'icon-takeoff.svg',
-      items: [],
-    };
-  }
-
   graphicalTakeoff(): Menu {
     return {
       id: 'menuGraphicalTakeoff',
@@ -101,13 +71,53 @@ export class MenuDefinition {
     };
   }
 
+  assemblies(): Menu {
+    return {
+      id: 'menuAssemblies',
+      text: this.translocoService.translate('leftNavigation.assemblyLibrary'),
+      link: '/assemblies',
+      icon: 'icon-submenu.svg',
+      items: [],
+    };
+  }
+
+  itemLibrary(): Menu {
+    return {
+      id: 'menuItemLibrary',
+      text: this.translocoService.translate('leftNavigation.itemLibrary'),
+      link: '/mycontent/item-library',
+      icon: 'icon-submenu.svg',
+      items: [],
+    };
+  }
+
+  favorites(): Menu {
+    return {
+      id: 'menuFavorites',
+      text: this.translocoService.translate('leftNavigation.favoriteLists'),
+      link: '/mycontent/favorites',
+      icon: 'icon-submenu.svg',
+      items: [],
+    };
+  }
+
+  newFavorites(): Menu {
+    return {
+      id: 'menuNewFavorites',
+      text: this.translocoService.translate('leftNavigation.favoriteLists'),
+      link: '/mycontent/favorite-lists',
+      icon: 'icon-submenu.svg',
+      items: [],
+    };
+  }
+
   myContent(): Menu {
     return {
       id: 'menuMycontent',
       text: this.translocoService.translate('leftNavigation.myContent'),
       link: '/mycontent',
       icon: 'icon-mycontent.svg',
-      items: [],
+      items: [this.itemLibrary(), this.favorites(), this.assemblies()],
       dataProductAttribute: 'myContentTab',
     };
   }

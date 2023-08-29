@@ -1,22 +1,37 @@
 import { Injectable } from '@angular/core';
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { LegacyAnnotation, LegacyAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroup,
+  AnnotationType,
+  LengthTakeoffAnnotation,
+  LengthTakeoffCircleAnnotation,
+  LengthTakeoffLineAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { Vector } from '@hcworkspace/takeoff/graphical/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { jsonNode45, jsonNode90 } from './nodesolver-template-nodes';
 
+export type AutomaticFittingsAnnotationDetails = ReturnType<AutomaticFittingsSolverService['getAnnotationDetails']>;
+
 @Injectable({ providedIn: 'root' })
 export class AutomaticFittingsSolverService {
   constructor(private translocoService: TranslocoService) {}
 
-  getAnnotationDetails(connectorPoint: LegacyAnnotation, annotationGroup: LegacyAnnotationGroup) {
-    const annotationLines: LegacyAnnotation[] = [];
+  getAnnotationDetails(
+    connectorPoint: LengthTakeoffCircleAnnotation,
+    annotationGroup: AnnotationGroup<LengthTakeoffAnnotation>
+  ) {
+    const annotationLines: LengthTakeoffLineAnnotation[] = [];
     let jsonNode = null;
-    let bendAngle = null;
+    let bendAngle: number = null;
     connectorPoint.connectionIds.forEach((connectionId) => {
-      const annotationLine = annotationGroup.annotations.find((annotation) => annotation.id === connectionId.lineId);
+      const annotationLine = annotationGroup.annotations.find(
+        (annotation): annotation is LengthTakeoffLineAnnotation => {
+          return annotation.id === connectionId.lineId;
+        }
+      );
       if (annotationLine.counted) {
         annotationLines.push(annotationLine);
       }
@@ -102,13 +117,15 @@ export class AutomaticFittingsSolverService {
     };
   }
 
-  getConnectorPoints(annotationGroup: LegacyAnnotationGroup): LegacyAnnotation[] {
+  getConnectorPoints(annotationGroup: AnnotationGroup<LengthTakeoffAnnotation>): LengthTakeoffCircleAnnotation[] {
     if (annotationGroup?.annotations == null || annotationGroup.annotations.length === 0) {
       return [];
     }
 
-    //find the circles (connectorPoints) which indicates the bends locations
-    let connectorPoints = annotationGroup.annotations.filter((a) => a.type === 'circle');
+    // find the circles (connectorPoints) which indicate the bends locations
+    let connectorPoints = annotationGroup.annotations.filter(
+      (a): a is LengthTakeoffCircleAnnotation => a.type === AnnotationType.circle
+    );
     if (connectorPoints[connectorPoints.length - 1].counted) {
       connectorPoints = connectorPoints.slice(0, connectorPoints.length - 1);
     }
@@ -118,7 +135,7 @@ export class AutomaticFittingsSolverService {
     return connectorPoints.filter((c) => c.counted);
   }
 
-  private getBendAngle(line1: any, line2: any): number {
+  getBendAngle(line1: LengthTakeoffLineAnnotation, line2: LengthTakeoffLineAnnotation): number {
     const vector1: Vector = {
       X: +line1.x2 - +line1.x1,
       Y: +line1.y2 - +line1.y1,

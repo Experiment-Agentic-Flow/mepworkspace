@@ -9,15 +9,15 @@ import { EMPTY, of } from 'rxjs';
 
 import { AssembliesContentProviderFactory } from '../services/factories/assemblies-content-provider.factory';
 import { AssembliesStateService } from './assemblies-state.service';
-import { AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 
 describe('AssembliesStateService', () => {
   let licenseFacade: LicenseFacade;
-  let assembliesHelper: AssembliesHelper;
+  let regionsIndustriesHelper: RegionsIndustriesHelper;
 
   beforeEach(() => {
-    assembliesHelper = MockService(AssembliesHelper);
-    spyOnAllFunctions(assembliesHelper);
+    regionsIndustriesHelper = MockService(RegionsIndustriesHelper);
+    spyOnAllFunctions(regionsIndustriesHelper);
 
     const customerFacadeStub = {
       get selectedCustomerId$() {
@@ -43,7 +43,7 @@ describe('AssembliesStateService', () => {
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacadeStub },
         { provide: LicenseFacade, useValue: licenseFacade },
-        { provide: AssembliesHelper, useValue: assembliesHelper },
+        { provide: RegionsIndustriesHelper, useValue: regionsIndustriesHelper },
       ],
     });
   });
@@ -125,7 +125,7 @@ describe('AssembliesStateService', () => {
         } as TrimbleLicense;
 
         licenseFacade.license$ = of(trimbleLicense);
-        (assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(
+        (regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(
           testCase.checkRegionWithIndustries
         );
 
@@ -146,13 +146,13 @@ describe('AssembliesStateService', () => {
   ].forEach((testCase) => {
     describe('isAssembliesTakeoffEnabled', () => {
       it(`should provide value ${testCase.isAssembliesTakeoffEnabled} when CraftTableAssemblyTakeoff when
-          feature flag is ${testCase.featureFlag},          
+          feature flag is ${testCase.featureFlag},
           checkIfSelectedRegionAndIndustriesAreSupported is ${testCase.checkRegionWithIndustries}`, (done) => {
         licenseFacade.featureFlagData$ = of({
           TruEst_CraftTableAssemblyTakeoff: testCase.featureFlag,
         } as FeatureToggleData);
 
-        (assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(
+        (regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(
           testCase.checkRegionWithIndustries
         );
 

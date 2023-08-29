@@ -4,9 +4,9 @@ import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { combineLatest, merge, Observable, of, Subject } from 'rxjs';
 import { filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
-
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { CivicAddress, OrderResponse, OrderStatusEnum } from '@hcworkspace/sxui/orders/model';
+import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { CivicAddress, OrderResponse, OrderStatusEnum, PhaseTypeEnum } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
@@ -18,6 +18,7 @@ import { MEPToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/us
 import { TranslocoService } from '@ngneat/transloco';
 import isEqual from 'lodash.isequal';
 import { CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
+import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 
 @Component({
   selector: 'mep-sxui-order-details',
@@ -40,7 +41,8 @@ export class OrderDetailsComponent implements OnInit {
   order = <OrderResponse>{};
   INTERNAL_NOTES_MAX_LENGTH = 500;
   isOrderReadonly = false;
-  isOrderDraft = false;
+  isDraft = false;
+  isQuote = false;
   enableERPValidation = false;
   selectedTab: number;
   sameAddressIsCheck: boolean;
@@ -49,6 +51,9 @@ export class OrderDetailsComponent implements OnInit {
   isBillingValid: boolean;
   isDeliveryValid: boolean;
   deliveryMethods: string[];
+  tooltipText: string;
+  suppliers: MyDistributor[] = [];
+  billingPanelExpanded = true;
 
   private unsubscribe$ = new Subject();
   sameAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
@@ -100,7 +105,8 @@ export class OrderDetailsComponent implements OnInit {
     private stateService: StateService,
     private matIconRegistry: MatIconRegistry,
     private domSanitzer: DomSanitizer,
-    private cdref: ChangeDetectorRef
+    private cdref: ChangeDetectorRef,
+    private sxuiProjectsFacade: SxuiProjectsFacade,
   ) {
     this.isSendToERPEnabled$ = this.stateService.isSendToERPEnabled$;
 
@@ -119,6 +125,7 @@ export class OrderDetailsComponent implements OnInit {
     this.isSendSubmitted = true;
 
     this.addressesAreValid();
+    this.billingPanelExpanded = !this.isBillingValid;
     this.validate();
 
     this.sendOrderEvent.emit(true);
@@ -137,6 +144,10 @@ export class OrderDetailsComponent implements OnInit {
       filter((order) => !!order),
       map((order) => (order.contactEmails ? order.contactEmails.map((email) => ({ id: email, email: email })) : []))
     );
+
+    this.sxuiProjectsFacade.approvedDistributors$.subscribe((distributors) => {
+      this.suppliers = [...distributors];
+    });
 
     combineLatest([this.ordersFacade.order$, this.ordersTranslocoLoadService.isTranslationLoaded$])
       .pipe(
@@ -161,7 +172,8 @@ export class OrderDetailsComponent implements OnInit {
 
         this.disableOrderFields();
 
-        this.isOrderDraft = this.order.status.value === OrderStatusEnum.Draft;
+        this.isDraft = this.order.status.value === OrderStatusEnum.Draft;
+        this.isQuote = this.order.phaseType === PhaseTypeEnum.Quote;
         this.orderStatuses = this.orderStatusService.getOrderStatuses(this.order.isDigital);
         this.contactSelectComponent?.clearSelectedContacts();
         this.orderForm.patchValue(
@@ -259,7 +271,7 @@ export class OrderDetailsComponent implements OnInit {
   onStatusChanged(_: any) {
     this.isSendSubmitted = false;
     this.isSyncSubmitted = false;
-    this.isOrderDraft = this.order.status.value === OrderStatusEnum.Draft;
+    this.isDraft = this.order.status.value === OrderStatusEnum.Draft;
     this.syncOrderValidationChnaged.emit(false);
     this.syncOrderEvent.emit(false);
     this.validateERPFields();
@@ -362,7 +374,7 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   isRequiredByDateMissing(): boolean{
-    return (this.order.isDigital || !this.isOrderDraft || this.orderForm.get('isEmailToSupplier').value) && this.orderForm.get('requiredByDate').errors?.required
+    return (this.order.isDigital || !this.isDraft || this.orderForm.get('isEmailToSupplier').value) && this.orderForm.get('requiredByDate').errors?.required
   }
 
   ngOnDestroy() {
@@ -505,5 +517,11 @@ export class OrderDetailsComponent implements OnInit {
       this.vendorCodeControl.disable();
       this.internalNotesControl.disable();
     }
+  }
+
+  updateTextOfTooltip(event: any) {
+    const selectedItem = event.selectedItem;
+
+    this.tooltipText = selectedItem.name ? selectedItem.name : "";
   }
 }

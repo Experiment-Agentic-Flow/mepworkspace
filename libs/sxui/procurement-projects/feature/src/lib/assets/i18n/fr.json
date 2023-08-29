@@ -35,22 +35,29 @@
       "itemDescription": "Description de l'élément",
       "commodity": "Commodité",
       "costCode": "Cost Code",
-      "estimatePrice": "Prix de l'offre",
+      "estimatePrice": "Prix de l'offre ($)",
       "uom": "UDM",
       "supplier": "Fournisseur",
-      "supplierPrice": "Prix du fournisseur",
+      "supplierPrice": "Prix du fournisseur ($)",
       "lastUpdated": "Dernière mise à jour",
       "requiredQuantity": "Quantité requise",
       "orderedQuantity": "Quantité commandée",
       "outstandingQuantity": "Quantité en souffrance",
       "Order#": "N° de bon de commande",
       "orderButton": {
-        "tooltip": "Pour créer une commande, sélectionnez d'abord un ou plusieurs article(s)",
+        "tooltipForNoItemSelected": "Pour créer une commande, sélectionnez d'abord un ou plusieurs article(s)",
+        "tooltipForNoSupplier": "To create an order, supplier pricing must be applied",
         "text": "Commande"
+      },
+      "quoteButton": {
+        "tooltipForNoItemSelected": "To create a quote, select an item(s) first",
+        "tooltipForNoSupplier": "To create a quote, supplier pricing must be applied",
+        "text": "Quote"
       },
       "pricing": {
         "getPrice": "Obtenir des prix",
         "selectToGetPrice": "Pour obtenir les prix, sélectionnez d'abord un ou plusieurs articles",
+        "operationNotAllowed": "Operation not allowed for items not matched",
         "getPriceRequestFailedMessage": "Erreur lors de l'envoi des articles pour la tarification",
         "priceUpdateSuccessMessage": "Les prix ont été mis à jour",
         "priceUpdateFailedMessage": "Erreur lors de l'application des mises à jour de prix. Veuillez réessayer",
@@ -69,6 +76,12 @@
           "someSupplierNotSet": "Vous avez sélectionné des articles qui n'ont pas de fournisseur. Ils ne feront pas partie d'une commande."
         }
       },
+      "getPriceDialog": {
+        "continue": "Continue",
+        "cancel": "Cancel",
+        "title": "Not Matched Items",
+        "message": "You've selected items that are not matched.  These will be excluded."
+      },
       "grouping": {
         "noSupplier": "Aucun fournisseur"
       }
@@ -82,10 +95,10 @@
   "accountProjectId": "ID de projet de comptabilité",
   "erpJobCode": "ERP Job Code",
   "editProjectTooltip": "Modifier le projet",
-  "orders":"Commandes",
-  "order":"Commande",
-  "quotesAndOrders":"Quotes & Orders",
-  "quoteAndOrder":"Quote / Order",
+  "orders": "Commandes",
+  "order": "Commande",
+  "quotesAndOrders": "Quotes & Orders",
+  "quoteAndOrder": "Quote / Order",
   "createBomDialog": {
     "assignToPoject": "Assign to Project",
     "bomFormat": "BOM Format",
@@ -95,7 +108,10 @@
     "dragFileText": "Drag files or browse to upload.",
     "supportedFilesText": "Supported File Types: Microsoft Excel™ (.xlsx or .xls), Tab-delimited text (.txt or .tsv), Comma-separated values (.csv)",
     "createBom": "Create BOM",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "uploadError": "Error initiating file upload.",
+    "processError": "Error processing BOM file.",
+    "uploadComplete": "BOM created."
   },
   "myQuotesAndOrders": "My Quotes & Orders",
   "placeholder": {
@@ -115,5 +131,6 @@
   "createBomFailure": "The BOM {{bomName}} was not successfully created",
   "updateBomLineSuccess": "The bom line was successfully updated",
   "updateBomLineFailure": "Failed to update the bom line",
-  "loadBomLinesFailure": "Failed to load bom lines"
+  "loadBomLinesFailure": "Failed to load bom lines",
+  "notMatched": "Items not matched"
 }

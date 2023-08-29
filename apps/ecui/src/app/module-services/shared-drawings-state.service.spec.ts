@@ -1,19 +1,16 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { TakeoffService } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingsDataAccessConfig } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
-import { hot } from 'jasmine-marbles/es6';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { environment } from '../../environments/environment';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
-import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 
 describe('SharedDrawingsStateService', () => {
   let exportService: ExportService;
@@ -32,7 +29,7 @@ describe('SharedDrawingsStateService', () => {
     get selectedEstimateId$() {
       return EMPTY;
     },
-    get seletedEstimate$() {
+    get selectedEstimate$() {
       return EMPTY;
     },
     get allEstimates$() {
@@ -70,7 +67,6 @@ describe('SharedDrawingsStateService', () => {
     TestBed.configureTestingModule({
       providers: [
         SharedDrawingsStateService,
-        { provide: TakeoffService, useValue: {} },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: AnnotationsFacade, useValue: {} },
@@ -207,7 +203,7 @@ describe('SharedDrawingsStateService', () => {
     estimate.id = 'Estimate Id 1';
 
     spyOnProperty(TestBed.inject(EstimatesFacade), 'selectedEstimateId$', 'get').and.returnValue(of(estimate.id));
-    spyOnProperty(TestBed.inject(EstimatesFacade), 'seletedEstimate$', 'get').and.returnValue(of(estimate));
+    spyOnProperty(TestBed.inject(EstimatesFacade), 'selectedEstimate$', 'get').and.returnValue(of(estimate));
 
     const estimateIdEmits = [];
     const estimateEmits = [];
@@ -227,54 +223,6 @@ describe('SharedDrawingsStateService', () => {
 
         expect(subject.setProjectOnEstimateRoute).toEqual(value);
       });
-    });
-  });
-
-  describe('enableOrganizeDrawings$', () => {
-    [true, false].forEach((featureFlagValue) =>
-      it(`should provide (${featureFlagValue}) based on feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_OrganizeDrawings: featureFlagValue } });
-        environment.features.organizeDrawings = false;
-
-        const subject = TestBed.inject(SharedDrawingsStateService);
-
-        expect(subject.enableOrganizeDrawings$).toBeObservable(hot('a', { a: featureFlagValue }));
-      })
-    );
-  });
-
-  describe('enableTrimbleConnectProjects$', () => {
-    [true, false].forEach((featureFlagValue) =>
-      it(`should provide (${featureFlagValue}) based on feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.featureFlagData$ = hot('a', { a: { LC_TrimbleConnectProjects: featureFlagValue } });
-
-        const subject = TestBed.inject(SharedDrawingsStateService);
-
-        expect(subject.enableTrimbleConnectProjects$).toBeObservable(hot('a', { a: featureFlagValue }));
-      })
-    );
-  });
-
-  describe('getProject()', () => {
-    it('should get and select the project', () => {
-      const projectId = 'projectId';
-      const subject = TestBed.inject(SharedDrawingsStateService);
-
-      subject.getProject(projectId);
-
-      expect(projectsFacade.getProject).toHaveBeenCalledOnceWith(projectId);
-    });
-  });
-
-  describe('getFilesAndFolders()', () => {
-    it('should get the files and folders', () => {
-      const subject = TestBed.inject(SharedDrawingsStateService);
-
-      subject.getFilesAndFolders();
-
-      expect(projectsFacade.getFilesAndFolders).toHaveBeenCalled();
     });
   });
 });

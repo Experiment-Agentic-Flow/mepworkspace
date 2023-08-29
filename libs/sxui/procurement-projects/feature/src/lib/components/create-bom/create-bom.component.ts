@@ -8,7 +8,6 @@ import { CreateBomConstants } from '../../assets/constants/create-bom-constants'
 import { Subject } from 'rxjs';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
-import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-app-create-bom',
@@ -33,14 +32,38 @@ export class CreateBomComponent implements OnInit, OnDestroy {
   bomDescription: string;
   userName: string;
 
-  searchModeOption = 'contains'
-
   costCodes = [];
   bomFormatList = [];
   bomDisplayList = [];
   projectList = [];
   projectDisplayList = [];
   costCodeRequired = false;
+
+  DESCRIPTION_MAX_LENGTH = 256;
+
+  get bomNameControl() {
+    return this.createBomForm?.get('bomName');
+  }
+
+  get assignToProjectControl() {
+    return this.createBomForm?.get('assignToProject');
+  }
+
+  get bomFormatControl() {
+    return this.createBomForm?.get('bomFormat');
+  }
+
+  get costCodeControl() {
+    return this.createBomForm?.get('costCode');
+  }
+
+  get bomDescriptionControl() {
+    return this.createBomForm?.get('bomDescription');
+  }
+
+  get bomFileControl() {
+    return this.createBomForm?.get('bomFile');
+  }
 
   constructor(
     public projectsFacade: SxuiProjectsFacade,
@@ -49,30 +72,32 @@ export class CreateBomComponent implements OnInit, OnDestroy {
     private dialogRef: DialogRef,
     private toastService: MepToastService,
     private translocoService: TranslocoService,
-    private router: Router
     ) {
    }
 
   ngOnInit(): void {
     this.setupBomForm();
     this.bomFormatList = CreateBomConstants.bomFormatList;
-    this.costCodes = CreateBomConstants.costCodes;
     this.bomDisplayList = this.bomFormatList.map(x => x.displayName);
+
     this.projectsFacade.allUserProjects$.pipe(take(1)).subscribe(
       (projects) => {
         this.projectList = projects;
         this.projectDisplayList = projects.map(x => x.name);
       });
+
       this.createBomForm.get('bomFormat').valueChanges.subscribe(val => {
         this.costCodeRequired = val === 'Accubid Classic';
         if (this.costCodeRequired) {
+          this.costCodes = CreateBomConstants.costCodes;
           this.createBomForm.controls['costCode'].setValidators([Validators.required]);
         } else {
-          this.createBomForm.patchValue({costCode: null});
+          this.costCodes = [];
           this.createBomForm.controls['costCode'].clearValidators();
         }
         this.createBomForm.controls['costCode'].updateValueAndValidity();
       });
+
     this.mepAuthFacade.userName$.pipe(take(1)).subscribe((result) => (this.userName = result));
   }
 
@@ -81,42 +106,33 @@ export class CreateBomComponent implements OnInit, OnDestroy {
       bomName: [null, Validators.required],
       assignToProject: [null, Validators.required],
       bomFormat:  [null, Validators.required],
-      costCode:  [null],
+      costCode:  [{ value: null, disabled: !(this.costCodeRequired) }],
       bomDescription:  [null, Validators.required],
       bomFile: [null, Validators.required]
     });
   }
 
   submit(){
-    this.showSpinner = true;
+  	this.showSpinner = true;
+    const format = this.bomFormatList.find(x => x.displayName === this.bomFormatControl.value);
+    const projectId = this.projectList.find(x => x.name === this.assignToProjectControl.value).id;
 
-    var applicationName = this.bomFormatList.find(x => x.displayName === this.createBomForm.get('bomFormat').value).applicationName;
-    var projectId = this.projectList.find(x => x.name === this.createBomForm.get('assignToProject').value).id;
     this.projectsFacade.createBomDefinition({
-      applicationName: applicationName,
+      applicationName: format.applicationName,
       projectId: projectId,
-      name: this.createBomForm.get('bomName').value,
+      name: this.bomNameControl.value,
       createdByName: this.userName,
       sourceId: '',
-      description: this.createBomForm.get('bomDescription').value
-    }, this.file)
-
-    this.projectsFacade.isCreatedBomDefinitionSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe((result) => {
-      this.showSpinner = false;
-      this.dialogRef.close();
-      this.navigateToBOM(result.bomDefinitionId);
-    });
+      description: this.bomDescriptionControl.value,
+      costCode: this.costCodeControl.value,
+    }, this.file, format.source)
 
     this.projectsFacade.isCreatedBomDefinitionFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-      const bomName = this.createBomForm.get('bomName').value;
+      const bomName = this.bomNameControl.value;
 
       this.showSpinner = false;
       this.toastService.error(this.translocoService.translateObject(`${this.translationBaseSelector}.createBomFailure`, { bomName }), null, 4000);
     });
-  }
-
-  navigateToBOM(id: string) {
-    this.router.navigate([`/bom/${id}`]);
   }
 
   uploadFile(e): void {
@@ -130,7 +146,7 @@ export class CreateBomComponent implements OnInit, OnDestroy {
     this.dialogRef.close();
   }
 
-  ngOnDestroy() {
+  ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
 }

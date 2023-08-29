@@ -7,7 +7,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { CreateOrdersRequest, ErpSync, OrderStatusEnum, OrderSummaryResponse, Paginated, ProjectInfo } from '@hcworkspace/sxui/orders/model';
+import { CreateOrdersRequest, ErpSync, OrderStatusEnum, OrderSummaryResponse, Paginated, PhaseTypeEnum, ProjectInfo } from '@hcworkspace/sxui/orders/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ProcurementProjectsStateService } from './procurement-projects-state.service';
@@ -255,6 +255,7 @@ describe('Service: ProjectsSharedStateService', () => {
         projectName: 'project-name-1',
         applicationName: 'application-name-1',
         erpSync: new ErpSync(),
+        phaseType: PhaseTypeEnum.Order,
         items: [
           {
             bomLineId: 'bom-line-id-1',
@@ -271,7 +272,8 @@ describe('Service: ProjectsSharedStateService', () => {
               currency: 'USD',
               unitPrice: 10,
               uomQuantity: 1,
-              quantity: 10
+              quantity: 10,
+              totalPrice: 10
             }
           },
         ],
