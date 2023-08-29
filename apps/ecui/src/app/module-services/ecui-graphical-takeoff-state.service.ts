@@ -39,7 +39,7 @@ export class EcuiGraphicalTakeoffStateService extends StateService {
     this.annotationGroupType$ = this.annotationsFacade.annotationGroupType$;
     this.selectedEstimateItem$ = this.estimateItemFacade.selectedEstimateItem$;
 
-    this.selectedEstimate$ = this.estimatesFacade.seletedEstimate$.pipe(
+    this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$.pipe(
       map((estimate) => {
         return { id: estimate.id, name: estimate.name };
       })
