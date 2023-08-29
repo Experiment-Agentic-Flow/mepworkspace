@@ -1,10 +1,15 @@
 import { Action, ActionReducer, INIT, createReducer, on } from '@ngrx/store';
 import * as FavoriteListsActions from './favorite-lists.actions';
+import { FavoritesFolder } from '../models/favorites-folder';
 
 export const FAVORITE_LISTS_FEATURE_KEY = 'favoriteLists';
 
 export interface FavoriteListsState {
   activeIndustry: string;
+  selectedRootFolderId: string;
+  folders : FavoritesFolder[];
+  expandedFoldersKeys: string[];
+  selectedFolders: { [key: string]: string };
 }
 
 export interface FavoriteListsPartialState {
@@ -13,6 +18,10 @@ export interface FavoriteListsPartialState {
 
 export const initialState: FavoriteListsState = {
   activeIndustry: null,
+  selectedRootFolderId: null,
+  folders: [],
+  expandedFoldersKeys : [],
+  selectedFolders: {},
 };
 
 const favoriteListsReducer = createReducer(
@@ -20,8 +29,48 @@ const favoriteListsReducer = createReducer(
   on(FavoriteListsActions.industrySelected, (state, action) => ({
     ...state,
     activeIndustry: action.industry,
-  }))
+  })),
+  on(FavoriteListsActions.loadFoldersSuccess, (state, action) => ({
+    ...state,
+    folders: action.loadedFolders
+  })),
+  on(FavoriteListsActions.addExpandedFolderKey, (state, action) => {
+    return {
+      ...state,
+      expandedFoldersKeys: [action.folderKey, ...state.expandedFoldersKeys]
+    };
+  }),
+  on(FavoriteListsActions.removeExpandedFolderKey, (state, action) => {
+    const index = state.expandedFoldersKeys.findIndex((key) => key === action.folderKey);
+    const oldExpandedFoldersKeys = [...state.expandedFoldersKeys];
+    oldExpandedFoldersKeys.splice(index, 1);
+    updateExpandedFoldersKeys(action.folderKey, state.folders, oldExpandedFoldersKeys);
+
+    return {
+      ...state,
+      expandedFoldersKeys: oldExpandedFoldersKeys,
+    };
+  }),
 );
+
+function updateExpandedFoldersKeys(folderId: string, folders: FavoritesFolder[], oldExpandedFoldersKeys: string[]) {
+  const childrenFolders = getChildren(folderId, folders);
+
+  childrenFolders.forEach((childFolder) => {
+    let index = oldExpandedFoldersKeys.findIndex((item) => item === childFolder.id);
+    if (index > -1) {
+      oldExpandedFoldersKeys.splice(index, 1);
+    }
+    return updateExpandedFoldersKeys(childFolder.id, folders, oldExpandedFoldersKeys);
+  });
+}
+
+function getChildren(folderId: string, folders: FavoritesFolder[]): FavoritesFolder[] {
+  const children = folders.filter((obj) => {
+    return obj.parentId === folderId;
+  });
+  return children;
+}
 
 export function reducer(state: FavoriteListsState | undefined, action: Action) {
   return favoriteListsReducer(state, action);

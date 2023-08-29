@@ -4,6 +4,10 @@ import { StoreModule } from '@ngrx/store';
 
 import { FavoriteListsFacade } from './+state/favorite-lists.facade';
 import * as fromFavoriteLists from './+state/favorite-lists.reducer';
+import { EffectsModule } from '@ngrx/effects';
+import { FavoriteListEffects } from './+state/favorite-lists.effects';
+import { FavoriteListsService } from './services/favorite-lists.service';
+
 
 @NgModule({
   imports: [
@@ -11,8 +15,9 @@ import * as fromFavoriteLists from './+state/favorite-lists.reducer';
     StoreModule.forFeature(fromFavoriteLists.FAVORITE_LISTS_FEATURE_KEY, fromFavoriteLists.reducer, {
       initialState: fromFavoriteLists.initialState, metaReducers: [fromFavoriteLists.clearFeatureState] }
     ),
+    EffectsModule.forFeature([FavoriteListEffects]),
   ],
-  providers: [FavoriteListsFacade],
+  providers: [FavoriteListsFacade, FavoriteListsService],
 })
 
 export class SharedEstimatingFavoriteListsDataAccessModule {}
