@@ -7,7 +7,6 @@ import { BehaviorSubject, EMPTY, Observable, of } from 'rxjs';
 import { StateService } from '@hcworkspace/hcui/summary/data-access';
 import { SummaryNewComponent } from './summary-new.component';
 import { SummaryComponent } from './summary.component';
-import { PricedItemsComponent } from '../components/priced-items/priced-items.component';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 describe('SummaryComponent', () => {
@@ -36,7 +35,7 @@ describe('SummaryComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [SummaryComponent, MockComponent(SummaryNewComponent), MockComponent(PricedItemsComponent)],
+      declarations: [SummaryComponent, MockComponent(SummaryNewComponent)],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

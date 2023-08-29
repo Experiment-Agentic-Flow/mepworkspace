@@ -6,7 +6,6 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { Observable } from 'rxjs';
 
@@ -15,22 +14,11 @@ export abstract class StateService {
   abstract alterActionContactStatus$: Observable<boolean>;
   abstract contacts$: Observable<Contact[]>;
   abstract contentViewType$: Observable<ContentViewType>;
-  abstract currency$: Observable<Currency>;
   abstract currencySymbol$: Observable<string>;
   abstract datePriceUpdateAvailable$: Observable<Date>;
   abstract estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
-  abstract isCHLicense$: Observable<boolean>;
   abstract isContactsPanelVisible$: Observable<boolean>;
   abstract isContactsSpinnerVisible$: Observable<boolean>;
-  abstract isEUContent$: Observable<boolean>;
-  abstract isLuckinsPriceUpdateAvailable$: Observable<boolean>;
-  abstract isLuckinsPriceUpdateFailed$: Observable<boolean>;
-  abstract isLuckinsPriceUpdatePending$: Observable<boolean>;
-  abstract isLuckinsPriceUpdateSuccess$: Observable<boolean>;
-  abstract isLuckinsPriceUpdateUndefined$: Observable<boolean>;
-  abstract isPriceUpdateAvailable$: Observable<boolean>;
-  abstract isUKLicense$: Observable<boolean>;
-  abstract luckinsDatePriceUpdateAvailable$: Observable<Date>;
   abstract selectedCustomer$: Observable<Customer>;
   abstract selectedEstimate$: Observable<Estimate>;
   abstract selectedEstimateId$: Observable<string>;
@@ -44,12 +32,10 @@ export abstract class StateService {
   abstract isPublishItemsForDistributorPricingFailure$: Observable<any>;
   abstract featureDevBreadcrumbs$:Observable<boolean>;
 
-  abstract applyPriceUpdateForLuckinsItems();
   abstract closeContactsPanel();
   abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;
-  abstract luckinsCancelCheckForPriceUpdate();
-  abstract luckinsCheckForPriceUpdate();
   abstract openContactsPanel();
   abstract saveContact(contact);
   abstract publishItemsForDistributorPricing(applicationId: string, aggregateId: string, pricingItem: PricingItem[]);
   }
+ 
