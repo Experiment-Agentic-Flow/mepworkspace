@@ -61,7 +61,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   views: View[] = [];
   selectedView: View;
   defaultView: View = { id: 'default', name: this.translocoService.translate('quantityTakeoffFeature.views.defaultView') };
-
+  isGridEdited: boolean;
+  isGridLoaded: boolean;
+  
   @Output() addTakeoff = new EventEmitter();
   @Output() on3DViewerToggleChange: EventEmitter<boolean> = new EventEmitter();
   constructor(
@@ -109,6 +111,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
+        console.log("loaded");
         //once the takeoff manager items fetch call completes, populate the columns dynamically based on data and enable filter o the grid
         this.setUpColumnsByRowsItemType();
         // rowselector column needs to be fixed in order to show up as a first column
@@ -118,6 +121,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
         this.hasAnnotation = false;
         this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
+        this.isGridLoaded = true;
       });
 
     this.quantityTakeoffManagerFacade.selectedRowItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((row) => {
@@ -194,6 +198,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       )
       .subscribe((selectedView) => {
         this.selectedView = selectedView;
+        console.log("selectedView--------------------", this.selectedView);
       });
 
     window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
@@ -336,6 +341,11 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     });
   }
 
+  onViewSelectionChange(event){
+    console.log("onViewSelectionChange", event, this.selectedView);
+    this.selectedView = event;
+  }
+
   private getUniqueItemTypes(gridItems: any[]) {
     let uniqueItemTypes = [];
     if (gridItems) {
@@ -393,6 +403,38 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   };
 
   private onOptionChanged = (event) => {
+    console.log("onOptionChanged", event);
+    if (
+      event.fullName === 'hoveredElement' ||
+      event.fullName === 'filterRow.visible' ||
+      event.fullName === 'focusedRowIndex' ||
+      event.fullName === 'focusedColumnIndex' ||
+      event.fullName === 'editing.editRowKey' ||
+      event.fullName === 'editing.editColumnName' ||
+      event.fullName === 'editing.changes' ||
+      event.fullName === 'paging.pageIndex' ||
+      !this.isGridLoaded
+    ) {
+      return;
+    }
+
+    if (
+      !this.isGridEdited &&
+      (event.fullName.match(/columns\[\d+].width/) ||
+        event.fullName.match(/columns\[\d+].visibleIndex/) ||
+        event.fullName.match(/columns\[\d+].visible/))
+    ) {
+      this.isGridEdited = event.previousValue !== event.value;
+      console.log('width | column reorder | column visibility change, Edited ', this.isGridEdited);
+    }
+
+    if (
+      !this.isGridEdited &&
+      (event.fullName.match(/columns\[\d+].filterValue/) || event.fullName.match(/columns\[\d+].sortOrder/) || event.fullName.match(/columns\[\d+].groupIndex/))
+    ) {
+      this.isGridEdited = event.value !== null || (event.value === null && event.previousValue !== null);
+      console.log('filter value | sortOrder change, Edited ', this.isGridEdited);
+    }
     if (event.fullName.match(/columns\[\d+].filterValue/)) {
       this.isColumnFilterActive = event.value !== null;
     }
