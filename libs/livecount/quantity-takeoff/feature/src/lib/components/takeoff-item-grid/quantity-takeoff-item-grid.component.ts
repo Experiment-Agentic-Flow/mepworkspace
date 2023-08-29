@@ -12,6 +12,7 @@ import {
   QuantityTakeoffItem,
   QuantityTakeoffItemType,
   QuantityValue,
+  View,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import {
   defaultCreateToolbarItem,
@@ -42,6 +43,7 @@ import { CellClickEvent } from 'devextreme/ui/data_grid';
 export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   @ViewChild('showConnectViewer', { static: true }) showConnectViewer: TemplateRef<any>;
+  @ViewChild('viewSelector', { static: true }) viewSelector: TemplateRef<any>;
 
   gridOptions: MEPGridOptions;
   itemTypes: ItemType[];
@@ -54,6 +56,10 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   isGroupingApplied = false;
   show3DViewer = false;
   hasAnnotation: boolean;
+  gridViewsHasDefaultView: boolean;
+  views: View[] = [];
+  selectedView: View;
+  defaultView: View = { id: 'default', name: this.translocoService.translate('quantityTakeoffFeature.views.defaultView') };
 
   @Output() addTakeoff = new EventEmitter();
   @Output() on3DViewerToggleChange: EventEmitter<boolean> = new EventEmitter();
@@ -70,6 +76,9 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     private toastService: MepToastService,
   ) {
     this.itemTypes = this.quantityTakeoffService.getItemTypes();
+
+    // Be default, default view should be selected
+    this.quantityTakeoffManagerFacade.setSelectedView(this.defaultView);
   }
 
   ngOnInit(): void {
@@ -169,6 +178,25 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         }
       });
 
+    this.quantityTakeoffManagerFacade.isGridViewsHasDefaultView$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((hasDefaultView) => {
+        this.gridViewsHasDefaultView = hasDefaultView;
+      });
+
+    this.quantityTakeoffManagerFacade.gridViews$.pipe(takeUntil(this.unsubscribe$)).subscribe((gridViews) => {
+      this.views = gridViews;
+    });
+
+    this.quantityTakeoffManagerFacade.selectedView$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((selectedView) => !!selectedView)
+      )
+      .subscribe((selectedView) => {
+        this.selectedView = selectedView;
+      });
+
     window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
   }
 
@@ -232,7 +260,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.gridOptions.dataSource = this.takeoffItems;
     this.gridOptions.trimValues = true;
     this.gridOptions.selection.showRowSelector = true;
-    this.gridOptions.stateStoring.type = 'localStorage';
+    this.gridOptions.stateStoring.customLoad = this.quantityTakeoffManagerFacade.loadView;
+    this.gridOptions.stateStoring.customSave = (e) => this.generateDefaultView(e);
 
     this.gridOptions.extensionMethods = createExtensionMethods(<QuantityTakeoffGridExtensionMethods>{
       loadCellLookupData: this.loadCellLookupData,
@@ -243,6 +272,12 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.gridOptions.onOptionChanged = this.onOptionChanged;
     this.gridOptions.grouping.onGroupingSelectionChanged = this.onGroupingSelectionChanged.bind(this);
     this.setUpToolbarOptions();
+  }
+
+  generateDefaultView(gridState: any) {
+    if (!this.gridViewsHasDefaultView) {
+      this.quantityTakeoffManagerFacade.generateDefaultView(gridState)
+    }
   }
 
   setUpToolbarOptions() {

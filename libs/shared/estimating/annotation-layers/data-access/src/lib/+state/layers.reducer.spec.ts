@@ -1,9 +1,8 @@
+import { fakeAsync } from '@angular/core/testing';
+import { LayerNode, LayerTemplate, LayerTreeResponse } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { using } from 'jasmine-test-cases';
 import * as LayersActions from './layers.actions';
 import { initialState, LayersState, reducer } from './layers.reducer';
-import { LayerNode } from '../models/layerNode';
-import { fakeAsync } from '@angular/core/testing';
-import { LayerTreeResponse } from '../models/layerTreeResponse';
 
 describe('Layers Reducer', () => {
   beforeEach(() => {});
@@ -14,6 +13,15 @@ describe('Layers Reducer', () => {
       const result = reducer(initialState, action);
       expect(result).toBe(initialState);
     });
+  });
+
+  it('should set the isSaveTemplateDialogOpen on init', () => {
+    const action = LayersActions.layersEffectsInit();
+    const state = { isSaveTemplateDialogOpen: true };
+    const result: LayersState = reducer(<any>state, action);
+
+    expect(result).toBeDefined();
+    expect(result.isSaveTemplateDialogOpen).toBeFalse();
   });
 
   describe('Layer Actions to Verify', () => {
@@ -274,13 +282,13 @@ describe('Layers Reducer', () => {
     it('initializeLayersForestFailure should set customerForestId as null', fakeAsync(() => {
       const state = { customerForestId: 'some-id' };
       const result = reducer(<any>state, LayersActions.initializeLayersForestFailure({ error: <any>{} }));
-      expect(result.customerForestId).toBeNull();
+      expect(result.customerLayerForestId).toBeNull();
     }));
 
     it('initializeLayersForestSuccess should set customerForestId as given', fakeAsync(() => {
       const state = { customerForestId: null };
       const result = reducer(<any>state, LayersActions.initializeLayersForestSuccess({ forestId: 'new-forest-id' }));
-      expect(result.customerForestId).toEqual('new-forest-id');
+      expect(result.customerLayerForestId).toEqual('new-forest-id');
     }));
 
     it('isLayerDeleteInProgress should set true when deleteLayer is received', fakeAsync(() => {
@@ -441,4 +449,40 @@ describe('Layers Reducer', () => {
     expect(result).toBeDefined();
     expect(result.activeLayerId).toEqual('default');
   });
+
+  it('initializeLayerTemplatesForestSuccess should set customerLayerTemplateForestId as given', fakeAsync(() => {
+    const result = reducer(
+      initialState,
+      LayersActions.initializeLayerTemplatesForestSuccess({ forestId: 'new-forest-id' })
+    );
+    expect(result.customerLayerTemplateForestId).toEqual('new-forest-id');
+  }));
+
+  it('loadLayerTemplatesSuccess should set layerTemplates as given', fakeAsync(() => {
+    const layerTemplates = <LayerTemplate[]>[{ name: 'Layer template 1' }, { name: 'Layer template 2' }];
+    const result = reducer(initialState, LayersActions.loadLayerTemplatesSuccess({ layerTemplates }));
+    expect(result.layerTemplates.length).toBe(2);
+    expect(result.layerTemplates[0].name).toBe('Layer template 1');
+    expect(result.layerTemplates[1].name).toBe('Layer template 2');
+  }));
+
+  [true, false].forEach((storedValue) =>
+    it('toggleSaveLayerTemplateDialog should set isSaveTemplateDialogOpen as opposed value of what is stored in state', fakeAsync(() => {
+      const state = { isSaveTemplateDialogOpen: storedValue };
+      const result = reducer(<any>state, LayersActions.toggleSaveLayerTemplateDialog());
+      expect(result.isSaveTemplateDialogOpen).toBe(!storedValue);
+    }))
+  );
+
+  it('createLayerTemplateSuccess should add the new layer template to array', fakeAsync(() => {
+    const state = { layerTemplates: <LayerTemplate[]>[{ name: 'Layer template 1' }, { name: 'Layer template 2' }] };
+    const result = reducer(
+      <any>state,
+      LayersActions.createLayerTemplateSuccess({ newLayerTemplate: <LayerTemplate>{ name: 'Layer template 3' } })
+    );
+    expect(result.layerTemplates.length).toBe(3);
+    expect(result.layerTemplates[0].name).toBe('Layer template 1');
+    expect(result.layerTemplates[1].name).toBe('Layer template 2');
+    expect(result.layerTemplates[2].name).toBe('Layer template 3');
+  }));
 });

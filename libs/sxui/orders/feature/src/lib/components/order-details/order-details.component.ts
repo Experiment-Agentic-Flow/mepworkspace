@@ -53,6 +53,7 @@ export class OrderDetailsComponent implements OnInit {
   deliveryMethods: string[];
   tooltipText: string;
   suppliers: MyDistributor[] = [];
+  billingPanelExpanded = true;
 
   private unsubscribe$ = new Subject();
   sameAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
@@ -124,6 +125,7 @@ export class OrderDetailsComponent implements OnInit {
     this.isSendSubmitted = true;
 
     this.addressesAreValid();
+    this.billingPanelExpanded = !this.isBillingValid;
     this.validate();
 
     this.sendOrderEvent.emit(true);

@@ -135,7 +135,7 @@ export class AutomaticFittingsSolverService {
     return connectorPoints.filter((c) => c.counted);
   }
 
-  private getBendAngle(line1: any, line2: any): number {
+  getBendAngle(line1: LengthTakeoffLineAnnotation, line2: LengthTakeoffLineAnnotation): number {
     const vector1: Vector = {
       X: +line1.x2 - +line1.x1,
       Y: +line1.y2 - +line1.y1,
