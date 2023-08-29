@@ -31,6 +31,5 @@ export class FavoriteListsContainerComponent {
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
-    this.favoriteListsFacade.clearState();
   }
 }
