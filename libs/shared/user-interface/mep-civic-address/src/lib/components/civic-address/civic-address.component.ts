@@ -259,7 +259,7 @@ export class CivicAddressComponent implements OnInit, OnDestroy {
 
   private getValidators(validators: ValidatorFn[]): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
-      if (control.value && control.value.trim() !== '') {
+      if (control.value && control.value.trim() !== '' || this.id !== "project") {
         return Validators.compose(validators)(control);
       } else {
         return null;

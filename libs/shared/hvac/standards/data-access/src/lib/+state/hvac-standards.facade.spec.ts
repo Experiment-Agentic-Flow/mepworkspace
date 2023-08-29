@@ -5,12 +5,12 @@ import { HvacStandardsFacade } from '../..';
 import * as hvacStandardsActions from './hvac-standards.actions';
 import { hvacStandardsQuery } from './hvac-standards.selectors';
 import { of, EMPTY } from 'rxjs';
-import { CreateDimensionRequest, CreateStandardRequest, Dimension, Gauge, Material, Shape, Standard, UpdateDimensionRequest, UpdatePressureClassRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { CreateDimensionRequest, CreateShopRequest, CreateStandardRequest, Dimension, Gauge, Material, Shape, ShopStandard, UpdateDimensionRequest, UpdatePressureClassRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
 
 describe('HvacStandardsFacade', () => {
   const gauges: Gauge[] = [
-    { 'gaugeId': 'gauge1Id', 'materialId': 'materialId', 'gaugeNumber': 'gaugeNumber1', 'cost': 1.00, 'weight': 1.00, },
-    { 'gaugeId': 'gauge2Id', 'materialId': 'materialId', 'gaugeNumber': 'gaugeNumber2', 'cost': 2.00, 'weight': 2.00, },
+    { 'id': 'gauge1Id', 'label': 16, 'cost': 1.00, 'weight': 1.00, },
+    { 'id': 'gauge2Id', 'label': 18, 'cost': 2.00, 'weight': 2.00, },
   ];
 
   beforeEach(() => {
@@ -28,10 +28,10 @@ describe('HvacStandardsFacade', () => {
     const mockStore = TestBed.inject(Store);
     mockStore.dispatch = jasmine.createSpy('dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+    const shopRequest: CreateShopRequest = { name: 'DummyShopName', currency: "USD" }
+    subject.initializeShop(shopRequest);
 
-    subject.initializeShop('DummyShopName');
-
-    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.initializeShop({ shopName: 'DummyShopName' }));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.initializeShop({ shopRequest }));
   });
 
   it('should return the selected shop id', () => {
@@ -250,8 +250,8 @@ describe('HvacStandardsFacade', () => {
   it('should return the materials', () => {
     const mockStore = TestBed.inject(Store);
     const materials: Material[] = [
-      { materialId: 'materialId1', name: 'Material 1' },
-      { materialId: 'materialId2', name: 'Material 2' },
+      { id: 'materialId1', name: 'Material 1' },
+      { id: 'materialId2', name: 'Material 2' },
     ];
 
     spyOn(mockStore, 'select').and.callFake((selector) => {
@@ -308,9 +308,9 @@ describe('HvacStandardsFacade', () => {
 
   it('should return the standards', () => {
     const mockStore = TestBed.inject(Store);
-    const standards: Standard[] = [
-      { standardId: 'standardId1', name: 'Standard 1', pressureClasses: [{ name: 'pressureClass 1', pressureClassId: 'pressureClassId1' }] },
-      { standardId: 'standardId2', name: 'Standard 2', pressureClasses: [{ name: 'pressureClass 2', pressureClassId: 'pressureClassId2' }] },
+    const standards: ShopStandard[] = [
+      { id: 'standardId1', name: 'Standard 1', pressureClasses: [{ name: 'pressureClass 1', pressureClassId: 'pressureClassId1' }] },
+      { id: 'standardId2', name: 'Standard 2', pressureClasses: [{ name: 'pressureClass 2', pressureClassId: 'pressureClassId2' }] },
     ];
 
     spyOn(mockStore, 'select').and.callFake((selector) => {

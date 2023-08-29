@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, CanActivate, Router, UrlTree } from '@angular/router';
+import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { combineLatest, Observable } from 'rxjs';
@@ -9,7 +9,7 @@ import { LivecountConnectLicenseService } from '../../module-services/livecount-
 @Injectable({
   providedIn: 'root',
 })
-export class ProjectGuard implements CanActivate {
+export class ProjectGuard  {
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private projectsFacade: ProjectsFacade,

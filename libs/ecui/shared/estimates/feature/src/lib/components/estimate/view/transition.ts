@@ -36,6 +36,7 @@ import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-
 import { EstimatingEntity } from "../../../data/TwineRec";
 import { WbsItemNotifier } from "@hcworkspace/ecui/shared/work-breakdown-structures/feature";
 import { TakeoffCalculatorService } from "@hcworkspace/ecui/shared/takeoff-calculator/feature";
+import { CategorizeFields } from "../../../data/categorize-fields";
 
 //=DVR===================
 //  This class is basically tasked with waiting for the arrival of all the parts needed
@@ -734,7 +735,7 @@ export class Transition {
         const wbsLabel = this.wbsDisplayCategoryLabel ?? "Work Breakdown Structures";
  
         if (typeId === TypeId.EstimateItem) {
-            cats = EstimateItem.categorizeEstimateItemFields(this.estimate, this.allEstimateItemFields, this.costTypeDtos, wbsLabel);
+            cats = CategorizeFields.estimateItemFields(this.estimate, this.allEstimateItemFields, this.costTypeDtos, wbsLabel);
             this.estimateItemDisplayCategories.clear();
             cats.forEach(cat => this.estimateItemDisplayCategories.push(cat));
         } else if (typeId === TypeId.TotalsPageItem) {
@@ -757,7 +758,7 @@ export class Transition {
       
       wbsTypes = wbsTypes.filter(wt => (wt.wbsTypeClient === WbsTypeClients.system) && ! wbsTypes.firstOrDefault(wtp => wtp.parentWbsTypeId === wt.id) && wt.isOnline);
 
-      cats = EstimateItem.categorizeEstimateItemFieldsForReprice(fieldInfos, costTypes, wbsTypes, wbsLabel);
+      cats = CategorizeFields.estimateItemFieldsForReprice(fieldInfos, costTypes, wbsTypes, wbsLabel);
 
       return cats;
     }

@@ -1,5 +1,6 @@
 {
   "name": "hcui-wbs-model",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/hcui/wbs/model/src",
   "prefix": "hcworkspace",

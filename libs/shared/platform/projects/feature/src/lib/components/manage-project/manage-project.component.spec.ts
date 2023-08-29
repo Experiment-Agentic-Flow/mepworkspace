@@ -14,7 +14,7 @@ import { EMPTY, Subject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ManageProjectService } from '../../services/manage-project.service';
 import { ManageProjectComponent } from './manage-project.component';
-import { MatTabsModule } from '@angular/material/tabs';
+import { MatLegacyTabsModule as MatTabsModule } from '@angular/material/legacy-tabs';
 import { CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
 
 describe('ManageProjectComponent', () => {

@@ -1,4 +1,4 @@
-import { Component, NgModule } from '@angular/core';
+import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import {
   EquipmentResolverService,
@@ -9,7 +9,6 @@ import {
   estimateCloseoutRoutes,
 } from '@hcworkspace/hcui/closeout/feature';
 import {
-  EstimateV1Guard,
   EstimatesComponent,
   EstimatesGuard,
   EstimatesProjectGuard,
@@ -17,11 +16,6 @@ import {
   UserResolverService,
 } from '@hcworkspace/hcui/estimates/feature';
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
-import {
-  PicklistSetupEstimateResolver,
-  SystemSetupEstimateResolver,
-  picklistRoutes,
-} from '@hcworkspace/hcui/legacy/picklist/feature';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
 import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
 import {
@@ -49,6 +43,7 @@ import {
   TakeoffOptionsComponent,
   drawingRoutes,
 } from '@hcworkspace/shared/estimating/drawings/feature';
+import { FavoriteListsContainerComponent } from '@hcworkspace/shared/estimating/favorite-lists/feature';
 import { uiCommonRoutes } from '@hcworkspace/shared/legacy/ui-common';
 import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 import {
@@ -69,16 +64,7 @@ import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.
 import { menuType } from './menu/menu-type';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
 import { DistributorsGuard } from './services/guards/distributors.guard';
-import { HideSystemsGuard } from './services/guards/hide-systems.guard';
 import { ProjectNameBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
-
-@Component({
-  selector: 'mep-dummy-component',
-  template: `<div>dummy component</div>`,
-})
-export class DummyComponent {
-
-}
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -281,6 +267,18 @@ const appRoutes: Routes = [
     },
   },
   {
+    path: 'mycontent/favorite-lists',
+    component: FavoriteListsContainerComponent,
+    pathMatch: 'full',
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    data: {
+      breadcrumb: { skip: true },
+      featureFlagGuard: { name: 'TruEst_DEV_FavouritesNewUX', redirectTo: 'mycontent', useDefaultRedirect: false },
+      menuType: menuType.home,
+      menuItemIds: ['menuNewFavorites', 'menuMycontent'],
+    },
+  },
+  {
     path: 'mydistributors',
     children: [...distributorsFeatureRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard, DistributorsGuard],
@@ -312,7 +310,7 @@ const appRoutes: Routes = [
       featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: 'mycontent', useDefaultRedirect: false },
       featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent', useDefaultRedirect: false },
       menuType: menuType.home,
-      menuItemIds: ['menuAssemblies'],
+      menuItemIds: ['menuAssemblies', 'menuMycontent'],
       assembliesGuard: { redirectTo: '' },
     },
     resolve: { AssembliesResolver },
@@ -334,39 +332,9 @@ const appRoutes: Routes = [
       featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: 'mycontent', useDefaultRedirect: false },
       featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent', useDefaultRedirect: false },
       menuType: menuType.home,
-      menuItemIds: ['menuAssemblies'],
+      menuItemIds: ['menuAssemblies', 'menuMycontent'],
       assembliesGuard: { redirectTo: '' },
       assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES },
-    },
-  },
-  {
-    path: 'takeoff',
-    component: DummyComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, EstimateV1Guard],
-    data: {
-      breadcrumb: { skip: true },
-      estimateV1Guard: {
-        routeEstimateTakeoff: 'estimate-takeoff/audit-trail',
-        routeGraphicalTakeoff: 'graphical-takeoff',
-      },
-      estimatesGuard: { redirectTo: 'estimates' },
-      menuType: menuType.estimates,
-      menuItemIds: ['menuTakeoff'],
-    },
-  },
-  {
-    path: 'ticksheet',
-    component: DummyComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, EstimateV1Guard],
-    data: {
-      breadcrumb: { skip: true },
-      estimatesGuard: { redirectTo: 'estimates' },
-      estimateV1Guard: {
-        routeEstimateTakeoff: 'estimate-takeoff/audit-trail',
-        routeGraphicalTakeoff: 'graphical-takeoff',
-      },
-      menuType: menuType.estimates,
-      menuItemIds: ['menuTicksheet'],
     },
   },
   {
@@ -383,8 +351,6 @@ const appRoutes: Routes = [
       routeTranslationKey: 'takeoff',
       estimatesGuard: { redirectTo: 'estimates' },
       estimateV2Guard: {
-        routeOldTicksheet: 'ticksheet',
-        routeOldTakeoff: 'takeoff',
         routeEstimateTakeoff: 'estimate-takeoff/audit-trail',
         routeGraphicalTakeoff: 'graphical-takeoff',
       },
@@ -407,8 +373,6 @@ const appRoutes: Routes = [
       routeTranslationKey: 'takeoff',
       estimatesGuard: { redirectTo: 'estimates' },
       estimateV2Guard: {
-        routeOldTicksheet: 'ticksheet',
-        routeOldTakeoff: 'takeoff',
         routeEstimateTakeoff: 'estimate-takeoff/audit-trail',
         routeGraphicalTakeoff: 'graphical-takeoff',
       },
@@ -456,24 +420,6 @@ const appRoutes: Routes = [
       breadcrumb: { skip: true },
       estimatesGuard: { redirectTo: 'estimates' },
       menuType: menuType.estimates,
-    },
-  },
-  { path: 'picklist', redirectTo: '/systems' },
-  {
-    path: 'systems',
-    children: [...picklistRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, FeatureFlagGuard, HideSystemsGuard],
-    resolve: {
-      systemsetupestimate: SystemSetupEstimateResolver,
-      systemsetuppicklisttenantestimate: PicklistSetupEstimateResolver,
-    },
-    data: {
-      breadcrumb: { skip: true },
-      context: 'TENANT',
-      featureFlagGuard: { name: 'TruEst_Hide_Systems', redirectTo: '', useDefaultRedirect: true },
-      estimatesGuard: { redirectTo: 'estimates' },
-      menuType: menuType.estimates,
-      menuItemIds: ['menuSystems'],
     },
   },
   {
@@ -588,7 +534,7 @@ const appRoutes: Routes = [
   providers: [RedirectGuard, EstimatesGuard],
   declarations: [RedirectGuard],
   imports: [
-    RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled', relativeLinkResolution: 'legacy' }),
+    RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' }),
   ],
   exports: [RouterModule],
 })

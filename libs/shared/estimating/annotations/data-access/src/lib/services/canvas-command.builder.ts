@@ -50,7 +50,7 @@ export class CanvasCommandBuilder {
   buildSingleUseCommand(
     commandName: COMMAND,
     commandArgs,
-    options = { displayName: commandName.toString(), cssIcon: 'far fa-meh' }
+    options = { displayName: commandName.toString() }
   ) {
     const command: CanvasCommand = {
       id: Guid.create().toString(), // single use commands need a guid so we can remove them easily after execution
@@ -59,7 +59,6 @@ export class CanvasCommandBuilder {
       commandArgs: commandArgs,
       category: TOOL_CATEGORY.singleUseCommand,
       name: options.displayName,
-      cssIcon: options.cssIcon,
       enabled: true,
     };
     return command;
@@ -70,7 +69,6 @@ export class CanvasCommandBuilder {
     commandArgs,
     options = {
       displayName: 'command: ' + commandName,
-      cssIcon: 'far fa-meh',
       executeImmediately: false,
       blocking: false,
     }
@@ -82,7 +80,6 @@ export class CanvasCommandBuilder {
       commandArgs: commandArgs,
       category: TOOL_CATEGORY.commands,
       name: options.displayName,
-      cssIcon: options.cssIcon,
       executeImmediately: options.executeImmediately,
       blocking: options.blocking,
       enabled: true,
@@ -97,7 +94,6 @@ export class CanvasCommandBuilder {
     };
     const command = this.buildSimpleCommand(COMMAND.changeTool, toolArgs, {
       displayName: 'command: add takeoff',
-      cssIcon: 'far fa-meh',
       executeImmediately: true,
       blocking: true,
     });
@@ -108,7 +104,6 @@ export class CanvasCommandBuilder {
   buildEndTakeoffCommand() {
     const command = this.buildSimpleCommand(COMMAND.endRun, false, {
       displayName: 'endRun',
-      cssIcon: 'far fa-meh',
       executeImmediately: true,
       blocking: false,
     });
@@ -118,7 +113,6 @@ export class CanvasCommandBuilder {
   buildCancelTakeoffCommand() {
     const command = this.buildSimpleCommand(COMMAND.cancelRun, null, {
       displayName: 'Cancel Run',
-      cssIcon: 'far fa-meh',
       executeImmediately: true,
       blocking: false,
     });

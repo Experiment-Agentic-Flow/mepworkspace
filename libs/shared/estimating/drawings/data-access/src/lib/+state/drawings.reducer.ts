@@ -3,8 +3,6 @@ import {
   ConversionResult,
   Drawing,
   DrawingOverlay,
-  DrawingsSelection,
-  DrawingsSelectionOptions,
   Page,
   UploadRequestResponse,
 } from '@hcworkspace/shared/estimating/drawings/model';
@@ -45,7 +43,6 @@ export interface DrawingsState {
 
   //Overlays
   drawingOverlayList: DrawingOverlay[];
-  currentDrawingsSelection: DrawingsSelection;
 }
 
 export const initialState: DrawingsState = {
@@ -74,7 +71,6 @@ export const initialState: DrawingsState = {
   drawingsListFilterText: '',
 
   drawingOverlayList: [],
-  currentDrawingsSelection: { type: DrawingsSelectionOptions.all },
 };
 
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
@@ -142,19 +138,12 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       break;
     }
     case DrawingsActionTypes.LoadDrawings: {
-      const oldEstimateId = state.drawingsList[0]?.estimateId;
-      const currentDrawingsSelection =
-        action.estimateId !== oldEstimateId
-          ? { type: DrawingsSelectionOptions.all as const }
-          : state.currentDrawingsSelection;
-
       state = {
         ...state,
         drawingsList: [],
         selectedDrawingScaleId: null,
         selectedDrawingIds: [],
         loaded: false,
-        currentDrawingsSelection,
       };
       break;
     }
@@ -545,10 +534,11 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
         };
       });
 
+      const drawingsListHasChanges = !isEqual(drawingsList, state.drawingsList);
       state = {
         ...state,
+        drawingsList: drawingsListHasChanges ? drawingsList : state.drawingsList,
         idsOfDrawingsWithAnnotations,
-        drawingsList,
         isLoadDrawingsWithAnnotationsSuccess: true,
       };
       break;
@@ -782,17 +772,6 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       state = {
         ...state,
         drawingOverlayList: [],
-      };
-      break;
-    }
-    case DrawingsActionTypes.SetCurrentDrawingsSelection: {
-      if (isEqual(state.currentDrawingsSelection, action.currentDrawingsSelection)) {
-        break;
-      }
-
-      state = {
-        ...state,
-        currentDrawingsSelection: action.currentDrawingsSelection,
       };
       break;
     }

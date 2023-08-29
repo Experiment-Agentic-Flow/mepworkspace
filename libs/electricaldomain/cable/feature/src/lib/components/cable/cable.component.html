@@ -36,7 +36,15 @@
                 [installationMethod]="cable.installationMethod"
                 [installationMethodOptions]="installationMethodOptions">       
             </mep-cable-installation-method>
-            <br>
+            <mep-cable-configuration
+                [configuration]="cable.configuration"
+                [configurationOptions]="configurationOptions">       
+            </mep-cable-configuration>
+            <mep-cable-size-and-rating>
+            </mep-cable-size-and-rating>
+            <mep-cable-distance
+                (isValid)="isValidDistance=$event">     
+            </mep-cable-distance>
             <mep-cable-depth-of-lay
                 [inGroundProperties]="cable.inGroundProperties"
                 [inGroundPropertiesOptions]="inGroundPropertiesOptions"
@@ -47,8 +55,10 @@
                 [inGroundProperties]="cable.inGroundProperties"
                 [inGroundPropertiesOptions]="inGroundPropertiesOptions"
                 [calculatedCs]="calculatedCs"
-                (isValid)="isValidSoilThermalResistivity=$event">     
-            </mep-cable-soil-thermal-resistivity>
+                (isValid)="isValidSoilThermalResistivity=$event">
+            </mep-cable-soil-thermal-resistivity>     
+            <mep-cable-temperature (isValid)="isValidTemperature=$event">
+            </mep-cable-temperature>
         </section>
         <br><br><br>
         <button type="button" (click)="saveCable(projectId, cableId, cable)" [disabled]="!isFormValid()">Save</button>

@@ -3729,7 +3729,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   get editEstimateDialogStyle(): { [key: string]: string } {
-    return { width: "1277px", left: "calc(50% - 649px)", height: "760px", top: "calc(50% - 380px)" }; //576
+    return { width: "1277px", left: "calc(50% - 649px)", height: "860px", top: "calc(50% - 430px)" }; //576
   }
 
   get chooseCrewDialogStyle(): { [key: string]: string } {

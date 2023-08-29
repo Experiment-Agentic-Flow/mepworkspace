@@ -11,7 +11,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import { Origin } from '@hcworkspace/takeoff/estimate/model';
+import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxCheckBoxComponent, DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
@@ -23,6 +23,7 @@ import { TakeoffItemToReplaceGridComponent } from './../takeoff-item-to-replace-
 import { TakeoffSelectedReplacementItemGridComponent } from './../takeoff-selected-replacement-item-grid/takeoff-selected-replacement-item-grid.component';
 import { TakeoffReplaceItemComponent } from './takeoff-audit-trail-item-replace.component';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { cold, getTestScheduler } from 'jasmine-marbles';
 
 describe('TakeoffReplaceItemComponent', () => {
   @Component({ template: '', selector: 'mep-content-search' })
@@ -69,7 +70,7 @@ describe('TakeoffReplaceItemComponent', () => {
 
     customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
     customItemsTakeoffFacade.replaceItem$ = new Subject();
-    
+
     const estimateLineItemServiceStub: EstimateLineItemService = <any>{
       getDataSourceConfiguration() {},
       addAssemblyItem() {},
@@ -275,9 +276,13 @@ describe('TakeoffReplaceItemComponent', () => {
     expect(clearSelectionLineItemSpy).toHaveBeenCalled();
   });
 
-  it('should call setSelectedLineItem with selected custom item and enable the replace button', () => {
+  it('should call setSelectedLineItem with selected custom item and enable the replace button when a custom item is selected', () => {
     const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
+    const selectedCustomItems: EstimateLineItem[] = [{ id: '1', sizeString:'size' } as EstimateLineItem];
+    estimateTakeoffFacade.selectedLineItem$ = cold('a', { a: (selectedCustomItems[0]) });
+    estimateTakeoffFacade.setSelectedLineItem = jasmine
+      .createSpy('setSelectedLineItem');
+
 
     const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
     fixture.componentInstance.isOpen = true;
@@ -289,18 +294,50 @@ describe('TakeoffReplaceItemComponent', () => {
     takeoffToolbarComponent.addCustomItemClicked.emit(ToolbarOptions.CustomItem);
     fixture.detectChanges();
 
-    const selectedCustomItems: any = [{ id: 1 }];
     const customItemGridComponent = fixture.debugElement
       .query(By.directive(CustomItemGridComponent))
       .injector.get(CustomItemGridComponent);
 
     customItemGridComponent.selectionChanged.emit(selectedCustomItems);
+    getTestScheduler().flush();
     fixture.detectChanges();
 
     const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;
 
     expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(selectedCustomItems[0]);
     expect(replaceItem.disabled).toEqual(false);
+  });
+
+  it('should call setSelectedLineItem with undefined and disable the replace button when a custom item is deselected', () => {
+    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    const selectedCustomItems: EstimateLineItem[] = [];
+    estimateTakeoffFacade.selectedLineItem$ = cold('a', { a: (selectedCustomItems[0]) });
+    estimateTakeoffFacade.setSelectedLineItem = jasmine
+      .createSpy('setSelectedLineItem');
+
+
+    const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+    fixture.componentInstance.isOpen = true;
+    fixture.detectChanges();
+
+    const takeoffToolbarComponent = fixture.debugElement
+      .query(By.directive(TakeoffToolbarComponent))
+      .injector.get(TakeoffToolbarComponent);
+    takeoffToolbarComponent.addCustomItemClicked.emit(ToolbarOptions.CustomItem);
+    fixture.detectChanges();
+
+    const customItemGridComponent = fixture.debugElement
+      .query(By.directive(CustomItemGridComponent))
+      .injector.get(CustomItemGridComponent);
+
+    customItemGridComponent.selectionChanged.emit(selectedCustomItems);
+    getTestScheduler().flush();
+    fixture.detectChanges();
+
+    const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;
+
+    expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(undefined);
+    expect(replaceItem.disabled).toEqual(true);
   });
 
   it('should call setSelectedLineItem with null and disable the replace button when onTakeoffToolbarItemClick is called', () => {
@@ -373,7 +410,7 @@ describe('TakeoffReplaceItemComponent', () => {
       fixture.detectChanges();
 
       fixture.componentInstance.onContentSearchReady(searchOptions);
-      selectedItemSubject.next({ data: undefined });
+      selectedItemSubject.next({ data: null });
       fixture.detectChanges();
 
       const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;

@@ -1639,6 +1639,21 @@ describe('LengthTakeoffAnnotationTool', () => {
       event = new MouseEvent('test');
     });
 
+    it('should invoke getCurrentRunCallBack with empty run', () => {
+      (CallbackInvoker.invokeNotify as jasmine.Spy).calls.reset();
+      ActiveTool.tool.isAddition = true;
+
+      tool.onMouseMove({ e: event });
+      tool.onMouseUp({ e: event });
+
+      expect(ActiveRun.run.length).toBeGreaterThan(0);
+
+      tool.resetRun();
+
+      expect(CallbackInvoker.invokeNotify).toHaveBeenCalled();
+      expect(ActiveRun.run.length).toBe(0);
+    });
+
     it('should remove connections for the point with start addition on Addition = true', () => {
       ActiveTool.tool.isAddition = true;
 

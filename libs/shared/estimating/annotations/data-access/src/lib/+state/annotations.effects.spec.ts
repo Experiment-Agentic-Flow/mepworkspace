@@ -73,7 +73,6 @@ describe('AnnotationEffects', () => {
     commandArgs: 'args',
     category: TOOL_CATEGORY.singleUseCommand,
     name: 'name',
-    cssIcon: 'icon',
     enabled: true,
   };
   const mockStyle: ToolStyle = {
@@ -97,7 +96,6 @@ describe('AnnotationEffects', () => {
     commandArgs: 'args',
     category: TOOL_CATEGORY.singleUseCommand,
     name: 'name',
-    cssIcon: 'icon',
     enabled: true,
     tool: { style: mockStyle },
   };
@@ -109,7 +107,6 @@ describe('AnnotationEffects', () => {
     commandArgs: 'args',
     category: TOOL_CATEGORY.singleUseCommand,
     name: 'name',
-    cssIcon: 'icon',
     enabled: true,
   };
 

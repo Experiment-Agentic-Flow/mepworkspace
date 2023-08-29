@@ -35,7 +35,9 @@ on(CableActions.getCableOptionsSuccess, (state, {projectId, cableId, cable}) => 
   calculatedValues:
     {...state.calculatedValues, 
       calculatedCd: cable.options?.inGroundProperties?.calculatedCd,
-      calculatedCs: cable.options?.inGroundProperties?.calculatedCs
+      calculatedCs: cable.options?.inGroundProperties?.calculatedCs,
+      calculatedCi: cable.options?.thermalInsulation?.calculatedCi,
+      calculatedCa: cable.options?.cableThermalSettings?.calculatedCa
     }
 
   })),
@@ -48,7 +50,9 @@ on(CableActions.updateCableOptionsSuccess, (state, {cable}) => ({...state,
   calculatedValues:
   {...state.calculatedValues, 
     calculatedCd: cable.options?.inGroundProperties?.calculatedCd,
-    calculatedCs: cable.options?.inGroundProperties?.calculatedCs
+    calculatedCs: cable.options?.inGroundProperties?.calculatedCs,
+    calculatedCi: cable.options?.thermalInsulation?.calculatedCi,
+    calculatedCa: cable.options?.cableThermalSettings?.calculatedCa
   }
 
   })),
@@ -97,8 +101,59 @@ on(CableActions.getCalculatedCsSuccess, (state, {calculatedCs}) =>({...state,
   })),
 on(CableActions.getCalculatedCsFailure, (state, {error}) => ({...state, error, loaded: true})),
 
+on(CableActions.getCalculatedCi, (state) => ({...state, loaded: false, error: null}) ),
+on(CableActions.getCalculatedCiSuccess, (state, {calculatedCi}) =>({...state, 
+  loaded: true, 
+  calculatedValues:
+    {...state.calculatedValues, calculatedCi: calculatedCi
+    }
+  })),
+on(CableActions.getCalculatedCiFailure, (state, {error}) => ({...state, error, loaded: true})),
 
+on(CableActions.getCalculatedCa, (state) => ({ ...state, loaded: false, error: null })),
+on(CableActions.getCalculatedCaSuccess, (state, { calculatedCa }) => ({...state,
+   loaded: true,
+   calculatedValues: 
+   {...state.calculatedValues, calculatedCa: calculatedCa
+   }
+  })),
+on(CableActions.getCalculatedCaFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
+on(CableActions.setTemperature, (state, {temperature}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        cableThermalSettings: 
+        {...state.cableEntity?.currentState?.cableThermalSettings!, temperature: temperature
+        }
+      }
+    }
+  })),
+
+on(CableActions.setOverrideCa, (state, {overrideCa}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        cableThermalSettings: 
+        {...state.cableEntity?.currentState?.cableThermalSettings!, overrideCa: overrideCa
+        }
+      }
+    }
+  })),
+
+on(CableActions.setShouldOverrideCa, (state, {shouldOverrideCa}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        cableThermalSettings: 
+        {...state.cableEntity?.currentState?.cableThermalSettings!, shouldOverrideCa: shouldOverrideCa
+        }
+      }
+    }
+  })),
 
 on(CableActions.setCableType, (state, {cableType}) => ({...state, 
   cableEntity: 
@@ -203,6 +258,75 @@ on(CableActions.setShouldOverrideCs, (state, {shouldOverrideCs}) => ({...state,
       {...state.cableEntity?.currentState, 
         inGroundProperties: 
         {...state.cableEntity?.currentState?.inGroundProperties!, shouldOverrideCs: shouldOverrideCs
+        }
+      }
+    }
+  })),
+
+on(CableActions.setConfiguration, (state, {configuration}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, configuration: configuration
+      }
+    }
+  })),
+
+on(CableActions.setDistance, (state, {distance}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        thermalInsulation: 
+        {...state.cableEntity?.currentState?.thermalInsulation!, distance: distance
+        }
+      }
+    }
+  })),
+
+on(CableActions.setOverrideCi, (state, {overrideCi}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        thermalInsulation: 
+        {...state.cableEntity?.currentState?.thermalInsulation!, overrideCi: overrideCi
+        }
+      }
+    }
+  })),
+
+on(CableActions.setShouldOverrideCi, (state, {shouldOverrideCi}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        thermalInsulation: 
+        {...state.cableEntity?.currentState?.thermalInsulation!, shouldOverrideCi: shouldOverrideCi
+        }
+      }
+    }
+  })),
+
+on(CableActions.setSizeId, (state, {sizeId}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        size: 
+        {...state.cableEntity?.currentState?.size!, id: sizeId
+        }
+      }
+    }
+  })),
+
+on(CableActions.setSizeIsAuto, (state, {sizeIsAuto}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        size: 
+        {...state.cableEntity?.currentState?.size!, isAuto: sizeIsAuto
         }
       }
     }

@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, CanActivate, Router, UrlTree } from '@angular/router';
+import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Observable, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 
 @Injectable()
-export class JobsGuard implements CanActivate {
+export class JobsGuard  {
   constructor(private estimatesFacade: HcuiEstimatesFacade, private router: Router) { }
 
   buildTree(url: string): Observable<UrlTree> {

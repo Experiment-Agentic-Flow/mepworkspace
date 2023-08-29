@@ -24,6 +24,10 @@ describe('AttachmentsComponent', () => {
         .createSpy('TrimbleWorkspaceAPI.embed.initFileExplorer')
         .and.returnValue(Promise.resolve(true)),
       initProjectList: jasmine.createSpy('TrimbleWorkspaceAPI.embed.initProjectList'),
+      configFileExplorer: jasmine
+      .createSpy('TrimbleWorkspaceAPI.embed.configFileExplorer')
+      .and.returnValue(Promise.resolve(true)),
+    init3DViewer: jasmine.createSpy('TrimbleWorkspaceAPI.embed.init3DViewer').and.returnValue(Promise.resolve(true)),
     };
 
     trimbleWorkspaceAPI = { embed: embedAPI } as WorkspaceAPI;

@@ -7,9 +7,15 @@ export const getQuantityTakeoffManagerState = createSelector(
   (state: QuantityTakeoffState) => state.quantityTakeoffManager
 );
 
-export const getSelectedRowItem = createSelector(getQuantityTakeoffManagerState, (state: QuantityTakeoffManagerState) => state.selectedRowTakeoffItem);
+export const getSelectedRowItem = createSelector(
+  getQuantityTakeoffManagerState,
+  (state: QuantityTakeoffManagerState) => state.selectedRowTakeoffItem
+);
 
-export const getUpdatedItemType = createSelector(getQuantityTakeoffManagerState, (state: QuantityTakeoffManagerState) => state.updatedItemType);
+export const getUpdatedItemType = createSelector(
+  getQuantityTakeoffManagerState,
+  (state: QuantityTakeoffManagerState) => state.updatedItemType
+);
 
 export const getTakeoffManagerLoaded = createSelector(
   getQuantityTakeoffManagerState,
@@ -18,4 +24,24 @@ export const getTakeoffManagerLoaded = createSelector(
 export const getIsTakeoffItemDeleted = createSelector(
   getQuantityTakeoffManagerState,
   (state: QuantityTakeoffManagerState) => state.isTakeoffItemDeleted
+);
+
+export const getGridViews = createSelector(
+  getQuantityTakeoffManagerState,
+  (state: QuantityTakeoffManagerState) => state.gridViews
+);
+
+export const getSelectedView = createSelector(
+  getQuantityTakeoffManagerState,
+  (state: QuantityTakeoffManagerState) => state.selectedView
+)
+
+export const getGridState = createSelector(getQuantityTakeoffManagerState, (state: QuantityTakeoffManagerState) =>
+  state.gridViews.find((view) => view.id === state.selectedView.id)
+);
+
+export const getGridViewsHasDefaultView = createSelector(
+  getQuantityTakeoffManagerState,
+  (state: QuantityTakeoffManagerState) =>
+    !!state.gridViews.find((view) => view.id === 'default' && view?.gridConfig?.filterPanel)
 );
