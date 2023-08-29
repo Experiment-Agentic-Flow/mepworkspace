@@ -73,45 +73,79 @@ input.with5pxMarginLeft[type='number'] {
 
 .system-network-type-chip {
     display: flex;
+    padding: 7px 32px !important;
     flex-direction: column;
     align-items: center;
-
-    border-radius: 9999px;
+    height: 16px !important;
+    width: 16px !important;
+    background-color: transparent !important;
+    border-radius: 9999px !important;
+    border-color: transparent;
     border: 1px solid var(--neutral-gray-4, #90939F);
 
-    &.mat-chip-selected {
-        border: 1px solid #464B52;
-        background-color: yellow;
-    }
 }
 
-.system-network-type-chip:click {
-    //     display: flex;
-    // padding: 7px 32px;
-    // flex-direction: column;
-    // align-items: center;
+.system-network-type-chip:active {
 
-    // border-radius: 9999px;
-    color: aqua;
-    border: 1px solid yellow;
-    background: var(--blue-blue-pale, #DCEDF9);
-    background-color: aqua;
+    background: transparent !important;
 }
+
+// .system-network-type-chip:default{
+//     background-color: transparent;
+//     border-radius: 9999px;
+//     border-color: transparent;
+//     border: 1px solid var(--neutral-gray-4, #90939F);
+// }
+
+// .mat-mdc-standard-chip.mat-primary.mat-mdc-chip-selected,
+// .mat-mdc-standard-chip.mat-primary.mat-mdc-chip-highlighted
+
+// .mat-mdc-standard-chip.mat-mdc-chip-highlighted.mat-primary 
+// {
+//     --mdc-chip-disabled-label-text-color: #171C1E !important;
+//     // --mdc-chip-elevated-container-color: #DCEDF9 !important;
+//     --mdc-chip-elevated-disabled-container-color: #3f51b5;
+//     --mdc-chip-focus-state-layer-color: black;
+//     --mdc-chip-focus-state-layer-opacity: 0.12;
+
+//     --mdc-chip-label-text-color: #171C1E;
+//     --mdc-chip-with-icon-icon-color: white;
+//     --mdc-chip-with-icon-disabled-icon-color: white;
+//     --mdc-chip-with-icon-selected-icon-color: white;
+//     --mdc-chip-with-trailing-icon-disabled-trailing-icon-color: white;
+//     --mdc-chip-with-trailing-icon-trailing-icon-color: white;
+
+//     border-radius: 9999px;
+// border: 1.5px solid var(--blue-blue-light, #217CBB);
+// background: var(--blue-blue-pale, #DCEDF9) !important;
+// }
+
+.style-outline:hover,
+.modus-chip:hover,
+.system-network-type-chip:hover {
+    // color: pink;
+    // background-color: #5aaeeb !important;
+    border-radius: 9999px;
+    border: 1px solid var(--blue-blue-light, #217CBB) !important;
+    background: var(--blue-blue-pale, #DCEDF9) !important;
+}
+
+// .system-network-type-chip:active {
+//     background-color: blueviolet !important;
+// }
+
 
 // .mat-chip-selected {
 //     background-color: #000 !important;
 //     color: #fff;
 //   }
 
-.modus-chip.style-outline {
-    background-color: blue;
-
-}
-
 .example-button-container>button {
     margin: 0 10px;
 }
 
+
+/*
 .mat-mdc-standard-chip {
     --mdc-chip-elevated-container-color: transparent;
     --mdc-chip-elevated-container-border: 1px solid yellow;
@@ -231,7 +265,7 @@ mat-basic-chip {
 //     border: 0.0625rem solid var(--modus-chip-outline-error-border-color, #1f2f70);
 //     color: var(--modus-chip-outline-error-color, #aba21f);
 // }
-
+*/
 .compliance-checkbox {
     display: flex;
     padding: 4px 0px;
@@ -421,4 +455,3 @@ mat-basic-chip {
 ::ng-deep .modus-text-input {
     width: 106px;
 }
-

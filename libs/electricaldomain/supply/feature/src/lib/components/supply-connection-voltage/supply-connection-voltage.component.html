@@ -3,8 +3,8 @@
   <div class="phase-section">
     <label class="section-header-text">Phase</label>
     <mat-chip-list class="chips-section" *ngIf="phaseOptions !== null">
-      <mat-chip *ngFor="let phaseOpt of phaseOptions.availableOptions" [editable]="false" disableRipple="true"
-        [selected]="phaseOpt.value === phase" (click)="onClickPhase(phaseOpt?.value)">
+      <mat-chip class="phase-chip" *ngFor="let phaseOpt of phaseOptions.availableOptions" [editable]="false" disableRipple="true"
+        [highlighted]="phaseOpt.value === phase" (click)="onClickPhase(phaseOpt?.value)">
         {{phaseOpt.displayValue}}
       </mat-chip>
     </mat-chip-list>
@@ -12,12 +12,12 @@
 
   <div class="frequency-section">
     <label class="section-header-text">Supply Frequency (Hz)</label>
-    <mat-chip-list class="chips-section" *ngIf="frequencyOptions !== null">
-      <mat-chip *ngFor="let freqOpt of frequencyOptions.availableOptions" [editable]="false"
-        [selected]="freqOpt.value === frequency" (click)="onClickFreq(freqOpt?.value)">
+    <mat-chip-listbox class="chips-section" *ngIf="frequencyOptions !== null">
+      <mat-chip class="frequency-chip" *ngFor="let freqOpt of frequencyOptions.availableOptions" disableRipple="true" [editable]="false"
+        [highlighted]="freqOpt.value === frequency" (click)="onClickFreq(freqOpt?.value)">
         {{freqOpt.displayValue}}
       </mat-chip>
-    </mat-chip-list>
+    </mat-chip-listbox>
     <!-- <mat-chip-listbox class="chips-section" *ngIf="frequencyOptions !== null" multiple="false">
             <mat-chip color="primary" *ngFor="let freqOpt of frequencyOptions.availableOptions"
                         #lbl="matChip"
