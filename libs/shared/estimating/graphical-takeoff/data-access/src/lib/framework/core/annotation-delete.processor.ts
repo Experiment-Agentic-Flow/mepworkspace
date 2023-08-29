@@ -1,9 +1,19 @@
 import { Injectable } from '@angular/core';
-import { ActionType, ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  ActionType,
+  AnnotationGroupType,
+  AnnotationType,
+  ObjectConnectionIds,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   CANVAS_CALLBACK_NAME,
+  FabricObject,
+  FabricObjectWith,
+  FabricPolygonCircle,
+  FabricPolygonWorkspaceCircle,
   MiscFabricGroupType,
+  MiscFabricType,
   ObjectConnection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import groupBy from 'lodash/groupBy';
@@ -17,7 +27,6 @@ import DataSerializer from './data-serializer';
 import Selector from './selector';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
-const { GROUP_TYPE } = AnnotationsConstants;
 
 @Injectable({
   providedIn: 'root',
@@ -35,17 +44,21 @@ export class AnnotationDeleteProcessor {
     if (objects.length < 1) {
       return;
     }
+
+    const obj = objects[0];
     if (
-      (objects[0] as any).groupType === GROUP_TYPE.stickyNote &&
+      'groupType' in obj &&
+      obj.groupType === AnnotationGroupType.note &&
       objects.length == 1 &&
-      (objects[0] as any).isEditing === true
+      obj.isEditing === true
     ) {
       return;
     }
+
     const circleOfPolygon = objects.find(this.isCircleOfPolygon);
     if (circleOfPolygon) {
       objects.length = 0;
-      objects.push((circleOfPolygon as any).polygon);
+      objects.push(circleOfPolygon.polygon);
     }
 
     this.deleteObjects(objects, removeGroup);
@@ -57,11 +70,11 @@ export class AnnotationDeleteProcessor {
 
   deleteObjects(objects: any[], removeGroups = false) {
     if (
-      ActiveTool.tool.name === GROUP_TYPE.areaAnnotation ||
-      ActiveTool.tool.name === GROUP_TYPE.connectedPolygon ||
-      ActiveTool.tool.name === GROUP_TYPE.polygonWorkspace ||
-      ActiveTool.tool.name === GROUP_TYPE.connectedLine ||
-      ActiveTool.tool.name === GROUP_TYPE.highlighterLine
+      ActiveTool.tool.name === AnnotationGroupType.areaTakeoff ||
+      ActiveTool.tool.name === AnnotationGroupType.polygon ||
+      ActiveTool.tool.name === AnnotationGroupType.polygonWorkspace ||
+      ActiveTool.tool.name === AnnotationGroupType.lengthTakeoff ||
+      ActiveTool.tool.name === AnnotationGroupType.lineHighlighter
     ) {
       return false;
     }
@@ -84,11 +97,11 @@ export class AnnotationDeleteProcessor {
       const connectedObjects = Selector.getObjectGroup(groupId);
 
       let removeGroup = removeGroups;
-      if (!removeGroup && group[0].groupType === GROUP_TYPE.connectedLine) {
-        removeGroup = connectedObjects.every((x) => x.type !== 'circle' || group.includes(x));
+      if (!removeGroup && group[0].groupType === AnnotationGroupType.lengthTakeoff) {
+        removeGroup = connectedObjects.every((x) => x.type !== AnnotationType.circle || group.includes(x));
       }
 
-      if (group[0].groupType === GROUP_TYPE.linkedView) {
+      if (group[0].groupType === AnnotationGroupType.linkedView) {
         return this.deleteLinkedView(group);
       }
 
@@ -119,7 +132,7 @@ export class AnnotationDeleteProcessor {
 
     ActiveCanvas.canvas.requestRenderAll();
 
-    if (objects[0].groupType === GROUP_TYPE.linkedView) {
+    if (objects[0].groupType === AnnotationGroupType.linkedView) {
       return true;
     }
 
@@ -159,11 +172,12 @@ export class AnnotationDeleteProcessor {
   }
 
   private _deleteObject(object, connectedObjects: any[], removeGroup: boolean) {
+    const { groupType } = object;
     if (
-      object.groupType === GROUP_TYPE.dimensionLine ||
-      object.groupType === GROUP_TYPE.arrow ||
-      object.groupType === GROUP_TYPE.areaAnnotation ||
-      object.groupType === GROUP_TYPE.connectedPolygon
+      groupType === AnnotationGroupType.dimension ||
+      groupType === AnnotationGroupType.arrow ||
+      groupType === AnnotationGroupType.areaTakeoff ||
+      groupType === AnnotationGroupType.polygon
     ) {
       removeGroup = true;
     }
@@ -174,7 +188,7 @@ export class AnnotationDeleteProcessor {
     const objectsToSave = [];
     const queuedObjectsToDelete = [];
 
-    if (removeGroup === false && object.type === 'line') {
+    if (removeGroup === false && object.type === AnnotationType.line) {
       CallbackInvoker.invokeDeletePrevented({
         object,
         reason: 'cannotDeleteLine',
@@ -203,9 +217,9 @@ export class AnnotationDeleteProcessor {
       if (
         object.takeoffId &&
         ((connectedObjects.length <= 1 &&
-          (connectedObjects[0].groupType === GROUP_TYPE.pointGroup ||
-            connectedObjects[0].groupType === GROUP_TYPE.searchResults)) ||
-          (connectedObjects.length <= 3 && connectedObjects[0].groupType === GROUP_TYPE.connectedLine))
+          (groupType === AnnotationGroupType.manualCountTakeoff ||
+            groupType === AnnotationGroupType.autoCountTakeoff)) ||
+          (connectedObjects.length <= 3 && groupType === AnnotationGroupType.lengthTakeoff))
       ) {
         CallbackInvoker.invokeDeletePrevented({
           object,
@@ -227,8 +241,7 @@ export class AnnotationDeleteProcessor {
 
         if (
           connectedObjects.length <= 3 &&
-          (connectedObjects[0].groupType === GROUP_TYPE.connectedLine ||
-            connectedObjects[0].groupType === GROUP_TYPE.highlighterLine)
+          (groupType === AnnotationGroupType.lengthTakeoff || groupType === AnnotationGroupType.lineHighlighter)
         ) {
           CallbackInvoker.invokeDeletePrevented({
             object,
@@ -289,7 +302,7 @@ export class AnnotationDeleteProcessor {
    */
   private deletionResultsInDisconnectedPoint(context: DeletionContext, object): fabric.Object {
     // only circle points require this validation
-    if (object.type !== 'circle') {
+    if (object.type !== AnnotationType.circle) {
       return null;
     }
 
@@ -299,9 +312,9 @@ export class AnnotationDeleteProcessor {
     for (let i = 0; i < context.connectedObjects.length; i++) {
       const obj = context.connectedObjects[i];
 
-      if (obj.type === 'line' && obj.counted) {
+      if (obj.type === AnnotationType.line && obj.counted) {
         lineGroup.lines.push(obj);
-      } else if (obj.type === 'line' && !obj.counted) {
+      } else if (obj.type === AnnotationType.line && !obj.counted) {
         // one segment line detected, check if our object is an ending point
         const discPoint = this.findDisconnectedPoint(context, object, lineGroup);
         if (discPoint) {
@@ -332,80 +345,62 @@ export class AnnotationDeleteProcessor {
     }
 
     // find the other object that has the same line attached to the other end
-    return context.connectedObjects.find((obj) =>
-      (obj.connectionIds as ObjectConnectionIds[])?.find((x) => x.lineId === lineId && x.attach !== connectionId.attach)
-    );
+    return context.connectedObjects.find((obj) => {
+      if ('connectionIds' in obj) {
+        return obj.connectionIds?.find((x) => x.lineId === lineId && x.attach !== connectionId.attach);
+      }
+    });
   }
 
-  private deleteObjectLines(context: DeletionContext, object) {
-    const connectionIds = object.connectionIds as ObjectConnectionIds[];
-    const connection1Id = connectionIds.find((c) => c.attach === 'end');
-    const connection2Id = connectionIds.find((c) => c.attach === 'start');
-
+  private deleteObjectLines(context: DeletionContext, object: FabricObjectWith<'connections'>) {
     const connections = object.connections as ObjectConnection[];
-    const connection1 = connections.find((c) => c.attach === 'end');
-    const connection2 = connections.find((c) => c.attach === 'start');
-
-    const hasConnection1 = connection1Id?.lineId && connection1?.line?.id === connection1Id.lineId;
-    const hasConnection2 = connection2Id?.lineId && connection2?.line?.id === connection2Id.lineId;
-
-    if (hasConnection1 && hasConnection2) {
-      const counted = connections.every((c) => c.line.counted);
-
-      this.reconnectLine(context, connection1Id.lineId, connection2Id.lineId, counted);
-    } else {
-      if (connection1Id) {
-        this.deleteLine(context, connection1Id.lineId);
-      }
-      if (connection2Id) {
-        this.deleteLine(context, connection2Id.lineId);
-      }
-    }
-  }
-
-  /**
-   * @param newId Id of new line
-   * @param oldId Id of old line
-   * @param counted Will override the new line's counted property.
-   */
-  private reconnectLine(context: DeletionContext, newId: string, oldId: string, counted: boolean) {
-    const obj = context.connectedObjects.find(
-      (o) =>
-        o.type === 'circle' &&
-        (o.connectionIds as ObjectConnectionIds[])?.some((c) => c.lineId === oldId && c.attach === 'end')
-    );
-    if (!obj) {
+    if (connections.length === 1) {
+      this.deleteLine(context, connections[0].line.id);
       return;
     }
-    this.annotationReverter.registerObjectToRevert(obj);
 
-    const line1obj = context.connectedObjects.find((o) => o.type === 'line' && o.id === newId);
-    if (!line1obj) {
+    const counted = connections.every((c) => c.line.counted);
+
+    // We'll delete one of the start lines...
+    const connectionToDelete = connections.find((c) => c.attach === 'start');
+    // ...and reconnect the rest...
+    const connectionsToReconnect = connections.filter((c) => c != connectionToDelete);
+    // ...to the other end of the deleted line.
+    const objToReconnectTo = context.connectedObjects.find((o): o is FabricObjectWith<'connectionIds'> => {
+      if ('connectionIds' in o) {
+        return o.connectionIds?.some((c) => c.lineId === connectionToDelete.line.id && c.attach === 'end');
+      }
+    });
+    if (!objToReconnectTo) {
       return;
     }
-    this.annotationReverter.registerObjectToRevert(line1obj);
+    this.annotationReverter.registerObjectToRevert(objToReconnectTo);
 
-    this.deleteLine(context, oldId);
+    this.deleteLine(context, connectionToDelete.line.id);
 
-    const connection1: ObjectConnection = { attach: 'end', line: line1obj };
-    this.connection.connect(obj, [connection1]);
+    connectionsToReconnect.forEach((connectionToReconnect) => {
+      const lineToReconnect = connectionToReconnect.line;
+      this.annotationReverter.registerObjectToRevert(lineToReconnect);
 
-    if (line1obj.counted !== counted) {
-      line1obj.counted = counted;
-      this.utilities.setObjectSpecialStyle(line1obj);
-    }
+      this.connection.connect(objToReconnectTo, [connectionToReconnect]);
 
-    context.objectsToSave.push(obj);
-    context.objectsToSave.push(line1obj);
+      if (lineToReconnect.counted !== counted) {
+        lineToReconnect.counted = counted;
+        this.utilities.setObjectSpecialStyle(lineToReconnect);
+      }
+
+      context.objectsToSave.push(objToReconnectTo);
+      context.objectsToSave.push(lineToReconnect as FabricObject);
+    });
   }
 
   private deleteLine(context: DeletionContext, lineId: string) {
     context.connectedObjects.forEach((obj) => {
-      if (obj.type === 'line' && obj.id === lineId) {
+      if (obj.type === AnnotationType.line && obj.id === lineId) {
         this.annotationReverter.registerObjectToRevert(obj);
         context.objectsToDelete.push(obj);
         ObjectUtils.destroy(obj);
-      } else if (obj.type === 'circle') {
+      } else if (obj.type === AnnotationType.circle && 'connectionIds' in obj) {
         this.annotationReverter.registerObjectToRevert(obj);
         const result = Connection.disconnect(obj, lineId);
         if (result) {
@@ -415,16 +410,18 @@ export class AnnotationDeleteProcessor {
     });
   }
 
-  private isCircleOfPolygon(obj) {
+  private isCircleOfPolygon(obj: FabricObject): obj is FabricPolygonCircle | FabricPolygonWorkspaceCircle {
     return (
-      (obj.groupType === GROUP_TYPE.polygonWorkspaceCircle && obj.type === 'polygonWorkspaceCircle') ||
-      (obj.groupType === GROUP_TYPE.polygonCircle && obj.type === 'polygonCircle')
+      'groupType' in obj &&
+      ((obj.groupType === MiscFabricGroupType.polygonWorkspaceCircle &&
+        obj.type === MiscFabricType.polygonWorkspaceCircle) ||
+        (obj.groupType === MiscFabricGroupType.polygonCircle && obj.type === MiscFabricType.polygonCircle))
     );
   }
 }
 
-interface DeletionContext {
-  connectedObjects: any[];
-  objectsToDelete: any[];
-  objectsToSave: any[];
+interface DeletionContext<T extends FabricObject = FabricObject> {
+  connectedObjects: T[];
+  objectsToDelete: T[];
+  objectsToSave: T[];
 }
