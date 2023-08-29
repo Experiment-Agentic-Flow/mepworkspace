@@ -1,10 +1,9 @@
 @import 'trimbleThemes/theme.scss';
-
 .modus-icon {
   position: inherit;
   @include trimble-toolbar-icon-wrapper;
+  border: #000;
 }
-
 .alertMenu {
   color: var(--red-red-dark, #ab1f26);
   font-weight: 400;
@@ -32,8 +31,16 @@
   align-self: stretch;
   &:disabled {
   }
+  &:hover {
+    background: white !important;
+  }
 }
-
+.menuShown {
+  background-color: #cbcdd6;
+}
+.menuHidden {
+  background-color: #ffffff;
+}
 ::ng-deep .dx-toolbar-button .dx-menu .dx-menu-item .dx-menu-item-content {
   padding: 0px 0px 0px 0px !important;
 }
@@ -54,4 +61,7 @@
 }
 ::ng-deep .dx-context-menu-content-delimiter {
   display: none !important;
+}
+::ng-deep .dx-context-menu-container-border {
+  border: none !important;
 }
