@@ -1,5 +1,6 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import {
+  Annotation,
   AnnotationGroupType,
   AnnotationType,
   LengthTakeoffAnnotation,
@@ -151,10 +152,10 @@ export class ToolsService implements OnDestroy {
     return tool;
   }
 
-  getAdditionFromPointTool(pointObj: LengthTakeoffAnnotation) {
-    const tool = this.getAdditionTool(pointObj);
-    if (tool && /* branching from line not supported at the moment */ pointObj.type === AnnotationType.circle) {
-      tool.tool.additionStartId = pointObj.id;
+  getAdditionFromPointTool(annotation: Annotation) {
+    const tool = this.getAdditionTool(annotation);
+    if (tool && /* branching from line not supported at the moment */ annotation.type === AnnotationType.circle) {
+      tool.tool.additionStartId = annotation.id;
     }
     return tool;
   }
