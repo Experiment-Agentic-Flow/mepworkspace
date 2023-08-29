@@ -10,6 +10,7 @@ import {
   StyleLevel,
 } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -222,8 +223,8 @@ describe('NewStyleComponent', () => {
     selectedSymbolPoints$: of([...SYMBOL_POINTS_MOCK]),
   };
 
-  const stateServiceStub = MockService(StateService, {
-    estimateId$: EMPTY,
+  const stateService = MockService(StateService, {
+    selectedEstimate$: EMPTY,
   });
 
   beforeEach(async () => {
@@ -247,7 +248,7 @@ describe('NewStyleComponent', () => {
         { provide: TranslocoService },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         { provide: SymbolPointsFacade, useFactory: () => symbolPointsFacadeStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: StateService, useValue: stateService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
@@ -289,7 +290,7 @@ describe('NewStyleComponent', () => {
     expect(component.style).toEqual(NEW_COMPANY_STYLE_MOCK);
   });
 
-  it('style name should be equal with laye name for new style', () => {
+  it('style name should be equal with layer name for new style', () => {
     stylesFacadeStub.layerNameForNewStyle$ = of('layer-name-for-new-style');
 
     createComponent();
@@ -389,7 +390,7 @@ describe('NewStyleComponent', () => {
     ].forEach((testData) =>
       it('jobId() should decide which job id to use for the active style', () => {
         const stateService = TestBed.inject(StateService);
-        stateService.estimateId$ = of('estimate-id');
+        stateService.selectedEstimate$ = of({ id: 'estimate-id' } as Estimate);
         createComponent();
         component.styleLevel = testData.level;
 
@@ -445,7 +446,7 @@ describe('NewStyleComponent', () => {
 
     it('should create a job style when form is valid', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.estimateId$ = of('job-id');
+      stateService.selectedEstimate$ = of({ id: 'job-id' } as Estimate);
 
       createComponent();
       component.styleForm.patchValue(NEW_JOB_STYLE_FORM_DATA_MOCK);
@@ -484,7 +485,7 @@ describe('NewStyleComponent', () => {
     it('should create job style for new layer when layer id is provided', () => {
       stylesFacadeStub.layerIdForNewStyle$ = of('layer-id');
       stylesFacadeStub.layerNameForNewStyle$ = of('layer-name');
-      stateServiceStub.estimateId$ = of('job-id');
+      stateService.selectedEstimate$ = of({ id: 'job-id' } as Estimate);
 
       createComponent();
 
