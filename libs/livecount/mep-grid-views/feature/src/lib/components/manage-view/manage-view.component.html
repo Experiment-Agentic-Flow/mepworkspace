@@ -1,0 +1,20 @@
+<div *transloco="let t; read: 'mepGridViewsFeature.manageView'">
+    <dx-popup
+      *ngIf="isPopupVisible$ | async"
+      [width]="420"
+      [height]="250"
+      [showTitle]="true"
+      title="{{ t('saveNewView') }}"
+      [dragEnabled]="false"
+      [hideOnOutsideClick]="false"
+      [showCloseButton]="true"
+      (onHiding)="onSaveViewCanceled()"
+      [visible]="isPopupVisible$ | async"
+      [mepSpinner]="isViewSaving$ | async"
+      mepSpinnerSize="large"
+      (onShowing)="onShowing($event)"
+      [wrapperAttr]="{ class: 'graphical-takeoff-dialog' }"
+    >
+      <mep-new-view [view]="view"></mep-new-view>
+    </dx-popup>
+  </div>
