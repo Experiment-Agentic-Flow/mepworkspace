@@ -16,20 +16,25 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
   public class LaunchSecondaryDrawingWindowFeatureSteps
   {
     #region Data
+
     //Coordinate Data
-    CanvasDrawings detachedDrawingName1 = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"))[0];
-    #endregion
+    private CanvasDrawings detachedDrawingName1 = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"))[0];
+
+    #endregion Data
 
     #region Private Variables
+
+    private ActionsHelper _actionsHelper;
     private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
     private SecondaryDrawingWindowHelper _secondaryDrawingWindowHelper;
     private WaitHelper _waitHelper;
-    private ActionsHelper _actionsHelper;
-    #endregion
+
+    #endregion Private Variables
 
     #region Constructor
+
     public LaunchSecondaryDrawingWindowFeatureSteps
      (
      CanvasDrawingDropdownPage canvasDrawingDropdownPage,
@@ -47,7 +52,30 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       _waitHelper = waitHelper;
       _actionsHelper = actionsHelper;
     }
-    #endregion
+
+    #endregion Constructor
+
+    [Then(@"the estimator validates the detached drawing name in dropdown")]
+    public void ThenTheEstimatorValidatesTheDetachedDrawingNameInDropdown()
+    {
+      Assert.Equal(detachedDrawingName1.singlePageDrawing, _canvasDrawingDropdownPage.GetTextActiveDrawingName());
+      //_secondaryDrawingWindowHelper.CloseOpenSecondaryDrawingTabs();
+    }
+
+    [Then(@"the estimator validates the detached drawing name in the canvas left hand panel drawing list")]
+    public void ThenTheEstimatorValidatesTheDetachedDrawingNameInTheCanvasLeftHandPanelDrawingList()
+    {
+      _canvasLeftHandNavigationToolbarPage.ClickCanvasDrawingsList();
+      _canvasLeftHandNavigationToolbarPage.WaitUntilVisibilityOfLeftHandDrawingList();
+      Assert.Equal(detachedDrawingName1.singlePageDrawing, _canvasLeftHandNavigationToolbarPage.ReturnTextCanvasDrawingListDrawingName());
+      //_secondaryDrawingWindowHelper.CloseOpenSecondaryDrawingTabs();
+    }
+
+    [Then(@"the estimator validates the url of the secondary drawing window")]
+    public void ThenTheEstimatorValidatesTheUrlOfTheSecondaryDrawingWindow()
+    {
+      _waitHelper.WaitUntilUrlContains("drawing-viewer");
+    }
 
     [When(@"the estimator launches a secondary drawing window from the canvas drawing dropdown")]
     public void WhenTheEstimatorLaunchesASecondaryDrawingWindowFromTheCanvasDrawingDropdown()
@@ -57,7 +85,8 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       {
         _canvasSetupHelper.LaunchCanvasSetActualSize();
       }
-      _secondaryDrawingWindowHelper.LaunchSecondaryDrawingWindowByIndexFromCanvasDrawingDropdown(0);
+      //_secondaryDrawingWindowHelper.LaunchSecondaryDrawingWindowByIndexFromCanvasDrawingDropdown(0);
+      _secondaryDrawingWindowHelper.LaunchSecondaryDrawingWindowByIndexFromCanvasDrawingDropdown();
     }
 
     [When(@"the estimator launches a secondary drawing window from the canvas left hand panel drawing list")]
@@ -71,28 +100,6 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
     public void WhenTheEstimatorSwitchesFocusToSecondaryDrawingWindow()
     {
       _secondaryDrawingWindowHelper.SwitchToSecondaryDrawingWindowTab(1);
-    }
-
-    [Then(@"the estimator validates the url of the secondary drawing window")]
-    public void ThenTheEstimatorValidatesTheUrlOfTheSecondaryDrawingWindow()
-    {
-      _waitHelper.WaitUntilUrlContains("drawing-viewer");
-    }
-
-    [Then(@"the estimator validates the detached drawing name in dropdown")]
-    public void ThenTheEstimatorValidatesTheDetachedDrawingNameInDropdown()
-    {
-      Assert.Equal(detachedDrawingName1.singlePageDrawing, _canvasDrawingDropdownPage.GetTextActiveDrawingName());
-      _secondaryDrawingWindowHelper.CloseOpenSecondaryDrawingTabs();
-    }
-
-    [Then(@"the estimator validates the detached drawing name in the canvas left hand panel drawing list")]
-    public void ThenTheEstimatorValidatesTheDetachedDrawingNameInTheCanvasLeftHandPanelDrawingList()
-    {
-      _canvasLeftHandNavigationToolbarPage.ClickCanvasDrawingsList();
-      _canvasLeftHandNavigationToolbarPage.WaitUntilVisibilityOfLeftHandDrawingList();
-      Assert.Equal(detachedDrawingName1.singlePageDrawing, _canvasLeftHandNavigationToolbarPage.ReturnTextCanvasDrawingListDrawingName());
-      _secondaryDrawingWindowHelper.CloseOpenSecondaryDrawingTabs();
     }
   }
 }

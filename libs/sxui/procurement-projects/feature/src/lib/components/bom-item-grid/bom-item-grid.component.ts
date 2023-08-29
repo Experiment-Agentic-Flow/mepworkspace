@@ -22,7 +22,7 @@ import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-de
 import { BomItemGridConfig } from './configuration/bom-item-grid.config';
 import { Column } from 'devextreme/ui/data_grid';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { CreateOrderLineViewModel } from '@hcworkspace/sxui/orders/model';
+import { CreateOrderLineViewModel, PhaseTypeEnum } from '@hcworkspace/sxui/orders/model';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { BomOrderCalculationService } from '../../services/bom-order-calculation.service';
 import { Actions } from '@ngrx/effects';
@@ -56,6 +56,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   isGridLoadPanelDisabled = true;
   private orderDialogContent: 'noSupplierSet' | 'someSupplierNotSet' = 'someSupplierNotSet';
   isDigitalOrdersEnabled: boolean;
+  phaseType: string;
 
   constructor(
     private gridConfig: BomItemGridConfig,
@@ -238,22 +239,64 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         templateCssClass: 'theme-button-outline',
         text: this.translocoService.translate(`${this.bomGridTranslationKey}.pricing.getPrice`),
         itemClicked: () => {
-          this.onGetPricesClicked();
+          const itemsWithoutComponentId = this.selectedRows$.value.filter((item) => this.isEmpty(item.componentId)).length > 0;
+
+          if(itemsWithoutComponentId) {
+            const title = this.translocoService.translate(`${this.bomGridTranslationKey}.getPriceDialog.title`);
+            const message = this.translocoService.translate(`${this.bomGridTranslationKey}.getPriceDialog.message`);
+            const result = this.dispalyDialog(title, message);
+
+            result.afterClosed$.subscribe((result: boolean) => {
+              if (result) {
+                this.onGetPricesClicked();
+              }
+            });
+          } else {
+            this.onGetPricesClicked();
+          }
         },
         tooltipText$: this.selectedRows$
           .asObservable()
           .pipe(
             map((rows) =>
               this.translocoService.translate(
-                rows.filter((item) => item.catalog !== Catalog.Custom).length > 0
+                rows.filter((item) => item.catalog !== Catalog.Custom && !this.isEmpty(item.componentId)).length > 0
                   ? `${this.bomGridTranslationKey}.pricing.getPrice`
-                  : `${this.bomGridTranslationKey}.pricing.selectToGetPrice`
+                  : rows.every((item) => !this.isEmpty(item.componentId))
+                    ? `${this.bomGridTranslationKey}.pricing.selectToGetPrice`
+                    : `${this.bomGridTranslationKey}.pricing.operationNotAllowed`
               )
             )
           ),
         disableItem$: this.selectedRows$
           .asObservable()
-          .pipe(map((rows) => !(rows.filter((item) => item.catalog !== Catalog.Custom).length > 0))),
+          .pipe(map((rows) => !(rows.filter((item) => item.catalog !== Catalog.Custom && !this.isEmpty(item.componentId)).length > 0))),
+      },
+      {
+        ...defaultCustomButtonToolbarItem,
+        id: 'bom-open-quote-page',
+        templateCssClass: 'theme-button-outline',
+        text: this.translocoService.translate(`${this.bomGridTranslationKey}.quoteButton.text`),
+        itemClicked: () => {
+          this.phaseType = PhaseTypeEnum.Quote;
+          this.checkSuppliersName();
+        },
+        tooltipText$: this.selectedRows$
+          .asObservable()
+          .pipe(
+            map((rows) =>
+              this.translocoService.translate(
+                rows.filter((row) => !!row.supplierName?.trim()).length > 0
+                  ? `${this.bomGridTranslationKey}.quoteButton.text`
+                  : rows.length === 0
+                    ? `${this.bomGridTranslationKey}.quoteButton.tooltipForNoItemSelected`
+                    : `${this.bomGridTranslationKey}.quoteButton.tooltipForNoSupplier`
+              )
+            )
+          ),
+        disableItem$: this.selectedRows$.pipe(
+          map((rows) => rows.filter((row) => !!row.supplierName?.trim() && !!row.supplierId).length === 0)
+        ),
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -261,6 +304,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         templateCssClass: 'theme-button-outline',
         text: this.translocoService.translate(`${this.bomGridTranslationKey}.orderButton.text`),
         itemClicked: () => {
+          this.phaseType = PhaseTypeEnum.Order;
           this.checkSuppliersName();
         },
         tooltipText$: this.selectedRows$
@@ -270,7 +314,9 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
               this.translocoService.translate(
                 rows.filter((row) => !!row.supplierName?.trim()).length > 0
                   ? `${this.bomGridTranslationKey}.orderButton.text`
-                  : `${this.bomGridTranslationKey}.orderButton.tooltip`
+                  : rows.length === 0
+                    ? `${this.bomGridTranslationKey}.orderButton.tooltipForNoItemSelected`
+                    : `${this.bomGridTranslationKey}.orderButton.tooltipForNoSupplier`
               )
             )
           ),
@@ -327,7 +373,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     this.stateService.publishItemsForDistributorPricing(
       this.applicationName,
       this.selectedBom.id,
-      this.selectedRows$.value.filter((item) => item.catalog !== Catalog.Custom).map(this.mapDistributorPricingItem)
+      this.selectedRows$.value.filter((item) => item.catalog !== Catalog.Custom && !this.isEmpty(item.componentId)).map(this.mapDistributorPricingItem)
     );
 
     this.stateService.isPublishItemsForDistributorPricingSuccess$
@@ -355,7 +401,8 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       bomName: this.selectedBom.name,
       items: items,
       erpSync: undefined,
-      applicationName: this.selectedBom.applicationName
+      applicationName: this.selectedBom.applicationName,
+      phaseType: this.phaseType
     });
 
     this.stateService.isCreateOrdersSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(({ orderIds }) => {
@@ -436,21 +483,27 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const dialogOptions = createDialogOptions({
-      title: this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.title.${this.orderDialogContent}`),
-      message: this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.message.${this.orderDialogContent}`),
-      primaryButtonText: this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.continue`),
-      secondaryButtonText: this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.cancel`),
-      dialogWidth: '307px',
-    });
-
-    const result = this.dialogService.customDialog(dialogOptions);
+    const title = this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.title.${this.orderDialogContent}`);
+    const message = this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.message.${this.orderDialogContent}`);
+    const result = this.dispalyDialog(title, message);
 
     result.afterClosed$.subscribe((result: boolean) => {
       if (result) {
         this.getIsDigitalOrder();
       }
     });
+  }
+
+  private dispalyDialog(title: string, message: string) {
+    const dialogOptions = createDialogOptions({
+      title: title,
+      message: message,
+      primaryButtonText: this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.continue`),
+      secondaryButtonText: this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.cancel`),
+      dialogWidth: '307px',
+    });
+
+    return this.dialogService.customDialog(dialogOptions);
   }
 
   private mapDistributorPricingItem(item): PricingItem {
@@ -500,6 +553,10 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         });
       }
     }
+  }
+
+   private isEmpty(value: string) {
+    return value === "MISSING" || value === "" || value === null || value === undefined;
   }
 
   ngOnDestroy() {

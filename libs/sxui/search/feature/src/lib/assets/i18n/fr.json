@@ -1,0 +1,10 @@
+{
+  "search": {
+    "addButton": "Add"
+  },
+  "resultFilters": {
+    "componentName": "Dimension",
+    "manufacturerName": "Fabricant",
+    "productType": "Type d'article"
+  }
+}

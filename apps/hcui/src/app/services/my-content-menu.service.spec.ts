@@ -5,10 +5,10 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { MockService } from 'ng-mocks';
 import { MenuDefinition } from '../menu/menu-definition';
 import { MyContentMenuService } from './my-content-menu.service';
-import { AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Menu } from '@hcworkspace/shared/application/navigation/model';
+import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 
 describe('MyContentMenuService', () => {
   beforeEach(() => {
@@ -26,6 +26,11 @@ describe('MyContentMenuService', () => {
       itemLibrary: () => {
         return {
           id: 'menuItemLibrary',
+        } as Menu;
+      },
+      newFavorites: () => {
+        return {
+          id: 'menuNewFavorites',
         } as Menu;
       },
       myContent: () => {
@@ -50,8 +55,8 @@ describe('MyContentMenuService', () => {
       applicationSettings$: of(<any>{ region: null }),
     });
 
-    const assembliesHelperStub = MockService(AssembliesHelper);
-    spyOnAllFunctions(assembliesHelperStub);
+    const regionsIndustriesHelperStub = MockService(RegionsIndustriesHelper);
+    spyOnAllFunctions(regionsIndustriesHelperStub);
 
     TestBed.configureTestingModule({
       providers: [
@@ -59,12 +64,12 @@ describe('MyContentMenuService', () => {
         { provide: MenuDefinition, useFactory: () => menuDefinitionStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
-        { provide: AssembliesHelper, useFactory: () => assembliesHelperStub },
+        { provide: RegionsIndustriesHelper, useFactory: () => regionsIndustriesHelperStub },
       ],
     });
   });
 
-  describe('accessCraftTableEnabled$', () => {
+  describe('Access CraftTable', () => {
     [
       {
         featureFlag: true,
@@ -95,7 +100,7 @@ describe('MyContentMenuService', () => {
         feature is ${testCase.feature} and
         checkIfSelectedRegionAndIndustriesAreSupported is ${testCase.checkRegionWithIndustries}`, (done) => {
         const licenseFacade = TestBed.inject(LicenseFacade);
-        const assembliesHelper = TestBed.inject(AssembliesHelper);
+        const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
 
         const expectedResult = {
           id: 'menuMycontent',
@@ -109,7 +114,7 @@ describe('MyContentMenuService', () => {
         licenseFacade.featureFlagData$ = of({ TruEst_AccessCraftTable: testCase.featureFlag } as FeatureToggleData);
         licenseFacade.license$ = of(trimbleLicense);
 
-        (assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(
+        (regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(
           testCase.checkRegionWithIndustries
         );
 
@@ -121,9 +126,9 @@ describe('MyContentMenuService', () => {
       })
     );
 
-    it('should contain the assemblies sub-menu in myContentManagement when feature flag is true, feature is FEA-MEP-CRAFTTABLE and checkIfSelectedRegionAndIndustriesAreSupported is true', (done) => {
+    it('should contain the assemblies sub-menu in myContentManagement when TruEst_AccessCraftTable feature flag is true, feature is FEA-MEP-CRAFTTABLE and checkIfSelectedRegionAndIndustriesAreSupported is true', (done) => {
       const licenseFacade = TestBed.inject(LicenseFacade);
-      const assembliesHelper = TestBed.inject(AssembliesHelper);
+      const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
 
       const expectedResult = {
         id: 'menuMycontent',
@@ -137,7 +142,65 @@ describe('MyContentMenuService', () => {
       licenseFacade.featureFlagData$ = of({ TruEst_AccessCraftTable: true } as FeatureToggleData);
       licenseFacade.license$ = of(trimbleLicense);
 
-      (assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(true);
+      (regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(true);
+
+      const subject = TestBed.inject(MyContentMenuService);
+      subject.myContentManagement$.subscribe((result) => {
+        expect(result).toEqual(expectedResult);
+        done();
+      });
+    });
+  });
+
+  describe('Favorite List New UX', () => {
+    it('should contain the old favorite sub-menu in myContentManagement when TruEst_DEV_FavouritesNewUX feature flag is false', (done) => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
+
+      const expectedResult = {
+        id: 'menuMycontent',
+        items: [{ id: 'menuItemLibrary' }, { id: 'menuFavorites' }, { id: 'menuAssemblies' }],
+      } as Menu;
+
+      const trimbleLicense = {
+        features: ['FEA-MEP-CRAFTTABLE'],
+      } as TrimbleLicense;
+
+      licenseFacade.featureFlagData$ = of({
+        TruEst_AccessCraftTable: true,
+        TruEst_DEV_FavouritesNewUX: false,
+      } as FeatureToggleData);
+      licenseFacade.license$ = of(trimbleLicense);
+
+      (regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(true);
+
+      const subject = TestBed.inject(MyContentMenuService);
+      subject.myContentManagement$.subscribe((result) => {
+        expect(result).toEqual(expectedResult);
+        done();
+      });
+    });
+
+    it('should contain the new favorite sub-menu in myContentManagement when TruEst_DEV_FavouritesNewUX feature flag is true', (done) => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
+
+      const expectedResult = {
+        id: 'menuMycontent',
+        items: [{ id: 'menuItemLibrary' }, { id: 'menuNewFavorites' }, { id: 'menuAssemblies' }],
+      } as Menu;
+
+      const trimbleLicense = {
+        features: ['FEA-MEP-CRAFTTABLE'],
+      } as TrimbleLicense;
+
+      licenseFacade.featureFlagData$ = of({
+        TruEst_AccessCraftTable: true,
+        TruEst_DEV_FavouritesNewUX: true,
+      } as FeatureToggleData);
+      licenseFacade.license$ = of(trimbleLicense);
+
+      (regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(true);
 
       const subject = TestBed.inject(MyContentMenuService);
       subject.myContentManagement$.subscribe((result) => {

@@ -76,7 +76,7 @@ this.actions$.pipe(
 
 callCableActionsGetCableOptions$ = createEffect(() =>
 this.actions$.pipe(
-  ofType(CableActions.setCableType, CableActions.setInstallationMethod, CableActions.setConfiguration),
+  ofType(CableActions.setCableType, CableActions.setInstallationMethod, CableActions.setConfiguration, CableActions.setSizeIsAuto),
   withLatestFrom(this.cableFacade$.fetchedProjectId$),
   withLatestFrom(this.cableFacade$.fetchedCableId$),
   withLatestFrom(this.cableFacade$.fetchedCable$),
@@ -104,7 +104,7 @@ this.actions$.pipe(
 
 callCableActionsGetCalculatedCd$ = createEffect(() =>
 this.actions$.pipe(
-  ofType(CableActions.setDepthOfLay),
+  ofType(CableActions.setDepthOfLay, CableActions.setSizeId),
   switchMap(
     (action) => [CableActions.getCalculatedCd()]
   )
@@ -254,5 +254,62 @@ this.actions$.pipe(
   )
 )
 );
+
+  callCableActionsGetCalculatedCa$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CableActions.setTemperature),
+      switchMap(
+        (action) => [CableActions.getCalculatedCa()]
+      )
+    )
+  );
+
+  getCalculatedCa$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CableActions.getCalculatedCa),
+      withLatestFrom(this.cableFacade$.fetchedCable$),
+      withLatestFrom(this.cableFacade$.fetchedCableThermalSettingsOptions$),
+      switchMap(
+        ([[action, cable], options]) => {
+          let request: any;
+          let requestObersvable;
+          if (options?.isInGround) {
+            requestObersvable = this.cableService$.getCalculatedCtg.bind(this.cableService$);
+            request =
+            {
+              groundTemperature: cable?.cableThermalSettings?.temperature as number,
+              cablePhase: cable?.phase,
+              //TODO add real RegulatoryAuthority
+              regulatoryAuthority: RegulatoryAuthority.UKAMD2,
+              installationMethodId: cable?.installationMethod?.id,
+              cableTypeId: cable?.cableType?.id as number,
+            }
+          }
+          else {
+            requestObersvable = this.cableService$.getCalculatedCa.bind(this.cableService$);
+            request =
+            {
+              airTemperature: cable?.cableThermalSettings?.temperature as number,
+              //TODO add real RegulatoryAuthority
+              regulatoryAuthority: RegulatoryAuthority.UKAMD2,
+              cableTypeId: cable?.cableType?.id as number,
+            }
+          }
+          return requestObersvable(request).pipe(
+            map(
+              (response: number | undefined) => {
+                // console.log(`in \getCalculatedCa$\ request=${request} response:${response}  `);
+
+                return CableActions.getCalculatedCaSuccess({ calculatedCa: response })
+              }
+            ),
+            catchError((error) => {
+              console.log(error.error.errors);
+              alert(error.message);
+              return of(CableActions.getCalculatedCaFailure({ error }));
+            })
+          )
+        })
+    ));
 
 }

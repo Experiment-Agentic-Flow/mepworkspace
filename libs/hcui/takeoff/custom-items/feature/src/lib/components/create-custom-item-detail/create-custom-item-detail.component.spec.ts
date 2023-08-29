@@ -3,22 +3,22 @@ import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from 
 import { By } from '@angular/platform-browser';
 import { TakeoffAutoFittingsToggleComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
 import {
-  CustomItemsTakeoffFacade, CustomItemValidationService
+  CreateCustomItemDetailFacade,
+  CustomItemValidationService,
 } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
-import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { TakeoffMeasureComponent, MEPFormTemplateDirective } from '@hcworkspace/hcui/takeoff/core/feature';
+import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import {
   ItemCatalogNumberComponent,
   ItemDescriptionComponent,
   ItemManufacturerComponent,
-  ItemTypeComponent
+  ItemTypeComponent,
 } from '@hcworkspace/shared/estimating/user-interface/content';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
-import { MEPFormTemplateDirective } from 'libs/hcui/takeoff/shared/feature/src/lib/directives/mep-form-template.directive';
 import { ItemSizeComponent } from 'libs/shared/estimating/user-interface/content/src/lib/components/item-size/item-size.component';
-import { MockComponent, MockDirective, MockRender, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { CreateCustomItemDetailComponent } from './create-custom-item-detail.component';
@@ -26,16 +26,16 @@ import { CreateCustomItemDetailComponent } from './create-custom-item-detail.com
 describe('CreateCustomItemDetailComponent', () => {
   let component: CreateCustomItemDetailComponent;
   let fixture: ComponentFixture<CreateCustomItemDetailComponent>;
-  let sharedTakeoffFacade: SharedTakeoffFacade;
-  let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
+  let coreTakeoffFacade: CoreTakeoffFacade;
+  let createCustomItemDetailFacade: CreateCustomItemDetailFacade;
 
   beforeEach(async () => {
-    sharedTakeoffFacade = MockService(SharedTakeoffFacade);
-    spyOnAllFunctions(sharedTakeoffFacade);
-    sharedTakeoffFacade.activeTakeoff$ = of({ description: '', catalogNumber: '' } as ActiveTakeoff);
+    coreTakeoffFacade = MockService(CoreTakeoffFacade);
+    spyOnAllFunctions(coreTakeoffFacade);
+    coreTakeoffFacade.activeTakeoff$ = of({ description: '', catalogNumber: '' } as ActiveTakeoff);
 
-    customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
-    spyOnAllFunctions(customItemsTakeoffFacade);
+    createCustomItemDetailFacade = MockService(CreateCustomItemDetailFacade);
+    spyOnAllFunctions(createCustomItemDetailFacade);
     const stateServiceSpy = {
       selectedEstimateId$: EMPTY,
     };
@@ -58,14 +58,15 @@ describe('CreateCustomItemDetailComponent', () => {
         MockComponent(ItemManufacturerComponent),
       ],
       providers: [
-        { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
-        { provide: CustomItemsTakeoffFacade, useFactory: () => customItemsTakeoffFacade },
+        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
         { provide: CustomItemValidationService, useValue: customItemValidationServiceSpy },
         { provide: StateService, useValue: stateServiceSpy },
         Store,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
+    
+    TestBed.overrideProvider(CreateCustomItemDetailFacade, { useFactory: () => createCustomItemDetailFacade });
   });
 
   function initComponent() {
@@ -125,7 +126,7 @@ describe('CreateCustomItemDetailComponent', () => {
       const description = 'desc-a';
       fixture.componentInstance.takeoffForm.controls.description.setValue(description, { emitEvent: true });
 
-      expect(sharedTakeoffFacade.updateTakeoffDescription).toHaveBeenCalledWith(description);
+      expect(coreTakeoffFacade.descriptionUpdated).toHaveBeenCalledWith(description);
     });
   });
 
@@ -146,7 +147,7 @@ describe('CreateCustomItemDetailComponent', () => {
       const catalogNumber = '1234';
       fixture.componentInstance.takeoffForm.controls.catalogNumber.setValue(catalogNumber, { emitEvent: true });
 
-      expect(sharedTakeoffFacade.updateTakeoffCatalogNumber).toHaveBeenCalledWith(catalogNumber);
+      expect(coreTakeoffFacade.catalogNumberUpdated).toHaveBeenCalledWith(catalogNumber);
     });
   });
 
@@ -157,15 +158,15 @@ describe('CreateCustomItemDetailComponent', () => {
       const sizeDimensions = ['1', 'a', '1/2'];
       component.takeoffForm.controls.sizeDimensions.setValue(sizeDimensions);
 
-      expect(customItemsTakeoffFacade.updateSizeDimensions).toHaveBeenCalledWith(sizeDimensions);
+      expect(createCustomItemDetailFacade.updateSizeDimensions).toHaveBeenCalledWith(sizeDimensions);
     });
   });
 
   describe('Item type', () => {
     it('should configure the itemType as editable', () => {
       const itemType = 'itemType';
-      const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-      sharedTakeoffFacade.activeTakeoff$ = of({ itemType: itemType } as any);
+      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+      coreTakeoffFacade.activeTakeoff$ = of({ itemType: itemType } as any);
       initComponent();
 
       const itemTypeComponent = fixture.debugElement
@@ -177,13 +178,13 @@ describe('CreateCustomItemDetailComponent', () => {
 
     it('should update state when item type is changed', () => {
       const itemTypeInitial = 'itemType';
-      const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-      sharedTakeoffFacade.activeTakeoff$ = of({ itemType: itemTypeInitial } as any);
+      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+      coreTakeoffFacade.activeTakeoff$ = of({ itemType: itemTypeInitial } as any);
       initComponent();
       const itemType = '1234';
       fixture.componentInstance.takeoffForm.controls.itemType.setValue(itemType, { emitEvent: true });
 
-      expect(sharedTakeoffFacade.updateTakeoffItemType).toHaveBeenCalledWith(itemType);
+      expect(coreTakeoffFacade.itemTypeUpdated).toHaveBeenCalledWith(itemType);
     });
   });
 
@@ -204,7 +205,7 @@ describe('CreateCustomItemDetailComponent', () => {
       const manufacturer = '1234';
       fixture.componentInstance.takeoffForm.controls.manufacturer.setValue(manufacturer, { emitEvent: true });
 
-      expect(sharedTakeoffFacade.updateTakeoffManufacturer).toHaveBeenCalledWith(manufacturer);
+      expect(coreTakeoffFacade.manufacturerUpdated).toHaveBeenCalledWith(manufacturer);
     });
   });
 
@@ -212,10 +213,10 @@ describe('CreateCustomItemDetailComponent', () => {
     it('should PASS validation if the description has never been edited', () => {
       initComponent();
       spyOnProperty(component.takeoffForm.controls.description, 'dirty').and.returnValue(false);
-      
+
       // Act
       component.takeoffForm.controls.description.updateValueAndValidity();
-      
+
       expect(component.takeoffForm.controls.description.errors).toBeNull();
     });
 
@@ -253,7 +254,7 @@ describe('CreateCustomItemDetailComponent', () => {
 
       // Act
       component.takeoffForm.controls.sizeDimensions.setValue(['1']);
-      
+
       expect(customItemExistsSpy).toHaveBeenCalled();
     });
 
@@ -267,7 +268,7 @@ describe('CreateCustomItemDetailComponent', () => {
       initComponent();
       component.takeoffForm.controls.sizeDimensions.setValue(['1', '2', '3']);
       spyOnProperty(component.takeoffForm.controls.description, 'dirty').and.returnValue(true);
-      
+
       // Act
       const editedDescription = 'description';
       component.takeoffForm.controls.description.setValue(editedDescription);

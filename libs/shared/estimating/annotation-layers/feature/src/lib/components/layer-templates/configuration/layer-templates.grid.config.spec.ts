@@ -10,7 +10,7 @@ describe('LayerTemplatesGridConfig', () => {
     name: {
       dataField: 'nameField',
     },
-    industry: {
+    industries: {
       dataField: 'industryField',
     },
     description: {
