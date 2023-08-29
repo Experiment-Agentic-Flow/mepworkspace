@@ -2,6 +2,7 @@
   <mep-quantity-takeoff-item-grid
     (addTakeoff)="onAddTakeoffButtonClick()"
     (on3DViewerToggleChange)="on3DViewToggleClick($event)"
+    (selectedTakeoffId)="selectedTakeoffIdFromGrid($event)"
   ></mep-quantity-takeoff-item-grid>
   <mep-quantity-takeoff-panel
     *ngIf="quantityTakeoffFacade.quantityTakeoffPanelOpened$ | async"
