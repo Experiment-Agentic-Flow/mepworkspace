@@ -2016,7 +2016,7 @@ describe('WbsExtendedSelectionComponent', () => {
       expect(manageExtendedWbsComponent).toBeNull();
     });
   });
-
+    
   it('should set the manage panel width', () => {
     component.managePanelWidth = '581';
     component.onManageWbsClicked();

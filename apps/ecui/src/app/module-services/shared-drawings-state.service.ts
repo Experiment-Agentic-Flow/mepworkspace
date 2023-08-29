@@ -56,7 +56,7 @@ export class SharedDrawingsStateService extends StateService {
       ? this.estimatesFacade.allEstimates$.pipe(
           map((estimates) => estimates.find((estimate) => estimate.id === estimateId))
         )
-      : this.estimatesFacade.seletedEstimate$;
+      : this.estimatesFacade.selectedEstimate$;
 
     this.featureFlags$ = this.licenseFacade.featureFlagData$;
     this.featureServerlessConversion$ = this.licenseFacade.featureFlagData$.pipe(
