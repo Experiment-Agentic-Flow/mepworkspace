@@ -20,6 +20,7 @@ namespace MEP.automation.pricing.Pages
     private By _byItemDescriptionColumnHeader = By.CssSelector("[data-test-header='itemDescription']");
     private By _byItemQuantity = By.CssSelector("[data-test-field='quantity']");
     private By _byLowestPrice = By.CssSelector("[data-test-field='Trimble Tech - XMEN Distributing 1 ($)']");
+    private By _byLowestPriceIcon = By.CssSelector("img[src='assets/shared/images/lowest-price.svg']");
     private By _byPageHeader = By.Id("priceResultsTitle");
     private By _byPriceUnitColumnHeader = By.CssSelector("[data-test-header='uom']");
     private By _byQuantityColumnHeader = By.CssSelector("[data-test-header='quantity']");
@@ -65,6 +66,10 @@ namespace MEP.automation.pricing.Pages
     public string ReturnTotalBudget() => ActionsHelper.ReturnText(_byTotalBudget);
 
     public void WaitUntilItemDescriptionVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemDescription);
+
+    public void WaitUntilLowestPriceIconVisible() => WaitHelper.WaitUntilElementIsVisible(_byLowestPriceIcon);
+
+    public void WaitUntilLowestPriceVisible() => WaitHelper.WaitUntilElementIsVisible(_byLowestPrice);
 
     public void WaitUntilStatusContainerInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byStatusContainer, 80000);
 

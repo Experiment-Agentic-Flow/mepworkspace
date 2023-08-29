@@ -34,6 +34,8 @@ namespace MEP.automation.pricing.Helper
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _pricingResultsPage.WaitUntilStatusContainerVisible();
       _pricingResultsPage.WaitUntilStatusContainerInvisible();
+      _pricingResultsPage.WaitUntilLowestPriceVisible();
+      _pricingResultsPage.WaitUntilLowestPriceIconVisible();
     }
 
     public void ApplyPriceSelections()
