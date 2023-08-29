@@ -1,17 +1,17 @@
 import { SimpleChange, SimpleChanges } from '@angular/core';
-import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ActiveCanvasService, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
+  CanvasCommand,
   CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
-  CanvasCommand,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService } from '@ngneat/transloco';

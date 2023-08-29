@@ -16,10 +16,11 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { ColumnNames, TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffItemType, View } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '../../application-services/state.service';
 import { By } from '@angular/platform-browser';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { NgSelectModule } from '@ng-select/ng-select';
 
 describe('TakeoffItemGridComponent', () => {
   let component: TakeoffItemGridComponent;
@@ -38,6 +39,10 @@ describe('TakeoffItemGridComponent', () => {
       estimateId: '1',
     }),
     isTakeoffManagerLoaded$: EMPTY,
+    isGridViewsHasDefaultView$: EMPTY,
+    isTakeoffItemDeleted$: EMPTY,
+    gridViews$: EMPTY,
+    selectedView$: EMPTY,
     resetIsTakeoffManagerLoaded: () => {},
     rowSelected: () => {
       return of(undefined);
@@ -45,6 +50,8 @@ describe('TakeoffItemGridComponent', () => {
     deleteQuantityTakeoffItem: () => {
       return of(undefined);
     },
+    generateDefaultView: () => {},
+    setSelectedView: () => {},
   });
 
   const columnDefinitionsStub = MockService(TakeoffItemGridColumnDefinition, {
@@ -71,15 +78,15 @@ describe('TakeoffItemGridComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [NgSelectModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       declarations: [TakeoffItemGridComponent, MockComponent(MEPGridComponent)],
       providers: [
-        { provide: QuantityTakeoffManagerFacade, useFactor: () => takeoffManagerFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TakeoffItemGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: QuantityTakeoffService, useFactory: () => quantityTakeoffServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: QuantityTakeoffFacade, useFactory: () => quantityTakeoffFacadeStub },
+        { provide: QuantityTakeoffManagerFacade, useFactory: () => takeoffManagerFacade },
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
         provideMockStore(),
         provideMockActions(() => actions$),
@@ -177,7 +184,7 @@ describe('TakeoffItemGridComponent', () => {
             showColumnPicker: true,
           }),
           stateStoring: jasmine.objectContaining({
-            type: 'localStorage',
+            type: 'custom',
             enabled: true,
           }),
         })
@@ -747,6 +754,64 @@ describe('TakeoffItemGridComponent', () => {
     component.on3DViewToggleClick({ value: true });
     expect(component.show3DViewer).toBeTrue();
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('should select default view by default', () => {
+    const setSelectedViewSpy = spyOn(quantityTakeoffManagerFacade, 'setSelectedView');
+    createComponent();
+
+    expect(setSelectedViewSpy).toHaveBeenCalledWith(component.defaultView);
+  });
+
+  it('should set gridViewsHasDefaultView true if grid views has default view', () => {
+    createComponent();
+    quantityTakeoffManagerFacade.isGridViewsHasDefaultView$ = of(true);
+
+    component.ngOnInit();
+
+    expect(component.gridViewsHasDefaultView).toBeTruthy();
+  });
+
+  it('should set list of views from facade gridViews', () => {
+    createComponent();
+    const gridViews = [{ id: 'view-id', name: 'view-name', gridConfig: { columns: [] } }];
+    quantityTakeoffManagerFacade.gridViews$ = of(gridViews);
+
+    component.ngOnInit();
+
+    expect(component.views).toEqual([gridViews[0]]);
+  });
+
+  it('should assign selected view from facade', () => {
+    createComponent();
+    const view: View = { id: 'view-id', name: 'view-name' };
+    quantityTakeoffManagerFacade.selectedView$ = of(view);
+
+    component.ngOnInit();
+
+    expect(component.selectedView).toBe(view);
+  });
+
+  it('should generate default view if grid views does not have default view', () => {
+    createComponent();
+    const generateDefaultViewSpy = spyOn(quantityTakeoffManagerFacade, 'generateDefaultView');
+
+    component.gridViewsHasDefaultView = false;
+
+    const gridState = { columns: [] };
+    component.gridOptions.stateStoring.customSave(gridState);
+
+    expect(generateDefaultViewSpy).toHaveBeenCalledWith(gridState);
+  });
+
+  it('should NOT generate default view if grid views has default view', () => {
+    createComponent();
+    const generateDefaultViewSpy = spyOn(quantityTakeoffManagerFacade, 'generateDefaultView');
+
+    component.gridViewsHasDefaultView = true;
+    component.generateDefaultView({});
+
+    expect(generateDefaultViewSpy).not.toHaveBeenCalled();
   });
 
   it('On Cell click it should select the annotation that is linked',()=>{

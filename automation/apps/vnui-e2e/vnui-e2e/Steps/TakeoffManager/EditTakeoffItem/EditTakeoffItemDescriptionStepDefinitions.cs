@@ -53,10 +53,9 @@ namespace vnui_e2e.Steps.TakeoffManager.EditTakeoffItem
       _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(Keys.Tab);
     }
 
-    [When(@"the estimator modifies the description of a takeoff item")]
-    public void WhenTheEstimatorModifiesTheDescriptionOfATakeoffItem()
+    [When(@"the estimator modifies the description of the recently added takeoff item")]
+    public void WhenTheEstimatorModifiesTheDescriptionOfTheRecentlyAddedTakeoffItem()
     {
-      _spinners.WaitForBigBlueSpinnerToBeInvisible();
       _takeoffItemDataProvided.Description = TakeoffItemDescription;
       _takeoffManagerTablePage.EditTakeoffItemDescription(_takeoffItemDataProvided.Description, 0);
     }
