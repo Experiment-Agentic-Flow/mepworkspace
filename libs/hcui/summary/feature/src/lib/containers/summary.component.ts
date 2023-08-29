@@ -3,7 +3,8 @@ import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Observable, Subject } from 'rxjs';
 import { filter, map, takeWhile } from 'rxjs/operators';
-import { StateService } from '@hcworkspace/hcui/summary/data-access';
+import { StateService, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 @Component({
   selector: 'mep-summary',
@@ -15,8 +16,17 @@ export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
   cannotDeactivate = false;
   showBreadcrumbs$: Observable<boolean>;
 
-  constructor(stateService: StateService, private dialogService: MepDialogService) {
+  constructor(private summaryFacade: SummaryFacade, stateService: StateService, private dialogService: MepDialogService) {
    this.showBreadcrumbs$ = stateService.featureDevBreadcrumbs$;
+  }
+
+  onEmptyValueChanged(property: keyof EstimateLineItem) {
+    switch (property) {
+      case 'netPrice':
+      case 'labor':
+      case 'discountMultiplier':
+        this.summaryFacade.loadSummaryNotifications();
+    }
   }
 
   onQuoteContactFormChanged(event) {
@@ -36,5 +46,9 @@ export class SummaryComponent implements OnDestroy, CanComponentDeactivate {
 
   ngOnDestroy() {
     this.isAlive = false;
+  }
+
+  ngOnInit() {
+    this.summaryFacade.loadSummaryNotifications();
   }
 }

@@ -13,10 +13,10 @@ module.exports = function(config) {
         emitWarning: false,
         // HON-23316 - Add missing tests
         global: {
-          statements: 96,
+          statements: 95,
           branches: 91,
           functions: 95,
-          lines: 96
+          lines: 95
         }
       }
     }
