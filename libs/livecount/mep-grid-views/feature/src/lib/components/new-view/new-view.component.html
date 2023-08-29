@@ -1,0 +1,33 @@
+<form [formGroup]="createViewForm">
+    <div id="new-view-container" *transloco="let t; read: 'mepGridViewsFeature.createView'">
+      <div id="new-view-content">
+        <div class="row">
+          <div class="form-group col">
+            <label class="theme-input-label theme-input-required-asterisk">{{ t('name') }}</label>
+            <input
+              type="text"
+              class="theme-input"
+              placeholder="{{ t('enterName') }}"
+              [mepUniqueItemName]="createViewForm.get('name').value"
+              [sourceListFieldName]="'nodeName'"
+              [sourceListToCompare]="activeViews$"
+              formControlName="name"
+              trim="blur"
+            />
+            <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.name.errors?.required">
+              {{ t('nameRequired') }}
+            </label>
+          </div>
+        </div>  
+        <div id="buttons-section">
+          <button class="btn btn-secondary" (click)="onClose()">
+            {{ t('cancel') }}
+          </button>
+          <button class="btn btn-primary" (click)="onSaveView()">
+            {{ t('saveView')  }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </form>
+  
