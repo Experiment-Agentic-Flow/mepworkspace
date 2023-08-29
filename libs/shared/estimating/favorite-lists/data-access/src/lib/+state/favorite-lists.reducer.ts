@@ -32,12 +32,18 @@ const favoriteListsReducer = createReducer(
   })),
   on(FavoriteListsActions.loadFoldersSuccess, (state, action) => ({
     ...state,
-    folders: action.loadedFolders
+    folders: action.loadedFolders,
+    isSpinnerVisible: false,
+  })),
+  on(FavoriteListsActions.loadFoldersSuccess, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
   })),
   on(FavoriteListsActions.addExpandedFolderKey, (state, action) => {
     return {
       ...state,
-      expandedFoldersKeys: [action.folderKey, ...state.expandedFoldersKeys]
+      expandedFoldersKeys: [action.folderKey, ...state.expandedFoldersKeys],
+      isSpinnerVisible: true,
     };
   }),
   on(FavoriteListsActions.removeExpandedFolderKey, (state, action) => {

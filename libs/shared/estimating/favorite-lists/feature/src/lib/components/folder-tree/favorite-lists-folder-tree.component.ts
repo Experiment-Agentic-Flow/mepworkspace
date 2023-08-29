@@ -44,13 +44,10 @@ export class FavoriteListsFolderTreeComponent implements OnInit, OnDestroy {
     this.isSpinnerVisible = true;
     this.noDataText = this.translocoService.translate('favoriteLists.favoriteListsFoldersTree.noData');
 
-    //TODO DI: remove selectedRootFolderId$
-    combineLatest([this.favoriteListsFacade.selectedRootFolderId$, this.favoriteListsFacade.activeIndustry$])
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([_, activeIndustry]) => {
-        this.rootValue = '-1';
-        this.favoriteListsFacade.loadFolders(activeIndustry);
-      });
+    this.favoriteListsFacade.activeIndustry$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeIndustry) => {
+      this.rootValue = '-1';
+      this.favoriteListsFacade.loadFolders(activeIndustry);
+    });
 
     this.favoriteListsFacade.folders$.pipe(takeUntil(this.unsubscribe$)).subscribe((folders) => {
       this.folders = folders;
