@@ -160,8 +160,8 @@ export class AssembliesEffects {
       ofType(AssembliesActions.moveFolderSuccess),
       withLatestFrom(this.assembliesFacade.expandedFoldersKeys$, this.assembliesFacade.selectedRootFolderId$),
       filter(
-        ([action, expandedKeys, selectedRootFolderd]) =>
-          action.movedFolder.parentId !== selectedRootFolderd &&
+        ([action, expandedKeys, selectedRootFolderId]) =>
+          action.movedFolder.parentId !== selectedRootFolderId &&
           !expandedKeys.find((key) => action.movedFolder.parentId === key)
       ),
       map(([action, _]) => AssembliesActions.addExpandedFolderKey({ folderKey: action.movedFolder.parentId }))
