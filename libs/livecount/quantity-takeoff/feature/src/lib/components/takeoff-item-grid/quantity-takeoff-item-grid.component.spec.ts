@@ -475,8 +475,11 @@ describe('TakeoffItemGridComponent', () => {
       fixture.detectChanges();
 
       let spy = spyOn(component.addTakeoff, 'emit');
+      let selectedTakeoffIdSpy = spyOn(component.selectedTakeoffId, 'emit');
+      
       component.gridOptions.toolbarOptions.items[2].itemClicked({});
       expect(spy).toHaveBeenCalled();
+      expect(selectedTakeoffIdSpy).toHaveBeenCalled();
     });
   });
 
@@ -809,5 +812,13 @@ describe('TakeoffItemGridComponent', () => {
     component.generateDefaultView({});
 
     expect(generateDefaultViewSpy).not.toHaveBeenCalled();
+  });
+
+  it('On Cell click it should select the annotation that is linked',()=>{
+    createComponent();
+    let emitterSpy = spyOn(component.selectedTakeoffId, 'emit');
+
+    component.onCellClick({column: {name: "count"}, data: {count: {annotationId: '1234', quantityTakeoffId:'1'}}} as any);
+    expect(emitterSpy).toHaveBeenCalledWith('1');
   });
 });
