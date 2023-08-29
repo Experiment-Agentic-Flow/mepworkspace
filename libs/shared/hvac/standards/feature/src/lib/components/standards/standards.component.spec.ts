@@ -981,12 +981,12 @@ describe('StandardsComponent', () => {
   });
 
   describe('deletePressureClass', () => {
-    const id = 'id';
+    const standardId = 'id';
     const pressureClassId = 'pressureClassId';
     let dialogService;
     beforeEach(() => {
-      component.selectedStandardItem = { id: id } as ShopStandard;
-      component.standardsDataSource = [{ id: id, pressureClasses: [{ pressureClassId }] }, { id: 'testId' }] as ShopStandard[];
+      component.selectedStandardItem = { id: standardId } as ShopStandard;
+      component.standardsDataSource = [{ id: standardId, pressureClasses: [{ pressureClassId }] }, { id: 'testId' }] as ShopStandard[];
       component.onBreadcrumbSelected = spyOn(component, 'onBreadcrumbSelected');
       dialogService = TestBed.inject(MepDialogService);
       component.mepTree = {
@@ -1036,13 +1036,13 @@ describe('StandardsComponent', () => {
       spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
       component.isEditDisabled$.next(false);
       expect(component.standardsDataSource.length).toEqual(2);
-      expect(component.standardsDataSource.find(standard => standard.id === id).pressureClasses.length).toEqual(1);
+      expect(component.standardsDataSource.find(standard => standard.id === standardId).pressureClasses.length).toEqual(1);
 
       component.deletePressureClass(pressureClassId);
 
-      expect(component.standardsDataSource.find(standard => standard.id === id).pressureClasses.length).toEqual(0);
+      expect(component.standardsDataSource.find(standard => standard.id === standardId).pressureClasses.length).toEqual(0);
       expect(component.standardsDataSource.find(
-        standard => standard.id === id).pressureClasses.find(
+        standard => standard.id === standardId).pressureClasses.find(
           pressureClass => pressureClass.pressureClassId == pressureClassId))
         .toBeUndefined();
     });
