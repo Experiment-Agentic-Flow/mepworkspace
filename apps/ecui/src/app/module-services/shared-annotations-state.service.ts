@@ -16,7 +16,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { combineLatest, Observable, of } from 'rxjs';
+import { Observable, combineLatest, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
@@ -89,7 +89,7 @@ export class SharedAnnotationStateService extends StateService {
     );
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
-    this.selectedEstimate$ = this.estimatesFacade.seletedEstimate$;
+    this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
     this.currentAdderOrElevationValue$ = this.annotationsFacade.currentAdderOrElevationValue$;
