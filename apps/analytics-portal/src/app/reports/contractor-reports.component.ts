@@ -76,6 +76,11 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
     //contractor reports don't have any header or footer navigational controls, including logout
     this.stateService.setHideHeaderFooterAndNav(true);
 
+    if (!this.stateService.hasValidToken) {
+      this.identityService.navigateToTIDLogin(location.pathname);
+      return;
+    }
+
     this.reportName = this.route.snapshot.params['name'];
   }
 
@@ -115,67 +120,75 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
   }
 
   async ngOnInit(): Promise<void> {
+    if(!this.stateService.currentUser){
+      if(this.stateService.hasValidToken){
+        this.displayError('Error logging in.');
+      }
+      else{
+        this.displayError('');
+      }
+      return;
+    };
     super.ngOnInit();
 
-      this.userService.getAllCustomers().subscribe((options) => {
-        this.stateService.setLicenseAccounts(options);
-        if(options.length > 1 || this.stateService.currentUser.customerId < 0){
-          // customer select
-          const initial = {
-            companies: options
-          };
-          this.modalRef = this.modalService.show(CustomerSelectComponent, ModalSize.large, true, initial);
-          this.modalRef.content.selectEvent.subscribe((choice: AccountViewModel) => {
-            if(!choice.isLicensed){
-              this.displayError(this.errorTitleAccess, this.errorMessageLicense);
-            }
-            else if(choice.snowflakeId < 0){
-              this.displayError(this.errorTitleAccess, this.errorMessageSnowflake);
-            }
-            else {
-              this.selectingCompany = false;
-            }
-            this.modalService.hide(this.modalRef);
-          });
-        this.modalRef.content.errorEvent.subscribe(() => {
+    this.userService.getAllCustomers().subscribe((options) => {
+      this.stateService.setLicenseAccounts(options);
+      if((options.length > 1 || this.stateService.currentUser.customerId < 0)){
+        // customer select
+        const initial = {
+          companies: options
+        };
+        this.modalRef = this.modalService.show(CustomerSelectComponent, ModalSize.large, true, initial);
+        this.modalRef.content.selectEvent.subscribe((choice: AccountViewModel) => {
+          if(!choice.isLicensed){
+            this.displayError(this.errorTitleAccess, this.errorMessageLicense);
+          }
+          else if(choice.snowflakeId < 0){
+            this.displayError(this.errorTitleAccess, this.errorMessageSnowflake);
+          }
+          else {
+            this.selectingCompany = false;
+          }
           this.modalService.hide(this.modalRef);
-          this.displayError('There was an error retrieving licenses.');
         });
-        }
-        else if(options.length < 1){
-          this.displayError(this.errorTitleAccess, this.errorMessageLicense);
-        }
-        else{ //if there is only one option
-          if(options[0].customerSource === 'EMS'){
-            this.identityService.createLicenseRequest(options[0].accountNumber, 'sku')
-            .subscribe((res) => {
-              if(res){
-                if(options[0].snowflakeId < 0){
-                  this.displayError(this.errorTitleAccess, this.errorMessageSnowflake);
-                }
-                if(!this.showError){
-                  this.embedPowerBIReport(this.reportId, this.reportElement.nativeElement);
-                }
-              }
-              else{
-                this.displayError(this.errorTitleAccess, this.errorMessageLicense);
-              }
-            },
-            (error) => {
-              this.displayError(this.errorTitleAccess, this.errorMessageLicense);
-            });
-          }
-          else{
-            console.log(this.showError);
-            if(!this.showError){
-              this.embedPowerBIReport(this.reportId, this.reportElement.nativeElement);
-            }
-          }
-        }
-      },
-      (error) => {
-        this.displayError('There was an error retrieving user information.');
+      this.modalRef.content.errorEvent.subscribe(() => {
+        this.modalService.hide(this.modalRef);
+        this.displayError('There was an error retrieving licenses.');
       });
+      }
+      else if(options.length < 1){
+        this.displayError(this.errorTitleAccess, this.errorMessageLicense);
+      }
+      else{ //if there is only one option
+        if(options[0].customerSource === 'EMS'){
+          this.identityService.createLicenseRequest(options[0].accountNumber, 'sku')
+          .subscribe((res) => {
+            if(res){
+              if(options[0].snowflakeId < 0){
+                this.displayError(this.errorTitleAccess, this.errorMessageSnowflake);
+              }
+              if(!this.showError){
+                this.embedPowerBIReport(this.reportId, this.reportElement.nativeElement);
+              }
+            }
+            else{
+              this.displayError(this.errorTitleAccess, this.errorMessageLicense);
+            }
+          },
+          (error) => {
+            this.displayError(this.errorTitleAccess, this.errorMessageLicense);
+          });
+        }
+        else{
+          if(!this.showError){
+            this.embedPowerBIReport(this.reportId, this.reportElement.nativeElement);
+          }
+        }
+      }
+    },
+    (error) => {
+      this.displayError('There was an error retrieving user information.');
+    });
   }
 
   ngAfterViewInit() {

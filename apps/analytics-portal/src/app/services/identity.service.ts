@@ -140,9 +140,9 @@ export class IdentityService {
   }
 
   public async addCustomerIdClaims(parentCustomer: CustomerModel, childCustomer: CustomerModel, login = false){
-    if(this.stateService.currentUser.customerId === -1){
-      this.logout();
-    }
+    // if(this.stateService.currentUser.customerId === -1){
+    //   this.logout();
+    // }
     const claims = [
       {
         type: ClaimType.parentCustomerId,
@@ -228,12 +228,18 @@ export class IdentityService {
       }
     },
       async (error) => {
-        this.licenseCheck();
+        this.handleUserServiceError();
       });
   }
 
   public handleUserServiceError(): void {
-    this.errorService.navigateToErrorPage('An error was encountered while contacting the UserService');
+    if(this.storageService.getRedirectUrl().indexOf('contractor') > 0){
+      this.stateService.setHasValidToken(true);
+      this.navigateToRedirectUrl();
+    }
+    else{
+      this.errorService.navigateToErrorPage('An error was encountered while contacting the UserService');
+    }
   }
 
   public createNewUser(res: AuthExchangeResponseModel): Observable<UserViewModel> {
@@ -325,7 +331,6 @@ export class IdentityService {
   }
 
   public navigateToRedirectUrl() {
-    console.log(this.storageService.getRedirectUrl());
     this.router.navigateByUrl(this.storageService.getRedirectUrl() === '/' ?
     this.stateService.getDefaultRouterPath() :
     this.storageService.getRedirectUrl(), {replaceUrl: true});
