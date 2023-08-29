@@ -1,1 +1,19 @@
-<p>layer-templates works!</p>
+<div class="layer-templates-grid-container">
+  <mep-grid [gridOptions]="gridOptions"></mep-grid>
+</div>
+
+<dx-popup
+  *ngIf="createEditLayerTemplateDialogOpenState$ | async"
+  [width]="450"
+  [height]="'auto'"
+  [showTitle]="true"
+  [title]="createEditPopupTitle"
+  [dragEnabled]="false"
+  [hideOnOutsideClick]="false"
+  [showCloseButton]="true"
+  (onHiding)="onCreateStyleCanceled()"
+  [visible]="true"
+  [wrapperAttr]="{ class: 'style-dialog' }"
+>
+  <mep-create-edit-layer-template></mep-create-edit-layer-template>
+</dx-popup>

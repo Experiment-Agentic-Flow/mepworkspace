@@ -129,9 +129,9 @@ describe('ToolsService', () => {
       const tools = TestBed.inject(ToolsService).getTakeoffTools();
 
       expect(tools).toEqual([
-        toolsProvider.areaTakeoffAnnotation,
-        toolsProvider.manualCountTakeoffAnnotation,
+        toolsProvider.areaTakeoffAnnotation,        
         toolsProvider.lengthTakeoffAnnotation,
+        toolsProvider.manualCountTakeoffAnnotation,
         toolsProvider.autoCount,
         toolsProvider.automateTakeoff,
       ]);
@@ -148,8 +148,8 @@ describe('ToolsService', () => {
 
       expect(tools).toEqual([
         toolsProvider.areaTakeoffAnnotation,
-        toolsProvider.manualCountTakeoffAnnotation,
         toolsProvider.lengthTakeoffAnnotation,
+        toolsProvider.manualCountTakeoffAnnotation,        
       ]);
     });
 

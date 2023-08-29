@@ -44,7 +44,7 @@ const routes: Routes = [
     TeklamepSharedLoadingScreenModule,
     DxButtonModule,
     CommonModule,
-    RouterModule.forRoot(routes, { relativeLinkResolution: 'legacy' }),
+    RouterModule.forRoot(routes, {}),
     TranslocoModule,
     TeklamepSharedButtonsModule,
     TeklamepSharedEntityDetailsModule,

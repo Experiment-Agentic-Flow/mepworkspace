@@ -17,7 +17,7 @@ export class AppMenuComponent implements OnInit, AfterContentChecked, OnDestroy 
 
   isSidebarExpanded: boolean;
   activeMenu: string[];
-  isSubMenuExpanded = false;
+  expandedMenu: string;
   shouldChangeExpanded: boolean;
   element: Element;
 
@@ -31,8 +31,8 @@ export class AppMenuComponent implements OnInit, AfterContentChecked, OnDestroy 
   @HostListener('document:click', ['$event'])
   clickout() {
     if (!this.clickedInside) {
-      if (this.isSidebarExpanded === false && this.isSubMenuExpanded === true) {
-        this.isSubMenuExpanded = false;
+      if (this.isSidebarExpanded === false && !!this.expandedMenu) {
+        this.expandedMenu = undefined;
         setTimeout(() => {
           this.setDefaultActiveElement();
         }, 300);
@@ -61,7 +61,7 @@ export class AppMenuComponent implements OnInit, AfterContentChecked, OnDestroy 
 
     this.navigationFacade.isSidebarExpanded$.pipe(takeUntil(this.unsubscribe$)).subscribe((isSidebarExpanded) => {
       this.isSidebarExpanded = isSidebarExpanded;
-      this.isSubMenuExpanded = false;
+      this.expandedMenu = undefined;
       setTimeout(() => {
         this.setDefaultActiveElement();
       }, 300);
@@ -72,21 +72,21 @@ export class AppMenuComponent implements OnInit, AfterContentChecked, OnDestroy 
     this.setDefaultActiveElement();
   }
 
-  toggleSubMenu() {
-    this.isSubMenuExpanded = !this.isSubMenuExpanded;
+  toggleSubMenu(menuId: string) {
+    this.expandedMenu === menuId ? (this.expandedMenu = undefined) : (this.expandedMenu = menuId);
     setTimeout(() => {
       this.setDefaultActiveElement();
     }, 300);
   }
 
   navigateTo(url: string) {
-    this.isSubMenuExpanded = false;
+    this.expandedMenu = undefined;
     this.router.navigate([url]);
   }
 
   subMenuNavigateTo(url: string) {
     if (this.isSidebarExpanded === false) {
-      this.isSubMenuExpanded = false;
+      this.expandedMenu = undefined;
     }
     this.router.navigate([url]);
   }
@@ -94,7 +94,7 @@ export class AppMenuComponent implements OnInit, AfterContentChecked, OnDestroy 
   setDefaultActiveElement() {
     if (this.activeMenu && this.activeMenu.length > 0) {
       if (this.activeMenu.length > 1) {
-        this.isSubMenuExpanded
+        !!this.expandedMenu
           ? (this.element = document.getElementById(this.activeMenu[0]))
           : (this.element = document.getElementById(this.activeMenu[1]));
       } else {
@@ -102,7 +102,7 @@ export class AppMenuComponent implements OnInit, AfterContentChecked, OnDestroy 
       }
 
       if (this.shouldChangeExpanded) {
-        this.isSubMenuExpanded = !this.shouldChangeExpanded;
+        this.expandedMenu = undefined;
       }
     } else {
       this.element = null;

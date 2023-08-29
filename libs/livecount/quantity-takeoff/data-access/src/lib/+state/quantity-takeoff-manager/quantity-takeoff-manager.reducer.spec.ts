@@ -50,6 +50,15 @@ describe('QunatityTakeoffItemDetailReducer', () => {
     });
   });
 
+  describe('loadTakeoffManager', () => {
+    it('should set isTakeoffManagerLoaded false on loading', () => {
+      state.isTakeoffManagerLoaded = true;
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.loadTakeoffManager());
+
+      expect(result.isTakeoffManagerLoaded).toBeFalsy();
+    });
+  });
+
   describe('takeoffManagerLoadedSuccess', () => {
     it('should set isTakeoffManagerLoaded true', () => {
       state.isTakeoffManagerLoaded = false;
@@ -87,4 +96,38 @@ describe('QunatityTakeoffItemDetailReducer', () => {
     });
   });
 
+  describe('generateDefaultView', () => {
+    it('should generate default view', () => {
+      const view = { id: 'view-id', name: 'view-name' };
+      state.gridViews = [];
+      state.selectedView = view;
+      const result = quantityTakeoffManagerReducer(
+        state,
+        quantityTakeoffManagerAction.generateDefaultView({ gridState: view })
+      );
+
+      expect(result.gridViews).toEqual([view]);
+    });
+
+    it('should generate default view with grid state', () => {
+      const view = { id: 'view-id', name: 'view-name' };
+      state.gridViews = [view];
+      state.selectedView = view;
+      const result = quantityTakeoffManagerReducer(
+        state,
+        quantityTakeoffManagerAction.generateDefaultView({ gridState: view })
+      );
+
+      expect(result.gridViews).toEqual([{ id: 'view-id', name: 'view-name', gridConfig: view }]);
+    });
+  });
+
+  describe('setSelectedView', () => {
+    it('should set selected view', () => {
+      const view = { id: 'view-id', name: 'view-name' };
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.setSelectedView({ view }));
+
+      expect(result.selectedView).toBe(view);
+    });
+  });
 });

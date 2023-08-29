@@ -117,77 +117,75 @@ describe('ItemManagerListComponent', () => {
     companyIndustry$: of(),
   };
 
-  beforeEach(
-    waitForAsync(() => {
-      itemManagerFacadeStub = <any>{
-        childFolders$: of([]),
-        currentFolderInfo$: of(),
-        partList$: of([]),
-        selectedItemId$: of(),
-        selectedPartName$: of(),
-        itemListLoaded$: of(false),
-        itemListPartsLoaded$: of(false),
-        loadFolder() {},
-        saveFolder() {},
-        editFolder() {},
-        setSelectedItem() {},
-        loadItemList() {},
-        loadItemListParts() {},
-        setHeader(header: string) {},
-        setBreadcrumbs(breadcrumbs: string) {},
-        setToolbarItems(toolbarItems: MEPToolbarItem[]) {},
-        onOpen() {},
-        setClearForm(clearForm: boolean) {},
-        updateCreateItemFormState(event) {},
-        createCustomItem(customItem: CustomItemFormModel) {},
-        loadManufacturersList() {},
-        loadItemTypesList() {},
-        loadMaterialsList() {},
-        resetFolderState() {},
-        editCustomItem() {},
-        deletePart() {},
-      };
+  beforeEach(waitForAsync(() => {
+    itemManagerFacadeStub = <any>{
+      childFolders$: of([]),
+      currentFolderInfo$: of(),
+      partList$: of([]),
+      selectedItemId$: of(),
+      selectedPartName$: of(),
+      itemListLoaded$: of(false),
+      itemListPartsLoaded$: of(false),
+      loadFolder() {},
+      saveFolder() {},
+      editFolder() {},
+      setSelectedItem() {},
+      loadItemList() {},
+      loadItemListParts() {},
+      setHeader(header: string) {},
+      setBreadcrumbs(breadcrumbs: string) {},
+      setToolbarItems(toolbarItems: MEPToolbarItem[]) {},
+      onOpen() {},
+      setClearForm(clearForm: boolean) {},
+      updateCreateItemFormState(event) {},
+      createCustomItem(customItem: CustomItemFormModel) {},
+      loadManufacturersList() {},
+      loadItemTypesList() {},
+      loadMaterialsList() {},
+      resetFolderState() {},
+      editCustomItem() {},
+      deletePart() {},
+    };
 
-      TestBed.configureTestingModule({
-        imports: [
-          UiCommonTestDoublesModule,
-          FormsModule,
-          DxDataGridModule,
-          DxColorBoxModule,
-          DxSelectBoxModule,
-          DxFileUploaderModule,
-          DxTextBoxModule,
-          DxTooltipModule,
-          DxDropDownBoxModule,
-          DxPopupModule,
-          DxListModule,
-          DxTreeViewModule,
-          TranslocoTestingModule,
-          TranslocoLocaleModule.forRoot(),
-          RouterModule.forRoot([], { relativeLinkResolution: 'legacy' }),
-        ],
-        declarations: [
-          ItemManagerListComponent,
-          MockComponent(CreateCustomItemComponent),
-          MockComponent(SliderPanelComponent),
-          NoItemsComponent,
-          MepSpinnerDirectiveStub,
-        ],
-        providers: [
-          FormBuilder,
-          DecimalPipe,
+    TestBed.configureTestingModule({
+      imports: [
+        UiCommonTestDoublesModule,
+        FormsModule,
+        DxDataGridModule,
+        DxColorBoxModule,
+        DxSelectBoxModule,
+        DxFileUploaderModule,
+        DxTextBoxModule,
+        DxTooltipModule,
+        DxDropDownBoxModule,
+        DxPopupModule,
+        DxListModule,
+        DxTreeViewModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.forRoot(),
+        RouterModule.forRoot([], {}),
+      ],
+      declarations: [
+        ItemManagerListComponent,
+        MockComponent(CreateCustomItemComponent),
+        MockComponent(SliderPanelComponent),
+        NoItemsComponent,
+        MepSpinnerDirectiveStub,
+      ],
+      providers: [
+        FormBuilder,
+        DecimalPipe,
 
-          { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
-          { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
-          { provide: MepFeatureApi, useFactory: () => regionServiceStub },
-          { provide: ActivatedRoute, useValue: activatedRouteMock },
-          { provide: StateService, useValue: itemManagerStateServiceStub },
-          { provide: TranslocoService, useValue: translocoServiceStub },
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        ],
-      }).compileComponents();
-    })
-  );
+        { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
+        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
+        { provide: MepFeatureApi, useFactory: () => regionServiceStub },
+        { provide: ActivatedRoute, useValue: activatedRouteMock },
+        { provide: StateService, useValue: itemManagerStateServiceStub },
+        { provide: TranslocoService, useValue: translocoServiceStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
+    }).compileComponents();
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ItemManagerListComponent);
@@ -491,9 +489,9 @@ describe('ItemManagerListComponent', () => {
       component.populateNavItems(mockFolderInfo);
 
       expect(itemManagerFacadeStub.setBreadcrumbs).toHaveBeenCalledWith([
-        { name: 'Mock Root', path: '/mycontent/' },
-        { name: 'Mock Parent', path: '/mycontent/mock parent' },
-        { name: 'Mock Folder', path: '/mycontent/mock' },
+        { name: 'Mock Root', path: '/mycontent/item-library/' },
+        { name: 'Mock Parent', path: '/mycontent/item-library/folders/mock parent' },
+        { name: 'Mock Folder', path: '/mycontent/item-library/folders/mock' },
         { name: 'Mock Item List 1', path: '' },
       ]);
     }));

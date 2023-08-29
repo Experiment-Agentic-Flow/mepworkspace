@@ -1,5 +1,6 @@
 {
   "name": "sxui",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/sxui/src",
   "projectType": "application",
   "prefix": "mep",
@@ -20,6 +21,7 @@
         "assets": [
           "apps/sxui/src/favicon.ico",
           "apps/sxui/src/assets",
+          "apps/sxui/src/index",
           {
             "glob": "**/*",
             "input": "assets/estimation",

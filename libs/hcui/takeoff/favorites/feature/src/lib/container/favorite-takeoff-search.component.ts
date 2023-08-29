@@ -1,7 +1,8 @@
 import { Component, Inject, Input, OnDestroy, OnInit } from '@angular/core';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
-import { featureScopeName as sharedFeatureScopeName } from '@hcworkspace/hcui/takeoff/shared/feature';
+import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { featureScopeName as coreFeatureScopeName } from '@hcworkspace/hcui/takeoff/core/feature';
 import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
@@ -15,25 +16,25 @@ import { TakeoffFavoritesFeatureStateServiceInterface } from '../application-ser
 })
 export class FavoriteTakeoffSearchComponent implements OnInit, OnDestroy {
   @Input() isAutoFittingsEnabled = false;
-  
+
   contentSearchOptions = new ContentSearchOptions();
   destroyed$ = new Subject();
   isLibraryItemSelected = false;
+  isAssemblySelected = false;
 
   constructor(
     private libraryTakeoffFacade: LibraryTakeoffFacade,
+    private assemblyTakeoffFacade: AssemblyTakeoffFacade,
     private stateService: TakeoffFavoritesFeatureStateServiceInterface,
     private translocoService: TranslocoService,
     private toastService: MepToastService,
     @Inject(TRANSLOCO_SCOPE) private scopes: ProviderScope[]
-  ) {
-
-  }
+  ) {}
 
   ngOnInit() {
-    const sharedFeatureScope = this.scopes.find((x) => x.scope === sharedFeatureScopeName);
+    const coreFeatureScope = this.scopes.find((x) => x.scope === coreFeatureScopeName);
     this.translocoService
-      .selectTranslate('takeoff.addTakeoffButton', {}, sharedFeatureScope)
+      .selectTranslate('takeoff.addTakeoffButton', {}, coreFeatureScope)
       .pipe(take(1))
       .subscribe((translation) => (this.contentSearchOptions.actions.addSearchItem.text = translation));
 
@@ -52,17 +53,18 @@ export class FavoriteTakeoffSearchComponent implements OnInit, OnDestroy {
       const itemId = selectedItem.sourceId;
       const catalog = selectedItem.source;
 
-      switch(catalog) {
+      switch (catalog) {
         case Catalog.Assemblies:
         case Catalog.AssemblyLibrary:
           this.isLibraryItemSelected = false;
+          this.isAssemblySelected = true;
+          this.assemblyTakeoffFacade.takeoffAssemblyContent(catalog, itemId);
           break;
         case Catalog.Luckins:
-          this.toastService.error(
-            this.translocoService.translate('favoriteTakeoffFeature.addItem.luckinsError')
-          );
+          this.toastService.error(this.translocoService.translate('favoriteTakeoffFeature.addItem.luckinsError'));
           break;
         default:
+          this.isAssemblySelected = false;
           this.isLibraryItemSelected = true;
           this.libraryTakeoffFacade.takeoffLibraryContent(catalog, itemId);
       }

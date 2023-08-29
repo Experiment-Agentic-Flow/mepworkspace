@@ -1,12 +1,16 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { StateService } from 'libs/shared/hvac/hvac-settings/feature/src/lib/application-services/state.service';
+import { MaterialDetailsUtils } from '../material-details-utils';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-weight-cell-template',
   template: `
     <div
-      *dxTemplate="let cell of 'weightTemplate'"
+      *dxTemplate="let cell of 'weightTemplate'" 
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
@@ -14,17 +18,28 @@ import { TranslocoLocaleService } from '@ngneat/transloco-locale';
     </div>
   `,
 })
-export class WeightCellTemplateComponent extends BaseCellTemplateComponent {
+export class WeightCellTemplateComponent extends BaseCellTemplateComponent implements OnInit, OnDestroy {
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
 
-  constructor(private translocoLocaleService: TranslocoLocaleService) {
+  private readonly unsubscribe$ = new Subject();
+  private isMetric: boolean;
+
+  constructor(private readonly translocoLocaleService: TranslocoLocaleService, private readonly stateService: StateService) {
     super();
   }
 
-  public formatWeight = (value) => {
-    const converted = Number(value);
-    return Number.isNaN(converted) ? value : this.translocoLocaleService.localizeNumber(converted, 'decimal',
-      this.translocoLocaleService.getLocale(), { maximumFractionDigits: 4 });
-  };
+  ngOnInit() {
+    this.stateService.userSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((settings) => {
+      this.isMetric = settings['measurementUnit'] === MaterialDetailsUtils.metricScaleUnit;
+    })
+  }
+
+  formatWeight = (value) => {
+    return MaterialDetailsUtils.convertMetricToImperial(this.translocoLocaleService, value, MaterialDetailsUtils.kgPerSqMeterToLbPerSqFootFactor, this.isMetric);
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next(false);
+  }
 }

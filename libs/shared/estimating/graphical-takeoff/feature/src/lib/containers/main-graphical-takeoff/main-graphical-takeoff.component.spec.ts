@@ -3,7 +3,7 @@ import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core
 import { By } from '@angular/platform-browser';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { StateService as CanvasStateService } from '@hcworkspace/shared/canvas-framework/feature';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { PopupType, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import {
@@ -40,6 +40,8 @@ import {
   AnnotationsConstants,
   AnnotationSerializer,
 } from '@hcworkspace/shared/estimating/annotations/util';
+import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
+import { AutoRenameDrawingsContainerComponent } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import {
   AutocountRepeatSearchComponent,
   AutoCountSearchPopupComponent,
@@ -76,11 +78,10 @@ import {
   COMMAND,
   LinkType,
   MultiPageRunInfo,
-  TOOL_CATEGORY,
   RenameMenuOptions,
+  TOOL_CATEGORY,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import {
   DxoPositionTestDoubleComponent,
   DxPopupTestDoubleComponent,
@@ -89,12 +90,14 @@ import {
 import { AutoSelectDirective } from '@hcworkspace/shared/user-interface/auto-select';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoEvents, TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { DxPopupComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import { using } from 'jasmine-test-cases';
-import { AutoRenameDrawingsSelectionComponent } from 'libs/shared/estimating/auto-rename/feature/src/lib/components/auto-rename-drawings-selection/auto-rename-drawings-selection.component';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, EMPTY, NEVER, Observable, of, ReplaySubject, Subject } from 'rxjs';
@@ -105,6 +108,8 @@ import { DrawingCompareSidePanelComponent } from '../../components/compare-drawi
 import { CompareDrawingsListComponent } from '../../components/compare-drawings-list/compare-drawings-list.component';
 import { HoverPanelComponent } from '../../components/hover-panel/hover-panel.component';
 import { MainGraphicalTakeoffToolbarComponent } from '../../components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
+import { RenameDrawingMenuComponent } from '../../components/rename-drawing-menu/rename-drawing-menu.component';
+import { RenameDrawingComponent } from '../../components/rename-drawing/rename-drawing.component';
 import {
   CanvasCallbackHandler,
   DataHandlerOptions,
@@ -116,11 +121,6 @@ import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { ToolsProvider } from '../../services/tools.provider';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
-import { AutoRenameDrawingsContainerComponent } from '@hcworkspace/shared/estimating/auto-rename/feature';
-import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
-import { RenameDrawingComponent } from '../../components/rename-drawing/rename-drawing.component';
 
 describe('MainGraphicalTakeoffComponent', () => {
   let component: MainGraphicalTakeoffComponent;
@@ -422,6 +422,8 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockDirective(SpinnerDirective),
         MockComponent(AutoRenameDrawingsContainerComponent),
         MockComponent(SnackbarComponent),
+        MockComponent(RenameDrawingMenuComponent),
+        MockComponent(RenameDrawingComponent),
       ],
       imports: [TranslocoTestingModule, MultiWindowModule, SharedLegacyUiModule],
       providers: [
@@ -5291,9 +5293,9 @@ describe('MainGraphicalTakeoffComponent', () => {
         component = fixture.componentInstance;
         fixture.detectChanges();
         (sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm as jasmine.Spy).calls?.reset();
-  
+
         autoRenameCompletedSubject.next({});
-  
+
         expect(sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
       });
 
@@ -5307,12 +5309,12 @@ describe('MainGraphicalTakeoffComponent', () => {
         fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
-  
+
         autoRenameCompletedSubject.next({});
-  
+
         expect(drawingsFacade.loadAll).toHaveBeenCalledWith('estimate-id-1');
       });
-    })
+    });
 
     describe('Auto Rename snapshot', () => {
       it('should place the canvas into pattern search mode', () => {
@@ -5369,6 +5371,70 @@ describe('MainGraphicalTakeoffComponent', () => {
             ...patternArgs,
           })
         );
+      });
+    });
+
+    describe('Rename Menu >', () => {
+      beforeEach(() => {
+        component.showRenameCurrentDrawingForm = true;
+        fixture.detectChanges();
+      });
+
+      describe('Configuration', () => {
+        let renameMenu: DxPopupTestDoubleComponent;
+        beforeEach(() => {
+          renameMenu = fixture.debugElement
+            .query(By.css('#renameDrawingMenuDropdown'))
+            .injector.get(DxPopupTestDoubleComponent);
+        });
+
+        it('should set auto height', () => {
+          expect(renameMenu.height).toEqual('auto');
+        });
+
+        it('should set auto width', () => {
+          expect(renameMenu.width).toEqual('auto');
+        });
+
+        it('should set container which menu reside in', () => {
+          expect(renameMenu.container).toEqual(`#${toolsProvider.renameCurrentDrawing.id}`);
+        });
+
+        it('should not shadow beside the menu', () => {
+          expect(renameMenu.shading).toBeFalsy();
+        });
+
+        it('should not show the close button', () => {
+          expect(renameMenu.showCloseButton).toBeFalsy();
+        });
+
+        it('should not show the title', () => {
+          expect(renameMenu.showTitle).toBeFalsy();
+        });
+      });
+
+      it('should show the menu items when rename icon is click', () => {
+        component.isRenameDrawingActive = true;
+        component.isAutoRenameDrawingEnabled = true;
+        component.showManualRenameDrawing = false;
+        component.showAutoRenameDrawingPanel = false;
+        fixture.detectChanges();
+
+        const renameDrawingMenu = fixture.debugElement
+          .query(By.directive(RenameDrawingMenuComponent))
+          .injector.get(RenameDrawingMenuComponent);
+        expect(renameDrawingMenu).not.toBeNull();
+      });
+
+      it('should show the menu items when rename icon is click', () => {
+        component.isRenameDrawingActive = true;
+        component.showManualRenameDrawing = true;
+        fixture.detectChanges();
+
+        const manualDrawingRename = fixture.debugElement
+          .query(By.directive(RenameDrawingComponent))
+          .injector.get(RenameDrawingComponent);
+        expect(manualDrawingRename).not.toBeNull();
       });
     });
   });

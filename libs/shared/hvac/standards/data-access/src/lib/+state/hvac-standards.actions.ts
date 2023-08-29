@@ -1,9 +1,13 @@
-import { Gauge, Material, UpdateMaterialRequest, Standard, UpdateStandardRequest, CreateStandardRequest, Dimension, UpdateDimensionRequest, CreatePressureClassRequest, PressureClass, UpdatePressureClassRequest, CreateDimensionRequest } from '@hcworkspace/shared/hvac/standards/model';
+import {
+  Gauge, Material, UpdateMaterialRequest, ShopStandard, UpdateStandardRequest,
+  CreateStandardRequest, Dimension, UpdateDimensionRequest, CreatePressureClassRequest,
+  PressureClass, UpdatePressureClassRequest, CreateDimensionRequest, CreateShopRequest
+} from '@hcworkspace/shared/hvac/standards/model';
 import { createAction, props } from '@ngrx/store';
 
 export const createShop = createAction(
   '[HvacStandards] Create Shop',
-  props<{ shopName: string }>()
+  props<{ createShopRequest: CreateShopRequest }>()
 );
 export const createStandard = createAction(
   '[HvacStandards] Create Standard',
@@ -11,7 +15,7 @@ export const createStandard = createAction(
 );
 export const createStandardSuccess = createAction(
   '[HvacStandards] Create Standard Success',
-  props<{ standard: Standard }>()
+  props<{ standard: ShopStandard }>()
 );
 export const createStandardFailure = createAction(
   '[HvacStandards] Create Standard Failure',
@@ -35,7 +39,7 @@ export const editStandard = createAction(
 );
 export const editStandardSuccess = createAction(
   '[HvacStandards] Edit Standard Success',
-  props<{ payload: Standard }>()
+  props<{ payload: ShopStandard }>()
 );
 export const editStandardFailure = createAction(
   '[HvacStandards] Edit Standard Failure',
@@ -43,7 +47,7 @@ export const editStandardFailure = createAction(
 );
 export const initializeShop = createAction(
   '[HvacStandards] Initialize Shop',
-  props<{ shopName: string }>()
+  props<{ shopRequest: CreateShopRequest }>()
 );
 export const loadGaugesSuccess = createAction(
   '[HvacStandards] Load Gauges Success',
@@ -77,7 +81,7 @@ export const setSelectedStandard = createAction(
 );
 export const shopSelectedSuccess = createAction(
   '[HvacStandards] Shop Selected Success',
-  props<{ selectedShopId: string }>()
+  props<{ selectedShopId: string, currency: string }>()
 );
 export const shopSelectedFailure = createAction(
   '[HvacStandards] Shops Selected Failure',
@@ -89,7 +93,7 @@ export const loadStandards = createAction(
 );
 export const loadStandardsSuccess = createAction(
   '[HvacStandards] Load Standards Success',
-  props<{ standards: Standard[] }>()
+  props<{ standards: ShopStandard[] }>()
 );
 export const loadStandardsFailure = createAction(
   '[HvacStandards] Load Standards Failure'
@@ -100,7 +104,7 @@ export const loadStandard = createAction(
 );
 export const loadStandardSuccess = createAction(
   '[HvacStandards] Load Standard Success',
-  props<{ standard: Standard }>()
+  props<{ standard: ShopStandard }>()
 );
 export const loadStandardFailure = createAction(
   '[HvacStandards] Load Standard Failure'

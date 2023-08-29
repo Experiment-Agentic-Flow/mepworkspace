@@ -24,5 +24,24 @@
     "create": "Create",
     "cancel": "Cancel",
     "save": "Save"
+  },
+  "layerTemplates": {
+    "templateName": "Template Name",
+    "enterName": "Enter Name",
+    "nameRequired": "Name is required",
+    "duplicateName": "Please enter a unique template name",
+    "industry": "Industry",
+    "industryRequired": "Industry is required",
+    "description": "Description",
+    "enterDescription": "Enter Description",
+    "search": "Search",
+    "newTemplate": "New Template",
+    "newLayerTemplate": "New Layer Template",
+    "mechanical": "Mechanical",
+    "electrical": "Electrical",
+    "hvac": "HVAC",
+    "ict": "ICT",
+    "saveLayerTemplate": "Save Template",
+    "cancel": "Cancel"
   }
 }

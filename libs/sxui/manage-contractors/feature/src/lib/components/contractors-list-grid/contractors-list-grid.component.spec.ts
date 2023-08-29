@@ -30,6 +30,8 @@ import { ContractorHeaderCustomCellTemplateComponent } from './templates/contrac
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { config } from 'rxjs';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
+import dxDataGrid from 'devextreme/ui/data_grid';
+import { DxPromise } from 'devextreme/core/utils/deferred';
 
 describe('ContractorsListGridComponent', () => {
   let component: ContractorsListGridComponent;
@@ -216,13 +218,18 @@ describe('ContractorsListGridComponent', () => {
   });
 
   describe('Cell click', () => {
+
     const cases: any = [
       {
         columnIndex: 1,
+        key: 1,
+        component: {selectRows(keys: Array<any>, preserve: boolean): DxPromise<Array<any>>{return undefined}},
         expected: true,
       },
       {
         columnIndex: 5,
+        key:2,
+        component: {selectRows(keys: Array<any>, preserve: boolean): DxPromise<Array<any>>{return undefined}},
         expected: false,
       },
     ];

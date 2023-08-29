@@ -137,7 +137,7 @@ export class NewStyleComponent implements OnInit {
       this.layerNameForNewStyle = layerName;
     });
 
-    this.stateService.estimateId$.subscribe((estimateId) => (this.estimateId = estimateId));
+    this.stateService.selectedEstimate$.subscribe((selectedEstimate) => (this.estimateId = selectedEstimate?.id));
 
     this.linePatterns = this.linePatternOptions.getLinePatterns(scopeName);
   }

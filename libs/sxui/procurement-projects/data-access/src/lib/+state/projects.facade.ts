@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ProjectsActions, ProjectsFacade, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
-import { BomModel, CreateBomDefinitionRequest } from '@hcworkspace/sxui/procurement-projects/model';
+import { BomMetaData, BomModel, CreateBomDefinitionRequest, JobContentsSource } from '@hcworkspace/sxui/procurement-projects/model';
 import { Store } from '@ngrx/store';
 import { MyDistributor } from 'libs/shared/content/distributor/management/model/src/lib/my-distributor.model';
 import * as SxuiProjectsActions from './projects.actions';
@@ -26,7 +26,6 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   selectedBom$ = this.store.select(projectsQuery.getSelectedBom);
   erpProjects$ = this.store.select(projectsQuery.getErpProjects);
 
-  isCreatedBomDefinitionSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.createBomDefinitionSuccess));
   isCreatedBomDefinitionFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.createBomDefinitionFailed));
   isLoadBomLinesSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadBomLinesSuccess));
   isLoadBomLinesFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadBomLinesFailure));
@@ -69,8 +68,8 @@ export class SxuiProjectsFacade extends ProjectsFacade {
     this.store.dispatch(SxuiProjectsActions.loadErpProjects({ pageNumber, pageSize }));
   }
 
-  createBomDefinition(createBomDefinitionRequest: CreateBomDefinitionRequest, fileName: File){
-    this.store.dispatch(SxuiProjectsActions.createBomDefinition(createBomDefinitionRequest, fileName));
+  createBomDefinition(createBomDefinitionRequest: CreateBomDefinitionRequest, fileName: File, source: JobContentsSource){
+    this.store.dispatch(SxuiProjectsActions.createBomDefinition(createBomDefinitionRequest, fileName, source));
   }
 
   loadBomLines(bomId: string, pageNumber: number, pageSize: number) {

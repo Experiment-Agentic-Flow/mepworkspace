@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { ModelGridColumnDefinition } from './model-grid-column-definition';
 import { ModelGridConfig } from './model-grid.config';
+import { StateService } from '../../../application-services/state.service';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 
 describe('ModelGridConfig', () => {
   const ModelGridColumnDefinitionMock = {
@@ -21,10 +24,14 @@ describe('ModelGridConfig', () => {
       dataField: 'createdDate',
     },
   };
+  const stateServiceStub = MockService(StateService, {
+    userId$: EMPTY,
+  })
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [ModelGridConfig, { provide: ModelGridColumnDefinition, useValue: ModelGridColumnDefinitionMock }],
+      providers: [ModelGridConfig, { provide: ModelGridColumnDefinition, useValue: ModelGridColumnDefinitionMock },
+        { provide: StateService, useFactory: () => stateServiceStub }],
     });
   });
 
@@ -53,5 +60,15 @@ describe('ModelGridConfig', () => {
     const spy = spyOn(config, 'getGridOptions').and.callThrough();
     config.getGridOptions();
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('should set grid state key with user id',()=>{
+    const stateServiceStub = TestBed.inject(StateService);
+    stateServiceStub.userId$ = of('1');
+
+    const config = TestBed.inject(ModelGridConfig);
+    expect(config.options).toBeDefined();
+    expect(config.options.stateStoring.storageKey).toEqual("models-grid-user-state-1")
+
   });
 });

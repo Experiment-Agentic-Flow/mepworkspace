@@ -1,16 +1,16 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { LibraryTakeoffDetailFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { Observable, Subject } from 'rxjs';
-import { filter, takeUntil } from 'rxjs/operators';
+import { filter, take, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-library-takeoff-detail',
   templateUrl: './library-takeoff-detail.component.html',
   styleUrls: ['./library-takeoff-detail.component.scss'],
-  providers: [LibraryTakeoffDetailFacade]
+  providers: [LibraryTakeoffDetailFacade],
 })
 export class LibraryTakeoffDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
@@ -18,22 +18,19 @@ export class LibraryTakeoffDetailComponent implements OnInit, OnDestroy {
   isDestroyed$ = new Subject<void>();
   takeoffDetail: ActiveTakeoff;
   availableSizes$: Observable<string[]>;
+  isItemSizeRequired: boolean;
 
-  constructor(private libraryTakeoffDetailFacade: LibraryTakeoffDetailFacade, private sharedTakeoffFacade: SharedTakeoffFacade) {}
+  constructor(
+    private libraryTakeoffDetailFacade: LibraryTakeoffDetailFacade,
+    private coreTakeoffFacade: CoreTakeoffFacade,
+    private changeDetectorRef: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this.setupTakeoffForm();
+    this.setupTakeoffStream();
     this.updateTakeoffOnFormEdits();
-
-    this.availableSizes$ = this.libraryTakeoffDetailFacade.availableSizes$;
-
-    this.libraryTakeoffDetailFacade.selectedSize$.pipe(takeUntil(this.isDestroyed$)).subscribe((selectedSize) => {
-      this.takeoffForm.controls.size.setValue(selectedSize, { emitEvent: false });
-    });
-
-    this.sharedTakeoffFacade.activeTakeoff$.pipe(takeUntil(this.isDestroyed$)).subscribe((activeTakeoff) => {
-      this.takeoffDetail = activeTakeoff;
-    });
+    this.setupSizeStreams();
   }
 
   private setupTakeoffForm() {
@@ -41,16 +38,33 @@ export class LibraryTakeoffDetailComponent implements OnInit, OnDestroy {
   }
 
   private updateTakeoffOnFormEdits() {
-    this.takeoffForm.controls.size.valueChanges
+    this.takeoffForm.controls.size.valueChanges.pipe(takeUntil(this.isDestroyed$)).subscribe((size) => {
+      this.libraryTakeoffDetailFacade.sizeSelected(size);
+    });
+  }
+
+  private setupSizeStreams() {
+    this.availableSizes$ = this.libraryTakeoffDetailFacade.availableSizes$;
+    this.availableSizes$
       .pipe(
-        // Adding filter condition here but the issue lies upstream as the component should not be firing a change event.
-        // This change wil be removed as part of HON-22729.
-        filter((size) => !!size),
-        takeUntil(this.isDestroyed$)
+        takeUntil(this.isDestroyed$),
+        filter((availableSizes) => availableSizes?.length > 1),
+        take(1)
       )
-      .subscribe((size) => {
-        this.libraryTakeoffDetailFacade.sizeSelected(size);
+      .subscribe(() => {
+        this.isItemSizeRequired = true;
+        this.changeDetectorRef.detectChanges();
       });
+
+    this.libraryTakeoffDetailFacade.selectedSize$.pipe(takeUntil(this.isDestroyed$)).subscribe((selectedSize) => {
+      this.takeoffForm.controls.size.setValue(selectedSize, { emitEvent: false });
+    });
+  }
+
+  private setupTakeoffStream() {
+    this.coreTakeoffFacade.activeTakeoff$.pipe(takeUntil(this.isDestroyed$)).subscribe((activeTakeoff) => {
+      this.takeoffDetail = activeTakeoff;
+    });
   }
 
   ngOnDestroy() {

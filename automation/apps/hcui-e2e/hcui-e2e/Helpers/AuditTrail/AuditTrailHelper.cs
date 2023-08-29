@@ -49,6 +49,15 @@ namespace hcui_e2e.Helpers.AuditTrail
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
+    public void EditWbsFromAuditTrail(string newWbs)
+    {
+      _contentSearchPage.ClickAuditTrailLink();
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      _auditTrailPage.SelectWbs(newWbs);
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
     public void EditCountAndLengthQuantityFromAuditTrail(string countQuantity, string lengthQuantity, int index)
     {
       _contentSearchPage.ClickAuditTrailLink();
@@ -69,7 +78,7 @@ namespace hcui_e2e.Helpers.AuditTrail
       _auditTrailPage.ClickOnLineItem(index);
       _auditTrailPage.WaitForReplaceIconToBeClickableAndVisible();
       _auditTrailPage.ClickOnReplaceIcon();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
   }
