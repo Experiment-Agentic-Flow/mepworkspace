@@ -1,10 +1,9 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { Product } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { IEnvironment } from './ienvironment';
+import { RegionIndustries } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 
 export const environment: IEnvironment = {
   applicationHome: 'projects',
@@ -121,12 +120,10 @@ export const environment: IEnvironment = {
     'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Ftruest.trimble.com',
   viewsURI: 'https://services.trimbleplatform.com/drawings/view',
   wbsReferenceDataURI: 'https://services.trimbleplatform.com/wbsreferencedata',
-  workbenchRegionsIndustriesConfig: <RegionsIndustriesConfig>{
-    regionsIndustries: [
-      { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
-      { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
-    ],
-  },
+  workbenchRegionsIndustries: <RegionIndustries[]>[
+    { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
+    { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
+  ],
   contentProcurementManagerURI: 'https://services.trimbleplatform.com/contentprocurementmanager',
 
   mantaEmailServiceURI: 'https://services.trimbleplatform.com/emails',

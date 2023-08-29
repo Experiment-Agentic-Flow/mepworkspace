@@ -3,7 +3,7 @@ import { Actions } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import * as quantityTakeoffManagerQuery from './quantity-takeoff-manager.selectors';
-import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffItem, View } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 /**
  * Ngrx facade for the TakeoffManagerComponent
@@ -15,8 +15,20 @@ export class QuantityTakeoffManagerFacade {
   selectedRowItem$ = this.store.select(quantityTakeoffManagerQuery.getSelectedRowItem);
   getUpdatedItemType$ = this.store.select(quantityTakeoffManagerQuery.getUpdatedItemType);
   isTakeoffItemDeleted$ = this.store.select(quantityTakeoffManagerQuery.getIsTakeoffItemDeleted);
-  
-  constructor(private store: Store<any>, actions$: Actions) { }
+
+  gridViews$ = this.store.select(quantityTakeoffManagerQuery.getGridViews);
+  selectedView$ = this.store.select(quantityTakeoffManagerQuery.getSelectedView);
+  isGridViewsHasDefaultView$ = this.store.select(quantityTakeoffManagerQuery.getGridViewsHasDefaultView);
+
+  async loadView() {
+    if (this.store) {
+      return await this.store
+        .select(quantityTakeoffManagerQuery.getGridState)
+        .toPromise();
+    }
+  }
+
+  constructor(private store: Store<any>, actions$: Actions) {}
 
   rowSelected(value: QuantityTakeoffItem) {
     this.store.dispatch(quantityTakeoffManagerAction.rowSelected({ value }));
@@ -26,7 +38,7 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.itemTypeUpdated({ value }));
   }
 
-  clearItemTypeSelection(){
+  clearItemTypeSelection() {
     this.store.dispatch(quantityTakeoffManagerAction.clearItemType());
   }
 
@@ -34,8 +46,15 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.resetIsTakeoffManagerLoaded());
   }
 
-  deleteQuantityTakeoffItem(itemId: string){
-    this.store.dispatch(quantityTakeoffManagerAction.itemDelete({itemId}));
+  deleteQuantityTakeoffItem(itemId: string) {
+    this.store.dispatch(quantityTakeoffManagerAction.itemDelete({ itemId }));
   }
 
+  generateDefaultView(gridState: any) {
+    this.store.dispatch(quantityTakeoffManagerAction.generateDefaultView({ gridState }));
+  }
+
+  setSelectedView(view: View) {
+    this.store.dispatch(quantityTakeoffManagerAction.setSelectedView({ view }));
+  }
 }

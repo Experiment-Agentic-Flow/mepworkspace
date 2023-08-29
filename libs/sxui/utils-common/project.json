@@ -1,5 +1,6 @@
 {
   "name": "sxui-utils-common",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/sxui/utils-common/src",
   "prefix": "mep",
