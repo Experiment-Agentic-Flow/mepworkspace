@@ -24,6 +24,7 @@ import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/clipboard/annotation.clipboard';
 import { ToolsService } from '../../services/tools.service';
 import { CanvasContextMenuComponent } from './canvas-context-menu.component';
+import { FabricLengthTakeoffAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 describe('CanvasContextMenuComponent', () => {
   let component: CanvasContextMenuComponent;
@@ -46,12 +47,13 @@ describe('CanvasContextMenuComponent', () => {
 
   beforeEach(() => {
     stateService = {
-      enableMergeSplitAnnotations$: of(true),
-      enableAddersElevation$: of(true),
-      enableMultiPageRuns$: of(true),
+      canBranchLengthTakeoff$: of(false),
       canvasSettings$: of({ verticalLength: 'Adder' }),
-      selectedDrawing$: of(),
+      enableAddersElevation$: of(true),
+      enableMergeSplitAnnotations$: of(true),
+      enableMultiPageRuns$: of(true),
       linkAnnotationGroup: jasmine.createSpy('stateService.linkAnnotationGroup') as any,
+      selectedDrawing$: of(),
     } as StateService;
 
     activeCanvasService = MockService(ActiveCanvasService);
@@ -702,7 +704,7 @@ describe('CanvasContextMenuComponent', () => {
 
             it('should call addPointToLine passing in the contextInfo on addPointMenuItem when addPoint is chosen', () => {
               const point = { x: 1, y: 1 };
-              const group = [{ id: 'test' }];
+              const group = [{ id: 'test' }] as FabricLengthTakeoffAnnotation[];
               contextInfo.canvasClickPoint = point;
               contextInfo.group = group;
               (contextProcessor.canAddPointToLine as any).and.returnValue(true);
@@ -712,7 +714,7 @@ describe('CanvasContextMenuComponent', () => {
               const item = component.items.find((x) => x.id === 'addPointMenuItem');
               item.callback();
 
-              expect(annotationAddPointProcessor.addPointToLine).toHaveBeenCalledWith(group, selectedObject, point);
+              expect(annotationAddPointProcessor.addPointToLineAndSave).toHaveBeenCalledWith(group, selectedObject, point);
             });
           });
 
