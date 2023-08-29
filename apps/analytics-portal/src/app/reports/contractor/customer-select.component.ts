@@ -68,6 +68,18 @@ export class CustomerSelectComponent implements OnInit {
         });
     }
     else{
+      const choiceCustomer = {
+        id: this.selection.snowflakeId,
+        name: this.selection.customerName,
+        role: CustomerRole.contractor
+      } as CustomerModel;
+      this.stateService.setEffectiveParentCustomer(choiceCustomer);
+      this.stateService.setEffectiveChildCustomer(choiceCustomer);
+
+      if(this.selection.snowflakeId > 0){
+        this.identityService.addCustomerIdClaims(choiceCustomer, choiceCustomer);
+      }
+
       this.selectEvent.emit(this.selection);
     }
   }
