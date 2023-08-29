@@ -1,5 +1,6 @@
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
@@ -13,6 +14,7 @@ import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-in
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
@@ -37,24 +39,17 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { AddDrawingsComponent } from './components/add-drawings/add-drawings.component';
 import { ConnectDrawingsDropdownFoldersComponent } from './components/connect-drawings-folder-dropdown/connect-drawings-folders-dropdown.component';
 import { DrawingGridComponent } from './components/drawing-grid/drawing-grid.component';
-import { DrawingListActionsComponent } from './components/drawing-list-actions/drawing-list-actions.component';
-import { DrawingListItemComponent } from './components/drawing-list-item/drawing-list-item.component';
-import { UniqueDrawingNameValidatorDirective } from './components/drawing-list-item/unique-drawing-name.directive';
-import { DrawingListComponent } from './components/drawing-list/drawing-list.component';
 import { DrawingRotationComponent } from './components/drawing-rotation/drawing-rotation.component';
-import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.component';
-import { DrawingSelectComponent } from './components/drawing-select/drawing-select.component';
 import { DrawingSelectionComponent } from './components/drawing-selection/drawing-selection.component';
 import { DrawingTabComponent } from './components/drawing-tab/drawing-tab.component';
 import { DropdownUtilitiesService } from './components/drawing-tab/dropdown-utilities.service';
 import { DrawingFolderOptionsComponent } from './components/drawings-folder-options/drawings-folder-options.component';
-import { FileUploadServerlessComponent } from './components/file-upload-serverless/file-upload-serverless.component';
 import { FoldersTreeViewComponent } from './components/folders-tree-view/folders-tree-view.component';
-import { ManageDrawingsComponent } from './components/manage-drawings/manage-drawings.component';
 import { TakeoffOptionsComponent } from './components/takeoff-options/takeoff-options.component';
 import { DrawingComponent } from './containers/drawing/drawing.component';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
+import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, canActivate: [MepAuthenticateGuard] }];
@@ -93,22 +88,21 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepInfographicModule,
+    AngularSvgIconModule.forRoot({
+      loader: {
+        provide: SvgLoader,
+        useClass: SvgCustomLoader,
+        deps: [HttpClient],
+      },
+    }),
     SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [
-    DrawingScaleComponent,
     DrawingRotationComponent,
-    DrawingListActionsComponent,
-    UniqueDrawingNameValidatorDirective,
-    DrawingListComponent,
-    DrawingListItemComponent,
     DrawingTabComponent,
-    FileUploadServerlessComponent,
     DrawingGridComponent,
-    DrawingSelectComponent,
     DrawingSelectionComponent,
     DrawingComponent,
-    ManageDrawingsComponent,
     TakeoffOptionsComponent,
     AddDrawingsComponent,
     FoldersTreeViewComponent,
@@ -116,18 +110,11 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     DrawingFolderOptionsComponent,
   ],
   exports: [
-    DrawingScaleComponent,
     DrawingRotationComponent,
-    DrawingListActionsComponent,
-    UniqueDrawingNameValidatorDirective,
-    DrawingListComponent,
     DrawingTabComponent,
-    FileUploadServerlessComponent,
     DrawingGridComponent,
-    DrawingSelectComponent,
     DrawingSelectionComponent,
     DrawingComponent,
-    ManageDrawingsComponent,
     TakeoffOptionsComponent,
     AddDrawingsComponent,
     FoldersTreeViewComponent,

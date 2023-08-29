@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, CanActivate, Router, UrlTree } from '@angular/router';
+import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { Observable, of } from 'rxjs';
 import { switchMap, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 
 @Injectable()
-export class EstimatesProjectGuard implements CanActivate {
+export class EstimatesProjectGuard  {
   constructor(private router: Router, private stateService: StateService) {}
 
   buildTree(url: string): Observable<UrlTree> {

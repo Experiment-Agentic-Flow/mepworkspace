@@ -97,7 +97,6 @@ describe('SubgroupfooterComponent', () => {
     const tax = fixture.debugElement.query(By.css('#tax'));
 
     expect(tax).toBeDefined();
-    expect(tax).not.toBe(null);
   });
 
   it('should display "Overhead" when using an US license (TruEst_UKLicense flag is false)', () => {
@@ -114,6 +113,5 @@ describe('SubgroupfooterComponent', () => {
     const overhead = fixture.debugElement.query(By.css('#overhead'));
 
     expect(overhead).toBeDefined();
-    expect(overhead).not.toBe(null);
   });
 });

@@ -3,6 +3,8 @@ import { Subject } from 'rxjs';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { StateService } from '../../application-services/state.service';
 import { take, takeUntil } from 'rxjs/operators';
+import { Region } from '@hcworkspace/shared/application-settings/model';
+import { CreateShopRequest } from '@hcworkspace/shared/hvac/standards/model';
 
 @Component({
   selector: 'mep-hvac-standards-shell',
@@ -13,29 +15,40 @@ export class ShellComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject();
 
   customerAccountName: string;
+  region: Region;
 
   constructor(
     readonly hvacStandardsFacade: HvacStandardsFacade,
     private readonly stateService: StateService) {
 
-    this.stateService.customer$
+    this.stateService.applicationSettings$
       .pipe(take(1))
       .subscribe((customer) =>
-        this.customerAccountName = customer.accountName
+        this.region = customer.region
       );
   }
 
   ngOnInit(): void {
-    let shopName = this.customerAccountName;
-    const maxLength = 128; // Imposed by the API
-    if (shopName.length > maxLength) {
-      // Max size allowed by Trimble Profiles is 1000: https://docs.trimblecloud.com/profiles/api-definition/index.html#tag/accounts,
-      shopName = shopName.substring(0, maxLength);
-    }
-    this.hvacStandardsFacade.initializeShop(shopName);
+    const shopName = "My First Shop";
+    let shopRequest: CreateShopRequest = { name: shopName, currency: this.getCurrencyBasedOnRegion(this.region) }
+    this.hvacStandardsFacade.initializeShop(shopRequest);
   }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+  }
+
+  // Will return the currency based on the region specified
+  private getCurrencyBasedOnRegion(region: Region): string {
+    switch (region) {
+      case "UK":
+        return "GBP";
+      case "CA":
+        return "CAD";
+      case "CH":
+        return "CHF"
+      default:
+        return "USD";
+    }
   }
 }

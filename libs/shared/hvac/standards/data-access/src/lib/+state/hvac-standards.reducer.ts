@@ -1,5 +1,5 @@
 import { Action, on, createReducer } from '@ngrx/store';
-import { Dimension, Gauge, Material, Standard } from '@hcworkspace/shared/hvac/standards/model';
+import { Dimension, Gauge, Material, ShopStandard } from '@hcworkspace/shared/hvac/standards/model';
 import * as hvacStandardsActions from './hvac-standards.actions';
 
 export const HVAC_STANDARDS_FEATURE_KEY = 'hvac-standards';
@@ -11,10 +11,11 @@ export interface HvacStandardsPartialState {
 export interface HvacStandardsState {
   gauges: Gauge[];
   materials: Material[];
-  standards: Standard[];
+  standards: ShopStandard[];
   dimensions: Dimension[];
   selectedMaterialId: string;
   selectedShopId: string;
+  currency: string;
   selectedStandardId: string;
   selectedPressureClassId: string;
   selectedProjectId: string;
@@ -28,6 +29,7 @@ export const initialState: HvacStandardsState = {
   dimensions: null,
   selectedMaterialId: null,
   selectedShopId: null,
+  currency: null,
   selectedStandardId: null,
   selectedPressureClassId: null,
   selectedProjectId: null,
@@ -43,7 +45,7 @@ export const hvacStandardsReducer = createReducer(
   on(hvacStandardsActions.createStandardSuccess, (state, action) => ({
     ...state,
     standards: [...state.standards, action.standard],
-    selectedStandardId: action.standard.standardId,
+    selectedStandardId: action.standard.id,
     selectedPressureClassId: null,
     isSpinnerVisible: false,
   })),
@@ -57,7 +59,7 @@ export const hvacStandardsReducer = createReducer(
   })),
   on(hvacStandardsActions.editMaterialSuccess, (state, action) => ({
     ...state,
-    materials: [...state.materials.filter((material) => material.materialId !== action.payload.materialId), action.payload],
+    materials: [...state.materials.filter((material) => material.id !== action.payload.id), action.payload],
     isSpinnerVisible: false,
   })),
   on(hvacStandardsActions.editMaterialFailure, (state) => ({
@@ -71,7 +73,7 @@ export const hvacStandardsReducer = createReducer(
   })),
   on(hvacStandardsActions.editStandardSuccess, (state, action) => ({
     ...state,
-    standards: [...state.standards.filter((standard) => standard.standardId !== action.payload.standardId), action.payload],
+    standards: [...state.standards.filter((standard) => standard.id !== action.payload.id), action.payload],
     isSpinnerVisible: false,
   })),
   on(hvacStandardsActions.editStandardFailure, (state) => ({
@@ -120,7 +122,7 @@ export const hvacStandardsReducer = createReducer(
   })),
   on(hvacStandardsActions.loadStandardSuccess, (state, action) => ({
     ...state,
-    standards: [...state.standards.filter((standard) => standard.standardId !== action.standard.standardId), action.standard],
+    standards: [...state.standards.filter((standard) => standard.id !== action.standard.id), action.standard],
     isSpinnerVisible: false,
   })),
   on(hvacStandardsActions.loadStandardFailure, (state) => ({
@@ -173,7 +175,7 @@ export const hvacStandardsReducer = createReducer(
   })),
   on(hvacStandardsActions.deleteStandardSuccess, (state, action) => ({
     ...state,
-    standards: [...state.standards.filter((standard) => standard.standardId !== action.standardId)],
+    standards: [...state.standards.filter((standard) => standard.id !== action.standardId)],
   })),
   on(hvacStandardsActions.deleteStandardFailure, (state) => ({
     ...state,
@@ -189,6 +191,7 @@ export const hvacStandardsReducer = createReducer(
   })),
   on(hvacStandardsActions.shopSelectedSuccess, (state, updatedValue) => ({
     ...state,
+    currency: updatedValue.currency,
     selectedShopId: updatedValue.selectedShopId,
     isSpinnerVisible: false,
   })),
@@ -203,7 +206,7 @@ export const hvacStandardsReducer = createReducer(
   on(hvacStandardsActions.createPressureClassSuccess, (state, action) => ({
     ...state,
     standards: state.standards.map((standard) => {
-      if (standard.standardId === action.payload.standardId) {
+      if (standard.id === action.payload.standardId) {
         return {
           ...standard,
           pressureClasses: [...standard.pressureClasses, { name: action.payload.name, pressureClassId: action.payload.pressureClassId }],

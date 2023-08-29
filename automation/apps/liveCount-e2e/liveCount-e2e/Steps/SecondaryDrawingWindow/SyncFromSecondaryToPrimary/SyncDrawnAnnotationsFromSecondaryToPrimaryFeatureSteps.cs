@@ -50,8 +50,8 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow.SyncFromSecondaryToPrimary
     }
     #endregion
 
-    [When(@"the estimator draws an unlinked area annotation on seconadry window using default layer and style")]
-    public void WhenTheEstimatorDrawsAnUnlinkedAreaAnnotationOnSeconadryWindowUsingDefaultLayerAndStyle()
+    [When(@"the estimator draws an unlinked area annotation on secondary window using default layer and style")]
+    public void WhenTheEstimatorDrawsAnUnlinkedAreaAnnotationOnSecondaryWindowUsingDefaultLayerAndStyle()
     {
       int[] xyCoords = {
         //xy coordonates
@@ -64,6 +64,7 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow.SyncFromSecondaryToPrimary
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedArea", "Click", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      _waitHelper.PowerNap("large");
     }
 
     [Then(@"the estimator selects the annotation on the primary drawing window")]
@@ -73,7 +74,7 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow.SyncFromSecondaryToPrimary
         //start xy
         xy85CanvasCoordinates.xCoord,
         //end xy
-        70,
+        62,
       };
       _secondaryDrawingWindowHelper.SwitchToSecondaryDrawingWindowTab(0);
       _waitHelper.PowerNap("large");
@@ -89,8 +90,8 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow.SyncFromSecondaryToPrimary
       Thread.Sleep(3000);
     }
 
-    [When(@"the estimator draws an unlinked count annotation on seconadry window using default layer and style")]
-    public void WhenTheEstimatorDrawsAnUnlinkedCountAnnotationOnSeconadryWindowUsingDefaultLayerAndStyle()
+    [When(@"the estimator draws an unlinked count annotation on secondary window using default layer and style")]
+    public void WhenTheEstimatorDrawsAnUnlinkedCountAnnotationOnSecondaryWindowUsingDefaultLayerAndStyle()
     {
       int[] xyCoords = {
         xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
@@ -105,8 +106,8 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow.SyncFromSecondaryToPrimary
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 
-    [When(@"the estimator draws an unlinked length annotation on seconadry window using default layer and style")]
-    public void WhenTheEstimatorDrawsAnUnlinkedLengthAnnotationOnSeconadryWindowUsingDefaultLayerAndStyle()
+    [When(@"the estimator draws an unlinked length annotation on secondary window using default layer and style")]
+    public void WhenTheEstimatorDrawsAnUnlinkedLengthAnnotationOnSecondaryWindowUsingDefaultLayerAndStyle()
     {
       int[] xyCoords = {
 
@@ -122,8 +123,8 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow.SyncFromSecondaryToPrimary
     }
 
 
-    [When(@"the estimator draws a polygon on seconadry window using default layer and style")]
-    public void WhenTheEstimatorDrawsAPolygonOnSeconadryWindowUsingDefaultLayerAndStyle()
+    [When(@"the estimator draws a polygon on secondary window using default layer and style")]
+    public void WhenTheEstimatorDrawsAPolygonOnSecondaryWindowUsingDefaultLayerAndStyle()
     {
       int[] xyCoords = {
         xy85CanvasCoordinates.xCoord,  xy85CanvasCoordinates.yCoord,
@@ -137,8 +138,8 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow.SyncFromSecondaryToPrimary
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 
-    [When(@"the estimator draws a rectangle on seconadry window using default layer and style")]
-    public void WhenTheEstimatorDrawsARectangleOnSeconadryWindowUsingDefaultLayerAndStyle()
+    [When(@"the estimator draws a rectangle on secondary window using default layer and style")]
+    public void WhenTheEstimatorDrawsARectangleOnSecondaryWindowUsingDefaultLayerAndStyle()
     {
       int[] xyCoords = {
         //start xy
@@ -153,8 +154,8 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow.SyncFromSecondaryToPrimary
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Rectangle", "ClickAndDrag", xyCoords);
     }
 
-    [When(@"the estimator draws a note on seconadry window using default layer and style")]
-    public void WhenTheEstimatorDrawsANoteOnSeconadryWindowUsingDefaultLayerAndStyle()
+    [When(@"the estimator draws a note on secondary window using default layer and style")]
+    public void WhenTheEstimatorDrawsANoteOnSecondaryWindowUsingDefaultLayerAndStyle()
     {
       int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
       int[] xyCoords1 = { xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
@@ -167,21 +168,21 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow.SyncFromSecondaryToPrimary
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
     }
 
-    [When(@"the estimator draws a line highlighter on seconadry window using default layer and style")]
-    public void WhenTheEstimatorDrawsALineHighlighterOnSeconadryWindowUsingDefaultLayerAndStyle()
+    [When(@"the estimator draws a line highlighter on secondary window using default layer and style")]
+    public void WhenTheEstimatorDrawsALineHighlighterOnSecondaryWindowUsingDefaultLayerAndStyle()
     {
       int[] xyCoords = {
         xy85CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord,
         xy250CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord
       };
-      _waitHelper.PowerNap("large");
+      Thread.Sleep(3000);
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("LineHighlighter", "Click", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 
-    [When(@"the estimator draws a freehand highlighter on seconadry window using default layer and style")]
-    public void WhenTheEstimatorDrawsAFreehandHighlighterOnSeconadryWindowUsingDefaultLayerAndStyle()
+    [When(@"the estimator draws a freehand highlighter on secondary window using default layer and style")]
+    public void WhenTheEstimatorDrawsAFreehandHighlighterOnSecondaryWindowUsingDefaultLayerAndStyle()
     {
       int[] xyCoords = {
         xy85CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord,

@@ -86,7 +86,7 @@ export const environment = {
   portalVersionUrl: 'https://dev-analyticsportal.mepdevelopment.net/version.json',
   notificationVersionUrl: 'https://dev-analyticsnotificationservice.mepdevelopment.net/Service/Health',
   userVersionUrl: 'https://dev-analyticsuserservice.mepdevelopment.net/Service/Health',
-  reportsVersionUrl: 'https://dev-analyticsreportservice.mepdevelopment.net/Service/Health',
+  reportsVersionUrl: 'https://dev-analyticsreportservice.mepdevelopment.net/connected/ping',
 
   //Profile Service Trns
   acceptedConsentTrn: 'trn:profiles:consents:c4aca45e-38f6-422a-adf0-06b92b384741',

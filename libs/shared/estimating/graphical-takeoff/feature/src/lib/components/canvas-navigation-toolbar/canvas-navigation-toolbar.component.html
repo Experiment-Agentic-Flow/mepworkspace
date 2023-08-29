@@ -17,7 +17,7 @@
       (click)="onDrawingsSelected($event)"
       title="{{ t('drawingsPanel.drawings') }}"
     >
-      <svg-icon class="canvas-toolbar-svg-icon" src="/assets/estimation/images/rename-drawing.svg"></svg-icon>
+      <svg-icon class="canvas-toolbar-svg-icon" src="/assets/estimation/images/select-drawings.svg"></svg-icon>
     </button>
   </div>
 
@@ -34,7 +34,7 @@
         (click)="onFilterSelected($event)"
         title="{{ t('filters.annotationFilters') }}"
       >
-        <i class="ticons ticons-filter"></i>
+        <svg-icon class="canvas-toolbar-svg-icon" src="/assets/estimation/images/filter.svg"></svg-icon>
       </button>
     </div>
     <button
@@ -46,10 +46,9 @@
       (click)="onViewsSelected($event)"
       title="{{ t('views.views') }}"
     >
-      <i class="ticons ticons-solid_camera"></i>
+      <svg-icon class="canvas-toolbar-svg-icon" src="/assets/estimation/images/views.svg"></svg-icon>
     </button>
     <mep-drawing-rotation
-      iconStyle="trimble"
       [activeDrawing]="activeDrawing"
       (rotationChangedEvent)="onRotationChanged($event)"
       [canRotate]="canRotate"

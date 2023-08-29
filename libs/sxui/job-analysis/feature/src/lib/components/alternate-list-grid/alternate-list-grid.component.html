@@ -152,7 +152,7 @@
           [attr.data-test-row]="cell.rowIndex"
           [attr.data-test-field]="cell.column.dataField"
         >
-          {{ cell.data[cell.column.dataField] | currency: 'USD' }}
+          {{ cell.data[cell.column.dataField] | number:'1.2-2' }}
         </div>
       </dx-data-grid>
     </div>

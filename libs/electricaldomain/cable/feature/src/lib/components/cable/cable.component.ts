@@ -3,8 +3,9 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Observable, of } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
+import { SelectionOptions } from "../../../../../../common/data-access/src/lib/common.models";
 import { CableEntity, ViewCable, CableTypeOptions, CableEuroClassificationOptions, InstallationMethodOptions, CableLengthOptions,
-  InGroundPropertiesOptions } from "../../../../../data-access/src/lib/+state/cable.models";
+  InGroundPropertiesOptions, CableConfig, CableThermalPropertiesOptions } from "../../../../../data-access/src/lib/+state/cable.models";
 import { CableFacade } from "../../../../../data-access/src/lib/+state/cable.facade";
 import { getCableOptions, applyCableChanges } from "../../../../../data-access/src/lib/+state/cable.actions";
 import { CableLengthComponent } from '../cable-length/cable-length.component';
@@ -28,11 +29,14 @@ export class CableComponent implements OnInit {
     this.inGroundPropertiesOptions = {} as InGroundPropertiesOptions;
     this.calculatedCd = {} as number | undefined;
     this.calculatedCs = {} as number | undefined;
+    this.configurationOptions = {} as SelectionOptions<CableConfig>;
 
     // Proprieties used for Validation
     this.isValidCableType = true;
     this.isValidDepthOfLay = true;
     this.isValidSoilThermalResistivity = true;
+    this.isValidDistance = true;
+    this.isValidTemperature = true;
   }
 
   isLoaded$: Observable<boolean>;
@@ -47,6 +51,7 @@ export class CableComponent implements OnInit {
   inGroundPropertiesOptions: InGroundPropertiesOptions | undefined;
   calculatedCd: number | undefined;
   calculatedCs: number | undefined;
+  configurationOptions: SelectionOptions<CableConfig> | undefined;
 
   @ViewChild(CableLengthComponent) cableLengthComponent!: CableLengthComponent;
   
@@ -54,6 +59,8 @@ export class CableComponent implements OnInit {
   isValidCableType: boolean;
   isValidDepthOfLay: boolean;
   isValidSoilThermalResistivity: boolean;
+  isValidDistance: boolean;
+  isValidTemperature: boolean;
 
   ngOnInit(): void {
     // Do an async call to isFormValid() to ensure that Change Detection doesn't find any inconsistencies:
@@ -123,6 +130,12 @@ export class CableComponent implements OnInit {
 
       this.calculatedCs = calculatedCs;
     });
+
+    this.cableFacade.fetchedConfigurationOptions$.pipe().subscribe(configurationOpts => {
+      //console.log('%cIn fetchedConfigurationOptions$.pipe()', 'background: black; color: LightGreen');
+      
+      this.configurationOptions = configurationOpts;
+    });
   }
 
   saveCable(projectId: string, cableId: string, cable: ViewCable): void {
@@ -132,7 +145,7 @@ export class CableComponent implements OnInit {
 
   isFormValid(): boolean {
     var isFormValid = this.isValidCableType && (this.cableLengthComponent?.valid ?? false) &&
-      this.isValidDepthOfLay && this.isValidSoilThermalResistivity;
+      this.isValidDepthOfLay && this.isValidSoilThermalResistivity && this.isValidDistance && this.isValidTemperature;
     return isFormValid;
   }
 }

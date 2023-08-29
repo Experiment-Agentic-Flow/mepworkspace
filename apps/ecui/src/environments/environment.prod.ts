@@ -19,7 +19,6 @@ export const environment = {
   licenseURIv4: 'https://services.trimbleplatform.com/licenses/v4',
   takeoffURI: 'https://services.trimbleplatform.com/takeoffs/v2/takeoff',
   batchTakeoffURI: 'https://services.trimbleplatform.com/takeoffs/v2/batchtakeoff',
-  estimateURI: 'https://services.trimbleplatform.com/estimates/estimate',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   projectURI: 'https://services.trimbleplatform.com/projects',
   costLibraryURI: 'https://services.trimbleplatform.com/costlibraries',
@@ -70,7 +69,6 @@ export const environment = {
   scalesURI: 'https://services.trimbleplatform.com/drawings/scales',
   viewsURI: 'https://services.trimbleplatform.com/drawings/view',
   symbolPointsURI: 'https://services.trimbleplatform.com/symbolpoint',
-  systemURI: 'https://services.trimbleplatform.com/estimates/system',
   patternURI: 'https://services.trimbleplatform.com/autocount',
   aptrinsicKey: 'AP-KX74ADFFEOFX-2',
   logRocketProjectId: 'nrtgow/estimationconstructprod',
@@ -105,7 +103,6 @@ export const environment = {
     measurementSummary: false,
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.Off,
-    organizeDrawings: false,
   },
 };
 

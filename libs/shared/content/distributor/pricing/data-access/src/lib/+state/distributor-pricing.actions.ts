@@ -37,7 +37,7 @@ export const publishPricingItemsFailure = createAction(DistributorPricingActionT
 
 export const publishDistributors = createAction(
   DistributorPricingActionTypes.PublishDistributors,
-  props<{ payload: Distributor[] }>()
+  props<{ distributors: Distributor[]; acceptMockAlternates: boolean }>()
 );
 
 export const publishDistributorsSuccess = createAction(DistributorPricingActionTypes.PublishDistributorsSuccess);

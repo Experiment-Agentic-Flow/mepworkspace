@@ -16,7 +16,7 @@ export const environment: IEnvironment = {
   profilesURI: 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0/profiles',
   consumerKey: 'b020abc0-4d73-497c-bad5-9324dbe4e508',
   extendedProjectsURI: 'https://cloud.stage.api.trimblecloud.com/estimation-mep/extendedprojects/v1',
-  hvacShopDataURI: '',
+  shopDcsURI: 'https://cloud.stage.api.trimblecloud.com/construction-hvac/shop-dcs/v1',
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   licenseURI: 'https://stg-services.trimbleplatform.ninja/licenses/v3',
