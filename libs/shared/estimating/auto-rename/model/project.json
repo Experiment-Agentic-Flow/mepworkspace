@@ -12,7 +12,7 @@
         "tsConfig": "libs/shared/estimating/auto-rename/model/tsconfig.spec.json",
         "karmaConfig": "libs/shared/estimating/auto-rename/model/karma.conf.js"
       },
-      "outputs": ["testreports/shared-estimating-auto-rename-model"]
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-auto-rename-model"]
     },
     "lint": {
       "executor": "@nrwl/linter:eslint",

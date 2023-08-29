@@ -1,13 +1,12 @@
-import { createReducer, on, Action } from '@ngrx/store';
-import * as LayersActions from './layers.actions';
-import { LayerTreeResponse } from '../models/layerTreeResponse';
-import { LayerNode } from '../models/layerNode';
+import { LayerNode, LayerTemplate, LayerTreeResponse } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { Action, createReducer, on } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
+import * as LayersActions from './layers.actions';
 
 export const LAYERS_FEATURE_KEY = 'layers';
 
 export interface LayersState {
-  customerForestId?: string;
+  customerLayerForestId?: string;
   estimateTreeId?: string;
 
   currentTree: LayerTreeResponse;
@@ -20,6 +19,10 @@ export interface LayersState {
   isLayerDeleteInProgress: boolean;
   selectedLayerId: string;
   activeLayerId: string;
+
+  customerLayerTemplateForestId: string;
+  layerTemplates: LayerTemplate[];
+  isSaveTemplateDialogOpen: boolean;
 }
 
 export interface LayersPartialState {
@@ -37,6 +40,9 @@ export const initialState: LayersState = {
   isLayerDeleteInProgress: false,
   selectedLayerId: null,
   activeLayerId: 'default',
+  customerLayerTemplateForestId: null,
+  layerTemplates: [],
+  isSaveTemplateDialogOpen: false,
 };
 
 const defaultLayerNode: LayerNode = {
@@ -50,13 +56,17 @@ const defaultLayerNode: LayerNode = {
 
 const layersReducer = createReducer(
   initialState,
+  on(LayersActions.layersEffectsInit, (state) => ({
+    ...state,
+    isSaveTemplateDialogOpen: false,
+  })),
   on(LayersActions.initializeLayersForestSuccess, (state, action) => ({
     ...state,
-    customerForestId: action.forestId,
+    customerLayerForestId: action.forestId,
   })),
   on(LayersActions.initializeLayersForestFailure, (state, action) => ({
     ...state,
-    customerForestId: null,
+    customerLayerForestId: null,
   })),
   on(LayersActions.initializeEstimateTreeSuccess, (state, action) => ({
     ...state,
@@ -212,13 +222,28 @@ const layersReducer = createReducer(
     ...state,
     isLayerSaveInProgress: false,
   })),
-
   on(LayersActions.setActiveLayer, (state, action) => {
     return {
       ...state,
       activeLayerId: action.layerId,
     };
-  })
+  }),
+  on(LayersActions.initializeLayerTemplatesForestSuccess, (state, action) => ({
+    ...state,
+    customerLayerTemplateForestId: action.forestId,
+  })),
+  on(LayersActions.loadLayerTemplatesSuccess, (state, action) => ({
+    ...state,
+    layerTemplates: action.layerTemplates,
+  })),
+  on(LayersActions.toggleSaveLayerTemplateDialog, (state) => ({
+    ...state,
+    isSaveTemplateDialogOpen: !state.isSaveTemplateDialogOpen,
+  })),
+  on(LayersActions.createLayerTemplateSuccess, (state, action) => ({
+    ...state,
+    layerTemplates: [...state.layerTemplates, action.newLayerTemplate],
+  }))
 );
 
 export function reducer(state: LayersState | undefined, action: Action) {
