@@ -14,7 +14,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { SupplyPhaseComponent } from './components/supply-phase/supply-phase.component';
 import { SupplyFrequencyComponent } from './components/supply-frequency/supply-frequency.component';
 import { SupplyVoltageComponent } from './components/supply-voltage/supply-voltage.component';
-import { SupplyVoltageModusComponent } from './components/supply-voltage/supply-voltage-modus.component';
+import { SupplyVoltageModusComponent } from './components/supply-voltage/supply-voltage-modus';
 import { SupplyPhaseConductorSizingComponent } from './components/supply-phase-conductor-sizing/supply-phase-conductor-sizing.component';
 import { SupplyParallelSuppliesComponent } from './components/supply-parallel-supplies/supply-parallel-supplies.component';
 import { SupplySystemComponent } from './components/supply-system/supply-system.component';
