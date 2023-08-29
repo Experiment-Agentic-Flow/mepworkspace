@@ -11,7 +11,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import cloneDeep from 'lodash/cloneDeep';
 import { Observable, of, zip } from 'rxjs';
-import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, map, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import {
   AutomaticFittingsAnnotationDetails,
@@ -181,6 +181,66 @@ export class AutomaticFittingsEffects {
           estimateLineItem: action.estimateLineItem,
           automaticFittings: action.automaticFittings,
         });
+      })
+    )
+  );
+
+  setConnector$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutomaticFittingsActions.addConnector),
+      withLatestFrom(this.automaticFittingsFacade.connectorToSolve$),
+      mergeMap(([action, connectorToSolve]) => {
+        if (!connectorToSolve) {
+          return [AutomaticFittingsActions.setNextConnector({ nextConnector: action.connector })];
+        }
+
+        return [
+          AutomaticFittingsActions.getFittingSolution({
+            connector: connectorToSolve,
+            groupInformation: action.groupInformation,
+          }),
+          AutomaticFittingsActions.setNextConnector({ nextConnector: action.connector }),
+        ];
+      })
+    )
+  );
+
+  getFittingSolution$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutomaticFittingsActions.getFittingSolution),
+      withLatestFrom(this.automaticFittingsFacade.lineSegments$, this.stateService.featureDevNodeSolver$),
+      map(([action, lineSegments, isNodeSolverEnabled]) => {
+        const firstLineConnection = lineSegments.find((item) => item.id === action.connector.connectionIds[0].lineId);
+        const secondLineConnection = lineSegments.find((item) => item.id === action.connector.connectionIds[1].lineId);
+
+        if (firstLineConnection == null || secondLineConnection == null) {
+          return AutomaticFittingsActions.noSolutionForUncountedElements();
+        }
+
+        if (isNodeSolverEnabled) {
+          return AutomaticFittingsActions.generateNodeSolverSolution();
+        } else {
+          return AutomaticFittingsActions.generateCustomSolution({
+            lineSegments: { firstLine: firstLineConnection, secondLine: secondLineConnection },
+            groupInformation: action.groupInformation,
+            connectorId: action.connector.id,
+          });
+        }
+      })
+    )
+  );
+
+  generateCustomSolution$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutomaticFittingsActions.generateCustomSolution),
+      map((action) => {
+        const bendAngle = this.automaticFittingsSolverService.getBendAngle(
+          action.lineSegments.firstLine,
+          action.lineSegments.secondLine
+        );
+        const lineItemFittingSolution = this.automaticFittingsSolverService.getLineItemBendSolution(bendAngle, action.groupInformation.id, action.connectorId, <EstimateLineItem>{ itemDescription: action.groupInformation.description });
+
+        return AutomaticFittingsActions.generateCustomSolutionSuccess({ lineItemFittingSolution: lineItemFittingSolution });
       })
     )
   );

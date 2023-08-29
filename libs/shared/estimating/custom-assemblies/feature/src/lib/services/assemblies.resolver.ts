@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Resolve } from '@angular/router';
+
 import { combineLatest, Observable, of, throwError } from 'rxjs';
 import { Actions, ofType } from '@ngrx/effects';
 import { AssembliesActions, AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
@@ -10,7 +10,7 @@ import { StateService } from '../application-services/state.service';
 @Injectable({
   providedIn: 'root',
 })
-export class AssembliesResolver implements Resolve<boolean> {
+export class AssembliesResolver  {
   constructor(private actions$: Actions, private assembliesFacade: AssembliesFacade, private state: StateService) {}
 
   resolve(): Observable<boolean> {

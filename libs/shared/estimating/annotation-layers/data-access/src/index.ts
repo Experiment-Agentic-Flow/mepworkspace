@@ -4,6 +4,4 @@ export * from './lib/+state/layers.reducer';
 export * from './lib/+state/layers.selectors';
 export * from './lib/application-services/layers-state.service';
 export * from './lib/config/layersConfig';
-export * from './lib/models/layerNode';
-export * from './lib/models/layerTemplate';
 export * from './lib/shared-layers-data-access.module';

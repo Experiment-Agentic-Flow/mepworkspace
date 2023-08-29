@@ -4,7 +4,7 @@ import { HttpClientModule } from '@angular/common/http';
 
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
-import { readFirst } from '@nrwl/angular/testing';
+import { readFirst } from '@nx/angular/testing';
 import { of } from 'rxjs';
 
 import { CostLibrariesEffects } from './costlibraries.effects';
@@ -17,7 +17,7 @@ import {
   UpdateCostLibrary,
   LoadCostLibrariesWithCostCenters,
   ClearDeletedLibrary,
-  CostLibraryUpdated
+  CostLibraryUpdated,
 } from './costlibraries.actions';
 import { CostLibrariesState, CostLibrary, initialState, costLibrariesReducer } from './costlibraries.reducer';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
@@ -38,7 +38,7 @@ describe(CostLibrariesFacade.name, () => {
     createCostlibraries = (id: string, name = '', IsOnline: boolean): CostLibrary => ({
       id,
       name: name || `name-${id}`,
-      isOnline: false
+      isOnline: false,
     });
   });
 
@@ -47,24 +47,19 @@ describe(CostLibrariesFacade.name, () => {
       @NgModule({
         imports: [
           StoreModule.forFeature('costlibraries', costLibrariesReducer, { initialState }),
-          EffectsModule.forFeature([CostLibrariesEffects])
+          EffectsModule.forFeature([CostLibrariesEffects]),
         ],
         providers: [
           CostLibrariesFacade,
           Store,
           CostLibraryService,
-          { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } }
-        ]
+          { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } },
+        ],
       })
       class CustomFeatureModule {}
 
       @NgModule({
-        imports: [
-          HttpClientModule,
-          StoreModule.forRoot({}),
-          EffectsModule.forRoot([]),
-          CustomFeatureModule
-        ]
+        imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule],
       })
       class RootModule {}
       TestBed.configureTestingModule({ imports: [RootModule, RouterTestingModule] });
@@ -77,147 +72,153 @@ describe(CostLibrariesFacade.name, () => {
      * The initially generated facade::loadAll() returns empty array
      */
     xit('loadAll() should return empty list', async () => {
-        let list = await readFirst(facade.allCostlibraries$);
+      let list = await readFirst(facade.allCostlibraries$);
 
-        if (list) {
-          expect(list.length).toBe(0);
-        }
+      if (list) {
+        expect(list.length).toBe(0);
+      }
 
-        facade.loadAll();
-        // Or use this not to have HttpErrorResponse
-        //store.dispatch(new CostLibrariesLoaded([]));
-        list = await readFirst(facade.allCostlibraries$);
+      facade.loadAll();
+      // Or use this not to have HttpErrorResponse
+      //store.dispatch(new CostLibrariesLoaded([]));
+      list = await readFirst(facade.allCostlibraries$);
 
-        if (list) {
-          expect(list.length).toBe(0);
-        }
-        expect(facade.loaded$).toBeTruthy();
+      if (list) {
+        expect(list.length).toBe(0);
+      }
+      expect(facade.loaded$).toBeTruthy();
     });
 
     /**
      * Use `CostlibrariesLoaded` to manually submit list for state management
      */
     it('allCostlibraries$ should return the loaded list; and loaded flag == true', async () => {
-        let list = await readFirst(facade.allCostlibraries$);
-        let isLoaded = await readFirst(facade.loaded$);
+      let list = await readFirst(facade.allCostlibraries$);
+      let isLoaded = await readFirst(facade.loaded$);
 
-        if (list) {
-          expect(list.length).toBe(0);
-        }
-        expect(isLoaded).toBe(false);
+      if (list) {
+        expect(list.length).toBe(0);
+      }
+      expect(isLoaded).toBe(false);
 
-        store.dispatch(new CostLibrariesLoaded([createCostlibraries('AAA'), createCostlibraries('BBB')]));
+      store.dispatch(new CostLibrariesLoaded([createCostlibraries('AAA'), createCostlibraries('BBB')]));
 
-        list = await readFirst(facade.allCostlibraries$);
-        isLoaded = await readFirst(facade.loaded$);
+      list = await readFirst(facade.allCostlibraries$);
+      isLoaded = await readFirst(facade.loaded$);
 
-        if (list) {
-          expect(list.length).toBe(2);
-        }
-        expect(isLoaded).toBe(true);
+      if (list) {
+        expect(list.length).toBe(2);
+      }
+      expect(isLoaded).toBe(true);
     });
 
     /**
      * Use `CostLibrariesLoaded` to manually submit list for state management
      */
     it('allEstimates$ should return the loaded list; and loaded flag == true', async () => {
-        let list = await readFirst(facade.allCostlibraries$);
-        let isLoaded = await readFirst(facade.loaded$);
+      let list = await readFirst(facade.allCostlibraries$);
+      let isLoaded = await readFirst(facade.loaded$);
 
-        if (list) {
-          expect(list.length).toBe(0);
-        }
-        expect(isLoaded).toBe(false);
+      if (list) {
+        expect(list.length).toBe(0);
+      }
+      expect(isLoaded).toBe(false);
 
-        store.dispatch(new CostLibrariesLoaded([createCostlibraries('AAA'), createCostlibraries('BBB')]));
+      store.dispatch(new CostLibrariesLoaded([createCostlibraries('AAA'), createCostlibraries('BBB')]));
 
-        list = await readFirst(facade.allCostlibraries$);
-        isLoaded = await readFirst(facade.loaded$);
+      list = await readFirst(facade.allCostlibraries$);
+      isLoaded = await readFirst(facade.loaded$);
 
-        if (list) {
-          expect(list.length).toBe(2);
-        }
-        expect(isLoaded).toBe(true);
+      if (list) {
+        expect(list.length).toBe(2);
+      }
+      expect(isLoaded).toBe(true);
     });
 
     it('updatedLibrary$ should return the loaded list; and loaded flag == true', async () => {
-        let list = await readFirst(facade.updatedLibrary$);
+      let list = await readFirst(facade.updatedLibrary$);
 
-        if (list) {
-          expect(list.length).toBe(0);
-        }
+      if (list) {
+        expect(list.length).toBe(0);
+      }
 
-        store.dispatch(new CostLibraryUpdated([createCostlibraries('AAA')]));
+      store.dispatch(new CostLibraryUpdated([createCostlibraries('AAA')]));
 
-        list = await readFirst(facade.updatedLibrary$);
+      list = await readFirst(facade.updatedLibrary$);
 
-        if (list) {
-          expect(list.length).toBeGreaterThan(0);
-        }
+      if (list) {
+        expect(list.length).toBeGreaterThan(0);
+      }
     });
-
-
 
     // FIX this:
     // TypeError: Cannot read property 'length' of null
     xit('createCostLibrary should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        const costLibrary = createCostlibraries('Product-AAA');
-        facade.createCostLibrary(costLibrary);
-        expect(dispatchSpy).toHaveBeenCalledWith(new CreateCostLibrary(costLibrary));
+      const costLibrary = createCostlibraries('Product-AAA');
+      facade.createCostLibrary(costLibrary);
+      expect(dispatchSpy).toHaveBeenCalledWith(new CreateCostLibrary(costLibrary));
     });
 
     it('getLibraryForSpreadsheet should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        facade.getLibraryForSpreadsheet('1');
-        expect(dispatchSpy).toHaveBeenCalledWith(new GetLibraryForSpreadsheet('1'));
+      facade.getLibraryForSpreadsheet('1');
+      expect(dispatchSpy).toHaveBeenCalledWith(new GetLibraryForSpreadsheet('1'));
     });
 
     it('deleteCostLibrary should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        facade.deleteCostLibrary('2');
-        expect(dispatchSpy).toHaveBeenCalledWith(new DeleteCostLibrary('2'));
+      facade.deleteCostLibrary('2');
+      expect(dispatchSpy).toHaveBeenCalledWith(new DeleteCostLibrary('2'));
     });
 
     it('updateCostLibrary should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
-        const patch = new JsonPatch();
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const patch = new JsonPatch();
 
-        facade.updateCostLibrary('2', patch);
-        expect(dispatchSpy).toHaveBeenCalledWith(new UpdateCostLibrary('2', patch));
+      facade.updateCostLibrary('2', patch);
+      expect(dispatchSpy).toHaveBeenCalledWith(new UpdateCostLibrary('2', patch));
     });
 
     it('costLibrariesWithCostCenters should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        facade.costLibrariesWithCostCenters();
-        expect(dispatchSpy).toHaveBeenCalledWith(new LoadCostLibrariesWithCostCenters());
+      facade.costLibrariesWithCostCenters();
+      expect(dispatchSpy).toHaveBeenCalledWith(new LoadCostLibrariesWithCostCenters());
     });
     it('clearDeletedLibrary should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        facade.clearDeletedLibrary();
-        expect(dispatchSpy).toHaveBeenCalledWith(new ClearDeletedLibrary());
+      facade.clearDeletedLibrary();
+      expect(dispatchSpy).toHaveBeenCalledWith(new ClearDeletedLibrary());
     });
   });
 });
 
 export class CostLibrariesFacadeStub {
-  static provide() { return { provide: CostLibrariesFacade, useFactory: () => new CostLibrariesFacadeStub() } }
+  static provide() {
+    return { provide: CostLibrariesFacade, useFactory: () => new CostLibrariesFacadeStub() };
+  }
 
   // TODO: Finish
-  get allCostlibraries$() { return of([]) }
-  get costlibrariesWithCostCenters$() { return of([]) }
-  get loadError$() { return of([]) }
+  get allCostlibraries$() {
+    return of([]);
+  }
+  get costlibrariesWithCostCenters$() {
+    return of([]);
+  }
+  get loadError$() {
+    return of([]);
+  }
   updateCostLibrary() {}
   deleteCostLibrary() {}
   loadAll() {}

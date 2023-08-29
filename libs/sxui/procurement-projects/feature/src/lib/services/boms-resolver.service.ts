@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Resolve } from '@angular/router';
+
 import { SxuiProjectsActions, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { Actions, ofType } from '@ngrx/effects';
 import { merge } from 'rxjs';
@@ -8,7 +8,7 @@ import { mapTo, take } from 'rxjs/operators';
 @Injectable({
   providedIn: 'root',
 })
-export class BomsResolverService implements Resolve<boolean> {
+export class BomsResolverService  {
   constructor(private actions$: Actions, private projectsFacade: SxuiProjectsFacade) {}
 
   resolve() {

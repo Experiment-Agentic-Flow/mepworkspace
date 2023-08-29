@@ -5,7 +5,7 @@ import { HvacTakeoffComponent } from './components/hvac-takeoff/hvac-takeoff.com
 import { HvacTakeoffPanelComponent } from './components/hvac-takeoff-panel/hvac-takeoff-panel.component';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
-import { HcuiTakeoffSharedFeatureModule } from '@hcworkspace/hcui/takeoff/shared/feature';
+import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
 import { SharedEstimatingUserInterfaceContentModule } from '@hcworkspace/shared/estimating/user-interface/content';
 import { Route, RouterModule } from '@angular/router';
 import { HcuiTakeoffHvacDataAccessModule } from '@hcworkspace/hcui/takeoff/hvac/data-access';
@@ -14,6 +14,8 @@ import { HvacTakeoffDimensionsComponent } from './components/hvac-takeoff-dimens
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { DxNumberBoxModule } from 'devextreme-angular';
 import { HvacTakeoffDimensionsRowComponent } from './components/hvac-takeoff-dimensions-row/hvac-takeoff-dimensions-row.component';
+import { SharedUserInterfaceMepDynamicFormModule } from '@hcworkspace/shared/user-interface/mep-dynamic-form';
+import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
 
 export const takeoffHvacFeatureRoutes: Route[] = [
   {
@@ -30,17 +32,19 @@ export const takeoffHvacFeatureRoutes: Route[] = [
     FormsModule,
     SharedContentUnifiedSearchFeatureModule,
     HcuiTakeoffHvacDataAccessModule,
-    HcuiTakeoffSharedFeatureModule,
+    HcuiTakeoffCoreFeatureModule,
     SharedEstimatingUserInterfaceContentModule,
     RouterModule.forChild(takeoffHvacFeatureRoutes),
     DxNumberBoxModule,
+    SharedUserInterfaceMepDynamicFormModule,
+    HcuiWbsFeatureModule,
   ],
   declarations: [
-    HvacTakeoffComponent, 
-    HvacTakeoffPanelComponent, 
-    HvacTakeoffDetailComponent, 
-    HvacTakeoffDimensionsComponent, 
-    HvacTakeoffDimensionsRowComponent
+    HvacTakeoffComponent,
+    HvacTakeoffPanelComponent,
+    HvacTakeoffDetailComponent,
+    HvacTakeoffDimensionsComponent,
+    HvacTakeoffDimensionsRowComponent,
   ],
   providers: [
     {
@@ -54,4 +58,4 @@ export const takeoffHvacFeatureRoutes: Route[] = [
   ],
   exports: [HvacTakeoffComponent],
 })
-export class HcuiTakeoffHvacFeatureModule { }
+export class HcuiTakeoffHvacFeatureModule {}

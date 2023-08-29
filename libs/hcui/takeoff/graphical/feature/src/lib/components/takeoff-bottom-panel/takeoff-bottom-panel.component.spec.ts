@@ -3,7 +3,7 @@ import { By } from '@angular/platform-browser';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { HvacTakeoffComponent } from '@hcworkspace/hcui/takeoff/hvac/feature';
 import { LibraryTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/library/feature';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import {
   AssembliesTakeoffComponent,
   CustomItemsOverviewComponent,
@@ -38,7 +38,7 @@ describe('GraphicalPanelBottomComponent', () => {
       selectedDrawing$: of(),
     });
 
-    const sharedTakeoffFacade = MockService(SharedTakeoffFacade, { activeTakeoff$: of({} as any) });
+    const coreTakeoffFacade = MockService(CoreTakeoffFacade, { activeTakeoff$: of({} as any) });
 
     await TestBed.configureTestingModule({
       declarations: [
@@ -55,7 +55,7 @@ describe('GraphicalPanelBottomComponent', () => {
       ],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
+        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
       ],
     }).compileComponents();
   });
@@ -87,8 +87,8 @@ describe('GraphicalPanelBottomComponent', () => {
 
       [{ autoFittingsEnabled: false }, { autoFittingsEnabled: true }].forEach((testCase) => {
         it('should toggle automatic fittings on / off based on configuration', () => {
-          const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-          sharedTakeoffFacade.activeTakeoff$ = of({ measureType: ItemMeasureType.Length } as any);
+          const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+          coreTakeoffFacade.activeTakeoff$ = of({ measureType: ItemMeasureType.Length } as any);
 
           const stateService = TestBed.inject(StateService);
           stateService.selectedDrawing$ = of('drawing-id');
@@ -109,8 +109,8 @@ describe('GraphicalPanelBottomComponent', () => {
         { measureType: ItemMeasureType.Length, expectedValue: true },
       ].forEach((testCase) => {
         it('should toggle automatic fittings on /off based on configuration', () => {
-          const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-          sharedTakeoffFacade.activeTakeoff$ = of({ measureType: testCase.measureType } as any);
+          const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+          coreTakeoffFacade.activeTakeoff$ = of({ measureType: testCase.measureType } as any);
 
           const stateService = TestBed.inject(StateService);
           stateService.selectedDrawing$ = of('drawing-id');
@@ -130,8 +130,8 @@ describe('GraphicalPanelBottomComponent', () => {
         { drawingId: 'drawing-id', expectedValue: true },
       ].forEach((testCase) => {
         it('should toggle automatic fittings on /off based on the selected drawing', () => {
-          const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-          sharedTakeoffFacade.activeTakeoff$ = of({ measureType: ItemMeasureType.Length } as any);
+          const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+          coreTakeoffFacade.activeTakeoff$ = of({ measureType: ItemMeasureType.Length } as any);
 
           const stateService = TestBed.inject(StateService);
           stateService.selectedDrawing$ = of(testCase.drawingId);
@@ -190,7 +190,13 @@ describe('GraphicalPanelBottomComponent', () => {
           measureType: ItemMeasureType.Length,
           expected: false,
         },
-        { autoFittingsEnabled: true, drawingId: 'a', estimateId: 'b', measureType: ItemMeasureType.Count, expected: false },
+        {
+          autoFittingsEnabled: true,
+          drawingId: 'a',
+          estimateId: 'b',
+          measureType: ItemMeasureType.Count,
+          expected: false,
+        },
         {
           autoFittingsEnabled: true,
           drawingId: 'a',
@@ -207,8 +213,8 @@ describe('GraphicalPanelBottomComponent', () => {
         },
       ].forEach((testCase) => {
         it('should toggle automatic fittings based on configuration', () => {
-          const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-          sharedTakeoffFacade.activeTakeoff$ = of({ measureType: testCase.measureType } as any);
+          const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+          coreTakeoffFacade.activeTakeoff$ = of({ measureType: testCase.measureType } as any);
 
           const stateService = TestBed.inject(StateService);
           stateService.selectedDrawing$ = of(testCase.drawingId);
