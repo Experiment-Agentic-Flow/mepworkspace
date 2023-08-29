@@ -7,16 +7,25 @@
 .alertMenu {
   color: var(--red-red-dark, #ab1f26);
   font-weight: 400;
+  &:hover {
+    background-color: $col_blue_pale;
+  }
 }
 .header {
   color: #000;
   font-feature-settings: 'clig' off, 'liga' off;
   font-weight: 700;
   cursor: default !important;
+  &:hover {
+    background: #ffffff !important;
+  }
 }
 .menus {
   color: var(--primary-palette-trimble-gray, #252a2e);
   font-weight: 400;
+  &:hover {
+    background-color: $col_blue_pale;
+  }
 }
 .viewMenus {
   padding: 7px 12px !important;
@@ -30,9 +39,6 @@
   gap: 4px;
   align-self: stretch;
   &:disabled {
-  }
-  &:hover {
-    background: white !important;
   }
 }
 .menuShown {

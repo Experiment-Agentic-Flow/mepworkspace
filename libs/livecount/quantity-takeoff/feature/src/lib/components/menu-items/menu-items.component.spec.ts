@@ -19,4 +19,15 @@ describe('MenuItemsComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+  it('should set menuItemsShown to true', () => {
+    component.onSubmenuShown();
+    expect(component.menuItemsShown).toBeTrue();
+  });
+  it('should set menuItemsShown to false', () => {
+    component.onSubmenuHidden();
+    expect(component.menuItemsShown).toBeFalse();
+  });
+  it('onItemClick', () => {
+    component.onItemClick({});
+  });
 });
