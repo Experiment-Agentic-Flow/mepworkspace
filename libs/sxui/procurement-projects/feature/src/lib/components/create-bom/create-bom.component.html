@@ -89,18 +89,23 @@
     </div>
 
     <div class="fx-layout-row-wrap">
-      <div class="fx-flex-100">
-        <label
-          class="theme-input-label"
-          [class.theme-input-required-asterisk]="!createBomForm.get('bomDescription').value"
-        >
-        {{ t('projectDetails.bomListGrid.bomDescription')}}
-        </label>
+      <div class="fx-flex-100 margin-top-6">
+        <div class="fx-layout-align-space-between-center no-padding">
+          <label class="theme-input-label"
+            [class.theme-input-required-asterisk]="!createBomForm.get('bomDescription').value"
+          >
+            {{ t('projectDetails.bomListGrid.bomDescription')}}
+          </label>
+
+          <label class="theme-input-label">
+            {{ createBomForm.get('bomDescription').value?.length || 0 }} / {{ DESCRIPTION_MAX_LENGTH }}
+          </label>
+        </div>
+
         <textarea
-          name=""
           id="bomDescription"
           class="bom-description-input theme-input"
-          maxlength="500"
+          maxlength="{{ DESCRIPTION_MAX_LENGTH }}"
           formControlName="bomDescription"
         ></textarea>
       </div>
