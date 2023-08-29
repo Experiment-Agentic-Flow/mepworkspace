@@ -30,6 +30,7 @@ import { SharedContactsFeatureModule } from '@hcworkspace/shared-platform-mep-co
 
 import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { UniqueQuoteNameValidatorDirective } from './components/send-quote/unique-quote-name.directive';
 import { SummaryGridComponent } from './components/summary-grid/summary-grid.component';
 import { SummaryDiscountMultiplierCellTemplateComponent } from './components/summary-grid/templates/summary-discount-multiplier-cell-template.component';
 import { SummaryPricePerUnitCellTemplateComponent } from './components/summary-grid/templates/summary-price-per-unit-cell-template.component';
@@ -136,6 +137,7 @@ export const summaryRoutes: Route[] = [
     SummaryComponent,
     SendToProcurementComponent,
     SendQuoteComponent,
+    UniqueQuoteNameValidatorDirective,
     SummaryNewComponent,
     SummaryGridComponent,
     SummaryNotificationsComponent,
