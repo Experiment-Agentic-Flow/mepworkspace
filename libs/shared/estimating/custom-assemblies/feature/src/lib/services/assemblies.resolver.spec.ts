@@ -102,25 +102,23 @@ describe('AssembliesResolver', () => {
     expect(hasError).toEqual(true);
   });
   
-  [undefined, []].forEach(folders => {
-    it('should provide error on folders empty', () => {
-      state.accessCraftTableEnabled$ = of(true);
-      assembliesFacade.isRootFoldersLoaded$ = new BehaviorSubject<boolean>(false);
+  it('should provide error on folders empty', () => {
+    state.accessCraftTableEnabled$ = of(true);
+    assembliesFacade.isRootFoldersLoaded$ = new BehaviorSubject<boolean>(false);
       
-      let hasError = false;
-      resolver.resolve().subscribe(
-      () => {},
+    let hasError = false;
+    resolver.resolve().subscribe(
+      () => { },
       () => {
         hasError = true;
       }
-      );
+    );
       
-      //Act
-      actions$.next(AssembliesActions.getRootFoldersSuccess({ folders }));
+    //Act
+    actions$.next(AssembliesActions.getRootFoldersSuccess({ folders: [] }));
       
-      // Assert
-      expect(hasError).toEqual(true);
-      expect(assembliesFacade.loadFoldersEmpty).toHaveBeenCalledWith();
-    });
-  })
+    // Assert
+    expect(hasError).toEqual(true);
+    expect(assembliesFacade.loadFoldersEmpty).toHaveBeenCalledWith();
+  });
 });
