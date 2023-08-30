@@ -1,8 +1,5 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyFolder, FolderStatusMode } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { FavoriteListsFacade, FavoritesFolder } from '@hcworkspace/shared/estimating/favorite-lists/data-access';
-import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   createToolbarItem,
   defaultAddToolbarItem,
@@ -12,12 +9,11 @@ import {
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { DxPopupComponent, DxTreeListComponent } from 'devextreme-angular';
-import { DxoAppointmentDraggingComponent } from 'devextreme-angular/ui/nested';
+import { DxTreeListComponent } from 'devextreme-angular';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { combineLatest, Subject } from 'rxjs';
-import { filter, map, takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 export const ROOT_FOLDER = 'root';
 @Component({
@@ -88,7 +84,7 @@ export class FavoriteListsFolderTreeComponent implements OnInit, OnDestroy {
 
   onCellClick(e) {
     //if raw is already selected and Ctrl key is also pressed, stop propagation of the event and 'onSelectionChanged' won't be fired
-    //this way is avoided deselecting a node with Ctrl+'mose_click on selected node'
+    //this way is avoided deselecting a node with Ctrl+'mouse_click on selected node'
     if (e.row?.isSelected && e.event.ctrlKey) {
       e.event.stopImmediatePropagation();
     }
@@ -159,10 +155,6 @@ export class FavoriteListsFolderTreeComponent implements OnInit, OnDestroy {
         id: 'addFolderButton',
       }),
     ] as MEPToolbarItem[];
-  }
-
-  onShowing(_: any) {
-    //Do not remove, added so the tooltip text appears first time its hovered over
   }
 
   ngOnDestroy() {
