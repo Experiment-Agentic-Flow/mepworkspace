@@ -9,6 +9,7 @@
     parentIdExpr="parentId"
     hasItemsExpr="hasItems"
     [showColumnHeaders]="false"
+    (onSelectionChanged)="onSelectionChanged($event)"
     (onRowCollapsed)="onRowCollapsed($event)"
     (onRowExpanding)="onRowExpanding($event)"
     (onContentReady)="onContentReady()"

@@ -7,7 +7,7 @@ import { catchError, map, switchMap, tap } from 'rxjs/operators';
 import { of } from 'rxjs';
 
 @Injectable()
-export class FavoriteListEffects {
+export class FavoriteListsEffects {
   constructor(
     private readonly actions$: Actions,
     private toastService: ToastService,

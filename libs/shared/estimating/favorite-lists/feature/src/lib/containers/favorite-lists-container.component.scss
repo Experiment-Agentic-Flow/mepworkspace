@@ -1,0 +1,13 @@
+@import 'trimbleThemes/theme.scss';
+
+.content-search-container {
+    display: flex;
+    background-color: $col_neutral_gray_light;
+    height: 100%
+}
+
+.favorite-lists-folder-tree {
+    width: 285px;
+    display: flex;
+    height: inherit;
+}

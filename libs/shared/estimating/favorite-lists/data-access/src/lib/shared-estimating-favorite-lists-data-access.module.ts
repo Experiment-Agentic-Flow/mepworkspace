@@ -5,7 +5,7 @@ import { StoreModule } from '@ngrx/store';
 import { FavoriteListsFacade } from './+state/favorite-lists.facade';
 import * as fromFavoriteLists from './+state/favorite-lists.reducer';
 import { EffectsModule } from '@ngrx/effects';
-import { FavoriteListEffects } from './+state/favorite-lists.effects';
+import { FavoriteListsEffects } from './+state/favorite-lists.effects';
 import { FavoriteListsService } from './services/favorite-lists.service';
 
 
@@ -15,7 +15,7 @@ import { FavoriteListsService } from './services/favorite-lists.service';
     StoreModule.forFeature(fromFavoriteLists.FAVORITE_LISTS_FEATURE_KEY, fromFavoriteLists.reducer, {
       initialState: fromFavoriteLists.initialState, metaReducers: [fromFavoriteLists.clearFeatureState] }
     ),
-    EffectsModule.forFeature([FavoriteListEffects]),
+    EffectsModule.forFeature([FavoriteListsEffects]),
   ],
   providers: [FavoriteListsFacade, FavoriteListsService],
 })
