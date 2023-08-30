@@ -39,6 +39,7 @@ export class CreateBomComponent implements OnInit, OnDestroy {
   projectDisplayList = [];
   costCodeRequired = false;
 
+  DESCRIPTION_MAX_LENGTH = 256;
 
   get bomNameControl() {
     return this.createBomForm?.get('bomName');

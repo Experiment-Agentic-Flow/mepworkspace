@@ -1,5 +1,5 @@
 import {
-  Gauge, Material, UpdateMaterialRequest, Standard, UpdateStandardRequest,
+  Gauge, Material, UpdateMaterialRequest, ShopStandard, UpdateStandardRequest,
   CreateStandardRequest, Dimension, UpdateDimensionRequest, CreatePressureClassRequest,
   PressureClass, UpdatePressureClassRequest, CreateDimensionRequest, CreateShopRequest
 } from '@hcworkspace/shared/hvac/standards/model';
@@ -15,7 +15,7 @@ export const createStandard = createAction(
 );
 export const createStandardSuccess = createAction(
   '[HvacStandards] Create Standard Success',
-  props<{ standard: Standard }>()
+  props<{ standard: ShopStandard }>()
 );
 export const createStandardFailure = createAction(
   '[HvacStandards] Create Standard Failure',
@@ -39,7 +39,7 @@ export const editStandard = createAction(
 );
 export const editStandardSuccess = createAction(
   '[HvacStandards] Edit Standard Success',
-  props<{ payload: Standard }>()
+  props<{ payload: ShopStandard }>()
 );
 export const editStandardFailure = createAction(
   '[HvacStandards] Edit Standard Failure',
@@ -93,7 +93,7 @@ export const loadStandards = createAction(
 );
 export const loadStandardsSuccess = createAction(
   '[HvacStandards] Load Standards Success',
-  props<{ standards: Standard[] }>()
+  props<{ standards: ShopStandard[] }>()
 );
 export const loadStandardsFailure = createAction(
   '[HvacStandards] Load Standards Failure'
@@ -104,7 +104,7 @@ export const loadStandard = createAction(
 );
 export const loadStandardSuccess = createAction(
   '[HvacStandards] Load Standard Success',
-  props<{ standard: Standard }>()
+  props<{ standard: ShopStandard }>()
 );
 export const loadStandardFailure = createAction(
   '[HvacStandards] Load Standard Failure'
