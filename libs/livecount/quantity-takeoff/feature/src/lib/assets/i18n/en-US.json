@@ -1,4 +1,4 @@
-﻿{
+{
   "columnHeaders": {
     "itemDescription": "Item Description",
     "itemType": "Item Type",
@@ -106,6 +106,9 @@
   "views": {
     "label": "Views",
     "defaultView": "Default",
+    "viewOptions":"View Options",
+    "saveAs":"Save As",
+    "deleteView":"Delete View"
     "edited":"Edited"
   }
 }
