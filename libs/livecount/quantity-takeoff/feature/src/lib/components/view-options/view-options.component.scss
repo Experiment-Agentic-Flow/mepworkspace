@@ -3,12 +3,16 @@
   position: inherit;
   @include trimble-toolbar-icon-wrapper;
   border: #000;
+  &:active {
+    background-color: #cbcdd6;
+  }
 }
 .alertMenu {
   color: var(--red-red-dark, #ab1f26);
   font-weight: 400;
   &:hover {
-    background-color: $col_blue_pale;
+    background-color: #dcedf9;
+    font-weight: 600;
   }
 }
 .header {
@@ -24,7 +28,8 @@
   color: var(--primary-palette-trimble-gray, #252a2e);
   font-weight: 400;
   &:hover {
-    background-color: $col_blue_pale;
+    background-color: #dcedf9;
+    font-weight: 600;
   }
 }
 .viewMenus {
