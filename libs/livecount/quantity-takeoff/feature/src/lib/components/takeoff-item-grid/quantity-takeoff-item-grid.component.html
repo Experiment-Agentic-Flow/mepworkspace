@@ -10,7 +10,7 @@
   <div class="row" *transloco="let t read: 'quantityTakeoffFeature.views'">
     <label class="col-2 view-label">{{ t('label') }}:</label>
     <div class="col-auto" style="top: 3px;">
-      <ng-select [(ngModel)]="selectedView" [clearable]="false" [searchable]="false"
+      <ng-select bindLabel="name" bindValue="id" [(ngModel)]="selectedView.id" [clearable]="false" [searchable]="false"
         (change)="onViewSelectionChange($event)">
         <ng-template ng-label-tmp let-item="item">
           <span id="{{ item.id }}">{{item.name}}
