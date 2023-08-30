@@ -15,14 +15,14 @@
       <dxi-item [text]="t('saveAs')" [disabled]="disableMenuItem" [template]="'menusTemplate'"></dxi-item>
       <dxi-item [text]="t('deleteView')" [disabled]="disableMenuItem" [template]="'alertTemplate'"></dxi-item>
     </dxi-item>
-    <div *dxTemplate="let data of 'alertTemplate'">
-      <span class="viewMenus alertMenu"> {{ data.text }}</span>
-    </div>
     <div *dxTemplate="let data of 'headerTemplate'">
       <span class="viewMenus header"> {{ data.text }}</span>
     </div>
     <div *dxTemplate="let data of 'menusTemplate'">
       <span class="viewMenus menus"> {{ data.text }}</span>
+    </div>
+    <div *dxTemplate="let data of 'alertTemplate'">
+      <span class="viewMenus alertMenu"> {{ data.text }}</span>
     </div>
   </dx-menu>
 </div>

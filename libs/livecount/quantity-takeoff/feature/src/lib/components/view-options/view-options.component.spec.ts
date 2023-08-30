@@ -1,17 +1,19 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { MenuItemsComponent } from './menu-items.component';
-
-describe('MenuItemsComponent', () => {
-  let component: MenuItemsComponent;
-  let fixture: ComponentFixture<MenuItemsComponent>;
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { ViewOptionsComponent } from './view-options.component';
+import { DxMenuModule, DxButtonModule } from 'devextreme-angular';
+describe('ViewOptionsComponent', () => {
+  let component: ViewOptionsComponent;
+  let fixture: ComponentFixture<ViewOptionsComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [MenuItemsComponent],
+      imports: [TranslocoTestingModule, DxMenuModule, DxButtonModule],
+      declarations: [ViewOptionsComponent],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(MenuItemsComponent);
+    fixture = TestBed.createComponent(ViewOptionsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

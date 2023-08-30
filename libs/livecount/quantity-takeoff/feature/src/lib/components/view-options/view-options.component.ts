@@ -1,11 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 
 @Component({
-  selector: 'mep-menu-items',
-  templateUrl: './menu-items.component.html',
-  styleUrls: ['./menu-items.component.scss'],
+  selector: 'mep-view-options',
+  templateUrl: './view-options.component.html',
+  styleUrls: ['./view-options.component.scss'],
 })
-export class MenuItemsComponent implements OnInit {
+export class ViewOptionsComponent implements OnInit {
   disableMenuItem: boolean = true;
   menuItemsShown = false;
   constructor() {}
@@ -20,4 +20,5 @@ export class MenuItemsComponent implements OnInit {
   onSubmenuHidden() {
     this.menuItemsShown = false;
   }
+  
 }

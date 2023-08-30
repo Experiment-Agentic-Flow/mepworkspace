@@ -38,7 +38,7 @@ import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { customItemTypeGroupingTemplateComponent } from './components/takeoff-item-grid/templates/custom-group-template/custom-item-type-group-template.component';
 import { ConnectViewerFeatureModule } from '@hcworkspace/livecount/connect-viewer/feature';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
-import { MenuItemsComponent } from './components/menu-items/menu-items.component';
+import { ViewOptionsComponent } from './components/view-options/view-options.component';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 
 export const takeoffRoutes: Route[] = [
@@ -94,7 +94,7 @@ export const takeoffRoutes: Route[] = [
     CellValidationComponent,
     CellValidationEditTemplateComponent,
     customItemTypeGroupingTemplateComponent,
-    MenuItemsComponent,
+    ViewOptionsComponent,
   ],
   providers: [
     {
