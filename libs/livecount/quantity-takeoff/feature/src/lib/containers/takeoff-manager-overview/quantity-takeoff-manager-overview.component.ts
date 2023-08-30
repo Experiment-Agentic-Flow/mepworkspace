@@ -20,6 +20,7 @@ export class TakeoffManagerOverviewComponent implements AfterViewInit {
   isAddTakeoffItemSliderOpened = false;
   private unsubscribe = new Subject();
   @Output() on3DViewerToggleChange: EventEmitter<boolean> = new EventEmitter();
+  @Output() takeoffIdToSelect: EventEmitter<string> = new EventEmitter();
 
   constructor(
     private quantityTakeoffFacade: QuantityTakeoffFacade,
@@ -30,16 +31,22 @@ export class TakeoffManagerOverviewComponent implements AfterViewInit {
 
   ngAfterViewInit(): void {
     let toolbarItems = this.takeoffItemGrid.mepGrid?.dxGrid?.instance.option('toolbar.items') as MEPToolbarItem[];
-    toolbarItems?.unshift({
-      ...defaultCustomHtmlToolbarItem,
-      id: 'selectView',
-      location: 'before',
-      htmlTemplateRef: this.takeoffItemGrid.viewSelector,
-    } as MEPToolbarItem),
-
-    this.takeoffItemGrid.mepGrid?.dxGrid?.instance.option('toolbar.items', toolbarItems)
+    toolbarItems?.unshift(
+      {
+        ...defaultCustomHtmlToolbarItem,
+        id: 'selectView',
+        location: 'before',
+        htmlTemplateRef: this.takeoffItemGrid.viewSelector,
+      } as MEPToolbarItem,
+      {
+        ...defaultCustomHtmlToolbarItem,
+        id: 'viewMenus',
+        location: 'before',
+        htmlTemplateRef: this.takeoffItemGrid.viewMenus,
+      } as MEPToolbarItem,
+    )
+      this.takeoffItemGrid.mepGrid?.dxGrid?.instance.option('toolbar.items', toolbarItems);
   }
-
   ngOnDestroy() {
     this.unsubscribe.next();
   }
@@ -56,5 +63,9 @@ export class TakeoffManagerOverviewComponent implements AfterViewInit {
 
   on3DViewToggleClick(event: boolean) {
     this.on3DViewerToggleChange.emit(event);
+  }
+
+  selectedTakeoffIdFromGrid(id: string){
+    this.takeoffIdToSelect.emit(id);
   }
 }

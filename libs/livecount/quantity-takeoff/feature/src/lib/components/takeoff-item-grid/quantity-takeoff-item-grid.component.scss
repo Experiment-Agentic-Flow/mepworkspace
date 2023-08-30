@@ -25,11 +25,6 @@
   padding-top: 7px;
 }
 
-:host ::ng-deep .ng-select.ng-select-single .ng-select-container {
-  height: 26px;
-  min-height: 26px;
-}
-
 :host ::ng-deep {
   .ng-placeholder,
   .ng-value {
