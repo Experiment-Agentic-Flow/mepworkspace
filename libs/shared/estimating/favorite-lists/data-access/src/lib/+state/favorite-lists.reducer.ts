@@ -6,10 +6,10 @@ export const FAVORITE_LISTS_FEATURE_KEY = 'favoriteLists';
 
 export interface FavoriteListsState {
   activeIndustry: string;
-  selectedRootFolderId: string;
   folders : FavoritesFolder[];
   expandedFoldersKeys: string[];
   selectedFolders: { [key: string]: string };
+  isSpinnerVisible: boolean
 }
 
 export interface FavoriteListsPartialState {
@@ -18,10 +18,10 @@ export interface FavoriteListsPartialState {
 
 export const initialState: FavoriteListsState = {
   activeIndustry: null,
-  selectedRootFolderId: null,
   folders: [],
   expandedFoldersKeys : [],
   selectedFolders: {},
+  isSpinnerVisible: false
 };
 
 const favoriteListsReducer = createReducer(
@@ -35,7 +35,7 @@ const favoriteListsReducer = createReducer(
     folders: action.loadedFolders,
     isSpinnerVisible: false,
   })),
-  on(FavoriteListsActions.loadFoldersSuccess, (state) => ({
+  on(FavoriteListsActions.loadFoldersFailure, (state) => ({
     ...state,
     isSpinnerVisible: false,
   })),
@@ -55,6 +55,15 @@ const favoriteListsReducer = createReducer(
     return {
       ...state,
       expandedFoldersKeys: oldExpandedFoldersKeys,
+    };
+  }),
+  on(FavoriteListsActions.selectFolder, (state, action) => {
+    let selectedFolders = { ...state.selectedFolders };
+    selectedFolders[action.activeIndustry] = action.selectedFolder.id;
+
+    return {
+      ...state,
+      selectedFolders,
     };
   }),
 );

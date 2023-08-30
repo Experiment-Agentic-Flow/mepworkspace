@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, Input, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyFolder, FolderStatusMode } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { FavoriteListsFacade, FavoritesFolder } from '@hcworkspace/shared/estimating/favorite-lists/data-access';
@@ -36,7 +36,11 @@ export class FavoriteListsFolderTreeComponent implements OnInit, OnDestroy {
   folderIdsToExpand: string[] = [];
   selectedFolder: FavoritesFolder;
   rootValue = '';
+  activeIndustry = '';
   folders: FavoritesFolder[];
+
+  searchText = '';
+  searchTermChange: EventEmitter<string> = new EventEmitter();
 
   constructor(private translocoService: TranslocoService, private favoriteListsFacade: FavoriteListsFacade) {}
 
@@ -47,6 +51,7 @@ export class FavoriteListsFolderTreeComponent implements OnInit, OnDestroy {
     this.favoriteListsFacade.activeIndustry$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeIndustry) => {
       this.rootValue = '-1';
       this.favoriteListsFacade.loadFolders(activeIndustry);
+      this.activeIndustry = activeIndustry;
     });
 
     this.favoriteListsFacade.folders$.pipe(takeUntil(this.unsubscribe$)).subscribe((folders) => {
@@ -86,6 +91,13 @@ export class FavoriteListsFolderTreeComponent implements OnInit, OnDestroy {
     //this way is avoided deselecting a node with Ctrl+'mose_click on selected node'
     if (e.row?.isSelected && e.event.ctrlKey) {
       e.event.stopImmediatePropagation();
+    }
+  }
+
+  onSelectionChanged(e) {
+    const selectedRowData: any[] = e.selectedRowsData;
+    if (selectedRowData.length === 1 && selectedRowData[0].id !== this.selectedFolder?.id) {
+      this.favoriteListsFacade.selectedFolderChanged(selectedRowData[0], this.activeIndustry);
     }
   }
 
@@ -147,6 +159,10 @@ export class FavoriteListsFolderTreeComponent implements OnInit, OnDestroy {
         id: 'addFolderButton',
       }),
     ] as MEPToolbarItem[];
+  }
+
+  onShowing(_: any) {
+    //Do not remove, added so the tooltip text appears first time its hovered over
   }
 
   ngOnDestroy() {

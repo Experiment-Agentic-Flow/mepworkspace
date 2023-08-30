@@ -3,13 +3,13 @@ import { Store } from '@ngrx/store';
 import * as FavoriteListsActions from './favorite-lists.actions';
 import { FavoriteListsPartialState } from './favorite-lists.reducer';
 import { favoriteListsQuery } from './favorite-lists.selectors';
+import { FavoritesFolder } from '../models/favorites-folder';
 
 @Injectable()
 export class FavoriteListsFacade {
   constructor(protected store: Store<FavoriteListsPartialState>) {}
 
   activeIndustry$ = this.store.select(favoriteListsQuery.getActiveIndustry);
-  selectedRootFolderId$ = this.store.select(favoriteListsQuery.getSelectedRootFolderId);
   folders$ = this.store.select(favoriteListsQuery.getFolders);
   expandedFoldersKeys$ = this.store.select(favoriteListsQuery.getExpandedFoldersKeys);
   selectedFolder$ = this.store.select(favoriteListsQuery.getSelectedFolder);
@@ -32,5 +32,9 @@ export class FavoriteListsFacade {
 
   removeExpandedFolderKey(folderKey: string) {
     this.store.dispatch(FavoriteListsActions.removeExpandedFolderKey({ folderKey }));
+  }
+
+  selectedFolderChanged(selectedFolder: FavoritesFolder, activeIndustry: string) {
+    this.store.dispatch(FavoriteListsActions.selectFolder({ selectedFolder, activeIndustry }));
   }
 }
