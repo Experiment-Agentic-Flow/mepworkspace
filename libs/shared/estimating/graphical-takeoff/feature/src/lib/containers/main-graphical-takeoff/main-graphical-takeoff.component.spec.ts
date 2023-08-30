@@ -1,5 +1,5 @@
 import { Directive, Input } from '@angular/core';
-import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { StateService as CanvasStateService } from '@hcworkspace/shared/canvas-framework/feature';
@@ -30,23 +30,23 @@ import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
   AnnotationGroupType,
-  defaultKnownLength,
   DetachedMessage,
   MeasurementReportRequest,
   UngroupedAnnotation,
+  defaultKnownLength,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
-  AnnotationsConstants,
   AnnotationSerializer,
+  AnnotationsConstants,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { AutoRenameDrawingsContainerComponent } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import {
-  AutocountRepeatSearchComponent,
   AutoCountSearchPopupComponent,
   AutoCountSearchResultComponent,
   AutoCountSidePanelComponent,
+  AutocountRepeatSearchComponent,
 } from '@hcworkspace/shared/estimating/autocount/feature';
 import {
   Count,
@@ -71,11 +71,11 @@ import {
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
-  CanvasCallback,
-  CanvasCommand,
   CANVAS_CALLBACK_NAME,
   CANVAS_CALLBACK_TYPE,
   COMMAND,
+  CanvasCallback,
+  CanvasCommand,
   LinkType,
   MultiPageRunInfo,
   RenameMenuOptions,
@@ -83,9 +83,9 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import {
-  DxoPositionTestDoubleComponent,
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
+  DxoPositionTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { AutoSelectDirective } from '@hcworkspace/shared/user-interface/auto-select';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
@@ -93,14 +93,14 @@ import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-sli
 import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoEvents, TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoEvents, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { DxPopupComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import { using } from 'jasmine-test-cases';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
-import { BehaviorSubject, EMPTY, NEVER, Observable, of, ReplaySubject, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, NEVER, Observable, ReplaySubject, Subject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 import { CanvasComponent } from '../../components/canvas/canvas.component';
@@ -4343,6 +4343,26 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(contentElement.parentElement.style.overflow).toEqual('visible');
       expect(contentElement.parentElement.classList.contains('dx-popup-normal')).toEqual(false);
       expect(contentElement.style.padding).toEqual('0');
+    });
+
+    it('it should disable the native scrolling for the container of the dx-popup with id = autoCountSearchPatternPopup', () => {
+      const popup = fixture.debugElement.query(By.css('#autoCountSearchPatternPopup'))
+        .componentInstance as DxPopupComponent;
+
+      const parentElement = document.createElement('div');
+
+      const contentElement = document.createElement('div');
+      contentElement.classList.add('dx-popup-content-scrollable');
+      parentElement.appendChild(contentElement);
+
+      const args = {
+        component: { _$content: [{ style: {} }], content: () => contentElement },
+        element: { id: 'autoCountSearchPatternPopup' },
+      };
+
+      popup.onContentReady.emit(args);
+
+      expect(contentElement.classList.contains('dx-popup-content-scrollable')).toEqual(false);
     });
 
     it('it should let the dropdown from ng-select to be scrollable', () => {
