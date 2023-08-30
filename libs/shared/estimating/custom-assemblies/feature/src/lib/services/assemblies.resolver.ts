@@ -31,7 +31,7 @@ export class AssembliesResolver {
         const success$ = this.actions$.pipe(
           ofType(AssembliesActions.getRootFoldersSuccess),
           switchMap(({ folders }) => {
-            if (folders?.length) {
+            if (folders.length) {
               return this.assembliesFacade.isRootFoldersLoaded$;
             } else {
               this.assembliesFacade.loadFoldersEmpty();

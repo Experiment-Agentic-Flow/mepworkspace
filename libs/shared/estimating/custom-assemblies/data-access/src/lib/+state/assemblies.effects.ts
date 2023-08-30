@@ -416,7 +416,7 @@ export class AssembliesEffects {
       switchMap(() =>
         this.assembliesService.getRootFolders().pipe(
           map((folders) => {
-            return AssembliesActions.getRootFoldersSuccess({ folders: folders ? folders : [] });
+            return AssembliesActions.getRootFoldersSuccess({ folders });
           }),
           catchError((error) => {
             this.toastService.error(error.message);
