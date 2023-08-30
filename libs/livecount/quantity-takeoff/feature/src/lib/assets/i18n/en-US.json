@@ -1,4 +1,4 @@
-﻿{
+{
   "columnHeaders": {
     "itemDescription": "Item Description",
     "itemType": "Item Type",
@@ -105,6 +105,9 @@
   "linkedAnnotation": "This value is linked to an annotation and can only be edited on the drawing.",
   "views": {
     "label": "Views",
-    "defaultView": "Default"
+    "defaultView": "Default",
+    "viewOptions":"View Options",
+    "saveAs":"Save As",
+    "deleteView":"Delete View"
   }
 }
