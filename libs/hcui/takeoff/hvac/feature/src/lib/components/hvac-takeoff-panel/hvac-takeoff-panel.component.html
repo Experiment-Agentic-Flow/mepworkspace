@@ -9,11 +9,11 @@
       (activeToolbarOptionChange)="onActiveToolbarOptionChange($event)"></mep-hvac-takeoff-toolbar>
    
     <!-- Used hidden instead of ngIf otherwise the values are reset when the tab is clicked off and back on -->
-    <div id="hvacTakeoffDimensionsContainer" [hidden]="activeToolbarOption !== toolbarOptions.Dimensions">
+    <div id="hvacDimensionsTabContainer" [hidden]="activeToolbarOption !== toolbarOptions.Dimensions">
       <mep-hvac-dimensions-tab [isRequired]="true"></mep-hvac-dimensions-tab>
     </div>
 
-    <div id="hvacTakeoffContainer" [hidden]="activeToolbarOption !== toolbarOptions.Takeoff">
+    <div id="hvacTakeoffTabContainer" [hidden]="activeToolbarOption !== toolbarOptions.Takeoff">
       <mep-hvac-takeoff-tab [takeoffForm]="form"></mep-hvac-takeoff-tab>
     </div>
   </div>

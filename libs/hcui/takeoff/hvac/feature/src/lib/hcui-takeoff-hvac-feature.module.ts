@@ -17,7 +17,6 @@ import { HvacTakeoffDimensionsRowComponent } from './components/hvac-takeoff-dim
 import { SharedUserInterfaceMepDynamicFormModule } from '@hcworkspace/shared/user-interface/mep-dynamic-form';
 import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
 import { HvacTakeoffToolbarComponent } from './components/hvac-takeoff-toolbar/hvac-takeoff-toolbar.component';
-import { HvacTakeoffSectionsComponent } from './components/hvac-takeoff-sections/hvac-takeoff-sections.component';
 
 export const takeoffHvacFeatureRoutes: Route[] = [
   {
@@ -49,7 +48,6 @@ export const takeoffHvacFeatureRoutes: Route[] = [
     HvacDimensionsTabComponent,
     HvacTakeoffDimensionsRowComponent,
     HvacTakeoffToolbarComponent,
-    HvacTakeoffSectionsComponent
   ],
   providers: [
     {

@@ -2,26 +2,20 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/core/feature';
-import {
-  ItemCatalogNumberComponent,
-  ItemDescriptionComponent,
-} from '@hcworkspace/shared/estimating/user-interface/content';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { StoreModule } from '@ngrx/store';
-import { ItemSizeComponent } from 'libs/shared/estimating/user-interface/content/src/lib/components/item-size/item-size.component';
 import { MockComponent } from 'ng-mocks';
-import { HvacTakeoffDetailComponent } from './hvac-takeoff-detail.component';
-import { HvacDimensionsTabComponent } from '../hvac-dimensions-tab/hvac-dimensions-tab.component';
+import { HvacTakeoffTabComponent } from './hvac-takeoff-tab.component';
 import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 
-describe('HvacTakeoffDetailComponent', () => {
+describe('HvacTakeoffTabComponent', () => {
   beforeEach(waitForAsync(() => {
 
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, StoreModule.forRoot({}), FormsModule, ReactiveFormsModule],
       declarations: [
-        HvacTakeoffDetailComponent,
+        HvacTakeoffTabComponent,
         MockComponent(TakeoffMeasureComponent),
         MockComponent(WbsExtendedSelectionComponent),
       ],
@@ -32,7 +26,7 @@ describe('HvacTakeoffDetailComponent', () => {
   }));
 
   const setupFixture = () => {
-    const fixture = TestBed.createComponent(HvacTakeoffDetailComponent);
+    const fixture = TestBed.createComponent(HvacTakeoffTabComponent);
     const component = fixture.componentInstance;
     component.takeoffForm = new FormGroup([]);
     fixture.detectChanges();
