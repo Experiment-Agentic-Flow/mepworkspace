@@ -1156,7 +1156,7 @@ describe('AssembliesEffects', () => {
     });
 
     [undefined, []].forEach((folders) => {
-      it('should dispatch getRootFoldersFailure on falsy service response', () => {
+      it('should dispatch getRootFoldersSuccess on falsy service response', () => {
         const assembliesService = TestBed.inject(AssembliesService);
         spyOn(assembliesService, 'getRootFolders').and.returnValue(of(folders));
 
@@ -1164,7 +1164,7 @@ describe('AssembliesEffects', () => {
 
         const effect = TestBed.inject(AssembliesEffects);
         expect(effect.getRootFolders$).toBeObservable(
-          hot('-a-|', { a: AssembliesActions.getRootFoldersFailure({ error: folders }) })
+          hot('-a-|', { a: AssembliesActions.getRootFoldersSuccess({ folders: [] }) })
         );
       });
     });
