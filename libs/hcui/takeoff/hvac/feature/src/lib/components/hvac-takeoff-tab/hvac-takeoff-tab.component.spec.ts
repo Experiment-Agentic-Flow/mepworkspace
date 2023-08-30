@@ -11,7 +11,7 @@ import { StoreModule } from '@ngrx/store';
 import { ItemSizeComponent } from 'libs/shared/estimating/user-interface/content/src/lib/components/item-size/item-size.component';
 import { MockComponent } from 'ng-mocks';
 import { HvacTakeoffDetailComponent } from './hvac-takeoff-detail.component';
-import { HvacTakeoffDimensionsComponent } from '../hvac-takeoff-dimensions/hvac-takeoff-dimensions.component';
+import { HvacDimensionsTabComponent } from '../hvac-dimensions-tab/hvac-dimensions-tab.component';
 import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 
 describe('HvacTakeoffDetailComponent', () => {

@@ -9,8 +9,8 @@ import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/fea
 import { SharedEstimatingUserInterfaceContentModule } from '@hcworkspace/shared/estimating/user-interface/content';
 import { Route, RouterModule } from '@angular/router';
 import { HcuiTakeoffHvacDataAccessModule } from '@hcworkspace/hcui/takeoff/hvac/data-access';
-import { HvacTakeoffDetailComponent } from './components/hvac-takeoff-detail/hvac-takeoff-detail.component';
-import { HvacTakeoffDimensionsComponent } from './components/hvac-takeoff-dimensions/hvac-takeoff-dimensions.component';
+import { HvacTakeoffTabComponent } from './components/hvac-takeoff-tab/hvac-takeoff-tab.component';
+import { HvacDimensionsTabComponent } from './components/hvac-dimensions-tab/hvac-dimensions-tab.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { DxNumberBoxModule, DxToolbarModule } from 'devextreme-angular';
 import { HvacTakeoffDimensionsRowComponent } from './components/hvac-takeoff-dimensions-row/hvac-takeoff-dimensions-row.component';
@@ -45,8 +45,8 @@ export const takeoffHvacFeatureRoutes: Route[] = [
   declarations: [
     HvacTakeoffComponent,
     HvacTakeoffPanelComponent,
-    HvacTakeoffDetailComponent,
-    HvacTakeoffDimensionsComponent,
+    HvacTakeoffTabComponent,
+    HvacDimensionsTabComponent,
     HvacTakeoffDimensionsRowComponent,
     HvacTakeoffToolbarComponent,
     HvacTakeoffSectionsComponent

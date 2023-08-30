@@ -6,11 +6,11 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 @Component({
-  selector: 'mep-hvac-takeoff-detail',
-  templateUrl: './hvac-takeoff-detail.component.html',
-  styleUrls: ['./hvac-takeoff-detail.component.scss'],
+  selector: 'mep-hvac-takeoff-tab',
+  templateUrl: './hvac-takeoff-tab.component.html',
+  styleUrls: ['./hvac-takeoff-tab.component.scss'],
 })
-export class HvacTakeoffDetailComponent {
+export class HvacTakeoffTabComponent {
   @Input() takeoffForm: FormGroup;
 
   constructor() {}
