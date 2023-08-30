@@ -547,28 +547,28 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
   }
 
   private startAddition() {
-        this.runStarted = true;
-        this.options.groupId = ActiveTool.tool.groupId;
-        const group = Selector.getObjectGroup(this.options.groupId) as FabricLengthTakeoffAnnotation[];
+    this.runStarted = true;
+    this.options.groupId = ActiveTool.tool.groupId;
+    const group = Selector.getObjectGroup(this.options.groupId) as FabricLengthTakeoffAnnotation[];
     const { lastCircle, lastLine } = this.getObjectsToAddTo(group, ActiveTool.tool.additionStartId);
-        const startPoints = [lastCircle.left, lastCircle.top, lastCircle.left, lastCircle.top];
-        Object.assign(this.options, this.getAdditionOptions(lastCircle, lastLine));
-        this.options.isIsometric = ActiveCanvas.isIsoMode;
-        this.options.counted = true;
-        this.additionStarts = group.length;
-        this.checkedDetailScale = true;
+    const startPoints = [lastCircle.left, lastCircle.top, lastCircle.left, lastCircle.top];
+    Object.assign(this.options, this.getAdditionOptions(lastCircle, lastLine));
+    this.options.isIsometric = ActiveCanvas.isIsoMode;
+    this.options.counted = true;
+    this.additionStarts = group.length;
+    this.checkedDetailScale = true;
 
-        this.lineInProgress = ObjectFactory.buildLine(this.options, startPoints) as FabricLengthTakeoffLineAnnotation;
-        const lengthText = this.decoration.drawLengthText('', { groupType: this.options.groupType });
-        this.decoration.attach(this.lineInProgress, lengthText, false);
-        this.lines.push(this.lineInProgress);
-        this.canvas.add(this.lineInProgress);
+    this.lineInProgress = ObjectFactory.buildLine(this.options, startPoints) as FabricLengthTakeoffLineAnnotation;
+    const lengthText = this.decoration.drawLengthText('', { groupType: this.options.groupType });
+    this.decoration.attach(this.lineInProgress, lengthText, false);
+    this.lines.push(this.lineInProgress);
+    this.canvas.add(this.lineInProgress);
 
-        const connection: ObjectConnection[] = [{ attach: 'start', line: this.lineInProgress }];
-        this.connection.connect(lastCircle, connection);
+    const connection: ObjectConnection[] = [{ attach: 'start', line: this.lineInProgress }];
+    this.connection.connect(lastCircle, connection);
 
     this.objectsToSave.push(...group);
-    }
+  }
 
   private getObjectsToAddTo(
     group: FabricLengthTakeoffAnnotation[],
@@ -581,7 +581,7 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
     const lastCircle = group[indexOfAdditionStart] as FabricLengthTakeoffCircleAnnotation;
     const lastLine = lastCircle.connections[0]?.line;
     return { lastCircle, lastLine };
-    }
+  }
 
   private moveToPointer(pointer: { x: number; y: number }) {
     if ('decorations' in this.lineInProgress) {

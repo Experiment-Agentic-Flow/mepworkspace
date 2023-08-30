@@ -1,5 +1,8 @@
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
-import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  FabricLengthTakeoffAnnotation,
+  MiscFabricGroupType,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import FabricCanvasMock from './../mocks/fabric-canvas-mock.spec';
 
 export default class AnnotationsHelper {
@@ -91,20 +94,49 @@ export default class AnnotationsHelper {
     return annotations;
   }
 
+  static generateFabricAnnotations_lengthTakeoff(
+    numberOfCircles: number,
+    options?: {
+      groupId?: string;
+      extension?;
+      circleExtension?;
+      lineExtension?;
+      idPrefix?: string;
+    }
+  ) {
+    options ||= {};
+    const result = this.generateAnnotationObjects_connectedLine(
+      numberOfCircles,
+      options.groupId,
+      options.extension,
+      options.circleExtension,
+      options.lineExtension,
+      options.idPrefix
+    );
+    return result as FabricLengthTakeoffAnnotation[];
+  }
+
+  /**
+   * @deprecated use `generateFabricAnnotations_lengthTakeoff` instead
+   */
   static generateAnnotationObjects_connectedLine(
-    numberOfCircles,
-    groupId = 'gid',
+    numberOfCircles: number,
+    groupId?: string,
     extension?,
     circleExtension?,
-    lineExtension?
+    lineExtension?,
+    idPrefix?: string
   ) {
+    idPrefix ||= '';
+    groupId ||= 'gid';
+
     const result = [];
     for (let i = 0; i < numberOfCircles; i++) {
       const circleObj = AnnotationsHelper.generateAnnotationObjects_circles(
         1,
         Object.assign(circleExtension || {}, extension)
       )[0];
-      circleObj.id = `circle-id-${i}`;
+      circleObj.id = `${idPrefix}circle-id-${i}`;
       circleObj.groupId = groupId;
       circleObj.groupType = 'connectedLine';
       circleObj.counted = true;
@@ -136,7 +168,7 @@ export default class AnnotationsHelper {
           1,
           Object.assign(lineExtension || {}, extension)
         )[0];
-        lineObj.id = `line-id-${i}`;
+        lineObj.id = `${idPrefix}line-id-${i}`;
         lineObj.groupId = groupId;
         lineObj.groupType = 'connectedLine';
         lineObj.counted = true;
