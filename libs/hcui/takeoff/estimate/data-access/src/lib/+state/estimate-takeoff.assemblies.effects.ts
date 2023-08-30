@@ -14,7 +14,6 @@ export class EstimateTakeoffAssembliesEffects {
   constructor(
     private actions$: Actions<EstimateTakeoffActions.EstimateTakeoffActionsUnion>,
     private estimateItemService: EstimateLineItemService,
-    private estimateTakeoffFacade: EstimateTakeoffFacade,
     private toastService: ToastService,
     private translocoService: TranslocoService
   ) {}
@@ -69,34 +68,6 @@ export class EstimateTakeoffAssembliesEffects {
           })
         )
       )
-    )
-  );
-
-  calculateLengthCountAssemblyPriceLabor$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(
-        EstimateTakeoffActions.updateSelectedAssemblyQuantities,
-        EstimateTakeoffActions.updateAssemblyComponentItem,
-        EstimateTakeoffActions.deleteAssemblyComponentItem,
-        EstimateTakeoffActions.addAssemblyComponentItem
-      ),
-      withLatestFrom(this.estimateTakeoffFacade.selectedLineItem$),
-      filter(([_, selectedEstimateLineItem]) => selectedEstimateLineItem.isAssembly),
-      switchMap(([_, selectedEstimateLineItem]) => {
-        return this.estimateItemService
-          .calculateLengthCountAssemblyPriceLabor(selectedEstimateLineItem, false)
-          .pipe(
-            map((response) => {
-              return EstimateTakeoffActions.calculateAssemblyPriceLaborSuccess({ calculated: response });
-            }),
-            catchError(() => {
-              this.toastService.error(
-                this.translocoService.translate('estimateTakeoffFeature.addItem.assemblyPriceLaborCalculationError')
-              );
-              return of(EstimateTakeoffActions.calculateAssemblyPriceLaborFailed());
-            })
-          );
-      })
     )
   );
 }
