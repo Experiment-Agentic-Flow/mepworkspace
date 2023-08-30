@@ -4,7 +4,7 @@ import {
   MEPGridOptions,
   createExtensionMethods,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
+import { TakeoffItemGridConfig, ValidEditOperations } from './configuration/takeoff-item-grid-config';
 import { TakeoffItemGridColumnDefinition } from './configuration/takeoff-item-grid-column-definition';
 import { TranslocoService } from '@ngneat/transloco';
 import {
@@ -425,39 +425,34 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   };
 
   private onOptionChanged = (event) => {
-    if (
-      event.fullName === 'hoveredElement' ||
-      event.fullName === 'filterRow.visible' ||
-      event.fullName === 'focusedRowIndex' ||
-      event.fullName === 'focusedColumnIndex' ||
-      event.fullName === 'editing.editRowKey' ||
-      event.fullName === 'editing.editColumnName' ||
-      event.fullName === 'editing.changes' ||
-      event.fullName === 'paging.pageIndex' ||
-      !this.isGridLoaded
-    ) {
-      return;
-    }
+    this.validateIsGridEditEvent(event);
 
-    if (
-      !this.isGridEdited &&
-      (event.fullName.match(/columns\[\d+].width/) ||
-        event.fullName.match(/columns\[\d+].visibleIndex/) ||
-        event.fullName.match(/columns\[\d+].visible/))
-    ) {
-      this.isGridEdited = event.previousValue !== event.value;
-    }
-
-    if (
-      !this.isGridEdited &&
-      (event.fullName.match(/columns\[\d+].filterValue/) || event.fullName.match(/columns\[\d+].sortOrder/) || event.fullName.match(/columns\[\d+].groupIndex/))
-    ) {
-      this.isGridEdited = event.value !== null || (event.value === null && event.previousValue !== null);
-    }
     if (event.fullName.match(/columns\[\d+].filterValue/)) {
       this.isColumnFilterActive = event.value !== null;
     }
   };
+
+  private validateIsGridEditEvent(event){
+    const eventName = event.fullName.includes("columns")? event.fullName.split(".")[1]: event.fullName;
+    const validEditOperations = this.gridConfig.validEditOperations;
+
+    if (!this.isGridLoaded || !validEditOperations.includes(eventName)) {
+      return;
+    }
+    else if (!this.isGridEdited && eventName){
+      switch(eventName){
+        case ValidEditOperations.resizing :
+        case ValidEditOperations.orderChange: {
+          this.isGridEdited = event.previousValue !== event.value;
+        }
+        case ValidEditOperations.filtering: 
+        case ValidEditOperations.grouping:
+        case ValidEditOperations.sorting: {
+          this.isGridEdited = event.value !== null || (event.value === null && event.previousValue !== null);
+        }
+      }
+    }
+  }
 
   private addNoDataText(event: any) {
     const noDataSpan = $(event.component.element()).find('.dx-datagrid-nodata');
