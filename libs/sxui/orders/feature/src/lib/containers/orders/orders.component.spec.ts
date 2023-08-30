@@ -30,6 +30,7 @@ import { StateService } from '../../application-services/state.service';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { OrderTemplateService } from '../../services/order-template.service';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 
 describe('OrdersComponent', () => {
   let component: OrdersComponent;
@@ -49,27 +50,34 @@ describe('OrdersComponent', () => {
             unitPrice: 10,
             uomQuantity: 10,
             quantity: 10,
-            totalPrice: 10
+            totalPrice: 10,
           },
           responsePricing: {
             currency: 'USD',
             unitPrice: 100,
             uomQuantity: 100,
             quantity: 10,
-            totalPrice: 10
-          }
-        }
+            totalPrice: 10,
+          },
+        },
       ],
       itemCount: 2,
       totalItems: 2,
       totalPages: 1,
-      pageNumber: 1
+      pageNumber: 1,
     } as Paginated<OrderLineResponse>;
 
     const projectsFacadeStub = MockService(SxuiProjectsFacade, {
       selectedProject$: of(<any>{}),
       selectedBom$: of(<any>{}),
     });
+
+    const navigationFacadeStub = {
+      menuType$: EMPTY,
+      isMenuTypeLoaded$: EMPTY,
+      activeMenu$: EMPTY,
+      setActiveMenu: () => {},
+    };
 
     const ordersFacadeStub = MockService(OrdersFacade, {
       activeOrderLines$: EMPTY,
@@ -136,6 +144,7 @@ describe('OrdersComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: OrderTemplateService, useFactory: () => orderTemplateService },
         { provide: Location, useClass: SpyLocation },
+        { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
       ],
     }).compileComponents();
   }));
@@ -159,6 +168,37 @@ describe('OrdersComponent', () => {
 
   const getMepSpinnerDirective = () =>
     fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+
+  describe('Set MenuType', () => {
+    let navigationFacade: NavigationFacade;
+
+    beforeEach(() => {
+      navigationFacade = TestBed.inject(NavigationFacade);
+      spyOn(navigationFacade, 'setActiveMenu');
+      
+      navigationFacade.setActiveMenu(['menuTest']);
+    });
+
+    afterEach(() => {
+      sessionStorage.clear();
+    });
+
+    it('should set active menu to menuProjects when the previous route is orders/quoteandorderlist', () => {
+      sessionStorage.setItem('previousRoute', JSON.stringify({ route: 'orders/quoteandorderlist' }));
+
+      initComponent();
+
+      expect(navigationFacade.setActiveMenu).toHaveBeenCalledWith(['menuProjects']);
+    });
+
+    it('should not change active menu to menuProjects when the previous route is NOT orders/quoteandorderlist', () => {
+      sessionStorage.setItem('previousRoute', JSON.stringify({ route: 'test' }));
+
+      initComponent();
+
+      expect(navigationFacade.setActiveMenu).not.toHaveBeenCalledWith(['menuProjects']);
+    });
+  });
 
   describe('Load Orders By Order Ids', () => {
     it('should load orders by order ids which is from route query params', () => {
@@ -1162,7 +1202,9 @@ describe('OrdersComponent', () => {
             };
 
             const orderLinesSubject = new ReplaySubject<OrderLineResponse[]>(1);
-            const validOrderLines = <any>[{ requestPricing: { quantity: 10 }, responsePricing: { unitPrice: 1, quantity: 10, uomQuantity: 1 } }];
+            const validOrderLines = <any>[
+              { requestPricing: { quantity: 10 }, responsePricing: { unitPrice: 1, quantity: 10, uomQuantity: 1 } },
+            ];
             const ordersFacade = TestBed.inject(OrdersFacade);
             ordersFacade.order$ = of({ isDigital: true, status: { value: OrderStatusEnum.Draft } } as any);
             ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
@@ -1819,7 +1861,7 @@ describe('OrdersComponent', () => {
         unitPrice: 100,
         uomQuantity: 10,
         quantity: 10,
-        totalPrice: 100
+        totalPrice: 100,
       };
 
       ordersFacade.orderLines$ = of(mockOrderLineResponse);

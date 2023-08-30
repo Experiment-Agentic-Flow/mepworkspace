@@ -116,7 +116,7 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
 
   async ngOnInit(): Promise<void> {
     super.ngOnInit();
-    if (this.user.customerId === -1) {
+    if (this.user.customerId < 0) {
       this.showInvalidCustomerError = true;
     } else {
       this.createTabs();

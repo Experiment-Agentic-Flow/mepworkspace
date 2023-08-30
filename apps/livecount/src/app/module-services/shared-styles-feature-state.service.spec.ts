@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -10,8 +11,8 @@ describe('SharedStylesFeatureStateService', () => {
     featureFlagData$: EMPTY,
   });
 
-  const estimatesFacadeStub = MockService(EstimatesFacade, {
-    selectedEstimateId$: EMPTY,
+  const estimatesFacade = MockService(EstimatesFacade, {
+    selectedEstimate$: EMPTY,
   });
 
   beforeEach(() => {
@@ -19,7 +20,7 @@ describe('SharedStylesFeatureStateService', () => {
       providers: [
         SharedStylesFeatureStateService,
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
-        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: EstimatesFacade, useValue: estimatesFacade },
       ],
     });
   });
@@ -29,14 +30,15 @@ describe('SharedStylesFeatureStateService', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('estimateId$ should provide the selected estimate id', () => {
+  it('should provide the selected estimate', () => {
+    const estimate: Estimate = { id: 'MOCK_ESTIMATE_ID' } as Estimate;
     const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
-    estimatesFacadeStub.selectedEstimateId$ = of('MOCK_ESTIMATE_ID');
+    estimatesFacadeStub.selectedEstimate$ = of(estimate);
 
     let result;
     const subject = TestBed.inject(SharedStylesFeatureStateService);
-    subject.estimateId$.subscribe((estimateId) => (result = estimateId));
+    subject.selectedEstimate$.subscribe((estimate) => (result = estimate));
 
-    expect(result).toEqual('MOCK_ESTIMATE_ID');
+    expect(result).toEqual(estimate);
   });
 });
