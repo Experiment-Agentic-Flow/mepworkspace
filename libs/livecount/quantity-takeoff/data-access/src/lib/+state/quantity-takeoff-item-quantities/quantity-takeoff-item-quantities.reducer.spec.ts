@@ -27,10 +27,10 @@ describe('QunatityTakeoffItemDetailReducer', () => {
       const value = 1;
       const result = quantityTakeoffItemQuantitiesReducer(
         state,
-        quantityTakeoffItemQuantitiesAction.quantityTakeoffItemCountUpdated({ value: { value, annotationId: '123' } })
+        quantityTakeoffItemQuantitiesAction.quantityTakeoffItemCountUpdated({ value: { quantityTakeoffId: '1', value, annotationId: '123' } })
       );
 
-      expect(result.count).toEqual({ value, annotationId: '123' });
+      expect(result.count).toEqual({quantityTakeoffId: '1', value, annotationId: '123' });
     });
   });
 
@@ -39,10 +39,10 @@ describe('QunatityTakeoffItemDetailReducer', () => {
       const value = 1;
       const result = quantityTakeoffItemQuantitiesReducer(
         state,
-        quantityTakeoffItemQuantitiesAction.quantityTakeoffItemElementSurfaceAreaUpdated({ value: { value, annotationId: '123' } })
+        quantityTakeoffItemQuantitiesAction.quantityTakeoffItemElementSurfaceAreaUpdated({ value: { quantityTakeoffId: '1', value, annotationId: '123' } })
       );
 
-      expect(result.elementSurfaceArea).toEqual({ value, annotationId: '123' });
+      expect(result.elementSurfaceArea).toEqual({quantityTakeoffId: '1', value, annotationId: '123' });
     });
   });
 
@@ -51,10 +51,10 @@ describe('QunatityTakeoffItemDetailReducer', () => {
       const value = 1;
       const result = quantityTakeoffItemQuantitiesReducer(
         state,
-        quantityTakeoffItemQuantitiesAction.quantityTakeoffItemHeightUpdated({ value: { value, annotationId: '123' } })
+        quantityTakeoffItemQuantitiesAction.quantityTakeoffItemHeightUpdated({ value: {quantityTakeoffId: '1', value, annotationId: '123' } })
       );
 
-      expect(result.height).toEqual({ value, annotationId: '123' });
+      expect(result.height).toEqual({quantityTakeoffId: '1', value, annotationId: '123' });
     });
   });
 
@@ -63,10 +63,10 @@ describe('QunatityTakeoffItemDetailReducer', () => {
       const value = 1;
       const result = quantityTakeoffItemQuantitiesReducer(
         state,
-        quantityTakeoffItemQuantitiesAction.quantityTakeoffItemPerimeterUpdated({ value: { value, annotationId: '123' } })
+        quantityTakeoffItemQuantitiesAction.quantityTakeoffItemPerimeterUpdated({ value: {quantityTakeoffId: '1', value, annotationId: '123' } })
       );
 
-      expect(result.perimeter).toEqual({ value, annotationId: '123' });
+      expect(result.perimeter).toEqual({quantityTakeoffId: '1', value, annotationId: '123' });
     });
   });
 
@@ -75,10 +75,10 @@ describe('QunatityTakeoffItemDetailReducer', () => {
       const value = 1;
       const result = quantityTakeoffItemQuantitiesReducer(
         state,
-        quantityTakeoffItemQuantitiesAction.quantityTakeoffItemWidthUpdated({ value: { value, annotationId: '123' } })
+        quantityTakeoffItemQuantitiesAction.quantityTakeoffItemWidthUpdated({ value: {quantityTakeoffId: '1', value, annotationId: '123' } })
       );
 
-      expect(result.width).toEqual({ value, annotationId: '123' });
+      expect(result.width).toEqual({quantityTakeoffId: '1', value, annotationId: '123' });
     });
   });
 

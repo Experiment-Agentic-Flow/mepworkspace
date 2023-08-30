@@ -1,17 +1,25 @@
-import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
+import { NgModule } from '@angular/core';
+import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import { DxToolbarModule } from 'devextreme-angular';
 import { IndustryToolbarComponent } from './components/industry-toolbar/industry-toolbar.component';
-import { AngularSvgIconModule } from 'angular-svg-icon';
-import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
 @NgModule({
   imports: [
     CommonModule,
     DxToolbarModule,
-    AngularSvgIconModule.forRoot(),
+    AngularSvgIconModule.forRoot({
+      loader: {
+        provide: SvgLoader,
+        useClass: SvgCustomLoader,
+        deps: [HttpClient],
+      },
+    }),
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
   ],

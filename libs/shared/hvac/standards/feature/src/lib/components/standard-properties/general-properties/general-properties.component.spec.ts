@@ -7,7 +7,7 @@ import { MockService } from 'ng-mocks';
 import { BehaviorSubject, Observable, of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { DxTemplateModule } from 'devextreme-angular';
-import { Standard } from '@hcworkspace/shared/hvac/standards/model';
+import { ShopStandard } from '@hcworkspace/shared/hvac/standards/model';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -25,7 +25,7 @@ describe('GeneralPropertiesComponent', () => {
       hvacFacade = MockService(HvacStandardsFacade);
       spyOnAllFunctions(hvacFacade);
       hvacFacade.selectedStandardId$ = new Observable<string>();
-      hvacFacade.standards$ = new Observable<Standard[]>();
+      hvacFacade.standards$ = new Observable<ShopStandard[]>();
 
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule, TranslocoLocaleModule, DxTemplateModule],
@@ -52,7 +52,7 @@ describe('GeneralPropertiesComponent', () => {
       const standardId = 'Standard Id';
       const standardName = 'Standard Name';
       const pressureClasses = [{name: 'pressureClass', pressureClassId: 'pressureClassId'}];
-      const standards: Standard[] = [{ standardId, name: standardName, pressureClasses: pressureClasses}];
+      const standards: ShopStandard[] = [{ id: standardId, name: standardName, pressureClasses: pressureClasses}];
       const standardsSubject$ = new BehaviorSubject(null);
       hvacFacade.selectedStandardId$ = of(standardId);
       hvacFacade.standards$ = standardsSubject$;

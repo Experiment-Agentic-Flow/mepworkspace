@@ -29,14 +29,14 @@
       template="template"
       [(opened)]="isDrawerOpen"
       [closeOnOutsideClick]="true"
-      [shading]="true"
+      [shading]="false"
     >
       <div *dxTemplate="let data of 'template'" class="side-drawer-template">
         <div *ngIf="isDrawerOpen">
           <div class="side-drawer-header fx-layout-row">
             <div class="fx-flex-85 margin-right-13 fx-layout-align-start">
               <span id="relationshipDetailsHeader" class="header">
-                {{ t('relationshipDetails') }}
+                <h4>{{ t('relationshipDetails') }}</h4>
               </span>
             </div>
             <div class="fx-flex-15 fx-layout-align-end">

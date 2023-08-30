@@ -4,15 +4,13 @@ import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estima
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingsDataAccessConfig } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
-import { hot } from 'jasmine-marbles/es6';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { environment } from '../../environments/environment';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
-import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 
 describe('SharedDrawingsStateService', () => {
   let exportService: ExportService;
@@ -31,7 +29,7 @@ describe('SharedDrawingsStateService', () => {
     get selectedEstimateId$() {
       return EMPTY;
     },
-    get seletedEstimate$() {
+    get selectedEstimate$() {
       return EMPTY;
     },
     get allEstimates$() {
@@ -205,7 +203,7 @@ describe('SharedDrawingsStateService', () => {
     estimate.id = 'Estimate Id 1';
 
     spyOnProperty(TestBed.inject(EstimatesFacade), 'selectedEstimateId$', 'get').and.returnValue(of(estimate.id));
-    spyOnProperty(TestBed.inject(EstimatesFacade), 'seletedEstimate$', 'get').and.returnValue(of(estimate));
+    spyOnProperty(TestBed.inject(EstimatesFacade), 'selectedEstimate$', 'get').and.returnValue(of(estimate));
 
     const estimateIdEmits = [];
     const estimateEmits = [];

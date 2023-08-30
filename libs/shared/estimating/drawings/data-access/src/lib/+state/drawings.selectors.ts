@@ -78,8 +78,10 @@ const getIsDigitalDrawing = createSelector(getSelectedDrawings, (selectedDrawing
 });
 const getScalesLoaded = createSelector(getDrawingsState, (state: DrawingsState) => state.scalesLoaded);
 
-const getAllScales = createSelector(getDrawingsState, getScalesLoaded, (state: DrawingsState, isLoaded) => {
-  return isLoaded ? state.scales : [];
+const getScales = createSelector(getDrawingsState, (state: DrawingsState) => state.scales);
+
+const getLoadedScales = createSelector(getScales, getScalesLoaded, (scales: Scale[], isLoaded) => {
+  return isLoaded ? scales : [];
 });
 
 const getSelectedScaleId = createSelector(getDrawingsState, (state: DrawingsState) => state.selectedDrawingScaleId);
@@ -89,7 +91,7 @@ const getCalibratedDrawingScale = createSelector(
   (state: DrawingsState) => state.calibratedDrawingScale
 );
 
-const getActiveDrawingScale = createSelector(getSelectedDrawings, getAllScales, (drawing, scales) => {
+const getActiveDrawingScale = createSelector(getSelectedDrawings, getLoadedScales, (drawing, scales) => {
   let result: Scale = null;
   if (drawing && drawing.scale) {
     // If drawing has as scale, it is a "new" scale and we can use it straight from the drawing
@@ -115,12 +117,12 @@ const getAllCalibratedDrawingScales = createSelector(getDrawingsState, (state: D
   return [...calibratedScales, ...state.scales.filter((x) => x.drawingId != null && x.scaleType === 0)];
 });
 
-const getSelectedDrawingScale = createSelector(getAllScales, getSelectedScaleId, (scales, id) => {
+const getSelectedDrawingScale = createSelector(getLoadedScales, getSelectedScaleId, (scales, id) => {
   const result = scales.find((it) => it['id'] === id);
   return result ? Object.assign({}, result) : undefined;
 });
 
-const getSuggestedScale = createSelector(getAllScales, getCalibratedDrawingScale, (scales, calibratedScale) => {
+const getSuggestedScale = createSelector(getLoadedScales, getCalibratedDrawingScale, (scales, calibratedScale) => {
   let closest = null;
   if (calibratedScale) {
     closest = scales.reduce(function (prev, curr) {
@@ -229,7 +231,7 @@ export const drawingsQuery = {
   getConvertingDrawings,
   getSelectedId,
   getSelectedDrawings,
-  getAllScales,
+  getLoadedScales,
   getAllDrawingScales,
   getActiveDrawingScale,
   getSelectedScaleId,
