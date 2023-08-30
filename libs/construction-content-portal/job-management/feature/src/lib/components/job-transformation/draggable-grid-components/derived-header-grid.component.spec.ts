@@ -3,6 +3,9 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DerivedHeaderGridComponent } from './derived-header-grid.component';
+import { TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('DerivedHeaderGridComponent', () => {
   let component: DerivedHeaderGridComponent;
@@ -10,9 +13,17 @@ describe('DerivedHeaderGridComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule],
+      imports: [
+        RouterTestingModule,
+        FormsModule,
+        RouterTestingModule,
+        ReactiveFormsModule,
+        HttpClientTestingModule,
+        TranslocoLocaleModule.forRoot()
+      ],
       declarations: [DerivedHeaderGridComponent],
-      providers: [],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();
 
     fixture = TestBed.createComponent(DerivedHeaderGridComponent);

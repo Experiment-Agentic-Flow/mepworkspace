@@ -3,9 +3,9 @@ import { environment } from '../../environments/environment';
 import { LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 export const mepLicenseConfig: MepLicenseConfig = {
-  licenseURI: '',
+  licenseURI: environment.licenseURIv3,
   maxPooledLicenseRenewalLimit: 12,
-  licenseURIv4: '',
+  licenseURIv4: environment.licenseURIv4,
   features: [],
-  useLicenseV4: LicenseV4Using.Off
+  useLicenseV4: LicenseV4Using.On
 };

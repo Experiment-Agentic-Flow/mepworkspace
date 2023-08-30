@@ -2,10 +2,18 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ComponentRequestComponent } from './component-request.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 
 describe('ComponentRequestComponent', () => {
   let component: ComponentRequestComponent;
   let fixture: ComponentFixture<ComponentRequestComponent>;
+
+  @Directive({
+    selector: '[dxTemplate]',
+  })
+  class DxTemplateStubDirective {
+    @Input() dxTemplateOf: any;
+  }
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -13,10 +21,11 @@ describe('ComponentRequestComponent', () => {
         TranslocoTestingModule,
         TranslocoLocaleModule.forRoot()
       ],
-      declarations: [ComponentRequestComponent],
+      declarations: [ComponentRequestComponent, DxTemplateStubDirective],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ComponentRequestComponent);

@@ -1,5 +1,9 @@
+using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.AuditTrail;
-using hcui_e2e.TestData.CustomItems;
+using hcui_e2e.Pages.AuditTrail;
+using hcui_e2e.Pages.ContentSearch;
+using MEP.automation.core.Helpers;
+using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using System.Collections.Generic;
@@ -7,7 +11,8 @@ using System.Collections;
 using System.IO;
 using System.Linq;
 using TechTalk.SpecFlow;
-using hcui_e2e.Helpers.AssertHelper;
+using Xunit;
+using hcui_e2e.TestData;
 
 namespace hcui_e2e.Steps.TakeOffSteps
 {
@@ -16,27 +21,38 @@ namespace hcui_e2e.Steps.TakeOffSteps
   {
     private AssertHelper _assertHelper;
     private AuditTrailHelper _auditTrailHelper;
-    private CustomItemsData _editCountItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[0];
-    private CustomItemsData _editCountItem_2 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[2];
-    private CustomItemsData _editCountItem_3 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[4];
-    private CustomItemsData _editLengthAndCountItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[6];
-    private CustomItemsData _editLengthItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[1];
-    private CustomItemsData _editLengthItem_2 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[3];
-    private CustomItemsData _editLengthItem_3 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[5];
+    private AuditTrailPage _auditTrailPage;
+    private ContentSearchPage _contentSearchPage;
+    private EstimateLineItemData _editCountItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[0];
+    private EstimateLineItemData _editCountItem_2 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[2];
+    private EstimateLineItemData _editCountItem_3 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[4];
+    private EstimateLineItemData _editLengthAndCountItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[6];
+    private EstimateLineItemData _editLengthItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[1];
+    private EstimateLineItemData _editLengthItem_2 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[3];
+    private EstimateLineItemData _editLengthItem_3 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[5];
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
+    private Spinners _spinner;
     private string _scenarioRegionIndustry;
     private string countQuantity = "  10  ";
-    private string lengthQuantity = "12.55";
     private string countQuantity_2 = "  100.00  ";
+    private string lengthQuantity = "12.55";
+    private WaitHelper _waitHelper;
 
-    public EditAuditTrail_Steps(AssertHelper assertHelper, AuditTrailHelper auditTrailHelper, ProjectHelper projectHelper, ScenarioContext scenarioContext)
+    public EditAuditTrail_Steps(AssertHelper assertHelper, AuditTrailHelper auditTrailHelper,
+      AuditTrailPage auditTrailPage, ContentSearchPage contentSearchPage,
+      ProjectHelper projectHelper, ScenarioContext scenarioContext, Spinners spinners,
+      WaitHelper waitHelper)
     {
       _assertHelper = assertHelper;
       _auditTrailHelper = auditTrailHelper;
+      _auditTrailPage = auditTrailPage;
+      _contentSearchPage = contentSearchPage;
       _projectHelper = projectHelper;
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+      _spinner = spinners;
+      _waitHelper = waitHelper;
     }
 
     [Then(@"the count based custom item after the edit is displayed in audit trail grid")]
@@ -112,6 +128,22 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void WhenTheEstimatorEditsTheQuantityOfTheCountAndLengthBasedAssemblyItem()
     {
       _auditTrailHelper.EditCountAndLengthQuantityFromAuditTrail(countQuantity_2, lengthQuantity, 0);
+    }
+
+    [When(@"the estimator selects the item in audit trail and click on delete icon")]
+    public void WhenTheEstimatorSelectsTheItemInAuditTrailAndClickOnDeleteIcon()
+    {
+      _auditTrailPage.ClickAuditTrailLink();
+      _contentSearchPage.ClickColumnPicker();
+      _contentSearchPage.ClickColumnPicker();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _auditTrailHelper.DeleteItemFromAuditTrail(0);
+    }
+
+    [Then(@"the item is deleted from audit trail")]
+    public void ThenTheItemIsDeletedFromAuditTrail()
+    {
+      Assert.Equal(0, _auditTrailPage.ReturnNoOfRowsInGrid());
     }
   }
 }

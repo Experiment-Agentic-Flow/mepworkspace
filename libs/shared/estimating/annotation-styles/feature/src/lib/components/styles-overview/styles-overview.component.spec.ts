@@ -5,8 +5,8 @@ import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/d
 import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.config';
 import DataSource from 'devextreme/data/data_source';
 import { By } from '@angular/platform-browser';
-import { Style, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { PopupType, Style, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { StateService } from '../../application-services/state.service';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -74,6 +74,7 @@ describe('StylesOverviewComponent', () => {
           columns: [{ dataField: 'name' }, { dataField: 'industries' }],
           wordWrapEnabled: false,
           hoverStateEnabled: false,
+          toolbarOptions: { items: [], showColumnGrouping: false, showColumnPicker: false },
         };
       },
     };
@@ -88,8 +89,10 @@ describe('StylesOverviewComponent', () => {
       companyStyles$: EMPTY,
       jobStyles$: of([]),
       isStylesLoaded$: EMPTY,
-      isPopupVisible$: EMPTY,
+      activePopupType$: EMPTY,
       toggleCreateStyleDialog() {},
+      toggleAddCompanyStylesDialog() {},
+      forceClosePopupDialogs() {},
       isStyleSaving$: EMPTY,
       menuItemDisabled$: EMPTY,
       toggleCreateStyleForLayerDialog: () => {},
@@ -159,11 +162,11 @@ describe('StylesOverviewComponent', () => {
 
     it('should close style dialog which remained opened from past interactions', () => {
       const stylesFacadeStub = TestBed.inject(StylesFacade);
-      spyOn(stylesFacadeStub, 'toggleCreateStyleDialog');
+      spyOn(stylesFacadeStub, 'forceClosePopupDialogs');
 
       createComponent();
 
-      expect(stylesFacadeStub.toggleCreateStyleDialog).toHaveBeenCalledWith(false);
+      expect(stylesFacadeStub.forceClosePopupDialogs).toHaveBeenCalled();
     });
   });
 
@@ -211,46 +214,15 @@ describe('StylesOverviewComponent', () => {
   });
 
   describe('onToolbarPreparing', () => {
-    it('should add the search panel to the beginning of the toolbar', () => {
-      const fixture = TestBed.createComponent(StylesOverviewComponent);
-      const component = fixture.componentInstance;
-
-      component.gridOptions.dataSource = new DataSource({
-        store: {
-          type: 'array',
-          key: 'id',
-          data: COMPANY_STYLES_MOCK,
-        },
-      });
-      fixture.detectChanges();
-
-      const args = <any>{ toolbarOptions: { items: [{ location: 'before', name: 'searchPanel' }] } };
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-
-      mepGrid.gridOptions.onToolbarPreparing(args);
-      fixture.detectChanges();
-      expect(args.toolbarOptions.items[4]).toEqual({ location: 'before', name: 'searchPanel' });
-    });
-
     it('should call createStyle when create button is clicked', () => {
       const fixture = TestBed.createComponent(StylesOverviewComponent);
       const component = fixture.componentInstance;
-      fixture.detectChanges();
-
       const createSpy = spyOn(component, 'createStyle');
 
-      const args = <any>{
-        toolbarOptions: {
-          items: [
-            { location: 'before', name: 'searchPanel' },
-            { location: 'after', name: 'createAction' },
-          ],
-        },
-      };
-      component.onToolbarPreparing(args);
       fixture.detectChanges();
 
-      const item = args.toolbarOptions.items.find((x) => x.template === 'createAction');
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'createAction');
       item.itemClicked(undefined);
       fixture.detectChanges();
 
@@ -260,22 +232,12 @@ describe('StylesOverviewComponent', () => {
     it('should call editStyle when edit button is clicked', () => {
       const fixture = TestBed.createComponent(StylesOverviewComponent);
       const component = fixture.componentInstance;
-      fixture.detectChanges();
-
       const createSpy = spyOn(component, 'editStyle');
 
-      const args = <any>{
-        toolbarOptions: {
-          items: [
-            { location: 'before', name: 'searchPanel' },
-            { location: 'after', name: 'editAction' },
-          ],
-        },
-      };
-      component.onToolbarPreparing(args);
       fixture.detectChanges();
 
-      const item = args.toolbarOptions.items.find((x) => x.template === 'editAction');
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'editAction');
       item.itemClicked(undefined);
       fixture.detectChanges();
 
@@ -285,24 +247,32 @@ describe('StylesOverviewComponent', () => {
     it('should call duplicateStyle when duplicate button is clicked', () => {
       const fixture = TestBed.createComponent(StylesOverviewComponent);
       const component = fixture.componentInstance;
-      fixture.detectChanges();
-
       const duplicateStyleSpy = spyOn(component, 'duplicateStyle');
 
-      const args = <any>{
-        toolbarOptions: {
-          items: [{ location: 'before', name: 'searchPanel' }],
-        },
-      };
-      component.onToolbarPreparing(args);
       fixture.detectChanges();
 
-      const item = args.toolbarOptions.items.find((x) => x.template === 'customAction');
-      item.itemClicked();
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'customAction');
+      item.itemClicked(undefined);
       fixture.detectChanges();
 
       expect(duplicateStyleSpy).toHaveBeenCalled();
     });
+  });
+
+  it('should call addCompanyStyles when import styles button is clicked', () => {
+    const fixture = TestBed.createComponent(StylesOverviewComponent);
+    const component = fixture.componentInstance;
+    const addCompanyStyleSpy = spyOn(component, 'addCompanyStyles');
+
+    fixture.detectChanges();
+
+    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+    const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'secondaryButtonAction');
+    item.itemClicked(undefined);
+    fixture.detectChanges();
+
+    expect(addCompanyStyleSpy).toHaveBeenCalled();
   });
 
   it('should call toggleCreateStyleDialog() on style facade when onCreateStyleCanceled emits', () => {
@@ -312,6 +282,18 @@ describe('StylesOverviewComponent', () => {
     const expectedSpy = spyOn(stylesFacade, 'toggleCreateStyleDialog');
 
     component.onCreateStyleCanceled();
+    fixture.detectChanges();
+
+    expect(expectedSpy).toHaveBeenCalled();
+  });
+
+  it('should call toggleAddCompanyStylesDialog() on style facade when onAddCompanyStylesCanceled emits', () => {
+    const fixture = TestBed.createComponent(StylesOverviewComponent);
+    const component = fixture.componentInstance;
+    const stylesFacade = TestBed.inject(StylesFacade);
+    const expectedSpy = spyOn(stylesFacade, 'toggleAddCompanyStylesDialog');
+
+    component.onAddCompanyStylesCanceled();
     fixture.detectChanges();
 
     expect(expectedSpy).toHaveBeenCalled();
@@ -530,22 +512,12 @@ describe('StylesOverviewComponent', () => {
     it('should call deleteStyle when delete button is clicked', () => {
       const fixture = TestBed.createComponent(StylesOverviewComponent);
       const component = fixture.componentInstance;
-      fixture.detectChanges();
-
       const deleteStyleSpy = spyOn(component, 'deleteStyle');
 
-      const args = <any>{
-        toolbarOptions: {
-          items: [
-            { location: 'before', name: 'searchPanel' },
-            { location: 'after', name: 'deleteAction' },
-          ],
-        },
-      };
-      component.onToolbarPreparing(args);
       fixture.detectChanges();
 
-      const item = args.toolbarOptions.items.find((x) => x.template === 'deleteAction');
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
       item.itemClicked(undefined);
       fixture.detectChanges();
 
@@ -578,7 +550,22 @@ describe('StylesOverviewComponent', () => {
       expect(component.style.fillColor).toEqual('fill-color');
       expect(component.isDuplicateStyle).toBeTrue();
       expect(component.styleTitle).toEqual('en.stylesFeature.style.duplicateStyle');
-      expect(toggleCreateStyleDialogSpy).toHaveBeenCalledOnceWith(true);
+      expect(toggleCreateStyleDialogSpy).toHaveBeenCalledOnceWith();
+    });
+  });
+
+  describe('addCompanyStyle', () => {
+    it('should call toggleAddCompanyStylesDialog on the styles facade', () => {
+      const fixture = TestBed.createComponent(StylesOverviewComponent);
+      const component = fixture.componentInstance;
+      const stylesFacade = TestBed.inject(StylesFacade);
+      const expectedSpy = spyOn(stylesFacade, 'toggleAddCompanyStylesDialog');
+
+      component.addCompanyStyles();
+      fixture.detectChanges();
+
+      expect(expectedSpy).toHaveBeenCalled();
+      expect(component.styleTitle).toEqual('en.stylesFeature.style.addCompanyStyles');
     });
   });
 
@@ -638,14 +625,14 @@ describe('StylesOverviewComponent', () => {
   });
 
   describe('ngOnDestroy', () => {
-    it('should destroy the component and cancel the "create style" popup',()=>{
+    it('should destroy the component and cancel popup dialogs', () => {
       const stylesFacadeStub = TestBed.inject(StylesFacade);
-      spyOn(stylesFacadeStub, 'toggleCreateStyleDialog');
+      spyOn(stylesFacadeStub, 'forceClosePopupDialogs');
 
       component.ngOnDestroy();
 
       expect(component.alive).toEqual(false);
-      expect(stylesFacadeStub.toggleCreateStyleDialog).toHaveBeenCalledWith(false);
-    })
+      expect(stylesFacadeStub.forceClosePopupDialogs).toHaveBeenCalled();
+    });
   });
 });

@@ -12,8 +12,8 @@ export interface CanvasCommand {
   tool?: CanvasTool;
   takeoff?: boolean;
   executed?: boolean;
-  cssIcon?: string;
   svgIcon?: string;
+  offSvgIcon?: string;
   enabled?: boolean;
   callback?: () => void;
   default?: boolean;
@@ -23,10 +23,8 @@ export interface CanvasCommand {
   hotkeysCombo?: KEY_BINDING_ACTION[];
   order?: number;
   offName?: string;
-  offCssIcon?: string;
   offEnableTools?: boolean;
   onName?: string;
-  onCssIcon?: string;
   onEnableTools?: boolean;
   state?: boolean;
   instructions?: string;
@@ -85,16 +83,12 @@ export enum COMMAND {
   updateObjectPointText = 'updateObjectPointText',
   updateObjectAdderElevationValue = 'updateObjectAdderElevationValue',
   updateObjectText = 'updateObjectText',
-  updateObjectTakeoff = 'updateObjectTakeoff',
   updateObjectLabel = 'updateObjectLabel',
   updateObjectDetailScale = 'updateObjectDetailScale',
   setActualSize = 'setActualSize',
   fitToViewport = 'fitToViewport',
   setDrawingScale = 'setDrawingScale',
   setElevation = 'setElevation',
-  deleteAnnotationById = 'deleteAnnotationById',
-  convertSVGStringToObject = 'convertSVGStringToObject',
-  drawPaths = 'drawPaths',
   calibrateScaleMode = 'calibrateScaleMode',
   setCalibrateKnownLength = 'setCalibrateKnownLength',
   cleanupCalibration = 'cleanupCalibration',

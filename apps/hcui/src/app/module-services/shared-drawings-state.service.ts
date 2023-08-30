@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { TakeoffService } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/drawings/feature';
@@ -35,9 +34,9 @@ export class SharedDrawingsStateService extends StateService {
   enableTrimbleConnectProjects$: Observable<boolean>;
   selectedProject$: Observable<ProjectResponse> = this.projectsFacade.selectedProject$;
   filesAndFolders$ = this.projectsFacade.filesAndFolders$;
+  documentManagerRouteLink = '/attachments';
 
   constructor(
-    private takeoffService: TakeoffService,
     private licenseFacade: LicenseFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private annotationsFacade: AnnotationsFacade,
@@ -70,7 +69,7 @@ export class SharedDrawingsStateService extends StateService {
 
   canDeleteDrawing(id: string): Observable<boolean> {
     //TODO: This kind of logics we can move into corresponding service/facade itself as we are using
-    return this.takeoffService.getAllTakeoffRecordsByDrawingId(id).pipe(map((takeoff) => takeoff.auditList.length < 1));
+    return of(false);
   }
 
   updateAnnotationsScale(drawingId: string, scaleMultiplierRatio: number) {

@@ -1,5 +1,5 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { AssemblyItemsFacade, AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
@@ -38,7 +38,6 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
 
   constructor(
     private assemblyItemsFacade: AssemblyItemsFacade,
-    private assemblyTakeoffFacade: AssemblyTakeoffFacade,
     private sharedTakeoffFacade: SharedTakeoffFacade,
     private columnDefinitions: AssemblyItemsGridDefinition,
     private translocoService: TranslocoService,
@@ -82,10 +81,10 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.repaintChangesOnly = true;
     this.gridOptions.allowColumnReordering = false;
-    this.gridOptions.onToolbarPreparing = this.onToolbarPreparing;
     this.gridOptions.onSaving = this.onSaving.bind(this);
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
+    this.gridOptions.toolbarOptions.elementAttr = { id: 'assemblyItemsGridToolbar', class: 'mep-toolbar-compact' };
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
@@ -143,19 +142,15 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
 
     if (change) {
       e.cancel = true;
-      if (change.data.assemblyItemFrequency) {
+      if (Object.keys(change.data).includes("assemblyItemFrequency")) {
         this.assemblyItemsFacade.itemsFrequencyChanged(change.key.itemId, change.data.assemblyItemFrequency);
-      } else if (change.data.quantity) {
+      } else if (Object.keys(change.data).includes("quantity")) {
         this.assemblyItemsFacade.itemsCountChanged(change.key.itemId, change.data.quantity);
       } else if (change.data.measureType) {
         this.assemblyItemsFacade.measureTypeChanged(change.key.itemId, change.data.measureType);
       }
     }
   }
-
-  onToolbarPreparing = (event) => {
-    event.toolbarOptions.elementAttr = { id: 'assemblyItemsGridToolbar', class: 'mep-toolbar-compact' };
-  };
 
   deleteSelectedAssemblyItem(itemId: string) {
     const deleteDialog = this.dialogService.deleteConfirmation();

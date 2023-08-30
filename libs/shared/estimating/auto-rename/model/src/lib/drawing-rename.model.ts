@@ -1,4 +1,5 @@
 export interface DrawingRename {
-  originalDrawingName: string;
   extractedDrawingName: string;
+  id: string;
+  originalDrawingName: string;
 }

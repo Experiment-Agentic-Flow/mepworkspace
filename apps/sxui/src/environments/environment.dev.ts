@@ -13,7 +13,7 @@ export const environment: IEnvironment = {
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
   clientIdQ: '&client_id=',
   connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
-  profilesURI:'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0/profiles',
+  profilesURI: 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0/profiles',
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   consumerKey: '7110a809-a1e0-438e-84d8-e81ff61bbbe9',
   contentPricingSignalrURI: 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/contentpricingsignalrhub',
@@ -24,6 +24,7 @@ export const environment: IEnvironment = {
   extendedProjectsURI: 'https://cloud.stage.api.trimblecloud.com/estimation-mep/extendedprojects/v1',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   jobContentUrl: 'https://cloud.dev.api.trimblecloud.com/estimation-mep/fileuploads/v1',
+  modelItemUrl: 'https://cloud.dev.api.trimblecloud.com/supplychain/modellineitem/v1',
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
   licenseURIv4: 'https://dev-services.trimbleplatform.ninja/licenses/v4',
@@ -51,6 +52,11 @@ export const environment: IEnvironment = {
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.Off,
     isProjectAddressVisible: true,
-    showDistributorStock: true
-  }
+    showDistributorStock: true,
+    showCurrencySymbol: true,
+    showVendorCode: true,
+  },
+  relationshipsManagerUrl: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/relationship-manager',
+  distributorServiceUrl: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor',
+  contractorServiceUrl: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contractor',
 };

@@ -100,7 +100,7 @@ export class CategorizeFields {
       costTypes: { code: string; name: string; iconName: string }[],
       wbsCategoryLabel: string
   ): DisplayCategory[] {
-      const environment_production = localStorage.getItem('environment_production') === "true";
+      const environment_dev_or_production = localStorage.getItem('environment_production') === "true" || localStorage.getItem('environment_dev') === "true";
 
       //const frequentLabel = "Frequent Fields"; // TODO: localize
       //const frequentIcon = "ticons ticons-favorite";
@@ -116,7 +116,7 @@ export class CategorizeFields {
 
       // remove any any id fields.
       // NOTE: comment this out if you are debugging and want to insert some id fields
-      if (environment_production) {
+      if (environment_dev_or_production) {
         members = members.filter(f => !(f.fieldName === "id" || f.fieldName.endsWith("Id")));
       }
       
@@ -128,7 +128,7 @@ export class CategorizeFields {
 
       // The Takeoff order field is user-addable field in WinEst, and it is helpful for the user at times.
       // but for now I will make it a dev mode only field, since I suspect Mala will not like it
-      if (environment_production) {
+      if (environment_dev_or_production) {
           const orderField = members.firstOrDefault(f => f.fieldName === EstimateItem.nameof("order"));
           if (orderField) {
               members.remove(orderField);

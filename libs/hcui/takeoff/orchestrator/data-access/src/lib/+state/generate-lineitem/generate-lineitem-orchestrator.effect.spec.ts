@@ -455,7 +455,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
     it('should set the annotationGroupId to undefined if no annotations in the group and dispatch a createLineItem action if a non assembly item', () => {
       const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-      const autoFittings = TestBed.inject(AutomaticFittingsFacade);
       const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface)
 
       stateService.currentAnnotation$ = of(null);

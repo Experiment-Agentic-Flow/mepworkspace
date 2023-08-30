@@ -31,7 +31,7 @@ describe('SharedContentPricingStateService', () => {
           provide: SxuiProjectsFacade,
           useFactory: () =>
             MockService(SxuiProjectsFacade, {
-              selectedBom$: EMPTY
+              bom$: EMPTY
             })
         }
       ],
@@ -58,7 +58,7 @@ describe('SharedContentPricingStateService', () => {
     let emits = [];
 
     const projectsFacade = TestBed.inject(SxuiProjectsFacade);
-    projectsFacade.selectedBom$ = new BehaviorSubject({ id: '1', name: 'bom-name-1' } as BomModel).asObservable();
+    projectsFacade.bom$ = new BehaviorSubject({ id: '1', name: 'bom-name-1' } as BomModel).asObservable();
 
     const subject = TestBed.inject(SharedContentPricingStateService);
     subject.startingBreadcrumb$.subscribe((breadcrumb) => (emits = breadcrumb));
@@ -79,5 +79,20 @@ describe('SharedContentPricingStateService', () => {
       expect(emits.length).toEqual(1);
       expect(emits[0]).toEqual(testcase);
     });
+  });
+
+  describe('isAlternatesVisible$', () => {
+    [true, false].forEach((testcase) =>
+      it(`should provide value (${testcase}) based on feature flag`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacade.featureFlagData$ = of({ SX_DEV_Alternates: testcase } as FeatureToggleData);
+        const subject = TestBed.inject(SharedContentPricingStateService);
+
+        const emits = [];
+        subject.isAlternatesVisible$.subscribe((isAlternatesVisible)=> emits.push(isAlternatesVisible));
+
+        expect(emits[0]).toEqual(testcase);
+      })
+    );
   });
 });

@@ -7,7 +7,8 @@ import { JobManagementSummaryGridComponent } from './job-management-summary-grid
 import { MockService } from 'ng-mocks';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import jobsList from './../../assets/json/job-summary-dashboard.json';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { Router } from '@angular/router';
 
 describe('JobManagementSummaryGridComponent', () => {
   let component: JobManagementSummaryGridComponent;
@@ -31,12 +32,30 @@ describe('JobManagementSummaryGridComponent', () => {
       handleAddNewPropertyDialog: () => {},
       handleAddNewPropertyValueDialog: () => {},
     });
-    
+
+    @Directive({
+      selector: '[dxTemplate]',
+    })
+    class DxTemplateStubDirective {
+      @Input() dxTemplateOf: any;
+    }
+
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
-      declarations: [JobManagementSummaryGridComponent],
-      providers: [{ provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub },
-      { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      imports: [
+        RouterTestingModule,
+        FormsModule,
+        RouterTestingModule,
+        ReactiveFormsModule,
+        HttpClientTestingModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.forRoot()
+      ],
+      declarations: [JobManagementSummaryGridComponent, DxTemplateStubDirective],
+      providers: [
+        { provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA]
     }).compileComponents();
 
     fixture = TestBed.createComponent(JobManagementSummaryGridComponent);
@@ -149,7 +168,7 @@ describe('JobManagementSummaryGridComponent', () => {
         priority: 'High',
         assignee: 'John Doe',
         lastUpdated: '01/01/2023',
-      }, 
+      },
       {
         id: 7,
         Head_ID: 2,
@@ -176,6 +195,9 @@ describe('JobManagementSummaryGridComponent', () => {
     ];
     cases.forEach((data) => {
       it('should on Job Name Click', () => {
+        const router = TestBed.inject(Router);
+        router.navigate = jasmine.createSpy('navigate');
+
         spyOn(component, 'onJobNameClick').and.callThrough();
         component.onJobNameClick(data);
         expect(component.onJobNameClick).toHaveBeenCalled();
@@ -206,6 +228,9 @@ describe('JobManagementSummaryGridComponent', () => {
   });
 
   it('open config exists confirmation dialog', () => {
+    const router = TestBed.inject(Router);
+    router.navigate = jasmine.createSpy('navigate');
+
     spyOn(component, 'onConfigExistsDialogOpen').and.callThrough();
     component.onConfigExistsDialogOpen();
     expect(component.onConfigExistsDialogOpen).toHaveBeenCalled();
@@ -276,5 +301,5 @@ describe('JobManagementSummaryGridComponent', () => {
     component.getPropertyGroups(data);
     expect(component.getPropertyGroups).toHaveBeenCalled();
   });
-  
+
 });

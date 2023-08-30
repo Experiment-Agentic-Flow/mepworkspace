@@ -25,7 +25,6 @@ export const environment: IEnvironment = {
   licenseURIv4: 'https://stg-services.trimbleplatform.ninja/licenses/v4',
   estimateDataURI: 'https://stg-services.trimbleplatform.ninja/estimatedata/estimate',
   estimateDataURIV2: 'https://stg-services.trimbleplatform.ninja/estimatedata/v2/estimate',
-  estimateURI: 'https://stg-services.trimbleplatform.ninja/estimates/estimate',
   drawingsURI: 'https://stg-services.trimbleplatform.ninja/drawings',
   drawingCompareSettings: {
     drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
@@ -43,7 +42,6 @@ export const environment: IEnvironment = {
   },
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
   symbolPointsURI: 'https://stg-services.trimbleplatform.ninja/symbolpoint',
-  systemURI: 'https://stg-services.trimbleplatform.ninja/estimates/system',
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   licenseFeatures: [
@@ -58,6 +56,7 @@ export const environment: IEnvironment = {
     settings: true,
     drawingLegend: true,
     symbolPoints: false,
+    layerTemplates: false,
     manualCountTool: true,
     lengthTool: true,
     autoCountTool: false,
@@ -88,4 +87,6 @@ export const environment: IEnvironment = {
   extendedProjectsURI: 'https://stg-services.trimbleplatform.ninja/extendedprojects/project',
   profilesURI: 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0/profiles',
   trimbleConnectEnvironment: 'stage',
+  psetsURI:'https://pset-api.us-east-1.stage.connect.trimble.com/v1/',
+  quantityTakeoffURI: '', // TODO: Add URL once it is ready
 };

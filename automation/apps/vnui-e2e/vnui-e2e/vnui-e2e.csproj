@@ -38,10 +38,28 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Update="Steps\TakeoffManager\AddTakeoffItem\AddTakeoffItemWithoutDefiningQuantitiesStepDefinitions.cs">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Compile>
+    <Compile Update="Steps\TakeoffManager\DeleteTakeoffItem\DeleteTakeoffItemStepDefinitions.cs">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
     <None Update="AppExecutionEnv.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="appsettings.dev.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\AddTakeoffItemWithQuantitiesLinkedToAnnotations\ItemTypeAndQuantitiesConfig.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\AddTakeoffItemWithQuantitiesLinkedToAnnotations\QuantitiesDerivedFromAnnotations.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\AddTakeoffItemWithQuantitiesLinkedToAnnotations\QuantityBasedXYCoordinatesData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\AddTakeoffItem\AddNewTakeoffItemData.json">

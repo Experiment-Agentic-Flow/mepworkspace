@@ -7,7 +7,7 @@ import {
   LengthTakeoffAnnotation,
   ManualCountTakeoffAnnotation,
   MultiDrawingLink,
-  PENDING_MULTI_DRAWING_LINK_ID
+  PENDING_MULTI_DRAWING_LINK_ID,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from './annotation.object.info';
 
@@ -235,6 +235,7 @@ describe('AnnotationObjectInfo', () => {
       { expected: true, groupType: AnnotationGroupType.autoCountTakeoff },
       { expected: true, groupType: AnnotationGroupType.note },
 
+      { expected: false, groupType: 'not-an-annotation' },
       { expected: false, groupType: null },
       { expected: false, groupType: undefined },
       { expected: false, groupType: '' },

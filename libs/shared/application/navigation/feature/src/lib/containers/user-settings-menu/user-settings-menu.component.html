@@ -2,11 +2,10 @@
   <div *ngIf="isAuthenticated$ | async" class="nav-settings">
     <mep-gainsight-help-center *ngIf="!(isGainsightHidden$ | async)"></mep-gainsight-help-center>
 
-    <div class="user-settings-wrapper">
+    <div class="user-settings-wrapper" *ngIf="!(isUserSettingsHidden$ | async)">
       <button
         type="button"
         id="userSettings"
-        *ngIf="!(isUserSettingsHidden$ | async)"
         class="t-input-icon ticons ticons-account_circle"
         [ngClass]="{ 'menu-active': isUserSettingsPopoverVisible$ | async }"
         (click)="togglePopover()"

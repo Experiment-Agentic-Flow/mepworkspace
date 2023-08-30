@@ -4,6 +4,7 @@ import {
   ConnectFileOrFolderItem,
   Drawing,
   DrawingOverlay,
+  DrawingsSelectionOptions,
   Legend,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { Store, StoreModule } from '@ngrx/store';
@@ -11,6 +12,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
+import { DrawingsService } from '../services/drawings.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
   ClearSelectedDrawing,
@@ -58,6 +60,7 @@ import { drawingsQuery } from './drawings.selectors';
 describe('DrawingsFacade', () => {
   let trimbleConversionService: TrimbleConversionService;
   let stateService: StateService;
+  let drawingsService: DrawingsService;
 
   beforeEach(() => {
     stateService = MockService(StateService);
@@ -65,12 +68,16 @@ describe('DrawingsFacade', () => {
 
     trimbleConversionService = MockService(TrimbleConversionService);
 
+    drawingsService = MockService(DrawingsService);
+    spyOnAllFunctions(drawingsService);
+
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({})],
       providers: [
         provideMockStore(),
         { provide: StateService, useFactory: () => stateService },
         { provide: TrimbleConversionService, useFactory: () => trimbleConversionService },
+        { provide: DrawingsService, useValue: drawingsService },
       ],
     });
   });
@@ -239,13 +246,45 @@ describe('DrawingsFacade', () => {
 
   describe('LoadAll', () => {
     it('should dispatch a load drawings action for the specified estimate id', () => {
-      const mockStore = TestBed.inject(Store);
+      const mockStore = TestBed.inject(MockStore);
+      const estimateId = 'estimate-id-1';
+      mockStore.overrideSelector(drawingsQuery.getAllDrawings, [
+        {
+          estimateId,
+        } as Drawing,
+      ]);
       mockStore.dispatch = jasmine.createSpy('dispatch');
+
       const subject = TestBed.inject(DrawingsFacade);
 
-      subject.loadAll('estimate-id-1');
+      subject.loadAll(estimateId);
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new LoadDrawings('estimate-id-1'));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new LoadDrawings(estimateId));
+      expect(mockStore.dispatch).not.toHaveBeenCalledWith(
+        new SetCurrentDrawingsSelection({ type: DrawingsSelectionOptions.all })
+      );
+    });
+
+    it('should dispatch the SetCurrentDrawingsSelection action when the specified estimate id is different from the previous one', () => {
+      const mockStore = TestBed.inject(MockStore);
+      const previousEstimateId = 'previous-estimate-id';
+      const estimateId = 'estimate-id';
+      mockStore.overrideSelector(drawingsQuery.getAllDrawings, [
+        {
+          estimateId: previousEstimateId,
+        } as Drawing,
+      ]);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.loadAll(estimateId);
+
+      expect(mockStore.dispatch).toHaveBeenCalledTimes(2);
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new LoadDrawings(estimateId));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        new SetCurrentDrawingsSelection({ type: DrawingsSelectionOptions.all })
+      );
     });
   });
 
@@ -274,21 +313,46 @@ describe('DrawingsFacade', () => {
       expect(trimbleConversionService.uploadFiles).toHaveBeenCalledWith(files, jasmine.anything());
     });
 
-    it('should save document to convert by file uploaded callback', () => {
+    it('should save document to convert by file uploaded callback', async () => {
       const subject = TestBed.inject(DrawingsFacade);
       spyOn(subject, 'saveDocumentToConvert');
       spyOn(trimbleConversionService, 'uploadFiles').and.callFake((_files, callback) => {
         expect(subject.saveDocumentToConvert).not.toHaveBeenCalled();
-        callback('file-name', 'drawing-id', 'connect-file-id');
-        expect(subject.saveDocumentToConvert).toHaveBeenCalledWith(
-          'file-name',
-          'estimate-id',
-          'drawing-id',
-          'connect-file-id'
-        );
+        callback('file-name', 'drawing-id', Promise.resolve('connect-file-id'));
         return Promise.resolve();
       });
-      subject.uploadDrawings([], 'estimate-id');
+
+      await subject.uploadDrawings([], 'estimate-id');
+
+      expect(subject.saveDocumentToConvert).toHaveBeenCalledWith(
+        'file-name',
+        'estimate-id',
+        'drawing-id',
+        'connect-file-id'
+      );
+    });
+  });
+
+  describe('uploadFileToConnect', () => {
+    it('should upload file to Trimble Connect and return the file id based on upload id', async () => {
+      const subject = TestBed.inject(DrawingsFacade);
+      (drawingsService.uploadFileToConnect as jasmine.Spy).and.callFake(async () => {
+        return 'test-upload-id';
+      });
+      (drawingsService.getConnectFileId as jasmine.Spy).and.callFake(async () => {
+        return { fileId: 'file-id' };
+      });
+
+      const file = { name: 'test-file-name' } as File;
+      const rootId = 'test-root-id';
+      const result = await subject.uploadFileToConnect(file, rootId);
+
+      expect(result?.connectFileIdPromise).toBeDefined();
+      const connectFileId = await result.connectFileIdPromise;
+      expect(connectFileId).toBe('file-id');
+
+      expect(drawingsService.uploadFileToConnect).toHaveBeenCalledWith(file, rootId);
+      expect(drawingsService.getConnectFileId).toHaveBeenCalledWith('test-upload-id');
     });
   });
 
@@ -558,7 +622,7 @@ describe('DrawingsFacade', () => {
     it('should provide the connect Folder Dropdown Selected Value from state', () => {
       const store = TestBed.inject(MockStore);
       store.overrideSelector(drawingsQuery.getCurrentDrawingsSelection, {
-        type: 'folder',
+        type: DrawingsSelectionOptions.folder,
         id: 'connect-id-1',
         name: 'connect-folder-1',
       });
@@ -585,6 +649,23 @@ describe('DrawingsFacade', () => {
       const emits = [];
       subject.drawingsFilesAndFolders$.subscribe((connectFileOrFolderItems) => emits.push(connectFileOrFolderItems));
       expect(emits[0][0].id).toEqual('connect-file-folder-item');
+    });
+  });
+
+  describe('unmanagedDrawings$', () => {
+    it('should provide unmanaged drawings', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getUnmanagedDrawings, <Drawing[]>[
+        {
+          id: 'unmanaged-drawing-id1',
+        },
+      ]);
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      const emits = [];
+      subject.unmanagedDrawings$.subscribe((unmanagedDrawings) => emits.push(unmanagedDrawings));
+      expect(emits[0][0].id).toEqual('unmanaged-drawing-id1');
     });
   });
 
@@ -784,9 +865,11 @@ describe('DrawingsFacade', () => {
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
-      subject.setCurrentDrawingsSelection({ type: 'unmanaged' });
+      subject.setCurrentDrawingsSelection({ type: DrawingsSelectionOptions.unmanaged });
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new SetCurrentDrawingsSelection({ type: 'unmanaged' }));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        new SetCurrentDrawingsSelection({ type: DrawingsSelectionOptions.unmanaged })
+      );
     });
   });
 });

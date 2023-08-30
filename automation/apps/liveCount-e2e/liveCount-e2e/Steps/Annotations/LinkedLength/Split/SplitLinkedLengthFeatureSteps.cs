@@ -13,22 +13,29 @@ using liveCount_e2e.TestData.UnlinkedLength.BasicDraw;
 namespace liveCount_e2e.Steps.Annotations.LinkedLength.Split
 {
   [Binding]
-  class SplitLinkedLengthFeatureSteps
+  internal class SplitLinkedLengthFeatureSteps
   {
-    //Coordinate Data
-    CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
-    CanvasCoordinates xy150CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[5];
-    CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
-    CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
+    private CanvasAnnotationHelper _canvasAnnotationHelper;
+
+    private CanvasContextMenuHelper _canvasContextMenuHelper;
+
+    private CanvasSnackbarPage _canvasSnackbarPage;
+
+    private CanvasToasterPage _canvasToasterPage;
+
+    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
 
     //Toaster Data
-    CanvasToasterMessages splitToasterMessaging = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[5];
+    private CanvasToasterMessages splitToasterMessaging = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[5];
 
-    private CanvasAnnotationHelper _canvasAnnotationHelper;
-    private CanvasContextMenuHelper _canvasContextMenuHelper;
-    private CanvasSnackbarPage _canvasSnackbarPage;
-    private CanvasToasterPage _canvasToasterPage;
-    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    private CanvasCoordinates xy150CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[5];
+
+    private CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
+
+    private CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
+
+    //Coordinate Data
+    private CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
 
     public SplitLinkedLengthFeatureSteps
       (
@@ -57,50 +64,16 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Split
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
 
-    [Then(@"the estimator validates the unlinked length created by split on interior point via Annotation Properties Side Panel for (.*)")]
-    public void ThenTheEstimatorValidatesTheUnlinkedLengthCreatedBySplitOnInteriorPointViaAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+    [Then(@"the estimator splits the linked run on segment")]
+    public void ThenTheEstimatorSplitsTheLinkedRunOnSegment()
     {
       int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord,
+        xy250CanvasCoordinates.xCoord,
         xy85CanvasCoordinates.yCoord,
       };
+
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy150CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "split");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-
-      var expectedBasicUnlinkedLengthData = BasicDrawUnlinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
-      var expectedDefaultSplitData = SplitLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
-      var expectedDefaultData = GeneralDrawData.GetAnnotationPropertiesDefault();
-
-      SplitLinkedLengthData expectedSplitData;
-      switch (unitOfMeasure)
-      {
-        case "Imperial (feet, inches)":
-          expectedSplitData = SplitLinkedLengthData.GetAnnotationImperialLinkedLength();
-          break;
-
-        case "Metric (centimeters, meters)":
-          expectedSplitData = SplitLinkedLengthData.GetAnnotationMetriclLinkedLength();
-          break;
-
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          return;
-      }
-
-      Assert.Equal(expectedDefaultData.Style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(expectedDefaultData.Layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(expectedBasicUnlinkedLengthData.AnnotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-      Assert.Equal(expectedDefaultData.UserName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-      Assert.Equal(expectedDefaultData.FillColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextFillColorValue());
-      Assert.Equal(expectedDefaultData.OutlineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextOutlineColorValue());
-      Assert.Equal(expectedDefaultData.LineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineColorValue());
-      Assert.Equal(expectedDefaultData.LineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
-      Assert.Equal(expectedDefaultData.StrokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
-      Assert.Equal(expectedDefaultData.Transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
-      Assert.Equal(expectedBasicUnlinkedLengthData.LinkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
-      Assert.Equal(expectedDefaultSplitData.TotalSegmentsDrawSplitOnLinkedSegment, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
-      Assert.Equal(expectedDefaultSplitData.TotalCountDrawSplitOnLinkedSegment, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
-      Assert.Equal(expectedSplitData.TotalLengthDrawSplitOnLinkedPointGroup1, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-
     }
 
     [Then(@"the estimator validates the linked length created by split on interior point via Annotation Properties Side Panel for (.*)")]
@@ -144,69 +117,9 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Split
       Assert.Equal(expectedDefaultData.Transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
       Assert.Equal(expectedBasicLinkedLengthData.LinkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
       Assert.Equal(expectedDefaultSplitData.TotalSegmentsDrawSplitOnLinkedPoint, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+      _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
       Assert.Equal(expectedDefaultSplitData.TotalCountDrawSplitOnLinkedPoint, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal(expectedSplitData.TotalLengthDrawSplitOnLinkedPointGroup2, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-
-    }
-
-    [Then(@"the estimator splits the linked run on segment")]
-    public void ThenTheEstimatorSplitsTheLinkedRunOnSegment()
-    {
-      int[] xyCoords = {
-        xy250CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-      };
-
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy150CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "split");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-    }
-
-    [Then(@"the estimator validates the unlinked length created by split on segment via the Annotation Properties Side Panel (.*)")]
-    public void ThenTheEstimatorValidatesTheUnlinkedLengthCreatedBySplitOnSegmentViaTheAnnotationPropertiesSidePanel(string unitOfMeasure)
-    {
-      int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-      };
-      _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
-          Assert.Equal(splitToasterMessaging.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-
-      var expectedBasicUnlinkedLengthData = BasicDrawUnlinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
-      var expectedDefaultSplitData = SplitLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
-      var expectedDefaultData = GeneralDrawData.GetAnnotationPropertiesDefault();
-
-      SplitLinkedLengthData expectedSplitData;
-      switch (unitOfMeasure)
-      {
-        case "Imperial (feet, inches)":
-          expectedSplitData = SplitLinkedLengthData.GetAnnotationImperialLinkedLength();
-          break;
-
-        case "Metric (centimeters, meters)":
-          expectedSplitData = SplitLinkedLengthData.GetAnnotationMetriclLinkedLength();
-          break;
-
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          return;
-      }
-
-      Assert.Equal(expectedDefaultData.Style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(expectedDefaultData.Layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(expectedBasicUnlinkedLengthData.AnnotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-      Assert.Equal(expectedDefaultData.UserName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-      Assert.Equal(expectedDefaultData.FillColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextFillColorValue());
-      Assert.Equal(expectedDefaultData.OutlineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextOutlineColorValue());
-      Assert.Equal(expectedDefaultData.LineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineColorValue());
-      Assert.Equal(expectedDefaultData.LineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
-      Assert.Equal(expectedDefaultData.StrokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
-      Assert.Equal(expectedDefaultData.Transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
-      Assert.Equal(expectedBasicUnlinkedLengthData.LinkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
-      Assert.Equal(expectedDefaultSplitData.TotalSegmentsDrawSplitOnLinkedSegment, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
-      Assert.Equal(expectedDefaultSplitData.TotalCountDrawSplitOnLinkedSegment, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
-      Assert.Equal(expectedSplitData.TotalLengthDrawSplitOnLinkedSegmentGroup1, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-
     }
 
     [Then(@"the estimator validates the linked length created by split on segment via the Annotation Properties Side Panel (.*)")]
@@ -217,7 +130,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Split
         xy85CanvasCoordinates.yCoord,
       };
       _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
-          Assert.Equal(splitToasterMessaging.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
+      Assert.Equal(splitToasterMessaging.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
 
       var expectedBasicLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
@@ -252,9 +165,103 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Split
       Assert.Equal(expectedDefaultData.Transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
       Assert.Equal(expectedBasicLinkedLengthData.LinkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
       Assert.Equal(expectedDefaultSplitData.TotalSegmentsDrawSplitOnLinkedSegment, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+      _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
       Assert.Equal(expectedDefaultSplitData.TotalCountDrawSplitOnLinkedSegment, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal(expectedSplitData.TotalLengthDrawSplitOnLinkedSegmentGroup2, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+    }
 
+    [Then(@"the estimator validates the unlinked length created by split on interior point via Annotation Properties Side Panel for (.*)")]
+    public void ThenTheEstimatorValidatesTheUnlinkedLengthCreatedBySplitOnInteriorPointViaAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+    {
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
+      };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+
+      var expectedBasicUnlinkedLengthData = BasicDrawUnlinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
+      var expectedDefaultSplitData = SplitLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
+      var expectedDefaultData = GeneralDrawData.GetAnnotationPropertiesDefault();
+
+      SplitLinkedLengthData expectedSplitData;
+      switch (unitOfMeasure)
+      {
+        case "Imperial (feet, inches)":
+          expectedSplitData = SplitLinkedLengthData.GetAnnotationImperialLinkedLength();
+          break;
+
+        case "Metric (centimeters, meters)":
+          expectedSplitData = SplitLinkedLengthData.GetAnnotationMetriclLinkedLength();
+          break;
+
+        default:
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
+          return;
+      }
+
+      Assert.Equal(expectedDefaultData.Style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      Assert.Equal(expectedDefaultData.Layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      Assert.Equal(expectedBasicUnlinkedLengthData.AnnotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
+      Assert.Equal(expectedDefaultData.UserName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
+      Assert.Equal(expectedDefaultData.FillColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextFillColorValue());
+      Assert.Equal(expectedDefaultData.OutlineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextOutlineColorValue());
+      Assert.Equal(expectedDefaultData.LineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineColorValue());
+      Assert.Equal(expectedDefaultData.LineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
+      Assert.Equal(expectedDefaultData.StrokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
+      Assert.Equal(expectedDefaultData.Transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
+      Assert.Equal(expectedBasicUnlinkedLengthData.LinkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
+      Assert.Equal(expectedDefaultSplitData.TotalSegmentsDrawSplitOnLinkedSegment, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+      _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
+      Assert.Equal(expectedDefaultSplitData.TotalCountDrawSplitOnLinkedSegment, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+      Assert.Equal(expectedSplitData.TotalLengthDrawSplitOnLinkedPointGroup1, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+    }
+
+    [Then(@"the estimator validates the unlinked length created by split on segment via the Annotation Properties Side Panel (.*)")]
+    public void ThenTheEstimatorValidatesTheUnlinkedLengthCreatedBySplitOnSegmentViaTheAnnotationPropertiesSidePanel(string unitOfMeasure)
+    {
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
+      };
+      _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
+      Assert.Equal(splitToasterMessaging.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+
+      var expectedBasicUnlinkedLengthData = BasicDrawUnlinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
+      var expectedDefaultSplitData = SplitLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
+      var expectedDefaultData = GeneralDrawData.GetAnnotationPropertiesDefault();
+
+      SplitLinkedLengthData expectedSplitData;
+      switch (unitOfMeasure)
+      {
+        case "Imperial (feet, inches)":
+          expectedSplitData = SplitLinkedLengthData.GetAnnotationImperialLinkedLength();
+          break;
+
+        case "Metric (centimeters, meters)":
+          expectedSplitData = SplitLinkedLengthData.GetAnnotationMetriclLinkedLength();
+          break;
+
+        default:
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
+          return;
+      }
+
+      Assert.Equal(expectedDefaultData.Style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      Assert.Equal(expectedDefaultData.Layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      Assert.Equal(expectedBasicUnlinkedLengthData.AnnotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
+      Assert.Equal(expectedDefaultData.UserName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
+      Assert.Equal(expectedDefaultData.FillColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextFillColorValue());
+      Assert.Equal(expectedDefaultData.OutlineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextOutlineColorValue());
+      Assert.Equal(expectedDefaultData.LineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineColorValue());
+      Assert.Equal(expectedDefaultData.LineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
+      Assert.Equal(expectedDefaultData.StrokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
+      Assert.Equal(expectedDefaultData.Transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
+      Assert.Equal(expectedBasicUnlinkedLengthData.LinkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
+      Assert.Equal(expectedDefaultSplitData.TotalSegmentsDrawSplitOnLinkedSegment, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+      _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
+      Assert.Equal(expectedDefaultSplitData.TotalCountDrawSplitOnLinkedSegment, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+      Assert.Equal(expectedSplitData.TotalLengthDrawSplitOnLinkedSegmentGroup1, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
     }
 
     [When(@"the estimator launches split mode and cancels split mode")]

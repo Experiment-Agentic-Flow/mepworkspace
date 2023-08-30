@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import {
   FilterOptions,
   QuantityTakeoffFacade,
@@ -17,17 +17,16 @@ export class TakeoffManagerOverviewComponent implements OnInit {
   filter: FilterOptions;
   isAddTakeoffItemSliderOpened = false;
   private unsubscribe = new Subject();
+  @Output() on3DViewerToggleChange: EventEmitter<boolean> = new EventEmitter();
 
   constructor(
     private quantityTakeoffFacade: QuantityTakeoffFacade,
-    private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
+    private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade
   ) {
     this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
   }
 
-  ngOnInit(): void {
-    
-  }
+  ngOnInit(): void {}
 
   ngOnDestroy() {
     this.unsubscribe.next();
@@ -50,10 +49,11 @@ export class TakeoffManagerOverviewComponent implements OnInit {
   }
 
   quantityTakeoffPanelState() {
-    this.quantityTakeoffFacade.quantityTakeoffPanelOpened$
-      .pipe(take(1))
-      .subscribe((isPanelOpen: boolean) => {
-        this.isAddTakeoffItemSliderOpened = isPanelOpen;
-      });
+    this.quantityTakeoffFacade.quantityTakeoffPanelOpened$.pipe(take(1)).subscribe((isPanelOpen: boolean) => {
+      this.isAddTakeoffItemSliderOpened = isPanelOpen;
+    });
+  }
+  on3DViewToggleClick(event: boolean) {
+    this.on3DViewerToggleChange.emit(event);
   }
 }

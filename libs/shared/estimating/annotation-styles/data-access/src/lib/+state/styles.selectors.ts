@@ -6,7 +6,7 @@ const getStylesState = createFeatureSelector<StylesState>(STYLES_FEATURE_KEY);
 const getCompanyStyles = createSelector(getStylesState, (state: StylesState) => state.companyStyles);
 const getJobStyles = createSelector(getStylesState, (state: StylesState) => state.jobStyles);
 const isStylesLoaded = createSelector(getStylesState, (state: StylesState) => state.stylesLoaded);
-const isPopupVisible = createSelector(getStylesState, (state: StylesState) => state.popupVisible);
+const activePopupType = createSelector(getStylesState, (state: StylesState) => state.activePopupType);
 const isStyleSaving = createSelector(getStylesState, (state: StylesState) => state.isStyleSaving);
 const stateActiveStyleId = createSelector(getStylesState, (state: StylesState) => state.activeStyleId);
 const getActiveStyle = createSelector(
@@ -28,7 +28,7 @@ export const stylesQuery = {
   getCompanyStyles,
   getJobStyles,
   isStylesLoaded,
-  isPopupVisible,
+  activePopupType,
   isStyleSaving,
   getActiveStyle,
   menuItemDisabled,

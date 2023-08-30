@@ -1,3 +1,4 @@
+import { MiscFabricType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { PolyVertex } from 'fabric/fabric-impl';
 
@@ -8,7 +9,7 @@ export class FabricExtensionsPolyVertex {
     }
 
     const extension: Partial<PolyVertex> = {
-      type: 'polyVertex',
+      type: MiscFabricType.polyVertex,
 
       initialize(options) {
         options || (options = {});
@@ -37,19 +38,5 @@ export class FabricExtensionsPolyVertex {
     fabric.PolyVertex.fromObject = function (object, callback?, forceAsync?) {
       return fabric.Object._fromObject('PolyVertex', object, callback, forceAsync) as fabric.PolyVertex;
     };
-  }
-}
-
-declare global {
-  namespace fabric {
-    class PolyVertex extends fabric.Circle {
-      readonly type: 'polyVertex';
-      constructor(options?: ICircleOptions & { polygon?: any });
-      initialize(this: PolyVertex, options?: ICircleOptions & { polygon?: any });
-      setPointCoordinates(this: PolyVertex, newLeft: number, newTop: number);
-      x: number;
-      y: number;
-      polygon: any;
-    }
   }
 }

@@ -21,6 +21,7 @@ export class FoldersTreeViewComponent implements OnChanges, AfterViewInit {
   @Input() selectedFileIds: string[];
   @Input() selectedFolderId: string;
   @Input() showCheckboxes: boolean = true;
+  @Input() rootFolderId: string;
   @Output() onFolderIdActivated = new EventEmitter<string>();
   @Output() onFolderSelected = new EventEmitter<ConnectFileOrFolderItem>();
   @ViewChild(DxTreeViewComponent, { static: false }) treeView: DxTreeViewComponent;

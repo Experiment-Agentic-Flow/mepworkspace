@@ -129,6 +129,21 @@ describe('SharedTakeoffFacade', () => {
     });
   });
 
+  describe('takeoffSuccess$', () => {
+    it('should emit when the takeoff commit was successful', () => {
+      const subject = TestBed.inject(SharedTakeoffFacade);
+      const emits = [];
+
+      subject.takeoffSuccess$.subscribe((emit) => emits.push(emit));
+
+      actions$.next(
+        TakeoffActions.takeoffCommitSuccess()
+      );
+
+      expect(emits.length).toEqual(1);
+    });
+  });
+
   describe('updateTakeoffCount', () => {
     it('should dispatch an action to update the takeoff count', () => {
       const storeMock = TestBed.inject(MockStore);

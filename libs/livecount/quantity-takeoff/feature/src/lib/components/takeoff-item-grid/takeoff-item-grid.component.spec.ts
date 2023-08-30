@@ -2,10 +2,14 @@ import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angul
 import { TakeoffItemGridComponent } from './takeoff-item-grid.component';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TakeoffItemGridColumnDefinition } from './configuration/takeoff-item-grid-column-definition';
-import { MockComponent, MockService, } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MEPGridComponent, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { QuantityTakeoffFacade, QuantityTakeoffManagerFacade, QuantityTakeoffService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import {
+  QuantityTakeoffFacade,
+  QuantityTakeoffManagerFacade,
+  QuantityTakeoffService,
+} from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { EMPTY, Observable, of } from 'rxjs';
 import { provideMockStore } from '@ngrx/store/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -15,16 +19,24 @@ import ArrayStore from 'devextreme/data/array_store';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '../../application-services/state.service';
 import { By } from '@angular/platform-browser';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('TakeoffItemGridComponent', () => {
   let component: TakeoffItemGridComponent;
   let fixture: ComponentFixture<TakeoffItemGridComponent>;
   let actions$: Observable<any>;
   let dataSource: DataSource;
+  let quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade;
+  let stateService: StateService;
 
   const takeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
     getUpdatedItemType$: EMPTY,
-    selectedRowItem$: of({ id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.manual, estimateId: '1' }),
+    selectedRowItem$: of({
+      id: '1',
+      itemDescription: 'item',
+      itemType: QuantityTakeoffItemType.manual,
+      estimateId: '1',
+    }),
     isTakeoffManagerLoaded$: EMPTY,
     resetIsTakeoffManagerLoaded: () => {},
     rowSelected: () => {
@@ -47,12 +59,16 @@ describe('TakeoffItemGridComponent', () => {
   const stateServiceStub = MockService(StateService, {
     selectedEstimateId$: EMPTY,
     userId$: EMPTY,
+    isAnnotationGroupDeleted$: EMPTY,
+    isAnnotationGroupDeletionFailed$: EMPTY,
+
+    deleteAnnotationGroupByQuantityTakeoffId: (takeoffId: string) => {},
   })
 
   const quantityTakeoffFacadeStub = MockService(QuantityTakeoffFacade, {
     quantityTakeoffCommitted$: EMPTY,
   });
-  
+
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
@@ -64,6 +80,7 @@ describe('TakeoffItemGridComponent', () => {
         { provide: QuantityTakeoffService, useFactory: () => quantityTakeoffServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: QuantityTakeoffFacade, useFactory: () => quantityTakeoffFacadeStub },
+        { provide: MepToastService, useFactory: () => MockService(MepToastService) },
         provideMockStore(),
         provideMockActions(() => actions$),
       ],
@@ -80,13 +97,13 @@ describe('TakeoffItemGridComponent', () => {
   function createComponent() {
     const quantityTakeoffService = TestBed.inject(QuantityTakeoffService);
     const getDataSourceConfigurationSpy = spyOn(quantityTakeoffService, 'getDataSourceConfiguration');
-    let quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
+    quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
     quantityTakeoffManagerFacade.getUpdatedItemType$ = of(QuantityTakeoffItemType.manual);
     quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ = of(true);
     quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[{ id: '1' }]);
     quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(undefined);
-    const stateServiceStub = TestBed.inject(StateService);
-    stateServiceStub.selectedEstimateId$ = of('1');
+    stateService = TestBed.inject(StateService);
+    stateService.selectedEstimateId$ = of('1');
     fixture = TestBed.createComponent(TakeoffItemGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -99,8 +116,7 @@ describe('TakeoffItemGridComponent', () => {
       },
     };
 
-    expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(component.takeoffItems, expectedRequestOptions);
-
+    expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(expectedRequestOptions);
 
     let row = { id: '1', itemDescription: 'item 1', itemType: 1 };
     dataSource = new DataSource({
@@ -115,7 +131,7 @@ describe('TakeoffItemGridComponent', () => {
 
   it('should create', () => {
     createComponent();
-    
+
     fixture.detectChanges();
     expect(component).toBeTruthy();
   });
@@ -161,7 +177,7 @@ describe('TakeoffItemGridComponent', () => {
             showColumnPicker: true,
           }),
           stateStoring: jasmine.objectContaining({
-            type:'localStorage',
+            type: 'localStorage',
             enabled: true,
           }),
         })
@@ -184,7 +200,6 @@ describe('TakeoffItemGridComponent', () => {
           caption: 'Item Type',
         })
       );
-
     });
   });
 
@@ -204,8 +219,8 @@ describe('TakeoffItemGridComponent', () => {
     });
   });
 
-  describe('readOnlyCellLookupData() ', () => {
-    it('should set the cell as read only or not bassed on the item type ', () => {
+  describe('takeoffQuantityCellLookupData() ', () => {
+    it('should set the cell as read only or not based on the item type ', () => {
       let cellData = {
         column: {
           dataField: 'count',
@@ -213,6 +228,9 @@ describe('TakeoffItemGridComponent', () => {
         },
         row: {
           data: { itemType: 'window' },
+        },
+        data: {
+          count: { value: 12, annotationId: '12-34' },
         },
       };
 
@@ -226,10 +244,10 @@ describe('TakeoffItemGridComponent', () => {
       const config = TestBed.inject(TakeoffItemGridConfig);
       let spy = spyOn(config, 'getValues').and.returnValue([ColumnNames.count]);
 
-      let result = component.readOnlyCellLookupData(cellData);
+      let result = component.takeoffQuantityCellLookupData(cellData);
 
       expect(spy).toHaveBeenCalled();
-      expect(result).toEqual({ isReadOnly: false });
+      expect(result).toEqual({ isReadOnly: true, showAnnotationIcon: true });
 
       cellData = {
         column: {
@@ -239,11 +257,13 @@ describe('TakeoffItemGridComponent', () => {
         row: {
           data: { itemType: 'window' },
         },
+        data: {
+          count: { value: 12, annotationId: '12-34' },
+        },
       };
-      result = component.readOnlyCellLookupData(cellData);
+      result = component.takeoffQuantityCellLookupData(cellData);
       expect(spy).toHaveBeenCalledTimes(1);
-      expect(result).toEqual({ isReadOnly: false });
-
+      expect(result).toEqual({ isReadOnly: false, showAnnotationIcon: false });
     });
   });
 
@@ -277,77 +297,155 @@ describe('TakeoffItemGridComponent', () => {
     });
   });
 
-    it('should SET UP Takeoff manager columns when new Item add', () => {
-      const takeoffItemGridColumnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
-      takeoffItemGridColumnDefinition['itemType'] = createColumnOptions({
-        dataField: 'itemType',
-        caption: 'Item Type',
-      });
+  it('should SET UP Takeoff manager columns when new Item add', () => {
+    const takeoffItemGridColumnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
+    takeoffItemGridColumnDefinition['itemType'] = createColumnOptions({
+      dataField: 'itemType',
+      caption: 'Item Type',
+    });
 
-      takeoffItemGridColumnDefinition['itemDescription'] = createColumnOptions({
+    takeoffItemGridColumnDefinition['itemDescription'] = createColumnOptions({
+      dataField: 'itemDescription',
+      caption: 'Item Description',
+      allowEditing: true,
+      allowSorting: false,
+      cssClass: 'item-description-class',
+      width: '30%',
+    });
+
+    createComponent();
+    fixture.detectChanges();
+
+    const config = TestBed.inject(TakeoffItemGridConfig);
+    let spy = spyOn(config, 'getValues').and.returnValue([ColumnNames.count]);
+    component.gridOptions.columns = [
+      {
         dataField: 'itemDescription',
+        name: 'itemDescription',
         caption: 'Item Description',
         allowEditing: true,
         allowSorting: false,
         cssClass: 'item-description-class',
+        minWidth: 200,
         width: '30%',
-      });
+      },
+      {
+        dataField: 'count',
+        name: 'count',
+        caption: 'count',
+        allowEditing: true,
+        allowSorting: false,
+        cssClass: 'item-description-class',
+        minWidth: 200,
+        width: '30%',
+        visible: false,
+      },
+    ];
 
-      createComponent();
-      fixture.detectChanges();
-
-      const config = TestBed.inject(TakeoffItemGridConfig);
-      let spy = spyOn(config, 'getValues').and.returnValue([ColumnNames.count]);
-      component.gridOptions.columns = [
-        {
-          dataField: 'itemDescription',
-          name: 'itemDescription',
-          caption: 'Item Description',
-          allowEditing: true,
-          allowSorting: false,
-          cssClass: 'item-description-class',
-          minWidth: 200,
-          width: '30%',
-        },
-        {
-          dataField: 'count',
-          name: 'count',
-          caption: 'count',
-          allowEditing: true,
-          allowSorting: false,
-          cssClass: 'item-description-class',
-          minWidth: 200,
-          width: '30%',
-          visible: false
-        },
-      ];
-
-      let row1 = { id: '1', itemDescription: 'item', itemType: 'window', estimateId: '1' };
-      dataSource = new DataSource({
-        store: new ArrayStore({
-          key: 'id',
-          data: [row1],
-        }),
-      });
-      dataSource.load();
-      component.takeoffItems = dataSource;
-
-      component.selectedRow = row1;
-      component.mepGrid.dxGrid = <any>{
-        instance: {
-          columnOption: jasmine.createSpy('columnOption'),
-          beginUpdate: jasmine.createSpy('beginUpdate'),
-          endUpdate: jasmine.createSpy('endUpdate'),
-          refresh: jasmine.createSpy('refresh'),
-        },
-      };
-
-      component.setUpColumnsByRowsItemType();
-
-      expect(spy).toHaveBeenCalled();
-      expect(component.gridOptions.columns.length).toEqual(2);
-      expect(component.gridOptions.columns[1].visible).toBeTruthy();
+    let row1 = { id: '1', itemDescription: 'item', itemType: 'window', estimateId: '1' };
+    dataSource = new DataSource({
+      store: new ArrayStore({
+        key: 'id',
+        data: [row1],
+      }),
     });
+    dataSource.load();
+    component.takeoffItems = dataSource;
+
+    component.selectedRow = row1;
+    component.mepGrid.dxGrid = <any>{
+      instance: {
+        columnOption: jasmine.createSpy('columnOption'),
+        beginUpdate: jasmine.createSpy('beginUpdate'),
+        endUpdate: jasmine.createSpy('endUpdate'),
+        refresh: jasmine.createSpy('refresh'),
+      },
+    };
+
+    component.setUpColumnsByRowsItemType();
+
+    expect(spy).toHaveBeenCalled();
+    expect(component.gridOptions.columns.length).toEqual(2);
+    expect(component.gridOptions.columns[1].visible).toBeTruthy();
+  });
+
+  it('should SET UP Takeoff manager columns when group row is expanded', () => {
+    const takeoffItemGridColumnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
+    takeoffItemGridColumnDefinition['itemType'] = createColumnOptions({
+      dataField: 'itemType',
+      caption: 'Item Type',
+    });
+
+    takeoffItemGridColumnDefinition['itemDescription'] = createColumnOptions({
+      dataField: 'itemDescription',
+      caption: 'Item Description',
+      allowEditing: true,
+      allowSorting: false,
+      cssClass: 'item-description-class',
+      width: '30%',
+    });
+
+    createComponent();
+    fixture.detectChanges();
+
+    const config = TestBed.inject(TakeoffItemGridConfig);
+    let spy = spyOn(config, 'getValues').and.returnValue([ColumnNames.count]);
+    component.gridOptions.columns = [
+      {
+        dataField: 'itemDescription',
+        name: 'itemDescription',
+        caption: 'Item Description',
+        allowEditing: true,
+        allowSorting: false,
+        cssClass: 'item-description-class',
+        minWidth: 200,
+        width: '30%',
+      },
+      {
+        dataField: 'count',
+        name: 'count',
+        caption: 'count',
+        allowEditing: true,
+        allowSorting: false,
+        cssClass: 'item-description-class',
+        minWidth: 200,
+        width: '30%',
+        visible: false,
+      },
+    ];
+
+    component.itemTypes = [
+      { id: 'manual', name: 'manual' },
+      { id: 'window', name: 'Window' },
+    ];
+
+    let row1 = { id: '1', itemDescription: 'item', itemType: 'window', estimateId: '1' };
+    let row = { key: '1', items: [row1] };
+    dataSource = new DataSource({
+      store: new ArrayStore({
+        key: 'id',
+        data: [row],
+      }),
+    });
+    dataSource.load();
+    component.takeoffItems = dataSource;
+
+    component.selectedRow = row1;
+    component.mepGrid.dxGrid = <any>{
+      instance: {
+        columnOption: jasmine.createSpy('columnOption'),
+        beginUpdate: jasmine.createSpy('beginUpdate'),
+        endUpdate: jasmine.createSpy('endUpdate'),
+        refresh: jasmine.createSpy('refresh'),
+      },
+    };
+    component.isGroupingApplied = true;
+    component.setUpColumnsByRowsItemType();
+
+    expect(spy).toHaveBeenCalled();
+    expect(component.gridOptions.columns.length).toEqual(2);
+    expect(component.gridOptions.columns[1].visible).toBeTruthy();
+  });
 
   describe('itemClicked', () => {
     it('should emit when add takeoff button clicked', () => {
@@ -370,7 +468,7 @@ describe('TakeoffItemGridComponent', () => {
       fixture.detectChanges();
 
       let spy = spyOn(component.addTakeoff, 'emit');
-      component.gridOptions.toolbarOptions.items[1].itemClicked({});
+      component.gridOptions.toolbarOptions.items[2].itemClicked({});
       expect(spy).toHaveBeenCalled();
     });
   });
@@ -387,6 +485,7 @@ describe('TakeoffItemGridComponent', () => {
     component.ngOnInit();
     expect(setUpColumnsByRowsItemTypeSpy).toHaveBeenCalled();
     expect(resetIsTakeoffManagerLoadedSpy).toHaveBeenCalled();
+    expect(component.hasAnnotation).toBeFalsy();
   });
 
   it('should select the row item when the store is updated', () => {
@@ -401,11 +500,12 @@ describe('TakeoffItemGridComponent', () => {
   });
 
   describe('No Data Text', () => {
-    
     it('should replace the default no data text with a customized message when filters are applied to ANY column', fakeAsync(() => {
       const translocoService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translocoService, 'translate');
-      translateSpy.withArgs('quantityTakeoffFeature.takeoffManager.noDataClearFiltersText').and.returnValue('noDataClearFiltersText');
+      translateSpy
+        .withArgs('quantityTakeoffFeature.takeoffManager.noDataClearFiltersText')
+        .and.returnValue('noDataClearFiltersText');
       translateSpy.and.callThrough();
       const grid = document.createElement('div');
       const noDataSpan = document.createElement('span');
@@ -439,10 +539,8 @@ describe('TakeoffItemGridComponent', () => {
     }));
   });
   describe('deleteSelectedRow', () => {
-    it('should call deleteLineItem if row has been seleceted', () => {
-      const fixture = TestBed.createComponent(TakeoffItemGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
+    it('should call deleteLineItem if row has been selected', () => {
+      createComponent();
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
           getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '123456' }]),
@@ -479,9 +577,7 @@ describe('TakeoffItemGridComponent', () => {
 
   describe('deleteButton', () => {
     it('should be disabled if no rows are selected', () => {
-      const fixture = TestBed.createComponent(TakeoffItemGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
+      createComponent();
 
       let buttonIsDisabled = false;
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
@@ -493,8 +589,8 @@ describe('TakeoffItemGridComponent', () => {
     });
 
     it('should enable if grid row selected', () => {
-      const fixture = TestBed.createComponent(TakeoffItemGridComponent);
-      const component = fixture.componentInstance;
+      createComponent();
+
       let row1 = {
         id: '123456',
         itemDescription: 'desc',
@@ -520,5 +616,133 @@ describe('TakeoffItemGridComponent', () => {
 
       expect(buttonIsDisabled).toBeFalsy();
     });
+  });
+
+  it('should update the group applied flag on onGroupingSelectionChanged', () => {
+    createComponent();
+    component.isGroupingApplied = false;
+
+    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+    mepGrid.gridOptions.grouping.onGroupingSelectionChanged(['itemType']);
+    expect(component.isGroupingApplied).toBeTruthy();
+  });
+  
+
+  it('should delete annotation group when deleted takeoff item has annotation', () => {
+    createComponent();
+    stateService.selectedEstimateId$ = of(null);
+    const deleteAnnotationGroupSpy = spyOn(stateService, 'deleteAnnotationGroupByQuantityTakeoffId');
+
+    const row = { id: '1', itemDescription: 'Test 1', itemType: 'window', count: { value: 1, annotationId: '1234'}};
+    quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
+    quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(true);
+
+    dataSource = new DataSource({
+      store: new ArrayStore({
+        key: 'id',
+        data: [row],
+      }),
+    });
+    component.takeoffItems = dataSource;
+
+    component.ngOnInit();
+
+    expect(component.hasAnnotation).toBeTruthy();
+    expect(deleteAnnotationGroupSpy).toHaveBeenCalledWith(row.id);
+  });
+
+  it('should delete annotation group and show success toast when deleted takeoff item has no annotation', () => {
+    createComponent();
+    const translocoService = TestBed.inject(TranslocoService);
+    const toastService = TestBed.inject(MepToastService);
+    const successSpy = spyOn(toastService, 'success');
+
+    stateService.selectedEstimateId$ = of(null);
+    const deleteAnnotationGroupSpy = spyOn(stateService, 'deleteAnnotationGroupByQuantityTakeoffId');
+
+    const row = { id: '1', itemDescription: 'Test 1', itemType: 'window', count: { value: 1, annotationId: '1234'}};
+    quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[]);
+    quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(true);
+
+    dataSource = new DataSource({
+      store: new ArrayStore({
+        key: 'id',
+        data: [row],
+      }),
+    });
+    component.takeoffItems = dataSource;
+
+    component.ngOnInit();
+
+    expect(component.hasAnnotation).toBeFalsy();
+    expect(deleteAnnotationGroupSpy).not.toHaveBeenCalled();
+    expect(successSpy).toHaveBeenCalledWith(
+      translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteSuccessful'),
+    );
+  });
+
+  it('should show success toast when annotation group deleted successfully', () => {
+    createComponent();
+    const translocoService = TestBed.inject(TranslocoService);
+    const toastService = TestBed.inject(MepToastService);
+    const successSpy = spyOn(toastService, 'success');
+
+    stateService.selectedEstimateId$ = of(null);
+
+    const row = { id: '1', itemDescription: 'Test 1', itemType: 'window', count: { value: 1, annotationId: '1234'}};
+    quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
+    quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(true);
+
+    dataSource = new DataSource({
+      store: new ArrayStore({
+        key: 'id',
+        data: [row],
+      }),
+    });
+    component.takeoffItems = dataSource;
+
+    stateService.isAnnotationGroupDeleted$ = of(true);
+    component.ngOnInit();
+
+    expect(successSpy).toHaveBeenCalledWith(
+      translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteSuccessful'),
+    );
+  });
+
+  it('should show error toast when annotation group deletion has failed', () => {
+    createComponent();
+    const translocoService = TestBed.inject(TranslocoService);
+    const toastService = TestBed.inject(MepToastService);
+    const errorSpy = spyOn(toastService, 'error');
+
+    stateService.selectedEstimateId$ = of(null);
+    
+    const row = { id: '1', itemDescription: 'Test 1', itemType: 'window', count: { value: 1, annotationId: '1234'}};
+    quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
+    quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(true);
+
+    dataSource = new DataSource({
+      store: new ArrayStore({
+        key: 'id',
+        data: [row],
+      }),
+    });
+    component.takeoffItems = dataSource;
+
+    stateService.isAnnotationGroupDeletionFailed$ = of(true);
+    component.ngOnInit();
+
+    expect(errorSpy).toHaveBeenCalledWith(
+      translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteFailed'),
+    );
+  });
+  
+  it('should set show3D on toggle', () => {
+    createComponent();
+    component.show3DViewer = false;
+    let spy = spyOn(component.on3DViewerToggleChange, 'emit');
+    component.on3DViewToggleClick({ value: true });
+    expect(component.show3DViewer).toBeTrue();
+    expect(spy).toHaveBeenCalled();
   });
 });

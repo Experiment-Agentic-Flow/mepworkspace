@@ -1,4 +1,5 @@
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { FabricDecoration } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
 import { CanvasBackgroundManager } from './canvas-background.manager';
@@ -17,9 +18,14 @@ export default class Calculate {
     return point;
   }
 
-  static getCircleOffsetPoint(left: number, top: number, radius: number, offset: number, position: string) {
-    var point = { x: 0, y: 0 };
-
+  static getCircleOffsetPoint(
+    left: number,
+    top: number,
+    radius: number,
+    offset: number,
+    position: FabricDecoration['position']
+  ) {
+    const point = { x: 0, y: 0 };
     switch (position) {
       case 'top':
         point.x = left;
@@ -27,10 +33,6 @@ export default class Calculate {
         break;
       case 'top-left':
         point.x = left - radius - offset;
-        point.y = top - radius - offset;
-        break;
-      case 'top-right':
-        point.x = left + radius + offset;
         point.y = top - radius - offset;
         break;
       case 'left':
@@ -57,9 +59,11 @@ export default class Calculate {
         point.x = left;
         point.y = top;
         break;
+      case 'top-right':
       default:
         point.x = left + radius + offset;
         point.y = top - radius - offset;
+        break;
     }
     return point;
   }

@@ -1,7 +1,7 @@
 import { getCurrencySymbol } from '@angular/common';
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { TakeoffPricingFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { createGridOptions, createSelectionOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { createEditingOptions } from 'libs/shared/user-interface/mep-grid/src/lib/components/mep-grid/options/editing-options';
@@ -9,7 +9,14 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { TakeoffPricingGridColumnDefinition } from './configuration/takeoff-pricing-grid-column-definition';
 import ArrayStore from 'devextreme/data/array_store';
-import { AbstractControl, FormGroup, NG_VALIDATORS, ValidationErrors, Validator } from '@angular/forms';
+import {
+  FormBuilder,
+  FormGroup,
+  NG_VALIDATORS,
+  ValidationErrors,
+  Validator,
+  ValidatorFn,
+} from '@angular/forms';
 
 @Component({
   selector: 'mep-takeoff-pricing',
@@ -30,20 +37,25 @@ export class TakeoffPricingComponent implements OnInit, OnDestroy, Validator {
   @Input() takeoffForm: FormGroup;
   @Input() currency: string;
   @Input() priceColumnCaption: string = null;
-  @Input() showPriceQuantity: boolean = true;
+  @Input() showPriceQuantity = true;
   unsubscribe$ = new Subject();
 
   private priceArrayStore: ArrayStore;
   private cellEditDataField = '';
+  private readonly formControlName = 'takeoffPricing';
+  private isPricingInvalid = false;
 
   constructor(
     private takeoffPricingFacade: TakeoffPricingFacade,
     private columnDefinitions: TakeoffPricingGridColumnDefinition,
-    private translocoService: TranslocoService
-  ) {}
+    private translocoService: TranslocoService,
+    private formBuilder: FormBuilder
+  ) {
+    this.validate = this.validate.bind(this);
+  }
 
-  validate(control: AbstractControl<any, any>): ValidationErrors {
-    return null;
+  validate(): ValidationErrors {
+    return this.isPricingInvalid ? { invalid: true } : null;
   }
 
   ngOnInit(): void {
@@ -58,7 +70,14 @@ export class TakeoffPricingComponent implements OnInit, OnDestroy, Validator {
     )}  (${getCurrencySymbol(this.currency, 'narrow')})`;
     this.columnDefinitions.price.allowEditing = this.isEditable;
     this.columnDefinitions.priceQuantity.allowEditing = this.isEditable;
-    this.columnDefinitions.priceTotal;
+
+    if (this.isEditable) {
+      const pricingForm = this.formBuilder.group({});
+      this.takeoffForm.addControl(this.formControlName, pricingForm);
+      const validator: ValidatorFn = this.validate;
+      this.takeoffForm.controls.takeoffPricing.addValidators(validator);
+    }
+
     const columnsList = this.showPriceQuantity
       ? [this.columnDefinitions.price, this.columnDefinitions.priceQuantity, this.columnDefinitions.priceTotal]
       : [this.columnDefinitions.price, this.columnDefinitions.priceTotal];
@@ -80,6 +99,8 @@ export class TakeoffPricingComponent implements OnInit, OnDestroy, Validator {
       }),
       onRowUpdating: this.onRowUpdating.bind(this),
       onEditingStart: this.onEditingStart.bind(this),
+      onRowValidating: this.onRowValidating.bind(this),
+      onKeyDown: this.onKeyDown.bind(this)
     });
 
     this.gridOptions.selection.mode = 'none';
@@ -116,6 +137,18 @@ export class TakeoffPricingComponent implements OnInit, OnDestroy, Validator {
         break;
     }
   }
+
+  onRowValidating(e) {
+    this.isPricingInvalid = !e.isValid;
+    this.takeoffForm.controls.takeoffPricing.updateValueAndValidity();
+  }
+
+  onKeyDown = (e) => {
+    if (e.event.key === 'Escape') {
+      this.isPricingInvalid = false;
+      this.takeoffForm.controls.takeoffPricing.updateValueAndValidity();
+    }
+  };
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();

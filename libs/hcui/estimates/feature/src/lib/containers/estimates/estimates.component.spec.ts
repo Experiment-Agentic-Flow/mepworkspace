@@ -13,7 +13,7 @@ import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { EstimatesComponent } from './estimates.component';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 class MockRouter {
   public navigate() {}
@@ -25,53 +25,53 @@ class ViewEstimatesStubComponent {
 }
 
 describe('EstimatesComponent', () => {
-  beforeEach(
-    waitForAsync(() => {
-      const estimateFacadeStub = <any>{
-        get allEstimates$() {
-          return of();
-        },
-        get loaded$() {
-          return of();
-        },
-        loadThumbNails(a) {},
-        clearSelectedEstimate() {},
-        selectEstimate(id: string) {},        
-      };
+  beforeEach(waitForAsync(() => {
+    const estimateFacadeStub = <any>{
+      get allEstimates$() {
+        return of();
+      },
+      get loaded$() {
+        return of();
+      },
+      loadThumbNails(a) {},
+      clearSelectedEstimate() {},
+      selectEstimate(id: string) {},
+    };
 
-      const activatedRouteMock = <any>{
-        paramMap: of({
-          get() {},
-        }),
-        queryParams: of({}),
-        url: of([])        
-      };
+    const activatedRouteMock = <any>{
+      paramMap: of({
+        get() {},
+      }),
+      queryParams: of({}),
+      url: of([]),
+    };
 
-      const stateServiceStub = <any>{
-        get isAuthenticated$() {
-          return of();
-        },
-        selectedProjectId$: of(),
-        featureFlagData$: of({
-          TruEst_OpenFromProjectSight: true
-        }),
-        setProjectId() {},
-      };
+    const stateServiceStub = <any>{
+      get isAuthenticated$() {
+        return of();
+      },
 
-      TestBed.configureTestingModule({
-        imports: [RouterTestingModule, DevextremeTestDoublesModule, StoreModule.forRoot({}), TranslocoTestingModule],
-        declarations: [EstimatesComponent, ViewEstimatesStubComponent],
-        providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          Store,
-          { provide: HcuiEstimatesFacade, useFactory: () => estimateFacadeStub },
-          { provide: StateService, useFactory: () => stateServiceStub },
-          { provide: ActivatedRoute, useValue: activatedRouteMock },
-          { provide: Router, useClass: MockRouter },
-        ],
-      }).compileComponents();
-    })
-  );
+      selectedProjectId$: of(),
+      featureFlagData$: of({
+        TruEst_OpenFromProjectSight: true,
+      }),
+      featureDevBreadcrumbs$: EMPTY,
+      setProjectId() {},
+    };
+
+    TestBed.configureTestingModule({
+      imports: [RouterTestingModule, DevextremeTestDoublesModule, StoreModule.forRoot({}), TranslocoTestingModule],
+      declarations: [EstimatesComponent, ViewEstimatesStubComponent],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        Store,
+        { provide: HcuiEstimatesFacade, useFactory: () => estimateFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: ActivatedRoute, useValue: activatedRouteMock },
+        { provide: Router, useClass: MockRouter },
+      ],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const testfixture = TestBed.createComponent(EstimatesComponent);
@@ -117,11 +117,11 @@ describe('EstimatesComponent', () => {
   it('should load from queryParams, with non-existant estimate', () => {
     const testId = '1234';
     const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
-    let estimates = [{ id: 'some other id'}  as Estimate];
-    
+    let estimates = [{ id: 'some other id' } as Estimate];
+
     const stateServiceStub = TestBed.inject(StateService);
     stateServiceStub.featureFlagData$ = <any>of({
-      TruEst_OpenFromProjectSight: true
+      TruEst_OpenFromProjectSight: true,
     });
 
     activatedRouteSub.paramMap = <any>of({
@@ -130,7 +130,7 @@ describe('EstimatesComponent', () => {
       },
     });
     activatedRouteSub.queryParams = <any>of({ id: testId });
-    activatedRouteSub.url = of([{path: 'something'}, {path: 'create-estimate'}] as UrlSegment[]);
+    activatedRouteSub.url = of([{ path: 'something' }, { path: 'create-estimate' }] as UrlSegment[]);
 
     const estimateFacadeStub = TestBed.inject(HcuiEstimatesFacade) as HcuiEstimatesFacade;
     spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of(estimates));
@@ -149,11 +149,11 @@ describe('EstimatesComponent', () => {
   it('should load from queryParams with existing estimate', () => {
     const testId = '1234';
     const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
-    let estimates = [{ id: testId}  as Estimate];
- 
+    let estimates = [{ id: testId } as Estimate];
+
     const stateServiceStub = TestBed.inject(StateService);
     stateServiceStub.featureFlagData$ = of({
-      TruEst_OpenFromProjectSight: true
+      TruEst_OpenFromProjectSight: true,
     } as FeatureToggleData);
 
     activatedRouteSub.paramMap = of({
@@ -161,10 +161,10 @@ describe('EstimatesComponent', () => {
         return null;
       },
     });
-    
+
     activatedRouteSub.queryParams = of({ id: testId });
-    activatedRouteSub.url = of([{path: 'something'}, {path: 'create-estimate'}] as UrlSegment[]);
-    
+    activatedRouteSub.url = of([{ path: 'something' }, { path: 'create-estimate' }] as UrlSegment[]);
+
     const estimateFacadeStub = TestBed.inject(HcuiEstimatesFacade) as HcuiEstimatesFacade;
     spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of(estimates));
     spyOnProperty(estimateFacadeStub, 'loaded$').and.returnValue(of(true));
@@ -186,7 +186,7 @@ describe('EstimatesComponent', () => {
       },
     });
     activatedRouteSub.queryParams = of({});
-    activatedRouteSub.url = of([{path: 'something'}, {path: 'create-estimate'}] as UrlSegment[]);
+    activatedRouteSub.url = of([{ path: 'something' }, { path: 'create-estimate' }] as UrlSegment[]);
 
     stateServiceStub.setProjectId = jasmine.createSpy('setProjectId');
 
@@ -207,7 +207,7 @@ describe('EstimatesComponent', () => {
       },
     });
     activatedRouteSub.queryParams = of({});
-    activatedRouteSub.url = of([{path: 'something'}, {path: 'create-estimate'}] as UrlSegment[]);
+    activatedRouteSub.url = of([{ path: 'something' }, { path: 'create-estimate' }] as UrlSegment[]);
 
     stateServiceStub.setProjectId = jasmine.createSpy('setProjectId');
     stateServiceStub.selectedProjectId$ = of('test');
@@ -218,5 +218,18 @@ describe('EstimatesComponent', () => {
     fixture.detectChanges();
     expect(component.projectId).toBe('test');
     expect(stateServiceStub.setProjectId).not.toHaveBeenCalled();
+  });
+
+  [true, false].forEach((testCase) => {
+    it('should set featureDevBreadcrumbs with stateService.featureDevBreadcrumbs$', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.featureDevBreadcrumbs$ = of(testCase);
+
+      const fixture = TestBed.createComponent(EstimatesComponent);
+      const subject = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(subject.featureDevBreadcrumbs).toEqual(testCase);
+    });
   });
 });

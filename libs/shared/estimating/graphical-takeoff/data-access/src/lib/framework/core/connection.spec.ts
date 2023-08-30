@@ -1,8 +1,19 @@
 import { TestBed } from '@angular/core/testing';
 import { ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import {
+  ConnectableLine,
+  ConnectedObject,
+  FabricDimensionAnnotation,
+  FabricDimensionLineAnnotation,
+  FabricDimensionVertexAnnotation,
+  FabricLengthTakeoffAnnotation,
+  FabricLengthTakeoffCircleAnnotation,
+  FabricLengthTakeoffLineAnnotation,
+  ObjectConnection,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
-import Connection, { ConnectedObject, ObjectConnection } from './connection';
+import Connection from './connection';
 
 describe('Connection', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
@@ -46,8 +57,8 @@ describe('Connection', () => {
     });
 
     it('if connection id is not set, it should still delete a set connection', () => {
-      const connection1: ObjectConnection = { attach: 'start', line: { id: 'line1-id' } };
-      const connection2: ObjectConnection = { attach: 'end', line: { id: 'line2-id' } };
+      const connection1: ObjectConnection = { attach: 'start', line: { id: 'line1-id' } as ConnectableLine };
+      const connection2: ObjectConnection = { attach: 'end', line: { id: 'line2-id' } as ConnectableLine };
       const connections: ObjectConnection[] = [connection1, connection2];
       const obj = { connections };
 
@@ -62,8 +73,8 @@ describe('Connection', () => {
       const connectionId1: ObjectConnectionIds = { attach: 'start', lineId: 'line1-id' };
       const connectionId2: ObjectConnectionIds = { attach: 'end', lineId: 'line2-id' };
       const connectionIds: ObjectConnectionIds[] = [connectionId1, connectionId2];
-      const connection1: ObjectConnection = { attach: 'start', line: { id: 'line1-id' } };
-      const connection2: ObjectConnection = { attach: 'end', line: { id: 'line2-id' } };
+      const connection1: ObjectConnection = { attach: 'start', line: { id: 'line1-id' } as ConnectableLine };
+      const connection2: ObjectConnection = { attach: 'end', line: { id: 'line2-id' } as ConnectableLine };
       const connections: ObjectConnection[] = [connection1, connection2];
       const obj = { connectionIds, connections };
 
@@ -78,8 +89,8 @@ describe('Connection', () => {
       const connectionId1: ObjectConnectionIds = { attach: 'start', lineId: 'line1-id' };
       const connectionId2: ObjectConnectionIds = { attach: 'end', lineId: 'line2-id' };
       const connectionIds: ObjectConnectionIds[] = [connectionId1, connectionId2];
-      const connection1: ObjectConnection = { attach: 'start', line: { id: 'line1-id' } };
-      const connection2: ObjectConnection = { attach: 'end', line: { id: 'line2-id' } };
+      const connection1: ObjectConnection = { attach: 'start', line: { id: 'line1-id' } as ConnectableLine };
+      const connection2: ObjectConnection = { attach: 'end', line: { id: 'line2-id' } as ConnectableLine };
       const connections: ObjectConnection[] = [connection1, connection2];
       const obj = { connectionIds, connections };
 
@@ -99,15 +110,18 @@ describe('Connection', () => {
     });
 
     it('should connect circle to line by lineId', () => {
-      const objects: { id: string; connectionIds?: ObjectConnectionIds[]; updateConnections?: Function }[] = [
-        { id: 'circleId0', connectionIds: [{ attach: 'start', lineId: 'lineId0' }] },
+      const circle = {
+        id: 'circleId0',
+        connectionIds: [{ attach: 'start', lineId: 'lineId0' }],
+      } as FabricLengthTakeoffCircleAnnotation;
+      const line = { id: 'lineId0' } as FabricLengthTakeoffLineAnnotation;
+      const objects = [
+        circle,
         { id: 'somethingElse0' },
-        { id: 'lineId0' },
+        line,
         { id: 'somethingElse1' },
         { id: 'somethingElse2' },
-      ];
-      const circle = objects[0];
-      const line = objects[2];
+      ] as FabricLengthTakeoffAnnotation[];
 
       connection.bindConnectedObjects([...objects]);
 
@@ -146,35 +160,35 @@ describe('Connection', () => {
     });
 
     it('should still attempt to connect if mirrorObj is not found by mirrorObjId', () => {
-      const objects: { id: string; connectionIds?: ObjectConnectionIds[]; updateConnections?: Function }[] = [
-        { id: 'circleId0', connectionIds: [{ attach: 'start', lineId: 'lineId0', mirrorObjId: 'mirrorId0' }] },
+      const vertex = {
+        id: 'circleId0',
+        connectionIds: [{ attach: 'start', lineId: 'lineId0', mirrorObjId: 'mirrorId0' }],
+      } as FabricDimensionVertexAnnotation;
+      const line = { id: 'lineId0' } as FabricDimensionLineAnnotation;
+      const objects = [
+        vertex,
         { id: 'somethingElse0' },
-        { id: 'lineId0' },
+        line,
         { id: 'somethingElse1' },
         { id: 'somethingElse2' },
-      ];
-      const circle = objects[0];
-      const line = objects[2];
+      ] as FabricDimensionAnnotation[];
 
       connection.bindConnectedObjects([...objects]);
 
-      expect(connection.connect).toHaveBeenCalledWith(circle, [{ attach: 'start', line, mirrorObj: undefined }]);
+      expect(connection.connect).toHaveBeenCalledWith(vertex, [{ attach: 'start', line, mirrorObj: undefined }]);
     });
 
     it('should remove not found connections', () => {
-      const objects: { id: string; connectionIds?: ObjectConnectionIds[]; updateConnections?: Function }[] = [
-        {
-          id: 'circleId0',
-          connectionIds: [
-            { attach: 'start', lineId: 'lineId0' },
-            { attach: 'end', lineId: 'lineId1' },
-          ],
-          updateConnections: function () {},
-        },
-        { id: 'lineId0', updateConnections: function () {} },
-      ];
-      const circle = objects[0];
-      const line = objects[1];
+      const circle = {
+        id: 'circleId0',
+        connectionIds: [
+          { attach: 'start', lineId: 'lineId0' },
+          { attach: 'end', lineId: 'lineId1' },
+        ],
+        updateConnections: (_: boolean) => {},
+      } as FabricLengthTakeoffCircleAnnotation;
+      const line = { id: 'lineId0' } as FabricLengthTakeoffLineAnnotation;
+      const objects = [circle, line] as FabricLengthTakeoffAnnotation[];
 
       (connection.connect as jasmine.Spy).and.callThrough();
 
@@ -192,16 +206,16 @@ describe('Connection', () => {
     });
 
     it('should set left and top for start attach', () => {
-      const line: { set: Function; x1: any; y1: any; setCoords: Function } = {
+      const line = {
         x1: 0,
         y1: 0,
         set: function (x1, y1) {
           Object.assign(this, x1, y1);
         },
         setCoords: function () {},
-      };
+      } as ConnectableLine;
 
-      const connections: ObjectConnection[] = [{ attach: 'start', line: line }];
+      const connections: ObjectConnection[] = [{ attach: 'start', line }];
 
       const objects: {
         id: string;
@@ -222,16 +236,16 @@ describe('Connection', () => {
     });
 
     it('should set left and top for end attach', () => {
-      const line: { set: Function; x2: any; y2: any; setCoords: Function } = {
+      const line = {
         x2: 0,
         y2: 0,
         set: function (x2, y2) {
           Object.assign(this, x2, y2);
         },
         setCoords: function () {},
-      };
+      } as ConnectableLine;
 
-      const connections: ObjectConnection[] = [{ attach: 'end', line: line }];
+      const connections: ObjectConnection[] = [{ attach: 'end', line }];
 
       const objects: {
         id: string;
@@ -254,7 +268,7 @@ describe('Connection', () => {
 
   describe('isLineFullyConnectedToObjects', () => {
     it('should return true if given objects include both "start" and "end" connections for given line', () => {
-      const line: ObjectConnection['line'] = { id: 'line' };
+      const line = { id: 'line' } as ObjectConnection['line'];
       const objects: Partial<ConnectedObject>[] = [
         { connections: [{ line, attach: 'start' }] },
         { connections: [{ line, attach: 'end' }] },
@@ -266,10 +280,8 @@ describe('Connection', () => {
     });
 
     it('should return false if given objects include "start", but not "end" connections for given line', () => {
-      const line: ObjectConnection['line'] = { id: 'line' };
-      const objects: Partial<ConnectedObject>[] = [
-        { connections: [{ line, attach: 'start' }] },
-      ];
+      const line = { id: 'line' } as ObjectConnection['line'];
+      const objects: Partial<ConnectedObject>[] = [{ connections: [{ line, attach: 'start' }] }];
 
       const result = connection.isLineFullyConnectedToObjects(line, objects);
 
@@ -277,10 +289,8 @@ describe('Connection', () => {
     });
 
     it('should return false if given objects include "end", but not "start" connections for given line', () => {
-      const line: ObjectConnection['line'] = { id: 'line' };
-      const objects: Partial<ConnectedObject>[] = [
-        { connections: [{ line, attach: 'end' }] },
-      ];
+      const line = { id: 'line' } as ObjectConnection['line'];
+      const objects: Partial<ConnectedObject>[] = [{ connections: [{ line, attach: 'end' }] }];
 
       const result = connection.isLineFullyConnectedToObjects(line, objects);
 
@@ -288,13 +298,13 @@ describe('Connection', () => {
     });
 
     it('should return false if given objects do not include connections for given line', () => {
-      const line: ObjectConnection['line'] = { id: 'line' };
+      const line = { id: 'line' } as ObjectConnection['line'];
       const objects: Partial<ConnectedObject>[] = [
         { connections: [{ line, attach: 'start' }] },
         { connections: [{ line, attach: 'end' }] },
       ];
 
-      const result = connection.isLineFullyConnectedToObjects({ id: 'different-line' }, objects);
+      const result = connection.isLineFullyConnectedToObjects({ id: 'different-line' } as ConnectableLine, objects);
 
       expect(result).toBe(false);
     });
@@ -302,7 +312,7 @@ describe('Connection', () => {
 
   describe('isLineConnectedToObject', () => {
     it('should return true if object is connected to line with attachment "start"', () => {
-      const line: ObjectConnection['line'] = { id: 'line' };
+      const line = { id: 'line' } as ObjectConnection['line'];
       const obj: Partial<ConnectedObject> = { connections: [{ line, attach: 'start' }] };
 
       const result = connection.isLineConnectedToObject(line, obj, 'start');
@@ -311,7 +321,7 @@ describe('Connection', () => {
     });
 
     it('should return true if object is connected to line with attachment "end"', () => {
-      const line: ObjectConnection['line'] = { id: 'line' };
+      const line = { id: 'line' } as ObjectConnection['line'];
       const obj: Partial<ConnectedObject> = { connections: [{ line, attach: 'end' }] };
 
       const result = connection.isLineConnectedToObject(line, obj, 'end');
@@ -320,7 +330,7 @@ describe('Connection', () => {
     });
 
     it('should return false if object is connected to line with attachment "start" but "end" is checked', () => {
-      const line: ObjectConnection['line'] = { id: 'line' };
+      const line = { id: 'line' } as ObjectConnection['line'];
       const obj: Partial<ConnectedObject> = { connections: [{ line, attach: 'start' }] };
 
       const result = connection.isLineConnectedToObject(line, obj, 'end');
@@ -329,7 +339,7 @@ describe('Connection', () => {
     });
 
     it('should return false if object is connected to line with attachment "end" but "start" is checked', () => {
-      const line: ObjectConnection['line'] = { id: 'line' };
+      const line = { id: 'line' } as ObjectConnection['line'];
       const obj: Partial<ConnectedObject> = { connections: [{ line, attach: 'end' }] };
 
       const result = connection.isLineConnectedToObject(line, obj, 'start');
@@ -338,16 +348,16 @@ describe('Connection', () => {
     });
 
     it('should return false if object is not connected to line', () => {
-      const line: ObjectConnection['line'] = { id: 'line' };
+      const line = { id: 'line' } as ObjectConnection['line'];
       const obj: Partial<ConnectedObject> = { connections: [{ line, attach: 'start' }] };
 
-      const result = connection.isLineConnectedToObject({ id: 'different-line' }, obj, 'start');
+      const result = connection.isLineConnectedToObject({ id: 'different-line' } as ConnectableLine, obj, 'start');
 
       expect(result).toBe(false);
     });
 
     it('should return false if object does not have connections', () => {
-      const line: ObjectConnection['line'] = { id: 'line' };
+      const line = { id: 'line' } as ObjectConnection['line'];
       const obj: Partial<ConnectedObject> = {
         /* no connections */
       };

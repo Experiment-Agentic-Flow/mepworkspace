@@ -56,7 +56,7 @@ describe('LivecountConnectLicenseService', () => {
 
     it('should return true if feature flag for Projects is on, user has pooled license and has valid connect license', (done) => {
       licenseFacade.featureFlagData$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
-      licenseFacade.license$ = of({ features: ['FEA-LC-CORE-POOL'] } as TrimbleLicense);
+      licenseFacade.license$ = of({ features: ['FEA-MEP-ANYW-CORE-POOL'] } as TrimbleLicense);
       spyOn(projectsFacade, 'getConnectLicenses').and.returnValue(of([{ maxProjects: 99999 }] as ConnectLicense[]));
 
       const subject = TestBed.inject(LivecountConnectLicenseService);
@@ -67,9 +67,22 @@ describe('LivecountConnectLicenseService', () => {
       });
     });
 
+    it('should return false if feature flag for Projects is on and user has Classic v15 or Accubid Enterprise pooled license', (done) => {
+      licenseFacade.featureFlagData$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
+      licenseFacade.license$ = of({ features: ['FEA-LC-CORE-POOL'] } as TrimbleLicense);
+      spyOn(projectsFacade, 'getConnectLicenses').and.returnValue(of([{ maxProjects: 99999 }] as ConnectLicense[]));
+
+      const subject = TestBed.inject(LivecountConnectLicenseService);
+
+      subject.enableTrimbleConnectProjects$.pipe(take(1)).subscribe((enableTrimbleConnectProjects) => {
+        expect(enableTrimbleConnectProjects).toEqual(false);
+        done();
+      });
+    });
+
     it('should take the connect licenses only once if feature flag for Projects is on and user has pooled license', (done) => {
       licenseFacade.featureFlagData$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
-      const licenseBehaviorSubject = new BehaviorSubject({ features: ['FEA-LC-CORE-POOL'] } as TrimbleLicense);
+      const licenseBehaviorSubject = new BehaviorSubject({ features: ['FEA-MEP-ANYW-CORE-POOL'] } as TrimbleLicense);
       licenseFacade.license$ = licenseBehaviorSubject;
       spyOn(projectsFacade, 'getConnectLicenses').and.returnValue(of([{ maxProjects: 1 }] as ConnectLicense[]));
 
@@ -78,7 +91,7 @@ describe('LivecountConnectLicenseService', () => {
         expect(enableTrimbleConnectProjects).toEqual(false);
       });
 
-      licenseBehaviorSubject.next({ features: ['FEA-LC-CORE-POOL'] } as TrimbleLicense);
+      licenseBehaviorSubject.next({ features: ['FEA-MEP-ANYW-CORE-POOL'] } as TrimbleLicense);
 
       subject.enableTrimbleConnectProjects$.pipe(take(1)).subscribe((enableTrimbleConnectProjects) => {
         expect(enableTrimbleConnectProjects).toEqual(false);
@@ -89,7 +102,7 @@ describe('LivecountConnectLicenseService', () => {
 
     it('should return false if feature flag for Projects is on, user has pooled license and has not valid connect license', (done) => {
       licenseFacade.featureFlagData$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
-      licenseFacade.license$ = of({ features: ['FEA-LC-CORE-POOL'] } as TrimbleLicense);
+      licenseFacade.license$ = of({ features: ['FEA-MEP-ANYW-CORE-POOL'] } as TrimbleLicense);
       spyOn(projectsFacade, 'getConnectLicenses').and.returnValue(of([{ maxProjects: 90000 }] as ConnectLicense[]));
 
       const subject = TestBed.inject(LivecountConnectLicenseService);
@@ -102,8 +115,20 @@ describe('LivecountConnectLicenseService', () => {
 
     it('should return false if feature flag for Projects is on, user has pooled license and has not connect license', (done) => {
       licenseFacade.featureFlagData$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
-      licenseFacade.license$ = of({ features: ['FEA-LC-CORE-POOL'] } as TrimbleLicense);
+      licenseFacade.license$ = of({ features: ['FEA-MEP-ANYW-CORE-POOL'] } as TrimbleLicense);
       spyOn(projectsFacade, 'getConnectLicenses').and.returnValue(of([] as ConnectLicense[]));
+
+      const subject = TestBed.inject(LivecountConnectLicenseService);
+
+      subject.enableTrimbleConnectProjects$.pipe(take(1)).subscribe((enableTrimbleConnectProjects) => {
+        expect(enableTrimbleConnectProjects).toEqual(false);
+        done();
+      });
+    });
+
+    it('should return false when licenses are NOT loaded', (done) => {
+      licenseFacade.featureFlagData$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
+      licenseFacade.license$ = of(undefined);
 
       const subject = TestBed.inject(LivecountConnectLicenseService);
 

@@ -42,9 +42,9 @@ const routes: Routes = [
     canActivate: [AuthenticationGuard],
     children:[{path: ':tab', component: TabbedReportsComponent}]
   },
-  // { path: 'contractor/:name', component: ContractorReportsComponent,
-  //   canActivate: [AuthenticationGuard]
-  // },
+  { path: 'contractor/:name', component: ContractorReportsComponent,
+    canActivate: [AuthenticationGuard]
+  },
   { path: 'forecast', component: ForecastComponent,
     canActivate: [AuthenticationGuard]
   },
@@ -55,7 +55,7 @@ const routes: Routes = [
   //legacy routes
   { path: 'need-help-buffer', redirectTo: '/help'},
 
-  { path: '**', component: PageNotFoundComponent }
+  { path: '**', component: PageNotFoundComponent, canActivate: [AuthenticationGuard] }
 ];
 
 @NgModule({

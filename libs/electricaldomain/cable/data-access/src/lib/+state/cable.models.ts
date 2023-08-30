@@ -29,6 +29,7 @@ export interface ViewCable {
   earthFaultDisconnectionTime?: EarthFaultDisconnectionTime;
   inGroundProperties?: InGroundProperties;
   size?: CableSize;
+  thermalInsulation?: CableThermalInsulation;
 }
 
 export interface CableOptions {
@@ -37,6 +38,8 @@ export interface CableOptions {
   euroClassification?: CableEuroClassificationOptions;
   installationMethod?: InstallationMethodOptions;
   inGroundProperties?: InGroundPropertiesOptions;
+  configuration?: SelectionOptions<CableConfig>;
+  thermalInsulation?: CableThermalInsulationOptions;
 }
 
 export interface CableType {
@@ -48,7 +51,7 @@ export interface InstallationMethod {
 }
 
 export enum CableConfig {
-  Normal,
+  FlatTouching,
   HorizontalFlatSpaced,
   VerticalFlatSpaced,
   Trefoil
@@ -214,15 +217,27 @@ export interface InGroundProperties {
   depthOfLay: number;
   shouldOverrideCd: boolean;
   overrideCd: number;
+
+  soilThermalResistivity: number;
+  shouldOverrideCs: boolean;
+  overrideCs: number;
 }
 
 export interface CalculatedValues {
-  calculatedCd: number | undefined;
+  calculatedCd?: number | undefined;
+  calculatedCs?: number | undefined;
+  calculatedCi?: number | undefined;
 }
 
 export interface CableSize {
   id: number;
   isAuto: boolean;
+}
+
+export interface CableThermalInsulation {
+  distance: number;
+  shouldOverrideCi: boolean;
+  overrideCi: number;
 }
 
 export interface CableTypeOptions {
@@ -274,22 +289,51 @@ export interface InGroundPropertiesOptions {
   shouldOverrideCd: BooleanOptions;
   overrideCd: NumberOptions;
   calculatedCd: number; 
+
+  soilThermalResistivity: NumberOptions;
+  shouldOverrideCs: BooleanOptions;
+  overrideCs: NumberOptions;
+  soilThermalResistivitySelOptions: SelectionOptions<number>;
+  calculatedCs: number; 
+  shouldShowDropDown: boolean;
+}
+
+export interface CableThermalInsulationOptions {
+  distance: NumberOptions;
+  shouldOverrideCi: BooleanOptions;
+  overrideCi: NumberOptions;
+  calculatedCi: number; 
 }
 
 // Class used for the [FromBody] request of the GetCalculatedCd service.
-export interface GetCalculatedCdRequest {
+export interface CdCalculationRequest extends DeratingFactorsCalcRequest {
+  // The depth of lay.
+  depthOfLay: number;
+}
+
+// Class used for the [FromBody] request of the GetCalculatedCs service.
+export interface CsCalculationRequest extends DeratingFactorsCalcRequest {
+  // Thermal resistivity.
+  thermalResistivity: number;
+}
+
+export interface DeratingFactorsCalcRequest {
   // The regulatory authority.
   regulatoryAuthority: RegulatoryAuthority;
   // The cable type id.
   cableTypeId: number;
-  // The phase of the cable.
-  cablePhase: Phase;
   // The installation method id.
   installationMethodId: number;
-  // The depth of lay.
-  depthOfLay: number;
+  // The phase of the cable.
+  cablePhase: Phase;
   // The cable size id.
   cableSizeId: number;
   // True if the cable size is automatic.
   isCableSizeAuto: boolean;
+}
+
+// Class used for the [FromBody] request of the GetCalculatedCi service.
+export interface CiCalculationRequest {
+  // The distance of the cable run.
+  distance: number;
 }

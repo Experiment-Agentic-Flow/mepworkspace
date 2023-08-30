@@ -15,8 +15,8 @@ export class TrimbleConversionService {
   ) {}
 
   async uploadFiles(
-    files: { blob: Blob; fileName: string; connectFileId: string }[],
-    fileUploadedCallback: (fileName: string, drawingId: string, connectFileId: string) => void
+    files: { blob: Blob; fileName: string; connectFileId: string | Promise<string> }[],
+    fileUploadedCallback: (fileName: string, drawingId: string, connectFileId: string | Promise<string>) => void
   ) {
     const newUploads = await this.getNewUploads(files.length).toPromise();
 
@@ -52,10 +52,7 @@ export class TrimbleConversionService {
           fileName,
           outputFormat: 'svg;png',
           dpi: 150,
-          pageToConvert: null,
-          colorize: true,
           userId,
-          outputQueue: 1 /* MEP.Drawing */,
         };
         return this.httpClient.post(`${this.drawingsConfig.trimbleConversionURI}/convert/begin`, data);
       })

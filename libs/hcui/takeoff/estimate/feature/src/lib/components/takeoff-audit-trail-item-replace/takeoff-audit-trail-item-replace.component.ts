@@ -1,14 +1,8 @@
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
-import {
-  EstimateLineItemService,
-  EstimateTakeoffFacade,
-  FilterOptions,
-  RequestOptions,
-} from '@hcworkspace/takeoff/estimate/data-access';
+import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
-import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, EMPTY, Observable, Subject } from 'rxjs';
 import { map, switchMap, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -17,6 +11,7 @@ import { filter } from 'rxjs/operators';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
+import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 
 @Component({
   selector: 'mep-takeoff-replace-item',
@@ -57,6 +52,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
     private changeDetectorRef: ChangeDetectorRef,
     private contentService: TakeoffContentService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
+    private customItemsTakeoffFacade: CustomItemsTakeoffFacade,
     private toastService: MepToastService,
     private translocoService: TranslocoService
   ) {
@@ -74,19 +70,15 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
     this.selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
     this.estimateTakeoffFacade.selectedLineItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedLineItem) => {
       this.selectedReplacementItem = selectedLineItem;
-      if (selectedLineItem != null) {
+      let canReplaceItem = false;
+      if (selectedLineItem) {
         this.showMepBusyForSelection.next(false);
         // if the item has the size selected or no size available the replace item button should be enabled
-        if (
-          selectedLineItem.sizeString ||
-          selectedLineItem.sizeString === '' ||
-          (selectedLineItem.sizeString == null && selectedLineItem.sizes?.length === 0)
-        ) {
-          this.enableReplaceItemButton.next(true);
-        } else {
-          this.enableReplaceItemButton.next(false);
-        }
+        canReplaceItem = Boolean(
+          selectedLineItem.sizeString || (selectedLineItem.sizeString === null && selectedLineItem.sizes?.length === 0)
+        );
       }
+      this.enableReplaceItemButton.next(canReplaceItem);
     });
 
     this.numberOfLineItems$ = this.estimateItemService
@@ -99,6 +91,12 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
     this.stateService.featureTopazDiscoveryUK$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((featureTopazDiscoveryUK) => (this.featureTopazDiscoveryUK = featureTopazDiscoveryUK));
+
+    this.customItemsTakeoffFacade.replaceItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((lineItem) => {
+      this.itemToReplace = lineItem;
+      this.isReplaceOnCustomItem = true;
+      this.isOpen = true;
+    });
   }
 
   get toolbarOptions() {
@@ -126,9 +124,8 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
 
   onContentSearchReady(options: ContentSearchOptions) {
     options.api.events.selectedItem$.subscribe((selectedItemEvent) => {
-      if (selectedItemEvent.data == null) {
+      if (!selectedItemEvent.data) {
         this.estimateTakeoffFacade.setSelectedLineItem(null);
-        this.enableReplaceItemButton.next(false);
         return;
       }
 
@@ -143,7 +140,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
         catalog = selectedItemEvent.providerKey as Catalog;
       }
 
-      if (this.featureTopazDiscoveryUK && catalog == Catalog.Luckins) {
+      if (this.featureTopazDiscoveryUK && catalog === Catalog.Luckins) {
         this.toastService.error(
           this.translocoService.translate('estimateTakeoffFeature.replaceItem.replaceFavoritesLuckinsError')
         );
@@ -157,13 +154,11 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
 
   onCustomItemSelectionChanged(selectedItems: EstimateLineItem[]) {
     this.estimateTakeoffFacade.setSelectedLineItem(selectedItems[0]);
-    this.enableReplaceItemButton.next(true);
   }
 
   onTakeoffToolbarItemClick(toolbarItem: ToolbarOptions) {
     this.activeToolbarItemSubject.next(toolbarItem);
     this.estimateTakeoffFacade.setSelectedLineItem(null);
-    this.enableReplaceItemButton.next(false);
   }
 
   onReplaceItemClicked() {

@@ -17,7 +17,7 @@
     <ng-template #headerTitleTemplate>
       <h2 class="title" id="headerTitle">{{ title }}</h2>
     </ng-template>
-
+    
     <ng-template #panelContent *ngIf="isOpen">
       <form autocomplete="off" id="takeoffPanelForm" [formGroup]="takeoffPanelForm" (ngSubmit)="onFormSubmit($event)">
         <div id="detailsSection" class="template-container" *ngIf="detailsTemplate">
@@ -28,6 +28,12 @@
 
         <div id="wbsSection">
           <mep-wbs-extended-selection [form]="takeoffPanelForm"></mep-wbs-extended-selection>
+        </div>
+
+        <div id="autoFittingsSection" class="template-container" *ngIf="autoFittingsTemplate">
+          <ng-container
+            *ngTemplateOutlet="autoFittingsTemplate.tRef; context: { $implicit: takeoffPanelForm }"
+          ></ng-container>
         </div>
 
         <div class="panel-bottom-spacing"></div>
@@ -55,9 +61,10 @@
       </button>
       <button
         id="submitButton"
+        data-test-button="commit"
         type="submit"
         class="theme-button-primary submit-button"
-        [disabled]="!takeoffPanelForm.valid"
+        [disabled]="isCommitButtonDisabled$ | async"
         form="takeoffPanelForm"
       >
         {{ t('commit') }}

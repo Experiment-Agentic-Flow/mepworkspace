@@ -3,6 +3,7 @@
     "priceSettings": "Paramètres de tarification",
     "getPrices": "Obtenir des prix",
     "pickDistributors": "Sélectionner les fournisseurs",
+    "alternates": "Alternates",
     "cancel": "Annuler",
     "getPricesTooltip": "Obtenir des prix",
     "getPricesDisableTooltip": "Pour obtenir les prix, sélectionnez d'abord les fournisseurs."
@@ -27,7 +28,8 @@
     "lowestPrice": "Prix le plus bas",
     "distributorNotParticipatingInStockQuantity": "Distributeur ne participant pas à la quantité de stock",
     "itemNotInStock": "Article pas en stock",
-    "itemStock": "Stock d'articles > 0"
+    "itemStock": "Stock d'articles > 0",
+    "currencySymbol": "$"
   },
   "pricingStatus": {
     "priceReceivingHeader": "Obtention des prix en cours",
