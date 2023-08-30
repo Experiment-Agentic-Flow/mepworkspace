@@ -1367,13 +1367,12 @@ describe('CanvasManager', () => {
         0.65
       );
 
-      const afterImageLoadedCallback = await canvasBackgroundManager.afterImageLoadedCallback$
+      const afterImageLoadedCallback = await canvasBackgroundManager.afterDefaultImageLoadedCallback$
         .pipe(take(1))
         .toPromise();
       afterImageLoadedCallback(backgroundImage);
       expect(ActiveCanvas.removeImageColorFilters).toHaveBeenCalledWith(backgroundImage);
       expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, '#id8946');
-      expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
     });
 
     it('should load overlay with inverted matrix if requested', async () => {
@@ -1429,13 +1428,12 @@ describe('CanvasManager', () => {
         0.77
       );
 
-      const afterImageLoadedCallback = await canvasBackgroundManager.afterImageLoadedCallback$
+      const afterImageLoadedCallback = await canvasBackgroundManager.afterDefaultImageLoadedCallback$
         .pipe(take(1))
         .toPromise();
       afterImageLoadedCallback(backgroundImage);
       expect(ActiveCanvas.removeImageColorFilters).toHaveBeenCalledWith(backgroundImage);
       expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, '#id8946');
-      expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
     });
 
     it('should load the overlay image but use the default colors if colors arent set', async () => {
@@ -1475,12 +1473,11 @@ describe('CanvasManager', () => {
         0.65
       );
 
-      const afterImageLoadedCallback = await canvasBackgroundManager.afterImageLoadedCallback$
+      const afterImageLoadedCallback = await canvasBackgroundManager.afterDefaultImageLoadedCallback$
         .pipe(take(1))
         .toPromise();
       afterImageLoadedCallback(backgroundImage);
       expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, '#A10000');
-      expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
     });
   });
 
@@ -1515,7 +1512,7 @@ describe('CanvasManager', () => {
       const preferredRenderingMode = await canvasBackgroundManager.preferredRenderingMode$.pipe(take(1)).toPromise();
       expect(preferredRenderingMode).toBe('pdf');
 
-      const afterImageLoadedCallback = await canvasBackgroundManager.afterImageLoadedCallback$
+      const afterImageLoadedCallback = await canvasBackgroundManager.afterDefaultImageLoadedCallback$
         .pipe(take(1))
         .toPromise();
       afterImageLoadedCallback({} as fabric.Image);

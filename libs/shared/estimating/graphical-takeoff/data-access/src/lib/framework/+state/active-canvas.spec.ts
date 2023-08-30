@@ -798,6 +798,34 @@ describe('Active Canvas', () => {
     });
   });
 
+  describe('addImageToBackgroundCanvas', () => {
+    it('should add image as object on background canvas', () => {
+      const imageToLoad = {
+        opacity: 1,
+        name: ImageName.original,
+        top: 200,
+        left: 500,
+        originX: 'center',
+        originY: 'center',
+      } as fabric.Image;
+
+      ActiveCanvas.addImageToBackgroundCanvas(imageToLoad);
+
+      expect(ActiveCanvas.backgroundCanvas.add).toHaveBeenCalledWith(imageToLoad);
+    });
+  });
+
+  describe('removeObjectsFromBackgroundCanvas', () => {
+    it('should remove all objects from the background canvas', () => {
+      const objects = [{ name: 'someObjectName' }, { name: 'anotherObjectname' }] as fabric.Object[];
+      (ActiveCanvas.backgroundCanvas.getObjects as jasmine.Spy).and.returnValue([...objects] as fabric.Object[]);
+
+      ActiveCanvas.removeObjectsFromBackgroundCanvas();
+
+      expect(ActiveCanvas.backgroundCanvas.remove).toHaveBeenCalledWith(...objects);
+    });
+  });
+
   describe('disposeFilterBackend', () => {
     it('happy', () => {
       // testing with real fabric implementation to ensure that future updates
