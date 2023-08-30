@@ -1,7 +1,6 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import DataSource from 'devextreme/data/data_source';
-import { MockComponent, MockService } from 'ng-mocks';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { MockService } from 'ng-mocks';
 import { FavoriteListsFolderTreeComponent } from './favorite-lists-folder-tree.component';
 import { FavoriteListsFacade, FavoritesFolder } from '@hcworkspace/shared/estimating/favorite-lists/data-access';
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
@@ -43,6 +42,39 @@ describe('FavoriteListsFolderTreeComponent', () => {
     fixture.detectChanges();
   }
 
+  describe('activeIndustry', () => {
+    it('should set activeIndustry', () => {
+      initializeComponent();
+
+      const expectedIndustry = 'Mechanical';
+      (favoriteListsFacade.activeIndustry$ as Subject<string>).next(expectedIndustry);
+
+      expect(component.activeIndustry).toEqual(expectedIndustry);
+    });
+  });
+
+  describe('selectedFolder', () => {
+    it('should set selectedFolder', () => {
+      initializeComponent();
+
+      const expectedFolder = { id: '123456', path: 'Folder1' } as FavoritesFolder;
+      (favoriteListsFacade.selectedFolder$ as Subject<FavoritesFolder>).next(expectedFolder);
+
+      expect(component.selectedFolder).toEqual(expectedFolder);
+    });
+  });
+
+  describe('expandedFoldersKeys', () => {
+    it('should set folderIdsToExpand', () => {
+      initializeComponent();
+
+      const expectedExpandedFoldersKeys = ['123456', '123456789'];
+      (favoriteListsFacade.expandedFoldersKeys$ as Subject<string[]>).next(expectedExpandedFoldersKeys);
+
+      expect(component.folderIdsToExpand).toEqual(expectedExpandedFoldersKeys);
+    });
+  });
+
   describe('onContentReady', () => {
     it('should remove loading spinner when content is ready', () => {
       initializeComponent();
@@ -76,7 +108,7 @@ describe('FavoriteListsFolderTreeComponent', () => {
 
   describe('isRowSelected', () => {
     [null, undefined].forEach((value) =>
-      it('should return false when tree component is ${value}', () => {
+      it(`should return false when tree component is ${value}`, () => {
         initializeComponent();
 
         const result = component.isRowSelected('', value);
@@ -178,7 +210,7 @@ describe('FavoriteListsFolderTreeComponent', () => {
   });
 
   describe('onRowExpanding', () => {
-    it('should trigger loadFolders and addExpandedFolderKey actions if the expanded folder is not a root folder', () => {
+    it('should trigger addExpandedFolderKey action', () => {
       const folders = [
         { id: '1', folderName: 'Electrical', parentId: null },
         { id: '2', folderName: 'Mechanical', parentId: null },
@@ -436,21 +468,21 @@ describe('FavoriteListsFolderTreeComponent', () => {
         })
       );
 
-      expect(component.toolbarItems[0]).toEqual(
+      expect(component.toolbarItems[1]).toEqual(
         jasmine.objectContaining({
           template: 'deleteAction',
           location: 'after',
         })
       );
 
-      expect(component.toolbarItems[1]).toEqual(
+      expect(component.toolbarItems[2]).toEqual(
         jasmine.objectContaining({
           template: 'editAction',
           location: 'after',
         })
       );
 
-      expect(component.toolbarItems[2]).toEqual(
+      expect(component.toolbarItems[3]).toEqual(
         jasmine.objectContaining({
           template: 'addAction',
           location: 'after',
@@ -458,5 +490,4 @@ describe('FavoriteListsFolderTreeComponent', () => {
       );
     });
   });
-
 });
