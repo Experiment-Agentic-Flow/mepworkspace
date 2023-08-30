@@ -104,7 +104,7 @@ describe('FavoriteLists Reducer', () => {
       const newState = reducer(state, FavoriteListsActions.addExpandedFolderKey({folderKey: 'x'}));
       expect(newState).toEqual({
         ...state,
-        expandedFoldersKeys: ['y', 'x'],
+        expandedFoldersKeys: ['x', 'y'],
         isSpinnerVisible: true
       });
     })
@@ -138,11 +138,11 @@ describe('FavoriteLists Reducer', () => {
         selectedFolder: selectedFolder,
         activeIndustry: 'Mechanical',
       });
-  
+
       const newState = reducer(state, selectFolderItemsAction);
       expect(newState).toEqual({ ...state, selectedFolders: expectedSelectedFolders });
     });
-  
+
     it('should keep consistency to selectedFolders when the key already exists', () => {
       const selectedFolder = { id: '11', path: 'Folder1' } as FavoritesFolder;
       const expectedSelectedFolders = { 'Mechanical': '11', '2587': '75321' } as { [key: string]: string };
