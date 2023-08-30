@@ -15,6 +15,7 @@ describe('FavoriteListsFolderTreeComponent', () => {
   beforeEach(() => {
     favoriteListsFacade = MockService(FavoriteListsFacade);
     spyOnAllFunctions(favoriteListsFacade);
+    favoriteListsFacade.activeIndustry$ = new Subject<string>();
     favoriteListsFacade.folders$ = new Subject<FavoritesFolder[]>();
     favoriteListsFacade.selectedFolder$ = new Subject<FavoritesFolder>();
     favoriteListsFacade.expandedFoldersKeys$ = new Subject<string[]>();
