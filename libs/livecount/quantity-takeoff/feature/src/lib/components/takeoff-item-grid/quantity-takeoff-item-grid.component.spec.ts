@@ -496,6 +496,7 @@ describe('TakeoffItemGridComponent', () => {
     expect(setUpColumnsByRowsItemTypeSpy).toHaveBeenCalled();
     expect(resetIsTakeoffManagerLoadedSpy).toHaveBeenCalled();
     expect(component.hasAnnotation).toBeFalsy();
+    expect(component.isGridLoaded).toBeTruthy();
   });
 
   it('should select the row item when the store is updated', () => {
