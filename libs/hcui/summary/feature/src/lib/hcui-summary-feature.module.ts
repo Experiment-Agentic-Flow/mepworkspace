@@ -3,9 +3,6 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SummaryComponent } from './containers/summary.component';
-import { SummaryNewComponent } from './containers/summary-new.component';
-import { PricedItemsComponent } from './components/priced-items/priced-items.component';
-import { SummaryNavigationComponent } from './components/summary-navigation/summary-navigation.component';
 import {
   DxDataGridModule,
   DxCheckBoxModule,
@@ -22,15 +19,9 @@ import {
 } from 'devextreme-angular';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { SummaryResolverService } from './services/summary-resolver.service';
-import { ApplyDiscountComponent } from './components/apply-discount/apply-discount.component';
-import { PricedItemsOrderService } from './services/priced-items-order.service';
-import { MissingInformationWarningBoxComponent } from './components/priced-items/missing-information-warning-box/missing-information-warning-box.component';
-import { GroupingComponent } from './components/priced-items/grouping/grouping.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { PriceUpdateInformationBoxComponent } from './components/priced-items/price-update-information-box/price-update-information-box.component';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { UniqueQuoteNameValidatorDirective } from './components/send-quote/unique-quote-name.directive';
 import { SendQuoteComponent } from './components/send-quote/send-quote.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
@@ -38,6 +29,7 @@ import { SharedContactsFeatureModule } from '@hcworkspace/shared-platform-mep-co
 
 import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { UniqueQuoteNameValidatorDirective } from './components/send-quote/unique-quote-name.directive';
 import { SummaryGridComponent } from './components/summary-grid/summary-grid.component';
 import { SummaryDiscountMultiplierCellTemplateComponent } from './components/summary-grid/templates/summary-discount-multiplier-cell-template.component';
 import { SummaryPricePerUnitCellTemplateComponent } from './components/summary-grid/templates/summary-price-per-unit-cell-template.component';
@@ -142,16 +134,9 @@ export const summaryRoutes: Route[] = [
   ],
   declarations: [
     SummaryComponent,
-    SummaryNavigationComponent,
-    PricedItemsComponent,
-    ApplyDiscountComponent,
-    MissingInformationWarningBoxComponent,
-    GroupingComponent,
-    PriceUpdateInformationBoxComponent,
     SendToProcurementComponent,
     SendQuoteComponent,
     UniqueQuoteNameValidatorDirective,
-    SummaryNewComponent,
     SummaryGridComponent,
     SummaryNotificationsComponent,
     SummaryDiscountMultiplierCellTemplateComponent,
@@ -163,9 +148,6 @@ export const summaryRoutes: Route[] = [
   ],
   exports: [
     SummaryComponent,
-    PricedItemsComponent,
-    SummaryNavigationComponent,
-    ApplyDiscountComponent,
     SummaryDiscountMultiplierCellTemplateComponent,
     SummaryPricePerUnitCellTemplateComponent,
     SummaryNotficationCellTemplateComponent,
@@ -175,7 +157,6 @@ export const summaryRoutes: Route[] = [
   ],
   providers: [
     SummaryResolverService,
-    PricedItemsOrderService,
     NotificationService,
     {
       provide: TRANSLOCO_SCOPE,
