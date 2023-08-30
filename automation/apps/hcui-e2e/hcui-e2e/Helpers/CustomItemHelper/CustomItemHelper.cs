@@ -1,8 +1,7 @@
 using hcui_e2e.Helpers.WBS;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.CustomItem;
-using hcui_e2e.TestData.CustomItems;
-using MEP.automation.core.Configuration;
+using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
@@ -39,8 +38,9 @@ namespace hcui_e2e.Helpers.CustomItemHelper
       _wbsHelper = wbsHelper;
     }
 
-    public void CheckCustomItemInCustomItemGrid(string regionIndustry, CustomItemsData customItemData, int lineItemRowindex)
+    public void CheckCustomItemInCustomItemGrid(string regionIndustry, EstimateLineItemData customItemData, int lineItemRowindex)
     {
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       Assert.Equal(customItemData.catalogueNumber, _customItemPage.ReturnTextForCatalogNumber(lineItemRowindex));
       Assert.Equal(customItemData.itemDescription, _customItemPage.ReturnTextForItemDescription(lineItemRowindex));
       if (!(regionIndustry == RegionIndustry.CHElec.ToString() || regionIndustry == RegionIndustry.CHMech.ToString()))
@@ -55,17 +55,14 @@ namespace hcui_e2e.Helpers.CustomItemHelper
       Assert.Equal(customItemData.laborUnit, _customItemPage.ReturnTextForLaborUnit(lineItemRowindex));
     }
 
-    public void CreateAndCommitCustomItem(string regionIndustry, CustomItemsData customItemData)
+    public void CreateAndCommitCustomItem(string regionIndustry, EstimateLineItemData customItemData)
     {
       _customItemPage.ClickCreateButton();
-      _createAndTakeoffItemSliderPage.EnterItemDescription(customItemData.itemDescription);
-      _createAndTakeoffItemSliderPage.EnterCatalogueNumber(customItemData.catalogueNumber);
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _createAndTakeoffItemSliderPage.SelectItemIs(customItemData.itemIs);
       _createAndTakeoffItemSliderPage.EnterQuantity(customItemData.quantity);
-      if (customItemData.wbsTag != "")
-      {
-        _wbsHelper.SetWBSTag(customItemData.wbsTag);
-      }
+      _createAndTakeoffItemSliderPage.EnterItemDescription(customItemData.itemDescription);
+      _createAndTakeoffItemSliderPage.EnterCatalogueNumber(customItemData.catalogueNumber);
       if (!(regionIndustry == RegionIndustry.CHElec.ToString() || regionIndustry == RegionIndustry.CHMech.ToString()))
       {
         _createAndTakeoffItemSliderPage.EnterSizeOne(customItemData.sizeOne);
@@ -75,14 +72,20 @@ namespace hcui_e2e.Helpers.CustomItemHelper
       }
       else { }
       _createAndTakeoffItemSliderPage.EnterManufacturer(customItemData.manufacturer);
+      if (customItemData.wbsTag != "")
+      {
+        _wbsHelper.SetWBSTag(customItemData.wbsTag);
+      }
       _createAndTakeoffItemSliderPage.EnterPrice(customItemData.price);
       _createAndTakeoffItemSliderPage.EnterLabor(customItemData.labor);
       _createAndTakeoffItemSliderPage.ClickCreateAndCommitButton();
+      _spinners.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _createAndTakeoffItemSliderPage.WaitForItemDescriptionToBeVisible(customItemData.itemDescription);
     }
 
     public void CreateCustomItemUsingCoordinatesInTheCanvas
-      (CustomItemsData customItemData, int[] xyCoords)
+      (EstimateLineItemData customItemData, int[] xyCoords)
     {
       _customItemPage.ClickCreateButton();
       _createAndTakeoffItemSliderPage.EnterItemDescription(customItemData.itemDescription);
@@ -108,26 +111,24 @@ namespace hcui_e2e.Helpers.CustomItemHelper
 
     public void OpenCreateAndTakeoffCustomItemSlider()
     {
-      if (_actionsHelper.GetUrl() == ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimate-takeoff/audit-trail")
-      {
-        _auditTrailPage.ClickCustomItemsLink();
-      }
+      _auditTrailPage.ClickCustomItemsLink();
       _customItemPage.ClickCreateButton();
     }
 
-    public void RetakeoffCustomItem(int lineItemIndex,string itemDescription,string itemIs,string quantity)
+    public void RetakeoffCustomItem(int lineItemIndex, string itemDescription, string itemIs, string quantity)
     {
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _customItemPage.ClickOnLineItem(lineItemIndex);
       _customItemPage.WaitForTakeoffButtonToBeClickableAndVisible();
       _customItemPage.ClickTakeoffButton();
       _createAndTakeoffItemSliderPage.SelectItemIs(itemIs);
       _takeoffCustomItemSliderPage.EnterQuantity(quantity);
       _takeoffCustomItemSliderPage.ClickCommitButton();
-      _createAndTakeoffItemSliderPage.WaitForItemDescriptionToBeVisible(itemDescription);
       _spinners.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
-    public void UpdateCustomItem(CustomItemsData editCustomItemData)
+    public void UpdateCustomItem(EstimateLineItemData editCustomItemData)
     {
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _customItemPage.EnterDataInCatalogNumberTextbox(editCustomItemData.catalogueNumber);

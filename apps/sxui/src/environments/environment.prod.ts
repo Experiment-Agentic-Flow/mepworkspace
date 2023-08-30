@@ -23,6 +23,7 @@ export const environment: IEnvironment = {
   extendedProjectsURI: 'https://cloud.api.trimble.com/estimation-mep/extendedprojects/v1',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   jobContentUrl: 'https://cloud.api.trimblecloud.com/estimation-mep/fileuploads/v1',
+  modelItemUrl: 'https://cloud.api.trimblecloud.com/supplychain/modellineitem/v1',
   licenseFeatures: [{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   licenseURI: 'https://services.trimbleplatform.com/licenses/v3',
   licenseURIv4: 'https://services.trimbleplatform.com/licenses/v4',
@@ -50,6 +51,11 @@ export const environment: IEnvironment = {
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.Off,
     isProjectAddressVisible: true,
-    showDistributorStock: true
-  }
+    showDistributorStock: true,
+    showCurrencySymbol: true,
+    showVendorCode: true,
+  },
+  relationshipsManagerUrl: 'https://cloud.api.trimble.com/supplier-xchange/relationship-manager',
+  distributorServiceUrl: 'https://cloud.api.trimble.com/supplier-xchange/distributor',
+  contractorServiceUrl: 'https://cloud.api.trimble.com/supplier-xchange/contractor',
 };

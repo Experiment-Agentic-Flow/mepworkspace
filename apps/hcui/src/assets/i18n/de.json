@@ -302,7 +302,6 @@
     "deleteDrawingOverlayError": "Überlagerung wurde nicht gelöscht"
   },
   "settingsMenu": {
-    "picklistManagement": "Artikelverwaltung",
     "termsOfService": "Nutzungsbedingungen",
     "signOut": "Ausloggen",
     "signOutConfirm": "Wollen Sie sich wirklich abmelden?",
@@ -1340,6 +1339,9 @@
     "subContractors": "Subunternehmer",
     "finalPricing": "Endgültige Preisgestaltung",
     "myContent": "Meine Kataloge",
+    "itemLibrary": "Elementebibliothek",
+    "assemblyLibrary": "Baugruppenbibliothek",
+    "favoriteLists": "Favoritenlisten",
     "myDistributors": "Meine Lieferanten",
     "contacts": "Kontakte",
     "sites": "Standorte",

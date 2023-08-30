@@ -1712,8 +1712,6 @@ export class EstimateItem extends EstimateItemBase {
         const isGroupRow = this instanceof EstimateItemGroupRow  || this instanceof EstimateItemParentHeader;
         const changeMethod = ChangeMethod.Recalculation;
         const trackableChangeUpdate = new TrackableChangeUpdate(this.id, this.id, this.typeId, fieldNameChanged);
-        if (this.estimate === undefined)
-            throw new Error("estimate item must be connected to an estimate");
 
         try {
             let defaultCostItem: CostItem | undefined;
@@ -1764,6 +1762,9 @@ export class EstimateItem extends EstimateItemBase {
             if (totalsAbs === 0) {
                 if (costItems.length === 0) {
                     if (!defaultCostItem) {
+                        if (this.estimate === undefined)
+                          throw new Error("estimate item must be connected to an estimate");
+          
                         // If we did not find the default cost item on this estimateItem, we need to make one
                         defaultCostItem = this.createCostItem(this.estimate.getDefaultCostType());
                     }
@@ -2977,9 +2978,6 @@ export class EstimateItem extends EstimateItemBase {
     //     // it is not really enough that the costItem exists, it needs to have the minimum set of fields filled in.
     //     return costItem.isCostItemFilledIn();
     // }
-
-
-
 }
 
 // This is a GroupRow version of an estimateitem whereby the takeofffQty and unit are acquired from elsewhere (wbsitems, sort-specific qtys etc.)

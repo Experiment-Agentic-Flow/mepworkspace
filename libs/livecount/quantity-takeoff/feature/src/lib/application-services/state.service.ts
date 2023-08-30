@@ -1,4 +1,4 @@
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
@@ -7,8 +7,12 @@ export abstract class StateService {
     abstract selectedEstimateId$: Observable<string>;
     abstract activeDrawingId$: Observable<string>;
     abstract userId$: Observable<string>;
+    abstract isAnnotationGroupDeleted$: Observable<boolean>;
+    abstract isAnnotationGroupDeletionFailed$: Observable<boolean>;
     
     abstract createAnnotationGroup(payload: any);
     abstract resetCurrentTakeoff();
     abstract loadAnnotationsForDrawing(drawingId: string);
+    abstract saveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]);
+    abstract deleteAnnotationGroupByQuantityTakeoffId(quantityTakeoffId: string);
 }

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createColumnOptions, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 
@@ -15,11 +15,19 @@ export class TakeoffPricingGridColumnDefinition {
     dataField: 'price',
     caption: 'Price',
     cellTemplate: 'precisionTwoCell',
+    validationRules: [
+      createRangeRule({
+        min: 0.0,
+        max: 99999.0,
+        message: this.translocoService.translate('sharedTakeoffFeature.takeoffPricing.priceValidationRangeMessage'),
+      }),
+    ],
     minWidth: 100,
     width: '33%',
     editorOptions: {
       format: '#,##0.##',
     },
+    id:'tbTakeoffPrice'
   });
 
   priceQuantity = createColumnOptions({
@@ -29,12 +37,19 @@ export class TakeoffPricingGridColumnDefinition {
     allowReordering: false,
     dataField: 'priceQuantity',
     cellTemplate: 'defaultCell',
+    validationRules: [
+      createRangeRule({
+        min: 0.001,
+        message: this.translocoService.translate('sharedTakeoffFeature.takeoffPricing.priceLaborValidationRangeMessage'),
+      }),
+    ],
     caption: 'Price Unit',
     minWidth: 100,
     width: '33%',
     editorOptions: {
       format: '#,##0.###',
     },
+    id:'tbTakeoffPriceUnit'
   });
 
   priceTotal = createColumnOptions({

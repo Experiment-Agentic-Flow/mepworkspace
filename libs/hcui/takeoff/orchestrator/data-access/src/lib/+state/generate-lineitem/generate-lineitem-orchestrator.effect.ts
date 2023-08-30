@@ -10,7 +10,7 @@ import { zip } from 'rxjs';
 import { filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { TakeoffOrchestratorDataAccessStateServiceInterface } from '../../application-services/state.service';
 import { generateLineItem } from '../takeoff-orchestrator.actions';
-import { estimateLineItemMapper } from '@hcworkspace/hcui/takeoff/orchestrator/util';
+import { mapToEstimateLineItem } from '@hcworkspace/hcui/takeoff/orchestrator/util';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
@@ -47,9 +47,8 @@ export class GenerateLineItemOrchestratorEffects {
 
             const partialEstimateLineItem: Partial<EstimateLineItem> = {
               ...action.estimateLineItem,
-              ...estimateLineItemMapper.mapToEstimateLineItem(activeTakeoff, drawing, estimateId, action.estimateLineItem),
-              annotationGroupId: annotationGroup?.annotations.length > 0 ? annotationGroup.id : undefined,
-              catalog: action.estimateLineItem.catalog         
+              ...mapToEstimateLineItem(activeTakeoff, drawing, estimateId, action.estimateLineItem),
+              annotationGroupId: annotationGroup?.annotations.length > 0 ? annotationGroup.id : undefined        
             };
 
             //cant map assembly children wbs data until the child assembly items have been mapped.

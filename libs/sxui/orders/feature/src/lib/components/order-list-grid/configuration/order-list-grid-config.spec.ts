@@ -12,6 +12,9 @@ describe('OrderListGridConfig', () => {
       supplier: {
         dataField: 'supplier'
       },
+      type: {
+        dataField: 'phaseType'
+      },
       projectName: {
         dataField: 'projectName'
       },
@@ -52,6 +55,7 @@ describe('OrderListGridConfig', () => {
     const dataFields = [
       'po',
       'supplier',
+      'phaseType',
       'projectName',
       'bomName',
       'needByDate',

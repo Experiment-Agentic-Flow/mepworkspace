@@ -20,7 +20,6 @@
   "billingAddress": "Billing Address",
   "internalNotes": "Internal Notes",
   "save": "Save",
-  "cancelOrder": "Cancel Order",
   "sendOrder": {
     "buttonLabel": "Send Order",
     "enabledButtonTooltip": "Send Order",
@@ -71,7 +70,7 @@
     "acceptAllChanges":"Accept All Changes",
     "itemDescription": "Item Description",
     "size": "Size",
-    "price": "Price",
+    "price": "Price ($)",
     "costCode": "Cost Code",
     "erpJobCodeLenghtWarning": "Erp Job Code must have less than 50 characters",
     "costCodeItemsWarning": "Please complete the cost code for all purchase order items",
@@ -87,7 +86,6 @@
     "quantityTooltip": "Quantity needs to be greater than 0 or the item removed",
     "noSupplierQuantityTooltip": "The supplier cannot provide this item",
     "smallerSupplierQuantityTooltip": "The supplier cannot provide the submitted quantity for this item",
-    "biggerSupplierQuantityTooltip": "The supplier requires a larger order quantity",
     "quantityRangeWarning": "The quantity needs to be greater than 0",
     "deleteIconTooltip": {
       "enabled": "Remove item from order",
@@ -132,14 +130,15 @@
     "continue": "Proceed"
   },
   "orderListGrid":{
-    "po#": "PO #",
+    "po#": "Quote/Order #",
+    "type": "Type",
     "supplier": "Supplier",
     "projectName": "Project Name",
     "bomName": "BOM Name",
     "needByDate": "Required By Date",
     "lastModified": "Last Modified",
-    "totalOrderAmount": "Total Cost of Order",
-    "totalOfItems": "Total Quantity of Order",
+    "totalOrderAmount": "Total Cost ($)",
+    "totalOfItems": "Total Quantity",
     "status": "Status",
     "erpSyncStatus": "ERP Sync Status",
     "dateFormat": "dd/MM/yyyy",
@@ -147,6 +146,7 @@
   },
   "projects": "Projects",
   "orders": "Orders",
+  "quotesAndOrders": "Quotes & Orders",
   "zeroQtyItemsDialog": {
     "title": "Zero Quantity Items",
     "message": "The purchase order can not be saved with zero quantity items included, please remove or amend them",

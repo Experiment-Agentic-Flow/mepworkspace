@@ -23,11 +23,15 @@ export const environment: IEnvironment = {
   distributorManagementURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor-relationship',
   distributorIntegrationURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor-integration/v3',
   distributorPricingURI: 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing',
+  relationshipsManagerUrl: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/relationship-manager',
+  distributorServiceUrl: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor',
+  contractorServiceUrl: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contractor',
   //distributorPricingURI: 'http://localhost:60015/contentpricingmanager/distributorpricing',
   extendedProjectsURI: 'https://cloud.stage.api.trimblecloud.com/estimation-mep/extendedprojects/v1',
   //extendedProjectsURI: 'https://dev-services.trimbleplatform.ninja/extendedprojects', // http://localhost:35663/extendedprojects
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
-  jobContentUrl: 'https://cloud.dev.api.trimblecloud.com/estimation-mep/fileuploads/v1',
+  jobContentUrl: 'https://cloud.dev.api.trimblecloud.com/estimation-mep/fileuploads/v1', // 'http://localhost:4801/api'
+  modelItemUrl: 'https://cloud.dev.api.trimblecloud.com/supplychain/modellineitem/v1', //'http://localhost:4801/api', 
   licenseFeatures: [{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
   licenseURIv4: 'https://dev-services.trimbleplatform.ninja/licenses/v4',
@@ -48,15 +52,17 @@ export const environment: IEnvironment = {
   tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_cxui_local&response_type=code&redirect_uri=',
   type: 'dev',
-   mantaEmailServiceURI: 'https://dev-services.trimbleplatform.ninja/emails',
-   requestSupplierFromAddress: 'noreply@trimble.com',
-   requestSupplierFromName:  'Trade Service',
-   requestSupplierToAddress:'suppliertoaddress_local@mailinator.com',
-   requestSupplierToName:'Supplier To Name',
-   features: {
+  mantaEmailServiceURI: 'https://dev-services.trimbleplatform.ninja/emails',
+  requestSupplierFromAddress: 'noreply@trimble.com',
+  requestSupplierFromName: 'Trade Service',
+  requestSupplierToAddress: 'suppliertoaddress_local@mailinator.com',
+  requestSupplierToName: 'Supplier To Name',
+  features: {
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.Off,
     isProjectAddressVisible: true,
-    showDistributorStock: true
-  }
+    showDistributorStock: true,
+    showCurrencySymbol: true,
+    showVendorCode: true,
+  },
 };

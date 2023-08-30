@@ -26,19 +26,20 @@ namespace hcui_e2e.Pages.FavoritesLists
     private By _byDeleteFavoriteList = By.Id("deleteFavoriteList");
     private By _byDescription = By.CssSelector("[data-test-field='description']");
     private By _byEditButton = By.Id("editButton");
-    private By _byFavoritesLists = By.Id("Favorites Lists");
+    private By _byFavoritesLists = By.Id("menuFavorites");
     private By _byFavouriteContentLanguageSelect = By.Id("favouriteContentLanguageSelect");
     private By _byFavouriteIndustrySelect = By.Id("favouriteIndustrySelect");
     private By _byFavouriteNameInput = By.Name("favouriteNameInput");
     private By _byHeaderName = By.CssSelector("[data-test-header='name']");
     private By _byIndustry = By.CssSelector("[data-test-field='industry']");
     private By _byIndustryToSelect = By.CssSelector(".ng-option-label");
-    private By _byItemLibrary = By.Id("Item Library");
+    private By _byItemLibrary = By.Id("menuItemLibrary");
     private By _byItemType = By.CssSelector("[data-test-field='itemType']");
     private By _byManufacturer = By.CssSelector("[data-test-field='manufacturer']");
     private By _byMenuMyContent = By.Id("menuMycontent");
     private By _byModalCancel = By.Id("modalCancel");
     private By _byModalSubmit = By.Id("modalSubmit");
+    private By _byMyContentMenuDownArrow = By.CssSelector(".menu-toggle-arrow.center.ticons.ticons-chevron_down");
     private By _byName = By.CssSelector("[data-test-field='name']");
     private By _byNoItemsMessage = By.Id("noItemsMessage");
     private By _bySize = By.CssSelector("[data-test-field='size']");
@@ -48,6 +49,10 @@ namespace hcui_e2e.Pages.FavoritesLists
     #endregion By locators
 
     #region Methods
+
+    public bool IsDeleteFavouriteListButtonEnabled() => ActionsHelper.IsElementEnabled(_byDeleteFavoriteList, Times.FIVE_SECONDS);
+
+    public bool IsMyContentMenuIsCollapsed() => ActionsHelper.IsElementDisplayed(_byMyContentMenuDownArrow);
 
     public string CatalogNumberDisplayed(int elementNo) => ActionsHelper.ReturnText(_byCatalogNumber, index: elementNo);
 
@@ -65,7 +70,7 @@ namespace hcui_e2e.Pages.FavoritesLists
 
     public void ClickDeleteFavouriteItemButton() => ActionsHelper.Click(_byDeleteFavoriteItem);
 
-    public void ClickDeleteFavouriteListButton() => ActionsHelper.Click(_byDeleteFavoriteList, Times.ONE_SECOND);
+    public void ClickDeleteFavouriteListButton() => ActionsHelper.Click(_byDeleteFavoriteList);
 
     public void ClickEditButton() => ActionsHelper.Click(_byEditButton);
 

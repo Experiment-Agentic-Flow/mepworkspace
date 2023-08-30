@@ -2,11 +2,6 @@
   <div id="selectionPreviewName">{{ title }}</div>
   <div id="selectionPreviewDescription">
     {{ description }}
-    <img
-      id="selectionPreviewDescriptionTooltip"
-      src="/assets/estimation/images/question-tooltip.svg"
-      title="{{ tooltip }}"
-    />
   </div>
   <div class="selection-content">
     <div class="image-container-green-border" *ngIf="!!snapshotImageURL; else seletionBoxImage">

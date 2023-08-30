@@ -1,7 +1,7 @@
 import { Directive, Input } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DxTooltipModule } from 'devextreme-angular';
 import { MockDirective } from 'ng-mocks';
 import { SliderPanelComponent } from './slider-panel.component';

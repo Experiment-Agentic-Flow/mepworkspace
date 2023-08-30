@@ -1,17 +1,18 @@
 import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { EMPTY, of } from 'rxjs';
-
-import { DrawingImage } from '@hcworkspace/shared/estimating/auto-rename/model';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { ReplaySubject } from 'rxjs';
 
 import * as AutoRenameActions from './auto-rename.actions';
 import * as AutoRenameSelectors from './auto-rename.selectors';
 import { DrawingsRenameReviewPopupFacade } from './drawings-rename-review-popup.facade';
 
 describe('DrawingsRenameReviewPopupFacade', () => {
+  let actions$: ReplaySubject<any>;
   beforeEach(() => {
+    actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
-      providers: [DrawingsRenameReviewPopupFacade, provideMockStore({})],
+      providers: [DrawingsRenameReviewPopupFacade, provideMockStore({}), provideMockActions(() => actions$)],
     });
   });
 
@@ -19,22 +20,76 @@ describe('DrawingsRenameReviewPopupFacade', () => {
     TestBed.inject(MockStore).resetSelectors();
   });
 
+  describe('renameDrawingsFailure$', () => {
+    it('should subscribe to rename drawings failure', () => {
+      const subject = TestBed.inject(DrawingsRenameReviewPopupFacade);
+      let emit;
+      subject.renameDrawingsFailure$.subscribe(() => (emit = true));
+
+      actions$.next(AutoRenameActions.renameDrawingsFailure());
+
+      expect(emit).toBeTruthy();
+    });
+  });
+
+
+  describe('renameDrawingsSuccess$', () => {
+    it('should subscribe to rename drawings success', () => {
+      const subject = TestBed.inject(DrawingsRenameReviewPopupFacade);
+      let emit;
+      subject.renameDrawingsSuccess$.subscribe(() => (emit = true));
+
+      actions$.next(AutoRenameActions.renameDrawingsSuccess());
+
+      expect(emit).toBeTruthy();
+    });
+  });
+
   describe('isOpen$', () => {
     it('should provide the popup open from state', () => {
       const store = TestBed.inject(MockStore);
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === AutoRenameSelectors.getIsDrawingsRenameReviewPopupOpen) {
-          return of(true);
-        }
-
-        return EMPTY;
-      });
+      store.overrideSelector(AutoRenameSelectors.getIsDrawingsRenameReviewPopupOpen, true);
 
       const subject = TestBed.inject(DrawingsRenameReviewPopupFacade);
       const emits = [];
       subject.isOpen$.subscribe((image) => emits.push(image));
 
       expect(emits[0]).toBeTruthy();
+    });
+  });
+
+  describe('renameDrawings$', () => {
+    it('should provide the drawings for rename review', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(AutoRenameSelectors.getRenameDrawings, [
+        {
+          extractedDrawingName: 'extracted-drawing-name-1',
+          id: 'id-1',
+          originalDrawingName: 'original-drawing-name-1',
+        },
+        {
+          extractedDrawingName: 'extracted-drawing-name-2',
+          id: 'id-2',
+          originalDrawingName: 'original-drawing-name-2',
+        },
+      ]);
+
+      const subject = TestBed.inject(DrawingsRenameReviewPopupFacade);
+      const emits = [];
+      subject.renameDrawings$.subscribe((response) => emits.push(response));
+
+      expect(emits[0]).toEqual([
+        {
+          extractedDrawingName: 'extracted-drawing-name-1',
+          id: 'id-1',
+          originalDrawingName: 'original-drawing-name-1',
+        },
+        {
+          extractedDrawingName: 'extracted-drawing-name-2',
+          id: 'id-2',
+          originalDrawingName: 'original-drawing-name-2',
+        },
+      ]);
     });
   });
 
@@ -47,6 +102,47 @@ describe('DrawingsRenameReviewPopupFacade', () => {
       subject.cancelled();
 
       expect(dispatchSpy).toHaveBeenCalledWith(AutoRenameActions.drawingsRenameReviewCancelled());
+    });
+  });
+
+  describe('continueClicked', () => {
+    it('should dispatch the drawings rename review continue clicked action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(DrawingsRenameReviewPopupFacade);
+      subject.continueClicked();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AutoRenameActions.drawingsRenameReviewContinueClicked());
+    });
+  });
+
+
+  describe('renameDrawingsSelected', () => {
+    it('should dispatch the rename drawings selected action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(DrawingsRenameReviewPopupFacade);
+      subject.renameDrawingsSelected([
+        {
+          extractedDrawingName: 'extracted-drawing-name-1',
+          id: 'id-1',
+          originalDrawingName: 'original-drawing-name-1',
+        },
+      ]);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        AutoRenameActions.renameDrawingsSelected({
+          selectedRenameDrawings: [
+            {
+              extractedDrawingName: 'extracted-drawing-name-1',
+              id: 'id-1',
+              originalDrawingName: 'original-drawing-name-1',
+            },
+          ],
+        })
+      );
     });
   });
 });

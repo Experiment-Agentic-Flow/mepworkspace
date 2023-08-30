@@ -165,9 +165,9 @@ describe('WbsExtendedSelectionComponent', () => {
     };
     const closeSpy = spyOn(dropdown.instance, 'close').and.callThrough();
     const openSpy = spyOn(dropdown.instance, 'open').and.callThrough();
-    const args = { component: { _$content: [{ style: {} }], content: () => contentElement, element: {}  as HTMLElement } };
+    const args = { component: <any>{ _$content: [{ style: {} }], content: () => contentElement, element: contentElement  as HTMLElement }, element: contentElement as HTMLElement};
     dropdown.onOpened.emit(args);
-
+    
     expect(closeSpy).toHaveBeenCalledTimes(1);
     expect(openSpy).toHaveBeenCalledTimes(1);
     expect(component.isRepaint).toEqual(true);
@@ -193,9 +193,9 @@ describe('WbsExtendedSelectionComponent', () => {
     };
     const closeSpy = spyOn(dropdown.instance, 'close').and.callThrough();
     const openSpy = spyOn(dropdown.instance, 'open').and.callThrough();
-    const args = { component: { _$content: [{ style: {} }], content: () => contentElement, element: {} as HTMLElement } };
+    const args = { component: <any>{ _$content: [{ style: {} }], content: () => contentElement, element: contentElement  as HTMLElement }, element: contentElement as HTMLElement};
     dropdown.onOpened.emit(args);
-
+    
     expect(closeSpy).toHaveBeenCalledTimes(0);
     expect(openSpy).toHaveBeenCalledTimes(0);
   });

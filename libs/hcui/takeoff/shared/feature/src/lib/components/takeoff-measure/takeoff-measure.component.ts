@@ -19,6 +19,7 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
   @Input() isLengthDisabled = false;
   @Input() minCountValue = 0;
   @Input() minLengthValue = 0;
+  @Input() isMeasureTypeReadOnly = false;
   @Output() lengthChanged = new EventEmitter();
   @Output() countChanged = new EventEmitter();
 
@@ -47,11 +48,11 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.takeoffForm.addControl(this.formControlName, this.measureForm, this.withoutEmit);
+    this.takeoffForm.addControl(this.formControlName, this.measureForm);
+
     this.disableCountLengthOnMeasureTypeChange();
     this.updateFormValuesOnStateChange();
     this.updateStateOnFormEdits();
-    this.focusQuantityInput();
 
     this.takeoffMeasureFacade.updateTakeoffCount$
       .pipe(
@@ -122,11 +123,6 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
 
   focusQuantityInput() {
     setTimeout(() => {
-      if (!this.isMeasureTypeVisible) {
-        this.lengthInput.instance?.focus();
-        return;
-      }
-
       switch (this.measureForm.controls.measureType.value) {
         case ItemMeasureType.Count:
           this.countInput.instance?.focus();

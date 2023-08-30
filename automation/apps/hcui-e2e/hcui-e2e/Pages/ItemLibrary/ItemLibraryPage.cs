@@ -28,6 +28,7 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byEditNameButton = By.Id("editNameButton");
     private By _byFirstFolder = By.CssSelector("[class=\"folder-text sort-order-1\"]");
     private By _byFolderTextbox = By.Id("itemMgrInput");
+    private By _byItemLibrary = By.Id("menuItemLibrary");
     private By _byItemListNameDisplayed = By.CssSelector("[class=\"list-text no-selection sort-order-1\"]");
     private By _byMenuMyContent = By.Id("menuMycontent");
     private By _byMenuProjects = By.Id("menuProjects");
@@ -43,6 +44,8 @@ namespace hcui_e2e.Pages.ItemLibrary
     public string BreadcrumbFolderDisplayedValue() => ActionsHelper.ReturnText(_byBreadcrumbFolder);
 
     public void ClickAddFolderButton() => ActionsHelper.Click(_byAddFolderButton);
+
+    public void ClickItemLibrary() => ActionsHelper.Click(_byItemLibrary);
 
     public void ClickAddItemListButton()
     {

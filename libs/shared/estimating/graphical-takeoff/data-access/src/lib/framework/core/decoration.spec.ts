@@ -1,11 +1,16 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationObjectInfo, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import {
+  DecorationSpecialTypes,
+  FabricDecoration,
+  FabricObjectWith,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import Config from '../config/config';
-import { DecorationSpecialTypes } from '../models/decoration-special-types';
 import Calculate from './calculate';
 import Decoration from './decoration';
+import { ObjectUtils } from './utilities.object';
 
 describe('Decoration', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
@@ -356,13 +361,13 @@ describe('Decoration', () => {
 
   describe('getDecorationBindingPoint', function () {
     it('happy', function () {
-      const result = decoration.getDecorationBindingPoint(
-        {
-          left: 5,
-          top: 11,
-        },
-        { offset: 0, position: '' }
-      );
+      const obj = {
+        left: 5,
+        top: 11,
+      } as FabricObjectWith<'decorations'>;
+      const decorationObj = { offset: 0, position: '' } as FabricDecoration;
+
+      const result = decoration.getDecorationBindingPoint(obj, decorationObj);
 
       expect(result.x).toEqual(5);
       expect(result.y).toEqual(11);
@@ -373,14 +378,13 @@ describe('Decoration', () => {
         left: 4,
         top: 32,
       });
+      const obj = {
+        left: 5,
+        top: 11,
+      } as FabricObjectWith<'decorations'>;
+      const decorationObj = { offset: 0, position: '' } as FabricDecoration;
 
-      const result = decoration.getDecorationBindingPoint(
-        {
-          left: 5,
-          top: 11,
-        },
-        { offset: 0, position: '' }
-      );
+      const result = decoration.getDecorationBindingPoint(obj, decorationObj);
 
       expect(result.x).toEqual(9);
       expect(result.y).toEqual(43);
@@ -457,26 +461,80 @@ describe('Decoration', () => {
     });
   });
 
-
   describe('updateDecorationText', () => {
-    [
-      { specialType: DecorationSpecialTypes.lengthDecoration, isChanged: true },
-      { specialType: DecorationSpecialTypes.areaDecoration, isChanged: true },
-      { specialType: DecorationSpecialTypes.perimeterDecoration, isChanged: true },
-      { specialType: DecorationSpecialTypes.adderDecoration, isChanged: true },
-      { specialType: DecorationSpecialTypes.elevationDecoration, isChanged: false },
-      { specialType: DecorationSpecialTypes.textDecoration, isChanged: false },
-      { specialType: DecorationSpecialTypes.linkDecoration, isChanged: false },
-      { specialType: 'default', isChanged: false },
-    ].forEach(({ specialType, isChanged }) => {
-      it(`should return ${isChanged} if decoration of type ${specialType} is changed by updateDecorationText`, () => {
-        const object = { length: 1, area: 1, permimeter: 1, adder: 1 };
-        const decoration = { specialType: specialType, text: specialType };
+    it('should return length text for length decoration', () => {
+      Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
+      const obj = { length: 3.14 } as FabricObjectWith<'decorations'>;
+      const decorationObj = {
+        specialType: DecorationSpecialTypes.lengthDecoration,
+        text: '13.37ft',
+      } as FabricDecoration;
 
-        const result = Decoration.updateDecorationText(object, decoration) !== specialType;
+      const result = Decoration.updateDecorationText(obj, decorationObj);
 
-        expect(result).toBe(isChanged);
-      });
+      expect(result).toBe('3.14ft');
+    });
+
+    it('should return area text for area decoration', () => {
+      Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
+      const obj = { area: 3.14 } as FabricObjectWith<'decorations'>;
+      const decorationObj = { specialType: DecorationSpecialTypes.areaDecoration, text: '13.37ft' } as FabricDecoration;
+
+      const result = Decoration.updateDecorationText(obj, decorationObj);
+
+      expect(result).toBe('3.14ft');
+    });
+
+    it('should return adder text for adder decoration', () => {
+      Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
+      const obj = { adder: 3.14 } as FabricObjectWith<'decorations'>;
+      const decorationObj = {
+        specialType: DecorationSpecialTypes.adderDecoration,
+        text: '13.37ft',
+      } as FabricDecoration;
+
+      const result = Decoration.updateDecorationText(obj, decorationObj);
+
+      expect(result).toBe('3.14ft');
+    });
+
+    it('should return existing text for elevation decoration', () => {
+      Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
+      const obj = { elevation: 3.14 } as FabricObjectWith<'decorations'>;
+      const decorationObj = {
+        specialType: DecorationSpecialTypes.elevationDecoration,
+        text: '13.37ft',
+      } as FabricDecoration;
+
+      const result = Decoration.updateDecorationText(obj, decorationObj);
+
+      expect(result).toBe('13.37ft');
+    });
+
+    it('should return existing text for text decoration', () => {
+      Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
+      const obj = {} as FabricObjectWith<'decorations'>;
+      const decorationObj = {
+        specialType: DecorationSpecialTypes.textDecoration,
+        text: 'existing text',
+      } as FabricDecoration;
+
+      const result = Decoration.updateDecorationText(obj, decorationObj);
+
+      expect(result).toBe('existing text');
+    });
+
+    it('should return existing text for link decoration', () => {
+      Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
+      const obj = {} as FabricObjectWith<'decorations'>;
+      const decorationObj = {
+        specialType: DecorationSpecialTypes.linkDecoration,
+        text: 'existing text',
+      } as FabricDecoration;
+
+      const result = Decoration.updateDecorationText(obj, decorationObj);
+
+      expect(result).toBe('existing text');
     });
   });
 });

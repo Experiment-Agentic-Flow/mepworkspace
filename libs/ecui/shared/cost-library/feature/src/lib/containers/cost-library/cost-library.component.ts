@@ -78,7 +78,7 @@ import {
   UserAppDataViewModel,
   UserDataModelValue,
   UserAppSettingManager,
-  ItemFormCostRowColumns,
+  ItemFormCostRowColumns
 } from '@hcworkspace/ecui/shared/components';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { EstimateFieldInfoTemplates, EstimateFieldsLoader } from "@hcworkspace/ecui/shared/estimates/feature";

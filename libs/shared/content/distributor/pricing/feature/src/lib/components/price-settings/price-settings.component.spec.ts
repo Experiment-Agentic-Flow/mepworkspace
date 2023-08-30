@@ -6,7 +6,7 @@ import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DistributorsSelectComponent } from '@hcworkspace/shared/content/distributor/management/feature';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DxTooltipModule } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
@@ -29,6 +29,7 @@ describe('PriceSettingsComponent', () => {
 
       const stateServiceStub = MockService(StateService, {
         startingBreadcrumb$: of([]),
+        isAlternatesVisible$: of(false),
         priceResultsRoute: 'pricing-results',
       });
 
@@ -84,6 +85,58 @@ describe('PriceSettingsComponent', () => {
     const panelTitle = fixture.debugElement.query(By.css('#priceSettingsTitle')).nativeElement as HTMLHeadingElement;
 
     expect(panelTitle.textContent).toContain('translated-title');
+  });
+
+  it('should have a translated alternates title if isAlternatesVisible is true', () => {
+    const translocoService = TestBed.inject(TranslocoService);
+
+    translocoService.translate = jasmine
+      .createSpy('translate')
+      .and.returnValue('')
+      .withArgs('distributorPricing.priceSettingsPage.alternates', undefined, 'en')
+      .and.returnValue('translated-title');
+
+    const stateService = TestBed.inject(StateService);
+    stateService.isAlternatesVisible$ = of(true);
+
+    const fixture = TestBed.createComponent(PriceSettingsComponent);
+    component = fixture.componentInstance;
+
+    fixture.detectChanges();
+
+    const alternatesTitle = fixture.debugElement.query(By.css('#alternatesTitle')).nativeElement as HTMLHeadingElement;
+    const alternatesContainer = fixture.debugElement.query(By.css('#alternatesContainer')).nativeElement as HTMLHeadingElement;
+
+    expect(alternatesContainer).toBeTruthy();
+    expect(alternatesTitle.textContent).toContain('translated-title');
+  });
+
+  it('should have alternates container and toggle button on if isAlternatesVisible is true', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.isAlternatesVisible$ = of(true);
+
+    const fixture = TestBed.createComponent(PriceSettingsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const alternatesContainer = fixture.debugElement.query(By.css('#alternatesContainer')).nativeElement as HTMLHeadingElement;
+
+    expect(alternatesContainer).toBeTruthy();
+    expect(component.isAlternatesEnable).toBeTruthy();
+  });
+
+  describe('onSwitchValueClick', () => {
+    it(`should call the method onSwitchValueClick`, () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isAlternatesVisible$ = of(true);
+      const fixture = TestBed.createComponent(PriceSettingsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const event = { value: true };
+      const resultSpy = spyOn(component, 'onSwitchValueClick').and.callThrough();
+      component.onSwitchValueClick(event);
+      expect(resultSpy).toHaveBeenCalled();
+    });
   });
 
   it('onDistributorsSelectionChanged should assign selected distributors for pricing', () => {

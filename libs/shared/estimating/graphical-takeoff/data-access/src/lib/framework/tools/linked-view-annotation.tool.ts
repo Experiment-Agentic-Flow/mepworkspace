@@ -1,0 +1,105 @@
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { ObjectUtils } from '../core/utilities.object';
+import {
+  CANVAS_CALLBACK_NAME,
+  FabricLinkedViewAnnotation,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import ActiveCanvas from '../+state/active-canvas';
+import ActiveMode from '../+state/active-mode';
+import ActiveTool from '../+state/active-tool';
+import { MODES } from '../config/constants';
+import CallbackInvoker, { CancelRunCallBackData } from '../core/callback-invoker';
+import DataSerializer from '../core/data-serializer';
+import { ObjectFactory } from '../core/object-factory';
+import Utilities from '../core/utilities';
+import { AnnotationTool } from './tool.annotation';
+
+/**
+ * Creates a link between annotations on the same or different drawings. This tool creates a hover status for the link
+ * point that is captured in the cursor events handler.
+ *
+ * Callbacks:
+ *            CANVAS_CALLBACK_NAME.linkedViewPointPlaced
+ */
+export class LinkedViewAnnotationTool extends AnnotationTool {
+  private currentLinkAnnotations: FabricLinkedViewAnnotation[] = [];
+
+  constructor(private dataSerializer: DataSerializer, utilities: Utilities) {
+    super(utilities);
+  }
+
+  protected getDefaultOptions() {
+    return {
+      groupId: '',
+      groupType: AnnotationGroupType.linkedView,
+      ordinal: 0,
+      counted: true,
+      decorationText: null,
+      takeoffId: null,
+      pointText: null,
+    };
+  }
+
+  onMouseUp(event) {
+    if (event.e.button !== 0 || ActiveMode.mode.name === MODES.pan) {
+      return;
+    }
+
+    if (!ActiveTool.tool.paused) {
+      this.addLink(event);
+    } else {
+      this.options = this.resetOptions();
+    }
+  }
+
+  addLink(event) {
+    this.options.ordinal = this.options.ordinal + 1;
+
+    //Always create a new group id
+    this.options.groupId = ObjectUtils.generateGuid();
+
+    const pCoords = ActiveCanvas.canvas.getPointer(event.e);
+    this.options.left = pCoords.x;
+    this.options.top = pCoords.y;
+    const linkedView = ObjectFactory.buildLinkedView(this.options);
+
+    ActiveCanvas.canvas.add(linkedView);
+    this.currentLinkAnnotations.push(linkedView);
+
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.linkedViewPointPlaced, {
+      linkData: [this.dataSerializer.serializeObject(linkedView)],
+      viewport: ActiveCanvas.backgroundCanvas.getCanvasPanZoom(),
+    });
+
+    ActiveCanvas.canvas.requestRenderAll();
+  }
+
+  resetOptions() {
+    return super.resetOptions();
+  }
+
+  isActive(): boolean {
+    return super.isActive() && ActiveTool.tool.name === AnnotationGroupType.linkedView;
+  }
+
+  cancelRun(args: { isExternal?: boolean }): CancelRunCallBackData {
+    this.currentLinkAnnotations.forEach((annotation) => {
+      ObjectUtils.destroy(annotation);
+    });
+
+    this.canvas.requestRenderAll();
+    this.resetToolState();
+    this.resetLinkAnnotations();
+
+    return { isExternal: args.isExternal };
+  }
+
+  endRun() {
+    this.resetToolState();
+    this.resetLinkAnnotations();
+  }
+
+  resetLinkAnnotations() {
+    this.currentLinkAnnotations = [];
+  }
+}

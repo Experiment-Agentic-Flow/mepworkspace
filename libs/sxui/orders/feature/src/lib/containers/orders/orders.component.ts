@@ -284,22 +284,6 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       //  },
       //},
       {
-        ...defaultCustomButtonToolbarItem,
-        templateCssClass: 'theme-button-outline',
-        id: 'cancelOrderButton',
-        text: this.translocoService.translateObject('orders.cancelOrder'),
-        hideItem$: this.ordersFacade.order$.pipe(
-          filter((order) => !!order),
-          map(
-            (order) =>
-              !(
-                order.status.value === OrderStatusEnum.Resubmitted ||
-                order.status.value === OrderStatusEnum.ChangesPending
-              )
-          )
-        ),
-      },
-      {
         ...defaultSecondaryButtonToolbarItem,
         id: 'saveOrderButton',
         text: this.translocoService.translateObject('orders.save'),
@@ -612,16 +596,10 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   private isOrderLineWithChangesNeeded(orderLine: OrderLineResponse): boolean {
-    let supplierPrice = this.getSupplierPrice(orderLine.responsePricing?.unitPrice, orderLine.responsePricing?.quantity, orderLine.responsePricing?.uomQuantity);
-
     return (
-      (supplierPrice !== orderLine.totalCost || orderLine.responsePricing?.quantity !== orderLine.requestPricing.quantity) &&
+      (orderLine.responsePricing?.totalPrice !== orderLine.requestPricing.totalPrice || orderLine.responsePricing?.quantity !== orderLine.requestPricing.quantity) &&
       orderLine.responsePricing?.quantity > 0
     );
-  }
-
-  getSupplierPrice(unitPrice: number, quantity: number, uomQuantity: number): number {
-    return uomQuantity > 0 ? (unitPrice * quantity) / uomQuantity : 0;
   }
 
   ngOnDestroy(): void {

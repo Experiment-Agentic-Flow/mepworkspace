@@ -19,6 +19,7 @@
     "saveUserAppSettingsError": "Erreur lors de l'enregistrement des paramètres d’application de l'utilisateur",
     "updateUserAppSettingsError": "[Failed to update user app settings]",
     "stylesSettings": "Styles",
+    "layerTemplatesSettings": "Modèles de calque",
     "symbolPointsSettings": "Symboles",
     "segmentLength": "Longueur de segment",
     "pointText": "Texte de puce",

@@ -28,7 +28,7 @@ export class CloseoutBreadcrumbResolver implements Resolve<BreadcrumbData[]>
         let breadcrumbInformation: { key: string, path?: string, parentUrl?: string }[];
 
         const result$ = combineLatest([
-            this.projectResolver.resolve(),
+            this.projectResolver.resolve(route),
             this.estimateNameBreadCrumb.resolve(),
         ]).pipe(
             take(1),

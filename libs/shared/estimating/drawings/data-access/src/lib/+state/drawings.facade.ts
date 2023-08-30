@@ -3,14 +3,16 @@ import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   Drawing,
   DrawingOverlay,
-  ConnectFileOrFolderItem,
+  DrawingsSelection,
+  DrawingsSelectionOptions,
   Legend,
   StatusType,
   UploadRequest,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { Store } from '@ngrx/store';
-import { map, withLatestFrom } from 'rxjs/operators';
+import { map, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
+import { DrawingsService } from '../services/drawings.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
   ClearSelectedDrawing,
@@ -26,8 +28,8 @@ import {
   EditMultipleDrawingsScale,
   GetDrawingOverlays,
   GetDrawingsWithAnnotations,
-  LoadDrawings,
   LoadDrawingScales,
+  LoadDrawings,
   NextDrawing,
   PreviousDrawing,
   QueryUploadedDrawings,
@@ -46,8 +48,8 @@ import {
   SelectNextSelectedDrawing,
   SelectPreviouslySelectedDrawing,
   SetCalibratedDrawingScale,
-  SetDrawingsListFilterText,
   SetCurrentDrawingsSelection,
+  SetDrawingsListFilterText,
   SortDrawings,
   SwapDrawings,
   UpdateDrawingOverlay,
@@ -59,9 +61,10 @@ import { drawingsQuery } from './drawings.selectors';
 })
 export class DrawingsFacade {
   constructor(
-    private trimbleConversionService: TrimbleConversionService,
+    private drawingsService: DrawingsService,
+    private stateService: StateService,
     private store: Store<any>,
-    private stateService: StateService
+    private trimbleConversionService: TrimbleConversionService
   ) {}
 
   loaded$ = this.store.select(drawingsQuery.getDrawingsLoaded);
@@ -122,19 +125,44 @@ export class DrawingsFacade {
 
   currentDrawingsSelection$ = this.store.select(drawingsQuery.getCurrentDrawingsSelection);
 
-  currentDrawings$ = this.store.select(drawingsQuery.getCurrentDrawings)
+  currentDrawings$ = this.store.select(drawingsQuery.getCurrentDrawings);
 
-  drawingsFilesAndFolders$ = this.store.select(drawingsQuery.getDrawingsFilesAndFolders)
+  drawingsFilesAndFolders$ = this.store.select(drawingsQuery.getDrawingsFilesAndFolders);
+
+  unmanagedDrawings$ = this.store.select(drawingsQuery.getUnmanagedDrawings);
 
   /** Upload drawing files for conversion via Trimble.Conversion */
-  uploadDrawings(files: { blob: Blob; fileName: string; connectFileId: string }[], estimateId: string) {
-    return this.trimbleConversionService.uploadFiles(files, (fileName, drawingId, connectFileId) => {
-      this.saveDocumentToConvert(fileName, estimateId, drawingId, connectFileId);
+  uploadDrawings(
+    files: { blob: Blob; fileName: string; connectFileId: string | Promise<string> }[],
+    estimateId: string
+  ) {
+    return this.trimbleConversionService.uploadFiles(files, async (fileName, drawingId, connectFileId) => {
+      this.saveDocumentToConvert(fileName, estimateId, drawingId, await connectFileId);
     });
   }
 
-  loadAll(estimateId) {
-    this.store.dispatch(new LoadDrawings(estimateId));
+  async uploadFileToConnect(file: File, rootId: string) {
+    const uploadId = await this.drawingsService.uploadFileToConnect(file, rootId);
+    const result = {
+      connectFileIdPromise: this.drawingsService.getConnectFileId(uploadId).then((x) => x.fileId),
+    };
+    return result;
+  }
+
+  loadAll(estimateId: string) {
+    this.store
+      .select(drawingsQuery.getAllDrawings)
+      .pipe(take(1))
+      .subscribe((allDrawings) => {
+        const loadDrawingsAction = new LoadDrawings(estimateId);
+        this.store.dispatch(loadDrawingsAction);
+
+        const previousEstimateId = allDrawings[0]?.estimateId;
+
+        if (estimateId !== previousEstimateId) {
+          this.store.dispatch(new SetCurrentDrawingsSelection({ type: DrawingsSelectionOptions.all }));
+        }
+      });
   }
 
   refreshDrawings(estimateId: string) {
@@ -286,14 +314,7 @@ export class DrawingsFacade {
     this.store.dispatch(new DeleteDrawingOverlay(drawingOverlayId));
   }
 
-  setCurrentDrawingsSelection(
-    currentDrawingsSelection:
-      | { type: 'all' }
-      | { type: 'unmanaged' }
-      | { type: 'folder'; id: string; name: string }
-  ) {
-    this.store.dispatch(
-      new SetCurrentDrawingsSelection(currentDrawingsSelection)
-    );
+  setCurrentDrawingsSelection(currentDrawingsSelection: DrawingsSelection) {
+    this.store.dispatch(new SetCurrentDrawingsSelection(currentDrawingsSelection));
   }
 }

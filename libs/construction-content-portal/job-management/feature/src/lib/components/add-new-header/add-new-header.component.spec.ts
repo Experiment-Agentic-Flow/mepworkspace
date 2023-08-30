@@ -6,6 +6,9 @@ import { JobManagementFacade } from '@hcworkspace/construction-content-portal/jo
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { AddNewHeaderComponent } from './add-new-header.component';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { DxButtonModule } from 'devextreme-angular';
 
 describe('AddNewHeaderComponent', () => {
   let component: AddNewHeaderComponent;
@@ -40,9 +43,21 @@ describe('AddNewHeaderComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule],
+      imports: [
+        NgSelectModule,
+        DxButtonModule,
+        TranslocoTestingModule,
+        RouterTestingModule,
+        FormsModule,
+        RouterTestingModule,
+        ReactiveFormsModule,
+        HttpClientTestingModule
+      ],
       declarations: [AddNewHeaderComponent],
-      providers: [{ provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub }],
+      providers: [
+        { provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(AddNewHeaderComponent);

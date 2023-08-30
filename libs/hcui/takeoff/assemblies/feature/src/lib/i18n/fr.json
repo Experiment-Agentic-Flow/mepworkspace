@@ -20,7 +20,7 @@
     "quantity": "Quantité",
     "count": "Nombre",
     "length": "Longueur",
-    "assemblyItemFrequencyValidationRangeMessage": "Cette valeur doit être un nombre supérieur ou égal à 0",
+    "assemblyItemFrequencyValidationRangeMessage": "Cette valeur doit être un nombre supérieur à 0",
     "assemblyItemCountValidationRangeMessage": "Cette valeur doit être un nombre supérieur ou égal à 0",
     "toDeleteAnItemSelectARowFirst": "To delete an item, select a row first",
     "assemblyItemListCannotBeEmpty": "Assembly item list cannot be empty"

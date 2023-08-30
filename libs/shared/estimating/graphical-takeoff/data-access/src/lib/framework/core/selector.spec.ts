@@ -1,3 +1,4 @@
+import { FabricAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import Selector from './selector';
@@ -40,10 +41,10 @@ describe('Selector', () => {
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([
         { workspaceId: 'workspaceId:1' },
         { workspaceId: 'workspaceId:2' },
-      ] as any[]);
+      ] as FabricAnnotation[]);
 
       const result = Selector.getAnnotationsByWorkspaceId('workspaceId:1');
-      expect(result).toEqual([{ workspaceId: 'workspaceId:1' }]);
+      expect(result).toEqual([{ workspaceId: 'workspaceId:1' }] as FabricAnnotation[]);
     });
 
     it('should return an empty annotations list', () => {

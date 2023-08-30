@@ -24,6 +24,7 @@ class WrapperComponent {
       orders: [{ orderId: '1' }, { orderId: '2' }],
     },
   ];
+
   extensionMethods: MEPExtensionMethods;
   isGroupingApplied: boolean = false;
 }
@@ -33,7 +34,7 @@ describe('OrderNotificationCellTemplateComponent', () => {
     waitForAsync(() => {
       const bomBreadcrumbsServiceStub = MockService(BomBreadcrumbsService, {
         projectBreadCrumbs$: EMPTY,
-        myOrdersBreadCrumbs$: EMPTY,
+        myQuotesAndOrdersBreadCrumbs$: EMPTY,
         orderListBreadCrumbs$: EMPTY
       });
 

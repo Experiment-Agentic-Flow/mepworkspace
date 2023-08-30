@@ -9,6 +9,7 @@
     "disableDeleteTooltipOnSubmittedStatus": "Submitted suppliers cannot be removed",
     "distributorId": "Supplier ID",
     "distributorName": "Supplier Name",
+    "vendorCode": "ERP Vendor Code",
     "distributorAddress": "Supplier Address",
     "statusChangeDate": "Status Change Date",
     "status": "Status",

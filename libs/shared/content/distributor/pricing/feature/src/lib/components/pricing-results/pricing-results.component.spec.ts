@@ -40,7 +40,8 @@ describe('PriceResultsComponent', () => {
     const stateServiceStub = MockService(StateService, {
       sessionToken$: EMPTY,
       startingBreadcrumb$: of([<any>{ path: 'route1' }]),
-      isDistributorStockVisible$: of(false)
+      isDistributorStockVisible$: of(false),
+      isCurrencySymbolVisible$: EMPTY
     });
     const distributorPricingService = MockService(DistributorPricingService, {
       getPricingResultsDataSource: () => {
