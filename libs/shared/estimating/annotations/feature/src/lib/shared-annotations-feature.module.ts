@@ -1,5 +1,6 @@
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedCanvasFrameworkFeatureModule } from '@hcworkspace/shared/canvas-framework/feature';
@@ -14,10 +15,11 @@ import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/use
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
+import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
-import { AngularSvgIconModule } from 'angular-svg-icon';
+import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import {
   DxDataGridModule,
   DxListModule,
@@ -76,7 +78,13 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     DxTextBoxModule,
     DxListModule,
     SharedUserInterfaceMepInfographicModule,
-    AngularSvgIconModule.forRoot(),
+    AngularSvgIconModule.forRoot({
+      loader: {
+        provide: SvgLoader,
+        useClass: SvgCustomLoader,
+        deps: [HttpClient],
+      },
+    }),
     SharedLegacyUiModule,
     SharedUserInterfaceToggleButtonModule,
     SharedUserInterfaceDirectivesModule,
@@ -113,7 +121,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     QuantityPopupComponent,
     ScaleChangeNotificationPopUpComponent,
     AnnotationPropertiesComponent,
-    AnnotationFiltersPanelComponent
+    AnnotationFiltersPanelComponent,
   ],
   providers: [
     {

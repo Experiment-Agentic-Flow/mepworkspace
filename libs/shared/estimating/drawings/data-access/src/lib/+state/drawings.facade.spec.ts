@@ -178,7 +178,7 @@ describe('DrawingsFacade', () => {
 
       const store = TestBed.inject(MockStore);
       store.overrideSelector(drawingsQuery.getDrawingsLoaded, true);
-      store.overrideSelector(drawingsQuery.getAllScales, scalelist);
+      store.overrideSelector(drawingsQuery.getLoadedScales, scalelist);
       store.overrideSelector(drawingsQuery.getSelectedId, 'drawing-id');
 
       const subject = TestBed.inject(DrawingsFacade);

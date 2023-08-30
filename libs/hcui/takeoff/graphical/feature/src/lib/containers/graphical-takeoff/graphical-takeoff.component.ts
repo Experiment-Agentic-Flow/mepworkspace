@@ -329,22 +329,13 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     ])
       .pipe(
         filter(
-          ([
-            featureDevAutomaticFittingsPreview,
-            isFittingGenerationEnabled,
-            measureTypeChanged,
-          ]) => featureDevAutomaticFittingsPreview && isFittingGenerationEnabled != null
+          ([featureDevAutomaticFittingsPreview, isFittingGenerationEnabled, measureTypeChanged]) =>
+            featureDevAutomaticFittingsPreview && isFittingGenerationEnabled != null
         ),
-        map(
-          ([
-            featureDevAutomaticFittingsPreview,
-            isFittingGenerationEnabled,
-            measureTypeChanged,
-          ]) => {
-            //enable/disable AF process when toggle or measure type changes
-            return isFittingGenerationEnabled && measureTypeChanged?.measureType === ItemMeasureType.Length;
-          }
-        ),
+        map(([featureDevAutomaticFittingsPreview, isFittingGenerationEnabled, measureTypeChanged]) => {
+          //enable/disable AF process when toggle or measure type changes
+          return isFittingGenerationEnabled && measureTypeChanged?.measureType === ItemMeasureType.Length;
+        }),
         takeUntil(this.unsubscribe$)
       )
       .subscribe((enableAutomaticFittings) => {
@@ -973,11 +964,15 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       )
       .subscribe(([_, currentAnnotation]) => {
         const length = currentAnnotation.annotations.length;
-        this.automaticFittingsFacade.addConnector(
-          currentAnnotation.annotations[length - 1] as LengthTakeoffCircleAnnotation,
-          currentAnnotation.annotations[length - 2] as LengthTakeoffLineAnnotation,
-          { id: currentAnnotation.id, description: currentAnnotation.description }
-        );
+        const connector = currentAnnotation.annotations[length - 1] as LengthTakeoffCircleAnnotation;
+        const line = currentAnnotation.annotations[length - 2] as LengthTakeoffLineAnnotation;
+
+        if (connector.counted && line.counted) {
+          this.automaticFittingsFacade.addConnector(connector, line, {
+            id: currentAnnotation.id,
+            description: currentAnnotation.description,
+          });
+        }
       });
   }
 
@@ -989,8 +984,14 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         filter(([prev, curr]) => curr != null && (prev?.annotations?.length || -1) > (curr?.annotations?.length || -1)),
         takeUntil(this.unsubscribeAutomaticFittings$)
       )
-      .subscribe(() => {
-        this.automaticFittingsFacade.removeLastConnector();
+      .subscribe(([previousAnnotation, _]) => {
+        const length = previousAnnotation.annotations.length;
+        const connector = previousAnnotation.annotations[length - 1] as LengthTakeoffCircleAnnotation;
+        const line = previousAnnotation.annotations[length - 2] as LengthTakeoffLineAnnotation;
+
+        if (connector.counted && line.counted) {
+          this.automaticFittingsFacade.removeLastConnector();
+        }
       });
   }
 
