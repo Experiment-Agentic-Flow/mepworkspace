@@ -7,7 +7,7 @@ import { MockService } from 'ng-mocks';
 import { BehaviorSubject, Observable, of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { DxTemplateModule } from 'devextreme-angular';
-import { Standard, ToolbarOptions } from '@hcworkspace/shared/hvac/standards/model';
+import { ShopStandard, ToolbarOptions } from '@hcworkspace/shared/hvac/standards/model';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -26,7 +26,7 @@ describe('StandardPropertiesComponent', () => {
       spyOnAllFunctions(hvacFacade);
       hvacFacade.selectedStandardId$ = new Observable<string>();
       hvacFacade.selectedShopId$ = new Observable<string>();
-      hvacFacade.standards$ = new Observable<Standard[]>();
+      hvacFacade.standards$ = new Observable<ShopStandard[]>();
 
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule, TranslocoLocaleModule, DxTemplateModule],
@@ -41,9 +41,9 @@ describe('StandardPropertiesComponent', () => {
       fixture = TestBed.createComponent(StandardPropertiesComponent);
       component = fixture.componentInstance;
       component.standard = {
-        standardId: 'standardId',
+        id: 'standardId',
         pressureClasses: [{ pressureClassId: 'pressureClassId', name: 'pressureClass' }]
-      } as Standard;
+      } as ShopStandard;
       fixture.detectChanges();
     })
   );
@@ -65,9 +65,9 @@ describe('StandardPropertiesComponent', () => {
     it('should set component.standard when a standard is loaded', () => {
       const standardId = 'standardId';
       const standards = [{
-        standardId,
+        id: standardId,
         pressureClasses: [{ pressureClassId: 'pressureClassId', name: 'pressureClass' }]
-      }] as Standard[];
+      }] as ShopStandard[];
       const standardsSubject$ = new BehaviorSubject(null);
       component.standard = null;
       hvacFacade.selectedStandardId$ = of(standardId);
@@ -122,9 +122,9 @@ describe('StandardPropertiesComponent', () => {
   describe('hasStandard', () => {
     it('should return true if standard is not null', () => {
       component.standard = {
-        standardId: 'standardId',
+        id: 'standardId',
         pressureClasses: [{ pressureClassId: 'pressureClassId', name: 'pressureClass' }]
-      } as Standard;
+      } as ShopStandard;
 
       expect(component.hasStandard).toBeTrue();
     });
