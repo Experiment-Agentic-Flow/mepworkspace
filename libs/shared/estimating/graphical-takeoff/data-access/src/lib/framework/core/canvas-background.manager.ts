@@ -9,7 +9,8 @@ import { PdfLoader } from '../utils/pdf-loader';
 import { PdfManager } from '../utils/pdf-manager';
 import { RequestUtils } from '../utils/request-utils';
 
-export const RENDER_REQUEST_TAG = 'CanvasBackgroundManager.render';
+export const DEFAULT_RENDER_REQUEST_TAG = 'CanvasBackgroundManager.render.default';
+export const PDF_RENDER_REQUEST_TAG = 'CanvasBackgroundManager.render.pdf';
 
 @Injectable({
   providedIn: 'root',
@@ -30,7 +31,7 @@ export class CanvasBackgroundManager {
 
   preferredRenderingMode$: Observable<'pdf' | 'default'>;
 
-  afterImageLoadedCallback$: Observable<(image: fabric.Image) => void>;
+  afterDefaultImageLoadedCallback$: Observable<(image: fabric.Image) => void>;
 
   constructor(
     private ngZone: NgZone,
@@ -65,13 +66,14 @@ export class CanvasBackgroundManager {
       this.setRenderPngAsDefaultFunc(source);
       this.setRenderPdfFunc(source);
 
-      await this.requestUtils.honorMostRecent(RENDER_REQUEST_TAG, this.renderDefaultFunc);
+      await this.requestUtils.honorMostRecent(DEFAULT_RENDER_REQUEST_TAG, this.renderDefaultFunc);
 
       if (this.loadedBackgroundSource !== source) {
         return false;
       }
 
-      this.applyPreferredRenderingModeUntil(this.cancelPreviousRender$);
+      this.applyPdfRenderingModeUntil(this.cancelPreviousRender$);
+      this.applyDefaultRenderingModeUntil(this.cancelPreviousRender$);
     } else {
       if (source.svgPath) {
         this.setRenderSvgAsDefaultFunc(source);
@@ -83,13 +85,13 @@ export class CanvasBackgroundManager {
 
       this.resetRenderPdfFunc();
 
-      await this.requestUtils.honorMostRecent(RENDER_REQUEST_TAG, this.renderDefaultFunc);
+      await this.requestUtils.honorMostRecent(DEFAULT_RENDER_REQUEST_TAG, this.renderDefaultFunc);
 
       if (this.loadedBackgroundSource !== source) {
         return false;
       }
 
-      this.applyPreferredRenderingModeUntil(this.cancelPreviousRender$);
+      this.applyDefaultRenderingModeUntil(this.cancelPreviousRender$);
     }
 
     return true;
@@ -126,7 +128,8 @@ export class CanvasBackgroundManager {
     this.renderPdfFunc = async () => {
       const pdfImage = await pdfImagePromise;
       if (pdfImage) {
-        await ActiveCanvas.setBackgroundImageAsync(pdfImage);
+        ActiveCanvas.removeObjectsFromBackgroundCanvas();
+        ActiveCanvas.addImageToBackgroundCanvas(pdfImage);
       }
     };
   }
@@ -135,15 +138,27 @@ export class CanvasBackgroundManager {
     this.renderPdfFunc = undefined;
   }
 
-  private async applyPreferredRenderingModeUntil($cancellation: Observable<void>) {
-    combineLatest([this.preferredRenderingMode$, this.afterImageLoadedCallback$])
+  private async applyPdfRenderingModeUntil($cancellation: Observable<void>) {
+    this.preferredRenderingMode$
       .pipe(takeUntil($cancellation), debounceTime(50))
-      .subscribe(async ([preferredRenderingMode, afterImageLoadedCallback]) => {
-        const renderFunc =
-          preferredRenderingMode === 'pdf' && this.renderPdfFunc ? this.renderPdfFunc : this.renderDefaultFunc;
+      .subscribe(async (preferredRenderingMode) => {
+        if (preferredRenderingMode === 'pdf') {
+          this.requestUtils.honorMostRecent(PDF_RENDER_REQUEST_TAG, this.renderPdfFunc).then(() => {
+            ActiveCanvas.backgroundCanvas.requestRenderAll();
+          });
+        } else {
+          ActiveCanvas.removeObjectsFromBackgroundCanvas();
+        }
+      });
+  }
 
-        this.requestUtils.honorMostRecent(RENDER_REQUEST_TAG, renderFunc).then(() => {
-          afterImageLoadedCallback(ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image);
+  private async applyDefaultRenderingModeUntil($cancellation: Observable<void>) {
+    this.afterDefaultImageLoadedCallback$
+      .pipe(takeUntil($cancellation), debounceTime(50))
+      .subscribe(async (afterDefaultImageLoadedCallback) => {
+        this.requestUtils.honorMostRecent(DEFAULT_RENDER_REQUEST_TAG, this.renderDefaultFunc).then(() => {
+          afterDefaultImageLoadedCallback(ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image);
+          ActiveCanvas.backgroundCanvas.requestRenderAll();
         });
       });
   }

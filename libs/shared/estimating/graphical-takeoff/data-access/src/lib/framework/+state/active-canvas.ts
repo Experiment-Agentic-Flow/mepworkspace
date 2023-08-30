@@ -214,6 +214,15 @@ export default class ActiveCanvas {
     });
   }
 
+  static addImageToBackgroundCanvas(image: fabric.Image) {
+    ActiveCanvas.backgroundCanvas.add(image);
+  }
+
+  static removeObjectsFromBackgroundCanvas() {
+    const objectsToRemove = ActiveCanvas.backgroundCanvas.getObjects();
+    ActiveCanvas.backgroundCanvas.remove(...objectsToRemove);
+  }
+
   /**
    * Performs partial disposing of a fabric image to just remove textures created by applying filters.
    *
@@ -277,8 +286,9 @@ export default class ActiveCanvas {
       opacity: opacity,
     };
 
-    if (typeof opacity !== "number")
-      delete(imageOptions.opacity);
+    if (typeof opacity !== 'number') {
+      delete imageOptions.opacity;
+    }
 
     //Set here because the values are required when calculating the translations in applyTransfrom
     image.top = Config.DEFAULT_CENTER_TOP;
