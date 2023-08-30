@@ -112,7 +112,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
-        console.log("loaded");
         //once the takeoff manager items fetch call completes, populate the columns dynamically based on data and enable filter o the grid
         this.setUpColumnsByRowsItemType();
         // rowselector column needs to be fixed in order to show up as a first column
@@ -199,7 +198,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       )
       .subscribe((selectedView) => {
         this.selectedView = selectedView;
-        console.log("selectedView--------------------", this.selectedView);
       });
 
     window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
@@ -366,8 +364,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     }
   };
 
-  onViewSelectionChange(event){
-    console.log("onViewSelectionChange", event, this.selectedView);
+  onViewSelectionChange(event: View){
     this.selectedView = event;
   }
 
@@ -428,7 +425,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   };
 
   private onOptionChanged = (event) => {
-    console.log("onOptionChanged", event);
     if (
       event.fullName === 'hoveredElement' ||
       event.fullName === 'filterRow.visible' ||
@@ -450,7 +446,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         event.fullName.match(/columns\[\d+].visible/))
     ) {
       this.isGridEdited = event.previousValue !== event.value;
-      console.log('width | column reorder | column visibility change, Edited ', this.isGridEdited);
     }
 
     if (
@@ -458,7 +453,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       (event.fullName.match(/columns\[\d+].filterValue/) || event.fullName.match(/columns\[\d+].sortOrder/) || event.fullName.match(/columns\[\d+].groupIndex/))
     ) {
       this.isGridEdited = event.value !== null || (event.value === null && event.previousValue !== null);
-      console.log('filter value | sortOrder change, Edited ', this.isGridEdited);
     }
     if (event.fullName.match(/columns\[\d+].filterValue/)) {
       this.isColumnFilterActive = event.value !== null;
