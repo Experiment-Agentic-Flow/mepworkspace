@@ -12,7 +12,7 @@ export class FavoriteListsService {
     let foldersToBeReturned: FavoritesFolder[];
     if(activeIndustry === "Electrical") {
         foldersToBeReturned = this.getElectricalFolders();
-    } else {
+    } else if(activeIndustry === "Mechanical") {
         foldersToBeReturned = this.getMechanicalFolders();
     }
 

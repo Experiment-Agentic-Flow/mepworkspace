@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { NgModule } from '@angular/core'
 import { CommonModule } from '@angular/common';
 import { FavoriteListsContainerComponent } from './containers/favorite-lists-container.component';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
@@ -23,6 +23,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
     DxTooltipModule,
     DxTreeListModule
   ],
+  declarations: [FavoriteListsContainerComponent, FavoriteListsFolderTreeComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -30,7 +31,6 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
       multi: true,
     },
   ],
-  declarations: [FavoriteListsContainerComponent, FavoriteListsFolderTreeComponent],
   exports: [FavoriteListsContainerComponent]
 })
 export class SharedEstimatingFavoriteListsFeatureModule {}
