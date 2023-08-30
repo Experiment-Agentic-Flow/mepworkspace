@@ -4,7 +4,7 @@
   height: 100%;
 }
 
-::ng-deep #favoriteListsTreeList {
+:host ::ng-deep #favoriteListsTreeList {
   height: calc(100% - 51px);
   font-size: $font-size-14;
 
@@ -56,8 +56,12 @@
   border-top: 1px solid $col_gray_1;
 }
 
-::ng-deep #favoriteListsFolderActionToolBar .dx-toolbar-before {
-  width: 60%;
+:host ::ng-deep #favoriteListsFolderActionToolBar  {
+  display: block;
+  border-bottom: 1px solid $col_gray_4 !important;
+  .dx-toolbar-before {
+    width: 60%;
+  }
 }
 
 input:placeholder-shown {
