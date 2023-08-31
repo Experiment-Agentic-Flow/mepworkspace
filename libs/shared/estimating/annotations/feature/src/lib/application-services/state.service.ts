@@ -1,4 +1,4 @@
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { Count, MatchSelection, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { View } from '@hcworkspace/shared/estimating/drawing-views/model';

@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { takeUntil, withLatestFrom, skip } from 'rxjs/operators';
-import { Standard, ToolbarOptions } from '@hcworkspace/shared/hvac/standards/model';
+import { ShopStandard, ToolbarOptions } from '@hcworkspace/shared/hvac/standards/model';
 
 @Component({
   selector: 'hvac-standards-standard-properties',
@@ -13,7 +13,7 @@ export class StandardPropertiesComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject();
   isPropertiesViewVisible$ = new BehaviorSubject(false);
   activeToolbarItem: ToolbarOptions = ToolbarOptions.GeneralProperties;
-  standard: Standard;
+  standard: ShopStandard;
   selectedStandardId: string;
 
   constructor(
@@ -34,7 +34,7 @@ export class StandardPropertiesComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$), skip(1))
       .subscribe((standards) => {
         if (standards) {
-          this.standard = standards.find(standard => standard.standardId === this.selectedStandardId);
+          this.standard = standards.find(standard => standard.id === this.selectedStandardId);
         }
       });
   }

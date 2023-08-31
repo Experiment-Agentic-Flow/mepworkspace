@@ -3,7 +3,7 @@ import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from 
 import { By } from '@angular/platform-browser';
 import { TakeoffAutoFittingsToggleComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
 import {
-  CustomItemsTakeoffFacade,
+  CreateCustomItemDetailFacade,
   CustomItemValidationService,
 } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -27,15 +27,15 @@ describe('CreateCustomItemDetailComponent', () => {
   let component: CreateCustomItemDetailComponent;
   let fixture: ComponentFixture<CreateCustomItemDetailComponent>;
   let coreTakeoffFacade: CoreTakeoffFacade;
-  let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
+  let createCustomItemDetailFacade: CreateCustomItemDetailFacade;
 
   beforeEach(async () => {
     coreTakeoffFacade = MockService(CoreTakeoffFacade);
     spyOnAllFunctions(coreTakeoffFacade);
     coreTakeoffFacade.activeTakeoff$ = of({ description: '', catalogNumber: '' } as ActiveTakeoff);
 
-    customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
-    spyOnAllFunctions(customItemsTakeoffFacade);
+    createCustomItemDetailFacade = MockService(CreateCustomItemDetailFacade);
+    spyOnAllFunctions(createCustomItemDetailFacade);
     const stateServiceSpy = {
       selectedEstimateId$: EMPTY,
     };
@@ -59,13 +59,14 @@ describe('CreateCustomItemDetailComponent', () => {
       ],
       providers: [
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
-        { provide: CustomItemsTakeoffFacade, useFactory: () => customItemsTakeoffFacade },
         { provide: CustomItemValidationService, useValue: customItemValidationServiceSpy },
         { provide: StateService, useValue: stateServiceSpy },
         Store,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
+    
+    TestBed.overrideProvider(CreateCustomItemDetailFacade, { useFactory: () => createCustomItemDetailFacade });
   });
 
   function initComponent() {
@@ -157,7 +158,7 @@ describe('CreateCustomItemDetailComponent', () => {
       const sizeDimensions = ['1', 'a', '1/2'];
       component.takeoffForm.controls.sizeDimensions.setValue(sizeDimensions);
 
-      expect(customItemsTakeoffFacade.updateSizeDimensions).toHaveBeenCalledWith(sizeDimensions);
+      expect(createCustomItemDetailFacade.updateSizeDimensions).toHaveBeenCalledWith(sizeDimensions);
     });
   });
 

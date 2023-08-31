@@ -7,12 +7,16 @@ import {
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TakeoffPanelComponent } from '../../components/takeoff-panel/quantity-takeoff-panel.component';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 
 describe('TakeoffManagerOverviewComponent', () => {
   let component: TakeoffManagerOverviewComponent;
   let fixture: ComponentFixture<TakeoffManagerOverviewComponent>;
+  let takeoffItemGridStub: any;
 
   beforeEach(waitForAsync(() => {
     const newItem = {
@@ -37,12 +41,23 @@ describe('TakeoffManagerOverviewComponent', () => {
       resetIsTakeoffManagerLoaded: () => <any>{},
     });
 
+    takeoffItemGridStub = <any> {
+      viewSelector: EMPTY,
+      mepGrid: <any>{
+        dxGrid: {
+          instance: { option() {} },
+        },
+    }};
+
     TestBed.configureTestingModule({
-      declarations: [TakeoffManagerOverviewComponent, MockComponent(TakeoffItemGridComponent)],
+      imports: [TranslocoTestingModule],
+      declarations: [TakeoffManagerOverviewComponent, MockComponent(MEPGridComponent), MockComponent(TakeoffItemGridComponent), MockComponent(TakeoffPanelComponent)],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: QuantityTakeoffFacade, useFactory: () => takeoffFacade },
         { provide: QuantityTakeoffService, useFactory: () => quantityTakeoffServiceStub },
         { provide: QuantityTakeoffManagerFacade, useFactory: () => quantityTakeoffManagerFacadeStub },
+        { provide: TakeoffItemGridComponent, useFactory: () => takeoffItemGridStub },
       ],
     }).compileComponents();
   }));
@@ -50,6 +65,8 @@ describe('TakeoffManagerOverviewComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffManagerOverviewComponent);
     component = fixture.componentInstance;
+    component.takeoffItemGrid = takeoffItemGridStub;
+    
     fixture.detectChanges();
   });
 
@@ -70,9 +87,16 @@ describe('TakeoffManagerOverviewComponent', () => {
     component.onTakeoffPanelAddTakeoff();
     expect(commitSpy).toHaveBeenCalled();
   });
+
   it('should emit toShow3D on toggle', () => {
     let spy = spyOn(component.on3DViewerToggleChange, 'emit');
     component.on3DViewToggleClick(true);
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('should emit selected Takeoff Id From Grid', () => {
+    let spy = spyOn(component.takeoffIdToSelect, 'emit');
+    component.selectedTakeoffIdFromGrid('123');
+    expect(spy).toHaveBeenCalledWith('123');
   });
 });

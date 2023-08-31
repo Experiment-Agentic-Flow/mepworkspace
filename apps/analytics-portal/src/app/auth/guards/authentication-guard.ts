@@ -16,7 +16,7 @@
 * Trimble Inc.
 */
 
-import { CanActivate, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { Injectable, OnDestroy } from '@angular/core';
 import { StateService } from '../../../../src/app/services/state.service';
 import { IdentityService } from '../../../../src/app/services/identity.service';
@@ -28,7 +28,7 @@ import { CustomerRole } from '../../models/customer-role';
 import { CustomerService } from '../../services/customer.service';
 
 @Injectable()
-export class AuthenticationGuard implements CanActivate, OnDestroy{
+export class AuthenticationGuard  implements OnDestroy{
   public subscriptions: Subscription[] = [];
 
   constructor(
@@ -51,7 +51,7 @@ export class AuthenticationGuard implements CanActivate, OnDestroy{
       return false;
     }
     // Users without license
-    if(this.stateService.currentUser.customerId === -1){
+    if(this.stateService.currentUser.customerId < 0 -1){
       return false;
     }
     // // Contractor users should only access the contractor page

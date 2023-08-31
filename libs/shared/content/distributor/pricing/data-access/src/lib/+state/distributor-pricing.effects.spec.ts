@@ -124,7 +124,7 @@ describe('DistributorPricingEffects', () => {
       actions$.next(
         DistributorPricingActions.publishDistributors({
           distributors: dummyDistributors,
-          includeAlternates: false,
+          acceptMockAlternates: false,
         })
       );
 
@@ -151,7 +151,7 @@ describe('DistributorPricingEffects', () => {
       actions$.next(
         DistributorPricingActions.publishDistributors({
           distributors: dummyDistributors,
-          includeAlternates: true,
+          acceptMockAlternates: true,
         })
       );
 
@@ -178,7 +178,7 @@ describe('DistributorPricingEffects', () => {
       actions$.next(
         DistributorPricingActions.publishDistributors({
           distributors: dummyDistributors,
-          includeAlternates: false,
+          acceptMockAlternates: false,
         })
       );
 

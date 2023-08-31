@@ -1,13 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AddCompanyStylesComponent } from './add-company-styles.component';
-import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
-import { Style, LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { MockService } from 'ng-mocks';
-import { By } from '@angular/platform-browser';
-import { of } from 'rxjs';
 
 describe('AddCompanyStylesComponent', () => {
   let component: AddCompanyStylesComponent;
@@ -96,7 +97,7 @@ describe('AddCompanyStylesComponent', () => {
   };
 
   const stateServiceStub = MockService(StateService, {
-    estimateId$: of('job-id'),
+    selectedEstimate$: of({ id: 'job-id' } as Estimate),
   });
 
   beforeEach(async () => {
@@ -134,7 +135,7 @@ describe('AddCompanyStylesComponent', () => {
         .load()
         .then((data) => styles.push(...[data]));
 
-      expect(styles[0]).toEqual(COMPANY_STYLES_MOCK.filter(style => style.id != 'default'));
+      expect(styles[0]).toEqual(COMPANY_STYLES_MOCK.filter((style) => style.id != 'default'));
     });
 
     it('should call ngOnInit and display no company styles to be added', () => {

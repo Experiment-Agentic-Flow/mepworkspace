@@ -97,10 +97,10 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.VerticalTakeoff
           Assert.Equal(annotationPropertiesImperialCancelUnlinkedElevation.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
           Assert.Equal(annotationPropertiesImperialCancelUnlinkedElevation.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
           Assert.Equal(annotationPropertiesImperialCancelUnlinkedElevation.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-          _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
           Assert.Equal(annotationPropertiesImperialCancelUnlinkedElevation.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
           Assert.Equal(annotationPropertiesImperialCancelUnlinkedElevation.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
           Assert.Equal(annotationPropertiesImperialCancelUnlinkedElevation.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+          _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
           Assert.Equal(annotationPropertiesImperialCancelUnlinkedElevation.elevation, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAdderValueField());
           break;
 
@@ -110,10 +110,10 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.VerticalTakeoff
           Assert.Equal(annotationPropertiesMetricCancelUnlinkedElevation.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
           Assert.Equal(annotationPropertiesMetricCancelUnlinkedElevation.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
           Assert.Equal(annotationPropertiesMetricCancelUnlinkedElevation.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-          _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
           Assert.Equal(annotationPropertiesMetricCancelUnlinkedElevation.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
           Assert.Equal(annotationPropertiesMetricCancelUnlinkedElevation.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
           Assert.Equal(annotationPropertiesMetricCancelUnlinkedElevation.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+          _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
           Assert.Equal(annotationPropertiesMetricCancelUnlinkedElevation.elevation, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAdderValueField());
           break;
 

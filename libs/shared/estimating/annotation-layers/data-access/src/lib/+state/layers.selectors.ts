@@ -1,11 +1,11 @@
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { LayerNode } from '../models/layerNode';
-import { LAYERS_FEATURE_KEY, LayersState, LayersPartialState } from './layers.reducer';
+import { LayersPartialState, LayersState, LAYERS_FEATURE_KEY } from './layers.reducer';
 
 // Lookup the 'Layers' feature state managed by NgRx
 const getLayersState = createFeatureSelector<LayersPartialState, LayersState>(LAYERS_FEATURE_KEY);
 
-const getCurrentForestId = createSelector(getLayersState, (state: LayersState) => state.customerForestId);
+const getCurrentForestId = createSelector(getLayersState, (state: LayersState) => state.customerLayerForestId);
 
 const getCurrentTreeId = createSelector(getLayersState, (state: LayersState) => state.estimateTreeId);
 
@@ -45,6 +45,12 @@ const getActiveLayer = createSelector(getLayersState, (state) => {
 
 const getActiveLayerId = createSelector(getActiveLayer, (layer) => layer?.id);
 
+const getLayerTemplates = createSelector(getLayersState, (state) => state.layerTemplates);
+
+const getIsSaveTemplateDialogOpen = createSelector(getLayersState, (state) => state.isSaveTemplateDialogOpen);
+
+const getLayerTemplatesForestId = createSelector(getLayersState, (state) => state.customerLayerTemplateForestId);
+
 export const layersQuery = {
   getLayersState,
   getCurrentForestId,
@@ -60,4 +66,7 @@ export const layersQuery = {
   isBusy,
   getActiveLayer,
   getActiveLayerId,
+  getLayerTemplates,
+  getIsSaveTemplateDialogOpen,
+  getLayerTemplatesForestId,
 };

@@ -1,5 +1,9 @@
 {
   "dimensionsComponent": {
     "dimensions": "Masse"
+  },
+  "toolbarComponent": {
+    "dimensions": "Dimensions",
+    "takeoff": "Takeoff"
   }
 }
