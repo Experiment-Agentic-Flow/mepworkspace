@@ -99,8 +99,8 @@ export class ToolsService implements OnDestroy {
       tools.push(this.toolsProvider.areaTakeoffAnnotation);
     }
 
-      tools.push(this.toolsProvider.lengthTakeoffAnnotation);
-    
+    tools.push(this.toolsProvider.lengthTakeoffAnnotation);
+
     tools.push(this.toolsProvider.manualCountTakeoffAnnotation);
 
     if (this.enableAutoCountTool) {
