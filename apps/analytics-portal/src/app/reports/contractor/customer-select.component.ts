@@ -39,13 +39,13 @@ export class CustomerSelectComponent implements OnInit {
       this.loading = true;
       this.identityService.createLicenseRequest(this.selection.accountNumber, 'sku')
         .subscribe((res) => {
-          if(res){
+          if(res){ // if checking out license succeeded
             //adding selection to state
             this.companies.filter((acc) => acc.customerName === this.selection.customerName);
             this.selection.isLicensed = true;
             this.companies.push(this.selection);
             this.stateService.setLicenseAccounts(this.companies);
-
+            //sets claims if snowflake id is ok
             this.identityService.setContractorLicense(this.selection);
           }
           else{
