@@ -1,6 +1,6 @@
 Feature: SummaryGridContent
 
-A short summary of the feature
+Tests to verify takeoff an item in Fullscreen Takeoff and verify the data in Summary grid
 
 
 Scenario: Estimator takeoff a Count based Custom Item and verify the same in Summary

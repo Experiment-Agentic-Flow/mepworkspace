@@ -70,6 +70,10 @@ namespace hcui_e2e.Helpers.Summary
 
     public void CommonStepsToVerifyTheItemDetailsInTheSummaryGrid(string contenttype, List<SummaryGridData> summaryGridDataList)
     {
+     // if (_summaryPage.TotalLaborColumnHeaderIsInvisible())
+     // {
+     //   _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
+     // }
       switch (contenttype)
       {
         case "count based Custom Item":
@@ -85,6 +89,7 @@ namespace hcui_e2e.Helpers.Summary
           break;
 
         case "length based Trade Service Item":
+          _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
           VerifyMultipleRowsInTheSummaryGrid(summaryGridDataList);
           break;
 
@@ -101,6 +106,7 @@ namespace hcui_e2e.Helpers.Summary
           break;
 
         case "length based Favorites Item":
+          _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
           VerifyMultipleRowsInTheSummaryGrid(summaryGridDataList);
           break;
 
