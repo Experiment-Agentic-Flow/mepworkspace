@@ -97,6 +97,13 @@
     "timeOverQuantity": "nl - Time/Quantity",
     "quantityOverTime": "nl - Quantity/Time"
   },
+  "find": {
+    "find": "nl - Find",
+    "findNext": "nl - Find Next",
+    "findPrevious": "nl - Find Previous",
+    "matchCase": "nl - Match Case",
+    "matchWholeWord": "nl - Match Whole Word"
+  },  
   "costItems": {
     "placeHolders": {
       "labEqDatabase": "nl - Choose",
@@ -507,11 +514,6 @@
     "filterItemCode": "nl - Item Code",
     "filterCostType": "Kostentype",
     "memoPlaceholder": "nl - Optional",
-    "find": "nl - Find",
-    "findNext": "nl - Find Next",
-    "findPrevious": "nl - Find Previous",
-    "matchCase": "nl - Match Case",
-    "matchWholeWord": "nl - Match Whole Word",
     "memo": "nl - Memo",
     "items": "nl - Items",
     "assemblies": "nl - Assemblies",
@@ -581,14 +583,13 @@
         "placeholderForEmptyState": "nl - Detailed information and options related to your card selection will be displayed here"
       },
       "general": {
-        "chooseItemForAssembly": "nl -Choose Item for Assembly",
         "normal": "nl - Normal",
         "pick": "nl - Pick",
         "item": "nl - Item",
-        "selectItem": "nl - Select Item",
-        "itemPlaceholder": "nl - Choose",
+        "chooseMemberItem": "nl - Choose an Item for this Member...",
+        "itemPlaceholder": "nl - Choose an Item",
         "itemDescPlaceholder": "nl - Enter a Description",
-        "itemDescription": "nl - Item Description",
+        "itemDescription": "nl - Member Description",
         "countTitle": "nl - Number of this Member to add (Count)",
         "countType": "nl - Count Type",
         "count": "nl - Count",
@@ -938,30 +939,45 @@
     "header": "nl - Passes - [[value]]"
   },
 
+  "addFromCostLibraryBrowser": {
+    "addItemToEstimate": "nl - Add to Estimate",
+    "takeoffItemsTitle": "nl - Takeoff Items ({{count}})",
+    "attributesTitle": "nl - Assignments ({{count}})",
+    "addAttributeButton": "nl - Add WBS",
+    "attributeWbsPlaceholder": "nl - Select or search for a WBS",
+    "noItemsSelected": "nl - No Items selected yet",
+    "noItemsMatchSearch": "nl - No items match the search text",
+    "itemsSelectGuide": "nl - Navigate through the WBS hierarchy to locate the appropriate Items",
+    "itemsSearchGuide": "nl - Enter a search text that matches some Items and click Search",
+    "noAssembliesSelected": "nl - No Assemblies selected yet",
+    "noAssembliesMatchSearch": "nl - No Assemblies match the search text",
+    "assembliesSearchGuide": "nl - Enter a search text that matches some Assemblies and click Search",
+    "assembliesSelectGuide": "nl - Navigate through the WBS hierarchy to locate the appropriate Assemblies",
+    "noWbsItemsMatchSearch": "nl - No WBS Items match the search text",
+    "noWbsItemsAvailable": "nl - No WBS Items",
+    "duplicateItemTitle": "nl - Duplicate Item",
+    "duplicateAssemblyTitle": "nl - Duplicate Assembly",
+    "duplicateItemCount": "nl - How many times would you like to duplicate this Item?",
+    "duplicateAssemblyCount": "nl - How many times would you like to duplicate this Assembly?",        
+    "searchBarPlaceholderItems": "nl - Search in Item Description or Code or Part Number, or WBS Item Name or Code",
+    "searchBarPlaceholderAssemblies": "nl - Search in Assembly Name or Code or Part Number, or WBS Item Name or Code",
+    "clearButtonTooltip": "nl - Clear the search text and results",
+    "searchResultsLabel": "nl - Search Results",    
+    "itemCountLabel": "nl - Item count: {{count}}",
+    "assemblyCountLabel": "nl - Assembly count: {{count}}",
+    "assembliesRadioButton": "nl - Assemblies",
+    "itemsRadioButton": "nl - Items",
+    "chooseItemForAssembly": "nl - Choose Item for Assembly",    
+    "browseLabel": "nl - Browse:",
+    "costLibrary": "nl - Cost Library:",
+    "organizedBy": "nl - Organized By:",
+    "noWbsAvailable": "nl - No WBS available",
+    "none": "nl - None"
+  },
+
   "estimates": {
     "estimate": {
-      "addEstimateItem": {
-        "addItemToEstimate": "nl - Add to Estimate",
-        "takeoffItems": "nl - Takeoff Items ({{count}})",
-        "attributes": "nl - Assignments ({{count}})",
-        "addAttribute": "nl - Add WBS",
-        "attributeWbsPlaceHolder": "nl - Select or search for a WBS",
-        "noItemsSelected": "nl - No items selected yet!",
-        "itemsSelectGuide": "nl - Navigate through your cost library hierarchy to locate the appropriate items",
-        "noItemsAvailable": "nl - No items available!",
-        "duplicateItemLabel": "nl - How many times would you like to duplicate this item?",
-        "searchBarPlaceholder": "nl - Search on Item Description, WBS Heading, Item, or Assembly # (min 3 char)",
-        "assemblies": "nl - Assemblies",
-        "items": "nl - Items",
-        "browseLabel": "nl - Browse:",
-        "costLibrary": "nl - Cost Library:",
-        "organizedBy": "nl - Organized By:",
-        "noWbsAvailable": "nl - No WBS available",
-        "none": "nl - None"
-      },
-      "addItemsFromCostLibraryButton": "nl - Add",
-      "addItemsFromCostLibraryTooltip": "nl - Add from Cost Library",
-      "newItemDefaultDescription": "nl - (new item)",
+      "addItemsButton": "nl - Add",
       "manageTotalsPage": {
         "defaultNetCostsName": "nl - Net Costs",
         "defaultGrandTotalName": "nl - Grand Total",
@@ -1209,10 +1225,14 @@
       "untitled": "nl - Estimate"
     },
     "takeoffItem": {
-      "placeHolder": "nl - Enter a description",
+      "enterItemDescriptionPlaceholder": "nl - Enter a description for Item",
+      "enterAssemblyNamePlaceholder": "nl - Enter a description for Assembly Header",
       "duplicateItemTooltip": "nl - Duplicate Item",
+      "duplicateAssemblyTooltip": "nl - Duplicate Assembly",
       "deleteItemTooltip": "nl - Delete Item",
-      "editItemTooltip": "nl - Edit Item Description"
+      "deleteAssemblyTooltip": "nl - Delete Assembly",      
+      "editItemDescriptionTooltip": "nl - Edit description for Item",
+      "editAssemblyDescriptionTooltip": "nl - Edit description for Assembly Header"
     },
     "views": {
       "twineViews": {
@@ -1655,7 +1675,6 @@
       "spreadsheetRowCell.ClipboardPaste.Cell": "nl - Paste Cell",
       "spreadsheetRowCell.ClipboardPaste.Cells": "nl - Paste Cells",
       "spreadsheetRowCell.ClipboardPasteInsert": "nl - Paste Insert",
-      "spreadsheetRowCell.AddNew": "nl - Add New Item",
       "spreadsheetRowCell.Delete": "nl - Delete",
       "spreadsheetRowCell.Filldown": "nl - Fill Down",
       "spreadsheetRowCell.Refresh": "nl - Refresh",

@@ -63,6 +63,26 @@ describe(UserAppSettingManager.name, () => {
         expect(stateservice.updateUserSettings).toHaveBeenCalled();
     });
 
+    it('should set Setting', () => {
+      const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
+      const stateservice: StateService = TestBed.inject(StateService);
+
+      spyOn(service, 'getSettings');
+
+      const vm = new UserAppDataViewModel();
+      vm.id = '1';
+      vm.value = {
+          addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
+          settings: { dontAskClipboardFF: false, Views: {} },
+          itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
+      } as UserDataModelValue;
+
+      service.userAppData = undefined;
+      service.setSettingByKeys('', 'key 1');
+
+      expect(service.getSettings).toHaveBeenCalled();
+  });
+
     it('should get latest setting', () => {
         const stateservice: StateService = TestBed.inject(StateService);
         spyOn(stateservice, 'updateUserSettings');
