@@ -32,11 +32,11 @@ import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assembli
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { of } from 'rxjs';
 import { ContentProviderFactory } from './content-provider.factory';
-import { AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { MockService } from 'ng-mocks';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 
 describe('ContentProviderFactory ', () => {
   let mockItemLibraryContentProvider;
@@ -83,7 +83,7 @@ describe('ContentProviderFactory ', () => {
     const favoritesContentProvider = {};
     const assemblyFavoritesContentProvider = {};
 
-    const assembliesHelperMock = {
+    const regionsIndustriesHelperMock = {
       checkIfSelectedRegionAndIndustriesAreSupported() {
         return false;
       },
@@ -130,7 +130,7 @@ describe('ContentProviderFactory ', () => {
         },
         { provide: DiscoveryHvacRectangularProvider, useFactory: () => hvacRectangularProvider },
         { provide: DiscoveryHvacRoundProvider, useFactory: () => hvacRoundProvider },
-        { provide: AssembliesHelper, useFactory: () => MockService(AssembliesHelper, assembliesHelperMock) },
+        { provide: RegionsIndustriesHelper, useFactory: () => MockService(RegionsIndustriesHelper, regionsIndustriesHelperMock) },
         { provide: AssembliesFacade, useValue: assembliesFacade },
       ],
     });
@@ -185,13 +185,13 @@ describe('ContentProviderFactory ', () => {
       const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
       const licenseFacade = TestBed.inject(LicenseFacade);
       const estimatesFacade = TestBed.inject(EstimatesFacade);
-      const assembliesHelper: AssembliesHelper = TestBed.inject(AssembliesHelper);
+      const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
 
       applicationSettings.applicationSettings$ = of({ region: Discriminator.US } as ApplicationSettings);
       licenseFacade.featureCraftTableAssembly$ = of(true);
       assembliesFacade.isRootFoldersLoaded$ = of(true);
       estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
-      spyOn(assembliesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
+      spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
 
       const subject = TestBed.inject(ContentProviderFactory);
 
@@ -212,7 +212,7 @@ describe('ContentProviderFactory ', () => {
       const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
       const licenseFacade = TestBed.inject(LicenseFacade);
       const estimatesFacade = TestBed.inject(EstimatesFacade);
-      const assembliesHelper: AssembliesHelper = TestBed.inject(AssembliesHelper);
+      const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
 
       applicationSettings.applicationSettings$ = of({ region: Discriminator.US } as ApplicationSettings);
       licenseFacade.featureCraftTableAssembly$ = of(true);
@@ -221,7 +221,7 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.featureFlagData$ = of({ TruEst_AssembliesDrilldowns: true } as FeatureToggleData);
       licenseFacade.featureDevWorkbenchDrilldowns$ = of(true);
       estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
-      spyOn(assembliesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
+      spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
 
       const subject = TestBed.inject(ContentProviderFactory);
 
@@ -243,13 +243,13 @@ describe('ContentProviderFactory ', () => {
       const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
       const licenseFacade = TestBed.inject(LicenseFacade);
       const estimatesFacade = TestBed.inject(EstimatesFacade);
-      const assembliesHelper: AssembliesHelper = TestBed.inject(AssembliesHelper);
+      const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
 
       applicationSettings.applicationSettings$ = of({ region: Discriminator.US } as ApplicationSettings);
       licenseFacade.featureCraftTableAssembly$ = of(true);
       assembliesFacade.isRootFoldersLoaded$ = of(true);
       estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Mechanical } as Estimate);
-      spyOn(assembliesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(false);
+      spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(false);
 
       const subject = TestBed.inject(ContentProviderFactory);
 
@@ -268,13 +268,13 @@ describe('ContentProviderFactory ', () => {
       const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
       const licenseFacade = TestBed.inject(LicenseFacade);
       const estimatesFacade = TestBed.inject(EstimatesFacade);
-      const assembliesHelper: AssembliesHelper = TestBed.inject(AssembliesHelper);
+      const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
 
       applicationSettings.applicationSettings$ = of({ region: Discriminator.US } as ApplicationSettings);
       licenseFacade.featureCraftTableAssembly$ = of(false);
       assembliesFacade.isRootFoldersLoaded$ = of(false);
       estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
-      spyOn(assembliesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
+      spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
 
       const subject = TestBed.inject(ContentProviderFactory);
 
@@ -300,13 +300,13 @@ describe('ContentProviderFactory ', () => {
         const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
         const licenseFacade = TestBed.inject(LicenseFacade);
         const estimatesFacade = TestBed.inject(EstimatesFacade);
-        const assembliesHelper: AssembliesHelper = TestBed.inject(AssembliesHelper);
+        const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
 
         applicationSettings.applicationSettings$ = of({ region: Discriminator.UK } as ApplicationSettings);
         licenseFacade.featureCraftTableAssembly$ = of(true);
         assembliesFacade.isRootFoldersLoaded$ = of(true);
         estimatesFacade.selectedEstimate$ = of({ industry: testCase.estimateIndustry } as Estimate);
-        spyOn(assembliesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
+        spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
 
         const subject = TestBed.inject(ContentProviderFactory);
 
@@ -333,14 +333,14 @@ describe('ContentProviderFactory ', () => {
         const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
         const licenseFacade = TestBed.inject(LicenseFacade);
         const estimatesFacade = TestBed.inject(EstimatesFacade);
-        const assembliesHelper: AssembliesHelper = TestBed.inject(AssembliesHelper);
+        const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
 
         applicationSettings.applicationSettings$ = of({ region: Discriminator.UK } as ApplicationSettings);
         licenseFacade.featureCraftTableAssembly$ = of(true);
         assembliesFacade.isRootFoldersLoaded$ = of(true);
         licenseFacade.featureDevWorkbenchDrilldowns$ = of(true);
         estimatesFacade.selectedEstimate$ = of({ industry: testCase.estimateIndustry } as Estimate);
-        spyOn(assembliesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
+        spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
 
         const subject = TestBed.inject(ContentProviderFactory);
 
@@ -367,13 +367,13 @@ describe('ContentProviderFactory ', () => {
         const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
         const licenseFacade = TestBed.inject(LicenseFacade);
         const estimatesFacade = TestBed.inject(EstimatesFacade);
-        const assembliesHelper: AssembliesHelper = TestBed.inject(AssembliesHelper);
+        const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
 
         applicationSettings.applicationSettings$ = of({ region: Discriminator.UK } as ApplicationSettings);
         licenseFacade.featureCraftTableAssembly$ = of(false);
         assembliesFacade.isRootFoldersLoaded$ = of(false);
         estimatesFacade.selectedEstimate$ = of({ industry: testCase.estimateIndustry } as Estimate);
-        spyOn(assembliesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
+        spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
 
         const subject = TestBed.inject(ContentProviderFactory);
 

@@ -3,7 +3,9 @@
   "compilerOptions": {
     "outDir": "../../dist/out-tsc",
     "types": [],
-    "resolveJsonModule": true
+    "resolveJsonModule": true,
+    "target": "ES2022",
+    "useDefineForClassFields": false
   },
   "include": ["**/*.ts"],
   "exclude": ["src/test.ts", "**/*.spec.ts"]

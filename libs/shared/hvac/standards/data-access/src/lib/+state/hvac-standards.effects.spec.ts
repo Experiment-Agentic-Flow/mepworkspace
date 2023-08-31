@@ -15,11 +15,12 @@ import {
   PressureClass,
   Shape,
   Shop,
-  Standard,
+  ShopStandard,
   UpdateDimensionRequest,
   UpdatePressureClassRequest,
   UpdateStandardRequest,
   CreateShopRequest,
+  CreateShopResponse,
 } from '@hcworkspace/shared/hvac/standards/model';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
@@ -44,8 +45,8 @@ describe('HvacStandardsEffects', () => {
       createStandard() { },
       getAllMaterials() { },
       editMaterial() { },
-      getGauges() { },
-      getStandards() { },
+      getAllGauges() { },
+      getAllShopStandards() { },
       getStandard() { },
       editStandard() { },
       getDimensions() { },
@@ -92,10 +93,10 @@ describe('HvacStandardsEffects', () => {
       name: 'New dummy standard',
     };
 
-    const standard: Standard = {
-      standardId: standardId,
+    const standard: ShopStandard = {
+      id: standardId,
       name: createStandardRequest.name,
-    } as Standard;
+    } as ShopStandard;
 
     it('should return createStandardSuccess with the create standard on success', () => {
       actions$ = hot('a', { a: hvacStandardsActions.createStandard({ createStandardRequest: createStandardRequest }) });
@@ -139,7 +140,7 @@ describe('HvacStandardsEffects', () => {
   describe('editMaterial$ effect', () => {
     const materialId = 'materialId';
     const request = { name: 'Material Name 1' };
-    const material = { materialId: materialId, name: 'New Name' };
+    const material = { id: materialId, name: 'New Name' };
     it('should return editMaterialSuccess with the edited material on success', () => {
       actions$ = hot('a', { a: hvacStandardsActions.editMaterial({ payload: { materialId, request } }) });
 
@@ -279,8 +280,8 @@ describe('HvacStandardsEffects', () => {
       name: 'Standard Name 1',
       pressureClasses: [{ name: 'pressureClass1', pressureClassId: 'pressureClassId' }],
     };
-    const standard: Standard = {
-      standardId: standardId,
+    const standard: ShopStandard = {
+      id: standardId,
       name: 'New Name',
       pressureClasses: [{ name: 'New Pressure Class', pressureClassId: 'pressureClassId' }],
     };
@@ -396,7 +397,8 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.createShop({ createShopRequest: { name: 'DummyShopName', currency: "DummyCurrency" } }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'createShop').and.returnValue(of('dummyShopId'));
+      let createShopResponse: CreateShopResponse = { shopId: 'dummyShopId' }
+      const serviceSpy = spyOn(shopDcsService, 'createShop').and.returnValue(of(createShopResponse));
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
@@ -438,8 +440,8 @@ describe('HvacStandardsEffects', () => {
     it('should return loadMaterialsSuccess action when it is called', () => {
       const shopId = 'shopId';
       const materials: Material[] = [
-        { materialId: 'materialId1', name: 'Material 1' },
-        { materialId: 'materialId2', name: 'Material 2' },
+        { id: 'materialId1', name: 'Material 1' },
+        { id: 'materialId2', name: 'Material 2' },
       ];
       actions$ = hot('a', { a: hvacStandardsActions.loadMaterials({ shopId }) });
 
@@ -531,14 +533,14 @@ describe('HvacStandardsEffects', () => {
     it('should return loadStandardsSuccess action when it is called', () => {
       const shopId = 'shopId';
       const projectId = 'projectId';
-      const standards: Standard[] = [
+      const standards: ShopStandard[] = [
         {
-          standardId: 'standardId1',
+          id: 'standardId1',
           name: 'Standard 1',
           pressureClasses: [{ name: 'pressureClass 1', pressureClassId: 'pressureClassId1' }],
         },
         {
-          standardId: 'standardId2',
+          id: 'standardId2',
           name: 'Standard 2',
           pressureClasses: [{ name: 'pressureClass 2', pressureClassId: 'pressureClassId2' }],
         },
@@ -546,7 +548,7 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.loadStandards({ payload: { shopId, projectId } }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'getStandards').and.returnValue(of(standards));
+      const serviceSpy = spyOn(shopDcsService, 'getAllShopStandards').and.returnValue(of(standards));
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
@@ -556,7 +558,7 @@ describe('HvacStandardsEffects', () => {
       expect(serviceSpy).toHaveBeenCalled();
     });
 
-    it('should redirect to /apiError when an error occurs on getStandards', () => {
+    it('should redirect to /apiError when an error occurs on getAllShopStandards', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
       const toastServiceStub = TestBed.inject(MepToastService);
@@ -565,7 +567,7 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.loadStandards({ payload: { shopId: 'shopId', projectId: 'projectId' } }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'getStandards').and.returnValue(cold('#', {}, 'error!'));
+      const serviceSpy = spyOn(shopDcsService, 'getAllShopStandards').and.returnValue(cold('#', {}, 'error!'));
 
       const expectedError = { message: 'en.en.hvacStandards.standards.loadStandardsError', error: 'error!' };
 
@@ -585,8 +587,8 @@ describe('HvacStandardsEffects', () => {
   describe('loadStandard$', () => {
     it('should return loadStandardSuccess action when it is called', () => {
       const standardId = 'standardId';
-      const standard: Standard = {
-        standardId: 'standardId1',
+      const standard: ShopStandard = {
+        id: 'standardId1',
         name: 'Standard 1',
         pressureClasses: [{ name: 'pressureClass1', pressureClassId: 'pressureClassId' }],
       };
@@ -854,14 +856,14 @@ describe('HvacStandardsEffects', () => {
   describe('setSelectedMaterial$ effect', () => {
     const materialId = 'materialId';
     const gauges: Gauge[] = [
-      { gaugeId: 'gauge1Id', materialId: materialId, gaugeNumber: 'gaugeNumber1', cost: 1.0, weight: 1.0 },
-      { gaugeId: 'gauge2Id', materialId: materialId, gaugeNumber: 'gaugeNumber2', cost: 2.0, weight: 2.0 },
+      { id: 'gauge1Id',  label: 16, cost: 1.0, weight: 1.0 },
+      { id: 'gauge2Id',  label: 12, cost: 2.0, weight: 2.0 },
     ];
     it('should return loadGaugesSuccess when a material is selected', () => {
       actions$ = hot('a', { a: hvacStandardsActions.setSelectedMaterial({ materialId: materialId }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'getGauges').and.returnValue(of(gauges));
+      const serviceSpy = spyOn(shopDcsService, 'getAllGauges').and.returnValue(of(gauges));
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
@@ -877,7 +879,7 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.setSelectedMaterial({ materialId: undefined }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'getGauges').and.returnValue(of(gauges));
+      const serviceSpy = spyOn(shopDcsService, 'getAllGauges').and.returnValue(of(gauges));
 
       expect(serviceSpy).not.toHaveBeenCalled();
     });
@@ -889,7 +891,7 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.setSelectedMaterial({ materialId: materialId }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'getGauges').and.returnValue(cold('#', {}, 'error!'));
+      const serviceSpy = spyOn(shopDcsService, 'getAllGauges').and.returnValue(cold('#', {}, 'error!'));
 
       const expectedError = { message: 'en.en.hvacStandards.materials.loadGaugesError', error: 'error!' };
 

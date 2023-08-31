@@ -1,6 +1,7 @@
+import { LayerNode, LayerTemplate, LayerTreeResponse } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { createAction, props, union } from '@ngrx/store';
-import { LayerNode } from '../models/layerNode';
-import { LayerTreeResponse } from '../models/layerTreeResponse';
+
+export const layersEffectsInit = createAction('[Layers][Layer Templates] Init');
 
 export const initializeLayersForest = createAction('[Layers] Initialize Customer Layer Forest');
 
@@ -127,7 +128,52 @@ export const deleteLayerFailure = createAction('[Layers] Delete Layer Failure', 
 
 export const setActiveLayer = createAction('[Layers] Set Active Layer', props<{ layerId: string }>());
 
+//-------LAYER TEMPLATES------
+export const initializeLayerTemplatesForest = createAction(
+  '[LayerTemplates] Initialize Customer Layer Template Forest'
+);
+
+export const initializeLayerTemplatesForestSuccess = createAction(
+  '[LayerTemplates] Initialize Customer Layer Template Forest Success',
+  props<{ forestId: string }>()
+);
+
+export const loadLayerTemplates = createAction(
+  '[LayerTemplates] Load layer templates for customer',
+  props<{ forestId: string }>()
+);
+
+export const loadLayerTemplatesSuccess = createAction(
+  '[LayerTemplates] Load layer templates for customer Success',
+  props<{ layerTemplates: LayerTemplate[] }>()
+);
+
+export const loadLayerTemplatesFailure = createAction(
+  '[LayerTemplates] Load layer templates for customer Failure',
+  props<{ error: any }>()
+);
+
+export const createLayerTemplate = createAction(
+  '[LayerTemplates] Create Layer Template Tree for a Customer',
+  props<{
+    layerTemplate: Omit<LayerTemplate, 'id'>;
+  }>()
+);
+
+export const createLayerTemplateSuccess = createAction(
+  '[LayerTemplates] Create layer template tree for a customer with Success',
+  props<{ newLayerTemplate: LayerTemplate }>()
+);
+
+export const createLayerTemplateFailure = createAction(
+  '[LayerTemplates] Create layer template tree for a customer Failure',
+  props<{ error: any }>()
+);
+
+export const toggleSaveLayerTemplateDialog = createAction('[LayerTemplates] Toggle create/edit layer template dialog');
+
 const layersActions = union({
+  layersEffectsInit,
   initializeLayersForest,
   initializeLayersForestSuccess,
   initializeLayersForestFailure,
@@ -157,6 +203,12 @@ const layersActions = union({
   bulkUpdateLayerNodesStyles,
   bulkUpdateLayerNodesStylesSuccess,
   bulkUpdateLayerNodesStylesFailure,
+  initializeLayerTemplatesForest,
+  initializeLayerTemplatesForestSuccess,
+  loadLayerTemplates,
+  loadLayerTemplatesSuccess,
+  createLayerTemplate,
+  toggleSaveLayerTemplateDialog,
 });
 
 export type layersActionsUnion = typeof layersActions;

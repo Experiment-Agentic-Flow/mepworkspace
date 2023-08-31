@@ -54,6 +54,9 @@ export class LicenseFacade {
   featureDevAutoRenameDrawing$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LC_DEV_RecogniseDrawingNameOCR));
   featureDevWorkbenchDrilldowns$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_WorkbenchDrilldowns));
   featureDevTopazDiscoveryNAMech$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_TopazDiscoveryNAMech));
+  featureDevAlternates$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_Alternates));
+  featureDevAutomaticFittingsPreview$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_AutomaticFittingsPreview));
+  featureHvacDynamicForms$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Hvac_Dynamic_Forms));
 
   constructor(private store: Store<fromLicense.LicensePartialState>) {}
 

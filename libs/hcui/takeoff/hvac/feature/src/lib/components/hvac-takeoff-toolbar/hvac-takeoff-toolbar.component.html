@@ -1,0 +1,26 @@
+<div id="hvacTakeoffToolbarContainer" *transloco="let t; read: 'hvacTakeoffFeature.toolbarComponent'">
+  <dx-toolbar class="hvac-dx-toolbar">
+    <dxi-item [template]="'dimensionsTemplate'" location="before"></dxi-item>
+    <dxi-item [template]="'takeoffTemplate'" location="before"></dxi-item>
+    <div *dxTemplate="let data of 'dimensionsTemplate'">
+      <a
+        id="dimensionDetails"
+        class="btn btn-light trimble-icon-anchor toolbar-button"     
+        [class.active]="_activeToolbarOption == toolbarOptions.Dimensions"
+        (click)="onHvacTakeoffToolbarItemClick(toolbarOptions.Dimensions)"
+      >
+        <span class="toolbar-tab-text"> {{ t('dimensions') }}</span>
+      </a>
+    </div>
+    <div *dxTemplate="let data of 'takeoffTemplate'">
+      <a
+        id="takeoffDetails"
+        class="btn btn-light trimble-icon-anchor toolbar-icon toolbar-button"       
+        [class.active]="_activeToolbarOption == toolbarOptions.Takeoff"
+        (click)="onHvacTakeoffToolbarItemClick(toolbarOptions.Takeoff)"
+      >
+        <span class="custom-item-icon-text toolbar-tab-text"> {{ t('takeoff') }}</span>
+      </a>
+    </div>
+  </dx-toolbar>
+</div>

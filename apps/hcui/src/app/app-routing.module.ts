@@ -43,6 +43,7 @@ import {
   TakeoffOptionsComponent,
   drawingRoutes,
 } from '@hcworkspace/shared/estimating/drawings/feature';
+import { FavoriteListsContainerComponent } from '@hcworkspace/shared/estimating/favorite-lists/feature';
 import { uiCommonRoutes } from '@hcworkspace/shared/legacy/ui-common';
 import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 import {
@@ -266,6 +267,18 @@ const appRoutes: Routes = [
     },
   },
   {
+    path: 'mycontent/favorite-lists',
+    component: FavoriteListsContainerComponent,
+    pathMatch: 'full',
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    data: {
+      breadcrumb: { skip: true },
+      featureFlagGuard: { name: 'TruEst_DEV_FavouritesNewUX', redirectTo: 'mycontent', useDefaultRedirect: false },
+      menuType: menuType.home,
+      menuItemIds: ['menuNewFavorites', 'menuMycontent'],
+    },
+  },
+  {
     path: 'mydistributors',
     children: [...distributorsFeatureRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard, DistributorsGuard],
@@ -297,7 +310,7 @@ const appRoutes: Routes = [
       featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: 'mycontent', useDefaultRedirect: false },
       featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent', useDefaultRedirect: false },
       menuType: menuType.home,
-      menuItemIds: ['menuAssemblies'],
+      menuItemIds: ['menuAssemblies', 'menuMycontent'],
       assembliesGuard: { redirectTo: '' },
     },
     resolve: { AssembliesResolver },
@@ -319,7 +332,7 @@ const appRoutes: Routes = [
       featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: 'mycontent', useDefaultRedirect: false },
       featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent', useDefaultRedirect: false },
       menuType: menuType.home,
-      menuItemIds: ['menuAssemblies'],
+      menuItemIds: ['menuAssemblies', 'menuMycontent'],
       assembliesGuard: { redirectTo: '' },
       assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES },
     },
@@ -521,7 +534,7 @@ const appRoutes: Routes = [
   providers: [RedirectGuard, EstimatesGuard],
   declarations: [RedirectGuard],
   imports: [
-    RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled', relativeLinkResolution: 'legacy' }),
+    RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' }),
   ],
   exports: [RouterModule],
 })

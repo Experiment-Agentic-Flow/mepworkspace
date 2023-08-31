@@ -12,7 +12,7 @@
         "tsConfig": "libs/shared/estimating/graphical-takeoff/feature/tsconfig.spec.json",
         "karmaConfig": "libs/shared/estimating/graphical-takeoff/feature/karma.conf.js"
       },
-      "outputs": ["testreports/shared-estimating-graphical-takeoff-feature"]
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-graphical-takeoff-feature"]
     },
     "lint": {
       "executor": "@nrwl/linter:eslint",
@@ -28,7 +28,7 @@
     "@schematics/angular:component": {
       "style": "scss"
     },
-    "@nrwl/angular:component": {
+    "@nx/angular:component": {
       "style": "scss"
     }
   },

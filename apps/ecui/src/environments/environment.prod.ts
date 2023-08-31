@@ -102,7 +102,6 @@ export const environment = {
     craftTableAssemblyTakeoff: false,
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.Off,
-    organizeDrawings: false,
   },
 };
 

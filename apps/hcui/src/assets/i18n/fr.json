@@ -230,7 +230,8 @@
       "itemsFilteredOn": "Articles filtrés par",
       "clear": "Supprimer",
       "supplierPriceTooltip": "Prix net défini par le prix du fournisseur",
-      "summaryNetPriceTooltip": "Prix net défini par l'utilisateur"
+      "summaryNetPriceTooltip": "Prix net défini par l'utilisateur",
+      "alternateItemTooltip": "Il s'agit d'un article alternatif"
     },
     "sendQuote": {
       "quoteNameRequired": "Le nom du devis est requis",
@@ -1341,6 +1342,9 @@
     "subContractors": "Sous-traitants",
     "finalPricing": "Prix final",
     "myContent": "Mes catalogues",
+    "itemLibrary": "Bibliothèque d'articles",
+    "assemblyLibrary": "Bibliothèque des assemblages",
+    "favoriteLists": "Listes préférées",
     "myDistributors": "Mes Fournisseurs",
     "contacts": "Contacts",
     "sites": "Sites",

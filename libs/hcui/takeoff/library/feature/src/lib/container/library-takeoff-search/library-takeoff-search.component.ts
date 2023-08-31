@@ -1,6 +1,6 @@
 import { Component, Inject, Input, OnDestroy, OnInit } from '@angular/core';
 import { LibraryTakeoffSearchFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
-import { featureScopeName as sharedFeatureScopeName } from '@hcworkspace/hcui/takeoff/shared/feature';
+import { featureScopeName as coreFeatureScopeName } from '@hcworkspace/hcui/takeoff/core/feature';
 import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
@@ -11,7 +11,7 @@ import { HcuiTakeoffLibraryFeatureStateService } from '../../application-service
   selector: 'mep-library-takeoff',
   templateUrl: './library-takeoff-search.component.html',
   styleUrls: ['./library-takeoff-search.component.scss'],
-  providers: [LibraryTakeoffSearchFacade]
+  providers: [LibraryTakeoffSearchFacade],
 })
 export class LibraryTakeoffSearchComponent implements OnInit, OnDestroy {
   @Input() isAutoFittingsEnabled = false;
@@ -26,9 +26,9 @@ export class LibraryTakeoffSearchComponent implements OnInit, OnDestroy {
     private libraryTakeoffSearchFacade: LibraryTakeoffSearchFacade,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
   ) {
-    const sharedFeatureScope = scopes.find((x) => x.scope === sharedFeatureScopeName);
+    const coreFeatureScope = scopes.find((x) => x.scope === coreFeatureScopeName);
     this.translocoService
-      .selectTranslate('takeoff.addTakeoffButton', {}, sharedFeatureScope)
+      .selectTranslate('takeoff.addTakeoffButton', {}, coreFeatureScope)
       .pipe(take(1))
       .subscribe((translation) => (this.contentSearchOptions.actions.addSearchItem.text = translation));
   }

@@ -1,0 +1,10 @@
+{
+  "search": {
+    "addButton": "Add"
+  },
+  "resultFilters": {
+    "componentName": "Abmessung",
+    "manufacturerName": "Hersteller",
+    "productType": "Elementtyp"
+  }
+}
