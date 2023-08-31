@@ -2,9 +2,7 @@
   "assemblyDetails": {
     "header": "Détails de l'assemblage",
     "noItems": "Aucun article d'assemblage trouvé",
-    "deleteAssemblyItem": "Supprimer un article d'assemblage",
     "listCannotBeEmpty": "La liste d'articles d'assemblage ne peut pas être vide",
-    "selectRowToDelete": "Pour supprimer un article, sélectionnez d'abord une ligne",
     "addAssemblyItem": "Ajouter un article d'assemblage",
     "description": "Description de l'assemblage",
     "size": "Dimension",
@@ -27,8 +25,6 @@
     "assemblyPriceLaborCalculationError": "Les informations relatives au prix de l'assemblage et à la main-d'œuvre n'ont pas pu être calculées"
   },
   "addTakeoffButton": "Ajouter",
-  "deleteButtonTooltip": "Supprimer l'article",
-  "selectItemToDeleteAuditTrailButtonTooltip": "Pour supprimer un article, sélectionnez d'abord une ligne",
   "discountMultiplierGreater": "Le facteur de réduction doit être un nombre supérieur ou égal à 0",
   "discountMultiplierARequiredValue": "Le facteur de réduction est une valeur requise",
   "netPrice": "Le prix net doit être compris entre 0,00 et 99999,00",
