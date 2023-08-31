@@ -167,7 +167,7 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
             if(res){
               this.identityService.setContractorLicense(options[0]);
 
-              if(options[0].snowflakeId < 0){
+              if(options[0].snowflakeId <= 0){
                 this.displayError(this.errorTitleAccess, this.errorMessageSnowflake);
               }
             }
@@ -186,7 +186,7 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
           if(!options[0].isLicensed){
             this.displayError(this.errorTitleAccess, this.errorMessageLicense);
           }
-          else if(options[0].snowflakeId < 0){
+          else if(options[0].snowflakeId <= 0){
             this.displayError(this.errorTitleAccess, this.errorMessageSnowflake);
           }
         }
