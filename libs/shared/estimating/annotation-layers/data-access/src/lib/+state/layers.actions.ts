@@ -1,4 +1,10 @@
-import { LayerNode, LayerTemplate, LayerTreeResponse } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import {
+  LayerNode,
+  LayerNodeToCreate,
+  LayerTemplate,
+  LayerTemplateToCreate,
+  LayerTreeResponse,
+} from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { createAction, props, union } from '@ngrx/store';
 
 export const layersEffectsInit = createAction('[Layers][Layer Templates] Init');
@@ -153,21 +159,33 @@ export const loadLayerTemplatesFailure = createAction(
   props<{ error: any }>()
 );
 
-//TODO: de modificat actiunea asta sa faca si edit si crearea de layer nodes
 export const createLayerTemplate = createAction(
-  '[LayerTemplates] Create Layer Template Tree for a customer',
+  '[LayerTemplates] Create Layer Template for a customer',
   props<{
-    layerTemplate: Omit<LayerTemplate, 'id'>;
+    layerTemplateToCreate: LayerTemplateToCreate;
   }>()
 );
 
 export const createLayerTemplateSuccess = createAction(
-  '[LayerTemplates] Create layer template tree for a customer with Success',
-  props<{ newLayerTemplate: LayerTemplate }>()
+  '[LayerTemplates] Create layer template for a customer with Success',
+  props<{ layerTemplate: LayerTemplate }>()
 );
 
 export const createLayerTemplateFailure = createAction(
-  '[LayerTemplates] Create layer template tree for a customer Failure',
+  '[LayerTemplates] Create layer template for a customer Failure',
+  props<{ error: any }>()
+);
+
+export const createLayerTemplateLayerNodes = createAction(
+  '[LayerTemplates] Create layer nodes for a layer template',
+  props<{ layerTemplateId: string; templateLayerNodesToCreate: LayerNodeToCreate[] }>()
+);
+export const createLayerTemplateLayerNodesSuccess = createAction(
+  '[LayerTemplates] Create layer nodes for a layer template Success',
+  props<{ layerTemplateId: string; layerNodes: LayerNode[] }>()
+);
+export const createLayerTemplateLayerNodesFailure = createAction(
+  '[LayerTemplates] Create layer nodes for a layer template Failure',
   props<{ error: any }>()
 );
 
@@ -210,6 +228,9 @@ const layersActions = union({
   loadLayerTemplatesSuccess,
   createLayerTemplate,
   toggleSaveLayerTemplateDialog,
+  createLayerTemplateLayerNodes,
+  createLayerTemplateLayerNodesSuccess,
+  createLayerTemplateLayerNodesFailure,
 });
 
 export type layersActionsUnion = typeof layersActions;
