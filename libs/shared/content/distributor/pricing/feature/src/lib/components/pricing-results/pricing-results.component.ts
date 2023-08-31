@@ -105,7 +105,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
         this.requestOptions.pricingRequestId = pricingRequestId;
         this.requestOptions.authorizationToken = sessionToken.accessToken;
 
-        this.gridOptions.dataSource = this.distributorPricingService.getPricingResultsDataSource(this.requestOptions);
+        this.gridOptions.dataSource = this.getDataSource();
         this.gridOptions.dataSource.on('changed', (_) => {
 
         this.noDistributorPricingFound = !(this.gridOptions.dataSource as DataSource).items().some(item =>
@@ -318,6 +318,31 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     this.isGridRefreshing = true;
     this.mepGrid.dxGrid.instance.beginUpdate();
     (this.gridOptions.dataSource as DataSource).reload();
+  }
+
+  private getDataSource(): DataSource {
+    const store = new CustomStore({
+      load: this.getPricingResults.bind(this)
+    })
+
+    const dataSource = new DataSource({
+      store: store,
+      reshapeOnPush: true,
+    });
+
+    return dataSource;
+  }
+
+  private getPricingResults(): Promise<{data: PricingResult[], totalCount: number}> {
+    return this.distributorPricingService.getPricingResults(this.requestOptions)
+      .pipe(takeUntil(this.unsubscribe))
+      .toPromise()
+      .then((response: any) => {
+        return { data: response.data as PricingResult[], totalCount: response.data.length };
+      })
+      .catch(() => {
+        return { data: [], totalCount: 0 };
+      });
   }
 
   ngOnDestroy(): void {
