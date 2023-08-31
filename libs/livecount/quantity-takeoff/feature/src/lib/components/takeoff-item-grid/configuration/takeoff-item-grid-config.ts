@@ -168,7 +168,6 @@ export enum ColumnNames {
   horizontalMullions = "horizontalMullions",
 }
 
-
 export enum ValidEditOperations {
   grouping = "groupIndex",  
   sorting = "sortOrder",  
