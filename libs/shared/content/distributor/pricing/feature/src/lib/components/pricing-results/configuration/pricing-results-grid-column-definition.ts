@@ -2,6 +2,7 @@ import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-
 import { TranslocoService } from '@ngneat/transloco';
 import { Injectable } from '@angular/core';
 import { StateService } from '../../../application-services/state.service';
+import { AlternatesGroupingTemplateComponent } from '../templates/alternates-grouping-template.component';
 
 @Injectable()
 export class PricingResultsGridColumnDefinition {
@@ -10,6 +11,19 @@ export class PricingResultsGridColumnDefinition {
   constructor(private translocoService: TranslocoService, private stateService: StateService) {
     this.stateService.isCurrencySymbolVisible$.subscribe((isVisible: boolean) => {
       this.isCurrencySymbolVisible = isVisible;
+    });
+  }
+
+  get alternates(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'identifier',
+      visible: false,
+      allowGrouping: true,
+      groupIndex: 99,
+      customGroupCellTemplate: {
+        templateName: 'alternatesGroupTemplate',
+        component: AlternatesGroupingTemplateComponent,
+      }
     });
   }
 
