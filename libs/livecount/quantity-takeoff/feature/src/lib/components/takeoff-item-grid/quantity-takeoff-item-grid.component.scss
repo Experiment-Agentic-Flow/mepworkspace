@@ -19,3 +19,15 @@
     }
   }
 }
+
+.view-label {
+  padding-right: 0;
+  padding-top: 7px;
+}
+
+:host ::ng-deep {
+  .ng-placeholder,
+  .ng-value {
+    width: 100px;
+  }
+}

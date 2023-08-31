@@ -44,8 +44,8 @@ export class HvacStandardsFacade {
     this.store.dispatch(hvacStandardsActions.loadStandards({ payload: { shopId, projectId } }));
   }
 
-  loadStandard(standardId: string) {
-    this.store.dispatch(hvacStandardsActions.loadStandard({ standardId }));
+  loadPressureClasses(standardId: string) {
+    this.store.dispatch(hvacStandardsActions.loadPressureClasses({ standardId }));
   }
 
   setGauges(gauges: Gauge[]) {

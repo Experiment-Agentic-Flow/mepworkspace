@@ -5,7 +5,7 @@ import { HvacStandardsFacade } from '../..';
 import * as hvacStandardsActions from './hvac-standards.actions';
 import { hvacStandardsQuery } from './hvac-standards.selectors';
 import { of, EMPTY } from 'rxjs';
-import { CreateDimensionRequest, CreateShopRequest, CreateStandardRequest, Dimension, Gauge, Material, Shape, Standard, UpdateDimensionRequest, UpdatePressureClassRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { CreateDimensionRequest, CreateShopRequest, CreateStandardRequest, Dimension, Gauge, Material, Shape, UiStandard, UpdateDimensionRequest, UpdatePressureClassRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
 
 describe('HvacStandardsFacade', () => {
   const gauges: Gauge[] = [
@@ -179,9 +179,9 @@ describe('HvacStandardsFacade', () => {
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
     const standardId = 'standardId';
 
-    subject.loadStandard(standardId);
+    subject.loadPressureClasses(standardId);
 
-    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.loadStandard({ standardId }));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.loadPressureClasses({ standardId }));
   });
 
   it('should dispatch an action to create the standard', () => {
@@ -240,7 +240,7 @@ describe('HvacStandardsFacade', () => {
     mockStore.dispatch = jasmine.createSpy('dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
     const standardId = 'standardId';
-    const request: UpdateStandardRequest = { name: 'Standard name', pressureClasses: [{ name: 'pressureClass1', pressureClassId: 'pressureClassId' }] };
+    const request: UpdateStandardRequest = { name: 'Standard name', pressureClasses: [{ name: 'pressureClass1', id: 'pressureClassId' }] };
 
     subject.editStandard(standardId, request);
 
@@ -308,9 +308,9 @@ describe('HvacStandardsFacade', () => {
 
   it('should return the standards', () => {
     const mockStore = TestBed.inject(Store);
-    const standards: Standard[] = [
-      { standardId: 'standardId1', name: 'Standard 1', pressureClasses: [{ name: 'pressureClass 1', pressureClassId: 'pressureClassId1' }] },
-      { standardId: 'standardId2', name: 'Standard 2', pressureClasses: [{ name: 'pressureClass 2', pressureClassId: 'pressureClassId2' }] },
+    const standards: UiStandard[] = [
+      { id: 'standardId1', name: 'Standard 1', pressureClasses: [{ name: 'pressureClass 1', id: 'pressureClassId1' }] },
+      { id: 'standardId2', name: 'Standard 2', pressureClasses: [{ name: 'pressureClass 2', id: 'pressureClassId2' }] },
     ];
 
     spyOn(mockStore, 'select').and.callFake((selector) => {

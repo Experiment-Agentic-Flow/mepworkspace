@@ -31,6 +31,7 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byDownloadDrawingsButton = By.Id("downloadDrawingsMenuButton");
     private By _byDrawingName = By.CssSelector("[data-test-field=\"name\"]");
     private By _byDrawingNameTextField = By.CssSelector("[maxlength='250']");
+    private By _byDrawingThumbnail = By.Id("thumbnail-container");
     private By _byNonActivatedScalesComboBox = By.CssSelector("[data-test-row='0'][title='No Scale Selected']");
     private By _byNonActivatedStatusComboBox = By.CssSelector("[data-test-row='0'][title='None']");
     private By _byScaleDropdown = By.CssSelector(".dx-texteditor-container [aria-label=\"Select\"]");
@@ -63,6 +64,8 @@ namespace MEP.automation.drawingUpload.Pages
 
     public void ClickDrawingScaleDropdownByIndex(int index) => ActionsHelper.Click(_byScaleDropdown, index: index);
 
+    public void ClickDrawingThumbnailByIndex(int index) => ActionsHelper.Click(_byDrawingThumbnail, index: index);
+
     public void ClickFlyoutScaleByIndex(int index) => ActionsHelper.Click(_byScalesFlyout, index: index);
 
     public void ClickNonActivatedScalesComboBox()
@@ -92,6 +95,8 @@ namespace MEP.automation.drawingUpload.Pages
     public bool IsScaleComboBoxPresent() => ActionsHelper.IsElementVisible(_byScalesCombobox);
 
     public bool IsSetScaleButtonDisabledVisible() => ActionsHelper.IsElementVisible(_bySetScaleButtonDisabled);
+
+    public void MoveToDrawingThumbnail(int index) => ActionsHelper.MoveToElementByIndex(_byDrawingThumbnail, index: index);
 
     public void MoveToFlyoutScaleByIndex(int index) => ActionsHelper.MoveToElementByIndex(_byScalesFlyout, index);
 
