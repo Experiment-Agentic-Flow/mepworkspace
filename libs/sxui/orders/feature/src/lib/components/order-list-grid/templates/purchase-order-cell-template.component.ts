@@ -66,6 +66,8 @@ export class PurchaseOrderCellTemplateComponent {
         take(1)
       )
       .subscribe((breadCrumbs) => {
+        const previousRoute = { route: this.currentRoute };
+        sessionStorage.setItem('previousRoute', JSON.stringify(previousRoute));
         this.router.navigate(['/orders'], {
           queryParams: { orderIds: [orderSummary.id] },
           state: {
