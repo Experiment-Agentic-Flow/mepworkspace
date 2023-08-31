@@ -133,7 +133,7 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
 
     this.userService.getAllCustomers().subscribe((options) => {
       this.stateService.setLicenseAccounts(options);
-      if((options.length > 1 || this.stateService.currentUser.customerId < 0)){
+      if((options.length > 1)){
         // customer select
         const initial = {
           companies: options

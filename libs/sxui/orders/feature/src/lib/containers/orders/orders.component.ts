@@ -93,7 +93,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   ngOnInit() {
     let previousRoute = JSON.parse(sessionStorage.getItem('previousRoute'));
 
-    if (previousRoute?.route === 'orders/quoteandorderlist') {
+    if (previousRoute?.route === '/orders/quoteandorderlist') {
       this.navigationFacade.setActiveMenu(['menuProjects']);
     }
 
