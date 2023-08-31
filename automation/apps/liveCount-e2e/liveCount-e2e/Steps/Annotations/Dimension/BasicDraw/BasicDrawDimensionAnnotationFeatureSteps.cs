@@ -112,7 +112,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
         _expectedDimensionData = _metricDimensionData;
         _expectedDimensionData = _defaultDimensionStyleData;
       }
-
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Dimension", "Click", xyCoords1);
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
@@ -120,7 +120,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
     [When(@"the estimator uploads a multi page drawing and draws a dimension annotation on default layer with default style")]
     public void WhenTheEstimatorUploadsAMultiPageDrawingAndDrawsADimensionAnnotationOnDefaultLayerWithDefaultStyle()
     {
-      _canvasSetupHelper.CreateJobUploadMultipleDrawings("MultiplePage");
+      _canvasSetupHelper.CreateJobUploadMultipleDrawings();
       DrawDefaultDimension();
     }
 
@@ -153,6 +153,9 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
         _expectedDimensionData = _customDimensionStyleData;
       }
 
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
+      _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Dimension", "Click", xyCoords1);
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
@@ -160,7 +163,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
     [When(@"the estimator uploads a multiple page drawing and draws a dimension annotation on custom layer with default style")]
     public void WhenTheEstimatorUploadsAMultiplePageDrawingAndDrawsADimensionAnnotationOnCustomLayerWithDefaultStyle()
     {
-      _canvasSetupHelper.CreateJobUploadMultipleDrawings("MultiplePage");
+      _canvasSetupHelper.CreateJobUploadMultipleDrawings();
       DrawCustomDimension();
     }
 

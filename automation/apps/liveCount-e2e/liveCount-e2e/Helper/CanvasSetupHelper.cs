@@ -23,7 +23,7 @@ namespace liveCount_e2e.Helper
   public class CanvasSetupHelper
   {
     #region Data
-    private static List<CanvasDrawings> canvasDrawingsPages = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"));
+    private static List<CanvasDrawings> canvasDrawingsPages = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"));
     private static List<DrawingScale> scales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"));
     private CanvasDrawings canvasDrawings = canvasDrawingsPages[0];
     private DrawingScale _imperialScales = scales[0];
@@ -113,16 +113,16 @@ namespace liveCount_e2e.Helper
       LaunchCanvasSetActualSize();
     }
 
-    public void CreateJobUploadMultipleDrawings(string drawings)
+    public void CreateJobUploadMultipleDrawings()
     {
-      var scale = _imperialScales.oneEighthToOne;
+      int scale = 14;
       var unitOfMeasure = "Imperial (feet, inches)";
 
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
 
       if (_scenarioRegionIndustry != "LcSeleniumImperial")
       {
-        scale = _metricScales.oneTo500;
+        scale = 13;
         unitOfMeasure = "Metric (centimeters, meters)";
       }
 
@@ -139,10 +139,12 @@ namespace liveCount_e2e.Helper
       _jobsPage.ClickFirstJobDisplayed();
       _jobsPage.DoubleClickFirstJobDisplayed();
       _drawingsHelper.UploadDrawingsAndWaitToBeUploaded(new List<(string fileName, FileExtension fileExtension)> {
-        (canvasDrawings.autoCountDrawing1, FileExtension.Png),
-        (canvasDrawings.autoCountDrawing2, FileExtension.Png),
+        (canvasDrawings.multiPageDrawing1, FileExtension.Png),
+        (canvasDrawings.multiPageDrawing2, FileExtension.Png),
+        (canvasDrawings.multiPageDrawing3, FileExtension.Png),
+        (canvasDrawings.multiPageDrawing4, FileExtension.Png)
       });
-      SetScale(scale, "drawingsPage");
+      _drawingsHelper.SetSingleScaleMultipleDrawings(scale);
       LaunchCanvasSetActualSize();
     }
 
