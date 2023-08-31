@@ -9,8 +9,16 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 @NgModule({
-  imports: [CommonModule, TranslocoModule, FormsModule, ReactiveFormsModule, DxPopupModule, SharedUserInterfaceMepSpinnerModule],
+  imports: [
+    CommonModule,
+    TranslocoModule,
+    FormsModule,
+    ReactiveFormsModule,
+    DxPopupModule,
+    SharedUserInterfaceMepSpinnerModule,
+  ],
   declarations: [ManageViewComponent, NewViewComponent],
+  exports: [ManageViewComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

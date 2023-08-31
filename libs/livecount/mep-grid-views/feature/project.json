@@ -6,19 +6,28 @@
   "tags": ["scope:livecount", "type:feature"],
   "projectType": "library",
   "targets": {
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
       "options": {
-        "jestConfig": "libs/livecount/mep-grid-views/feature/jest.config.ts",
-        "passWithNoTests": true
-      },
-      "configurations": {
-        "ci": {
-          "ci": true,
-          "codeCoverage": true
-        }
+        "lintFilePatterns": [
+          "libs/livecount/mep-grid-views/feature/**/*.ts",
+          "libs/livecount/mep-grid-views/feature/**/*.html"
+        ]
       }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "outputs": ["{workspaceRoot}/testreports/livecount-mep-grid-views-feature"],
+      "options": {
+        "main": "libs/livecount/mep-grid-views/feature/src/test.ts",
+        "tsConfig": "libs/livecount/mep-grid-views/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/livecount/mep-grid-views/feature/karma.config.ts"
+      }
+    }
+  },
+  "generators": {
+    "@nx/angular:component": {
+      "style": "scss"
     }
   }
 }

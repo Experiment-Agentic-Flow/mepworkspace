@@ -5,8 +5,9 @@ import {
   QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { Subject } from 'rxjs';
-import { MEPToolbarItem, defaultCustomHtmlToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { MEPToolbarItem, defaultCustomHtmlToolbarItem, defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/quantity-takeoff-item-grid.component';
+import { StateService } from '@hcworkspace/livecount/quantity-takeoff/feature';
 
 @Component({
   selector: 'mep-quantity-takeoff-manager-overview',
@@ -24,9 +25,14 @@ export class TakeoffManagerOverviewComponent implements AfterViewInit {
 
   constructor(
     private quantityTakeoffFacade: QuantityTakeoffFacade,
-    private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade
+    private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
+    private stateService: StateService,
   ) {
     this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
+  }
+
+  ngOnInit(): void {
+    this.stateService.toggleCreateViewDialog(false);
   }
 
   ngAfterViewInit(): void {
@@ -67,5 +73,13 @@ export class TakeoffManagerOverviewComponent implements AfterViewInit {
 
   selectedTakeoffIdFromGrid(id: string){
     this.takeoffIdToSelect.emit(id);
+  }
+
+  onSaveAsClicked() {
+    this.stateService.toggleCreateViewDialog(true);
+  }
+
+  onShowing(e) {
+    e.component._$content[0].style.overflow = 'visible';
   }
 }
