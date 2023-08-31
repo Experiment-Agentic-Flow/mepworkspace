@@ -4446,6 +4446,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('it should disable the native scrolling for the container of the dx-popup with id = autoCountSearchPatternPopup', () => {
+      createComponent();
       const popup = fixture.debugElement.query(By.css('#autoCountSearchPatternPopup'))
         .componentInstance as DxPopupComponent;
 
