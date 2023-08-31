@@ -160,6 +160,13 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         ...defaultDeleteToolbarItem,
         id: 'deleteAssemblyButton',
         disableItem$: this.assembliesFacade.selectedAssembly$.pipe(map((row) => !Boolean(row))),
+        tooltipText$: this.assembliesFacade.selectedAssembly$.pipe(
+          map((row) =>
+            row
+              ? this.translocoService.translate('assemblies.assembliesGrid.deleteButtonTooltip')
+              : this.translocoService.translate('assemblies.assembliesGrid.deleteButtonDisabledTooltip')
+          )
+        ),
         itemClicked: (action: MEPToolbarItem) => {
           this.deleteSelectedAssembly(this.selectedAssemblyId);
         },
