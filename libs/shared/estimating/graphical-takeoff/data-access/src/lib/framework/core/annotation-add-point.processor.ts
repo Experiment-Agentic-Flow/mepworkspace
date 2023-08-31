@@ -1,34 +1,45 @@
 import { Injectable } from '@angular/core';
+import { ActionType } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  FabricLengthTakeoffAnnotation,
+  FabricLengthTakeoffCircleAnnotation,
+  FabricLengthTakeoffLineAnnotation,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { AttachPoint } from '../models/attach-point';
 import Connection from './connection';
 import DataSerializer from './data-serializer';
-import { ActionType } from '@hcworkspace/shared/estimating/annotations/model';
 import Utilities from './utilities';
-import { AttachPoint } from '../models/attach-point';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AnnotationAddPointProcessor {
-  constructor(private dataSerializer: DataSerializer, private utilities: Utilities, private connection: Connection) {}
+  constructor(private dataSerializer: DataSerializer, private utilities: Utilities) {}
 
-  // From the previous implementation of this in LiveCount:
-  // FROM:
-  //  prevCircle              line              nextCircle
-  //       v                   v                    v
-  // ------O----------------------------------------O------
-  //
-  // TO:
-  //  prevCircle      line  newCircle  newLine  nextCircle
-  //       v           v       v          v         v
-  // ------O-------------------O--------------------O------
+  addPointToLine(
+    group: FabricLengthTakeoffAnnotation[],
+    selectedObject: FabricLengthTakeoffLineAnnotation,
+    canvasClickPoint: { x: number; y: number }
+  ) {
+    // FROM:
+    //  prevCircle              line              nextCircle
+    //       v                   v                    v
+    // ------O----------------------------------------O------
+    //
+    // TO:
+    //  prevCircle    line   addedPoint  newLine  nextCircle
+    //       v         v         v          v         v
+    // ------O-------------------O--------------------O------
 
-  addPointToLine(group, selectedObject, canvasClickPoint, saveImmediately = true) {
     // set everything up
     const clickedPoint = new fabric.Point(canvasClickPoint.x, canvasClickPoint.y);
     const line = selectedObject;
     const newLine = this.utilities.cloneDistinct(line);
-    const prevCircle = group[line.ordinal - 2];
-    const nextCircle = group[line.ordinal];
+    const [prevCircle, nextCircle] = group.filter((obj): obj is FabricLengthTakeoffCircleAnnotation => {
+      return Boolean(
+        'connectionIds' in obj && obj.connectionIds?.find((connectionId) => connectionId.lineId === line.id)
+      );
+    });
     const canvas = line.canvas;
 
     // remove existing connections
@@ -36,10 +47,14 @@ export class AnnotationAddPointProcessor {
     Connection.disconnect(nextCircle, line.id);
 
     // create the new circle
-    const circle = this.utilities.cloneDistinct(prevCircle);
+    const addedPoint = this.utilities.cloneDistinct(prevCircle);
 
     // shift everything over in the annotations to make room for the new point and line
-    group.forEach((x) => (x.ordinal = x.ordinal > line.ordinal ? x.ordinal + 2 : x.ordinal));
+    group.forEach((x) => {
+      if (x.ordinal > line.ordinal) {
+        x.ordinal += 2;
+      }
+    });
 
     newLine.set({
       ordinal: line.ordinal + 2,
@@ -47,7 +62,7 @@ export class AnnotationAddPointProcessor {
 
     // find where on the line the circle should go (as opposed to moving the line to connect to the new point)
     const newCircleLocation = this.movePointToLine(clickedPoint, line);
-    circle.set({
+    addedPoint.set({
       ordinal: line.ordinal + 1,
       adder: 0,
       top: newCircleLocation.y,
@@ -55,37 +70,44 @@ export class AnnotationAddPointProcessor {
     });
 
     // clean up any left-over connections (such as from the line before prevCircle)
-    circle.connectionIds?.forEach((c) => {
-      Connection.disconnect(circle, c.lineId);
+    addedPoint.connectionIds?.forEach((c) => {
+      Connection.disconnect(addedPoint, c.lineId);
     });
 
     // add the new connections
     this.utilities.connectLineToCircle(line, prevCircle, AttachPoint.start);
-    this.utilities.connectLineToCircle(line, circle, AttachPoint.end);
-    this.utilities.connectLineToCircle(newLine, circle, AttachPoint.start);
+    this.utilities.connectLineToCircle(line, addedPoint, AttachPoint.end);
+    this.utilities.connectLineToCircle(newLine, addedPoint, AttachPoint.start);
     this.utilities.connectLineToCircle(newLine, nextCircle, AttachPoint.end);
 
     // put everything on the canvas
     canvas.add(newLine);
-    canvas.add(circle);
+    canvas.add(addedPoint);
     // and put it into the annotation group
-    group.splice(line.ordinal, 0, circle, newLine);
+    group.splice(line.ordinal, 0, addedPoint, newLine);
 
     // make the circle clickable and findable on the canvas
-    circle.setCoords();
+    addedPoint.setCoords();
 
-    // and save (unless we don't want to quite yet as we are still processing the new object)
-    if (saveImmediately) {
-      this.dataSerializer.saveObjects(group, {
-        isNew: false,
-        unCount: false,
-        notify: true,
-        context: null,
-        actionType: ActionType.addPoint,
-      });
-    }
+    return { group, addedPoint };
+  }
 
-    return group;
+  addPointToLineAndSave(
+    group: FabricLengthTakeoffAnnotation[],
+    selectedObject: FabricLengthTakeoffLineAnnotation,
+    canvasClickPoint: { x: number; y: number }
+  ) {
+    const { group: updatedGroup } = this.addPointToLine(group, selectedObject, canvasClickPoint);
+
+    selectedObject.canvas?.requestRenderAll();
+
+    this.dataSerializer.saveObjects(updatedGroup, {
+      isNew: false,
+      unCount: false,
+      notify: true,
+      context: null,
+      actionType: ActionType.addPoint,
+    });
   }
 
   /**

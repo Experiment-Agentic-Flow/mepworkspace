@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { takeUntil, withLatestFrom, skip } from 'rxjs/operators';
-import { ShopStandard, ToolbarOptions } from '@hcworkspace/shared/hvac/standards/model';
+import { UiStandard, ToolbarOptions } from '@hcworkspace/shared/hvac/standards/model';
 
 @Component({
   selector: 'hvac-standards-standard-properties',
@@ -13,7 +13,7 @@ export class StandardPropertiesComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject();
   isPropertiesViewVisible$ = new BehaviorSubject(false);
   activeToolbarItem: ToolbarOptions = ToolbarOptions.GeneralProperties;
-  standard: ShopStandard;
+  standard: UiStandard;
   selectedStandardId: string;
 
   constructor(
@@ -25,7 +25,7 @@ export class StandardPropertiesComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacStandardsFacade.selectedShopId$))
       .subscribe(([selectedStandardId, shopId]) => {
         if (selectedStandardId && shopId) {
-          this.hvacStandardsFacade.loadStandard(selectedStandardId);
+          //this.hvacStandardsFacade.loadPressureClasses(selectedStandardId); //TODO This causes duplicate calls to load the pressure classes, not sure why it was needed.
           this.selectedStandardId = selectedStandardId;
         }
       });
