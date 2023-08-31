@@ -1621,7 +1621,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('isMetric is true if the scales$ unit of measure is metric', () => {
       stateService.allScales$ = of([{ drawingUoM: { isMetric: true } }] as Scale[]);
 
-      createComponent();
+      createComponent().ngOnInit();
 
       expect(component.isMetric).toBeTruthy();
     });
@@ -1629,7 +1629,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('isMetric is false if the scales$ unit of measure is not metric', () => {
       stateService.allScales$ = of([{ drawingUoM: { isMetric: false } }] as Scale[]);
 
-      createComponent();
+      createComponent().ngOnInit();
 
       expect(component.isMetric).toBeFalsy();
     });
@@ -1638,7 +1638,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       spyOnAllFunctions(console);
       stateService.allScales$ = of([]);
 
-      createComponent();
+      createComponent().ngOnInit();
 
       expect(component.isMetric).toBeFalsy();
     });
