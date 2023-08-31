@@ -32,6 +32,7 @@ export class PriceSettingsComponent implements OnInit, OnDestroy {
 
     stateService.isAlternatesVisible$.pipe(take(1)).subscribe((isVisible) => {
       this.isAlternatesVisible = isVisible;
+      this.distributorPricingFacade.displayAlternatesItems(isVisible);
 
       if(isVisible)
         this.isAlternatesEnable = true;
@@ -50,6 +51,7 @@ export class PriceSettingsComponent implements OnInit, OnDestroy {
 
   onSwitchValueClick(event) {
     this.isAlternatesEnable = event.value;
+    this.distributorPricingFacade.displayAlternatesItems(event.value);
   }
 
   onGetPrices() {

@@ -9,9 +9,12 @@ const getSelectedDistributors = createSelector(getDistributorPricingState, (stat
 
 const getIsApplyingPrices = createSelector(getDistributorPricingState, (state: DistributorPricingState) => state.isApplyingPrices);
 
+const dispalyAlternatesItems = createSelector(getDistributorPricingState, (state: DistributorPricingState) => state.dispalyAlternatesItems);
+
 export const distributorPricingQuery = {
   getDistributorPricingState,
   getPricingRequestId,
   getSelectedDistributors,
-  getIsApplyingPrices
+  getIsApplyingPrices,
+  dispalyAlternatesItems
 };

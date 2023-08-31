@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { DistributorPricingDataAccessConfig } from '../config/distributor-pricing-data-access.config';
 import {
   PricingItem,
+  PricingResult,
   PricingResultsRequestOptions,
   PublishItemsForDistributorPricingResponse,
   SelectedPriceItemsCountDetails,
@@ -47,24 +48,11 @@ export class DistributorPricingService {
     return this.httpClient.post<void>(`${this.env.distributorPricingURI}/notifyStatus/${pricingRequestId}`, null);
   }
 
-  getPricingResultsDataSource(requestOptions: PricingResultsRequestOptions): DataSource {
+  getPricingResults(requestOptions: PricingResultsRequestOptions): Observable<PricingResult[]> {
     if (!requestOptions.authorizationToken) throw new Error('invalid options: authorization token not provided');
     if (!requestOptions.pricingRequestId) throw new Error('invalid options: correlation id not provided');
 
-    const options: Options = {
-      key: 'id',
-      onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, requestOptions),
-      loadUrl: `${this.env.distributorPricingURI}/GetPricingResults/${requestOptions.pricingRequestId}`,
-      errorHandler: (error) => this.onErrorHandler(error),
-    };
-
-    const store = createStore(options);
-    const dataSource = new DataSource({
-      store: store,
-      reshapeOnPush: true,
-    });
-
-    return dataSource;
+    return this.httpClient.get<PricingResult[]>(`${this.env.distributorPricingURI}/GetPricingResults/${requestOptions.pricingRequestId}`);
   }
 
   acceptDistributorPrice(id: string, distributorId: string): Observable<boolean> {
@@ -91,17 +79,5 @@ export class DistributorPricingService {
     return this.httpClient.get<SelectedPriceItemsCountDetails>(
       `${this.env.distributorPricingURI}/GetSelectedPriceItemsCount/${pricingRequestId}`
     );
-  }
-
-  private onBeforeSend(method: any, options: any, requestOptions: PricingResultsRequestOptions): any {
-    options.headers = {
-      Authorization: `Bearer ${requestOptions.authorizationToken}`,
-    };
-
-    return options;
-  }
-
-  private onErrorHandler(error: Error) {
-    this.logsFacade.saveLog(`There was an issue with the request: ${error.message}`, 'error');
   }
 }

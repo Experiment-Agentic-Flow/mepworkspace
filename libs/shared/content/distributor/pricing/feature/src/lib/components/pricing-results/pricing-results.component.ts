@@ -17,7 +17,7 @@ import { PricingResultsGridDistributorColumnDefinition } from './configuration/p
 import { combineLatest, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { PricingResultsRequestOptions } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { PricingResult, PricingResultsRequestOptions } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { Router } from '@angular/router';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
@@ -26,6 +26,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import DataSource from 'devextreme/data/data_source';
 import cloneDeep from 'lodash/cloneDeep';
+import CustomStore from 'devextreme/data/custom_store';
 
 @Component({
   selector: 'mep-pricing-results',
@@ -48,7 +49,6 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   isGridRefreshing = false;
   isDistributorStockVisible: boolean;
   isCurrencySymbolVisible: boolean;
-  dataSource: DataSource<any, any>;
   noDistributorPricingFound = true;
   dataSourceChangedCount = 0;
 
@@ -104,12 +104,11 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
       .subscribe(([pricingRequestId, sessionToken]) => {
         this.requestOptions.pricingRequestId = pricingRequestId;
         this.requestOptions.authorizationToken = sessionToken.accessToken;
-        this.gridOptions.dataSource = this.distributorPricingService.getPricingResultsDataSource(this.requestOptions);
-        this.dataSource = this.gridOptions.dataSource as DataSource<any, any>;
 
+        this.gridOptions.dataSource = this.getDataSource();
         this.gridOptions.dataSource.on('changed', (_) => {
-          
-        this.noDistributorPricingFound = !this.dataSource.items().some(item =>
+
+        this.noDistributorPricingFound = !(this.gridOptions.dataSource as DataSource).items().some(item =>
           item.distributors.some(distributor => distributor.distributorTotalPrice !== 0)
         );
 
@@ -148,6 +147,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     this.gridOptions.selection.mode = 'none';
     this.gridOptions.onCellClick = this.onCellClicked;
     this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.grouping.autoExpandAll = true;
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultCustomButtonToolbarItem,
@@ -318,6 +318,31 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     this.isGridRefreshing = true;
     this.mepGrid.dxGrid.instance.beginUpdate();
     (this.gridOptions.dataSource as DataSource).reload();
+  }
+
+  private getDataSource(): DataSource {
+    const store = new CustomStore({
+      load: this.getPricingResults.bind(this)
+    })
+
+    const dataSource = new DataSource({
+      store: store,
+      reshapeOnPush: true,
+    });
+
+    return dataSource;
+  }
+
+  private getPricingResults(): Promise<{data: PricingResult[], totalCount: number}> {
+    return this.distributorPricingService.getPricingResults(this.requestOptions)
+      .pipe(takeUntil(this.unsubscribe))
+      .toPromise()
+      .then((response: any) => {
+        return { data: response.data as PricingResult[], totalCount: response.data.length };
+      })
+      .catch(() => {
+        return { data: [], totalCount: 0 };
+      });
   }
 
   ngOnDestroy(): void {
