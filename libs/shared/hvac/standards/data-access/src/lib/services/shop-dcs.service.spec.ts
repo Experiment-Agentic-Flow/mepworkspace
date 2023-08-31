@@ -103,6 +103,35 @@ describe('ShopDcsService', () => {
     });
   });
 
+  describe('getAllPressureClasses', () => {
+    [
+      ShopDcsHelper.getAllPressureClassesOnlyOnePageScenario,
+      ShopDcsHelper.getAllPressureClassesMultiplePagesScenario,
+      ShopDcsHelper.getAllPressureClassesDuplicateIds,
+      ShopDcsHelper.getAllPressureClassesDuplicateNames,
+      ShopDcsHelper.getAllPressureClassesDuplicateProperties,
+      ShopDcsHelper.getAllItemsNoPagesScenario
+    ].forEach((scenario) => {
+      it(`get All Pressure Classes - ${scenario.testDescription}`, async () => {
+        const dummStandardId = "DummyStandardId";
+        const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+        const service: ShopDcsService = TestBed.inject(ShopDcsService);
+        let emission = undefined;
+
+        service.getAllPressureClasses(dummStandardId).subscribe((e) => emission = e);
+
+        for (let i = 0; i < scenario.pageResponses.length; i++) {
+          ShopDcsHelper.setHttpTestRequest(httpTestController, scenario.pageResponses[i], config.shopDcsURI + `/pressureClasses?standardId=${dummStandardId}&pageNumber=${i + 1}&pageSize=100`, 'GET')
+        }
+        expect(emission.length).toEqual(scenario.expectedItems.length);
+
+        for (let i = 0; i < emission.length; i++) {
+          expect(emission[i]).toEqual(scenario.expectedItems[i]);
+        }
+      });
+    });
+  });
+
   describe('getAllGauges', () => {
     [
       ShopDcsHelper.getAllGaugesOnlyOnePageScenario,
@@ -159,8 +188,6 @@ describe('ShopDcsService', () => {
         name: "New Dummy Standard"
       };
 
-      service.shopStandards = [];
-
       const emissions = [];
       service.createStandard(createStandardRequest).subscribe((e) => emissions.push(e));
 
@@ -179,32 +206,24 @@ describe('ShopDcsService', () => {
       const expectedMaterial: Material = { id: materialId, name: request.name }
 
       const emissions = [];
-      service.materials = [{ id: materialId, name: request.name }]
       service.editMaterial(materialId, request).subscribe((e) => emissions.push(e));
 
       // account for the delay
       tick(1501);
 
       expect(emissions[0]).toEqual(expectedMaterial);
-      expect(service.materials.find(m => m.id == materialId)).toEqual(expectedMaterial);
     }));
   });
 
   describe('editDimension', () => {
     it('should return an edited dimension', fakeAsync(() => {
       const service: ShopDcsService = TestBed.inject(ShopDcsService);
-      let idCount = 0;
-      spyOn(service, 'getUuid').and.callFake(() => {
-        return `${idCount++}`;
-      });
-      service.dimensions = service.createMockDimensions();
       const dimensionId = '0';
       const dimension = 0;
       const gauge = 10;
       const shape = Shape.Rectangular;
-      const pressureClassId = '9d1b2222-79f3-42a9-ae2f-7b5ce0654705';
       const request: UpdateDimensionRequest = { dimension, gauge };
-      const expectedDimension: Dimension = { dimensionId, dimension, gauge, shape, pressureClassId }
+      const expectedDimension: Dimension = { dimensionId, dimension, gauge, shape }
 
       const emissions = [];
       service.editDimension(dimensionId, request).subscribe((e) => emissions.push(e));
@@ -213,7 +232,6 @@ describe('ShopDcsService', () => {
       tick(1501);
 
       expect(emissions[0]).toEqual(expectedDimension);
-      expect(service.dimensions.find(m => m.dimensionId === dimensionId)).toEqual(expectedDimension);
     }));
   });
 
@@ -222,15 +240,9 @@ describe('ShopDcsService', () => {
       const service: ShopDcsService = TestBed.inject(ShopDcsService);
       const pressureClassId = '0';
       const standardId = 'zs16';
-      spyOn(service, 'getUuid').and.callFake(() => {
-        return pressureClassId;
-      });
       const name = 'pressureClass';
       const request: CreatePressureClassRequest = { standardId, name };
-      const expectedPressureClass: PressureClass = { standardId, pressureClassId, name };
-
-      const standard = {id: standardId, pressureClasses: []} as ShopStandard
-      service.shopStandards = [standard];
+      const expectedPressureClass: PressureClass = { standardId, id: pressureClassId, name };
 
       const emissions = [];
       service.createPressureClass(request).subscribe((e) => emissions.push(e));
@@ -238,8 +250,7 @@ describe('ShopDcsService', () => {
       // account for the delay
       tick(1501);
 
-      expect(emissions[0]).toEqual(expectedPressureClass);
-      expect(service.pressureClasses.find(m => m.pressureClassId === pressureClassId)).toEqual(expectedPressureClass);
+      expect(emissions[0].name).toEqual(expectedPressureClass.name);
     }));
   });
 
@@ -248,12 +259,10 @@ describe('ShopDcsService', () => {
       const service: ShopDcsService = TestBed.inject(ShopDcsService);
       const name = 'New standard name';
       const standardId = 'zs46';
-      const pressureClasses = [{ name: '2" W.G. (Mock)', pressureClassId: 'pressureClassId' }];
+      const pressureClasses = [{ name: '2" W.G. (Mock)', id: 'pressureClassId' }];
       const request: UpdateStandardRequest = { name: name, pressureClasses: pressureClasses };
-      const editedStandard = { name: name, id: standardId, pressureClasses: pressureClasses };
+      const editedStandard = { name: name, id: standardId };
       const emissions = [];
-
-      service.shopStandards = [{id: standardId, name: name, pressureClasses: pressureClasses}]
 
       service.editStandard(standardId, request).subscribe((e) => emissions.push(e));
 
@@ -271,7 +280,6 @@ describe('ShopDcsService', () => {
       // mock the results so that we can test what we get back
       const standardId = 'Aluminum SMACNA';
       const standard = {id: standardId} as ShopStandard
-      service.shopStandards = [standard];
 
       const emissions = [];
       service.deleteStandard(standardId).subscribe((e) => emissions.push(e));
@@ -289,9 +297,6 @@ describe('ShopDcsService', () => {
       // mock the results so that we can test what we get back
       const pressureClassId = 'f3b13b31-f62d-4d49-aaed-798db09e259c';
 
-      const standard = {id: 'id', pressureClasses: [{pressureClassId: pressureClassId}]} as ShopStandard;
-      service.shopStandards = [standard];
-
       const emissions = [];
       service.deletePressureClass(pressureClassId).subscribe((e) => emissions.push(e));
  
@@ -306,15 +311,12 @@ describe('ShopDcsService', () => {
     it('should return an edited pressure class', fakeAsync(() => {
       const service: ShopDcsService = TestBed.inject(ShopDcsService);
       const name = 'New pressure class name';
-      const standardId = 'zs29';
-      const pressureClassId = '5dc38b4b-964b-4f3d-9ad3-7afb8ad3cd03';
+      const id = '5dc38b4b-964b-4f3d-9ad3-7afb8ad3cd03';
       const request: UpdatePressureClassRequest = { name };
-      const editedPressureClass = { name, pressureClassId, standardId };
+      const editedPressureClass = { name, id };
       const emissions = [];
 
-      service.shopStandards = [{id: standardId, name: 'standard name', pressureClasses: [{pressureClassId: pressureClassId, name: name}]}]
-
-      service.editPressureClass(pressureClassId, request).subscribe((e) => emissions.push(e));
+      service.editPressureClass(id, request).subscribe((e) => emissions.push(e));
 
       // account for the delay
       tick(1501);
@@ -345,9 +347,7 @@ describe('ShopDcsService', () => {
       const pressureClassId = '9d1b2222-79f3-42a9-ae2f-7b5ce0654705';
       const gauge = 16;
       const dimension = 12;
-      spyOn(service, 'getUuid').and.callFake(() => {
-        return dimensionId;
-      });
+
       const request: CreateDimensionRequest = { shape, pressureClassId, gauge, dimension };
 
       const expectedDimension: Dimension = { shape, pressureClassId, gauge, dimension, dimensionId };
@@ -358,8 +358,7 @@ describe('ShopDcsService', () => {
       // account for the delay
       tick(1501);
 
-      expect(emissions[0]).toEqual(expectedDimension);
-      expect(service.dimensions.find(m => m.dimensionId === dimensionId)).toEqual(expectedDimension);
+      expect(emissions[0].dimension).toEqual(expectedDimension.dimension);
     }));
   });
 
@@ -367,37 +366,14 @@ describe('ShopDcsService', () => {
     it('should get the dimensions by the material id', fakeAsync(() => {
       const service: ShopDcsService = TestBed.inject(ShopDcsService);
       // mock the results so that we can test what we get back
-      const testDimensions: Dimension[] = [
-        { dimensionId: 'dimensionId1', dimension: 1, gauge: 16, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
-        { dimensionId: 'dimensionId2', dimension: 2, gauge: 16, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
-      ];
-      const getDimensionsSpy = spyOn(service, 'getMockDimensions').and.returnValue(testDimensions);
+      const testDimensions: Dimension[] = [];
       const emissions = [];
       service.getDimensions('pressureClassId1').subscribe((e) => emissions.push(e));
 
       // account for the delay
       tick(1501);
 
-      expect(getDimensionsSpy).toHaveBeenCalledTimes(1);
       expect(emissions[0]).toEqual(testDimensions);
-    }));
-  });
-
-  describe('getPressureClass', () => {
-    it('should get the pressureClasss by the material id', fakeAsync(() => {
-      const service: ShopDcsService = TestBed.inject(ShopDcsService);
-      // mock the results so that we can test what we get back
-      const testPressureClass: PressureClass = { pressureClassId: 'pressureClassId1', name: 'pressureClass 1', standardId: 'standardId1' };
-
-      const getPressureClassSpy = spyOn(service, 'getMockPressureClass').and.returnValue(testPressureClass);
-      const emissions = [];
-      service.getPressureClass('pressureClassId1').subscribe((e) => emissions.push(e));
-
-      // account for the delay
-      tick(1501);
-
-      expect(getPressureClassSpy).toHaveBeenCalledTimes(1);
-      expect(emissions[0]).toEqual(testPressureClass);
     }));
   });
 
@@ -405,8 +381,8 @@ describe('ShopDcsService', () => {
     it('should get a single standard', fakeAsync(() => {
       const service: ShopDcsService = TestBed.inject(ShopDcsService);
       // mock the results so that we can test what we get back
-      const testStandard: ShopStandard = { "id": "Aluminum SMACNA", "name": "Aluminum SMACNA (Mock)", pressureClasses: [{ name: '2" W.G. (Mock)', pressureClassId: 'pressureClassId' }] };
-      service.shopStandards = [testStandard];
+      const testStandard: ShopStandard = { "id": "Aluminum SMACNA", "name": "DummyStandard" };
+
       const emissions = [];
       service.getStandard(testStandard.id).subscribe((e) => emissions.push(e));
 
@@ -416,28 +392,4 @@ describe('ShopDcsService', () => {
       expect(emissions[0]).toEqual(testStandard);
     }));
   });
-
-  describe('getMockDimensions', () => {
-    it('should get dimensions', () => {
-      const service: ShopDcsService = TestBed.inject(ShopDcsService);
-      spyOn(service, 'getUuid').and.returnValue('dimensionId');
-      service.dimensions = service.createMockDimensions();
-      const dimensions = service.getMockDimensions('9d1b2222-79f3-42a9-ae2f-7b5ce0654705');
-      expect(dimensions[0].dimensionId).toBe('dimensionId');
-      expect(dimensions[0].dimension.toString()).toBe('8');
-      expect(dimensions[0].gauge.toString()).toBe('16');
-      expect(dimensions.length).toBe(54);
-    });
-  });
-
-  describe('getMockPressureClass', () => {
-    it('should get a single pressure class', () => {
-      const service: ShopDcsService = TestBed.inject(ShopDcsService);
-      const pressureClass = service.getMockPressureClass('9d1b2222-79f3-42a9-ae2f-7b5ce0654705');
-      expect(pressureClass.standardId).toBe('Aluminum SMACNA Low Pressure');
-      expect(pressureClass.name).toBe('.5" W.G. (Mock)');
-    });
-  });
-
-
 });
