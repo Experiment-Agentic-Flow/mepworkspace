@@ -36,11 +36,11 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
   public errorTitleAccess = 'Access denied.';
 
   public errorMessage = '';
-  public errorMessageLicense = `You are authorized for this report but your account setup is not complete.
+  public errorMessageSnowflake = `You are authorized for this report but your account setup is not complete.
   \n
   To complete your account set-up and gain access to the Trimble Construction 1 Contractor reports, `+
   `please contact your dedicated account representative.`;
-  public errorMessageSnowflake = `It looks like you're trying to access the Trimble Construction 1 Contractor reports,`+
+  public errorMessageLicense = `It looks like you're trying to access the Trimble Construction 1 Contractor reports,`+
   ` but it seems you don't have the right license for this feature just yet.
 
   To access these reports, please get in touch with your dedicated account representative for more information regarding this product.`;
@@ -143,7 +143,7 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
           if(!choice.isLicensed){
             this.displayError(this.errorTitleAccess, this.errorMessageLicense);
           }
-          else if(choice.snowflakeId < 0){
+          else if(choice.snowflakeId <= 0){
             this.displayError(this.errorTitleAccess, this.errorMessageSnowflake);
           }
           else {
@@ -160,15 +160,15 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
         this.displayError(this.errorTitleAccess, this.errorMessageLicense);
       }
       else{ //if there is only one option
+        this.selectingCompany = false;
         if(options[0].customerSource === 'EMS'){
           this.identityService.createLicenseRequest(options[0].accountNumber, 'sku')
           .subscribe((res) => {
             if(res){
+              this.identityService.setContractorLicense(options[0]);
+
               if(options[0].snowflakeId < 0){
                 this.displayError(this.errorTitleAccess, this.errorMessageSnowflake);
-              }
-              if(!this.showError){
-                this.embedPowerBIReport(this.reportId, this.reportElement.nativeElement);
               }
             }
             else{
@@ -181,7 +181,13 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
         }
         else{
           if(!this.showError){
-            this.embedPowerBIReport(this.reportId, this.reportElement.nativeElement);
+            this.identityService.setContractorLicense(options[0]);
+          }
+          if(!options[0].isLicensed){
+            this.displayError(this.errorTitleAccess, this.errorMessageLicense);
+          }
+          else if(options[0].snowflakeId < 0){
+            this.displayError(this.errorTitleAccess, this.errorMessageSnowflake);
           }
         }
       }
