@@ -152,7 +152,7 @@ export const hvacStandardsReducer = createReducer(
   })),
   on(hvacStandardsActions.editDimensionSuccess, (state, action) => ({
     ...state,
-    dimensions: [...state.dimensions.filter((dimension) => dimension.dimensionId !== action.payload.dimensionId), action.payload],
+    dimensions: [...state.dimensions.filter((dimension) => dimension.id !== action.payload.id), action.payload],
   })),
   on(hvacStandardsActions.editDimensionFailure, (state) => ({
     ...state,
@@ -274,7 +274,7 @@ export const hvacStandardsReducer = createReducer(
   })),
   on(hvacStandardsActions.deleteDimensionSuccess, (state, action) => ({
     ...state,
-    dimensions: [...state.dimensions.filter((dimension) => dimension.dimensionId !== action.dimensionId)],
+    dimensions: [...state.dimensions.filter((dimension) => dimension.id !== action.dimensionId)],
   })),
   on(hvacStandardsActions.deleteDimensionFailure, (state) => ({
     ...state,
