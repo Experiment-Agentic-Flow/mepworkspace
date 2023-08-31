@@ -1,16 +1,14 @@
-import { EstimateLineItemService } from '../services/estimate-line-item.service';
 import { TestBed } from '@angular/core/testing';
-import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
-import { provideMockActions } from '@ngrx/effects/testing';
-import * as EstimateTakeoffActions from './estimate-takeoff.actions';
-import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
-import { MockService } from 'ng-mocks';
-import { StateService } from '../application-services/state.service';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
+import { EstimateLineItemService } from '../services/estimate-line-item.service';
+import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { EstimateTakeoffAssembliesEffects } from './estimate-takeoff.assemblies.effects';
+import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
 
 describe('EstimateTakeoffAssembliesEffects', () => {
   let actions$: ReplaySubject<any>;
