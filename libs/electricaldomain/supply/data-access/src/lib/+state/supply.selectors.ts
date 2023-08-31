@@ -15,6 +15,7 @@ export const fetchedNominalSinglePhaseVoltageOptions = createSelector(getSupplyS
 export const fetchedPhaseConductorSizingModeOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.phaseConductorSizingMode);
 export const fetchedVoltageDropSettingOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.voltageDropSettings);
 export const fetchedNumberInParallelOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.numberInParallel);
+export const fetchedNumberInParallel = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.currentState?.numberInParallel);
 export const fetchedSystemEarthingOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.systemEarthing);
 export const fetchedPhaseFaultLevelsOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.phaseFaultLevels);
 export const fetchedEarthFaultLevelsOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.earthFaultLevels);

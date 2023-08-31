@@ -95,6 +95,10 @@ export class SummaryGridColumnDefinition implements OnDestroy {
     return createColumnOptions({
       dataField: 'itemDescription',
       caption: this.translocoService.translate('summary.grid.itemDescription'),
+      customCellTemplate: {
+        templateName: 'summaryNotificationTemplate',
+        component: SummaryNotficationCellTemplateComponent,
+      },
       width: 300,
       sortIndex: 1,
       sortOrder: 'asc',

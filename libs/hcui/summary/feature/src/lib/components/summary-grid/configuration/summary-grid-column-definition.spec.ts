@@ -74,7 +74,11 @@ describe('SummaryGridColumnDefinition', () => {
           allowSorting: true,
           sortIndex: 1,
           sortOrder: 'asc',
-          allowFiltering: true,
+          allowFiltering: true, 
+          customCellTemplate: {
+            templateName: 'summaryNotificationTemplate',
+            component: SummaryNotficationCellTemplateComponent,
+          },
         },
       },
       {

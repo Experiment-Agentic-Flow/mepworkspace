@@ -238,6 +238,243 @@ export class ShopDcsHelper {
     ]
   };
 
+  // get all ShopStandards 
+  static getAllShopStandardsOnlyOnePageScenario = {
+    testDescription: 'Only one page',
+    pageResponses: [{
+      items: [
+        { 'id': 'shopStandard1Id', 'name': 'ShopStandard 1' },
+        { 'id': 'shopStandard2Id', 'name': 'ShopStandard 2' }
+      ],
+      itemCount: 2,
+      totalItems: 2,
+      totalPages: 1
+    }],
+    expectedItems: [
+      { 'id': 'shopStandard1Id', 'name': 'ShopStandard 1' },
+      { 'id': 'shopStandard2Id', 'name': 'ShopStandard 2' }
+    ]
+  };
+
+  static getAllShopStandardsMultiplePagesScenario = {
+    testDescription: 'Multiple pages',
+    pageResponses: [{
+      items: [{ 'id': 'shopStandard1Id', 'name': 'ShopStandard 1' }],
+      itemCount: 1,
+      totalItems: 4,
+      totalPages: 3
+    },
+    {
+      items: [
+        { 'id': 'shopStandard2Id', 'name': 'ShopStandard 2' },
+        { 'id': 'shopStandard3Id', 'name': 'ShopStandard 3' }
+      ],
+      itemCount: 2,
+      totalItems: 4,
+      totalPages: 3
+    },
+    {
+      items: [{ 'id': 'shopStandard4Id', 'name': 'ShopStandard 4' }],
+      itemCount: 1,
+      totalItems: 4,
+      totalPages: 3
+    }
+    ],
+    expectedItems: [
+      { 'id': 'shopStandard1Id', 'name': 'ShopStandard 1' },
+      { 'id': 'shopStandard2Id', 'name': 'ShopStandard 2' },
+      { 'id': 'shopStandard3Id', 'name': 'ShopStandard 3' },
+      { 'id': 'shopStandard4Id', 'name': 'ShopStandard 4' }
+    ]
+  };
+
+  static getAllShopStandardsDuplicateIds = {
+    testDescription: 'Duplicates ids for shopStandard in pages',
+    pageResponses: [{
+      items: [{ 'id': 'shopStandard1Id', 'name': 'ShopStandard 1' }],
+      itemCount: 1,
+      totalItems: 3,
+      totalPages: 2
+    },
+    {
+      items: [
+        { 'id': 'shopStandard1Id', 'name': 'Duplicate shopStandard by id' },
+        { 'id': 'shopStandard2Id', 'name': 'ShopStandard 2' }
+      ],
+      itemCount: 2,
+      totalItems: 3,
+      totalPages: 2
+    }],
+    expectedItems: [
+      { 'id': 'shopStandard1Id', 'name': 'Duplicate shopStandard by id' },
+      { 'id': 'shopStandard2Id', 'name': 'ShopStandard 2' }
+    ]
+  };
+
+  static getAllShopStandardsDuplicateNames = {
+    testDescription: 'Duplicates names for shopStandards in pages',
+    pageResponses: [{
+      items: [{ 'id': 'shopStandard1Id', 'name': 'ShopStandard 1' }],
+      itemCount: 1,
+      totalItems: 3,
+      totalPages: 2
+    },
+    {
+      items: [
+        { 'id': 'DuplicateShopStandardByName', 'name': 'ShopStandard 1' },
+        { 'id': 'shopStandard2Id', 'name': 'ShopStandard 2' }
+      ],
+      itemCount: 2,
+      totalItems: 3,
+      totalPages: 2
+    }],
+    expectedItems: [
+      { 'id': 'DuplicateShopStandardByName', 'name': 'ShopStandard 1' },
+      { 'id': 'shopStandard2Id', 'name': 'ShopStandard 2' }
+    ]
+  };
+
+  static getAllShopStandardsDuplicateProperties = {
+    testDescription: 'Duplicates shopStandards by all properties',
+    pageResponses: [{
+      items: [{ 'id': 'shopStandard1Id', 'name': 'ShopStandard 1' }],
+      itemCount: 1,
+      totalItems: 3,
+      totalPages: 2
+    },
+    {
+      items: [
+        { 'id': 'shopStandard1Id', 'name': 'ShopStandard 1' },
+        { 'id': 'shopStandard2Id', 'name': 'ShopStandard 2' }
+      ],
+      itemCount: 2,
+      totalItems: 3,
+      totalPages: 2
+    }],
+    expectedItems: [
+      { 'id': 'shopStandard1Id', 'name': 'ShopStandard 1' },
+      { 'id': 'shopStandard2Id', 'name': 'ShopStandard 2' }
+    ]
+  };
+
+   // get all pressure classes
+   static getAllPressureClassesOnlyOnePageScenario = {
+    testDescription: 'Only one page',
+    pageResponses: [{
+      items: [
+        { 'id': 'PressureClass1Id', 'name': 'PressureClass 1' },
+        { 'id': 'PressureClass2Id', 'name': 'PressureClass 2' }
+      ],
+      itemCount: 2,
+      totalItems: 2,
+      totalPages: 1
+    }],
+    expectedItems: [
+      { 'id': 'PressureClass1Id', 'name': 'PressureClass 1' },
+      { 'id': 'PressureClass2Id', 'name': 'PressureClass 2' }
+    ]
+  };
+
+  static getAllPressureClassesMultiplePagesScenario = {
+    testDescription: 'Multiple pages',
+    pageResponses: [{
+      items: [{ 'id': 'PressureClass1Id', 'name': 'PressureClass 1' }],
+      itemCount: 1,
+      totalItems: 4,
+      totalPages: 3
+    },
+    {
+      items: [
+        { 'id': 'PressureClass2Id', 'name': 'PressureClass 2' },
+        { 'id': 'PressureClass3Id', 'name': 'PressureClass 3' }
+      ],
+      itemCount: 2,
+      totalItems: 4,
+      totalPages: 3
+    },
+    {
+      items: [{ 'id': 'PressureClass4Id', 'name': 'PressureClass 4' }],
+      itemCount: 1,
+      totalItems: 4,
+      totalPages: 3
+    }
+    ],
+    expectedItems: [
+      { 'id': 'PressureClass1Id', 'name': 'PressureClass 1' },
+      { 'id': 'PressureClass2Id', 'name': 'PressureClass 2' },
+      { 'id': 'PressureClass3Id', 'name': 'PressureClass 3' },
+      { 'id': 'PressureClass4Id', 'name': 'PressureClass 4' }
+    ]
+  };
+
+  static getAllPressureClassesDuplicateIds = {
+    testDescription: 'Duplicates ids for PressureClass in pages',
+    pageResponses: [{
+      items: [{ 'id': 'PressureClass1Id', 'name': 'PressureClass 1' }],
+      itemCount: 1,
+      totalItems: 3,
+      totalPages: 2
+    },
+    {
+      items: [
+        { 'id': 'PressureClass1Id', 'name': 'Duplicate PressureClass by id' },
+        { 'id': 'PressureClass2Id', 'name': 'PressureClass 2' }
+      ],
+      itemCount: 2,
+      totalItems: 3,
+      totalPages: 2
+    }],
+    expectedItems: [
+      { 'id': 'PressureClass1Id', 'name': 'Duplicate PressureClass by id' },
+      { 'id': 'PressureClass2Id', 'name': 'PressureClass 2' }
+    ]
+  };
+
+  static getAllPressureClassesDuplicateNames = {
+    testDescription: 'Duplicate names for PressureClasses in pages',
+    pageResponses: [{
+      items: [{ 'id': 'PressureClass1Id', 'name': 'PressureClass 1' }],
+      itemCount: 1,
+      totalItems: 3,
+      totalPages: 2
+    },
+    {
+      items: [
+        { 'id': 'DuplicatePressureClassByName', 'name': 'PressureClass 1' },
+        { 'id': 'PressureClass2Id', 'name': 'PressureClass 2' }
+      ],
+      itemCount: 2,
+      totalItems: 3,
+      totalPages: 2
+    }],
+    expectedItems: [
+      { 'id': 'DuplicatePressureClassByName', 'name': 'PressureClass 1' },
+      { 'id': 'PressureClass2Id', 'name': 'PressureClass 2' }
+    ]
+  };
+
+  static getAllPressureClassesDuplicateProperties = {
+    testDescription: 'Duplicate PressureClasses by all properties',
+    pageResponses: [{
+      items: [{ 'id': 'PressureClass1Id', 'name': 'PressureClass 1' }],
+      itemCount: 1,
+      totalItems: 3,
+      totalPages: 2
+    },
+    {
+      items: [
+        { 'id': 'PressureClass1Id', 'name': 'PressureClass 1' },
+        { 'id': 'PressureClass2Id', 'name': 'PressureClass 2' }
+      ],
+      itemCount: 2,
+      totalItems: 3,
+      totalPages: 2
+    }],
+    expectedItems: [
+      { 'id': 'PressureClass1Id', 'name': 'PressureClass 1' },
+      { 'id': 'PressureClass2Id', 'name': 'PressureClass 2' }
+    ]
+  };
 
   // get all Gauges 
   static getAllGaugesOnlyOnePageScenario = {
