@@ -7,6 +7,7 @@ import {
   MEP_AUTHENTICATE_FEATURE_KEY,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { QUANTITY_TAKEOFF_FEATURE_KEY } from 'libs/livecount/quantity-takeoff/data-access/src/lib/+state/quantity-takeoff.reducer';
+import { MEP_GRID_VIEWS_FEATURE_KEY } from '@hcworkspace/livecount/mep-grid-views/data-access';
 
 export interface AppState {
   router: fromRouter.RouterReducerState;
@@ -33,7 +34,8 @@ export class Storage implements Action {
 
 const keys = [
   MEP_AUTHENTICATE_FEATURE_KEY,
-  QUANTITY_TAKEOFF_FEATURE_KEY
+  QUANTITY_TAKEOFF_FEATURE_KEY,
+  MEP_GRID_VIEWS_FEATURE_KEY
 ];
 
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {

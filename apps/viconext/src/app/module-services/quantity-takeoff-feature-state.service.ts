@@ -5,6 +5,7 @@ import { Observable, of } from 'rxjs';
 import { MockService } from '../services/mock.service';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
+import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class QuantityTakeoffFeatureStateService extends StateService {
@@ -15,12 +16,18 @@ export class QuantityTakeoffFeatureStateService extends StateService {
   userId$: Observable<string>;
   isAnnotationGroupDeleted$: Observable<boolean> = this.annotationsFacade.isAnnotationGroupDeleted$;
   isAnnotationGroupDeletionFailed$: Observable<boolean> = this.annotationsFacade.isAnnotationGroupError$;
-
+  
   createAnnotationGroup = (payload: any) => this.annotationsFacade.createAnnotationGroup(payload);
   resetCurrentTakeoff = () => this.annotationsFacade.resetCurrentTakeoff();
   loadAnnotationsForDrawing = (drawingId: string) => this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
+  toggleCreateViewDialog = (toggleDialog: boolean) => this.mepGridViewsFacade.toggleCreateViewDialog(toggleDialog);
 
-  constructor(private annotationsFacade: AnnotationsFacade, private mockService: MockService, private mepAuthenticateFacade: MepAuthenticateFacade,) {
+  constructor(
+    private annotationsFacade: AnnotationsFacade,
+    private mockService: MockService,
+    private mepAuthenticateFacade: MepAuthenticateFacade,
+    private mepGridViewsFacade: MepGridViewsFacade,
+  ) {
     super();
     this.userId$ = this.mepAuthenticateFacade.userId$;
   }

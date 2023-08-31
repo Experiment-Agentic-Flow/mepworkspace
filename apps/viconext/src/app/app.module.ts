@@ -120,6 +120,8 @@ import { StateService as AutoRenameFeatureStateServiceInterface } from '@hcworks
 import { AutoRenameFeatureStateService } from './module-services/auto-rename-feature-state.service';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
+import { LivecountMepGridViewsDataAccessModule } from '@hcworkspace/livecount/mep-grid-views/data-access';
+import { LivecountMepGridViewsFeatureModule } from '@hcworkspace/livecount/mep-grid-views/feature';
 
 @NgModule({
   declarations: [AppComponent],
@@ -176,7 +178,8 @@ import { mepLicenseConfig } from './module-configs/mep-license.config';
     SharedLegacyUiModule,
     SharedAutocountDataAccessModule.forRoot(patternConfig),
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
-  
+    LivecountMepGridViewsDataAccessModule,
+    LivecountMepGridViewsFeatureModule,
   ],
   providers: [
     {
