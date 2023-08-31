@@ -1,10 +1,7 @@
-namespace sxui_e2e.TestData
+namespace MEP.automation.pricing.TestData
 {
-  public class PricingData
+  public class PricingResultsFields
   {
-    public string PickSuppliersColumnAddress { get; set; }
-    public string PickSuppliersColumnName { get; set; }
-    public string PickSuppliersHeader { get; set; }
     public string PricingResultsAcceptedPrice { get; set; }
     public string PricingResultsAcceptedPriceColumnHeader { get; set; }
     public string PricingResultsAcceptedPriceWithDollarSign { get; set; }
