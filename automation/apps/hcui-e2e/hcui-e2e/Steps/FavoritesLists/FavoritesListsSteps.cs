@@ -1,5 +1,5 @@
+using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.FavoritesLists;
-using hcui_e2e.Helpers.ItemLibrary;
 using hcui_e2e.Helpers.Takeoff;
 using hcui_e2e.Pages.FavoritesLists;
 using Newtonsoft.Json;
@@ -16,6 +16,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
   [Binding]
   public class FavoritesListsSteps
   {
+    private CommonHelper _commonHelper;
     private SearchItem _countBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"TestData/Takeoff.json"))[6];
     private string _favoritesListName = "TestFirstListName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     private string _favoritesListNameEdited = "TestFirstListNameEdited" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
@@ -23,17 +24,48 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     private FavoritesListsPage _favoritesListsPage;
     private string _scenarioRegionIndustry;
 
-    public FavoritesListsSteps(FavoritesListsHelper favoritesListsHelper, FavoritesListsPage favoritesListsPage , ScenarioContext scenarioContext)
+    public FavoritesListsSteps(FavoritesListsHelper favoritesListsHelper, FavoritesListsPage favoritesListsPage, ScenarioContext scenarioContext, CommonHelper commonHelper)
     {
       _favoritesListsHelper = favoritesListsHelper;
       _favoritesListsPage = favoritesListsPage;
       _scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+      _commonHelper = commonHelper;
+    }
+
+    [Given(@"the estimator takeoff a Count based Trade Service item from Favorites in Graphical Takeoff")]
+    public void GivenTheEstimatorTakeoffACountBasedTradeServiceFromFavoritesInGraphicalTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInGraphical();
+    }
+
+    [Given(@"the estimator takeoff a Length based Trade Service item from Favorites in Graphical Takeoff")]
+    public void GivenTheEstimatorTakeoffALengthBasedTradeServiceFromFavoritesInGraphicalTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemFromFavoritesInGraphical();
     }
 
     [Then(@"all the favorites lists are deleted")]
     public void ThenAllTheFavoritesListsAreDeleted()
     {
       Assert.True(_favoritesListsHelper.CheckFavoritesListDeleted());
+    }
+
+    [Then(@"an Electrical favorites list is created")]
+    public void ThenAnElectricalFavoritesListIsCreated()
+    {
+      Assert.True(_favoritesListsHelper.CheckFavoritesListCreated(_scenarioRegionIndustry, _favoritesListName, "Electrical"));
+    }
+
+    [Then(@"a red warning message is displayed just below the Name")]
+    public void ThenARedWarningMessageIsDisplayedJustBelowTheName()
+    {
+      Assert.True(_favoritesListsPage.IsUniqueWarningMessageDisplayed());
+    }
+
+    [Then(@"the create button is disabled")]
+    public void ThenTheCreateButtonIsDisabled()
+    {
+      Assert.False(_favoritesListsPage.IsCreateButtonEnabled());
     }
 
     [Then(@"the favorites list is created")]
@@ -46,6 +78,18 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     public void ThenTheFavoritesListIsEdited()
     {
       Assert.True(_favoritesListsHelper.CheckFavoritesListEdited(_favoritesListNameEdited));
+    }
+
+    [Then(@"the favorites list is not created")]
+    public void ThenTheFavoritesListIsNotCreated()
+    {
+      Assert.True(_favoritesListsHelper.CheckFavoritesListNotCreated(_scenarioRegionIndustry, _favoritesListName));
+    }
+
+    [Then(@"the favorites list is not deleted")]
+    public void ThenTheFavoritesListIsNotDeleted()
+    {
+      Assert.True(_favoritesListsHelper.CheckFavoritesListNotDeleted(_favoritesListName));
     }
 
     [Then(@"the items are added to the Favorites List")]
@@ -67,6 +111,18 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     {
       _favoritesListsPage.WaitUntilNoItemsMessageIsVisible();
       Assert.Equal("There are no items here! Click \"Add Items\" to add your first item to this list.", _favoritesListsPage.NoItemsMessageValue());
+    }
+
+    [Then(@"the save button is disabled")]
+    public void ThenTheSaveButtonIsDisabled()
+    {
+      Assert.False(_favoritesListsPage.IsSaveButtonEnabled());
+    }
+
+    [When(@"enters a the Name is not unique")]
+    public void WhenEntersATheNameIsNotUnique()
+    {
+      _favoritesListsHelper.EnterNotUniqueName(_favoritesListName);
     }
 
     [When(@"the estimator adds the item to the favourites list from Trade service")]
@@ -122,17 +178,49 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
       _favoritesListsHelper.AddItemToFavoritesFromItemLibrary(searchItem);
     }
 
+    [When(@"the estimator cancels delete of a favorites list")]
+    public void WhenTheEstimatorCancelsDeleteOfAFavoritesList()
+    {
+      _favoritesListsHelper.DeleteAllFavoritesLists();
+      _favoritesListsHelper.CreateFavoritesList(_scenarioRegionIndustry, _favoritesListName);
+      _favoritesListsHelper.CancelDeleteAFavoritesList(_favoritesListName);
+    }
+
+    [When(@"the estimator cancels the creation of a favorites list")]
+    public void WhenTheEstimatorCancelsTheCreationOfAFavoritesList()
+    {
+      _favoritesListsHelper.DeleteAllFavoritesLists();
+      _favoritesListsHelper.CancelCreateFavoritesList(_scenarioRegionIndustry, _favoritesListName);
+    }
+
     [When(@"the estimator creates a favorites list")]
     public void WhenTheEstimatorCreatesAFavoritesList()
     {
       _favoritesListsHelper.DeleteAllFavoritesLists();
       _favoritesListsHelper.CreateFavoritesList(_scenarioRegionIndustry, _favoritesListName);
     }
+
+    [When(@"the estimator creates a favorites list with a duplicate name")]
+    public void WhenTheEstimatorCreatesAFavoritesListWithADuplicateName()
+    {
+      _favoritesListsHelper.DeleteAllFavoritesLists();
+      _favoritesListsHelper.CreateFavoritesList(_scenarioRegionIndustry, _favoritesListName);
+      _favoritesListsHelper.CreateFavoritesListWithDuplicateName(_scenarioRegionIndustry, _favoritesListName);
+    }
+
+    [When(@"the estimator creates an Electrical favorites list")]
+    public void WhenTheEstimatorCreatesAnElectricalFavoritesList()
+    {
+      _favoritesListsHelper.DeleteAllFavoritesLists();
+      _favoritesListsHelper.CreateFavoritesList(_scenarioRegionIndustry, _favoritesListName, "Electrical");
+    }
+
     [When(@"the estimator deletes all favorites lists")]
     public void WhenTheEstimatorDeletesAllFavoritesLists()
     {
       _favoritesListsHelper.DeleteAllFavoritesLists();
     }
+
     [When(@"the estimator deletes items from a Favorites List")]
     public void WhenTheEstimatorDeletesItemsFromAFavoritesList()
     {
@@ -147,6 +235,14 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
       _favoritesListsHelper.DeleteAllFavoritesLists();
       _favoritesListsHelper.CreateFavoritesList(_scenarioRegionIndustry, _favoritesListName);
       _favoritesListsHelper.EditAFavoritesList(_favoritesListName, _favoritesListNameEdited);
+    }
+
+    [When(@"the estimator edits a favorites list but does not save")]
+    public void WhenTheEstimatorEditsAFavoritesListButDoesNotSave()
+    {
+      _favoritesListsHelper.DeleteAllFavoritesLists();
+      _favoritesListsHelper.CreateFavoritesList(_scenarioRegionIndustry, _favoritesListName);
+      _favoritesListsHelper.EditsAFavoritesListNameAndDoesNotSave(_favoritesListName);
     }
   }
 }

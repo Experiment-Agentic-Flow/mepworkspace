@@ -1,5 +1,6 @@
 {
   "name": "shared-legacy-ui",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/shared/legacy/ui/src",
   "prefix": "mep",
@@ -21,7 +22,7 @@
     }
   },
   "generators": {
-    "@nrwl/angular:component": {
+    "@nx/angular:component": {
       "styleext": "scss"
     }
   },

@@ -23,6 +23,7 @@ export interface IEnvironment {
   readonly extendedProjectsURI: string;
   readonly featureFlagURI: string;
   readonly jobContentUrl: string;
+  readonly modelItemUrl: string;
   readonly licenseFeatures: Array<Feature>;
   readonly licenseURI: string;
   readonly licenseURIv4: string;
@@ -49,6 +50,7 @@ export interface IEnvironment {
   readonly requestSupplierToAddress: string;
   readonly requestSupplierToName: string;
   readonly features: IEnvironmentFeatures;
+  readonly topazDiscoveryURI: string,
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -74,6 +76,7 @@ export class IEnvironmentTest implements IEnvironment {
   extendedProjectsURI = null;
   featureFlagURI = null;
   jobContentUrl = null;
+  modelItemUrl = null;
   licenseFeatures = null;
   licenseURI = null;
   licenseURIv4 = null;
@@ -100,6 +103,7 @@ export class IEnvironmentTest implements IEnvironment {
   requestSupplierToAddress = null;
   requestSupplierToName = null;
   features = null;
+  topazDiscoveryURI = null;
 }
 
 interface IEnvironmentFeatures {

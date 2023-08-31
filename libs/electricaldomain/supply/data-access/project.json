@@ -21,7 +21,7 @@
         "tsConfig": "libs/electricaldomain/supply/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/electricaldomain/supply/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/electricaldomain-supply-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/electricaldomain-supply-data-access"]
     }
   },
   "generators": {

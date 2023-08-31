@@ -1,5 +1,6 @@
 {
   "name": "livecount-models-model",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/livecount/models/model/src",
   "prefix": "mep",

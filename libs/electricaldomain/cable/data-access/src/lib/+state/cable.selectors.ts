@@ -18,3 +18,6 @@ export const fetchedCalculatedCs = createSelector(getCableState, (state: CableSt
 export const fetchedConfigurationOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.configuration);
 export const fetchedthermalInsulationOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.thermalInsulation);
 export const fetchedCalculatedCi = createSelector(getCableState, (state: CableState) => state.calculatedValues?.calculatedCi);
+export const fetchedCalculatedCa = createSelector(getCableState, (state: CableState) => state.calculatedValues?.calculatedCa);
+export const fetchedSizeOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.size);
+export const fetchedCableThermalSettingsOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.cableThermalSettings);

@@ -102,7 +102,7 @@ import { ConstructionContentPortalContentToolsDataAccessModule } from '@hcworksp
     CommonModule,
     HttpClientModule,
     AppRoutingModule,
-    RouterModule.forRoot([], { relativeLinkResolution: 'legacy' }),
+    RouterModule.forRoot([], {}),
     StoreModule.forRoot(reducers, {
       metaReducers,
       runtimeChecks: {

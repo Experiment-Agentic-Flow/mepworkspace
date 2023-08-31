@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import * as SharedTakeoffActions from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -20,7 +20,7 @@ export class LibraryTakeoffEffects {
   contentLoading$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LibraryTakeoffAction.contentSelected, LibraryTakeoffAction.takeoffLibraryContent),
-      map((action) => SharedTakeoffActions.takeoffContentLoading({ catalog: action.catalog, itemId: action.itemId }))
+      map((action) => CoreTakeoffAction.contentLoading({ catalog: action.catalog, itemId: action.itemId }))
     )
   );
 
@@ -39,7 +39,7 @@ export class LibraryTakeoffEffects {
     this.actions$.pipe(
       ofType(LibraryTakeoffAction.contentDetailsLoaded),
       map((action) =>
-        SharedTakeoffActions.takeoffDetailsLoaded({
+        CoreTakeoffAction.detailsLoaded({
           details: {
             catalog: action.content.catalog,
             catalogNumber: action.content.catalogNumber,
@@ -58,7 +58,7 @@ export class LibraryTakeoffEffects {
     this.actions$.pipe(
       ofType(LibraryTakeoffAction.contentDetailsLoaded),
       map((action) =>
-        SharedTakeoffActions.takeoffPriceLoaded({
+        CoreTakeoffAction.pricingLoaded({
           price: action.content.unitPrice,
           priceQuantity: action.content.priceQuantity,
         })
@@ -70,7 +70,7 @@ export class LibraryTakeoffEffects {
     this.actions$.pipe(
       ofType(LibraryTakeoffAction.contentDetailsLoaded),
       map((action) =>
-        SharedTakeoffActions.takeoffLaborLoaded({
+        CoreTakeoffAction.laborLoaded({
           labor: action.content.laborHours,
           laborQuantity: action.content.laborQuantity,
         })

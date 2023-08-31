@@ -209,7 +209,10 @@
     "measure": "L"
   },
   /* After replacing count based custom item with count based item library item
-  After replacing count based custom item with length based item library item */
+  After replacing count based custom item with length based item library item
+  1st Instance - Two instance of count based custom item replaced as count based item library item
+  1st Instance - Two instance of count based custom item replaced as length based item library item
+  */
   {
     "itemDescription": "Aluminum Gray",
     "catalogueNumber": "TP7102723",
@@ -238,7 +241,10 @@
     "measure": "C"
   },
   /* After replacing length based custom item with count based item library item
-  After replacing length based custom item with length based item library item */
+  After replacing length based custom item with length based item library item
+  1st Instance - Two instance of length based custom item replaced as count based item library item
+  1st Instance - Two instance of length based custom item replaced as length based item library item
+  */
   {
     "itemDescription": "Aluminum Gray",
     "catalogueNumber": "TP7102723",

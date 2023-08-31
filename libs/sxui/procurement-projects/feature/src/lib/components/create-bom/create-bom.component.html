@@ -5,7 +5,6 @@
   <hr>
   <div class="theme-column fx-layout-column">
     <div class="fx-layout-row fx-layout-align-space-between-center">
-
       <div class="fx-flex-50">
         <label
           class="theme-input-label"
@@ -33,11 +32,10 @@
           [inputAttr]="{id: 'inputAssignToProject'}"
           [elementAttr]="{id: 'dropDownAssignToProject'}"
           placeholder="{{ t('createBomDialog.typeToFilterPlaceholder')}}"
-          [items]="projectDisplayList"
+          [dataSource]="projectDisplayList"
           formControlName="assignToProject"
-          [(ngModel)]="assignToProject"
           [searchEnabled]="true"
-          [searchMode]="searchModeOption"
+          [searchMode]= "'contains'"
         >
           <div *dxTemplate="let data of 'item'">
             <div class="project-item" [attr.data-test-assign-project-select-item]="data">{{ data }}</div>
@@ -58,9 +56,8 @@
         <dx-select-box
           [inputAttr]="{id: 'inputBomFormat'}"
           [elementAttr]="{id: 'dropDownBomFormat'}"
-          [items]="bomDisplayList"
+          [dataSource]="bomDisplayList"
           formControlName="bomFormat"
-          [(ngModel)]="bomFormat"
           placeholder=""
         >
           <div *dxTemplate="let data of 'item'">
@@ -79,10 +76,9 @@
         <dx-select-box
           [inputAttr]="{id: 'inputCostCode'}"
           [elementAttr]="{id: 'dropDownCostCode'}"
-          [items]="costCodes"
+          [dataSource]="costCodes"
           formControlName="costCode"
           [disabled]="!costCodeRequired"
-          [(ngModel)]="costCode"
           placeholder=""
         >
           <div *dxTemplate="let data of 'item'">
@@ -93,20 +89,24 @@
     </div>
 
     <div class="fx-layout-row-wrap">
-      <div class="fx-flex-100">
-        <label
-          class="theme-input-label"
-          [class.theme-input-required-asterisk]="!createBomForm.get('bomDescription').value"
-        >
-        {{ t('projectDetails.bomListGrid.bomDescription')}}
-        </label>
+      <div class="fx-flex-100 margin-top-6">
+        <div class="fx-layout-align-space-between-center no-padding">
+          <label class="theme-input-label"
+            [class.theme-input-required-asterisk]="!createBomForm.get('bomDescription').value"
+          >
+            {{ t('projectDetails.bomListGrid.bomDescription')}}
+          </label>
+
+          <label class="theme-input-label">
+            {{ createBomForm.get('bomDescription').value?.length || 0 }} / {{ DESCRIPTION_MAX_LENGTH }}
+          </label>
+        </div>
+
         <textarea
-          name=""
           id="bomDescription"
           class="bom-description-input theme-input"
-          maxlength="500"
+          maxlength="{{ DESCRIPTION_MAX_LENGTH }}"
           formControlName="bomDescription"
-          [(ngModel)]="bomDescription"
         ></textarea>
       </div>
     </div>
@@ -134,8 +134,6 @@
         [visible]="false">
       </dx-file-uploader>
       </div>
-
-
     </div>
 
     <div  class="fx-layout-row fx-layout-align-end-center" id="dialog-buttons">

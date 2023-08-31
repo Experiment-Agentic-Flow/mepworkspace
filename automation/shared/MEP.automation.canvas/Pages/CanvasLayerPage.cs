@@ -33,7 +33,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickAddNewLayerButton() => ActionsHelper.Click(_byAddNewLayerButton);
 
-    public void ClickAnnotationPropertiesLayerDropdown() => ActionsHelper.Click(_byLayerDropdown, index: 6);
+    public void ClickAnnotationPropertiesLayerDropdown() => ActionsHelper.Click(_byLayerDropdown, index: 5);
 
     public void ClickCloseLayerSliderButton() => ActionsHelper.Click(_byCloseLayerSliderButton);
 
@@ -48,7 +48,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickSpecificRecordDefaultStyleDropdown(string defaultStyle) => ActionsHelper.ClickOnEqualText(_byDefaultStyleComboBox, defaultStyle);
 
     public void ClickSpecificRecordLayerComboBox(string layerName) => ActionsHelper.ClickOnEqualText(_byLayerComboBox, layerName);
-
     public void SendKeysNewLayerNameField(string newLayerNameField) => ActionsHelper.SendKeys(_byNewLayerNameField, newLayerNameField);
 
     public void WaitUntilLayerDropdownIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byLayerDropdown);

@@ -1,3 +1,4 @@
+using hcui_e2e.Pages.FavoritesLists;
 using hcui_e2e.Pages.ItemLibrary;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
@@ -9,12 +10,14 @@ namespace hcui_e2e.Helpers.ItemLibrary
   {
     private ItemHelper _itemHelper;
     private ItemLibraryPage _itemLibraryPage;
+    private FavoritesListsPage _favoritesListsPage;
     private ProjectsPage _projectsPage;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
 
-    public ItemLibraryHelper(ItemHelper itemHelper, ItemLibraryPage itemLibraryPage, ProjectsPage projectsPage, Spinners spinner, WaitHelper waitHelper)
+    public ItemLibraryHelper(FavoritesListsPage favoritesListsPage, ItemHelper itemHelper, ItemLibraryPage itemLibraryPage, ProjectsPage projectsPage, Spinners spinner, WaitHelper waitHelper)
     {
+      _favoritesListsPage = favoritesListsPage;
       _itemHelper = itemHelper;
       _itemLibraryPage = itemLibraryPage;
       _projectsPage = projectsPage;
@@ -146,7 +149,14 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _itemLibraryPage.ClickMenuProjects();
       _waitHelper.WaitUntilUrlContains("projects");
       _projectsPage.WaitUntilCreateButtonVisible();
-      _itemLibraryPage.ClickMenuMyContent();
+      if (_favoritesListsPage.IsMyContentMenuIsCollapsed())
+      {
+        _favoritesListsPage.WaitForMyContentToBeVisible();
+        WaitForAllThreeSpinnersToBeInvisible();
+        _favoritesListsPage.ClickMenuMyContent();
+        WaitForAllThreeSpinnersToBeInvisible();
+      }
+      _itemLibraryPage.ClickItemLibrary();
       _waitHelper.WaitUntilUrlContains("mycontent");
       WaitForAllThreeSpinnersToBeInvisible();
     }
