@@ -34,7 +34,7 @@ export class FavoriteTakeoffSearchComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.providerConfigs$ = this.stateService.searchProviderConfigs$.pipe(takeUntil(this.destroyed$));
 
-    this.coreTakeoffFacade.takeoffFinished$.subscribe(() => {
+    this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntil(this.destroyed$)).subscribe(() => {
       this.showAssemblyPanel = false;
       this.showLibraryItemPanel = false;
     })

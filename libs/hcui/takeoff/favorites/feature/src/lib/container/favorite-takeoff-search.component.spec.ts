@@ -57,7 +57,7 @@ describe('FavoriteTakeoffComponent', () => {
   describe('Takeoff Search', () => {
     it('should add the content search configuration for each content provider', () => {
       const stateService = TestBed.inject(TakeoffFavoritesFeatureStateServiceInterface);
-      var providerSearchConfigs = [
+      const providerSearchConfigs = [
         { providerKey: 'library1' },
         { providerKey: 'library2' },
       ] as ContentSearchProviderConfig[];

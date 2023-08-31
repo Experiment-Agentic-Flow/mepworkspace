@@ -63,7 +63,6 @@ describe('CustomItemsTakeoffSearchComponent', () => {
         MockComponent(CustomItemsTakeoffPanelComponent),
         MockComponent(CreateCustomItemPanelComponent),
       ],
-      // imports: [provideMockStore({ initialState })],
       providers: [],
     }).compileComponents();
 
@@ -77,7 +76,6 @@ describe('CustomItemsTakeoffSearchComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
 
   describe('onTakeoffContentSelected', () => {
     it('should call takeoffContentSelected from customItemsTakeoffFacade with selected estimate line item', () => {
@@ -119,7 +117,7 @@ describe('CustomItemsTakeoffSearchComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    let createCustomItemPanel = fixture.debugElement
+    const createCustomItemPanel = fixture.debugElement
       .query(By.directive(CreateCustomItemPanelComponent))
       .injector.get(CreateCustomItemPanelComponent);
 
@@ -133,7 +131,7 @@ describe('CustomItemsTakeoffSearchComponent', () => {
 
     fixture.detectChanges();
 
-    let customItemsTakeoffPanelComponent = fixture.debugElement
+    const customItemsTakeoffPanelComponent = fixture.debugElement
       .query(By.directive(CustomItemsTakeoffPanelComponent))
       .injector.get(CustomItemsTakeoffPanelComponent);
 
