@@ -7,7 +7,6 @@ import { Cost as CostVM } from './cost';
 import { FlagField, RepositoryById } from '@hcworkspace/ecui/utils-common';
 
 export class Item {
-  static nameof = <T>(name: keyof T) => name;  
   static readonly KeyCostCenterId = 'costs.costCenterId';
   static nameof = <T>(name: keyof T) => name;    
   static readonly updateableFieldNames: string[] = [
