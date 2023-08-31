@@ -51,12 +51,6 @@ describe('CustomItemsTakeoffSearchComponent', () => {
       annotationGroupId: 'id'
     };
 
-    const stateServiceStub = MockService(StateService, {
-      selectedEstimateId$: EMPTY,
-      currencySymbol$: EMPTY,
-
-    });
-
     customItemsTakeoffSearchFacade = MockService(CustomItemsTakeoffSearchFacade);
     spyOnAllFunctions(customItemsTakeoffSearchFacade);
     customItemsTakeoffSearchFacade.isDisplayCreateCustomItemPanel$ = of(false);
@@ -70,7 +64,7 @@ describe('CustomItemsTakeoffSearchComponent', () => {
         MockComponent(CreateCustomItemPanelComponent),
       ],
       // imports: [provideMockStore({ initialState })],
-      providers: [{ provide: StateService, useFactory: () => stateServiceStub }],
+      providers: [],
     }).compileComponents();
 
     TestBed.overrideProvider(CustomItemsTakeoffSearchFacade, { useFactory: () => customItemsTakeoffSearchFacade });
