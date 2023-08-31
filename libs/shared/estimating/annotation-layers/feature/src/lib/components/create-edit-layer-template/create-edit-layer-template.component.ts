@@ -1,12 +1,17 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { AbstractControl, FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { IndustryType, LayerNode, LayerTemplate } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import {
+  IndustryType,
+  LayerNodeToCreate,
+  LayerTemplate,
+  LayerTemplateToCreate,
+} from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { scopeName } from '../../transloco.scope';
 import { StateService } from '../../application-services/state.service';
+import { scopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-create-edit-layer-template',
@@ -55,25 +60,15 @@ export class CreateEditLayerTemplateComponent implements OnInit {
     });
   }
 
-  private getIndustriesData() {
-    return [
-      {
-        key: IndustryType.Mechanical,
-        value: this.transloco.translate(`${scopeName}.layerTemplates.mechanical`),
-      },
-      {
-        key: IndustryType.Electrical,
-        value: this.transloco.translate(`${scopeName}.layerTemplates.electrical`),
-      },
-      {
-        key: IndustryType.HVAC,
-        value: this.transloco.translate(`${scopeName}.layerTemplates.hvac`),
-      },
-      {
-        key: IndustryType.ICT,
-        value: this.transloco.translate(`${scopeName}.layerTemplates.ict`),
-      },
-    ];
+  private getIndustriesData(): { key: string; value: string }[] {
+    const industries = Object.keys(IndustryType).map((key) => {
+      return {
+        key: key,
+        value: this.transloco.translate(`${scopeName}.layerTemplates.${key.toLowerCase()}`),
+      };
+    });
+
+    return industries;
   }
 
   industriesValidator(control: AbstractControl) {
@@ -100,34 +95,33 @@ export class CreateEditLayerTemplateComponent implements OnInit {
     this.layersFacade.toggleSaveLayerTemplateDialog();
   }
 
-  // TODO: de facut metoda unica pt create si edit
   onSaveLayerTemplate() {
     this.submitted = true;
     if (this.layerTemplateForm.invalid) {
       return;
     }
-    const parsedLayers = (this.layerTemplateForm.value.layers as []).map(
-      (layer: { layerName: string; layerStyle: string }, index) => {
-        const parsedLayer: LayerNode = {
-          id: undefined,
-          treeId: undefined,
-          forestId: undefined,
-          nodeName: layer.layerName || `${this.transloco.translate(`${scopeName}.layerTemplates.layer`)} ${index + 1}`,
-          metadata: { styleReferenceId: layer.layerStyle },
-        };
-        return parsedLayer;
-      }
-    );
 
-    const layerTemplateToSave: Omit<LayerTemplate, 'id'> = {
-      name: this.layerTemplateForm.value.name,
-      description: this.layerTemplateForm.value.description,
-      industries: this.layerTemplateForm.value.industries,
-      layers: parsedLayers,
-    };
-
-    // TODO: de facut metoda unica pt create si edit
-    this.layersFacade.createLayerTemplate(layerTemplateToSave);
+    if (!this.layerTemplate) {
+      const createLayersNodes: LayerNodeToCreate[] = (this.layerTemplateForm.value.layers as []).map(
+        (layer: { layerName: string; layerStyle: string }, index) => {
+          const createLayer: LayerNodeToCreate = {
+            nodeName:
+              layer.layerName || `${this.transloco.translate(`${scopeName}.layerTemplates.layer`)} ${index + 1}`,
+            metadata: { styleReferenceId: layer.layerStyle },
+          };
+          return createLayer;
+        }
+      );
+      const layerTemplateToCreate: LayerTemplateToCreate = {
+        name: this.layerTemplateForm.value.name,
+        metadata: {
+          description: this.layerTemplateForm.value.description,
+          industries: this.layerTemplateForm.value.industries,
+        },
+        layers: createLayersNodes,
+      };
+      this.layersFacade.createLayerTemplate(layerTemplateToCreate);
+    }
 
     this.layersFacade.toggleSaveLayerTemplateDialog();
   }

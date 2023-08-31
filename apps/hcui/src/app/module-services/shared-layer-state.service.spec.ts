@@ -86,7 +86,7 @@ describe('SharedLayerStateService', () => {
     expect(facadeSpy).toHaveBeenCalled();
   });
 
-  it('should return job styles', () => {
+  it('should return company styles', () => {
     const stylesFacade = TestBed.inject(StylesFacade);
     stylesFacade.companyStyles$ = of(<any>COMPANY_STYLES_MOCK);
     stylesFacade.jobStyles$ = of(<any>JOB_STYLES_MOCK);
@@ -94,7 +94,7 @@ describe('SharedLayerStateService', () => {
     const emits = [];
     const subject = TestBed.inject(SharedLayerStateService);
     subject.styles$.subscribe((e) => emits.push(e));
-    expect(emits[0]).toEqual(JOB_STYLES_MOCK);
+    expect(emits[0]).toEqual(COMPANY_STYLES_MOCK);
   });
 
   it('should return user id', () => {

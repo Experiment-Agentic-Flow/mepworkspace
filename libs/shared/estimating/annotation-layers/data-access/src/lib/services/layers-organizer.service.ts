@@ -2,12 +2,12 @@ import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import {
   LayerNode,
-  LayerTemplateToCreate,
+  LayerTemplateTreeToCreate,
   LayerTreeResponse,
   LayerTreeToCreate,
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
-import { defer, from, Observable, throwError } from 'rxjs';
+import { Observable, defer, from, throwError } from 'rxjs';
 import { catchError, concatMap, switchMap } from 'rxjs/operators';
 import * as TC from 'trimble-connect-sdk';
 import {
@@ -35,7 +35,7 @@ export class LayersOrganizerService {
 
   //creates a tree using the account claim policy set with customer id in order to allow read/write operations only for users who are part of that customer
   createTree(
-    treeToCreate: LayerTreeToCreate | LayerTemplateToCreate
+    treeToCreate: LayerTreeToCreate | LayerTemplateTreeToCreate
   ): Observable<TC.ServiceResponse<LayerTreeResponse>> {
     this.validateConfiguration();
 
@@ -87,7 +87,6 @@ export class LayersOrganizerService {
     return defer(() => from(this.organizerClient.listNodes(forestId, treeId, params)));
   }
 
-  // TODO: de facut metoda saveTreeAndNodes sau cum vrei sa ii zici, pentru create si edit, unde  daca nu are tree id si node id sa faca insert, si daca le are sa faca update
   bulkUpdateNodes(
     layerNodes: LayerNode[],
     forestId: string,
@@ -158,7 +157,7 @@ export class LayersOrganizerService {
   //In case it is a 409 error (the tree already exists), it means the user was not authorized to access it on the first login so the calls to refresh Connect Activations and Claims Cache are done and an error set with 'retry' boolean on true is thrown (which will be handled in effect)
   //If there is another error, that error is thrown
   createTreeWithRetry(
-    treeToCreate: LayerTreeToCreate | LayerTemplateToCreate
+    treeToCreate: LayerTreeToCreate | LayerTemplateTreeToCreate
   ): Observable<TC.ServiceResponse<LayerTreeResponse>> {
     return this.createTree(treeToCreate).pipe(
       catchError((error) => {
