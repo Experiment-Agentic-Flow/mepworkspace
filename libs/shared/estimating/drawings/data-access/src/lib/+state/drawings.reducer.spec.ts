@@ -1311,13 +1311,13 @@ describe('Drawings Reducer', () => {
 
   describe('getDrawingsWithAnnotationsSuccess', () => {
     it('should set drawingsWithAnnotations in state if getDrawingsWithAnnotationsSuccess action is executed', () => {
-      const mockdrawingsWithAnnotations: string[] = ['1', '2'];
+      const mockDrawingsWithAnnotations: string[] = ['1', '2'];
       initialState.drawingsList = [
         <any>{ id: '1', hasAnnotations: false },
         <any>{ id: '2', hasAnnotations: false },
         <any>{ id: '3', hasAnnotations: true },
       ];
-      const action = new GetDrawingsWithAnnotationsSuccess(mockdrawingsWithAnnotations);
+      const action = new GetDrawingsWithAnnotationsSuccess(mockDrawingsWithAnnotations);
       const result: DrawingsState = drawingsReducer(initialState, action);
       expect(result).toBeDefined();
       expect(result.drawingsList).toEqual(<any>[
@@ -1326,6 +1326,19 @@ describe('Drawings Reducer', () => {
         { id: '3', hasAnnotations: false },
       ]);
       expect(result.isLoadDrawingsWithAnnotationsSuccess).toBe(true);
+    });
+
+    it('should return the same reference for drawingList if it is not changed', () => {
+      initialState.drawingsList = [
+        <any>{ id: '1', hasAnnotations: false },
+        <any>{ id: '2', hasAnnotations: false },
+        <any>{ id: '3', hasAnnotations: false },
+      ];
+
+      const action = new GetDrawingsWithAnnotationsSuccess([]);
+      const result: DrawingsState = drawingsReducer(initialState, action);
+
+      expect(result.drawingsList).toBe(initialState.drawingsList);
     });
   });
 
@@ -1501,6 +1514,4 @@ describe('Drawings Reducer', () => {
       expect(result.drawingOverlayList).toEqual([<any>{ id: '123', name: 'fake' }]);
     });
   });
-
-  
 });

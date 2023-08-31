@@ -4,6 +4,7 @@ import {
   Annotation,
   AnnotationGroup,
   LengthTakeoffCircleAnnotation,
+  LengthTakeoffLineAnnotation,
   TakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -33,7 +34,9 @@ describe('AutomaticFittingsEffects', () => {
 
     const automaticFittingsFacadeStub = {
       setNodeSolverResults(nodeSolverResults: any[]) {},
-    };
+      connectorToSolve$: of(),
+      lineSegments$: of()
+    } as AutomaticFittingsFacade;
 
     const nodeSolverServiceStub = <any>{
       getSolution: () => of([]),
@@ -530,5 +533,194 @@ describe('AutomaticFittingsEffects', () => {
     );
 
     expect(updateCurrentAnnotationSpy).toHaveBeenCalledWith(expectedAnnotation);
+  });
+
+  describe('setConnector$', () => {
+    [null, undefined].forEach((nextConnector) => {
+      it('should dispatch setNextConnector when connectorToSolve in state is undefined or null', () => {
+        const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
+        automaticFittingsFacade.connectorToSolve$ = of(nextConnector);
+
+        const effects = TestBed.inject(AutomaticFittingsEffects);
+
+        const connector = <LengthTakeoffCircleAnnotation>{ id: '1' };
+        actions$ = hot('a', {
+          a: AutomaticFittingsActions.addConnector({
+            connector: connector,
+            lineSegment: <LengthTakeoffLineAnnotation>{ id: '9' },
+            groupInformation: undefined,
+          }),
+        });
+
+        expect(effects.setConnector$).toBeObservable(
+          hot('(a)', {
+            a: AutomaticFittingsActions.setNextConnector({
+              nextConnector: connector,
+            }),
+          })
+        );
+      });
+    });
+
+    it('should dispatch setNextConnector and getFittingSolution when a connectorToSolve is defined', () => {
+      const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
+      const connectorToSolve = <LengthTakeoffCircleAnnotation>{ id: '123' };
+      automaticFittingsFacade.connectorToSolve$ = of(connectorToSolve);
+
+      const effects = TestBed.inject(AutomaticFittingsEffects);
+
+      const nextConnector = <LengthTakeoffCircleAnnotation>{ id: '1' };
+      const groupInfo = { id: '111', description: 'desc' };
+      actions$ = hot('a', {
+        a: AutomaticFittingsActions.addConnector({
+          connector: nextConnector,
+          lineSegment: <LengthTakeoffLineAnnotation>{ id: '9' },
+          groupInformation: groupInfo,
+        }),
+      });
+
+      expect(effects.setConnector$).toBeObservable(
+        hot('(ab)', {
+          a: AutomaticFittingsActions.getFittingSolution({ connector: connectorToSolve, groupInformation: groupInfo }),
+          b: AutomaticFittingsActions.setNextConnector({ nextConnector: nextConnector }),
+        })
+      );
+    });
+  });
+
+  describe('getFittingSolution$', () => {
+    [
+      <LengthTakeoffCircleAnnotation>{ id: '112', connectionIds: [<any>{ lineId: '2' }, <any>{ lineId: '1002' }] },
+      <LengthTakeoffCircleAnnotation>{ id: '112', connectionIds: [<any>{ lineId: '123213' }, <any>{ lineId: '3' }] },
+      <LengthTakeoffCircleAnnotation>{ id: '112', connectionIds: [<any>{ lineId: '213' }, <any>{ lineId: '2313' }] },
+    ].forEach((connector) => {
+      it('should dispatch noSolutionForUncountedElements when one of the line segments is not found', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.featureDevNodeSolver$ = of(false);
+        const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
+        automaticFittingsFacade.lineSegments$ = of([
+          <LengthTakeoffLineAnnotation>{ id: '1' },
+          <LengthTakeoffLineAnnotation>{ id: '2' },
+          <LengthTakeoffLineAnnotation>{ id: '3' },
+        ]);
+
+        const effects = TestBed.inject(AutomaticFittingsEffects);
+        actions$ = hot('a', {
+          a: AutomaticFittingsActions.getFittingSolution({
+            connector: connector,
+            groupInformation: undefined,
+          }),
+        });
+
+        expect(effects.getFittingSolution$).toBeObservable(
+          hot('(a)', {
+            a: AutomaticFittingsActions.noSolutionForUncountedElements(),
+          })
+        );
+      });
+    });
+
+    it('should dispatch generateCustomSolution when the line segments are available and node solver flag is off', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.featureDevNodeSolver$ = of(false);
+      const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
+      const expectedLineSegments = [<LengthTakeoffLineAnnotation>{ id: '2' }, <LengthTakeoffLineAnnotation>{ id: '3' }];
+      automaticFittingsFacade.lineSegments$ = of([<LengthTakeoffLineAnnotation>{ id: '1' }, ...expectedLineSegments]);
+
+      const effects = TestBed.inject(AutomaticFittingsEffects);
+      const connector = <LengthTakeoffCircleAnnotation>{
+        id: '112',
+        connectionIds: [<any>{ lineId: '2' }, <any>{ lineId: '3' }],
+      };
+      actions$ = hot('a', {
+        a: AutomaticFittingsActions.getFittingSolution({
+          connector: connector,
+          groupInformation: undefined,
+        }),
+      });
+
+      expect(effects.getFittingSolution$).toBeObservable(
+        hot('(a)', {
+          a: AutomaticFittingsActions.generateCustomSolution({
+            lineSegments: { firstLine: expectedLineSegments[0], secondLine: expectedLineSegments[1] },
+            groupInformation: undefined,
+            connectorId: connector.id,
+          }),
+        })
+      );
+    });
+
+    it('should dispatch generateNodeSolverSolution when node solver flag is on', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.featureDevNodeSolver$ = of(true);
+      const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
+      automaticFittingsFacade.lineSegments$ = of([
+        <LengthTakeoffLineAnnotation>{ id: '2' },
+        <LengthTakeoffLineAnnotation>{ id: '3' },
+      ]);
+
+      const effects = TestBed.inject(AutomaticFittingsEffects);
+      actions$ = hot('a', {
+        a: AutomaticFittingsActions.getFittingSolution({
+          connector: <LengthTakeoffCircleAnnotation>{
+            id: '112',
+            connectionIds: [<any>{ lineId: '2' }, <any>{ lineId: '3' }],
+          },
+          groupInformation: undefined,
+        }),
+      });
+
+      expect(effects.getFittingSolution$).toBeObservable(
+        hot('(a)', {
+          a: AutomaticFittingsActions.generateNodeSolverSolution(),
+        })
+      );
+    });
+  });
+
+  describe('generateCustomSolution$', () => {
+    it('should dispatch generateCustomSolutionSuccess when the line item bend solution was generated', () => {
+      const connectorId = '112';
+      const groupInformation = { id: '33', description: 'desc_test' };
+      const lineItemBendSolution: any = {
+        id: '2',
+        annotationGroupId: groupInformation.id,
+        annotationId: connectorId,
+        itemDescription: groupInformation.description,
+      };
+
+      const automaticFittingsSolverService = TestBed.inject(AutomaticFittingsSolverService);
+      const getLineItemBendSolutionSpy = spyOn(
+        automaticFittingsSolverService,
+        'getLineItemBendSolution'
+      ).and.returnValue(lineItemBendSolution);
+      const getBendAngleSpy = spyOn(automaticFittingsSolverService, 'getBendAngle').and.returnValue(45);
+
+      const lineSegments = {
+        firstLine: <LengthTakeoffLineAnnotation>{ id: '2' },
+        secondLine: <LengthTakeoffLineAnnotation>{ id: '3' },
+      };
+
+      actions$ = hot('a', {
+        a: AutomaticFittingsActions.generateCustomSolution({
+          lineSegments: lineSegments,
+          groupInformation: groupInformation,
+          connectorId: connectorId,
+        }),
+      });
+
+      const effects = TestBed.inject(AutomaticFittingsEffects);
+      expect(effects.generateCustomSolution$).toBeObservable(
+        hot('(a)', {
+          a: AutomaticFittingsActions.generateCustomSolutionSuccess({
+            lineItemFittingSolution: lineItemBendSolution,
+          }),
+        })
+      );
+      expect(getBendAngleSpy).toHaveBeenCalledOnceWith(lineSegments.firstLine, lineSegments.secondLine);
+      expect(getLineItemBendSolutionSpy).toHaveBeenCalledOnceWith(45, groupInformation.id, connectorId, <
+        EstimateLineItem
+      >{ itemDescription: groupInformation.description });
+    });
   });
 });

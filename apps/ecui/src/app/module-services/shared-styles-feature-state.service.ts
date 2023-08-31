@@ -1,14 +1,12 @@
 import { Injectable } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/annotation-styles/feature';
-import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class SharedStylesFeatureStateService extends StateService {
-  estimateId$: Observable<string>;
+  selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
 
   constructor(private estimatesFacade: EstimatesFacade) {
     super();
-    this.estimateId$ = this.estimatesFacade.selectedEstimateId$;
   }
 }

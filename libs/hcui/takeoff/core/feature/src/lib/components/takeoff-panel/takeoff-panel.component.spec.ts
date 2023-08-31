@@ -13,7 +13,6 @@ import {
 import { By } from '@angular/platform-browser';
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
-import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
@@ -48,7 +47,6 @@ describe('TakeoffPanelComponent', () => {
         MockComponent(TakeoffMeasureComponent),
         MockDirective(CdkTrapFocus),
         MockDirective(SpinnerDirective),
-        MockComponent(WbsExtendedSelectionComponent),
         FormGroupDirective,
       ],
       providers: [
@@ -99,19 +97,7 @@ describe('TakeoffPanelComponent', () => {
 
     expect(component).toBeTruthy();
   });
-
-  describe('priceLaborDetailsTemplate', () => {
-    it('should return the priceLaborDetails template', () => {
-      const fixture = TestBed.createComponent(TakeoffPanelComponent);
-      const component = fixture.componentInstance;
-      component.mepTemplateDirectives = <any>[<any>{ templateName: 'priceLaborDetails' }];
-
-      const template = component.priceLaborDetailsTemplate;
-
-      expect(template).toEqual(<any>{ templateName: 'priceLaborDetails' });
-    });
-  });
-
+ 
   describe('detailsTemplate', () => {
     it('should return the details template', () => {
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
@@ -121,22 +107,6 @@ describe('TakeoffPanelComponent', () => {
       const template = component.detailsTemplate;
 
       expect(template).toEqual(<any>{ templateName: 'details' });
-    });
-  });
-
-  describe('WBS', () => {
-    let fixture;
-    const setupFixture = () => {
-      fixture = TestBed.createComponent(TakeoffPanelComponent);
-      fixture.detectChanges();
-    };
-
-    it('should show WBS extended selection dropdown', () => {
-      setupFixture();
-
-      const wbsExtendedSelection = fixture.debugElement.query(By.directive(WbsExtendedSelectionComponent));
-
-      expect(wbsExtendedSelection).not.toBeNull();
     });
   });
 

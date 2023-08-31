@@ -1,7 +1,7 @@
 @SecondaryDrawingWindow
 Feature: Launch Secondary Drawing Window
 
-@launchSecondaryDrawingWindow
+ @secondaryDrawingWindow
 Scenario: Launch secondary drawing window from canvas drawing dropdown
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
@@ -16,7 +16,7 @@ Scenario: Launch secondary drawing window from canvas drawing dropdown
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@launchSecondaryDrawingWindow
+ @secondaryDrawingWindow
 Scenario: Launch secondary drawing window from canvas left hand panel drawing list
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job

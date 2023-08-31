@@ -27,6 +27,7 @@ export const quantityTakeoffItemQuantitiesReducer = createReducer<QuantityTakeof
   on(quantityTakeoffItemQuantitiesAction.quantityTakeoffItemCountUpdated, (state, action) => ({
     ...state,
     count: {
+      quantityTakeoffId: action.value.quantityTakeoffId,
       value: action.value.value,
       annotationId: action.value.annotationId,
     },
@@ -34,6 +35,7 @@ export const quantityTakeoffItemQuantitiesReducer = createReducer<QuantityTakeof
   on(quantityTakeoffItemQuantitiesAction.quantityTakeoffItemWidthUpdated, (state, action) => ({
     ...state,
     width: {
+      quantityTakeoffId: action.value.quantityTakeoffId,
       value: action.value.value,
       annotationId: action.value.annotationId,
     },
@@ -41,6 +43,7 @@ export const quantityTakeoffItemQuantitiesReducer = createReducer<QuantityTakeof
   on(quantityTakeoffItemQuantitiesAction.quantityTakeoffItemHeightUpdated, (state, action) => ({
     ...state,
     height: {
+      quantityTakeoffId: action.value.quantityTakeoffId,
       value: action.value.value,
       annotationId: action.value.annotationId,
     },
@@ -48,6 +51,7 @@ export const quantityTakeoffItemQuantitiesReducer = createReducer<QuantityTakeof
   on(quantityTakeoffItemQuantitiesAction.quantityTakeoffItemPerimeterUpdated, (state, action) => ({
     ...state,
     perimeter: {
+      quantityTakeoffId: action.value.quantityTakeoffId,
       value: action.value.value,
       annotationId: action.value.annotationId,
     },
@@ -55,6 +59,7 @@ export const quantityTakeoffItemQuantitiesReducer = createReducer<QuantityTakeof
   on(quantityTakeoffItemQuantitiesAction.quantityTakeoffItemElementSurfaceAreaUpdated, (state, action) => ({
     ...state,
     elementSurfaceArea: {
+      quantityTakeoffId: action.value.quantityTakeoffId,
       value: action.value.value,
       annotationId: action.value.annotationId,
     },
