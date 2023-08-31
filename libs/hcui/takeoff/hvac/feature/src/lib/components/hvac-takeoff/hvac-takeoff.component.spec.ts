@@ -53,12 +53,12 @@ describe('HvacTakeoffComponent', () => {
   describe('Takeoff Search', () => {
     it('should add the content search configuration for each content provider', () => {
       const stateService = TestBed.inject(TakeoffHvacFeatureStateServiceInterface);
-      var providerSearchConfigs = [
+      const providerSearchConfigs = [
         { providerKey: 'hvac-provider-1' },
         { providerKey: 'hvac-provider-2' },
       ] as ContentSearchProviderConfig[];
 
-      var providers = [
+      const providers = [
         { contentSearchConfig: providerSearchConfigs[0] },
         { contentSearchConfig: providerSearchConfigs[1] },
       ] as any[];
