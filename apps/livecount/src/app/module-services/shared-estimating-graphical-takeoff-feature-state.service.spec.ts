@@ -362,7 +362,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     );
   });
 
-  
   describe('keyboardShortcuts$', () => {
     it('should emit keyboard shortcuts from user settings', (done) => {
       sharedGraphicalTakeoffSettingsStateService.userSettings$ = of({
