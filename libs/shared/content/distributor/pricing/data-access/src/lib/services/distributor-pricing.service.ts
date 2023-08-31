@@ -48,11 +48,24 @@ export class DistributorPricingService {
     return this.httpClient.post<void>(`${this.env.distributorPricingURI}/notifyStatus/${pricingRequestId}`, null);
   }
 
-  getPricingResults(requestOptions: PricingResultsRequestOptions): Observable<PricingResult[]> {
+  getPricingResultsDataSource(requestOptions: PricingResultsRequestOptions): DataSource {
     if (!requestOptions.authorizationToken) throw new Error('invalid options: authorization token not provided');
     if (!requestOptions.pricingRequestId) throw new Error('invalid options: correlation id not provided');
 
-    return this.httpClient.get<PricingResult[]>(`${this.env.distributorPricingURI}/GetPricingResults/${requestOptions.pricingRequestId}`);
+    const options: Options = {
+      key: 'id',
+      onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, requestOptions),
+      loadUrl: `${this.env.distributorPricingURI}/GetPricingResults/${requestOptions.pricingRequestId}`,
+      errorHandler: (error) => this.onErrorHandler(error),
+    };
+
+    const store = createStore(options);
+    const dataSource = new DataSource({
+      store: store,
+      reshapeOnPush: true,
+    });
+
+    return dataSource;
   }
 
   acceptDistributorPrice(id: string, distributorId: string): Observable<boolean> {
@@ -79,5 +92,17 @@ export class DistributorPricingService {
     return this.httpClient.get<SelectedPriceItemsCountDetails>(
       `${this.env.distributorPricingURI}/GetSelectedPriceItemsCount/${pricingRequestId}`
     );
+  }
+
+  private onBeforeSend(method: any, options: any, requestOptions: PricingResultsRequestOptions): any {
+    options.headers = {
+      Authorization: `Bearer ${requestOptions.authorizationToken}`,
+    };
+
+    return options;
+  }
+
+  private onErrorHandler(error: Error) {
+    this.logsFacade.saveLog(`There was an issue with the request: ${error.message}`, 'error');
   }
 }
