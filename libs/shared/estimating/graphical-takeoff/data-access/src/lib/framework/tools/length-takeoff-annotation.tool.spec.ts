@@ -1,11 +1,11 @@
 import { AnnotationGroupType, CircleStyle, DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
-import {
-  AnnotationQuantityProcessor,
-  AnnotationsConstants,
-} from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   CANVAS_CALLBACK_NAME,
   DecorationSpecialTypes,
+  FabricLengthTakeoffAnnotation,
+  FabricLengthTakeoffCircleAnnotation,
+  FabricLengthTakeoffLineAnnotation,
   MultiPageRunInfo,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepCanvas } from 'fabric/fabric-impl';
@@ -102,12 +102,12 @@ describe('LengthTakeoffAnnotationTool', () => {
       },
       ObjectFactory: {
         buildCircle: AnnotationsHelper.generateAnnotationObjects_circles(1, {
-          groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+          groupType: AnnotationGroupType.lengthTakeoff,
           top: 305,
           left: 387,
         })[0],
         buildLine: AnnotationsHelper.generateAnnotationObjects_lines(1, {
-          groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+          groupType: AnnotationGroupType.lengthTakeoff,
           x1: 100,
           y1: 200,
           x2: 150,
@@ -133,7 +133,7 @@ describe('LengthTakeoffAnnotationTool', () => {
     ActiveTool.setDefaultTool();
     ActiveMode.mode.name = MODES.select;
     ActiveMode.isPanning = false;
-    ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.connectedLine;
+    ActiveTool.tool.name = AnnotationGroupType.lengthTakeoff;
     ActiveTool.properties.elevation = 0;
 
     (canvas.getPointer as jasmine.Spy).and.callFake(() => spyResults.canvas.getPointer);
@@ -149,7 +149,8 @@ describe('LengthTakeoffAnnotationTool', () => {
     spyOn(CallbackInvoker, 'invokeCancelRunCallback');
 
     (connection.connect as jasmine.Spy).and.callFake((obj, connections) => {
-      obj.connections = [...connections];
+      const existingConnections = obj.connections || [];
+      obj.connections = existingConnections.concat(connections);
       connections[0].line.set(
         connections[0].attach === 'end' ? { x2: obj.left, y2: obj.top } : { x1: obj.left, y1: obj.top }
       );
@@ -258,9 +259,12 @@ describe('LengthTakeoffAnnotationTool', () => {
         ActiveTool.tool.groupId = 'testGroupId';
         ActiveTool.tool.isAddition = true;
 
-        const lastPoint = {};
+        const lastLine = {} as FabricLengthTakeoffLineAnnotation;
+        const lastPoint = {
+          connections: [{ line: lastLine, attach: 'end' }],
+        } as FabricLengthTakeoffCircleAnnotation;
         lastPoint[testCase.propName] = 'testValue';
-        spyResults.Selector.getObjectGroup = [{}, lastPoint];
+        spyResults.Selector.getObjectGroup = [lastLine, lastPoint];
 
         tool.onMouseMove({ e: new MouseEvent('test') });
         tool.onMouseUp({ e: new MouseEvent('test') });
@@ -275,26 +279,26 @@ describe('LengthTakeoffAnnotationTool', () => {
 
   describe('isActive', () => {
     it('should return true if active tool is connected line and drawing has valid scale', () => {
-      ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.connectedLine;
+      ActiveTool.tool.name = AnnotationGroupType.lengthTakeoff;
       spyOn(Config, 'isValidScale').and.returnValue(true);
       const result = tool.isActive();
       expect(result).toBe(true);
     });
 
     it('should return true if active tool is connected line and AnnotationTool active method is `cancelRun`', () => {
-      ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.connectedLine;
+      ActiveTool.tool.name = AnnotationGroupType.lengthTakeoff;
       const result = tool.isActive('cancelRun');
       expect(result).toBe(true);
     });
 
     it('should return false if active tool is NOT connected line', () => {
-      ActiveTool.tool.name = 'not_' + AnnotationsConstants.GROUP_TYPE.connectedLine;
+      ActiveTool.tool.name = 'not_' + AnnotationGroupType.lengthTakeoff;
       const result = tool.isActive();
       expect(result).toBe(false);
     });
 
     it('should return false if active tool is connected line and drawing has not set a scale', () => {
-      ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.connectedLine;
+      ActiveTool.tool.name = AnnotationGroupType.lengthTakeoff;
       Config.DRAWINGSCALE = Config.getDefaultScale();
       const result = tool.isActive();
       expect(result).toBe(false);
@@ -340,7 +344,7 @@ describe('LengthTakeoffAnnotationTool', () => {
             detailScaleMultiplier: undefined,
             elevation: 0,
             groupId: 'newTestGuid',
-            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            groupType: AnnotationGroupType.lengthTakeoff,
             isIsometric: false,
             ordinal: 2,
             takeoffId: 'test_takeoffId',
@@ -355,7 +359,7 @@ describe('LengthTakeoffAnnotationTool', () => {
             circleStyle: 'circle',
             counted: true,
             detailScaleMultiplier: undefined,
-            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            groupType: AnnotationGroupType.lengthTakeoff,
             id: 'circle-id-0',
             left: 387,
             ordinal: 1,
@@ -381,7 +385,7 @@ describe('LengthTakeoffAnnotationTool', () => {
             detailScaleMultiplier: undefined,
             elevation: 0,
             groupId: 'newTestGuid',
-            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            groupType: AnnotationGroupType.lengthTakeoff,
             isIsometric: false,
             ordinal: 2,
             takeoffId: 'test_takeoffId',
@@ -395,7 +399,7 @@ describe('LengthTakeoffAnnotationTool', () => {
           jasmine.objectContaining({
             counted: true,
             detailScaleMultiplier: undefined,
-            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            groupType: AnnotationGroupType.lengthTakeoff,
             id: 'line-id-1',
             left: 5,
             length: 1,
@@ -420,7 +424,7 @@ describe('LengthTakeoffAnnotationTool', () => {
             detailScaleMultiplier: undefined,
             elevation: 0,
             groupId: 'newTestGuid',
-            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            groupType: AnnotationGroupType.lengthTakeoff,
             isIsometric: false,
             ordinal: 2,
             workspaceId: '',
@@ -434,7 +438,7 @@ describe('LengthTakeoffAnnotationTool', () => {
             circleStyle: 'circle',
             counted: true,
             detailScaleMultiplier: undefined,
-            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            groupType: AnnotationGroupType.lengthTakeoff,
             id: 'circle-id-0',
             left: 387,
             ordinal: 1,
@@ -459,7 +463,7 @@ describe('LengthTakeoffAnnotationTool', () => {
             detailScaleMultiplier: undefined,
             elevation: 0,
             groupId: 'newTestGuid',
-            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            groupType: AnnotationGroupType.lengthTakeoff,
             isIsometric: false,
             ordinal: 2,
             workspaceId: '',
@@ -472,7 +476,7 @@ describe('LengthTakeoffAnnotationTool', () => {
           jasmine.objectContaining({
             counted: true,
             detailScaleMultiplier: undefined,
-            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            groupType: AnnotationGroupType.lengthTakeoff,
             id: 'line-id-1',
             left: 5,
             length: 1,
@@ -490,7 +494,7 @@ describe('LengthTakeoffAnnotationTool', () => {
         expect(PolarUtils.isPolarActive).toHaveBeenCalled();
         expect(ObjectFactory.buildLine).toHaveBeenCalledWith(circleOptions, [2, 3, 2, 3]);
         expect(decoration.drawLengthText).toHaveBeenCalledWith('', {
-          groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+          groupType: AnnotationGroupType.lengthTakeoff,
         });
         expect(decoration.attach).toHaveBeenCalled();
         expect(UncountUtils.isUncountActive).toHaveBeenCalled();
@@ -564,7 +568,7 @@ describe('LengthTakeoffAnnotationTool', () => {
         expect(ObjectFactory.buildLine).toHaveBeenCalledWith(
           {
             groupId: 'newTestGuid',
-            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            groupType: AnnotationGroupType.lengthTakeoff,
             ordinal: 4,
             counted: true,
             locked: false,
@@ -578,7 +582,7 @@ describe('LengthTakeoffAnnotationTool', () => {
         expect(objectFactory.buildCircle).toHaveBeenCalledWith(
           {
             groupId: 'newTestGuid',
-            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            groupType: AnnotationGroupType.lengthTakeoff,
             ordinal: 4,
             counted: true,
             locked: false,
@@ -606,7 +610,7 @@ describe('LengthTakeoffAnnotationTool', () => {
         expect(ObjectFactory.buildLine).toHaveBeenCalledWith(
           {
             groupId: 'newTestGuid',
-            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            groupType: AnnotationGroupType.lengthTakeoff,
             ordinal: 4,
             counted: true,
             locked: false,
@@ -620,7 +624,7 @@ describe('LengthTakeoffAnnotationTool', () => {
         expect(objectFactory.buildCircle).toHaveBeenCalledWith(
           {
             groupId: 'newTestGuid',
-            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            groupType: AnnotationGroupType.lengthTakeoff,
             ordinal: 4,
             counted: true,
             locked: false,
@@ -792,7 +796,7 @@ describe('LengthTakeoffAnnotationTool', () => {
 
         expect(circleOptions).toEqual({
           groupId: 'newTestGuid',
-          groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+          groupType: AnnotationGroupType.lengthTakeoff,
           layerId: mockRunInfo.additionOptions.layerId,
           styleId: mockRunInfo.additionOptions.styleId,
           baseFill: mockRunInfo.additionOptions.baseFill,
@@ -839,20 +843,20 @@ describe('LengthTakeoffAnnotationTool', () => {
         tool.setElevation({ elevation: 55 });
         // mock new annotations before mouseUp
         spyResults.ObjectFactory.buildCircle = AnnotationsHelper.generateAnnotationObjects_circles(1, {
-          groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+          groupType: AnnotationGroupType.lengthTakeoff,
         })[0];
         spyResults.ObjectFactory.buildLine = AnnotationsHelper.generateAnnotationObjects_lines(1, {
-          groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+          groupType: AnnotationGroupType.lengthTakeoff,
         })[0];
 
         tool.onMouseUp({ e: event });
         // mock new annotations before mouseUp
         spyResults.ObjectFactory.buildCircle = AnnotationsHelper.generateAnnotationObjects_circles(1, {
-          groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+          groupType: AnnotationGroupType.lengthTakeoff,
           ordinal: 5,
         })[0];
         spyResults.ObjectFactory.buildLine = AnnotationsHelper.generateAnnotationObjects_lines(1, {
-          groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+          groupType: AnnotationGroupType.lengthTakeoff,
           ordinal: 6,
         })[0];
 
@@ -964,6 +968,27 @@ describe('LengthTakeoffAnnotationTool', () => {
       tool.onMouseMove(event);
 
       expect(canvas.requestRenderAll).not.toHaveBeenCalled();
+    });
+
+    it('if run is not started, but addition tool is active, it should start addition for the addition start point', () => {
+      const group = AnnotationsHelper.generateAnnotationObjects_connectedLine(3) as FabricLengthTakeoffAnnotation[];
+      spyResults.Selector.getObjectGroup = group;
+      const startPoint = group[2] as FabricLengthTakeoffCircleAnnotation;
+      const existingStartPointConnections = [...startPoint.connections];
+
+      ActiveTool.tool.isAddition = true;
+      ActiveTool.tool.additionStartId = startPoint.id;
+      tool.onMouseMove(event);
+
+      // to confirm that addition is started, verify that an additional connection is added to the start point
+      const lineInProgress = (ObjectFactory.buildLine as jasmine.Spy).calls.mostRecent().returnValue;
+      expect(startPoint.connections).toEqual([
+        ...existingStartPointConnections,
+        {
+          attach: 'start',
+          line: lineInProgress,
+        },
+      ]);
     });
   });
 
@@ -1685,64 +1710,66 @@ describe('LengthTakeoffAnnotationTool', () => {
     it('should retain properties after add to run', () => {
       const lastLine = {
         baseStroke: 'lastLine.baseStroke',
-        baseStrokeDashArray: 'lastLine.baseStrokeDashArray',
+        baseStrokeDashArray: [8, 9],
         customDescription: 'last.customDescription',
         description: 'last.description',
-        detailScaleMultiplier: 'last.detailScaleMultiplier',
-        elevation: 'last.elevation',
+        detailScaleMultiplier: 0.4,
+        elevation: 5,
         layerId: 'last.layerId',
-        linePattern: 'lastLine.linePattern',
+        linePattern: {
+          name: 'lastLine.linePattern',
+        },
         locked: true,
         multiPageId: 'last.multiPageId',
-        opacity: 'last.opacity',
+        opacity: 0.6,
         ordinal: 2,
         stroke: 'lastLine.baseStroke',
-        strokeDashArray: 'lastLine.baseStrokeDashArray',
-        strokeWidth: 'lastLine.strokeWidth',
+        strokeDashArray: [8, 9],
+        strokeWidth: 10,
         styleId: 'last.styleId',
         takeoffId: 'last.takeoffId',
-      };
+      } as FabricLengthTakeoffLineAnnotation;
       const lastPoint = {
         baseFill: 'lastCircle.baseFill',
         baseVertexStroke: 'lastCircle.baseVertexStroke',
-        circleStyle: 'lastCircle.circleStyle',
+        circleStyle: CircleStyle.crossDiagonal,
         customDescription: 'last.customDescription',
         description: 'last.description',
-        detailScaleMultiplier: 'last.detailScaleMultiplier',
-        elevation: 'last.elevation',
+        detailScaleMultiplier: 0.4,
+        elevation: 5,
         fill: 'lastCircle.baseFill',
         layerId: 'last.layerId',
         locked: true,
         multiPageId: 'last.multiPageId',
-        opacity: 'last.opacity',
+        opacity: 0.6,
         ordinal: 3,
         pointText: 'lastCircle.pointText',
-        radius: 'lastCircle.radius',
+        radius: 7,
         styleId: 'last.styleId',
         symbolPointId: 'lastCircle.symbolPointId',
         takeoffId: 'last.takeoffId',
-        vertexStroke: 'lastCircle.baseVertexStroke',
         workspaceId: 'last.workspaceId',
-      };
+        connections: [{ attach: 'end', line: lastLine }],
+      } as FabricLengthTakeoffCircleAnnotation;
       spyResults.Selector.getObjectGroup = [{ ordinal: 1 }, lastLine, lastPoint];
       ActiveTool.tool.isAddition = true;
 
       (objectFactory.buildCircle as jasmine.Spy).and.callFake((options, left, top) => {
         expect(options).toEqual(
           jasmine.objectContaining({
-            circleStyle: 'lastCircle.circleStyle',
+            circleStyle: CircleStyle.crossDiagonal,
             customDescription: 'last.customDescription',
             description: 'last.description',
-            detailScaleMultiplier: 'last.detailScaleMultiplier',
-            elevation: 'last.elevation',
+            detailScaleMultiplier: 0.4,
+            elevation: 5,
             fill: 'lastCircle.baseFill',
-            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            groupType: AnnotationGroupType.lengthTakeoff,
             layerId: 'last.layerId',
             locked: true,
             multiPageId: 'last.multiPageId',
-            opacity: 'last.opacity',
+            opacity: 0.6,
             ordinal: 5,
-            radius: 'lastCircle.radius',
+            radius: 7,
             styleId: 'last.styleId',
             symbolPointId: 'lastCircle.symbolPointId',
             takeoffId: 'last.takeoffId',
@@ -1757,20 +1784,22 @@ describe('LengthTakeoffAnnotationTool', () => {
         expect(options).toEqual(
           jasmine.objectContaining({
             baseStroke: 'lastLine.baseStroke',
-            baseStrokeDashArray: 'lastLine.baseStrokeDashArray',
+            baseStrokeDashArray: [8, 9],
             customDescription: 'last.customDescription',
             description: 'last.description',
-            detailScaleMultiplier: 'last.detailScaleMultiplier',
-            elevation: 'last.elevation',
-            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            detailScaleMultiplier: 0.4,
+            elevation: 5,
+            groupType: AnnotationGroupType.lengthTakeoff,
             layerId: 'last.layerId',
-            linePattern: 'lastLine.linePattern',
+            linePattern: {
+              name: 'lastLine.linePattern',
+            },
             locked: true,
             multiPageId: 'last.multiPageId',
-            opacity: 'last.opacity',
+            opacity: 0.6,
             stroke: 'lastLine.baseStroke',
-            strokeDashArray: 'lastLine.baseStrokeDashArray',
-            strokeWidth: 'lastLine.strokeWidth',
+            strokeDashArray: [8, 9],
+            strokeWidth: 10,
             styleId: 'last.styleId',
             takeoffId: 'last.takeoffId',
             workspaceId: 'last.workspaceId',

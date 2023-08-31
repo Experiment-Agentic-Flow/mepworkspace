@@ -230,7 +230,8 @@
       "itemsFilteredOn": "Items filtered on",
       "clear": "Clear",
       "supplierPriceTooltip": "Net Price set by Supplier Pricing",
-      "summaryNetPriceTooltip": "Net Price set by user"
+      "summaryNetPriceTooltip": "Net Price set by user",
+      "alternateItemTooltip": "This is an alternative item"
     },
     "sendQuote": {
       "quoteNameRequired": "Quote name is required",
@@ -1343,7 +1344,7 @@
     "myContent": "My Content",
     "itemLibrary": "Item Library",
     "assemblyLibrary": "Assembly Library",
-    "favoriteLists": "Favourites Lists",
+    "favoriteLists": "Favorites Lists",
     "myDistributors": "My Suppliers",
     "contacts": "Contacts",
     "sites": "Sites",

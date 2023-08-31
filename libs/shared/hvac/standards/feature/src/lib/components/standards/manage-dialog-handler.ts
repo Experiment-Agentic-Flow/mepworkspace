@@ -1,12 +1,12 @@
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
-import { CreatePressureClassRequest, CreateStandardRequest, PressureClass, ShopStandard, UpdatePressureClassRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { CreatePressureClassRequest, CreateStandardRequest, PressureClass, UiStandard, UpdatePressureClassRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { Subject, BehaviorSubject, Observable } from 'rxjs';
 import { map, take, takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 
 export class ManageDialogHandler {
-  standardsDataSource: ShopStandard[];
-  selectedStandardItem: ShopStandard = undefined;
+  standardsDataSource: UiStandard[];
+  selectedStandardItem: UiStandard = undefined;
   selectedPressureClassItem: PressureClass = undefined;
   readonly unsubscribe$ = new Subject();
 
@@ -22,7 +22,7 @@ export class ManageDialogHandler {
       });
   }
 
-  createEditStandardDialog(selectedStandard: ShopStandard): any {
+  createEditStandardDialog(selectedStandard: UiStandard): any {
     this.selectedStandardItem = selectedStandard;
 
     return {
@@ -66,7 +66,7 @@ export class ManageDialogHandler {
     };
   }
 
-  createEditPressureDialog(selectedPressure: PressureClass, selectedStandard: ShopStandard): any {
+  createEditPressureDialog(selectedPressure: PressureClass, selectedStandard: UiStandard): any {
     this.selectedPressureClassItem = selectedPressure;
     this.selectedStandardItem = selectedStandard;
 
@@ -90,7 +90,7 @@ export class ManageDialogHandler {
     };
   }
 
-  createAddPressureDialog(selectedStandard: ShopStandard): any {
+  createAddPressureDialog(selectedStandard: UiStandard): any {
     this.selectedStandardItem = selectedStandard;
 
     return {
@@ -150,7 +150,7 @@ export class ManageDialogHandler {
     this.isDialogVisible$.next(false);
   }
 
-  getStandardsForUniqueNameCheck(): Observable<ShopStandard[]> {
+  getStandardsForUniqueNameCheck(): Observable<UiStandard[]> {
     if (this.selectedStandardItem) {
       return this.hvacStandardsFacade.standards$.pipe(
         map((standards) => standards.filter((standard) => standard.id !== this.selectedStandardItem.id))
@@ -189,7 +189,7 @@ export class ManageDialogHandler {
     const pressureClassReplaceRequest: UpdatePressureClassRequest = {
       name: pressureName
     };
-    this.hvacStandardsFacade.editPressureClass(this.selectedPressureClassItem.pressureClassId, pressureClassReplaceRequest);
+    this.hvacStandardsFacade.editPressureClass(this.selectedPressureClassItem.id, pressureClassReplaceRequest);
   }
 
   createPressure(pressureName: string): void {
