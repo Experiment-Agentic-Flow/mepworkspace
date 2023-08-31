@@ -31,6 +31,7 @@ namespace hcui_e2e.Pages.Summary
     private By _byLaborQuantity = By.CssSelector("[data-test-field='laborQuantity']");
     private By _byTotalPrice = By.CssSelector("[data-test-field='priceTotal']");
     private By _byLaborTotal = By.CssSelector("[data-test-field='laborTotal']");
+    private By _byTotalLaborColumnHeader = By.CssSelector("[data-test-header='laborTotal']");
 
     private By _byFooterData = By.CssSelector("[class='dx-datagrid-summary-item dx-datagrid-text-content overall-total']");
     private By _byGenericInputGridCell = By.CssSelector("[class='dx-texteditor-input']");
@@ -94,6 +95,8 @@ namespace hcui_e2e.Pages.Summary
     public string ReturnTotalPriceInFooter() => ActionsHelper.ReturnText(_byFooterData, index: 0);
 
     public void WaitForSummaryFooterDataToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byFooterData);
+
+    public bool TotalLaborColumnHeaderIsInvisible() => ActionsHelper.IsElementInvisible(_byTotalLaborColumnHeader);
 
     #endregion
   }

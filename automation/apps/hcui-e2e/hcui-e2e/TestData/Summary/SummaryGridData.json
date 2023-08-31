@@ -166,8 +166,8 @@
     "UpdatedTotalPrice": "26.00",
     "UpdatedTotalPriceOnFooter": "$5,212.10"
   },
+  // *********************** Count based Custom Item ************************
   {
-    //Custom Items in Summary Grid
     "ItemType": "Connector",
     "CatalogNumber": "Cat456",
     "ItemDescription": "CustomItem2",
@@ -185,7 +185,140 @@
     "TotalPrice": "444.00",
     "TotalLaborHrs": "999.900"
   },
-  // *********************** Count Only Assembly ***********************
+  // *********************** Length based Custom Item ***********************
+  {
+    "ItemType": "Cable",
+    "CatalogNumber": "Cat123",
+    "ItemDescription": "CustomItem1",
+    "Size": "1x2x3",
+    "Manufacturer": "Manufacturer1",
+    "Supplier": "",
+    "QuoteRequest": "",
+    "Quantity": "3.33",
+    "Price": "9.99",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "9.99",
+    "LaborHrs": "2.250",
+    "PriceUnit": "1",
+    "LaborUnit": "1",
+    "TotalPrice": "33.27",
+    "TotalLaborHrs": "7.492"
+  },
+  // *********************** Count based Trade Service Item ************************
+  {
+    "ItemType": "Diecast Aluminum Device Box",
+    "CatalogNumber": "TP7102",
+    "ItemDescription": "Device Box 2-Gang 5-Hub 2@Top+2@Bottom+Back - Diecast Aluminum Gray",
+    "Size": "2\" D x 1/2\"",
+    "Manufacturer": "Crouse-Hinds",
+    "Supplier": "",
+    "QuoteRequest": "",
+    "Quantity": "10.00",
+    "Price": "2,547.01",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "2,547.01",
+    "LaborHrs": "0.500",
+    "PriceUnit": "100",
+    "LaborUnit": "1",
+    "TotalPrice": "254.70",
+    "TotalLaborHrs": "5.000"
+  },
+  // *********************** Length based Trade Service Item ***********************
+  {
+    "ItemType": "Aluminum Building Wire",
+    "CatalogNumber": "THHN-2-RED-STR-AL-1000R",
+    "ItemDescription": "Wire THHN - Aluminum Compact",
+    "Size": "#2 Red",
+    "Manufacturer": "Trimble Generic",
+    "Supplier": "",
+    "QuoteRequest": "",
+    "Quantity": "10.00",
+    "Price": "1,252.90",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "1,252.90",
+    "LaborHrs": "11.200",
+    "PriceUnit": "1,000",
+    "LaborUnit": "1,000",
+    "TotalPrice": "12.53",
+    "TotalLaborHrs": "0.112"
+  },
+  // *********************** Count based Item Library Item ************************
+  {
+    "ItemType": "item type",
+    "CatalogNumber": "TP7102723",
+    "ItemDescription": "Aluminum Gray",
+    "Size": "2xDx1/2",
+    "Manufacturer": "manufacturer",
+    "Supplier": "",
+    "QuoteRequest": "",
+    "Quantity": "10.00",
+    "Price": "2,804.82",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "2,804.82",
+    "LaborHrs": "0.500",
+    "PriceUnit": "100",
+    "LaborUnit": "1",
+    "TotalPrice": "280.48",
+    "TotalLaborHrs": "5.000"
+  },
+  // *********************** Length based Item Library Item ***********************
+  {
+    "ItemType": "item type",
+    "CatalogNumber": "TP7102723",
+    "ItemDescription": "Aluminum Gray",
+    "Size": "2xDx1/2",
+    "Manufacturer": "manufacturer",
+    "Supplier": "",
+    "QuoteRequest": "",
+    "Quantity": "10.00",
+    "Price": "2,804.82",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "2,804.82",
+    "LaborHrs": "0.500",
+    "PriceUnit": "100",
+    "LaborUnit": "1",
+    "TotalPrice": "280.48",
+    "TotalLaborHrs": "5.000"
+  },
+  // *********************** Count based Favorites Trade Service Item ************************
+  {
+    "ItemType": "4\" Octagon Steel Plaster Ring",
+    "CatalogNumber": "54C3-1-1/4",
+    "ItemDescription": "4\" Octagon Plaster Ring w/ Round Opening - Steel",
+    "Size": "1-1/4\" D",
+    "Manufacturer": "ABB Steel City",
+    "Supplier": "",
+    "QuoteRequest": "",
+    "Quantity": "10.00",
+    "Price": "19,029.20",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "19,029.20",
+    "LaborHrs": "10.000",
+    "PriceUnit": "100",
+    "LaborUnit": "100",
+    "TotalPrice": "1,902.92",
+    "TotalLaborHrs": "1.000"
+  },
+  // *********************** Length based Favorites Trade Service Item ***********************
+  {
+    "ItemType": "Aluminum Building Wire",
+    "CatalogNumber": "THHN-2-RED-STR-AL-1000R",
+    "ItemDescription": "Wire THHN - Aluminum Compact",
+    "Size": "#2 Red",
+    "Manufacturer": "Trimble Generic",
+    "Supplier": "",
+    "QuoteRequest": "",
+    "Quantity": "10.00",
+    "Price": "1,252.90",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "1,252.90",
+    "LaborHrs": "11.200",
+    "PriceUnit": "1,000",
+    "LaborUnit": "1,000",
+    "TotalPrice": "12.53",
+    "TotalLaborHrs": "0.112"
+  },
+  // *********************** Count Only Assembly ****************************
   {
     "ItemType": "Anchors",
     "CatalogNumber": "7400SD1",
@@ -240,7 +373,7 @@
     "TotalPrice": "6,762.70",
     "TotalLaborHrs": "11.000"
   },
-  // *********************** Length Only Assembly ***********************
+  // *********************** Length Only Assembly ***************************
   {
     "ItemType": "Conduit",
     "CatalogNumber": "3-IN-EB20",
@@ -295,7 +428,7 @@
     "TotalPrice": "1,179.20",
     "TotalLaborHrs": "0.060"
   },
-  // *********************** Length and Count Assembly ***********************
+  // *********************** Length and Count Assembly **********************
   {
     "ItemType": "Building Wire",
     "CatalogNumber": "THHN-12-BLK-19STR-CU-500S/R",

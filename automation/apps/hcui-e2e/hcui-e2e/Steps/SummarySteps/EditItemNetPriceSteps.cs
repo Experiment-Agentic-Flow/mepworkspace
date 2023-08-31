@@ -71,12 +71,6 @@ namespace hcui_e2e.Steps.SummarySteps
       }
     }
 
-    [Given(@"the estimator navigates to Summary")]
-    public void GivenTheEstimatorNavigatesToSummary()
-    {
-      _navigationMenuPage.ClickSummaryLink();
-    }
-
     [Given(@"the estimator searches for content")]
     public void GivenTheEstimatorSearchesForContent()
     {
