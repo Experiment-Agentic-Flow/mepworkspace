@@ -1,6 +1,5 @@
 import { createAction, props, union } from '@ngrx/store';
 import { ContentItemSize } from '@hcworkspace/data-models/estimate-models';
-import { PriceLaborTotalResponse } from '../models/price-labor-total-response';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
