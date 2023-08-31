@@ -118,6 +118,9 @@ describe('PurchaseOrderCellTemplateComponent', () => {
   it('should navigate to orders page with orderId when clicking on PO with My Quotes & Orders when currentRoute is myquotesandorders', fakeAsync(() => {
     const router = TestBed.inject(Router);
 
+    const stateService = TestBed.inject(StateService);
+    stateService.selectedProject$ = of(<ProjectResponse>{ id: '1', name: 'test' });
+
     const translocoService = TestBed.inject(TranslocoService);
     spyOn(translocoService, 'translateObject').and.callFake((key) => {
       if (key === 'orders.myQuotesAndOrders') {
