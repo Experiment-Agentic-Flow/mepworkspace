@@ -119,7 +119,8 @@ export const environment = {
       rawContribution: 'fafc0d8d-ec5e-42e1-a9d3-a80619cdacbc',
       manufacturersGap: '8303ef0a-867b-411f-b388-9154cfe4b7c9',
       manufacturerSegmentation: '131e6558-77a0-4c24-be70-f698fac5a3d2',
-      qbr: 'dbd115d6-b100-4d31-8c9c-054a6ad19f60'
+      qbr: 'dbd115d6-b100-4d31-8c9c-054a6ad19f60',
+      sellerMap: 'a46d3c4d-ee21-43df-90d2-75d68175bfb0'
     }
   }
 };
