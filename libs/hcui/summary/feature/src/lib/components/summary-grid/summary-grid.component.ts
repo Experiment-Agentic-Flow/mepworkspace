@@ -28,7 +28,7 @@ import {
   QuoteCreateRequestModel,
   SummaryFacade,
   SummaryRequestOptions,
-  StateService
+  StateService,
 } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { concatMap, filter, map, startWith, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
@@ -421,6 +421,10 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         }
         return this.showMissingValueCellNotification(cell);
       }
+
+      case this.summaryGridColumnDefinition.itemDescription.dataField: {
+        return this.showAlternateItemCellNotification(cell);
+      }
     }
   };
 
@@ -451,6 +455,15 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       iconImageUrl: './assets/images/net-price-cell-notification.svg',
       tooltip: this.translocoService.translateObject('newSummary.notifications.summaryNetPriceTooltip'),
       visible: true,
+    });
+  }
+
+  private showAlternateItemCellNotification(cell: any) {
+    return createMEPCellNotification({
+      iconMode: 'image',
+      iconImageUrl: './assets/shared/images/alternate-item.svg',
+      tooltip: this.translocoService.translateObject('newSummary.notifications.alternateItemTooltip'),
+      visible: cell.data.replacedId != null,
     });
   }
 
@@ -886,7 +899,8 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
     this.tooltipTextGetPriceButton$ = this.selectedRows$.asObservable().pipe(
       map((rows) => {
-        return this.translocoService.translate(rows.filter((item) => item.catalog !== Catalog.Custom).length > 0
+        return this.translocoService.translate(
+          rows.filter((item) => item.catalog !== Catalog.Custom).length > 0
             ? 'newSummary.pricing.getPrice'
             : 'newSummary.pricing.selectToGetPrice'
         );
