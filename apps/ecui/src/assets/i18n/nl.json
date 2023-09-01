@@ -78,10 +78,12 @@
     "moveDown": "nl - Move Down"
   },
   "importOptions": {
+    "stepOne": "nl - Step 1: Pick a file, then optionally check the Header Row checkbox",
+    "stepTwo": "nl - Step 2: Set up how to map from the file to the data fields that you are trying to create",
     "importFileName": "nl - Import File Name",
     "importFileHasAColumnHeaderRow": "nl - Import File Has A Column Header Row",
     "instructions": "nl - Below on the left is a list of fields we detected from your import file. Select a <i>Column From Your Data</i> then double-click a <i>Field Label Option</i> from the list on the right, or select it and click the <i>Assign</i> '&lt;&lt;' button. This will be used while importing to map your data to the correct fields. Double-click an <i>Import Field Label</i> or select it and click the <i>Remove</i> '&gt;&gt;' button to unassign it.",
-    "codeFieldMandatory": "nl - Item Code is mandatory field."
+    "importFieldsMandatory": "nl - Missing mandatory fields: {{fieldNames}}"
   },
   "gridOptions": {
     "gridOptions": "nl - Grid Options",
@@ -183,9 +185,9 @@
     },
     "import": {
       "importWBS": "nl - Import WBS",
-      "columnsFromYourData": "nl - Columns From Your Data",
-      "importFieldLabels": "nl - Import Field Labels",
-      "fieldLabelOptions": "nl - Field Label Options"
+      "columnsFromYourData": "nl - Columns from your data",
+      "importFieldLabels": "nl - Import into Fields",
+      "fieldLabelOptions": "nl - List of all Fields"
     }
   },
   "createCostLibrary": {
@@ -521,9 +523,9 @@
     },
     "importItems": {
       "importCostLibraryItems": "nl - Import Cost Library Items",
-      "columnsFromYourData": "nl - Columns From Your Data",
-      "importFieldLabels": "nl - Import Field Labels",
-      "fieldLabelOptions": "nl - Field Label Options"
+      "columnsFromYourData": "nl - Columns from your data",
+      "importFieldLabels": "nl - Import into Fields",
+      "fieldLabelOptions": "nl - List of all Fields"
     },
     "mergeLibrary": {
       "mergeCostLibrary": "nl - Merge Cost Library",
