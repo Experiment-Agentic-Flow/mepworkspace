@@ -72,6 +72,15 @@ export type CommonCountableAnnotationProps = CommonAnnotationProps & {
 export type CommonConnectedAnnotationProps = CommonAnnotationProps & { connectionIds?: ObjectConnectionIds[] };
 
 export interface ObjectConnectionIds {
+  /**
+   * Denotes which end of the line is attached to the object:
+   * * start
+   *    * denotes the attached line *starts* from the object
+   *    * `line.x1` and `line.y1` should match `object.left` and `object.top` respectively
+   * * end
+   *    * denotes the attached line *ends* at the object
+   *    * `line.x2` and `line.y2` should match `object.left` and `object.top` respectively
+   */
   attach: 'start' | 'end';
   lineId: string;
   mirrorObjId?: string;

@@ -1,7 +1,13 @@
 import { TestBed } from '@angular/core/testing';
-import { ActionType } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
-import { CANVAS_CALLBACK_NAME, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  CANVAS_CALLBACK_NAME,
+  CANVAS_OBJECT_GROUP_TYPE,
+  FabricLengthTakeoffAnnotation,
+  FabricLengthTakeoffCircleAnnotation,
+  FabricLengthTakeoffLineAnnotation,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -224,11 +230,11 @@ describe('AnnotationSplitProcessor', () => {
 
       it('should initiate split operation if group contains 3 or more annotations objects and selected object is of type line', () => {
         const annotation = [
-          { id: '1', groupId: '1234', takeoffId: '1', groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine },
-          { id: '2', groupId: '1234', takeoffId: '2', groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine },
-          { id: '3', groupId: '1234', takeoffId: '3', groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine },
-        ];
-        const addedPoint = { id: '4', type: 'circle' };
+          { id: '1', groupId: '1234', takeoffId: '1', groupType: AnnotationGroupType.lengthTakeoff },
+          { id: '2', groupId: '1234', takeoffId: '2', groupType: AnnotationGroupType.lengthTakeoff },
+          { id: '3', groupId: '1234', takeoffId: '3', groupType: AnnotationGroupType.lengthTakeoff },
+        ] as FabricLengthTakeoffAnnotation[];
+        const addedPoint = { id: '4', type: 'circle' } as FabricLengthTakeoffCircleAnnotation;
         const event = {
           objects: [annotation[0]],
           selectedObject: { id: '123', type: 'line', groupId: '1234' },
@@ -242,7 +248,10 @@ describe('AnnotationSplitProcessor', () => {
         spyOn(annotationSplitProcessor, 'activateSplitMode');
         spyOn(utilities, 'clearSelection');
         spyOn(utilities, 'selectObjectsByGroup');
-        spyOn(annotationAddPointProcessor, 'addPointToLine').and.returnValue(newGroup);
+        spyOn(annotationAddPointProcessor, 'addPointToLine').and.returnValue({
+          group: newGroup,
+          addedPoint,
+        });
 
         annotationSplitProcessor.splitAnnotationGroup(event);
 
@@ -264,7 +273,11 @@ describe('AnnotationSplitProcessor', () => {
           spyOn(ObjectUtils, 'generateGuid').and.returnValue('NEW_GUID_LEFT_SIDE');
           spyOn(utilities, 'setObjectSpecialStyle').and.returnValue();
           spyOn(annotationSplitProcessor, 'addCircleToLine').and.returnValue();
-          spyOn(utilities, 'cloneDistinct').and.returnValue({ groupId: '1234', type: 'circle', id: 'NEW_ID' });
+          spyOn(utilities, 'cloneDistinct').and.returnValue({
+            groupId: '1234',
+            type: AnnotationType.circle,
+            id: 'NEW_ID',
+          } as FabricLengthTakeoffCircleAnnotation);
 
           const annotationCircle1 = { groupId: '1234', type: 'circle', id: '1', ordinal: 1, takeoffId: '1' };
           const annotationLine = { groupId: '1234', type: 'line', id: '2', ordinal: 2, takeoffId: '2' };
@@ -317,7 +330,11 @@ describe('AnnotationSplitProcessor', () => {
           spyOn(ObjectUtils, 'generateGuid').and.returnValue('NEW_GUID_RIGHT_SIDE');
           spyOn(utilities, 'setObjectSpecialStyle').and.returnValue();
           spyOn(annotationSplitProcessor, 'addCircleToLine').and.returnValue();
-          spyOn(utilities, 'cloneDistinct').and.returnValue({ groupId: '1234', type: 'circle', id: 'NEW_ID' });
+          spyOn(utilities, 'cloneDistinct').and.returnValue({
+            groupId: '1234',
+            type: 'circle',
+            id: 'NEW_ID',
+          } as FabricLengthTakeoffCircleAnnotation);
 
           const annotationCircle1 = { groupId: '1234', type: 'circle', id: '1', ordinal: 1, takeoffId: '1' };
           const annotationLine = { groupId: '1234', type: 'line', id: '2', ordinal: 2, takeoffId: '2' };
@@ -596,36 +613,76 @@ describe('AnnotationSplitProcessor', () => {
     });
 
     it('should call annotationAddPointProcessor.addPointToLine with the correct parameters', () => {
-      const annotationCircle1 = { groupId: '1234', type: 'circle', groupType: 'connectedLine' };
-      const annotationLine = { groupId: '1234', type: 'line', groupType: 'connectedLine' };
-      const annotationCircle2 = { groupId: '1234', type: 'circle', groupType: 'connectedLine' };
-      const annotationLine2 = { groupId: '1234', type: 'line', groupType: 'connectedLine' };
-      const annotationCircle3 = { groupId: '1234', type: 'circle', groupType: 'connectedLine' };
+      const annotationCircle1 = {
+        groupId: '1234',
+        type: 'circle',
+        groupType: 'connectedLine',
+      } as FabricLengthTakeoffCircleAnnotation;
+      const annotationLine = {
+        groupId: '1234',
+        type: 'line',
+        groupType: 'connectedLine',
+      } as FabricLengthTakeoffLineAnnotation;
+      const annotationCircle2 = {
+        groupId: '1234',
+        type: 'circle',
+        groupType: 'connectedLine',
+      } as FabricLengthTakeoffCircleAnnotation;
+      const annotationLine2 = {
+        groupId: '1234',
+        type: 'line',
+        groupType: 'connectedLine',
+      } as FabricLengthTakeoffLineAnnotation;
+      const annotationCircle3 = {
+        groupId: '1234',
+        type: 'circle',
+        groupType: 'connectedLine',
+      } as FabricLengthTakeoffCircleAnnotation;
 
       const group = [annotationCircle1, annotationLine, annotationCircle2];
       const clickPoint = { x: 400, y: 400 };
 
       const newGroup = [annotationCircle1, annotationLine, annotationCircle2, annotationLine2, annotationCircle3];
-      spyOn(annotationAddPointProcessor, 'addPointToLine').and.returnValue(newGroup);
+      spyOn(annotationAddPointProcessor, 'addPointToLine').and.returnValue({ group: newGroup, addedPoint: undefined });
       spyOn(annotationSplitProcessor, 'splitConnectedLineAtACirclePoint');
 
       annotationSplitProcessor.splitConnectedLineAtPointOnLine(annotationLine, group, clickPoint);
 
-      expect(annotationAddPointProcessor.addPointToLine).toHaveBeenCalledWith(group, annotationLine, clickPoint, false);
+      expect(annotationAddPointProcessor.addPointToLine).toHaveBeenCalledWith(group, annotationLine, clickPoint);
     });
 
     it('should call splitConnectedLineAtACirclePoint with the results of addPointToLine', () => {
-      const annotationCircle1 = { groupId: '1234', type: 'circle', groupType: 'connectedLine' };
-      const annotationLine = { groupId: '1234', type: 'line', groupType: 'connectedLine' };
-      const annotationCircle2 = { groupId: '1234', type: 'circle', groupType: 'connectedLine' };
-      const annotationLine2 = { groupId: '1234', type: 'line', groupType: 'connectedLine' };
-      const annotationCircle3 = { groupId: '1234', type: 'circle', groupType: 'connectedLine' };
+      const annotationCircle1 = {
+        groupId: '1234',
+        type: 'circle',
+        groupType: 'connectedLine',
+      } as FabricLengthTakeoffCircleAnnotation;
+      const annotationLine = {
+        groupId: '1234',
+        type: 'line',
+        groupType: 'connectedLine',
+      } as FabricLengthTakeoffLineAnnotation;
+      const annotationCircle2 = {
+        groupId: '1234',
+        type: 'circle',
+        groupType: 'connectedLine',
+      } as FabricLengthTakeoffCircleAnnotation;
+      const annotationLine2 = {
+        groupId: '1234',
+        type: 'line',
+        groupType: 'connectedLine',
+      } as FabricLengthTakeoffLineAnnotation;
+      const annotationCircle3 = {
+        groupId: '1234',
+        type: 'circle',
+        groupType: 'connectedLine',
+      } as FabricLengthTakeoffCircleAnnotation;
 
       const group = [annotationCircle1, annotationLine, annotationCircle2];
       const clickPoint = { x: 400, y: 400 };
 
       const newGroup = [annotationCircle1, annotationLine, annotationCircle2, annotationLine2, annotationCircle3];
-      spyOn(annotationAddPointProcessor, 'addPointToLine').and.returnValue(newGroup);
+      spyOn(annotationAddPointProcessor, 'addPointToLine').and.returnValue({ group: newGroup, addedPoint: undefined });
       spyOn(annotationSplitProcessor, 'splitConnectedLineAtACirclePoint');
 
       annotationSplitProcessor.splitConnectedLineAtPointOnLine(annotationLine, group, clickPoint);
