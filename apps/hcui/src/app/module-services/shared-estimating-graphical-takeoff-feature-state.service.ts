@@ -34,6 +34,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   currentDrawings$ = this.drawingsFacade.currentDrawings$;
   allLayers$ = this.layersFacade.layers$;
   allScales$ = this.drawingsFacade.allScales$;
+  canBranchLengthTakeoff$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_BranchLengthTakeoff));
   canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
     map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
   );
@@ -56,12 +57,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   enableDebugTool$ = of(environment.features.debugTools);
   enableLegend$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_DrawingLegend || environment.features.drawingLegend)
-  );
-  enableLengthTool$ = this.licenseFacade.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_LengthAnnotation || environment.features.lengthTool)
-  );
-  enableManualCountTool$ = this.licenseFacade.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_ManualCountAnnotation || environment.features.manualCountTool)
   );
   enableMergeSplitAnnotations$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_MergeSplitAnnotations || environment.features.mergeSplit)
