@@ -395,7 +395,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         return;
       }
       this.isMetric = data[0].drawingUoM.isMetric;
-      this.knownLength.uom = data[0].drawingUoM;
+      this.knownLength = {
+        ...this.knownLength,
+        uom: data[0].drawingUoM,
+      };
     });
 
     this.stateService.allLayers$.pipe(takeUntil(this.unsubscribe)).subscribe((layers) => {
