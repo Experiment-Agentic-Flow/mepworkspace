@@ -5,3 +5,6 @@ export * from './lib/pricing-results-request-options.model';
 export * from './lib/selected-price-items-count-details.model';
 export * from './lib/pricing-statuses.model';
 export * from './lib/identifier-source-enum';
+export * from './lib/alternate-item.model';
+export * from './lib/distributor.model';
+export * from './lib/pricing-result.model';
