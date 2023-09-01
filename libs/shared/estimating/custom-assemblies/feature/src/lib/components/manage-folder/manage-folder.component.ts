@@ -47,8 +47,7 @@ export class ManageFolderComponent implements OnInit, OnDestroy, OnChanges {
     this.assembliesFacade.error$.pipe(takeUntil(this.unsubscribe$)).subscribe((serverError) => {
       if (serverError) {
         const folderNameError = serverError.error?.errors?.FolderName;
-        this.errorKey =
-          folderNameError && folderNameError.length ? `assemblies.manageFolder.${folderNameError[0]}` : null;
+        this.errorKey = folderNameError?.length ? `assemblies.manageFolder.${folderNameError[0]}` : null;
       }
     });
 
