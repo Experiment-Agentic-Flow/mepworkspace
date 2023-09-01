@@ -9,7 +9,7 @@ export class PricingResultsGridConfig {
   options: MEPGridOptions;
   private distributorColumnStartingIndex = 4;
   constructor(
-    private columnDefinitions: PricingResultsGridColumnDefinition,
+    public columnDefinitions: PricingResultsGridColumnDefinition,
     private distributorsColumnDefinition: PricingResultsGridDistributorColumnDefinition
   ) {
     this.options = createGridOptions({
@@ -26,7 +26,7 @@ export class PricingResultsGridConfig {
 
   private getGridColumns() {
     return [
-      this.columnDefinitions.alternates,
+      this.columnDefinitions.groupAlternate,
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.size,
       this.columnDefinitions.priceQuantity,

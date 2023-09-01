@@ -50,6 +50,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   isDistributorStockVisible: boolean;
   isCurrencySymbolVisible: boolean;
   noDistributorPricingFound = true;
+  displayAlternatesItems = false;
   dataSourceChangedCount = 0;
 
   private isPriceSelectionInProgress = false;
@@ -71,10 +72,11 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     private pricingResultsGridColumnDefinition: PricingResultsGridColumnDefinition,
     private translocoLocaleService: TranslocoLocaleService
   ) {
-    combineLatest([this.distributorPricingFacade.selectedDistributors$, this.stateService.isDistributorStockVisible$])
+    combineLatest([this.distributorPricingFacade.selectedDistributors$, this.stateService.isDistributorStockVisible$, this.distributorPricingFacade.dispalyAlternatesItems$])
       .pipe(take(1), takeUntil(this.unsubscribe))
-      .subscribe(([selectedDistributors, isDistributorStockVisible]) => {
+      .subscribe(([selectedDistributors, isDistributorStockVisible, displayAlternatesItems]) => {
         this.isDistributorStockVisible = isDistributorStockVisible;
+        this.displayAlternatesItems = displayAlternatesItems;
         this.selectedDistributors = cloneDeep(selectedDistributors);
         this.gridOptions = this.gridConfig.getGridOptions(this.selectedDistributors, this.isDistributorStockVisible);
         this.setupGridOptions();
@@ -108,9 +110,9 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
         this.gridOptions.dataSource = this.distributorPricingService.getPricingResultsDataSource(this.requestOptions);
         this.gridOptions.dataSource.on('changed', (_) => {
 
-        this.noDistributorPricingFound = !(this.gridOptions.dataSource as DataSource).items().some(item =>
-          item.distributors.some(distributor => distributor.distributorTotalPrice !== 0)
-        );
+        // this.noDistributorPricingFound = !(this.gridOptions.dataSource as DataSource).items().some(item =>
+        //   item.distributors.some(distributor => distributor.distributorTotalPrice !== 0)
+        // );
 
         this.dataSourceChangedCount++;
 
@@ -161,7 +163,11 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
       },
     ];
     this.gridOptions.extensionMethods = createExtensionMethods({ showCellNotification: this.showCellNotification });
-    this.gridOptions.summary = this.setupPricingResultsTotals();
+
+    if(!this.displayAlternatesItems) {
+      this.gridOptions.columns = this.gridOptions.columns.filter(x=>x.dataField !== this.gridConfig.columnDefinitions.groupAlternate.dataField)
+      this.gridOptions.summary = this.setupPricingResultsTotals();
+    }
   }
 
   private setupPricingResultsTotals() {

@@ -14,9 +14,9 @@ export class PricingResultsGridColumnDefinition {
     });
   }
 
-  get alternates(): MEPColumnOptions {
+  get groupAlternate(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'identifier',
+      dataField: 'groupAlternate',
       visible: false,
       allowGrouping: true,
       groupIndex: 99,
