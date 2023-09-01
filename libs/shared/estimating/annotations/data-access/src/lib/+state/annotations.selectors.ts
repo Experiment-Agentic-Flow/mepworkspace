@@ -122,6 +122,12 @@ const getSelectedGroupAdders = createSelector(getSelectedAnnotationGroup, (group
     return [];
   }
 
+  if (group.multiPageId) {
+    // Currently we don't have support for getting adder information for groups on the other drawings/pages, so we
+    // choose not to return any adder information (which is preferable to returning partial information, see HON-18543).
+    return [];
+  }
+
   const adders: { value: number; count: number; }[] = [];
   group.annotations.forEach((annotation) => {
     if (annotation.type !== AnnotationType.circle || !annotation.adder) {

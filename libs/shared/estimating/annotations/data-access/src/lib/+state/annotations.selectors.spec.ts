@@ -831,6 +831,38 @@ describe('Annotations Selectors', () => {
       ]);
     });
 
+    it('should return an empty array if the group is multi-page (currently not supported)', () => {
+      // Currently we don't have support for getting adder information for groups on the other drawings/pages, so we
+      // choose not to return any adder information (which is preferable to returning partial information, see HON-18543).
+
+      state[ANNOTATIONS_FEATURE_KEY].annotationGroups = [
+        {
+          id: 'test-group-id',
+          multiPageId: 'test-multi-page-id',
+          annotations: [
+            {
+              type: AnnotationType.circle,
+              groupType: AnnotationGroupType.lengthTakeoff,
+            },
+            {
+              type: AnnotationType.line,
+              groupType: AnnotationGroupType.lengthTakeoff,
+            },
+            {
+              type: AnnotationType.circle,
+              groupType: AnnotationGroupType.lengthTakeoff,
+              adder: 10,
+            },
+          ],
+        } as AnnotationGroup<LengthTakeoffAnnotation>,
+      ];
+      state[ANNOTATIONS_FEATURE_KEY].selectedAnnotationGroupId = 'test-group-id';
+
+      const result = annotationsQuery.getSelectedGroupAdders(state);
+
+      expect(result).toEqual([]);
+    });
+
     it('should return an empty array if there is no selected group', () => {
       state[ANNOTATIONS_FEATURE_KEY].annotationGroups = [];
       state[ANNOTATIONS_FEATURE_KEY].selectedAnnotationGroupId = null;
