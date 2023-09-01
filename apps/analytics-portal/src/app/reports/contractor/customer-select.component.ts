@@ -39,23 +39,14 @@ export class CustomerSelectComponent implements OnInit {
       this.loading = true;
       this.identityService.createLicenseRequest(this.selection.accountNumber, 'sku')
         .subscribe((res) => {
-          if(res){
+          if(res){ // if checking out license succeeded
+            //adding selection to state
             this.companies.filter((acc) => acc.customerName === this.selection.customerName);
             this.selection.isLicensed = true;
             this.companies.push(this.selection);
             this.stateService.setLicenseAccounts(this.companies);
-
-            const choiceCustomer = {
-              id: this.selection.snowflakeId,
-              name: this.selection.customerName,
-              role: CustomerRole.contractor
-            } as CustomerModel;
-            this.stateService.setEffectiveParentCustomer(choiceCustomer);
-            this.stateService.setEffectiveChildCustomer(choiceCustomer);
-
-            if(this.selection.snowflakeId > 0){
-              this.identityService.addCustomerIdClaims(choiceCustomer, choiceCustomer);
-            }
+            //sets claims if snowflake id is ok
+            this.identityService.setContractorLicense(this.selection);
           }
           else{
             this.selection.isLicensed = false;
@@ -68,17 +59,7 @@ export class CustomerSelectComponent implements OnInit {
         });
     }
     else{
-      const choiceCustomer = {
-        id: this.selection.snowflakeId,
-        name: this.selection.customerName,
-        role: CustomerRole.contractor
-      } as CustomerModel;
-      this.stateService.setEffectiveParentCustomer(choiceCustomer);
-      this.stateService.setEffectiveChildCustomer(choiceCustomer);
-
-      if(this.selection.snowflakeId > 0){
-        this.identityService.addCustomerIdClaims(choiceCustomer, choiceCustomer);
-      }
+      this.identityService.setContractorLicense(this.selection);
 
       this.selectEvent.emit(this.selection);
     }
