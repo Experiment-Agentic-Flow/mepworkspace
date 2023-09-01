@@ -19,6 +19,20 @@
   ></ng-container>
 </div>
 
+<div *dxTemplate="let action of 'importStandardsAction'" id="importContainer" #importContainer>
+   <button
+    *ngIf="!(action.hideItem$ | async)"
+    id="{{ action.id ? action.id : 'deleteButton' }}"
+    type="button"
+    [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
+    class="theme-input-icon ticons ticons-import action-icon icon-small"
+    (click)="onItemClicked('import', action)"
+    [disabled]="action.disableItem$ | async"
+  ></button>
+ 
+</div>
+
+
 <div *dxTemplate="let action of 'editAction'" id="editContainer" #editContainer>
   <button
     *ngIf="!(action.hideItem$ | async)"
@@ -48,6 +62,8 @@
       *ngTemplateOutlet="tooltipContent; context: { action: action, target: addContainer }"
   ></ng-container>
 </div>
+
+
 
 <div *dxTemplate="let action of 'createAction'" id="createContainer" #createContainer>
   <button

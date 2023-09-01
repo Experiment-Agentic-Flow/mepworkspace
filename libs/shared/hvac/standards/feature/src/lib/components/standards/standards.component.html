@@ -65,6 +65,25 @@
   </as-split>
 
   <dx-popup
+  #importDialog
+  id="importStandardDialog"
+  [width]="358"
+  [height]="'auto'"
+  [showTitle]="true"
+  title="Import"
+  [dragEnabled]="false"
+  [shading]="true"
+  [hideOnOutsideClick]="false"
+  [showCloseButton]="true"
+  [visible]="isImportDialogVisible$ | async"
+  [wrapperAttr]="{ class: 'dx-edit-dialog' }"
+>
+  <div >
+    <mep-import-standards-popover ></mep-import-standards-popover>
+  </div>
+</dx-popup>
+
+  <dx-popup
     #manageDialog
     id="editStandardDialog"
     [width]="358"

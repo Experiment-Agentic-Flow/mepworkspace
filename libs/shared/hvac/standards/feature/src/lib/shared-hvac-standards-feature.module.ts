@@ -1,6 +1,6 @@
 import { SharedUserInterfaceMepCardModule } from '@hcworkspace/shared/user-interface/mep-card';
 import { CommonModule, DatePipe } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -23,6 +23,9 @@ import {
   DxLookupModule,
   DxTemplateModule,
   DxToolbarModule,
+  DxTreeViewModule,
+  DxDataGridModule,
+  DxListModule,
 } from 'devextreme-angular';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { WeightCellTemplateComponent } from './components/material-details/templates/weight-cell-template.component';
@@ -52,6 +55,8 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { AdditionalProjectFieldsComponent } from './components/projects/additional-project-fields/additional-project-fields.component';
 import { EffectsModule } from '@ngrx/effects';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { ImportStandardsPopoverComponent } from './components/standards/import-standards-popover/import-standards-popover.component';
+import { BrowserModule } from '@angular/platform-browser';
 
 @NgModule({
   imports: [
@@ -68,8 +73,13 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
     SharedPlatformProjectsFeatureModule,
     DxPopupModule,
     DxTemplateModule,
+    BrowserModule,
+    DxTreeViewModule,
+    HttpClientModule,
+    DxDataGridModule,
     DxToolbarModule,
     DxLookupModule,
+    DxListModule,
     DxDropDownBoxModule,
     NgSelectModule,
     FormsModule,
@@ -109,6 +119,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
     DimensionPanelComponent,
     CreatePopoverMenuComponent,
     AdditionalProjectFieldsComponent,
+    ImportStandardsPopoverComponent,
   ],
   providers: [
     DatePipe,

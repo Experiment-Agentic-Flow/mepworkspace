@@ -9,6 +9,7 @@ import {
   defaultEditToolbarItem,
   defaultAddToolbarItem,
   MEPToolbarItem,
+  defaultImportToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { of, Subject, BehaviorSubject, Observable, combineLatest } from 'rxjs';
 import { delay, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
@@ -28,6 +29,7 @@ import { ActivatedRoute } from '@angular/router';
 })
 export class StandardsComponent implements OnInit, OnDestroy {
   @ViewChild('manageDialog') dialog: DxPopupComponent;
+  @ViewChild('importDialog') importDialog: DxPopupComponent;
   @ViewChild('mepTree') mepTree: MepTreeComponent;
   @ViewChild('selectStandard', { static: true }) selectStandard: TemplateRef<any>;
   @ViewChild('pressureClasses') pressureClasses: PressureClassesComponent;
@@ -45,6 +47,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
   isDeleteDisabled$ = new BehaviorSubject(true);
   isPressureClassSelected$ = new BehaviorSubject(false);
   isDialogVisible$ = new BehaviorSubject(false);
+  isImportDialogVisible$ = new BehaviorSubject(false);
   manageDialogHandler: ManageDialogHandler;
   isAddTreeItemPopoverVisible = false;
   defaultBreadcrumbs: Breadcrumb[] = [];
@@ -165,12 +168,22 @@ export class StandardsComponent implements OnInit, OnDestroy {
   setToolbarItems(): void {
     this.toolbarItems = [
       createToolbarItem({
+        ...defaultImportToolbarItem,
+        disableItem$: of(false),
+        tooltipText$: this.getDeleteItemTooltip(),
+        id: 'importStandards',
+        itemClicked: (action: MEPToolbarItem) => {
+          this.importStandardsItem();
+        },
+      }),
+      createToolbarItem({
         ...defaultCustomHtmlToolbarItem,
         htmlTemplateRef: this.selectStandard,
         disableItem$: of(false),
         location: 'before',
         hideItem$: of(false),
         id: 'selectStandard',
+        
       }),
       createToolbarItem({
         ...defaultDeleteToolbarItem,
@@ -200,6 +213,10 @@ export class StandardsComponent implements OnInit, OnDestroy {
         },
       }),
     ] as MEPToolbarItem[];
+  }
+
+  importStandardsItem() {
+ this. openImpportStandardDialog();
   }
 
   deleteSelectedItem() {
@@ -261,6 +278,12 @@ export class StandardsComponent implements OnInit, OnDestroy {
     else {
       this.openEditStandardDialog();
     }
+  }
+
+
+  openImpportStandardDialog(): void {
+    this.isImportDialogVisible$.next(true);
+    this.importDialog.instance.show();
   }
 
   openEditPressureClassDialog(): void {

@@ -30,6 +30,14 @@ export const defaultDeleteConfirmationDialog: MEPDialogOptions = createDialogOpt
   secondaryButtonText: 'cancelButton',
 });
 
+export const importConfirmationDialog: MEPDialogOptions = createDialogOptions({
+  title: 'Import',
+  message: null,
+  primaryButtonText: 'Import',
+  secondaryButtonText: 'cancelButton',
+
+});
+
 export const defaultQuitEditingConfirmationDialog: MEPDialogOptions = createDialogOptions({
   title: 'quitEdit',
   message: 'warningQuit',
