@@ -7,7 +7,6 @@ import { StateService } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
@@ -39,7 +38,6 @@ export class SharedDrawingsStateService extends StateService {
     private licenseFacade: LicenseFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private annotationsFacade: AnnotationsFacade,
-    private graphicalTakeoffFacade: GraphicalTakeoffFacade,
     private estimatesFacade: EstimatesFacade,
     private exportService: ExportService,
     private router: Router
@@ -56,7 +54,7 @@ export class SharedDrawingsStateService extends StateService {
       ? this.estimatesFacade.allEstimates$.pipe(
           map((estimates) => estimates.find((estimate) => estimate.id === estimateId))
         )
-      : this.estimatesFacade.seletedEstimate$;
+      : this.estimatesFacade.selectedEstimate$;
 
     this.featureFlags$ = this.licenseFacade.featureFlagData$;
     this.featureServerlessConversion$ = this.licenseFacade.featureFlagData$.pipe(
@@ -76,7 +74,7 @@ export class SharedDrawingsStateService extends StateService {
   }
 
   updateEstimateItemsScale(drawingId: string, scaleMultiplierRatio: number) {
-    this.graphicalTakeoffFacade.updateScale(drawingId, scaleMultiplierRatio);
+   // this.graphicalTakeoffFacade.updateScale(drawingId, scaleMultiplierRatio);
   }
 
   clearSession() {

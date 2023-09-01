@@ -57,9 +57,6 @@ namespace sxui_e2e.Helper
       _projectDetailPage.WaitUntilFeatureCardsIsVisible();
       _projectDetailPage.WaitUntilBOMCountIsVisible();
       _bOMHelper.CreateBOM(_bOMFieldsData);
-      _bOMListPage.ClickBOMCancelButton();
-      _bOMListPage.DoubleClickFirstBOM();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _bOMDetailPage.WaitUntilBOMGroupingVisible();
     }
 

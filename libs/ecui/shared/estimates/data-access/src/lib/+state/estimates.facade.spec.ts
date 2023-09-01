@@ -238,7 +238,7 @@ export class EstimatesFacadeStub {
   get allEstimates$() {
     return of([]);
   }
-  get seletedEstimate$() {
+  get selectedEstimate$() {
     return of(undefined);
   }
   get deletedEstimate$() {
