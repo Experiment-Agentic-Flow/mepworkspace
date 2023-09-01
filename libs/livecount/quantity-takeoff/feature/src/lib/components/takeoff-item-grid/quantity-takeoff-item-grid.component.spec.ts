@@ -496,6 +496,7 @@ describe('TakeoffItemGridComponent', () => {
     expect(setUpColumnsByRowsItemTypeSpy).toHaveBeenCalled();
     expect(resetIsTakeoffManagerLoadedSpy).toHaveBeenCalled();
     expect(component.hasAnnotation).toBeFalsy();
+    expect(component.isGridLoaded).toBeTruthy();
   });
 
   it('should select the row item when the store is updated', () => {
@@ -775,6 +776,7 @@ describe('TakeoffItemGridComponent', () => {
   it('should set list of views from facade gridViews', () => {
     createComponent();
     const gridViews = [{ id: 'view-id', name: 'view-name', gridConfig: { columns: [] } }];
+    component.selectedView = { id: 'view-id', name: 'view-name'};
     quantityTakeoffManagerFacade.gridViews$ = of(gridViews);
 
     component.ngOnInit();
@@ -820,5 +822,122 @@ describe('TakeoffItemGridComponent', () => {
 
     component.onCellClick({column: {name: "count"}, data: {count: {annotationId: '1234', quantityTakeoffId:'1'}}} as any);
     expect(emitterSpy).toHaveBeenCalledWith('1');
+  });
+
+  it('On View Selection Change',()=>{
+    createComponent();
+    component.selectedView = undefined;
+    let view = {id: "default", name: "Default"} as View;
+
+    component.onViewSelectionChange(view);
+    expect(component.selectedView).toEqual(view);
+  });
+
+  describe("on Editing Grid ",()=>{
+    it("should not show edited tag on unwanted mouse and edit events",()=>{
+      createComponent();
+      fixture.detectChanges();
+
+      expect(component.isGridLoaded).toBeTruthy();
+      expect(component.isGridEdited).toBeFalsy();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      let optionChangedArgs = <any>{
+        fullName: 'hoveredElement',
+      };
+      mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
+      expect(component.isGridEdited).toBeFalsy();
+
+      optionChangedArgs = <any>{
+        fullName: 'paging.pageIndex',
+      };
+      mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
+      expect(component.isGridEdited).toBeFalsy();
+    });
+
+    it("should show edited tag on column width change",()=>{
+      createComponent();
+      fixture.detectChanges();
+
+      expect(component.isGridLoaded).toBeTruthy();
+      expect(component.isGridEdited).toBeFalsy();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      let optionChangedArgs = <any>{
+        fullName: 'columns[0].width',
+        value: 100,
+        previousValue :10
+      };
+      mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
+      expect(component.isGridEdited).toBeTruthy();
+    });
+
+    it("should show edited tag on column index change",()=>{
+      createComponent();
+      fixture.detectChanges();
+
+      expect(component.isGridLoaded).toBeTruthy();
+      expect(component.isGridEdited).toBeFalsy();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      let optionChangedArgs = <any>{
+        fullName: 'columns[0].visibleIndex',
+        value: 120,
+        previousValue :10
+      };
+      mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
+      expect(component.isGridEdited).toBeTruthy();
+    });
+
+    it("should show edited tag on sort order change",()=>{
+      createComponent();
+      fixture.detectChanges();
+
+      expect(component.isGridLoaded).toBeTruthy();
+      expect(component.isGridEdited).toBeFalsy();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      let optionChangedArgs = <any>{
+        fullName: 'columns[0].sortOrder',
+        value: 100,
+        previousValue :10
+      };
+      mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
+      expect(component.isGridEdited).toBeTruthy();
+    });
+
+    it("should show edited tag on group index change",()=>{
+      createComponent();
+      fixture.detectChanges();
+
+      expect(component.isGridLoaded).toBeTruthy();
+      expect(component.isGridEdited).toBeFalsy();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      let optionChangedArgs = <any>{
+        fullName: 'columns[0].groupIndex',
+        value: 100,
+        previousValue :10
+      };
+      mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
+      expect(component.isGridEdited).toBeTruthy();
+    });
+
+    it("should show not edited tag if there isn't any change",()=>{
+      createComponent();
+      fixture.detectChanges();
+
+      expect(component.isGridLoaded).toBeTruthy();
+      expect(component.isGridEdited).toBeFalsy();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      let optionChangedArgs = <any>{
+        fullName: 'columns[0].groupIndex',
+        value: null,
+        previousValue : null
+      };
+      mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
+      expect(component.isGridEdited).toBeFalsy();
+    });
   });
 });
