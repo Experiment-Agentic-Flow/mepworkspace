@@ -42,6 +42,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   allLayers$ = this.layersFacade.layers$;
   allScales$ = this.drawingsFacade.allScales$;
   autoRenameDrawingEnabled$ = of(true);
+  canBranchLengthTakeoff$ = of(false);
   canDeleteLinkedAnnotations = () => false;
   canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
     map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
@@ -58,8 +59,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   enableAutoCountTool$ = of(true);
   enableAutomateTakeoffTool$ = of(false);
   enableDebugTool$ = of(true);
-  enableLengthTool$ = of(true);
-  enableManualCountTool$ = of(true);
   enableLegend$ = of(true);
   enableMergeSplitAnnotations$ = of(true);
   enableMultiPageRuns$ = of(true);
