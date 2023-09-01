@@ -115,10 +115,10 @@ describe('QunatityTakeoffItemDetailReducer', () => {
       state.selectedView = view;
       const result = quantityTakeoffManagerReducer(
         state,
-        quantityTakeoffManagerAction.generateDefaultView({ gridState: view })
+        quantityTakeoffManagerAction.generateDefaultView({ gridState: {selectedRowKeys: []} })
       );
 
-      expect(result.gridViews).toEqual([{ id: 'view-id', name: 'view-name', gridConfig: view }]);
+      expect(result.gridViews).toEqual([{ id: 'view-id', name: 'view-name', gridConfig: {selectedRowKeys: []} }]);
     });
   });
 

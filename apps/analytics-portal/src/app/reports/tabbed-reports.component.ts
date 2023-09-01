@@ -332,6 +332,10 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
       {
         title: 'QBR', name: 'qbr', disabled: null, report: null, element: null,
 	      tooltip: 'Click to go to QBR', dormant: null
+      },
+      {
+        title: 'TC1 Seller Map', name: 'sellerMap', disabled: null, report: null, element: null,
+	      tooltip: 'Click to go to TC1 Seller Map', dormant: null
       }
 	  ];
   }
