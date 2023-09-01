@@ -476,6 +476,151 @@ export class ShopDcsHelper {
     ]
   };
 
+  // get all dimensions 
+  static getAllDimensionsOnlyOnePageScenario = {
+    testDescription: 'Only one page',
+    pageResponses: [{
+      items: [
+        { 'id': 'dimension1Id', 'gaugeLabel': 16, 'shape': 0, 'longSideDimension': 1.00, },
+        { 'id': 'dimension2Id', 'gaugeLabel': 18, 'shape': 1, 'longSideDimension': 2.00, }
+      ],
+      itemCount: 2,
+      totalItems: 2,
+      totalPages: 1
+    }],
+    expectedItems: [
+      { 'id': 'dimension1Id', 'gaugeLabel': 16, 'shape': 0, 'longSideDimension': 1.00, },
+      { 'id': 'dimension2Id', 'gaugeLabel': 18, 'shape': 1, 'longSideDimension': 2.00, }
+    ]
+  };
+
+  static getAllDimensionsMultiplePagesScenario = {
+    testDescription: 'Multiple pages',
+    pageResponses: [{
+      items: [
+        { 'id': 'dimension1Id', 'gaugeLabel': 16, 'shape': 0, 'longSideDimension': 1.00, }
+      ],
+      itemCount: 1,
+      totalItems: 4,
+      totalPages: 3
+    },
+    {
+      items: [
+        { 'id': 'dimension2Id', 'gaugeLabel': 18, 'shape': 0, 'longSideDimension': 3.00, },
+        { 'id': 'dimension3Id', 'gaugeLabel': 20, 'shape': 0, 'longSideDimension': 4.00, },
+      ],
+      itemCount: 2,
+      totalItems: 4,
+      totalPages: 3
+    },
+    {
+      items: [{ 'id': 'dimension4Id', 'gaugeLabel': 22, 'shape': 0, 'longSideDimension': 5.00, }],
+      itemCount: 1,
+      totalItems: 4,
+      totalPages: 3
+    }
+    ],
+    expectedItems: [
+      { 'id': 'dimension1Id', 'gaugeLabel': 16, 'shape': 0, 'longSideDimension': 1.00, },
+      { 'id': 'dimension2Id', 'gaugeLabel': 18, 'shape': 0, 'longSideDimension': 3.00, },
+      { 'id': 'dimension3Id', 'gaugeLabel': 20, 'shape': 0, 'longSideDimension': 4.00, },
+      { 'id': 'dimension4Id', 'gaugeLabel': 22, 'shape': 0, 'longSideDimension': 5.00, }
+    ]
+  };
+
+  static getAllDimensionsDuplicateIds = {
+    testDescription: 'Duplicate ids for dimensions in pages',
+    pageResponses: [{
+      items: [{ 'id': 'dimension1Id', 'gaugeLabel': 16, 'shape': 1, 'longSideDimension': 1.00 }],
+      itemCount: 1,
+      totalItems: 3,
+      totalPages: 2
+    },
+    {
+      items: [
+        { 'id': 'dimension1Id', 'gaugeLabel': 18, 'shape': 1, 'longSideDimension': 2.00, },
+        { 'id': 'dimension2Id', 'gaugeLabel': 20, 'shape': 1, 'longSideDimension': 3.00, }
+      ],
+      itemCount: 2,
+      totalItems: 3,
+      totalPages: 2
+    }],
+    expectedItems: [
+      { 'id': 'dimension1Id', 'gaugeLabel': 18, 'shape': 1, 'longSideDimension': 2.00, },
+      { 'id': 'dimension2Id', 'gaugeLabel': 20, 'shape': 1, 'longSideDimension': 3.00, }
+    ]
+  };
+
+  static getAllDimensionsDuplicateLongSideDimension = {
+    testDescription: 'Duplicate longSideDimension',
+    pageResponses: [{
+      items: [{ 'id': 'dimension1Id', 'gaugeLabel': 18, 'shape': 0, 'longSideDimension': 2.00, }],
+      itemCount: 1,
+      totalItems: 3,
+      totalPages: 2
+    },
+    {
+      items: [
+        { 'id': 'dimension2Id', 'gaugeLabel': 18, 'shape': 1, 'longSideDimension': 2.00, },
+        { 'id': 'dimension3Id', 'gaugeLabel': 12, 'shape': 1, 'longSideDimension': 3.00, }
+      ],
+      itemCount: 2,
+      totalItems: 3,
+      totalPages: 2
+    }],
+    expectedItems: [
+      { 'id': 'dimension1Id', 'gaugeLabel': 18, 'shape': 0, 'longSideDimension': 2.00, },
+      { 'id': 'dimension2Id', 'gaugeLabel': 18, 'shape': 1, 'longSideDimension': 2.00, },
+      { 'id': 'dimension3Id', 'gaugeLabel': 12, 'shape': 1, 'longSideDimension': 3.00, }
+    ]
+  };
+
+  static getAllDimensionsDuplicateLongSideDimensionAndShape = {
+    testDescription: 'Duplicate longSideDimension',
+    pageResponses: [{
+      items: [{ 'id': 'dimension1Id', 'gaugeLabel': 18, 'shape': 0, 'longSideDimension': 2.00, }],
+      itemCount: 1,
+      totalItems: 3,
+      totalPages: 2
+    },
+    {
+      items: [
+        { 'id': 'dimension2Id', 'gaugeLabel': 18, 'shape': 0, 'longSideDimension': 2.00, },
+        { 'id': 'dimension3Id', 'gaugeLabel': 12, 'shape': 1, 'longSideDimension': 2.00, }
+      ],
+      itemCount: 2,
+      totalItems: 3,
+      totalPages: 2
+    }],
+    expectedItems: [
+      { 'id': 'dimension2Id', 'gaugeLabel': 18, 'shape': 0, 'longSideDimension': 2.00, },
+      { 'id': 'dimension3Id', 'gaugeLabel': 12, 'shape': 1, 'longSideDimension': 2.00, }
+    ]
+  };
+
+  static getAllDimensionsDuplicateProperties = {
+    testDescription: 'Duplicate dimensions by all properties',
+    pageResponses: [{
+      items: [{ 'id': 'dimension1Id', 'gaugeLabel': 18, 'shape': 2.00, 'longSideDimension': 2.00, }],
+      itemCount: 1,
+      totalItems: 3,
+      totalPages: 2
+    },
+    {
+      items: [
+        { 'id': 'dimension1Id', 'gaugeLabel': 18, 'shape': 2.00, 'longSideDimension': 2.00, },
+        { 'id': 'dimension2Id', 'gaugeLabel': 20, 'shape': 3.00, 'longSideDimension': 3.00, }
+      ],
+      itemCount: 2,
+      totalItems: 3,
+      totalPages: 2
+    }],
+    expectedItems: [
+      { 'id': 'dimension1Id', 'gaugeLabel': 18, 'shape': 2.00, 'longSideDimension': 2.00, },
+      { 'id': 'dimension2Id', 'gaugeLabel': 20, 'shape': 3.00, 'longSideDimension': 3.00, }
+    ]
+  };
+
   // get all Gauges 
   static getAllGaugesOnlyOnePageScenario = {
     testDescription: 'Only one page',

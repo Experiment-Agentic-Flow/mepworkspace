@@ -4,7 +4,7 @@ import { Injectable } from '@angular/core';
 import { featureScopeName } from '../../../transloco.scope';
 import { DimensionCellTemplateComponent } from '../templates/dimension-cell-template.component';
 import { Subject } from 'rxjs';
-import { MeasurementType, UnitConversionService } from '../../../application-services/unit-conversion.service';
+import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
 
 @Injectable()
 export class DimensionsGridColumnDefinition {
@@ -92,10 +92,7 @@ export class DimensionsGridColumnDefinition {
 
   public updateInitialValue(event, measurementType: MeasurementType) {
     let oldValue = event.component.option("value");
-    console.log('updateInitialValue', 'oldValue', oldValue);
-    console.log('updateInitialValue', 'isMetric', this.isMetric);
     let convertedValue = this.unitConversionService.convertToDisplay(oldValue, measurementType);
-    console.log('updateInitialValue', 'convertedValue', convertedValue);
     event.component.option("value", convertedValue);
   }
 
