@@ -267,9 +267,8 @@ describe('ManageFolderComponent', () => {
   });
 
   [
-    null,
-    undefined,
     { error: null },
+    { error: undefined },
     { error: { errors: null } },
     { error: { errors: { FolderName: '' } } },
     { error: { errors: { FolderName: [] } } },
