@@ -36,12 +36,6 @@ import { WbsHierarchyNotifier, WbsTypeNotifier, WbsItemNotifier } from "@hcworks
   styleUrls: ['./add-estimate-item.component.scss'],
 })
 export class AddEstimateItemComponent implements OnInit, OnDestroy {
-  //Title - Mostly used for checking dynamic height
-  // @ViewChild('addEstimateItemTitle', { static: false }) addEstimateItemTitle: ElementRef;
-  // @ViewChild('dropDownFilter', { static: false }) dropDownFilter: ElementRef;
-  // @ViewChild('TakeoffTitle', { static: false }) TakeoffTitle: ElementRef;
-  // @ViewChild('attributesTitle', { static: false }) attributesTitle: ElementRef;
-  // @ViewChild('btnAddCancel', { static: false }) btnAddCancel: ElementRef;
   @ViewChild('divTakeoffList') divTakeoffList: ElementRef;
   //@ViewChild('searchBox') searchBox: BsHierarchicalComboBoxComponent;
   @ViewChild('searchComboBox') searchComboBox: BsComboBoxComponent;
@@ -276,7 +270,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       return refreshAttributes || refreshOrganizeBy;
   }
 
-
   getCostCenterIdFromLibraryId(libraryId: string): string {
     let costCenterId = '';
     if (libraryId) {
@@ -287,22 +280,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
     return costCenterId;
   }
-/*
-  stringifyWbsType(wt: WbsType) {
-    const fields = {name: wt.name, id: wt.id, parentWorkBreakDownTypeId: wt.parentWorkBreakDownTypeId};
-    return JSON.stringify(fields);
-  }
 
-  stringifyWbsTypeArray(wbsTypes: WbsType[]) {
-    const parts = wbsTypes.map(wt => this.stringifyWbsType(wt));
-    return "[ " + parts.join(", ") + " ]";
-  }
-
-  stringifyWbsHierarchy(wbsHierarchy: WbsHierarchy) {
-    const fields = {name: wbsHierarchy.name, id: wbsHierarchy.id, isOnline: wbsHierarchy.isOnline};
-    return JSON.stringify(fields) + this.stringifyWbsTypeArray(wbsHierarchy.wbsTypes);
-  }
-  */
   setupWbsHierarchiesFromWbsTypeDtos(allWbsTypeDtos : WbsTypeDto[]) {
     const wbsTypes = allWbsTypeDtos.map(dto => WbsType.fromDto(dto));
 
