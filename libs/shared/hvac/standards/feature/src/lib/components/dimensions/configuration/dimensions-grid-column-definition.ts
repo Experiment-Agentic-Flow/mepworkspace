@@ -1,26 +1,19 @@
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { Injectable, OnDestroy } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { featureScopeName } from '../../../transloco.scope';
 import { DimensionCellTemplateComponent } from '../templates/dimension-cell-template.component';
 import { Subject } from 'rxjs';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { StateService } from '@hcworkspace/shared/hvac/hvac-settings/feature';
-import { takeUntil } from 'rxjs/operators';
+import { MeasurementType, UnitConversionService } from '../../../application-services/unit-conversion.service';
 
 @Injectable()
-export class DimensionsGridColumnDefinition implements OnDestroy {
+export class DimensionsGridColumnDefinition {
 
   private isMetric: boolean;
   private readonly unsubscribe$ = new Subject();
 
   constructor(private translocoService: TranslocoService, 
-     private translocoLocaleService: TranslocoLocaleService,
-     private readonly stateService: StateService) {
-    this.stateService.userSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((settings) => {
-      this.isMetric = settings['measurementUnit'] === DimensionsGridColumnDefinition.metricScaleUnit;
-    });
-  }
+     private unitConversionService: UnitConversionService) {}
 
   shape: string;
 
@@ -84,7 +77,7 @@ export class DimensionsGridColumnDefinition implements OnDestroy {
       showSpinButtons: false,
       onKeyDown: (event) => this.dimensionKeyDown(event),
       onEditorPreparing: (event) => this.dimensionEditorPreparing(event),
-      onInitialized: (event) => this.updateInitialValue(event, DimensionsGridColumnDefinition.meterToInch)
+      onInitialized: (event) => this.updateInitialValue(event, MeasurementType.Length)
     };
   }
 
@@ -97,11 +90,11 @@ export class DimensionsGridColumnDefinition implements OnDestroy {
     };
   }
 
-  public updateInitialValue(event, transformFactor) {
+  public updateInitialValue(event, measurementType: MeasurementType) {
     let oldValue = event.component.option("value");
     console.log('updateInitialValue', 'oldValue', oldValue);
     console.log('updateInitialValue', 'isMetric', this.isMetric);
-    let convertedValue = DimensionsGridColumnDefinition.convertMetricToImperial(this.translocoLocaleService, oldValue, transformFactor, this.isMetric);
+    let convertedValue = this.unitConversionService.convertToDisplay(oldValue, measurementType);
     console.log('updateInitialValue', 'convertedValue', convertedValue);
     event.component.option("value", convertedValue);
   }
@@ -131,21 +124,5 @@ export class DimensionsGridColumnDefinition implements OnDestroy {
       // call the original value changed event
       valueChangedEvent(e);
     }
-  }
-
-  static readonly metricScaleUnit = 'MetricScale';
-
-  static readonly inchToMeter = 0.0254;
-  static readonly meterToInch = 1 / 0.0254;
-  static readonly meterToMilimeter = 1000;
-
-  public static convertMetricToImperial(translocoLocaleService: TranslocoLocaleService, value: any, transformFactor: number, isMetric: boolean): string | number {
-      let convertedValue = isMetric ? Number(value) : Number(value) * transformFactor;
-      return Number.isNaN(convertedValue) ? value : translocoLocaleService.localizeNumber(convertedValue, 'decimal',
-          translocoLocaleService.getLocale(), { maximumFractionDigits: 0, minimumFractionDigits: 0 });
-  };
-
-  ngOnDestroy(): void {
-    this.unsubscribe$.next(false);
   }
 }
