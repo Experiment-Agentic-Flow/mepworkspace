@@ -1,5 +1,9 @@
+import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
   abstract featureDevAutomaticFittingsPreview$: Observable<boolean>;
+  abstract activeTakeoff$: Observable<ActiveTakeoff>;
+  abstract selectedSize$: Observable<string>;
+ 
 }
