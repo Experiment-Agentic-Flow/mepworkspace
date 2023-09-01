@@ -29,6 +29,19 @@
   ></twineworkspace-labor-equipment-dbs-table>
   
   <twineworkspace-labor-equipment-dbs-table 
+    id="crews-table"
+    [items]="crews"
+    [table]="crewsTable"
+    [tableType]="crewTableType"
+    (createItem)="onCrewCreateItem($event)"
+    (updateItem)="onCrewUpdateItem($event)"
+    (deleteItem)="onCrewDeleteItem($event)"
+    (duplicateItem)="onCrewDuplicateItem($event)"
+    (editItem)="onCrewEditItem($event)"
+    (selectedTable)="selectedTableRow($event)"
+  ></twineworkspace-labor-equipment-dbs-table>
+
+  <twineworkspace-labor-equipment-dbs-table 
     id="rate-tables-table"
     [items]="rateTables"
     [table]="rateTablesTable"
@@ -40,20 +53,6 @@
     (editItem)="onRateTableEditItem($event)"
     (selectedTable)="selectedTableRow($event)"
     ></twineworkspace-labor-equipment-dbs-table>
-
-    
-  <twineworkspace-labor-equipment-dbs-table 
-  id="crews-table"
-  [items]="crews"
-  [table]="crewsTable"
-  [tableType]="crewTableType"
-  (createItem)="onCrewCreateItem($event)"
-  (updateItem)="onCrewUpdateItem($event)"
-  (deleteItem)="onCrewDeleteItem($event)"
-  (duplicateItem)="onCrewDuplicateItem($event)"
-  (editItem)="onCrewEditItem($event)"
-  (selectedTable)="selectedTableRow($event)"
-></twineworkspace-labor-equipment-dbs-table>
 
   <!-- <twineworkspace-labor-equipment-dbs-table 
     id="blendedRates-table"
