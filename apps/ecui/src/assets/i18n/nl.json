@@ -879,13 +879,18 @@
   },
   "insertColumns": {
     "title": "nl - Select Fields to Insert",
+    "searchTextPlaceholder": "nl - Search or explore available fields",
+    "applyButton": "nl - Apply"
+  },
+  "repriceItems": {
+    "originalCostlibrary": "nl - (Original Cost Library)",
     "repriceEstimateItemTitle": "nl - Update Estimate Item Fields",
     "repriceCostLibraryItemTitle": "nl - Update Cost Library Item Fields",
     "searchTextPlaceholder": "nl - Search or explore available fields",
     "applyButton": "nl - Apply",
     "selectAllButton": "nl - Select All",
     "clearAllButton": "nl - Clear All"
-  },
+  },  
   "groupSort": {
     "manageGroup": "nl - Manage Group/Sort",
     "addGroupSort": "nl - Add Group/Sort",
