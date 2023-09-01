@@ -276,7 +276,7 @@ export class OrchestrationEffects {
   getRootFoldersFailure$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(AssembliesActions.getRootFoldersFailure),
+        ofType(AssembliesActions.getRootFoldersFailure, AssembliesActions.getRootFoldersEmpty),
         map((_) => {
           const error = this.translocoService.translate('takeoff.assemblyLibraryUnavailable');
           this.toastService.error('', 'toastError', 5000, [error]);

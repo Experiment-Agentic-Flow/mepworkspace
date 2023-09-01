@@ -1,5 +1,10 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  Annotation,
+  AnnotationGroupType,
+  AnnotationType,
+  LengthTakeoffAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
@@ -111,7 +116,7 @@ export class ToolsService implements OnDestroy {
     }
     if (this.enableManualCountTool) {
       tools.push(this.toolsProvider.manualCountTakeoffAnnotation);
-    }    
+    }
     if (this.enableAutoCountTool) {
       !detached && tools.push(this.toolsProvider.autoCount);
     }
@@ -144,6 +149,14 @@ export class ToolsService implements OnDestroy {
       tool.tool.groupId = obj.groupId;
     }
 
+    return tool;
+  }
+
+  getAdditionFromPointTool(annotation: Annotation) {
+    const tool = this.getAdditionTool(annotation);
+    if (tool && /* branching from line not supported at the moment */ annotation.type === AnnotationType.circle) {
+      tool.tool.additionStartId = annotation.id;
+    }
     return tool;
   }
 

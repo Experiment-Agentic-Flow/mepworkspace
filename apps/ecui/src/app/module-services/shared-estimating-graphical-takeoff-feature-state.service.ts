@@ -17,7 +17,7 @@ import {
 import { CanvasStyleMapper } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { combineLatest, Observable, of } from 'rxjs';
+import { Observable, combineLatest, of } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
@@ -35,6 +35,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   allLayers$ = this.layersFacade.layers$;
   allScales$ = this.drawingsFacade.allScales$;
   autoRenameDrawingEnabled$ = this.licenseFacade.featureDevAutoRenameDrawing$;
+  canBranchLengthTakeoff$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_BranchLengthTakeoff));
   canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
     map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
   );
@@ -84,7 +85,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   polarSettings$ = this.canvasSettings$.pipe(map((canvasSettings) => canvasSettings?.polarSettings));
   selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
   selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
-  selectedEstimate$ = this.estimatesFacade.seletedEstimate$;
+  selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
   selectedOrDefaultStyle$ = combineLatest([this.stylesFacade.activeStyle$, this.layersFacade.activeLayerId$]).pipe(
     map(([style, layerId]) => {
       const canvasStyle = this.canvasStyleMapper.mapToCanvasProperties(style);

@@ -23,9 +23,10 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
 
   describe('takeoffItemQuantitiesCount$', () => {
     it('should provide the takeoff quantity Count in state', () => {
-      const expectedResult = { value: 1 };
+      const expectedResult = { quantityTakeoffId: '1', value: 1 };
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(QuantityTakeoffItemQuantitiesSelector.getItemQuantitiesCount, {
+        quantityTakeoffId: '1', 
         value: 1,
       });
 
@@ -39,9 +40,10 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
 
   describe('takeoffItemQuantitiesElementSurfaceArea$', () => {
     it('should provide the takeoff quantity element surface area in state', () => {
-      const expectedResult = { value: 1 };
+      const expectedResult = { quantityTakeoffId: '1', value: 1 };
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(QuantityTakeoffItemQuantitiesSelector.getItemQuantitiesElementSurfaceArea, {
+        quantityTakeoffId: '1', 
         value: 1,
       });
 
@@ -55,9 +57,10 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
 
   describe('takeoffItemQuantitiesHeight$', () => {
     it('should provide the takeoff quantity height in state', () => {
-      const expectedResult = { value: 1 };
+      const expectedResult = { quantityTakeoffId: '1', value: 1 };
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(QuantityTakeoffItemQuantitiesSelector.getItemQuantitiesHeight, {
+        quantityTakeoffId: '1', 
         value: 1,
       });
 
@@ -71,9 +74,10 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
 
   describe('takeoffItemQuantitiesPerimeter$', () => {
     it('should provide the takeoff quantity perimeter in state', () => {
-      const expectedResult = { value: 1 };
+      const expectedResult = { quantityTakeoffId: '1', value: 1 };
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(QuantityTakeoffItemQuantitiesSelector.getItemQuantitiesPerimeter, {
+        quantityTakeoffId: '1', 
         value: 1,
       });
 
@@ -87,9 +91,10 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
 
   describe('takeoffItemQuantitiesWidth$', () => {
     it('should provide the takeoff quantity width in state', () => {
-      const expectedResult = { value: 1 };
+      const expectedResult = { quantityTakeoffId: '1', value: 1 };
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(QuantityTakeoffItemQuantitiesSelector.getItemQuantitiesWidth, {
+        quantityTakeoffId: '1', 
         value: 1,
       });
 
@@ -107,10 +112,10 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-      subject.countUpdated({ value: 1 });
+      subject.countUpdated({ quantityTakeoffId: '1', value: 1 });
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffItemQuantitiesAction.quantityTakeoffItemCountUpdated({ value: { value: 1 } })
+        QuantityTakeoffItemQuantitiesAction.quantityTakeoffItemCountUpdated({ value: {quantityTakeoffId: '1', value: 1 } })
       );
     });
   });
@@ -121,10 +126,10 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-      subject.widthUpdated({ value: 1 });
+      subject.widthUpdated({ quantityTakeoffId: '1', value: 1 });
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffItemQuantitiesAction.quantityTakeoffItemWidthUpdated({ value: { value: 1 } })
+        QuantityTakeoffItemQuantitiesAction.quantityTakeoffItemWidthUpdated({ value: { quantityTakeoffId: '1', value: 1 } })
       );
     });
   });
@@ -135,10 +140,10 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-      subject.elementSurfaceAreaUpdated({ value: 1 });
+      subject.elementSurfaceAreaUpdated({ quantityTakeoffId: '1', value: 1 });
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffItemQuantitiesAction.quantityTakeoffItemElementSurfaceAreaUpdated({ value: { value: 1 } })
+        QuantityTakeoffItemQuantitiesAction.quantityTakeoffItemElementSurfaceAreaUpdated({ value: { quantityTakeoffId: '1', value: 1 } })
       );
     });
   });
@@ -149,10 +154,10 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-      subject.heightUpdated({ value: 1 });
+      subject.heightUpdated({ quantityTakeoffId: '1', value: 1 });
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffItemQuantitiesAction.quantityTakeoffItemHeightUpdated({ value: { value: 1 } })
+        QuantityTakeoffItemQuantitiesAction.quantityTakeoffItemHeightUpdated({ value: { quantityTakeoffId: '1', value: 1 } })
       );
     });
   });
@@ -163,10 +168,10 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-      subject.perimeterUpdated({ value: 1 });
+      subject.perimeterUpdated({ quantityTakeoffId: '1', value: 1 });
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffItemQuantitiesAction.quantityTakeoffItemPerimeterUpdated({ value: { value: 1 } })
+        QuantityTakeoffItemQuantitiesAction.quantityTakeoffItemPerimeterUpdated({ value: { quantityTakeoffId: '1', value: 1 } })
       );
     });
   });

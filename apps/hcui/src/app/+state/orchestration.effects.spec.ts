@@ -669,23 +669,26 @@ describe('Orchestration effects', () => {
   });
 
   describe('getRootFoldersFailure$', () => {
-    it('should call the toastService error', () => {
-      actions$ = hot('-a', {
-        a: AssembliesActions.getRootFoldersFailure({
-          error: 'error',
-        }),
+    [
+      AssembliesActions.getRootFoldersFailure({ error: 'error' }),
+      AssembliesActions.getRootFoldersEmpty(),
+    ].forEach((action) => {
+      it('should call the toastService error', () => {
+        actions$ = hot('-a', {
+          a: action,
+        });
+        const toastService = TestBed.inject(ToastService);
+        spyOn(toastService, 'error');
+
+        const effect = TestBed.inject(OrchestrationEffects);
+
+        effect.getRootFoldersFailure$.subscribe();
+        getTestScheduler().flush();
+
+        expect(toastService.error).toHaveBeenCalledWith('', 'toastError', 5000, [
+          'en.takeoff.assemblyLibraryUnavailable',
+        ]);
       });
-      const toastService = TestBed.inject(ToastService);
-      spyOn(toastService, 'error');
-
-      const effect = TestBed.inject(OrchestrationEffects);
-
-      effect.getRootFoldersFailure$.subscribe();
-      getTestScheduler().flush();
-
-      expect(toastService.error).toHaveBeenCalledWith('', 'toastError', 5000, [
-        'en.takeoff.assemblyLibraryUnavailable',
-      ]);
     });
   });
 });

@@ -67,7 +67,7 @@
     "title": "Articles de la commande",
     "subtitle": "Le fournisseur a modifié la commande que vous avez passée.",
     "sendToERP": "Sync to ERP",
-    "acceptAllChanges":"Accepter toutes les modifications",
+    "acceptAllChanges": "Accepter toutes les modifications",
     "itemDescription": "Description de l'article",
     "size": "Dimensions",
     "price": "Prix ($)",
@@ -91,8 +91,8 @@
       "enabled": "Supprimer l'article de la commande",
       "disabled": "Sélectionnez un article pour le supprimer de la commande"
     },
-    "acceptIconTooltip":"Accepter la modification",
-    "declineIconTooltip":"Refuser la modification",
+    "acceptIconTooltip": "Accepter la modification",
+    "declineIconTooltip": "Refuser la modification",
     "deleteConfirmation": {
       "title": "Supprimer l'article ?",
       "message": "Cette action supprimera l'article du bon de commande.",
@@ -147,6 +147,7 @@
   "projects": "Projets",
   "orders": "Commandes",
   "quotesAndOrders": "Quotes & Orders",
+  "myQuotesAndOrders": "My Quotes & Orders",
   "zeroQtyItemsDialog": {
     "title": "Articles ne contenant aucune quantité",
     "message": "Le bon de commande ne peut pas être enregistré avec certains articles ne contenant aucune quantité. Veuillez les supprimer ou les modifier",
