@@ -151,6 +151,7 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
       _itemHelper.CreateItem(naElecItem_lengthBased, true);
     }
 
+    [Given(@"the estimator creates a length based item in an item list")]
     [When(@"the estimator creates a Length Based item in an item list")]
     public void WhenTheEstimatorCreatesALengthBasedItemInAnItemList()
     {
@@ -173,6 +174,7 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
       _itemHelper.CreateItem(naElecItem_CountBased);
     }
 
+    [Given(@"the estimator creates a count based item in an item list")]
     [When(@"the estimator creates a count based item in an item list")]
     public void WhenTheEstimatorCreatesACountBasedItemInAnItemList()
     {
@@ -242,18 +244,6 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
       _itemLibraryHelper.DeleteAllItemLists();
       _itemLibraryHelper.CreateItemList(_itemLibrary.ItemListName);
       _itemLibraryHelper.EditItemList(_updatedItem.ItemListName);
-    }
-
-    [Given(@"the estimator creates a count based item in an item list")]
-    public void GivenTheEstimatorCreatesACountBasedItemInAnItemList()
-    {
-      WhenTheEstimatorCreatesACountBasedItemInAnItemList();
-    }
-
-    [Given(@"the estimator creates a length based item in an item list")]
-    public void GivenTheEstimatorCreatesALengthBasedItemInAnItemList()
-    {
-      WhenTheEstimatorCreatesALengthBasedItemInAnItemList();
     }
   }
 }
