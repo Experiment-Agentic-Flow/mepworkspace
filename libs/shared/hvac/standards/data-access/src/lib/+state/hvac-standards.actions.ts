@@ -1,5 +1,5 @@
 import {
-  Gauge, Material, UpdateMaterialRequest, ShopStandard, UpdateStandardRequest,
+  Gauge, Material, UpdateMaterialRequest, UiStandard, UpdateStandardRequest,
   CreateStandardRequest, Dimension, UpdateDimensionRequest, CreatePressureClassRequest,
   PressureClass, UpdatePressureClassRequest, CreateDimensionRequest, CreateShopRequest
 } from '@hcworkspace/shared/hvac/standards/model';
@@ -15,7 +15,7 @@ export const createStandard = createAction(
 );
 export const createStandardSuccess = createAction(
   '[HvacStandards] Create Standard Success',
-  props<{ standard: ShopStandard }>()
+  props<{ standard: UiStandard }>()
 );
 export const createStandardFailure = createAction(
   '[HvacStandards] Create Standard Failure',
@@ -39,7 +39,7 @@ export const editStandard = createAction(
 );
 export const editStandardSuccess = createAction(
   '[HvacStandards] Edit Standard Success',
-  props<{ payload: ShopStandard }>()
+  props<{ payload: UiStandard }>()
 );
 export const editStandardFailure = createAction(
   '[HvacStandards] Edit Standard Failure',
@@ -93,21 +93,21 @@ export const loadStandards = createAction(
 );
 export const loadStandardsSuccess = createAction(
   '[HvacStandards] Load Standards Success',
-  props<{ standards: ShopStandard[] }>()
+  props<{ standards: UiStandard[] }>()
 );
 export const loadStandardsFailure = createAction(
   '[HvacStandards] Load Standards Failure'
 );
-export const loadStandard = createAction(
-  '[HvacStandards] Load Standard',
+export const loadPressureClasses = createAction(
+  '[HvacStandards] Load Pressure Classes',
   props<{ standardId: string }>()
 );
-export const loadStandardSuccess = createAction(
-  '[HvacStandards] Load Standard Success',
-  props<{ standard: ShopStandard }>()
+export const loadPressureClassesSuccess = createAction(
+  '[HvacStandards] Load Pressure Classes Success',
+  props<{ standardId: string, pressureClasses: PressureClass[] }>()
 );
-export const loadStandardFailure = createAction(
-  '[HvacStandards] Load Standard Failure'
+export const loadPressureClassesFailure = createAction(
+  '[HvacStandards] Load Pressure Classes Failure'
 );
 export const deleteStandard = createAction(
   '[HvacStandards] Delete Standard',

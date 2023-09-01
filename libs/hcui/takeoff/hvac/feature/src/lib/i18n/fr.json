@@ -1,5 +1,9 @@
 {
   "dimensionsComponent": {
     "dimensions": "Dimensions"
+  },
+  "toolbarComponent": {
+    "dimensions": "Dimensions",
+    "takeoff": "Ajouter"
   }
 }

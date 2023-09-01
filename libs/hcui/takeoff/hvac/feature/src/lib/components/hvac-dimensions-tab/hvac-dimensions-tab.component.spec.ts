@@ -1,5 +1,5 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { HvacTakeoffDimensionsComponent } from './hvac-takeoff-dimensions.component';
+import { HvacDimensionsTabComponent } from './hvac-dimensions-tab.component';
 import { MockComponent, MockService } from 'ng-mocks';
 import { HvacTakeoffDimensionsRowComponent } from '../hvac-takeoff-dimensions-row/hvac-takeoff-dimensions-row.component';
 import { TakeoffHvacFeatureStateServiceInterface } from '../../application-services/state.service';
@@ -20,7 +20,7 @@ describe('HvacTakeoffDimensionsComponent', () => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
-        HvacTakeoffDimensionsComponent,
+        HvacDimensionsTabComponent,
         MockComponent(HvacTakeoffDimensionsRowComponent),
         MockComponent(MepDynamicFormComponent)
       ],
@@ -32,7 +32,7 @@ describe('HvacTakeoffDimensionsComponent', () => {
   }));
 
   it('should create', () => {
-    const fixture = TestBed.createComponent(HvacTakeoffDimensionsComponent);
+    const fixture = TestBed.createComponent(HvacDimensionsTabComponent);
     const component = fixture.componentInstance;
     expect(component).toBeTruthy();
   });
@@ -41,7 +41,7 @@ describe('HvacTakeoffDimensionsComponent', () => {
     it('should show the dynamic forms component and not show the static form if true', () => {
       const stateService: TakeoffHvacFeatureStateServiceInterface = TestBed.inject(TakeoffHvacFeatureStateServiceInterface);
       stateService.featureHvacDynamicForms$ = of(true);
-      const fixture = TestBed.createComponent(HvacTakeoffDimensionsComponent);
+      const fixture = TestBed.createComponent(HvacDimensionsTabComponent);
       fixture.detectChanges();
 
       const dynamicForm = fixture.debugElement.query(By.css('#hvacDynamicForm'));
@@ -54,7 +54,7 @@ describe('HvacTakeoffDimensionsComponent', () => {
     it('should show the static form and not show the dymanic form component if false', () => {
       const stateService: TakeoffHvacFeatureStateServiceInterface = TestBed.inject(TakeoffHvacFeatureStateServiceInterface);
       stateService.featureHvacDynamicForms$ = of(false);
-      const fixture = TestBed.createComponent(HvacTakeoffDimensionsComponent);
+      const fixture = TestBed.createComponent(HvacDimensionsTabComponent);
       fixture.detectChanges();
 
       const dynamicForm = fixture.debugElement.query(By.css('#hvacDynamicForm'));
