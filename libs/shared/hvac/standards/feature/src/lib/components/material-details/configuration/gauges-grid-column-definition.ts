@@ -8,7 +8,7 @@ import { StateService } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 import { Region } from '@hcworkspace/data-models/estimate-models';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { MeasurementType, UnitConversionService } from '../../../application-services/unit-conversion.service';
+import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
 
 @Injectable()
 export class GaugesGridColumnDefinition implements OnDestroy {

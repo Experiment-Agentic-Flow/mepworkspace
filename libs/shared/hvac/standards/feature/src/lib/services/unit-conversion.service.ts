@@ -31,7 +31,7 @@ export class UnitConversionService {
   private static readonly kgtoLbFactor = 1 / UnitConversionService.lbToKgFactor;
 
   constructor(
-    private translocoLocaleService: TranslocoLocaleService,
+    private readonly translocoLocaleService: TranslocoLocaleService,
     private readonly stateService: StateService) {
    
     this.stateService.userSettings$.subscribe((userSettings) => {

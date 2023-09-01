@@ -1,6 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MeasurementType, UnitConversionService } from '../../../application-services/unit-conversion.service';
+import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
 
 @Component({
   selector: 'mep-weight-cell-template',

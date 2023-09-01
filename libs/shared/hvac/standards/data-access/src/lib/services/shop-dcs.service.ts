@@ -310,21 +310,6 @@ export class ShopDcsService {
     );
   }
 
-  getStandard(standardId: string): Observable<ShopStandard> {
-    const standard : ShopStandard = {
-      id: standardId,
-      name : "DummyStandard",
-    }
-
-    return of(standard).pipe(
-      delay(1500),
-      concatMap(standard => {
-        this.debugLogger('Standard loaded:', standard);
-        return of(standard);
-      })
-    );
-  }
-
   deleteStandard(standardId: string): Observable<string> {
     this.debugLogger('deleteStandard start', arguments);
     //return this.httpClient.delete<Standard>(`${this.config.hvacShopDataURI}/standards/${standardId}`);
@@ -492,10 +477,7 @@ export class ShopDcsService {
   // adding this so that it can be deleted and all logging will fail, making cleanup easier
   private debugLogger(action: string, params?): void {
     // TODO remove logging
-    if (!params || params.length === 0) {
-      console.log(new Date().toLocaleTimeString(), `ShopDcsService: ${action}`);
-    }
-    else if (typeof params !== 'object' && typeof params !== 'function') {
+    if (typeof params !== 'object' && typeof params !== 'function') {
       console.log(new Date().toLocaleTimeString(), `ShopDcsService: ${action} with parameter `, params);
     }
     else if (typeof params[Symbol.iterator] === 'function' && params.length > 1) {
