@@ -17,7 +17,7 @@ import { PricingResultsGridDistributorColumnDefinition } from './configuration/p
 import { combineLatest, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { PricingResultsRequestOptions } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { PricingResult, PricingResultsRequestOptions } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { Router } from '@angular/router';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
@@ -26,6 +26,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import DataSource from 'devextreme/data/data_source';
 import cloneDeep from 'lodash/cloneDeep';
+import CustomStore from 'devextreme/data/custom_store';
 
 @Component({
   selector: 'mep-pricing-results',
@@ -48,8 +49,8 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   isGridRefreshing = false;
   isDistributorStockVisible: boolean;
   isCurrencySymbolVisible: boolean;
-  dataSource: DataSource<any, any>;
   noDistributorPricingFound = true;
+  displayAlternatesItems = false;
   dataSourceChangedCount = 0;
 
   private isPriceSelectionInProgress = false;
@@ -71,10 +72,11 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     private pricingResultsGridColumnDefinition: PricingResultsGridColumnDefinition,
     private translocoLocaleService: TranslocoLocaleService
   ) {
-    combineLatest([this.distributorPricingFacade.selectedDistributors$, this.stateService.isDistributorStockVisible$])
+    combineLatest([this.distributorPricingFacade.selectedDistributors$, this.stateService.isDistributorStockVisible$, this.distributorPricingFacade.dispalyAlternatesItems$])
       .pipe(take(1), takeUntil(this.unsubscribe))
-      .subscribe(([selectedDistributors, isDistributorStockVisible]) => {
+      .subscribe(([selectedDistributors, isDistributorStockVisible, displayAlternatesItems]) => {
         this.isDistributorStockVisible = isDistributorStockVisible;
+        this.displayAlternatesItems = displayAlternatesItems;
         this.selectedDistributors = cloneDeep(selectedDistributors);
         this.gridOptions = this.gridConfig.getGridOptions(this.selectedDistributors, this.isDistributorStockVisible);
         this.setupGridOptions();
@@ -104,14 +106,13 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
       .subscribe(([pricingRequestId, sessionToken]) => {
         this.requestOptions.pricingRequestId = pricingRequestId;
         this.requestOptions.authorizationToken = sessionToken.accessToken;
-        this.gridOptions.dataSource = this.distributorPricingService.getPricingResultsDataSource(this.requestOptions);
-        this.dataSource = this.gridOptions.dataSource as DataSource<any, any>;
 
+        this.gridOptions.dataSource = this.distributorPricingService.getPricingResultsDataSource(this.requestOptions);
         this.gridOptions.dataSource.on('changed', (_) => {
-          
-        this.noDistributorPricingFound = !this.dataSource.items().some(item =>
-          item.distributors.some(distributor => distributor.distributorTotalPrice !== 0)
-        );
+
+        // this.noDistributorPricingFound = !(this.gridOptions.dataSource as DataSource).items().some(item =>
+        //   item.distributors.some(distributor => distributor.distributorTotalPrice !== 0)
+        // );
 
         this.dataSourceChangedCount++;
 
@@ -148,6 +149,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     this.gridOptions.selection.mode = 'none';
     this.gridOptions.onCellClick = this.onCellClicked;
     this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.grouping.autoExpandAll = true;
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultCustomButtonToolbarItem,
@@ -161,7 +163,11 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
       },
     ];
     this.gridOptions.extensionMethods = createExtensionMethods({ showCellNotification: this.showCellNotification });
-    this.gridOptions.summary = this.setupPricingResultsTotals();
+
+    if(!this.displayAlternatesItems) {
+      this.gridOptions.columns = this.gridOptions.columns.filter(x=>x.dataField !== this.gridConfig.columnDefinitions.groupAlternate.dataField)
+      this.gridOptions.summary = this.setupPricingResultsTotals();
+    }
   }
 
   private setupPricingResultsTotals() {
