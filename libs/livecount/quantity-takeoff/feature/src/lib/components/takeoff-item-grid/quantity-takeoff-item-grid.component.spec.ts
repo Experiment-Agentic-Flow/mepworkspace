@@ -491,6 +491,7 @@ describe('TakeoffItemGridComponent', () => {
     createComponent();
     fixture.detectChanges();
     component.selectedView = {id: "default", name: "Default"};
+    component.views = [{ id: "default", name: "Default" }];
     
     let setUpColumnsByRowsItemTypeSpy = spyOn(component, 'setUpColumnsByRowsItemType');
     component.ngOnInit();
