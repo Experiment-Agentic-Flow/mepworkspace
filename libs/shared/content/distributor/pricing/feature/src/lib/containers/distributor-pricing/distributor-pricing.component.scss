@@ -2,7 +2,7 @@
 
 .distributor-pricing-container {
   position: relative;
-  height: 100%;
+  height: calc(100% - 49px);
   .content {
     height: calc(100vh - 149px);
   }
@@ -16,5 +16,5 @@
 }
 
 .hasBreadcrumbs {
-  height: calc(100% + 49px);
-}
+    height: 100%;
+  }
