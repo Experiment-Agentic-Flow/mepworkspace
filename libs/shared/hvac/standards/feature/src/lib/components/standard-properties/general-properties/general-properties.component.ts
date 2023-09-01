@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Subject } from 'rxjs';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { skip, takeUntil } from 'rxjs/operators';
-import { ShopStandard } from '@hcworkspace/shared/hvac/standards/model';
+import { UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 
 @Component({
   selector: 'hvac-standards-general-properties',
@@ -11,7 +11,7 @@ import { ShopStandard } from '@hcworkspace/shared/hvac/standards/model';
 })
 export class GeneralPropertiesComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject();
-  standards: ShopStandard[] = null;
+  standards: UiStandard[] = null;
   selectedStandardId: string = null;
 
   constructor(

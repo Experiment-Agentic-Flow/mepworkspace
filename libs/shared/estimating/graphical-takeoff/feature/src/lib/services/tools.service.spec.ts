@@ -1,5 +1,12 @@
 import { inject, TestBed } from '@angular/core/testing';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  Annotation,
+  AnnotationGroupType,
+  AnnotationType,
+  LengthTakeoffAnnotation,
+  LengthTakeoffCircleAnnotation,
+  LengthTakeoffLineAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -167,7 +174,7 @@ describe('ToolsService', () => {
   });
 
   describe('getAdditionTool()', () => {
-    it('should return connectedLine tool', () => {
+    it('should return length takeoff tool', () => {
       const tool = TestBed.inject(ToolsService).getAdditionTool({
         groupType: AnnotationGroupType.lengthTakeoff,
         groupId: 'gid',
@@ -195,7 +202,7 @@ describe('ToolsService', () => {
       });
     });
 
-    it('should return pointGroup tool', () => {
+    it('should return manual count takeoff tool', () => {
       const tool = TestBed.inject(ToolsService).getAdditionTool({
         groupType: AnnotationGroupType.manualCountTakeoff,
         groupId: 'gid',
@@ -255,6 +262,54 @@ describe('ToolsService', () => {
         });
       }
     );
+  });
+
+  describe('getAdditionFromPointTool()', () => {
+    it('should return undefined if addition tool is not defined', () => {
+      const toolsService = TestBed.inject(ToolsService);
+      spyOn(toolsService, 'getAdditionTool').and.returnValue(undefined);
+
+      const result = toolsService.getAdditionFromPointTool({} as Annotation);
+
+      expect(result).toBe(undefined);
+    });
+
+    it('should return tool with additionStartId if given annotation is a length takeoff circle', () => {
+      const result = TestBed.inject(ToolsService).getAdditionFromPointTool({
+        id: 'test-circle-id',
+        groupId: 'gid',
+        groupType: AnnotationGroupType.lengthTakeoff,
+        type: AnnotationType.circle,
+      } as LengthTakeoffCircleAnnotation);
+
+      expect(result).toEqual({
+        ...toolsProvider.lengthTakeoffAnnotation,
+        tool: {
+          ...toolsProvider.lengthTakeoffAnnotation.tool,
+          isAddition: true,
+          groupId: 'gid',
+          additionStartId: 'test-circle-id',
+        },
+      });
+    });
+
+    it('should return tool WITHOUT additionStartId if given annotation is a length takeoff line (because branching from a line is not supported at the moment)', () => {
+      const result = TestBed.inject(ToolsService).getAdditionFromPointTool({
+        id: 'test-line-id',
+        groupId: 'gid',
+        groupType: AnnotationGroupType.lengthTakeoff,
+        type: AnnotationType.line,
+      } as LengthTakeoffLineAnnotation);
+
+      expect(result).toEqual({
+        ...toolsProvider.lengthTakeoffAnnotation,
+        tool: {
+          ...toolsProvider.lengthTakeoffAnnotation.tool,
+          isAddition: true,
+          groupId: 'gid',
+        },
+      });
+    });
   });
 
   describe('getModeTools()', () => {
