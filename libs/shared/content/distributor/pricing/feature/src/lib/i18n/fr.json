@@ -39,5 +39,6 @@
     "updatingPricingHeader": "Mise à jour des prix",
     "updatingPricingMessage": "Mise à jour du fournisseur et du prix de l'article à partir de votre sélection"
   },
-  "priceResults": "Résultats de tarification"
+  "priceResults": "Résultats de tarification",
+  "notAlternate": "Items without alternates"
 }
