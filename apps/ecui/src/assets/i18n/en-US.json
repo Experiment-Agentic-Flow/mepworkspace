@@ -35,6 +35,7 @@
   "addButton": "Add",
   "search": "Search",
   "searchButton": "Search",
+  "clearButton": "Clear",
   "apply": "Apply",
   "selectAll": "Select All",
   "clearAll": "Clear All",
@@ -98,6 +99,13 @@
     "unitText": "unit",
     "timeOverQuantity": "Time/Quantity",
     "quantityOverTime": "Quantity/Time"
+  },
+  "find": {
+    "find": "Find",
+    "findNext": "Find Next",
+    "findPrevious": "Find Previous",
+    "matchCase": "Match Case",
+    "matchWholeWord": "Match Whole Word"
   },
   "costItems": {
     "placeHolders": {
@@ -509,11 +517,6 @@
     "filterCostType": "Cost Type",
     "memoPlaceholder": "Optional",
     "memo": "Memo",
-    "find": "Find",
-    "findNext": "Find Next",
-    "findPrevious": "Find Previous",
-    "matchCase": "Match Case",
-    "matchWholeWord": "Match Whole Word",
     "items": "Items",
     "assemblies": "Assemblies",
     "variables": {
@@ -582,13 +585,12 @@
         "placeholderForEmptyState": "Detailed information and options related to your card selection will be displayed here"
       },
       "general": {
-        "chooseItemForAssembly": "Choose Item for Assembly",
         "normal": "Normal",
         "pick": "Pick",
-        "selectItem": "Select Item",
         "item": "Item",
-        "itemPlaceholder": "Choose",
-        "itemDescription": "Item Description",
+        "chooseMemberItem": "Choose an Item for this Member...",
+        "itemPlaceholder": "Choose an Item",
+        "itemDescription": "Member Description",
         "itemDescPlaceholder": "Enter a Description",
         "countTitle": "Number of this Member to add (Count)",
         "countType": "Count Type",
@@ -944,30 +946,45 @@
     "header": "Passes - [[value]]"
   },
 
+  "addFromCostLibraryBrowser": {
+    "addItemToEstimate": "Add to Estimate",
+    "takeoffItemsTitle": "Takeoff Items ({{count}})",
+    "attributesTitle": "Assignments ({{count}})",
+    "addAttributeButton": "Add WBS",
+    "attributeWbsPlaceholder": "Select or search for a WBS",
+    "noItemsSelected": "No Items selected yet",
+    "noItemsMatchSearch": "No items match the search text",
+    "itemsSelectGuide": "Navigate through the WBS hierarchy to locate the appropriate Items",
+    "itemsSearchGuide": "Enter a search text that matches some Items and click Search",
+    "noAssembliesSelected": "No Assemblies selected yet",
+    "noAssembliesMatchSearch": "No Assemblies match the search text",
+    "assembliesSearchGuide": "Enter a search text that matches some Assemblies and click Search",
+    "assembliesSelectGuide": "Navigate through the WBS hierarchy to locate the appropriate Assemblies",
+    "noWbsItemsMatchSearch": "No WBS Items match the search text",
+    "noWbsItemsAvailable": "No WBS Items",
+    "duplicateItemTitle": "Duplicate Item",
+    "duplicateAssemblyTitle": "Duplicate Assembly",
+    "duplicateItemCount": "How many times would you like to duplicate this Item?",
+    "duplicateAssemblyCount": "How many times would you like to duplicate this Assembly?",        
+    "searchBarPlaceholderItems": "Search in Item Description or Code or Part Number, or WBS Item Name or Code",
+    "searchBarPlaceholderAssemblies": "Search in Assembly Name or Code or Part Number, or WBS Item Name or Code",
+    "clearButtonTooltip": "Clear the search text and results",
+    "searchResultsLabel": "Search Results",    
+    "itemCountLabel": "Item count: {{count}}",
+    "assemblyCountLabel": "Assembly count: {{count}}",
+    "assembliesRadioButton": "Assemblies",
+    "itemsRadioButton": "Items",
+    "chooseItemForAssembly": "Choose Item for Assembly",    
+    "browseLabel": "Browse:",
+    "costLibrary": "Cost Library:",
+    "organizedBy": "Organized By:",
+    "noWbsAvailable": "No WBS available",
+    "none": "None"
+  },
+
   "estimates": {
     "estimate": {
-      "addEstimateItem": {
-        "addItemToEstimate": "Add to Estimate",
-        "takeoffItems": "Takeoff Items ({{count}})",
-        "attributes": "Assignments ({{count}})",
-        "addAttribute": "Add WBS",
-        "attributeWbsPlaceHolder": "Select or search for a WBS",
-        "noItemsSelected": "No items selected yet!",
-        "itemsSelectGuide": "Navigate through your cost library hierarchy to locate the appropriate items",
-        "noItemsAvailable": "No items available!",
-        "duplicateItemLabel": "How many times would you like to duplicate this item?",
-        "searchBarPlaceholder": "Search on Item Description, WBS Heading, Item, or Assembly # (min 3 char)",
-        "assemblies": "Assemblies",
-        "items": "Items",
-        "browseLabel": "Browse:",
-        "costLibrary": "Cost Library:",
-        "organizedBy": "Organized By:",
-        "noWbsAvailable": "No WBS available",
-        "none": "None"
-      },
-      "addItemsFromCostLibraryButton": "Add",
-      "addItemsFromCostLibraryTooltip": "Add from Cost Library",
-      "newItemDefaultDescription": "(new item)",
+      "addItemsButton": "Add",
       "manageTotalsPage": {
         "defaultNetCostsName": "Net Costs",
         "defaultGrandTotalName": "Grand Total",
@@ -1214,10 +1231,14 @@
       "untitled": "Estimate"
     },
     "takeoffItem": {
-      "placeHolder": "Enter a description",
+      "enterItemDescriptionPlaceholder": "Enter a description for Item",
+      "enterAssemblyNamePlaceholder": "Enter a description for Assembly Header",
       "duplicateItemTooltip": "Duplicate Item",
+      "duplicateAssemblyTooltip": "Duplicate Assembly",
       "deleteItemTooltip": "Delete Item",
-      "editItemTooltip": "Edit Item Description"
+      "deleteAssemblyTooltip": "Delete Assembly",      
+      "editItemDescriptionTooltip": "Edit description for Item",
+      "editAssemblyDescriptionTooltip": "Edit description for Assembly Header"
     },
     "views": {
       "twineViews": {
@@ -1661,7 +1682,6 @@
       "spreadsheetRowCell.ClipboardPaste.Cell": "Paste Cell",
       "spreadsheetRowCell.ClipboardPaste.Cells": "Paste Cells",
       "spreadsheetRowCell.ClipboardPasteInsert": "Paste Insert",
-      "spreadsheetRowCell.AddNew": "Add New Item",
       "spreadsheetRowCell.Delete": "Delete",
       "spreadsheetRowCell.Filldown": "Fill Down",
       "spreadsheetRowCell.Refresh": "Refresh",
