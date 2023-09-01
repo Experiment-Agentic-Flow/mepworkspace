@@ -13,14 +13,13 @@ export class AlternatesGroupingTemplateComponent extends BaseCellTemplateCompone
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
 
-  constructor(private translocoService: TranslocoService,
-    private distributorPricingFacade: DistributorPricingFacade) {
+  constructor(private translocoService: TranslocoService) {
     super();
   }
 
   displayItemSummary = (rowData) => {
-    //const item = rowData.data.items ? rowData.data.items[0] : rowData.data.collapsedItems[0];
+    const item = rowData.data.items ? rowData.data.items[0] : rowData.data.collapsedItems[0];
 
-    //return 'Items without alternates';
+    return item.groupAlternate ? [item.groupAlternate] : this.translocoService.translateObject('distributorPricing.notAlternate');
   };
 }
