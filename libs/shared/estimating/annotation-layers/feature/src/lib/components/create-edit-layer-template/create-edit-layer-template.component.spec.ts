@@ -171,4 +171,21 @@ describe('CreateEditLayerTemplateComponent', () => {
       expect(component.formControls.name.value).toEqual('formControlValue');
     });
   });
+
+  describe('removeLayerControl', () => {
+    it('should remove layer control', () => {
+      createComponent();
+
+      // add more layer controls
+      component.addLayerControl();
+      component.addLayerControl();
+
+      component.layers.controls[1].setValue({ layerName: 'layerName1', layerStyle: 'layerStyle1' });
+
+      component.removeLayerControl(1);
+
+      expect(component.layers.controls.length).toEqual(2);
+      expect(component.layers.controls.find((control) => control.value.layerName === 'layerName1')).toEqual(undefined);
+    });
+  });
 });
