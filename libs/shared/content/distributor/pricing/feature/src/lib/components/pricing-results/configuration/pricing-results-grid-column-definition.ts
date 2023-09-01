@@ -20,6 +20,7 @@ export class PricingResultsGridColumnDefinition {
       visible: false,
       allowGrouping: true,
       groupIndex: 99,
+      sortOrder: 'desc',
       customGroupCellTemplate: {
         templateName: 'alternatesGroupTemplate',
         component: AlternatesGroupingTemplateComponent,
