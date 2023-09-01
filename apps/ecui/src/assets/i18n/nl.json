@@ -607,7 +607,7 @@
         "formula": "nl - Formula"
       },
       "assemblyEditVariable": "nl - Edit Formula Variable",
-      "unitSettingsTab": "nl - Unit Settings",
+      "detailsTab": "nl - Details",
       "unitsSettings": {
         "variableUnit": "nl - Variable Unit",
         "minimum": "nl - Minimum",
