@@ -123,6 +123,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         this.hasAnnotation = false;
         this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
         this.isGridLoaded = true;
+        this.selectedView = this.views.find(view => view.id === this.selectedView.id);
       });
 
     this.quantityTakeoffManagerFacade.selectedRowItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((row) => {
@@ -190,6 +191,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
     this.quantityTakeoffManagerFacade.gridViews$.pipe(takeUntil(this.unsubscribe$)).subscribe((gridViews) => {
       this.views = gridViews;
+      this.selectedView = gridViews.find(view => view.id === this.selectedView?.id);
     });
 
     this.quantityTakeoffManagerFacade.selectedView$

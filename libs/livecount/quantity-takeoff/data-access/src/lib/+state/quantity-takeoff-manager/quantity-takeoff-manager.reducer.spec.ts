@@ -119,8 +119,6 @@ describe('QunatityTakeoffItemDetailReducer', () => {
       );
 
       expect(result.gridViews).toEqual([{ id: 'view-id', name: 'view-name', gridConfig: {selectedRowKeys: []} }]);
-      expect(result.selectedView).toEqual({ id: 'view-id', name: 'view-name', gridConfig: {selectedRowKeys: []} } as any);
-
     });
   });
 

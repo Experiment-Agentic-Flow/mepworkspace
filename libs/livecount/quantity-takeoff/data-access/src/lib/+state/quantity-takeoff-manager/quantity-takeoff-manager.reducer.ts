@@ -65,12 +65,11 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
       gridViews.push(defaultView);
     } else {
       gridViews[indexOfGridView] = { ...defaultView, gridConfig: action.gridState };
-      state.selectedView = gridViews[indexOfGridView];
     }
 
     return {
       ...state,
-      gridViews,
+      gridViews
     };
   }),
   on(quantityTakeoffManagerAction.setSelectedView, (state, action) => ({

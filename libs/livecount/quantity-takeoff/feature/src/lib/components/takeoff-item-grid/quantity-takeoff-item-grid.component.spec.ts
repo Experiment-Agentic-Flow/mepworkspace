@@ -776,6 +776,7 @@ describe('TakeoffItemGridComponent', () => {
   it('should set list of views from facade gridViews', () => {
     createComponent();
     const gridViews = [{ id: 'view-id', name: 'view-name', gridConfig: { columns: [] } }];
+    component.selectedView = { id: 'view-id', name: 'view-name'};
     quantityTakeoffManagerFacade.gridViews$ = of(gridViews);
 
     component.ngOnInit();
