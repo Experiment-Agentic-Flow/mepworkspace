@@ -24,16 +24,16 @@ import {
   AnnotationGroup,
   AnnotationGroupType,
   CountTakeoffAnnotation,
-  defaultKnownLength,
   DetachedMessage,
   DrawingCompareConfig,
   MeasurementReportRequest,
   UngroupedAnnotation,
+  defaultKnownLength,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
-  AnnotationsConstants,
   AnnotationSerializer,
+  AnnotationsConstants,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import {
@@ -61,10 +61,10 @@ import {
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
-  CanvasCallback,
-  CanvasCommand,
   CANVAS_CALLBACK_NAME,
   COMMAND,
+  CanvasCallback,
+  CanvasCommand,
   LinkType,
   MultiPageRunInfo,
   RenameMenuOptions,
@@ -74,7 +74,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { MultiWindowService } from 'ngx-multi-window';
-import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, map, pairwise, skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
@@ -1651,6 +1651,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       contentElement.parentElement.style.overflow = 'visible';
       // by removing the 'dx-popup-normal' class we remove padding=16px on dx-popup container
       contentElement.parentElement.classList.remove('dx-popup-normal');
+      // by removing the 'dx-popup-content-scrollable' class the native scrolling is disabled
+      // see HON-23300
+      contentElement.classList.remove('dx-popup-content-scrollable');
     }
   }
 
