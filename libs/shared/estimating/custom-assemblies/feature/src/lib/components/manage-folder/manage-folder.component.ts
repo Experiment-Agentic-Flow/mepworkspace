@@ -45,28 +45,29 @@ export class ManageFolderComponent implements OnInit, OnDestroy, OnChanges {
     });
 
     this.assembliesFacade.error$.pipe(takeUntil(this.unsubscribe$)).subscribe((serverError) => {
-      if (serverError != null) {
-        const folderNameError = serverError.error?.errors['FolderName'];
-        this.errorKey = folderNameError ? `assemblies.manageFolder.${folderNameError[0]}` : null;
+      if (serverError !== null) {
+        const folderNameError = serverError.error?.errors?.FolderName;
+        this.errorKey =
+          folderNameError && folderNameError.length > 0 ? `assemblies.manageFolder.${folderNameError[0]}` : null;
       }
     });
 
     this.isSpinnerVisible$ = this.assembliesFacade.isSpinnerVisible$;
 
     this.folderNameValue.valueChanges
-    .pipe(takeUntil(this.unsubscribe$), distinctUntilChanged(), debounceTime(500))
-    .subscribe((folderName: string) => {
+      .pipe(takeUntil(this.unsubscribe$), distinctUntilChanged(), debounceTime(500))
+      .subscribe((folderName: string) => {
         if (this.isEditFolder) {
-              this.isDisabledSaveButton = folderName === this.parentFolder.folderName;
+          this.isDisabledSaveButton = folderName === this.parentFolder.folderName;
         }
-    });
+      });
   }
 
   ngOnChanges(): void {
     this.isDisabledSaveButton = false;
     if (this.isEditFolder) {
       this.manageFolderForm.get('folderName').setValue(this.parentFolder.folderName);
-       this.isDisabledSaveButton = true;
+      this.isDisabledSaveButton = true;
     }
   }
 
@@ -124,14 +125,12 @@ export class ManageFolderComponent implements OnInit, OnDestroy, OnChanges {
 
   onFolderNameKeyPress() {
     this.onResetError();
-
   }
 
   onResetError() {
     this.assembliesFacade.resetError();
     this.errorKey = null;
   }
-
 
   get folderNameValue() {
     return this.manageFolderForm.get('folderName');
