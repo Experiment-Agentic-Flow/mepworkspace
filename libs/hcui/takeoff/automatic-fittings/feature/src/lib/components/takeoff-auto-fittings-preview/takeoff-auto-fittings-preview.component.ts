@@ -6,6 +6,7 @@ import ArrayStore from 'devextreme/data/array_store';
 import { Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-takeoff-auto-fittings-preview',
@@ -36,16 +37,21 @@ export class TakeoffAutoFittingsPreviewComponent implements OnInit {
     });
 
     this.stateService.activeTakeoff$.pipe(
-      filter((activeTakeoff) => activeTakeoff !== null && activeTakeoff.length > 0),
-      withLatestFrom(this.stateService.selectedSize$),
+      filter((activeTakeoff) => activeTakeoff !== null),
+      withLatestFrom(this.stateService.selectedSize$, this.stateService.contentSize$),
       takeUntil(this.unsubscribe$))
-      .subscribe(([activeTakeoff, selectedSize]) => { 
-        let itemDetail = <any> {
-          description: activeTakeoff.description,
-          size: selectedSize,
-          quantity: activeTakeoff.length
+      .subscribe(([activeTakeoff, selectedSize, contentSize]) => { 
+        if(activeTakeoff.length) {
+          let itemDetail = <any> {
+            description: activeTakeoff.description,
+            size: activeTakeoff.catalog == Catalog.Custom? contentSize : selectedSize,
+            quantity: activeTakeoff.length
+          }
+          this.gridOptions.dataSource = [itemDetail];
         }
-        this.gridOptions.dataSource =  [itemDetail];
+        else {
+          this.gridOptions.dataSource = [];
+        }
     });
   }
 
