@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { AbstractControl, ControlValueAccessor, NG_VALIDATORS, NG_VALUE_ACCESSOR, ValidationErrors, Validator } from '@angular/forms';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-hvac-dimensions-row',
@@ -35,7 +36,7 @@ export class HvacTakeoffDimensionsRowComponent implements ControlValueAccessor, 
   touched = false;
   disabled = false;
 
-  constructor() {
+  constructor(private translocoService: TranslocoService) {
   }
 
   validate(control: AbstractControl<any, any>): ValidationErrors {
@@ -49,11 +50,23 @@ export class HvacTakeoffDimensionsRowComponent implements ControlValueAccessor, 
     }
     else {
       if (this.dimension1 < this.dimension1Min || this.dimension1 > this.dimension1Max) {
-        errorsMap['validationMessage1'] =  `${this.label1} must be between ${this.dimension1Min} and ${this.dimension1Max}`
+        const errorParams = {
+          shortName: this.label1,
+          minValue: this.dimension1Min,
+          maxValue: this.dimension1Max
+        }
+        errorsMap['validationMessage1'] =  
+          this.translocoService.translate('hvacTakeoffFeature.dimensionRowComponment.minMaxError', errorParams);
       }
 
       if (this.dimension2 < this.dimension2Min || this.dimension2 > this.dimension2Max) {
-        errorsMap['validationMessage2'] =  `${this.label2} must be between ${this.dimension2Min} and ${this.dimension2Max}` 
+        const errorParams = {
+          shortName: this.label2,
+          minValue: this.dimension2Min,
+          maxValue: this.dimension2Max
+        }
+        errorsMap['validationMessage2'] =  
+          this.translocoService.translate('hvacTakeoffFeature.dimensionRowComponment.minMaxError', errorParams);
       }  
     }
     return errorsMap;
