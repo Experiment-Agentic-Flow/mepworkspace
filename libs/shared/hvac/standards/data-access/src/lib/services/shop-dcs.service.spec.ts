@@ -103,6 +103,37 @@ describe('ShopDcsService', () => {
     });
   });
 
+  describe('getAllProjectStandards', () => {
+    [
+      // The response types for a Shop and Project Standard are the same at the moment
+      ShopDcsHelper.getAllShopStandardsOnlyOnePageScenario,
+      ShopDcsHelper.getAllShopStandardsMultiplePagesScenario,
+      ShopDcsHelper.getAllShopStandardsDuplicateIds,
+      ShopDcsHelper.getAllShopStandardsDuplicateNames,
+      ShopDcsHelper.getAllShopStandardsDuplicateProperties,
+      ShopDcsHelper.getAllItemsNoPagesScenario
+    ].forEach((scenario) => {
+      it(`get All Project Standards - ${scenario.testDescription}`, async () => {
+        const dummyShopId = "DummyShopId";
+        const dummyProjectId = "DummyProjectId";
+        const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+        const service: ShopDcsService = TestBed.inject(ShopDcsService);
+        let emission = undefined;
+
+        service.getAllProjectStandards(dummyShopId, dummyProjectId).subscribe((e) => emission = e);
+
+        for (let i = 0; i < scenario.pageResponses.length; i++) {
+          ShopDcsHelper.setHttpTestRequest(httpTestController, scenario.pageResponses[i], config.shopDcsURI + `/projectstandards?shopId=${dummyShopId}&projectId=${dummyProjectId}&pageNumber=${i + 1}&pageSize=100`, 'GET')
+        }
+        expect(emission.length).toEqual(scenario.expectedItems.length);
+
+        for (let i = 0; i < emission.length; i++) {
+          expect(emission[i]).toEqual(scenario.expectedItems[i]);
+        }
+      });
+    });
+  });
+
   describe('getAllPressureClasses', () => {
     [
       ShopDcsHelper.getAllPressureClassesOnlyOnePageScenario,
