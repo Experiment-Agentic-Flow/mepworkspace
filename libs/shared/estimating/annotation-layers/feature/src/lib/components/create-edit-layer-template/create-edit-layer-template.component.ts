@@ -25,7 +25,7 @@ export class CreateEditLayerTemplateComponent implements OnInit {
   industriesDataSource: DataSource;
   submitted = false;
   layerTemplates$ = this.layersFacade.layerTemplates$;
-  styles$ = this.stateService.styles$;
+  companyStyles$ = this.stateService.companyStyles$;
 
   constructor(
     private layersFacade: LayersFacade,

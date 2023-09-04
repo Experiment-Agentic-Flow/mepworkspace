@@ -11,7 +11,8 @@ import { MockService } from '../services/mock.service';
 @Injectable({ providedIn: 'root' })
 export class SharedLayerStateService extends StateService {
   selectedAnnotationLayerId$ = this.annotationsFacade.selectedAnnotationLayerId$;
-  styles$: Observable<Style[]>;
+  jobStyles$: Observable<Style[]>;
+  companyStyles$: Observable<Style[]>;
   userId$ = this.mepAuthenticateFacade.userId$;
   selectedAnnotationLayerChanged = (layerId: string) => this.annotationsFacade.selectedAnnotationLayerChanged(layerId);
 
@@ -22,13 +23,15 @@ export class SharedLayerStateService extends StateService {
   ) {
     super();
 
-    this.styles$ = combineLatest([
-      of(false),
-      of([this.mockService.loadStyle()]),
-      of([this.mockService.loadStyle()]),
-    ]).pipe(
-      map(([isIndustrySelectionEnabled, companyStyles, jobStyles]) => {
+    this.companyStyles$ = combineLatest([of(false), of([this.mockService.loadStyle()])]).pipe(
+      map(([isIndustrySelectionEnabled, companyStyles]) => {
         return companyStyles;
+      })
+    );
+
+    this.jobStyles$ = combineLatest([of(false), of([this.mockService.loadStyle()])]).pipe(
+      map(([isIndustrySelectionEnabled, jobStyles]) => {
+        return jobStyles;
       })
     );
   }

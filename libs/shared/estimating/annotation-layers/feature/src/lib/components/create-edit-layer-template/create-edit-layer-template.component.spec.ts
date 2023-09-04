@@ -23,7 +23,8 @@ describe('CreateEditLayerTemplateComponent', () => {
     spyOnAllFunctions(layersFacade);
 
     stateService = MockService(StateService, {
-      styles$: EMPTY,
+      jobStyles$: EMPTY,
+      companyStyles$: EMPTY,
     });
 
     await TestBed.configureTestingModule({

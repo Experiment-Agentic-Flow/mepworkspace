@@ -41,21 +41,28 @@ export class LayersFacade {
     this.store.dispatch(LayersActions.resetActiveLayer());
   }
 
-  toggleCreateLayerDialog = (toggleDialog: boolean) =>
+  toggleCreateLayerDialog(toggleDialog: boolean) {
     this.store.dispatch(LayersActions.toggleCreateLayerDialog({ state: toggleDialog }));
+  }
 
   toggleManageLayerSlider = (toggleSlider: boolean) =>
     this.store.dispatch(LayersActions.toggleManageLayerSlider({ state: toggleSlider }));
 
-  setSelectedLayer = (layerId: string) => this.store.dispatch(LayersActions.setSelectedLayer({ layerId }));
+  setSelectedLayer(layerId: string) {
+    this.store.dispatch(LayersActions.setSelectedLayer({ layerId }));
+  }
 
-  clearSelectedLayer = () => this.store.dispatch(LayersActions.clearSelectelayer());
+  clearSelectedLayer() {
+    this.store.dispatch(LayersActions.clearSelectelayer());
+  }
 
-  deleteLayer = () => this.store.dispatch(LayersActions.deleteLayer());
+  deleteLayer() {
+    this.store.dispatch(LayersActions.deleteLayer());
+  }
 
-  setActiveLayer = (layerId: string) => {
+  setActiveLayer(layerId: string) {
     this.store.dispatch(LayersActions.setActiveLayer({ layerId }));
-  };
+  }
 
   toggleSaveLayerTemplateDialog() {
     this.store.dispatch(LayersActions.toggleSaveLayerTemplateDialog());

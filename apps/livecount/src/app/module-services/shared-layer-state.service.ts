@@ -7,7 +7,8 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 @Injectable({ providedIn: 'root' })
 export class SharedLayerStateService extends StateService {
   selectedAnnotationLayerId$ = this.annotationsFacade.selectedAnnotationLayerId$;
-  styles$ = this.stylesFacade.companyStyles$;
+  companyStyles$ = this.stylesFacade.companyStyles$;
+  jobStyles$ = this.stylesFacade.jobStyles$;
   userId$ = this.mepAuthenticateFacade.userId$;
 
   selectedAnnotationLayerChanged = (layerId: string) => this.annotationsFacade.selectedAnnotationLayerChanged(layerId);

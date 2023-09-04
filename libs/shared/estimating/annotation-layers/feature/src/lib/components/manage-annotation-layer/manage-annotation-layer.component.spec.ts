@@ -1,41 +1,28 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { ManageAnnotationLayerComponent } from './manage-annotation-layer.component';
-import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Directive, Input } from '@angular/core';
-import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { MockComponent, MockDirective } from 'ng-mocks';
-import { NewLayerComponent } from '../new-layer/new-layer.component';
-import { of } from 'rxjs';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { ManageAnnotationLayersGridConfig } from './configuration/manage-annotation-layer.grid.config';
-import { StateService } from '../../application-services/state.service';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { NewLayerComponent } from '../new-layer/new-layer.component';
+import { ManageAnnotationLayersGridConfig } from './configuration/manage-annotation-layer.grid.config';
+import { ManageAnnotationLayerComponent } from './manage-annotation-layer.component';
 
 @Directive({ selector: '[cdkTrapFocus]' })
 class CdkTrapFocusStubDirective {
   @Input() cdkTrapFocus;
 }
 
-const layersFacadeStub = {
-  toggleCreateLayerDialog() {},
-  activeLayers$: of([]),
-  isPopupVisible$: of(),
-  isLayerSaveInProgress$: of(),
-  deleteLayer() {},
-  setSelectedLayer() {},
-  clearSelectedLayer() {},
-};
-
 const dialogServiceStub: MepDialogService = <any>{
   deleteConfirmation() {},
-};
-
-const stateServiceStub = {
-  styles$: of([]),
 };
 
 const layersGridConfigMock = {
@@ -71,8 +58,21 @@ const layersGridConfigMock = {
 describe('ManageAnnotationLayerComponent', () => {
   let component: ManageAnnotationLayerComponent;
   let fixture: ComponentFixture<ManageAnnotationLayerComponent>;
+  let layersFacade: LayersFacade;
+  let stateService: StateService;
 
   beforeEach(async () => {
+    layersFacade = MockService(LayersFacade, {
+      activeLayers$: of([]),
+      isPopupVisible$: of(false),
+      isLayerSaveInProgress$: of(false),
+    });
+    spyOnAllFunctions(layersFacade);
+
+    stateService = MockService(StateService, {
+      jobStyles$: of([]),
+    });
+
     await TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
       declarations: [
@@ -85,9 +85,9 @@ describe('ManageAnnotationLayerComponent', () => {
         CdkTrapFocusStubDirective,
       ],
       providers: [
-        { provide: LayersFacade, useFactory: () => layersFacadeStub },
+        { provide: LayersFacade, useValue: layersFacade },
         { provide: ManageAnnotationLayersGridConfig, useFactory: () => layersGridConfigMock },
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: StateService, useValue: stateService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: MepDialogService, useValue: dialogServiceStub },
       ],
@@ -140,23 +140,17 @@ describe('ManageAnnotationLayerComponent', () => {
   });
 
   it('should call toggleCreateLayerDialog with true on onAddLayer()', () => {
-    const layersFacade = TestBed.inject(LayersFacade);
-    const facadeSpy = spyOn(layersFacade, 'toggleCreateLayerDialog');
-
     component.onAddLayer();
     fixture.detectChanges();
 
-    expect(facadeSpy).toHaveBeenCalledWith(true);
+    expect(layersFacade.toggleCreateLayerDialog).toHaveBeenCalledWith(true);
   });
 
   it('should call toggleManageLayerSlider with false on onCreateLayerCanceled()', () => {
-    const layersFacade = TestBed.inject(LayersFacade);
-    const facadeSpy = spyOn(layersFacade, 'toggleCreateLayerDialog');
-
     component.onCreateLayerCanceled();
     fixture.detectChanges();
 
-    expect(facadeSpy).toHaveBeenCalledWith(false);
+    expect(layersFacade.toggleCreateLayerDialog).toHaveBeenCalledWith(false);
   });
 
   it('should set overflow on onShowing()', () => {
@@ -172,78 +166,68 @@ describe('ManageAnnotationLayerComponent', () => {
 
   it('should call mepGrid refresh() on ngOnInit()', () => {
     component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
-    const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'refresh');
+    const refreshGridSpy = spyOn(component.mepGrid.dxGrid.instance, 'refresh');
+
+    const stateService = TestBed.inject(StateService);
+    stateService.jobStyles$ = of([{} as Style]);
 
     component.ngOnInit();
     fixture.detectChanges();
 
-    expect(deselectSpy).toHaveBeenCalledTimes(1);
+    expect(refreshGridSpy).toHaveBeenCalledTimes(1);
   });
 
   describe('onDeleteLayer()', () => {
     let dialogService: MepDialogService;
-    let layersFacade: LayersFacade;
 
     beforeEach(() => {
       dialogService = TestBed.inject(MepDialogService);
-      layersFacade = TestBed.inject(LayersFacade);
     });
 
     it('should call layersFacadeStub.deleteLayer if dialogResult is true', () => {
       spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
-      const deleteLayerSpy = spyOn(layersFacade, 'deleteLayer');
 
       component.onDeleteLayer();
       fixture.detectChanges();
 
-      expect(deleteLayerSpy).toHaveBeenCalled();
+      expect(layersFacade.deleteLayer).toHaveBeenCalled();
     });
 
     it('should not call layersFacadeStub.deleteLayer if dialogResult is false', () => {
       spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
-      const deleteLayerSpy = spyOn(layersFacade, 'deleteLayer');
 
       component.onDeleteLayer();
       fixture.detectChanges();
 
-      expect(deleteLayerSpy).not.toHaveBeenCalled();
+      expect(layersFacade.deleteLayer).not.toHaveBeenCalled();
     });
   });
 
   describe('onSelectionChanged()', () => {
     it(`should setSelectedLayer with selected row id`, () => {
-      const layersFacade = TestBed.inject(LayersFacade);
-      const facadeSpy = spyOn(layersFacade, 'setSelectedLayer');
-
       const eventData = <any>{ selectedRowsData: [{ id: '1' }] };
 
       component.onSelectionChanged(eventData);
       fixture.detectChanges();
 
-      expect(facadeSpy).toHaveBeenCalledWith('1');
+      expect(layersFacade.setSelectedLayer).toHaveBeenCalledWith('1');
     });
     it(`should clearSelectedLayer when no row is selected`, () => {
-      const layersFacade = TestBed.inject(LayersFacade);
-      const facadeSpy = spyOn(layersFacade, 'clearSelectedLayer');
-
       const eventData = <any>{ selectedRowsData: [] };
 
       component.onSelectionChanged(eventData);
       fixture.detectChanges();
 
-      expect(facadeSpy).toHaveBeenCalled();
+      expect(layersFacade.clearSelectedLayer).toHaveBeenCalled();
     });
 
     it(`should setSelectedLayer on onSelectionChanged() of grid`, () => {
-      const layersFacade = TestBed.inject(LayersFacade);
-      const facadeSpy = spyOn(layersFacade, 'setSelectedLayer');
-
       const eventData = <any>{ selectedRowsData: [{ id: '1' }] };
 
       component.gridOptions.onSelectionChanged(eventData);
       fixture.detectChanges();
 
-      expect(facadeSpy).toHaveBeenCalledWith('1');
+      expect(layersFacade.setSelectedLayer).toHaveBeenCalledWith('1');
     });
   });
 
@@ -278,8 +262,6 @@ describe('ManageAnnotationLayerComponent', () => {
 
   describe('onEditLayer', () => {
     it('should call toggleCreateStyleDialog on the styles facade', () => {
-      const layersFacade = TestBed.inject(LayersFacade);
-      const facadeSpy = spyOn(layersFacade, 'toggleCreateLayerDialog');
       component.mepGrid = <any>{
         dxGrid: <any>{
           instance: <any>{
@@ -291,7 +273,7 @@ describe('ManageAnnotationLayerComponent', () => {
       component.onEditLayer();
       fixture.detectChanges();
 
-      expect(facadeSpy).toHaveBeenCalled();
+      expect(layersFacade.toggleCreateLayerDialog).toHaveBeenCalled();
     });
   });
 });
