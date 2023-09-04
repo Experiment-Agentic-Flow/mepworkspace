@@ -5,15 +5,10 @@ import {
   QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { Subject } from 'rxjs';
-import {
-  MEPToolbarItem,
-  defaultCustomHtmlToolbarItem,
-  defaultCreateToolbarItem,
-} from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { MEPToolbarItem, defaultCustomHtmlToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/quantity-takeoff-item-grid.component';
-import { StateService } from '@hcworkspace/livecount/quantity-takeoff/feature';
 import { takeUntil } from 'rxjs/operators';
-import { View } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-quantity-takeoff-manager-overview',
@@ -29,7 +24,6 @@ export class TakeoffManagerOverviewComponent implements AfterViewInit {
   @Output() on3DViewerToggleChange: EventEmitter<boolean> = new EventEmitter();
   @Output() takeoffIdToSelect: EventEmitter<string> = new EventEmitter();
   currentGridState: any;
-  views: View[] = [];
 
   constructor(
     private quantityTakeoffFacade: QuantityTakeoffFacade,
@@ -41,18 +35,10 @@ export class TakeoffManagerOverviewComponent implements AfterViewInit {
 
   ngOnInit(): void {
     this.stateService.toggleCreateViewDialog(false);
-    
+
     this.quantityTakeoffManagerFacade.getCurrentGridState$
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe((currentGridState) => (
-        this.currentGridState = currentGridState
-        ));
-
-    this.stateService.userSettings$.pipe(takeUntil(this.unsubscribe)).subscribe((userSettings) => {
-      if (userSettings) {
-        this.views = userSettings.gridViews;
-      }
-    });
+      .subscribe((currentGridState) => (this.currentGridState = currentGridState));
   }
 
   ngAfterViewInit(): void {
@@ -94,13 +80,5 @@ export class TakeoffManagerOverviewComponent implements AfterViewInit {
 
   selectedTakeoffIdFromGrid(id: string) {
     this.takeoffIdToSelect.emit(id);
-  }
-
-  onSaveAsClicked() {
-    this.stateService.toggleCreateViewDialog(true);
-  }
-
-  onShowing(e) {
-    e.component._$content[0].style.overflow = 'visible';
   }
 }

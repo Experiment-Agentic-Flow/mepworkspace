@@ -7,22 +7,24 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./view-options.component.scss'],
 })
 export class ViewOptionsComponent implements OnInit {
-  optionsIds = {viewOptions: 'view-options', saveAs: 'save-as', deleteView: 'delete-view'};
+  optionsIds = { viewOptions: 'view-options', saveAs: 'save-as', deleteView: 'delete-view' };
   disableMenuItem: boolean = false;
   menuItemsShown = false;
   constructor(private stateService: StateService) {}
 
   ngOnInit(): void {}
+
   onItemClick(event: any) {
-    if(event.itemData.id === this.optionsIds.saveAs) {
+    if (event.itemData.id === this.optionsIds.saveAs) {
       this.stateService.toggleCreateViewDialog(true);
     }
   }
+
   onSubmenuShown() {
     this.menuItemsShown = true;
   }
+
   onSubmenuHidden() {
     this.menuItemsShown = false;
   }
-  
 }

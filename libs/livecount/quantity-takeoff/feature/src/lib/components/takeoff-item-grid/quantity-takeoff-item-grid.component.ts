@@ -64,6 +64,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   defaultView: View = { id: 'default', name: this.translocoService.translate('quantityTakeoffFeature.views.defaultView') };
   isGridEdited: boolean;
   isGridLoaded: boolean;
+  currentGridConfig: any;
   
   @Output() addTakeoff = new EventEmitter();
   @Output() on3DViewerToggleChange: EventEmitter<boolean> = new EventEmitter();
@@ -195,19 +196,13 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
           this.views = userSettings.gridViews;
   
           if (this.views.length <= 0) {
-            const defaultView: View = { id: 'default', name: 'Default' };
-            const gridView = { ...defaultView, gridConfig: this.currentGridState };
-            let gridViews = [...this.views, gridView];
+            const gridView = { ...this.defaultView, gridConfig: this.currentGridConfig };
+            const gridViews = [...this.views, gridView];
   
             this.stateService.updateUserSettings('gridViews', gridViews);
           }
         }
       });
-      
-    // this.quantityTakeoffManagerFacade.gridViews$.pipe(takeUntil(this.unsubscribe$)).subscribe((gridViews) => {
-    //   this.views = gridViews;
-    //   this.selectedView = gridViews.find(view => view.id === this.selectedView?.id);
-    // });
 
     this.quantityTakeoffManagerFacade.selectedView$
       .pipe(
@@ -296,6 +291,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   currentGridState(gridState: any) {
+    this.currentGridConfig = gridState;
     this.quantityTakeoffManagerFacade.setCurrentGridState(gridState);
   }
 

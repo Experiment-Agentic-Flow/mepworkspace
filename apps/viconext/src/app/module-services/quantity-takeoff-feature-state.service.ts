@@ -50,7 +50,7 @@ export class QuantityTakeoffFeatureStateService extends StateService {
   loadGridState() {
     this.sharedUserSettingsFacade?.userSettings$.subscribe((view) => {
       if (view) {
-        return view.gridConfig.toPromise();
+        return view.gridConfig?.toPromise();
       }
     });
   }
