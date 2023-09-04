@@ -19,7 +19,8 @@ export class QuantityTakeoffManagerFacade {
   gridViews$ = this.store.select(quantityTakeoffManagerQuery.getGridViews);
   selectedView$ = this.store.select(quantityTakeoffManagerQuery.getSelectedView);
   isGridViewsHasDefaultView$ = this.store.select(quantityTakeoffManagerQuery.getGridViewsHasDefaultView);
-
+  getCurrentGridState$ = this.store.select(quantityTakeoffManagerQuery.getCurrentGridState);
+  
   async loadView() {
     if (this.store) {
       return await this.store
@@ -56,5 +57,9 @@ export class QuantityTakeoffManagerFacade {
 
   setSelectedView(view: View) {
     this.store.dispatch(quantityTakeoffManagerAction.setSelectedView({ view }));
+  }
+
+  setCurrentGridState(gridState: any) {
+    this.store.dispatch(quantityTakeoffManagerAction.setCurrentGridState({ gridState }));
   }
 }

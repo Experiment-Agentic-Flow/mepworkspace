@@ -10,6 +10,7 @@ export interface QuantityTakeoffManagerState {
   isTakeoffItemDeleted: boolean;
   gridViews: any;
   selectedView: View;
+  currentGridState: any;
 }
 
 export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
@@ -19,6 +20,7 @@ export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
   isTakeoffItemDeleted: undefined,
   gridViews: [],
   selectedView: undefined,
+  currentGridState: undefined,
 };
 
 export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManagerState>(
@@ -75,5 +77,9 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
   on(quantityTakeoffManagerAction.setSelectedView, (state, action) => ({
     ...state,
     selectedView: action.view
-  }))
+  })),
+  on(quantityTakeoffManagerAction.setCurrentGridState, (state, action) => ({
+    ...state,
+    currentGridState: action.gridState
+  })),
 );

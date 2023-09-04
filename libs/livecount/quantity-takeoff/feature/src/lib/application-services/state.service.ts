@@ -9,11 +9,14 @@ export abstract class StateService {
     abstract userId$: Observable<string>;
     abstract isAnnotationGroupDeleted$: Observable<boolean>;
     abstract isAnnotationGroupDeletionFailed$: Observable<boolean>;
-    
+    abstract userSettings$: Observable<any>;
+    abstract loadGridState();
+
     abstract createAnnotationGroup(payload: any);
     abstract resetCurrentTakeoff();
     abstract loadAnnotationsForDrawing(drawingId: string);
     abstract saveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]);
     abstract deleteAnnotationGroupByQuantityTakeoffId(quantityTakeoffId: string);
     abstract toggleCreateViewDialog(toggleDialog: boolean);
+    abstract updateUserSettings(propertyPath: string, payload: any);
 }

@@ -122,7 +122,7 @@ import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/m
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { LivecountMepGridViewsDataAccessModule } from '@hcworkspace/livecount/mep-grid-views/data-access';
 import { LivecountMepGridViewsFeatureModule } from '@hcworkspace/livecount/mep-grid-views/feature';
-
+import { mepGridViewsConfig } from './module-configs/viconext-mep-grid-views.config';
 @NgModule({
   declarations: [AppComponent],
   imports: [
@@ -178,7 +178,7 @@ import { LivecountMepGridViewsFeatureModule } from '@hcworkspace/livecount/mep-g
     SharedLegacyUiModule,
     SharedAutocountDataAccessModule.forRoot(patternConfig),
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
-    LivecountMepGridViewsDataAccessModule,
+    LivecountMepGridViewsDataAccessModule.forRoot(mepGridViewsConfig),
     LivecountMepGridViewsFeatureModule,
   ],
   providers: [

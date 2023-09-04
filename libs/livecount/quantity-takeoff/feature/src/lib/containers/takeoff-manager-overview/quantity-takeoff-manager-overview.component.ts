@@ -5,9 +5,15 @@ import {
   QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { Subject } from 'rxjs';
-import { MEPToolbarItem, defaultCustomHtmlToolbarItem, defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import {
+  MEPToolbarItem,
+  defaultCustomHtmlToolbarItem,
+  defaultCreateToolbarItem,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/quantity-takeoff-item-grid.component';
 import { StateService } from '@hcworkspace/livecount/quantity-takeoff/feature';
+import { takeUntil } from 'rxjs/operators';
+import { View } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 @Component({
   selector: 'mep-quantity-takeoff-manager-overview',
@@ -16,23 +22,37 @@ import { StateService } from '@hcworkspace/livecount/quantity-takeoff/feature';
 })
 export class TakeoffManagerOverviewComponent implements AfterViewInit {
   @ViewChild(TakeoffItemGridComponent, { static: false }) takeoffItemGrid: TakeoffItemGridComponent;
-  
+
   filter: FilterOptions;
   isAddTakeoffItemSliderOpened = false;
   private unsubscribe = new Subject();
   @Output() on3DViewerToggleChange: EventEmitter<boolean> = new EventEmitter();
   @Output() takeoffIdToSelect: EventEmitter<string> = new EventEmitter();
+  currentGridState: any;
+  views: View[] = [];
 
   constructor(
     private quantityTakeoffFacade: QuantityTakeoffFacade,
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
-    private stateService: StateService,
+    private stateService: StateService
   ) {
     this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
   }
 
   ngOnInit(): void {
     this.stateService.toggleCreateViewDialog(false);
+    
+    this.quantityTakeoffManagerFacade.getCurrentGridState$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((currentGridState) => (
+        this.currentGridState = currentGridState
+        ));
+
+    this.stateService.userSettings$.pipe(takeUntil(this.unsubscribe)).subscribe((userSettings) => {
+      if (userSettings) {
+        this.views = userSettings.gridViews;
+      }
+    });
   }
 
   ngAfterViewInit(): void {
@@ -49,10 +69,11 @@ export class TakeoffManagerOverviewComponent implements AfterViewInit {
         id: 'viewMenus',
         location: 'before',
         htmlTemplateRef: this.takeoffItemGrid.viewMenus,
-      } as MEPToolbarItem,
-    )
-      this.takeoffItemGrid.mepGrid?.dxGrid?.instance.option('toolbar.items', toolbarItems);
+      } as MEPToolbarItem
+    );
+    this.takeoffItemGrid.mepGrid?.dxGrid?.instance.option('toolbar.items', toolbarItems);
   }
+
   ngOnDestroy() {
     this.unsubscribe.next();
   }
@@ -71,7 +92,7 @@ export class TakeoffManagerOverviewComponent implements AfterViewInit {
     this.on3DViewerToggleChange.emit(event);
   }
 
-  selectedTakeoffIdFromGrid(id: string){
+  selectedTakeoffIdFromGrid(id: string) {
     this.takeoffIdToSelect.emit(id);
   }
 

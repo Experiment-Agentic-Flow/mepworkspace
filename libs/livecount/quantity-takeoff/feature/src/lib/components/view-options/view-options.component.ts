@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-view-options',
@@ -6,13 +7,16 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./view-options.component.scss'],
 })
 export class ViewOptionsComponent implements OnInit {
-  disableMenuItem: boolean = true;
+  optionsIds = {viewOptions: 'view-options', saveAs: 'save-as', deleteView: 'delete-view'};
+  disableMenuItem: boolean = false;
   menuItemsShown = false;
-  constructor() {}
+  constructor(private stateService: StateService) {}
 
   ngOnInit(): void {}
   onItemClick(event: any) {
-    ////Click Menu event goes here
+    if(event.itemData.id === this.optionsIds.saveAs) {
+      this.stateService.toggleCreateViewDialog(true);
+    }
   }
   onSubmenuShown() {
     this.menuItemsShown = true;

@@ -45,3 +45,8 @@ export const getGridViewsHasDefaultView = createSelector(
   (state: QuantityTakeoffManagerState) =>
     !!state.gridViews.find((view) => view.id === 'default' && view?.gridConfig?.filterPanel)
 );
+
+export const getCurrentGridState = createSelector(
+  getQuantityTakeoffManagerState,
+  (state: QuantityTakeoffManagerState) => state.currentGridState
+);
