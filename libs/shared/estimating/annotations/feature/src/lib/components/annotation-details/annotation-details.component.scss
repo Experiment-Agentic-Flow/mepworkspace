@@ -21,18 +21,25 @@
   }
 
   #annotation-content {
-    font-weight: 400;
     color: $col_black;
 
     .annotation-details {
       margin: 9px 16px;
-      font-size: 12px;
-      line-height: 18px;
-      label {
+      font-size: 14px;
+      line-height: normal;
+
+      label:not(.theme-input-label) {
         margin-bottom: 0;
+        font-weight: 700;
       }
+
       .annotation-detail-value {
         padding-left: 5px;
+      }
+
+      ul {
+        margin-block-start: $spacing-01;
+        padding-inline-start: $spacing-04;
       }
     }
 
@@ -54,24 +61,37 @@
       color: $col_trimble_gray;
     }
 
-    .annotation-badge {
-      border-radius: 12px;
-      color: $col_white;
-      padding: 5px;
-      margin-top: -4px;
-      margin-left: 13px;
-      font-weight: bold;
-      font-size: 10px;
+    .annotation-badge-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: $spacing-02;
 
-      &.linked-item {
-        background-color: $col_trimble_green;
+      .annotation-badge {
+        border-radius: 12px;
+        color: $col_white;
+        padding: 5px;
+        margin-top: -4px;
+        margin-left: 13px;
+        font-weight: 600;
+        font-size: 12px;
+
+        &.linked-item {
+          background-color: $col_trimble_green;
+        }
+
+        &.unlinked-item {
+          background-color: $col_trimble_red;
+        }
       }
 
-      &.unlinked-item {
-        background-color: $col_trimble_red;
+      .annotation-details {
+        display: flex;
+        align-items: center;
       }
     }
   }
+
   #updatNoteForm {
     min-width: 264px;
     .form-group {
