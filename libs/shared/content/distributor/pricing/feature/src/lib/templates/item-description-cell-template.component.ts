@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component } from "@angular/core";
-import { Column } from "devextreme/ui/data_grid";
 
 @Component({
   template: `
@@ -11,6 +10,7 @@ import { Column } from "devextreme/ui/data_grid";
   >
     <div class="cell-container">
       <img
+        id="alternateIcon"
         *ngIf="cell.data.isAlternate"
         [attr.data-test-field] = "alternateIcon"
         src="assets/shared/images/alternate-item.svg"
@@ -22,10 +22,10 @@ import { Column } from "devextreme/ui/data_grid";
     </div>
 
     <mep-alternate-dialog
-        *ngIf="cell.data.isAlternate"
-        [isDialogVisible]="isDialogVisible"
-        [alternateItem]="cell.data">
-      </mep-alternate-dialog>
+      *ngIf="cell.data.isAlternate"
+      [isDialogVisible]="isDialogVisible"
+      [alternateItem]="cell.data">
+    </mep-alternate-dialog>
 
   </div>
   `,
