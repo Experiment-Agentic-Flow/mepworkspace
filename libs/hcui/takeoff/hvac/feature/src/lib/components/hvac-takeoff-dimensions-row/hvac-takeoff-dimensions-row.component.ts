@@ -21,6 +21,10 @@ import { AbstractControl, ControlValueAccessor, NG_VALIDATORS, NG_VALUE_ACCESSOR
 export class HvacTakeoffDimensionsRowComponent implements ControlValueAccessor, Validator {
   @Input() label1: string;
   @Input() label2: string;
+  @Input() dimension1Min: number;
+  @Input() dimension2Min: number;
+  @Input() dimension1Max: number;
+  @Input() dimension2Max: number;
 
   dimension1?: number;
   dimension2?: number;
@@ -36,24 +40,35 @@ export class HvacTakeoffDimensionsRowComponent implements ControlValueAccessor, 
 
   validate(control: AbstractControl<any, any>): ValidationErrors {
     const value = control.value;
-    if (value <= 0) {
-      return {
-        validationMessage: value + " Value must be greater than 0"
-      };
-    }
-  }
+  
+    const errorsMap = new Map();
 
+    //invalidate the form if default value is invalid
+    if (value < 1 && control.touched === false){
+      errorsMap["default"] = null
+    }
+    else {
+      if (this.dimension1 < this.dimension1Min || this.dimension1 > this.dimension1Max) {
+        errorsMap['validationMessage1'] =  `${this.label1} must be between ${this.dimension1Min} and ${this.dimension1Max}`
+      }
+
+      if (this.dimension2 < this.dimension2Min || this.dimension2 > this.dimension2Max) {
+        errorsMap['validationMessage2'] =  `${this.label2} must be between ${this.dimension2Min} and ${this.dimension2Max}` 
+      }  
+    }
+    return errorsMap;
+  }
 
   dimension1Changed(e) {
     this.markAsTouched();
     this.dimension1 = e.value;
-    this.onChange(this.dimension1);
+    this.onChange({label: this.label1, value: this.dimension1});
   }
 
   dimension2Changed(e) {
     this.markAsTouched();
     this.dimension2 = e.value;
-    this.onChange(this.dimension2);
+    this.onChange({label: this.label2, value: this.dimension2});
   }
 
   writeValue(dimension?: number): void {
