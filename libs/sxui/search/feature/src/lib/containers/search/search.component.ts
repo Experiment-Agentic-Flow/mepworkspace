@@ -26,6 +26,7 @@ export class SearchComponent implements OnInit {
 
   ngOnInit() {
     this.contentSearchOptions.search.hideProviderDropdown = true;
+    this.contentSearchOptions.searchResults.enableMultiSelect = true;
 
     this.translocoService.selectTranslate('search.addButton', {}, this.translationScope)
       .pipe(take(1)).subscribe((translation) => {
