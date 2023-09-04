@@ -1,30 +1,21 @@
-<div [mepSpinner]="isSpinnerVisible" mepSpinnerSize="medium" mepSpinnerPosition="centre" id="favorite-lists-folder-tree-container-spinner">
-  <mep-toolbar id="favoriteListsFolderActionToolBar" [toolbarItems]="toolbarItems" [toolbarHeight]="50"></mep-toolbar>
+<div [mepSpinner]="isSpinnerVisible" mepSpinnerSize="medium" mepSpinnerPosition="centre" id="hierarchicalTree-spinner">
   <dx-tree-list
     #treeList
-    id="favoriteListsTreeList"
-    [dataSource]="favoriteListsFoldersDataSource"
+    id="hierarchicalTree"
+    [dataSource]="contentListTreeDataSource"
     [noDataText]="noDataText"
     keyExpr="id"
     parentIdExpr="parentId"
     hasItemsExpr="hasItems"
     [showColumnHeaders]="false"
-    (onSelectionChanged)="onSelectionChanged($event)"
-    (onRowCollapsed)="onRowCollapsed($event)"
-    (onRowExpanding)="onRowExpanding($event)"
-    (onContentReady)="onContentReady()"
-    [expandedRowKeys]="folderIdsToExpand"
-    [selectedRowKeys]="[selectedFolder?.id]"
-    (onCellClick)="onCellClick($event)"
     [rootValue]="rootValue"
     [autoNavigateToFocusedRow]="true"
     focusedRowEnabled="true"
-    [focusedRowKey]="selectedFolder?.id"
   >
    <dxo-selection mode="single"></dxo-selection>
     <dxi-column dataField="id" [visible]="false"></dxi-column>
     <dxi-column dataField="parentId" [visible]="false"></dxi-column>
-    <dxi-column dataField="folderName" [visible]="true" cellTemplate="defaultCell"></dxi-column>
+    <dxi-column dataField="name" [visible]="true" cellTemplate="defaultCell"></dxi-column>
     <dxi-column
       dataField="_"
       [visible]="true"
@@ -42,7 +33,7 @@
         [attr.data-test-row]="cell.rowIndex"
         [attr.data-test-id]="cell.data.id"
         [attr.data-test-parentId]="cell.data.parentId"
-        [attr.data-test-name]="cell.data.folderName"
+        [attr.data-test-name]="cell.data.name"
       ></i>
     </div>
 

@@ -11,17 +11,16 @@ import { StateService } from '../application-services/state.service';
   styleUrls: ['./favorite-lists-container.component.scss'],
 })
 export class FavoriteListsContainerComponent {
-  availableIndustries: DiscriminatorIndustry[] = [];
   private unsubscribe$ = new Subject<void>();
+  categories = [];
 
   ngOnInit(): void {}
 
-  constructor(
-    private favoriteListsFacade: FavoriteListsFacade,
-    private stateService: StateService,
-  ) {
+  constructor(private favoriteListsFacade: FavoriteListsFacade, private stateService: StateService) {
     this.stateService.applicationSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((settings) => {
-      this.availableIndustries = settings.selectedIndustries;
+      settings.selectedIndustries.forEach((industry) => {
+        this.categories.push({ id: industry, name: DiscriminatorIndustry[industry] });
+      });
     });
   }
 
@@ -31,5 +30,6 @@ export class FavoriteListsContainerComponent {
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+    this.favoriteListsFacade.clearState();
   }
 }
