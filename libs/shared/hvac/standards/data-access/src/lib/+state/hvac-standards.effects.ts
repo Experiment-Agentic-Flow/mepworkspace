@@ -232,7 +232,7 @@ export class HvacStandardsEffects {
     this.actions$.pipe(
       ofType(hvacStandardsActions.loadDimensions),
       switchMap((action) => {
-        return this.shopDcsService.getDimensions(action.pressureClassId).pipe(
+        return this.shopDcsService.getAllDimensions(action.pressureClassId).pipe(
           map((dimensions) => {
             return hvacStandardsActions.loadDimensionsSuccess({ dimensions });
           }),

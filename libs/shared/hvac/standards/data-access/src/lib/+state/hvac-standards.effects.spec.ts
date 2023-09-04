@@ -49,7 +49,7 @@ describe('HvacStandardsEffects', () => {
       getAllGauges() { },
       getAllShopStandards() { },
       getAllPressureClasses() { },
-      getStandard() { },
+      getAllDimensions() { },
       editStandard() { },
       getDimensions() { },
       editDimension() { },
@@ -186,13 +186,12 @@ describe('HvacStandardsEffects', () => {
   describe('editDimension$ effect', () => {
     const dimensionId = 'dimensionId1';
     const dimension: Dimension = {
-      dimensionId: 'dimensionId1',
-      dimension: 1,
-      gauge: 16,
-      shape: Shape.Rectangular,
-      pressureClassId: 'pressureClassId1',
+      id: 'dimensionId1',
+      longSideDimension: 1,
+      gaugeLabel: 16,
+      shape: Shape.Rectangular
     };
-    const request: UpdateDimensionRequest = { ...dimension, dimension: 2, gauge: 18 };
+    const request: UpdateDimensionRequest = { ...dimension, longSideDimension: 2, gaugeLabel: 18 };
     it('should return editDimensionSuccess with the edited dimension on success', () => {
       actions$ = hot('a', { a: hvacStandardsActions.editDimension({ payload: { dimensionId, request } }) });
 
@@ -490,13 +489,13 @@ describe('HvacStandardsEffects', () => {
     const shape = Shape.Rectangular;
     it('should return loadDimensionsSuccess action when it is called', () => {
       const dimensions: Dimension[] = [
-        { dimensionId: 'dimensionId1', dimension: 1, gauge: 16, shape, pressureClassId },
-        { dimensionId: 'dimensionId2', dimension: 2, gauge: 16, shape, pressureClassId },
+        { id: 'dimensionId1', longSideDimension: 1, gaugeLabel: 16, shape },
+        { id: 'dimensionId2', longSideDimension: 2, gaugeLabel: 16, shape },
       ];
       actions$ = hot('a', { a: hvacStandardsActions.loadDimensions({ pressureClassId }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'getDimensions').and.returnValue(of(dimensions));
+      const serviceSpy = spyOn(shopDcsService, 'getAllDimensions').and.returnValue(of(dimensions));
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
@@ -515,7 +514,7 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.loadDimensions({ pressureClassId }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'getDimensions').and.returnValue(cold('#', {}, 'error!'));
+      const serviceSpy = spyOn(shopDcsService, 'getAllDimensions').and.returnValue(cold('#', {}, 'error!'));
 
       const expectedError = { message: 'en.en.hvacStandards.dimensions.loadDimensionsError', error: 'error!' };
 
@@ -812,14 +811,14 @@ describe('HvacStandardsEffects', () => {
 
   describe('createDimension$', () => {
     const dimension: Dimension = {
-      dimensionId: 'dimensionId1',
-      dimension: 1,
-      gauge: 1,
+      id: 'dimensionId1',
+      longSideDimension: 1,
+      gaugeLabel: 1,
       shape: 'Rectangular'
     };
     const request: CreateDimensionRequest = {
-      dimension: 1,
-      gauge: 1,
+      longSideDimension: 1,
+      gaugeLabel: 1,
       shape: 'Rectangular',
       pressureClassId: 'pressureClassId1'
     };

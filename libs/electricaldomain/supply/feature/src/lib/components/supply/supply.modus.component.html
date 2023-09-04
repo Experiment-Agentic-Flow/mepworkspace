@@ -1,6 +1,6 @@
-<div class="common-window-container">
-  <div>
-    <mat-toolbar id="common-toolbar" class="common-toolbar">
+<div class="common-window-container" style="width:100%; height: 100vh;" fullscreen>
+  <div style="width:100%">
+    <mat-toolbar id="common-toolbar" class="common-toolbar" style="width:100%">
       <span class="common-toolbar-text">Supply Settings</span>
       <span class="toolbar-spacer"></span>
       <div class="common-button-area1">
@@ -16,7 +16,7 @@
     </mat-toolbar>
   </div>
 
-  <div class="common-contentarea">
+  <div class="common-contentarea" style="width:100%">
     <!-- <mat-sidenav-container autosize >
     <mat-sidenav opened="true" mode="side" class="common-side-nav" position="start">
       <mat-nav-list class="common-side-nav">
@@ -72,7 +72,7 @@
             </div>
     </mat-drawer-content>
   </mat-drawer-container> -->
-    <mat-sidenav-container class="common-side-nav">
+    <mat-sidenav-container class="common-side-nav"  >
       <mat-sidenav #drawer opened="true" mode="side" position="start" class="common-side-nav">
         <mat-nav-list>
           <mat-list-item class="common-nav-list-item">
@@ -93,8 +93,7 @@
       </mat-sidenav>
 
     </mat-sidenav-container>
-    <mat-divider [vertical]="true" class="common-vertical-divider"></mat-divider>
-    <mat-sidenav-container class="common-nav-content-area">
+    <mat-sidenav-container class="common-nav-content-area" style="width:100%">
       <mat-sidenav-content opened="true" style="width:100%">
         <router-outlet></router-outlet>
       </mat-sidenav-content>
