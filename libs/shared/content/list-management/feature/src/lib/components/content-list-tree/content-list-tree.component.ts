@@ -4,6 +4,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxTreeListComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-content-list-tree',
@@ -16,6 +17,7 @@ export class ContentListTreeComponent implements OnInit {
 
   contentListTreeDataSource: DataSource;
   contentListTreeItems: ContentListTreeItem[] = [];
+  expandedFolderKeys: string[] = [];
   noDataText = '';
   rootValue = '';
 
@@ -23,10 +25,10 @@ export class ContentListTreeComponent implements OnInit {
 
   ngOnInit() {
     this.noDataText = this.translocoService.translate('listManagement.favoriteListsFoldersTree.noData');
-    this.rootValue = '-1';
+    this.rootValue = '-1'; 
 
     this.contentListManagementFacade.loadContentListTreeItems(this.categories);
-
+    
     this.contentListManagementFacade.contentListTreeItems$.subscribe((contentListTreeItems) => { 
       this.contentListTreeItems = contentListTreeItems;
       this.contentListTreeDataSource = new DataSource({
@@ -52,13 +54,17 @@ export class ContentListTreeComponent implements OnInit {
   }
 
   onRowExpanding(treeFolder) {
-    if (!this.contentListTreeItems.find((folder) => folder.id === treeFolder.key && !folder.parentId)) {
-      this.contentListManagementFacade.addExpandedFolderKey(treeFolder.key);
+    if(!this.contentListTreeItems.find((contentListTreeItem) => contentListTreeItem.parentId === treeFolder.key)) { 
+      this.contentListManagementFacade.loadContentListTreeItems(this.categories, treeFolder.key);
     }
+    
+    // if (!this.contentListTreeItems.find((contentListTreeItem) => contentListTreeItem.id === treeFolder.key && !contentListTreeItem.parentId)) {
+    //   this.contentListManagementFacade.addExpandedListTreeKey(treeFolder.key);
+    // }
   }
 
   onRowCollapsed(e) {
-    this.contentListManagementFacade.removeExpandedFolderKey(e.key);
+    this.contentListManagementFacade.removeExpandedListTreeKey(e.key);
     const selectedRowData = this.treeList.instance.getSelectedRowsData();
     if (selectedRowData[0]) {
       if (selectedRowData[0].id === e.key) {

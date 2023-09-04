@@ -14,7 +14,7 @@ export const removeExpandedListTreeKey = createAction(
 
 export const loadContentListTreeItems = createAction(
   '[Content List Management] Load Content List Tree Items',
-  props<{ categories: Category[] }>()
+  props<{ categories: Category[], parentId: string }>()
 );
 export const loadContentListTreeItemsSuccess = createAction(
   '[Content List Management] Load Content List Tree Items Success',

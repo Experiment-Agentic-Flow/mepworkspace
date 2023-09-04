@@ -9,12 +9,25 @@ import { Category } from "../models/category";
 export class ContentListManagementService {
   constructor() {}
 
-  loadContentListTreeItems(categories: Category[]): Observable<ContentListTreeItem[]> {
+  loadContentListTreeItems(categories: Category[], parentId: string): Observable<ContentListTreeItem[]> {
     let contentListTreeItems: ContentListTreeItem[];
     if(categories[1].name === "Electrical") {
       contentListTreeItems = this.getElectricalContentListTreeItems();
-    } else if(categories[1].name === "Mechanical") {
+
+      if(parentId === "") {
+        contentListTreeItems = contentListTreeItems.filter((contentListTreeItem) => !contentListTreeItem.parentId);
+      } else {
+        contentListTreeItems = contentListTreeItems.filter((contentListTreeItem) => contentListTreeItem.parentId === parentId);
+      }
+
+    } else if(categories[1].name === "Mechanical" || categories[1].name === "HVAC") {
       contentListTreeItems = this.getMechanicalContentListTreeItems();
+
+      if(parentId === "") {
+        contentListTreeItems = contentListTreeItems.filter((contentListTreeItem) => !contentListTreeItem.parentId);
+      } else {
+        contentListTreeItems = contentListTreeItems.filter((contentListTreeItem) => contentListTreeItem.parentId === parentId);
+      }
     }
 
     return of(contentListTreeItems);

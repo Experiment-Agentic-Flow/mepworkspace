@@ -4,6 +4,7 @@ import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { FavoriteListsFacade } from '@hcworkspace/shared/estimating/favorite-lists/data-access';
 import { StateService } from '../application-services/state.service';
+import { Category } from '@hcworkspace/shared/content/list-management/data-access';
 
 @Component({
   selector: 'mep-favorite-lists-container',
@@ -13,20 +14,18 @@ import { StateService } from '../application-services/state.service';
 export class FavoriteListsContainerComponent {
   private unsubscribe$ = new Subject<void>();
   availableIndustries: DiscriminatorIndustry[] = [];
-  categories = [];
+  categories: Category[] = [{'id':'FavoritesIdentifier', 'name':'Favorites'}];
 
   ngOnInit(): void {}
 
   constructor(private favoriteListsFacade: FavoriteListsFacade, private stateService: StateService) {
     this.stateService.applicationSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((settings) => {
       this.availableIndustries = settings.selectedIndustries;
-      settings.selectedIndustries.forEach((industry) => {
-        this.categories.push({ id: industry, name: DiscriminatorIndustry[industry] });
-      });
     });
   }
 
   industryTabChanged(selectedIndustry: DiscriminatorIndustry) {
+    this.categories.push({ id: selectedIndustry + 'Identifier', name: DiscriminatorIndustry[selectedIndustry] });
     this.favoriteListsFacade.industrySelected(selectedIndustry);
   }
 
