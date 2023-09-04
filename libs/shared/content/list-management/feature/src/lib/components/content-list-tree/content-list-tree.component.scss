@@ -1,10 +1,6 @@
 @import 'trimbleThemes/theme.scss';
 
-#favorite-lists-folder-tree-container {
-  height: 100%;
-}
-
-:host ::ng-deep #favoriteListsTreeList {
+:host ::ng-deep #hierarchicalTree {
   height: calc(100% - 51px);
   font-size: $font-size-14;
 
@@ -50,24 +46,4 @@
   .dx-treelist-focus-overlay{
     border-color: $col_white;
   }
-}
-
-.separator {
-  border-top: 1px solid $col_gray_1;
-}
-
-:host ::ng-deep #favoriteListsFolderActionToolBar  {
-  display: block;
-  border-bottom: 1px solid $col_gray_4 !important;
-  .dx-toolbar-before {
-    width: 60%;
-  }
-}
-
-input:placeholder-shown {
-  text-overflow: ellipsis;
-}
-
-:host ::ng-deep span {
-   color: $col_gray_6;
 }

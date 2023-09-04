@@ -29,12 +29,10 @@
     "@nx/angular:application": {
       "style": "scss",
       "linter": "none",
-      "unitTestRunner": "jest",
       "e2eTestRunner": "none"
     },
     "@nx/angular:library": {
-      "linter": "none",
-      "unitTestRunner": "jest"
+      "linter": "none"
     },
     "@nx/angular:component": {
       "style": "scss"
