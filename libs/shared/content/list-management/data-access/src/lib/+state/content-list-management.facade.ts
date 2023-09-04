@@ -13,15 +13,15 @@ export class ContentListManagementFacade {
 
   contentListTreeItems$ = this.store.select(contentListManagementQuery.getContetListTreeItems);
 
-  addExpandedFolderKey(listTreeKey: string) {
+  addExpandedListTreeKey(listTreeKey: string) {
     this.store.dispatch(ContentListManagementActions.addExpandedListTreeKey({ listTreeKey: listTreeKey }));
   }
 
-  removeExpandedFolderKey(listTreeKey: string) {
+  removeExpandedListTreeKey(listTreeKey: string) {
     this.store.dispatch(ContentListManagementActions.removeExpandedListTreeKey({ listTreeKey: listTreeKey }));
   }
 
-  loadContentListTreeItems(categories: Category[]) {
-    this.store.dispatch(ContentListManagementActions.loadContentListTreeItems({ categories: categories }));
+  loadContentListTreeItems(categories: Category[], parentId = "") {
+    this.store.dispatch(ContentListManagementActions.loadContentListTreeItems({ categories: categories, parentId: parentId }));
   }
 }

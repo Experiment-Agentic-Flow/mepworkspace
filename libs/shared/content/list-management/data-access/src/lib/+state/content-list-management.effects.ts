@@ -18,7 +18,7 @@ export class ContentListManagementEffects {
     this.actions$.pipe(
       ofType(ContentListManagementActions.loadContentListTreeItems),
       switchMap((action) =>
-        this.contentListManagementService.loadContentListTreeItems(action.categories).pipe(
+        this.contentListManagementService.loadContentListTreeItems(action.categories, action.parentId).pipe(
           map((contentListTreeItems) => {  
             return ContentListManagementActions.loadContentListTreeItemsSuccess({ loadedContentListTreeItems: contentListTreeItems });
           }),

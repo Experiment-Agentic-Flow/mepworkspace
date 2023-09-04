@@ -22,7 +22,7 @@ const contentListManagementReducer = createReducer(
   initialState,
   on(ContentListManagementActions.loadContentListTreeItemsSuccess, (state, action) => ({
     ...state,
-    contentListTreeItems: action.loadedContentListTreeItems,
+    contentListTreeItems: [...state.contentListTreeItems, ...action.loadedContentListTreeItems],
   })),
   on(ContentListManagementActions.loadContentListTreeItemsFailure, (state) => ({
     ...state,
