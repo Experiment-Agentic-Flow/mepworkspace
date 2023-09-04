@@ -1,5 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
-import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { Column } from 'devextreme/ui/data_grid';
 
 @Component({
@@ -49,10 +48,7 @@ import { Column } from 'devextreme/ui/data_grid';
  `],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DistributorPriceCellTemplateComponent extends BaseCellTemplateComponent {
-  @Input() extensionMethods: MEPExtensionMethods;
-  @Input() isGroupingApplied: boolean;
-
+export class DistributorPriceCellTemplateComponent {
   getDistributorPrice(
     distributorId: string,
     distributors: {

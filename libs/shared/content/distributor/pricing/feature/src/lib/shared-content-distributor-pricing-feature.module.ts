@@ -23,6 +23,7 @@ import { DistributorStockCellTemplateComponent } from './templates/distributor-s
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
 import { AlternatesGroupingTemplateComponent } from './components/pricing-results/templates/alternates-grouping-template.component';
+import { ItemDescriptionCellTemplateComponent } from './templates/item-description-cell-template.component';
 
 export const distributorsPricingFeatureRoutes: Route[] = [
   {
@@ -76,7 +77,8 @@ export const distributorsPricingFeatureRoutes: Route[] = [
     PricingResultsComponent,
     DistributorPriceCellTemplateComponent,
     DistributorStockCellTemplateComponent,
-    AlternatesGroupingTemplateComponent
+    AlternatesGroupingTemplateComponent,
+    ItemDescriptionCellTemplateComponent
   ],
   providers: [
     {
