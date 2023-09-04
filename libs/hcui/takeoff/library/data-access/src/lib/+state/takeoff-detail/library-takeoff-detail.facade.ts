@@ -10,9 +10,7 @@ import { map } from 'rxjs/operators';
  * @remarks 
  * This class is not being provided to the root injector as it is intended to be used by the specified component only.
  */
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable()
 export class LibraryTakeoffDetailFacade {
   availableSizes$: Observable<string[]>;
   selectedSize$: Observable<string>;
