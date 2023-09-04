@@ -1,0 +1,27 @@
+<div *ngIf="isDialogVisible" class="alternate-dialog">
+  <div *transloco="let t; read: translationBaseSelector">
+    <div class="title">{{ t('title') }}</div>
+
+    <div class="line">
+      <div class="column">
+        <span> {{ t('catalogNumber') }} </span>
+        <span> {{displayValue(alternateItem.catalogNumber)}} </span>
+      </div>
+      <div class="column">
+        <span> {{ t('itemDescription') }} </span>
+        <span> {{displayValue(alternateItem.itemDescription)}} </span>
+      </div>
+      <div class="column">
+        <span> {{ t('size') }} </span>
+        <span> {{displayValue(alternateItem.size)}} </span>
+      </div>
+    </div>
+
+    <div class="line">
+      <div class="column">
+        <span> {{ t('manufacturer') }} </span>
+        <span> {{displayValue(alternateItem.manufacturer)}} </span>
+      </div>
+    </div>
+  </div>
+</div>

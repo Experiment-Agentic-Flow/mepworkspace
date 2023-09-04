@@ -1,0 +1,29 @@
+.alternate-dialog {
+    padding: 4px 16px 10px 16px;
+    min-width: 200px;
+    max-width: 600px;
+    min-height: 145px;
+    position: absolute;
+    background-color: white;
+    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.2);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .title {
+    margin-bottom: 2px;
+    font-weight: bold;
+  }
+
+  .line {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .column {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    padding-right: 15px;
+  }
