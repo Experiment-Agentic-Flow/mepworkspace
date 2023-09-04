@@ -96,7 +96,7 @@ namespace hcui_e2e.Pages.Summary
 
     public void WaitForSummaryFooterDataToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byFooterData);
 
-    public bool TotalLaborColumnHeaderIsInvisible() => ActionsHelper.IsElementInvisible(_byTotalLaborColumnHeader);
+    public bool IsScrollBarDisplayed() => ActionsHelper.IsElementDisplayed(_byScrollbar);
 
     #endregion
   }

@@ -32,77 +32,77 @@ namespace hcui_e2e.Steps.SummarySteps
     [Then(@"the count based Custom item is displayed in Summary grid")]
     public void ThenTheCountBasedCustomItemIsDisplayedInSummaryGrid()
     {
-      var _countBasedCustomItem = new List<SummaryGridData>() { summaryDataList[6] };
+      var _countBasedCustomItem = new List<SummaryGridData>() { summaryDataList[0] };
       _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("count based Custom Item", _countBasedCustomItem);
     }
 
     [Then(@"the length based Custom item is displayed in Summary grid")]
     public void ThenTheLengthBasedCustomItemIsDisplayedInSummaryGrid()
     {
-      var _lengthBasedCustomItem = new List<SummaryGridData>() { summaryDataList[7] };
+      var _lengthBasedCustomItem = new List<SummaryGridData>() { summaryDataList[1] };
       _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("length based Custom Item", _lengthBasedCustomItem);
     }
 
     [Then(@"the count based Trade Service item is displayed in Summary grid")]
     public void ThenTheCountBasedTradeServiceItemIsDisplayedInSummaryGrid()
     {
-      var _countBasedTradeServiceItem = new List<SummaryGridData>() { summaryDataList[8] };
+      var _countBasedTradeServiceItem = new List<SummaryGridData>() { summaryDataList[2] };
       _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("count based Trade Service Item", _countBasedTradeServiceItem);
     }
 
     [Then(@"the length based Trade Service item is displayed in Summary grid")]
     public void ThenTheLengthBasedTradeServiceItemIsDisplayedInSummaryGrid()
     {
-      var _lengthBasedTradeServiceItem = new List<SummaryGridData>() { summaryDataList[9] };
+      var _lengthBasedTradeServiceItem = new List<SummaryGridData>() { summaryDataList[3] };
       _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("length based Trade Service Item", _lengthBasedTradeServiceItem);
     }
 
     [Then(@"the count based Item Library item is displayed in Summary grid")]
     public void ThenTheCountBasedItemLibraryItemIsDisplayedInSummaryGrid()
     {
-      var _countBasedItemLibraryItem = new List<SummaryGridData>() { summaryDataList[10] };
+      var _countBasedItemLibraryItem = new List<SummaryGridData>() { summaryDataList[4] };
       _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("count based Item Library Item", _countBasedItemLibraryItem);
     }
 
     [Then(@"the length based Item Library item is displayed in Summary grid")]
     public void ThenTheLengthBasedItemLibraryItemIsDisplayedInSummaryGrid()
     {
-      var _lengthBasedItemLibraryItem = new List<SummaryGridData>() { summaryDataList[11] };
+      var _lengthBasedItemLibraryItem = new List<SummaryGridData>() { summaryDataList[5] };
       _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("length based Item Library Item", _lengthBasedItemLibraryItem);
     }
 
     [Then(@"the count based Favorites item is displayed in Summary grid")]
     public void ThenTheCountBasedFavoritesItemIsDisplayedInSummaryGrid()
     {
-      var _countBasedFavoritesItem = new List<SummaryGridData>() { summaryDataList[12] };
+      var _countBasedFavoritesItem = new List<SummaryGridData>() { summaryDataList[6] };
       _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("count based Favorites Item", _countBasedFavoritesItem);
     }
 
     [Then(@"the length based Favorites item is displayed in Summary grid")]
     public void ThenTheLengthBasedFavoritesItemIsDisplayedInSummaryGrid()
     {
-      var _lengthBasedFavoritesItem = new List<SummaryGridData>() { summaryDataList[13] };
+      var _lengthBasedFavoritesItem = new List<SummaryGridData>() { summaryDataList[7] };
       _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("length based Favorites Item", _lengthBasedFavoritesItem);
     }
 
     [Then(@"the count only Assembly item is displayed in Summary grid")]
     public void ThenTheCountOnlyAssemblyItemIsDisplayedInSummaryGrid()
     {
-      var _countOnlyAssemblyItem = new List<SummaryGridData>() { summaryDataList[14], summaryDataList[15], summaryDataList[16] };
+      var _countOnlyAssemblyItem = new List<SummaryGridData>() { summaryDataList[8], summaryDataList[9], summaryDataList[10] };
       _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("count only Assembly Item", _countOnlyAssemblyItem);
     }
 
     [Then(@"the length only Assembly item is displayed in Summary grid")]
     public void ThenTheLengthOnlyAssemblyItemIsDisplayedInSummaryGrid()
     {
-      var _lengthOnlyAssemblyItem = new List<SummaryGridData>() { summaryDataList[17], summaryDataList[18], summaryDataList[19] };
+      var _lengthOnlyAssemblyItem = new List<SummaryGridData>() { summaryDataList[11], summaryDataList[12], summaryDataList[13] };
       _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("length only Assembly Item", _lengthOnlyAssemblyItem);
     }
 
     [Then(@"the length and count Assembly item is displayed in Summary grid")]
     public void ThenTheLengthAndCountAssemblyItemIsDisplayedInSummaryGrid()
     {
-      var _lengthAndCountAssemblyItem = new List<SummaryGridData>() { summaryDataList[20], summaryDataList[21], summaryDataList[22], summaryDataList[23], summaryDataList[24] };
+      var _lengthAndCountAssemblyItem = new List<SummaryGridData>() { summaryDataList[14], summaryDataList[15], summaryDataList[16], summaryDataList[17], summaryDataList[18] };
       _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("length and count Assembly Item", _lengthAndCountAssemblyItem);
     }
 
