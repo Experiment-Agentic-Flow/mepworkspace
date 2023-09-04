@@ -2,8 +2,10 @@ import { Component, Input, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-access';
 import { View } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { Guid } from 'guid-typescript';
+import { StateService } from '../../application-services/state.service';
+import { takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'mep-new-view',
@@ -12,20 +14,31 @@ import { Guid } from 'guid-typescript';
 })
 export class NewViewComponent implements OnInit {
   @Input() gridState: any;
-  @Input() views: any[] = [];
+  views: View[] = [];
   createViewForm: FormGroup;
   submitted = false;
+  private unsubscribe$ = new Subject();
 
   constructor(
     public formBuilder: FormBuilder,
     private mepGridViewsFacade: MepGridViewsFacade,
-    private userSettingsFacade: SharedUserSettingsFacade
+    private stateService: StateService
   ) {}
 
   ngOnInit(): void {
     this.createViewForm = this.formBuilder.group({
       name: ['', [Validators.required]],
     });
+
+    this.stateService.userSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((userSettings) => {
+      if (userSettings) {
+        this.views = userSettings.gridViews;
+      }
+    });
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
   }
 
   get formControls(): { [key: string]: AbstractControl } {
@@ -44,9 +57,9 @@ export class NewViewComponent implements OnInit {
     }
 
     let view: View = { id: Guid.create().toString(), name: this.createViewForm.value.name, gridConfig: this.gridState };
-    let gridViews = [...this.views, {...view}];
+    let gridViews = [...this.views, view];
 
-    this.userSettingsFacade.updateUserSettings('gridViews', gridViews);
+    this.stateService.updateUserSettings('gridViews', gridViews);
     this.mepGridViewsFacade.toggleCreateViewDialog(false);
   }
 }
