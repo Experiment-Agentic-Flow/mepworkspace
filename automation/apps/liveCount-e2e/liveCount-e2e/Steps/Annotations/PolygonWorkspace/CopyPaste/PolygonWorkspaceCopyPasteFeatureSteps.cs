@@ -1,3 +1,4 @@
+using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.Header;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData;
@@ -47,6 +48,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.CopyPaste
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
     private CanvasLayerHelper _canvasLayerHelper;
+    private CanvasSetupHelper _canvasSetupHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
@@ -62,6 +64,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.CopyPaste
     CanvasContextMenuHelper canvasContextMenuHelper,
     CanvasDrawingDropdownPage canvasDrawingDropdownPage,
     CanvasLayerHelper canvasLayerHelper,
+    CanvasSetupHelper canvasSetupHelper,
     CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
     GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
     GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
@@ -84,6 +87,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.CopyPaste
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _settingsStyleHelper = settingsStyleHelper;
       _waitHelper = waitHelper;
+      _canvasSetupHelper = canvasSetupHelper;
     }
 
     [When(@"the estimator copy and pastes the Polygon workspace on same drawing")]
@@ -183,10 +187,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.CopyPaste
         xy500CanvasCoordinates.yCoord,
       };
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord, "copy");
-      _leftHandNavigationPanelPage.ClickDrawingsLink();
-      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _waitHelper.PowerNap("large");
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
