@@ -14,12 +14,14 @@ import { Column } from 'devextreme/ui/data_grid';
       <div class="cell-container">
         <div class="image-container">
           <img
+            id="lowestPriceIcon"
             *ngIf="displayLowestPriceIcon(cell)"
             [attr.data-test-field] = "lowestPriceIcon"
             src="assets/shared/images/lowest-price.svg"
           />
 
           <img
+            id="alternatePriceIcon"
             *ngIf="displayAlternatePriceIcon(cell)"
             [attr.data-test-field] = "alternatePriceIcon"
             src="assets/shared/images/alternate-item.svg"
