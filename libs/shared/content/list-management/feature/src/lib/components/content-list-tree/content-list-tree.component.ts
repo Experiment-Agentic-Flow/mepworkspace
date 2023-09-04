@@ -1,10 +1,8 @@
 import { Component, Input, OnInit, ViewChild } from '@angular/core';
-import { ContentListTreeItem } from '@hcworkspace/shared/content/list-management/data-access';
+import { Category, ContentListManagementFacade, ContentListTreeItem } from '@hcworkspace/shared/content/list-management/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxTreeListComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
-import { Category } from '../../models/category';
-import { Observable, of } from 'rxjs';
 import ArrayStore from 'devextreme/data/array_store';
 
 @Component({
@@ -17,26 +15,32 @@ export class ContentListTreeComponent implements OnInit {
   @Input() categories: Category[];
 
   contentListTreeDataSource: DataSource;
+  contentListTreeItems: ContentListTreeItem[] = [];
   noDataText = '';
-  
   rootValue = '';
 
-  constructor(private translocoService: TranslocoService,) {}
+  constructor(private translocoService: TranslocoService, private contentListManagementFacade: ContentListManagementFacade) {}
 
   ngOnInit() {
     this.noDataText = this.translocoService.translate('listManagement.favoriteListsFoldersTree.noData');
-
     this.rootValue = '-1';
 
-    //TODO: Request the data using the input categories
-    const contentList = this.getMechanicalFolders();
-    this.contentListTreeDataSource = new DataSource({
-      store: new ArrayStore({
-        key: 'id',
-        data: contentList,
-      }),
+    this.contentListManagementFacade.loadContentListTreeItems(this.categories);
+
+    this.contentListManagementFacade.contentListTreeItems$.subscribe((contentListTreeItems) => { 
+      this.contentListTreeItems = contentListTreeItems;
+      this.contentListTreeDataSource = new DataSource({
+        store: new ArrayStore({
+          key: 'id',
+          data: this.contentListTreeItems,
+        }),
+      });
     });
 
+  }
+
+  isRowSelected(currentRowKey: string, tree: any) {
+    return tree?.isRowSelected(currentRowKey);
   }
 
   onCellClick(e) {
@@ -47,10 +51,45 @@ export class ContentListTreeComponent implements OnInit {
     }
   }
 
-  private loadFolders(categories: Category[]): Observable<ContentListTreeItem[]> {
-    let foldersToBeReturned: ContentListTreeItem[];
+  onRowExpanding(treeFolder) {
+    if (!this.contentListTreeItems.find((folder) => folder.id === treeFolder.key && !folder.parentId)) {
+      this.contentListManagementFacade.addExpandedFolderKey(treeFolder.key);
+    }
+  }
 
-    return of(this.getMechanicalFolders());
+  onRowCollapsed(e) {
+    this.contentListManagementFacade.removeExpandedFolderKey(e.key);
+    const selectedRowData = this.treeList.instance.getSelectedRowsData();
+    if (selectedRowData[0]) {
+      if (selectedRowData[0].id === e.key) {
+        return;
+      }
+      const isParent = this.isParentForNode(e.key, selectedRowData[0].parentId);
+      if (isParent) {
+        this.treeList.instance.selectRows(e.key, true);
+        this.treeList.instance.deselectRows(selectedRowData[0].id);
+      }
+    }
+  }
+
+  isParentForNode(collapsedId, parentId) {
+    let found = false;
+    if (parentId === collapsedId) {
+      found = true;
+    }
+    while (!found) {
+      if (parentId) {
+        const parentNode = this.treeList.instance.getNodeByKey(parentId);
+        parentId = parentNode.data?.parentId;
+        if (parentNode.data?.id === collapsedId) {
+          found = true;
+          break;
+        }
+      } else {
+        break;
+      }
+    }
+    return found;
   }
 
   private getMechanicalFolders(): ContentListTreeItem[] {

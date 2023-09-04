@@ -5,13 +5,15 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { DxTreeListModule } from 'devextreme-angular';
+import { SharedContentListManagementDataAccessModule } from '../../../data-access/src/lib/shared-content-list-management-data-access.module';
 
 @NgModule({
   imports: [
     CommonModule,
+    SharedContentListManagementDataAccessModule,
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
-    DxTreeListModule
+    DxTreeListModule,
   ],
   declarations: [ContentListTreeComponent],
   providers: [
