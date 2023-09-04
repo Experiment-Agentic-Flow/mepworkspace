@@ -269,17 +269,43 @@ export class ShopDcsService {
     );
   }
 
-  getStandard(standardId: string): Observable<ShopStandard> {
-    const standard : ShopStandard = {
-      id: standardId,
-      name : "DummyStandard",
-    }
+  getAllDimensions(pressureClassId: string): Observable<Dimension[]> {
+    const pageNumber = 1;
 
-    return of(standard).pipe(
-      delay(1500),
-      concatMap(standard => {
-        this.debugLogger('Standard loaded:', standard);
-        return of(standard);
+    // call entities for first page to get the total pages number
+    return this.getDimensions(pressureClassId, pageNumber).pipe(
+      mergeMap((firstPage) => {
+
+        if (!firstPage || firstPage.totalItems == 0) {
+          return of([]);
+        }
+
+        // if it is only one page for this request then return the firts page response
+        if (firstPage.totalPages === 1) {
+          return of([firstPage]);
+        }
+
+        const requests = [];
+
+        for (let page = 2; page <= firstPage.totalPages; page++) {
+          requests.push(this.getDimensions(pressureClassId, page));
+        }
+
+        //combine all requests together, including the first page result
+        return forkJoin([of(firstPage), ...requests])
+      }),
+      // extractItemsFromPages method checks if are duplicates in responses
+      // we can have duplicates if other entities are added, updated or deleted in the same time, that will influence the page items resulted
+      // For example if we have pageSize=2 and items: entity1, entity2 and entity3 and someone will add entity0 while we try get the second page, entity2 will be duplicated. 
+      map((pages: PageResponse<Dimension>[]) => {
+
+        const duplicateValidation = (entity1: Dimension, entity2: Dimension) => {
+          return (entity1.id === entity2.id) || (entity1.longSideDimension === entity2.longSideDimension && entity1.shape === entity2.shape);
+        }
+
+        let allEntities = this.extractItemsFromPages(pages, duplicateValidation);
+               
+        return allEntities;
       })
     );
   }
@@ -297,30 +323,14 @@ export class ShopDcsService {
     );
   }
 
-  getDimensions(pressureClassId: string): Observable<Dimension[]> {
-    this.debugLogger('getDimensions start', arguments);
-    // TODO - should we use a request object to do it this way?
-    //return this.httpClient.get<Dimension[]>(`${this.config.hvacShopDataURI}/dimensions/${pressureClassId}`);
-
-    const availableDimensions: Dimension[] = [];
-
-    return of(availableDimensions).pipe(
-      delay(1500),
-      concatMap(item => {
-        this.debugLogger('Dimensions retrieved:', availableDimensions);
-        return of(item);
-      })
-    );
-  }
-
   editDimension(dimensionId: string, request: UpdateDimensionRequest): Observable<Dimension> {
     this.debugLogger('editDimension start', arguments);
     //return this.httpClient.put<Dimension>(`${this.config.hvacShopDataURI}/dimensions/${dimensionId}`, request);
 
     const dimension : Dimension = {
-      dimensionId: dimensionId,
-      dimension : request.dimension,
-      gauge : request.gauge,
+      id: dimensionId,
+      longSideDimension : request.longSideDimension,
+      gaugeLabel : request.gaugeLabel,
       shape : Shape.Rectangular
     };
 
@@ -410,7 +420,7 @@ export class ShopDcsService {
 
     const newDimension : Dimension = {
       ...request,
-      dimensionId: `New Dimension ${Math.floor((Math.random() * 1000) + 1)}`,
+      id: `New Dimension ${Math.floor((Math.random() * 1000) + 1)}`,
     };
 
     return of(newDimension).pipe(
@@ -422,7 +432,7 @@ export class ShopDcsService {
     );
   }
 
-  private extractItemsFromPages<T extends Material | Shop | Gauge | ShopStandard>(pageResponses: PageResponse<T>[], duplicateValidation: (item1: T, item2: T) => boolean): T[] {
+  private extractItemsFromPages<T extends Material | Shop | Gauge | ShopStandard | PressureClass | Dimension>(pageResponses: PageResponse<T>[], duplicateValidation: (item1: T, item2: T) => boolean): T[] {
     let itemsList: T[] = [];
     pageResponses.forEach((itemsPage: PageResponse<T>) => {
       if (itemsPage.items && itemsPage.itemCount > 0) {
@@ -452,6 +462,10 @@ export class ShopDcsService {
     return this.httpClient.get<PageResponse<PressureClass>>(this.config.shopDcsURI + `/pressureClasses?standardId=${standardId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
 
+  private getDimensions(pressureClassId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<Dimension>> {
+    return this.httpClient.get<PageResponse<Dimension>>(this.config.shopDcsURI + `/dimensions?pressureClassId=${pressureClassId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
+  }
+
   private getMaterials(shopId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<Material>> {
     return this.httpClient.get<PageResponse<Material>>(this.config.shopDcsURI + `/materials?shopId=${shopId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
@@ -463,10 +477,7 @@ export class ShopDcsService {
   // adding this so that it can be deleted and all logging will fail, making cleanup easier
   private debugLogger(action: string, params?): void {
     // TODO remove logging
-    if (!params || params.length === 0) {
-      console.log(new Date().toLocaleTimeString(), `ShopDcsService: ${action}`);
-    }
-    else if (typeof params !== 'object' && typeof params !== 'function') {
+    if (typeof params !== 'object' && typeof params !== 'function') {
       console.log(new Date().toLocaleTimeString(), `ShopDcsService: ${action} with parameter `, params);
     }
     else if (typeof params[Symbol.iterator] === 'function' && params.length > 1) {

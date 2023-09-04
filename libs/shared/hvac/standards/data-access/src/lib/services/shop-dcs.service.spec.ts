@@ -132,6 +132,36 @@ describe('ShopDcsService', () => {
     });
   });
 
+  describe('getAllDimensions', () => {
+    [
+      ShopDcsHelper.getAllDimensionsOnlyOnePageScenario,
+      ShopDcsHelper.getAllDimensionsMultiplePagesScenario,
+      ShopDcsHelper.getAllDimensionsDuplicateIds,
+      ShopDcsHelper.getAllDimensionsDuplicateLongSideDimension,
+      ShopDcsHelper.getAllDimensionsDuplicateLongSideDimensionAndShape,
+      ShopDcsHelper.getAllDimensionsDuplicateProperties,
+      ShopDcsHelper.getAllItemsNoPagesScenario
+    ].forEach((scenario) => {
+      it(`${scenario.testDescription}`, async () => {
+        const pressureClassId = "DummyPressureClassId"; 
+        const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+        const service: ShopDcsService = TestBed.inject(ShopDcsService);
+        let emission = undefined;
+
+        service.getAllDimensions(pressureClassId).subscribe((e) => emission = e);
+
+        for (let i = 0; i < scenario.pageResponses.length; i++) {
+          ShopDcsHelper.setHttpTestRequest(httpTestController, scenario.pageResponses[i], config.shopDcsURI + `/dimensions?pressureClassId=${pressureClassId}&pageNumber=${i + 1}&pageSize=100`, 'GET')
+        }
+        expect(emission.length).toEqual(scenario.expectedItems.length);
+
+        for (let i = 0; i < emission.length; i++) {
+          expect(emission[i]).toEqual(scenario.expectedItems[i]);
+        }
+      });
+    });
+  });
+
   describe('getAllGauges', () => {
     [
       ShopDcsHelper.getAllGaugesOnlyOnePageScenario,
@@ -218,15 +248,15 @@ describe('ShopDcsService', () => {
   describe('editDimension', () => {
     it('should return an edited dimension', fakeAsync(() => {
       const service: ShopDcsService = TestBed.inject(ShopDcsService);
-      const dimensionId = '0';
-      const dimension = 0;
-      const gauge = 10;
+      const id = '0';
+      const longSideDimension = 0;
+      const gaugeLabel = 10;
       const shape = Shape.Rectangular;
-      const request: UpdateDimensionRequest = { dimension, gauge };
-      const expectedDimension: Dimension = { dimensionId, dimension, gauge, shape }
+      const request: UpdateDimensionRequest = { longSideDimension, gaugeLabel };
+      const expectedDimension: Dimension = { id, longSideDimension, gaugeLabel, shape }
 
       const emissions = [];
-      service.editDimension(dimensionId, request).subscribe((e) => emissions.push(e));
+      service.editDimension(id, request).subscribe((e) => emissions.push(e));
 
       // account for the delay
       tick(1501);
@@ -342,15 +372,15 @@ describe('ShopDcsService', () => {
   describe('createDimension', () => {
     it('should create a new dimension', fakeAsync(() => {
       const service: ShopDcsService = TestBed.inject(ShopDcsService);
-      const dimensionId = '0';
+      const id = '0';
       const shape = Shape.Rectangular;
       const pressureClassId = '9d1b2222-79f3-42a9-ae2f-7b5ce0654705';
-      const gauge = 16;
-      const dimension = 12;
+      const gaugeLabel = 16;
+      const longSideDimension = 12;
 
-      const request: CreateDimensionRequest = { shape, pressureClassId, gauge, dimension };
+      const request: CreateDimensionRequest = { shape, pressureClassId, gaugeLabel, longSideDimension };
 
-      const expectedDimension: Dimension = { shape, pressureClassId, gauge, dimension, dimensionId };
+      const expectedDimension: Dimension = { shape, gaugeLabel, longSideDimension, id };
 
       const emissions = [];
       service.createDimension(request).subscribe((e) => emissions.push(e));
@@ -358,38 +388,7 @@ describe('ShopDcsService', () => {
       // account for the delay
       tick(1501);
 
-      expect(emissions[0].dimension).toEqual(expectedDimension.dimension);
-    }));
-  });
-
-  describe('getDimensions', () => {
-    it('should get the dimensions by the material id', fakeAsync(() => {
-      const service: ShopDcsService = TestBed.inject(ShopDcsService);
-      // mock the results so that we can test what we get back
-      const testDimensions: Dimension[] = [];
-      const emissions = [];
-      service.getDimensions('pressureClassId1').subscribe((e) => emissions.push(e));
-
-      // account for the delay
-      tick(1501);
-
-      expect(emissions[0]).toEqual(testDimensions);
-    }));
-  });
-
-  describe('getStandard', () => {
-    it('should get a single standard', fakeAsync(() => {
-      const service: ShopDcsService = TestBed.inject(ShopDcsService);
-      // mock the results so that we can test what we get back
-      const testStandard: ShopStandard = { "id": "Aluminum SMACNA", "name": "DummyStandard" };
-
-      const emissions = [];
-      service.getStandard(testStandard.id).subscribe((e) => emissions.push(e));
-
-      // account for the delay
-      tick(1501);
-
-      expect(emissions[0]).toEqual(testStandard);
+      expect(emissions[0].longSideDimension).toEqual(expectedDimension.longSideDimension);
     }));
   });
 });
