@@ -6,16 +6,24 @@ import { ToggleButtonComponent } from 'libs/shared/user-interface/toggle-button/
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { TakeoffAutoFittingsToggleComponent } from './auto-fittings-toggle.component';
+import { StateService } from '../../application-services/state.service';
 
 describe('TakeoffAutoFittingsToggleComponent', () => {
   beforeEach(waitForAsync(() => {
     const toggleFacade = MockService(AutomaticFittingsToggleFacade);
+    const stateServiceStub = {
+      get measureReadOnly$() {
+        return of();
+      },
+    };
+    
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [TakeoffAutoFittingsToggleComponent, MockComponent(ToggleButtonComponent)],
       providers: [
         { provide: AutomaticFittingsToggleFacade, useFactory: () => toggleFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     }).compileComponents();
   }));
@@ -35,7 +43,7 @@ describe('TakeoffAutoFittingsToggleComponent', () => {
     const toggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
     spyOn(toggleFacade, 'generateFittingsToggleInit');
     setupFixture();
-    
+
     expect(toggleFacade.generateFittingsToggleInit).toHaveBeenCalled();
   });
 
@@ -43,9 +51,9 @@ describe('TakeoffAutoFittingsToggleComponent', () => {
     const toggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
     toggleFacade.isFittingGenerationEnabled$ = of(true);
     const fixture = setupFixture();
-    
+
     const toggle = fixture.debugElement.query(By.css(`[data-test-toggle='generateAutomatingFittings']`))
-        .injector.get(ToggleButtonComponent);
+      .injector.get(ToggleButtonComponent);
 
     expect(toggle.value).toEqual(true);
   });
@@ -54,9 +62,9 @@ describe('TakeoffAutoFittingsToggleComponent', () => {
     const toggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
     toggleFacade.isFittingGenerationEnabled$ = of(true);
     const fixture = setupFixture();
-    
+
     const toggle = fixture.debugElement.query(By.css(`[data-test-toggle='generateAutomatingFittings']`))
-        .injector.get(ToggleButtonComponent);
+      .injector.get(ToggleButtonComponent);
 
     expect(toggle.labelValue).toEqual('en.takeoffAutomaticFittings.autoFittingsToggle.automaticFittingsLabel');
   });
@@ -68,10 +76,34 @@ describe('TakeoffAutoFittingsToggleComponent', () => {
     const fixture = setupFixture();
 
     const toggle = fixture.debugElement.query(By.css(`[data-test-toggle='generateAutomatingFittings']`))
-    .injector.get(ToggleButtonComponent);
-    
+      .injector.get(ToggleButtonComponent);
+
     toggle.valueChanged.emit();
-    
+
     expect(toggleFacade.generateFittingsToggled).toHaveBeenCalled();
+  });
+
+  it('should display the automatic fittings toggle disabled', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'measureReadOnly$').and.returnValue(of(true));
+    const fixture = setupFixture();
+
+    const toggle = fixture.debugElement
+      .query(By.css(`[data-test-toggle='generateAutomatingFittings']`))
+      .injector.get(ToggleButtonComponent);
+
+    expect(toggle.isDisabled).toEqual(true);
+  });
+
+  it('should display the automatic fittings toggle not disabled', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'measureReadOnly$').and.returnValue(of(false));
+    const fixture = setupFixture();
+
+    const toggle = fixture.debugElement
+      .query(By.css(`[data-test-toggle='generateAutomatingFittings']`))
+      .injector.get(ToggleButtonComponent);
+
+    expect(toggle.isDisabled).toEqual(false);
   });
 });
