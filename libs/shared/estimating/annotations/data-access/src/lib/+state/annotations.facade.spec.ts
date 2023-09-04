@@ -1,10 +1,10 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import {
   ActionType,
   Annotation,
   AnnotationGroup,
   AnnotationGroupSaveObject,
+  AnnotationGroupType,
   DescriptionByTakeoffIds,
   MeasurementReportRequest,
   TakeOffIdsByDrawingId,
@@ -14,10 +14,12 @@ import {
   AnnotationQuantityProcessor,
   AnnotationsConstants,
 } from '@hcworkspace/shared/estimating/annotations/util';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MemoizedSelector, Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
+import { take } from 'rxjs/operators';
 import * as annotationsActions from './annotations.actions';
 import { AnnotationsFacade } from './annotations.facade';
 import { AnnotationsState } from './annotations.reducer';
@@ -357,7 +359,7 @@ describe('AnnotationsFacade', () => {
 
   describe('currentAdderOrElevationValue$', () => {
     it('should return the current adder or elevation value for that estimate', () => {
-      fakeSelector(annotationsQuery.getcurrentAdderOrElevationValue, of(789.12));
+      fakeSelector(annotationsQuery.getCurrentAdderOrElevationValue, of(789.12));
 
       const subject = TestBed.inject(AnnotationsFacade);
 
@@ -720,6 +722,44 @@ describe('AnnotationsFacade', () => {
     });
   });
 
+  describe('selectedGroupAdderInfo$', () => {
+    it('happy', (done) => {
+      const group = {
+        annotations: [{ groupType: AnnotationGroupType.lengthTakeoff }],
+      } as AnnotationGroup;
+      fakeSelectors([
+        [annotationsQuery.getSelectedAnnotationGroup, of(group)],
+        [
+          annotationsQuery.getSelectedGroupAdders,
+          of([
+            { value: 1, count: 2 },
+            { value: 5, count: 1 },
+          ]),
+        ],
+      ]);
+
+      const subject = TestBed.inject(AnnotationsFacade);
+      subject.selectedGroupAdderInfo$.pipe(take(1)).subscribe((result) => {
+        expect(result.adders).toEqual([
+          { value: 1, count: 2 },
+          { value: 5, count: 1 },
+        ]);
+        expect(result.countedLengthWithoutAdders).toEqual(5.35);
+        done();
+      });
+    });
+
+    it('should return undefined if there are no adders', (done) => {
+      fakeSelector(annotationsQuery.getSelectedGroupAdders, of([]));
+
+      const subject = TestBed.inject(AnnotationsFacade);
+      subject.selectedGroupAdderInfo$.pipe(take(1)).subscribe((result) => {
+        expect(result).toBeUndefined();
+        done();
+      });
+    });
+  });
+
   describe('selectedAnnotationSegmentsCount$', () => {
     it('should return segments of a selected connected line', (done) => {
       const group = {
@@ -925,19 +965,6 @@ describe('AnnotationsFacade', () => {
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
         annotationsActions.annotationAdderElevationValueChanged(value, 'adder')
       );
-    });
-  });
-
-  describe('selectedConnectedLineCircleAnnotation$', () => {
-    it('should return selected connected line and circle annotations', () => {
-      const annotation = { type: 'circle' } as Annotation;
-      fakeSelector(annotationsQuery.getSelectedConnectedLineCircleAnnotation, of(annotation));
-
-      const subject = TestBed.inject(AnnotationsFacade);
-
-      const emits = [];
-      subject.selectedConnectedLineCircleAnnotation$.subscribe((result) => emits.push(result));
-      expect(emits[0]).toEqual(annotation);
     });
   });
 

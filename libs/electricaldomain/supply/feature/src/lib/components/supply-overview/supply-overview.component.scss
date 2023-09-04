@@ -7,6 +7,15 @@
     border-radius: 2px;
 }
 
+.overview-super-container{
+    display: flex;
+    padding: 16px 20px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 40px;
+    align-self: stretch;
+}
+
 .overview-section1-container{
     display: flex;
 flex-direction: column;

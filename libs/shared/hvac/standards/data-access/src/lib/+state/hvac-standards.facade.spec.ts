@@ -228,7 +228,7 @@ describe('HvacStandardsFacade', () => {
     mockStore.dispatch = jasmine.createSpy('dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
     const dimensionId = 'dimensionId';
-    const request: UpdateDimensionRequest = { dimension: 2, gauge: 18 };
+    const request: UpdateDimensionRequest = { longSideDimension: 2, gaugeLabel: 18 };
 
     subject.editDimension(dimensionId, request);
 
@@ -271,8 +271,8 @@ describe('HvacStandardsFacade', () => {
   it('should return the dimensions', () => {
     const mockStore = TestBed.inject(Store);
     const dimensions: Dimension[] = [
-      { dimensionId: 'dimensionId1', dimension: 1, gauge: 16, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
-      { dimensionId: 'dimensionId2', dimension: 2, gauge: 16, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
+      { id: 'dimensionId1', longSideDimension: 1, gaugeLabel: 16, shape: Shape.Rectangular },
+      { id: 'dimensionId2', longSideDimension: 2, gaugeLabel: 16, shape: Shape.Rectangular },
     ];
 
     spyOn(mockStore, 'select').and.callFake((selector) => {
@@ -395,7 +395,7 @@ describe('HvacStandardsFacade', () => {
     const mockStore = TestBed.inject(Store);
     mockStore.dispatch = jasmine.createSpy('dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
-    const request: CreateDimensionRequest = { dimension: 2, gauge: 18, shape: Shape.Rectangular, pressureClassId: 'pressureClassId' };
+    const request: CreateDimensionRequest = { longSideDimension: 2, gaugeLabel: 18, shape: Shape.Rectangular, pressureClassId: 'pressureClassId' };
 
     subject.createDimension(request);
 

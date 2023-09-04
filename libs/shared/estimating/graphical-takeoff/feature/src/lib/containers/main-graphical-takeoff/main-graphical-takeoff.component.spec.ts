@@ -1621,7 +1621,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('isMetric is true if the scales$ unit of measure is metric', () => {
       stateService.allScales$ = of([{ drawingUoM: { isMetric: true } }] as Scale[]);
 
-      createComponent();
+      createComponent().ngOnInit();
 
       expect(component.isMetric).toBeTruthy();
     });
@@ -1629,7 +1629,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('isMetric is false if the scales$ unit of measure is not metric', () => {
       stateService.allScales$ = of([{ drawingUoM: { isMetric: false } }] as Scale[]);
 
-      createComponent();
+      createComponent().ngOnInit();
 
       expect(component.isMetric).toBeFalsy();
     });
@@ -1638,7 +1638,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       spyOnAllFunctions(console);
       stateService.allScales$ = of([]);
 
-      createComponent();
+      createComponent().ngOnInit();
 
       expect(component.isMetric).toBeFalsy();
     });
@@ -4443,6 +4443,27 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(contentElement.parentElement.style.overflow).toEqual('visible');
       expect(contentElement.parentElement.classList.contains('dx-popup-normal')).toEqual(false);
       expect(contentElement.style.padding).toEqual('0');
+    });
+
+    it('it should disable the native scrolling for the container of the dx-popup with id = autoCountSearchPatternPopup', () => {
+      createComponent();
+      const popup = fixture.debugElement.query(By.css('#autoCountSearchPatternPopup'))
+        .componentInstance as DxPopupComponent;
+
+      const parentElement = document.createElement('div');
+
+      const contentElement = document.createElement('div');
+      contentElement.classList.add('dx-popup-content-scrollable');
+      parentElement.appendChild(contentElement);
+
+      const args = {
+        component: { _$content: [{ style: {} }], content: () => contentElement },
+        element: { id: 'autoCountSearchPatternPopup' },
+      };
+
+      popup.onContentReady.emit(args);
+
+      expect(contentElement.classList.contains('dx-popup-content-scrollable')).toEqual(false);
     });
 
     it('it should let the dropdown from ng-select to be scrollable', () => {
