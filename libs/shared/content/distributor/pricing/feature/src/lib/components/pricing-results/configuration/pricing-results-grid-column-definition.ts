@@ -32,8 +32,9 @@ export class PricingResultsGridColumnDefinition {
     return createColumnOptions({
       dataField: 'itemDescription',
       caption: this.translocoService.translate('distributorPricing.priceResultsGrid.itemDescription'),
-      width: 300,
+      width: 400,
       allowFiltering: true,
+      allowResizing: false,
       cssClass: 'itemDescriptionColumn',
       customCellTemplate: {
         templateName: 'itemDescriptionTemplate',
