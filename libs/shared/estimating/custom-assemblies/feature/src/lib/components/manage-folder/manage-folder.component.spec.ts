@@ -1,9 +1,9 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyFolder, FolderStatusMode } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { DevExtremeModule } from 'devextreme-angular';
 import { using } from 'jasmine-test-cases';
 import { MockDirective } from 'ng-mocks';
@@ -266,14 +266,22 @@ describe('ManageFolderComponent', () => {
     expect(component.closeManageFolderPopUp.emit).toHaveBeenCalledWith(false);
   });
 
-  it('errorKey is null when the assembliesFacade.error is null', () => {
-    const fixture = TestBed.createComponent(ManageFolderComponent);
-    const component = fixture.componentInstance;
-    const assembliesFacade = TestBed.inject(AssembliesFacade);
-    assembliesFacade.error$ = of(null);
+  [
+    { error: null },
+    { error: undefined },
+    { error: { errors: null } },
+    { error: { errors: { FolderName: '' } } },
+    { error: { errors: { FolderName: [] } } },
+  ].forEach((serverError) => {
+    it(`errorKey is null when the assembliesFacade.error is ${JSON.stringify(serverError)}`, () => {
+      const fixture = TestBed.createComponent(ManageFolderComponent);
+      const component = fixture.componentInstance;
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      assembliesFacade.error$ = of(serverError);
 
-    component.ngOnInit();
-    expect(component.errorKey).toBeNull();
+      component.ngOnInit();
+      expect(component.errorKey).toBeNull();
+    });
   });
 
   it('errorKey should be set accordingly when the assembliesFacade.error is not null', () => {
