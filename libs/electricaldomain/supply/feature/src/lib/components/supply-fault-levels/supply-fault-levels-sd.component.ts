@@ -7,9 +7,7 @@ import { isNumberValid, numberValidationError, decimalPlaceFormatter } from "../
 @Component({
   selector: 'mep-supply-fault-levels-sd',
   templateUrl: './supply-modus-fault-levels.html',
-  styleUrls: ['./supply-fault-levels.component.scss', '../../../../../../common/styles/common.modus.scss'],
-  // This is needed in order to use the "custom-tooltip" from '../supply/supply.component.scss'
-  encapsulation: ViewEncapsulation.None
+  styleUrls: ['./supply-fault-levels.scss', '../../../../../../common/styles/common.modus.scss'],
 })
 export class SupplyFaultLevelsComponentSd implements OnInit {
   constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>) {

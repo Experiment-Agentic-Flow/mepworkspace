@@ -9,7 +9,7 @@ import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-
 })
 export class EstimateClItemRowComponent implements OnInit {
   @Input() isSelected: boolean;
-  @Input() selectedBrowseItem: string;
+  @Input() showCostTypeIcons: boolean;
   @Input() costTypeCodeToIcons: { [costTypeCode: string] : string; };
   @Input() costTypeIconsInUse: string[];
   @Input() itemCodeWidth: string;
