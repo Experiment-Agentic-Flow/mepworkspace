@@ -12,12 +12,14 @@ import { StateService } from '../application-services/state.service';
 })
 export class FavoriteListsContainerComponent {
   private unsubscribe$ = new Subject<void>();
+  availableIndustries: DiscriminatorIndustry[] = [];
   categories = [];
 
   ngOnInit(): void {}
 
   constructor(private favoriteListsFacade: FavoriteListsFacade, private stateService: StateService) {
     this.stateService.applicationSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((settings) => {
+      this.availableIndustries = settings.selectedIndustries;
       settings.selectedIndustries.forEach((industry) => {
         this.categories.push({ id: industry, name: DiscriminatorIndustry[industry] });
       });
