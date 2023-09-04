@@ -1,6 +1,6 @@
 @import 'trimbleThemes/theme.scss';
 
-:host ::ng-deep #hierarchicalTree {
+:host ::ng-deep #contentListTree {
   height: calc(100% - 51px);
   font-size: $font-size-14;
 
