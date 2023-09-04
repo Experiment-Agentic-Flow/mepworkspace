@@ -205,23 +205,20 @@ describe('EstimateModel', () => {
     expect(addEstimateTakeoffItem.id).toEqual('');
     expect(addEstimateTakeoffItem.code).toEqual('');
     expect(addEstimateTakeoffItem.unit).toEqual('');
+    expect(addEstimateTakeoffItem.partNumber).toEqual('');
+    
     expect(addEstimateTakeoffItem.description).toEqual('');
     expect(addEstimateTakeoffItem.workBreakDownIds).toEqual({});
 
-    // // else path
-    // addEstimateTakeoffItem.itemDto = new ItemDto();
-    // addEstimateTakeoffItem.toEstimateItem(estimate);
-    // expect(addEstimateTakeoffItem.code).toEqual('');
-    // addEstimateTakeoffItem.code = undefined;
-    // expect(addEstimateTakeoffItem.keyFieldDisplayValue).toEqual('');
-    // expect(addEstimateTakeoffItem.descValue).toEqual('');
+    // else path
+    const addEstimateTakeoffItem2 = BrowserListItem.createFromItemDto(new ItemDto(), "").toAddEstimateTakeoffItem();    
+    addEstimateTakeoffItem2.toEstimateItem(estimate);
+    expect(addEstimateTakeoffItem2.code).toEqual('');
+    addEstimateTakeoffItem2.code = undefined;
+    expect(addEstimateTakeoffItem2.keyFieldDisplayValue).toEqual('');
+    expect(addEstimateTakeoffItem2.descValue).toEqual('');
+    expect(addEstimateTakeoffItem2.partNumber).toEqual('');
 
-    // assemblyDto.code = undefined;
-    // addEstimateTakeoffItem.assemblyDto = assemblyDto;
-    // expect(addEstimateTakeoffItem.code).toEqual('');
-    // expect(addEstimateTakeoffItem.keyFieldDisplayValue).toEqual('');
-    // expect(addEstimateTakeoffItem.descValue).toEqual('assembly');
-    // addEstimateTakeoffItem.code = undefined;
 
     addEstimateTakeoffItem = new AddEstimateTakeoffItem();
     addEstimateTakeoffItem.id = '1';
@@ -230,4 +227,44 @@ describe('EstimateModel', () => {
     expect(addEstimateTakeoffItem.keyFieldDisplayValue).toEqual('code');
     expect(addEstimateTakeoffItem.descValue).toEqual('desc');
   });
+
+  it('createFromWbsItemDto', () => {
+    const wbsDto = new WbsDto();
+    const bli = BrowserListItem.createFromWbsItemDto(wbsDto);
+    
+    wbsDto.id = '1';
+    wbsDto.code = 'test';
+    wbsDto.name = 'test';
+
+    expect(bli.unit).toBeFalsy();
+    expect(bli.code).toBe(" ");
+    expect(bli.unit).toBeFalsy();
+    expect(bli.partNumber).toBeFalsy();    
+    bli.workBreakDownIds = { CSI: "1"};
+    expect((Object.keys(bli.workBreakDownIds)).length).toBe(0);
+
+    bli.costs = { Labor: new CostDto()};
+    expect((Object.keys(bli.costs)).length).toBe(0);
+  });
+
+  it('BrowserListWbsItem getters setters', () => {
+    const wbsDto = new WbsDto();
+    const bli = new BrowserListWbsItem(wbsDto);
+
+    bli.id = "1";
+    expect(wbsDto.id).toBe(bli.id);
+
+    bli.name = "test";
+    expect(wbsDto.name).toBe(bli.name);
+
+    bli.code = "test";
+    expect(wbsDto.code).toBe(bli.code);
+
+    bli.parentWorkBreakDownId = "1";
+    expect(wbsDto.parentWorkBreakDownId).toBe(bli.parentWorkBreakDownId);
+    
+    bli.workBreakDownTypeId = "1";
+    expect(wbsDto.workBreakDownTypeId).toBe(bli.workBreakDownTypeId);    
+  });  
+
 });

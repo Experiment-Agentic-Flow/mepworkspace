@@ -57,6 +57,7 @@ import { EffectsModule } from '@ngrx/effects';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { ImportStandardsPopoverComponent } from './components/standards/import-standards-popover/import-standards-popover.component';
 import { BrowserModule } from '@angular/platform-browser';
+import { UnitConversionService } from './services/unit-conversion.service';
 
 @NgModule({
   imports: [
@@ -128,6 +129,7 @@ import { BrowserModule } from '@angular/platform-browser';
       useValue: { scope: featureScopeName, loader: featureScopeLoader },
       multi: true,
     },
+    UnitConversionService
   ],
 })
 export class SharedHvacStandardsFeatureModule {}
