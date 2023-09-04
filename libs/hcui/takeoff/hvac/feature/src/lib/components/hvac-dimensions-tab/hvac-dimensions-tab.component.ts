@@ -1,8 +1,8 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { StateService } from '../../application-services/state.service';
-import { filter, map, startWith, takeUntil } from 'rxjs/operators';
-import { Observable, Subject } from 'rxjs';
-import { FormArray, FormBuilder, FormControl, FormControlStatus, FormGroup, Validators } from '@angular/forms';
+import { filter, map, startWith } from 'rxjs/operators';
+import { Observable } from 'rxjs';
+import { FormArray, FormBuilder, FormControlStatus, FormGroup } from '@angular/forms';
 
 @Component({
   selector: 'mep-hvac-dimensions-tab',
@@ -18,8 +18,6 @@ export class HvacDimensionsTabComponent implements OnInit{
   rows: FormArray;
   errors$: Observable<string[]>;
 
-  private unsubscribe = new Subject<void>();
-
   isDynamicFormsEnabled$: Observable<boolean>;
 
   constructor(private stateService: StateService, private formBuilder: FormBuilder ) { 
@@ -27,10 +25,10 @@ export class HvacDimensionsTabComponent implements OnInit{
   }
   ngOnInit(): void {
     this.dimensionsForm = this.formBuilder.group({
-      row1: this.formBuilder.control(0,Validators.required),
-      row2: this.formBuilder.control(0,Validators.required),
-      row3: this.formBuilder.control(0,Validators.required),
-      row4: this.formBuilder.control(0,Validators.required),
+      row1: this.formBuilder.control(0),
+      row2: this.formBuilder.control(0),
+      row3: this.formBuilder.control(0),
+      row4: this.formBuilder.control(0),
     });
 
     this.takeoffForm.addControl('dimensions', this.dimensionsForm);
