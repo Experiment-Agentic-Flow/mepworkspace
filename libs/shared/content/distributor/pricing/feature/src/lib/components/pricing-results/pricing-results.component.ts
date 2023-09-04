@@ -1,12 +1,9 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { Column } from 'devextreme/ui/data_grid';
 import {
   DistributorPricingFacade,
   DistributorPricingService,
 } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import {
-  createExtensionMethods,
-  createMEPCellNotification,
   MEPGridComponent,
   MEPGridOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -17,7 +14,7 @@ import { PricingResultsGridDistributorColumnDefinition } from './configuration/p
 import { combineLatest, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { PricingResult, PricingResultsRequestOptions } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { PricingResultsRequestOptions } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { Router } from '@angular/router';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
@@ -26,7 +23,6 @@ import { TranslocoService } from '@ngneat/transloco';
 import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import DataSource from 'devextreme/data/data_source';
 import cloneDeep from 'lodash/cloneDeep';
-import CustomStore from 'devextreme/data/custom_store';
 
 @Component({
   selector: 'mep-pricing-results',
@@ -49,7 +45,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   isGridRefreshing = false;
   isDistributorStockVisible: boolean;
   isCurrencySymbolVisible: boolean;
-  noDistributorPricingFound = true;
+  noDistributorPricingFound = false;
   displayAlternatesItems = false;
   dataSourceChangedCount = 0;
 
@@ -164,7 +160,6 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
         },
       },
     ];
-    this.gridOptions.extensionMethods = createExtensionMethods({ showCellNotification: this.showCellNotification });
 
     if(!this.displayAlternatesItems) {
       this.gridOptions.columns = this.gridOptions.columns.filter(x=>x.dataField !== this.gridConfig.columnDefinitions.groupAlternate.dataField)
@@ -225,19 +220,6 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     });
     return summaryConfig;
   }
-
-  private showCellNotification = (cell: { data?: any; column?: Column }) => {
-    const notification = createMEPCellNotification({
-      iconMode: 'image',
-      iconImageUrl: 'assets/shared/images/lowest-price.svg',
-    });
-    const distributor = cell.data.distributors.find((d) => d.distributorId === cell.column.dataField);
-    if (distributor.isPriceExists && distributor.distributorTotalPrice === cell.data.lowestPrice) {
-      notification.visible = true;
-      notification.tooltip = this.translocoService.translateObject('distributorPricing.priceResultsGrid.lowestPrice');
-    }
-    return notification;
-  };
 
   onPricingStatusHidden(e: { isSuccess: boolean; isFinal: boolean }) {
     if (e.isSuccess) {
@@ -324,7 +306,6 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     // Seperating the loading and rendering stages appears to resolve this somewhat bizarre issue, which needs some further investigation
     // and will be carried out as part of: https://jira.trimble.tools/browse/HON-15723
     this.isGridRefreshing = true;
-    this.mepGrid.dxGrid.instance.beginUpdate();
     (this.gridOptions.dataSource as DataSource).reload();
   }
 

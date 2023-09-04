@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
+import { Column } from 'devextreme/ui/data_grid';
 
 @Component({
   template: `
@@ -10,15 +11,42 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
       [style.backgroundColor]="'white'"
       class="distributor-cell"
       [ngClass]="getDistributorIsClickableAndSelected(cell.column.dataField, cell.data.distributors)"
-      mepCellNotification
-      [notificationOption]="showCellNotification(cell)"
     >
-      {{
-        getDistributorPrice(cell.column.dataField, cell.data.distributors)
-          | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-      }}
+      <div class="cell-container">
+        <div class="image-container">
+          <img
+            *ngIf="displayLowestPriceIcon(cell)"
+            [attr.data-test-field] = "lowestPriceIcon"
+            src="assets/shared/images/lowest-price.svg"
+          />
+
+          <img
+            *ngIf="displayAlternatePriceIcon(cell)"
+            [attr.data-test-field] = "alternatePriceIcon"
+            src="assets/shared/images/alternate-item.svg"
+          />
+        </div>
+
+          {{
+            getDistributorPrice(cell.column.dataField, cell.data.distributors)
+              | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+          }}
+      </div>
     </div>
   `,
+   styles: [`
+    .cell-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+  },
+
+  .image-container {
+    display: flex;
+    gap: 10px;
+  }
+ `],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DistributorPriceCellTemplateComponent extends BaseCellTemplateComponent {
@@ -45,5 +73,17 @@ export class DistributorPriceCellTemplateComponent extends BaseCellTemplateCompo
     let classString = distributor?.isPriceExists ? 'clickable' : '';
     classString = distributor?.isSelected ? classString + ' selected' : classString;
     return classString;
+  }
+
+  displayLowestPriceIcon(cell: { data?: any; column?: Column }): boolean {
+    const distributor = cell.data.distributors.find((d) => d.distributorId === cell.column.dataField);
+
+    return distributor.isPriceExists && distributor.distributorTotalPrice === cell.data.lowestPrice;
+  }
+
+  displayAlternatePriceIcon(cell: { data?: any; column?: Column }): boolean {
+    const distributor = cell.data.distributors.find((d) => d.distributorId === cell.column.dataField);
+
+    return distributor.isPriceExists &&  cell.data.isAlternate;
   }
 }
