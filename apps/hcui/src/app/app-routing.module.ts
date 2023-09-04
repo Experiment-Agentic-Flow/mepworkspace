@@ -1,10 +1,6 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import {
-  EquipmentResolverService,
-  GeneralExpenseResolverService,
-  LaborResolverService,
-  SubResolverService,
   estimateCloseoutRoutes,
 } from '@hcworkspace/hcui/closeout/feature';
 import {
