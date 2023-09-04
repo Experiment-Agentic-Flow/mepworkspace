@@ -76,7 +76,7 @@
           <div class="layer-style-table-column">
             <dx-select-box
               id="layer-style-selector"
-              [dataSource]="styles$ | async"
+              [dataSource]="companyStyles$ | async"
               formControlName="layerStyle"
               placeholder="{{ t('selectStyle') }}"
               displayExpr="name"
