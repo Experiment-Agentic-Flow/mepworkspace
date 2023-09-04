@@ -184,7 +184,7 @@ describe('OrdersComponent', () => {
     });
 
     it('should set active menu to menuProjects when the previous route is orders/quoteandorderlist', () => {
-      sessionStorage.setItem('previousRoute', JSON.stringify({ route: 'orders/quoteandorderlist' }));
+      sessionStorage.setItem('previousRoute', JSON.stringify({ route: '/orders/quoteandorderlist' }));
 
       initComponent();
 

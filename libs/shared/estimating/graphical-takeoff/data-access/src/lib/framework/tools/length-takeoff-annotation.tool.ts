@@ -1,8 +1,9 @@
-import { DrawingCount, LengthTakeoffLineAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import {
-  AnnotationQuantityProcessor,
-  AnnotationsConstants,
-} from '@hcworkspace/shared/estimating/annotations/util';
+  AnnotationGroupType,
+  DrawingCount,
+  LengthTakeoffLineAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   CANVAS_CALLBACK_NAME,
   FabricLengthTakeoffAnnotation,
@@ -11,8 +12,6 @@ import {
   MultiPageRunInfo,
   ObjectConnection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import last from 'lodash/last';
-import sortBy from 'lodash/sortBy';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
@@ -61,7 +60,7 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
     return (
       super.isActive() &&
       ActiveTool.tool &&
-      ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.connectedLine &&
+      ActiveTool.tool.name === AnnotationGroupType.lengthTakeoff &&
       (Config.isValidScale(Config.DRAWINGSCALE) || methodName === 'cancelRun')
     );
   }
@@ -69,7 +68,7 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
   getDefaultOptions() {
     return {
       groupId: '',
-      groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+      groupType: AnnotationGroupType.lengthTakeoff,
       ordinal: 0,
       counted: true,
       locked: false,
@@ -228,6 +227,14 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
   }
 
   onMouseMove(event) {
+    if (ActiveTool.tool.isAddition && !this.runStarted) {
+      this.startAddition();
+    }
+
+    if (!this.runStarted) {
+      return;
+    }
+
     this.moveToPointer(this.canvas.getPointer(event));
   }
 
@@ -539,44 +546,44 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
     super.resetToolState();
   }
 
+  private startAddition() {
+    this.runStarted = true;
+    this.options.groupId = ActiveTool.tool.groupId;
+    const group = Selector.getObjectGroup(this.options.groupId) as FabricLengthTakeoffAnnotation[];
+    const { lastCircle, lastLine } = this.getObjectsToAddTo(group, ActiveTool.tool.additionStartId);
+    const startPoints = [lastCircle.left, lastCircle.top, lastCircle.left, lastCircle.top];
+    Object.assign(this.options, this.getAdditionOptions(lastCircle, lastLine));
+    this.options.isIsometric = ActiveCanvas.isIsoMode;
+    this.options.counted = true;
+    this.additionStarts = group.length;
+    this.checkedDetailScale = true;
+
+    this.lineInProgress = ObjectFactory.buildLine(this.options, startPoints) as FabricLengthTakeoffLineAnnotation;
+    const lengthText = this.decoration.drawLengthText('', { groupType: this.options.groupType });
+    this.decoration.attach(this.lineInProgress, lengthText, false);
+    this.lines.push(this.lineInProgress);
+    this.canvas.add(this.lineInProgress);
+
+    const connection: ObjectConnection[] = [{ attach: 'start', line: this.lineInProgress }];
+    this.connection.connect(lastCircle, connection);
+
+    this.objectsToSave.push(...group);
+  }
+
+  private getObjectsToAddTo(
+    group: FabricLengthTakeoffAnnotation[],
+    additionStartId: string
+  ): { lastCircle: FabricLengthTakeoffCircleAnnotation; lastLine: FabricLengthTakeoffLineAnnotation } {
+    const indexOfAdditionStart = additionStartId
+      ? group.findIndex((obj) => obj.id === additionStartId)
+      : group.length - 1;
+
+    const lastCircle = group[indexOfAdditionStart] as FabricLengthTakeoffCircleAnnotation;
+    const lastLine = lastCircle.connections[0]?.line;
+    return { lastCircle, lastLine };
+  }
+
   private moveToPointer(pointer: { x: number; y: number }) {
-    if (ActiveTool.tool.isAddition) {
-      // might not be the best place for this
-      // check to see if the addition has started, create the first line, update the last circle with first line
-      // start run
-      if (this.lineInProgress === null) {
-        this.runStarted = true;
-        this.options.groupId = ActiveTool.tool.groupId;
-        const group = Selector.getObjectGroup(this.options.groupId) as FabricLengthTakeoffAnnotation[];
-        const lastCircle = last(group) as FabricLengthTakeoffCircleAnnotation;
-        const lastLine = group[group.length - 2] as FabricLengthTakeoffLineAnnotation;
-        const startPoints = [lastCircle.left, lastCircle.top, lastCircle.left, lastCircle.top];
-        Object.assign(this.options, this.getAdditionOptions(lastCircle, lastLine));
-        this.options.isIsometric = ActiveCanvas.isIsoMode;
-        this.options.counted = true;
-        this.additionStarts = group.length;
-        this.checkedDetailScale = true;
-
-        this.lineInProgress = ObjectFactory.buildLine(this.options, startPoints) as FabricLengthTakeoffLineAnnotation;
-        const lengthText = this.decoration.drawLengthText('', { groupType: this.options.groupType });
-        this.decoration.attach(this.lineInProgress, lengthText, false);
-        this.lines.push(this.lineInProgress);
-        this.canvas.add(this.lineInProgress);
-
-        const connection: ObjectConnection[] = [{ attach: 'start', line: this.lineInProgress }];
-        this.connection.connect(lastCircle, connection);
-
-        for (let i = 0; i < group.length - 1; i++) {
-          this.objectsToSave.push(group[i]);
-        }
-        this.objectsToSave.push(lastCircle);
-      }
-    }
-
-    if (!this.runStarted) {
-      return;
-    }
-
     if ('decorations' in this.lineInProgress) {
       this.lineInProgress.showDecorations(false);
     }
@@ -695,7 +702,7 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
   private getContinuedRunValues(runInfo: MultiPageRunInfo) {
     const continuedRunOptions = {
       ...runInfo.additionOptions,
-      groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+      groupType: AnnotationGroupType.lengthTakeoff,
       ordinal: 0,
       counted: true,
       detailScaleMultiplier: null,
