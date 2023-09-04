@@ -14,3 +14,5 @@ export const itemDeleteFailed = createAction('[Quantity Takeoff Manager] Delete 
 
 export const generateDefaultView = createAction('[Quantity Takeoff Manager] Generate Default View', props<{ gridState: any }>());
 export const setSelectedView = createAction('[Quantity Takeoff Manager] Set Selected View', props<{ view: View }>());
+
+export const setCurrentGridState = createAction('[Quantity Takeoff Manager] Set Current Grid State', props<{ gridState: any }>());

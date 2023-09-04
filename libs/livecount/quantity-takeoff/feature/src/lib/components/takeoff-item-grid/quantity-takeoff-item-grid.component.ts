@@ -190,16 +190,24 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         }
       });
 
-    this.quantityTakeoffManagerFacade.isGridViewsHasDefaultView$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((hasDefaultView) => {
-        this.gridViewsHasDefaultView = hasDefaultView;
+      this.stateService.userSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((userSettings) => {
+        if (userSettings) {
+          this.views = userSettings.gridViews;
+  
+          if (this.views.length <= 0) {
+            const defaultView: View = { id: 'default', name: 'Default' };
+            const gridView = { ...defaultView, gridConfig: this.currentGridState };
+            let gridViews = [...this.views, gridView];
+  
+            this.stateService.updateUserSettings('gridViews', gridViews);
+          }
+        }
       });
-
-    this.quantityTakeoffManagerFacade.gridViews$.pipe(takeUntil(this.unsubscribe$)).subscribe((gridViews) => {
-      this.views = gridViews;
-      this.selectedView = gridViews.find(view => view.id === this.selectedView?.id);
-    });
+      
+    // this.quantityTakeoffManagerFacade.gridViews$.pipe(takeUntil(this.unsubscribe$)).subscribe((gridViews) => {
+    //   this.views = gridViews;
+    //   this.selectedView = gridViews.find(view => view.id === this.selectedView?.id);
+    // });
 
     this.quantityTakeoffManagerFacade.selectedView$
       .pipe(
@@ -273,8 +281,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.gridOptions.dataSource = this.takeoffItems;
     this.gridOptions.trimValues = true;
     this.gridOptions.selection.showRowSelector = true;
-    this.gridOptions.stateStoring.customLoad = this.quantityTakeoffManagerFacade.loadView;
-    this.gridOptions.stateStoring.customSave = (e) => this.generateDefaultView(e);
+    this.gridOptions.stateStoring.customLoad = this.stateService.loadGridState;
+    this.gridOptions.stateStoring.customSave = (e) => this.currentGridState(e);
 
     this.gridOptions.extensionMethods = createExtensionMethods(<QuantityTakeoffGridExtensionMethods>{
       loadCellLookupData: this.loadCellLookupData,
@@ -287,10 +295,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.setUpToolbarOptions();
   }
 
-  generateDefaultView(gridState: any) {
-    if (!this.gridViewsHasDefaultView) {
-      this.quantityTakeoffManagerFacade.generateDefaultView(gridState)
-    }
+  currentGridState(gridState: any) {
+    this.quantityTakeoffManagerFacade.setCurrentGridState(gridState);
   }
 
   setUpToolbarOptions() {
