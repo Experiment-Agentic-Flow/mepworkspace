@@ -3,9 +3,9 @@ import { MEPGridOptions, createEditingOptions, createGridOptions } from '@hcwork
 import { TakeoffAutoFittingsGridColumnDefinition } from './configuration/takeoff-auto-fittings-preview-grid-column-definition';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { Subject } from 'rxjs';
+import { Subject, combineLatest } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { filter, takeUntil } from 'rxjs/operators';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
@@ -36,15 +36,15 @@ export class TakeoffAutoFittingsPreviewComponent implements OnInit {
       }),
     });
 
-    this.stateService.activeTakeoff$.pipe(
-      filter((activeTakeoff) => activeTakeoff !== null),
-      withLatestFrom(this.stateService.selectedSize$, this.stateService.contentSize$),
-      takeUntil(this.unsubscribe$))
-      .subscribe(([activeTakeoff, selectedSize, contentSize]) => { 
-        if(activeTakeoff.length) {
-          let itemDetail = <any> {
-            description: activeTakeoff.description,
-            size: activeTakeoff.catalog == Catalog.Custom? contentSize : selectedSize,
+    combineLatest([this.stateService.activeTakeoff$, this.stateService.selectedSize$, this.stateService.contentSize$])
+      .pipe(
+        filter((activeTakeoff) => activeTakeoff !== null),
+        takeUntil(this.unsubscribe$))
+      .subscribe(([activeTakeoff, selectedSize, contentSize]) => {
+        if (activeTakeoff.length) {
+          let itemDetail = <any>{
+            itemDescription: activeTakeoff.description,
+            sizeString: activeTakeoff.catalog == Catalog.Custom ? contentSize : selectedSize,
             quantity: activeTakeoff.length
           }
           this.gridOptions.dataSource = [itemDetail];
@@ -52,7 +52,7 @@ export class TakeoffAutoFittingsPreviewComponent implements OnInit {
         else {
           this.gridOptions.dataSource = [];
         }
-    });
+      });
   }
 
   ngOnDestroy(): void {
