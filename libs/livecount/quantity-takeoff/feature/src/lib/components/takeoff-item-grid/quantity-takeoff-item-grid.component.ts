@@ -91,6 +91,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
   ngOnInit(): void {
     this.stateService.loadUserSettings();
+    this.quantityTakeoffManagerFacade.setGridEdited(false);
       
     this.route.paramMap.subscribe((params: ParamMap) => {
       this.show3DViewer = params.get('modelId') ? true : false;
@@ -217,6 +218,15 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
           this.selectedView = this.views.find(view => view.id === this.selectedViewId);
         }
+      });
+
+      this.quantityTakeoffManagerFacade.isGridEdited$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+      )
+      .subscribe((isGridEdited) => {
+        debugger;
+        this.isGridEdited = isGridEdited;
       });
 
 
@@ -478,6 +488,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
           this.isGridEdited = event.value !== null || (event.value === null && event.previousValue !== null);
         }
       }
+
+      this.quantityTakeoffManagerFacade.setGridEdited(this.isGridEdited);
     }
   }
 

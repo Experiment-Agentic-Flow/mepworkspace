@@ -16,3 +16,4 @@ export const generateDefaultView = createAction('[Quantity Takeoff Manager] Gene
 export const setSelectedViewId = createAction('[Quantity Takeoff Manager] Set Selected View', props<{ viewId: string }>());
 
 export const setCurrentGridState = createAction('[Quantity Takeoff Manager] Set Current Grid State', props<{ gridState: any }>());
+export const setGridEdited = createAction('[Quantity Takeoff Manager] Set Grid Edited', props<{ edited: boolean }>());
