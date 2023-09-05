@@ -1,3 +1,4 @@
+using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.Header;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData;
@@ -49,6 +50,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CopyPaste
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private SettingsStyleHelper _settingsStyleHelper;
     private WaitHelper _waitHelper;
+    private CanvasSetupHelper _canvasSetupHelper;
 
     public RectangularWorkspaceCopyPasteFeatureSteps
   (
@@ -63,7 +65,8 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CopyPaste
     HeaderPage headerpage,
     LeftHandNavigationPanelPage leftHandNavigationPanelPage,
     SettingsStyleHelper settingsStyleHelper,
-    WaitHelper waitHelper
+    WaitHelper waitHelper,
+    CanvasSetupHelper canvasSetupHelper
   )
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
@@ -78,6 +81,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CopyPaste
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _settingsStyleHelper = settingsStyleHelper;
       _waitHelper = waitHelper;
+      _canvasSetupHelper = canvasSetupHelper;
     }
 
     [When(@"the estimator copy and pastes the rectangular workspace on same drawing")]
@@ -205,6 +209,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CopyPaste
    public void WhenTheEstimatorCopyAndPastesTheRectangularWorkspaceOnDifferentDrawing()
     {
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord, "copy");
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy500CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord, "paste");
