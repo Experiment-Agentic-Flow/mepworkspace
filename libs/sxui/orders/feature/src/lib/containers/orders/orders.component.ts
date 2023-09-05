@@ -59,6 +59,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   hasUnsavedChanges$ = new BehaviorSubject<boolean>(false);
   sendOrderButtonDisabledStatus$: Observable<any>;
+  applyPricesButtonDisabledStatus$: Observable<any>;
   isOrderEmailToSupplier$ = new BehaviorSubject<boolean>(false);
   isInvalid$ = new BehaviorSubject<boolean>(true);
   isEditingOrderLine$ = new BehaviorSubject<boolean>(false);
@@ -67,6 +68,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   isChangePendingOrder = false;
   isConfirmOrderEnabled$: Observable<boolean>;
+  isApplyPricesEnabled$: Observable<boolean>;
   confirmOrderButtonDisabledStatus$: Observable<any>;
   isOrderSaved: boolean;
 
@@ -153,8 +155,10 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.setupSaveOrderStream(hasZeroQuantityLines$);
     this.setupSendOrderStream(hasZeroQuantityLines$);
     this.checkConfirmOrderEnabled();
+    this.checkApplyPricesEnabled();
     this.setupSendButtonDisabledStream();
     this.setupConfirmOrderButtonDisabledStream();
+    this.setupApplyPricesButtonDisabledStream();
 
     this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
       this.setupBreadCrumbs();
@@ -224,6 +228,20 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       return {
         isDisabled: false,
         tooltipText: this.translocoService.translate('orders.sendOrder.confirmOrderBtnLabel'),
+      };
+    }
+  }
+
+  calculateApplyPricesStatus(isDigitalOrder: boolean, isApplyPricesEnable: boolean) {
+    if (isDigitalOrder && this.isChangePendingOrder && isApplyPricesEnable) {
+      return {
+        isDisabled: true,
+        tooltipText: this.translocoService.translate('orders.applyPrices.disabledButtonTooltipApplyPrices'),
+      };
+    } else {
+      return {
+        isDisabled: false,
+        tooltipText: this.translocoService.translate('orders.applyPrices.applyPricesBtnLabel'),
       };
     }
   }
@@ -333,6 +351,21 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         itemClicked: () => {
           this.orderDetailsComponent.submit();
           this.sendOrder$.next();
+        },
+      },
+      {
+        ...defaultCustomButtonToolbarItem,
+        id: 'applyPricesButton',
+        templateCssClass: 'theme-button-primary',
+        text: this.translocoService.translateObject('orders.applyPrices.applyPricesBtnLabel'),
+        hideItem$: this.ordersFacade.order$.pipe(
+          filter((order) => !!order),
+          map((order) => !(order.isDigital && order.status.value === OrderStatusEnum.ChangesPending))
+        ),
+        disableItem$: this.applyPricesButtonDisabledStatus$.pipe(map((status) => status.isDisabled)),
+        tooltipText$: this.applyPricesButtonDisabledStatus$.pipe(map((status) => status.tooltipText)),
+        itemClicked: () => {
+          console.log("merge");
         },
       },
       {
@@ -560,6 +593,18 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     );
   }
 
+  private setupApplyPricesButtonDisabledStream() {
+    this.applyPricesButtonDisabledStatus$ = combineLatest([
+      this.ordersFacade.order$.pipe(map((order) => order?.isDigital)),
+      this.isApplyPricesEnabled$,
+    ]).pipe(
+      takeUntil(this.unsubscribe$),
+      map(([isDigitalOrder, isApplyPricesEnable]) =>
+        this.calculateApplyPricesStatus(isDigitalOrder, isApplyPricesEnable)
+      )
+    );
+  }
+
   private setupConfirmOrderButtonDisabledStream() {
     this.confirmOrderButtonDisabledStatus$ = combineLatest([
       this.ordersFacade.order$.pipe(map((order) => order?.isDigital)),
@@ -589,6 +634,19 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   checkConfirmOrderEnabled() {
     this.isConfirmOrderEnabled$ = combineLatest([
+      this.ordersFacade.orderLines$.pipe(
+        map((orderLines) =>
+          orderLines?.items?.some((orderLine) => this.isOrderLineWithChangesNeeded(orderLine) && !orderLine?.resolution)
+        )
+      ),
+      this.ordersFacade.order$.pipe(
+        map((order) => order?.isDigital && order.status.value === OrderStatusEnum.ChangesPending)
+      ),
+    ]).pipe(map(([isResolutionUnset, isDigitalAndChangesPending]) => isResolutionUnset && isDigitalAndChangesPending));
+  }
+
+  checkApplyPricesEnabled() {
+    this.isApplyPricesEnabled$ = combineLatest([
       this.ordersFacade.orderLines$.pipe(
         map((orderLines) =>
           orderLines?.items?.some((orderLine) => this.isOrderLineWithChangesNeeded(orderLine) && !orderLine?.resolution)

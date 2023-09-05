@@ -20,6 +20,10 @@
   "billingAddress": "Adresse de facturation",
   "internalNotes": "Notes internes",
   "save": "Enregistrer",
+  "applyPrices": {
+    "applyPricesBtnLabel": "Apply Prices to BOM",
+    "disabledButtonTooltipApplyPrices": "All changes from supplier require a resolution before confirming the order"
+  },
   "sendOrder": {
     "buttonLabel": "Envoyer la commande",
     "enabledButtonTooltip": "Envoyer la commande",
