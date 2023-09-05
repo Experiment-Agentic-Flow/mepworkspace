@@ -25,7 +25,7 @@
     id="{{ action.id ? action.id : 'deleteButton' }}"
     type="button"
     [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
-    class="theme-input-icon ticons ticons-import action-icon icon-small"
+    class="theme-input-icon ticons ticons-file_download action-icon icon-small"
     (click)="onItemClicked('import', action)"
     [disabled]="action.disableItem$ | async"
   ></button>

@@ -1,17 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { ImportStandardsPopoverComponent } from './import-popover-menu.component';
+import { ImportDialogComponent } from './import-dialog.component';
 
 describe('ImportStandardsPopoverComponent', () => {
-  let component: ImportStandardsPopoverComponent;
-  let fixture: ComponentFixture<ImportStandardsPopoverComponent>;
+  let component: ImportDialogComponent;
+  let fixture: ComponentFixture<ImportDialogComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ImportStandardsPopoverComponent],
+      declarations: [ImportDialogComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ImportStandardsPopoverComponent);
+    fixture = TestBed.createComponent(ImportDialogComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
