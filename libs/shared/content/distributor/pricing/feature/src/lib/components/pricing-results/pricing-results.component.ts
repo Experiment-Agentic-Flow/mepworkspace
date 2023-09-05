@@ -107,7 +107,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
         this.gridOptions.dataSource.on('changed', (_) => {
 
         (this.gridOptions.dataSource as DataSource).items().forEach(response => {
-          this.noDistributorPricingFound  = !(response.items.some(item =>
+          this.noDistributorPricingFound  = !(response.items?.some(item =>
               item.distributors && item.distributors.some(distributor => distributor.distributorTotalPrice !== 0)
           ));
       });
@@ -163,8 +163,9 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
 
     if(!this.displayAlternatesItems) {
       this.gridOptions.columns = this.gridOptions.columns.filter(x=>x.dataField !== this.gridConfig.columnDefinitions.groupAlternate.dataField)
-      this.gridOptions.summary = this.setupPricingResultsTotals();
     }
+
+    this.gridOptions.summary = this.setupPricingResultsTotals();
   }
 
   private setupPricingResultsTotals() {
@@ -175,7 +176,6 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
           column: this.pricingResultsGridColumnDefinition.acceptedPrice.dataField,
           summaryType: 'sum',
           showInGroupFooter: false,
-          alignByColumn: true,
           showInColumn: this.pricingResultsGridColumnDefinition.acceptedPrice.dataField,
           customizeText: (e) => this.localizeNumber(e.value, 'decimal', 2, 2),
         },
@@ -183,7 +183,6 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
           column: this.pricingResultsGridColumnDefinition.budget.dataField,
           summaryType: 'sum',
           showInGroupFooter: false,
-          alignByColumn: true,
           showInColumn: this.pricingResultsGridColumnDefinition.budget.dataField,
           customizeText: (e) => this.localizeNumber(e.value, 'decimal', 2, 2),
         },
@@ -207,7 +206,6 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
         column: distributor.distributorId,
         summaryType: 'distributorPricesSum',
         showInGroupFooter: false,
-        alignByColumn: true,
         showInColumn: distributor.distributorId,
         customizeText: (e) => this.localizeNumber(e.value, 'decimal', 2, 2),
       });
