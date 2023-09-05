@@ -103,7 +103,6 @@ export const environment: IEnvironment = {
   organizerURI: 'https://org-api.us-east-1.connect.trimble.com/v1/',
   pricingUpdateURI: 'https://services.trimbleplatform.com/priceupdates',
   scalesURI: 'https://services.trimbleplatform.com/drawings/scales',
-  sitesURI: 'https://services.trimbleplatform.com/sites/site',
   symbolPointsURI: 'https://services.trimbleplatform.com/symbolpoint',
   summaryV2_URI: 'https://services.trimbleplatform.com/takeoffs/V2/summary',
   takeoffOrchestratorURI: 'https://services.trimbleplatform.com/takeofforchestrators/takeofforchestrator',
