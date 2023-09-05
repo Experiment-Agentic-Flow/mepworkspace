@@ -95,13 +95,13 @@ export class ManageFolderComponent implements OnInit, OnDestroy, OnChanges {
   addNewFolder() {
     let newFolderData = {
       topLevelFolder: this.manageFolderForm.get('addTopLevelFolder').value || !this.parentFolder,
-      folderName: this.manageFolderForm.get('folderName').value,
+      folderName: this.manageFolderForm.get('folderName').value.trim(),
     };
     this.folderAdded.emit(newFolderData);
   }
 
   editFolder() {
-    let newfolderName = this.manageFolderForm.get('folderName').value;
+    let newfolderName = this.manageFolderForm.get('folderName').value.trim();
     this.folderEdited.emit(newfolderName);
   }
 

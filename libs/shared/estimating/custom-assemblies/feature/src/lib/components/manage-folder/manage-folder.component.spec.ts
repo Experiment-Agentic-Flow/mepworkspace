@@ -178,14 +178,14 @@ describe('ManageFolderComponent', () => {
   });
 
   describe('addNewFolder', () => {
-    it('addNewFolder should emit new folder data for top level folder', () => {
+    it('addNewFolder should emit new folder data for top level folder and the folder name is trimmed', () => {
       const mockFolderData = {
         topLevelFolder: true,
         folderName: 'foldername',
       };
       initializeComponent();
 
-      component.manageFolderForm.get('folderName').setValue('foldername');
+      component.manageFolderForm.get('folderName').setValue('foldername    ');
       component.manageFolderForm.get('addTopLevelFolder').setValue(true);
       spyOn(component.folderAdded, 'emit');
 
@@ -194,7 +194,7 @@ describe('ManageFolderComponent', () => {
       expect(component.folderAdded.emit).toHaveBeenCalledWith(mockFolderData);
     });
 
-    it('addNewFolder should emit new folder data for top subFolder', () => {
+    it('addNewFolder should emit new folder data for top subFolder and the folder name is trimmed', () => {
       const mockFolderData = {
         topLevelFolder: false,
         folderName: 'foldername',
@@ -208,7 +208,7 @@ describe('ManageFolderComponent', () => {
         folderName: 'parentname',
         hasItems: false,
       };
-      component.manageFolderForm.get('folderName').setValue('foldername');
+      component.manageFolderForm.get('folderName').setValue('foldername   ');
       component.manageFolderForm.get('addTopLevelFolder').setValue(false);
       spyOn(component.folderAdded, 'emit');
 
@@ -301,12 +301,12 @@ describe('ManageFolderComponent', () => {
   });
 
   describe('editFolder', () => {
-    it('should emit new folder name data', () => {
+    it('should emit new folder name and the folder name is trimmed', () => {
       const mockFolderName = 'new';
       const fixture = TestBed.createComponent(ManageFolderComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      component.manageFolderForm.get('folderName').setValue('new');
+      component.manageFolderForm.get('folderName').setValue('new   ');
       spyOn(component.folderEdited, 'emit');
 
       component.editFolder();
