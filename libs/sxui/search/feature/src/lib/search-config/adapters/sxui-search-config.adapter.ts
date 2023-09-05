@@ -1,4 +1,4 @@
-import {Inject, Injectable} from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { SxuiColumnFactory } from '../columns/column.factory';
 import {
   TOPAZ_COMPONENT_PROVIDER_KEY,
@@ -6,20 +6,11 @@ import {
 } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { forkJoin, of} from 'rxjs';
 import { map, take } from 'rxjs/operators';
+import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
+import { DiscoverySearchAdapterFactory} from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import {
-  TopazComponentSearchConfig
-} from '../../../../../../../shared/estimating/content-provider/topaz-component/feature/src/lib/search-config/topaz-component-search.config';
-import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from "@ngneat/transloco";
-import { DiscoverySearchAdapterFactory} from "@hcworkspace/shared/content/provider/topaz/discovery/data-access";
-import {
-  ResultFilterFactory
-} from "../../../../../../../shared/estimating/content-provider/topaz-component/feature/src/lib/search-config/result-filters/results-filter.factory";
-import {
-  SourceFilterFactory
-} from "../../../../../../../shared/estimating/content-provider/topaz-component/feature/src/lib/search-config/source-filters/source-filter.factory";
-import {
-  featureScopeName
-} from "../../../../../../../shared/estimating/content-provider/topaz-component/feature/src/lib/transloco.scope";
+  ResultFilterFactory, featureScopeName, SourceFilterFactory, TopazComponentSearchConfig
+} from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 
 @Injectable({
   providedIn: 'root',

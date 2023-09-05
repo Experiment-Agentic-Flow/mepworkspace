@@ -16,10 +16,10 @@ import { BehaviorSubject, of } from 'rxjs';
 import {SxuiColumnFactory} from "../columns/column.factory";
 import {
   ResultFilterFactory
-} from "../../../../../../../shared/estimating/content-provider/topaz-component/feature/src/lib/search-config/result-filters/results-filter.factory";
+} from "@hcworkspace/shared/estimating/content-provider/topaz-component/feature";
 import {
   SourceFilterFactory
-} from "../../../../../../../shared/estimating/content-provider/topaz-component/feature/src/lib/search-config/source-filters/source-filter.factory";
+} from "@hcworkspace/shared/estimating/content-provider/topaz-component/feature";
 import {SxSearchConfigFactoryAdapter} from "./sxui-search-config.adapter";
 import {TopazComponentProvider} from "@hcworkspace/shared/estimating/content-provider/topaz-component/model";
 import {featureScopeName} from "../../transloco.scope";
@@ -50,56 +50,6 @@ describe('SxuiSearchConfigFactoryAdapter', () => {
         { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
-    });
-  });
-
-  xdescribe('Provider Details', () => {
-    [
-      {
-        provider: TopazComponentProvider.ElectricalNA,
-        expectedName: 'name-a',
-      },
-      {
-        provider: TopazComponentProvider.ElectricalUK,
-        expectedName: 'name-b',
-      },
-      {
-        provider: TopazComponentProvider.MechanicalUK,
-        expectedName: 'name-c',
-      },
-    ].forEach((testCase) => {
-      it(`should return configuration that includes a translated name for the provider: ${testCase.provider} `, () => {
-        const validTranslationKey = `providers.${testCase.provider}`;
-        const transloco = TestBed.inject(TranslocoService);
-
-        spyOn(transloco, 'selectTranslate')
-          .withArgs(jasmine.anything(), jasmine.anything(), undefined)
-          .and.returnValue(of(''))
-          .withArgs(validTranslationKey, jasmine.anything(), undefined)
-          .and.returnValue(of(testCase.expectedName));
-
-        const subject = TestBed.inject(SxSearchConfigFactoryAdapter);
-        let searchConfig: ContentSearchProviderConfig;
-        subject.getSearchConfig(testCase.provider).subscribe((result) => (searchConfig = result));
-
-        expect(searchConfig.providerName).toEqual(testCase.expectedName);
-      });
-    });
-
-    it('should return configuration with the provider key for NA Electrical', () => {
-      let searchConfig: ContentSearchProviderConfig;
-      const subject = TestBed.inject(SxSearchConfigFactoryAdapter);
-      subject.getSearchConfig(TopazComponentProvider.ElectricalNA).subscribe((result) => (searchConfig = result));
-
-      expect(searchConfig.providerKey).toEqual('TopazComponent');
-    });
-
-    it('should return configuration with the provider key for UK Electrical', () => {
-      let searchConfig: ContentSearchProviderConfig;
-      const subject = TestBed.inject(SxSearchConfigFactoryAdapter);
-      subject.getSearchConfig(TopazComponentProvider.ElectricalUK).subscribe((result) => (searchConfig = result));
-
-      expect(searchConfig.providerKey).toEqual('TopazComponent');
     });
   });
 
