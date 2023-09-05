@@ -1,26 +1,38 @@
-import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
-import { CreatePressureClassRequest, CreateStandardRequest, PressureClass, UiStandard, UpdatePressureClassRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { HvacStandardsFacade, ShopDcsService } from '@hcworkspace/shared/hvac/standards/data-access';
+import { ShopStandard, UiStandard, UpdatePressureClassRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { Subject, BehaviorSubject, Observable } from 'rxjs';
-import { map, take, takeUntil } from 'rxjs/operators';
+import { mergeMap, take, takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 
 export class ImportDialogHandler {
-  standardsDataSource: UiStandard[];
+  standardsDataSource: ShopStandard[];
+  shopId: string;
+  selectedProjectId: string;
 
   readonly unsubscribe$ = new Subject();
 
   constructor(
+    protected shopDcsService: ShopDcsService,
     readonly hvacStandardsFacade: HvacStandardsFacade,
     private readonly translocoService: TranslocoService,
     readonly isDialogVisible$: BehaviorSubject<boolean>,
   ) {
 
     // take the standards from facade
-    this.hvacStandardsFacade.standards$
-      .pipe(takeUntil(this.unsubscribe$))
+    this.hvacStandardsFacade.selectedShopId$
+      .pipe(take(1), mergeMap((shopID) => {
+
+        this.shopId = shopID;
+        return this.shopDcsService.getAllShopStandards(shopID);
+      }))
       .subscribe((standards) => {
         this.standardsDataSource = standards;
       });
+
+    this.hvacStandardsFacade.selectedProjectId$.subscribe((projectId) => {
+      this.selectedProjectId = projectId;
+
+    })
   }
 
   createImportDialog(standards: UiStandard[]): any {
@@ -36,7 +48,7 @@ export class ImportDialogHandler {
       inputField: {
         label: this.translocoService.translate('hvacStandards.standards.pressureClass.importDialog.name'),
         maxLength: 128,
-        list: standards,
+        list: this.standardsDataSource,
         // check if are some errors 
       }
     };
@@ -44,11 +56,22 @@ export class ImportDialogHandler {
 
 
 
-  importDialogCallback(data: any): void {
+  importDialogCallback(data: any, templateValues: string[]): void {
     //importOperation()
     // here we should add shop standards for a project 
     // call clone 
-    this.dialogHide(data);
+    let shopStandards: ShopStandard[] = [];
+    templateValues.forEach(templateValue => {
+      let currentShopStandard = this.standardsDataSource.find(shop => shop.id === templateValue)
+      shopStandards.push(currentShopStandard);
+    })
+
+    this.shopDcsService.importStandards(this.shopId, this.selectedProjectId, shopStandards).subscribe((standards) => {
+
+      this.dialogHide(data);
+
+    })
+
   }
 
   dialogHide(data: any): void {
