@@ -16,6 +16,8 @@ import { CableSoilThermalResistivityComponent } from './components/cable-soil-th
 import { CableConfigurationComponent } from './components/cable-configuration/cable-configuration.component';
 import { CableDistanceComponent } from './components/cable-distance/cable-distance.component';
 import { CableSizeAndRatingComponent } from './components/cable-size-and-rating/cable-size-and-rating.component';
+import { CableTemperatureComponent } from './components/cable-temperature/cable-temperature.component';
+import { CablePhaseComponent } from './components/cable-phase/cable-phase.component';
 
 export const cableRoutes: Route[] = [
   {
@@ -45,6 +47,8 @@ export const cableRoutes: Route[] = [
     CableConfigurationComponent,
     CableDistanceComponent,
     CableSizeAndRatingComponent,
+    CableTemperatureComponent,
+    CablePhaseComponent
   ],
 
   exports: [CableComponent],

@@ -1,5 +1,11 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import {
+  LayerMetadata,
+  LayerNode,
+  LayerTemplate,
+  LayerTemplateToCreate,
+} from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -7,11 +13,10 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { EMPTY, Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
+import { Observable, of, ReplaySubject, throwError } from 'rxjs';
 import * as TC from 'trimble-connect-sdk';
 import { LayersStateService } from '../application-services/layers-state.service';
 import { LayersConfig } from '../config/layersConfig';
-import { LayerMetadata, LayerNode } from '../models/layerNode';
 import { LayersOrganizerService } from '../services/layers-organizer.service';
 import * as LayersActions from './layers.actions';
 import { LayersEffects } from './layers.effects';
@@ -20,32 +25,8 @@ import { LayersFacade } from './layers.facade';
 describe('LayersEffects', () => {
   let actions: Observable<any>;
   let effects: LayersEffects;
-
-  const stateService: LayersStateService = <any>{
-    accessToken$: of('token'),
-    customerId$: of('customerId'),
-    estimateId$: of('estimateId'),
-  };
-
-  const layersConfig: LayersConfig = <any>{
-    organizerURI: 'https://org-test.uri.com/v1/',
-    environmentType: 'test',
-  };
-
-  const organizerServiceStub: LayersOrganizerService = <any>{
-    createTree() {},
-    listNodes() {},
-    getTree() {},
-    createNode() {},
-    createTreeWithRetry() {},
-    deleteNode() {},
-    editNode() {},
-    bulkUpdateNodes(layers, forestId, treeId) {},
-  };
-
-  const logsFacadeStub = <any>{
-    saveLog() {},
-  };
+  let logsFacade: LogsFacade;
+  let layersFacade: LayersFacade;
 
   const LAYERS_MOCK: LayerNode[] = [
     {
@@ -64,16 +45,45 @@ describe('LayersEffects', () => {
     },
   ];
 
-  const layersFacade: LayersFacade = <any>{
-    layers$: of(LAYERS_MOCK),
-    activeForestId$: of('active-forest-id'),
-    activeTreeId$: of('active-tree-id'),
-    selectedLayerId$: of('active-layer-id'),
-  };
-
-  const toastServiceStub = MockService(MepToastService);
-
   beforeEach(() => {
+    const stateService: LayersStateService = <any>{
+      accessToken$: of('token'),
+      customerId$: of('customerId'),
+      estimateId$: of('estimateId'),
+    };
+
+    const layersConfig: LayersConfig = <any>{
+      organizerURI: 'https://org-test.uri.com/v1/',
+      environmentType: 'test',
+    };
+
+    const organizerServiceStub: LayersOrganizerService = <any>{
+      createTree() {},
+      listNodes() {},
+      listTrees() {},
+      getTree() {},
+      createNode() {},
+      createTreeWithRetry() {},
+      deleteNode() {},
+      editNode() {},
+      bulkUpdateNodes(layers, forestId, treeId) {},
+    };
+
+    logsFacade = MockService(LogsFacade, {
+      saveLog() {},
+    });
+    spyOnAllFunctions(logsFacade);
+
+    layersFacade = MockService(LayersFacade, {
+      layers$: of(LAYERS_MOCK),
+      activeForestId$: of('active-forest-id'),
+      activeTreeId$: of('active-tree-id'),
+      selectedLayerId$: of('active-layer-id'),
+      layerTemplatesForestId$: of('layer-templates-forest-id'),
+    });
+
+    const toastServiceStub = MockService(MepToastService);
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -81,7 +91,7 @@ describe('LayersEffects', () => {
         { provide: LayersStateService, useFactory: () => stateService },
         { provide: LayersConfig, useFactory: () => layersConfig },
         { provide: LayersOrganizerService, useFactory: () => organizerServiceStub },
-        { provide: LogsFacade, useFactory: () => logsFacadeStub },
+        { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: LayersFacade, useFactory: () => layersFacade },
         { provide: MepToastService, useFactory: () => toastServiceStub },
         provideMockActions(() => actions),
@@ -855,5 +865,292 @@ describe('LayersEffects', () => {
       });
       expect(effects.bulkUpdateLayerNodesStylesSuccess$).toBeObservable(expected);
     });
+  });
+
+  describe('initializeLayerTemplatesForest$', () => {
+    it('should dispatch initializeLayerTemplatesForestSuccess', fakeAsync(() => {
+      actions = hot('-a-|', { a: LayersActions.initializeLayerTemplatesForest() });
+      const forestId = 'MepLayerTemplatesCustomerForest_customerId_test';
+      const expected = hot('-a-|', { a: LayersActions.initializeLayerTemplatesForestSuccess({ forestId: forestId }) });
+      expect(effects.initializeLayerTemplatesForest$).toBeObservable(expected);
+    }));
+  });
+
+  describe('initializeLayerTemplatesForestSuccess$', () => {
+    it('should dispatch loadLayerTemplates', fakeAsync(() => {
+      const forestId = 'MepLayerTemplatesCustomerForest_customerId_test';
+      actions = hot('-a-|', { a: LayersActions.initializeLayerTemplatesForestSuccess({ forestId }) });
+      const expected = hot('-a-|', { a: LayersActions.loadLayerTemplates({ forestId }) });
+      expect(effects.initializeLayerTemplatesForestSuccess$).toBeObservable(expected);
+    }));
+  });
+
+  describe('loadLayerTemplates$', () => {
+    it('should dispatch loadLayerTemplatesSuccess when response is ok', fakeAsync(() => {
+      const layerTemplate: LayerTemplate = {
+        id: 'layer template id',
+        name: 'Layer template',
+        description: 'description',
+        industries: ['Mechanical', 'Electrical'],
+        layers: undefined,
+      };
+
+      const serviceResponse: TC.ServiceResponse<TC.ListTreesResponse> = <any>{
+        data: {
+          items: [
+            {
+              id: layerTemplate.id,
+              name: layerTemplate.name,
+              metadata: { description: layerTemplate.description, industries: layerTemplate.industries },
+            },
+          ],
+        },
+        response: <any>{ ok: true, status: 200, statusText: 'OK' },
+      };
+      var service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      const serviceSpy = spyOn(service, 'listTrees').and.returnValue(of(serviceResponse));
+
+      actions = hot('-a-|', { a: LayersActions.loadLayerTemplates({ forestId: 'forestId' }) });
+
+      const expected = hot('-a-|', {
+        a: LayersActions.loadLayerTemplatesSuccess({
+          layerTemplates: [layerTemplate],
+        }),
+      });
+
+      expect(effects.loadLayerTemplates$).toBeObservable(expected);
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    }));
+
+    it('should dispatch loadLayerTemplatesFailure when response is not ok', fakeAsync(() => {
+      const serviceResponse: TC.ServiceResponse<TC.ListTreesResponse> = <any>{
+        data: {},
+        response: <any>{ ok: false, status: 400, statusText: 'BAD_REQUEST' },
+      };
+      var service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      const serviceSpy = spyOn(service, 'listTrees').and.returnValue(of(serviceResponse));
+
+      actions = hot('-a-|', { a: LayersActions.loadLayerTemplates({ forestId: 'forestId' }) });
+
+      const expected = hot('-a-|', {
+        a: LayersActions.loadLayerTemplatesFailure({ error: 'BAD_REQUEST' }),
+      });
+
+      expect(effects.loadLayerTemplates$).toBeObservable(expected);
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
+    }));
+
+    it('should dispatch loadLayerTemplatesSuccess on API error', fakeAsync(() => {
+      var service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      spyOn(service, 'listTrees').and.returnValue(throwError('API Error'));
+
+      actions = hot('-a-|', { a: LayersActions.loadLayerTemplates({ forestId: 'forestId' }) });
+
+      expect(effects.loadLayerTemplates$).toBeObservable(
+        hot('-a-|', { a: LayersActions.loadLayerTemplatesFailure({ error: 'API Error' }) })
+      );
+    }));
+  });
+
+  describe('createLayerTemplate$', () => {
+    it('should dispatch createLayerTemplateSuccess when response is ok', fakeAsync(() => {
+      const templateLayerNodesToCreate = [
+        { nodeName: 'layer 1', metadata: { styleReferenceId: 'style-id-1' } },
+        { nodeName: 'layer 2', metadata: { styleReferenceId: 'style-id-2' } },
+      ];
+      const layerTemplateToCreate: LayerTemplateToCreate = {
+        name: 'Layer template',
+        layers: templateLayerNodesToCreate,
+        metadata: { description: 'description', industries: ['Mechanical', 'Electrical'] },
+      };
+      const layerTemplate: LayerTemplate = {
+        id: 'layer template id',
+        name: 'Layer template',
+        description: 'description',
+        industries: ['Mechanical', 'Electrical'],
+        layers: undefined,
+      };
+
+      const serviceResponse: TC.ServiceResponse<TC.TreeResponse> = <any>{
+        data: {
+          id: 'layer template id',
+          name: 'Layer template',
+          metadata: { description: 'description', industries: ['Mechanical', 'Electrical'] },
+        },
+        response: <any>{ ok: true, status: 200, statusText: 'OK' },
+      };
+
+      var service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      const serviceSpy = spyOn(service, 'createTreeWithRetry').and.returnValue(of(serviceResponse));
+
+      actions = hot('a', { a: LayersActions.createLayerTemplate({ layerTemplateToCreate }) });
+
+      const expected = hot('(bc)', {
+        b: LayersActions.createLayerTemplateSuccess({ layerTemplate }),
+        c: LayersActions.createLayerTemplateLayerNodes({
+          layerTemplateId: layerTemplate.id,
+          templateLayerNodesToCreate,
+        }),
+      });
+
+      expect(effects.createLayerTemplate$).toBeObservable(expected);
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    }));
+
+    it('should dispatch createLayerTemplateFailure when response is not ok', fakeAsync(() => {
+      const layerTemplateToCreate: LayerTemplateToCreate = {
+        name: 'Layer template',
+        layers: [],
+        metadata: { description: 'description', industries: ['Mechanical', 'Electrical'] },
+      };
+      const serviceResponse: TC.ServiceResponse<TC.TreeResponse> = <any>{
+        data: {},
+        response: <any>{ ok: false, status: 400, statusText: 'BAD_REQUEST' },
+      };
+
+      var service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      const serviceSpy = spyOn(service, 'createTreeWithRetry').and.returnValue(of(serviceResponse));
+
+      actions = hot('-a-|', { a: LayersActions.createLayerTemplate({ layerTemplateToCreate }) });
+
+      const expected = hot('-a-|', {
+        a: LayersActions.createLayerTemplateFailure({ error: 'BAD_REQUEST' }),
+      });
+
+      expect(effects.createLayerTemplate$).toBeObservable(expected);
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
+    }));
+
+    it('should dispatch createLayerTemplateFailure on API error', fakeAsync(() => {
+      const layerTemplateToCreate: LayerTemplateToCreate = {
+        name: 'Layer template',
+        layers: [],
+        metadata: { description: 'description', industries: ['Mechanical', 'Electrical'] },
+      };
+
+      var service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      spyOn(service, 'createTreeWithRetry').and.returnValue(throwError('API Error'));
+
+      actions = hot('-a-|', { a: LayersActions.createLayerTemplate({ layerTemplateToCreate }) });
+
+      expect(effects.createLayerTemplate$).toBeObservable(
+        hot('-a-|', { a: LayersActions.createLayerTemplateFailure({ error: 'API Error' }) })
+      );
+    }));
+  });
+
+  describe('createLayerTemplateLayerNodes$', () => {
+    it('should dispatch createLayerTemplateLayerNodesSuccess when response is ok', fakeAsync(() => {
+      const layerTemplateId = 'layer-template-id';
+      const templateLayerNodesToCreate = [
+        { nodeName: 'layer 1', metadata: { styleReferenceId: 'style-id-1' } },
+        { nodeName: 'layer 2', metadata: { styleReferenceId: 'style-id-2' } },
+      ];
+
+      const layerNodes: LayerNode[] = [
+        {
+          id: 'layerId-1',
+          forestId: 'forestId',
+          treeId: 'layer-template-id',
+          nodeName: 'layer 1',
+          metadata: { styleReferenceId: 'style-id-1' },
+          deleted: false,
+        },
+        {
+          id: 'layerId-2',
+          forestId: 'forestId',
+          treeId: 'layer-template-id',
+          nodeName: 'layer 2',
+          metadata: { styleReferenceId: 'style-id-2' },
+          deleted: false,
+        },
+      ];
+      const serviceResponse: TC.ServiceResponse<TC.OrgChangesetResponseInline> = {
+        data: {
+          nodes: [
+            {
+              id: 'layerId-1',
+              forestId: 'forestId',
+              treeId: 'layer-template-id',
+              name: 'layer 1',
+              metadata: { styleReferenceId: 'style-id-1' },
+              deleted: false,
+            } as TC.NodeResponse,
+            {
+              id: 'layerId-2',
+              forestId: 'forestId',
+              treeId: 'layer-template-id',
+              name: 'layer 2',
+              metadata: { styleReferenceId: 'style-id-2' },
+              deleted: false,
+            } as TC.NodeResponse,
+          ],
+        } as TC.OrgChangesetResponseInline,
+        response: { ok: true, status: 200, statusText: 'OK' } as Response,
+      } as TC.ServiceResponse<TC.OrgChangesetResponseInline>;
+
+      var service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      const bulkUpdateNodesSpy = spyOn(service, 'bulkUpdateNodes').and.returnValue(of(serviceResponse));
+
+      actions = hot('-a-|', {
+        a: LayersActions.createLayerTemplateLayerNodes({ layerTemplateId, templateLayerNodesToCreate }),
+      });
+      const expected = hot('-b-|', {
+        b: LayersActions.createLayerTemplateLayerNodesSuccess({ layerTemplateId, layerNodes }),
+      });
+
+      expect(effects.createLayerTemplateLayerNodes$).toBeObservable(expected);
+      expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
+    }));
+
+    it('should dispatch createLayerTemplateLayerNodesFailure when response is not ok', fakeAsync(() => {
+      const layerTemplateId = 'layer-template-id';
+      const serviceResponse: TC.ServiceResponse<TC.OrgChangesetResponseInline> = {
+        data: {} as TC.OrgChangesetResponseInline,
+        response: (<any>{ ok: false, status: 400, statusText: 'BAD_REQUEST' }) as Response,
+      } as TC.ServiceResponse<TC.OrgChangesetResponseInline>;
+
+      var service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      const bulkUpdateNodesSpy = spyOn(service, 'bulkUpdateNodes').and.returnValue(of(serviceResponse));
+
+      actions = hot('-a-|', {
+        a: LayersActions.createLayerTemplateLayerNodes({ layerTemplateId, templateLayerNodesToCreate: [] }),
+      });
+
+      const expected = hot('-b-|', {
+        b: LayersActions.createLayerTemplateLayerNodesFailure({ error: 'BAD_REQUEST' }),
+      });
+
+      expect(effects.createLayerTemplateLayerNodes$).toBeObservable(expected);
+      expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
+      expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
+    }));
+
+    it('should dispatch createLayerTemplateLayerNodesFailure on API error', fakeAsync(() => {
+      const actionsSubject = new ReplaySubject<any>(1);
+      actions = actionsSubject.asObservable();
+
+      const layerTemplateId = 'layer-template-id';
+
+      var service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      const bulkUpdateNodesSpy = spyOn(service, 'bulkUpdateNodes').and.returnValue(throwError('API Error'));
+
+      let emittedAction;
+      effects.createLayerTemplateLayerNodes$.subscribe((action) => {
+        emittedAction = action;
+      });
+
+      actionsSubject.next(
+        LayersActions.createLayerTemplateLayerNodes({ layerTemplateId, templateLayerNodesToCreate: [] })
+      );
+
+      tick(2000);
+
+      expect(emittedAction).toEqual(LayersActions.createLayerTemplateLayerNodesFailure({ error: 'API Error' }));
+      expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
+      expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
+    }));
   });
 });

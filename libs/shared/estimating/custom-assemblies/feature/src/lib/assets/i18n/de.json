@@ -91,10 +91,6 @@
     "uniqueFolderNameRequired": "Eindeutiger Ordnername erforderlich",
     "closeButtonTooltip": "Schliessen"
   },
-  "assembliesIndustryToolbar": {
-    "electrical": "Elektro",
-    "mechanical": "Gebäudetechnik"
-  },
   "noDataText": "Keine Artikel zum Anzeigen vorhanden.",
   "deleteConfirmButtonText": "Löschen",
   "deleteCancelButtonText": "Abbrechen"

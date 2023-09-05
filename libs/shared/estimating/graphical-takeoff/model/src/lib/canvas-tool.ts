@@ -9,6 +9,7 @@ export interface CanvasTool {
   takeoffId?: string;
   groupId?: string;
   isAddition?: boolean;
+  additionStartId?: string;
   continuedRun?: boolean;
   runInfo?: MultiPageRunInfo;
   secondarySearchArea?: SecondarySearchArea;

@@ -7,6 +7,7 @@ import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interfa
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { take, takeWhile } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
 import { scopeName } from '../../transloco.scope';
 import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.config';
 
@@ -27,19 +28,20 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   menuItemDisabled$: Observable<boolean>;
   selectionChangedRaised = false;
   style: Style;
-  companyStyles: Style[];
-  jobStyles: Style[];
+  companyStyles: Style[] = [];
+  jobStyles: Style[] = [];
   styleTitle = '';
   isDuplicateStyle = false;
   activeTab: StyleLevel;
-  tabs: any[];
+  tabs: any[] = [];
   isAddCompanyStylesHidden$ = new BehaviorSubject(true);
 
   constructor(
+    private dialogService: MepDialogService,
     private stylesFacade: StylesFacade,
     private stylesGridConfig: StylesOverviewGridConfig,
     private translocoService: TranslocoService,
-    private dialogService: MepDialogService
+    private stateService: StateService
   ) {
     this.stylesFacade.clearSelectedStyle();
     this.stylesFacade.forceClosePopupDialogs();
@@ -52,21 +54,26 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     this.menuItemDisabled$ = this.stylesFacade.menuItemDisabled$;
 
     this.configureGridOptions();
-    this.stylesFacade.jobStyles$
-      .pipe(take(1))
-      .subscribe((styles) => this.setupStyleTabs(styles.length > 0 ? StyleLevel.Job : StyleLevel.Company));
 
     this.stylesFacade.companyStyles$.pipe(takeWhile(() => this.alive)).subscribe((styles) => {
       this.companyStyles = styles;
       this.setupDataSource(StyleLevel.Company);
     });
 
-    this.stylesFacade.jobStyles$
-      .pipe(takeWhile(() => this.alive && this.activeTab === StyleLevel.Job))
-      .subscribe((styles) => {
-        this.jobStyles = styles;
-        this.setupDataSource(StyleLevel.Job);
-      });
+    this.stylesFacade.jobStyles$.pipe(takeWhile(() => this.alive)).subscribe((styles) => {
+      if (styles.length < 1) {
+        this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
+          if (selectedEstimate) {
+            this.stylesFacade.loadJobStyles(selectedEstimate.id, selectedEstimate.industry);
+          }
+        });
+      }
+
+      this.jobStyles = styles;
+      const tabLevel = styles?.length > 0 ? StyleLevel.Job : StyleLevel.Company;
+      this.setupStyleTabs(tabLevel);
+      this.setupDataSource(this.activeTab);
+    });
   }
 
   private configureGridOptions() {
