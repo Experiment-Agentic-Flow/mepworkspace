@@ -1,20 +1,32 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { ReplaySubject } from 'rxjs';
+import { ReplaySubject, of } from 'rxjs';
 import * as LibraryTakeoffAction from './library-takeoff.actions';
 import { LibraryTakeoffFacade } from './library-takeoff.facade';
-import * as LibraryTakeoffSelector from './library-takeoff.selectors';
+import * as LibraryTakeoffQuery from './library-takeoff.selectors';
+import { Store } from '@ngrx/store';
+import { LibraryTakeoffState } from './library-takeoff.reducer';
 
 describe('LibraryTakeoffFacade', () => {
   let actions$: ReplaySubject<any>;
+  let store: MockStore<LibraryTakeoffState>;
+
+  const initialState: LibraryTakeoffState = {
+    contentCatalog: undefined,
+    itemSize: undefined,
+    availableSizes: [],
+  };
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
+    
     TestBed.configureTestingModule({
       imports: [],
-      providers: [LibraryTakeoffFacade, provideMockStore({}), provideMockActions(() => actions$)],
+      providers: [LibraryTakeoffFacade, provideMockStore({initialState}), provideMockActions(() => actions$)],
     });
+
+    store = TestBed.inject(Store) as MockStore<LibraryTakeoffState>;
   });
 
   afterEach(() => {
@@ -33,5 +45,21 @@ describe('LibraryTakeoffFacade', () => {
         LibraryTakeoffAction.takeoffLibraryContent({ catalog: 'catalog', itemId: 'item-id' })
       );
     });
+  });
+
+  it('selectedSize$ should return itemSize value', () => {
+    const state = { itemSize: 'size' };
+    const getSelectedSizeSpy = spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === LibraryTakeoffQuery.getLibraryTakeoffState) {
+        return of(state);
+      }
+    });
+    const subject = TestBed.inject(LibraryTakeoffFacade);
+
+    const emits = [];
+    subject.selectedSize$.subscribe((selectedSize) => emits.push(selectedSize));
+
+    expect(emits[0]).toEqual(state.itemSize);
+    expect(getSelectedSizeSpy).toHaveBeenCalled();
   });
 });
