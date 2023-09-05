@@ -1,4 +1,11 @@
 <div id="createPopoverMenu" *transloco="let t; read: 'hvacStandards.standards'">
+  <form id="dialogForm" >
+    <div id="dialogBody">
+      <div class="form-group">
+        <label id="dialogSubTitle" class="dialog-label theme-input-label theme-input-required-asterisk">
+          subtitle label
+          <!-- some errors appear when I want use data field {{ data.inputField.label }} -->
+        </label>
   <dx-drop-down-box class="import-drop-down" [(value)]="treeBoxValue" valueExpr="id" displayExpr="name"
     placeholder="Select a value..." [showClearButton]="true" [dataSource]="dataStandards"
     (onValueChanged)="onDropDownBoxValueChanged($event)">
@@ -10,6 +17,25 @@
       </dx-tree-view>
     </div>
   </dx-drop-down-box>
+  <label id="dialogSubTitle" class="dialog-label theme-input-label" >
+    test
+    <!--  TO_DO: some errors appears when try to call {{ data.inputField.label }} -->
+  </label>
+  </div>
+  </div>
+  <div id="dialogFooter">
+<!--     TO DO: fix data.secondaryCallback(...)
+    < button id="dialogCancel" type="button" class="btn btn-secondary dialog-button" (click)="data.secondaryCallback(data)"> -->
+    <button id="dialogCancel" type="button" class="btn btn-secondary dialog-button" >
+      <!-- TO DO:  {{ data.cancel }} --> Cancel
+    </button>
+    <!-- <button id="dialogSubmit" type="submit" class="btn btn-primary dialog-button" (click)="data.primaryCallback(data)" > -->
+      <button id="dialogSubmit" type="submit" class="btn btn-primary dialog-button" >
+   Import
+      <!--TO DO: {{ data.submit }} -->
+    </button>
+  </div>
+  </form>
 </div>
 <!-- <div id="createPopoverMenu" *transloco="let t; read: 'hvacStandards.standards'">
     <dx-drop-down-box

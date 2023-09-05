@@ -1,16 +1,14 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, Input, ViewChild } from '@angular/core';
 import { DxTreeViewComponent } from 'devextreme-angular';
-import CustomStore from 'devextreme/data/custom_store';
 
 
 
 @Component({
-  selector: 'mep-import-popover-menu',
-  templateUrl: './import-popover-menu.component.html',
-  styleUrls: ['./import-popover-menu.component.scss'],
+  selector: 'mep-import-dialog',
+  templateUrl: './import-dialog.component.html',
+  styleUrls: ['./import-dialog.component.scss'],
 })
-export class ImportStandardsPopoverComponent {
+export class ImportDialogComponent {
   @ViewChild(DxTreeViewComponent, { static: false }) treeView;
   @Input() data:any;
   @Input() dataStandards:any;
