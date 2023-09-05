@@ -59,6 +59,8 @@
     "totalSegments": "Total de segments",
     "area": "Zone",
     "perimeter": "Périmètre",
+    "adders": "Additionneurs",
+    "totalLengthWithoutAdders": "Longueur totale sans additionneurs",
     "includeInCount": "Inclure dans le nombre",
     "text": "Texte",
     "nameLabel": "Nom",
