@@ -1,70 +1,35 @@
-using hcui_e2e.Helpers.Content;
-using hcui_e2e.Pages.AuditTrail;
-using hcui_e2e.Pages.ContentSearch;
-using hcui_e2e.Pages.SearchAndReplace;
 using hcui_e2e.Pages.Summary;
-using hcui_e2e.TestData;
 using hcui_e2e.TestData.Summary;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
-using System;
 using System.Collections.Generic;
-using System.Reflection;
-using Xunit;
 
 namespace hcui_e2e.Helpers.Summary
 {
   public class SummaryHelper
   {
-    private SummaryPage _summaryPage;
-    private Spinners _spinner;
     private AssertHelper.AssertHelper _assertHelper;
     private ProjectHelper _projectHelper;
+    private Spinners _spinner;
+    private SummaryPage _summaryPage;
     private WaitHelper _waitHelper;
 
-    private int[] xyCoords = {0, 0, 500, 0};
+    private int[] xyCoords = { 0, 0, 500, 0 };
 
     public SummaryHelper(SummaryPage summaryPage, Spinners spinners, AssertHelper.AssertHelper assertHelper,
-      ProjectHelper projectHelper,WaitHelper waitHelper)
+      ProjectHelper projectHelper, WaitHelper waitHelper)
     {
       _summaryPage = summaryPage;
       _spinner = spinners;
       _assertHelper = assertHelper;
       _projectHelper = projectHelper;
-      _waitHelper = waitHelper;            
+      _waitHelper = waitHelper;
     }
 
-    public void UpdateDiscountMultiplier(string discountMultiplier, int index, bool scroll)
+    public void ClearEmptyPriceNotification()
     {
-      if (scroll)
-      {
-        _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
-      }      
-      _summaryPage.ClickDiscountMultiplierTextbox(0);
-      _summaryPage.EnterDataInDiscountMultiplierTextbox(discountMultiplier, index);
-      _waitHelper.PowerNap("large");
-    }
-
-    public void UpdateLabor(string labor, int index, bool scroll)
-    {
-      if (scroll)
-      {
-        _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
-      }
-      _summaryPage.ClickLaborTextbox(0);
-      _summaryPage.EnterDataInLaborTextbox(labor, index);
-      _waitHelper.PowerNap("large");
-    }
-
-    public void UpdateNetPrice(string netPrice, int index, bool scroll)
-    {
-      if (scroll)
-      {
-        _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
-      }
-      _summaryPage.ClickNetPriceTextbox(0);
-      _summaryPage.EnterDataInNetPriceTextbox(netPrice, index);
+      _summaryPage.ClickClearEmptyItemLink();
       _waitHelper.PowerNap("large");
     }
 
@@ -122,6 +87,39 @@ namespace hcui_e2e.Helpers.Summary
       }
     }
 
+    public void UpdateDiscountMultiplier(string discountMultiplier, int index, bool scroll)
+    {
+      if (scroll)
+      {
+        _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
+      }
+      _summaryPage.ClickDiscountMultiplierTextbox(0);
+      _summaryPage.EnterDataInDiscountMultiplierTextbox(discountMultiplier, index);
+      _waitHelper.PowerNap("large");
+    }
+
+    public void UpdateLabor(string labor, int index, bool scroll)
+    {
+      if (scroll)
+      {
+        _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
+      }
+      _summaryPage.ClickLaborTextbox(0);
+      _summaryPage.EnterDataInLaborTextbox(labor, index);
+      _waitHelper.PowerNap("large");
+    }
+
+    public void UpdateNetPrice(string netPrice, int index, bool scroll)
+    {
+      if (scroll)
+      {
+        _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
+      }
+      _summaryPage.ClickNetPriceTextbox(0);
+      _summaryPage.EnterDataInNetPriceTextbox(netPrice, index);
+      _waitHelper.PowerNap("large");
+    }
+
     public void VerifyMultipleRowsInTheSummaryGrid(List<SummaryGridData> summaryGridDataList)
     {
       _waitHelper.PowerNap("large");
@@ -132,6 +130,17 @@ namespace hcui_e2e.Helpers.Summary
         _assertHelper.AssertHelper_SummaryGrid(summaryGridDataList[index], index);
       }
       _projectHelper.DeleteAllProjects();
+    }
+
+    public void ViewEmptyPriceNotification()
+    {
+      _spinner.WaitForBigBlueSpinnerToBeVisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _summaryPage.ClickNotificationIcon();
+      _summaryPage.ClickMissingPriceButton();
+      _summaryPage.ClickShowOnlyRowsWithNotification();
+      _waitHelper.PowerNap("large");
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
   }
 }
