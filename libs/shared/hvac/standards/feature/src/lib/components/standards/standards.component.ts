@@ -412,6 +412,10 @@ export class StandardsComponent implements OnInit, OnDestroy {
   }
 
   onItemExpanded(event): void {
+    // The pressure classes are not retrieved when the standards are loaded, so load them on demand
+    // if the user expands a standard.
+    this.hvacStandardsFacade.loadPressureClasses(event.itemData.id);
+
     if (!this.expandedStandards.includes(event.node.key)) {
       this.expandedStandards.push(event.node.key);
     }
