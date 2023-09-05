@@ -1,10 +1,7 @@
-using System;
-using System.Collections.Generic;
-using System.Text;
 
-namespace liveCount_e2e.TestData.UnlinkedArea.BasicDraw
+namespace liveCount_e2e.TestData.LinkedArea
 {
-  internal class Metric
+  public class LinkedAreaData
   {
     public string annotationType { get; set; }
     public string layer { get; set; }

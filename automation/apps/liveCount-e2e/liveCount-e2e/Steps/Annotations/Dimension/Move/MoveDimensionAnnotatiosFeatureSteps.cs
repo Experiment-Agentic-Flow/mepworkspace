@@ -12,10 +12,14 @@ using Xunit;
 namespace liveCount_e2e.Steps.Annotations.Dimension.Move
 {
   [Binding]
+
+    #region Private Variables
+
   internal class MoveDimensionAnnotationsFeatureSteps
   {
     private static List<DimensionData> _dimensionDataAll;
-    private static DimensionData _expectedDimensionData;
+    private static DimensionData _expectedDimensionLengthData;
+    private static DimensionData _expectedDimensionStyleData;
     private static DimensionData _imperialDimensionData;
     private static DimensionData _metricDimensionData;
     private static DimensionData _defaultDimensionStyleData;
@@ -25,10 +29,14 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.Move
     private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
 
+    #endregion Private Variables
+
+    #region Constructor
+
     public MoveDimensionAnnotationsFeatureSteps
      (
-     LC_AssertHelper assertHelper,
-     CanvasAnnotationHelper canvasAnnotationHelper,
+      LC_AssertHelper assertHelper,
+      CanvasAnnotationHelper canvasAnnotationHelper,
       ScenarioContext scenarioContext
      )
     {
@@ -42,6 +50,8 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.Move
       _defaultDimensionStyleData = _dimensionDataAll[2];
       _customDimensionStyleData = _dimensionDataAll[3];
     }
+
+     #endregion Constructor
 
     [When(@"the estimator moves the dimension annotation to a new location by its (.*)")]
     public void WhenTheEstimatorMovesTheDimensionAnnotationToANewLocationByItsPoint(string point)
@@ -78,31 +88,31 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.Move
     [Then(@"the estimator validates the dimension drawn and moved on default layer and style")]
     public void ThenTheEstimatorValidatesTheDimensionDrawnAndMovedOnDefaultLayerAndStyle()
     {
-      _expectedDimensionData = _imperialDimensionData;
-      _expectedDimensionData = _defaultDimensionStyleData;
+      _expectedDimensionLengthData = _imperialDimensionData;
+      _expectedDimensionStyleData = _defaultDimensionStyleData;
 
       if (_scenarioRegionIndustry != "LcSeleniumImperial")
       {
-        _expectedDimensionData = _metricDimensionData;
-        _expectedDimensionData = _defaultDimensionStyleData;
+        _expectedDimensionLengthData = _metricDimensionData;
+        _expectedDimensionStyleData = _defaultDimensionStyleData;
       }
 
-      _assertHelper.DimensionAssertHelper(_expectedDimensionData, moveTotalLength: _expectedDimensionData.moveTotalLength);
+      _assertHelper.DimensionAssertHelper(_expectedDimensionStyleData, moveTotalLength: _expectedDimensionLengthData.moveTotalLength);
     }
 
     [Then(@"the estimator validates the dimension drawn and moved on custom layer and style")]
     public void ThenTheEstimatorValidatesTheDimensionDrawnAndMovedOnCustomLayerAndStyle()
     {
-      _expectedDimensionData = _imperialDimensionData;
-      _expectedDimensionData = _customDimensionStyleData;
+      _expectedDimensionLengthData = _imperialDimensionData;
+      _expectedDimensionStyleData = _customDimensionStyleData;
 
       if (_scenarioRegionIndustry != "LcSeleniumImperial")
       {
-        _expectedDimensionData = _metricDimensionData;
-        _expectedDimensionData = _customDimensionStyleData;
+        _expectedDimensionLengthData = _metricDimensionData;
+        _expectedDimensionStyleData = _customDimensionStyleData;
       }
 
-      _assertHelper.DimensionAssertHelper(_expectedDimensionData, moveTotalLength: _expectedDimensionData.moveTotalLength);
+      _assertHelper.DimensionAssertHelper(_expectedDimensionStyleData, moveTotalLength: _expectedDimensionLengthData.moveTotalLength);
     }
   }
 }

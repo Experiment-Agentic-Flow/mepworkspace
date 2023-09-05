@@ -1,115 +1,79 @@
-using liveCount_e2e.TestData.GeneralDrawData;
 using liveCount_e2e.TestData.LinkedArea;
-using MEP.automation.graphicalTakeoff.Helper;
-using MEP.automation.graphicalTakeoff.Pages;
+using Newtonsoft.Json;
+using System.Collections.Generic;
+using System.Collections;
 using TechTalk.SpecFlow;
-using Xunit;
+using System.IO;
+using System.Linq;
+using liveCount_e2e.Helper;
 
 namespace liveCount_e2e.Steps.Annotations.LinkedArea.Move
 {
   [Binding]
   internal class MoveLinkedAreaAnnotationFeatureSteps
   {
+    #region Private Variables
 
-    private CanvasAnnotationHelper _canvasAnnotationHelper;
-    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    private static List<LinkedAreaData> _linkedAreaDataAll;
+    private static LinkedAreaData _expectedLinkedAreaLengthData;
+    private static LinkedAreaData _expectedLinkedAreaStyleData;
+    private static LinkedAreaData _imperialLinkedAreaData;
+    private static LinkedAreaData _metricLinkedAreaData;
+    private static LinkedAreaData _defaultLinkedAreaStyleData;
+    private static LinkedAreaData _customLinkedAreaStyleData;
+    private LC_AssertHelper _assertHelper;
+    private ScenarioContext _scenarioContext;
+    private string _scenarioRegionIndustry;
+
+    #endregion Private Variables
+
+    #region Constructor
 
     public MoveLinkedAreaAnnotationFeatureSteps
      (
-      CanvasAnnotationHelper canvasAnnotationHelper,
-      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage
+      LC_AssertHelper assertHelper,
+      ScenarioContext scenarioContext
      )
     {
-      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
-      _canvasAnnotationHelper = canvasAnnotationHelper;
+      _assertHelper = assertHelper;
+      _scenarioContext = scenarioContext;
+      _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+      _linkedAreaDataAll = JsonConvert.DeserializeObject<List<LinkedAreaData>>(File.ReadAllText(@"TestData/LinkedArea/LinkedAreaData.json"));
+      _imperialLinkedAreaData = _linkedAreaDataAll[0];
+      _metricLinkedAreaData = _linkedAreaDataAll[1];
+      _defaultLinkedAreaStyleData = _linkedAreaDataAll[2];
+      _customLinkedAreaStyleData = _linkedAreaDataAll[3];
     }
 
-    [Then(@"the estimator validates the linked area drawn on default layer and style via the Annotation Properties Side Panel for (.*) and (.*)")]
-    public void ThenTheEstimatorValidatesTheLinkedAreaDrawnOnDefaultLayerAndStyleViaTheAnnotationPropertiesSidePanelForAnd(string unitOfMeasure, string point)
+    #endregion Constructor
+
+    [Then(@"the estimator validates moved annotation for linked area annotation drawn on default layer and style")]
+    public void ThenTheEstimatorValidatesMovedAnnotationForLinkedAreaAnnotationDrawnOnDefaultLayerAndStyle()
     {
-      var expectedDefaultLinkedAreaData = LinkedAreaDrawData.GetAnnotationPropertiesGeneralImperialMetricLinkedArea();
-      var expectedDefaultData = GeneralDrawData.GetAnnotationPropertiesDefault();
 
-      LinkedAreaDrawData expectedLinkedAreaData;
-      switch (unitOfMeasure + "|" + point)
+      _expectedLinkedAreaLengthData = _imperialLinkedAreaData;
+      _expectedLinkedAreaStyleData = _defaultLinkedAreaStyleData;
+
+      if (_scenarioRegionIndustry != "LcSeleniumImperial")
       {
-        case "Imperial (feet, inches)|start":
-          expectedLinkedAreaData = LinkedAreaDrawData.GetAnnotationPropertiesImperialLinkedArea();
-          break;
-
-        case "Imperial (feet, inches)|end":
-          expectedLinkedAreaData = LinkedAreaDrawData.GetAnnotationPropertiesImperialLinkedArea();
-          break;
-
-        case "Metric (centimeters, meters)|start":
-          expectedLinkedAreaData = LinkedAreaDrawData.GetAnnotationPropertiesMetriclLinkedArea();
-          break;
-
-        case "Metric (centimeters, meters)|end":
-          expectedLinkedAreaData = LinkedAreaDrawData.GetAnnotationPropertiesMetriclLinkedArea();
-          break;
-
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          return;
+        _expectedLinkedAreaLengthData = _metricLinkedAreaData;
+        _expectedLinkedAreaStyleData = _defaultLinkedAreaStyleData;
       }
-
-      Assert.Equal(expectedDefaultData.Style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(expectedDefaultData.Layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(expectedDefaultLinkedAreaData.AnnotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-      Assert.Equal(expectedDefaultData.UserName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-      Assert.Equal(expectedDefaultData.FillColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextFillColorValue());
-      Assert.Equal(expectedDefaultData.OutlineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextOutlineColorValue());
-      Assert.Equal(expectedDefaultData.LineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
-      Assert.Equal(expectedDefaultData.StrokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
-      Assert.Equal(expectedDefaultData.Transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
-      Assert.Equal(expectedDefaultLinkedAreaData.LinkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
-      Assert.Equal(expectedLinkedAreaData.MovedAnnotationArea, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-      Assert.Equal(expectedLinkedAreaData.MovedAnnotationPerimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
+      _assertHelper.LinkedAreaAssertHelper(_expectedLinkedAreaStyleData, movedAnnotationArea: _expectedLinkedAreaLengthData.movedAnnotationArea, movedAnnotationPerimeter: _expectedLinkedAreaLengthData.movedAnnotationPerimeter);
     }
 
-      [Then(@"the estimator validates the linked area drawn on custom layer and style via Annotation Properties Side Panel for (.*) and (.*)")]
-    public void ThenTheEstimatorValidatesTheLinkedAreaDrawnOnCustomLayerAndStyleViaAnnotationPropertiesSidePanelForAnd(string unitOfMeasure, string point)
+    [Then(@"the estimator validates moved annotation for linked area annotation drawn on custom layer and style")]
+    public void ThenTheEstimatorValidatesMovedAnnotationForLinkedAreaAnnotationDrawnOnCustomLayerAndStyle()
     {
-      var expectedDefaultLinkedAreaData = LinkedAreaDrawData.GetAnnotationPropertiesGeneralImperialMetricLinkedArea();
-      var expectedCustomData = GeneralDrawData.GetAnnotationPropertiesCustom();
+      _expectedLinkedAreaLengthData = _imperialLinkedAreaData;
+      _expectedLinkedAreaStyleData = _customLinkedAreaStyleData;
 
-      LinkedAreaDrawData expectedLinkedAreaData;
-      switch (unitOfMeasure + "|" + point)
+      if (_scenarioRegionIndustry != "LcSeleniumImperial")
       {
-        case "Imperial (feet, inches)|start":
-          expectedLinkedAreaData = LinkedAreaDrawData.GetAnnotationPropertiesImperialLinkedArea();
-          break;
-
-        case "Imperial (feet, inches)|end":
-          expectedLinkedAreaData = LinkedAreaDrawData.GetAnnotationPropertiesImperialLinkedArea();
-          break;
-
-        case "Metric (centimeters, meters)|start":
-          expectedLinkedAreaData = LinkedAreaDrawData.GetAnnotationPropertiesMetriclLinkedArea();
-          break;
-
-        case "Metric (centimeters, meters)|end":
-          expectedLinkedAreaData = LinkedAreaDrawData.GetAnnotationPropertiesMetriclLinkedArea();
-          break;
-
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          return;
+        _expectedLinkedAreaLengthData = _metricLinkedAreaData;
+        _expectedLinkedAreaStyleData = _customLinkedAreaStyleData;
       }
-
-      Assert.Equal(expectedCustomData.Style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(expectedCustomData.Layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(expectedDefaultLinkedAreaData.AnnotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-      Assert.Equal(expectedCustomData.UserName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-      Assert.Equal(expectedCustomData.FillColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextFillColorValue());
-      Assert.Equal(expectedCustomData.OutlineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextOutlineColorValue());
-      Assert.Equal(expectedCustomData.LineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
-      Assert.Equal(expectedCustomData.StrokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
-      Assert.Equal(expectedCustomData.Transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
-      Assert.Equal(expectedDefaultLinkedAreaData.LinkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
-      Assert.Equal(expectedLinkedAreaData.MovedAnnotationArea, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-      Assert.Equal(expectedLinkedAreaData.MovedAnnotationPerimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
+      _assertHelper.LinkedAreaAssertHelper(_expectedLinkedAreaStyleData, movedAnnotationArea: _expectedLinkedAreaLengthData.movedAnnotationArea, movedAnnotationPerimeter: _expectedLinkedAreaLengthData.movedAnnotationPerimeter);
     }
   }
 }

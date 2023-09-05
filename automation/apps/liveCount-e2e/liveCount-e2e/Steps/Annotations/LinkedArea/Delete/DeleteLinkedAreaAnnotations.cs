@@ -11,11 +11,20 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.Delete
   [Binding]
   internal class DeleteLinkedAreaAnnotations
   {
-    // Toaster Message Text
+    #region Data
+
     CanvasToasterMessages undeleteAnnotation = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[6];
 
+    #endregion data
+
+    #region Private Variables
+
     private CanvasToasterPage _canvasToasterPage;
-  
+
+    #endregion Private Variables
+
+    #region Constructor
+
     public DeleteLinkedAreaAnnotations
       (
       CanvasToasterPage canvasToasterPage
@@ -23,6 +32,9 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.Delete
     {
       _canvasToasterPage = canvasToasterPage;
     }
+
+    #endregion Constructor
+
     [Then(@"the estimator validates the toaster for undeleted linked annotation")]
     public void ThenTheEstimatorValidatesTheToasterForUndeletedLinkedAnnotation()
     {
