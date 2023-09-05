@@ -27,6 +27,7 @@ import { CustomerSelectComponent } from '../reports/contractor/customer-select.c
 import { CustomerViewModel } from '../models/customer-view-model';
 import { LicenseViewModel } from '../models/responses/license-view-model';
 import { LicenseRequestModel } from '../models/requests/license-request-model';
+import { AccountViewModel } from '../models/responses/account-view-model';
 
 @Injectable({
   providedIn: 'root'
@@ -106,6 +107,22 @@ export class IdentityService {
     return this.http.post<LicenseViewModel>(
       `${environment.authenticationUrl}/licenses/License?api-version=4`, req
     ).pipe(catchError(ErrorService.handleHttpErrorResponse));
+  }
+
+  public setContractorLicense(company: AccountViewModel): number{
+    const choiceCustomer = {
+      id: company.snowflakeId,
+      name: company.customerName,
+      role: CustomerRole.contractor
+    } as CustomerModel;
+    this.stateService.setEffectiveParentCustomer(choiceCustomer);
+    this.stateService.setEffectiveChildCustomer(choiceCustomer);
+
+    if(company.snowflakeId > 0){
+      this.addCustomerIdClaims(choiceCustomer, choiceCustomer);
+    }
+
+    return company.snowflakeId;
   }
 
   public async setUser(res: AuthExchangeResponseModel) {
