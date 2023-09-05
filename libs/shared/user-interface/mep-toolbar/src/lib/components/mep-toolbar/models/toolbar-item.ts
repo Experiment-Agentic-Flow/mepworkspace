@@ -77,5 +77,5 @@ export const defaultLinkToolbarItem: MEPToolbarItem = createToolbarItem({
   template: 'linkAction',
 });
 export const defaultImportToolbarItem: MEPToolbarItem = createToolbarItem({
-  template: 'importStandardsAction',
+  template: 'importAction',
 });

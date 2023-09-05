@@ -76,10 +76,9 @@
   [hideOnOutsideClick]="false"
   [showCloseButton]="true"
   [visible]="isImportDialogVisible$ | async"
-  [wrapperAttr]="{ class: 'dx-edit-dialog' }"
 >
   <div >
-    <mep-import-standards-popover ></mep-import-standards-popover>
+    <mep-import-popover-menu [data]="importDialogParameters" [dataStandards] = "standardsDataSource"></mep-import-popover-menu>
   </div>
 </dx-popup>
 

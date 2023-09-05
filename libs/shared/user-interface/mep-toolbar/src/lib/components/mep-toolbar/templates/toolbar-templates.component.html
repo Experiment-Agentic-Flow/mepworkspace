@@ -19,7 +19,7 @@
   ></ng-container>
 </div>
 
-<div *dxTemplate="let action of 'importStandardsAction'" id="importContainer" #importContainer>
+<div *dxTemplate="let action of 'importAction'" id="importContainer" #importContainer>
    <button
     *ngIf="!(action.hideItem$ | async)"
     id="{{ action.id ? action.id : 'deleteButton' }}"

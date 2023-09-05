@@ -21,6 +21,7 @@ import { ManageDialogHandler } from './manage-dialog-handler';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { PressureClassesComponent } from '../pressure-classes/pressure-classes.component';
 import { ActivatedRoute } from '@angular/router';
+import { ImportDialogHandler } from './import-dialog-handler';
 
 @Component({
   selector: 'mep-hvac-standards',
@@ -37,6 +38,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject();
   standardsDataSource: UiStandard[];
   dialogParameters = undefined;
+  importDialogParameters = undefined;
   toolbarItems = [];
   isSpinnerVisible = false;
   selectedStandardItem: UiStandard = undefined;
@@ -49,6 +51,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
   isDialogVisible$ = new BehaviorSubject(false);
   isImportDialogVisible$ = new BehaviorSubject(false);
   manageDialogHandler: ManageDialogHandler;
+  importDialogHandler: ImportDialogHandler;
   isAddTreeItemPopoverVisible = false;
   defaultBreadcrumbs: Breadcrumb[] = [];
   breadcrumbs: Breadcrumb[] = [];
@@ -61,6 +64,8 @@ export class StandardsComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute
   ) {
     this.manageDialogHandler = new ManageDialogHandler(hvacStandardsFacade, translocoService, this.isDialogVisible$);
+    this.importDialogHandler = new ImportDialogHandler(hvacStandardsFacade, translocoService, this.isImportDialogVisible$);
+
   }
 
   ngOnInit(): void {
@@ -167,15 +172,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
 
   setToolbarItems(): void {
     this.toolbarItems = [
-      createToolbarItem({
-        ...defaultImportToolbarItem,
-        disableItem$: of(false),
-        tooltipText$: this.getDeleteItemTooltip(),
-        id: 'importStandards',
-        itemClicked: (action: MEPToolbarItem) => {
-          this.importStandardsItem();
-        },
-      }),
+     
       createToolbarItem({
         ...defaultCustomHtmlToolbarItem,
         htmlTemplateRef: this.selectStandard,
@@ -183,7 +180,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
         location: 'before',
         hideItem$: of(false),
         id: 'selectStandard',
-        
+
       }),
       createToolbarItem({
         ...defaultDeleteToolbarItem,
@@ -212,11 +209,20 @@ export class StandardsComponent implements OnInit, OnDestroy {
           this.isAddTreeItemPopoverVisible = !this.isAddTreeItemPopoverVisible;
         },
       }),
+      createToolbarItem({
+        ...defaultImportToolbarItem,
+        disableItem$: of(false),
+        tooltipText$: this.getDeleteItemTooltip(),
+        id: 'importStandards',
+        itemClicked: (action: MEPToolbarItem) => {
+          this.importStandardsItem();
+        },
+      }),
     ] as MEPToolbarItem[];
   }
 
   importStandardsItem() {
- this. openImpportStandardDialog();
+    this.openImpportStandardDialog();
   }
 
   deleteSelectedItem() {
@@ -282,6 +288,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
 
 
   openImpportStandardDialog(): void {
+    this.importDialogParameters = this.importDialogHandler.createImportDialog(this.standardsDataSource);
     this.isImportDialogVisible$.next(true);
     this.importDialog.instance.show();
   }
@@ -374,7 +381,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
       // Same item selected, nothing to do
       return;
     }
-    
+
     this.mepTree.treeView.instance.expandItem(standardId);
     this.hvacStandardsFacade.loadPressureClasses(standardId);
     this.hvacStandardsFacade.setSelectedStandard(standardId);

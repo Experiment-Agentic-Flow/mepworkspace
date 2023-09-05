@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { ImportStandardsPopoverComponent } from './import-standards-popover.component';
+import { ImportStandardsPopoverComponent } from './import-popover-menu.component';
 
 describe('ImportStandardsPopoverComponent', () => {
   let component: ImportStandardsPopoverComponent;
