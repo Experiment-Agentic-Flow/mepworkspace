@@ -245,10 +245,6 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/drawings/scales';
     //return 'http://localhost:29791/drawings/scales';
   },
-  get sitesURI() {
-    return 'https://dev-services.trimbleplatform.ninja/sites/site';
-    //return "http://localhost:47000/sites/site";
-  },
   get symbolPointsURI() {
     return 'https://dev-services.trimbleplatform.ninja/symbolpoint';
   },

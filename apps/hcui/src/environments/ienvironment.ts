@@ -77,7 +77,6 @@ export interface IEnvironment {
   readonly organizerURI: string;
   readonly pricingUpdateURI: string;
   readonly scalesURI: string;
-  readonly sitesURI: string;
   readonly symbolPointsURI: string;
   readonly summaryV2_URI: string;
   readonly takeoffOrchestratorURI: string;
@@ -196,7 +195,6 @@ export class IEnvironmentTest implements IEnvironment {
   organizerURI = null;
   pricingUpdateURI = null;
   scalesURI = null;
-  sitesURI = null;
   symbolPointsURI = null;
   summaryV2_URI = null;
   takeoffOrchestratorURI = null;
