@@ -8,6 +8,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { TakeoffAutoFittingsGridColumnDefinition } from './configuration/takeoff-auto-fittings-preview-grid-column-definition';
 import { of } from 'rxjs';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('TakeoffAutoFittingsPreviewComponent', () => {
   let component: TakeoffAutoFittingsPreviewComponent;
@@ -52,6 +53,40 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
       expect(component.gridOptions.allowColumnResizing).toEqual(true);
       expect(component.gridOptions.allowColumnReordering).toEqual(false);
       expect(component.gridOptions.editing.mode).toEqual('cell');
+      expect(component.gridOptions.dataSource).toBeTruthy();
+    });
+
+    it('should NOT populate the dataSource with items when fittingsSolutions is not defined', () => {
+      expect(component.gridOptions.dataSource).toBeTruthy();
+      expect(component.gridOptions.dataSource).toEqual([]);
+    });
+
+    it('should NOT populate the dataSource with items when fittingsSolutions is empty', () => {
+      const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
+      automaticFittingsFacade.fittingsSolutions$ = of(<EstimateLineItem[]>[]);
+
+      fixture = TestBed.createComponent(TakeoffAutoFittingsPreviewComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.gridOptions.dataSource).toBeTruthy();
+      expect(component.gridOptions.dataSource).toEqual([]);
+    });
+
+    it('should populate the dataSource with items', () => {
+      const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
+      const fittingSolutions = <EstimateLineItem[]>[
+        { annotationId: '1', itemDescription: 'pipe description 1' },
+        { annotationId: '2', itemDescription: 'pipe description 2' },
+      ];
+      automaticFittingsFacade.fittingsSolutions$ = of(fittingSolutions);
+
+      fixture = TestBed.createComponent(TakeoffAutoFittingsPreviewComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.gridOptions.dataSource).toBeTruthy();
+      expect(component.gridOptions.dataSource).toEqual([...fittingSolutions]);
     });
   });
 
