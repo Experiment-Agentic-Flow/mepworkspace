@@ -36,11 +36,11 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
   public errorTitleAccess = 'Access denied.';
 
   public errorMessage = '';
-  public errorMessageLicense = `You are authorized for this report but your account setup is not complete.
+  public errorMessageSnowflake = `You are authorized for this report but your account setup is not complete.
   \n
   To complete your account set-up and gain access to the Trimble Construction 1 Contractor reports, `+
   `please contact your dedicated account representative.`;
-  public errorMessageSnowflake = `It looks like you're trying to access the Trimble Construction 1 Contractor reports,`+
+  public errorMessageLicense = `It looks like you're trying to access the Trimble Construction 1 Contractor reports,`+
   ` but it seems you don't have the right license for this feature just yet.
 
   To access these reports, please get in touch with your dedicated account representative for more information regarding this product.`;
@@ -138,20 +138,25 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
         const initial = {
           companies: options
         };
+        // Show the modal
         this.modalRef = this.modalService.show(CustomerSelectComponent, ModalSize.large, true, initial);
         this.modalRef.content.selectEvent.subscribe((choice: AccountViewModel) => {
+          // if a selection is made
+          // the license request for EMS users is done in the modal component
           if(!choice.isLicensed){
             this.displayError(this.errorTitleAccess, this.errorMessageLicense);
           }
-          else if(choice.snowflakeId < 0){
+          else if(choice.snowflakeId <= 0){
             this.displayError(this.errorTitleAccess, this.errorMessageSnowflake);
           }
           else {
+            // prevents report loading while modal is open
             this.selectingCompany = false;
           }
           this.modalService.hide(this.modalRef);
         });
       this.modalRef.content.errorEvent.subscribe(() => {
+        // if there is an error from the modal component
         this.modalService.hide(this.modalRef);
         this.displayError('There was an error retrieving licenses.');
       });
@@ -160,15 +165,17 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
         this.displayError(this.errorTitleAccess, this.errorMessageLicense);
       }
       else{ //if there is only one option
+        this.selectingCompany = false;
         if(options[0].customerSource === 'EMS'){
+          // check out a license
           this.identityService.createLicenseRequest(options[0].accountNumber, 'sku')
           .subscribe((res) => {
-            if(res){
-              if(options[0].snowflakeId < 0){
+            if(res){ // if the license checkout succeeded
+              //sets claims if snowflake id is ok
+              this.identityService.setContractorLicense(options[0]);
+
+              if(options[0].snowflakeId <= 0){
                 this.displayError(this.errorTitleAccess, this.errorMessageSnowflake);
-              }
-              if(!this.showError){
-                this.embedPowerBIReport(this.reportId, this.reportElement.nativeElement);
               }
             }
             else{
@@ -181,7 +188,14 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
         }
         else{
           if(!this.showError){
-            this.embedPowerBIReport(this.reportId, this.reportElement.nativeElement);
+             //sets claims if snowflake id is ok
+            this.identityService.setContractorLicense(options[0]);
+          }
+          if(!options[0].isLicensed){
+            this.displayError(this.errorTitleAccess, this.errorMessageLicense);
+          }
+          else if(options[0].snowflakeId <= 0){
+            this.displayError(this.errorTitleAccess, this.errorMessageSnowflake);
           }
         }
       }

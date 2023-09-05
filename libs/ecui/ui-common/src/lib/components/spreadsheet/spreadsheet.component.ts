@@ -808,6 +808,12 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
             tooltip: "",//this.translation.translate('commands.labels.delete')
         },
         {
+          commandName: SpreadsheetRowCellCommandNames.AddNew,
+          menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.AddNew),
+          buttonLabel: "",//this.translation.translate('commands.labels.delete'),
+          tooltip: "",//this.translation.translate('commands.labels.delete')
+        },        
+        {
           commandName: SpreadsheetRowCellCommandNames.ClipboardPasteInsert,
           menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.ClipboardPasteInsert),
           buttonLabel: "",//this.translation.translate('commands.labels.clipboardPasteInsert'),
