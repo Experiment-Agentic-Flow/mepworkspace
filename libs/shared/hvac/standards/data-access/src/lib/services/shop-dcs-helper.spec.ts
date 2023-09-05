@@ -238,9 +238,8 @@ export class ShopDcsHelper {
     ]
   };
 
-   // get all ShopStandards 
-   // Remove pressureClasses after the pressureClasses endpoint will be implemented
-   static getAllShopStandardsOnlyOnePageScenario = {
+  // get all ShopStandards 
+  static getAllShopStandardsOnlyOnePageScenario = {
     testDescription: 'Only one page',
     pageResponses: [{
       items: [
@@ -252,8 +251,8 @@ export class ShopDcsHelper {
       totalPages: 1
     }],
     expectedItems: [
-      { 'id': 'shopStandard1Id', 'name': 'ShopStandard 1', 'pressureClasses': [] },
-      { 'id': 'shopStandard2Id', 'name': 'ShopStandard 2', 'pressureClasses': [] }
+      { 'id': 'shopStandard1Id', 'name': 'ShopStandard 1' },
+      { 'id': 'shopStandard2Id', 'name': 'ShopStandard 2' }
     ]
   };
 
@@ -282,10 +281,10 @@ export class ShopDcsHelper {
     }
     ],
     expectedItems: [
-      { 'id': 'shopStandard1Id', 'name': 'ShopStandard 1', 'pressureClasses': [] },
-      { 'id': 'shopStandard2Id', 'name': 'ShopStandard 2', 'pressureClasses': [] },
-      { 'id': 'shopStandard3Id', 'name': 'ShopStandard 3', 'pressureClasses': [] },
-      { 'id': 'shopStandard4Id', 'name': 'ShopStandard 4', 'pressureClasses': [] }
+      { 'id': 'shopStandard1Id', 'name': 'ShopStandard 1' },
+      { 'id': 'shopStandard2Id', 'name': 'ShopStandard 2' },
+      { 'id': 'shopStandard3Id', 'name': 'ShopStandard 3' },
+      { 'id': 'shopStandard4Id', 'name': 'ShopStandard 4' }
     ]
   };
 
@@ -307,8 +306,8 @@ export class ShopDcsHelper {
       totalPages: 2
     }],
     expectedItems: [
-      { 'id': 'shopStandard1Id', 'name': 'Duplicate shopStandard by id', 'pressureClasses': [] },
-      { 'id': 'shopStandard2Id', 'name': 'ShopStandard 2', 'pressureClasses': [] }
+      { 'id': 'shopStandard1Id', 'name': 'Duplicate shopStandard by id' },
+      { 'id': 'shopStandard2Id', 'name': 'ShopStandard 2' }
     ]
   };
 
@@ -330,8 +329,8 @@ export class ShopDcsHelper {
       totalPages: 2
     }],
     expectedItems: [
-      { 'id': 'DuplicateShopStandardByName', 'name': 'ShopStandard 1', 'pressureClasses': [] },
-      { 'id': 'shopStandard2Id', 'name': 'ShopStandard 2', 'pressureClasses': [] }
+      { 'id': 'DuplicateShopStandardByName', 'name': 'ShopStandard 1' },
+      { 'id': 'shopStandard2Id', 'name': 'ShopStandard 2' }
     ]
   };
 
@@ -353,11 +352,274 @@ export class ShopDcsHelper {
       totalPages: 2
     }],
     expectedItems: [
-      { 'id': 'shopStandard1Id', 'name': 'ShopStandard 1', 'pressureClasses': [] },
-      { 'id': 'shopStandard2Id', 'name': 'ShopStandard 2', 'pressureClasses': [] }
+      { 'id': 'shopStandard1Id', 'name': 'ShopStandard 1' },
+      { 'id': 'shopStandard2Id', 'name': 'ShopStandard 2' }
     ]
   };
 
+   // get all pressure classes
+   static getAllPressureClassesOnlyOnePageScenario = {
+    testDescription: 'Only one page',
+    pageResponses: [{
+      items: [
+        { 'id': 'PressureClass1Id', 'name': 'PressureClass 1' },
+        { 'id': 'PressureClass2Id', 'name': 'PressureClass 2' }
+      ],
+      itemCount: 2,
+      totalItems: 2,
+      totalPages: 1
+    }],
+    expectedItems: [
+      { 'id': 'PressureClass1Id', 'name': 'PressureClass 1' },
+      { 'id': 'PressureClass2Id', 'name': 'PressureClass 2' }
+    ]
+  };
+
+  static getAllPressureClassesMultiplePagesScenario = {
+    testDescription: 'Multiple pages',
+    pageResponses: [{
+      items: [{ 'id': 'PressureClass1Id', 'name': 'PressureClass 1' }],
+      itemCount: 1,
+      totalItems: 4,
+      totalPages: 3
+    },
+    {
+      items: [
+        { 'id': 'PressureClass2Id', 'name': 'PressureClass 2' },
+        { 'id': 'PressureClass3Id', 'name': 'PressureClass 3' }
+      ],
+      itemCount: 2,
+      totalItems: 4,
+      totalPages: 3
+    },
+    {
+      items: [{ 'id': 'PressureClass4Id', 'name': 'PressureClass 4' }],
+      itemCount: 1,
+      totalItems: 4,
+      totalPages: 3
+    }
+    ],
+    expectedItems: [
+      { 'id': 'PressureClass1Id', 'name': 'PressureClass 1' },
+      { 'id': 'PressureClass2Id', 'name': 'PressureClass 2' },
+      { 'id': 'PressureClass3Id', 'name': 'PressureClass 3' },
+      { 'id': 'PressureClass4Id', 'name': 'PressureClass 4' }
+    ]
+  };
+
+  static getAllPressureClassesDuplicateIds = {
+    testDescription: 'Duplicates ids for PressureClass in pages',
+    pageResponses: [{
+      items: [{ 'id': 'PressureClass1Id', 'name': 'PressureClass 1' }],
+      itemCount: 1,
+      totalItems: 3,
+      totalPages: 2
+    },
+    {
+      items: [
+        { 'id': 'PressureClass1Id', 'name': 'Duplicate PressureClass by id' },
+        { 'id': 'PressureClass2Id', 'name': 'PressureClass 2' }
+      ],
+      itemCount: 2,
+      totalItems: 3,
+      totalPages: 2
+    }],
+    expectedItems: [
+      { 'id': 'PressureClass1Id', 'name': 'Duplicate PressureClass by id' },
+      { 'id': 'PressureClass2Id', 'name': 'PressureClass 2' }
+    ]
+  };
+
+  static getAllPressureClassesDuplicateNames = {
+    testDescription: 'Duplicate names for PressureClasses in pages',
+    pageResponses: [{
+      items: [{ 'id': 'PressureClass1Id', 'name': 'PressureClass 1' }],
+      itemCount: 1,
+      totalItems: 3,
+      totalPages: 2
+    },
+    {
+      items: [
+        { 'id': 'DuplicatePressureClassByName', 'name': 'PressureClass 1' },
+        { 'id': 'PressureClass2Id', 'name': 'PressureClass 2' }
+      ],
+      itemCount: 2,
+      totalItems: 3,
+      totalPages: 2
+    }],
+    expectedItems: [
+      { 'id': 'DuplicatePressureClassByName', 'name': 'PressureClass 1' },
+      { 'id': 'PressureClass2Id', 'name': 'PressureClass 2' }
+    ]
+  };
+
+  static getAllPressureClassesDuplicateProperties = {
+    testDescription: 'Duplicate PressureClasses by all properties',
+    pageResponses: [{
+      items: [{ 'id': 'PressureClass1Id', 'name': 'PressureClass 1' }],
+      itemCount: 1,
+      totalItems: 3,
+      totalPages: 2
+    },
+    {
+      items: [
+        { 'id': 'PressureClass1Id', 'name': 'PressureClass 1' },
+        { 'id': 'PressureClass2Id', 'name': 'PressureClass 2' }
+      ],
+      itemCount: 2,
+      totalItems: 3,
+      totalPages: 2
+    }],
+    expectedItems: [
+      { 'id': 'PressureClass1Id', 'name': 'PressureClass 1' },
+      { 'id': 'PressureClass2Id', 'name': 'PressureClass 2' }
+    ]
+  };
+
+  // get all dimensions 
+  static getAllDimensionsOnlyOnePageScenario = {
+    testDescription: 'Only one page',
+    pageResponses: [{
+      items: [
+        { 'id': 'dimension1Id', 'gaugeLabel': 16, 'shape': 0, 'longSideDimension': 1.00, },
+        { 'id': 'dimension2Id', 'gaugeLabel': 18, 'shape': 1, 'longSideDimension': 2.00, }
+      ],
+      itemCount: 2,
+      totalItems: 2,
+      totalPages: 1
+    }],
+    expectedItems: [
+      { 'id': 'dimension1Id', 'gaugeLabel': 16, 'shape': 0, 'longSideDimension': 1.00, },
+      { 'id': 'dimension2Id', 'gaugeLabel': 18, 'shape': 1, 'longSideDimension': 2.00, }
+    ]
+  };
+
+  static getAllDimensionsMultiplePagesScenario = {
+    testDescription: 'Multiple pages',
+    pageResponses: [{
+      items: [
+        { 'id': 'dimension1Id', 'gaugeLabel': 16, 'shape': 0, 'longSideDimension': 1.00, }
+      ],
+      itemCount: 1,
+      totalItems: 4,
+      totalPages: 3
+    },
+    {
+      items: [
+        { 'id': 'dimension2Id', 'gaugeLabel': 18, 'shape': 0, 'longSideDimension': 3.00, },
+        { 'id': 'dimension3Id', 'gaugeLabel': 20, 'shape': 0, 'longSideDimension': 4.00, },
+      ],
+      itemCount: 2,
+      totalItems: 4,
+      totalPages: 3
+    },
+    {
+      items: [{ 'id': 'dimension4Id', 'gaugeLabel': 22, 'shape': 0, 'longSideDimension': 5.00, }],
+      itemCount: 1,
+      totalItems: 4,
+      totalPages: 3
+    }
+    ],
+    expectedItems: [
+      { 'id': 'dimension1Id', 'gaugeLabel': 16, 'shape': 0, 'longSideDimension': 1.00, },
+      { 'id': 'dimension2Id', 'gaugeLabel': 18, 'shape': 0, 'longSideDimension': 3.00, },
+      { 'id': 'dimension3Id', 'gaugeLabel': 20, 'shape': 0, 'longSideDimension': 4.00, },
+      { 'id': 'dimension4Id', 'gaugeLabel': 22, 'shape': 0, 'longSideDimension': 5.00, }
+    ]
+  };
+
+  static getAllDimensionsDuplicateIds = {
+    testDescription: 'Duplicate ids for dimensions in pages',
+    pageResponses: [{
+      items: [{ 'id': 'dimension1Id', 'gaugeLabel': 16, 'shape': 1, 'longSideDimension': 1.00 }],
+      itemCount: 1,
+      totalItems: 3,
+      totalPages: 2
+    },
+    {
+      items: [
+        { 'id': 'dimension1Id', 'gaugeLabel': 18, 'shape': 1, 'longSideDimension': 2.00, },
+        { 'id': 'dimension2Id', 'gaugeLabel': 20, 'shape': 1, 'longSideDimension': 3.00, }
+      ],
+      itemCount: 2,
+      totalItems: 3,
+      totalPages: 2
+    }],
+    expectedItems: [
+      { 'id': 'dimension1Id', 'gaugeLabel': 18, 'shape': 1, 'longSideDimension': 2.00, },
+      { 'id': 'dimension2Id', 'gaugeLabel': 20, 'shape': 1, 'longSideDimension': 3.00, }
+    ]
+  };
+
+  static getAllDimensionsDuplicateLongSideDimension = {
+    testDescription: 'Duplicate longSideDimension',
+    pageResponses: [{
+      items: [{ 'id': 'dimension1Id', 'gaugeLabel': 18, 'shape': 0, 'longSideDimension': 2.00, }],
+      itemCount: 1,
+      totalItems: 3,
+      totalPages: 2
+    },
+    {
+      items: [
+        { 'id': 'dimension2Id', 'gaugeLabel': 18, 'shape': 1, 'longSideDimension': 2.00, },
+        { 'id': 'dimension3Id', 'gaugeLabel': 12, 'shape': 1, 'longSideDimension': 3.00, }
+      ],
+      itemCount: 2,
+      totalItems: 3,
+      totalPages: 2
+    }],
+    expectedItems: [
+      { 'id': 'dimension1Id', 'gaugeLabel': 18, 'shape': 0, 'longSideDimension': 2.00, },
+      { 'id': 'dimension2Id', 'gaugeLabel': 18, 'shape': 1, 'longSideDimension': 2.00, },
+      { 'id': 'dimension3Id', 'gaugeLabel': 12, 'shape': 1, 'longSideDimension': 3.00, }
+    ]
+  };
+
+  static getAllDimensionsDuplicateLongSideDimensionAndShape = {
+    testDescription: 'Duplicate longSideDimension',
+    pageResponses: [{
+      items: [{ 'id': 'dimension1Id', 'gaugeLabel': 18, 'shape': 0, 'longSideDimension': 2.00, }],
+      itemCount: 1,
+      totalItems: 3,
+      totalPages: 2
+    },
+    {
+      items: [
+        { 'id': 'dimension2Id', 'gaugeLabel': 18, 'shape': 0, 'longSideDimension': 2.00, },
+        { 'id': 'dimension3Id', 'gaugeLabel': 12, 'shape': 1, 'longSideDimension': 2.00, }
+      ],
+      itemCount: 2,
+      totalItems: 3,
+      totalPages: 2
+    }],
+    expectedItems: [
+      { 'id': 'dimension2Id', 'gaugeLabel': 18, 'shape': 0, 'longSideDimension': 2.00, },
+      { 'id': 'dimension3Id', 'gaugeLabel': 12, 'shape': 1, 'longSideDimension': 2.00, }
+    ]
+  };
+
+  static getAllDimensionsDuplicateProperties = {
+    testDescription: 'Duplicate dimensions by all properties',
+    pageResponses: [{
+      items: [{ 'id': 'dimension1Id', 'gaugeLabel': 18, 'shape': 2.00, 'longSideDimension': 2.00, }],
+      itemCount: 1,
+      totalItems: 3,
+      totalPages: 2
+    },
+    {
+      items: [
+        { 'id': 'dimension1Id', 'gaugeLabel': 18, 'shape': 2.00, 'longSideDimension': 2.00, },
+        { 'id': 'dimension2Id', 'gaugeLabel': 20, 'shape': 3.00, 'longSideDimension': 3.00, }
+      ],
+      itemCount: 2,
+      totalItems: 3,
+      totalPages: 2
+    }],
+    expectedItems: [
+      { 'id': 'dimension1Id', 'gaugeLabel': 18, 'shape': 2.00, 'longSideDimension': 2.00, },
+      { 'id': 'dimension2Id', 'gaugeLabel': 20, 'shape': 3.00, 'longSideDimension': 3.00, }
+    ]
+  };
 
   // get all Gauges 
   static getAllGaugesOnlyOnePageScenario = {

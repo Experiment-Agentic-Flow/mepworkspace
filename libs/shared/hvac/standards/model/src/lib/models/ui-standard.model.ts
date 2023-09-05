@@ -1,8 +1,8 @@
 import { PressureClass } from "./pressure-class.model";
 
-export interface ProjectStandard {
-  standardId: string;
+export interface UiStandard {
+  id: string;
   name: string;
-  pressureClasses: PressureClass[];
   projectId?: string;
+  pressureClasses: PressureClass[];
 }
