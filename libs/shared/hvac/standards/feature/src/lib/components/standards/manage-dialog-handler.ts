@@ -90,6 +90,27 @@ export class ManageDialogHandler {
     };
   }
 
+  createImportDialog(standards: UiStandard[]): any {
+    return {
+      action: 'import',
+      title: this.translocoService.translate('hvacStandards.standards.importDialog.title'),
+      cancel: this.translocoService.translate('cancelButton'),
+      submit: this.translocoService.translate('importButton'),
+      // should be enable only if are selected standards
+      submitButtonIsEnabled: false,
+      primaryCallback: this.importDialogCallback.bind(this),
+      secondaryCallback: this.dialogHide.bind(this),
+      inputField: {
+
+        label: this.translocoService.translate('hvacStandards.standards.pressureClass.importDialog.name'),
+        maxLength: 128,
+        list: standards,
+        // check if are some errors 
+      }
+    };
+  }
+
+
   createAddPressureDialog(selectedStandard: UiStandard): any {
     this.selectedStandardItem = selectedStandard;
 
@@ -140,6 +161,13 @@ export class ManageDialogHandler {
     this.dialogHide(data);
   }
 
+  importDialogCallback(data: any): void {
+    //importOperation()
+    // here we should add shop standards for a project 
+    // call clone 
+    this.dialogHide(data);
+  }
+
   addPressureDialogCallback(data: any): void {
     this.createPressure(data.inputField.input.trim());
     this.dialogHide(data);
@@ -169,7 +197,7 @@ export class ManageDialogHandler {
   createStandard(standardName: string): void {
     this.hvacStandardsFacade.selectedProjectId$.pipe(take(1)).subscribe((selectedProjectId) => {
       const createStandardRequest: CreateStandardRequest = { name: standardName };
-      if(selectedProjectId) {
+      if (selectedProjectId) {
         createStandardRequest.projectId = selectedProjectId;
       }
       this.hvacStandardsFacade.createStandard(createStandardRequest);

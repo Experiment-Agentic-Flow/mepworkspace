@@ -55,7 +55,7 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { AdditionalProjectFieldsComponent } from './components/projects/additional-project-fields/additional-project-fields.component';
 import { EffectsModule } from '@ngrx/effects';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { ImportStandardsPopoverComponent } from './components/standards/import-standards-popover/import-standards-popover.component';
+import { ImportStandardsPopoverComponent } from './components/standards/import-popover-menu/import-popover-menu.component';
 import { BrowserModule } from '@angular/platform-browser';
 import { UnitConversionService } from './services/unit-conversion.service';
 
