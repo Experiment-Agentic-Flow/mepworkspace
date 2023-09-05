@@ -1,10 +1,9 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/core/feature';
 import { LibraryTakeoffSearchFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
-import { featureScopeName } from '@hcworkspace/hcui/takeoff/core/feature';
-import { ContentSearchComponent } from '@hcworkspace/shared/content/unified-search/feature';
-import { TRANSLOCO_CONFIG, TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { HcuiTakeoffLibraryFeatureStateService } from '../../application-services/state.service';
@@ -23,19 +22,12 @@ describe('LibraryTakeoffSearchComponent', () => {
       imports: [TranslocoTestingModule],
       declarations: [
         LibraryTakeoffSearchComponent,
-        MockComponent(ContentSearchComponent),
+        MockComponent(TakeoffSearchComponent),
         MockComponent(LibraryTakeoffPanelComponent),
       ],
       providers: [
         { provide: HcuiTakeoffLibraryFeatureStateService, useFactory: () => stateServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        {
-          provide: TRANSLOCO_SCOPE,
-          useValue: {
-            scope: featureScopeName,
-          },
-          multi: true,
-        },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ],
     }).compileComponents();
 
@@ -49,53 +41,39 @@ describe('LibraryTakeoffSearchComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('Library search configuration', () => {
+  describe('Takeoff Search', () => {
     it('should add the content search configuration for each content provider', () => {
-      const stateService: HcuiTakeoffLibraryFeatureStateService = TestBed.inject(HcuiTakeoffLibraryFeatureStateService);
-      stateService.searchProviderConfigs$ = of(<any>[{ providerKey: 'test' }]);
+      const stateService = TestBed.inject(HcuiTakeoffLibraryFeatureStateService);
+      const providerSearchConfigs = [
+        { providerKey: 'library1' },
+        { providerKey: 'library2' },
+      ] as ContentSearchProviderConfig[];
+      stateService.searchProviderConfigs$ = of(providerSearchConfigs);
 
       const fixture = TestBed.createComponent(LibraryTakeoffSearchComponent);
       fixture.detectChanges();
 
-      const contentSearchComponent = fixture.debugElement
-        .query(By.directive(ContentSearchComponent))
-        .injector.get(ContentSearchComponent);
+      const takeoffSearchComponent = fixture.debugElement
+        .query(By.directive(TakeoffSearchComponent))
+        .injector.get(TakeoffSearchComponent);
 
-      expect(contentSearchComponent.options.providers).toEqual(<any>[{ providerKey: 'test' }]);
+      expect(takeoffSearchComponent.providerConfigs).toEqual(providerSearchConfigs);
     });
 
-    it('should configure the search add button text for takeoff', () => {
-      const fixture = TestBed.createComponent(LibraryTakeoffSearchComponent);
-
-      expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.text).toEqual(
-        'coreTakeoffFeatureEn.takeoff.addTakeoffButton'
-      );
-    });
-  });
-
-  describe('onContentSearchReady', () => {
-    it('should call takeoffContentSelected when a search item is added', () => {
-      const takeoffSearchFacade = TestBed.inject(LibraryTakeoffSearchFacade);
-      spyOn(takeoffSearchFacade, 'contentSelected');
-      const options = {
-        api: {
-          events: {
-            searchItemsAdded$: of({
-              providerKey: Catalog.Topaz,
-              data: [
-                {
-                  id: 'item-id',
-                },
-              ],
-            }),
-          },
-        },
-      };
+    it('should call the facade with details of the item that was selected for takeoff', () => {
+      const searchFacade = TestBed.inject(LibraryTakeoffSearchFacade);
+      spyOn(searchFacade, 'contentSelected');
 
       const fixture = TestBed.createComponent(LibraryTakeoffSearchComponent);
-      fixture.componentInstance.onContentSearchReady(<any>options);
+      fixture.detectChanges();
 
-      expect(takeoffSearchFacade.contentSelected).toHaveBeenCalledWith(Catalog.Topaz, 'item-id');
+      const takeoffSearchComponent = fixture.debugElement
+        .query(By.directive(TakeoffSearchComponent))
+        .injector.get(TakeoffSearchComponent);
+      
+      takeoffSearchComponent.takeoffClicked.emit({ providerKey: 'provider', item: { id: 'item-id'}});
+
+      expect(searchFacade.contentSelected).toHaveBeenCalledWith('provider', 'item-id');
     });
   });
 

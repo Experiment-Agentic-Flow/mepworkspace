@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { StateService } from '../../application-services/state.service';
+import { TakeoffHvacFeatureStateServiceInterface } from '../../application-services/state.service';
 import { takeUntil } from 'rxjs/operators';
 import { Observable, Subject } from 'rxjs';
 
@@ -14,7 +14,7 @@ export class HvacDimensionsTabComponent {
 
   isDynamicFormsEnabled$: Observable<boolean>;
 
-  constructor(private stateService: StateService ) { 
+  constructor(private stateService: TakeoffHvacFeatureStateServiceInterface ) { 
     this.isDynamicFormsEnabled$ = this.stateService.featureHvacDynamicForms$;
   }
 }

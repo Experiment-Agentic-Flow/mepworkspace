@@ -1,8 +1,8 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import {
   LayerNode,
-  LayerTemplateToCreate,
+  LayerTemplateTreeToCreate,
   LayerTreeResponse,
   LayerTreeToCreate,
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -377,7 +377,7 @@ describe('LayersOrganizerService', () => {
     const orgClientSpy = spyOn(orgClient, 'createTree').and.returnValue(Promise.resolve(expectedServiceResponse));
 
     const results = [];
-    const treeToCreate: LayerTemplateToCreate = {
+    const treeToCreate: LayerTemplateTreeToCreate = {
       forestId: forestId,
       treeName: treeName,
       accountPolicyClaim: accountPolicyClaim,
@@ -391,6 +391,7 @@ describe('LayersOrganizerService', () => {
     service.createTree(treeToCreate).subscribe((result) => {
       results.push(result);
     });
+
     tick();
 
     expect(results[0]).toEqual(expectedServiceResponse);

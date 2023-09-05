@@ -43,7 +43,7 @@
         type="button"
         class="theme-button-primary submit-button"
         [disabled]="(isAnyFormControlInvalid$ | async)"
-        (click)="onFormSubmit()"
+        (click)="onCommitButtonClicked()"
       >
         {{ t('commit') }}
       </button>
