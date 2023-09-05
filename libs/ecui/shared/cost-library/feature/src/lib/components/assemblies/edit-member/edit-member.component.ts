@@ -77,9 +77,13 @@ export class EditMemberComponent implements OnInit, OnDestroy {
     });
   }
 
+  getMemberTitle(member: { code: string; description: string}) {
+    return (member.code ? (member.code + " ") : "") + (member.description ?? "");  
+  }
+
   initializeFromAssemblyMember(assemblyMember: AssemblyMember) {
     this.assemblyMember = assemblyMember;
-    this.itemLogic.value = assemblyMember.code ?? "";
+    this.itemLogic.value = this.getMemberTitle(assemblyMember);
     this.itemDescriptionLogic.errorCode = "";
     this._warningMessage = "";
     this.itemDescriptionLogic.setInitialValue(assemblyMember.description);
@@ -118,7 +122,7 @@ export class EditMemberComponent implements OnInit, OnDestroy {
       const addEstimateTakeoffItems = event[0] as AddEstimateTakeoffItem[];
       const addEstimateTakeoffItem = addEstimateTakeoffItems[0];
       // added below code for bugfix/MEPTW-1796, made changes to display only CL item code.
-      this.itemLogic.value = addEstimateTakeoffItem.code;//takeoffCode ?? "";
+      this.itemLogic.value = this.getMemberTitle(addEstimateTakeoffItem);
       this.itemDescriptionLogic.value = addEstimateTakeoffItem.description ?? "";
       if ( ! addEstimateTakeoffItem.isAssembly) {
         const changes = new FormulaDefinitionChanges(this.assemblyMember.id);

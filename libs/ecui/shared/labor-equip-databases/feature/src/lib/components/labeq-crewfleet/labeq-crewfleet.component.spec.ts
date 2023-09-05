@@ -462,9 +462,9 @@ describe(LabEqCrewFleetComponent.name, () => {
             let memberRow_1 = new LabEqCrewMemberRow(crews[0].crewMembers[1], trades, rateTableMembers, selectedBaseRate);
             component.memberRows = [memberRow, memberRow_1];
 
-            expect(component.statusbarEntryTextGetter({ fieldName: component.prefixCrewMembers + "."  + FieldPath.nameof<LabEqCrewMemberRow>("totalCrewMembers") } as ViewColumnInfo)).toBe('$4');
-            expect(component.statusbarEntryTextGetter({ fieldName: component.prefixCrewRate + "."  + FieldPath.nameof<LabEqCrewMemberRow>("totalCrewRate") } as ViewColumnInfo)).toBe('$96');
-            expect(component.statusbarEntryTextGetter({ fieldName: component.prefixCompositeRate + "."  + FieldPath.nameof<LabEqCrewMemberRow>("totalCompositeRate") } as ViewColumnInfo)).toBe('$24');           
+            expect(component.statusbarEntryTextGetter({ fieldName: component.prefixCrewMembers + "."  + FieldPath.nameof<LabEqCrewMemberRow>("totalCrewMembers") } as ViewColumnInfo)).toBe('4');
+            expect(component.statusbarEntryTextGetter({ fieldName: component.prefixCrewRate + "."  + FieldPath.nameof<LabEqCrewMemberRow>("totalCrewRate") } as ViewColumnInfo)).toBe('96');
+            expect(component.statusbarEntryTextGetter({ fieldName: component.prefixCompositeRate + "."  + FieldPath.nameof<LabEqCrewMemberRow>("totalCompositeRate") } as ViewColumnInfo)).toBe('24');           
         });
     })
 
