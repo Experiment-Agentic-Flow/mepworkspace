@@ -6,7 +6,7 @@ export * from './lib/models/pressure-class.model';
 export * from './lib/models/shop.model';
 export * from './lib/models/shop-standard.model';
 export * from './lib/models/ui-standard.model';
-export * from './lib/models/project-standard.model';
+export * from './lib/models/project-standard-response.model';
 export * from './lib/models/dimension.model';
 export * from './lib/models/create-shop-request.model';
 export * from './lib/models/create-shop-response.model';

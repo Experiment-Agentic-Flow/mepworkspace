@@ -58,8 +58,8 @@ export class DimensionPanelComponent implements OnInit {
 
   createDimension(selectedPressureClassId: string): void {
     const createDimensionRequest: CreateDimensionRequest = {
-      dimension: this.dimensionForm.value.dimension,
-      gauge: this.dimensionForm.value.gauge,
+      longSideDimension: this.dimensionForm.value.dimension,
+      gaugeLabel: this.dimensionForm.value.gauge,
       shape: this.shape,
       pressureClassId: selectedPressureClassId,
     };
