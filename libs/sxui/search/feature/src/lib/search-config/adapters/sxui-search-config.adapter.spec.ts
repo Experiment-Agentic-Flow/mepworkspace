@@ -203,4 +203,18 @@ describe('SxuiSearchConfigFactoryAdapter', () => {
 
     expect(translateSubject.observers.length).toBe(0);
   });
+
+  it(`should lazily load translations for the current feature scope`, () => {
+    const expectedScope = { scope: featureScopeName };
+    let translocoScopes = TestBed.inject<ProviderScope[]>(TRANSLOCO_SCOPE);
+    translocoScopes.push({ scope: 'other-feature-scope' }, expectedScope);
+
+    const transloco = TestBed.inject(TranslocoService);
+    const selectTranslateSpy = spyOn(transloco, 'selectTranslate').and.returnValue(of(''));
+
+    const subject = TestBed.inject(SxSearchConfigFactoryAdapter);
+    subject.getSearchConfig(TopazComponentProvider.ElectricalNA).subscribe();
+
+    expect(selectTranslateSpy).toHaveBeenCalledWith('providers.topazElectricalNA', {}, undefined);
+  });
 });
