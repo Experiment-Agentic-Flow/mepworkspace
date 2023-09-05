@@ -31,7 +31,7 @@ export class HvacDimensionsTabComponent implements OnInit{
       row4: this.formBuilder.control(0),
     });
 
-    this.takeoffForm.addControl('dimensions', this.dimensionsForm);
+    this.takeoffForm.setControl('dimensions', this.dimensionsForm);
 
     this.hasErrors$ = this.dimensionsForm.statusChanges.pipe(
       startWith('INVALID' as FormControlStatus),
