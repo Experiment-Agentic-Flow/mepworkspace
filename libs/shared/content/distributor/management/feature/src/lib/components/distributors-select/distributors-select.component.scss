@@ -3,10 +3,12 @@
 .distributors-select-grid-container {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 200px);
+  height: calc(100vh - 226px);
   border-top: 1px solid $col_gray_2;
   border-bottom: 1px solid $col_gray_2;
-  margin: 0 14px 20px 14px;
+  margin: 0 14px 16px 14px;
+
+
 }
 
 :host ::ng-deep .distributors-select-grid-container mep-grid {

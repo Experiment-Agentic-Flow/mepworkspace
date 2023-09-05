@@ -5,7 +5,7 @@ import {
   Gauge, Material, UpdateMaterialRequest, Shop, CreateShopRequest,
   ShopStandard, UpdateStandardRequest, CreateStandardRequest, PressureClass,
   Dimension, Shape, UpdateDimensionRequest, CreatePressureClassRequest,
-  UpdatePressureClassRequest, CreateDimensionRequest, PageResponse, CreateShopResponse
+  UpdatePressureClassRequest, CreateDimensionRequest, PageResponse, CreateShopResponse, ProjectStandardResponse
 } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { delay, concatMap, map, mergeMap } from 'rxjs/operators';
@@ -224,6 +224,47 @@ export class ShopDcsService {
         let shopStandards = this.extractItemsFromPages(shopStandardPages, duplicateValidation);
                
         return shopStandards;
+      })
+    );
+  }
+
+  getAllProjectStandards(shopId: string, projectId: string): Observable<ProjectStandardResponse[]> {
+    const pageNumber = 1;
+
+    // call getShopStandards for first page to get the total pages number
+    return this.getProjectStandards(shopId, projectId, pageNumber).pipe(
+      mergeMap((firstPage) => {
+
+        if (!firstPage || firstPage.totalItems == 0) {
+          return of([]);
+        }
+
+        // if it is only one page for this request then return the firts page response
+        if (firstPage.totalPages === 1) {
+          return of([firstPage]);
+        }
+
+        const requests = [];
+
+        for (let page = 2; page <= firstPage.totalPages; page++) {
+          requests.push(this.getProjectStandards(shopId, projectId, page));
+        }
+
+        //combine all requests together, including the first page result
+        return forkJoin([of(firstPage), ...requests])
+      }),
+      //extractItemsFromPages method checks if are duplicates in responses
+      // we can have duplicates if other shopstandards are added, updated or deleted in the same time, that will influence the page items resulted
+      // For example if we have pageSize=2 and items: ShopStandard1, ShopStandard2 and ShopStandard3 and someone will add ShopStandard0 while we try get the second page ShopStandard, ShopStandard2 will be duplicated. 
+      map((pages: PageResponse<ProjectStandardResponse>[]) => {
+
+        const duplicateValidation = (entity1: ProjectStandardResponse, entity2: ProjectStandardResponse) => {
+          return entity1.id === entity2.id || entity1.name === entity2.name;
+        }
+
+        let allEntities = this.extractItemsFromPages(pages, duplicateValidation);
+               
+        return allEntities;
       })
     );
   }
@@ -456,6 +497,10 @@ export class ShopDcsService {
 
   private getShopStandards(shopId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<ShopStandard>> {
     return this.httpClient.get<PageResponse<ShopStandard>>(this.config.shopDcsURI + `/shopstandards?shopId=${shopId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
+  }
+
+  private getProjectStandards(shopId: string, projectId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<ShopStandard>> {
+    return this.httpClient.get<PageResponse<ShopStandard>>(this.config.shopDcsURI + `/projectstandards?shopId=${shopId}&projectId=${projectId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
 
   private getPressureClasses(standardId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<ShopStandard>> {
