@@ -6,16 +6,22 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
 import { TakeoffAutoFittingsGridColumnDefinition } from './configuration/takeoff-auto-fittings-preview-grid-column-definition';
+import { of } from 'rxjs';
+import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 
 describe('TakeoffAutoFittingsPreviewComponent', () => {
   let component: TakeoffAutoFittingsPreviewComponent;
   let fixture: ComponentFixture<TakeoffAutoFittingsPreviewComponent>;
 
   const columnDefinitionsStub = MockService(TakeoffAutoFittingsGridColumnDefinition, {
-    description: { dataField: 'description' },
-    size: { dataField: 'size' },
+    description: { dataField: 'itemDescription' },
+    size: { dataField: 'sizeString' },
     quantity: { dataField: 'quantity' },
   });
+
+  const automaticFittingsFacadeStub = {
+    fittingsSolutions$: of(),
+  } as AutomaticFittingsFacade;
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -24,6 +30,7 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TakeoffAutoFittingsGridColumnDefinition, useFactory: () => columnDefinitionsStub },
+        { provide: AutomaticFittingsFacade, useFactory: () => automaticFittingsFacadeStub },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(TakeoffAutoFittingsPreviewComponent);
@@ -45,6 +52,14 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
       expect(component.gridOptions.allowColumnResizing).toEqual(true);
       expect(component.gridOptions.allowColumnReordering).toEqual(false);
       expect(component.gridOptions.editing.mode).toEqual('cell');
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should unsubscribe', () => {
+      const unsubscribeSpy = spyOn(component.unsubscribe$, 'next');
+      component.ngOnDestroy();
+      expect(unsubscribeSpy).toHaveBeenCalled();
     });
   });
 });
