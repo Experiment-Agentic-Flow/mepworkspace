@@ -16,15 +16,16 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.Move
   {
     #region Private Variables
 
-    private CanvasAnnotationHelper _canvasAnnotationHelper;
-    private LC_AssertHelper _assertHelper;
-    private ScenarioContext _scenarioContext;
     private static List<UnlinkedAreaData> _unlinkedAreaDataAll;
-    private static UnlinkedAreaData _customUnlinkedAreaStyleData;
-    private static UnlinkedAreaData _defaultUnlinkedAreaStyleData;
-    private static UnlinkedAreaData _expectedUnlinkedAreaData;
     private static UnlinkedAreaData _imperialUnlinkedAreaData;
     private static UnlinkedAreaData _metricUnlinkedAreaData;
+    private static UnlinkedAreaData _customUnlinkedAreaStyleData;
+    private static UnlinkedAreaData _defaultUnlinkedAreaStyleData;
+    private static UnlinkedAreaData _expectedUnlinkedAreaLengthData;
+    private static UnlinkedAreaData _expectedUnlinkedAreaStyleData;
+    private LC_AssertHelper _assertHelper;
+    private CanvasAnnotationHelper _canvasAnnotationHelper;
+    private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
 
     #endregion Private Variables
@@ -40,13 +41,13 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.Move
     {
       _assertHelper = assertHelper;
       _canvasAnnotationHelper = canvasAnnotationHelper;
-      _customUnlinkedAreaStyleData = _unlinkedAreaDataAll[3];
-      _defaultUnlinkedAreaStyleData = _unlinkedAreaDataAll[2];
-      _imperialUnlinkedAreaData = _unlinkedAreaDataAll[0];
-      _metricUnlinkedAreaData = _unlinkedAreaDataAll[1];
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _unlinkedAreaDataAll = JsonConvert.DeserializeObject<List<UnlinkedAreaData>>(File.ReadAllText(@"TestData/UnlinkedArea/UnlinkedAreaData.json"));
+      _imperialUnlinkedAreaData = _unlinkedAreaDataAll[0];
+      _metricUnlinkedAreaData = _unlinkedAreaDataAll[1];
+      _defaultUnlinkedAreaStyleData = _unlinkedAreaDataAll[2];
+      _customUnlinkedAreaStyleData = _unlinkedAreaDataAll[3];
     }
 
     #endregion Constructor
@@ -68,29 +69,29 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.Move
     [Then(@"the estimator validates moved annotation for unlinked area annotation drawn on default layer and style")]
     public void ThenTheEstimatorValidatesMovedAnnotationForUnlinkedAreaAnnotationDrawnOnDefaultLayerAndStyle()
     {
-      _expectedUnlinkedAreaData = _imperialUnlinkedAreaData;
-      _expectedUnlinkedAreaData = _defaultUnlinkedAreaStyleData;
+      _expectedUnlinkedAreaLengthData = _imperialUnlinkedAreaData;
+      _expectedUnlinkedAreaStyleData = _defaultUnlinkedAreaStyleData;
 
       if (_scenarioRegionIndustry != "LcSeleniumImperial")
       {
-        _expectedUnlinkedAreaData = _metricUnlinkedAreaData;
-        _expectedUnlinkedAreaData = _defaultUnlinkedAreaStyleData;
+        _expectedUnlinkedAreaLengthData = _metricUnlinkedAreaData;
+        _expectedUnlinkedAreaStyleData = _defaultUnlinkedAreaStyleData;
       }
-      _assertHelper.UnlinkedAreaAssertHelper(_expectedUnlinkedAreaData, movedAnnotationArea: _expectedUnlinkedAreaData.movedAnnotationArea, movedAnnotationPerimeter: _expectedUnlinkedAreaData.movedAnnotationPerimeter);
+      _assertHelper.UnlinkedAreaAssertHelper(_expectedUnlinkedAreaStyleData, movedAnnotationArea: _expectedUnlinkedAreaLengthData.movedAnnotationArea, movedAnnotationPerimeter: _expectedUnlinkedAreaLengthData.movedAnnotationPerimeter);
     }
 
     [Then(@"the estimator validates moved annotation for unlinked area annotation drawn on custom layer and style")]
     public void ThenTheEstimatorValidatesMovedAnnotationForUnlinkedAreaAnnotationDrawnOnCustomLayerAndStyle()
     {
-      _expectedUnlinkedAreaData = _imperialUnlinkedAreaData;
-      _expectedUnlinkedAreaData = _customUnlinkedAreaStyleData;
+      _expectedUnlinkedAreaLengthData = _imperialUnlinkedAreaData;
+      _expectedUnlinkedAreaStyleData = _customUnlinkedAreaStyleData;
 
       if (_scenarioRegionIndustry != "LcSeleniumImperial")
       {
-        _expectedUnlinkedAreaData = _metricUnlinkedAreaData;
-        _expectedUnlinkedAreaData = _customUnlinkedAreaStyleData;
+        _expectedUnlinkedAreaLengthData = _metricUnlinkedAreaData;
+        _expectedUnlinkedAreaStyleData = _customUnlinkedAreaStyleData;
       }
-      _assertHelper.UnlinkedAreaAssertHelper(_expectedUnlinkedAreaData, movedAnnotationArea: _expectedUnlinkedAreaData.movedAnnotationArea, movedAnnotationPerimeter: _expectedUnlinkedAreaData.movedAnnotationPerimeter);
+      _assertHelper.UnlinkedAreaAssertHelper(_expectedUnlinkedAreaStyleData, movedAnnotationArea: _expectedUnlinkedAreaLengthData.movedAnnotationArea, movedAnnotationPerimeter: _expectedUnlinkedAreaLengthData.movedAnnotationPerimeter);
     }
   }
 }

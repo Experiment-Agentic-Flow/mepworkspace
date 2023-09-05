@@ -33,22 +33,22 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
 
     #region Private Variables
 
+    private static List<DimensionData> _dimensionDataAll;
+    private static DimensionData _imperialDimensionData;
+    private static DimensionData _metricDimensionData;
+    private static DimensionData _customDimensionStyleData;
+    private static DimensionData _defaultDimensionStyleData;
+    private static DimensionData _expectedDimensionLengthData;
+    private static DimensionData _expectedDimensionStyleData;
+    private LC_AssertHelper _assertHelper;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private HeaderPage _headerPage;
-    private LC_AssertHelper _assertHelper;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private ScenarioContext _scenarioContext;
-    private static DimensionData _customDimensionStyleData;
-    private static DimensionData _defaultDimensionStyleData;
-    private static DimensionData _expectedDimensionLengthData;
-    private static DimensionData _expectedDimensionStyleData;
-    private static DimensionData _imperialDimensionData;
-    private static DimensionData _metricDimensionData;
-    private static List<DimensionData> _dimensionDataAll;
     private string _scenarioRegionIndustry;
     private UserSettingsPage _userSettingsPage;
     private WaitHelper _waitHelper;
@@ -76,19 +76,19 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
-      _customDimensionStyleData = _dimensionDataAll[3];
-      _defaultDimensionStyleData = _dimensionDataAll[2];
-      _dimensionDataAll = JsonConvert.DeserializeObject<List<DimensionData>>(File.ReadAllText(@"TestData/Dimension/DimensionData.json"));
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
       _headerPage = headerpage;
-      _imperialDimensionData = _dimensionDataAll[0];
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
-      _metricDimensionData = _dimensionDataAll[1];
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _userSettingsPage = userSettingsPage;
       _waitHelper = waitHelper;
+      _dimensionDataAll = JsonConvert.DeserializeObject<List<DimensionData>>(File.ReadAllText(@"TestData/Dimension/DimensionData.json"));
+      _imperialDimensionData = _dimensionDataAll[0];
+      _metricDimensionData = _dimensionDataAll[1];
+      _defaultDimensionStyleData = _dimensionDataAll[2];
+      _customDimensionStyleData = _dimensionDataAll[3];
     }
 
     #endregion Constructor
@@ -186,7 +186,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
     {
       int[] xyCoords1 = {
         xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy85CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord
+        xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord
       };
 
       _expectedDimensionLengthData = _imperialDimensionData;
@@ -220,7 +220,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
     [When(@"the estimator selects the dimension annotation drawn with polar active")]
     public void WhenTheEstimatorSelectsTheDimensionAnnotationDrawnWithPolarActive()
     {
-      int[] xyCoords = { 85, 100 };
+      int[] xyCoords = { 100, 85 };
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
   }
