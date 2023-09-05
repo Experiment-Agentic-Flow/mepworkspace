@@ -38,7 +38,7 @@ namespace hcui_e2e.Steps.SummarySteps
     private SummaryGridData _summaryDataForAssemblyItems = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridDataEditNetPrice.json"))[5];
     private SummaryGridData _summaryDataForContentSearchItems = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridDataEditNetPrice.json"))[1];
     private SummaryGridData _summaryDataForCustomItems = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridDataEditNetPrice.json"))[0];
-    
+
     private string _scenarioRegionIndustry;
     private string quantity = "10";
     private int[] xyCoords = { 0, 0, 500, 0 };
@@ -69,12 +69,6 @@ namespace hcui_e2e.Steps.SummarySteps
       {
         _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, customItem);
       }
-    }
-
-    [Given(@"the estimator navigates to Summary")]
-    public void GivenTheEstimatorNavigatesToSummary()
-    {
-      _navigationMenuPage.ClickSummaryLink();
     }
 
     [Given(@"the estimator searches for content")]
@@ -147,8 +141,8 @@ namespace hcui_e2e.Steps.SummarySteps
       {
         _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
       }      
-      Assert.Equal(discountMultiplier, _summaryPage.ReturnDiscountMultiplier(0));
-      Assert.Equal(totalPrice, _summaryPage.ReturnTotalPrice(0));
+      Assert.Equal(discountMultiplier, _summaryPage.ReturnTextForDiscountMultiplier(0));
+      Assert.Equal(totalPrice, _summaryPage.ReturnTextForTotalPrice(0));
       Assert.Equal(totalPriceInFooter, _summaryPage.ReturnTotalPriceInFooter());
       _projectHelper.DeleteAllProjects();
     }
