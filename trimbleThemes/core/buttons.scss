@@ -25,15 +25,6 @@ $tb_button_primary_focused_background_color: $col_trimble_brand_blue_dark;
 $tb_button_primary_disabled_color: $col_white;
 $tb_button_primary_disabled_background_color: rgba($col_trimble_brand_blue_dark, 0.3);
 
-$tb_button_primary_2_color: $col_neutral_white;
-$tb_button_primary_2_background_color: $col_neutral_blue;
-$tb_button_primary_2_hover_color: $col_neutral_white;
-$tb_button_primary_2_hover_background_color: $col_blue_light;
-$tb_button_primary_2_focused_color: $col_neutral_white;
-$tb_button_primary_2_focused_background_color: $col_trimble_brand_blue_dark;
-$tb_button_primary_2_disabled_color: $col_neutral_white;
-$tb_button_primary_2_disabled_background_color: rgba($col_neutral_blue, 0.3);
-
 $tb_button_secondary_color: $col_trimble_brand_neutral_gray;
 $tb_button_secondary_background_color: $col_neutral_gray_1;
 $tb_button_secondary_hover_color: $col_trimble_brand_neutral_gray;
@@ -200,23 +191,6 @@ $tb_button_delete_active_background_color: $col_red_pale;
     $tb_button_primary_disabled_background_color,
     null
   );
-}
-
-//2nd primary button theme
-.theme-button-primary-2 {
-  @extend .theme-button;
-  @include theme-btn($tb_button_primary_2_color,
-    $tb_button_primary_2_background_color,
-    null,
-    $tb_button_primary_2_hover_color,
-    $tb_button_primary_2_hover_background_color,
-    null,
-    $tb_button_primary_2_focused_color,
-    $tb_button_primary_2_focused_background_color,
-    null,
-    $tb_button_primary_2_disabled_color,
-    $tb_button_primary_2_disabled_background_color,
-    null);
 }
 
 //Secondary button theme

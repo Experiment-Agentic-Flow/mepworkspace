@@ -249,7 +249,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       {
         ...defaultCustomButtonToolbarItem,
         id: 'bom-get-supplier-prices',
-        templateCssClass: 'theme-button-primary-2',
+        templateCssClass: 'theme-button-primary',
         text: this.translocoService.translate(`${this.bomGridTranslationKey}.pricing.getPrice`),
         itemClicked: () => {
           const itemsWithoutComponentId =
