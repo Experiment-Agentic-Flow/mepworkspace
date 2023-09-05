@@ -1,8 +1,6 @@
 import { Component, Input } from "@angular/core";
-import { DistributorPricingFacade } from "@hcworkspace/shared/content/distributor/pricing/data-access";
 import { BaseCellTemplateComponent, MEPExtensionMethods } from "@hcworkspace/shared/user-interface/mep-grid";
 import { TranslocoService } from "@ngneat/transloco";
-import { take } from "rxjs/operators";
 
 @Component({
   selector: 'alternates-grouping-template',
@@ -18,7 +16,7 @@ export class AlternatesGroupingTemplateComponent extends BaseCellTemplateCompone
   }
 
   displayItemSummary = (rowData) => {
-    const item = rowData.data.items ? rowData.data.items[0] : rowData.data.collapsedItems[0];
+    const item = rowData.data.items ? rowData.data.items[0] : { groupAlternate: rowData.key[0] };
 
     return item.groupAlternate ? [item.groupAlternate] : this.translocoService.translateObject('distributorPricing.notAlternate');
   };
