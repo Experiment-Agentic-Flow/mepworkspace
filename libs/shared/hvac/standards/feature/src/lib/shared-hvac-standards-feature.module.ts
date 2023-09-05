@@ -23,9 +23,7 @@ import {
   DxLookupModule,
   DxTemplateModule,
   DxToolbarModule,
-  DxTreeViewModule,
-  DxDataGridModule,
-  DxListModule,
+  DxTreeViewModule
 } from 'devextreme-angular';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { WeightCellTemplateComponent } from './components/material-details/templates/weight-cell-template.component';
@@ -77,10 +75,8 @@ import { UnitConversionService } from './services/unit-conversion.service';
     BrowserModule,
     DxTreeViewModule,
     HttpClientModule,
-    DxDataGridModule,
     DxToolbarModule,
     DxLookupModule,
-    DxListModule,
     DxDropDownBoxModule,
     NgSelectModule,
     FormsModule,
