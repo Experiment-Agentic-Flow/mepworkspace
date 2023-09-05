@@ -6,7 +6,6 @@ import {
   Region,
 } from '@hcworkspace/data-models/estimate-models';
 import {
-  AssembliesContentProvider,
   AssembliesContentProviderWithDrillDown,
   AssemblyFavoritesContentProvider,
   WorkbenchAssembliesElectricalContentProvider,
@@ -69,7 +68,6 @@ export class ContentProviderFactory {
     private favoritesContentProvider: FavoritesContentProvider,
     private itemManagerFacade: ItemManagerFacade,
     private assemblyFavoritesContentProvider: AssemblyFavoritesContentProvider,
-    private assembliesProvider: AssembliesContentProvider,
     private assembliesProviderWithDrillDown: AssembliesContentProviderWithDrillDown,
     private workbenchAssembliesElectricalContentProvider: WorkbenchAssembliesElectricalContentProvider,
     private workbenchAssembliesElectricalContentProviderWithCategorySearch: WorkbenchAssembliesElectricalContentProviderWithCategorySearch,
@@ -130,7 +128,6 @@ export class ContentProviderFactory {
       this.licenseFacade.featureCraftTableAssembly$,
       this.assembliesFacade.isRootFoldersLoaded$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
-      this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_AssembliesDrilldowns)),
       this.licenseFacade.featureDevWorkbenchDrilldowns$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
@@ -140,7 +137,6 @@ export class ContentProviderFactory {
           isCraftTableAssembliesEnabled,
           isRootFoldersLoaded,
           selectedEstimate,
-          isAssembliesDrillDownEnabled,
           isWorkbenchDrilldownEnabled,
         ]) => {
           return this.getAssembliesContentProviders(
@@ -148,7 +144,6 @@ export class ContentProviderFactory {
             isCraftTableAssembliesEnabled,
             isRootFoldersLoaded,
             selectedEstimate.industry,
-            isAssembliesDrillDownEnabled,
             isWorkbenchDrilldownEnabled
           );
         }
@@ -165,7 +160,6 @@ export class ContentProviderFactory {
       this.itemManagerFacade.selectedFavorite$.pipe(filter((selectedFavourite) => !!selectedFavourite)),
       this.licenseFacade.featureCraftTableAssembly$,
       this.licenseFacade.featureImproveFavorites$,
-      this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_AssembliesDrilldowns)),
       this.licenseFacade.featureDevWorkbenchDrilldowns$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
@@ -235,7 +229,6 @@ export class ContentProviderFactory {
       this.licenseFacade.isCHLicenseFlag$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
       this.licenseFacade.featureCraftTableAssembly$,
-      this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_AssembliesDrilldowns)),
       this.licenseFacade.featureDevWorkbenchDrilldowns$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
@@ -310,11 +303,7 @@ export class ContentProviderFactory {
       contentProviders.push(this.discoveryNAElectricalProvider);
 
       if (includeAssemblies) {
-        if (isAssembliesDrillDownEnabled) {
-          contentProviders.push(this.assembliesProviderWithDrillDown);
-        } else {
-          contentProviders.push(this.assembliesProvider);
-        }
+        contentProviders.push(this.assembliesProviderWithDrillDown);
 
         if (isCraftTableAssembliesEnabled) {
           contentProviders.push(
@@ -341,7 +330,6 @@ export class ContentProviderFactory {
     isCraftTableAssembliesEnabled: boolean,
     isRootFoldersLoaded: boolean,
     estimateIndustry: DiscriminatorIndustry,
-    isAssembliesDrillDownEnabled: boolean,
     isWorkbenchDrilldownEnabled: boolean
   ) {
     const contentProviders: ContentProvider[] = [];
@@ -350,11 +338,7 @@ export class ContentProviderFactory {
       estimateIndustry === DiscriminatorIndustry.Electrical &&
       (customerRegion === Discriminator.US || customerRegion === Discriminator.CA)
     ) {
-      if (isAssembliesDrillDownEnabled) {
-        contentProviders.push(this.assembliesProviderWithDrillDown);
-      } else {
-        contentProviders.push(this.assembliesProvider);
-      }
+      contentProviders.push(this.assembliesProviderWithDrillDown);
     }
     if (
       isCraftTableAssembliesEnabled &&
