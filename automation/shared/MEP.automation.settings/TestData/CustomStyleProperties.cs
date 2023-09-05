@@ -1,6 +1,6 @@
 namespace MEP.automation.settings.TestData
 {
-  class CustomStyleProperties
+  public class CustomStyleProperties
   {
     public string highlighterWidth { get; set; }
     public string industry { get; set; }

@@ -17,6 +17,7 @@ namespace MEP.automation.settings.Pages
     #region By Locators
 
     private By _byCloseButtonCreateStyle = By.CssSelector("[class=\"dx-icon dx-icon-close\"]");
+    private By _byCompanyStylesLink = By.CssSelector("[class=\"nav-item\"]");
     private By _byConfirmStyleDeletionButton = By.Id("modalSubmit");
     private By _byCreateDefinedStyleButton = By.CssSelector("[class='btn btn-primary']");
     private By _byCreateNewStyleButton = By.Id("createButton");
@@ -57,6 +58,8 @@ namespace MEP.automation.settings.Pages
 
     public void ClickCloseButtonCreateStyle() => ActionsHelper.Click(_byCloseButtonCreateStyle);
 
+    public void ClickCompanyStylesLink() => ActionsHelper.ClickOnEqualText(_byCompanyStylesLink, "COMPANY");
+
     public void ClickConfirmDeleteStyleButton() => ActionsHelper.Click(_byConfirmStyleDeletionButton);
 
     public void ClickCreateDefinedStyleButton() => ActionsHelper.Click(_byCreateDefinedStyleButton);
@@ -76,15 +79,19 @@ namespace MEP.automation.settings.Pages
     public void ClickPickFillColorBlue() => ActionsHelper.Click(_byPickFillColorBlue);
 
     public void ClickPickFillColorSelector() => ActionsHelper.Click(_byPickFillColorSelector);
+
     public void ClickPickHighlighterColorGreen() => ActionsHelper.Click(_byPickHighlighterColorGreen);
 
     public void ClickPickHighlighterColorSelector() => ActionsHelper.Click(_byPickHighlighterColorSelector);
+
     public void ClickPickLineColorRed() => ActionsHelper.Click(_byPickLineColorRed);
 
     public void ClickPickLineColorSelector() => ActionsHelper.Click(_byPickLineColorSelector);
+
     public void ClickPickPointColorOrange() => ActionsHelper.Click(_byPickPointColorOrange);
 
     public void ClickPickPointColorSelector() => ActionsHelper.Click(_byPickPointColorSelector);
+
     public void ClickPointStyleDropdown() => ActionsHelper.Click(_byPointStyleDropdown, index: 1);
 
     public void ClickSettingsStyleTab() => ActionsHelper.Click(_bySettingsStyleTab, index: 4);
@@ -106,6 +113,8 @@ namespace MEP.automation.settings.Pages
       Actions actions = new Actions(_webDriverManager.WebDriver);
       actions.MoveToElement(TransparencySlider, transparencySliderValue, 16).Click().Perform();
     }
+
+    public string ReturnTextFirstRowInStylesList() => ActionsHelper.ReturnText(_byStylesListRow, index: 0);
 
     public void SendKeysHighlighterWidth(string highlighterWidth)
     {
