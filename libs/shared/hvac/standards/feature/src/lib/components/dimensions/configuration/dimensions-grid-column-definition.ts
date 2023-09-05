@@ -3,11 +3,17 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Injectable } from '@angular/core';
 import { featureScopeName } from '../../../transloco.scope';
 import { DimensionCellTemplateComponent } from '../templates/dimension-cell-template.component';
+import { Subject } from 'rxjs';
+import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
 
 @Injectable()
 export class DimensionsGridColumnDefinition {
 
-  constructor(private translocoService: TranslocoService) { }
+  private isMetric: boolean;
+  private readonly unsubscribe$ = new Subject();
+
+  constructor(private translocoService: TranslocoService, 
+     private unitConversionService: UnitConversionService) {}
 
   shape: string;
 
@@ -20,7 +26,7 @@ export class DimensionsGridColumnDefinition {
       dataField: 'gauges',
       name: 'gauge',
       dataType: 'string',
-      calculateCellValue: (rowData) => rowData.gauge,
+      calculateCellValue: (rowData) => rowData.gaugeLabel,
       showEditorAlways: true,
       lookup: { allowClearing: false },
       editorOptions: this.getLookupEditorOptions(),
@@ -33,7 +39,7 @@ export class DimensionsGridColumnDefinition {
       allowReordering: false,
       allowEditing: true,
       caption: this.getDimensionCaption(),
-      dataField: 'dimension',
+      dataField: 'longSideDimension',
       name: 'dimension',
       dataType: 'number',
       editorOptions: this.getDimensionEditorOptions(),
@@ -71,6 +77,7 @@ export class DimensionsGridColumnDefinition {
       showSpinButtons: false,
       onKeyDown: (event) => this.dimensionKeyDown(event),
       onEditorPreparing: (event) => this.dimensionEditorPreparing(event),
+      onInitialized: (event) => this.updateInitialValue(event, MeasurementType.Length)
     };
   }
 
@@ -81,6 +88,12 @@ export class DimensionsGridColumnDefinition {
       searchTimeout: 0,
       placeholder: '',
     };
+  }
+
+  public updateInitialValue(event, measurementType: MeasurementType) {
+    let oldValue = event.component.option("value");
+    let convertedValue = this.unitConversionService.convertToDisplay(oldValue, measurementType);
+    event.component.option("value", convertedValue);
   }
 
   dimensionKeyDown(event) {

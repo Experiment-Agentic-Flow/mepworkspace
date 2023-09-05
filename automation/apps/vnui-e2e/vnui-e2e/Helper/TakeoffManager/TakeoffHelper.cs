@@ -21,7 +21,6 @@ namespace vnui_e2e.Helper.TakeoffManager
     private TakeoffManagerTablePage _takeoffManagerTablePage;
     private WebDriverManager _webDriverManager;
 
-
     public string TakeoffItemDescription = "VicoNext " + id;
     private static Guid id = Guid.NewGuid();
     private QuantityBasedXYCoordinatesData quantityBasedXYCoordinatesData = JsonConvert.DeserializeObject<QuantityBasedXYCoordinatesData>(File.ReadAllText(@"../../../TestData/AddTakeoffItemWithQuantitiesLinkedToAnnotations/QuantityBasedXYCoordinatesData.json"));
@@ -116,7 +115,7 @@ namespace vnui_e2e.Helper.TakeoffManager
     public void UpdateTakeoffItemDescriptionInJsonFile(TakeoffItemDto takeoffItemDto)
     {
       takeoffItemDto.Description = TakeoffItemDescription;
-      string jsonPath = @"TestData/AddTakeoffItem/AddNewTakeoffItemData.json";
+      string jsonPath = @"TestData/AddTakeoffItemWithManuallyEnteredQuantityValues/NewTakeoffItemData.json";
       var json = JsonConvert.SerializeObject(takeoffItemDto, Formatting.Indented);
       File.WriteAllText(jsonPath, json);
     }

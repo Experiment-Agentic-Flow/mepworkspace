@@ -1,5 +1,6 @@
 {
   "name": "shared-testing-devextreme-test-double-util",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/shared/testing/devextreme/test-double/util/src",
   "projectType": "library",
   "prefix": "mep",

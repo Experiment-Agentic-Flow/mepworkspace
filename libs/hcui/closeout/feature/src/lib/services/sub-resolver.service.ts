@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Resolve } from '@angular/router';
+
 import { CloseoutFacade, CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
 import { Actions, ofType } from '@ngrx/effects';
 import { switchMapTo, filter, switchMap, take } from 'rxjs/operators';
@@ -8,7 +8,7 @@ import { throwError, merge } from 'rxjs';
 @Injectable({
   providedIn: 'root'
 })
-export class SubResolverService implements Resolve<any>  {
+export class SubResolverService   {
 
   constructor(private closeoutFacade: CloseoutFacade, private actions$: Actions) { }
 

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, CanActivate, Router, UrlTree } from '@angular/router';
+import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { Observable, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
@@ -7,7 +7,7 @@ import { switchMap } from 'rxjs/operators';
 @Injectable({
   providedIn: 'root'
 })
-export class ProjectIdGuard implements CanActivate {
+export class ProjectIdGuard  {
   constructor(private projectFacade: ProjectsFacade,
     private router: Router) { }
 

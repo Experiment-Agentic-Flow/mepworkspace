@@ -42,6 +42,7 @@ export class OrderDetailsComponent implements OnInit {
   INTERNAL_NOTES_MAX_LENGTH = 500;
   isOrderReadonly = false;
   isDraft = false;
+  isQuote = false;
   enableERPValidation = false;
   selectedTab: number;
   sameAddressIsCheck: boolean;
@@ -52,6 +53,7 @@ export class OrderDetailsComponent implements OnInit {
   deliveryMethods: string[];
   tooltipText: string;
   suppliers: MyDistributor[] = [];
+  billingPanelExpanded = true;
 
   private unsubscribe$ = new Subject();
   sameAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
@@ -123,6 +125,7 @@ export class OrderDetailsComponent implements OnInit {
     this.isSendSubmitted = true;
 
     this.addressesAreValid();
+    this.billingPanelExpanded = !this.isBillingValid;
     this.validate();
 
     this.sendOrderEvent.emit(true);
@@ -170,6 +173,7 @@ export class OrderDetailsComponent implements OnInit {
         this.disableOrderFields();
 
         this.isDraft = this.order.status.value === OrderStatusEnum.Draft;
+        this.isQuote = this.order.phaseType === PhaseTypeEnum.Quote;
         this.orderStatuses = this.orderStatusService.getOrderStatuses(this.order.isDigital);
         this.contactSelectComponent?.clearSelectedContacts();
         this.orderForm.patchValue(
@@ -519,9 +523,5 @@ export class OrderDetailsComponent implements OnInit {
     const selectedItem = event.selectedItem;
 
     this.tooltipText = selectedItem.name ? selectedItem.name : "";
-  }
-
-  isSupplierDropDownVisible() {
-    return this.isDraft && this.order.phaseType === PhaseTypeEnum.Quote;
   }
 }

@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { LayerTemplate } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { LayerTemplate } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -14,35 +15,40 @@ import { LayerTemplatesComponent } from './layer-templates.component';
 describe('LayerTemplatesComponent', () => {
   let component: LayerTemplatesComponent;
   let fixture: ComponentFixture<LayerTemplatesComponent>;
+  let layersFacade: LayersFacade;
 
   let stateService: StateService;
-
-  const layerTemplatesGridConfigMock = {
-    getGridOptions() {
-      return {
-        sorting: {
-          mode: '',
-        },
-        keyExpr: '',
-        searchPanel: {},
-        selection: {
-          mode: 'single',
-        },
-        dataSource: {
-          data: [{ id: 'test' }],
-        },
-        stateStoring: { storageKey: '' },
-        toolbarOptions: {
-          visible: false,
-          items: [],
-        },
-      };
-    },
-  };
 
   beforeEach(async () => {
     component = undefined;
     fixture = undefined;
+    layersFacade = MockService(LayersFacade, {
+      layerTemplates$: of([]),
+    });
+    spyOnAllFunctions(layersFacade);
+
+    const layerTemplatesGridConfigMock = {
+      getGridOptions() {
+        return {
+          sorting: {
+            mode: '',
+          },
+          keyExpr: '',
+          searchPanel: {},
+          selection: {
+            mode: 'single',
+          },
+          dataSource: {
+            data: [{ id: 'test' }],
+          },
+          stateStoring: { storageKey: '' },
+          toolbarOptions: {
+            visible: false,
+            items: [],
+          },
+        };
+      },
+    };
 
     stateService = MockService(StateService, {
       userId$: EMPTY,
@@ -55,6 +61,7 @@ describe('LayerTemplatesComponent', () => {
         { provide: LayerTemplatesGridConfig, useFactory: () => layerTemplatesGridConfigMock },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useValue: stateService },
+        { provide: LayersFacade, useValue: layersFacade },
       ],
     }).compileComponents();
   });
@@ -97,24 +104,70 @@ describe('LayerTemplatesComponent', () => {
 
   describe('onToolbarPreparing', () => {
     it('should add the search panel to the beginning of the toolbar', () => {
-      createComponent();
-      component.gridOptions.dataSource = [
+      layersFacade.layerTemplates$ = of([
         <LayerTemplate>{
           id: 'layer-template-1',
           name: 'Layer Template 1',
-          industry: 'Electrical',
+          industries: ['Electrical'],
           description:
             'Donec mattis nisl quis augue pellentesque suscipit. Integer tempor sodales purus non posuere. Quisque eget magna tellus. Quisque tempus tortor id urna luctus elementum sit.',
         },
-      ];
-      fixture.detectChanges();
-      const searchPanelItem = { location: 'before', name: 'searchPanel' };
+      ]);
+
+      createComponent();
+
+      const searchPanelItem = { location: 'after', name: 'searchPanel' };
       const args = <any>{ toolbarOptions: { items: [searchPanelItem] } };
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
 
       mepGrid.gridOptions.onToolbarPreparing(args);
       fixture.detectChanges();
       expect(searchPanelItem).toEqual({ location: 'before', name: 'searchPanel' });
+    });
+  });
+
+  describe('createLayerTemplate', () => {
+    it('should toggle the create layer template popup window', () => {
+      layersFacade.layerTemplates$ = of([
+        <LayerTemplate>{
+          id: 'layer-template-1',
+          name: 'Layer Template 1',
+          industries: ['Electrical'],
+          description:
+            'Donec mattis nisl quis augue pellentesque suscipit. Integer tempor sodales purus non posuere. Quisque eget magna tellus. Quisque tempus tortor id urna luctus elementum sit.',
+        },
+      ]);
+
+      createComponent();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'createAction');
+      item.itemClicked(undefined);
+      fixture.detectChanges();
+
+      expect(layersFacade.toggleSaveLayerTemplateDialog).toHaveBeenCalled();
+      expect(component.createEditPopupTitle).toEqual('en.layersFeature.layerTemplates.newLayerTemplate');
+    });
+  });
+
+  describe('onCreateStyleCanceled', () => {
+    it('should toggle the create layer template popup window', () => {
+      layersFacade.layerTemplates$ = of([
+        <LayerTemplate>{
+          id: 'layer-template-1',
+          name: 'Layer Template 1',
+          industries: ['Electrical'],
+          description:
+            'Donec mattis nisl quis augue pellentesque suscipit. Integer tempor sodales purus non posuere. Quisque eget magna tellus. Quisque tempus tortor id urna luctus elementum sit.',
+        },
+      ]);
+
+      createComponent();
+
+      component.onCreateStyleCanceled();
+      fixture.detectChanges();
+
+      expect(layersFacade.toggleSaveLayerTemplateDialog).toHaveBeenCalled();
     });
   });
 });

@@ -21,15 +21,32 @@ namespace MEP.automation.core.Pages
 
     #region Methods
 
-    public void WaitForBackgroundSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_bySpinnerBackground);
+    public void WaitForBackgroundSpinnerToBeInvisible(double maxWaitMs = Times.MINUTE) => WaitHelper.WaitUntilElementIsInvisible(_bySpinnerBackground, maxWaitMs);
 
-    public void WaitForBigBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byBigBlueSpinner);
+    public void WaitForBigBlueSpinnerToBeInvisible(double maxWaitMs = Times.MINUTE) => WaitHelper.WaitUntilElementIsInvisible(_byBigBlueSpinner, maxWaitMs);
 
-    public void WaitForBigBlueSpinnerToBeVisible()
+    public void WaitForBigBlueSpinnerToBeVisible(double maxWaitMs = Times.ONE_SECOND)
     {
       try
       {
-        WaitHelper.WaitUntilElementIsVisible(_byBigBlueSpinner, Times.ONE_SECOND);
+        WaitHelper.WaitUntilElementIsVisible(_byBigBlueSpinner, maxWaitMs);
+      }
+      catch (System.Exception)
+      {
+        // do nothing because it does not matter it cannot find the big blue spinner
+        // only that it waits just in case it does appear
+      }
+    }
+
+    public void WaitForBigOrangerSpinnerToBeInvisible(double maxWaitMs = Times.MINUTE) => WaitHelper.WaitUntilElementIsInvisible(_byBigOrangerSpinner, maxWaitMs);
+
+    public void WaitForTinyBlueSpinnerToBeInvisible(double maxWaitMs = Times.MINUTE) => WaitHelper.WaitUntilElementIsInvisible(_byTinyBlueSpinner, maxWaitMs);
+
+    public void WaitForTinyBlueSpinnerToBeVisible(double maxWaitMs = Times.TEN_SECONDS)
+    {
+      try
+      {
+        WaitHelper.WaitUntilElementIsVisible(_byTinyBlueSpinner, maxWaitMs);
       }
       catch (System.Exception)
       {
@@ -38,30 +55,13 @@ namespace MEP.automation.core.Pages
       }
     }
 
-    public void WaitForBigOrangerSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byBigOrangerSpinner);
+    public void WaitForWhiteBlueSpinnerToBeInvisible(double maxWaitMs = Times.MINUTE) => WaitHelper.WaitUntilElementIsInvisible(_byWhiteBlueSpinner, maxWaitMs);
 
-    public void WaitForTinyBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byTinyBlueSpinner);
-
-    public void WaitForTinyBlueSpinnerToBeVisible()
+    public void WaitForWhiteBlueSpinnerToBeVisible(double maxWaitMs = Times.TEN_SECONDS)
     {
       try
       {
-        WaitHelper.WaitUntilElementIsVisible(_byTinyBlueSpinner, Times.TEN_SECONDS);
-      }
-      catch (System.Exception)
-      {
-        // do nothing because it does not matter it cannot find the tiny blue spinner
-        // only that it waits just in case it does appear
-      }
-    }
-
-    public void WaitForWhiteBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byWhiteBlueSpinner);
-
-    public void WaitForWhiteBlueSpinnerToBeVisible()
-    {
-      try
-      {
-        WaitHelper.WaitUntilElementIsVisible(_byWhiteBlueSpinner, Times.TEN_SECONDS);
+        WaitHelper.WaitUntilElementIsVisible(_byWhiteBlueSpinner, maxWaitMs);
       }
       catch (System.Exception)
       {

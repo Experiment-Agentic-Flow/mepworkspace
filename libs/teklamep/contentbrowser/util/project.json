@@ -1,5 +1,6 @@
 {
   "name": "teklamep-contentbrowser-util",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/teklamep/contentbrowser/util/src",
   "prefix": "mep",

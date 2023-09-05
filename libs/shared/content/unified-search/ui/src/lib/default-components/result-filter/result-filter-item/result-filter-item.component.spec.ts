@@ -73,7 +73,7 @@ describe('ResultFilterItemComponent', () => {
       expect(filterItems.length).toEqual(4);
     });
 
-    it('should show all filter category items after clicking the show more option ', () => {
+    it('should show all filter category items after clicking the see more option ', () => {
       component.ngOnChanges({
         filterCategory: {
           currentValue: {
@@ -146,7 +146,7 @@ describe('ResultFilterItemComponent', () => {
     });
   });
 
-  describe('Show more filters option', () => {
+  describe('See more filters option', () => {
     it('should be visible when there are more than 4 filter category items', () => {
       const showMoreOption = fixture.debugElement.query(By.css('.show-more')).nativeElement as HTMLDivElement;
       fixture.detectChanges();
@@ -174,7 +174,7 @@ describe('ResultFilterItemComponent', () => {
     });
   });
 
-  describe('Should handle show less method', () => {
+  describe('Should handle see less method', () => {
     it('should be visible when there are more than 4 filter category items', () => {
       const showMoreOption = fixture.debugElement.query(By.css('.show-more')).nativeElement as HTMLDivElement;
       fixture.detectChanges();

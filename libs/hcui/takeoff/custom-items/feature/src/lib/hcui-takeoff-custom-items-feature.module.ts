@@ -18,11 +18,15 @@ import { featureScopeLoader, scopeName } from './transloco.scope';
 import { CreateCustomItemPanelComponent } from './components/create-custom-item-panel/create-custom-item-panel.component';
 import { CreateCustomItemDetailComponent } from './components/create-custom-item-detail/create-custom-item-detail.component';
 import { HcuiTakeoffAutomaticFittingsFeatureModule } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
+import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
 
 export const takeoffCustomItemsFeatureRoutes: Route[] = [
   {
     path: 'customtakeoff',
     component: CustomItemsTakeoffSearchComponent,
+    data: {
+      breadcrumb: { skip: true },
+    },
   },
 ];
 
@@ -41,6 +45,7 @@ export const takeoffCustomItemsFeatureRoutes: Route[] = [
     TranslocoLocaleModule.forRoot(),
     RouterModule.forChild(takeoffCustomItemsFeatureRoutes),
     HcuiTakeoffAutomaticFittingsFeatureModule,
+    HcuiWbsFeatureModule,
   ],
   declarations: [
     CustomItemsTakeoffSearchComponent,

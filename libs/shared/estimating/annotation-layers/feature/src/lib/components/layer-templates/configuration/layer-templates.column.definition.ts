@@ -19,9 +19,9 @@ export class LayerTemplatesGridColumnDefinition {
     });
   }
 
-  get industry(): MEPColumnOptions {
+  get industries(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'industry',
+      dataField: 'industries',
       cssClass: 'read-only-cell',
       allowSorting: true,
       sortingMethod: this.sortingMethod,
@@ -50,6 +50,8 @@ export class LayerTemplatesGridColumnDefinition {
     if (!value1 && !value2) return 0;
     if (value1 && !value2) return 1;
 
+    value1 = value1.toString();
+    value2 = value2.toString();
     return value1.localeCompare(value2, undefined, { numeric: true, sensitivity: 'base' });
   }
 }

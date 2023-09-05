@@ -102,6 +102,17 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
         }
       });
 
+      this.table.items.sort((a,b) => {
+        let cmp = 0;
+        if (this.table.hasCodeField) {
+          cmp = FieldUtils.compareCodeAndName(a, b);
+        } else {
+          cmp = FieldUtils.compareStrings(a.name, b.name);
+        }
+        
+        return cmp;
+      });
+
       if (this.tableType === TableType.databases) {
         let labEqDbDto = items.firstOrDefault(dto => dto.id == this.tableType);
         if (labEqDbDto) {
@@ -199,10 +210,11 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
   onRowDoubleClick(event: { row: LabEqItemRow }) {
     this.selectedTable.emit(this.table);
     this.table.selectedRow = event.row;
-    if (( event.row.nameLogic.hasValue || event.row.tableType === TableType.rateTables) && event.row.lastModified) {
-      this.labeqService.createRateTableSelected(false);
-      this.editLabEqItemRow(event.row);
+    if (event.row.tableType === TableType.rateTables) {
+      if (event.row.nameLogic.hasValue && event.row.lastModified)       
+        this.labeqService.createRateTableSelected(false);
     }
+    this.editLabEqItemRow(event.row);
   }
 
   editLabEqItemRow(row: LabEqItemRow) {

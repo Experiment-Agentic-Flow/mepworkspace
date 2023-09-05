@@ -6,8 +6,10 @@
     "takeoffItem": "Artikel hinzufügen",
     "cancel": "Abbrechen",
     "commit": "Übernehmen",
-    "pricingAndLabor": "Preisgestaltung und Arbeit",
     "sizeRequired": "Bitte geben Sie eine Abmessung ein"
+  },
+  "takeoffPricingAndLabor": {
+    "pricingAndLabor": "Preisgestaltung und Arbeit"
   },
   "takeoffMeasure": {
     "countBased": "Anzahl",

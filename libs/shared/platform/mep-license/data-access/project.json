@@ -1,5 +1,6 @@
 {
   "name": "shared-platform-mep-license-data-access",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/shared/platform/mep-license/data-access/src",
   "prefix": "mep",

@@ -34,10 +34,10 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.CopyPaste
     #region Constructor
     public CopyPasteDimensionAnnotationFeatureSteps
      (
-      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
-      CanvasDrawingDropdownPage canvasDrawingDropdownPage,
-      CanvasContextMenuHelper canvasContextMenuHelper,
       CanvasAnnotationHelper canvasAnnotationHelper,
+      CanvasContextMenuHelper canvasContextMenuHelper,
+      CanvasDrawingDropdownPage canvasDrawingDropdownPage,
+      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       CanvasSetupHelper canvasSetupHelper
      )
 
@@ -70,6 +70,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.CopyPaste
       // xyCoordsSelectAnnotation coordinates are no longer valid in the case of adding new features in the context menu. Pasting the annotation will be done in the middle of the pasting feature from the context menu.
       int[] xyCoordsSelectAnnotation = { xy130CanvasCoordinates.xCoord, xy150CanvasCoordinates.yCoord };
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "copy");
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
