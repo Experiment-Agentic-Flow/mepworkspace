@@ -57,6 +57,13 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
     });
 
     it('should NOT populate the dataSource with items when fittingsSolutions is not defined', () => {
+      const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
+      automaticFittingsFacade.fittingsSolutions$ = of();
+
+      fixture = TestBed.createComponent(TakeoffAutoFittingsPreviewComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
       expect(component.gridOptions.dataSource).toBeTruthy();
       expect(component.gridOptions.dataSource).toEqual([]);
     });
