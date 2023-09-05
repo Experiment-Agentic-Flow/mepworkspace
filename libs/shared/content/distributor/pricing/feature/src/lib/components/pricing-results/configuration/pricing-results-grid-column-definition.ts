@@ -34,7 +34,6 @@ export class PricingResultsGridColumnDefinition {
       caption: this.translocoService.translate('distributorPricing.priceResultsGrid.itemDescription'),
       width: 400,
       allowFiltering: true,
-      allowResizing: false,
       cssClass: 'itemDescriptionColumn',
       customCellTemplate: {
         templateName: 'itemDescriptionTemplate',

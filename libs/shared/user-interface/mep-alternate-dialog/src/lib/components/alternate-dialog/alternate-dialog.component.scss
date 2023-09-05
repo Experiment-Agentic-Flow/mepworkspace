@@ -15,15 +15,15 @@
     font-weight: 600;
     font-size: 18px;
     color: #363545;
-    margin-bottom: 4px;
-    margin-top: 6px;
+    margin-top: 4px;
+    margin-bottom: 0px;
     font-weight: bold;
   }
 
   .line {
     display: flex;
     justify-content: space-between;
-    margin-bottom: 4px;
+    margin-bottom: 10px;
   }
 
   .column {
@@ -38,6 +38,7 @@
     font-weight: 600;
     font-size: 10px;
     color: #6A6976;
+    margin-bottom: 0px;
   }
 
   .column-value {

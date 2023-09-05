@@ -3,7 +3,6 @@ import { HttpClient } from '@angular/common/http';
 import { DistributorPricingDataAccessConfig } from '../config/distributor-pricing-data-access.config';
 import {
   PricingItem,
-  PricingResult,
   PricingResultsRequestOptions,
   PublishItemsForDistributorPricingResponse,
   SelectedPriceItemsCountDetails,
