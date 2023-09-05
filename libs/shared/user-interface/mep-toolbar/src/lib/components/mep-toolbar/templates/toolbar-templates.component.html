@@ -19,18 +19,6 @@
   ></ng-container>
 </div>
 
-<div *dxTemplate="let action of 'importAction'" id="importContainer" #importContainer>
-   <button
-    *ngIf="!(action.hideItem$ | async)"
-    id="{{ action.id ? action.id : 'deleteButton' }}"
-    type="button"
-    [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
-    class="theme-input-icon ticons ticons-file_download action-icon icon-small"
-    (click)="onItemClicked('import', action)"
-    [disabled]="action.disableItem$ | async"
-  ></button>
- 
-</div>
 
 
 <div *dxTemplate="let action of 'editAction'" id="editContainer" #editContainer>

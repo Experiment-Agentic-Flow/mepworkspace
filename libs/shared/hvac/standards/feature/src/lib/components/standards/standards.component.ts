@@ -9,7 +9,7 @@ import {
   defaultEditToolbarItem,
   defaultAddToolbarItem,
   MEPToolbarItem,
-  defaultImportToolbarItem,
+  defaultCustomButtonToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { of, Subject, BehaviorSubject, Observable, combineLatest } from 'rxjs';
 import { delay, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
@@ -172,7 +172,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
 
   setToolbarItems(): void {
     this.toolbarItems = [
-     
+
       createToolbarItem({
         ...defaultCustomHtmlToolbarItem,
         htmlTemplateRef: this.selectStandard,
@@ -209,11 +209,14 @@ export class StandardsComponent implements OnInit, OnDestroy {
           this.isAddTreeItemPopoverVisible = !this.isAddTreeItemPopoverVisible;
         },
       }),
+
       createToolbarItem({
-        ...defaultImportToolbarItem,
-        disableItem$: of(false),
-        tooltipText$: this.getDeleteItemTooltip(),
-        id: 'importStandards',
+        ...defaultCustomButtonToolbarItem,
+        disableItem$: of(false),// TO_DO 
+        id: 'importStandard',
+        tooltipText: 'Import the standard', // TO_DO
+        templateCssClass: 'theme-input-icon ticons ticons-file_download action-icon icon-small',
+        iconOnly: true,
         itemClicked: (action: MEPToolbarItem) => {
           this.importStandardsItem();
         },
