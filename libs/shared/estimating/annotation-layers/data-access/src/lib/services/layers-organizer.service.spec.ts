@@ -13,6 +13,7 @@ import * as TC from 'trimble-connect-sdk';
 import { LayersConfig } from '../config/layersConfig';
 import { LayersOrganizerService } from './layers-organizer.service';
 import { OrganizerClient } from './organizer.client';
+import { take } from 'rxjs/operators';
 
 describe('LayersOrganizerService', () => {
   let service: LayersOrganizerService;
@@ -31,6 +32,7 @@ describe('LayersOrganizerService', () => {
     listTrees() {},
     createNode() {},
     deleteNode() {},
+    deleteTree() {},
     updateNode() {},
     changeset() {},
   };
@@ -651,4 +653,29 @@ describe('LayersOrganizerService', () => {
 
     expect(orgClientSpy).toHaveBeenCalledWith(forestId, treeId, nodeId);
   }));
+
+  describe('deleteTree', () => {
+    it('should delete a tree and return it', (done) => {
+      const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
+
+      const forestId = 'forest-id';
+      const treeId = 'tree-id';
+
+      const expectedServiceResponse: TC.ServiceResponse<TC.TreeResponse> = <any>{
+        data: { forestId: forestId, id: treeId },
+        response: <any>{ ok: true, status: 200, statusText: 'OK' },
+      };
+
+      const orgClientSpy = spyOn(orgClient, 'deleteTree').and.returnValue(Promise.resolve(expectedServiceResponse));
+
+      service.deleteTree(forestId, treeId).pipe(take(1)).subscribe((result) => {
+        expect(result).toEqual(expectedServiceResponse);
+        expect(orgClientSpy).toHaveBeenCalledTimes(1);
+        expect(orgClientSpy).toHaveBeenCalledWith(forestId, treeId);
+
+        done();
+      });
+    });
+  });
 });
