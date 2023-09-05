@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.IO;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
-using MEP.automation.project.Pages;
 using Newtonsoft.Json;
 using sxui_e2e.Pages;
 using sxui_e2e.TestData;
@@ -15,27 +14,19 @@ namespace sxui_e2e.Helper
     public BOMFieldsData _bOMFieldsData;
     private static List<OrderFieldsData> _orderFieldsDataAll;
     private BOMDetailPage _bOMDetailPage;
-    private BOMHelper _bOMHelper;
-    private BOMListPage _bOMListPage;
     private MyOrdersPage _myOrdersPage;
     private OrderDetailPage _orderDetailPage;
     private OrderFieldsData _orderFieldsData;
     private OrderFieldsData _orderFieldsDataEdits;
-    private ProjectDetailPage _projectDetailPage;
-    private ProjectsPage _projectsPage;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
 
-    public OrderHelper(BOMDetailPage bOMDetailPage, BOMHelper bOMHelper, BOMListPage bOMListPage, MyOrdersPage myOrdersPage, OrderDetailPage orderDetailPage,
-                       ProjectDetailPage projectDetailPage, ProjectsPage projectsPage, Spinners spinner, WaitHelper waitHelper)
+    public OrderHelper(BOMDetailPage bOMDetailPage, MyOrdersPage myOrdersPage, OrderDetailPage orderDetailPage,
+                        Spinners spinner, WaitHelper waitHelper)
     {
       _bOMDetailPage = bOMDetailPage;
-      _bOMHelper = bOMHelper;
-      _bOMListPage = bOMListPage;
       _myOrdersPage = myOrdersPage;
       _orderDetailPage = orderDetailPage;
-      _projectDetailPage = projectDetailPage;
-      _projectsPage = projectsPage;
       _spinner = spinner;
       _waitHelper = waitHelper;
       _orderFieldsDataAll = JsonConvert.DeserializeObject<List<OrderFieldsData>>(File.ReadAllText(@"TestData/OrderFieldsData.json"));
@@ -48,16 +39,6 @@ namespace sxui_e2e.Helper
     {
       if (edit) PerformAsserts(_orderFieldsDataEdits);
       else PerformAsserts(_orderFieldsData);
-    }
-
-    public void CreateBOM()
-    {
-      _projectsPage.DoubleClickFirstProject();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _projectDetailPage.WaitUntilFeatureCardsIsVisible();
-      _projectDetailPage.WaitUntilBOMCountIsVisible();
-      _bOMHelper.CreateBOM(_bOMFieldsData);
-      _bOMDetailPage.WaitUntilBOMGroupingVisible();
     }
 
     public void DeleteAllItems()
@@ -181,14 +162,6 @@ namespace sxui_e2e.Helper
     {
       _orderDetailPage.ClickMyOrdersButton();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
-    }
-
-    public void InitiatePricing()
-    {
-      CreateBOM();
-      _bOMDetailPage.ClickCheckbox();
-      _bOMDetailPage.WaitUntilButtonDisabledInvisible();
-      _bOMDetailPage.ClickGetPricesButton();
     }
 
     public void PerformAsserts(OrderFieldsData orderFieldsData)

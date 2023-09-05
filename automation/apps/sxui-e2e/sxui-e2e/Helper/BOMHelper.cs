@@ -1,4 +1,7 @@
+using System.Collections.Generic;
+using System.IO;
 using MEP.automation.core.Pages;
+using Newtonsoft.Json;
 using sxui_e2e.Pages;
 using sxui_e2e.TestData;
 
@@ -6,19 +9,25 @@ namespace sxui_e2e.Helper
 {
   public class BOMHelper
   {
+    public BOMFieldsData _bOMFieldsData;
+    private BOMDetailPage _bOMDetailPage;
     private BOMListPage _bOMListPage;
     private ProjectDetailPage _projectDetailPage;
     private Spinners _spinner;
 
-    public BOMHelper(BOMListPage bOMListPage, ProjectDetailPage projectDetailPage, Spinners spinner)
+    public BOMHelper(BOMListPage bOMListPage, BOMDetailPage bOMDetailPage, ProjectDetailPage projectDetailPage, Spinners spinner)
     {
+      _bOMDetailPage = bOMDetailPage;
       _bOMListPage = bOMListPage;
       _projectDetailPage = projectDetailPage;
       _spinner = spinner;
+      _bOMFieldsData = JsonConvert.DeserializeObject<List<BOMFieldsData>>(File.ReadAllText(@"TestData/BOMFieldsData.json"))[0];
     }
 
     public void CreateBOM(BOMFieldsData bOMFields)
     {
+      _projectDetailPage.WaitUntilFeatureCardsIsVisible();
+      _projectDetailPage.WaitUntilBOMCountIsVisible();
       _projectDetailPage.ClickBOMCard();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
@@ -33,6 +42,15 @@ namespace sxui_e2e.Helper
       _bOMListPage.UploadFile(bOMFields.Folder, bOMFields.FileName);
       _bOMListPage.ClickCreateBOMButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible(120000);
+    }
+
+    public void CreateBOMAndInitiatePricing()
+    {
+      CreateBOM(_bOMFieldsData);
+      _bOMDetailPage.WaitUntilBOMGroupingVisible();
+      _bOMDetailPage.ClickCheckbox();
+      _bOMDetailPage.WaitUntilButtonDisabledInvisible();
+      _bOMDetailPage.ClickGetPricesButton();
     }
   }
 }
