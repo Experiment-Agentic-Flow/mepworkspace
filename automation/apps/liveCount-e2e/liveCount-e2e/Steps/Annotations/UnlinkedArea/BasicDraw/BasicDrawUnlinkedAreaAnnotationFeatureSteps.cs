@@ -27,19 +27,19 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
 
     #region Private Variables
 
-    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
-    private CanvasSetupHelper _canvasSetupHelper;
-    private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
-    private LC_AssertHelper _assertHelper;
-    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-    private ScenarioContext _scenarioContext;
     private static List<UnlinkedAreaData> _unlinkedAreaDataAll;
+    private static UnlinkedAreaData _imperialUnlinkedAreaData;
+    private static UnlinkedAreaData _metricUnlinkedAreaData;
     private static UnlinkedAreaData _customUnlinkedAreaStyleData;
     private static UnlinkedAreaData _defaultUnlinkedAreaStyleData;
     private static UnlinkedAreaData _expectedUnlinkedAreaLengthData;
     private static UnlinkedAreaData _expectedUnlinkedAreaStyleData;
-    private static UnlinkedAreaData _imperialUnlinkedAreaData;
-    private static UnlinkedAreaData _metricUnlinkedAreaData;
+    private LC_AssertHelper _assertHelper;
+    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+    private CanvasSetupHelper _canvasSetupHelper;
+    private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
+    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
+    private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
 
     #endregion Private Variables
@@ -48,10 +48,10 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
 
     public BasicDrawUnlinkedAreaAnnotationFeatureSteps
      (
+     LC_AssertHelper assertHelper,
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
      CanvasSetupHelper canvasSetupHelper,
      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
-     LC_AssertHelper assertHelper,
      LeftHandNavigationPanelPage leftHandNavigationPanelPage,
      ScenarioContext scenarioContext
      )
@@ -59,15 +59,15 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _assertHelper = assertHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
-      _customUnlinkedAreaStyleData = _unlinkedAreaDataAll[3];
-      _defaultUnlinkedAreaStyleData = _unlinkedAreaDataAll[2];
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
-      _imperialUnlinkedAreaData = _unlinkedAreaDataAll[0];
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
-      _metricUnlinkedAreaData = _unlinkedAreaDataAll[1];
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _unlinkedAreaDataAll = JsonConvert.DeserializeObject<List<UnlinkedAreaData>>(File.ReadAllText(@"TestData/UnlinkedArea/UnlinkedAreaData.json"));
+      _imperialUnlinkedAreaData = _unlinkedAreaDataAll[0];
+      _metricUnlinkedAreaData = _unlinkedAreaDataAll[1];
+      _defaultUnlinkedAreaStyleData = _unlinkedAreaDataAll[2];
+      _customUnlinkedAreaStyleData = _unlinkedAreaDataAll[3];
     }
 
     #endregion Constructor
@@ -96,7 +96,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
         _expectedUnlinkedAreaLengthData = _metricUnlinkedAreaData;
         _expectedUnlinkedAreaStyleData = _defaultUnlinkedAreaStyleData;
       }
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedArea", "Click", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }

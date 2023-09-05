@@ -29,20 +29,20 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
 
       #region Private Variables
 
-      private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
-      private CanvasSetupHelper _canvasSetupHelper;
-      private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
-      private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
-      private LC_AssertHelper _assertHelper;
-      private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-      private ScenarioContext _scenarioContext;
+      private static List<LinkedAreaData> _linkedAreaDataAll;
+      private static LinkedAreaData _imperialLinkedAreaData;
+      private static LinkedAreaData _metricLinkedAreaData;
       private static LinkedAreaData _customLinkedAreaStyleData;
       private static LinkedAreaData _defaultLinkedAreaStyleData;
       private static LinkedAreaData _expectedLinkedAreaLengthData;
       private static LinkedAreaData _expectedLinkedAreaStyleData;
-      private static LinkedAreaData _imperialLinkedAreaData;
-      private static LinkedAreaData _metricLinkedAreaData;
-      private static List<LinkedAreaData> _linkedAreaDataAll;
+      private LC_AssertHelper _assertHelper;
+      private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+      private CanvasSetupHelper _canvasSetupHelper;
+      private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
+      private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
+      private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
+      private ScenarioContext _scenarioContext;
       private string _scenarioRegionIndustry;
 
       #endregion Private Variables
@@ -63,16 +63,16 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
         _assertHelper = assertHelper;
         _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
         _canvasSetupHelper = canvasSetupHelper;
-        _customLinkedAreaStyleData = _linkedAreaDataAll[3];
         _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
-        _defaultLinkedAreaStyleData = _linkedAreaDataAll[2];
         _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
-        _imperialLinkedAreaData = _linkedAreaDataAll[0];
         _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
-        _linkedAreaDataAll = JsonConvert.DeserializeObject<List<LinkedAreaData>>(File.ReadAllText(@"TestData/LinkedArea/LinkedAreaData.json"));
-        _metricLinkedAreaData = _linkedAreaDataAll[1];
         _scenarioContext = scenarioContext;
         _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+        _linkedAreaDataAll = JsonConvert.DeserializeObject<List<LinkedAreaData>>(File.ReadAllText(@"TestData/LinkedArea/LinkedAreaData.json"));
+        _imperialLinkedAreaData = _linkedAreaDataAll[0];
+        _metricLinkedAreaData = _linkedAreaDataAll[1];
+        _defaultLinkedAreaStyleData = _linkedAreaDataAll[2];
+        _customLinkedAreaStyleData = _linkedAreaDataAll[3];
       }
 
       #endregion Constructor

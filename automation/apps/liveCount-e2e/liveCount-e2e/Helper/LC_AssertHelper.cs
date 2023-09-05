@@ -63,19 +63,19 @@ namespace liveCount_e2e.Helper
 
       if (!string.IsNullOrWhiteSpace(area))
       {
-        Assert.Equal(area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+        Assert.Equal(area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
       }
       if (!string.IsNullOrWhiteSpace(movedAnnotationArea))
       {
-        Assert.Equal(movedAnnotationArea, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+        Assert.Equal(movedAnnotationArea, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
       }
       if (!string.IsNullOrWhiteSpace(perimeter))
       {
-        Assert.Equal(perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+        Assert.Equal(perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
       }
       if (!string.IsNullOrWhiteSpace(movedAnnotationPerimeter))
       {
-        Assert.Equal(movedAnnotationPerimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+        Assert.Equal(movedAnnotationPerimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
       }
     }
 
@@ -94,19 +94,19 @@ namespace liveCount_e2e.Helper
 
         if (!string.IsNullOrWhiteSpace(area))
         {
-          Assert.Equal(area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+          Assert.Equal(area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
         }
         if (!string.IsNullOrWhiteSpace(movedAnnotationArea))
         {
-          Assert.Equal(movedAnnotationArea, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+          Assert.Equal(movedAnnotationArea, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
         }
         if (!string.IsNullOrWhiteSpace(perimeter))
         {
-          Assert.Equal(perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+          Assert.Equal(perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
         }
         if (!string.IsNullOrWhiteSpace(movedAnnotationPerimeter))
         {
-          Assert.Equal(movedAnnotationPerimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+          Assert.Equal(movedAnnotationPerimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
         }
       }
     } 
