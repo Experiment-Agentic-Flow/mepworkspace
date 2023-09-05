@@ -15,7 +15,9 @@ export class MepDynamicFormComponent{
   @Input() options;
   */
 
-  constructor() {}
+  constructor() {
+    let what = 1;
+  }
 
   formModel = {};
   options: FormlyFormOptions = {
@@ -49,7 +51,7 @@ export class MepDynamicFormComponent{
       fieldGroup: [
         {
           key: 'w1',
-          //type: 'text',
+          type: 'input',
           // Props declared here are available to custom field types and field wrappers
           props: {
             label: 'W1',
@@ -69,7 +71,7 @@ export class MepDynamicFormComponent{
         },
         {
           key: 'h1',
-          //type: 'text',
+          type: 'input',
           props: {
             label: 'H1',
             isRequired: true,
