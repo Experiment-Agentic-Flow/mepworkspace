@@ -14,7 +14,7 @@ import { PricingResultsGridDistributorColumnDefinition } from './configuration/p
 import { combineLatest, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { PricingResultsRequestOptions } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { AcceptDistributorPriceRequest, PricingResultsRequestOptions } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { Router } from '@angular/router';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
@@ -235,14 +235,21 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
       e.data.distributors.find((d) => d.distributorId === e.column.dataField)?.isPriceExists
     ) {
       this.isPriceSelectionInProgress = true;
-      const pricingLineId = e.key;
+      const isAlternate = e.data.isAlternate;
+      const pricingLineId = isAlternate ? e.data.parentId : e.key;
       const selectedDistributorId = e.column.dataField;
 
       const distributorSelected = e.data.distributors.find((d) => d.distributorId === selectedDistributorId).isSelected;
 
+      const acceptDistributorPriceRequest = {
+        id: pricingLineId,
+        distributorId: selectedDistributorId,
+        isAlternate: isAlternate
+      } as AcceptDistributorPriceRequest;
+
       const acceptedPriceSelectionChange$ = distributorSelected
-        ? this.distributorPricingService.clearAcceptedDistributorPrice(pricingLineId)
-        : this.distributorPricingService.acceptDistributorPrice(pricingLineId, selectedDistributorId);
+        ? this.distributorPricingService.clearAcceptedDistributorPrice(pricingLineId, isAlternate)
+        : this.distributorPricingService.acceptDistributorPrice(acceptDistributorPriceRequest);
 
       acceptedPriceSelectionChange$.pipe(takeUntil(this.unsubscribe)).subscribe((_) => {
         this.refreshGrid();
