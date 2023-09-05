@@ -1,11 +1,12 @@
-export interface LayerTemplateToCreate {
-  forestId: string;
-  treeName: string;
-  accountPolicyClaim: string;
-  metadata: LayerTemplateMetadata;
-}
+import { LayerMetadata } from './layerNode';
+import { LayerTemplateMetadata } from './layerTemplateMetadata';
 
-export interface LayerTemplateMetadata {
-  description: string;
-  industries: string[];
+export interface LayerTemplateToCreate {
+  name: string;
+  metadata: LayerTemplateMetadata;
+  layers: LayerNodeToCreate[];
+}
+export interface LayerNodeToCreate {
+  nodeName: string;
+  metadata: LayerMetadata;
 }
