@@ -29,7 +29,7 @@ export class SxSearchConfigFactory {
       this.licenseFacade.featureTopazDiscoveryUK$,
       this.licenseFacade.featureDevTopazDiscoveryNAMech$,
     ]).pipe(
-      switchMap(([industry, isUKLicense , isTopazUKEnabled, isTopazDiscoveryNAMechEnabled]) => {
+      switchMap(([industry, isUKLicense , isTopazUKEnabled]) => {
         const configs: Observable<ContentSearchProviderConfig>[] = [];
 
         if (isUKLicense) {
@@ -45,7 +45,7 @@ export class SxSearchConfigFactory {
           if (industry === DiscriminatorIndustry.Electrical) {
             configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalNA));
           }
-          if (isTopazDiscoveryNAMechEnabled) {
+          if (industry === DiscriminatorIndustry.Mechanical) {
             configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.MechanicalNA));
           }
         }
