@@ -90,27 +90,6 @@ export class ManageDialogHandler {
     };
   }
 
-  createImportDialog(standards: UiStandard[]): any {
-    return {
-      action: 'import',
-      title: this.translocoService.translate('hvacStandards.standards.importDialog.title'),
-      cancel: this.translocoService.translate('cancelButton'),
-      submit: this.translocoService.translate('importButton'),
-      // should be enable only if are selected standards
-      submitButtonIsEnabled: false,
-      primaryCallback: this.importDialogCallback.bind(this),
-      secondaryCallback: this.dialogHide.bind(this),
-      inputField: {
-
-        label: this.translocoService.translate('hvacStandards.standards.pressureClass.importDialog.name'),
-        maxLength: 128,
-        list: standards,
-        // check if are some errors 
-      }
-    };
-  }
-
-
   createAddPressureDialog(selectedStandard: UiStandard): any {
     this.selectedStandardItem = selectedStandard;
 
@@ -158,13 +137,6 @@ export class ManageDialogHandler {
 
   editPressureDialogCallback(data: any): void {
     this.editPressure(data.inputField.input.trim());
-    this.dialogHide(data);
-  }
-
-  importDialogCallback(data: any): void {
-    //importOperation()
-    // here we should add shop standards for a project 
-    // call clone 
     this.dialogHide(data);
   }
 

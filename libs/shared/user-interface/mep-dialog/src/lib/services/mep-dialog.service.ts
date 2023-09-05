@@ -9,7 +9,6 @@ import {
   defaultDeleteConfirmationDialog,
   defaultQuitCreatingConfirmationDialog,
   defaultQuitEditingConfirmationDialog,
-  importConfirmationDialog,
   MEPDialogOptions,
 } from '../components/custom-dialog/models/dialog-options';
 import { featureScopeName } from '../transloco.scope';
@@ -26,11 +25,6 @@ export class MepDialogService {
 
   deleteConfirmation() {
     const mepDialogOptions = this.translateDialogOptions(defaultDeleteConfirmationDialog);
-    return this.showDialog(mepDialogOptions);
-  }
-
-  importDialog() {
-    const mepDialogOptions = this.translateDialogOptions(importConfirmationDialog);
     return this.showDialog(mepDialogOptions);
   }
 

@@ -46,6 +46,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
   treeView: dxTreeView;
   expandedStandards = [];
   isEditDisabled$ = new BehaviorSubject(true);
+  isImportDisabled$ = new BehaviorSubject(true);
   isDeleteDisabled$ = new BehaviorSubject(true);
   isPressureClassSelected$ = new BehaviorSubject(false);
   isDialogVisible$ = new BehaviorSubject(false);
@@ -83,13 +84,17 @@ export class StandardsComponent implements OnInit, OnDestroy {
 
     // TO_DO : should be removed 
     this.hvacStandardsFacade.selectedShopId$
-    .pipe(take(1), mergeMap((shopID) => {
+      .pipe(take(1), mergeMap((shopID) => {
 
-      return this.shopDcsService.getAllShopStandards(shopID);
-    }))
-    .subscribe((standards) => {
-      this.shopStandardDataSource = standards;
-    });
+        return this.shopDcsService.getAllShopStandards(shopID);
+      }))
+      .subscribe((standards) => {
+        this.shopStandardDataSource = standards;
+        if(this.shopStandardDataSource && this.shopStandardDataSource.length > 0) {
+
+          this.isImportDisabled$.next(false);
+        }
+      });
 
     this.hvacStandardsFacade.standards$
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacStandardsFacade.selectedStandardId$))
@@ -187,10 +192,10 @@ export class StandardsComponent implements OnInit, OnDestroy {
     this.toolbarItems = [
       createToolbarItem({
         ...defaultCustomButtonToolbarItem,
-        disableItem$: of(false),// TO_DO 
+        disableItem$: this.isImportDisabled$,
         visible: this.selectedProjectId ? true : false,
         id: 'importStandard',
-        tooltipText: 'Import the standard', // TO_DO
+        tooltipText: 'Import Company Standard', // TO_DO
         templateCssClass: 'theme-input-icon ticons ticons-file_download action-icon icon-small',
         iconOnly: true,
         itemClicked: (action: MEPToolbarItem) => {
