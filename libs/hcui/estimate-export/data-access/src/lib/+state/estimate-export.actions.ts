@@ -20,12 +20,7 @@ export const ReadExportEstimateTemplateError = createAction(
   props<{ error: any }>()
 );
 
-export const GetSummaryInfoV1 = createAction(
-  '[EstimateExport] GetSummaryInfoV1',
-  props<{ resource: Blob; selectedEstimate: Estimate }>()
-);
-
-export const GetSummaryInfoV2 = createAction(
-  '[EstimateExport] GetSummaryInfoV2',
+export const GetSummaryInfo = createAction(
+  '[EstimateExport] GetSummaryInfo',
   props<{ resource: Blob; selectedEstimate: Estimate }>()
 );
