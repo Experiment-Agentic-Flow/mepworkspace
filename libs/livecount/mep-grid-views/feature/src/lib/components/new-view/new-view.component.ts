@@ -59,5 +59,6 @@ export class NewViewComponent implements OnInit {
     this.stateService.updateUserSettings('gridViews', gridViews);
     this.stateService.setSelectedViewId(view.id);
     this.mepGridViewsFacade.toggleCreateViewDialog(false);
+    this.stateService.setGridEdited(false);
   }
 }

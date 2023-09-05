@@ -50,3 +50,8 @@ export const getCurrentGridState = createSelector(
   getQuantityTakeoffManagerState,
   (state: QuantityTakeoffManagerState) => state.currentGridState
 );
+
+export const getIsGridEdited = createSelector(
+  getQuantityTakeoffManagerState,
+  (state: QuantityTakeoffManagerState) => state.isGridEdited
+);

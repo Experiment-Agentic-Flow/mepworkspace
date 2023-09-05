@@ -1,4 +1,3 @@
-import { View } from "@hcworkspace/livecount/quantity-takeoff/model";
 import { Observable } from "rxjs";
 
 export abstract class StateService {
@@ -6,4 +5,5 @@ export abstract class StateService {
     
     abstract updateUserSettings(propertyPath: string, payload: any);
     abstract setSelectedViewId(viewId: string);
+    abstract setGridEdited(isGridEdited: boolean);
 }
