@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
-import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
-import { PressureClass, Shape, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
+import { HvacStandardsFacade, ShopDcsService } from '@hcworkspace/shared/hvac/standards/data-access';
+import { PressureClass, Shape, ShopStandard, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   createToolbarItem,
@@ -12,7 +12,7 @@ import {
   defaultCustomButtonToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { of, Subject, BehaviorSubject, Observable, combineLatest } from 'rxjs';
-import { delay, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { delay, map, mergeMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { MepTreeComponent } from '@hcworkspace/shared/user-interface/mep-tree';
@@ -57,14 +57,18 @@ export class StandardsComponent implements OnInit, OnDestroy {
   breadcrumbs: Breadcrumb[] = [];
   selectedProjectId: string;
 
+  // TO_DO: should be removed this variable 
+  shopStandardDataSource: ShopStandard[];
+
   constructor(
+    private readonly shopDcsService: ShopDcsService,
     readonly hvacStandardsFacade: HvacStandardsFacade,
     private readonly translocoService: TranslocoService,
     private dialogService: MepDialogService,
     private route: ActivatedRoute
   ) {
     this.manageDialogHandler = new ManageDialogHandler(hvacStandardsFacade, translocoService, this.isDialogVisible$);
-    this.importDialogHandler = new ImportDialogHandler(hvacStandardsFacade, translocoService, this.isImportDialogVisible$);
+    this.importDialogHandler = new ImportDialogHandler(shopDcsService, hvacStandardsFacade, translocoService, this.isImportDialogVisible$);
 
   }
 
@@ -77,6 +81,15 @@ export class StandardsComponent implements OnInit, OnDestroy {
       this.hvacStandardsFacade.loadStandards(shopId, this.selectedProjectId);
     });
 
+    // TO_DO : should be removed 
+    this.hvacStandardsFacade.selectedShopId$
+    .pipe(take(1), mergeMap((shopID) => {
+
+      return this.shopDcsService.getAllShopStandards(shopID);
+    }))
+    .subscribe((standards) => {
+      this.shopStandardDataSource = standards;
+    });
 
     this.hvacStandardsFacade.standards$
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacStandardsFacade.selectedStandardId$))
@@ -172,7 +185,18 @@ export class StandardsComponent implements OnInit, OnDestroy {
 
   setToolbarItems(): void {
     this.toolbarItems = [
-
+      createToolbarItem({
+        ...defaultCustomButtonToolbarItem,
+        disableItem$: of(false),// TO_DO 
+        visible: this.selectedProjectId ? true : false,
+        id: 'importStandard',
+        tooltipText: 'Import the standard', // TO_DO
+        templateCssClass: 'theme-input-icon ticons ticons-file_download action-icon icon-small',
+        iconOnly: true,
+        itemClicked: (action: MEPToolbarItem) => {
+          this.importStandardsItem();
+        },
+      }),
       createToolbarItem({
         ...defaultCustomHtmlToolbarItem,
         htmlTemplateRef: this.selectStandard,
@@ -207,18 +231,6 @@ export class StandardsComponent implements OnInit, OnDestroy {
         itemClicked: (action: MEPToolbarItem) => {
           // Show/Hide the add item popover menu
           this.isAddTreeItemPopoverVisible = !this.isAddTreeItemPopoverVisible;
-        },
-      }),
-
-      createToolbarItem({
-        ...defaultCustomButtonToolbarItem,
-        disableItem$: of(false),// TO_DO 
-        id: 'importStandard',
-        tooltipText: 'Import the standard', // TO_DO
-        templateCssClass: 'theme-input-icon ticons ticons-file_download action-icon icon-small',
-        iconOnly: true,
-        itemClicked: (action: MEPToolbarItem) => {
-          this.importStandardsItem();
         },
       }),
     ] as MEPToolbarItem[];
