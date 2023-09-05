@@ -16,7 +16,6 @@ export class NewViewComponent implements OnInit {
   @Input() gridState: any;
   views: View[] = [];
   createViewForm: FormGroup;
-  submitted = false;
   private unsubscribe$ = new Subject();
 
   constructor(
@@ -46,12 +45,10 @@ export class NewViewComponent implements OnInit {
   }
 
   onClose() {
-    this.submitted = false;
     this.mepGridViewsFacade.toggleCreateViewDialog(false);
   }
 
   onSaveView() {
-    this.submitted = true;
     if (this.createViewForm.invalid) {
       return;
     }
@@ -60,6 +57,7 @@ export class NewViewComponent implements OnInit {
     let gridViews = [...this.views, view];
 
     this.stateService.updateUserSettings('gridViews', gridViews);
+    this.stateService.setSelectedViewId(view.id);
     this.mepGridViewsFacade.toggleCreateViewDialog(false);
   }
 }

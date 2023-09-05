@@ -9,7 +9,7 @@ export interface QuantityTakeoffManagerState {
   isTakeoffManagerLoaded: boolean;
   isTakeoffItemDeleted: boolean;
   gridViews: any;
-  selectedView: View;
+  selectedViewId: string;
   currentGridState: any;
 }
 
@@ -19,7 +19,7 @@ export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
   isTakeoffManagerLoaded: false,
   isTakeoffItemDeleted: undefined,
   gridViews: [],
-  selectedView: undefined,
+  selectedViewId: '',
   currentGridState: undefined,
 };
 
@@ -59,24 +59,24 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
     isTakeoffItemDeleted: false,
   })),
   on(quantityTakeoffManagerAction.generateDefaultView, (state, action) => {
-    const gridViews = cloneDeep(state.gridViews);
-    const defaultView = state.selectedView;
-    const indexOfGridView = gridViews.findIndex((v) => v.id === defaultView.id);
+    // const gridViews = cloneDeep(state.gridViews);
+    // const defaultView = state.selectedViewId;
+    // const indexOfGridView = gridViews.findIndex((v) => v.id === state.selectedViewId);
 
-    if (indexOfGridView < 0) {
-      gridViews.push(defaultView);
-    } else {
-      gridViews[indexOfGridView] = { ...defaultView, gridConfig: action.gridState };
-    }
+    // if (indexOfGridView < 0) {
+    //   gridViews.push(defaultView);
+    // } else {
+    //   gridViews[indexOfGridView] = { ...defaultView, gridConfig: action.gridState };
+    // }
 
     return {
       ...state,
-      gridViews
+      // gridViews
     };
   }),
-  on(quantityTakeoffManagerAction.setSelectedView, (state, action) => ({
+  on(quantityTakeoffManagerAction.setSelectedViewId, (state, action) => ({
     ...state,
-    selectedView: action.view
+    selectedViewId: action.viewId
   })),
   on(quantityTakeoffManagerAction.setCurrentGridState, (state, action) => ({
     ...state,

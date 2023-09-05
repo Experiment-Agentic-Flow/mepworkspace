@@ -7,6 +7,7 @@ import { NewViewComponent } from './components/new-view/new-view.component';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 
 @NgModule({
   imports: [
@@ -16,6 +17,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
     ReactiveFormsModule,
     DxPopupModule,
     SharedUserInterfaceMepSpinnerModule,
+    SharedLegacyUiModule
   ],
   declarations: [ManageViewComponent, NewViewComponent],
   exports: [ManageViewComponent],

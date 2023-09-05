@@ -31,13 +31,13 @@ export const getGridViews = createSelector(
   (state: QuantityTakeoffManagerState) => state.gridViews
 );
 
-export const getSelectedView = createSelector(
+export const getSelectedViewId = createSelector(
   getQuantityTakeoffManagerState,
-  (state: QuantityTakeoffManagerState) => state.selectedView
+  (state: QuantityTakeoffManagerState) =>  state.selectedViewId
 )
 
 export const getGridState = createSelector(getQuantityTakeoffManagerState, (state: QuantityTakeoffManagerState) =>
-  state.gridViews.find((view) => view.id === state.selectedView.id)
+  state.gridViews.find((view) => view.id === state.selectedViewId)?.gridConfig
 );
 
 export const getGridViewsHasDefaultView = createSelector(

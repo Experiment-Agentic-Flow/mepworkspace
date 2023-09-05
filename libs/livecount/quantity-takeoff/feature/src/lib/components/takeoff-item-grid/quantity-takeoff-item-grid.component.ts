@@ -60,6 +60,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   hasAnnotation: boolean;
   gridViewsHasDefaultView: boolean;
   views: View[] = [];
+  selectedViewId: string;
   selectedView: View;
   defaultView: View = { id: 'default', name: this.translocoService.translate('quantityTakeoffFeature.views.defaultView') };
   isGridEdited: boolean;
@@ -85,14 +86,17 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.itemTypes = this.quantityTakeoffService.getItemTypes();
 
     // Be default, default view should be selected
-    this.quantityTakeoffManagerFacade.setSelectedView(this.defaultView);
+    this.quantityTakeoffManagerFacade.setSelectedViewId('default');
   }
 
   ngOnInit(): void {
+    this.stateService.loadUserSettings();
+      
     this.route.paramMap.subscribe((params: ParamMap) => {
       this.show3DViewer = params.get('modelId') ? true : false;
       if (this.show3DViewer) this.on3DViewToggleClick({ value: this.show3DViewer });
     });
+    
     this.stateService.selectedEstimateId$
       .pipe(
         takeUntil(this.unsubscribe$),
@@ -131,7 +135,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         this.hasAnnotation = false;
         this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
         this.isGridLoaded = true;
-        this.selectedView = this.views.find(view => view.id === this.selectedView?.id);
+       // this.selectedView = this.views.find(view => view.id === this.selectedView?.id);
       });
 
     this.quantityTakeoffManagerFacade.selectedRowItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((row) => {
@@ -191,27 +195,30 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         }
       });
 
+    
+    this.quantityTakeoffManagerFacade.selectedViewId$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((selectedViewId) => !!selectedViewId)
+      )
+      .subscribe((selectedViewId) => {
+        debugger;
+        this.selectedViewId = selectedViewId;
+      });
+
       this.stateService.userSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((userSettings) => {
         if (userSettings) {
+          debugger;
           this.views = userSettings.gridViews;
   
           if (this.views.length <= 0) {
-            const gridView = { ...this.defaultView, gridConfig: this.currentGridConfig };
-            const gridViews = [...this.views, gridView];
-  
-            this.stateService.updateUserSettings('gridViews', gridViews);
+            this.stateService.updateUserSettings('gridViews', [this.defaultView]);
           }
+
+          this.selectedView = this.views.find(view => view.id === this.selectedViewId);
         }
       });
 
-    this.quantityTakeoffManagerFacade.selectedView$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((selectedView) => !!selectedView)
-      )
-      .subscribe((selectedView) => {
-        this.selectedView = selectedView;
-      });
 
     window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
   }
@@ -276,7 +283,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.gridOptions.dataSource = this.takeoffItems;
     this.gridOptions.trimValues = true;
     this.gridOptions.selection.showRowSelector = true;
-    this.gridOptions.stateStoring.customLoad = this.stateService.loadGridState;
+    this.gridOptions.stateStoring.customLoad = this.loadGridState
     this.gridOptions.stateStoring.customSave = (e) => this.currentGridState(e);
 
     this.gridOptions.extensionMethods = createExtensionMethods(<QuantityTakeoffGridExtensionMethods>{
@@ -289,8 +296,15 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.gridOptions.grouping.onGroupingSelectionChanged = this.onGroupingSelectionChanged.bind(this);
     this.setUpToolbarOptions();
   }
+  
+  async loadGridState() {
+    debugger;
+    return this.selectedView?.gridConfig.toPromise();
+  }
+
 
   currentGridState(gridState: any) {
+    console.log('currentGridState ', gridState)
     this.currentGridConfig = gridState;
     this.quantityTakeoffManagerFacade.setCurrentGridState(gridState);
   }
@@ -377,6 +391,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   };
 
   onViewSelectionChange(event: View){
+    this.quantityTakeoffManagerFacade.setSelectedViewId(event.id);
     this.selectedView = event;
   }
 

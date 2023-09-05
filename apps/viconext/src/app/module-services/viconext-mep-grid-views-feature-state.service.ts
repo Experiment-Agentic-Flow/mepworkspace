@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
 import { StateService } from '@hcworkspace/livecount/mep-grid-views/feature';
+import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { View } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { Observable } from 'rxjs';
 
@@ -7,11 +9,18 @@ import { Observable } from 'rxjs';
 export class VicoNextMepGridViewsFeatureStateService extends StateService {
   userSettings$: Observable<any> = this.sharedUserSettingsFacade.userSettings$;
 
-  constructor(private sharedUserSettingsFacade: SharedUserSettingsFacade) {
+  constructor(
+    private sharedUserSettingsFacade: SharedUserSettingsFacade,
+    private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade
+  ) {
     super();
   }
 
   updateUserSettings(propertyPath: string, payload: any) {
     this.sharedUserSettingsFacade.updateUserSettings(propertyPath, payload);
+  }
+
+  setSelectedViewId(viewId: string) {
+    this.quantityTakeoffManagerFacade.setSelectedViewId(viewId);
   }
 }
