@@ -1,12 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { MEPGridOptions, createEditingOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffAutoFittingsGridColumnDefinition } from './configuration/takeoff-auto-fittings-preview-grid-column-definition';
-import DataSource from 'devextreme/data/data_source';
-import ArrayStore from 'devextreme/data/array_store';
-import { Subject, combineLatest } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
+import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { filter, takeUntil } from 'rxjs/operators';
+import { Subject, combineLatest } from 'rxjs';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { StateService } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
 
 @Component({
   selector: 'mep-takeoff-auto-fittings-preview',
@@ -14,40 +13,43 @@ import { Catalog } from '@hcworkspace/data-models/estimate-models';
   styleUrls: ['./takeoff-auto-fittings-preview.component.scss'],
   providers: [TakeoffAutoFittingsGridColumnDefinition],
 })
-export class TakeoffAutoFittingsPreviewComponent implements OnInit {
+export class TakeoffAutoFittingsPreviewComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   unsubscribe$ = new Subject();
 
-  constructor(private columnDefinitions: TakeoffAutoFittingsGridColumnDefinition, private stateService: StateService ) {}
-
+  constructor(
+    private columnDefinitions: TakeoffAutoFittingsGridColumnDefinition,
+    private autoFittingsFacade: AutomaticFittingsFacade,
+    private stateService: StateService
+  ) { }
   ngOnInit(): void {
     this.gridOptions = createGridOptions({
       columns: [this.columnDefinitions.description, this.columnDefinitions.size, this.columnDefinitions.quantity],
       allowColumnResizing: true,
       allowColumnReordering: false,
-      dataSource: new DataSource({
-        store: new ArrayStore({
-          key: 'id',
-          data: [],
-        }),
-      }),
+      dataSource: [],
       editing: createEditingOptions({
         mode: 'cell',
       }),
     });
 
-    combineLatest([this.stateService.activeTakeoff$, this.stateService.selectedSize$, this.stateService.contentSize$])
+    combineLatest([
+      this.stateService.activeTakeoff$,
+      this.stateService.selectedSize$,
+      this.stateService.contentSize$,
+      this.autoFittingsFacade.fittingsSolutions$
+    ])
       .pipe(
         filter((activeTakeoff) => activeTakeoff !== null),
         takeUntil(this.unsubscribe$))
-      .subscribe(([activeTakeoff, selectedSize, contentSize]) => {
+      .subscribe(([activeTakeoff, selectedSize, contentSize, solutions]) => {
         if (activeTakeoff.length) {
           let itemDetail = <any>{
             itemDescription: activeTakeoff.description,
             sizeString: activeTakeoff.catalog == Catalog.Custom ? contentSize : selectedSize,
             quantity: activeTakeoff.length
           }
-          this.gridOptions.dataSource = [itemDetail];
+          this.gridOptions.dataSource = [itemDetail, ...solutions];
         }
         else {
           this.gridOptions.dataSource = [];

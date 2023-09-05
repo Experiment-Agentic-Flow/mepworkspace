@@ -10,6 +10,7 @@ import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items
 @Injectable({ providedIn: 'root' })
 export class AutomaticFittingsFeatureStateService extends StateService {
   featureDevAutomaticFittingsPreview$: Observable<boolean>;
+  measureReadOnly$: Observable<boolean>;
   activeTakeoff$: Observable<ActiveTakeoff>;
   selectedSize$: Observable<string>;
   contentSize$: Observable<string>;
@@ -22,6 +23,7 @@ export class AutomaticFittingsFeatureStateService extends StateService {
   ) {
     super();
     this.featureDevAutomaticFittingsPreview$ = this.licenseFacade.featureDevAutomaticFittingsPreview$;
+    this.measureReadOnly$ = this.coreTakeoffFacade.measureReadOnly$;
     this.activeTakeoff$ = this.coreTakeoffFacade.activeTakeoff$;
     this.selectedSize$ = this.libraryTakeoffFacade.selectedSize$;
     this.contentSize$ = this.customItemsTakeofFacade.contentSize$;

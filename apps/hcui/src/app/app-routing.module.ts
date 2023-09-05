@@ -1,11 +1,6 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import {
-  EquipmentResolverService,
-  GeneralExpenseResolverService,
-  LaborResolverService,
-  SubResolverService,
-  closeoutRoutes,
   estimateCloseoutRoutes,
 } from '@hcworkspace/hcui/closeout/feature';
 import {
@@ -420,23 +415,6 @@ const appRoutes: Routes = [
       breadcrumb: { skip: true },
       estimatesGuard: { redirectTo: 'estimates' },
       menuType: menuType.estimates,
-    },
-  },
-  {
-    path: 'closeout',
-    children: [...closeoutRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
-    resolve: {
-      equipments: EquipmentResolverService,
-      generalexpenses: GeneralExpenseResolverService,
-      labors: LaborResolverService,
-      subs: SubResolverService,
-    },
-    data: {
-      breadcrumb: { skip: true },
-      estimatesGuard: { redirectTo: 'estimates' },
-      menuType: menuType.estimates,
-      menuItemIds: ['menuCloseout'],
     },
   },
   {

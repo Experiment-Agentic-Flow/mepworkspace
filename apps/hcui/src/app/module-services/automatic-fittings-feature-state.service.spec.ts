@@ -14,6 +14,7 @@ describe('AutomaticFittingsFeatureStateService', () => {
   });
 
   const coreTakeoffFacadeStub = MockService(CoreTakeoffFacade, {
+    measureReadOnly$: EMPTY,
     activeTakeoff$: EMPTY,
   });
 
@@ -58,6 +59,19 @@ describe('AutomaticFittingsFeatureStateService', () => {
     service.featureDevAutomaticFittingsPreview$.subscribe((res) => (result = res));
 
     expect(result).toEqual(true);
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set measureReadOnly$ with the measureReadOnly$ from CoreTakeoffFacade', () => {
+      const coreTakeoffFacade: CoreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+      coreTakeoffFacade.measureReadOnly$ = of(testcase);
+
+      const service: AutomaticFittingsFeatureStateService = TestBed.inject(AutomaticFittingsFeatureStateService);
+      let result = false;
+      service.measureReadOnly$.subscribe((res) => (result = res));
+
+      expect(result).toEqual(testcase);
+    });
   });
 
   it('should set activeTakeoff$ with the activeTakeoff$ from CoreTakeoffFacade', () => {

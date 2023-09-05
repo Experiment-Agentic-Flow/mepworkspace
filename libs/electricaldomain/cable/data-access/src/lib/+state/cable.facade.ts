@@ -24,6 +24,7 @@ export class CableFacade {
   fetchedCalculatedCd$ = this.store.pipe(select(CableSelectors.fetchedCalculatedCd));
   fetchedCalculatedCs$ = this.store.pipe(select(CableSelectors.fetchedCalculatedCs));
   fetchedConfigurationOptions$ = this.store.pipe(select(CableSelectors.fetchedConfigurationOptions));
+  fetchedPhaseOptions$ = this.store.pipe(select(CableSelectors.fetchedPhaseOptions));
   fetchedthermalInsulationOptions$ = this.store.pipe(select(CableSelectors.fetchedthermalInsulationOptions));
   fetchedCalculatedCi$ = this.store.pipe(select(CableSelectors.fetchedCalculatedCi));
   fetchedCalculatedCa$ = this.store.pipe(select(CableSelectors.fetchedCalculatedCa));
