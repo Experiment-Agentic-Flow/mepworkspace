@@ -805,6 +805,8 @@ export class CostItem extends CostItemBase {
       labEqCrewsFleets: RepositoryByKeys<LabEqCrewOrFleet>, 
       labEqRateTables: RepositoryByKeys<LabEqRateTable>,
       labEqRateTableMembers: RepositoryByKeys<LabEqRateTableMember>): boolean {
+        const autoSelectIfOnlyOne = true; // TODO: is this a reasonable idea?  If only one rate table or column in this db or rate table, just choose it for the user?
+
         let costItem = this;        
         //let oldLabEqDatabaseId = costItem.labEqDatabaseId;
         let newLabEqDatabaseId = costItem.labEqDatabaseId;
@@ -842,13 +844,22 @@ export class CostItem extends CostItemBase {
 
                 let selectedRateTable: LabEqRateTable;
                 if ( ! costItem.labEqRateTableName) {
-                    // TODO: is this a reasonable idea?  If only one rate table in this db, just choose it for the user?
-                    const labEqRateTablesThisDatabase = labEqRateTables.filter(rt => rt.databaseId === newLabEqDatabaseId);
-                    if (labEqRateTablesThisDatabase.length === 1) {
-                        selectedRateTable = labEqRateTablesThisDatabase[0]; 
+                    if (autoSelectIfOnlyOne) {
+                      const labEqRateTablesThisDatabase = labEqRateTables.filter(rt => rt.databaseId === newLabEqDatabaseId);
+                      if (labEqRateTablesThisDatabase.length === 1) {
+                          selectedRateTable = labEqRateTablesThisDatabase[0]; 
+                      }
                     }
-                } else if (costItem.labEqRateTableName) {
+                } else {
                     selectedRateTable = labEqRateTables.getByKeys([newLabEqDatabaseId, costItem.labEqRateTableName]);
+                    if ( ! selectedRateTable) {
+                      if (autoSelectIfOnlyOne) {
+                        const labEqRateTablesThisDatabase = labEqRateTables.filter(rt => rt.databaseId === newLabEqDatabaseId);
+                        if (labEqRateTablesThisDatabase.length === 1) {
+                            selectedRateTable = labEqRateTablesThisDatabase[0]; 
+                        }
+                      }
+                    }            
                 }
 
                 if ( ! selectedRateTable) {
@@ -858,10 +869,12 @@ export class CostItem extends CostItemBase {
                     let selectedColumn: LabEqRateTableBaseColumn;
                     costItem.labEqRateTableName = selectedRateTable.name;
 
-                    if ( ! costItem.labEqRateTableColumnName && selectedRateTable.baseRateColumns.length === 1) {
-                        // TODO: is this a reasonable idea?  If only one base rate column in this rateTable, just choose it for the user?
-                        selectedColumn = selectedRateTable.baseRateColumns[0]; 
-                    } else if (costItem.labEqRateTableColumnName) {
+                    if ( ! costItem.labEqRateTableColumnName) {
+                      if (autoSelectIfOnlyOne) {
+                        if (selectedRateTable.baseRateColumns.length === 1)
+                          selectedColumn = selectedRateTable.baseRateColumns[0];
+                      } 
+                    } else {
                         selectedColumn = selectedRateTable.baseRateColumns.firstOrDefault(bcr => bcr.name == costItem.labEqRateTableColumnName);
                     }
 

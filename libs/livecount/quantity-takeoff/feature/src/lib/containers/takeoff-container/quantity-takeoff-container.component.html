@@ -5,6 +5,7 @@
         <mep-main-graphical-takeoff
           [hasBottomPanel]="true"
           [selectedItemId]="estimateLineItemId"
+          [takeoffIdToSelect]="selectedTakeoffId$"
           (canvasCallback)="onCanvasCallback($event)"
         >
         </mep-main-graphical-takeoff>
@@ -21,7 +22,7 @@
     >
       <div id="takeoffBottom" [class.bottom-open]="isBottomPanelOpen">
         <div class="bottom-panel-container">
-          <mep-quantity-takeoff-manager-overview (on3DViewerToggleChange)="toShow3DViewer($event)"></mep-quantity-takeoff-manager-overview>
+          <mep-quantity-takeoff-manager-overview (on3DViewerToggleChange)="toShow3DViewer($event)" (takeoffIdToSelect)="selectedTakeoffIdFromGrid($event)"></mep-quantity-takeoff-manager-overview>
         </div>
       </div>
     </as-split-area>

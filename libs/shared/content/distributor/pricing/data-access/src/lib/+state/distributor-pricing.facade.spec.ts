@@ -43,7 +43,7 @@ describe('DistributorPricingFacade', () => {
         expect(storeMock.dispatch).toHaveBeenCalledWith(
           DistributorPricingActions.publishDistributors({
             distributors: dummyDistributors,
-            includeAlternates: value
+            acceptMockAlternates: value
           })
         );
       });

@@ -6,11 +6,12 @@ import {
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
-import { Subject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, skipWhile, switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ColumnNames } from '../../components/takeoff-item-grid/configuration/takeoff-item-grid-config';
 import { CrudOperation, LegacyAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-quantity-takeoff-container',
@@ -33,11 +34,14 @@ export class TakeoffContainerComponent implements OnInit {
   selectedEstimateId = null;
   selectedDrawingId = null;
   activeQuantity: { name: string; annotationType: string };
+  activeQuantityTakeoffId: string;
   isAnnotationTypeChanged: boolean;
   estimateLineItemId = null;
   activeQuantityChanged = false;
   quantitiesResolvedWithAnnotation = false;
   show3DViewer = false;
+  selectedTakeoffId$: BehaviorSubject<string> = new BehaviorSubject(undefined);
+
   constructor(
     private localStorageService: LocalStorageService,
     private quantityTakeoffFacade: QuantityTakeoffFacade,
@@ -90,9 +94,10 @@ export class TakeoffContainerComponent implements OnInit {
 
         this.activeQuantityChanged = true;
         this.activeQuantity = activeQuantity;
+        this.activeQuantityTakeoffId = Guid.create().toString();
 
         setTimeout(() => {
-          this.createAnnotationGroup(takeoff.id, takeoff.itemDescription);
+          this.createAnnotationGroup(this.activeQuantityTakeoffId, takeoff.itemDescription);
         });
       });
   }
@@ -134,7 +139,7 @@ export class TakeoffContainerComponent implements OnInit {
       )
       .subscribe((quantity: { countedCount }) => {
         if (this.activeQuantity.name === ColumnNames.count) {
-          this.quantityTakeoffFacade.updateQuantityTakeoffCount({ value: quantity.countedCount });
+          this.quantityTakeoffFacade.updateQuantityTakeoffCount({quantityTakeoffId: this.activeQuantityTakeoffId, value: quantity.countedCount});
         }
       });
   }
@@ -152,9 +157,9 @@ export class TakeoffContainerComponent implements OnInit {
       )
       .subscribe((quantity: { countedLength }) => {
         if (this.activeQuantity.name === ColumnNames.width) {
-          this.quantityTakeoffFacade.updateQuantityTakeoffWidth({ value: quantity.countedLength });
+          this.quantityTakeoffFacade.updateQuantityTakeoffWidth({quantityTakeoffId: this.activeQuantityTakeoffId, value: quantity.countedLength});
         } else if (this.activeQuantity.name === ColumnNames.height) {
-          this.quantityTakeoffFacade.updateQuantityTakeoffHeight({ value: quantity.countedLength });
+          this.quantityTakeoffFacade.updateQuantityTakeoffHeight({quantityTakeoffId: this.activeQuantityTakeoffId, value: quantity.countedLength});
         }
       });
   }
@@ -217,11 +222,13 @@ export class TakeoffContainerComponent implements OnInit {
     if (this.activeQuantity.annotationType === 'area') {
       if (this.activeQuantity.name === ColumnNames.perimeter) {
         this.quantityTakeoffItemQuantitiesFacade.perimeterUpdated({
+          quantityTakeoffId: this.activeQuantityTakeoffId,
           value: annotationGroup.annotations[0].length,
           annotationId: annotationGroup.id,
         });
       } else if (this.activeQuantity.name === ColumnNames.elementSurfaceArea) {
         this.quantityTakeoffItemQuantitiesFacade.elementSurfaceAreaUpdated({
+          quantityTakeoffId: this.activeQuantityTakeoffId,
           value: annotationGroup.annotations[0].area,
           annotationId: annotationGroup.id,
         });
@@ -231,9 +238,9 @@ export class TakeoffContainerComponent implements OnInit {
 
   private saveAnnotationGroup(group: LegacyAnnotationGroup) {
     let annotationGroup = group;
-    annotationGroup.estimateLineItemId = this.estimateLineItemId;
+    annotationGroup.estimateLineItemId = this.activeQuantityTakeoffId;
     annotationGroup.annotations.forEach((annotation) => {
-      annotation.takeoffId = this.estimateLineItemId;
+      annotation.takeoffId = this.activeQuantityTakeoffId;
     });
 
     this.stateService.saveAnnotationGroups([{ annotationGroup, crudOperation: CrudOperation.save, actionType: null }]);
@@ -254,6 +261,10 @@ export class TakeoffContainerComponent implements OnInit {
       this.isSplitDisabled = isPanelOpen;
       this.expandBottomPanel();
     }
+  }
+
+  selectedTakeoffIdFromGrid(id: string) {
+    this.selectedTakeoffId$.next(id);
   }
 
   private collapseBottomPanel() {

@@ -1,7 +1,6 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { Product } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { RegionIndustries } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { IEnvironment } from './ienvironment';
@@ -29,8 +28,6 @@ export const environment: IEnvironment = {
     drawingLegend: false,
     symbolPoints: false,
     layerTemplates: false,
-    manualCountTool: false,
-    lengthTool: false,
     autoCountTool: false,
     automateTakeoffTool: false,
     areaTool: false,
@@ -38,7 +35,6 @@ export const environment: IEnvironment = {
     multiPageRuns: false,
     debugTools: false,
     craftTableAssemblyTakeoff: false,
-    measurementSummary: false,
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,
@@ -49,13 +45,11 @@ export const environment: IEnvironment = {
   },
   logRocketKey: 'nrtgow/estimationmeplocal',
   termsCommonTag: 'MEP-COMMON',
-  workbenchRegionsIndustriesConfig: <RegionsIndustriesConfig>{
-    regionsIndustries: [
-      { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
-      { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
-      { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
-    ],
-  },
+  workbenchRegionsIndustries: <RegionIndustries[]>[
+    { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
+    { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
+    { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
+  ],
   licenseFeatures: [{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   get ampURI() {
     return 'https://ecom-stg.trimblepaas.com/account';

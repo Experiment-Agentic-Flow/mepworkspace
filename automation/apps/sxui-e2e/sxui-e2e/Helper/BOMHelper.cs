@@ -17,7 +17,7 @@ namespace sxui_e2e.Helper
       _spinner = spinner;
     }
 
-    public void CreateBOM(OrderFieldsData orderFields)
+    public void CreateBOM(BOMFieldsData bOMFields)
     {
       _projectDetailPage.ClickBOMCard();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
@@ -25,17 +25,14 @@ namespace sxui_e2e.Helper
       var projectName = _bOMListPage.ReturnProjectName();
       _bOMListPage.ClickCreateNewBOMButton();
       _bOMListPage.WaitUntilCreateBOMPopUpVisible();
-      _bOMListPage.EnterBOMName(orderFields.BOMName);
-      _bOMListPage.ClickAssignToProjectDropDown();
-      _bOMListPage.EnterAssignToProjectText(projectName);
-      _bOMListPage.ClickAssignToProjectValue();
-      _bOMListPage.ClickBOMFormatDropDown();
-      _bOMListPage.ClickBOMFormatValue();
-      // ****** cost code commented out until code is added for Accubid Classic files (these use cost code)  ********
-      //_bOMListPage.ClickCostCodeDropDown();
-      //_bOMListPage.ClickCostCodeValue();
-      _bOMListPage.EnterBOMDescription(orderFields.BOMDescription);
-      _bOMListPage.UploadFile(orderFields.Folder, orderFields.FileName);
+      _bOMListPage.EnterBOMName(bOMFields.Name);
+      _bOMListPage.EnterAssignToProject(projectName);
+      _bOMListPage.EnterBOMFormat(bOMFields.Format);
+      _bOMListPage.EnterCostCode(bOMFields.CostCode);
+      _bOMListPage.EnterBOMDescription(bOMFields.Description);
+      _bOMListPage.UploadFile(bOMFields.Folder, bOMFields.FileName);
+      _bOMListPage.ClickCreateBOMButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible(120000);
     }
   }
 }

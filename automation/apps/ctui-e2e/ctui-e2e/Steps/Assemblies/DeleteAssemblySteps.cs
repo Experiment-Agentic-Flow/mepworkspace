@@ -9,16 +9,22 @@ namespace ctui_e2e.Steps.Assemblies
   [Binding]
   public class DeleteAssemblySteps
   {
-    private WebDriverManager _webDriverManager;
+    private AssembliesData _assembliesData = AssembliesData.LoadFromJsonFile(@"../../../TestData/Assemblies/AssembliesData.json");
     private AssembliesHelper _assembliesHelper;
     private AssertHelper _assertHelper;
-    private AssembliesData _assembliesData = AssembliesData.LoadFromJsonFile(@"../../../TestData/Assemblies/AssembliesData.json");
+    private WebDriverManager _webDriverManager;
 
     public DeleteAssemblySteps(WebDriverManager webDriverManager, AssembliesHelper assembliesHelper, AssertHelper assertHelper)
     {
       _webDriverManager = webDriverManager;
       _assembliesHelper = assembliesHelper;
       _assertHelper = assertHelper;
+    }
+
+    [When(@"the estimator cancel deleting assembly")]
+    public void WhenTheEstimatorCancelDeletingAssembly()
+    {
+      _assembliesHelper.CancelDeletingAssembly();
     }
 
     [When(@"the estimator clicks on delete button")]
@@ -33,17 +39,10 @@ namespace ctui_e2e.Steps.Assemblies
       _assertHelper.AssertHelper_NoAssemblyCardPresent(_assembliesData.noAssemblyMessage);
     }
 
-    [When(@"the estimator cancel deleting assembly")]
-    public void WhenTheEstimatorCancelDeletingAssembly()
-    {
-      _assembliesHelper.CancelDeletingAssembly();
-    }
-
     [Then(@"the assembly is not deleted")]
     public void ThenTheAssemblyIsNotDeleted()
     {
       _assertHelper.AssertHelper_AssembliesGrid(_assembliesData.assemblyName);
-      _assembliesHelper.DeleteAllFolders();
     }
   }
 }

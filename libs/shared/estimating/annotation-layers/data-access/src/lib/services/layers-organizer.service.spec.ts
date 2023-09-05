@@ -1,15 +1,18 @@
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { LayersOrganizerService } from './layers-organizer.service';
-import { LayersConfig } from '../config/layersConfig';
-import { OrganizerClient } from './organizer.client';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import {
+  LayerNode,
+  LayerTemplateTreeToCreate,
+  LayerTreeResponse,
+  LayerTreeToCreate,
+} from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
-import { LayerTreeResponse } from '../models/layerTreeResponse';
-import * as TC from 'trimble-connect-sdk';
-import { from, of, throwError } from 'rxjs';
-import { LayerTreeToCreate } from '../models/layerTreeToCreate';
 import { using } from 'jasmine-test-cases';
-import { LayerNode } from '../models/layerNode';
+import { from, of, throwError } from 'rxjs';
+import * as TC from 'trimble-connect-sdk';
+import { LayersConfig } from '../config/layersConfig';
+import { LayersOrganizerService } from './layers-organizer.service';
+import { OrganizerClient } from './organizer.client';
 
 describe('LayersOrganizerService', () => {
   let service: LayersOrganizerService;
@@ -25,6 +28,7 @@ describe('LayersOrganizerService', () => {
     createTree() {},
     listNodes() {},
     getTree() {},
+    listTrees() {},
     createNode() {},
     deleteNode() {},
     updateNode() {},
@@ -333,7 +337,82 @@ describe('LayersOrganizerService', () => {
         ],
       },
     };
-    expect(orgClientSpy).toHaveBeenCalledWith(forestId, expectedTreeRequest);
+    expect(orgClientSpy).toHaveBeenCalledWith(forestId, expectedTreeRequest, undefined);
+  }));
+
+  it('createTree should create a new tree using forestId, treeId, treeName and accountPolicyClaim parameters and calling it with LayerTemplateToCreate instance', fakeAsync(() => {
+    const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+    const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
+    orgClient.config.credentials = { token: '12345' };
+
+    const layersConfig: LayersConfig = TestBed.inject(LayersConfig);
+
+    layersConfig.organizerURI = 'https://org-test.uri.com';
+    layersConfig.environmentType = 'test';
+    layersConfig.applicationName = 'mep';
+
+    const forestId = 'testForest';
+    const treeId = 'testtreeId';
+    const treeName = 'testreename';
+    const accountPolicyClaim = 'test_account';
+    const newTree: LayerTreeResponse = <any>{
+      id: treeId,
+      name: treeName,
+      policy: {
+        statements: [
+          {
+            effect: 'Allow',
+            principal: `account:${accountPolicyClaim}`,
+            action: '*',
+            resource: '*',
+          },
+        ],
+      },
+    };
+    const expectedServiceResponse: TC.ServiceResponse<TC.TreeResponse> = <any>{
+      data: newTree,
+      response: <any>{ ok: true, status: 200, statusText: 'OK' },
+    };
+
+    const orgClientSpy = spyOn(orgClient, 'createTree').and.returnValue(Promise.resolve(expectedServiceResponse));
+
+    const results = [];
+    const treeToCreate: LayerTemplateTreeToCreate = {
+      forestId: forestId,
+      treeName: treeName,
+      accountPolicyClaim: accountPolicyClaim,
+      metadata: { description: 'description', industries: ['electrical'] },
+    };
+
+    const params = {
+      fields: 'metadata',
+    };
+
+    service.createTree(treeToCreate).subscribe((result) => {
+      results.push(result);
+    });
+
+    tick();
+
+    expect(results[0]).toEqual(expectedServiceResponse);
+    expect(orgClientSpy).toHaveBeenCalledTimes(1);
+
+    const expectedTreeRequest: TC.CreateTreeRequest = {
+      type: 'MEP Estimation Layers',
+      name: treeName,
+      policy: {
+        statements: [
+          {
+            effect: 'Allow',
+            principal: `account:${accountPolicyClaim}`,
+            action: '*',
+            resource: '*',
+          },
+        ],
+      },
+      metadata: { description: 'description', industries: ['electrical'] },
+    };
+    expect(orgClientSpy).toHaveBeenCalledWith(forestId, expectedTreeRequest, params);
   }));
 
   it('createTree should create a new tree using forestId, treeId, treeName and accountPolicyClaim parameters without ACL', fakeAsync(() => {
@@ -402,7 +481,7 @@ describe('LayersOrganizerService', () => {
         ],
       },
     };
-    expect(orgClientSpy).toHaveBeenCalledWith(forestId, expectedTreeRequest);
+    expect(orgClientSpy).toHaveBeenCalledWith(forestId, expectedTreeRequest, undefined);
   }));
 
   it('getTree should return a tree belongs to given forest id and tree id', fakeAsync(() => {
@@ -431,6 +510,38 @@ describe('LayersOrganizerService', () => {
     expect(results[0]).toEqual(expectedServiceResponse);
     expect(orgClientSpy).toHaveBeenCalledTimes(1);
     expect(orgClientSpy).toHaveBeenCalledWith(forestId, treeId);
+  }));
+
+  it('listTrees should return a list of trees that belongs to given forest id', fakeAsync(() => {
+    const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+    const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
+
+    const forestId = 'testForest';
+
+    const expectedServiceResponse: TC.ServiceResponse<TC.ListTreesResponse> = <any>{
+      data: {
+        forestId: `testForest`,
+        name: 'treeName',
+      },
+      response: {},
+      metadata: { metaProp: 'metaPropValue' },
+    };
+
+    const params: TC.ListTreesOptions = {
+      fields: 'metadata',
+      top: 500,
+    };
+    const orgClientSpy = spyOn(orgClient, 'listTrees').and.returnValue(Promise.resolve(expectedServiceResponse));
+
+    const results = [];
+    service.listTrees(forestId).subscribe((serviceResponse) => {
+      results.push(serviceResponse);
+    });
+    tick();
+
+    expect(results[0]).toEqual(expectedServiceResponse);
+    expect(orgClientSpy).toHaveBeenCalledTimes(1);
+    expect(orgClientSpy).toHaveBeenCalledWith(forestId, params);
   }));
 
   it('createTreeWithRetry should rethrow error in case the error does not have the 409 status code', () => {

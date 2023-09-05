@@ -51,7 +51,7 @@ export class AuthenticationGuard  implements OnDestroy{
       return false;
     }
     // Users without license
-    if(this.stateService.currentUser.customerId === -1){
+    if(this.stateService.currentUser.customerId < 0 -1){
       return false;
     }
     // // Contractor users should only access the contractor page

@@ -6,7 +6,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { AssembliesFacade, AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
@@ -20,6 +20,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service';
 import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
+import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 
 describe('GraphicalTakeoffStateService', () => {
   const mockDrawingConfig = <any>{
@@ -105,7 +106,7 @@ describe('GraphicalTakeoffStateService', () => {
       applicationSettings$: of(),
     };
 
-    const assembliesHelperMock = {
+    const regionsIndustriesHelperMock = {
       checkIfSelectedRegionAndIndustriesAreSupported() {
         return false;
       },
@@ -152,7 +153,7 @@ describe('GraphicalTakeoffStateService', () => {
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsStub },
-        { provide: AssembliesHelper, useFactory: () => MockService(AssembliesHelper, assembliesHelperMock) },
+        { provide: RegionsIndustriesHelper, useFactory: () => MockService(RegionsIndustriesHelper, regionsIndustriesHelperMock) },
         { provide: TakeoffOrchestratorFacade, useFactory: () => takeoffOrchestratorFacadeStub },
         { provide: AutoRenameFacade, useFactory: () => autoRenameFacadeStub },
         { provide: NotifyDetachedWindowService, useValue: notifyDetachedWindowService },
@@ -164,15 +165,6 @@ describe('GraphicalTakeoffStateService', () => {
   it('should be created', () => {
     const subject = TestBed.inject(GraphicalTakeoffStateService);
     expect(subject).toBeTruthy();
-  });
-
-  it('should call updateSelectedLineItemQuantity', () => {
-    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    estimateTakeoffFacade.updateSelectedLineItemQuantity = jasmine.createSpy('updateSelectedLineItemQuantity');
-    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-    service.updateSelectedLineItemQuantity(100);
-
-    expect(estimateTakeoffFacade.updateSelectedLineItemQuantity).toHaveBeenCalledWith(100);
   });
 
   it('should cancel current takeoff', () => {
@@ -203,16 +195,6 @@ describe('GraphicalTakeoffStateService', () => {
     service.clearSelectedLineItem();
 
     expect(estimateTakeoffFacade.clearSelectedLineItem).toHaveBeenCalled();
-  });
-
-  it('updateSelectedAssemblyQuantities should call updateSelectedAssemblyQuantities from EstimateTakeoffFacade', () => {
-    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    spyOn(estimateTakeoffFacade, 'updateSelectedAssemblyQuantities');
-    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-
-    service.updateSelectedAssemblyQuantities(6, 7);
-
-    expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(6, 7);
   });
 
   it('should call notifyDetachedWindowService.notifyActiveAnnotationsUpdated() to notify detached window', () => {
@@ -453,7 +435,7 @@ describe('GraphicalTakeoffStateService', () => {
         const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
         const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
         const applicationSettings: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-        const assembliesHelper: AssembliesHelper = TestBed.inject(AssembliesHelper);
+        const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
 
         assembliesFacade.isRootFoldersLoaded$ = of(testCase.isRootFoldersLoaded);
         estimatesFacade.selectedEstimateIndustry$ = of(testCase.estimateIndustry);
@@ -462,7 +444,7 @@ describe('GraphicalTakeoffStateService', () => {
         } as FeatureToggleData);
         applicationSettings.applicationSettings$ = of({ region: testCase.region } as ApplicationSettings);
         licenseFacade.isNALicenseFlag$ = of(testCase.isNaLicenseFlag);
-        spyOn(assembliesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(
+        spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(
           testCase.assemblyHelperResult
         );
 
@@ -509,19 +491,6 @@ describe('GraphicalTakeoffStateService', () => {
 
     expect(result[0]).toEqual(expectedAnnotationGroups);
   });
-
-  [true, false].forEach((value) =>
-    it('should set isAutoFittingsToggled$ with the isAutoFittingsToggled$ from estimateTakeoffFacade', () => {
-      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.isAutoFittingsToggled$ = of(value);
-
-      const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-      const result = [];
-      service.isAutoFittingsToggled$.subscribe((res) => result.push(res));
-
-      expect(result[0]).toEqual(value);
-    })
-  );
 
   it('should set selectedLineItem$ with the selectedLineItem$ from EstimateTakeoffFacade', () => {
     const estimateLineItem = {

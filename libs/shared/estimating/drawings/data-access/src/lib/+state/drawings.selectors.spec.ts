@@ -311,9 +311,9 @@ describe('Drawings Selectors', () => {
     });
   });
 
-  describe('getAllScales()', () => {
+  describe('getLoadedScales()', () => {
     it('should return the list of scales', () => {
-      const results = drawingsQuery.getAllScales(storeState);
+      const results = drawingsQuery.getLoadedScales(storeState);
 
       expect(results.length).toEqual(2);
       expect(results[0].id).toEqual('veni');
@@ -321,7 +321,7 @@ describe('Drawings Selectors', () => {
 
     it('should return an empty list', () => {
       storeState.drawings.scalesLoaded = false;
-      const results = drawingsQuery.getAllScales(storeState);
+      const results = drawingsQuery.getLoadedScales(storeState);
 
       expect(results.length).toEqual(0);
     });

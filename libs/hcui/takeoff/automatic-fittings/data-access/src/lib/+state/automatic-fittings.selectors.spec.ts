@@ -1,5 +1,6 @@
 import { LengthTakeoffCircleAnnotation, LengthTakeoffLineAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { automaticFittingsQuery } from './automatic-fittings.selectors';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('AutomaticFittings Selectors', () => {
   let storeState;
@@ -15,12 +16,12 @@ describe('AutomaticFittings Selectors', () => {
     expect(result).toEqual([nodeSolverResults]);
   });
 
-  it("getNextConnector() should return the value of 'nextConnector'", () => {
-    const nextConnector = <LengthTakeoffCircleAnnotation>{ id: '123' };
-    const storeState = { automaticFittings: { nextConnector: nextConnector } };
-    const result = automaticFittingsQuery.getNextConnector(storeState);
+  it("getConnectorToSolve() should return the value of 'connectorToSolve'", () => {
+    const connectorToSolve = <LengthTakeoffCircleAnnotation>{ id: '123' };
+    const storeState = { automaticFittings: { connectorToSolve: connectorToSolve } };
+    const result = automaticFittingsQuery.getConnectorToSolve(storeState);
 
-    expect(result).toEqual(nextConnector);
+    expect(result).toEqual(connectorToSolve);
   });
 
   it("getLineSegments() should return the value of 'lineSegments'", () => {
@@ -30,5 +31,14 @@ describe('AutomaticFittings Selectors', () => {
     const result = automaticFittingsQuery.getLineSegments(storeState);
 
     expect(result).toEqual(lineSegments);
+  });
+
+  it("getFittingsSolutions() should return the value of 'fittings solutions'", () => {
+    const fittingsSolutions = <EstimateLineItem[]>[{ id: '1', itemDescription: 'desc1' }, { id: '2',  itemDescription: 'desc2' }];
+
+    const storeState = { automaticFittings: { fittingSolutions: fittingsSolutions } };
+    const result = automaticFittingsQuery.getFittingsSolutions(storeState);
+
+    expect(result).toEqual(fittingsSolutions);
   });
 });
