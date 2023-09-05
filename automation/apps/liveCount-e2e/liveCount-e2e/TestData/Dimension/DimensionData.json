@@ -1,15 +1,19 @@
 [
+  // Imperial values
   {
     "defaultTotalLength": "6.13 ft",
     "polarModeTotalLength": "8.67 ft",
     "moveTotalLength": "6.75 ft"
   },
+
+  // Metric values
   {
     "defaultTotalLength": "9.74 m",
     "polarModeTotalLength": "13.77 m",
     "moveTotalLength": "10.72 m"
   },
 
+  // Default values
   {
     "annotationType": "Dimension",
     "layer": "Default",
@@ -19,6 +23,8 @@
     "lineStyle": "Solid",
     "strokeWidth": "3"
   },
+
+  // Custom values
   {
     "annotationType": "Dimension",
     "layer": "LCN Auto Layer",

@@ -1,10 +1,7 @@
-using System;
-using System.Collections.Generic;
-using System.Text;
 
-namespace liveCount_e2e.TestData.UnlinkedArea.BasicDraw
+namespace liveCount_e2e.TestData.UnlinkedArea
 {
-  internal class Imperial
+  public class UnlinkedAreaData
   {
     public string annotationType { get; set; }
     public string layer { get; set; }

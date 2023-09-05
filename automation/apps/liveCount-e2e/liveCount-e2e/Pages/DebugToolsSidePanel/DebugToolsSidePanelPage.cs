@@ -36,7 +36,7 @@ namespace liveCount_e2e.Pages.DebugToolsSidePanel
 
     public void ClickSpecificRecordTakeoffModeCombobox(string takeoffMode) => ActionsHelper.ClickOnEqualText(_byTakeoffModeCombobox, takeoffMode);
 
-    public void ClickTakeoffModeDropdown() => ActionsHelper.Click(_byTakeoffModeDropdown, index: 3);
+    public void ClickTakeoffModeDropdown() => ActionsHelper.Click(_byTakeoffModeDropdown);
 
     public void SendKeysTakeoffIdField(string takeoffId) => ActionsHelper.SendKeys(_byTakeoffIdTextField, takeoffId);
 

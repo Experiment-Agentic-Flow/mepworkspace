@@ -1,3 +1,4 @@
+using liveCount_e2e.Helper;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
@@ -12,31 +13,42 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.CopyPaste
   [Binding]
   class CopyPasteDimensionAnnotationFeatureSteps
   {
-    //Coordinate Data
+
+    #region Data
     CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
     CanvasCoordinates xy100CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[1];
     CanvasCoordinates xy130CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[5];
     CanvasCoordinates xy150CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[24];
+    #endregion Data
 
-    private CanvasAnnotationHelper _canvasAnnotationHelper;
-    private CanvasContextMenuHelper _canvasContextMenuHelper;
-    private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
+    #region Private Variables
+
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+    private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
+    private CanvasContextMenuHelper _canvasContextMenuHelper;
+    private CanvasAnnotationHelper _canvasAnnotationHelper;
+    private CanvasSetupHelper _canvasSetupHelper;
 
+    #endregion Private Variables
+
+    #region Constructor
     public CopyPasteDimensionAnnotationFeatureSteps
      (
-      CanvasAnnotationHelper canvasAnnotationHelper,
-      CanvasContextMenuHelper canvasContextMenuHelper,
+      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       CanvasDrawingDropdownPage canvasDrawingDropdownPage,
-      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage
+      CanvasContextMenuHelper canvasContextMenuHelper,
+      CanvasAnnotationHelper canvasAnnotationHelper,
+      CanvasSetupHelper canvasSetupHelper
      )
 
     {
-      _canvasAnnotationHelper = canvasAnnotationHelper;
-      _canvasContextMenuHelper = canvasContextMenuHelper;
-      _canvasDrawingDropdownPage = canvasDrawingDropdownPage;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
+      _canvasDrawingDropdownPage = canvasDrawingDropdownPage;
+      _canvasContextMenuHelper = canvasContextMenuHelper;
+      _canvasAnnotationHelper = canvasAnnotationHelper;
+      _canvasSetupHelper = canvasSetupHelper;
     }
+    #endregion Constructor
 
     [When(@"the estimator copy and pastes the dimension annotation on same drawing")]
     public void WhenTheEstimatorCopyAndPastesTheDimensionAnnotationOnSameDrawing()

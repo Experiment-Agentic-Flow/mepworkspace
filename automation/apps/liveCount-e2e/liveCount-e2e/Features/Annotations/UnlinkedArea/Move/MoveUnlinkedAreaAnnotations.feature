@@ -4,32 +4,24 @@ Feature: Move Unlinked Area Annotation
 @moveUnlinkedArea
 Scenario: Move placed unlinked area annotation with default style and layer by point
   Given the estimator for <regionIndustry> has logged in
-  And the estimator creates a new <unitOfMeasure> job
-  And the estimator uploads the drawing and set <unitOfMeasure> scale
-  When the estimator draws an unlinked area annotation on default layer with default style
-  And the estimator moves the area annotation to a new location by its <point>
-  Then the estimator validates the unlinked area drawn on default layer and style via the Annotation Properties Side Panel for <unitOfMeasure> and <point>
+  When the estimator upload a single page drawing and draws an unlinked area annotation on default layer with default style 
+  And the estimator moves a point from the area annotation to a new location
+  Then the estimator validates moved annotation for unlinked area annotation drawn on default layer and style
 
       Examples: 
-    | regionIndustry | unitOfMeasure                | point |
-    | LcSelenium     | Imperial (feet, inches)      | start |
-    | LcSelenium     | Imperial (feet, inches)      | end   |
-    | LcSelenium     | Metric (centimeters, meters) | start |
-    | LcSelenium     | Metric (centimeters, meters) | end   |
+    | regionIndustry      | 
+    | LcSeleniumImperial  | 
+    | LcSeleniumMetric    |
 
 @moveUnlinkedArea
 Scenario: Move placed unlinked area annotation with custom style and custom layer by point
   Given the estimator for <regionIndustry> has logged in
-  And the estimator creates a new <unitOfMeasure> job
-  And the estimator uploads the drawing and set <unitOfMeasure> scale
-  When the estimator draws an unlinked area annotation on custom layer with custom style  
-  And the estimator moves the area annotation to a new location by its <point>
-  Then the estimator validates the unlinked area drawn on custom layer and style via Annotation Properties Side Panel for <unitOfMeasure> and <point>
+  When the estimator upload a single page drawing and draws an unlinked area annotation on custom layer with custom style 
+  And the estimator moves a point from the area annotation to a new location
+  Then the estimator validates moved annotation for unlinked area annotation drawn on custom layer and style
   And the estimator deletes the custom style
 
       Examples: 
-    | regionIndustry | unitOfMeasure                | point |
-    | LcSelenium     | Imperial (feet, inches)      | start |
-    | LcSelenium     | Imperial (feet, inches)      | end   |
-    | LcSelenium     | Metric (centimeters, meters) | start |
-    | LcSelenium     | Metric (centimeters, meters) | end   |
+    | regionIndustry      | 
+    | LcSeleniumImperial  | 
+    | LcSeleniumMetric    |

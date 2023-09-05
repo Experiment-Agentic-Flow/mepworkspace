@@ -33,21 +33,22 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
 
     #region Private Variables
 
-    private static List<DimensionData> _dimensionDataAll;
-    private static DimensionData _expectedDimensionData;
-    private static DimensionData _imperialDimensionData;
-    private static DimensionData _metricDimensionData;
-    private static DimensionData _defaultDimensionStyleData;
-    private static DimensionData _customDimensionStyleData;
-    private LC_AssertHelper _assertHelper;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private HeaderPage _headerPage;
+    private LC_AssertHelper _assertHelper;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private ScenarioContext _scenarioContext;
+    private static DimensionData _customDimensionStyleData;
+    private static DimensionData _defaultDimensionStyleData;
+    private static DimensionData _expectedDimensionLengthData;
+    private static DimensionData _expectedDimensionStyleData;
+    private static DimensionData _imperialDimensionData;
+    private static DimensionData _metricDimensionData;
+    private static List<DimensionData> _dimensionDataAll;
     private string _scenarioRegionIndustry;
     private UserSettingsPage _userSettingsPage;
     private WaitHelper _waitHelper;
@@ -55,39 +56,41 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
     #endregion Private Variables
 
     #region Constructor
+
     public BasicDrawDimensionAnnotationFeatureSteps
      (
-     LC_AssertHelper assertHelper,
      CanvasAnnotationHelper canvasAnnotationHelper,
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
      CanvasSetupHelper canvasSetupHelper,
      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
      GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage,
      HeaderPage headerpage,
+     LC_AssertHelper assertHelper,
      LeftHandNavigationPanelPage leftHandNavigationPanelPage,
+     ScenarioContext scenarioContext,
      UserSettingsPage userSettingsPage,
-     WaitHelper waitHelper,
-     ScenarioContext scenarioContext
+     WaitHelper waitHelper
      )
     {
       _assertHelper = assertHelper;
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
+      _customDimensionStyleData = _dimensionDataAll[3];
+      _defaultDimensionStyleData = _dimensionDataAll[2];
+      _dimensionDataAll = JsonConvert.DeserializeObject<List<DimensionData>>(File.ReadAllText(@"TestData/Dimension/DimensionData.json"));
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
       _headerPage = headerpage;
+      _imperialDimensionData = _dimensionDataAll[0];
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
-      _userSettingsPage = userSettingsPage;
-      _waitHelper = waitHelper;
+      _metricDimensionData = _dimensionDataAll[1];
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
-      _dimensionDataAll = JsonConvert.DeserializeObject<List<DimensionData>>(File.ReadAllText(@"TestData/Dimension/DimensionData.json"));
-      _imperialDimensionData = _dimensionDataAll[0];
-      _metricDimensionData = _dimensionDataAll[1];
-      _defaultDimensionStyleData = _dimensionDataAll[2];
-      _customDimensionStyleData = _dimensionDataAll[3];
+      _userSettingsPage = userSettingsPage;
+      _waitHelper = waitHelper;
     }
+
     #endregion Constructor
 
     [When(@"the estimator upload a single page drawing and draws a dimension annotation on default layer with default style")]
@@ -104,13 +107,13 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
         xy85CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord
       };
 
-      _expectedDimensionData = _imperialDimensionData;
-      _expectedDimensionData = _defaultDimensionStyleData;
+      _expectedDimensionLengthData = _imperialDimensionData;
+      _expectedDimensionStyleData = _defaultDimensionStyleData;
 
       if (_scenarioRegionIndustry != "LcSeleniumImperial")
       {
-        _expectedDimensionData = _metricDimensionData;
-        _expectedDimensionData = _defaultDimensionStyleData;
+        _expectedDimensionLengthData = _metricDimensionData;
+        _expectedDimensionStyleData = _defaultDimensionStyleData;
       }
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Dimension", "Click", xyCoords1);
@@ -127,11 +130,11 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
     [Then(@"the estimator validates the dimension annotation drawn on default layer and style")]
     public void ThenTheEstimatorValidatesTheDimensionAnnotationDrawnOnDefaultLayerAndStyle()
     {
-      _assertHelper.DimensionAssertHelper(_expectedDimensionData, defaultTotalLength: _expectedDimensionData.defaultTotalLength);
+      _assertHelper.DimensionAssertHelper(_expectedDimensionStyleData, defaultTotalLength: _expectedDimensionLengthData.defaultTotalLength);
     }
 
-    [When(@"the estimator upload a single page drawing and draws a dimension annotation on custom layer with default style")]
-    public void WhenTheEstimatorUploadASinglePageDrawingAndDrawsADimensionAnnotationOnCustomLayerWithDefaultStyle()
+    [When(@"the estimator upload a single page drawing and draws a dimension annotation on custom layer with custom style")]
+    public void WhenTheEstimatorUploadASinglePageDrawingAndDrawsADimensionAnnotationOnCustomLayerWithCustomStyle()
     {
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       DrawCustomDimension();
@@ -144,13 +147,13 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
         xy85CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord
       };
 
-      _expectedDimensionData = _imperialDimensionData;
-      _expectedDimensionData = _customDimensionStyleData;
+      _expectedDimensionLengthData = _imperialDimensionData;
+      _expectedDimensionStyleData = _customDimensionStyleData;
 
       if (_scenarioRegionIndustry != "LcSeleniumImperial")
       {
-        _expectedDimensionData = _metricDimensionData;
-        _expectedDimensionData = _customDimensionStyleData;
+        _expectedDimensionLengthData = _metricDimensionData;
+        _expectedDimensionStyleData = _customDimensionStyleData;
       }
 
       _leftHandNavigationPanelPage.ClickDrawingsLink();
@@ -160,8 +163,8 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
 
-    [When(@"the estimator uploads a multiple page drawing and draws a dimension annotation on custom layer with default style")]
-    public void WhenTheEstimatorUploadsAMultiplePageDrawingAndDrawsADimensionAnnotationOnCustomLayerWithDefaultStyle()
+    [When(@"the estimator uploads a multiple page drawing and draws a dimension annotation on custom layer with custom style")]
+    public void WhenTheEstimatorUploadsAMultiplePageDrawingAndDrawsADimensionAnnotationOnCustomLayerWithCustomStyle()
     {
       _canvasSetupHelper.CreateJobUploadMultipleDrawings();
       DrawCustomDimension();
@@ -170,7 +173,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
     [Then(@"the estimator validates the dimension annotation drawn on custom layer and style")]
     public void ThenTheEstimatorValidatesTheDimensionAnnotationDrawnOnCustomLayerAndStyle()
     {
-      _assertHelper.DimensionAssertHelper(_expectedDimensionData, defaultTotalLength: _expectedDimensionData.defaultTotalLength);
+      _assertHelper.DimensionAssertHelper(_expectedDimensionStyleData, defaultTotalLength: _expectedDimensionLengthData.defaultTotalLength);
     }
 
     [When(@"the estimator upload a single page drawing, activates polar mode then draws a dimension annotation on default layer with default style")]
@@ -186,13 +189,13 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
         xy85CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord
       };
 
-      _expectedDimensionData = _imperialDimensionData;
-      _expectedDimensionData = _defaultDimensionStyleData;
+      _expectedDimensionLengthData = _imperialDimensionData;
+      _expectedDimensionStyleData = _defaultDimensionStyleData;
 
       if (_scenarioRegionIndustry != "LcSeleniumImperial")
       {
-        _expectedDimensionData = _metricDimensionData;
-        _expectedDimensionData = _defaultDimensionStyleData;
+        _expectedDimensionLengthData = _metricDimensionData;
+        _expectedDimensionStyleData = _defaultDimensionStyleData;
       }
 
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
@@ -211,7 +214,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
     [Then(@"the estimator validates the dimension annotation drawn with polar mode on default layer and style")]
     public void ThenTheEstimatorValidatesTheDimensionAnnotationDrawnWithPolarModeOnDefaultLayerAndStyle()
     {
-      _assertHelper.DimensionAssertHelper(_expectedDimensionData, polarModeTotalLength: _expectedDimensionData.polarModeTotalLength);
+      _assertHelper.DimensionAssertHelper(_expectedDimensionStyleData, polarModeTotalLength: _expectedDimensionLengthData.polarModeTotalLength);
     }
 
     [When(@"the estimator selects the dimension annotation drawn with polar active")]
