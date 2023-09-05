@@ -1,3 +1,4 @@
+using liveCount_e2e.Helper;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
@@ -21,13 +22,15 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.CopyPaste
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+    private CanvasSetupHelper _canvasSetupHelper;
 
     public CopyPasteDimensionAnnotationFeatureSteps
      (
       CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasContextMenuHelper canvasContextMenuHelper,
       CanvasDrawingDropdownPage canvasDrawingDropdownPage,
-      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage
+      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+      CanvasSetupHelper canvasSetupHelper
      )
 
     {
@@ -35,6 +38,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.CopyPaste
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasDrawingDropdownPage = canvasDrawingDropdownPage;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
+      _canvasSetupHelper = canvasSetupHelper;
     }
 
     [When(@"the estimator copy and pastes the dimension annotation on same drawing")]
@@ -57,6 +61,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.CopyPaste
       // xyCoordsSelectAnnotation coordinates are no longer valid in the case of adding new features in the context menu. Pasting the annotation will be done in the middle of the pasting feature from the context menu.
       int[] xyCoordsSelectAnnotation = { xy100CanvasCoordinates.xCoord, xy118CanvasCoordinates.xCoord };
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "copy");
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
