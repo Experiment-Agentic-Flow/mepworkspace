@@ -3,6 +3,7 @@ import {
   LayerMetadata,
   LayerNode,
   LayerTemplate,
+  LayerTemplateToCreate,
   LayerTreeResponse,
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { Store } from '@ngrx/store';
@@ -13,7 +14,6 @@ import { LayersPartialState, LayersState } from './layers.reducer';
 import { layersQuery } from './layers.selectors';
 
 describe('LayersFacade', () => {
-  let facade: LayersFacade;
   const initialState: LayersState = {
     customerLayerForestId: 'customer_forest',
     estimateTreeId: 'customer_tree',
@@ -248,8 +248,8 @@ describe('LayersFacade', () => {
       const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'dispatch');
 
-      const layerTemplate = <LayerTemplate>{ name: 'Layer template' };
-      const action = LayersActions.createLayerTemplate({ layerTemplate });
+      const layerTemplate = <LayerTemplateToCreate>{ name: 'Layer template' };
+      const action = LayersActions.createLayerTemplate({ layerTemplateToCreate: layerTemplate });
 
       const subject = TestBed.inject(LayersFacade);
       subject.createLayerTemplate(layerTemplate);

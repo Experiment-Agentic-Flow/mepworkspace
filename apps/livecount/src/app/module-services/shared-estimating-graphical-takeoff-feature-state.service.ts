@@ -57,12 +57,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   enableDebugTool$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.LC_DebugTools || environment.features.debugTools)
   );
-  enableLengthTool$ = this.licenseFacade.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_LengthAnnotation || environment.features.lengthTool)
-  );
-  enableManualCountTool$ = this.licenseFacade.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_ManualCountAnnotation || environment.features.manualCountTool)
-  );
   enableLegend$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_DrawingLegend || environment.features.drawingLegend)
   );
@@ -74,9 +68,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   );
   enableOrganizeDrawings$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_OrganizeDrawings || environment.features.organizeDrawings)
-  );
-  featureMeasurementSummary$ = this.licenseFacade.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_MeasurementSummary || environment.features.measurementSummary)
   );
   featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SaveOverlays));
   featureOverlaySettings$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_OverlaySettings));
