@@ -21,7 +21,8 @@ import { StateService } from '../../application-services/state.service';
 import { By } from '@angular/platform-browser';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { NgSelectModule } from '@ng-select/ng-select';
-
+import { RouterTestingModule } from '@angular/router/testing';
+import { Router, ActivatedRoute} from '@angular/router';
 describe('TakeoffItemGridComponent', () => {
   let component: TakeoffItemGridComponent;
   let fixture: ComponentFixture<TakeoffItemGridComponent>;
@@ -29,6 +30,14 @@ describe('TakeoffItemGridComponent', () => {
   let dataSource: DataSource;
   let quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade;
   let stateService: StateService;
+  const router: Router = <any>{
+    navigate() {},
+  };
+  const activatedRouteMock = {
+    paramMap: of({
+      get: () => { return 'modelId'},
+    }),
+  } as any;
 
   const takeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
     getUpdatedItemType$: EMPTY,
@@ -78,7 +87,7 @@ describe('TakeoffItemGridComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [NgSelectModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [NgSelectModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot(),RouterTestingModule],
       declarations: [TakeoffItemGridComponent, MockComponent(MEPGridComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -88,6 +97,8 @@ describe('TakeoffItemGridComponent', () => {
         { provide: QuantityTakeoffFacade, useFactory: () => quantityTakeoffFacadeStub },
         { provide: QuantityTakeoffManagerFacade, useFactory: () => takeoffManagerFacade },
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
+        { provide: Router, useFactory: () => router },
+        { provide: ActivatedRoute, useValue: activatedRouteMock },
         provideMockStore(),
         provideMockActions(() => actions$),
       ],
@@ -207,6 +218,15 @@ describe('TakeoffItemGridComponent', () => {
           caption: 'Item Type',
         })
       );
+    });
+    it('should not set show3DViewer when modelId is not set in the route', () => {
+      createComponent();
+      activatedRouteMock.paramMap = of({
+        get: () => {},
+      });
+      fixture.detectChanges();
+      component.ngOnInit();
+      expect(component.show3DViewer).toBeFalse();
     });
   });
 
@@ -754,6 +774,10 @@ describe('TakeoffItemGridComponent', () => {
     component.on3DViewToggleClick({ value: true });
     expect(component.show3DViewer).toBeTrue();
     expect(spy).toHaveBeenCalled();
+
+    component.on3DViewToggleClick({ value: false });
+    expect(component.show3DViewer).toBeFalse();
+    expect(spy).toHaveBeenCalled();       
   });
 
   it('should select default view by default', () => {
