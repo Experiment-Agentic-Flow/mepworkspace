@@ -38,7 +38,7 @@
               <div id="projectName" class="order-field-value">{{ order.projectName }}</div>
             </div>
 
-            <div class="{{ isSupplierDropDownVisible() ? 'fx-flex-34 order-details-column' : 'fx-flex-18 order-details-column' }}">
+            <div class="{{ isQuote ? 'fx-flex-34 order-details-column' : 'fx-flex-18 order-details-column' }}">
               <label class="theme-input-label">{{ t('bomName') }}</label>
               <div id="bomName" class="order-field-value">{{ order.bomName }}</div>
             </div>
@@ -106,7 +106,7 @@
             </div>
 
             <div
-              *ngIf="isSupplierDropDownVisible()"
+              *ngIf="isQuote"
               class="fx-flex-34">
               <label
                 class="theme-input-label margin-bottom-8"
@@ -121,6 +121,7 @@
                 [dataSource] = "suppliers"
                 displayExpr="name"
                 [title] = "tooltipText"
+                [disabled]="!isDraft"
                 (onSelectionChanged)="updateTextOfTooltip($event)"
                 >
 
@@ -160,11 +161,11 @@
               </label>
             </div>
 
-            <div *ngIf="!isSupplierDropDownVisible()" class="fx-flex-19"></div>
+            <div *ngIf="!isQuote" class="fx-flex-19"></div>
 
           </div>
 
-          <div *ngIf="!isSupplierDropDownVisible()" fxLayout="row" fxLayoutAlign="space-between center">
+          <div *ngIf="!isQuote" fxLayout="row" fxLayoutAlign="space-between center">
 
             <div fxFlex="100" class="margin-bottom-15">
               <label class="theme-input-label">{{ t('supplier') }}</label>
@@ -300,7 +301,7 @@
               </div>
 
               <div class="margin-top-10">
-                <mat-expansion-panel [expanded]="true">
+                <mat-expansion-panel [expanded]="billingPanelExpanded">
                   <mat-expansion-panel-header>
                     <mat-panel-title>
                       {{t("billingAddress")}}

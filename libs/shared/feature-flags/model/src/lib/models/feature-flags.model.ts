@@ -17,8 +17,6 @@ export interface IFeatureToggle {
   TruEst_LineItemAttachments: boolean;
   TruEst_LC_DrawingLegend: boolean;
   TruEst_LC_SymbolPoints: boolean;
-  TruEst_LC_ManualCountAnnotation: boolean;
-  TruEst_LC_LengthAnnotation: boolean;
   CX_Distributor_Management: boolean;
   TruEst_LC_AutoCount: boolean;
   TruEst_LC_2DCanvas_AutomateTakeoff: boolean;
@@ -43,7 +41,6 @@ export interface IFeatureToggle {
   TruEst_DEV_NodeSolver: boolean;
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
-  TruEst_LC_MeasurementSummary: boolean;
   TruEst_AccessCraftTable: boolean;
   CX_Distributor_Management_UK: boolean;
   TruEst_CX_Supplier_Pricing_UK: boolean;
@@ -73,6 +70,8 @@ export interface IFeatureToggle {
   TruEst_DEV_FavouritesNewUX: boolean;
   LiveCount_TakeoffManager: boolean;
   TruEst_DEV_AutomaticFittingsPreview: boolean;
+  TruEst_LC_BranchLengthTakeoff: boolean;
+  TruEst_Hvac_Dynamic_Forms: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -97,8 +96,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_DrawingLegend: boolean;
   TruEst_LC_SymbolPoints: boolean;
   TruEst_LC_LayerTemplates: boolean;
-  TruEst_LC_ManualCountAnnotation: boolean;
-  TruEst_LC_LengthAnnotation: boolean;
   CX_Distributor_Management: boolean;
   TruEst_LC_AutoCount: boolean;
   TruEst_LC_2DCanvas_AutomateTakeoff: boolean;
@@ -126,7 +123,6 @@ export class FeatureToggleData implements IFeatureToggle {
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
   SX_DEV_Alternates: boolean;
-  TruEst_LC_MeasurementSummary: boolean;
   TruEst_AccessCraftTable: boolean;
   CX_Distributor_Management_UK: boolean;
   TruEst_CX_Supplier_Pricing_UK: boolean;
@@ -161,6 +157,8 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_FavouritesNewUX: boolean;
   LiveCount_TakeoffManager: boolean;
   TruEst_DEV_AutomaticFittingsPreview: boolean;
+  TruEst_LC_BranchLengthTakeoff: boolean;
+  TruEst_Hvac_Dynamic_Forms: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -185,8 +183,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_DrawingLegend: false,
   TruEst_LC_SymbolPoints: false,
   TruEst_LC_LayerTemplates: false,
-  TruEst_LC_ManualCountAnnotation: false,
-  TruEst_LC_LengthAnnotation: false,
   CX_Distributor_Management: false,
   TruEst_LC_AutoCount: false,
   TruEst_LC_2DCanvas_AutomateTakeoff: false,
@@ -214,7 +210,6 @@ export const initialFeatureData: FeatureToggleData = {
   SX_DEV_Digital_Orders: false,
   SX_DEV_SendERP: false,
   SX_DEV_Alternates: false,
-  TruEst_LC_MeasurementSummary: false,
   TruEst_AccessCraftTable: false,
   CX_Distributor_Management_UK: false,
   TruEst_CX_Supplier_Pricing_UK: false,
@@ -248,5 +243,7 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_RefactorFavoriteTakeoff: false,
   TruEst_DEV_FavouritesNewUX: false,
   LiveCount_TakeoffManager: false,
-  TruEst_DEV_AutomaticFittingsPreview: false
+  TruEst_DEV_AutomaticFittingsPreview: false,
+  TruEst_LC_BranchLengthTakeoff: false,
+  TruEst_Hvac_Dynamic_Forms: false,
 };

@@ -37,9 +37,10 @@ namespace liveCount_e2e.Helper
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasScaleDropdownPage _canvasScaleDropdownPage;
     private DrawingsHelper _drawingsHelper;
+    private DrawingsPage _drawingsPage;
     private HeaderPage _headerPage;
-    private JobsPage _jobsPage;
     private JobsHelper _jobsHelper;
+    private JobsPage _jobsPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
@@ -57,6 +58,7 @@ namespace liveCount_e2e.Helper
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       CanvasScaleDropdownPage canvasScaleDropdownPage,
       DrawingsHelper drawingsHelper,
+      DrawingsPage drawingsPage,
       HeaderPage headerPage,
       JobsPage jobsPage,
       JobsHelper jobsHelper,
@@ -71,6 +73,7 @@ namespace liveCount_e2e.Helper
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasScaleDropdownPage = canvasScaleDropdownPage;
       _drawingsHelper = drawingsHelper;
+      _drawingsPage = drawingsPage;
       _headerPage = headerPage;
       _jobsPage = jobsPage;
       _jobsHelper = jobsHelper;
@@ -80,6 +83,22 @@ namespace liveCount_e2e.Helper
       _settingsStyleHelper = settingsStyleHelper;
       _spinner = spinner;
       _waitHelper = waitHelper;
+    }
+
+    #endregion Constructor
+
+    public void CreateCustomLayerWithStyleSetActiveOnCanvas()
+    {
+      _leftHandNavigationPanelPage.ClickSettingsLink();
+      _waitHelper.WaitUntilUrlContains("settings", Times.MINUTE);
+      _settingsStyleHelper.CreateNewStyleWithParameters();
+      _headerPage.ClickGoBackLink();
+      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
+      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
+      _canvasLayerHelper.CreateCustomLayerWithAssociatedStyle();
+      _canvasLayerHelper.SelectLayerByNameFromDropdown();
+      _waitHelper.PowerNap();
     }
 
     public void CreateJobUploadDrawing(string drawingName)
@@ -148,11 +167,11 @@ namespace liveCount_e2e.Helper
       LaunchCanvasSetActualSize();
     }
 
-    #endregion Constructor
-
     public void LaunchCanvasSetActualSize()
     {
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _drawingsPage.MoveToDrawingThumbnail(0);
+      _waitHelper.PowerNap();
+      _drawingsPage.ClickDrawingThumbnailByIndex(0);
       _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _waitHelper.PowerNap();
       _canvasLeftHandNavigationToolbarPage.WaitUntilInvisibilityOfDisabledLeftHandToolBar();
@@ -161,27 +180,23 @@ namespace liveCount_e2e.Helper
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
     }
 
+    public void GoToDrawingsAndClickTakeoffLink()
+    {
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
+      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
+      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
+    }
+
     public void LaunchCanvasSetFitToWindow()
     {
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _drawingsPage.MoveToDrawingThumbnail(0);
+      _waitHelper.PowerNap();
+      _drawingsPage.ClickDrawingThumbnailByIndex(0);
       _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _waitHelper.PowerNap();
       _canvasLeftHandNavigationToolbarPage.WaitUntilInvisibilityOfDisabledLeftHandToolBar();
       _canvasLeftHandNavigationToolbarPage.ClickFitToWindowButton();
-    }
-
-    public void CreateCustomLayerWithStyleSetActiveOnCanvas()
-    {
-      _leftHandNavigationPanelPage.ClickSettingsLink();
-      _waitHelper.WaitUntilUrlContains("settings", Times.MINUTE);
-      _settingsStyleHelper.CreateNewStyleWithParameters();
-      _headerPage.ClickGoBackLink();
-      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
-      _canvasLayerHelper.CreateCustomLayerWithAssociatedStyle();
-      _canvasLayerHelper.SelectLayerByNameFromDropdown();
-      _waitHelper.PowerNap();
     }
 
     public void SetScale(string scale, string scaleLocation)

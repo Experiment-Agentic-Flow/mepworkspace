@@ -1,6 +1,9 @@
-<div *ngIf="thermalInsulationOptions !== undefined">
+<div *ngIf="thermalInsulationOptions !== undefined &&
+    thermalInsulationOptions.distance !== undefined && thermalInsulationOptions.distance.available &&
+    thermalInsulationOptions.overrideCi !== undefined && thermalInsulationOptions.overrideCi.available &&
+    thermalInsulationOptions.shouldOverrideCi !== undefined && thermalInsulationOptions.shouldOverrideCi.available">
     <br>
-    <span *ngIf="thermalInsulationOptions.distance !== undefined && thermalInsulationOptions.distance.available">
+    <span>
         <label>Distance</label>
         &nbsp;
         <input type="number" step="0.1" [(ngModel)]="thermalInsulation!.distance" name="Distance" (change)="onUpdateDistance()" 
@@ -8,7 +11,7 @@
         <label class="measurementUnit">mm</label>
     </span>
     <!-- Override Ci -->
-    <span *ngIf="thermalInsulationOptions.overrideCi !== undefined && thermalInsulationOptions.overrideCi.available && thermalInsulation!.shouldOverrideCi">
+    <span *ngIf="thermalInsulation!.shouldOverrideCi">
         &nbsp;&nbsp;&nbsp;&nbsp;
         <label>Ci</label>
         &nbsp;
@@ -16,13 +19,13 @@
         [ngStyle]="{'background-color': isValidOverrideCi ? 'white' : 'pink'}" />
     </span>
     <!-- Calculated Ci -->
-    <span *ngIf="thermalInsulationOptions.overrideCi !== undefined && thermalInsulationOptions.overrideCi.available && !thermalInsulation!.shouldOverrideCi">
+    <span *ngIf="!thermalInsulation!.shouldOverrideCi">
         &nbsp;&nbsp;&nbsp;&nbsp;
         <label>Ci</label>
         &nbsp;
         <input type="number" [(ngModel)]="uiCalculatedCi" name="CalculatedCi" [disabled]="true"/>
     </span>
-    <span *ngIf="thermalInsulationOptions.shouldOverrideCi !== undefined && thermalInsulationOptions.shouldOverrideCi.available">
+    <span>
         <input type="checkbox" [(ngModel)]="thermalInsulation!.shouldOverrideCi" id="ShouldOverrideCi" name="ShouldOverrideCi" (change)="onUpdateShouldOverrideCi()"
         class='override'/>
         <label for="ShouldOverrideCi">Override</label>

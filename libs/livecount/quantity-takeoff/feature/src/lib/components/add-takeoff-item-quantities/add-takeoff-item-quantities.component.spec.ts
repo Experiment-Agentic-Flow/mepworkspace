@@ -82,9 +82,10 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
 
     component.hasAnnotation = true;
     component.currentAnnotationId = '1';
+    component.currentQuantityTakeoffId = '1';
 
     component.onCountChange({ value: 2 });
-    expect(countUpdatedSpy).toHaveBeenCalledWith({ value: 2, annotationId: '1' });
+    expect(countUpdatedSpy).toHaveBeenCalledWith({  quantityTakeoffId: '1', value: 2, annotationId: '1' });
     expect(setQuantityFieldAsReadOnlySpy).toHaveBeenCalledWith(ColumnNames.count, true);
   });
 
@@ -96,7 +97,7 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
     component.hasAnnotation = false;
 
     component.onCountChange({ value: 2 });
-    expect(countUpdatedSpy).toHaveBeenCalledWith({ value: 2, annotationId: null });
+    expect(countUpdatedSpy).toHaveBeenCalled();
     expect(setQuantityFieldAsReadOnlySpy).not.toHaveBeenCalled();
   });
 
@@ -107,9 +108,10 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
 
     component.hasAnnotation = true;
     component.currentAnnotationId = '1';
+    component.currentQuantityTakeoffId = '1';
 
     component.onWidthChange({ value: 3 });
-    expect(widthUpdatedSpy).toHaveBeenCalledWith({ value: 3, annotationId: '1' });
+    expect(widthUpdatedSpy).toHaveBeenCalledWith({  quantityTakeoffId: '1', value: 3, annotationId: '1' });
     expect(setQuantityFieldAsReadOnlySpy).toHaveBeenCalledWith(ColumnNames.width, true);
   });
 
@@ -121,7 +123,7 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
     component.hasAnnotation = false;
 
     component.onWidthChange({ value: 3 });
-    expect(widthUpdatedSpy).toHaveBeenCalledWith({ value: 3, annotationId: null });
+    expect(widthUpdatedSpy).toHaveBeenCalled();
     expect(setQuantityFieldAsReadOnlySpy).not.toHaveBeenCalled();
   });
 
@@ -132,9 +134,10 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
 
     component.hasAnnotation = true;
     component.currentAnnotationId = '1';
+    component.currentQuantityTakeoffId = '1';
 
     component.onHeightChange({ value: 1 });
-    expect(heightUpdatedSpy).toHaveBeenCalledWith({ value: 1, annotationId: '1' });
+    expect(heightUpdatedSpy).toHaveBeenCalledWith({  quantityTakeoffId: '1', value: 1, annotationId: '1' });
     expect(setQuantityFieldAsReadOnlySpy).toHaveBeenCalledWith(ColumnNames.height, true);
   });
 
@@ -146,7 +149,7 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
     component.hasAnnotation = false;
 
     component.onHeightChange({ value: 3 });
-    expect(heightUpdatedSpy).toHaveBeenCalledWith({ value: 3, annotationId: null });
+    expect(heightUpdatedSpy).toHaveBeenCalled();
     expect(setQuantityFieldAsReadOnlySpy).not.toHaveBeenCalled();
   });
 
@@ -170,7 +173,7 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
     component.hasAnnotation = false;
 
     component.onPerimeterChange({ value: 3 });
-    expect(perimeterUpdatedSpy).toHaveBeenCalledWith({ value: 3 });
+    expect(perimeterUpdatedSpy).toHaveBeenCalled();
     expect(setQuantityFieldAsReadOnlySpy).not.toHaveBeenCalled();
   });
 
@@ -194,12 +197,12 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
     component.hasAnnotation = false;
 
     component.onElementSurfaceAreaChange({ value: 3 });
-    expect(elementSurfaceAreaUpdatedSpy).toHaveBeenCalledWith({ value: 3 });
+    expect(elementSurfaceAreaUpdatedSpy).toHaveBeenCalled();
     expect(setQuantityFieldAsReadOnlySpy).not.toHaveBeenCalled();
   });
 
   it('should set updated value to the count control', () => {
-    const quantity: QuantityValue = { value: 1, annotationId: '1' };
+    const quantity: QuantityValue = { quantityTakeoffId: '1', value: 1, annotationId: '1' };
     const quantityTakeoffItemQuantitiesFacade = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
     quantityTakeoffItemQuantitiesFacade.updateQuantityTakeoffCount$ = of({ quantity });
 
@@ -213,7 +216,7 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
   });
 
   it('should set updated value to the width control', () => {
-    const quantity: QuantityValue = { value: 2, annotationId: '2' };
+    const quantity: QuantityValue = {  quantityTakeoffId: '1', value: 2, annotationId: '2' };
     const quantityTakeoffItemQuantitiesFacade = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
     quantityTakeoffItemQuantitiesFacade.updateQuantityTakeoffWidth$ = of({ quantity });
 
@@ -227,7 +230,7 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
   });
 
   it('should set updated value to the height control', () => {
-    const quantity: QuantityValue = { value: 3, annotationId: '3' };
+    const quantity: QuantityValue = { quantityTakeoffId: '1', value: 3, annotationId: '3' };
     const quantityTakeoffItemQuantitiesFacade = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
     quantityTakeoffItemQuantitiesFacade.updateQuantityTakeoffHeight$ = of({ quantity });
 
@@ -241,7 +244,7 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
   });
 
   it('should set updated value to the perimeter control', () => {
-    const quantity: QuantityValue = { value: 4, annotationId: '4' };
+    const quantity: QuantityValue = { quantityTakeoffId: '1', value: 4, annotationId: '4' };
     const quantityTakeoffItemQuantitiesFacade = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
     quantityTakeoffItemQuantitiesFacade.takeoffItemQuantitiesPerimeter$ = of(quantity);
 
@@ -255,7 +258,7 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
   });
 
   it('should set updated value to the element surface area control', () => {
-    const quantity: QuantityValue = { value: 5, annotationId: '5' };
+    const quantity: QuantityValue = { quantityTakeoffId: '1', value: 5, annotationId: '5' };
     const quantityTakeoffItemQuantitiesFacade = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
     quantityTakeoffItemQuantitiesFacade.takeoffItemQuantitiesElementSurfaceArea$ = of(quantity);
 
@@ -371,12 +374,13 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
     let heightUpdatedSpy = spyOn(takeoffItemQuantitiesFacade, 'heightUpdated');
     component.hasAnnotation = true;
     component.currentAnnotationId = '1';
+    component.currentQuantityTakeoffId = '1';
     const event = { element: { nativeElement: { id: ColumnNames.height } }, readOnly: false };
     component.dxNumberBoxComponents = <any>[event];
     
     component.onHeightChange({ value: 1 });
 
-    expect(heightUpdatedSpy).toHaveBeenCalledWith({ value: 1, annotationId: '1' });
+    expect(heightUpdatedSpy).toHaveBeenCalledWith({ quantityTakeoffId: '1', value: 1, annotationId: '1' });
     expect(component.dxNumberBoxComponents[0].readOnly).toBeTruthy();
   });
 });

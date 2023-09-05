@@ -34,9 +34,9 @@ export class AddCompanyStylesComponent implements OnInit {
       .pipe(takeWhile(() => this.alive))
       .subscribe((styles) => (this.companyStyles = styles));
     this.stylesFacade.jobStyles$.pipe(takeWhile(() => this.alive)).subscribe((styles) => (this.jobStyles = styles));
-    this.stateService.estimateId$
+    this.stateService.selectedEstimate$
       ?.pipe(takeWhile(() => this.alive))
-      .subscribe((estimateId) => (this.estimateId = estimateId));
+      .subscribe((selectedEstimate) => (this.estimateId = selectedEstimate?.id));
 
     this.setupStylesDataSource();
   }
