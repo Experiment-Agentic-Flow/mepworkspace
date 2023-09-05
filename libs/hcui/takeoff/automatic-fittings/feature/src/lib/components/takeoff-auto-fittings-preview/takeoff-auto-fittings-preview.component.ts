@@ -16,7 +16,7 @@ import DataSource from 'devextreme/data/data_source';
 export class TakeoffAutoFittingsPreviewComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   unsubscribe$ = new Subject();
-  
+
   constructor(
     private columnDefinitions: TakeoffAutoFittingsGridColumnDefinition,
     private autoFittingsFacade: AutomaticFittingsFacade
@@ -26,25 +26,22 @@ export class TakeoffAutoFittingsPreviewComponent implements OnInit, OnDestroy {
       columns: [this.columnDefinitions.description, this.columnDefinitions.size, this.columnDefinitions.quantity],
       allowColumnResizing: true,
       allowColumnReordering: false,
-      dataSource: new DataSource({
-        store: new ArrayStore({
-          key: 'id',
-          data: [],
-        }),
-      }),
+      dataSource: [],
       editing: createEditingOptions({
         mode: 'cell',
       }),
     });
+
     this.autoFittingsFacade.fittingsSolutions$
       .pipe(
         filter((solutions) => solutions !== null && solutions.length > 0),
         takeUntil(this.unsubscribe$)
       )
       .subscribe((solutions) => {
-        this.gridOptions.dataSource = solutions;
+        this.gridOptions.dataSource = [...solutions];
       });
   }
+
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
