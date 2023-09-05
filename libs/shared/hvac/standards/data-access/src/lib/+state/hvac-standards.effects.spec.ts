@@ -33,6 +33,7 @@ import { Component } from '@angular/core';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { Guid } from 'guid-typescript';
 
 @Component({ template: '' })
 class FakeComponent { }
@@ -551,18 +552,19 @@ describe('HvacStandardsEffects', () => {
         {
           id: 'standardId1',
           name: 'Standard 1',
-          pressureClasses: [],
+          pressureClasses: [{ id: Guid.createEmpty().toString(), name: ' ' }],
         },
         {
           id: 'standardId2',
           name: 'Standard 2',
-          pressureClasses: [],
+          pressureClasses: [{ id: Guid.createEmpty().toString(), name: ' ' }],
         },
       ];
       actions$ = hot('a', { a: hvacStandardsActions.loadStandards({ payload: { shopId, projectId: projectId } }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
       const serviceSpy = spyOn(shopDcsService, 'getAllShopStandards').and.returnValue(of(shopStandards));
+      const guidSpy = spyOn(Guid, 'create').and.returnValue(Guid.createEmpty());
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
@@ -570,6 +572,7 @@ describe('HvacStandardsEffects', () => {
         hot('a', { a: hvacStandardsActions.loadStandardsSuccess({ standards }) })
       );
       expect(serviceSpy).toHaveBeenCalled();
+      expect(guidSpy).toHaveBeenCalled();
     });
 
     it('should redirect to /apiError when an error occurs on getAllShopStandards', () => {
@@ -615,19 +618,20 @@ describe('HvacStandardsEffects', () => {
           id: 'standardId1',
           name: 'Standard 1',
           projectId: projectId,
-          pressureClasses: [],
+          pressureClasses: [{ id: Guid.createEmpty().toString(), name: ' ' }],
         },
         {
           id: 'standardId2',
           name: 'Standard 2',
           projectId: projectId,
-          pressureClasses: [],
+          pressureClasses: [{ id: Guid.createEmpty().toString(), name: ' ' }],
         },
       ];
       actions$ = hot('a', { a: hvacStandardsActions.loadStandards({ payload: { shopId, projectId: projectId } }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
       const serviceSpy = spyOn(shopDcsService, 'getAllProjectStandards').and.returnValue(of(projectStandards));
+      const guidSpy = spyOn(Guid, 'create').and.returnValue(Guid.createEmpty());
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
@@ -635,6 +639,7 @@ describe('HvacStandardsEffects', () => {
         hot('a', { a: hvacStandardsActions.loadStandardsSuccess({ standards }) })
       );
       expect(serviceSpy).toHaveBeenCalled();
+      expect(guidSpy).toHaveBeenCalled();
     });
 
     it('should redirect to /apiError when an error occurs on getAllProjectStandards', () => {
