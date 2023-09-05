@@ -17,7 +17,7 @@ export class QuantityTakeoffManagerFacade {
   isTakeoffItemDeleted$ = this.store.select(quantityTakeoffManagerQuery.getIsTakeoffItemDeleted);
 
   gridViews$ = this.store.select(quantityTakeoffManagerQuery.getGridViews);
-  selectedView$ = this.store.select(quantityTakeoffManagerQuery.getSelectedView);
+  selectedViewId$ = this.store.select(quantityTakeoffManagerQuery.getSelectedViewId);
   isGridViewsHasDefaultView$ = this.store.select(quantityTakeoffManagerQuery.getGridViewsHasDefaultView);
   getCurrentGridState$ = this.store.select(quantityTakeoffManagerQuery.getCurrentGridState);
   
@@ -55,8 +55,8 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.generateDefaultView({ gridState }));
   }
 
-  setSelectedView(view: View) {
-    this.store.dispatch(quantityTakeoffManagerAction.setSelectedView({ view }));
+  setSelectedViewId(viewId: string) {
+    this.store.dispatch(quantityTakeoffManagerAction.setSelectedViewId({ viewId }));
   }
 
   setCurrentGridState(gridState: any) {

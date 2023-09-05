@@ -18,5 +18,6 @@ export abstract class StateService {
     abstract saveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]);
     abstract deleteAnnotationGroupByQuantityTakeoffId(quantityTakeoffId: string);
     abstract toggleCreateViewDialog(toggleDialog: boolean);
+    abstract loadUserSettings(); 
     abstract updateUserSettings(propertyPath: string, payload: any);
 }

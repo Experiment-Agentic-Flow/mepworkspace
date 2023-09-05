@@ -43,6 +43,10 @@ export class QuantityTakeoffFeatureStateService extends StateService {
     this.annotationsFacade.deleteAnnotationGroupByEstimateLineItemId(quantityTakeoffId);
   }
 
+  loadUserSettings() {
+    this.sharedUserSettingsFacade.loadUserSettings();
+  }
+
   updateUserSettings(propertyPath: string, payload: any) {
     this.sharedUserSettingsFacade.updateUserSettings(propertyPath, payload);
   }

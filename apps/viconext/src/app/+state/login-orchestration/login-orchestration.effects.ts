@@ -65,9 +65,11 @@ export class LoginOrchestrationEffects {
         ofType(MepAuthenticateActionTypes.SessionAcquired),
         tap(() => {
           this.getFeatureFlagsAndRedirectTo();
-        }),
-        map(() => new RequestLoadUserSettings())
-      )
+        })
+        // ,
+        // map(() => new RequestLoadUserSettings())
+      ),
+    { dispatch: false }
   );
 
   private getFeatureFlagsAndRedirectTo() {
