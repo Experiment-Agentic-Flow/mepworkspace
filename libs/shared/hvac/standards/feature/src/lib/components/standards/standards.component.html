@@ -70,12 +70,13 @@
   [width]="358"
   [height]="'auto'"
   [showTitle]="true"
-  title="Import"
+  [title]="importDialogParameters?.title"
   [dragEnabled]="false"
   [shading]="true"
   [hideOnOutsideClick]="false"
   [showCloseButton]="true"
   [visible]="isImportDialogVisible$ | async"
+  [wrapperAttr]="{ class: 'dx-edit-dialog' }"
 >
   <div >
     <div *dxTemplate="let data of 'content'">

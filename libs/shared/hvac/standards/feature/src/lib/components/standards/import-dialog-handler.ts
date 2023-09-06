@@ -47,7 +47,8 @@ export class ImportDialogHandler {
       primaryCallback: this.importDialogCallback.bind(this),
       secondaryCallback: this.dialogHide.bind(this),
       inputField: {
-        label: this.translocoService.translate('hvacStandards.standards.pressureClass.importDialog.name'),
+        label: this.translocoService.translate('hvacStandards.standards.importDialog.name'),
+        tip: this.translocoService.translate('hvacStandards.standards.importDialog.tip'),
         maxLength: 128,
         list$: of(shopStandards),
         // check if are some errors 
