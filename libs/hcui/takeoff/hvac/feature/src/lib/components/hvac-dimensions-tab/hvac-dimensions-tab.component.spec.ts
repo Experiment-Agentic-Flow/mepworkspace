@@ -3,17 +3,19 @@ import { HvacDimensionsTabComponent } from './hvac-dimensions-tab.component';
 import { MockComponent, MockService } from 'ng-mocks';
 import { HvacTakeoffDimensionsRowComponent } from '../hvac-takeoff-dimensions-row/hvac-takeoff-dimensions-row.component';
 import { StateService } from '../../application-services/state.service';
-import { EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { MepDynamicFormComponent } from '@hcworkspace/shared/user-interface/mep-dynamic-form';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { FormBuilder, FormControlStatus, FormGroup } from '@angular/forms';
 
 
-describe('HvacTakeoffDimensionsComponent', () => {
+describe('HvacDimensionsTabComponent', () => {
   const stateServiceStub = MockService(StateService, {
     featureHvacDynamicForms$: EMPTY
   });
 
+  const formBuilder = new FormBuilder();
 
   beforeEach(waitForAsync(() => {
 
@@ -26,6 +28,8 @@ describe('HvacTakeoffDimensionsComponent', () => {
       ],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: FormBuilder, useFactory: () => formBuilder },
+        
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
@@ -42,6 +46,7 @@ describe('HvacTakeoffDimensionsComponent', () => {
       const stateService: StateService = TestBed.inject(StateService);
       stateService.featureHvacDynamicForms$ = of(true);
       const fixture = TestBed.createComponent(HvacDimensionsTabComponent);
+      fixture.componentInstance.takeoffForm = new FormGroup({});
       fixture.detectChanges();
 
       const dynamicForm = fixture.debugElement.query(By.css('#hvacDynamicForm'));
@@ -55,6 +60,7 @@ describe('HvacTakeoffDimensionsComponent', () => {
       const stateService: StateService = TestBed.inject(StateService);
       stateService.featureHvacDynamicForms$ = of(false);
       const fixture = TestBed.createComponent(HvacDimensionsTabComponent);
+      fixture.componentInstance.takeoffForm = new FormGroup({});
       fixture.detectChanges();
 
       const dynamicForm = fixture.debugElement.query(By.css('#hvacDynamicForm'));
@@ -62,6 +68,89 @@ describe('HvacTakeoffDimensionsComponent', () => {
 
       expect(dynamicForm).toBeFalsy();
       expect(staticForm).toBeTruthy();
+    });
+  });
+
+  describe('ngOnInit', () => {
+    it('should create the dimensions Form ', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.featureHvacDynamicForms$ = of(false);
+      const fixture = TestBed.createComponent(HvacDimensionsTabComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup({});
+      fixture.detectChanges();     
+
+      expect(component.dimensionsForm.controls.row1.value).toEqual(0);
+      expect(component.dimensionsForm.controls.row2.value).toEqual(0);
+      expect(component.dimensionsForm.controls.row3.value).toEqual(0);
+      expect(component.dimensionsForm.controls.row4.value).toEqual(0);
+    });
+
+    it('should add the dimensions form to the takeoff form ', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.featureHvacDynamicForms$ = of(false);
+      const fixture = TestBed.createComponent(HvacDimensionsTabComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup({});
+      spyOn(component.takeoffForm,"setControl");
+      fixture.detectChanges();     
+
+      expect(component.takeoffForm.setControl).toHaveBeenCalledWith('dimensions', component.dimensionsForm);
+    });
+  });
+
+  describe('Error List', () => {
+    it(`should show the list of errors when the form status becomes INVALID`, () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.featureHvacDynamicForms$ = of(false);
+      const fixture = TestBed.createComponent(HvacDimensionsTabComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup({});
+      fixture.detectChanges();     
+      fixture.componentInstance.dimensionsForm.setErrors(null);
+      fixture.detectChanges();     
+      
+      fixture.componentInstance.dimensionsForm.controls.row1.setErrors({test: "error test"});
+      fixture.detectChanges();     
+      let errorList = fixture.debugElement.query(By.css('#errorList'));
+   
+      expect(errorList.children[0].nativeElement.textContent.trim()).toEqual('error test');
+    });
+
+    it(`should not show the error list when the form status becomes Valid`, () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.featureHvacDynamicForms$ = of(false);
+      const fixture = TestBed.createComponent(HvacDimensionsTabComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup({});
+      fixture.detectChanges();     
+      fixture.componentInstance.dimensionsForm.setErrors({});
+      fixture.detectChanges();     
+      
+      fixture.componentInstance.dimensionsForm.setErrors(null);
+      fixture.detectChanges();     
+      let errorList = fixture.debugElement.query(By.css('#errorList'));
+
+      expect(errorList).toBeNull();
+
+    });
+    it(`should NOT show the error list if the form status is PENDING`, () => {
+      const statusChangeSubject = new BehaviorSubject<FormControlStatus>('VALID');
+      const formBuilder = TestBed.inject(FormBuilder);
+      const formGroup = MockService(FormGroup, { statusChanges: statusChangeSubject });
+      spyOn(formBuilder, 'group').and.returnValue(formGroup);
+
+      const fixture = TestBed.createComponent(HvacDimensionsTabComponent);
+      const component = fixture.componentInstance;
+      component.takeoffForm = new FormGroup({});
+      fixture.detectChanges();
+
+      // Act
+      statusChangeSubject.next('PENDING');
+      fixture.detectChanges();
+      let errorList = fixture.debugElement.query(By.css('#errorList'));
+
+      expect(errorList).toBeNull();
     });
   });
 
