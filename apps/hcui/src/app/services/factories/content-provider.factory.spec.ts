@@ -6,7 +6,7 @@ import {
   DiscriminatorIndustry,
 } from '@hcworkspace/data-models/estimate-models';
 import {
-  AssembliesContentProviderWithDrillDown,
+  AssembliesContentProvider,
   AssemblyFavoritesContentProvider,
   WorkbenchAssembliesElectricalContentProvider,
   WorkbenchAssembliesElectricalContentProviderWithCategorySearch,
@@ -65,7 +65,7 @@ describe('ContentProviderFactory ', () => {
     const discoveryUKMechanicalProvider = {};
     const hvacRectangularProvider = {};
     const hvacRoundProvider = {};
-    const assembliesContentProviderWithDrillDown = {};
+    const assembliesContentProvider = {};
     const workbenchAssembliesElectricalContentProvider = {};
     const workbenchAssembliesElectricalContentProviderWithCategorySearch = {};
     const workbenchAssembliesMechanicalContentProvider = {};
@@ -106,7 +106,7 @@ describe('ContentProviderFactory ', () => {
         { provide: DiscoveryNAMechanicalContentProvider, useFactory: () => discoveryNAMechanicalProvider },
         { provide: DiscoveryUKElectricalContentProvider, useFactory: () => discoveryUKElectricalProvider },
         { provide: DiscoveryUKMechanicalContentProvider, useFactory: () => discoveryUKMechanicalProvider },
-        { provide: AssembliesContentProviderWithDrillDown, useFactory: () => assembliesContentProviderWithDrillDown },
+        { provide: AssembliesContentProvider, useFactory: () => assembliesContentProvider },
         {
           provide: WorkbenchAssembliesElectricalContentProvider,
           useFactory: () => workbenchAssembliesElectricalContentProvider,
@@ -133,7 +133,7 @@ describe('ContentProviderFactory ', () => {
     mockItemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
     mockItemLibraryContentProvider.providerName = 'Item Library';
 
-    discoveryAssembliesContentProvider = TestBed.inject(AssembliesContentProviderWithDrillDown);
+    discoveryAssembliesContentProvider = TestBed.inject(AssembliesContentProvider);
     discoveryAssembliesContentProvider.providerKey = Catalog.Assemblies;
   });
 
@@ -172,7 +172,7 @@ describe('ContentProviderFactory ', () => {
 
   describe('assembliesContentProviders$', () => {
     it('should return both of the assemblies content providers if customer has root folders loaded and NA Electrical', () => {
-      const assembliesContentProvider = TestBed.inject(AssembliesContentProviderWithDrillDown);
+      const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
       assembliesContentProvider.providerKey = Catalog.Assemblies;
       const workbenchAssembliesElectricalContentProvider = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
       workbenchAssembliesElectricalContentProvider.providerKey = Catalog.AssemblyLibrary;
@@ -197,8 +197,8 @@ describe('ContentProviderFactory ', () => {
     });
 
     it('should return both of the assemblies content providers if customer has root folders loaded with category search and NA Electrical with drilldown', () => {
-      const assembliesContentProviderWithDrillDown = TestBed.inject(AssembliesContentProviderWithDrillDown);
-      assembliesContentProviderWithDrillDown.providerKey = Catalog.Assemblies;
+      const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
+      assembliesContentProvider.providerKey = Catalog.Assemblies;
       const workbenchAssembliesElectricalContentProviderWithCategorySearch = TestBed.inject(
         WorkbenchAssembliesElectricalContentProviderWithCategorySearch
       );
@@ -223,13 +223,13 @@ describe('ContentProviderFactory ', () => {
       subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
 
       expect(assembliesProviders).toEqual([
-        assembliesContentProviderWithDrillDown,
+        assembliesContentProvider,
         workbenchAssembliesElectricalContentProviderWithCategorySearch,
       ]);
     });
 
     it('should return none of the assemblies content providers if customer has root folders loaded and NA Mechanical', () => {
-      const assembliesContentProvider = TestBed.inject(AssembliesContentProviderWithDrillDown);
+      const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
       assembliesContentProvider.providerKey = Catalog.Assemblies;
       const workbenchAssembliesMechanicalContentProvider = TestBed.inject(WorkbenchAssembliesMechanicalContentProvider);
       workbenchAssembliesMechanicalContentProvider.providerKey = Catalog.AssemblyLibrary;
@@ -254,7 +254,7 @@ describe('ContentProviderFactory ', () => {
     });
 
     it('should only return Trimble assemblies content provider if customer does not have root folders loaded and is NA Electrical', () => {
-      const assembliesContentProvider = TestBed.inject(AssembliesContentProviderWithDrillDown);
+      const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
       assembliesContentProvider.providerKey = Catalog.Assemblies;
       const workbenchAssembliesElectricalContentProvider = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
       workbenchAssembliesElectricalContentProvider.providerKey = Catalog.AssemblyLibrary;
@@ -283,7 +283,7 @@ describe('ContentProviderFactory ', () => {
       { estimateIndustry: DiscriminatorIndustry.Mechanical },
     ].forEach((testCase) => {
       it('should return Workbench assemblies content provider if customer has root folders loaded and is UK region', () => {
-        const assembliesContentProvider = TestBed.inject(AssembliesContentProviderWithDrillDown);
+        const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
         assembliesContentProvider.providerKey = Catalog.Assemblies;
         const workbenchAssembliesProvider =
           testCase.estimateIndustry === DiscriminatorIndustry.Electrical
@@ -316,7 +316,7 @@ describe('ContentProviderFactory ', () => {
       { estimateIndustry: DiscriminatorIndustry.Mechanical },
     ].forEach((testCase) => {
       it('should return Workbench assemblies content provider with category search if customer has root folders loaded and is UK region', () => {
-        const assembliesContentProvider = TestBed.inject(AssembliesContentProviderWithDrillDown);
+        const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
         assembliesContentProvider.providerKey = Catalog.Assemblies;
         const workbenchAssembliesProviderWithCategory =
           testCase.estimateIndustry === DiscriminatorIndustry.Electrical
@@ -350,7 +350,7 @@ describe('ContentProviderFactory ', () => {
       { estimateIndustry: DiscriminatorIndustry.Mechanical },
     ].forEach((testCase) => {
       it('should return no assemblies content provider if customer does not have root folders loaded and is UK region', () => {
-        const assembliesContentProvider = TestBed.inject(AssembliesContentProviderWithDrillDown);
+        const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
         assembliesContentProvider.providerKey = Catalog.Assemblies;
         const workbenchAssembliesProvider =
           testCase.estimateIndustry === DiscriminatorIndustry.Electrical
@@ -644,8 +644,8 @@ describe('ContentProviderFactory ', () => {
       const workbenchAssembliesElectricalContentProvider = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
       workbenchAssembliesElectricalContentProvider.providerKey = Catalog.AssemblyLibrary;
 
-      const assembliesContentProviderWithDrillDown = TestBed.inject(AssembliesContentProviderWithDrillDown);
-      assembliesContentProviderWithDrillDown.providerKey = Catalog.Assemblies;
+      const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
+      assembliesContentProvider.providerKey = Catalog.Assemblies;
 
       const subject = TestBed.inject(ContentProviderFactory);
 
@@ -656,7 +656,7 @@ describe('ContentProviderFactory ', () => {
       // Assert
       expect(provider).toEqual([
         discoveryNAElectricalProvider,
-        assembliesContentProviderWithDrillDown,
+        assembliesContentProvider,
         mockItemLibraryContentProvider,
       ]);
     });
@@ -684,7 +684,7 @@ describe('ContentProviderFactory ', () => {
       const workbenchAssembliesElectricalContentProvider = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
       workbenchAssembliesElectricalContentProvider.providerKey = Catalog.AssemblyLibrary;
 
-      const assembliesContentProvider = TestBed.inject(AssembliesContentProviderWithDrillDown);
+      const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
       assembliesContentProvider.providerKey = Catalog.Assemblies;
 
       const subject = TestBed.inject(ContentProviderFactory);
@@ -807,7 +807,7 @@ describe('ContentProviderFactory ', () => {
       const workbenchAssembliesElectricalContentProvider = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
       workbenchAssembliesElectricalContentProvider.providerKey = Catalog.AssemblyLibrary;
 
-      const assembliesContentProvider = TestBed.inject(AssembliesContentProviderWithDrillDown);
+      const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
       assembliesContentProvider.providerKey = Catalog.Assemblies;
 
       const subject = TestBed.inject(ContentProviderFactory);
