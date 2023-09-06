@@ -110,7 +110,7 @@ import {
   StateService as TakeoffCustomItemsDataAccessStateServiceInterface,
 } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { StateService as TakeoffCustomItemsStateServiceInterface } from '@hcworkspace/hcui/takeoff/custom-items/feature';
-import { StateService as TakeoffHvacFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/hvac/feature';
+import { TakeoffHvacFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/hvac/feature';
 import { LibraryTakeoffDataAccessStateService } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { HcuiTakeoffLibraryFeatureStateService } from '@hcworkspace/hcui/takeoff/library/feature';
 import { HvacTakeoffStateService } from './module-services/hvac-takeoff-state.service'
