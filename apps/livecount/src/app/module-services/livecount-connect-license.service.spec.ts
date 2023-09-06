@@ -93,7 +93,7 @@ describe('LivecountConnectLicenseService', () => {
       });
     });
 
-    it('should return false if feature flag for Projects is off, but the opt-out flag is on', (done) => {
+    it('should return false if feature flag for Projects is on, but the opt-out flag is also on', (done) => {
       licenseFacade.featureFlagData$ = of({
         LC_TrimbleConnectProjects: true,
         LC_TrimbleConnectProjects_OptOut: true,
