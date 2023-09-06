@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { Actions, act, createEffect, ofType } from '@ngrx/effects';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import * as hvacStandardsActions from './hvac-standards.actions';
 import { ShopDcsService } from '../services/shop-dcs.service';
-import { map, switchMap, catchError, filter } from 'rxjs/operators';
-import { of } from 'rxjs';
+import { map, switchMap, catchError, filter, delay } from 'rxjs/operators';
+import { EMPTY, of } from 'rxjs';
 import { Router } from '@angular/router';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
@@ -144,21 +144,43 @@ export class HvacStandardsEffects {
     )
   );
 
+  importShopStandards$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(hvacStandardsActions.importShopStandards),
+    switchMap((action) => {
+      return this.shopDcsService.importStandards(action.shopId, action.projectId, action.shopStandards).pipe(
+        map(() => {
+          return hvacStandardsActions.importShopStandardsSuccess({payload:{projectId:action.projectId, shopId:action.shopId}});
+        }),
+        catchError((error) => {
+
+          //TODO:
+          const innerError = this.createErrorMessage('hvacStandards.materials.loadMaterialsError', error);
+          this.showApiError(innerError);
+          return of(hvacStandardsActions.loadMaterialsFailure());
+        })
+      );
+    })
+  )
+);
+
   loadStandards$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(hvacStandardsActions.loadStandards),
+      ofType(hvacStandardsActions.loadStandards, hvacStandardsActions.importShopStandardsSuccess),
       switchMap((action) => {
-        if (action.payload.projectId) {
+        if ( action.payload && action.payload.projectId) {
           return this.shopDcsService.getAllProjectStandards(action.payload.shopId, action.payload.projectId).pipe(
             map((projectStandards) => this.projectStandardsToUiStandards(projectStandards, action.payload.projectId)),
             catchError((error) => this.showLoadStandardsError(error))
           );
-        } else {
+          // check why in some situations action.payload is null 
+        } else if( action.payload && action.payload.shopId){
           return this.shopDcsService.getAllShopStandards(action.payload.shopId).pipe(
             map((projectStandards) => this.shopStandardsToUiStandards(projectStandards)),
             catchError((error) => this.showLoadStandardsError(error))
           );
         }
+        return EMPTY;
       })
     )
   );

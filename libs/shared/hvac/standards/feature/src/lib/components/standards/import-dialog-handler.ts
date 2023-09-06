@@ -35,6 +35,7 @@ export class ImportDialogHandler {
     })
   }
 
+  // shop standards should be get dynamically
   createImportDialog(shopStandards:ShopStandard[]): any {
     
     return {
@@ -56,24 +57,17 @@ export class ImportDialogHandler {
     };
   }
 
-
-
   importDialogCallback(data: any, templateValues: string[]): void {
-    //importOperation()
-    // here we should add shop standards for a project 
-    // call clone 
+
     let shopStandards: ShopStandard[] = [];
     templateValues.forEach(templateValue => {
       let currentShopStandard = this.standardsDataSource.find(shop => shop.id === templateValue)
       shopStandards.push(currentShopStandard);
     })
-
-    this.shopDcsService.importStandards(this.shopId, this.selectedProjectId, shopStandards).subscribe((standards) => {
-
-      this.dialogHide(data);
-
-    })
-
+    
+    this.hvacStandardsFacade.importStandards(this.shopId,this.selectedProjectId, shopStandards);
+   
+    this.dialogHide(data);
   }
 
   dialogHide(data: any): void {
