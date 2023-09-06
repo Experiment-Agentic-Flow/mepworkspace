@@ -26,6 +26,7 @@
     "addStandard": "Add Standard",
     "addPressure": "Add Pressure",
     "addTooltip": "Add a new Standard or Pressure",
+    "importTooltip": "Import Company Standard",
     "editTooltip":{
       "editDisabledTooltip": "To edit an item, select a Standard or Pressure first",
       "editStandardTooltip": "Edit Standard",
@@ -35,6 +36,11 @@
       "deleteDisabledTooltip":"To delete an item, select a Standard or Pressure first",
       "deleteStandardTooltip":"Delete Standard",
       "deletePressureTooltip":"Delete Pressure"
+    },
+    "importDialog": {
+      "name": "Select HVAC Standard",
+      "title": "Import HVAC Standard",
+      "tip": "TIP: Only Standards added on a company level are available to import to a specific project."
     },
     "editStandardDialog": {
       "editStandard": "Edit Standard",

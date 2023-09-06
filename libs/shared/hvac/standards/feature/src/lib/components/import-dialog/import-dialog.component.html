@@ -3,8 +3,7 @@
     <div id="dialogBody">
       <div class="form-group">
         <label id="dialogSubTitle" class="dialog-label theme-input-label theme-input-required-asterisk">
-          subtitle label
-          <!-- some errors appear when I want use data field {{ data.inputField.label }} -->
+      {{ importData.inputField.label }} 
         </label>
         <dx-drop-down-box class="import-drop-down" [(value)]="treeBoxValue" valueExpr="id" displayExpr="name"
           placeholder="Select a value..." [showClearButton]="true" [dataSource]="importData.inputField.list$ |async"
@@ -17,7 +16,7 @@
           </div>
         </dx-drop-down-box>
         <label id="dialogSubTitle" class="dialog-label theme-input-label">
-          {{ importData.inputField.label }}
+          {{ importData.inputField.tip }}
         </label>
       </div>
     </div>
@@ -28,7 +27,7 @@
       </button>
       <button id="dialogSubmit" type="submit" class="btn btn-primary dialog-button"
         (click)="importData.primaryCallback(importData, treeBoxValue)">
-        Import
+    
         {{ importData.submit }}
       </button>
     </div>
