@@ -49,7 +49,6 @@ export interface IFeatureToggle {
   TruEst_HCUI_ClearLocalStorage: boolean;
   CT_Access3DViewer: boolean;
   SX_DEV_CreateBOM: boolean;
-  TruEst_AssembliesDrilldowns: boolean;
   SX_DistributorPortal: boolean;
   TruEst_DEV_RefactorTakeoff: boolean;
   TruEst_DEV_RefactorAssemblyTakeoff: boolean;
@@ -132,7 +131,6 @@ export class FeatureToggleData implements IFeatureToggle {
   CT_Access3DViewer: boolean;
   TruEst_LC_SaveOverlays: boolean;
   SX_DEV_CreateBOM: boolean;
-  TruEst_AssembliesDrilldowns: boolean;
   SX_DistributorPortal: boolean;
   SX_SearchItemForBoms: boolean;
   TruEst_DEV_RefactorTakeoff: boolean;
@@ -219,7 +217,6 @@ export const initialFeatureData: FeatureToggleData = {
   CT_Access3DViewer: false,
   TruEst_LC_SaveOverlays: false,
   SX_DEV_CreateBOM: false,
-  TruEst_AssembliesDrilldowns: false,
   SX_DistributorPortal: false,
   SX_SearchItemForBoms: false,
   TruEst_DEV_RefactorTakeoff: false,

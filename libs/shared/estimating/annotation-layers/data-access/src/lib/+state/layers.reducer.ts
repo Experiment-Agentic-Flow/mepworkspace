@@ -252,6 +252,14 @@ const layersReducer = createReducer(
     updatedLayerTemplates[layerTemplateIndex] = layerTemplateToUpdate;
 
     return { ...state, layerTemplates: updatedLayerTemplates };
+  }),
+  on(LayersActions.deleteLayerTemplateSuccess, (state, action) => {
+    const layerTemplates = state.layerTemplates.filter((layerTemplate) => layerTemplate.id !== action.deletedLayerTemplateId);
+
+    return {
+      ...state,
+      layerTemplates,
+    };
   })
 );
 

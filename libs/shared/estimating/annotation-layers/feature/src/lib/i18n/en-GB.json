@@ -50,5 +50,9 @@
     "layer": "Layer",
     "selectStyle": "Select Style",
     "unableToDeleteLayer": "Unable to delete. You must have at least one layer."
+  },
+  "layerTemplatesToolbar": {
+    "deleteButton": "Delete",
+    "editButton": "Edit"
   }
 }
