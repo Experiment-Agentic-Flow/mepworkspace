@@ -189,6 +189,23 @@ export const createLayerTemplateLayerNodesFailure = createAction(
   props<{ error: any }>()
 );
 
+export const deleteLayerTemplate = createAction(
+  '[LayerTemplates] Delete Layer Template ',
+  props<{
+    layerTemplateId: string;
+  }>()
+);
+
+export const deleteLayerTemplateSuccess = createAction(
+  '[LayerTemplates] Delete Layer Template Success',
+  props<{ deletedLayerTemplateId: string }>()
+);
+
+export const deleteLayerTemplateFailure = createAction(
+  '[LayerTemplates] Delete Layer Template Failure',
+  props<{ error: any }>()
+);
+
 export const toggleSaveLayerTemplateDialog = createAction('[LayerTemplates] Toggle create/edit layer template dialog');
 
 const layersActions = union({

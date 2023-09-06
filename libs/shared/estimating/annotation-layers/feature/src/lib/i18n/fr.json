@@ -50,5 +50,9 @@
     "layer": "Calque",
     "selectStyle": "Sélectionnez le style",
     "unableToDeleteLayer": "[Unable to delete. You must have at least one layer. - missing translation]"
+  },
+  "layerTemplatesToolbar": {
+    "deleteButton": "Supprimer",
+    "editButton": "[Edit]"
   }
 }
