@@ -190,8 +190,6 @@ describe('CanvasManager', () => {
     drawingCompareProcessor = MockService(DrawingCompareProcessor);
     spyOnAllFunctions(drawingCompareProcessor);
 
-
-
     fabricExtensionsService = MockService(FabricExtensionsService);
     spyOnAllFunctions(fabricExtensionsService);
 
@@ -448,6 +446,12 @@ describe('CanvasManager', () => {
       ]);
     });
 
+    it('should set canvasBackgroundManager viewport', () => {
+      canvasManager.init(initOptions);
+
+      expect(canvasBackgroundManager.viewport$).toBe(ActiveCanvas.position$);
+    });
+
     it('should set PolarUtils.polarCountEnabled', () => {
       [null, undefined, false, true].forEach((testCase) => {
         canvasManager.init({
@@ -638,7 +642,7 @@ describe('CanvasManager', () => {
         isLinkToEstimatingStep: false,
         takeoffId: 'test-takeoff-id',
         command,
-        canDraw: true
+        canDraw: true,
       });
       spyOn(canvasManager, 'setTakeoffTool');
 
@@ -657,7 +661,7 @@ describe('CanvasManager', () => {
         isLinkToEstimatingStep: true,
         takeoffId: 'test-takeoff-id',
         command,
-        canDraw: true
+        canDraw: true,
       });
       spyOn(canvasManager, 'setTakeoffTool');
 
@@ -692,7 +696,7 @@ describe('CanvasManager', () => {
           },
         },
         isLinkToEstimatingStep: false,
-        canDraw: true
+        canDraw: true,
       } as NextTakeoff);
       expect(canvasManager.changeTool).toHaveBeenCalledWith(command);
     });
