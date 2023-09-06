@@ -58,7 +58,6 @@ export class StandardsComponent implements OnInit, OnDestroy {
   breadcrumbs: Breadcrumb[] = [];
   selectedProjectId: string;
 
-  // TO_DO: should be removed this variable 
   shopStandardDataSource: ShopStandard[];
 
   constructor(
@@ -195,7 +194,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
         disableItem$: this.isImportDisabled$,
         visible: this.selectedProjectId ? true : false,
         id: 'importStandard',
-        tooltipText: this.translocoService.translate('hvacStandards.standards.importTooltip'), // TO_DO
+        tooltipText: this.translocoService.translate('hvacStandards.standards.importTooltip'), 
         templateCssClass: 'theme-input-icon ticons ticons-file_download action-icon icon-small',
         iconOnly: true,
         itemClicked: (action: MEPToolbarItem) => {
