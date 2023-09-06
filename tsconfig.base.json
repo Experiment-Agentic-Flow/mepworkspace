@@ -406,6 +406,9 @@
       "@hcworkspace/shared/legacy/ui-common": ["libs/shared/legacy/ui-common/src/index.ts"],
       "@hcworkspace/shared/legacy/util": ["libs/shared/legacy/util/src/index.ts"],
       "@hcworkspace/shared/legacy/utils-common": ["libs/shared/legacy/utils-common/src/index.ts"],
+      "@hcworkspace/shared/platform/application-settings-groups/data-access": [
+        "libs/shared/platform/application-settings-groups/data-access/src/index.ts"
+      ],
       "@hcworkspace/shared/platform/logrocket/data-access": ["libs/shared/platform/logrocket/data-access/src/index.ts"],
       "@hcworkspace/shared/platform/mep-contacts/model": ["libs/shared/platform/mep-contacts/model/src/index.ts"],
       "@hcworkspace/shared/platform/mep-license/data-access": [
