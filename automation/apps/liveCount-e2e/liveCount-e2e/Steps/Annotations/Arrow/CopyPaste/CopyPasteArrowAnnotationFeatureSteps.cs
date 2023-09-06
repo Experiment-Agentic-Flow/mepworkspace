@@ -1,3 +1,4 @@
+using liveCount_e2e.Helper;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
@@ -17,15 +18,18 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.CopyPaste
 
       private CanvasContextMenuHelper _canvasContextMenuHelper;
       private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
+      private CanvasSetupHelper _canvasSetupHelper;
 
     public CopyPasteArrowAnnotationFeatureSteps
      (
       CanvasContextMenuHelper canvasContextMenuHelper,
-      CanvasDrawingDropdownPage canvasDrawingDropdownPage
+      CanvasDrawingDropdownPage canvasDrawingDropdownPage,
+      CanvasSetupHelper canvasSetupHelper
        )
       {
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasDrawingDropdownPage = canvasDrawingDropdownPage;
+      _canvasSetupHelper = canvasSetupHelper;
       }
 
     [When(@"the estimator copy and pastes the arrow annotation on same drawing")]
@@ -39,6 +43,7 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.CopyPaste
     public void WhenTheEstimatorCopyAndPastesTheArrowAnnotationOnDifferentDrawing()
     {
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "copy");
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy500CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord, "paste");

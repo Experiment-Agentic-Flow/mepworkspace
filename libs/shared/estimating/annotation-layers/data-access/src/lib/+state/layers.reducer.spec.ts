@@ -575,4 +575,26 @@ describe('Layers Reducer', () => {
       expect(result.layerTemplates[1].layers).toEqual(layerNodes);
     }));
   });
+
+  describe('deleteLayerTemplateSuccess', () => {
+    it('should delete the layer template from state', () => {
+      const state = {
+        layerTemplates: [
+          { id: 'layer-template-id-1', name: 'layer-template-1' },
+          { id: 'layer-template-id-2', name: 'layer-template-2' },
+        ] as LayerTemplate[],
+      };
+      const result = reducer(
+        <any>state,
+        LayersActions.deleteLayerTemplateSuccess({ deletedLayerTemplateId: state.layerTemplates[0].id })
+      );
+
+      expect(result.layerTemplates.length).toBe(1);
+      expect(result.layerTemplates[0]).toEqual({
+        id: 'layer-template-id-2',
+        name: 'layer-template-2',
+      } as LayerTemplate);
+      expect(result.layerTemplates[1]).toBeUndefined();
+    });
+  });
 });

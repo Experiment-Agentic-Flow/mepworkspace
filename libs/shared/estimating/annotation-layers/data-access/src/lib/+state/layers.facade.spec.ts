@@ -288,4 +288,19 @@ describe('LayersFacade', () => {
       expect(mockStore.dispatch).toHaveBeenCalledWith(action);
     });
   });
+
+  describe('deleteLayerTemplate', () => {
+    it('should dispatch the action deleteLayerTemplate', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+
+      const layerTemplateId = 'layer-template-id';
+      const action = LayersActions.deleteLayerTemplate({ layerTemplateId });
+
+      const subject = TestBed.inject(LayersFacade);
+      subject.deleteLayerTemplate(layerTemplateId);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+    });
+  });
 });

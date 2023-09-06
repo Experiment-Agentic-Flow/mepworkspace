@@ -1,9 +1,9 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyFolder, FolderStatusMode } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { DevExtremeModule } from 'devextreme-angular';
 import { using } from 'jasmine-test-cases';
 import { MockDirective } from 'ng-mocks';
@@ -178,14 +178,14 @@ describe('ManageFolderComponent', () => {
   });
 
   describe('addNewFolder', () => {
-    it('addNewFolder should emit new folder data for top level folder', () => {
+    it('addNewFolder should emit new folder data for top level folder and the folder name is trimmed', () => {
       const mockFolderData = {
         topLevelFolder: true,
         folderName: 'foldername',
       };
       initializeComponent();
 
-      component.manageFolderForm.get('folderName').setValue('foldername');
+      component.manageFolderForm.get('folderName').setValue('foldername    ');
       component.manageFolderForm.get('addTopLevelFolder').setValue(true);
       spyOn(component.folderAdded, 'emit');
 
@@ -194,7 +194,7 @@ describe('ManageFolderComponent', () => {
       expect(component.folderAdded.emit).toHaveBeenCalledWith(mockFolderData);
     });
 
-    it('addNewFolder should emit new folder data for top subFolder', () => {
+    it('addNewFolder should emit new folder data for top subFolder and the folder name is trimmed', () => {
       const mockFolderData = {
         topLevelFolder: false,
         folderName: 'foldername',
@@ -208,7 +208,7 @@ describe('ManageFolderComponent', () => {
         folderName: 'parentname',
         hasItems: false,
       };
-      component.manageFolderForm.get('folderName').setValue('foldername');
+      component.manageFolderForm.get('folderName').setValue('foldername   ');
       component.manageFolderForm.get('addTopLevelFolder').setValue(false);
       spyOn(component.folderAdded, 'emit');
 
@@ -266,14 +266,22 @@ describe('ManageFolderComponent', () => {
     expect(component.closeManageFolderPopUp.emit).toHaveBeenCalledWith(false);
   });
 
-  it('errorKey is null when the assembliesFacade.error is null', () => {
-    const fixture = TestBed.createComponent(ManageFolderComponent);
-    const component = fixture.componentInstance;
-    const assembliesFacade = TestBed.inject(AssembliesFacade);
-    assembliesFacade.error$ = of(null);
+  [
+    { error: null },
+    { error: undefined },
+    { error: { errors: null } },
+    { error: { errors: { FolderName: '' } } },
+    { error: { errors: { FolderName: [] } } },
+  ].forEach((serverError) => {
+    it(`errorKey is null when the assembliesFacade.error is ${JSON.stringify(serverError)}`, () => {
+      const fixture = TestBed.createComponent(ManageFolderComponent);
+      const component = fixture.componentInstance;
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      assembliesFacade.error$ = of(serverError);
 
-    component.ngOnInit();
-    expect(component.errorKey).toBeNull();
+      component.ngOnInit();
+      expect(component.errorKey).toBeNull();
+    });
   });
 
   it('errorKey should be set accordingly when the assembliesFacade.error is not null', () => {
@@ -301,12 +309,12 @@ describe('ManageFolderComponent', () => {
   });
 
   describe('editFolder', () => {
-    it('should emit new folder name data', () => {
+    it('should emit new folder name and the folder name is trimmed', () => {
       const mockFolderName = 'new';
       const fixture = TestBed.createComponent(ManageFolderComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      component.manageFolderForm.get('folderName').setValue('new');
+      component.manageFolderForm.get('folderName').setValue('new   ');
       spyOn(component.folderEdited, 'emit');
 
       component.editFolder();

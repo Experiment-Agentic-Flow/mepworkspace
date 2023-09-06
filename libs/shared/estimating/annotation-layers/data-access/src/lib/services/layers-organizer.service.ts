@@ -221,6 +221,10 @@ export class LayersOrganizerService {
     );
   }
 
+  deleteTree(forestId: string, treeId: string):Observable<TC.ServiceResponse<TC.TreeResponse>>{
+    return from(this.organizerClient.deleteTree(forestId, treeId));
+  }
+
   deleteNode(forestId: string, treeId: string, nodeId: string): Observable<TC.ServiceResponse<NodeResponse>> {
     return from(this.organizerClient.deleteNode(forestId, treeId, nodeId));
   }

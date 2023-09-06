@@ -1,6 +1,7 @@
 import { Component, OnDestroy, ViewChild } from '@angular/core';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerTemplate } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   defaultCreateToolbarItem,
@@ -8,7 +9,7 @@ import {
   defaultEditToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, Subject, of } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { map, skip, take, takeUntil, tap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { scopeName } from '../../transloco.scope';
@@ -26,11 +27,12 @@ export class LayerTemplatesComponent implements OnDestroy {
   userId: string;
   createEditPopupTitle: string;
   createEditLayerTemplateDialogOpenState$ = this.layersFacade.isSaveTemplateDialogOpen$;
-  layerTemplate: LayerTemplate;
+  selectedLayerTemplate: LayerTemplate;
   private unsubscribe$ = new Subject();
-  private selectedRowsBehaviorSubject = new BehaviorSubject<LayerTemplate[]>([]);
+  private selectedRowsBehaviorSubject = new BehaviorSubject<LayerTemplate>(null);
 
   constructor(
+    private dialogService: MepDialogService,
     private layersFacade: LayersFacade,
     private stateService: StateService,
     private translocoService: TranslocoService,
@@ -58,31 +60,27 @@ export class LayerTemplatesComponent implements OnDestroy {
       {
         ...defaultDeleteToolbarItem,
         id: 'layer-templates-list-delete-button',
-        disableItem$: of(false),
-        tooltipText: this.translocoService.translate('deleteButton'),
-        itemClicked: (_) => {},
+        disableItem$: this.selectedRowsBehaviorSubject.pipe(map((selectedItem) => !selectedItem)),
+        tooltipText: this.translocoService.translate(`${scopeName}.layerTemplatesToolbar.deleteButton`),
+        itemClicked: () => this.onDeleteLayerTemplate(),
       },
       {
         ...defaultEditToolbarItem,
         id: 'layer-templates-list-edit-button',
-        disableItem$: this.selectedRowsBehaviorSubject.pipe(map((rows) => !(rows.length > 0))),
-        tooltipText: this.translocoService.translate('edit'),
-        itemClicked: () => {
-          this.editLayerTemplate();
-        },
+        disableItem$: this.selectedRowsBehaviorSubject.pipe(map((selectedItem) => !selectedItem)),
+        tooltipText: this.translocoService.translate(`${scopeName}.layerTemplatesToolbar.editButton`),
+        itemClicked: () => this.editLayerTemplate(),
       },
       {
         ...defaultCreateToolbarItem,
         id: 'add-layer-template-button',
         text: this.translocoService.translate(`${scopeName}.layerTemplates.newTemplate`),
-        itemClicked: () => {
-          this.createLayerTemplate();
-        },
+        itemClicked: () => this.createLayerTemplate(),
       },
     ];
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
     this.gridOptions.onSelectionChanged = (event) => {
-      this.selectedRowsBehaviorSubject.next(event.selectedRowsData || []);
+      this.selectedRowsBehaviorSubject.next((event.selectedRowsData || [])[0]);
     };
 
     this.layersFacade.layerTemplates$.pipe(takeUntil(this.unsubscribe$)).subscribe((layerTemplates) => {
@@ -91,26 +89,26 @@ export class LayerTemplatesComponent implements OnDestroy {
   }
 
   private createLayerTemplate() {
-    this.layerTemplate = null;
+    this.selectedLayerTemplate = null;
     this.createEditPopupTitle = this.translocoService.translate(`${scopeName}.layerTemplates.newLayerTemplate`);
     this.layersFacade.toggleSaveLayerTemplateDialog();
   }
 
   private editLayerTemplate() {
-    this.layerTemplate = this.mepGrid.dxGrid.selectedRowKeys[0];
+    this.selectedLayerTemplate = this.selectedRowsBehaviorSubject.value;
     this.createEditPopupTitle = this.translocoService.translate(`${scopeName}.layerTemplates.editLayerTemplate`);
 
     //load layer nodes for selected layer template
-    if (!Array.isArray(this.layerTemplate.layers) || !(this.layerTemplate.layers.length > 0)) {
+    if (!Array.isArray(this.selectedLayerTemplate.layers) || !(this.selectedLayerTemplate.layers.length > 0)) {
       this.layersFacade.layerTemplates$
         .pipe(takeUntil(this.unsubscribe$), skip(1), take(1))
         .subscribe((layerTemplates) => {
-          const layerTemplate = layerTemplates.find((t) => t.id === this.layerTemplate.id);
-          this.layerTemplate = layerTemplate;
+          const layerTemplate = layerTemplates.find((t) => t.id === this.selectedLayerTemplate.id);
+          this.selectedLayerTemplate = layerTemplate;
           this.layersFacade.toggleSaveLayerTemplateDialog();
         });
 
-      this.layersFacade.loadLayerTemplateLayerNodes(this.layerTemplate.id);
+      this.layersFacade.loadLayerTemplateLayerNodes(this.selectedLayerTemplate.id);
     } else {
       this.layersFacade.toggleSaveLayerTemplateDialog();
     }
@@ -125,6 +123,17 @@ export class LayerTemplatesComponent implements OnDestroy {
 
   onCreateLayerTemplateCanceled() {
     this.layersFacade.toggleSaveLayerTemplateDialog();
+  }
+
+  private onDeleteLayerTemplate() {
+    this.selectedLayerTemplate = this.selectedRowsBehaviorSubject.value;
+
+    const deleteDialog = this.dialogService.deleteConfirmation();
+    deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
+      if (deleteConfirmed && this.selectedLayerTemplate) {
+        this.layersFacade.deleteLayerTemplate(this.selectedLayerTemplate.id);
+      }
+    });
   }
 
   ngOnDestroy() {

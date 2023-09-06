@@ -31,16 +31,22 @@ export class TakeoffManagerOverviewComponent implements AfterViewInit {
 
   ngAfterViewInit(): void {
     let toolbarItems = this.takeoffItemGrid.mepGrid?.dxGrid?.instance.option('toolbar.items') as MEPToolbarItem[];
-    toolbarItems?.unshift({
-      ...defaultCustomHtmlToolbarItem,
-      id: 'selectView',
-      location: 'before',
-      htmlTemplateRef: this.takeoffItemGrid.viewSelector,
-    } as MEPToolbarItem),
-
-    this.takeoffItemGrid.mepGrid?.dxGrid?.instance.option('toolbar.items', toolbarItems)
+    toolbarItems?.unshift(
+      {
+        ...defaultCustomHtmlToolbarItem,
+        id: 'selectView',
+        location: 'before',
+        htmlTemplateRef: this.takeoffItemGrid.viewSelector,
+      } as MEPToolbarItem,
+      {
+        ...defaultCustomHtmlToolbarItem,
+        id: 'viewMenus',
+        location: 'before',
+        htmlTemplateRef: this.takeoffItemGrid.viewMenus,
+      } as MEPToolbarItem,
+    )
+      this.takeoffItemGrid.mepGrid?.dxGrid?.instance.option('toolbar.items', toolbarItems);
   }
-
   ngOnDestroy() {
     this.unsubscribe.next();
   }

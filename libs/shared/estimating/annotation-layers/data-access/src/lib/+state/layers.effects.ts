@@ -615,6 +615,33 @@ export class LayersEffects implements OnInitEffects {
     )
   );
 
+  deleteLayerTemplate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LayersActions.deleteLayerTemplate),
+      withLatestFrom(this.layersFacade.layerTemplatesForestId$),
+      switchMap(([action, layerTemplateForestId]) => {
+        return this.organizerService.deleteTree(layerTemplateForestId, action.layerTemplateId).pipe(
+          map((result) => {
+            if (result.response.ok) {
+              const deletedLayerTemplateId = result.data.id;
+
+              return LayersActions.deleteLayerTemplateSuccess({ deletedLayerTemplateId });
+            } else {
+              this.logsFacade.saveLog(`${result.response.statusText}`, 'error');
+              return LayersActions.deleteLayerTemplateFailure({
+                error: result.response.statusText,
+              });
+            }
+          }),
+          catchError((error) => {
+            this.logsFacade.saveLog(`${error?.message}`, 'error');
+            return of(LayersActions.deleteLayerTemplateFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
   private mapNodesResponseIntoLayerNodes(nodesResponse: NodeResponse[]): LayerNode[] {
     return nodesResponse.map((item) => {
       const layerNode: LayerNode = {
