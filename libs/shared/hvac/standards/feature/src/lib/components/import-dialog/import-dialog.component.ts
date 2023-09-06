@@ -10,8 +10,7 @@ import { DxTreeViewComponent } from 'devextreme-angular';
 })
 export class ImportDialogComponent {
   @ViewChild(DxTreeViewComponent, { static: false }) treeView;
-  @Input() data:any;
-  @Input() dataStandards:any;
+  @Input() importData:any;
 
 
   treeBoxValue: string[];
