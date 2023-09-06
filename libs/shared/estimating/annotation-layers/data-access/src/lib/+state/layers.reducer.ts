@@ -242,8 +242,25 @@ const layersReducer = createReducer(
   })),
   on(LayersActions.createLayerTemplateSuccess, (state, action) => ({
     ...state,
-    layerTemplates: [...state.layerTemplates, action.newLayerTemplate],
-  }))
+    layerTemplates: [...state.layerTemplates, action.layerTemplate],
+  })),
+  on(LayersActions.createLayerTemplateLayerNodesSuccess, (state, action) => {
+    const layerTemplateIndex = state.layerTemplates.findIndex((x) => x.id === action.layerTemplateId);
+    const layerTemplateToUpdate = { ...state.layerTemplates[layerTemplateIndex] };
+    layerTemplateToUpdate.layers = [...action.layerNodes];
+    const updatedLayerTemplates = [...state.layerTemplates];
+    updatedLayerTemplates[layerTemplateIndex] = layerTemplateToUpdate;
+
+    return { ...state, layerTemplates: updatedLayerTemplates };
+  }),
+  on(LayersActions.deleteLayerTemplateSuccess, (state, action) => {
+    const layerTemplates = state.layerTemplates.filter((layerTemplate) => layerTemplate.id !== action.deletedLayerTemplateId);
+
+    return {
+      ...state,
+      layerTemplates,
+    };
+  })
 );
 
 export function reducer(state: LayersState | undefined, action: Action) {

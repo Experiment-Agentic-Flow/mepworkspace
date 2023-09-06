@@ -1,7 +1,7 @@
 import { createAction, props } from '@ngrx/store';
 import { CableEntity, ViewCable, CableType, CableEuroClassification, EuroClass, CableEuroClassificationOptions, InstallationMethod, CableLength,
     CableConfig } from './cable.models';
-import { ApplyResponse } from '../../../../../common/data-access/src/lib/common.models';
+import { ApplyResponse, Phase } from '../../../../../common/data-access/src/lib/common.models';
 
 export const getCableOptions = createAction('[Get Cable Options]', props<{projectId: string, cableId: string}>());
 export const getCableOptionsSuccess = createAction('[Get Cable Options] Success', props<{projectId: string, cableId: string, cable: CableEntity}>());
@@ -46,6 +46,7 @@ export const setSoilThermalResistivity = createAction('[Set Soil Thermal Resisti
 export const setOverrideCs = createAction('[Set Override Cs]', props<{overrideCs: number}>());
 export const setShouldOverrideCs = createAction('[Set Should Override Cs]', props<{ shouldOverrideCs: boolean }>());
 export const setConfiguration = createAction('[Set Configuration]', props<{ configuration: CableConfig }>());
+export const setPhase = createAction('[Set Phase]', props<{ phase: Phase }>());
 export const setDistance = createAction('[Set Distance]', props<{distance: number}>());
 export const setOverrideCi = createAction('[Set Override Ci]', props<{overrideCi: number}>());
 export const setShouldOverrideCi = createAction('[Set Should Override Ci]', props<{shouldOverrideCi: boolean}>());

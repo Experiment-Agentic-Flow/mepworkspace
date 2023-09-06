@@ -32,7 +32,7 @@ export class NewLayerComponent implements OnInit {
       layerDefaultStyle: [this.layer?.metadata?.styleReferenceId ?? null],
     });
     this.activeLayers$ = this.layersFacade.activeLayers$;
-    this.styles$ = this.stateService.styles$;
+    this.styles$ = this.stateService.jobStyles$;
   }
 
   get formControls(): { [key: string]: AbstractControl } {
