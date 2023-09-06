@@ -11,17 +11,11 @@ import { contentListManagementQuery } from './content-list-management.selectors'
 export class ContentListManagementFacade {
   constructor(protected store: Store<ContentListManagementPartialState>) {}
 
-  contentListTreeItems$ = this.store.select(contentListManagementQuery.getContetListTreeItems);
+  contentListTreeItems$ = this.store.select(contentListManagementQuery.getContentListTreeItems);
 
-  addExpandedListTreeKey(listTreeKey: string) {
-    this.store.dispatch(ContentListManagementActions.addExpandedListTreeKey({ listTreeKey: listTreeKey }));
-  }
+  categories$ = this.store.select(contentListManagementQuery.getCategories);
 
-  removeExpandedListTreeKey(listTreeKey: string) {
-    this.store.dispatch(ContentListManagementActions.removeExpandedListTreeKey({ listTreeKey: listTreeKey }));
-  }
-
-  loadContentListTreeItems(categories: Category[], parentId = "") {
-    this.store.dispatch(ContentListManagementActions.loadContentListTreeItems({ categories: categories, parentId: parentId }));
+  categoriesUpdated(categories: Category[]) {
+    this.store.dispatch(ContentListManagementActions.categoriesUpdated({ categories: categories }));
   }
 }

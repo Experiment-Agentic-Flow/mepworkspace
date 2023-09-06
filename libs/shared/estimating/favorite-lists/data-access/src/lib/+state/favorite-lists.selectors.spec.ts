@@ -1,4 +1,3 @@
-import { FavoritesFolder } from '../models/favorites-folder';
 import { FavoriteListsPartialState, initialState } from './favorite-lists.reducer';
 import { favoriteListsQuery } from './favorite-lists.selectors';
 
@@ -19,5 +18,4 @@ describe('FavoriteLists Selectors', () => {
 
     expect(result).toEqual(expectedItem);
   });
-  
 });

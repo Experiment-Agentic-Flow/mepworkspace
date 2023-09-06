@@ -50,5 +50,4 @@ describe('FavoriteListsFacade', () => {
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(FavoriteListsActions.clearState());
   });
-
 });

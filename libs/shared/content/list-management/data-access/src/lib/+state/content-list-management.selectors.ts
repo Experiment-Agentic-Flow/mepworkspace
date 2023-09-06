@@ -3,8 +3,11 @@ import { ContentListManagementState, CONTENT_LIST_MANAGEMENT_FEATURE_KEY } from 
 
 const getContentListManagementState = createFeatureSelector<ContentListManagementState>(CONTENT_LIST_MANAGEMENT_FEATURE_KEY);
 
-const getContetListTreeItems = createSelector(getContentListManagementState, (state) => state.contentListTreeItems);
+const getContentListTreeItems = createSelector(getContentListManagementState, (state) => state.contentListTreeItems);
+
+const getCategories = createSelector(getContentListManagementState, (state) => state.categories);
 
 export const contentListManagementQuery = {
-  getContetListTreeItems
+  getContentListTreeItems,
+  getCategories
 };
