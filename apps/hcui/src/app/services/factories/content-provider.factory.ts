@@ -3,10 +3,9 @@ import {
   ContentProvider,
   Discriminator,
   DiscriminatorIndustry,
-  Region,
 } from '@hcworkspace/data-models/estimate-models';
 import {
-  AssembliesContentProviderWithDrillDown,
+  AssembliesContentProvider,
   AssemblyFavoritesContentProvider,
   WorkbenchAssembliesElectricalContentProvider,
   WorkbenchAssembliesMechanicalContentProvider,
@@ -68,7 +67,7 @@ export class ContentProviderFactory {
     private favoritesContentProvider: FavoritesContentProvider,
     private itemManagerFacade: ItemManagerFacade,
     private assemblyFavoritesContentProvider: AssemblyFavoritesContentProvider,
-    private assembliesProviderWithDrillDown: AssembliesContentProviderWithDrillDown,
+    private assembliesProvider: AssembliesContentProvider,
     private workbenchAssembliesElectricalContentProvider: WorkbenchAssembliesElectricalContentProvider,
     private workbenchAssembliesElectricalContentProviderWithCategorySearch: WorkbenchAssembliesElectricalContentProviderWithCategorySearch,
     private workbenchAssembliesMechanicalContentProvider: WorkbenchAssembliesMechanicalContentProvider,
@@ -114,7 +113,6 @@ export class ContentProviderFactory {
             isTopazDiscoveryNAMechEnabled,
             isCHLicense,
             selectedEstimate.industry,
-            false,
             false,
             false,
             false
@@ -173,9 +171,8 @@ export class ContentProviderFactory {
           selectedFavorite,
           isCraftTableAssembliesEnabled,
           isImproveFavoritesEnabled,
-          isAssembliesDrillDownEnabled,
           isWorkbenchDrilldownEnabled,
-        ]: [boolean, boolean, boolean, boolean, FavoriteViewModel, boolean, boolean, boolean, boolean]) => {
+        ]: [boolean, boolean, boolean, boolean, FavoriteViewModel, boolean, boolean, boolean]) => {
           return this.getContentProviders(
             isUKLicense,
             isTopazDiscoveryUkEnabled,
@@ -183,7 +180,6 @@ export class ContentProviderFactory {
             isCHLicense,
             selectedFavorite.industry,
             isCraftTableAssembliesEnabled,
-            isAssembliesDrillDownEnabled,
             isWorkbenchDrilldownEnabled,
             !isImproveFavoritesEnabled
           );
@@ -215,7 +211,6 @@ export class ContentProviderFactory {
             selectedEstimate.industry,
             false,
             false,
-            false,
             false
           );
         }
@@ -240,9 +235,8 @@ export class ContentProviderFactory {
           isCHLicense,
           selectedEstimate,
           isCraftTableAssembliesEnabled,
-          isAssembliesDrillDownEnabled,
           isWorkbenchDrilldownEnabled,
-        ]: [boolean, boolean, boolean, boolean, Estimate, boolean, boolean, boolean]) => {
+        ]: [boolean, boolean, boolean, boolean, Estimate, boolean, boolean]) => {
           return this.getContentProviders(
             isUKLicense,
             isTopazDiscoveryUKEnabled,
@@ -250,7 +244,6 @@ export class ContentProviderFactory {
             isCHLicense,
             selectedEstimate.industry,
             isCraftTableAssembliesEnabled,
-            isAssembliesDrillDownEnabled,
             isWorkbenchDrilldownEnabled
           );
         }
@@ -265,7 +258,6 @@ export class ContentProviderFactory {
     isCHLicense: boolean,
     industry: DiscriminatorIndustry,
     isCraftTableAssembliesEnabled: boolean,
-    isAssembliesDrillDownEnabled: boolean,
     isWorkbenchDrilldownEnabled: boolean,
     includeAssemblies = true
   ) {
@@ -303,7 +295,7 @@ export class ContentProviderFactory {
       contentProviders.push(this.discoveryNAElectricalProvider);
 
       if (includeAssemblies) {
-        contentProviders.push(this.assembliesProviderWithDrillDown);
+        contentProviders.push(this.assembliesProvider);
 
         if (isCraftTableAssembliesEnabled) {
           contentProviders.push(
@@ -338,7 +330,7 @@ export class ContentProviderFactory {
       estimateIndustry === DiscriminatorIndustry.Electrical &&
       (customerRegion === Discriminator.US || customerRegion === Discriminator.CA)
     ) {
-      contentProviders.push(this.assembliesProviderWithDrillDown);
+      contentProviders.push(this.assembliesProvider);
     }
     if (
       isCraftTableAssembliesEnabled &&

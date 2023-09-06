@@ -4,7 +4,7 @@ import { MockService } from 'ng-mocks';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { BehaviorSubject, of } from 'rxjs';
 import { scopeName } from '../../transloco.scope';
-import { AssembliesContentProvider, AssembliesContentProviderWithDrillDown } from './assemblies-content-provider';
+import { AssembliesContentProvider } from './assemblies-content-provider';
 import {
   AssemblySearchAdapter,
   AssemblySearchAdapterFactory,
@@ -577,63 +577,6 @@ describe('AssembliesContentProvider', () => {
           })
         );
       });
-    });
-  });
-});
-
-describe('AssembliesContentProviderWithDrilldown', () => {
-  beforeEach(() => {
-    const translocoServiceStub: TranslocoService = <any>{
-      events$: of({ type: 'translationLoadSuccess', payload: { scope: scopeName } }),
-      translate(item) {
-        return item;
-      },
-    };
-
-    const assemblySearchAdapterFactoryStub = MockService(AssemblySearchAdapterFactory, {
-      createAdapter: () => MockService(AssemblySearchAdapter),
-    });
-
-    TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
-      providers: [
-        AssembliesContentProviderWithDrillDown,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: AssemblySearchAdapterFactory, useFactory: () => assemblySearchAdapterFactoryStub },
-        { provide: AssemblySearchService, useFactory: () => MockService(AssemblySearchService) },
-      ],
-    });
-  });
-
-  it('should create', () => {
-    const subject = TestBed.inject(AssembliesContentProviderWithDrillDown);
-
-    expect(subject).toBeDefined();
-  });
-
-  describe('Content Search Configuration', () => {
-    it('should configure the content search adapter with drilldown', () => {
-      const searchAdapterFactory = TestBed.inject(AssemblySearchAdapterFactory);
-      const expectedAdapter = new AssemblySearchAdapter(undefined, undefined, []);
-      spyOn(searchAdapterFactory, 'createAdapter')
-        .withArgs(
-          [
-            {
-              property: 'Continent',
-              values: ['NA'],
-            },
-            {
-              property: 'TradeDiscipline',
-              values: ['Electrical'],
-            },
-          ],
-          true
-        )
-        .and.returnValue(expectedAdapter);
-      const subject = TestBed.inject(AssembliesContentProviderWithDrillDown);
-
-      expect(subject.contentSearchConfig.searchAdapter).toEqual(expectedAdapter);
     });
   });
 });
