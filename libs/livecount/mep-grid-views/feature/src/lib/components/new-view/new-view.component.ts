@@ -4,7 +4,7 @@ import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-a
 import { View } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Guid } from 'guid-typescript';
 import { StateService } from '../../application-services/state.service';
-import { takeUntil } from 'rxjs/operators';
+import { filter, takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 
 @Component({
@@ -17,6 +17,7 @@ export class NewViewComponent implements OnInit {
   views: View[] = [];
   createViewForm: FormGroup;
   private unsubscribe$ = new Subject();
+  settingsGroupKey: string;
 
   constructor(
     public formBuilder: FormBuilder,
@@ -34,6 +35,15 @@ export class NewViewComponent implements OnInit {
         this.views = userSettings.gridViews;
       }
     });
+
+    this.stateService.settingsGroupKey$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((settingsGroupKey) => !!settingsGroupKey)
+      )
+      .subscribe((settingsGroupKey) => {
+        this.settingsGroupKey = settingsGroupKey;
+      });
   }
 
   ngOnDestroy() {

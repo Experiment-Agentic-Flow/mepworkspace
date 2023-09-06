@@ -4,7 +4,7 @@
 const getBaseKarmaConfig = require('../../../../../karma.conf');
 
 module.exports = function (config) {
-  const baseConfig = getBaseKarmaConfig('shared/platform/application-settings-groups/data-access');
+  const baseConfig = getBaseKarmaConfig('shared/platform/application-settings-group/data-access');
   config.set({
     ...baseConfig,
     coverageReporter: {
