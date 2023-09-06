@@ -1,9 +1,8 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { CustomItemsTakeoffSearchFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import DataSource from 'devextreme/data/data_source';
-import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import cloneDeep from 'lodash/cloneDeep';
+import { Observable, Subject } from 'rxjs';
 
 @Component({
   selector: 'mep-custom-items-takeoff-search',
@@ -12,9 +11,7 @@ import cloneDeep from 'lodash/cloneDeep';
   providers: [CustomItemsTakeoffSearchFacade]
 })
 export class CustomItemsTakeoffSearchComponent implements OnInit, OnDestroy {
-  itemsDataSource: DataSource;
   private unsubscribe$ = new Subject();
-  shouldDeselectRow = new BehaviorSubject(false);
   @Input() gridStoreKey = 'custom-item-grid';
   @Input() isAutoFittingsEnabled = false;
 
