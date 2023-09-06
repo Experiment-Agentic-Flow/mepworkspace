@@ -1,5 +1,5 @@
-Feature: EmptyPriceNotification
-Verify the Price Notification in Summary
+Feature: SummaryNotifications
+Verify the Empty Price Notification in Summary
 
 Scenario: Empty price notification is filtered out
 	Given the estimator for <regionIndustry> has logged in

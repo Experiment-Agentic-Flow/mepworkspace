@@ -132,7 +132,7 @@ namespace hcui_e2e.Helpers.Summary
       _projectHelper.DeleteAllProjects();
     }
 
-    public void ViewEmptyPriceNotification()
+    public void ApplyEmptyPriceNotification()
     {
       _spinner.WaitForBigBlueSpinnerToBeVisible();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
@@ -140,7 +140,6 @@ namespace hcui_e2e.Helpers.Summary
       _summaryPage.ClickMissingPriceButton();
       _summaryPage.ClickShowOnlyRowsWithNotification();
       _waitHelper.PowerNap("large");
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
   }
 }
