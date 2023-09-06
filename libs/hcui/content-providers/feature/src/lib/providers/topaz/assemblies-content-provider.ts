@@ -63,10 +63,6 @@ export class AssembliesContentProvider implements ContentProvider {
       });
   }
 
-  getIsDrillDownEnabled() {
-    return true;
-  }
-
   getContentDetails(assemblyId: string) {
     return of([
       this.assemblySearchAdapter.cachedSearchResults.find((assembly) => assembly.assemblyId === assemblyId),
