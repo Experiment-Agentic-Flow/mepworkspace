@@ -9,6 +9,9 @@ import { TakeoffAutoFittingsGridColumnDefinition } from './configuration/takeoff
 import { of } from 'rxjs';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { StateService } from '../../application-services/state.service';
+import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
 describe('TakeoffAutoFittingsPreviewComponent', () => {
   let component: TakeoffAutoFittingsPreviewComponent;
@@ -24,6 +27,12 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
     fittingsSolutions$: of(),
   } as AutomaticFittingsFacade;
 
+  const stateServiceStub = {
+    activeTakeoff$: of(),
+    selectedSize$: of(),
+    contentSize$: of(),
+  };
+
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), FormsModule, ReactiveFormsModule],
@@ -32,6 +41,7 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TakeoffAutoFittingsGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: AutomaticFittingsFacade, useFactory: () => automaticFittingsFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(TakeoffAutoFittingsPreviewComponent);
@@ -56,9 +66,15 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
       expect(component.gridOptions.dataSource).toBeTruthy();
     });
 
-    it('should NOT populate the dataSource with items when fittingsSolutions is not defined', () => {
+    it('should NOT populate the dataSource with items when activeTakeoff is null', () => {
+      const stateService = TestBed.inject(StateService);
       const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
-      automaticFittingsFacade.fittingsSolutions$ = of();
+      stateService.activeTakeoff$ = of(null);
+      stateService.selectedSize$ = of('1/2');
+      stateService.contentSize$ = of('2');
+      automaticFittingsFacade.fittingsSolutions$ = of(<EstimateLineItem[]>[
+        { annotationId: '1', itemDescription: 'pipe description 1' },
+      ]);
 
       fixture = TestBed.createComponent(TakeoffAutoFittingsPreviewComponent);
       component = fixture.componentInstance;
@@ -68,9 +84,15 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
       expect(component.gridOptions.dataSource).toEqual([]);
     });
 
-    it('should NOT populate the dataSource with items when fittingsSolutions is empty', () => {
+    it('should NOT populate the dataSource with items when activeTakeoff.length is not defined', () => {
+      const stateService = TestBed.inject(StateService);
       const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
-      automaticFittingsFacade.fittingsSolutions$ = of(<EstimateLineItem[]>[]);
+      stateService.activeTakeoff$ = of(<ActiveTakeoff>{ description: 'test' });
+      stateService.selectedSize$ = of('1/2');
+      stateService.contentSize$ = of('2');
+      automaticFittingsFacade.fittingsSolutions$ = of(<EstimateLineItem[]>[
+        { annotationId: '1', itemDescription: 'pipe description 1' },
+      ]);
 
       fixture = TestBed.createComponent(TakeoffAutoFittingsPreviewComponent);
       component = fixture.componentInstance;
@@ -80,20 +102,69 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
       expect(component.gridOptions.dataSource).toEqual([]);
     });
 
-    it('should populate the dataSource with items', () => {
+    [
+      Catalog.BuildingData,
+      Catalog.Topaz
+    ].forEach((testCaseCatalog) => {
+      it('dataSource should contain itemDetai.sizeString with selectedSize for content items', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.contentSize$ = of('2');
+
+        const activeTakeoff = <ActiveTakeoff>{ description: 'pipe description', length: 10, catalog: testCaseCatalog };
+        stateService.activeTakeoff$ = of(activeTakeoff);
+
+        const expectedSelectedSize = '1/2';
+        stateService.selectedSize$ = of(expectedSelectedSize);
+
+        const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
+        const fittingSolutions = <EstimateLineItem[]>[
+          { annotationId: '1', itemDescription: 'pipe description 1' }
+        ];
+        automaticFittingsFacade.fittingsSolutions$ = of(fittingSolutions);
+
+        const expectedLengthItem = <any>{
+          itemDescription: activeTakeoff.description,
+          sizeString: expectedSelectedSize,
+          quantity: activeTakeoff.length
+        }
+
+        fixture = TestBed.createComponent(TakeoffAutoFittingsPreviewComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        expect(component.gridOptions.dataSource).toBeTruthy();
+        expect(component.gridOptions.dataSource).toEqual([expectedLengthItem, ...fittingSolutions]);
+      });
+    });
+
+    it('dataSource should contain itemDetai.sizeString with contentSize for custom items', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedSize$ = of('1/2');
+      
+      const expectedcontentSize = '1/2';
+      stateService.contentSize$ = of(expectedcontentSize);
+
+      const activeTakeoff = <ActiveTakeoff>{ description: 'description', length: 10, catalog: Catalog.Custom };
+      stateService.activeTakeoff$ = of(activeTakeoff);
+
       const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
       const fittingSolutions = <EstimateLineItem[]>[
-        { annotationId: '1', itemDescription: 'pipe description 1' },
-        { annotationId: '2', itemDescription: 'pipe description 2' },
+        { annotationId: '2', itemDescription: 'pipe description 2' }
       ];
       automaticFittingsFacade.fittingsSolutions$ = of(fittingSolutions);
 
+      const expectedLengthItem = <any>{
+        itemDescription: activeTakeoff.description,
+        sizeString: expectedcontentSize,
+        quantity: activeTakeoff.length
+      }
+
       fixture = TestBed.createComponent(TakeoffAutoFittingsPreviewComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
       expect(component.gridOptions.dataSource).toBeTruthy();
-      expect(component.gridOptions.dataSource).toEqual([...fittingSolutions]);
+      expect(component.gridOptions.dataSource).toEqual([expectedLengthItem, ...fittingSolutions]);
     });
   });
 

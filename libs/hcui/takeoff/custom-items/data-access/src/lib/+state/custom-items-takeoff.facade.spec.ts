@@ -11,7 +11,7 @@ import * as CustomItemsTakeoffSearchActions from './containers/custom-items-take
 import * as CustomItemsTakeoffSelectors from './custom-items-takeoff.selectors';
 import { provideMockActions } from '@ngrx/effects/testing';
 
-fdescribe('CustomItemsTakeoffFacade', () => {
+describe('CustomItemsTakeoffFacade', () => {
   let actions$: ReplaySubject<any>;
 
   const initialState: CustomItemsTakeoffState = {
