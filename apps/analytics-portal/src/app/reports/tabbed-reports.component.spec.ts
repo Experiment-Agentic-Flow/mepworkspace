@@ -77,6 +77,26 @@ describe('ReportsTabbedComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  // TESTS THAT CHANGE WITH A NEW TAB
+  it('should create 8 tabs when manufacturer role is selected', () => {
+    component.stateService.setEffectiveRole(CustomerRole.manufacturer);
+    component.createTabs();
+    expect(component.reportTabs.length).toEqual(8);
+  });
+
+  it('should create 3 tabs when contractor role is selected', () => {
+    component.stateService.setEffectiveRole(CustomerRole.contractor);
+    component.createTabs();
+    expect(component.reportTabs.length).toEqual(2);
+  });
+
+  it('should create 12 tabs when internal role is selected', () => {
+    component.stateService.setEffectiveRole(CustomerRole.internal);
+    component.createTabs();
+    expect(component.reportTabs.length).toEqual(12);
+  });
+
   it('should return true with an internal user when calling isUserInternal', () => {
     component.user = MockFactory.getMockUserInternal();
     expect(component.isUserInternal).toEqual(true);
@@ -105,23 +125,6 @@ describe('ReportsTabbedComponent', () => {
     mock.setEffectiveParentCustomer(MockFactory.getParentCompany());
     mock.setEffectiveChildCustomer(MockFactory.getParentCompany());
     expect(component.isChildCustomerSelected).toEqual(false);
-  });
-
-  it('should create 8 tabs when manufacturer role is selected', () => {
-    component.stateService.setEffectiveRole(CustomerRole.manufacturer);
-    component.createTabs();
-    expect(component.reportTabs.length).toEqual(8);
-  });
-
-  it('should create 3 tabs when contractor role is selected', () => {
-    component.stateService.setEffectiveRole(CustomerRole.contractor);
-    component.createTabs();
-    expect(component.reportTabs.length).toEqual(2);
-  });
-  it('should create 11 tabs when internal role is selected', () => {
-    component.stateService.setEffectiveRole(CustomerRole.internal);
-    component.createTabs();
-    expect(component.reportTabs.length).toEqual(11);
   });
 
   it('should show an error in createTabs if role is not manufacturer or contractor', () => {

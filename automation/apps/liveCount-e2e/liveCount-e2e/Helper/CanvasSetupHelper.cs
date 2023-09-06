@@ -143,6 +143,14 @@ namespace liveCount_e2e.Helper
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
     }
 
+    public void GoToDrawingsAndClickTakeoffLink()
+    {
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
+      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
+      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
+    }
+
     public void LaunchCanvasSetFitToWindow()
     {
       _drawingsPage.MoveToDrawingThumbnail(0);

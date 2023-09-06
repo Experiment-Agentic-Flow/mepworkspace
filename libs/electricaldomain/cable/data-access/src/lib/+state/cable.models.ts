@@ -42,6 +42,7 @@ export interface CableOptions {
   thermalInsulation?: CableThermalInsulationOptions;
   cableThermalSettings?: CableThermalPropertiesOptions;
   size?: CableSizeOptions;
+  phase?: SelectionOptions<Phase>
 }
 
 export interface CableType {

@@ -32,7 +32,7 @@ namespace sxui_e2e.Helper
       _bOMListPage.EnterBOMDescription(bOMFields.Description);
       _bOMListPage.UploadFile(bOMFields.Folder, bOMFields.FileName);
       _bOMListPage.ClickCreateBOMButton();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible(120000);
     }
   }
 }

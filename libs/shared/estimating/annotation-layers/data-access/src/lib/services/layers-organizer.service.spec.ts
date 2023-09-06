@@ -16,6 +16,7 @@ import { LayersStateService } from '../application-services/layers-state.service
 import { LayersConfig } from '../config/layersConfig';
 import { LayersOrganizerService } from './layers-organizer.service';
 import { OrganizerClient } from './organizer.client';
+import { take } from 'rxjs/operators';
 
 describe('LayersOrganizerService', () => {
   let logsFacade: LogsFacade;
@@ -805,5 +806,30 @@ describe('LayersOrganizerService', () => {
 
     expect(() => service.updateTree(layerTemplateTreeToUpdate)).toThrowError(fakeError);
     expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
+  });
+
+  describe('deleteTree', () => {
+    it('should delete a tree and return it', (done) => {
+      const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
+
+      const forestId = 'forest-id';
+      const treeId = 'tree-id';
+
+      const expectedServiceResponse: TC.ServiceResponse<TC.TreeResponse> = <any>{
+        data: { forestId: forestId, id: treeId },
+        response: <any>{ ok: true, status: 200, statusText: 'OK' },
+      };
+
+      const orgClientSpy = spyOn(orgClient, 'deleteTree').and.returnValue(Promise.resolve(expectedServiceResponse));
+
+      service.deleteTree(forestId, treeId).pipe(take(1)).subscribe((result) => {
+        expect(result).toEqual(expectedServiceResponse);
+        expect(orgClientSpy).toHaveBeenCalledTimes(1);
+        expect(orgClientSpy).toHaveBeenCalledWith(forestId, treeId);
+
+        done();
+      });
+    });
   });
 });

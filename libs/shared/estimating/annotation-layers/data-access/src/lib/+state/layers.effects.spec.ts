@@ -1307,4 +1307,72 @@ describe('LayersEffects', () => {
       expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
     }));
   });
+
+  describe('deleteLayerTemplate$', () => {
+    it('should dispatch deleteLayerTemplateSuccess when response is ok', () => {
+      const layerTemplateId = 'layer-template-id';
+
+      const serviceResponse: TC.ServiceResponse<TC.TreeResponse> = <any>{
+        data: {
+          id: 'layer-template-id',
+          name: 'Layer template',
+          metadata: { description: 'description', industries: ['Mechanical', 'Electrical'] },
+        },
+        response: <any>{ ok: true, status: 200, statusText: 'OK' },
+      };
+
+      var service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      const deleteTreeSpy = spyOn(service, 'deleteTree').and.returnValue(of(serviceResponse));
+
+      actions = hot('-a-|', { a: LayersActions.deleteLayerTemplate({ layerTemplateId }) });
+
+      const expected = hot('-a-|', {
+        a: LayersActions.deleteLayerTemplateSuccess({
+          deletedLayerTemplateId: layerTemplateId,
+        }),
+      });
+
+      expect(effects.deleteLayerTemplate$).toBeObservable(expected);
+      expect(deleteTreeSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch deleteLayerTemplateFailure when response is NOT ok', () => {
+      const layerTemplateId = 'layer-template-id';
+
+      const serviceResponse: TC.ServiceResponse<TC.TreeResponse> = <any>{
+        data: {},
+        response: <any>{ ok: false, status: 400, statusText: 'BAD_REQUEST' },
+      };
+
+      var service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      const deleteTreeSpy = spyOn(service, 'deleteTree').and.returnValue(of(serviceResponse));
+
+      actions = hot('-a-|', { a: LayersActions.deleteLayerTemplate({ layerTemplateId }) });
+
+      const expected = hot('-a-|', {
+        a: LayersActions.deleteLayerTemplateFailure({
+          error: 'BAD_REQUEST',
+        }),
+      });
+
+      expect(effects.deleteLayerTemplate$).toBeObservable(expected);
+      expect(deleteTreeSpy).toHaveBeenCalledTimes(1);
+      expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch deleteLayerTemplateFailure on API error', () => {
+      const layerTemplateId = 'layer-template-id';
+
+      var service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      const deleteTreeSpy = spyOn(service, 'deleteTree').and.returnValue(throwError('API Error'));
+
+      actions = hot('-a-|', { a: LayersActions.deleteLayerTemplate({ layerTemplateId }) });
+
+      expect(effects.deleteLayerTemplate$).toBeObservable(
+        hot('-a-|', { a: LayersActions.deleteLayerTemplateFailure({ error: 'API Error' }) })
+      );
+      expect(deleteTreeSpy).toHaveBeenCalledTimes(1);
+      expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
+    });
+  });
 });

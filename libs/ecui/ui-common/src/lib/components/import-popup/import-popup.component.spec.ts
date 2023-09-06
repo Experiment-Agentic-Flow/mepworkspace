@@ -4,7 +4,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ImportOptions, ImportPopupComponent } from './import-popup.component';
 import { HttpClientModule } from '@angular/common/http';
-import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { KeyboardEventKey, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 
 describe(ImportPopupComponent.name, () => {
   let component: ImportPopupComponent;
@@ -36,9 +36,8 @@ describe(ImportPopupComponent.name, () => {
     //ok button is disabled unless there is at least one mapped field and the filename is not blank
     const ops = new ImportOptions();
     ops.textData = "Code\tDescrip\tUnit\r\n0010\tTest item\tsqft";
-    ops.availableFieldNames = ["code", "description", "unit"];
-    ops.availableFieldDisplayNames = ["Code", "Description", "Unit"];
-    ops.mappedFieldNames = ["Code", "Description"];
+    ops.availableItems = [{ fieldName: "code", fieldDisplayName: "Code"}, { fieldName: "description", fieldDisplayName: "Description"}, { fieldName: "unit", fieldDisplayName: "Unit"}];
+    ops.mappedItems = [{ fieldName: "code", fieldDisplayName: "Code"}, { fieldName: "description", fieldDisplayName: "Description"}];
     ops.filename = "somefile.txt";
     component.importOptions = ops;
     fixture.detectChanges();
@@ -69,9 +68,8 @@ describe(ImportPopupComponent.name, () => {
   it('clickHasColumnHeadings with tab sep data', () => {
     const ops = new ImportOptions();
     ops.textData = "Code\tDescrip\tUnit\r\n0010\tTest item\tsqft";
-    ops.availableFieldNames = ["code", "description", "unit"];
-    ops.availableFieldDisplayNames = ["Code", "Description", "Unit"];
-    ops.mappedFieldNames = ["", "Description"];
+    ops.availableItems = [{ fieldName: "code", fieldDisplayName: "Code"}, { fieldName: "description", fieldDisplayName: "Description"}, { fieldName: "unit", fieldDisplayName: "Unit"}];
+    ops.mappedItems = [{ fieldName: "", fieldDisplayName: ""}, { fieldName: "description", fieldDisplayName: "Description"}];
     ops.filename = "somefile.txt";
     component.importOptions = ops;
     fixture.detectChanges();
@@ -97,9 +95,8 @@ describe(ImportPopupComponent.name, () => {
   it('clickHasColumnHeadings with comma sep data', () => {
     const ops = new ImportOptions();
     ops.textData = "Code,Descrip,Unit\r\n0010,Test item,sqft";
-    ops.availableFieldNames = ["code", "description", "unit"];
-    ops.availableFieldDisplayNames = ["Code", "Description", "Unit"];
-    ops.mappedFieldNames = ["", "Description"];
+    ops.availableItems = [{ fieldName: "code", fieldDisplayName: "Code"}, { fieldName: "description", fieldDisplayName: "Description"}, { fieldName: "unit", fieldDisplayName: "Unit"}];
+    ops.mappedItems = [{ fieldName: "", fieldDisplayName: ""}, { fieldName: "description", fieldDisplayName: "Description"}];
     ops.filename = "somefile.txt";
     component.importOptions = ops;
     fixture.detectChanges();
@@ -123,44 +120,41 @@ describe(ImportPopupComponent.name, () => {
   });
 
   it('keydown Enter', () => {
-    const ops = new ImportOptions();
+    const ops = new ImportOptions(["code"]);
     ops.textData = "Code\tDescrip\tUnit\r\n0010\tTest item\tsqft";
-    ops.availableFieldNames = ["code", "description", "unit"];
-    ops.availableFieldDisplayNames = ["Code", "Description", "Unit"];
-    ops.mappedFieldNames = ["", "Description"];
+    ops.availableItems = [{ fieldName: "code", fieldDisplayName: "Code"}, { fieldName: "description", fieldDisplayName: "Description"}, { fieldName: "unit", fieldDisplayName: "Unit"}];
+    ops.mappedItems = [{ fieldName: "", fieldDisplayName: ""}, { fieldName: "description", fieldDisplayName: "Description"}];
     ops.filename = "somefile.txt";
     component.importOptions = ops;
     fixture.detectChanges();
 
     const id = component.id;
     const dialog = fixture.nativeElement.querySelector("#" + id) as HTMLElement;
-    const event = new KeyboardEvent("keydown", {key: "Enter"});
+    const event = new KeyboardEvent("keydown", {key: KeyboardEventKey.Enter});
     dialog.dispatchEvent(event);
-    expect(component.showWarningMessage).toBeTruthy();
+    expect(component.getMissingMandatoryFields().length).toBe(1);
   });
 
   it('keydown Escape', () => {
     const ops = new ImportOptions();
     ops.textData = "Code\tDescrip\tUnit\r\n0010\tTest item\tsqft";
-    ops.availableFieldNames = ["code", "description", "unit"];
-    ops.availableFieldDisplayNames = ["Code", "Description", "Unit"];
-    ops.mappedFieldNames = ["", "Description"];
+    ops.availableItems = [{ fieldName: "code", fieldDisplayName: "Code"}, { fieldName: "description", fieldDisplayName: "Description"}, { fieldName: "unit", fieldDisplayName: "Unit"}];
+    ops.mappedItems = [{ fieldName: "", fieldDisplayName: ""}, { fieldName: "description", fieldDisplayName: "Description"}];
     ops.filename = "somefile.txt";
     component.importOptions = ops;
     fixture.detectChanges();
 
     const id = component.id;
     const dialog = fixture.nativeElement.querySelector("#" + id) as HTMLElement;
-    const event = new KeyboardEvent("keydown", {key: "Escape"});
+    const event = new KeyboardEvent("keydown", {key: KeyboardEventKey.Escape});
     dialog.dispatchEvent(event);
   });
 
   it('keydown 1', () => {
     const ops = new ImportOptions();
     ops.textData = "Code\tDescrip\tUnit\r\n0010\tTest item\tsqft";
-    ops.availableFieldNames = ["code", "description", "unit"];
-    ops.availableFieldDisplayNames = ["Code", "Description", "Unit"];
-    ops.mappedFieldNames = ["", "Description"];
+    ops.availableItems = [{ fieldName: "code", fieldDisplayName: "Code"}, { fieldName: "description", fieldDisplayName: "Description"}, { fieldName: "unit", fieldDisplayName: "Unit"}];
+    ops.mappedItems = [{ fieldName: "", fieldDisplayName: ""}, { fieldName: "description", fieldDisplayName: "Description"}];
     ops.filename = "somefile.txt";
     component.importOptions = ops;
     fixture.detectChanges();
@@ -177,9 +171,8 @@ describe(ImportPopupComponent.name, () => {
   it('keydown 2', () => {
     const ops = new ImportOptions();
     ops.textData = "Code\tDescrip\tUnit\r\n0010\tTest item\tsqft";
-    ops.availableFieldNames = ["code", "description", "unit"];
-    ops.availableFieldDisplayNames = ["Code", "Description", "Unit"];
-    ops.mappedFieldNames = ["", "Description"];
+    ops.availableItems = [{ fieldName: "code", fieldDisplayName: "Code"}, { fieldName: "description", fieldDisplayName: "Description"}, { fieldName: "unit", fieldDisplayName: "Unit"}];
+    ops.mappedItems = [{ fieldName: "", fieldDisplayName: ""}, { fieldName: "description", fieldDisplayName: "Description"}];
     ops.filename = "somefile.txt";
     component.importOptions = ops;
     fixture.detectChanges();
@@ -202,7 +195,7 @@ describe(ImportPopupComponent.name, () => {
   });
 
   it('onValidateSelectedListItem', ()=> {
-    component.onValidateSelectedListItem();
+    component.onValidateMappedItems([]);
     expect(component.showWarningMessage).toBeFalsy();
   });
 

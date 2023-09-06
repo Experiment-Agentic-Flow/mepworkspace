@@ -79,4 +79,8 @@ export class LayersFacade {
   loadLayerTemplateLayerNodes(layerTemplateId: string) {
     this.store.dispatch(LayersActions.loadLayerTemplateLayerNodes({ layerTemplateId }));
   }
+
+  deleteLayerTemplate(layerTemplateId: string) {
+    this.store.dispatch(LayersActions.deleteLayerTemplate({ layerTemplateId }));
+  }
 }
