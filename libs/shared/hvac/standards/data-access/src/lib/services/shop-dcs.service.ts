@@ -475,14 +475,15 @@ export class ShopDcsService {
 
   importStandards(shopId, projectId, shopStandards: ShopStandard[]) {
 
-    let requests = [];
+    let requests = []; 
+    if (shopStandards && shopStandards.length>0)
     shopStandards.forEach(element => {
 
       let body = {
         shopId: shopId,
-        "name": element.name,
-        "projectId": projectId,
-        "standardId": element.id
+        name: element.name,
+        projectId: projectId,
+        standardId: element.id
       }
 
       requests.push(this.postProjectStandard(body));

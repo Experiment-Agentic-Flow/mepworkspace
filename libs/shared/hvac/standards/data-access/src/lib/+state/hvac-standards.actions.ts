@@ -1,7 +1,7 @@
 import {
   Gauge, Material, UpdateMaterialRequest, UiStandard, UpdateStandardRequest,
   CreateStandardRequest, Dimension, UpdateDimensionRequest, CreatePressureClassRequest,
-  PressureClass, UpdatePressureClassRequest, CreateDimensionRequest, CreateShopRequest
+  PressureClass, UpdatePressureClassRequest, CreateDimensionRequest, CreateShopRequest, ShopStandard
 } from '@hcworkspace/shared/hvac/standards/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -208,4 +208,18 @@ export const createDimensionFailure = createAction(
 export const setSelectedProject = createAction(
   '[HvacStandards] Set Selected Project',
   props<({ projectId: string })>()
+);
+
+export const importShopStandards = createAction(
+  '[HvacStandards] Import Project Standard',
+  props<{ shopId:string, projectId: string, shopStandards:ShopStandard[] }>()
+);
+
+export const importShopStandardsSuccess = createAction(
+  '[HvacStandards] Import Project Standard',
+  props<{ payload: { shopId: string, projectId: string } }>()
+);
+
+export const importShopStandardsFailure = createAction(
+  '[HvacStandards] Import Project Standard  Failure'
 );

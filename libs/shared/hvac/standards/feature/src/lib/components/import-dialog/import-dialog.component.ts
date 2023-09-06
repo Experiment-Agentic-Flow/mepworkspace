@@ -12,13 +12,10 @@ export class ImportDialogComponent {
   @ViewChild(DxTreeViewComponent, { static: false }) treeView;
   @Input() importData:any;
 
-
   treeBoxValue: string[];
 
-
-  
   constructor() {
-    this.treeBoxValue = [''];
+    this.treeBoxValue = [];
   }
 
   onDropDownBoxValueChanged(e) {
