@@ -71,4 +71,8 @@ export class LayersFacade {
   createLayerTemplate(layerTemplateToCreate: LayerTemplateToCreate) {
     this.store.dispatch(LayersActions.createLayerTemplate({ layerTemplateToCreate }));
   }
+
+  deleteLayerTemplate(layerTemplateId: string) {
+    this.store.dispatch(LayersActions.deleteLayerTemplate({ layerTemplateId }));
+  }
 }

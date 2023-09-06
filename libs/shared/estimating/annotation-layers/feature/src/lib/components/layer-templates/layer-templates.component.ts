@@ -1,15 +1,17 @@
 import { Component, OnDestroy, ViewChild } from '@angular/core';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerTemplate } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   defaultCreateToolbarItem,
   defaultDeleteToolbarItem,
   defaultEditToolbarItem,
-  MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { of, Subject } from 'rxjs';
+import { EventInfo } from 'devextreme/events';
+import dxDataGrid, { SelectionChangedInfo } from 'devextreme/ui/data_grid';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { map, take, takeUntil, tap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { scopeName } from '../../transloco.scope';
@@ -28,8 +30,11 @@ export class LayerTemplatesComponent implements OnDestroy {
   createEditPopupTitle: string;
   createEditLayerTemplateDialogOpenState$ = this.layersFacade.isSaveTemplateDialogOpen$;
   private unsubscribe$ = new Subject();
+  private selectedLayerTemplate: LayerTemplate;
+  private disableDeleteButton$ = new BehaviorSubject<boolean>(true);
 
   constructor(
+    private dialogService: MepDialogService,
     private layersFacade: LayersFacade,
     private stateService: StateService,
     private translocoService: TranslocoService,
@@ -57,16 +62,15 @@ export class LayerTemplatesComponent implements OnDestroy {
       {
         ...defaultDeleteToolbarItem,
         id: 'layer-templates-list-delete-button',
-        disableItem$: of(false),
-        tooltipText: this.translocoService.translate('deleteButton'),
-        itemClicked: (_) => {},
+        disableItem$: this.disableDeleteButton$,
+        tooltipText: this.translocoService.translate(`${scopeName}.layerTemplatesToolbar.deleteButton`),
+        itemClicked: () => this.onDeleteLayerTemplate(),
       },
       {
         ...defaultEditToolbarItem,
         id: 'layer-templates-list-edit-button',
-        disableItem$: of(false),
-        tooltipText: this.translocoService.translate('edit'),
-        itemClicked: (_) => {},
+        tooltipText: this.translocoService.translate(`${scopeName}.layerTemplatesToolbar.editButton`),
+        itemClicked: () => {},
       },
       {
         ...defaultCreateToolbarItem,
@@ -78,10 +82,17 @@ export class LayerTemplatesComponent implements OnDestroy {
       },
     ];
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
+    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
 
     this.layersFacade.layerTemplates$.pipe(takeUntil(this.unsubscribe$)).subscribe((layerTemplates) => {
       this.gridOptions.dataSource = layerTemplates;
     });
+  }
+
+  private onSelectionChanged(event: EventInfo<dxDataGrid> & SelectionChangedInfo) {
+    this.selectedLayerTemplate = event.selectedRowsData[0];
+
+    event.selectedRowsData[0] ? this.disableDeleteButton$.next(false) : this.disableDeleteButton$.next(true);
   }
 
   private createLayerTemplate() {
@@ -98,6 +109,15 @@ export class LayerTemplatesComponent implements OnDestroy {
 
   onCreateStyleCanceled() {
     this.layersFacade.toggleSaveLayerTemplateDialog();
+  }
+
+  private onDeleteLayerTemplate() {
+    const deleteDialog = this.dialogService.deleteConfirmation();
+    deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
+      if (deleteConfirmed && this.selectedLayerTemplate) {
+        this.layersFacade.deleteLayerTemplate(this.selectedLayerTemplate.id);
+      }
+    });
   }
 
   ngOnDestroy() {
