@@ -141,5 +141,31 @@ namespace hcui_e2e.Helpers.Summary
       _summaryPage.ClickShowOnlyRowsWithNotification();
       _waitHelper.PowerNap("large");
     }
+    
+    public void AssertHelper(string discountMultiplier, string totalPrice, string totalPriceInFooter, bool scroll)
+    {
+      _waitHelper.PowerNap("large");
+      if (scroll)
+      {
+        _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
+      }
+      Assert.Equal(discountMultiplier, _summaryPage.ReturnTextForDiscountMultiplier(0));
+      Assert.Equal(totalPrice, _summaryPage.ReturnTextForTotalPrice(0));
+      Assert.Equal(totalPriceInFooter, _summaryPage.ReturnTotalPriceInFooter());
+      _projectHelper.DeleteAllProjects();
+    }
+
+    public void AssertHelper(string totalLaborInFooter, bool scroll)
+    {
+      _waitHelper.PowerNap("large");
+      if (scroll)
+      {
+        _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
+        _waitHelper.PowerNap("large");
+      }
+      Assert.Equal(totalLaborInFooter, _summaryPage.ReturnTotalLaborInFooter());
+      _projectHelper.DeleteAllProjects();
+    }
+
   }
 }
