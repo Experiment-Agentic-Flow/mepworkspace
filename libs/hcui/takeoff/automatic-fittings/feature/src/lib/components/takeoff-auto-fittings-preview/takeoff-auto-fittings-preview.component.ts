@@ -40,9 +40,9 @@ export class TakeoffAutoFittingsPreviewComponent implements OnInit, OnDestroy {
       this.autoFittingsFacade.fittingsSolutions$
     ])
       .pipe(
-        filter((activeTakeoff) => activeTakeoff !== null),
+        filter(([activeTakeoff]) => activeTakeoff && activeTakeoff != null),
         takeUntil(this.unsubscribe$))
-      .subscribe(([activeTakeoff, selectedSize, contentSize, solutions]) => {
+      .subscribe(([activeTakeoff, selectedSize, contentSize, solutions]) => {        
         if (activeTakeoff.length) {
           let itemDetail = <any>{
             itemDescription: activeTakeoff.description,
