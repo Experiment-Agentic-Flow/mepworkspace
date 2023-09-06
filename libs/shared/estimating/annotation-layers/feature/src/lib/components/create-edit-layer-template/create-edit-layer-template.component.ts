@@ -3,9 +3,11 @@ import { AbstractControl, FormArray, FormControl, FormGroup, Validators } from '
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import {
   IndustryType,
+  LayerNodeChange,
   LayerNodeToCreate,
   LayerTemplate,
   LayerTemplateToCreate,
+  LayerTemplateToUpdate,
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
@@ -21,7 +23,14 @@ import { scopeName } from '../../transloco.scope';
 export class CreateEditLayerTemplateComponent implements OnInit {
   @Input() layerTemplate: LayerTemplate;
 
-  layerTemplateForm: FormGroup;
+  layerTemplateForm: FormGroup<{
+    name: FormControl<string>;
+    industries: FormControl<string[]>;
+    description: FormControl<string>;
+    layers: FormArray<
+      FormGroup<{ layerId: FormControl<string>; layerName: FormControl<string>; layerStyle: FormControl<string> }>
+    >;
+  }>;
   industriesDataSource: DataSource;
   submitted = false;
   layerTemplates$ = this.layersFacade.layerTemplates$;
@@ -47,7 +56,24 @@ export class CreateEditLayerTemplateComponent implements OnInit {
     });
 
     if (!this.layerTemplate) {
+      // create layer template
       this.addLayerControl();
+    } else {
+      //edit layer template
+      if (Array.isArray(this.layerTemplate.layers) && this.layerTemplate.layers.length > 0) {
+        this.layerTemplate.layers.forEach((layer) => {
+          this.layers.push(
+            new FormGroup({
+              layerId: new FormControl(layer.id),
+              layerName: new FormControl(layer.nodeName),
+              layerStyle: new FormControl(layer.metadata?.styleReferenceId),
+            })
+          );
+        });
+      } else {
+        // for invalid created layer templates - doesn't contain layers
+        this.addLayerControl();
+      }
     }
   }
 
@@ -83,7 +109,13 @@ export class CreateEditLayerTemplateComponent implements OnInit {
   }
 
   addLayerControl() {
-    this.layers.push(new FormGroup({ layerName: new FormControl(''), layerStyle: new FormControl(undefined) }));
+    this.layers.push(
+      new FormGroup({
+        layerId: new FormControl(''),
+        layerName: new FormControl(''),
+        layerStyle: new FormControl(undefined),
+      })
+    );
   }
 
   removeLayerControl(index: number) {
@@ -102,16 +134,13 @@ export class CreateEditLayerTemplateComponent implements OnInit {
     }
 
     if (!this.layerTemplate) {
-      const createLayersNodes: LayerNodeToCreate[] = (this.layerTemplateForm.value.layers as []).map(
-        (layer: { layerName: string; layerStyle: string }, index) => {
-          const createLayer: LayerNodeToCreate = {
-            nodeName:
-              layer.layerName || `${this.transloco.translate(`${scopeName}.layerTemplates.layer`)} ${index + 1}`,
-            metadata: { styleReferenceId: layer.layerStyle },
-          };
-          return createLayer;
-        }
-      );
+      const createLayersNodes: LayerNodeToCreate[] = this.layerTemplateForm.value.layers.map((layer, index) => {
+        const createLayer: LayerNodeToCreate = {
+          nodeName: layer.layerName || `${this.transloco.translate(`${scopeName}.layerTemplates.layer`)} ${index + 1}`,
+          metadata: { styleReferenceId: layer.layerStyle },
+        };
+        return createLayer;
+      });
       const layerTemplateToCreate: LayerTemplateToCreate = {
         name: this.layerTemplateForm.value.name,
         metadata: {
@@ -121,6 +150,34 @@ export class CreateEditLayerTemplateComponent implements OnInit {
         layers: createLayersNodes,
       };
       this.layersFacade.createLayerTemplate(layerTemplateToCreate);
+    } else {
+      const changedLayerNodes: LayerNodeChange[] = this.layerTemplateForm.value.layers.map((layer, index) => {
+        const changedLayer: LayerNodeChange = {
+          nodeName: layer.layerName || `${this.transloco.translate(`${scopeName}.layerTemplates.layer`)} ${index + 1}`,
+          metadata: { styleReferenceId: layer.layerStyle },
+        };
+
+        if (layer.layerId) {
+          // update layer
+          changedLayer.id = layer.layerId;
+          return changedLayer;
+        }
+
+        // create layer
+        return changedLayer;
+      });
+
+      const layerTemplateToUpdate: LayerTemplateToUpdate = {
+        id: this.layerTemplate.id,
+        name: this.layerTemplateForm.value.name,
+        metadata: {
+          description: this.layerTemplateForm.value.description,
+          industries: this.layerTemplateForm.value.industries,
+        },
+        layers: changedLayerNodes,
+      };
+
+      this.layersFacade.updateLayerTemplate(layerTemplateToUpdate);
     }
 
     this.layersFacade.toggleSaveLayerTemplateDialog();

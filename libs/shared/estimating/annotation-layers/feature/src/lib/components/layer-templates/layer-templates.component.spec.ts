@@ -4,7 +4,7 @@ import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/d
 import { LayerTemplate } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -150,7 +150,7 @@ describe('LayerTemplatesComponent', () => {
     });
   });
 
-  describe('onCreateStyleCanceled', () => {
+  describe('onCreateLayerTemplateCanceled', () => {
     it('should toggle the create layer template popup window', () => {
       layersFacade.layerTemplates$ = of([
         <LayerTemplate>{
@@ -164,7 +164,7 @@ describe('LayerTemplatesComponent', () => {
 
       createComponent();
 
-      component.onCreateStyleCanceled();
+      component.onCreateLayerTemplateCanceled();
       fixture.detectChanges();
 
       expect(layersFacade.toggleSaveLayerTemplateDialog).toHaveBeenCalled();
