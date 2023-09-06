@@ -42,7 +42,7 @@ export class HvacDimensionsTabComponent implements OnInit{
     this.errors$ = this.hasErrors$.pipe(map(_ => this.getErrors()));
   }
    
-  getErrors() {
+  private getErrors() {
     const errorList = []
     Object.values(this.dimensionsForm.controls).forEach((control) => {
       if (control){

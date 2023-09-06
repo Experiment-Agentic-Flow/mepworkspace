@@ -39,7 +39,7 @@
         ></mep-hvac-dimensions-row>
       </div>
 
-      <div *ngIf="hasErrors$ | async" class="text-danger" data-test="name-unique-error">
+      <div *ngIf="hasErrors$ | async" class="text-danger" data-test="name-unique-error" id="errorList">
         <div *ngFor="let error of (errors$ | async)">
           {{error}}
         </div>

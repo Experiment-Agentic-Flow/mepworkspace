@@ -40,12 +40,10 @@ export class HvacTakeoffDimensionsRowComponent implements ControlValueAccessor, 
   }
 
   validate(control: AbstractControl<any, any>): ValidationErrors {
-    const value = control.value;
-  
     const errorsMap = new Map();
-
-    //invalidate the form if default value is invalid
-    if (value < 1 && control.touched === false){
+    
+    //invalidate the control when not called from a change
+    if (control.touched === false){
       errorsMap["default"] = null
     }
     else {
@@ -94,10 +92,6 @@ export class HvacTakeoffDimensionsRowComponent implements ControlValueAccessor, 
 
   registerOnTouched(onTouched: any) {
     this.onTouched = onTouched;
-  }
-
-  setDisabledState(disabled: boolean) {
-    this.disabled = disabled;
   }
 
   markAsTouched() {
