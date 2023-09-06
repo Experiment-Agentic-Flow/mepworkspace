@@ -60,19 +60,16 @@ describe('AssembliesContentProvider', () => {
       const searchAdapterFactory = TestBed.inject(AssemblySearchAdapterFactory);
       const expectedAdapter = new AssemblySearchAdapter(undefined, undefined, []);
       spyOn(searchAdapterFactory, 'createAdapter')
-        .withArgs(
-          [
-            {
-              property: 'Continent',
-              values: ['NA'],
-            },
-            {
-              property: 'TradeDiscipline',
-              values: ['Electrical'],
-            },
-          ],
-          false
-        )
+        .withArgs([
+          {
+            property: 'Continent',
+            values: ['NA'],
+          },
+          {
+            property: 'TradeDiscipline',
+            values: ['Electrical'],
+          },
+        ])
         .and.returnValue(expectedAdapter);
       const subject = TestBed.inject(AssembliesContentProvider);
 
