@@ -5,7 +5,9 @@ import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fit
 import { filter, takeUntil } from 'rxjs/operators';
 import { Subject, combineLatest } from 'rxjs';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { StateService } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
+import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 
 @Component({
   selector: 'mep-takeoff-auto-fittings-preview',
@@ -20,7 +22,9 @@ export class TakeoffAutoFittingsPreviewComponent implements OnInit, OnDestroy {
   constructor(
     private columnDefinitions: TakeoffAutoFittingsGridColumnDefinition,
     private autoFittingsFacade: AutomaticFittingsFacade,
-    private stateService: StateService
+    private coreTakeoffFacade: CoreTakeoffFacade,
+    private libraryTakeoffFacade: LibraryTakeoffFacade,
+    private customItemsTakeofFacade: CustomItemsTakeoffFacade,
   ) { }
   ngOnInit(): void {
     this.gridOptions = createGridOptions({
@@ -34,9 +38,9 @@ export class TakeoffAutoFittingsPreviewComponent implements OnInit, OnDestroy {
     });
 
     combineLatest([
-      this.stateService.activeTakeoff$,
-      this.stateService.selectedSize$,
-      this.stateService.contentSize$,
+      this.coreTakeoffFacade.activeTakeoff$,
+      this.libraryTakeoffFacade.selectedSize$,
+      this.customItemsTakeofFacade.contentSize$,
       this.autoFittingsFacade.fittingsSolutions$
     ])
       .pipe(
