@@ -23,6 +23,7 @@
  * - below Chromium version 96: structuredClone
  *  as Accubid Classic 16 uses an older version of Chromium (86)*/
 import 'core-js/actual/array/at';
+import 'core-js/actual/array/flat';
 import 'core-js/actual/structured-clone';
 import 'core-js/actual/global-this';
 
