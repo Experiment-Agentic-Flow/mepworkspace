@@ -495,7 +495,30 @@ describe('Layers Reducer', () => {
     }));
   });
 
-  describe('createLayerTemplateLayerNodesSuccess', () => {
+  describe('updateLayerTemplateSuccess', () => {
+    it('should update the layer template with given id', fakeAsync(() => {
+      const layerTemplate: LayerTemplate = {
+        id: 'layerTemplateId',
+        name: 'Layer template 1',
+        industries: ['electrical', 'mechanical'],
+        layers: [],
+      };
+
+      const state = {
+        layerTemplates: <LayerTemplate[]>[
+          { id: 'layerTemplateId', name: 'Layer template 1' },
+          { id: 'layerTemplateId_2', name: 'Layer template 2' },
+        ],
+      };
+
+      const result = reducer(<any>state, LayersActions.updateLayerTemplateSuccess({ layerTemplate }));
+
+      expect(result.layerTemplates.length).toBe(2);
+      expect(result.layerTemplates[0]).toEqual(layerTemplate);
+    }));
+  });
+
+  describe('changeLayerTemplateLayerNodesSuccess', () => {
     it('should update the layer template with layer nodes', fakeAsync(() => {
       const layerTemplateId_2 = 'layerTemplateId_2';
       const state = {
@@ -512,7 +535,36 @@ describe('Layers Reducer', () => {
 
       const result = reducer(
         <any>state,
-        LayersActions.createLayerTemplateLayerNodesSuccess({
+        LayersActions.changeLayerTemplateLayerNodesSuccess({
+          layerTemplateId: layerTemplateId_2,
+          layerNodes: layerNodes,
+        })
+      );
+
+      expect(result.layerTemplates.length).toBe(2);
+      expect(result.layerTemplates[0].layers).toBe(undefined);
+      expect(result.layerTemplates[1].layers).toEqual(layerNodes);
+    }));
+  });
+
+  describe('loadLayerTemplateLayerNodesSuccess', () => {
+    it('should update the layer template with layer nodes', fakeAsync(() => {
+      const layerTemplateId_2 = 'layerTemplateId_2';
+      const state = {
+        layerTemplates: <LayerTemplate[]>[
+          { id: 'layerTemplateId_1', name: 'layerTemplateId_1' },
+          { id: layerTemplateId_2, name: 'layerTemplateId_2' },
+        ],
+      };
+
+      const layerNodes: LayerNode[] = [
+        { id: 'layerNodeId_1', treeId: layerTemplateId_2, forestId: 'forestId', nodeName: 'layerNode 1' },
+        { id: 'layerNodeId_2', treeId: layerTemplateId_2, forestId: 'forestId', nodeName: 'layerNode 2' },
+      ];
+
+      const result = reducer(
+        <any>state,
+        LayersActions.loadLayerTemplateLayerNodesSuccess({
           layerTemplateId: layerTemplateId_2,
           layerNodes: layerNodes,
         })
