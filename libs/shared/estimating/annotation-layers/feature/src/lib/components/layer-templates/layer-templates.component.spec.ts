@@ -11,11 +11,16 @@ import { StateService } from '../../application-services/state.service';
 import { LayerTemplatesGridConfig } from './configuration/layer-templates.grid.config';
 
 import { LayerTemplatesComponent } from './layer-templates.component';
+import { EventInfo } from 'devextreme/events';
+import dxDataGrid, { SelectionChangedInfo } from 'devextreme/ui/data_grid';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { take } from 'rxjs/operators';
 
 describe('LayerTemplatesComponent', () => {
   let component: LayerTemplatesComponent;
   let fixture: ComponentFixture<LayerTemplatesComponent>;
   let layersFacade: LayersFacade;
+  let dialogService: MepDialogService;
 
   let stateService: StateService;
 
@@ -50,6 +55,9 @@ describe('LayerTemplatesComponent', () => {
       },
     };
 
+    dialogService = MockService(MepDialogService);
+    spyOnAllFunctions(dialogService);
+
     stateService = MockService(StateService, {
       userId$: EMPTY,
     });
@@ -62,6 +70,7 @@ describe('LayerTemplatesComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useValue: stateService },
         { provide: LayersFacade, useValue: layersFacade },
+        { provide: MepDialogService, useValue: dialogService },
       ],
     }).compileComponents();
   });
@@ -123,6 +132,171 @@ describe('LayerTemplatesComponent', () => {
       mepGrid.gridOptions.onToolbarPreparing(args);
       fixture.detectChanges();
       expect(searchPanelItem).toEqual({ location: 'before', name: 'searchPanel' });
+    });
+  });
+
+  describe('onSelectionChanged', () => {
+    it('should enable delete button if a row is selected', (done) => {
+      layersFacade.layerTemplates$ = of([
+        <LayerTemplate>{
+          id: 'layer-template-1',
+          name: 'Layer Template 1',
+          industries: ['Electrical'],
+          description:
+            'Donec mattis nisl quis augue pellentesque suscipit. Integer tempor sodales purus non posuere. Quisque eget magna tellus. Quisque tempus tortor id urna luctus elementum sit.',
+        },
+      ]);
+
+      createComponent();
+
+      const selectedRowsData = [
+        {
+          id: 'layer-template-1',
+          name: 'Layer Template 1',
+          industries: ['Electrical'],
+          description:
+            'Donec mattis nisl quis augue pellentesque suscipit. Integer tempor sodales purus non posuere. Quisque eget magna tellus. Quisque tempus tortor id urna luctus elementum sit.',
+        },
+      ];
+      const args = { selectedRowsData } as EventInfo<dxDataGrid> & SelectionChangedInfo;
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      mepGrid.gridOptions.onSelectionChanged(args);
+      fixture.detectChanges();
+
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
+
+      item.disableItem$.pipe(take(1)).subscribe((disableItem) => {
+        expect(disableItem).toEqual(false);
+
+        done();
+      });
+    });
+
+    it('should disable delete button if a row was NOT selected', (done) => {
+      layersFacade.layerTemplates$ = of([
+        <LayerTemplate>{
+          id: 'layer-template-1',
+          name: 'Layer Template 1',
+          industries: ['Electrical'],
+          description:
+            'Donec mattis nisl quis augue pellentesque suscipit. Integer tempor sodales purus non posuere. Quisque eget magna tellus. Quisque tempus tortor id urna luctus elementum sit.',
+        },
+      ]);
+
+      createComponent();
+
+      const selectedRowsData = [];
+      const args = { selectedRowsData } as EventInfo<dxDataGrid> & SelectionChangedInfo;
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      mepGrid.gridOptions.onSelectionChanged(args);
+      fixture.detectChanges();
+
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
+
+      item.disableItem$.pipe(take(1)).subscribe((disableItem) => {
+        expect(disableItem).toEqual(true);
+
+        done();
+      });
+    });
+  });
+
+  describe('onDeleteLayerTemplate', () => {
+    it('should delete the layer template', () => {
+      layersFacade.layerTemplates$ = of([
+        <LayerTemplate>{
+          id: 'layer-template-1',
+          name: 'Layer Template 1',
+          industries: ['Electrical'],
+          description:
+            'Donec mattis nisl quis augue pellentesque suscipit. Integer tempor sodales purus non posuere. Quisque eget magna tellus. Quisque tempus tortor id urna luctus elementum sit.',
+        },
+      ]);
+
+      createComponent();
+
+      const selectedRowsData = [
+        {
+          id: 'layer-template-1',
+          name: 'Layer Template 1',
+          industries: ['Electrical'],
+          description:
+            'Donec mattis nisl quis augue pellentesque suscipit. Integer tempor sodales purus non posuere. Quisque eget magna tellus. Quisque tempus tortor id urna luctus elementum sit.',
+        },
+      ];
+      const args = { selectedRowsData } as EventInfo<dxDataGrid> & SelectionChangedInfo;
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      mepGrid.gridOptions.onSelectionChanged(args);
+      fixture.detectChanges();
+
+      (dialogService.deleteConfirmation as jasmine.Spy).and.returnValue({ afterClosed$: of(true) });
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
+      item.itemClicked(undefined);
+      fixture.detectChanges();
+
+      expect(layersFacade.deleteLayerTemplate).toHaveBeenCalledWith(selectedRowsData[0].id);
+    });
+
+    it('should NOT delete a layer template if a row was NOT selected', () => {
+      layersFacade.layerTemplates$ = of([
+        <LayerTemplate>{
+          id: 'layer-template-1',
+          name: 'Layer Template 1',
+          industries: ['Electrical'],
+          description:
+            'Donec mattis nisl quis augue pellentesque suscipit. Integer tempor sodales purus non posuere. Quisque eget magna tellus. Quisque tempus tortor id urna luctus elementum sit.',
+        },
+      ]);
+
+      createComponent();
+
+      const selectedRowsData = [];
+      const args = { selectedRowsData } as EventInfo<dxDataGrid> & SelectionChangedInfo;
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      mepGrid.gridOptions.onSelectionChanged(args);
+      fixture.detectChanges();
+
+      (dialogService.deleteConfirmation as jasmine.Spy).and.returnValue({ afterClosed$: of(true) });
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
+      item.itemClicked(undefined);
+      fixture.detectChanges();
+
+      expect(layersFacade.deleteLayerTemplate).not.toHaveBeenCalled();
+    });
+
+    it('should NOT delete a layer template if the delete popup is still active', () => {
+      layersFacade.layerTemplates$ = of([
+        <LayerTemplate>{
+          id: 'layer-template-1',
+          name: 'Layer Template 1',
+          industries: ['Electrical'],
+          description:
+            'Donec mattis nisl quis augue pellentesque suscipit. Integer tempor sodales purus non posuere. Quisque eget magna tellus. Quisque tempus tortor id urna luctus elementum sit.',
+        },
+      ]);
+
+      createComponent();
+
+      const selectedRowsData = [
+        {
+          id: 'layer-template-1',
+          name: 'Layer Template 1',
+          industries: ['Electrical'],
+          description:
+            'Donec mattis nisl quis augue pellentesque suscipit. Integer tempor sodales purus non posuere. Quisque eget magna tellus. Quisque tempus tortor id urna luctus elementum sit.',
+        },
+      ];
+      const args = { selectedRowsData } as EventInfo<dxDataGrid> & SelectionChangedInfo;
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      mepGrid.gridOptions.onSelectionChanged(args);
+      fixture.detectChanges();
+
+      (dialogService.deleteConfirmation as jasmine.Spy).and.returnValue({ afterClosed$: of(false) });
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
+      item.itemClicked(undefined);
+      fixture.detectChanges();
+
+      expect(layersFacade.deleteLayerTemplate).not.toHaveBeenCalled();
     });
   });
 
