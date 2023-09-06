@@ -499,6 +499,7 @@ export class CanvasManager {
       distinctUntilChanged<'pdf' | 'default'>()
     );
 
+    this.canvasBackgroundManager.viewport$ = ActiveCanvas.position$;
     this.canvasBackgroundManager.afterDefaultImageLoadedCallback$ = this.backgroundFilterFunc$;
 
     this.activeCanvasService.setInitializedCanvasManager();
