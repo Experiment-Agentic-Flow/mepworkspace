@@ -78,10 +78,12 @@
     "moveDown": "nl - Move Down"
   },
   "importOptions": {
+    "stepOne": "nl - Step 1: Pick a file, then optionally check the Header Row checkbox",
+    "stepTwo": "nl - Step 2: Set up how to map from the file to the data fields that you are trying to create",
     "importFileName": "nl - Import File Name",
     "importFileHasAColumnHeaderRow": "nl - Import File Has A Column Header Row",
     "instructions": "nl - Below on the left is a list of fields we detected from your import file. Select a <i>Column From Your Data</i> then double-click a <i>Field Label Option</i> from the list on the right, or select it and click the <i>Assign</i> '&lt;&lt;' button. This will be used while importing to map your data to the correct fields. Double-click an <i>Import Field Label</i> or select it and click the <i>Remove</i> '&gt;&gt;' button to unassign it.",
-    "codeFieldMandatory": "nl - Item Code is mandatory field."
+    "importFieldsMandatory": "nl - Missing mandatory fields: {{fieldNames}}"
   },
   "gridOptions": {
     "gridOptions": "nl - Grid Options",
@@ -97,6 +99,13 @@
     "timeOverQuantity": "nl - Time/Quantity",
     "quantityOverTime": "nl - Quantity/Time"
   },
+  "find": {
+    "find": "nl - Find",
+    "findNext": "nl - Find Next",
+    "findPrevious": "nl - Find Previous",
+    "matchCase": "nl - Match Case",
+    "matchWholeWord": "nl - Match Whole Word"
+  },  
   "costItems": {
     "placeHolders": {
       "labEqDatabase": "nl - Choose",
@@ -108,6 +117,8 @@
   },
   "labor": {
     "chooseCrew": "nl - Choose Crew",
+    "chooseLabEqLabor": "nl - Choose Labor Rate Table Fields",   
+    "onlyCrewAssignabledMessage": "nl - The below fields are not assigned to the Cost Library Item, but a Rate can be calculated.",
     "crew": "nl - Labor Crew",
     "database": "nl - Labor Database",
     "rateTable": "nl - Labor Rate Table",
@@ -183,9 +194,9 @@
     },
     "import": {
       "importWBS": "nl - Import WBS",
-      "columnsFromYourData": "nl - Columns From Your Data",
-      "importFieldLabels": "nl - Import Field Labels",
-      "fieldLabelOptions": "nl - Field Label Options"
+      "columnsFromYourData": "nl - Columns from your data",
+      "importFieldLabels": "nl - Import into Fields",
+      "fieldLabelOptions": "nl - List of all Fields"
     }
   },
   "createCostLibrary": {
@@ -507,11 +518,6 @@
     "filterItemCode": "nl - Item Code",
     "filterCostType": "Kostentype",
     "memoPlaceholder": "nl - Optional",
-    "find": "nl - Find",
-    "findNext": "nl - Find Next",
-    "findPrevious": "nl - Find Previous",
-    "matchCase": "nl - Match Case",
-    "matchWholeWord": "nl - Match Whole Word",
     "memo": "nl - Memo",
     "items": "nl - Items",
     "assemblies": "nl - Assemblies",
@@ -521,9 +527,9 @@
     },
     "importItems": {
       "importCostLibraryItems": "nl - Import Cost Library Items",
-      "columnsFromYourData": "nl - Columns From Your Data",
-      "importFieldLabels": "nl - Import Field Labels",
-      "fieldLabelOptions": "nl - Field Label Options"
+      "columnsFromYourData": "nl - Columns from your data",
+      "importFieldLabels": "nl - Import into Fields",
+      "fieldLabelOptions": "nl - List of all Fields"
     },
     "mergeLibrary": {
       "mergeCostLibrary": "nl - Merge Cost Library",
@@ -581,14 +587,13 @@
         "placeholderForEmptyState": "nl - Detailed information and options related to your card selection will be displayed here"
       },
       "general": {
-        "chooseItemForAssembly": "nl -Choose Item for Assembly",
         "normal": "nl - Normal",
         "pick": "nl - Pick",
         "item": "nl - Item",
-        "selectItem": "nl - Select Item",
-        "itemPlaceholder": "nl - Choose",
+        "chooseMemberItem": "nl - Choose an Item for this Member...",
+        "itemPlaceholder": "nl - Choose an Item",
         "itemDescPlaceholder": "nl - Enter a Description",
-        "itemDescription": "nl - Item Description",
+        "itemDescription": "nl - Member Description",
         "countTitle": "nl - Number of this Member to add (Count)",
         "countType": "nl - Count Type",
         "count": "nl - Count",
@@ -877,13 +882,18 @@
   },
   "insertColumns": {
     "title": "nl - Select Fields to Insert",
+    "searchTextPlaceholder": "nl - Search or explore available fields",
+    "applyButton": "nl - Apply"
+  },
+  "repriceItems": {
+    "originalCostlibrary": "nl - (Original Cost Library)",
     "repriceEstimateItemTitle": "nl - Update Estimate Item Fields",
     "repriceCostLibraryItemTitle": "nl - Update Cost Library Item Fields",
     "searchTextPlaceholder": "nl - Search or explore available fields",
     "applyButton": "nl - Apply",
     "selectAllButton": "nl - Select All",
     "clearAllButton": "nl - Clear All"
-  },
+  },  
   "groupSort": {
     "manageGroup": "nl - Manage Group/Sort",
     "addGroupSort": "nl - Add Group/Sort",
@@ -938,30 +948,45 @@
     "header": "nl - Passes - [[value]]"
   },
 
+  "addFromCostLibraryBrowser": {
+    "addItemToEstimate": "nl - Add to Estimate",
+    "takeoffItemsTitle": "nl - Takeoff Items ({{count}})",
+    "attributesTitle": "nl - Assignments ({{count}})",
+    "addAttributeButton": "nl - Add WBS",
+    "attributeWbsPlaceholder": "nl - Select or search for a WBS",
+    "noItemsSelected": "nl - No Items selected yet",
+    "noItemsMatchSearch": "nl - No items match the search text",
+    "itemsSelectGuide": "nl - Navigate through the WBS hierarchy to locate the appropriate Items",
+    "itemsSearchGuide": "nl - Enter a search text that matches some Items and click Search",
+    "noAssembliesSelected": "nl - No Assemblies selected yet",
+    "noAssembliesMatchSearch": "nl - No Assemblies match the search text",
+    "assembliesSearchGuide": "nl - Enter a search text that matches some Assemblies and click Search",
+    "assembliesSelectGuide": "nl - Navigate through the WBS hierarchy to locate the appropriate Assemblies",
+    "noWbsItemsMatchSearch": "nl - No WBS Items match the search text",
+    "noWbsItemsAvailable": "nl - No WBS Items",
+    "duplicateItemTitle": "nl - Duplicate Item",
+    "duplicateAssemblyTitle": "nl - Duplicate Assembly",
+    "duplicateItemCount": "nl - How many times would you like to duplicate this Item?",
+    "duplicateAssemblyCount": "nl - How many times would you like to duplicate this Assembly?",        
+    "searchBarPlaceholderItems": "nl - Search in Item Description or Code or Part Number, or WBS Item Name or Code",
+    "searchBarPlaceholderAssemblies": "nl - Search in Assembly Name or Code or Part Number, or WBS Item Name or Code",
+    "clearButtonTooltip": "nl - Clear the search text and results",
+    "searchResultsLabel": "nl - Search Results",    
+    "itemCountLabel": "nl - Item count: {{count}}",
+    "assemblyCountLabel": "nl - Assembly count: {{count}}",
+    "assembliesRadioButton": "nl - Assemblies",
+    "itemsRadioButton": "nl - Items",
+    "chooseItemForAssembly": "nl - Choose Item for Assembly",    
+    "browseLabel": "nl - Browse:",
+    "costLibrary": "nl - Cost Library:",
+    "organizedBy": "nl - Organized By:",
+    "noWbsAvailable": "nl - No WBS available",
+    "none": "nl - None"
+  },
+
   "estimates": {
     "estimate": {
-      "addEstimateItem": {
-        "addItemToEstimate": "nl - Add to Estimate",
-        "takeoffItems": "nl - Takeoff Items ({{count}})",
-        "attributes": "nl - Assignments ({{count}})",
-        "addAttribute": "nl - Add WBS",
-        "attributeWbsPlaceHolder": "nl - Select or search for a WBS",
-        "noItemsSelected": "nl - No items selected yet!",
-        "itemsSelectGuide": "nl - Navigate through your cost library hierarchy to locate the appropriate items",
-        "noItemsAvailable": "nl - No items available!",
-        "duplicateItemLabel": "nl - How many times would you like to duplicate this item?",
-        "searchBarPlaceholder": "nl - Search on Item Description, WBS Heading, Item, or Assembly # (min 3 char)",
-        "assemblies": "nl - Assemblies",
-        "items": "nl - Items",
-        "browseLabel": "nl - Browse:",
-        "costLibrary": "nl - Cost Library:",
-        "organizedBy": "nl - Organized By:",
-        "noWbsAvailable": "nl - No WBS available",
-        "none": "nl - None"
-      },
-      "addItemsFromCostLibraryButton": "nl - Add",
-      "addItemsFromCostLibraryTooltip": "nl - Add from Cost Library",
-      "newItemDefaultDescription": "nl - (new item)",
+      "addItemsButton": "nl - Add",
       "manageTotalsPage": {
         "defaultNetCostsName": "nl - Net Costs",
         "defaultGrandTotalName": "nl - Grand Total",
@@ -1209,10 +1234,14 @@
       "untitled": "nl - Estimate"
     },
     "takeoffItem": {
-      "placeHolder": "nl - Enter a description",
+      "enterItemDescriptionPlaceholder": "nl - Enter a description for Item",
+      "enterAssemblyNamePlaceholder": "nl - Enter a description for Assembly Header",
       "duplicateItemTooltip": "nl - Duplicate Item",
+      "duplicateAssemblyTooltip": "nl - Duplicate Assembly",
       "deleteItemTooltip": "nl - Delete Item",
-      "editItemTooltip": "nl - Edit Item Description"
+      "deleteAssemblyTooltip": "nl - Delete Assembly",      
+      "editItemDescriptionTooltip": "nl - Edit description for Item",
+      "editAssemblyDescriptionTooltip": "nl - Edit description for Assembly Header"
     },
     "views": {
       "twineViews": {
@@ -1655,7 +1684,6 @@
       "spreadsheetRowCell.ClipboardPaste.Cell": "nl - Paste Cell",
       "spreadsheetRowCell.ClipboardPaste.Cells": "nl - Paste Cells",
       "spreadsheetRowCell.ClipboardPasteInsert": "nl - Paste Insert",
-      "spreadsheetRowCell.AddNew": "nl - Add New Item",
       "spreadsheetRowCell.Delete": "nl - Delete",
       "spreadsheetRowCell.Filldown": "nl - Fill Down",
       "spreadsheetRowCell.Refresh": "nl - Refresh",

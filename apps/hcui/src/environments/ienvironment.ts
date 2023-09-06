@@ -106,8 +106,6 @@ interface IEnvironmentFeatures {
   drawingLegend: boolean;
   symbolPoints: boolean;
   layerTemplates: boolean;
-  manualCountTool: boolean;
-  lengthTool: boolean;
   autoCountTool: boolean;
   automateTakeoffTool: boolean;
   areaTool: boolean;
@@ -115,7 +113,6 @@ interface IEnvironmentFeatures {
   multiPageRuns: boolean;
   debugTools: boolean;
   craftTableAssemblyTakeoff: boolean;
-  measurementSummary: boolean;
   showBreadcrumbs: boolean;
   useLicenseV4: LicenseV4Using;
   organizeDrawings: boolean;

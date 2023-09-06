@@ -25,6 +25,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   annotationCount: { counted: number; totalCount: number };
   annotationGroupDetails: AnnotationGroup;
   annotationLength$: Observable<number>;
+  adderInfo$ = this.annotationsFacade.selectedGroupAdderInfo$;
   annotationLengthUom: string;
   annotationSegmentsCount: { countedSegments: number; totalCount: number };
   annotationType: string;

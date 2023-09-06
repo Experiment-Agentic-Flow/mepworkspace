@@ -1,5 +1,5 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { StateService } from '../../application-services/state.service';
+import { TakeoffHvacFeatureStateServiceInterface } from '../../application-services/state.service';
 import { filter, map, startWith } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { FormArray, FormBuilder, FormControlStatus, FormGroup } from '@angular/forms';
@@ -20,9 +20,10 @@ export class HvacDimensionsTabComponent implements OnInit{
 
   isDynamicFormsEnabled$: Observable<boolean>;
 
-  constructor(private stateService: StateService, private formBuilder: FormBuilder ) { 
+  constructor(private stateService: TakeoffHvacFeatureStateServiceInterface, private formBuilder: FormBuilder ) { 
     this.isDynamicFormsEnabled$ = this.stateService.featureHvacDynamicForms$;
   }
+
   ngOnInit(): void {
     this.dimensionsForm = this.formBuilder.group({
       row1: this.formBuilder.control(0),

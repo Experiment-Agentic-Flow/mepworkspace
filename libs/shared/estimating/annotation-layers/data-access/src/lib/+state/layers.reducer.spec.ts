@@ -2,7 +2,7 @@ import { fakeAsync } from '@angular/core/testing';
 import { LayerNode, LayerTemplate, LayerTreeResponse } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { using } from 'jasmine-test-cases';
 import * as LayersActions from './layers.actions';
-import { initialState, LayersState, reducer } from './layers.reducer';
+import { LayersState, initialState, reducer } from './layers.reducer';
 
 describe('Layers Reducer', () => {
   beforeEach(() => {});
@@ -371,6 +371,7 @@ describe('Layers Reducer', () => {
       const result = reducer(<any>state, LayersActions.editLayerNodeFailure(<any>{}));
       expect(result.isLayerSaveInProgress).toBeFalsy();
     }));
+
     it('should update isLayerSaveInProgress as false when editLayerNodeSuccess is received', fakeAsync(() => {
       const state = {
         layers: [
@@ -450,39 +451,98 @@ describe('Layers Reducer', () => {
     expect(result.activeLayerId).toEqual('default');
   });
 
-  it('initializeLayerTemplatesForestSuccess should set customerLayerTemplateForestId as given', fakeAsync(() => {
-    const result = reducer(
-      initialState,
-      LayersActions.initializeLayerTemplatesForestSuccess({ forestId: 'new-forest-id' })
+  describe('initializeLayerTemplatesForestSuccess', () => {
+    it('should set customerLayerTemplateForestId as given', fakeAsync(() => {
+      const result = reducer(
+        initialState,
+        LayersActions.initializeLayerTemplatesForestSuccess({ forestId: 'new-forest-id' })
+      );
+      expect(result.customerLayerTemplateForestId).toEqual('new-forest-id');
+    }));
+  });
+
+  describe('loadLayerTemplatesSuccess', () => {
+    it('should set layerTemplates as given', fakeAsync(() => {
+      const layerTemplates = <LayerTemplate[]>[{ name: 'Layer template 1' }, { name: 'Layer template 2' }];
+      const result = reducer(initialState, LayersActions.loadLayerTemplatesSuccess({ layerTemplates }));
+      expect(result.layerTemplates.length).toBe(2);
+      expect(result.layerTemplates[0].name).toBe('Layer template 1');
+      expect(result.layerTemplates[1].name).toBe('Layer template 2');
+    }));
+  });
+
+  describe('toggleSaveLayerTemplateDialog', () => {
+    [true, false].forEach((storedValue) =>
+      it('should set isSaveTemplateDialogOpen as opposed value of what is stored in state', fakeAsync(() => {
+        const state = { isSaveTemplateDialogOpen: storedValue };
+        const result = reducer(<any>state, LayersActions.toggleSaveLayerTemplateDialog());
+        expect(result.isSaveTemplateDialogOpen).toBe(!storedValue);
+      }))
     );
-    expect(result.customerLayerTemplateForestId).toEqual('new-forest-id');
-  }));
+  });
 
-  it('loadLayerTemplatesSuccess should set layerTemplates as given', fakeAsync(() => {
-    const layerTemplates = <LayerTemplate[]>[{ name: 'Layer template 1' }, { name: 'Layer template 2' }];
-    const result = reducer(initialState, LayersActions.loadLayerTemplatesSuccess({ layerTemplates }));
-    expect(result.layerTemplates.length).toBe(2);
-    expect(result.layerTemplates[0].name).toBe('Layer template 1');
-    expect(result.layerTemplates[1].name).toBe('Layer template 2');
-  }));
+  describe('createLayerTemplateSuccess', () => {
+    it('should add the new layer template to array', fakeAsync(() => {
+      const state = { layerTemplates: <LayerTemplate[]>[{ name: 'Layer template 1' }, { name: 'Layer template 2' }] };
+      const result = reducer(
+        <any>state,
+        LayersActions.createLayerTemplateSuccess({ layerTemplate: { name: 'Layer template 3' } as LayerTemplate })
+      );
+      expect(result.layerTemplates.length).toBe(3);
+      expect(result.layerTemplates[0].name).toBe('Layer template 1');
+      expect(result.layerTemplates[1].name).toBe('Layer template 2');
+      expect(result.layerTemplates[2].name).toBe('Layer template 3');
+    }));
+  });
 
-  [true, false].forEach((storedValue) =>
-    it('toggleSaveLayerTemplateDialog should set isSaveTemplateDialogOpen as opposed value of what is stored in state', fakeAsync(() => {
-      const state = { isSaveTemplateDialogOpen: storedValue };
-      const result = reducer(<any>state, LayersActions.toggleSaveLayerTemplateDialog());
-      expect(result.isSaveTemplateDialogOpen).toBe(!storedValue);
-    }))
-  );
+  describe('createLayerTemplateLayerNodesSuccess', () => {
+    it('should update the layer template with layer nodes', fakeAsync(() => {
+      const layerTemplateId_2 = 'layerTemplateId_2';
+      const state = {
+        layerTemplates: <LayerTemplate[]>[
+          { id: 'layerTemplateId_1', name: 'layerTemplateId_1' },
+          { id: layerTemplateId_2, name: 'layerTemplateId_2' },
+        ],
+      };
 
-  it('createLayerTemplateSuccess should add the new layer template to array', fakeAsync(() => {
-    const state = { layerTemplates: <LayerTemplate[]>[{ name: 'Layer template 1' }, { name: 'Layer template 2' }] };
-    const result = reducer(
-      <any>state,
-      LayersActions.createLayerTemplateSuccess({ newLayerTemplate: <LayerTemplate>{ name: 'Layer template 3' } })
-    );
-    expect(result.layerTemplates.length).toBe(3);
-    expect(result.layerTemplates[0].name).toBe('Layer template 1');
-    expect(result.layerTemplates[1].name).toBe('Layer template 2');
-    expect(result.layerTemplates[2].name).toBe('Layer template 3');
-  }));
+      const layerNodes: LayerNode[] = [
+        { id: 'layerNodeId_1', treeId: layerTemplateId_2, forestId: 'forestId', nodeName: 'layerNode 1' },
+        { id: 'layerNodeId_2', treeId: layerTemplateId_2, forestId: 'forestId', nodeName: 'layerNode 2' },
+      ];
+
+      const result = reducer(
+        <any>state,
+        LayersActions.createLayerTemplateLayerNodesSuccess({
+          layerTemplateId: layerTemplateId_2,
+          layerNodes: layerNodes,
+        })
+      );
+
+      expect(result.layerTemplates.length).toBe(2);
+      expect(result.layerTemplates[0].layers).toBe(undefined);
+      expect(result.layerTemplates[1].layers).toEqual(layerNodes);
+    }));
+  });
+
+  describe('deleteLayerTemplateSuccess', () => {
+    it('should delete the layer template from state', () => {
+      const state = {
+        layerTemplates: [
+          { id: 'layer-template-id-1', name: 'layer-template-1' },
+          { id: 'layer-template-id-2', name: 'layer-template-2' },
+        ] as LayerTemplate[],
+      };
+      const result = reducer(
+        <any>state,
+        LayersActions.deleteLayerTemplateSuccess({ deletedLayerTemplateId: state.layerTemplates[0].id })
+      );
+
+      expect(result.layerTemplates.length).toBe(1);
+      expect(result.layerTemplates[0]).toEqual({
+        id: 'layer-template-id-2',
+        name: 'layer-template-2',
+      } as LayerTemplate);
+      expect(result.layerTemplates[1]).toBeUndefined();
+    });
+  });
 });

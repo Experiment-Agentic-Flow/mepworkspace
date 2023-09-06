@@ -47,8 +47,5 @@
     </form>
   </div>
 
-  <mep-dynamic-form id="hvacDynamicForm" *ngIf="isDynamicFormsEnabled$ | async"></mep-dynamic-form>
-
-  
-
+  <mep-dynamic-form id="hvacDynamicForm" *ngIf="isDynamicFormsEnabled$ | async" [takeoffForm]="takeoffForm"></mep-dynamic-form>
 </div>

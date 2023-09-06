@@ -2,16 +2,16 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { HvacDimensionsTabComponent } from './hvac-dimensions-tab.component';
 import { MockComponent, MockService } from 'ng-mocks';
 import { HvacTakeoffDimensionsRowComponent } from '../hvac-takeoff-dimensions-row/hvac-takeoff-dimensions-row.component';
-import { StateService } from '../../application-services/state.service';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { TakeoffHvacFeatureStateServiceInterface } from '../../application-services/state.service';
 import { By } from '@angular/platform-browser';
 import { MepDynamicFormComponent } from '@hcworkspace/shared/user-interface/mep-dynamic-form';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { FormBuilder, FormControlStatus, FormGroup } from '@angular/forms';
 
 
-describe('HvacDimensionsTabComponent', () => {
-  const stateServiceStub = MockService(StateService, {
+describe('HvacTakeoffDimensionsComponent', () => {
+  const stateServiceStub = MockService(TakeoffHvacFeatureStateServiceInterface, {
     featureHvacDynamicForms$: EMPTY
   });
 
@@ -27,9 +27,7 @@ describe('HvacDimensionsTabComponent', () => {
         MockComponent(MepDynamicFormComponent)
       ],
       providers: [
-        { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: FormBuilder, useFactory: () => formBuilder },
-        
+        { provide: TakeoffHvacFeatureStateServiceInterface, useFactory: () => stateServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
@@ -43,7 +41,7 @@ describe('HvacDimensionsTabComponent', () => {
 
   describe('isDynamicFormsEnabled$', () => {
     it('should show the dynamic forms component and not show the static form if true', () => {
-      const stateService: StateService = TestBed.inject(StateService);
+      const stateService: TakeoffHvacFeatureStateServiceInterface = TestBed.inject(TakeoffHvacFeatureStateServiceInterface);
       stateService.featureHvacDynamicForms$ = of(true);
       const fixture = TestBed.createComponent(HvacDimensionsTabComponent);
       fixture.componentInstance.takeoffForm = new FormGroup({});
@@ -57,7 +55,7 @@ describe('HvacDimensionsTabComponent', () => {
     });
 
     it('should show the static form and not show the dymanic form component if false', () => {
-      const stateService: StateService = TestBed.inject(StateService);
+      const stateService: TakeoffHvacFeatureStateServiceInterface = TestBed.inject(TakeoffHvacFeatureStateServiceInterface);
       stateService.featureHvacDynamicForms$ = of(false);
       const fixture = TestBed.createComponent(HvacDimensionsTabComponent);
       fixture.componentInstance.takeoffForm = new FormGroup({});
@@ -73,7 +71,7 @@ describe('HvacDimensionsTabComponent', () => {
 
   describe('ngOnInit', () => {
     it('should create the dimensions Form ', () => {
-      const stateService: StateService = TestBed.inject(StateService);
+      const stateService: TakeoffHvacFeatureStateServiceInterface = TestBed.inject(TakeoffHvacFeatureStateServiceInterface);
       stateService.featureHvacDynamicForms$ = of(false);
       const fixture = TestBed.createComponent(HvacDimensionsTabComponent);
       const component = fixture.componentInstance;
@@ -87,7 +85,7 @@ describe('HvacDimensionsTabComponent', () => {
     });
 
     it('should add the dimensions form to the takeoff form ', () => {
-      const stateService: StateService = TestBed.inject(StateService);
+      const stateService: TakeoffHvacFeatureStateServiceInterface = TestBed.inject(TakeoffHvacFeatureStateServiceInterface);
       stateService.featureHvacDynamicForms$ = of(false);
       const fixture = TestBed.createComponent(HvacDimensionsTabComponent);
       const component = fixture.componentInstance;
@@ -101,7 +99,7 @@ describe('HvacDimensionsTabComponent', () => {
 
   describe('Error List', () => {
     it(`should show the list of errors when the form status becomes INVALID`, () => {
-      const stateService: StateService = TestBed.inject(StateService);
+      const stateService: TakeoffHvacFeatureStateServiceInterface = TestBed.inject(TakeoffHvacFeatureStateServiceInterface);
       stateService.featureHvacDynamicForms$ = of(false);
       const fixture = TestBed.createComponent(HvacDimensionsTabComponent);
       const component = fixture.componentInstance;
@@ -118,7 +116,7 @@ describe('HvacDimensionsTabComponent', () => {
     });
 
     it(`should not show the error list when the form status becomes Valid`, () => {
-      const stateService: StateService = TestBed.inject(StateService);
+      const stateService: TakeoffHvacFeatureStateServiceInterface = TestBed.inject(TakeoffHvacFeatureStateServiceInterface);
       stateService.featureHvacDynamicForms$ = of(false);
       const fixture = TestBed.createComponent(HvacDimensionsTabComponent);
       const component = fixture.componentInstance;
