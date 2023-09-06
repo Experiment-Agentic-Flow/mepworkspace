@@ -60,7 +60,7 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
     this.toggleVisibilityOnOpenChange();
 
     this.takeoffPanelFacade.commitTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.formGroupRef.onSubmit({} as Event);
+      this.commitTakeoff();
     });
 
     this.takeoffPanelFacade.cancelTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
@@ -88,18 +88,22 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
     this.handlePanelCancelled();
   }
 
-  onFormSubmit() {
+  onCommitButtonClicked() {
+    this.commitTakeoff();
+  }
+
+  ngOnDestroy() {
+    this.takeoffPanelFacade.takeoffPanelDestroyed();
+    this.unsubscribe$.next();
+  }
+
+  private commitTakeoff() {
     if (this.takeoffPanelForm.valid) {
       this.takeoffPanelFacade.takeoffPanelCommitted();
       this.committed.emit();
     } else {
       this.validateAllFormFields(this.takeoffPanelForm);
     }
-  }
-
-  ngOnDestroy() {
-    this.takeoffPanelFacade.takeoffPanelDestroyed();
-    this.unsubscribe$.next();
   }
 
   private handlePanelCancelled() {

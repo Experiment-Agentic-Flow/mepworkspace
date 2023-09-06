@@ -2,7 +2,7 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { HvacDimensionsTabComponent } from './hvac-dimensions-tab.component';
 import { MockComponent, MockService } from 'ng-mocks';
 import { HvacTakeoffDimensionsRowComponent } from '../hvac-takeoff-dimensions-row/hvac-takeoff-dimensions-row.component';
-import { StateService } from '../../application-services/state.service';
+import { TakeoffHvacFeatureStateServiceInterface } from '../../application-services/state.service';
 import { EMPTY, of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { MepDynamicFormComponent } from '@hcworkspace/shared/user-interface/mep-dynamic-form';
@@ -10,7 +10,7 @@ import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 
 
 describe('HvacTakeoffDimensionsComponent', () => {
-  const stateServiceStub = MockService(StateService, {
+  const stateServiceStub = MockService(TakeoffHvacFeatureStateServiceInterface, {
     featureHvacDynamicForms$: EMPTY
   });
 
@@ -25,7 +25,7 @@ describe('HvacTakeoffDimensionsComponent', () => {
         MockComponent(MepDynamicFormComponent)
       ],
       providers: [
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: TakeoffHvacFeatureStateServiceInterface, useFactory: () => stateServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
@@ -39,7 +39,7 @@ describe('HvacTakeoffDimensionsComponent', () => {
 
   describe('isDynamicFormsEnabled$', () => {
     it('should show the dynamic forms component and not show the static form if true', () => {
-      const stateService: StateService = TestBed.inject(StateService);
+      const stateService: TakeoffHvacFeatureStateServiceInterface = TestBed.inject(TakeoffHvacFeatureStateServiceInterface);
       stateService.featureHvacDynamicForms$ = of(true);
       const fixture = TestBed.createComponent(HvacDimensionsTabComponent);
       fixture.detectChanges();
@@ -52,7 +52,7 @@ describe('HvacTakeoffDimensionsComponent', () => {
     });
 
     it('should show the static form and not show the dymanic form component if false', () => {
-      const stateService: StateService = TestBed.inject(StateService);
+      const stateService: TakeoffHvacFeatureStateServiceInterface = TestBed.inject(TakeoffHvacFeatureStateServiceInterface);
       stateService.featureHvacDynamicForms$ = of(false);
       const fixture = TestBed.createComponent(HvacDimensionsTabComponent);
       fixture.detectChanges();
