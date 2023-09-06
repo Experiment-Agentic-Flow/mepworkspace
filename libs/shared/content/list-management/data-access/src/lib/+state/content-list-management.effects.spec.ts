@@ -25,7 +25,7 @@ describe('ContentListManagementEffects', () => {
     });
   });
 
-  describe('loadContentListTreeItems$', () => {
+  describe('categoriesUpdated$', () => {
     it('should dispatch an action to loadContentListTreeItemsSuccess after success retrieving content list tree items', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
@@ -48,7 +48,7 @@ describe('ContentListManagementEffects', () => {
         }),
       });
 
-      expect(subject.loadContentListTreeItems$).toBeObservable(
+      expect(subject.categoriesUpdated$).toBeObservable(
         hot('-a', { a: contentListManagementActions.loadContentListTreeItemsSuccess({ loadedContentListTreeItems: <any>contentListTreeItemsResponse }) })
       );
       expect(serviceSpy).toHaveBeenCalled();
@@ -71,7 +71,7 @@ describe('ContentListManagementEffects', () => {
         }),
       });
 
-      expect(subject.loadContentListTreeItems$).toBeObservable(
+      expect(subject.categoriesUpdated$).toBeObservable(
         hot('-a', { a: contentListManagementActions.loadContentListTreeItemsFailure({ error: errorResponse }) })
       );
     });

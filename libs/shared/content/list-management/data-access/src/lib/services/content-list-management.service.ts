@@ -2,6 +2,7 @@ import { Injectable } from "@angular/core";
 import { Observable, of } from "rxjs";
 import { ContentListTreeItem } from "../models/content-list-tree-item";
 import { Category } from "../models/category";
+import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 
 @Injectable({
   providedIn: 'root',
@@ -9,27 +10,13 @@ import { Category } from "../models/category";
 export class ContentListManagementService {
   constructor() {}
 
-  loadContentListTreeItems(categories: Category[], parentId: string): Observable<ContentListTreeItem[]> {
+  loadContentListTreeItems(categories: Category[]): Observable<ContentListTreeItem[]> {
     let contentListTreeItems: ContentListTreeItem[];
-    if(categories[1].name === "Electrical") {
+    if(categories[1].name === DiscriminatorIndustry.Electrical) {
       contentListTreeItems = this.getElectricalContentListTreeItems();
-
-      if(parentId === "") {
-        contentListTreeItems = contentListTreeItems.filter((contentListTreeItem) => !contentListTreeItem.parentId);
-      } else {
-        contentListTreeItems = contentListTreeItems.filter((contentListTreeItem) => contentListTreeItem.parentId === parentId);
-      }
-
-    } else if(categories[1].name === "Mechanical" || categories[1].name === "HVAC") {
+    } else if(categories[1].name === DiscriminatorIndustry.Mechanical || categories[1].name === DiscriminatorIndustry.HVAC) {
       contentListTreeItems = this.getMechanicalContentListTreeItems();
-
-      if(parentId === "") {
-        contentListTreeItems = contentListTreeItems.filter((contentListTreeItem) => !contentListTreeItem.parentId);
-      } else {
-        contentListTreeItems = contentListTreeItems.filter((contentListTreeItem) => contentListTreeItem.parentId === parentId);
-      }
     }
-
     return of(contentListTreeItems);
   }
 
