@@ -78,8 +78,10 @@
   [visible]="isImportDialogVisible$ | async"
 >
   <div >
-    <mep-import-dialog [data]="importDialogParameters" [dataStandards] = "shopStandardDataSource"></mep-import-dialog>
-  </div>
+    <div *dxTemplate="let data of 'content'">
+      <mep-import-dialog [importData]="importDialogParameters"></mep-import-dialog>
+    </div>
+   </div>
 </dx-popup>
 
   <dx-popup

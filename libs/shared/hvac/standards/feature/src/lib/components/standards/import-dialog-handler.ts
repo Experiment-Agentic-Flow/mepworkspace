@@ -1,6 +1,6 @@
 import { HvacStandardsFacade, ShopDcsService } from '@hcworkspace/shared/hvac/standards/data-access';
 import { ShopStandard, UiStandard, UpdatePressureClassRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
-import { Subject, BehaviorSubject, Observable } from 'rxjs';
+import { Subject, BehaviorSubject, Observable, of } from 'rxjs';
 import { mergeMap, take, takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -35,7 +35,8 @@ export class ImportDialogHandler {
     })
   }
 
-  createImportDialog(standards: UiStandard[]): any {
+  createImportDialog(shopStandards:ShopStandard[]): any {
+    
     return {
       action: 'import',
       title: this.translocoService.translate('hvacStandards.standards.importDialog.title'),
@@ -48,7 +49,7 @@ export class ImportDialogHandler {
       inputField: {
         label: this.translocoService.translate('hvacStandards.standards.pressureClass.importDialog.name'),
         maxLength: 128,
-        list: this.standardsDataSource,
+        list$: of(shopStandards),
         // check if are some errors 
       }
     };
@@ -77,6 +78,14 @@ export class ImportDialogHandler {
   dialogHide(data: any): void {
     data.inputField.input = null; // Early return from isSubmitButtonEnabled
     this.isDialogVisible$.next(false);
+  }
+
+  getShopStandards(): Observable<ShopStandard[]> {
+    return this.hvacStandardsFacade.selectedShopId$.pipe( mergeMap((shopID) => {
+alert('here')
+      this.shopId = shopID;
+      return this.shopDcsService.getAllShopStandards(shopID);
+    }));
   }
 
 }

@@ -308,7 +308,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
 
 
   openImpportStandardDialog(): void {
-    this.importDialogParameters = this.importDialogHandler.createImportDialog(this.standardsDataSource);
+    this.importDialogParameters = this.importDialogHandler.createImportDialog(this.shopStandardDataSource);
     this.isImportDialogVisible$.next(true);
     this.importDialog.instance.show();
   }
