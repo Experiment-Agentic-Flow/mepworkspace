@@ -33,13 +33,10 @@ export abstract class StateService {
   abstract enableAutomateTakeoffTool$: Observable<boolean>;
   abstract enableDebugTool$: Observable<boolean>;
   abstract enableLegend$: Observable<boolean>;
-  abstract enableLengthTool$: Observable<boolean>;
-  abstract enableManualCountTool$: Observable<boolean>;
   abstract enableMergeSplitAnnotations$: Observable<boolean>;
   abstract enableMultiPageRuns$: Observable<boolean>;
   abstract enableOrganizeDrawings$: Observable<boolean>;
   abstract featureLinkUnlinkAnnotation$: Observable<boolean>;
-  abstract featureMeasurementSummary$: Observable<boolean>;
   abstract featureOverlaySettings$: Observable<boolean>;
   abstract featureSaveOverlays$: Observable<boolean>;
   abstract isCountedUpdated$: Observable<boolean>;

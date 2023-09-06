@@ -42,6 +42,17 @@
     "hvac": "CVC",
     "ict": "TIC",
     "saveLayerTemplate": "Enregistrer le modèle",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "addLayer": "+ Ajouter un calque",
+    "layers": "Calques",
+    "layerName": "Nom du calque",
+    "defaultStyle": "Style par défaut",
+    "layer": "Calque",
+    "selectStyle": "Sélectionnez le style",
+    "unableToDeleteLayer": "[Unable to delete. You must have at least one layer. - missing translation]"
+  },
+  "layerTemplatesToolbar": {
+    "deleteButton": "Supprimer",
+    "editButton": "[Edit]"
   }
 }
