@@ -131,7 +131,7 @@ export class CableComplianceRuleComponent implements OnInit {
   }
 
   get concealedCablesTooltipText(): string {
-    let concealedCablesTooltipText: string = "Cables installed in ";
+    let concealedCablesTooltipText: string = "Cables concealed in ";
     
     if(this.isConcealedInWall()){
       concealedCablesTooltipText += "walls or partitions."
