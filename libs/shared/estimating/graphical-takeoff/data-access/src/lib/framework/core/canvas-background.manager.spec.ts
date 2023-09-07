@@ -56,7 +56,7 @@ describe('CanvasBackgroundManager', () => {
             (pdfManager.canLoadPdfFileOnCanvas as jasmine.Spy).and.returnValue(true);
 
             (pdfLoader.loadPdfV1 as jasmine.Spy).and.callFake((path, dpi, pageNumber) => {
-              pdfImage = { name: `${path}_${dpi}_${pageNumber}` } as fabric.Image;
+              pdfImage = { name: `${path}_${dpi}_${pageNumber}`, setCoords: () => {} } as fabric.Image;
               return Promise.resolve(pdfImage);
             });
           });
@@ -173,9 +173,11 @@ describe('CanvasBackgroundManager', () => {
             expect(ActiveCanvas.setBackgroundImageAsync).toHaveBeenCalledWith('test-png-path2', {
               crossOrigin: 'anonymous',
             });
-            expect(ActiveCanvas.addImageToBackgroundCanvas).toHaveBeenCalledWith({
-              name: 'test-pdf-path2_150_undefined',
-            } as fabric.Image);
+            expect(ActiveCanvas.addImageToBackgroundCanvas).toHaveBeenCalledWith(
+              jasmine.objectContaining({
+                name: 'test-pdf-path2_150_undefined',
+              } as fabric.Image)
+            );
             expect(ActiveCanvas.addImageToBackgroundCanvas).not.toHaveBeenCalledWith({
               name: 'test-pdf-path1_150_undefined',
             } as fabric.Image);
@@ -323,8 +325,9 @@ describe('CanvasBackgroundManager', () => {
           beforeEach(() => {
             (pdfManager.canLoadPdfFileOnCanvas as jasmine.Spy).and.returnValue(true);
 
+            let setCoordsSpy = jasmine.createSpy('setCoordsSpy');
             (pdfLoader.loadPdfV2 as jasmine.Spy).and.callFake((path, dpi, targetViewport, pageNumber) => {
-              pdfImage = { name: `${path}_${dpi}_${pageNumber}` } as fabric.Image;
+              pdfImage = { name: `${path}_${dpi}_${pageNumber}`, setCoords: setCoordsSpy as any} as fabric.Image;
               return Promise.resolve(pdfImage);
             });
           });
@@ -353,6 +356,7 @@ describe('CanvasBackgroundManager', () => {
             tick(50);
             expect(ActiveCanvas.setBackgroundImageAsync).not.toHaveBeenCalled();
             expect(ActiveCanvas.applyImageOptions).not.toHaveBeenCalled();
+            expect(pdfImage.setCoords).toHaveBeenCalled();
             expect(pdfLoader.loadPdfV1).not.toHaveBeenCalled();
             expect(pdfLoader.loadPdfV2).toHaveBeenCalledWith('test-pdf-path', 150, {
               height: 600,
@@ -364,6 +368,7 @@ describe('CanvasBackgroundManager', () => {
 
             expect(ActiveCanvas.removeObjectsFromBackgroundCanvas).toHaveBeenCalled();
             expect(ActiveCanvas.addImageToBackgroundCanvas).toHaveBeenCalledWith(pdfImage);
+            expect(pdfImage.setCoords).toHaveBeenCalled();
             expect(pdfImage.name).toEqual('test-pdf-path_150_undefined');
             expect(pdfImage.originX).toBe('left');
             expect(pdfImage.originY).toBe('top');
@@ -383,6 +388,7 @@ describe('CanvasBackgroundManager', () => {
             expect(pdfLoader.loadPdfV2).not.toHaveBeenCalled();
             expect(ActiveCanvas.removeObjectsFromBackgroundCanvas).toHaveBeenCalled();
             expect(ActiveCanvas.addImageToBackgroundCanvas).toHaveBeenCalledWith(pdfImage);
+            expect(pdfImage.setCoords).toHaveBeenCalled();
             expect(pdfImage.name).toEqual('test-pdf-path_150_undefined');
             expect(pdfImage.originX).toBe('left');
             expect(pdfImage.originY).toBe('top');
