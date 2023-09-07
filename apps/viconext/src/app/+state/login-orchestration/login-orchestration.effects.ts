@@ -66,8 +66,6 @@ export class LoginOrchestrationEffects {
         tap(() => {
           this.getFeatureFlagsAndRedirectTo();
         })
-        // ,
-        // map(() => new RequestLoadUserSettings())
       ),
     { dispatch: false }
   );

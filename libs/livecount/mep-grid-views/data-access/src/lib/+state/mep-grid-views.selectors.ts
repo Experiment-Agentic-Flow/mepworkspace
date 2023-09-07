@@ -1,6 +1,14 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { MEP_GRID_VIEWS_FEATURE_KEY, ViewsState } from './mep-grid-views.reducer';
 
-export const selectMepGridViewsState = createFeatureSelector<ViewsState>(MEP_GRID_VIEWS_FEATURE_KEY);
+export const mepGridViewsState = createFeatureSelector<ViewsState>(MEP_GRID_VIEWS_FEATURE_KEY);
 
-export const isPopupVisible = createSelector(selectMepGridViewsState, (state: ViewsState) => state.createViewPopupVisible);
+export const isPopupVisible = createSelector(mepGridViewsState, (state: ViewsState) => state.createViewPopupVisible);
+
+export const getViews = createSelector(mepGridViewsState, (state: ViewsState) => state.views);
+
+export const getSelectedView = createSelector(mepGridViewsState, (state: ViewsState) => state.selectedView);
+
+export const getSelectedViewId = createSelector(mepGridViewsState, (state: ViewsState) => state.selectedViewId);
+
+export const getSelectedViewGridConfig = createSelector(mepGridViewsState, (state: ViewsState) => state.selectedView?.gridConfig);

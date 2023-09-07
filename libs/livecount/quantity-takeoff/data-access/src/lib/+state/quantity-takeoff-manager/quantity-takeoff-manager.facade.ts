@@ -3,7 +3,7 @@ import { Actions } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import * as quantityTakeoffManagerQuery from './quantity-takeoff-manager.selectors';
-import { QuantityTakeoffItem, View } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 /**
  * Ngrx facade for the TakeoffManagerComponent
@@ -16,19 +16,8 @@ export class QuantityTakeoffManagerFacade {
   getUpdatedItemType$ = this.store.select(quantityTakeoffManagerQuery.getUpdatedItemType);
   isTakeoffItemDeleted$ = this.store.select(quantityTakeoffManagerQuery.getIsTakeoffItemDeleted);
 
-  gridViews$ = this.store.select(quantityTakeoffManagerQuery.getGridViews);
-  selectedViewId$ = this.store.select(quantityTakeoffManagerQuery.getSelectedViewId);
-  isGridViewsHasDefaultView$ = this.store.select(quantityTakeoffManagerQuery.getGridViewsHasDefaultView);
   getCurrentGridState$ = this.store.select(quantityTakeoffManagerQuery.getCurrentGridState);
   isGridEdited$ = this.store.select(quantityTakeoffManagerQuery.getIsGridEdited);
-  
-  async loadView() {
-    if (this.store) {
-      return await this.store
-        .select(quantityTakeoffManagerQuery.getGridState)
-        .toPromise();
-    }
-  }
 
   constructor(private store: Store<any>, actions$: Actions) {}
 
@@ -50,14 +39,6 @@ export class QuantityTakeoffManagerFacade {
 
   deleteQuantityTakeoffItem(itemId: string) {
     this.store.dispatch(quantityTakeoffManagerAction.itemDelete({ itemId }));
-  }
-
-  generateDefaultView(gridState: any) {
-    this.store.dispatch(quantityTakeoffManagerAction.generateDefaultView({ gridState }));
-  }
-
-  setSelectedViewId(viewId: string) {
-    this.store.dispatch(quantityTakeoffManagerAction.setSelectedViewId({ viewId }));
   }
 
   setCurrentGridState(gridState: any) {

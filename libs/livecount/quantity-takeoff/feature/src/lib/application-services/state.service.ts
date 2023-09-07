@@ -1,23 +1,26 @@
 import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
 import { Observable } from 'rxjs';
-
+import { View } from '@hcworkspace/livecount/quantity-takeoff/model';
 export abstract class StateService {
-    abstract currentAnnotation$: Observable<AnnotationGroup>;
-    abstract currentAnnotationQuantities$;
-    abstract selectedEstimateId$: Observable<string>;
-    abstract activeDrawingId$: Observable<string>;
-    abstract userId$: Observable<string>;
-    abstract isAnnotationGroupDeleted$: Observable<boolean>;
-    abstract isAnnotationGroupDeletionFailed$: Observable<boolean>;
-    abstract userSettings$: Observable<any>;
-    abstract loadGridState();
+  abstract currentAnnotation$: Observable<AnnotationGroup>;
+  abstract currentAnnotationQuantities$;
+  abstract selectedEstimateId$: Observable<string>;
+  abstract activeDrawingId$: Observable<string>;
+  abstract userId$: Observable<string>;
+  abstract isAnnotationGroupDeleted$: Observable<boolean>;
+  abstract isAnnotationGroupDeletionFailed$: Observable<boolean>;
 
-    abstract createAnnotationGroup(payload: any);
-    abstract resetCurrentTakeoff();
-    abstract loadAnnotationsForDrawing(drawingId: string);
-    abstract saveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]);
-    abstract deleteAnnotationGroupByQuantityTakeoffId(quantityTakeoffId: string);
-    abstract toggleCreateViewDialog(toggleDialog: boolean);
-    abstract loadUserSettings(); 
-    abstract updateUserSettings(propertyPath: string, payload: any);
+  abstract view$: Observable<View[]>;
+  abstract selectedView$: Observable<View>;
+
+  abstract createAnnotationGroup(payload: any);
+  abstract resetCurrentTakeoff();
+  abstract loadAnnotationsForDrawing(drawingId: string);
+  abstract saveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]);
+  abstract deleteAnnotationGroupByQuantityTakeoffId(quantityTakeoffId: string);
+  abstract toggleCreateViewDialog(toggleDialog: boolean);
+
+  abstract getAllMepGridViews();
+  abstract loadSelectedViewGridConfig(): Promise<any>;
+  abstract saveMepGridView(view: View);
 }
