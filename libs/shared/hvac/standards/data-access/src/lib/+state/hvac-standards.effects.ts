@@ -46,8 +46,7 @@ export class HvacStandardsEffects {
         this.shopDcsService.createStandard(action.createStandardRequest).pipe(
           map((newStandardId) => {
             const newStandard : UiStandard = {
-                name:action.createStandardRequest.name,
-                projectId:action.createStandardRequest.projectId,
+              ...action.createStandardRequest,
               id: newStandardId,
               pressureClasses: [],
             };
