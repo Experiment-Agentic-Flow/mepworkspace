@@ -6,7 +6,6 @@ import { Category } from '../models/category';
 export const CONTENT_LIST_MANAGEMENT_FEATURE_KEY = 'contentListManagement';
 
 export interface ContentListManagementState {
-  expandedListTreeKeys: string[];
   contentListTreeItems: ContentListTreeItem[];
   categories: Category[];
 }
@@ -16,7 +15,6 @@ export interface ContentListManagementPartialState {
 }
 
 export const initialState: ContentListManagementState = {
-  expandedListTreeKeys: [],
   contentListTreeItems: [],
   categories: [],
 };

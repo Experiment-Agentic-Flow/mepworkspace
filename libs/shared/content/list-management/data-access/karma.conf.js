@@ -20,7 +20,7 @@ module.exports = function (config) {
         emitWarning: false,
         global: {
           statements: 100,
-          branches: 75,
+          branches: 100,
           functions: 100,
           lines: 100,
         }

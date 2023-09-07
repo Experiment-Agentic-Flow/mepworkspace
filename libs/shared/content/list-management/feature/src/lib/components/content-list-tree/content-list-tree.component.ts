@@ -17,7 +17,6 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   @Input() categories: Category[];
 
   contentListTreeDataSource: DataSource;
-  contentListTreeItems: ContentListTreeItem[] = [];
   noDataText = '';
 
   constructor(
@@ -29,11 +28,10 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     this.noDataText = this.translocoService.translate('listManagement.favoriteListsFoldersTree.noData');
 
     this.contentListManagementFacade.contentListTreeItems$.subscribe((contentListTreeItems) => {
-      this.contentListTreeItems = contentListTreeItems;
       this.contentListTreeDataSource = new DataSource({
         store: new ArrayStore({
           key: 'id',
-          data: this.contentListTreeItems,
+          data: contentListTreeItems,
         }),
       });
     });

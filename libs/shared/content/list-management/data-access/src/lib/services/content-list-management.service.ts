@@ -12,9 +12,10 @@ export class ContentListManagementService {
 
   loadContentListTreeItems(categories: Category[]): Observable<ContentListTreeItem[]> {
     let contentListTreeItems: ContentListTreeItem[];
-    if(categories[1].name === DiscriminatorIndustry.Electrical) {
+    const categoryNames = categories.map(category => category.name);
+    if(categoryNames.includes(DiscriminatorIndustry.Electrical)) {
       contentListTreeItems = this.getElectricalContentListTreeItems();
-    } else if(categories[1].name === DiscriminatorIndustry.Mechanical || categories[1].name === DiscriminatorIndustry.HVAC) {
+    } else if(categoryNames.includes(DiscriminatorIndustry.Mechanical) || categoryNames.includes(DiscriminatorIndustry.HVAC)) {
       contentListTreeItems = this.getMechanicalContentListTreeItems();
     }
     return of(contentListTreeItems);
