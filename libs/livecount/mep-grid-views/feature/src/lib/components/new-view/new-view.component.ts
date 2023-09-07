@@ -17,7 +17,7 @@ export class NewViewComponent implements OnInit {
   views: View[] = [];
   createViewForm: FormGroup;
   private unsubscribe$ = new Subject();
-  settingsGroupKey: string;
+  viewSettingsGroupKey: string;
 
   constructor(
     public formBuilder: FormBuilder,
@@ -36,13 +36,13 @@ export class NewViewComponent implements OnInit {
       }
     });
 
-    this.stateService.settingsGroupKey$
+    this.stateService.viewSettingsGroupKey$
       .pipe(
         takeUntil(this.unsubscribe$),
-        filter((settingsGroupKey) => !!settingsGroupKey)
+        filter((viewSettingsGroupKey) => !!viewSettingsGroupKey)
       )
-      .subscribe((settingsGroupKey) => {
-        this.settingsGroupKey = settingsGroupKey;
+      .subscribe((viewSettingsGroupKey) => {
+        this.viewSettingsGroupKey = viewSettingsGroupKey;
       });
   }
 
@@ -64,9 +64,11 @@ export class NewViewComponent implements OnInit {
     }
 
     let view: View = { id: Guid.create().toString(), name: this.createViewForm.value.name, gridConfig: this.gridState };
-    let gridViews = [...this.views, view];
+    //let gridViews = [...this.views, view];
 
-    this.stateService.updateUserSettings('gridViews', gridViews);
+    // this.stateService.updateUserSettings('gridViews', gridViews);
+
+    this.mepGridViewsFacade.saveMepGridView(this.viewSettingsGroupKey, view);
     this.stateService.setSelectedViewId(view.id);
     this.mepGridViewsFacade.toggleCreateViewDialog(false);
     this.stateService.setGridEdited(false);

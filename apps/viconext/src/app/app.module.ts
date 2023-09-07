@@ -121,8 +121,7 @@ import { AutoRenameFeatureStateService } from './module-services/auto-rename-fea
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { LivecountMepGridViewsDataAccessModule } from '@hcworkspace/livecount/mep-grid-views/data-access';
-import { LivecountMepGridViewsFeatureModule, StateService as LivecountMepGridViewsFeatureStateServiceInterface } from '@hcworkspace/livecount/mep-grid-views/feature';
-import { VicoNextMepGridViewsFeatureStateService } from './module-services/viconext-mep-grid-views-feature-state.service';
+import { LivecountMepGridViewsFeatureModule } from '@hcworkspace/livecount/mep-grid-views/feature';
 import { SharedPlatformApplicationSettingsGroupDataAccessModule } from '@hcworkspace/shared/platform/application-settings-group/data-access';
 import { applicationSettingsGroupConfig } from './module-configs/application-settings-group-data-access.config';
 @NgModule({
@@ -236,7 +235,6 @@ import { applicationSettingsGroupConfig } from './module-configs/application-set
     { provide: QuantityTakeoffDataAccessStateServiceInterface, useExisting: QuantityTakeoffDataAccessStateService },
     { provide: QuantityTakeoffFeatureStateServiceInterface, useExisting: QuantityTakeoffFeatureStateService },
     { provide: AutoRenameFeatureStateServiceInterface, useExisting: AutoRenameFeatureStateService },
-    { provide: LivecountMepGridViewsFeatureStateServiceInterface, useExisting: VicoNextMepGridViewsFeatureStateService }
   ],
   bootstrap: [AppComponent],
 })

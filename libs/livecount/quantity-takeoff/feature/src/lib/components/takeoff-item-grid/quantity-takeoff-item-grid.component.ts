@@ -26,7 +26,7 @@ import {
   QuantityTakeoffService,
   RequestOptions,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { filter, map, takeUntil } from 'rxjs/operators';
+import { filter, map, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-takeoff-grid-extension-methods';
 import DataSource from 'devextreme/data/data_source';
@@ -86,11 +86,11 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.itemTypes = this.quantityTakeoffService.getItemTypes();
 
     // Be default, default view should be selected
-    this.quantityTakeoffManagerFacade.setSelectedViewId('default');
+    this.stateService.setSelectedView(this.defaultView);
   }
 
-  ngOnInit(): void {
-    this.stateService.loadUserSettings();
+  ngOnInit(): void { 
+    this.stateService.getAllMepGridViews();
     this.quantityTakeoffManagerFacade.setGridEdited(false);
       
     this.route.paramMap.subscribe((params: ParamMap) => {
@@ -196,27 +196,21 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         }
       });
 
-    
-    this.quantityTakeoffManagerFacade.selectedViewId$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((selectedViewId) => !!selectedViewId)
-      )
-      .subscribe((selectedViewId) => {
-        debugger;
-        this.selectedViewId = selectedViewId;
-      });
+      this.stateService.view$.pipe(takeUntil(this.unsubscribe$)).subscribe((views) => {
+          if (views) {
+            debugger;
+            this.views = views;
 
-      this.stateService.userSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((userSettings) => {
-        if (userSettings) {
-          debugger;
-          this.views = userSettings.gridViews;
-  
-          if (this.views.length <= 0) {
-            this.stateService.updateUserSettings('gridViews', [this.defaultView]);
+            if (this.views.length <= 0) {
+                this.stateService.saveMepGridView(this.defaultView);
+            }
           }
+        });
 
-          this.selectedView = this.views.find(view => view.id === this.selectedViewId);
+      this.stateService.selectedView$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedView) => {
+        if (selectedView) {
+          debugger;
+          this.selectedView = selectedView;
         }
       });
 
@@ -293,7 +287,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.gridOptions.dataSource = this.takeoffItems;
     this.gridOptions.trimValues = true;
     this.gridOptions.selection.showRowSelector = true;
-    this.gridOptions.stateStoring.customLoad = this.loadGridState
+    this.gridOptions.stateStoring.customLoad = this.stateService.loadSelectedViewGridConfig;
     this.gridOptions.stateStoring.customSave = (e) => this.currentGridState(e);
 
     this.gridOptions.extensionMethods = createExtensionMethods(<QuantityTakeoffGridExtensionMethods>{
@@ -401,7 +395,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   };
 
   onViewSelectionChange(event: View){
-    this.quantityTakeoffManagerFacade.setSelectedViewId(event.id);
+    this.stateService.setSelectedView(event);
     this.selectedView = event;
   }
 

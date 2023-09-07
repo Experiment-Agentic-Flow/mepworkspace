@@ -1,7 +1,6 @@
-import { createFeatureSelector, createReducer, on } from '@ngrx/store';
+import { createReducer, on } from '@ngrx/store';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
-import { QuantityTakeoffItem, View } from '@hcworkspace/livecount/quantity-takeoff/model';
-import cloneDeep from 'lodash/cloneDeep';
+import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 export interface QuantityTakeoffManagerState {
   selectedRowTakeoffItem: QuantityTakeoffItem;
@@ -59,26 +58,6 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
   on(quantityTakeoffManagerAction.itemDeleteFailed, (state) => ({
     ...state,
     isTakeoffItemDeleted: false,
-  })),
-  on(quantityTakeoffManagerAction.generateDefaultView, (state, action) => {
-    // const gridViews = cloneDeep(state.gridViews);
-    // const defaultView = state.selectedViewId;
-    // const indexOfGridView = gridViews.findIndex((v) => v.id === state.selectedViewId);
-
-    // if (indexOfGridView < 0) {
-    //   gridViews.push(defaultView);
-    // } else {
-    //   gridViews[indexOfGridView] = { ...defaultView, gridConfig: action.gridState };
-    // }
-
-    return {
-      ...state,
-      // gridViews
-    };
-  }),
-  on(quantityTakeoffManagerAction.setSelectedViewId, (state, action) => ({
-    ...state,
-    selectedViewId: action.viewId
   })),
   on(quantityTakeoffManagerAction.setCurrentGridState, (state, action) => ({
     ...state,
