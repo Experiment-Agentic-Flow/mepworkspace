@@ -55,3 +55,6 @@ export const setSizeIsAuto = createAction('[Set Size IsAuto]', props<{sizeIsAuto
 export const setTemperature = createAction('[Set Temperature]', props<{temperature: number}>());
 export const setOverrideCa = createAction('[Set Override Ca]', props<{overrideCa: number}>());
 export const setShouldOverrideCa = createAction('[Set Should Override Ca]', props<{shouldOverrideCa: boolean}>());
+export const setCompliesTo5226201Or5226204 = createAction('[Set CompliesTo5226201Or5226204]', props<{compliesTo5226201Or5226204: boolean}>());
+export const setCompliesTo5226202Or5226203 = createAction('[Set CompliesTo5226202Or5226203]', props<{compliesTo5226202Or5226203: boolean}>());
+export const setCompliesTo5226204 = createAction('[Set CompliesTo5226204]', props<{compliesTo5226204: boolean}>());
