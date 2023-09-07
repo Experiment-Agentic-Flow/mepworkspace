@@ -22,7 +22,8 @@
   "save": "Enregistrer",
   "applyPrices": {
     "applyPricesBtnLabel": "Apply Prices to BOM",
-    "disabledButtonTooltipApplyPrices": "All changes from supplier require a resolution before confirming the order"
+    "disabledButtonTooltipApplyPrices": "All changes from supplier require a resolution before confirming the order",
+    "applyPricesSuccess": "Prices successfully applied"
   },
   "sendOrder": {
     "buttonLabel": "Envoyer la commande",

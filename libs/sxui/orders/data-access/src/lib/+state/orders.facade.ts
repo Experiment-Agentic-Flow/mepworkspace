@@ -13,6 +13,7 @@ import {
   OrderResponse,
   OrderLineResponse} from '@hcworkspace/sxui/orders/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { SxuiProjectsActions } from '@hcworkspace/sxui/procurement-projects/data-access';
 
 @Injectable()
 export class OrdersFacade {
@@ -114,5 +115,9 @@ export class OrdersFacade {
 
   loadProjectInfo(projectInfo: ProjectInfo) {
     this.store.dispatch(OrdersActions.loadProjectInfo(projectInfo));
+  }
+
+  updateBomLine(bomLineId: string, operation: string, path: string, value: string) {
+    this.store.dispatch(SxuiProjectsActions.updateBomLine({ bomLineId, operation, path, value }));
   }
 }
