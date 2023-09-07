@@ -20,6 +20,7 @@ import {
 import { NodeSolverService } from '../services/nodesolver.service';
 import * as AutomaticFittingsActions from './automatic-fittings.actions';
 import { AutomaticFittingsFacade } from './automatic-fittings.facade';
+import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
 
 @Injectable()
 export class AutomaticFittingsEffects {
@@ -241,6 +242,25 @@ export class AutomaticFittingsEffects {
         const lineItemFittingSolution = this.automaticFittingsSolverService.getLineItemBendSolution(bendAngle, action.groupInformation.id, action.connectorId, <EstimateLineItem>{ itemDescription: action.groupInformation.description });
 
         return AutomaticFittingsActions.generateCustomSolutionSuccess({ lineItemFittingSolution: lineItemFittingSolution });
+      })
+    )
+  );
+
+  linkGeneratedSolutionWithAnnotation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutomaticFittingsActions.generateCustomSolutionSuccess),
+      withLatestFrom(this.annotationsFacade.currentAnnotation$),
+      map(([action, currentAnnotation]) => {
+        const currentAnnotationCopy: AnnotationGroup<TakeoffAnnotation> = cloneDeep(currentAnnotation); 
+        
+        const annotationToBeLinked = currentAnnotationCopy.annotations.find(
+          (annotation) => annotation.id === action.lineItemFittingSolution.annotationId
+        );
+        if (annotationToBeLinked) {
+          annotationToBeLinked.takeoffId = action.lineItemFittingSolution.id;
+        }
+
+        return AnnotationActions.updateAnnotationGroup(currentAnnotationCopy);
       })
     )
   );
