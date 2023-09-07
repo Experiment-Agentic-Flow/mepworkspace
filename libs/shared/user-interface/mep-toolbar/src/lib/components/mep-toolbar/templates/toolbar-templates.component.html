@@ -49,22 +49,6 @@
   ></ng-container>
 </div>
 
-<div *dxTemplate="let action of 'dragAction'" id="dragContainer" #dragContainer>
-  <button
-    *ngIf="!(action.hideItem$ | async)"
-    id="{{ action.id ? action.id : 'dragButton' }}"
-    type="button"
-    [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
-    class="theme-input-icon ticons ticons-drag_handle action-icon icon-small"
-    (click)="onItemClicked('drag', action)"
-    [disabled]="action.disableItem$ | async"
-  ></button>
-
-  <ng-container
-      *ngTemplateOutlet="tooltipContent; context: { action: action, target: dragContainer }"
-  ></ng-container>
-</div>
-
 <div *dxTemplate="let action of 'createAction'" id="createContainer" #createContainer>
   <button
     *ngIf="!(action.hideItem$ | async)"
