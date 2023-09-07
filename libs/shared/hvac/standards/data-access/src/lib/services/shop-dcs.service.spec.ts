@@ -242,11 +242,14 @@ describe('ShopDcsService', () => {
   });
 
   describe('createStandard', () => {
-    it('should create a new standard', fakeAsync(() => {
+
+    it('should create a new shop standard', fakeAsync(() => {
       const service: ShopDcsService = TestBed.inject(ShopDcsService);
 
       const createStandardRequest: CreateStandardRequest = {
-        name: "New Dummy Standard"
+        name: "New Dummy Standard", 
+        shopId:"Dummy Shop ID", 
+
       };
 
       const emissions = [];
@@ -256,6 +259,23 @@ describe('ShopDcsService', () => {
       tick(1501);
 
       expect(emissions[0].startsWith('New Standard ')).toBeTrue();
+    }));
+
+    it('should create a new project standard', fakeAsync(() => {
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
+
+      const createStandardRequest: CreateStandardRequest = {
+        name: "New Dummy Standard", 
+        shopId:"Dummy Shop id", 
+        projectId: "Dummy Project id"
+      };
+
+      const emissions = [];
+      service.createStandard(createStandardRequest).subscribe((e) => emissions.push(e));
+
+      ShopDcsHelper.setHttpTestRequest(httpTestController, {"ProjectStandardId":"Created project id"}, config.shopDcsURI + `/ProjectStandards`, 'POST')
+
     }));
   });
 

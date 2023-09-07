@@ -22,8 +22,11 @@ export class ShopDcsService {
   }
 
   createStandard(createRequest: CreateStandardRequest): Observable<string> {
-    //return this.httpClient.post<CreateStandardRequest>(`${this.config.hvacShopDataURI}/standards/`);
+    if(createRequest.projectId){
+      return this.postProjectStandard(createRequest)
+    }
 
+    // TO_DO : remove this when add support for post shop standard 
     const newStandard : ShopStandard = {
       ...createRequest,
       id: `New Standard ${Math.floor((Math.random() * 1000) + 1)}`,
@@ -471,6 +474,10 @@ export class ShopDcsService {
         return of(dimension);
       })
     );
+  }
+
+  private postProjectStandard( body: CreateStandardRequest): Observable<any> {
+    return this.httpClient.post(this.config.shopDcsURI + `/ProjectStandards`, body);
   }
 
   private extractItemsFromPages<T extends Material | Shop | Gauge | ShopStandard | PressureClass | Dimension>(pageResponses: PageResponse<T>[], duplicateValidation: (item1: T, item2: T) => boolean): T[] {

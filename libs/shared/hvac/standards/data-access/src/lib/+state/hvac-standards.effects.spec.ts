@@ -96,11 +96,13 @@ describe('HvacStandardsEffects', () => {
 
     const createStandardRequest: CreateStandardRequest = {
       name: 'New dummy standard',
+      shopId: 'Dummy Shop Id'
     };
 
     const standard: UiStandard = {
       id: standardId,
       name: createStandardRequest.name,
+      projectId:undefined,
       pressureClasses: []
     };
 
