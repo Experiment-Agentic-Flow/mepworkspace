@@ -1,7 +1,5 @@
 import { Injectable } from '@angular/core';
 
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import {
   ActionType,
   AnnotationGroup,
@@ -19,9 +17,11 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Store } from '@ngrx/store';
 import { Guid } from 'guid-typescript';
-import { filter, map, withLatestFrom } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
+import { filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import * as AnnotationActions from './annotations.actions';
 import { AnnotationsPartialState } from './annotations.reducer';
 import { annotationsQuery } from './annotations.selectors';
@@ -100,7 +100,7 @@ export class AnnotationsFacade {
   takeoffActive$ = this.store.select(annotationsQuery.getIsTakeoffActive);
   isAnnotationScaleUpdated$ = this.store.select(annotationsQuery.getIsAnnotationScaleUpdated);
   annotationGroupType$ = this.store.select(annotationsQuery.getAnnotationGroupType);
-  currentAdderOrElevationValue$ = this.store.select(annotationsQuery.getcurrentAdderOrElevationValue);
+  currentAdderOrElevationValue$ = this.store.select(annotationsQuery.getCurrentAdderOrElevationValue);
 
   annotationLength$ = this.store.select(annotationsQuery.getSelectedAnnotationGroup).pipe(
     map((annotationGroup) => {
@@ -125,6 +125,32 @@ export class AnnotationsFacade {
     })
   );
 
+  selectedGroupAdderInfo$ = this.store.select(annotationsQuery.getSelectedGroupAdders).pipe(
+    switchMap(
+      (
+        adders
+      ): Observable<{
+        adders: { value: number; count: number }[];
+        countedLengthWithoutAdders: number;
+      }> => {
+        if (adders.length < 1) {
+          return of(undefined);
+        }
+
+        return this.annotationLength$.pipe(
+          map((countedLength) => {
+            const addersTotal = adders.reduce((total, adder) => total + adder.value * adder.count, 0);
+            const countedLengthWithoutAdders = countedLength - addersTotal;
+            return {
+              adders,
+              countedLengthWithoutAdders,
+            };
+          })
+        );
+      }
+    )
+  );
+
   selectedAnnotationSegmentsCount$ = this.store.select(annotationsQuery.getSelectedAnnotationGroup).pipe(
     map((annotationGroup) => {
       if (annotationGroup?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine) {
@@ -142,7 +168,6 @@ export class AnnotationsFacade {
   selectedAnnotationIds$ = this.store.select(annotationsQuery.getSelectedAnnotationIds);
   selectedCountAnnotations$ = this.store.select(annotationsQuery.getSelectedCountAnnotations);
   countedValueByAnnotationId$ = this.store.select(annotationsQuery.getCountedValueByAnnotationId);
-  selectedConnectedLineCircleAnnotation$ = this.store.select(annotationsQuery.getSelectedConnectedLineCircleAnnotation);
   selectedAnnotationHasAdderOrElevation$ = this.store.select(annotationsQuery.getSelectedAnnotationHasAdderOrElevation);
   selectedAnnotationsAdderElevation$ = this.store.select(annotationsQuery.getSelectedAnnotationsAdderElevation);
   selectedCircleAnnotations$ = this.store.select(annotationsQuery.getSelectedCircleAnnotations);

@@ -104,7 +104,7 @@ export class SpreadsheetHelper {
             tr += '<tr>';
 
             panel.columns.forEach((col: Column, c: number) => {
-                if (col.renderSize > 0) {
+                if (col.renderSize > 0 && c < this.spreadsheet.gridColumns.length) {
                     // get cell style, content
                     const ci = this.spreadsheet.gridColumns[c];
                     const style = `width:${col.renderSize}px; text-align:${ci.align}; padding-right: 6px`;
@@ -259,7 +259,7 @@ export class SpreadsheetHelper {
             sheet.rows.push(bookRow);
 
             panel.columns.forEach((col: Column, c: number) => {
-                if (col.renderSize > 0) {
+                if (col.renderSize > 0 && c < this.spreadsheet.gridColumns.length) {
                     const bookCell = new wjcXlsx.WorkbookCell();
                     bookRow.cells.push(bookCell);
                     // TODO: Set col width?

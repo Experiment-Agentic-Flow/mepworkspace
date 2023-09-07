@@ -37,7 +37,6 @@ export class SharedAnnotationStateService extends StateService {
   addCanvasCommand$: Observable<any>;
   currentDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   enableAddersElevation$: Observable<boolean>;
-  enableUnlinkedFeature$: Observable<boolean>;
   featureSaveOverlays$: Observable<boolean>;
   canvasSettings$: Observable<CanvasSettings>;
   isMetric$: Observable<boolean>;
@@ -97,15 +96,6 @@ export class SharedAnnotationStateService extends StateService {
     const environmentFeatures = environment.features;
     this.enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation)
-    );
-    this.enableUnlinkedFeature$ = this.licenseFacade.featureFlagData$.pipe(
-      map(
-        (data) =>
-          data.TruEst_LC_ManualCountAnnotation ||
-          environmentFeatures.manualCountTool ||
-          data.TruEst_LC_LengthAnnotation ||
-          environmentFeatures.lengthTool
-      )
     );
     this.featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SaveOverlays));
     this.canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(

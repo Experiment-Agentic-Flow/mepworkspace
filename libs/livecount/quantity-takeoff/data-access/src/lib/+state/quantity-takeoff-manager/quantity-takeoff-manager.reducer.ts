@@ -69,7 +69,7 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
 
     return {
       ...state,
-      gridViews,
+      gridViews
     };
   }),
   on(quantityTakeoffManagerAction.setSelectedView, (state, action) => ({

@@ -3,23 +3,17 @@ import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { GaugesGridColumnDefinition } from './gauges-grid-column-definition';
 import { StateService } from 'libs/shared/hvac/hvac-settings/feature/src/lib/application-services/state.service';
 import { of } from 'rxjs';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { MaterialDetailsUtils } from '../material-details-utils';
-
+import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
 
 describe('GaugesGridColumnDefinition', () => {
-  const translocoLocaleServiceStub = <any>{
-    localizeNumber() { },
-    getLocale() { return 'en-US' },
+  const unitConversionServiceStub = <any>{
+    isMetric: true,
+    convertToDisplay() { return 0.0 },
   };
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [GaugesGridColumnDefinition,
-        {
-          provide: TranslocoLocaleService,
-          useFactory: () => translocoLocaleServiceStub,
-        },
         {
           provide: StateService, useValue: {
             userSettings$: of({
@@ -27,7 +21,12 @@ describe('GaugesGridColumnDefinition', () => {
             }),
             region$: of('US')
           }
-        }],
+        },
+        {
+          provide: UnitConversionService, 
+          useFactory: () => unitConversionServiceStub,
+        }
+      ],
     });
   });
 
@@ -45,14 +44,12 @@ describe('GaugesGridColumnDefinition', () => {
       ];
       cases.forEach((testData) => {
         it(`should configure the weight caption according to the isMetric value`, () => {
-          TestBed.overrideProvider(StateService, {
+          TestBed.overrideProvider(UnitConversionService, {
             useValue: {
-              userSettings$: of({
-                measurementUnit: testData.isMetric ? 'MetricScale' : "USScale"
-              }),
-              region$: of('US')
+              isMetric: testData.isMetric
             }
           });
+
           const transloco = TestBed.inject(TranslocoService);
           transloco.translate = () => {
             return testData.isMetric ? <any>'metric' : 'imperial';
@@ -101,13 +98,14 @@ describe('GaugesGridColumnDefinition', () => {
         it(`should configure the flat sheet price caption according to the isMetric value`, () => {
           TestBed.overrideProvider(StateService, {
             useValue: {
-              userSettings$: of({
-                measurementUnit: testData.isMetric ? 'MetricScale' : "USScale"
-              }),
               region$: of(testData.region)
             }
           });
-
+          TestBed.overrideProvider(UnitConversionService, {
+            useValue: {
+              isMetric: testData.isMetric
+            }
+          });
 
           const transloco = TestBed.inject(TranslocoService);
           transloco.translate = () => {
@@ -178,8 +176,8 @@ describe('GaugesGridColumnDefinition', () => {
       };
 
       spyOn(event.component, "option").and.callThrough();
-      spyOn(MaterialDetailsUtils, "convertMetricToImperial").and.returnValue(expectedValue);
-      definitions.updateInitialValue(event, MaterialDetailsUtils.kgPerSqMeterToLbPerSqFootFactor);
+      spyOn(unitConversionServiceStub, "convertToDisplay").and.returnValue(expectedValue);
+      definitions.updateInitialValue(event, MeasurementType.MassPerArea);
 
       expect(event.component.option).toHaveBeenCalledWith('value')
       expect(event.component.option).toHaveBeenCalledWith('value', expectedValue)

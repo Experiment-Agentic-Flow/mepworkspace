@@ -2,6 +2,7 @@ import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef }
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { TextInputComponent } from '../../../../../ui-common/src/lib/components/textinput/textinput.component';
 import { KeyboardEventKey } from '../../../../../ui-common/src/lib/components/common/keyboard';
+import { AssemblyDto, ItemDto } from "@hcworkspace/ecui/shared/cost-library/data-access";
 
 export const TakeoffItemsComponentConsts = {
   maxLengths: {
@@ -70,7 +71,8 @@ export class TakeoffItemsComponent implements OnInit {
   saveChanges() {
     if (!this.item.descriptionLogic.hasError) {
       this.item.onEditDesc = false;
-      this.item.description = this.item.descriptionLogic.value;
+      if (this.item instanceof ItemDto || this.item instanceof AssemblyDto)
+        this.item.description = this.item.descriptionLogic.value;
     }
 
     setTimeout(() => {
