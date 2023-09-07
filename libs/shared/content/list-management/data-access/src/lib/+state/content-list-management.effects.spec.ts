@@ -2,13 +2,14 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { ContentListManagementEffects } from './content-list-management.effects';
 import { ContentListManagementService } from '../services/content-list-management.service';
 import * as contentListManagementActions from './content-list-management.actions';
+import { ContentListTreeItem } from '../models/content-list-tree-item';
 
 describe('ContentListManagementEffects', () => {
   let actions$: Observable<any>;
@@ -20,7 +21,7 @@ describe('ContentListManagementEffects', () => {
         provideMockActions(() => actions$),
         provideMockStore(),
         { provide: ContentListManagementService, useFactory: () => MockService(ContentListManagementService) },
-        { provide: ToastService, useFactory: () => MockService(ToastService) },
+        { provide: MepToastService, useFactory: () => MockService(MepToastService) },
       ],
     });
   });
@@ -29,27 +30,33 @@ describe('ContentListManagementEffects', () => {
     it('should dispatch an action to loadContentListTreeItemsSuccess after success retrieving content list tree items', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
-      const contentListTreeItemsResponse = of([
+      const contentListTreeItemsResponse = [
         {
           id: '1234',
-          path: 'Folder',
+          name: 'test1',
         },
         {
           id: '2345',
-          path: 'Folder1',
+          name: 'test2',
         },
-      ]);
+      ] as ContentListTreeItem[];
 
       const contentListManagementServiceResponse = cold('a', { a: contentListTreeItemsResponse });
-      const serviceSpy = spyOn(serviceStub, 'loadContentListTreeItems').and.returnValue(contentListManagementServiceResponse);
+      const serviceSpy = spyOn(serviceStub, 'loadContentListTreeItems').and.returnValue(
+        contentListManagementServiceResponse
+      );
       actions$ = hot('-a', {
-        a: contentListManagementActions.loadContentListTreeItems({
-          categories: [{'id': 'electricalId', 'name': 'Electrical'}],
+        a: contentListManagementActions.categoriesUpdated({
+          categories: [{ id: 'electricalId', name: 'Electrical' }],
         }),
       });
 
       expect(subject.categoriesUpdated$).toBeObservable(
-        hot('-a', { a: contentListManagementActions.loadContentListTreeItemsSuccess({ loadedContentListTreeItems: <any>contentListTreeItemsResponse }) })
+        hot('-a', {
+          a: contentListManagementActions.loadContentListTreeItemsSuccess({
+            loadedContentListTreeItems: contentListTreeItemsResponse,
+          }),
+        })
       );
       expect(serviceSpy).toHaveBeenCalled();
     });
@@ -66,8 +73,8 @@ describe('ContentListManagementEffects', () => {
       const contentListTreeItemsResponse = cold('#', {}, errorResponse);
       spyOn(serviceStub, 'loadContentListTreeItems').and.returnValue(contentListTreeItemsResponse);
       actions$ = hot('-a', {
-        a: contentListManagementActions.loadContentListTreeItems({
-          categories: [{'id': 'electricalId', 'name': 'Electrical'}],
+        a: contentListManagementActions.categoriesUpdated({
+          categories: [{ id: 'electricalId', name: 'Electrical' }],
         }),
       });
 

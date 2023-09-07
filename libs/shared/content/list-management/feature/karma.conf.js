@@ -18,13 +18,11 @@ module.exports = function (config) {
       dir: join(__dirname, '../../../../../testreports/shared-content-list-management-feature/coverage'),
       check: {
         emitWarning: false,
-        //Lower threshold because of transloco scope loader. 
-        //We have separate story to handle as globally.
         global: {
-          statements: 95,
-          branches: 75,
-          functions: 94,
-          lines: 94,
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100,
         }
       }
     },

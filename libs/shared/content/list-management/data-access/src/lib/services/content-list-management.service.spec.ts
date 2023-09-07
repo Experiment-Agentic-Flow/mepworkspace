@@ -14,26 +14,19 @@ describe('ContentListManagementService', () => {
   });
 
   describe('loadContentListTreeItems', () => {
-    it('should get content list tree items for Mechanical Industry', () => {
-      const contentListManagementService: ContentListManagementService = TestBed.inject(ContentListManagementService);
+    [
+      [{ id: 'mechanicalId', name: 'Mechanical' }],
+      [{ id: 'electricalId', name: 'Electrical' }],
+      [{ id: 'hvacId', name: 'HVAC' }],
+    ].forEach((categories) => {
+      it('should get content list tree items for selected Industry', () => {
+        const contentListManagementService: ContentListManagementService = TestBed.inject(ContentListManagementService);
 
-      const result = [];
-      contentListManagementService
-        .loadContentListTreeItems([{ id: 'mechanicalId', name: 'Mechanical' }])
-        .subscribe((res) => result.push(res));
+        const result = [];
+        contentListManagementService.loadContentListTreeItems(categories).subscribe((res) => result.push(res));
 
-      expect(result[0].length).toEqual(8);
+        expect(result[0].length).toEqual(8);
+      });
     });
-  });
-
-  it('should get content list tree items for Electrical Industry', () => {
-    const contentListManagementService: ContentListManagementService = TestBed.inject(ContentListManagementService);
-
-    const result = [];
-    contentListManagementService
-      .loadContentListTreeItems([{ id: 'electricalId', name: 'Electrical' }])
-      .subscribe((res) => result.push(res));
-
-    expect(result[0].length).toEqual(8);
   });
 });
