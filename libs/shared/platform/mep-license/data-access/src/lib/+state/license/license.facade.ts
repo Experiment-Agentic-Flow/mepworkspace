@@ -57,6 +57,7 @@ export class LicenseFacade {
   featureDevAlternates$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_Alternates));
   featureDevAutomaticFittingsPreview$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_AutomaticFittingsPreview));
   featureHvacDynamicForms$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Hvac_Dynamic_Forms));
+  featureDevEditAssemblyAfterTO$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_EditAssemblyAfterTO));
 
   constructor(private store: Store<fromLicense.LicensePartialState>) {}
 
