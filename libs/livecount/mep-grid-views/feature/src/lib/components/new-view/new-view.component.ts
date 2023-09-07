@@ -1,11 +1,11 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-access';
-import { View } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Guid } from 'guid-typescript';
 import { StateService } from '../../application-services/state.service';
 import { filter, takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
+import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 
 @Component({
   selector: 'mep-new-view',
@@ -30,9 +30,9 @@ export class NewViewComponent implements OnInit {
       name: ['', [Validators.required]],
     });
 
-    this.stateService.userSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((userSettings) => {
-      if (userSettings) {
-        this.views = userSettings.gridViews;
+    this.mepGridViewsFacade.views$.pipe(takeUntil(this.unsubscribe$)).subscribe((views) => {
+      if (views) {
+        this.views = views;
       }
     });
 
@@ -69,7 +69,6 @@ export class NewViewComponent implements OnInit {
     // this.stateService.updateUserSettings('gridViews', gridViews);
 
     this.mepGridViewsFacade.saveMepGridView(this.viewSettingsGroupKey, view);
-    this.stateService.setSelectedViewId(view.id);
     this.mepGridViewsFacade.toggleCreateViewDialog(false);
     this.stateService.setGridEdited(false);
   }

@@ -1,6 +1,7 @@
+import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
 import { Observable } from 'rxjs';
-import { View } from '@hcworkspace/livecount/quantity-takeoff/model';
+
 export abstract class StateService {
   abstract currentAnnotation$: Observable<AnnotationGroup>;
   abstract currentAnnotationQuantities$;
@@ -12,6 +13,7 @@ export abstract class StateService {
 
   abstract view$: Observable<View[]>;
   abstract selectedView$: Observable<View>;
+  abstract isApplicationSettingsGroupExists$: Observable<boolean>;
 
   abstract createAnnotationGroup(payload: any);
   abstract resetCurrentTakeoff();
@@ -23,4 +25,6 @@ export abstract class StateService {
   abstract getAllMepGridViews();
   abstract loadSelectedViewGridConfig(): Promise<any>;
   abstract saveMepGridView(view: View);
+  abstract setSelectedView(view: View);
+  abstract checkApplicationSettingsGroupExists();
 }

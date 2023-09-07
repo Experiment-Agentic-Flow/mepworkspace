@@ -47,4 +47,10 @@ export class ApplicationSettingsGroupService {
       .delete<boolean>(`${this.applicationSettingsURI}/${groupKey}/${id}`)
       .pipe(catchError((error) => throwError(error)));
   }
+
+  isApplicationSettingsGroupExists(groupKey: string) {
+    return this.httpClient
+      .get<boolean>(`${this.applicationSettingsURI}/${groupKey}/isgroupexists`)
+      .pipe(catchError((error) => throwError(error)));
+  }
 }
