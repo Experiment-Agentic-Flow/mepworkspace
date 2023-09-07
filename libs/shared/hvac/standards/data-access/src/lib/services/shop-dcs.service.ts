@@ -5,7 +5,7 @@ import {
   Gauge, Material, UpdateMaterialRequest, Shop, CreateShopRequest,
   ShopStandard, UpdateStandardRequest, CreateStandardRequest, PressureClass,
   Dimension, Shape, UpdateDimensionRequest, CreatePressureClassRequest,
-  UpdatePressureClassRequest, CreateDimensionRequest, PageResponse, CreateShopResponse, ProjectStandardResponse
+  UpdatePressureClassRequest, CreateDimensionRequest, PageResponse, CreateShopResponse, ProjectStandardResponse, CreateProjectStandardResponse, CreateShopStandardResponse
 } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { delay, concatMap, map, mergeMap } from 'rxjs/operators';
@@ -22,23 +22,10 @@ export class ShopDcsService {
   }
 
   createStandard(createRequest: CreateStandardRequest): Observable<string> {
-    if(createRequest.projectId){
-      return this.postProjectStandard(createRequest)
+    if (createRequest.projectId) {
+      return this.postProjectStandard(createRequest);
     }
-
-    // TO_DO : remove this when add support for post shop standard 
-    const newStandard : ShopStandard = {
-      ...createRequest,
-      id: `New Standard ${Math.floor((Math.random() * 1000) + 1)}`,
-    };
-
-    return of(newStandard.id).pipe(
-      delay(1500),
-      concatMap(standard => {
-        this.debugLogger('Standard added:', newStandard);
-        return of(standard);
-      })
-    );
+    return this.postShopStandard(createRequest);
   }
 
   editMaterial(materialId: string, request: UpdateMaterialRequest): Observable<Material> {
@@ -46,9 +33,9 @@ export class ShopDcsService {
     //return this.httpClient.put<Material>(`${this.config.hvacShopDataURI}/materials/${materialId}`, request);
 
     // temporary fix until the update request will be implemented 
-    const material : Material = { 
-      id: materialId, 
-      name: request.name 
+    const material: Material = {
+      id: materialId,
+      name: request.name
     };
 
     return of(material).pipe(
@@ -64,9 +51,9 @@ export class ShopDcsService {
     this.debugLogger('editStandard start', arguments);
     //return this.httpClient.put<Standard>(`${this.config.hvacShopDataURI}/standards/${standardId}`, request);
 
-    const standard : ShopStandard = {
+    const standard: ShopStandard = {
       id: standardId,
-      name : request.name,
+      name: request.name,
     }
 
     return of(standard).pipe(
@@ -225,7 +212,7 @@ export class ShopDcsService {
         }
 
         let shopStandards = this.extractItemsFromPages(shopStandardPages, duplicateValidation);
-               
+
         return shopStandards;
       })
     );
@@ -266,7 +253,7 @@ export class ShopDcsService {
         }
 
         let allEntities = this.extractItemsFromPages(pages, duplicateValidation);
-               
+
         return allEntities;
       })
     );
@@ -307,7 +294,7 @@ export class ShopDcsService {
         }
 
         let allEntities = this.extractItemsFromPages(pages, duplicateValidation);
-               
+
         return allEntities;
       })
     );
@@ -348,7 +335,7 @@ export class ShopDcsService {
         }
 
         let allEntities = this.extractItemsFromPages(pages, duplicateValidation);
-               
+
         return allEntities;
       })
     );
@@ -371,11 +358,11 @@ export class ShopDcsService {
     this.debugLogger('editDimension start', arguments);
     //return this.httpClient.put<Dimension>(`${this.config.hvacShopDataURI}/dimensions/${dimensionId}`, request);
 
-    const dimension : Dimension = {
+    const dimension: Dimension = {
       id: dimensionId,
-      longSideDimension : request.longSideDimension,
-      gaugeLabel : request.gaugeLabel,
-      shape : Shape.Rectangular
+      longSideDimension: request.longSideDimension,
+      gaugeLabel: request.gaugeLabel,
+      shape: Shape.Rectangular
     };
 
     return of(dimension).pipe(
@@ -391,7 +378,7 @@ export class ShopDcsService {
     this.debugLogger('createPressureClass start', arguments);
     //return this.httpClient.post<PressureClass>(`${this.config.hvacShopDataURI}/pressureClasses`, request);
 
-    const newPressureClass : PressureClass = {
+    const newPressureClass: PressureClass = {
       ...request,
       id: `New Pressure Class ${Math.floor((Math.random() * 1000) + 1)}`,
     };
@@ -431,10 +418,10 @@ export class ShopDcsService {
     this.debugLogger('editPressureClass start', arguments);
     //return this.httpClient.put<PressureClass>(`${this.config.hvacShopDataURI}/pressureClasses/${pressureClassId}`, request);
 
-    const pressureClass : PressureClass = {
-      id : pressureClassId,
-      name : request.name,
-    }  
+    const pressureClass: PressureClass = {
+      id: pressureClassId,
+      name: request.name,
+    }
 
     return of(pressureClass).pipe(
       delay(1500),
@@ -462,7 +449,7 @@ export class ShopDcsService {
     this.debugLogger('addDimension start', arguments);
     //return this.httpClient.post<Dimension>(`${this.config.hvacShopDataURI}/dimensions`, request);
 
-    const newDimension : Dimension = {
+    const newDimension: Dimension = {
       ...request,
       id: `New Dimension ${Math.floor((Math.random() * 1000) + 1)}`,
     };
@@ -476,8 +463,12 @@ export class ShopDcsService {
     );
   }
 
-  private postProjectStandard( body: CreateStandardRequest): Observable<any> {
-    return this.httpClient.post(this.config.shopDcsURI + `/ProjectStandards`, body);
+  private postProjectStandard(body: CreateStandardRequest): Observable<any> {
+    return this.httpClient.post<CreateProjectStandardResponse>(this.config.shopDcsURI + `/ProjectStandards`, body).pipe(map (response => response.projectStandardId));
+  }
+
+  private postShopStandard(body: CreateStandardRequest): Observable<any> {
+    return this.httpClient.post<CreateShopStandardResponse>(this.config.shopDcsURI + `/ShopStandards`, body).pipe(map (response => response.shopStandardId));
   }
 
   private extractItemsFromPages<T extends Material | Shop | Gauge | ShopStandard | PressureClass | Dimension>(pageResponses: PageResponse<T>[], duplicateValidation: (item1: T, item2: T) => boolean): T[] {
