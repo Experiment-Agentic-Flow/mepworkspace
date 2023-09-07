@@ -545,6 +545,38 @@ describe('Layers Reducer', () => {
       expect(result.layerTemplates[0].layers).toBe(undefined);
       expect(result.layerTemplates[1].layers).toEqual(layerNodes);
     }));
+
+    it('should update the layer template with layer nodes and sort them', fakeAsync(() => {
+      const layerTemplateId_2 = 'layerTemplateId_2';
+      const state = {
+        layerTemplates: [
+          { id: 'layerTemplateId_1', name: 'layerTemplateId_1' } as LayerTemplate,
+          { id: layerTemplateId_2, name: 'layerTemplateId_2' } as LayerTemplate,
+        ],
+      };
+
+      const layerNodes: LayerNode[] = [
+        { id: 'layerNodeId_2', treeId: layerTemplateId_2, forestId: 'forestId', nodeName: 'layerNode 2' },
+        { id: 'layerNodeId_1', treeId: layerTemplateId_2, forestId: 'forestId', nodeName: 'layerNode 1' },
+        { id: 'layerNodeId_3', treeId: layerTemplateId_2, forestId: 'forestId', nodeName: 'layerNode 3' },
+      ];
+
+      const sortedLayerNodesByNodeName = layerNodes.sort((a, b) =>
+        a.nodeName.localeCompare(b.nodeName, undefined, { sensitivity: 'base' })
+      );
+
+      const result = reducer(
+        <any>state,
+        LayersActions.changeLayerTemplateLayerNodesSuccess({
+          layerTemplateId: layerTemplateId_2,
+          layerNodes: layerNodes,
+        })
+      );
+
+      expect(result.layerTemplates.length).toBe(2);
+      expect(result.layerTemplates[0].layers).toBe(undefined);
+      expect(result.layerTemplates[1].layers).toEqual(sortedLayerNodesByNodeName);
+    }));
   });
 
   describe('loadLayerTemplateLayerNodesSuccess', () => {
@@ -573,6 +605,38 @@ describe('Layers Reducer', () => {
       expect(result.layerTemplates.length).toBe(2);
       expect(result.layerTemplates[0].layers).toBe(undefined);
       expect(result.layerTemplates[1].layers).toEqual(layerNodes);
+    }));
+
+    it('should update the layer template with layer nodes and sort them', fakeAsync(() => {
+      const layerTemplateId_2 = 'layerTemplateId_2';
+      const state = {
+        layerTemplates: [
+          { id: 'layerTemplateId_1', name: 'layerTemplateId_1' } as LayerTemplate,
+          { id: layerTemplateId_2, name: 'layerTemplateId_2' } as LayerTemplate,
+        ],
+      };
+
+      const layerNodes: LayerNode[] = [
+        { id: 'layerNodeId_2', treeId: layerTemplateId_2, forestId: 'forestId', nodeName: 'layerNode 2' },
+        { id: 'layerNodeId_1', treeId: layerTemplateId_2, forestId: 'forestId', nodeName: 'layerNode 1' },
+        { id: 'layerNodeId_3', treeId: layerTemplateId_2, forestId: 'forestId', nodeName: 'layerNode 3' },
+      ];
+
+      const sortedLayerNodesByNodeName = layerNodes.sort((a, b) =>
+        a.nodeName.localeCompare(b.nodeName, undefined, { sensitivity: 'base' })
+      );
+
+      const result = reducer(
+        <any>state,
+        LayersActions.changeLayerTemplateLayerNodesSuccess({
+          layerTemplateId: layerTemplateId_2,
+          layerNodes: layerNodes,
+        })
+      );
+
+      expect(result.layerTemplates.length).toBe(2);
+      expect(result.layerTemplates[0].layers).toBe(undefined);
+      expect(result.layerTemplates[1].layers).toEqual(sortedLayerNodesByNodeName);
     }));
   });
 

@@ -273,7 +273,9 @@ const layersReducer = createReducer(
     return { ...state, layerTemplates: updatedLayerTemplates };
   }),
   on(LayersActions.deleteLayerTemplateSuccess, (state, action) => {
-    const layerTemplates = state.layerTemplates.filter((layerTemplate) => layerTemplate.id !== action.deletedLayerTemplateId);
+    const layerTemplates = state.layerTemplates.filter(
+      (layerTemplate) => layerTemplate.id !== action.deletedLayerTemplateId
+    );
 
     return {
       ...state,
@@ -293,7 +295,12 @@ function updateLayerNodesOnLayerTemplate(
 ): LayerTemplate[] {
   const layerTemplateIndex = layerTemplates.findIndex((x) => x.id === layerTemplateId);
   const layerTemplateToUpdate = { ...layerTemplates[layerTemplateIndex] };
-  layerTemplateToUpdate.layers = [...layerNodes];
+  layerTemplateToUpdate.layers = [...layerNodes].sort((a, b) =>
+    a.nodeName.localeCompare(b.nodeName, undefined, {
+      numeric: true,
+      sensitivity: 'base',
+    })
+  );
   const updatedLayerTemplates = [...layerTemplates];
   updatedLayerTemplates[layerTemplateIndex] = layerTemplateToUpdate;
 
