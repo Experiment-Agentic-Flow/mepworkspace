@@ -1,6 +1,6 @@
 import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, combineLatest, Observable, of, Subject } from 'rxjs';
+import { BehaviorSubject, combineLatest, forkJoin, Observable, of, Subject } from 'rxjs';
 import { filter, takeUntil, map, take, withLatestFrom, switchMap } from 'rxjs/operators';
 import { Location } from '@angular/common';
 import cloneDeep from 'lodash/cloneDeep';
@@ -23,6 +23,7 @@ import {
   OrderLineResponse,
   OrderResponse,
   OrderStatusEnum,
+  ResolutionEnum,
 } from '@hcworkspace/sxui/orders/model';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -365,7 +366,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         disableItem$: this.applyPricesButtonDisabledStatus$.pipe(map((status) => status.isDisabled)),
         tooltipText$: this.applyPricesButtonDisabledStatus$.pipe(map((status) => status.tooltipText)),
         itemClicked: () => {
-          console.log("merge");
+          this.toastService.success(this.translocoService.translateObject('orders.applyPrices.applyPricesSuccess'));
+          this.navigateToPreviousPage();
         },
       },
       {
@@ -596,6 +598,15 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   private setupApplyPricesButtonDisabledStream() {
     this.applyPricesButtonDisabledStatus$ = combineLatest([
       this.ordersFacade.order$.pipe(map((order) => order?.isDigital)),
+      this.ordersFacade.orderLines$.pipe(
+        map((orderLines) =>
+          orderLines?.items?.some((orderLine) => 
+          this.isOrderLineWithChangesNeeded(orderLine) 
+          && orderLine?.resolution !== ResolutionEnum.Accepted 
+          && orderLine?.resolution !== ResolutionEnum.Declined)
+        )
+      )
+      .pipe(map((isResolutionUnset) => isResolutionUnset)),
       this.isApplyPricesEnabled$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
