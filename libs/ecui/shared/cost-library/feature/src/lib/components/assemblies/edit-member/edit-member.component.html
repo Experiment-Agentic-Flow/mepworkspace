@@ -35,8 +35,22 @@
         </div>
         <div class="col-4" style="float: right;"></div>
       </div> -->
+      <div class="row" style="margin: 15px 0px 0px 10px;">
+        <div class="col">
+          <secondary-button 
+            id="choose-item-button"
+            text="{{tl('costLibrary.createAssembly.general.chooseMemberItem')}}"              
+            title="{{tl('costLibrary.createAssembly.general.chooseMemberItem')}}"              
+            height="3em"
+            [darkGreyBgColor]="true"
+            [isButtonMedium]="true"            
+            [disabled]="isAssemblyNameHasError"
+            (onButton)="showAddItemPopup()"
+          ></secondary-button>          
+        </div> 
+      </div> 
       <div class="row justify-content-between textinput">
-        <div class="col-10">
+        <div class="col">
           <text-input
             id="item"
             [textInput]="itemLogic"
@@ -52,16 +66,6 @@
           >
           </text-input>
         </div>
-        <div class="col-2" [style.padding-top]="'25px'">
-          <icon-button 
-            id="choose-item-button"
-            icon="more_horiz" 
-            title="{{tl('costLibrary.createAssembly.chooseItemButton')}}"              
-            [disabled]="isAssemblyNameHasError"
-            (onButton)="showAddItemPopup()"
-          ></icon-button>          
-      </div>
-
       </div>
       <div class="row justify-content-between textinput">
         <div class="col">

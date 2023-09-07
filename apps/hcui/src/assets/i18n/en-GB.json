@@ -229,7 +229,8 @@
       "itemsFilteredOn": "Items filtered on",
       "clear": "Clear",
       "supplierPriceTooltip": "Net Price set by Supplier Pricing",
-      "summaryNetPriceTooltip": "Net Price set by user"
+      "summaryNetPriceTooltip": "Net Price set by user",
+      "alternateItemTooltip": "This is an alternative item"
     },
     "sendQuote": {
       "quoteNameRequired": "Quote name is required",
@@ -1007,8 +1008,6 @@
   "workBreakdownStructure": {
     "addTag": "Add Tag",
     "deleteTag": "Delete Tag",
-    "deleteTagDisabled": "To delete an item, select a row first",
-    "deleteTagEnabled": "Delete Item",
     "tagName": "Tag Name",
     "treeNames": {
       "Work Breakdown": "Work Breakdown",

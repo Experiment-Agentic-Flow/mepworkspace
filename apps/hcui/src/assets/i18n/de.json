@@ -230,7 +230,8 @@
       "itemsFilteredOn": "Artikel gefiltert nach",
       "clear": "Löschen",
       "supplierPriceTooltip": "Nettopreis festgelegt durch Lieferantenpreisgestaltung",
-      "summaryNetPriceTooltip": "Nettopreis festgelegt durch Benutzer"
+      "summaryNetPriceTooltip": "Nettopreis festgelegt durch Benutzer",
+      "alternateItemTooltip": "Dies ist ein alternativer Artikel"
     },
     "sendQuote": {
       "quoteNameRequired": "Angebotsname ist erforderlich",
@@ -1005,8 +1006,6 @@
   "workBreakdownStructure": {
     "addTag": "Kennzeichen hinzufügen",
     "deleteTag": "Kennzeichen löschen",
-    "deleteTagDisabled": "Wählen Sie zum Löschen eines Elements zuerst eine Zeile aus",
-    "deleteTagEnabled": "Artikel löschen",
     "tagName": "Kennzeichnen-Name",
     "treeNames": {
       "Work Breakdown": "Gliederung",

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using MEP.automation.pricing.Helper;
 using MEP.automation.pricing.Pages;
+using MEP.automation.pricing.TestData;
 using Newtonsoft.Json;
 using sxui_e2e.Helper;
 using sxui_e2e.Pages;
@@ -15,21 +16,24 @@ namespace sxui_e2e.Steps
   public class OrderSteps
   {
     public int previousItemCount;
+    private static List<PricingResultsFields> _pricingResultsFieldsDataAll;
     private BOMDetailPage _bomdetailPage;
     private BOMFieldsData _bOMFieldsData;
+    private PricingResultsFields _initalPricingResultsFields;
     private Messages _messages;
     private MyOrdersPage _myOrdersPage;
     private OrderDetailPage _orderDetailPage;
-    private OrderFieldsData _orderFieldsData;
     private OrderHelper _orderHelper;
     private PickSuppliersPage _pickSuppliersPage;
-    private PricingData _pricingData;
+    private PricingAssertHelper _pricingAssertHelper;
+    private PricingFields _pricingFields;
     private PricingHelper _pricingHelper;
-    private PricingResultsPage _pricingResultsPage;
+    private PricingPickSuppliersFields _pricingPickSuppliersFields;
+    private PricingResultsFields _pricingResultsAfterLowestPriceSelectionFields;
     private string expectedOrder;
 
     public OrderSteps(MyOrdersPage myOrdersPage, OrderDetailPage orderDetailPage, OrderHelper orderHelper, PricingHelper pricingHelper,
-                      BOMDetailPage bomdetailPage, PickSuppliersPage pickSuppliersPage, PricingResultsPage pricingResultsPage)
+                      BOMDetailPage bomdetailPage, PickSuppliersPage pickSuppliersPage, PricingAssertHelper pricingAssertHelper)
     {
       _myOrdersPage = myOrdersPage;
       _orderDetailPage = orderDetailPage;
@@ -38,10 +42,13 @@ namespace sxui_e2e.Steps
       _bomdetailPage = bomdetailPage;
       _bOMFieldsData = JsonConvert.DeserializeObject<List<BOMFieldsData>>(File.ReadAllText(@"TestData/BOMFieldsData.json"))[0];
       _messages = JsonConvert.DeserializeObject<List<Messages>>(File.ReadAllText(@"TestData/Messages.json"))[0];
-      _orderFieldsData = JsonConvert.DeserializeObject<List<OrderFieldsData>>(File.ReadAllText(@"TestData/OrderFieldsData.json"))[1];
-      _pricingData = JsonConvert.DeserializeObject<List<PricingData>>(File.ReadAllText(@"TestData/PricingData.json"))[0];
+      _pricingFields = JsonConvert.DeserializeObject<List<PricingFields>>(File.ReadAllText(@"TestData/PricingData.json"))[0];
+      _pricingPickSuppliersFields = JsonConvert.DeserializeObject<List<PricingPickSuppliersFields>>(File.ReadAllText(@"TestData/PricingPickSuppliersData.json"))[0];
+      _pricingResultsFieldsDataAll = JsonConvert.DeserializeObject<List<PricingResultsFields>>(File.ReadAllText(@"TestData/PricingResultsData.json"));
+      _initalPricingResultsFields = _pricingResultsFieldsDataAll[0];
+      _pricingResultsAfterLowestPriceSelectionFields = _pricingResultsFieldsDataAll[1];
       _pickSuppliersPage = pickSuppliersPage;
-      _pricingResultsPage = pricingResultsPage;
+      _pricingAssertHelper = pricingAssertHelper;
     }
 
     public void CreateOrder(string type = "manual")
@@ -77,8 +84,8 @@ namespace sxui_e2e.Steps
     [Then(@"the BOM Detail page is valid")]
     public void ThenTheBOMDetailPageIsValid()
     {
-      Assert.Equal(_orderFieldsData.ManualSupplierName, _bomdetailPage.ReturnSupplierName());
-      Assert.Equal(_pricingData.PricingResultsAcceptedPriceWithDollarSign, _bomdetailPage.ReturnSupplierPrice());
+      Assert.Equal(_pricingFields.ManualSupplierName, _bomdetailPage.ReturnSupplierName());
+      Assert.Equal(_initalPricingResultsFields.PricingResultsAcceptedPriceWithDollarSign, _bomdetailPage.ReturnSupplierPrice());
 
       //_orderHelper.DeleteAllOrders();
     }
@@ -94,6 +101,14 @@ namespace sxui_e2e.Steps
     public void ThenTheErrorMessageIsDisplayed()
     {
       Assert.Equal(_messages.InvalidQuantityMessage, _orderDetailPage.ReturnInvalidQuantityMessage());
+      //_orderHelper.DeleteAllOrders();
+    }
+
+    [Then(@"the Initial Pricing Results page is valid")]
+    public void ThenTheInitialPricingResultsPageIsValid()
+    {
+      _pricingAssertHelper.AssertPricingResults(_initalPricingResultsFields);
+
       //_orderHelper.DeleteAllOrders();
     }
 
@@ -134,9 +149,9 @@ namespace sxui_e2e.Steps
     [Then(@"the Pick Suppliers page loads")]
     public void ThenThePickSuppliersPageLoads()
     {
-      Assert.Equal(_pricingData.PickSuppliersHeader, _pickSuppliersPage.ReturnPageHeader());
-      Assert.Equal(_pricingData.PickSuppliersColumnName, _pickSuppliersPage.ReturnSupplierNameColumnHeader());
-      Assert.Equal(_pricingData.PickSuppliersColumnAddress, _pickSuppliersPage.ReturnSupplierAddressColumnHeader());
+      Assert.Equal(_pricingPickSuppliersFields.PickSuppliersHeader, _pickSuppliersPage.ReturnPageHeader());
+      Assert.Equal(_pricingPickSuppliersFields.PickSuppliersColumnName, _pickSuppliersPage.ReturnSupplierNameColumnHeader());
+      Assert.Equal(_pricingPickSuppliersFields.PickSuppliersColumnAddress, _pickSuppliersPage.ReturnSupplierAddressColumnHeader());
 
       //_orderHelper.DeleteAllOrders();
     }
@@ -144,21 +159,22 @@ namespace sxui_e2e.Steps
     [Then(@"the Pricing Results page is valid")]
     public void ThenThePricingResultsPageIsValid()
     {
-      Assert.Equal(_pricingData.PricingResultsHeader, _pricingResultsPage.ReturnPageHeader());
-      Assert.Equal(_pricingData.PricingResultsAcceptedPrice, _pricingResultsPage.ReturnAcceptedPrice());
-      Assert.Equal(_pricingData.PricingResultsDistributorPrice, _pricingResultsPage.ReturnLowestPrice());
-      Assert.Equal(_pricingData.PricingResultsQuantity, _pricingResultsPage.ReturnQuantity());
-      Assert.Equal(_pricingData.PricingResultsSelectedCount, _pricingResultsPage.ReturnSelectedCount());
-      Assert.Equal(_pricingData.PricingResultsDescriptionColumnHeader, _pricingResultsPage.ReturnDescriptionColumnHeader());
-      Assert.Equal(_pricingData.PricingResultsSizeColumnHeader, _pricingResultsPage.ReturnSizeColumnHeader());
-      Assert.Equal(_pricingData.PricingResultsPriceUnitColumnHeader, _pricingResultsPage.ReturnPriceUnitColumnHeader());
-      Assert.Equal(_pricingData.PricingResultsQuantityColumnHeader, _pricingResultsPage.ReturnQuantityColumnHeader());
-      Assert.Equal(_pricingData.PricingResultsAcceptedPriceColumnHeader, _pricingResultsPage.ReturnAcceptedPriceColumnHeader());
-      Assert.Equal(_pricingData.PricingResultsBudgetColumnHeader, _pricingResultsPage.ReturnBudgetColumnHeader());
-      Assert.Equal(_pricingData.PricingResultsTotalBudget, _pricingResultsPage.ReturnTotalBudget());
-      Assert.Equal(_pricingData.PricingResultsTotalAcceptedPrice, _pricingResultsPage.ReturnTotalAcceptedPrice());
+      _pricingAssertHelper.AssertPricingResults(_pricingResultsAfterLowestPriceSelectionFields);
 
       //_orderHelper.DeleteAllOrders();
+    }
+
+    [When(@"Alternates is not selected")]
+    public void WhenAlternatesIsNotSelected()
+    {
+      _pickSuppliersPage.ClickAlternatesSwitch();
+      _pricingHelper.ApplyPickedSuppliers();
+    }
+
+    [When(@"Alternates is selected")]
+    public void WhenAlternatesIsSelected()
+    {
+      _pricingHelper.ApplyPickedSuppliers();
     }
 
     [When(@"BOM pricing is initiated")]

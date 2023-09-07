@@ -230,7 +230,8 @@
       "itemsFilteredOn": "Articles filtrés par",
       "clear": "Supprimer",
       "supplierPriceTooltip": "Prix net défini par le prix du fournisseur",
-      "summaryNetPriceTooltip": "Prix net défini par l'utilisateur"
+      "summaryNetPriceTooltip": "Prix net défini par l'utilisateur",
+      "alternateItemTooltip": "Il s'agit d'un article alternatif"
     },
     "sendQuote": {
       "quoteNameRequired": "Le nom du devis est requis",
@@ -1007,8 +1008,6 @@
   "workBreakdownStructure": {
     "addTag": "Ajouter une étiquette",
     "deleteTag": "Supprimer une étiquette",
-    "deleteTagDisabled": "Pour supprimer un article, sélectionnez d'abord une ligne",
-    "deleteTagEnabled": "Supprimer l'article",
     "tagName": "Nom de l'étiquette",
     "treeNames": {
       "Work Breakdown": "Subdivision",

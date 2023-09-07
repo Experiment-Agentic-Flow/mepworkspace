@@ -1,0 +1,318 @@
+<div class="faultlevels-container">
+    <div class="system-network-container">
+        <label class="system-network-header">Supply System Network</label>
+        <!-- <div class="system-network-type">
+            <modus-chip class="system-network-type-chip" chip-style="outline" value="TN" [selected]="true" has-error="true"></modus-chip>
+            <modus-chip class="system-network-type-chip" chip-style="outline" value="TT"></modus-chip>
+        </div> -->
+        <div class="system-network-type">
+            <!-- <mat-chip-list>
+                <mat-chip mat-raised-button [selected]="chipTn.selected" (click)="onClickTN()">TN</mat-chip>
+                <mat-chip class="system-network-type-chip" [selected]="chipTt.selected" (click)="onClickTT()">TT</mat-chip>
+                <mat-basic-chip class="system-network-type-chip" [selected]="chipTn.selected" (click)="onClickTN()">TN</mat-basic-chip>
+                <mat-basic-chip class="system-network-type-chip" [selected]="chipTt.selected" (click)="onClickTT()">TT</mat-basic-chip>
+                <mat-chip-option class="system-network-type-chip" [selected]="chipTn.selected" (click)="onClickTN()">TN</mat-chip-option>
+                <mat-chip-option class="system-network-type-chip" [selected]="chipTt.selected" (click)="onClickTT()">TT</mat-chip-option>
+              </mat-chip-list> -->
+
+            <mat-chip-listbox class="system-network-type" [selectable]="true">
+                <mat-chip class="system-network-type-chip" disableRipple [highlighted]="chipTn.selected"
+                    (click)="onClickTN()">TN</mat-chip>
+                <mat-chip class="system-network-type-chip" disableRipple [highlighted]="chipTt.selected"
+                    (click)="onClickTT()">TT</mat-chip>
+                <!-- <mat-chip-option>Two fish</mat-chip-option>
+                <mat-chip-option color="accent" selected>Accent fish</mat-chip-option>
+                <mat-chip-option color="warn">Warn fish</mat-chip-option> -->
+            </mat-chip-listbox>
+
+            
+            <!-- <modus-chip class="system-network-type-chip" chip-style="outline" size="medium" value="Pets OK" [selected]="chipTt.selected"></modus-chip> -->
+
+        </div>
+
+        <modus-checkbox class="compliance-checkbox" checked="ttEarthingSettings.protectiveEquipotentialBonding"
+            [disabled]="!enableProtectiveEquipotentialBonding(systemEarthing!)"
+            (checkboxClick)="onUpdateProtectiveEquipotentialBonding()"
+            label="Comply Protective Equipotential Bonding connections with 411.3.1.2">
+        </modus-checkbox>
+
+
+        <div class="faultlevelcalculator-content">
+            <div class="faultlevelheadersection">
+                <label class="faultlevelheader">Fault Level Calculator</label>
+                <modus-button class="showdetailedcalc-button" button-Style="borderless" color="primary" size="medium"
+                    show-caret="true">
+                    Show detailed calculator
+                </modus-button>
+
+            </div>
+
+            <div id="faultlevelcalculatorsection">
+
+
+                <div [ngStyle]="{'display':'flex','align-items':'flex-start','align-self': 'stretch'}">
+                    <div [ngStyle]="{'display':'flex', 'align-items':'flex-start', 'flex': '1 0 0'}">
+                        <div class="bondingconductorcalcsection"> <!--Bonding conductor calc section-->
+                            <div
+                                [ngStyle]="{'display':'flex','flex-direction':'column','justify-content':'center','align-items':'flex-start'}">
+                                <label class="bondingconductor-label">Bonding Conductor Calculator</label>
+
+                            </div>
+                            <div [ngStyle]="{'display': 'flex',
+                            'align-items': 'flex-start',
+                            'gap': '16px',
+                            'align-self': 'stretch'}">
+
+                                <modus-text-input label="Resistance" placeholder="Placeholder" inputmode="numeric"
+                                    class="bondingconductor-calc-inputsection" max-length="10"
+                                    value="0.145"></modus-text-input>
+                                <modus-text-input label="Reactance" placeholder="Placeholder" inputmode="numeric"
+                                    class="bondingconductor-calc-inputsection" max-length="10"
+                                    value="0.0134"></modus-text-input>
+                            </div>
+                        </div>
+                        <div class="electrodecalcsection"> <!--Bonding conductor calc section-->
+                            <div
+                                [ngStyle]="{'display':'flex','flex-direction':'column','justify-content':'center','align-items':'flex-start'}">
+                                <label class="bondingconductor-label">Electrode Calculator</label>
+
+                            </div>
+                            <div [ngStyle]="{'display': 'flex',
+                            'align-items': 'flex-start',
+                            'gap': '16px',
+                            'align-self': 'stretch'}">
+
+                                <modus-text-input label="Resistance" placeholder="Placeholder" inputmode="numeric"
+                                    class="bondingconductor-calc-inputsection" max-length="10"
+                                    value="{{earthFaultLevelRe}}">
+
+                                </modus-text-input>
+
+                                <modus-text-input label="Reactance" placeholder="Placeholder" inputmode="numeric"
+                                    class="bondingconductor-calc-inputsection" max-length="10"
+                                    value="0.0134"></modus-text-input>
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+
+                <div style="display: flex; flex-direction: column; align-items: flex-start; border-radius: 4px;">
+                    <div style="width: 622px; height: 1px; border: 1px dashed var(--neutral-gray-light, #F1F1F6);">
+                        <div class="faultlevelssection">
+                            <label class="faultlevelssection-text">Fault Levels</label>
+                            <div style="display: flex;
+                            padding: 16px 0px;
+                            align-items: flex-start;
+                            gap: 16px;
+
+                            align-self: stretch;">
+                                <!--Working text input with suffix and with modus styles-->
+                                <!--Line Fault-->
+                                <div class="modus-text-input" style="width: 106px">
+                                    <div class="label-container">
+                                        <label>Line fault</label>
+                                    </div>
+                                    <div class="input-container medium"
+                                        [ngClass]="{'error' : isValidPhaseFaultLevelFaultCurrent === false }">
+                                        <input inputmode="numeric" maxlength="10" type="number" placeholder="xyz"
+                                        name="linefault"
+                                            [(ngModel)]="phaseFaultLevelFaultCurrent"
+                                            (change)="onUpdatePhaseFaultLevelFaultCurrent()" />
+                                        <div class="unit-container2">
+                                            <!-- <span class="unit-text" matsuffix>Ω</span> -->
+                                            <span class="unit-text" matsuffix>kA</span>
+
+                                        </div>
+                                    </div>
+                                    <label *ngIf="!isValidPhaseFaultLevelFaultCurrent" class="sub-text error">Please
+                                        enter a valid
+                                        value!</label>
+                                </div>
+
+                                <!--Ze-->
+                                <div class="modus-text-input" style="width: 106px">
+                                    <div class="label-container">
+                                        <label>Ze</label>
+                                    </div>
+                                    <div class="input-container medium"
+                                        [ngClass]="{'error' : isValidPhaseFaultLevelFaultCurrent === false }">
+                                        <input inputmode="numeric" maxlength="10" type="number" placeholder="xyz"
+                                        name="zelinefault"
+                                            [(ngModel)]="phaseFaultLevelZe" (change)="onUpdatePhaseFaultLevelZe()" />
+                                        <div class="unit-container">
+                                            <span class="unit-text" matsuffix>Ω</span>
+                                        </div>
+                                    </div>
+                                    <label *ngIf="!isValidPhaseFaultLevelFaultCurrent" class="sub-text error">Please
+                                        enter a valid
+                                        value!</label>
+                                </div>
+
+                                <!--PF-->
+                                <div class="modus-text-input" style="width: 106px">
+                                    <div class="label-container">
+                                        <label>PF</label>
+                                    </div>
+                                    <div class="input-container medium"
+                                        [ngClass]="{'error' : isValidPhaseFaultLevelPowerFactor === false }">
+                                        <input inputmode="numeric" maxlength="5" type="number" name="pflinefault"
+                                            [(ngModel)]="phaseFaultLevelPowerFactor"
+                                            (change)="onUpdatePhaseFaultLevelPowerFactor()" />
+                                    </div>
+                                    <label *ngIf="isValidPhaseFaultLevelPowerFactor === false"
+                                        class="sub-text error">Please enter a valid value!</label>
+                                </div>
+
+                                <!--Xe-->
+                                <div class="modus-text-input" style="width: 106px">
+                                    <div class="label-container">
+                                        <label>Xe</label>
+                                    </div>
+                                    <div class="input-container medium"
+                                        [ngClass]="{'error' : isValidPhaseFaultLevelXe === false }">
+                                        <input inputmode="numeric" maxlength="10" type="number" placeholder="xyz"
+                                        name="xelinefault"
+                                            [(ngModel)]="phaseFaultLevelXe" (change)="onUpdatePhaseFaultLevelXe()" />
+                                        <div class="unit-container">
+                                            <span class="unit-text" matsuffix>Ω</span>
+                                        </div>
+                                    </div>
+                                    <label *ngIf="!isValidPhaseFaultLevelXe" class="sub-text error">Please
+                                        enter a valid
+                                        value!</label>
+                                </div>
+
+                                <!--Re-->
+                                <div class="modus-text-input" style="width: 106px">
+                                    <div class="label-container">
+                                        <label>Re</label>
+                                    </div>
+                                    <div class="input-container medium"
+                                        [ngClass]="{'error' : isValidPhaseFaultLevelRe === false }">
+                                        <input inputmode="numeric" maxlength="10" type="number" placeholder="xyz"
+                                        name="relinefault"
+                                            [(ngModel)]="phaseFaultLevelRe" (change)="onUpdatePhaseFaultLevelRe()" />
+                                        <div class="unit-container">
+                                            <span class="unit-text" matsuffix>Ω</span>
+                                        </div>
+                                    </div>
+                                    <label *ngIf="!isValidPhaseFaultLevelRe" class="sub-text error">Please
+                                        enter a valid
+                                        value!</label>
+                                </div>
+
+
+
+                            </div>
+
+                            <!--Earth fault-->
+                            <div style="display: flex;
+                            padding: 16px 0px;
+                            align-items: flex-start;
+                            gap: 16px;
+
+                            align-self: stretch;">
+                                <div class="modus-text-input" style="width: 106px">
+                                    <div class="label-container">
+                                        <label>Earth fault</label>
+                                    </div>
+                                    <div class="input-container medium"
+                                        [ngClass]="{'error' : isValidEarthFaultLevelFaultCurrent === false }">
+                                        <input inputmode="numeric" maxlength="10" type="number" placeholder="xyz" name="earthfault"
+                                            [(ngModel)]="earthFaultLevelFaultCurrent"
+                                            (change)="onUpdateEarthFaultLevelFaultCurrent()" />
+                                        <div class="unit-container2">
+                                            <!-- <span class="unit-text" matsuffix>Ω</span> -->
+                                            <span class="unit-text" matsuffix>kA</span>
+
+                                        </div>
+                                    </div>
+                                    <label *ngIf="!isValidEarthFaultLevelFaultCurrent" class="sub-text error">Please
+                                        enter a
+                                        valid
+                                        value!</label>
+                                </div>
+
+                                <!--Ze-->
+                                <div class="modus-text-input" style="width: 106px">
+                                    <div class="label-container">
+                                        <label>Ze</label>
+                                    </div>
+                                    <div class="input-container medium"
+                                        [ngClass]="{'error' : isValidEarthFaultLevelZe === false }">
+                                        <input inputmode="numeric" maxlength="10" type="number" placeholder="xyz"
+                                        name="zeearthfault"
+                                            [(ngModel)]="earthFaultLevelZe" (change)="onUpdateEarthFaultLevelZe()" />
+                                        <div class="unit-container">
+                                            <span class="unit-text" matsuffix>Ω</span>
+                                        </div>
+                                    </div>
+                                    <label *ngIf="!isValidEarthFaultLevelZe" class="sub-text error">Please
+                                        enter a valid
+                                        value!</label>
+                                </div>
+
+                                <!--PF-->
+                                <div class="modus-text-input" style="width: 106px">
+                                    <div class="label-container">
+                                        <label>PF</label>
+                                    </div>
+                                    <div class="input-container medium"
+                                        [ngClass]="{'error' : isValidEarthFaultLevelPowerFactor === false }">
+                                        <input inputmode="numeric" maxlength="10" type="number" name="pfearthfault"
+                                            [(ngModel)]="earthFaultLevelPowerFactor"
+                                            (change)="onUpdateEarthFaultLevelPowerFactor()" />
+                                    </div>
+                                    <label *ngIf="!isValidEarthFaultLevelPowerFactor" class="sub-text error">Please
+                                        enter a valid
+                                        value!</label>
+                                </div>
+
+                                <!--Xe-->
+                                <div class="modus-text-input" style="width: 106px">
+                                    <div class="label-container">
+                                        <label>Xe</label>
+                                    </div>
+                                    <div class="input-container medium"
+                                        [ngClass]="{'error' : isValidEarthFaultLevelXe === false }">
+                                        <input inputmode="numeric" maxlength="10" type="number" placeholder="xyz" name="xeearthfault"
+                                            [(ngModel)]="earthFaultLevelXe" (change)="onUpdateEarthFaultLevelXe()" />
+                                        <div class="unit-container">
+                                            <span class="unit-text" matsuffix>Ω</span>
+                                        </div>
+                                    </div>
+                                    <label *ngIf="!isValidEarthFaultLevelXe" class="sub-text error">Please
+                                        enter a valid
+                                        value!</label>
+                                </div>
+
+                                <!--Re-->
+                                <div class="modus-text-input" style="width: 106px">
+                                    <div class="label-container">
+                                        <label>Re</label>
+                                    </div>
+                                    <div class="input-container medium"
+                                        [ngClass]="{'error' : isValidEarthFaultLevelRe === false }">
+                                        <input inputmode="numeric" maxlength="10" type="number" placeholder="xyz"
+                                        name="reearthfault"
+                                            [(ngModel)]="earthFaultLevelRe" (change)="onUpdateEarthFaultLevelRe()" />
+                                        <div class="unit-container">
+                                            <span class="unit-text" matsuffix>Ω</span>
+                                        </div>
+                                    </div>
+                                    <label *ngIf="!isValidEarthFaultLevelRe" class="sub-text error">Please
+                                        enter a valid
+                                        value!</label>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
