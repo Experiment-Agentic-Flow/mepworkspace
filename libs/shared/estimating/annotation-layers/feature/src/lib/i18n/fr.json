@@ -49,11 +49,12 @@
     "defaultStyle": "Style par défaut",
     "layer": "Calque",
     "selectStyle": "Sélectionnez le style",
-    "unableToDeleteLayer": "[Unable to delete. You must have at least one layer. - missing translation]",
+    "removeLayer": "Supprimer le calque",
+    "unableToDeleteLayer": "Impossible de supprimer. Vous devez avoir au moins une couche.",
     "editLayerTemplate": "Modifier le modèle de calque"
   },
   "layerTemplatesToolbar": {
     "deleteButton": "Supprimer",
-    "editButton": "[Edit]"
+    "editButton": "Modifier"
   }
 }

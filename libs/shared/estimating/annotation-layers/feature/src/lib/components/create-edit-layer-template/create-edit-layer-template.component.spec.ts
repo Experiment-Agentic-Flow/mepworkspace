@@ -277,6 +277,48 @@ describe('CreateEditLayerTemplateComponent', () => {
       expect(layersFacade.toggleSaveLayerTemplateDialog).toHaveBeenCalled();
       expect(component.submitted).toBeTrue();
     });
+
+    it('should update layer template including deleted layers', () => {
+      const layerTemplate: LayerTemplate = {
+        id: 'layerTemplateId',
+        name: 'layerTemplateName',
+        description: 'layerTemplateDescription',
+        industries: ['industry'],
+        layers: [
+          { id: 'layerId1', nodeName: 'layerName1', metadata: { styleReferenceId: 'layerStyle' } } as LayerNode,
+          { id: 'layerId2', nodeName: 'layerName2', metadata: { styleReferenceId: null } } as LayerNode,
+        ],
+      };
+      createComponent();
+      component.submitted = false;
+      component.layerTemplate = layerTemplate;
+      component.layerTemplateForm = {
+        invalid: false,
+        value: {
+          name: 'name',
+          description: 'description',
+          industries: ['industry'],
+          layers: [{ layerId: 'layerId1', layerName: 'insertName1', layerStyle: 'layerStyle1' }],
+        },
+      } as FormGroup;
+
+      component.onSaveLayerTemplate();
+
+      expect(layersFacade.updateLayerTemplate).toHaveBeenCalledOnceWith({
+        id: 'layerTemplateId',
+        name: 'name',
+        metadata: {
+          description: 'description',
+          industries: ['industry'],
+        },
+        layers: [
+          { id: 'layerId1', nodeName: 'insertName1', metadata: { styleReferenceId: 'layerStyle1' } },
+          { id: 'layerId2', nodeName: 'layerName2', metadata: { styleReferenceId: null }, deleted: true },
+        ],
+      });
+      expect(layersFacade.toggleSaveLayerTemplateDialog).toHaveBeenCalled();
+      expect(component.submitted).toBeTrue();
+    });
   });
 
   describe('formControls getter', () => {
