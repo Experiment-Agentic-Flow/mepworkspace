@@ -1,9 +1,14 @@
-import { Component, EventEmitter, OnInit, Output, ViewChild, OnDestroy, TemplateRef, AfterViewInit } from '@angular/core';
 import {
-  MEPGridComponent,
-  MEPGridOptions,
-  createExtensionMethods,
-} from '@hcworkspace/shared/user-interface/mep-grid';
+  Component,
+  EventEmitter,
+  OnInit,
+  Output,
+  ViewChild,
+  OnDestroy,
+  TemplateRef,
+  AfterViewInit,
+} from '@angular/core';
+import { MEPGridComponent, MEPGridOptions, createExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridConfig, ValidEditOperations } from './configuration/takeoff-item-grid-config';
 import { TakeoffItemGridColumnDefinition } from './configuration/takeoff-item-grid-column-definition';
 import { TranslocoService } from '@ngneat/transloco';
@@ -12,7 +17,6 @@ import {
   QuantityTakeoffItem,
   QuantityTakeoffItemType,
   QuantityValue,
-  View,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import {
   defaultCreateToolbarItem,
@@ -35,6 +39,7 @@ import { StateService } from '../../application-services/state.service';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
+import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 
 @Component({
   selector: 'mep-quantity-takeoff-item-grid',
@@ -58,15 +63,18 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   isGroupingApplied = false;
   show3DViewer = false;
   hasAnnotation: boolean;
-  gridViewsHasDefaultView: boolean;
   views: View[] = [];
   selectedViewId: string;
   selectedView: View;
-  defaultView: View = { id: 'default', name: this.translocoService.translate('quantityTakeoffFeature.views.defaultView') };
+  defaultView: View = {
+    id: 'default',
+    name: this.translocoService.translate('quantityTakeoffFeature.views.defaultView'),
+    gridConfig: {}
+  };
   isGridEdited: boolean;
   isGridLoaded: boolean;
   currentGridConfig: any;
-  
+
   @Output() addTakeoff = new EventEmitter();
   @Output() on3DViewerToggleChange: EventEmitter<boolean> = new EventEmitter();
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
@@ -84,20 +92,16 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     private router: Router
   ) {
     this.itemTypes = this.quantityTakeoffService.getItemTypes();
-
-    // Be default, default view should be selected
-    this.stateService.setSelectedView(this.defaultView);
   }
 
-  ngOnInit(): void { 
-    this.stateService.getAllMepGridViews();
+  ngOnInit(): void {
     this.quantityTakeoffManagerFacade.setGridEdited(false);
-      
+
     this.route.paramMap.subscribe((params: ParamMap) => {
       this.show3DViewer = params.get('modelId') ? true : false;
       if (this.show3DViewer) this.on3DViewToggleClick({ value: this.show3DViewer });
     });
-    
+
     this.stateService.selectedEstimateId$
       .pipe(
         takeUntil(this.unsubscribe$),
@@ -136,7 +140,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         this.hasAnnotation = false;
         this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
         this.isGridLoaded = true;
-       // this.selectedView = this.views.find(view => view.id === this.selectedView?.id);
+        // this.selectedView = this.views.find(view => view.id === this.selectedView?.id);
       });
 
     this.quantityTakeoffManagerFacade.selectedRowItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((row) => {
@@ -196,33 +200,37 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         }
       });
 
-      this.stateService.view$.pipe(takeUntil(this.unsubscribe$)).subscribe((views) => {
-          if (views) {
-            debugger;
-            this.views = views;
-
-            if (this.views.length <= 0) {
-                this.stateService.saveMepGridView(this.defaultView);
-            }
-          }
-        });
-
-      this.stateService.selectedView$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedView) => {
-        if (selectedView) {
-          debugger;
-          this.selectedView = selectedView;
+    this.stateService.isApplicationSettingsGroupExists$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((exists) => exists != undefined)
+      )
+      .subscribe((exists) => {
+        debugger;
+        if (exists) {
+          this.stateService.getAllMepGridViews();
+        } else {
+          this.stateService.saveMepGridView(this.defaultView);
         }
       });
 
-      this.quantityTakeoffManagerFacade.isGridEdited$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-      )
-      .subscribe((isGridEdited) => {
+    this.stateService.view$.pipe(takeUntil(this.unsubscribe$)).subscribe((views) => {
+      if (views.length > 0) {
         debugger;
-        this.isGridEdited = isGridEdited;
-      });
+        this.views = views;
+      }
+    });
 
+    this.stateService.selectedView$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedView) => {
+      if (selectedView) {
+        debugger;
+        this.selectedView = selectedView;
+      }
+    });
+
+    this.quantityTakeoffManagerFacade.isGridEdited$.pipe(takeUntil(this.unsubscribe$)).subscribe((isGridEdited) => {
+      this.isGridEdited = isGridEdited;
+    });
 
     window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
   }
@@ -300,15 +308,9 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.gridOptions.grouping.onGroupingSelectionChanged = this.onGroupingSelectionChanged.bind(this);
     this.setUpToolbarOptions();
   }
-  
-  async loadGridState() {
-    debugger;
-    return this.selectedView?.gridConfig.toPromise();
-  }
-
 
   currentGridState(gridState: any) {
-    console.log('currentGridState ', gridState)
+    console.log('currentGridState ', gridState);
     this.currentGridConfig = gridState;
     this.quantityTakeoffManagerFacade.setCurrentGridState(gridState);
   }
@@ -340,7 +342,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     ];
   }
 
-  onAddTakeoffItemClick(){
+  onAddTakeoffItemClick() {
     //on Add Item Click, deselect the annotation selected
     this.selectedTakeoffId.emit('');
     this.addTakeoff.emit();
@@ -380,7 +382,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     });
   }
 
-
   onCellClick = (event: CellClickEvent) => {
     if (event) {
       let data = event.data;
@@ -394,9 +395,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     }
   };
 
-  onViewSelectionChange(event: View){
+  onViewSelectionChange(event: View) {
     this.stateService.setSelectedView(event);
-    this.selectedView = event;
   }
 
   private getUniqueItemTypes(gridItems: any[]) {
@@ -463,20 +463,19 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     }
   };
 
-  private validateIsGridEditEvent(event){
-    const eventName = event.fullName.includes("columns")? event.fullName.split(".")[1]: event.fullName;
+  private validateIsGridEditEvent(event) {
+    const eventName = event.fullName.includes('columns') ? event.fullName.split('.')[1] : event.fullName;
     const validEditOperations = this.gridConfig.validEditOperations;
 
     if (!this.isGridLoaded || !validEditOperations.includes(eventName)) {
       return;
-    }
-    else if (!this.isGridEdited && eventName){
-      switch(eventName){
-        case ValidEditOperations.resizing :
+    } else if (!this.isGridEdited && eventName) {
+      switch (eventName) {
+        case ValidEditOperations.resizing:
         case ValidEditOperations.orderChange: {
           this.isGridEdited = event.previousValue !== event.value;
         }
-        case ValidEditOperations.filtering: 
+        case ValidEditOperations.filtering:
         case ValidEditOperations.grouping:
         case ValidEditOperations.sorting: {
           this.isGridEdited = event.value !== null || (event.value === null && event.previousValue !== null);

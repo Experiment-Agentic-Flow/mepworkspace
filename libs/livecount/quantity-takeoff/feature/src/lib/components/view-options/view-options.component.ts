@@ -24,7 +24,6 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
       takeUntil(this.unsubscribe$),
     )
     .subscribe((isGridEdited) => {
-      debugger;
       this.disableSaveAs = !isGridEdited;
     });
   }

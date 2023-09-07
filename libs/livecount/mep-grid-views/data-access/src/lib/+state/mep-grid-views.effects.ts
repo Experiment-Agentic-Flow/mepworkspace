@@ -3,8 +3,11 @@ import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { switchMap, catchError } from 'rxjs/operators';
 import * as MepGridViewsActions from './mep-grid-views.actions';
-import { ApplicationSettingsGroup, ApplicationSettingsGroupService } from '@hcworkspace/shared/platform/application-settings-group/data-access';
-import { View } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  ApplicationSettingsGroup,
+  ApplicationSettingsGroupService,
+} from '@hcworkspace/shared/platform/application-settings-group/data-access';
+import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 
 @Injectable()
 export class MepGridViewsEffects {
@@ -17,7 +20,7 @@ export class MepGridViewsEffects {
         return this.applicationSettingsGroupService.getAllApplicationSettingsGroups(action.groupKey).pipe(
           switchMap((data) => {
             let views: View[] = data.map((group) => this.settingsGroupToView(group));
-            console.log('All mep grid views', views)
+            console.log('All mep grid views', views);
             return of(MepGridViewsActions.getAllMepGridViewsSuccess({ views }));
           }),
           catchError((error) => {
@@ -96,12 +99,28 @@ export class MepGridViewsEffects {
     )
   );
 
+  isApplicationSettingsGroupExists$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(MepGridViewsActions.isApplicationSettingsGroupExists),
+      switchMap((action) => {
+        return this.applicationSettingsGroupService.isApplicationSettingsGroupExists(action.groupKey).pipe(
+          switchMap((data) => {
+            return of(MepGridViewsActions.isApplicationSettingsGroupExistsSuccess({ isExists: data }));
+          }),
+          catchError((error) => {
+            return of(MepGridViewsActions.isApplicationSettingsGroupExistsFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
   //#region Helper Methods
   settingsGroupToView(settingsGroup: ApplicationSettingsGroup): View {
     return {
       id: settingsGroup.id,
       name: settingsGroup.settingName,
-      gridConfig: settingsGroup.value,
+      gridConfig: settingsGroup.value.gridConfig,
     };
   }
 
@@ -109,7 +128,7 @@ export class MepGridViewsEffects {
     return {
       id: view.id,
       settingName: view.name,
-      value: view.gridConfig,
+      value: { gridConfig: view.gridConfig },
     };
   }
   //#endregion

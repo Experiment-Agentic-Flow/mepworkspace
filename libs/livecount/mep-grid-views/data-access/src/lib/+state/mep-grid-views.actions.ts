@@ -1,5 +1,5 @@
+import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { createAction, props } from '@ngrx/store';
-import { View } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 export const toggleCreateViewDialog = createAction(
   '[MepGridViews] Toggle Create View Dialog',
@@ -75,5 +75,25 @@ export const deleteMepGridViewSuccess = createAction(
 
 export const deleteMepGridViewFailure = createAction(
   '[MepGridViews] Delete Mep Grid View Failure',
+  props<{ error: any }>()
+);
+
+export const setSelectedView = createAction(
+  '[MepGridViews] Set Selected View',
+  props<{ view: View }>()
+);
+
+export const isApplicationSettingsGroupExists = createAction(
+  '[MepGridViews] Check Is Application Settings Group Exists',
+  props<{ groupKey: string }>()
+);
+
+export const isApplicationSettingsGroupExistsSuccess = createAction(
+  '[MepGridViews] Is Application Settings Group Exists Success',
+  props<{ isExists: boolean }>()
+);
+
+export const isApplicationSettingsGroupExistsFailure = createAction(
+  '[MepGridViews] Is Application Settings Group Exists Failure',
   props<{ error: any }>()
 );

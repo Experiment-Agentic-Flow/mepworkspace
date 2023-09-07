@@ -31,6 +31,7 @@ export class TakeoffManagerOverviewComponent implements AfterViewInit {
     private stateService: StateService
   ) {
     this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
+    this.stateService.checkApplicationSettingsGroupExists();
   }
 
   ngOnInit(): void {
