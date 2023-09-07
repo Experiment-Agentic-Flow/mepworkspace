@@ -6,6 +6,7 @@ import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { zip } from 'rxjs';
+import cloneDeep from 'lodash/cloneDeep';
 import { filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { TakeoffOrchestratorDataAccessStateServiceInterface } from '../../application-services/state.service';
 import { generateLineItem } from '../takeoff-orchestrator.actions';
@@ -40,9 +41,11 @@ export class GenerateLineItemOrchestratorEffects {
           this.stateService.selectedDrawing$,
           this.stateService.selectedEstimateId$,
           this.stateService.selectedNodesExtended$,
-          this.automaticFittingsFacade.isFittingGenerationEnabled$
+          this.automaticFittingsFacade.isFittingGenerationEnabled$,
+          this.stateService.featureDevAutomaticFittingsPreview$,
+          this.automaticFittingsFacade.fittingsSolutions$,
         ).pipe(
-          map(([activeTakeoff, annotationGroup, drawing, estimateId, selectedNodesExtended, isAutoFittingsEnabled]) => {
+          map(([activeTakeoff, annotationGroup, drawing, estimateId, selectedNodesExtended, isAutoFittingsEnabled, isFeatureDevAfPreviewEnabled, fittingsSolutions]) => {
             const partialEstimateLineItem: Partial<EstimateLineItem> = {
               ...action.estimateLineItem,
               ...mapToEstimateLineItem(activeTakeoff, drawing, estimateId, action.estimateLineItem),
@@ -53,15 +56,32 @@ export class GenerateLineItemOrchestratorEffects {
             const estimateLineItem: EstimateLineItem = {
               ...this.mapWbs(partialEstimateLineItem, selectedNodesExtended),
             } as EstimateLineItem;
+            
+            //When auto fittings toggle is ON, AF preview ON and has a length based annotation that was drawing on the canvas,
+            //Update fittings solutions properties with the line item pipe's properties and then dispatch an action to save the takeoff using the existing "createLineItemsAnnotations" action
+            if(isAutoFittingsEnabled && 
+              isFeatureDevAfPreviewEnabled && 
+              estimateLineItem.annotationGroupId &&
+              estimateLineItem.measureType === ItemMeasureType.Length){
+                const lineItemsFittings: EstimateLineItem[] = cloneDeep(fittingsSolutions); 
+                updateLineItemFittingsSolutions(estimateLineItem, lineItemsFittings);
+                
+                return TakeoffOrchestratorAction.createLineItemsAnnotations({
+                  lineItems: [estimateLineItem, ...lineItemsFittings],
+                  annotationGroup: annotationGroup,
+                });
+            }
+
             //When auto fittings generation has been ENABLED and has a length based annotation that was drawing on the canvas.
             //Dispatch an action to request for automatic fittings to be generated
-            if (
+            else if (
               isAutoFittingsEnabled &&
               estimateLineItem.annotationGroupId &&
               estimateLineItem.measureType === ItemMeasureType.Length
             ) {
               return AutomaticFittingsAction.getConnectorPoints({ estimateLineItem: estimateLineItem });
             }
+            
             //When there are annotations associated with the line and auto fittings is DISABLED.
             //Dispatch an action to save the takeoff using the existing "createLineItemsAnnotations" action.
             else if (estimateLineItem.annotationGroupId) {
@@ -70,6 +90,7 @@ export class GenerateLineItemOrchestratorEffects {
                 annotationGroup: annotationGroup,
               });
             }
+
             //When there are no annotations associated with the line.
             //Dispatch an action to save the takeoff outside of the saga flow (for now).
             else {
@@ -141,3 +162,21 @@ export class GenerateLineItemOrchestratorEffects {
     return estimateLineItem;
   }
 }
+
+function updateLineItemFittingsSolutions(estimateLineItem: EstimateLineItem, lineItemsfittings: EstimateLineItem[]) {
+  lineItemsfittings.forEach((lineItemFitting: EstimateLineItem) => {  
+
+    const fittingDescription =  lineItemFitting.itemDescription   
+    lineItemFitting.itemDescription = fittingDescription.concat(` | ${estimateLineItem?.itemDescription}`);
+
+    lineItemFitting.estimateId = estimateLineItem.estimateId;
+    lineItemFitting.drawingId = estimateLineItem.drawingId;
+    lineItemFitting.wbsMetadata = estimateLineItem.wbsMetadata;
+    lineItemFitting.workBreakdown1 = estimateLineItem.workBreakdown1;
+    lineItemFitting.workBreakdown2 = estimateLineItem.workBreakdown2;
+    lineItemFitting.workBreakdown3 = estimateLineItem.workBreakdown3;
+    lineItemFitting.workBreakdown4 = estimateLineItem.workBreakdown4;
+  })
+}
+
+
