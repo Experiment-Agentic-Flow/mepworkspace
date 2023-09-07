@@ -295,7 +295,7 @@ function updateLayerNodesOnLayerTemplate(
 ): LayerTemplate[] {
   const layerTemplateIndex = layerTemplates.findIndex((x) => x.id === layerTemplateId);
   const layerTemplateToUpdate = { ...layerTemplates[layerTemplateIndex] };
-  layerTemplateToUpdate.layers = [...layerNodes].sort((a, b) =>
+  layerTemplateToUpdate.layers = [...layerNodes.filter((node) => !node.deleted)].sort((a, b) =>
     a.nodeName.localeCompare(b.nodeName, undefined, {
       numeric: true,
       sensitivity: 'base',

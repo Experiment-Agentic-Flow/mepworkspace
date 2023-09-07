@@ -557,6 +557,11 @@ export class LayersEffects implements OnInitEffects {
             nodeName: node.nodeName,
             metadata: node.metadata,
           };
+
+          if ('deleted' in node) {
+            layerNode.deleted = node.deleted;
+          }
+
           return layerNode;
         });
 

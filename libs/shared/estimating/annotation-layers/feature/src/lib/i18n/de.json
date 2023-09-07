@@ -49,6 +49,7 @@
     "defaultStyle": "[Default Style]",
     "layer": "[Layer]",
     "selectStyle": "[Select Style]",
+    "removeLayer": "[Remove Layer]",
     "unableToDeleteLayer": "[Unable to delete. You must have at least one layer.]",
     "editLayerTemplate": "[Edit Layer Template]"
   },
