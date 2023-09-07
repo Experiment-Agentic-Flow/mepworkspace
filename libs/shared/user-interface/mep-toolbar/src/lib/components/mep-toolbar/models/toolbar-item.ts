@@ -37,10 +37,6 @@ export const createToolbarItem = (item?: Partial<MEPToolbarItem>): MEPToolbarIte
   return { ...defaultToolbarItem, ...item };
 };
 
-export const defaultDragToolbarItem: MEPToolbarItem = createToolbarItem({
-  template: 'dragAction',
-}); 
-
 export const defaultDeleteToolbarItem: MEPToolbarItem = createToolbarItem({
   template: 'deleteAction',
 });
