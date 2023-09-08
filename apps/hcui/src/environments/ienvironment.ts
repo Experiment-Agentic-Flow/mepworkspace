@@ -77,7 +77,6 @@ export interface IEnvironment {
   readonly organizerURI: string;
   readonly pricingUpdateURI: string;
   readonly scalesURI: string;
-  readonly sitesURI: string;
   readonly symbolPointsURI: string;
   readonly summaryV2_URI: string;
   readonly takeoffOrchestratorURI: string;
@@ -106,8 +105,6 @@ interface IEnvironmentFeatures {
   drawingLegend: boolean;
   symbolPoints: boolean;
   layerTemplates: boolean;
-  manualCountTool: boolean;
-  lengthTool: boolean;
   autoCountTool: boolean;
   automateTakeoffTool: boolean;
   areaTool: boolean;
@@ -115,7 +112,6 @@ interface IEnvironmentFeatures {
   multiPageRuns: boolean;
   debugTools: boolean;
   craftTableAssemblyTakeoff: boolean;
-  measurementSummary: boolean;
   showBreadcrumbs: boolean;
   useLicenseV4: LicenseV4Using;
   organizeDrawings: boolean;
@@ -196,7 +192,6 @@ export class IEnvironmentTest implements IEnvironment {
   organizerURI = null;
   pricingUpdateURI = null;
   scalesURI = null;
-  sitesURI = null;
   symbolPointsURI = null;
   summaryV2_URI = null;
   takeoffOrchestratorURI = null;

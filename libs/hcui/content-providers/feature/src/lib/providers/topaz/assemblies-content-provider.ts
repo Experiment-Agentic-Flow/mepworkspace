@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { take, filter, map, switchMap } from 'rxjs/operators';
 import { scopeName } from '../../transloco.scope';
-import { GridColumn } from '@hcworkspace/shared/content/unified-search/ui';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 import {
@@ -32,19 +31,16 @@ export class AssembliesContentProvider implements ContentProvider {
     private assemblySearchAdapterFactory: AssemblySearchAdapterFactory,
     private translocoService: TranslocoService
   ) {
-    this.assemblySearchAdapter = this.assemblySearchAdapterFactory.createAdapter(
-      [
-        {
-          property: 'Continent',
-          values: ['NA'],
-        },
-        {
-          property: 'TradeDiscipline',
-          values: ['Electrical'],
-        },
-      ],
-      this.getIsDrillDownEnabled()
-    );
+    this.assemblySearchAdapter = this.assemblySearchAdapterFactory.createAdapter([
+      {
+        property: 'Continent',
+        values: ['NA'],
+      },
+      {
+        property: 'TradeDiscipline',
+        values: ['Electrical'],
+      },
+    ]);
 
     this.translocoService.events$
       .pipe(
@@ -65,10 +61,6 @@ export class AssembliesContentProvider implements ContentProvider {
           },
         };
       });
-  }
-
-  getIsDrillDownEnabled() {
-    return false;
   }
 
   getContentDetails(assemblyId: string) {
@@ -199,20 +191,5 @@ export class AssembliesContentProvider implements ContentProvider {
   private setMeasureType(component): string {
     const measureType = component.measureType ?? component.calculationType;
     return measureType ? measureType.toLowerCase() : 'count';
-  }
-}
-
-@Injectable({ providedIn: HcuiContentProvidersFeatureModule })
-export class AssembliesContentProviderWithDrillDown extends AssembliesContentProvider {
-  constructor(
-    assemblySearchService: AssemblySearchService,
-    assemblySearchAdapterFactory: AssemblySearchAdapterFactory,
-    translocoService: TranslocoService
-  ) {
-    super(assemblySearchService, assemblySearchAdapterFactory, translocoService);
-  }
-
-  getIsDrillDownEnabled() {
-    return true;
   }
 }
