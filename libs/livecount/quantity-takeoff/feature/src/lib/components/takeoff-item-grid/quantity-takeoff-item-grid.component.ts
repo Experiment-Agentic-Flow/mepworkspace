@@ -30,7 +30,7 @@ import {
   QuantityTakeoffService,
   RequestOptions,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { filter, map, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { filter, map, takeUntil } from 'rxjs/operators';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-takeoff-grid-extension-methods';
 import DataSource from 'devextreme/data/data_source';
@@ -64,12 +64,11 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   show3DViewer = false;
   hasAnnotation: boolean;
   views: View[] = [];
-  selectedViewId: string;
   selectedView: View;
   defaultView: View = {
     id: 'default',
     name: this.translocoService.translate('quantityTakeoffFeature.views.defaultView'),
-    gridConfig: {}
+    gridConfig: {},
   };
   isGridEdited: boolean;
   isGridLoaded: boolean;
@@ -139,7 +138,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         this.hasAnnotation = false;
         this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
         this.isGridLoaded = true;
-        // this.selectedView = this.views.find(view => view.id === this.selectedView?.id);
       });
 
     this.quantityTakeoffManagerFacade.selectedRowItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((row) => {
@@ -212,17 +210,23 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         }
       });
 
-    this.stateService.view$.pipe(takeUntil(this.unsubscribe$)).subscribe((views) => {
-      if (views.length > 0) {
+    this.stateService.views$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((views) => views.length > 0)
+      )
+      .subscribe((views) => {
         this.views = views;
-      }
-    });
+      });
 
-    this.stateService.selectedView$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedView) => {
-      if (selectedView) {
+    this.stateService.selectedView$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((selectedView) => !!selectedView)
+      )
+      .subscribe((selectedView) => {
         this.selectedView = selectedView;
-      }
-    });
+      });
 
     this.quantityTakeoffManagerFacade.isGridEdited$.pipe(takeUntil(this.unsubscribe$)).subscribe((isGridEdited) => {
       this.isGridEdited = isGridEdited;
@@ -306,7 +310,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   currentGridState(gridState: any) {
-    if(this.selectedView.id === this.defaultView.id && Object.keys(this.selectedView.gridConfig).length === 0) {
+    if (this.selectedView.id === this.defaultView.id && Object.keys(this.selectedView.gridConfig).length === 0) {
       this.stateService.updateMepGridView(this.selectedView.id, 'Value', { gridConfig: gridState });
     }
 

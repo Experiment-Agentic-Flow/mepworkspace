@@ -8,10 +8,16 @@ import {
   ApplicationSettingsGroupService,
 } from '@hcworkspace/shared/platform/application-settings-group/data-access';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
-
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@ngneat/transloco';
 @Injectable()
 export class MepGridViewsEffects {
-  constructor(private actions$: Actions, private applicationSettingsGroupService: ApplicationSettingsGroupService) {}
+  constructor(
+    private actions$: Actions,
+    private applicationSettingsGroupService: ApplicationSettingsGroupService,
+    private toastService: MepToastService,
+    private translocoService: TranslocoService
+  ) {}
 
   getAllMepGridViews$ = createEffect(() =>
     this.actions$.pipe(
@@ -37,7 +43,13 @@ export class MepGridViewsEffects {
         return this.applicationSettingsGroupService
           .saveApplicationSettingsGroup(action.groupKey, this.viewToSettingsGroup(action.view))
           .pipe(
-            switchMap((data) => {
+            switchMap((data: any) => {
+              if (action.showToast) {
+                let message = this.translocoService.translate('mepGridViewsFeature.createView.saveMepGridViewSuccess', {
+                  viewName: action.view.name,
+                });
+                this.toastService.success(message);
+              }
               return of(MepGridViewsActions.saveMepGridViewSuccess({ view: this.settingsGroupToView(data) }));
             }),
             catchError((error) => {
@@ -98,16 +110,16 @@ export class MepGridViewsEffects {
     )
   );
 
-  isApplicationSettingsGroupExists$ = createEffect(() =>
+  checkIsApplicationSettingsGroupExists$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(MepGridViewsActions.isApplicationSettingsGroupExists),
+      ofType(MepGridViewsActions.checkIsApplicationSettingsGroupExists),
       switchMap((action) => {
         return this.applicationSettingsGroupService.isApplicationSettingsGroupExists(action.groupKey).pipe(
           switchMap((data) => {
-            return of(MepGridViewsActions.isApplicationSettingsGroupExistsSuccess({ isExists: data }));
+            return of(MepGridViewsActions.checkIsApplicationSettingsGroupExistsSuccess({ isExists: data }));
           }),
           catchError((error) => {
-            return of(MepGridViewsActions.isApplicationSettingsGroupExistsFailure({ error }));
+            return of(MepGridViewsActions.checkIsApplicationSettingsGroupExistsFailure({ error }));
           })
         );
       })

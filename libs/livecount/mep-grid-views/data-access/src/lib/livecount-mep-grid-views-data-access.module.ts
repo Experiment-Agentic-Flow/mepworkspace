@@ -5,10 +5,12 @@ import { EffectsModule } from '@ngrx/effects';
 import * as fromMepGridViews from './+state/mep-grid-views.reducer';
 import { MepGridViewsEffects } from './+state/mep-grid-views.effects';
 import { MepGridViewsFacade } from './+state/mep-grid-views.facade';
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 
 @NgModule({
   imports: [
     CommonModule,
+    SharedLegacyUtilsCommonModule,
     StoreModule.forFeature(fromMepGridViews.MEP_GRID_VIEWS_FEATURE_KEY, fromMepGridViews.mepGridViewsReducer),
     EffectsModule.forFeature([MepGridViewsEffects]),
   ],

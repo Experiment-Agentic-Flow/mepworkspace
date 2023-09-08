@@ -13,7 +13,6 @@ import { LicenseActions, LicenseService } from '@hcworkspace/shared/platform/mep
 import { of } from 'rxjs';
 import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { MockService } from '../../services/mock.service';
-import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 
 @Injectable()
 export class LoginOrchestrationEffects {

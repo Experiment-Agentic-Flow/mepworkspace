@@ -11,7 +11,7 @@ export abstract class StateService {
   abstract isAnnotationGroupDeleted$: Observable<boolean>;
   abstract isAnnotationGroupDeletionFailed$: Observable<boolean>;
 
-  abstract view$: Observable<View[]>;
+  abstract views$: Observable<View[]>;
   abstract selectedView$: Observable<View>;
   abstract isApplicationSettingsGroupExists$: Observable<boolean>;
 
@@ -20,10 +20,10 @@ export abstract class StateService {
   abstract loadAnnotationsForDrawing(drawingId: string);
   abstract saveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]);
   abstract deleteAnnotationGroupByQuantityTakeoffId(quantityTakeoffId: string);
-  abstract toggleCreateViewDialog(toggleDialog: boolean);
 
-  abstract getAllMepGridViews();
   abstract loadSelectedViewGridConfig;
+  abstract toggleCreateViewDialog(toggleDialog: boolean);
+  abstract getAllMepGridViews();
   abstract saveMepGridView(view: View);
   abstract updateMepGridView(id: string, propertyPath: string, value: any);
   abstract setSelectedView(view: View);

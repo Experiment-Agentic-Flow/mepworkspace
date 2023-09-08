@@ -17,20 +17,12 @@ export class MepGridViewsFeatureStateService extends StateService {
   ) {
     super();
 
-    // this.viewSettingsGroupKey$ = this.customerFacade.selectedCustomerId$.pipe(
-    //   withLatestFrom(this.mepAuthenticateFacade.userId$),
-    //   map(([customerId, userId]) => {
-    //     if (customerId && userId) {
-    //       return `${customerId}.${environment.applicationId}.${userId}.${MEP_GRID_VIEWS_FEATURE_KEY}`;
-    //     }
-    //   })
-    // );
-
-    this.viewSettingsGroupKey$ = this.mepAuthenticateFacade.userId$
-      .pipe(filter((userId) => !!userId),
+    this.viewSettingsGroupKey$ = this.mepAuthenticateFacade.userId$.pipe(
+      filter((userId) => !!userId),
       map((userId) => {
         return `${environment.applicationId}.${userId}.${MEP_GRID_VIEWS_FEATURE_KEY}`;
-      }));
+      })
+    );
   }
 
   setGridEdited(isGridEdited: boolean) {

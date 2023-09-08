@@ -14,10 +14,11 @@ import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 })
 export class NewViewComponent implements OnInit {
   @Input() gridState: any;
-  views: View[] = [];
+
   createViewForm: FormGroup;
-  private unsubscribe$ = new Subject();
+  views: View[] = [];
   viewSettingsGroupKey: string;
+  private unsubscribe$ = new Subject();
 
   constructor(
     public formBuilder: FormBuilder,
@@ -30,11 +31,14 @@ export class NewViewComponent implements OnInit {
       name: ['', [Validators.required]],
     });
 
-    this.mepGridViewsFacade.views$.pipe(takeUntil(this.unsubscribe$)).subscribe((views) => {
-      if (views) {
-        this.views = views;
-      }
-    });
+    this.mepGridViewsFacade.views$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((views) => views.length > 0)
+      )
+      .subscribe((views) => {
+          this.views = views;
+      });
 
     this.stateService.viewSettingsGroupKey$
       .pipe(
@@ -64,11 +68,8 @@ export class NewViewComponent implements OnInit {
     }
 
     let view: View = { id: Guid.create().toString(), name: this.createViewForm.value.name, gridConfig: this.gridState };
-    //let gridViews = [...this.views, view];
 
-    // this.stateService.updateUserSettings('gridViews', gridViews);
-
-    this.mepGridViewsFacade.saveMepGridView(this.viewSettingsGroupKey, view);
+    this.mepGridViewsFacade.saveMepGridView(this.viewSettingsGroupKey, view, true);
     this.mepGridViewsFacade.toggleCreateViewDialog(false);
     this.stateService.setGridEdited(false);
   }
