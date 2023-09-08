@@ -34,7 +34,6 @@ export class SearchComponent implements OnInit {
     })
 
     this.stateService.searchProviderConfigs$.pipe(takeUntil(this.unsubscribe$)).subscribe((providers) => {
-      console.log(providers)
       this.contentSearchOptions.providers = providers;
     });
   }
