@@ -1,5 +1,5 @@
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { createAction, props } from '@ngrx/store';
-import { ContentListTreeItem } from '../models/content-list-tree-item';
 
 export const categoriesUpdated = createAction(
   '[Content List Management] Update Categories',
@@ -8,7 +8,7 @@ export const categoriesUpdated = createAction(
 
 export const loadContentListsSuccess = createAction(
   '[Content List Management] Load Content Lists Success',
-  props<{ loadedContentLists: ContentListTreeItem[] }>()
+  props<{ loadedContentLists: ContentList[] }>()
 );
 
 export const loadContentListsFailure = createAction(

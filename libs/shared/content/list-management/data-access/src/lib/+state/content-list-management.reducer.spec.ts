@@ -2,7 +2,7 @@ import * as ContentListManagementActions from './content-list-management.actions
 import { ContentListManagementState, clearFeatureState, reducer } from './content-list-management.reducer';
 import cloneDeep from 'lodash/cloneDeep';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ContentListTreeItem } from '../models/content-list-tree-item';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 
 describe('ContentListManagement Reducer', () => {
   let initialState: ContentListManagementState;
@@ -38,7 +38,7 @@ describe('ContentListManagement Reducer', () => {
           id: '2345',
           name: 'test2',
         },
-      ] as ContentListTreeItem[];
+      ] as ContentList[];
       const state = Object.freeze({ ...initialState });
 
       const newState = reducer(
