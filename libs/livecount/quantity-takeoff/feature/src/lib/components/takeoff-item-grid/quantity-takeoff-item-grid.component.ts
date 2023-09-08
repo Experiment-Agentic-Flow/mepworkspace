@@ -34,6 +34,7 @@ import * as $ from 'jquery';
 import { StateService } from '../../application-services/state.service';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
+import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 
 @Component({
   selector: 'mep-quantity-takeoff-item-grid',
@@ -77,6 +78,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     private stateService: StateService,
     private quantityTakeoffFacade: QuantityTakeoffFacade,
     private toastService: MepToastService,
+    private route: ActivatedRoute,
+    private router: Router
   ) {
     this.itemTypes = this.quantityTakeoffService.getItemTypes();
 
@@ -84,7 +87,11 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.quantityTakeoffManagerFacade.setSelectedView(this.defaultView);
   }
 
-  ngOnInit(): void { 
+  ngOnInit(): void {
+    this.route.paramMap.subscribe((params: ParamMap) => {
+      this.show3DViewer = params.get('modelId') ? true : false;
+      if (this.show3DViewer) this.on3DViewToggleClick({ value: this.show3DViewer });
+    });
     this.stateService.selectedEstimateId$
       .pipe(
         takeUntil(this.unsubscribe$),
@@ -353,7 +360,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     });
   }
 
-  
+
   onCellClick = (event: CellClickEvent) => {
     if (event) {
       let data = event.data;
@@ -482,5 +489,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   on3DViewToggleClick($event) {
     this.show3DViewer = $event.value;
     this.on3DViewerToggleChange.emit(this.show3DViewer);
+    if (!this.show3DViewer) this.router.navigate(['/quantity-takeoff']);
   }
 }

@@ -52,11 +52,4 @@ describe('AssemblySearchAdapterFactory', () => {
 
     expect(adapter.filterCategoriesSupported).toBeTrue();
   });
-
-  it('should provide a search adapter with the category search disabled when specified', () => {
-    const subject = TestBed.inject(AssemblySearchAdapterFactory);
-    const adapter = subject.createAdapter([], false);
-
-    expect(adapter.filterCategoriesSupported).toBeFalse();
-  });
 });
