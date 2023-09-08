@@ -51,12 +51,13 @@ export class MepDynamicFormComponent{
       fieldGroup: [
         {
           key: 'w1',
-          type: 'input',
+          type: 'customInput',
           // Props declared here are available to custom field types and field wrappers
           props: {
+            id: 'w1',
             label: 'W1',
             isRequired: true,
-            maxLength: 3,
+            maxLength: 8,
             size: 'small',
           },
           // Field level validators
@@ -71,10 +72,13 @@ export class MepDynamicFormComponent{
         },
         {
           key: 'h1',
-          type: 'input',
+          type: 'customInput',
           props: {
+            id: 'h1',
             label: 'H1',
             isRequired: true,
+            maxLength: 8,
+            size: 'small',
           },
         },
       ],
