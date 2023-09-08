@@ -24,6 +24,7 @@ namespace MEP.automation.settings.Pages
     private By _byCreateNewStyleButton = By.Id("createButton");
     private By _byCustomLCNStyle = By.CssSelector("[title='_LCN AUTO STYLE']");
     private By _byDeleteStyleButton = By.Id("deleteButton");
+    private By _byDuplicatedCustomStyle = By.CssSelector("[title='_DuplicatedCompanyStyle']");
     private By _ByDuplicateStyleButton = By.CssSelector("[class=\"ticons ticons-file_copy action-icon btn image-button\"]");
     private By _byHighlighterWidth = By.CssSelector("[formcontrolname='highlighterWidth']");
     private By _byImportStylesButton = By.CssSelector("[class=\"btn btn-secondary action-button\"]");
@@ -78,6 +79,8 @@ namespace MEP.automation.settings.Pages
 
     public void ClickDeleteStyleButton() => ActionsHelper.Click(_byDeleteStyleButton);
 
+    public void ClickDuplicatedCustomStyle() => ActionsHelper.Click(_byDuplicatedCustomStyle);
+
     public void ClickDuplicateStyleButton() => ActionsHelper.Click(_ByDuplicateStyleButton);
 
     public void ClickFirstRowInStylesList() => ActionsHelper.Click(_byStylesListRow, index: 0);
@@ -118,6 +121,8 @@ namespace MEP.automation.settings.Pages
 
     public void ClickSpecificRecordStylePointStyleDropdown(string pointStyle) => ActionsHelper.ClickOnEqualText(_byPointStyleComboBox, pointStyle);
 
+    public bool IsDuplicatedCustomStyleVisible() => ActionsHelper.IsElementVisible(_byDuplicatedCustomStyle, 2000);
+
     public bool IsLcnCustomStyleVisible() => ActionsHelper.IsElementVisible(_byCustomLCNStyle, 2000);
 
     public void IsSettingsOverlayDisabledInvisible() => ActionsHelper.IsElementInvisible(_bySettingsOverlayDisabled);
@@ -157,6 +162,8 @@ namespace MEP.automation.settings.Pages
     public void SendKeysStylesListSearchField(string styleName) => ActionsHelper.SendKeys(_byStylesListSearchField, styleName);
 
     public void WaitUntilCustomStyleElementRemoved() => WaitHelper.WaitUntilElementIsInvisible(_byCustomLCNStyle);
+
+    public void WaitUntilDuplicateStyleElementRemoved() => WaitHelper.WaitUntilElementIsInvisible(_byDuplicatedCustomStyle);
 
     #endregion Methods
   }
