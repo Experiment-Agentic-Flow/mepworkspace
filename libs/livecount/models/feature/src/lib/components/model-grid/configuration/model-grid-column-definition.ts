@@ -5,6 +5,7 @@ import {
   MEPColumnOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
+import { ThumbnailCellTemplateComponent } from '../template/thumbnail-cell-template/thumbnail-cell-template.component';
 
 @Injectable({
   providedIn: 'root',
@@ -33,7 +34,10 @@ export class ModelGridColumnDefinition implements OnDestroy {
       dataField: 'thumbnailPath',
       cssClass: 'read-only-cell',
       width: '13%',
-      cellTemplate:'imageCell',
+      customCellTemplate: {
+        templateName: 'thumbnailTemplate',
+        component: ThumbnailCellTemplateComponent,
+      },
       allowSorting: false,
     });
   }

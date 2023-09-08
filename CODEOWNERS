@@ -121,7 +121,6 @@ libs/shared/gainsight/                                              @@Estimation
 libs/shared/hvac/hvac-settings/                                     @@Atom
 libs/shared/hvac/standards/                                         @@Atom
 libs/shared/platform/mep-authenticate/	                            @@EstimationGroup
-libs/shared/platform/mep-sites/	                                    @@EstimationGroup
 libs/shared/platform/terms-of-service/	                            @@Quantum
 libs/shared/user-interface/                     	                  @@EstimationGroup
 libs/shared/user-interface/mep-tree/                                @@Atom
