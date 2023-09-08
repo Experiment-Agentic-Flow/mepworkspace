@@ -311,12 +311,12 @@ describe('ManageDialogHandler', () => {
       {
         projectId: projectId,
         standardDataSource: { id: standardId, name: standardName, pressureClasses: pressureClasses, projectId },
-        request : { name: standardName, shopId: shopId, projectId: projectId }
+        request: { name: standardName, shopId: shopId, projectId: projectId }
       },
-      { 
+      {
         projectId: null,
-        standardDataSource: { id: standardId, name: standardName, pressureClasses: pressureClasses } ,
-        request : { name: standardName, shopId: shopId }
+        standardDataSource: { id: standardId, name: standardName, pressureClasses: pressureClasses },
+        request: { name: standardName, shopId: shopId }
       },
 
     ].forEach((testCase) =>
@@ -334,7 +334,7 @@ describe('ManageDialogHandler', () => {
       }));
 
 
-    
+
   });
 
   describe('createPressure', () => {

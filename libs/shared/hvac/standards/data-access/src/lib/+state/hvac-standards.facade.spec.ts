@@ -191,7 +191,7 @@ describe('HvacStandardsFacade', () => {
 
     const createStandardRequest = {
       name: 'New dummy standard',
-      shopId:"Dummy shop id"
+      shopId: "Dummy shop id"
     } as CreateStandardRequest;
 
     subject.createStandard(createStandardRequest);

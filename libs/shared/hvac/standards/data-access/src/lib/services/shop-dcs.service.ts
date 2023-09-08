@@ -464,11 +464,11 @@ export class ShopDcsService {
   }
 
   private postProjectStandard(body: CreateStandardRequest): Observable<any> {
-    return this.httpClient.post<CreateProjectStandardResponse>(this.config.shopDcsURI + `/ProjectStandards`, body).pipe(map (response => response.projectStandardId));
+    return this.httpClient.post<CreateProjectStandardResponse>(this.config.shopDcsURI + `/ProjectStandards`, body).pipe(map(response => response.projectStandardId));
   }
 
   private postShopStandard(body: CreateStandardRequest): Observable<any> {
-    return this.httpClient.post<CreateShopStandardResponse>(this.config.shopDcsURI + `/ShopStandards`, body).pipe(map (response => response.shopStandardId));
+    return this.httpClient.post<CreateShopStandardResponse>(this.config.shopDcsURI + `/ShopStandards`, body).pipe(map(response => response.shopStandardId));
   }
 
   private extractItemsFromPages<T extends Material | Shop | Gauge | ShopStandard | PressureClass | Dimension>(pageResponses: PageResponse<T>[], duplicateValidation: (item1: T, item2: T) => boolean): T[] {
