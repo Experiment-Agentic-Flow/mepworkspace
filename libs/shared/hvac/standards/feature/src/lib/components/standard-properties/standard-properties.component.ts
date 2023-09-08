@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
-import { takeUntil, withLatestFrom, delay } from 'rxjs/operators';
+import { takeUntil, withLatestFrom } from 'rxjs/operators';
 import { UiStandard, ToolbarOptions } from '@hcworkspace/shared/hvac/standards/model';
 
 @Component({
@@ -27,8 +27,7 @@ export class StandardPropertiesComponent implements OnInit, OnDestroy {
       .subscribe(([[selectedStandardId, standards], shopId]) => {
         if (selectedStandardId && shopId && standards) {
           this.selectedStandardId = selectedStandardId;
-          this.standard = standards.find(standard => standard.id === this.selectedStandardId);
-          delay(1500);
+          this.standard = standards.find(standard => standard.id === this.selectedStandardId);;
         }
       });
   }
