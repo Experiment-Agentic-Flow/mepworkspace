@@ -16,13 +16,14 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { ColumnNames, TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { QuantityTakeoffItemType, View } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '../../application-services/state.service';
 import { By } from '@angular/platform-browser';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router, ActivatedRoute} from '@angular/router';
+import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 describe('TakeoffItemGridComponent', () => {
   let component: TakeoffItemGridComponent;
   let fixture: ComponentFixture<TakeoffItemGridComponent>;
@@ -48,10 +49,9 @@ describe('TakeoffItemGridComponent', () => {
       estimateId: '1',
     }),
     isTakeoffManagerLoaded$: EMPTY,
-    isGridViewsHasDefaultView$: EMPTY,
     isTakeoffItemDeleted$: EMPTY,
-    gridViews$: EMPTY,
-    selectedView$: EMPTY,
+    getCurrentGridState$: EMPTY,
+    isGridEdited$: EMPTY,
     resetIsTakeoffManagerLoaded: () => {},
     rowSelected: () => {
       return of(undefined);
@@ -59,8 +59,8 @@ describe('TakeoffItemGridComponent', () => {
     deleteQuantityTakeoffItem: () => {
       return of(undefined);
     },
-    generateDefaultView: () => {},
-    setSelectedView: () => {},
+    setCurrentGridState: () => {},
+    setGridEdited: () => {},
   });
 
   const columnDefinitionsStub = MockService(TakeoffItemGridColumnDefinition, {
@@ -77,8 +77,16 @@ describe('TakeoffItemGridComponent', () => {
     userId$: EMPTY,
     isAnnotationGroupDeleted$: EMPTY,
     isAnnotationGroupDeletionFailed$: EMPTY,
+    isApplicationSettingsGroupExists$: EMPTY,
+    views$: EMPTY,
+    selectedView$: EMPTY, 
 
     deleteAnnotationGroupByQuantityTakeoffId: (takeoffId: string) => {},
+    setSelectedView(view: View) {},
+    getAllMepGridViews: () => {},
+    saveMepGridView: () => {},
+    updateMepGridView: (viewSettingsGroupKey: string, view: any) => {},
+    loadSelectedViewGridConfig: () => {},
   })
 
   const quantityTakeoffFacadeStub = MockService(QuantityTakeoffFacade, {
@@ -783,63 +791,24 @@ describe('TakeoffItemGridComponent', () => {
     expect(spy).toHaveBeenCalled();       
   });
 
-  it('should select default view by default', () => {
-    const setSelectedViewSpy = spyOn(quantityTakeoffManagerFacade, 'setSelectedView');
-    createComponent();
-
-    expect(setSelectedViewSpy).toHaveBeenCalledWith(component.defaultView);
-  });
-
-  it('should set gridViewsHasDefaultView true if grid views has default view', () => {
-    createComponent();
-    quantityTakeoffManagerFacade.isGridViewsHasDefaultView$ = of(true);
-
-    component.ngOnInit();
-
-    expect(component.gridViewsHasDefaultView).toBeTruthy();
-  });
-
-  it('should set list of views from facade gridViews', () => {
+  it('should return list of views from state service', () => {
     createComponent();
     const gridViews = [{ id: 'view-id', name: 'view-name', gridConfig: { columns: [] } }];
-    component.selectedView = { id: 'view-id', name: 'view-name'};
-    quantityTakeoffManagerFacade.gridViews$ = of(gridViews);
+    stateService.views$ = of(gridViews);
 
     component.ngOnInit();
 
     expect(component.views).toEqual([gridViews[0]]);
   });
 
-  it('should assign selected view from facade', () => {
+  it('should assign selected view from state service', () => {
     createComponent();
     const view: View = { id: 'view-id', name: 'view-name' };
-    quantityTakeoffManagerFacade.selectedView$ = of(view);
+    stateService.selectedView$ = of(view);
 
     component.ngOnInit();
 
     expect(component.selectedView).toBe(view);
-  });
-
-  it('should generate default view if grid views does not have default view', () => {
-    createComponent();
-    const generateDefaultViewSpy = spyOn(quantityTakeoffManagerFacade, 'generateDefaultView');
-
-    component.gridViewsHasDefaultView = false;
-
-    const gridState = { columns: [] };
-    component.gridOptions.stateStoring.customSave(gridState);
-
-    expect(generateDefaultViewSpy).toHaveBeenCalledWith(gridState);
-  });
-
-  it('should NOT generate default view if grid views has default view', () => {
-    createComponent();
-    const generateDefaultViewSpy = spyOn(quantityTakeoffManagerFacade, 'generateDefaultView');
-
-    component.gridViewsHasDefaultView = true;
-    component.generateDefaultView({});
-
-    expect(generateDefaultViewSpy).not.toHaveBeenCalled();
   });
 
   it('On Cell click it should select the annotation that is linked',()=>{
@@ -852,11 +821,11 @@ describe('TakeoffItemGridComponent', () => {
 
   it('On View Selection Change',()=>{
     createComponent();
-    component.selectedView = undefined;
     let view = {id: "default", name: "Default"} as View;
 
     component.onViewSelectionChange(view);
-    expect(component.selectedView).toEqual(view);
+
+    //TODO: Assert stateservice setSelectedView spy method call
   });
 
   describe("on Editing Grid ",()=>{

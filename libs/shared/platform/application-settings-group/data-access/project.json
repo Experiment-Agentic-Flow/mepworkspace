@@ -21,7 +21,7 @@
       "options": {
         "main": "libs/shared/platform/application-settings-group/data-access/src/test.ts",
         "tsConfig": "libs/shared/platform/application-settings-group/data-access/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/platform/application-settings-group/data-access/karma.config.js"
+        "karmaConfig": "libs/shared/platform/application-settings-group/data-access/karma.conf.js"
       }
     }
   },

@@ -21,7 +21,7 @@
       "options": {
         "main": "libs/livecount/mep-grid-views/model/src/test.ts",
         "tsConfig": "libs/livecount/mep-grid-views/model/tsconfig.spec.json",
-        "karmaConfig": "libs/livecount/mep-grid-views/model/karma.config.js"
+        "karmaConfig": "libs/livecount/mep-grid-views/model/karma.conf.js"
       }
     },
     "generators": {

@@ -1,7 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-access';
-import { Guid } from 'guid-typescript';
 import { StateService } from '../../application-services/state.service';
 import { filter, takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
@@ -67,7 +66,7 @@ export class NewViewComponent implements OnInit {
       return;
     }
 
-    let view: View = { id: Guid.create().toString(), name: this.createViewForm.value.name, gridConfig: this.gridState };
+    let view: View = { id: null, name: this.createViewForm.value.name, gridConfig: this.gridState };
 
     this.mepGridViewsFacade.saveMepGridView(this.viewSettingsGroupKey, view, true);
     this.mepGridViewsFacade.toggleCreateViewDialog(false);

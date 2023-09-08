@@ -12,6 +12,8 @@ import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { TakeoffPanelComponent } from '../../components/takeoff-panel/quantity-takeoff-panel.component';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { StateService } from '../../application-services/state.service';
+import { ManageViewComponent } from '@hcworkspace/livecount/mep-grid-views/feature';
 
 describe('TakeoffManagerOverviewComponent', () => {
   let component: TakeoffManagerOverviewComponent;
@@ -38,7 +40,13 @@ describe('TakeoffManagerOverviewComponent', () => {
     });
 
     const quantityTakeoffManagerFacadeStub = MockService(QuantityTakeoffManagerFacade, {
+      getCurrentGridState$: EMPTY,
       resetIsTakeoffManagerLoaded: () => <any>{},
+    });
+
+    const stateServiceStub = MockService(StateService, {
+      toggleCreateViewDialog: () => {},
+      checkApplicationSettingsGroupExists: () => {},
     });
 
     takeoffItemGridStub = <any> {
@@ -51,12 +59,13 @@ describe('TakeoffManagerOverviewComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [TakeoffManagerOverviewComponent, MockComponent(MEPGridComponent), MockComponent(TakeoffItemGridComponent), MockComponent(TakeoffPanelComponent)],
+      declarations: [TakeoffManagerOverviewComponent, MockComponent(MEPGridComponent), MockComponent(TakeoffItemGridComponent), MockComponent(TakeoffPanelComponent), MockComponent(ManageViewComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: QuantityTakeoffFacade, useFactory: () => takeoffFacade },
         { provide: QuantityTakeoffService, useFactory: () => quantityTakeoffServiceStub },
         { provide: QuantityTakeoffManagerFacade, useFactory: () => quantityTakeoffManagerFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TakeoffItemGridComponent, useFactory: () => takeoffItemGridStub },
       ],
     }).compileComponents();

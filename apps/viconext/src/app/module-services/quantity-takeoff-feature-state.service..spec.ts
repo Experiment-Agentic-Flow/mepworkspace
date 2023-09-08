@@ -4,17 +4,26 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import { MockService } from 'ng-mocks';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { EMPTY, of } from 'rxjs';
-import { AnnotationGroupSaveObject, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
+import { CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
+import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-access';
 
 describe('QuantityTakeoffFeatureStateService', () => {
   let annotationsFacadeStub: AnnotationsFacade;
   let mepAuthenticateFacadeStub: MepAuthenticateFacade;
+  let mepGridViewsFacadeStub: MepGridViewsFacade;
 
   beforeEach(() => {
     annotationsFacadeStub = MockService(AnnotationsFacade);
     annotationsFacadeStub.isAnnotationGroupDeleted$ = EMPTY;
     annotationsFacadeStub.isAnnotationGroupError$ = EMPTY;
     spyOnAllFunctions(annotationsFacadeStub);
+
+    mepGridViewsFacadeStub = MockService(MepGridViewsFacade, {
+      views$: EMPTY,
+      selectedView$: EMPTY,
+      isApplicationSettingsGroupExists$: EMPTY,
+    });
+    spyOnAllFunctions(mepGridViewsFacadeStub);
 
     mepAuthenticateFacadeStub = MockService(MepAuthenticateFacade, {
       userId$: EMPTY,
@@ -27,6 +36,10 @@ describe('QuantityTakeoffFeatureStateService', () => {
         {
           provide: MepAuthenticateFacade,
           useFactory: () => mepAuthenticateFacadeStub,
+        },
+        {
+          provide: MepGridViewsFacade,
+          useFactory: () => mepGridViewsFacadeStub,
         },
       ],
     });
