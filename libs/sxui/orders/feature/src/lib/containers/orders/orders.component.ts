@@ -72,6 +72,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   isApplyPricesEnabled$: Observable<boolean>;
   confirmOrderButtonDisabledStatus$: Observable<any>;
   isOrderSaved: boolean;
+  acceptedOrderLines: Observable<OrderLineResponse[]>;
 
   constructor(
     private translocoService: TranslocoService,
@@ -366,8 +367,32 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         disableItem$: this.applyPricesButtonDisabledStatus$.pipe(map((status) => status.isDisabled)),
         tooltipText$: this.applyPricesButtonDisabledStatus$.pipe(map((status) => status.tooltipText)),
         itemClicked: () => {
-          this.toastService.success(this.translocoService.translateObject('orders.applyPrices.applyPricesSuccess'));
-          this.navigateToPreviousPage();
+          this.setupAcceptedOrderLinesList();
+
+          this.acceptedOrderLines.subscribe((orderLines) => {
+            orderLines.forEach((orderLine) =>{
+            this.ordersFacade.updateBomLine(
+              orderLine.bomLineId,
+              'add',
+              '/supplierPrice',
+              orderLine.responsePricing.totalPrice.toString()
+            );
+          });
+          });
+
+          this.ordersFacade.isUpdatedBomLineSuccess$.pipe(take(1)).subscribe((_) => {
+            this.toastService.success(this.translocoService.translateObject('orders.applyPrices.applyPricesSuccess'), null, 1000);
+            // this.ordersFacade.order$.subscribe((order) => {
+            //   this.router.navigate([`/bom/${order.bomName}`]);
+            // });
+          });
+
+          this.ordersFacade.isUpdatedBomLineFailure$.pipe(take(1)).subscribe((_) => {
+            this.toastService.error(this.translocoService.translateObject('orders.applyPrices.applyPricesFailure'), null, 1000);
+            // this.ordersFacade.order$.subscribe((order) => {
+            //   this.router.navigate([`/bom/${order.bomName}`]);
+            // });
+          });
         },
       },
       {
@@ -387,6 +412,18 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         },
       },
     ] as MEPToolbarItem[];
+  }
+
+  private setupAcceptedOrderLinesList() {
+    this.acceptedOrderLines = this.ordersFacade.orderLines$.pipe(
+      map((orderLines) =>
+        orderLines?.items?.filter((orderLine) =>
+          this.isOrderLineWithChangesNeeded(orderLine)
+          && orderLine?.resolution === ResolutionEnum.Accepted
+        )
+      ),
+      takeUntil(this.unsubscribe$)
+    );
   }
 
   private showZeroQuantityItemsErrorDialog() {
@@ -600,9 +637,9 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       this.ordersFacade.order$.pipe(map((order) => order?.isDigital)),
       this.ordersFacade.orderLines$.pipe(
         map((orderLines) =>
-          orderLines?.items?.some((orderLine) => 
-          this.isOrderLineWithChangesNeeded(orderLine) 
-          && orderLine?.resolution !== ResolutionEnum.Accepted 
+          orderLines?.items?.some((orderLine) =>
+          this.isOrderLineWithChangesNeeded(orderLine)
+          && orderLine?.resolution !== ResolutionEnum.Accepted
           && orderLine?.resolution !== ResolutionEnum.Declined)
         )
       )
