@@ -6,6 +6,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { DxTreeListModule } from 'devextreme-angular';
 import { SharedContentListManagementDataAccessModule } from '@hcworkspace/shared/content/list-management/data-access';
+import { ContentListComponent } from './containers/content-list.component';
 
 @NgModule({
   imports: [
@@ -15,7 +16,7 @@ import { SharedContentListManagementDataAccessModule } from '@hcworkspace/shared
     TranslocoLocaleModule.forRoot(),
     DxTreeListModule,
   ],
-  declarations: [ContentListTreeComponent],
+  declarations: [ContentListTreeComponent, ContentListComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -23,6 +24,6 @@ import { SharedContentListManagementDataAccessModule } from '@hcworkspace/shared
       multi: true,
     },
   ],
-  exports: [ContentListTreeComponent],
+  exports: [ContentListTreeComponent, ContentListComponent],
 })
 export class SharedContentListManagementFeatureModule {}

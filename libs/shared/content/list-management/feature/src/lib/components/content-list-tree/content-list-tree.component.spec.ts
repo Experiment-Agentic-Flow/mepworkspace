@@ -2,10 +2,11 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ContentListTreeComponent } from './content-list-tree.component';
 import { Subject, of } from 'rxjs';
 import { MockService } from 'ng-mocks';
-import { ContentListsFacade, ContentListTreeItem } from '@hcworkspace/shared/content/list-management/data-access';
+import { ContentListsFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 
 describe('ContentListTreeComponent', () => {
   let component: ContentListTreeComponent;
@@ -16,7 +17,7 @@ describe('ContentListTreeComponent', () => {
     contentListsFacade = MockService(ContentListsFacade);
     spyOnAllFunctions(contentListsFacade);
     contentListsFacade.categories$ = new Subject<string[]>();
-    contentListsFacade.contentLists$ = new Subject<ContentListTreeItem[]>();
+    contentListsFacade.contentLists$ = new Subject<ContentList[]>();
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -56,7 +57,7 @@ describe('ContentListTreeComponent', () => {
           id: '2345',
           name: 'test2',
         },
-      ] as ContentListTreeItem[];
+      ] as ContentList[];
 
       contentListsFacade.contentLists$ = of(expectedContentLists);
 
