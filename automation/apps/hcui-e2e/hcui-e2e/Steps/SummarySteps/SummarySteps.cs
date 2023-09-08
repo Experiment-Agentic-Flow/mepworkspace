@@ -29,6 +29,13 @@ namespace hcui_e2e.Steps.SummarySteps
       _summaryPage = summaryPage;
     }
 
+    [Given(@"the estimator view the notification of empty labor item")]
+    [When(@"the estimator view the notification of empty labor item")]
+    public void GivenTheEstimatorViewTheNotificationOfEmptyLaborItem()
+    {
+      _summaryHelper.ApplyEmptyLaborNotification();
+    }
+
     [Then(@"the correct number of filtered items is displayed in Summary grid")]
     public void ThenTheCorrectNumberOfFilteredItemsIsDisplayedInSummaryGrid()
     {
@@ -89,6 +96,13 @@ namespace hcui_e2e.Steps.SummarySteps
     {
       var _lengthBasedCustomItem = new List<SummaryGridData>() { summaryDataList[1] };
       _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("length based Custom Item", _lengthBasedCustomItem);
+    }
+
+    [Then(@"the length based Custom item with empty labor is displayed in Summary grid")]
+    public void ThenTheLengthBasedCustomItemWithEmptyLaborIsDisplayedInSummaryGrid()
+    {
+      var _lengthBasedCustomItemWithEmptyLabor = new List<SummaryGridData>() { summaryDataList[20] };
+      _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("length based Custom Item", _lengthBasedCustomItemWithEmptyLabor);
     }
 
     [Then(@"the length based Custom item with empty price is displayed in Summary grid")]
