@@ -55,9 +55,7 @@ namespace liveCount_e2e.Steps.Settings
     [Then(@"the estimator deletes the duplicated company style")]
     public void ThenTheEstimatorDeletesTheDuplicatedCompanyStyle()
     {
-      _settingsStylesPage.ClearStylesListSearchField();
-      _waitHelper.PowerNap("large");
-      _settingsStyleHelper.DeleteAnyStyleByName(customStyleProperties.duplicateCompanyStyleName);
+      _settingsStyleHelper.DeleteDuplicatedStyle();
     }
 
     [Then(@"the estimator validates job style imported from company")]
@@ -75,6 +73,10 @@ namespace liveCount_e2e.Steps.Settings
     [Then(@"the estimator validates the duplicated style")]
     public void ThenTheEstimatorValidatesTheDuplicatedStyle()
     {
+      _settingsStylesPage.ClearStylesListSearchField();
+      _waitHelper.PowerNap("medium");
+      _settingsStylesPage.SendKeysStylesListSearchField(customStyleProperties.duplicateCompanyStyleName);
+      _waitHelper.PowerNap("large");
       Assert.Equal(customStyleProperties.duplicateCompanyStyleName, _settingsStylesPage.ReturnTextFirstRowInStylesList());
     }
 

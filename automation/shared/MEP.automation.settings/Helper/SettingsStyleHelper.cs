@@ -114,14 +114,25 @@ namespace MEP.automation.settings.Helper
       }
     }
 
+    public void DeleteDuplicatedStyle()
+    {
+      _settingsStylePage.ClearStylesListSearchField();
+      _settingsStylePage.SendKeysStylesListSearchField(customStyleProperties.duplicateCompanyStyleName);
+      _settingsStylePage.IsDuplicatedCustomStyleVisible();
+      _settingsStylePage.ClickDuplicatedCustomStyle();
+      _settingsStylePage.ClickDeleteStyleButton();
+      _settingsStylePage.ClickConfirmDeleteStyleButton();
+      _settingsStylePage.WaitUntilDuplicateStyleElementRemoved();
+      _settingsStylePage.ClearStylesListSearchField();
+      DeleteAnyStyleByName(customStyleProperties.styleName);
+    }
+
     public void DuplicateStyle()
     {
       _settingsStylePage.ClickCustomLcnStyle();
       _settingsStylePage.ClickDuplicateStyleButton();
       DefineStyleName(customStyleProperties.duplicateCompanyStyleName);
-      CreateCustomStyle();
-      _settingsStylePage.ClearStylesListSearchField();
-      _settingsStylePage.SendKeysStylesListSearchField(customStyleProperties.duplicateCompanyStyleName);
+      _settingsStylePage.ClickCreateDefinedStyleButton();
     }
 
     public void ImportCompanyStyleToJobStyles()
@@ -130,7 +141,6 @@ namespace MEP.automation.settings.Helper
       _settingsStylePage.ClickImportStylesButton();
       _waitHelper.PowerNap("large");
       _settingsStylePage.ClickSelectAllCompanyStylesCheckBox();
-      //_waitHelper.PowerNap("large");
       _settingsStylePage.ClickAddStylesButton();
       _waitHelper.PowerNap("large");
     }
