@@ -3,12 +3,12 @@ import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as ContentListManagementActions from './content-list-management.actions';
-import { ContentListManagementFacade } from './content-list-management.facade';
+import { ContentListsFacade } from './content-list-management.facade';
 import { ContentListManagementPartialState, ContentListManagementState } from './content-list-management.reducer';
 
-describe('ContentListManagementFacade', () => {
+describe('ContentListsFacade', () => {
   const initialState: ContentListManagementState = {
-    contentListTreeItems: undefined,
+    contentLists: undefined,
     categories: undefined,
   };
 
@@ -20,7 +20,7 @@ describe('ContentListManagementFacade', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        ContentListManagementFacade,
+        ContentListsFacade,
         provideMockStore({ initialState }),
         { provide: Router, useFactory: () => router },
       ],
@@ -31,15 +31,15 @@ describe('ContentListManagementFacade', () => {
   });
 
   it('should be created', () => {
-    const subject = TestBed.inject(ContentListManagementFacade);
+    const subject = TestBed.inject(ContentListsFacade);
     expect(subject).toBeTruthy();
   });
 
   it('categoriesUpdated should dispatch categoriesUpdated action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(ContentListManagementFacade);
-    const categories = [{ id: 'electricalId', name: 'Electrical' }];
+    const subject = TestBed.inject(ContentListsFacade);
+    const categories = ['Electrical'];
 
     subject.categoriesUpdated(categories);
 

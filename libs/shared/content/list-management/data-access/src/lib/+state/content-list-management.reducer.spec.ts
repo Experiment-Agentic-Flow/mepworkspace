@@ -9,30 +9,27 @@ describe('ContentListManagement Reducer', () => {
 
   beforeEach(() => {
     initialState = {
-      contentListTreeItems: [],
+      contentLists: [],
       categories: [],
     };
   });
 
   describe('categoriesUpdated', () => {
     it('should set categories with received value from action', () => {
-      initialState.categories = [{ id: 'electricalId', name: 'Electrical' }];
+      initialState.categories = ['Electrical'];
       const state = Object.freeze({ ...initialState });
 
-      const newState = reducer(
-        state,
-        ContentListManagementActions.categoriesUpdated({ categories: [{ id: 'electricalId', name: 'Mechanical' }] })
-      );
+      const newState = reducer(state, ContentListManagementActions.categoriesUpdated({ categories: ['Mechanical'] }));
       expect(newState).toEqual({
         ...state,
-        categories: [{ id: 'electricalId', name: 'Mechanical' }],
+        categories: ['Mechanical'],
       });
     });
   });
 
-  describe('loadContentListTreeItemsSuccess', () => {
-    it('should set contentListTreeItems with received value from action', () => {
-      const contentListTreeItemsResponse = [
+  describe('loadContentListsSuccess', () => {
+    it('should set contentLists with received value from action', () => {
+      const contentListsResponse = [
         {
           id: '1234',
           name: 'test1',
@@ -46,19 +43,19 @@ describe('ContentListManagement Reducer', () => {
 
       const newState = reducer(
         state,
-        ContentListManagementActions.loadContentListTreeItemsSuccess({
-          loadedContentListTreeItems: contentListTreeItemsResponse,
+        ContentListManagementActions.loadContentListsSuccess({
+          loadedContentLists: contentListsResponse,
         })
       );
       expect(newState).toEqual({
         ...state,
-        contentListTreeItems: contentListTreeItemsResponse,
+        contentLists: contentListsResponse,
       });
     });
   });
 
-  describe('loadContentListTreeItemsFailure', () => {
-    it('should not set contentListTreeItems', () => {
+  describe('loadContentListsFailure', () => {
+    it('should not set contentLists', () => {
       const errorResponse = new HttpErrorResponse({
         error: '404 error',
         status: 404,
@@ -68,7 +65,7 @@ describe('ContentListManagement Reducer', () => {
 
       const newState = reducer(
         state,
-        ContentListManagementActions.loadContentListTreeItemsFailure({
+        ContentListManagementActions.loadContentListsFailure({
           error: errorResponse,
         })
       );
@@ -80,7 +77,7 @@ describe('ContentListManagement Reducer', () => {
     [ContentListManagementActions.clearState].forEach((clearAction) => {
       it(`should clear the state when clear state action ${clearAction.type} type is received`, () => {
         const populatedState = cloneDeep(initialState);
-        populatedState.categories = [{ id: 'electricalId', name: 'Electrical' }];
+        populatedState.categories = ['Electrical'];
         const favoritesReducer = clearFeatureState(reducer);
         const reducedState = favoritesReducer(populatedState, clearAction);
 
@@ -90,7 +87,7 @@ describe('ContentListManagement Reducer', () => {
 
     it('should NOT clear the state when a regular action is received', () => {
       const populatedState = cloneDeep(initialState);
-      populatedState.categories = [{ id: 'electricalId', name: 'Electrical' }];
+      populatedState.categories = ['Electrical'];
       const favoritesReducer = clearFeatureState(reducer);
       const reducedState = favoritesReducer(populatedState, { type: 'action' });
 

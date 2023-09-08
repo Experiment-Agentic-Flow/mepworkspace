@@ -1,9 +1,5 @@
-import { Component, Input, OnChanges, OnInit, SimpleChanges, ViewChild } from '@angular/core';
-import {
-  Category,
-  ContentListManagementFacade,
-  ContentListTreeItem,
-} from '@hcworkspace/shared/content/list-management/data-access';
+import { Component, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
+import { ContentListsFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
@@ -14,31 +10,28 @@ import ArrayStore from 'devextreme/data/array_store';
   styleUrls: ['./content-list-tree.component.scss'],
 })
 export class ContentListTreeComponent implements OnInit, OnChanges {
-  @Input() categories: Category[];
+  @Input() categories: string[];
 
   contentListTreeDataSource: DataSource;
   noDataText = '';
 
-  constructor(
-    private translocoService: TranslocoService,
-    private contentListManagementFacade: ContentListManagementFacade
-  ) {}
+  constructor(private translocoService: TranslocoService, private contentListsFacade: ContentListsFacade) {}
 
   ngOnInit() {
-    this.noDataText = this.translocoService.translate('listManagement.favoriteListsFoldersTree.noData');
+    this.noDataText = this.translocoService.translate('listManagement.contentListsTree.noData');
 
-    this.contentListManagementFacade.contentListTreeItems$.subscribe((contentListTreeItems) => {
+    this.contentListsFacade.contentLists$.subscribe((contentLists) => {
       this.contentListTreeDataSource = new DataSource({
         store: new ArrayStore({
           key: 'id',
-          data: contentListTreeItems,
+          data: contentLists,
         }),
       });
     });
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    this.contentListManagementFacade.categoriesUpdated(changes.categories.currentValue);
+    this.contentListsFacade.categoriesUpdated(changes.categories.currentValue);
   }
 
   isRowSelected(currentRowKey: string, tree: any) {

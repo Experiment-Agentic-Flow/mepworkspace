@@ -1,13 +1,12 @@
 import { Action, ActionReducer, INIT, createReducer, on } from '@ngrx/store';
 import * as ContentListManagementActions from './content-list-management.actions';
 import { ContentListTreeItem } from '../models/content-list-tree-item';
-import { Category } from '../models/category';
 
 export const CONTENT_LIST_MANAGEMENT_FEATURE_KEY = 'contentListManagement';
 
 export interface ContentListManagementState {
-  contentListTreeItems: ContentListTreeItem[];
-  categories: Category[];
+  contentLists: ContentListTreeItem[];
+  categories: string[];
 }
 
 export interface ContentListManagementPartialState {
@@ -15,7 +14,7 @@ export interface ContentListManagementPartialState {
 }
 
 export const initialState: ContentListManagementState = {
-  contentListTreeItems: [],
+  contentLists: [],
   categories: [],
 };
 
@@ -25,11 +24,11 @@ const contentListManagementReducer = createReducer(
     ...state,
     categories: [...action.categories],
   })),
-  on(ContentListManagementActions.loadContentListTreeItemsSuccess, (state, action) => ({
+  on(ContentListManagementActions.loadContentListsSuccess, (state, action) => ({
     ...state,
-    contentListTreeItems: [...action.loadedContentListTreeItems],
+    contentLists: [...action.loadedContentLists],
   })),
-  on(ContentListManagementActions.loadContentListTreeItemsFailure, (state) => ({
+  on(ContentListManagementActions.loadContentListsFailure, (state) => ({
     ...state,
   }))
 );

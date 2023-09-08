@@ -1,24 +1,18 @@
 import { createAction, props } from '@ngrx/store';
-import { Category } from '../models/category';
 import { ContentListTreeItem } from '../models/content-list-tree-item';
 
 export const categoriesUpdated = createAction(
   '[Content List Management] Update Categories',
-  props<{ categories: Category[] }>()
+  props<{ categories: string[] }>()
 );
 
-export const loadContentListTreeItems = createAction(
-  '[Content List Management] Load Content List Tree Items',
-  props<{ categories: Category[] }>()
+export const loadContentListsSuccess = createAction(
+  '[Content List Management] Load Content Lists Success',
+  props<{ loadedContentLists: ContentListTreeItem[] }>()
 );
 
-export const loadContentListTreeItemsSuccess = createAction(
-  '[Content List Management] Load Content List Tree Items Success',
-  props<{ loadedContentListTreeItems: ContentListTreeItem[] }>()
-);
-
-export const loadContentListTreeItemsFailure = createAction(
-  '[Content List Management] Load Content List Tree Items Failure',
+export const loadContentListsFailure = createAction(
+  '[Content List Management] Load Content Lists Failure',
   props<{ error: any }>()
 );
 

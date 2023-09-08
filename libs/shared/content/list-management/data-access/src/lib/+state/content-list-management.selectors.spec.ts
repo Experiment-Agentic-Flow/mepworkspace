@@ -12,7 +12,7 @@ describe('ContentListManagement Selectors', () => {
   });
 
   it("getCategories should return the 'categories'", () => {
-    const expectedItem = [{'id': 'electricalId', 'name': 'Electrical'}];
+    const expectedItem = ['Electrical'];
     storeState.contentListManagement.categories = expectedItem;
 
     const result = contentListManagementQuery.getCategories(storeState);
@@ -20,7 +20,7 @@ describe('ContentListManagement Selectors', () => {
     expect(result).toEqual(expectedItem);
   });
 
-  it("getContentListTreeItems should return the 'contentListTreeItems'", () => {
+  it("getContentLists should return the 'contentLists'", () => {
     const expectedItem = [
       {
         id: '1234',
@@ -31,9 +31,9 @@ describe('ContentListManagement Selectors', () => {
         name: 'test2',
       },
     ] as ContentListTreeItem[];
-    storeState.contentListManagement.contentListTreeItems = expectedItem;
+    storeState.contentListManagement.contentLists = expectedItem;
 
-    const result = contentListManagementQuery.getContentListTreeItems(storeState);
+    const result = contentListManagementQuery.getContentLists(storeState);
 
     expect(result).toEqual(expectedItem);
   });

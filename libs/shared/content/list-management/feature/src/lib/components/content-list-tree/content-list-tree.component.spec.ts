@@ -2,11 +2,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ContentListTreeComponent } from './content-list-tree.component';
 import { Subject, of } from 'rxjs';
 import { MockService } from 'ng-mocks';
-import {
-  Category,
-  ContentListManagementFacade,
-  ContentListTreeItem,
-} from '@hcworkspace/shared/content/list-management/data-access';
+import { ContentListsFacade, ContentListTreeItem } from '@hcworkspace/shared/content/list-management/data-access';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
@@ -14,13 +10,13 @@ import ArrayStore from 'devextreme/data/array_store';
 describe('ContentListTreeComponent', () => {
   let component: ContentListTreeComponent;
   let fixture: ComponentFixture<ContentListTreeComponent>;
-  let contentListManagementFacade: ContentListManagementFacade;
+  let contentListsFacade: ContentListsFacade;
 
   beforeEach(waitForAsync(() => {
-    contentListManagementFacade = MockService(ContentListManagementFacade);
-    spyOnAllFunctions(contentListManagementFacade);
-    contentListManagementFacade.categories$ = new Subject<Category[]>();
-    contentListManagementFacade.contentListTreeItems$ = new Subject<ContentListTreeItem[]>();
+    contentListsFacade = MockService(ContentListsFacade);
+    spyOnAllFunctions(contentListsFacade);
+    contentListsFacade.categories$ = new Subject<string[]>();
+    contentListsFacade.contentLists$ = new Subject<ContentListTreeItem[]>();
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -31,8 +27,8 @@ describe('ContentListTreeComponent', () => {
           useValue: { missingHandler: { logMissingKey: false } },
         },
         {
-          provide: ContentListManagementFacade,
-          useValue: contentListManagementFacade,
+          provide: ContentListsFacade,
+          useValue: contentListsFacade,
         },
       ],
     }).compileComponents();
@@ -50,8 +46,8 @@ describe('ContentListTreeComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should set contentListTreeItems', () => {
-      const expectedContentListTreeItems = [
+    it('should set contentLists', () => {
+      const expectedContentLists = [
         {
           id: '1234',
           name: 'test1',
@@ -62,15 +58,15 @@ describe('ContentListTreeComponent', () => {
         },
       ] as ContentListTreeItem[];
 
-      contentListManagementFacade.contentListTreeItems$ = of(expectedContentListTreeItems);
+      contentListsFacade.contentLists$ = of(expectedContentLists);
 
       initComponent();
-      component.categories = [{ id: 'electricalId', name: 'Electrical' }];
+      component.categories = ['Electrical'];
 
       const expectedContentListTreeDataSource = new DataSource({
         store: new ArrayStore({
           key: 'id',
-          data: expectedContentListTreeItems,
+          data: expectedContentLists,
         }),
       });
       expect(component.contentListTreeDataSource.store).toEqual(expectedContentListTreeDataSource.store);
@@ -79,11 +75,11 @@ describe('ContentListTreeComponent', () => {
 
   describe('ngOnChanges', () => {
     it('should update categories', () => {
-      const contentListManagementFacade = TestBed.inject(ContentListManagementFacade);
+      const contentListsFacade = TestBed.inject(ContentListsFacade);
 
       initComponent();
 
-      const expectedCategories = [{ id: 'electricalId', name: 'Mechanical' }];
+      const expectedCategories = ['Mechanical'];
       component.ngOnChanges({
         categories: {
           currentValue: expectedCategories,
@@ -93,7 +89,7 @@ describe('ContentListTreeComponent', () => {
         },
       });
 
-      expect(contentListManagementFacade.categoriesUpdated).toHaveBeenCalledWith(expectedCategories);
+      expect(contentListsFacade.categoriesUpdated).toHaveBeenCalledWith(expectedCategories);
     });
   });
 

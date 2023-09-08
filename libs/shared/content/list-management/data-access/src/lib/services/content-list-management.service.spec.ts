@@ -13,17 +13,13 @@ describe('ContentListManagementService', () => {
     expect(contentListManagementService).toBeTruthy();
   });
 
-  describe('loadContentListTreeItems', () => {
-    [
-      [{ id: 'mechanicalId', name: 'Mechanical' }],
-      [{ id: 'electricalId', name: 'Electrical' }],
-      [{ id: 'hvacId', name: 'HVAC' }],
-    ].forEach((categories) => {
-      it('should get content list tree items for selected Industry', () => {
+  describe('loadContentLists', () => {
+    [['Mechanical'], ['Electrical'], ['HVAC']].forEach((categories) => {
+      it('should get content lists for selected Industry', () => {
         const contentListManagementService: ContentListManagementService = TestBed.inject(ContentListManagementService);
 
         const result = [];
-        contentListManagementService.loadContentListTreeItems(categories).subscribe((res) => result.push(res));
+        contentListManagementService.loadContentLists(categories).subscribe((res) => result.push(res));
 
         expect(result[0].length).toEqual(8);
       });
