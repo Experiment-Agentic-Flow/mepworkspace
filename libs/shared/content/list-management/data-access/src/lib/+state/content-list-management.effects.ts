@@ -18,15 +18,15 @@ export class ContentListManagementEffects {
     this.actions$.pipe(
       ofType(ContentListManagementActions.categoriesUpdated),
       switchMap((action) =>
-        this.contentListManagementService.loadContentListTreeItems(action.categories).pipe(
-          map((contentListTreeItems) => {
-            return ContentListManagementActions.loadContentListTreeItemsSuccess({
-              loadedContentListTreeItems: contentListTreeItems,
+        this.contentListManagementService.loadContentLists(action.categories).pipe(
+          map((contentLists) => {
+            return ContentListManagementActions.loadContentListsSuccess({
+              loadedContentLists: contentLists,
             });
           }),
           catchError((error) => {
             this.toastService.error(error.message);
-            return of(ContentListManagementActions.loadContentListTreeItemsFailure({ error }));
+            return of(ContentListManagementActions.loadContentListsFailure({ error }));
           })
         )
       )
