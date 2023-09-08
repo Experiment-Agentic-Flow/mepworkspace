@@ -152,7 +152,7 @@ describe('ShopDcsService', () => {
         service.getAllPressureClasses(dummStandardId).subscribe((e) => emission = e);
 
         for (let i = 0; i < scenario.pageResponses.length; i++) {
-          ShopDcsHelper.setHttpTestRequest(httpTestController, scenario.pageResponses[i], config.shopDcsURI + `/pressureClasses?standardId=${dummStandardId}&pageNumber=${i + 1}&pageSize=100`, 'GET')
+          ShopDcsHelper.setHttpTestRequest(httpTestController, scenario.pageResponses[i], config.shopDcsURI + `/pressureclasses?standardId=${dummStandardId}&pageNumber=${i + 1}&pageSize=100`, 'GET')
         }
         expect(emission.length).toEqual(scenario.expectedItems.length);
 
@@ -249,7 +249,7 @@ describe('ShopDcsService', () => {
           shopId: "Dummy Shop id",
           projectId: "Dummy Project id"
         },
-        requestRoute: "/ProjectStandards",
+        requestRoute: "/projectstandards",
         mockedResult: { "projectStandardId": "Dummy project standard id" },
         expectedId: "Dummy project standard id"
       },
@@ -258,7 +258,7 @@ describe('ShopDcsService', () => {
           name: "New Dummy Standard",
           shopId: "Dummy Shop id"
         },
-        requestRoute: "/ShopStandards",
+        requestRoute: "/shopstandards",
         mockedResult: { "shopStandardId": "Dummy shop standard id" },
         expectedId: "Dummy shop standard id"
       }
