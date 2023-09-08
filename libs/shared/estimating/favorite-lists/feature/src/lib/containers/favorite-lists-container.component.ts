@@ -23,7 +23,7 @@ export class FavoriteListsContainerComponent {
       this.availableIndustries = settings.selectedIndustries;
     });
     this.favoriteListsFacade.activeIndustry$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeIndustry) => {
-      this.categories = [...this.defaultCategory, DiscriminatorIndustry[activeIndustry]];
+      this.categories = [this.defaultCategory, DiscriminatorIndustry[activeIndustry]];
     });
   }
 
