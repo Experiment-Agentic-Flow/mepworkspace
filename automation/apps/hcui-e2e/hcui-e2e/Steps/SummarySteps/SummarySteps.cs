@@ -62,9 +62,9 @@ namespace hcui_e2e.Steps.SummarySteps
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
     }
 
-    [Given(@"the estimator view the notification of empty labor item")]
-    [When(@"the estimator view the notification of empty labor item")]
-    public void GivenTheEstimatorViewTheNotificationOfEmptyLaborItem()
+    [Given(@"the estimator apply the notification of empty labor item")]
+    [When(@"the estimator apply the notification of empty labor item")]
+    public void GivenTheEstimatorApplyTheNotificationOfEmptyLaborItem()
     {
       _summaryHelper.ApplyEmptyLaborNotification();
     }
@@ -186,9 +186,9 @@ namespace hcui_e2e.Steps.SummarySteps
       _navigationMenuPage.ClickSummaryLink();
     }
 
-    [Given(@"the estimator view the notification of empty price item")]
-    [When(@"the estimator view the notification of empty price item")]
-    public void WhenTheEstimatorViewTheNotificationOfEmptyPriceItem()
+    [Given(@"the estimator apply the notification of empty price item")]
+    [When(@"the estimator apply the notification of empty price item")]
+    public void WhenTheEstimatorApplyTheNotificationOfEmptyPriceItem()
     {
       _summaryHelper.ApplyEmptyPriceNotification();
     }
