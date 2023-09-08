@@ -51,8 +51,6 @@ export class SxSearchConfigFactory {
             configs.push(this.sxuiSearchConfigAdapter.getSearchConfig(TopazComponentProvider.MechanicalNA));
           }
         }
-
-        setTimeout(() => console.log(configs), 1000)
         return forkJoin(configs);
       })
     );
