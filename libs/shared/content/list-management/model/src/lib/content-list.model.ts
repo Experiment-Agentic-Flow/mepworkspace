@@ -1,4 +1,4 @@
-export interface ContentListTreeItem {
+export interface ContentList {
   id: string;
   parentId: string;
   name: string;

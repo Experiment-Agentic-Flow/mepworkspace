@@ -9,7 +9,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { ContentListManagementEffects } from './content-list-management.effects';
 import { ContentListManagementService } from '../services/content-list-management.service';
 import * as contentListManagementActions from './content-list-management.actions';
-import { ContentListTreeItem } from '../models/content-list-tree-item';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 
 describe('ContentListManagementEffects', () => {
   let actions$: Observable<any>;
@@ -39,7 +39,7 @@ describe('ContentListManagementEffects', () => {
           id: '2345',
           name: 'test2',
         },
-      ] as ContentListTreeItem[];
+      ] as ContentList[];
 
       const contentListManagementServiceResponse = cold('a', { a: contentListsResponse });
       const serviceSpy = spyOn(serviceStub, 'loadContentLists').and.returnValue(contentListManagementServiceResponse);

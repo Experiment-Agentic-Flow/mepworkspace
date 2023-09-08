@@ -1,14 +1,14 @@
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
-import { ContentListTreeItem } from '../models/content-list-tree-item';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 
 @Injectable()
 export class ContentListManagementService {
   constructor() {}
 
-  loadContentLists(categories: string[]): Observable<ContentListTreeItem[]> {
-    let contentLists: ContentListTreeItem[];
+  loadContentLists(categories: string[]): Observable<ContentList[]> {
+    let contentLists: ContentList[];
     if (categories.includes(DiscriminatorIndustry.Electrical)) {
       contentLists = this.getElectricalContentLists();
     } else if (
@@ -20,8 +20,8 @@ export class ContentListManagementService {
     return of(contentLists);
   }
 
-  private getMechanicalContentLists(): ContentListTreeItem[] {
-    const contentListsMocked: ContentListTreeItem[] = [
+  private getMechanicalContentLists(): ContentList[] {
+    const contentListsMocked: ContentList[] = [
       {
         id: '7',
         parentId: null,
@@ -75,8 +75,8 @@ export class ContentListManagementService {
     return contentListsMocked;
   }
 
-  private getElectricalContentLists(): ContentListTreeItem[] {
-    const contentListsMocked: ContentListTreeItem[] = [
+  private getElectricalContentLists(): ContentList[] {
+    const contentListsMocked: ContentList[] = [
       {
         id: '1',
         parentId: null,

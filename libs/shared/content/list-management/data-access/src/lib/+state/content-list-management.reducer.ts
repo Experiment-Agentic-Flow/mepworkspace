@@ -1,11 +1,11 @@
 import { Action, ActionReducer, INIT, createReducer, on } from '@ngrx/store';
 import * as ContentListManagementActions from './content-list-management.actions';
-import { ContentListTreeItem } from '../models/content-list-tree-item';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 
 export const CONTENT_LIST_MANAGEMENT_FEATURE_KEY = 'contentListManagement';
 
 export interface ContentListManagementState {
-  contentLists: ContentListTreeItem[];
+  contentLists: ContentList[];
   categories: string[];
 }
 

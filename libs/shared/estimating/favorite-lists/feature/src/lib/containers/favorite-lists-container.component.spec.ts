@@ -64,10 +64,7 @@ describe('FavoriteListsContainerComponent', () => {
 
     expect(component.availableIndustries).toEqual(expectedIndustries);
 
-    const expectedCategories = [
-      { id: 'FavoritesIdentifier', name: 'Favorites' },
-      { id: 'ElectricalIdentifier', name: 'Electrical' },
-    ];
+    const expectedCategories = ['Favorites', 'Electrical'];
     expect(component.categories).toEqual(expectedCategories);
   });
 
