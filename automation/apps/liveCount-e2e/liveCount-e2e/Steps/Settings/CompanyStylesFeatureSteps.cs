@@ -46,15 +46,59 @@ namespace liveCount_e2e.Steps.Settings
       _settingsStyleHelper.DeleteCustomStyleIfOneExists();
     }
 
+    [Then(@"the estimator deletes the custom company style and job style")]
+    public void ThenTheEstimatorDeletesTheCustomCompanyStyleAndJobStyle()
+    {
+      _settingsStyleHelper.DeleteCustomJobAndCompanyStyle();
+    }
+
+    [Then(@"the estimator deletes the duplicated company style")]
+    public void ThenTheEstimatorDeletesTheDuplicatedCompanyStyle()
+    {
+      _settingsStylesPage.ClearStylesListSearchField();
+      _waitHelper.PowerNap("large");
+      _settingsStyleHelper.DeleteAnyStyleByName(customStyleProperties.duplicateCompanyStyleName);
+    }
+
+    [Then(@"the estimator validates job style imported from company")]
+    public void ThenTheEstimatorValidatesJobStyleImportedFromCompany()
+    {
+      Assert.Equal(customStyleProperties.styleName, _settingsStylesPage.ReturnTextFirstRowInStylesList());
+    }
+
     [Then(@"the estimator validates the created company style")]
     public void ThenTheEstimatorValidatesTheCreatedCompanyStyle()
     {
-      _settingsStylesPage.ReturnTextFirstRowInStylesList();
       Assert.Equal(customStyleProperties.styleName, _settingsStylesPage.ReturnTextFirstRowInStylesList());
+    }
+
+    [Then(@"the estimator validates the duplicated style")]
+    public void ThenTheEstimatorValidatesTheDuplicatedStyle()
+    {
+      Assert.Equal(customStyleProperties.duplicateCompanyStyleName, _settingsStylesPage.ReturnTextFirstRowInStylesList());
     }
 
     [When(@"the estimator creates a new company style")]
     public void WhenTheEstimatorCreatesANewCompanyStyle()
+    {
+      CreateJobWithCustomCompanyStyle();
+    }
+
+    [When(@"the estimator duplicates a company style")]
+    public void WhenTheEstimatorDuplicatesACompanyStyle()
+    {
+      CreateJobWithCustomCompanyStyle();
+      _settingsStyleHelper.DuplicateStyle();
+    }
+
+    [When(@"the estimator imports a company style into the job styles")]
+    public void WhenTheEstimatorImportsACompanyStyleIntoTheJobStyles()
+    {
+      CreateJobWithCustomCompanyStyle();
+      _settingsStyleHelper.ImportCompanyStyleToJobStyles();
+    }
+
+    private void CreateJobWithCustomCompanyStyle()
     {
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _leftHandNavigationPanelPage.ClickSettingsLink();

@@ -16,14 +16,17 @@ namespace MEP.automation.settings.Pages
 
     #region By Locators
 
+    private By _byAddStylesButton = By.CssSelector("[class=\"theme-button-primary\"]");
     private By _byCloseButtonCreateStyle = By.CssSelector("[class=\"dx-icon dx-icon-close\"]");
-    private By _byCompanyStylesLink = By.CssSelector("[class=\"nav-item\"]");
+    private By _byCompanyJobStylesLink = By.CssSelector("[class=\"nav-item\"]");
     private By _byConfirmStyleDeletionButton = By.Id("modalSubmit");
     private By _byCreateDefinedStyleButton = By.CssSelector("[class='btn btn-primary']");
     private By _byCreateNewStyleButton = By.Id("createButton");
     private By _byCustomLCNStyle = By.CssSelector("[title='_LCN AUTO STYLE']");
     private By _byDeleteStyleButton = By.Id("deleteButton");
+    private By _ByDuplicateStyleButton = By.CssSelector("[class=\"ticons ticons-file_copy action-icon btn image-button\"]");
     private By _byHighlighterWidth = By.CssSelector("[formcontrolname='highlighterWidth']");
+    private By _byImportStylesButton = By.CssSelector("[class=\"btn btn-secondary action-button\"]");
     private By _byIndustryComboBox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
     private By _byIndustryDropdown = By.Id("industry-selector");
     private By _byLinePatternComboBox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
@@ -40,6 +43,7 @@ namespace MEP.automation.settings.Pages
     private By _byPointStyleComboBox = By.CssSelector("[class=\"dx-template-wrapper dx-item-content dx-list-item-content\"]");
     private By _byPointStyleDropdown = By.CssSelector("[class=\"dx-dropdowneditor-icon\"]");
     private By _byPointTextField = By.CssSelector("[placeholder=\"Enter Point Text\"]");
+    private By _bySelectAllCompanyStylesCheckBox = By.CssSelector("[class=\"dx-checkbox-container\"]");
     private By _bySettingsOverlayDisabled = By.CssSelector("[class=\"dx-overlay-wrapper dx-popup-wrapper style-dialog dx-overlay-shader\"]");
     private By _bySettingsStyleTab = By.CssSelector("[class=\"navigation-link\"]");
     private By _byStrokeWidthField = By.CssSelector("[placeholder='Enter Stroke Width']");
@@ -56,9 +60,13 @@ namespace MEP.automation.settings.Pages
 
     #region Methods
 
+    public void ClearStylesListSearchField() => ActionsHelper.Clear(_byStylesListSearchField);
+
+    public void ClickAddStylesButton() => ActionsHelper.Click(_byAddStylesButton);
+
     public void ClickCloseButtonCreateStyle() => ActionsHelper.Click(_byCloseButtonCreateStyle);
 
-    public void ClickCompanyStylesLink() => ActionsHelper.ClickOnEqualText(_byCompanyStylesLink, "COMPANY");
+    public void ClickCompanyStylesLink() => ActionsHelper.ClickOnEqualText(_byCompanyJobStylesLink, "COMPANY");
 
     public void ClickConfirmDeleteStyleButton() => ActionsHelper.Click(_byConfirmStyleDeletionButton);
 
@@ -70,9 +78,15 @@ namespace MEP.automation.settings.Pages
 
     public void ClickDeleteStyleButton() => ActionsHelper.Click(_byDeleteStyleButton);
 
+    public void ClickDuplicateStyleButton() => ActionsHelper.Click(_ByDuplicateStyleButton);
+
     public void ClickFirstRowInStylesList() => ActionsHelper.Click(_byStylesListRow, index: 0);
 
+    public void ClickImportStylesButton() => ActionsHelper.Click(_byImportStylesButton);
+
     public void ClickIndustryDropdown() => ActionsHelper.Click(_byIndustryDropdown);
+
+    public void ClickJobStylesLink() => ActionsHelper.ClickOnEqualText(_byCompanyJobStylesLink, "JOB");
 
     public void ClickLinePatternDropdown() => ActionsHelper.Click(_byLinePatternDropdown, index: 2);
 
@@ -93,6 +107,8 @@ namespace MEP.automation.settings.Pages
     public void ClickPickPointColorSelector() => ActionsHelper.Click(_byPickPointColorSelector);
 
     public void ClickPointStyleDropdown() => ActionsHelper.Click(_byPointStyleDropdown, index: 1);
+
+    public void ClickSelectAllCompanyStylesCheckBox() => ActionsHelper.Click(_bySelectAllCompanyStylesCheckBox, index: 0);
 
     public void ClickSettingsStyleTab() => ActionsHelper.Click(_bySettingsStyleTab, index: 4);
 

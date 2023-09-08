@@ -13,24 +13,24 @@ Scenario: Create New company style for a new job
     | LcSelenium       |
     | LcSeleniumMetric |
 
-@tagpending
+@companyStyles
 Scenario: Duplicate Company Style
   Given the estimator for <regionIndustry> has logged in
-  When the estimator imports a company style into the job styles
-  Then the estimator validates job style imported from company 
-  # And the estimator deletes the custom company style and job style
+  When the estimator duplicates a company style
+  Then the estimator validates the duplicated style
+  And the estimator deletes the duplicated company style
 
        Examples: 
     | regionIndustry   |
     | LcSelenium       |
     | LcSeleniumMetric |
 
-@tagpending
+@companyStyles
 Scenario: Import Company Style into Job Styles
   Given the estimator for <regionIndustry> has logged in
   When the estimator imports a company style into the job styles
   Then the estimator validates job style imported from company 
-  # And the estimator deletes the custom company style and job style
+  And the estimator deletes the custom company style and job style
 
        Examples: 
     | regionIndustry   |
