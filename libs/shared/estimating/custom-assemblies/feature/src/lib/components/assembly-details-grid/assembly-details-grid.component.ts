@@ -120,15 +120,6 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
       {
         ...defaultDeleteToolbarItem,
         disableItem$: this.selectedRow.asObservable().pipe(map((row) => !row)),
-        tooltipText$: this.selectedRow
-          .asObservable()
-          .pipe(
-            map((row) =>
-              row
-                ? this.translocoService.translate('assemblies.assemblyDetailsGrid.deleteButtonTooltip')
-                : this.toolTipDeleteButtonDisabled()
-            )
-          ),
         itemClicked: () => {
           this.deleteSelectedAssemblyItem(this.selectedRow.value.id);
         },
@@ -136,12 +127,6 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     ];
     this.gridOptions.onRowUpdated = this.onRowUpdated;
     this.gridOptions.onEditingStart = this.onEditingStart;
-  }
-
-  private toolTipDeleteButtonDisabled(): string {
-    return this.assemblyItemViews.length > 0
-      ? this.translocoService.translate('assemblies.assemblyDetailsGrid.deleteButtonDisabledTooltip')
-      : '';
   }
 
   private deleteSelectedAssemblyItem(id: string) {

@@ -35,9 +35,6 @@ describe('MenuEstimatesConfig', () => {
     myContent() {
       return <any>{ id: 'menuMycontent', link: '/mycontent' };
     },
-    sites() {
-      return <any>{ id: 'menuSites', link: '/sites' };
-    },
     contacts() {
       return <any>{ id: 'menuContacts', link: '/contacts' };
     },
