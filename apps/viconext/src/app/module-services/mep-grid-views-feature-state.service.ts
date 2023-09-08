@@ -21,7 +21,6 @@ export class MepGridViewsFeatureStateService extends StateService {
     //   withLatestFrom(this.mepAuthenticateFacade.userId$),
     //   map(([customerId, userId]) => {
     //     if (customerId && userId) {
-    //       debugger;
     //       return `${customerId}.${environment.applicationId}.${userId}.${MEP_GRID_VIEWS_FEATURE_KEY}`;
     //     }
     //   })
@@ -30,7 +29,6 @@ export class MepGridViewsFeatureStateService extends StateService {
     this.viewSettingsGroupKey$ = this.mepAuthenticateFacade.userId$
       .pipe(filter((userId) => !!userId),
       map((userId) => {
-        debugger;
         return `${environment.applicationId}.${userId}.${MEP_GRID_VIEWS_FEATURE_KEY}`;
       }));
   }

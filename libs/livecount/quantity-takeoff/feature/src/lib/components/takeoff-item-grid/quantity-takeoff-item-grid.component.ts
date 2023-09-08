@@ -73,7 +73,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   };
   isGridEdited: boolean;
   isGridLoaded: boolean;
-  currentGridConfig: any;
 
   @Output() addTakeoff = new EventEmitter();
   @Output() on3DViewerToggleChange: EventEmitter<boolean> = new EventEmitter();
@@ -206,7 +205,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         filter((exists) => exists != undefined)
       )
       .subscribe((exists) => {
-        debugger;
         if (exists) {
           this.stateService.getAllMepGridViews();
         } else {
@@ -216,14 +214,12 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
     this.stateService.view$.pipe(takeUntil(this.unsubscribe$)).subscribe((views) => {
       if (views.length > 0) {
-        debugger;
         this.views = views;
       }
     });
 
     this.stateService.selectedView$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedView) => {
       if (selectedView) {
-        debugger;
         this.selectedView = selectedView;
       }
     });
@@ -310,8 +306,10 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   currentGridState(gridState: any) {
-    console.log('currentGridState ', gridState);
-    this.currentGridConfig = gridState;
+    if(this.selectedView.id === this.defaultView.id && Object.keys(this.selectedView.gridConfig).length === 0) {
+      this.stateService.updateMepGridView(this.selectedView.id, 'Value', { gridConfig: gridState });
+    }
+
     this.quantityTakeoffManagerFacade.setCurrentGridState(gridState);
   }
 

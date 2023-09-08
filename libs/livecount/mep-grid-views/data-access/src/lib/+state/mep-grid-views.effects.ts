@@ -20,7 +20,6 @@ export class MepGridViewsEffects {
         return this.applicationSettingsGroupService.getAllApplicationSettingsGroups(action.groupKey).pipe(
           switchMap((data) => {
             let views: View[] = data.map((group) => this.settingsGroupToView(group));
-            console.log('All mep grid views', views);
             return of(MepGridViewsActions.getAllMepGridViewsSuccess({ views }));
           }),
           catchError((error) => {

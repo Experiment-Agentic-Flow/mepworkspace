@@ -25,7 +25,7 @@ export class QuantityTakeoffFeatureStateService extends StateService {
   view$: Observable<View[]> = this.mepGridViewsFacade.views$;
   selectedView$: Observable<View> = this.mepGridViewsFacade.selectedView$;
   isApplicationSettingsGroupExists$: Observable<boolean> = this.mepGridViewsFacade.isApplicationSettingsGroupExists$;
-  loadSelectedViewGridConfig = () => this.mepGridViewsFacade.loadSelectedViewGridConfig();
+  loadSelectedViewGridConfig = this.mepGridViewsFacade.loadSelectedViewGridConfig;
 
   createAnnotationGroup = (payload: any) => this.annotationsFacade.createAnnotationGroup(payload);
   resetCurrentTakeoff = () => this.annotationsFacade.resetCurrentTakeoff();
@@ -42,25 +42,8 @@ export class QuantityTakeoffFeatureStateService extends StateService {
     super();
     this.userId$ = this.mepAuthenticateFacade.userId$;
 
-    // this.customerFacade.selectedCustomerId$
-    //   .pipe(
-    //     withLatestFrom(this.mepAuthenticateFacade.userId$),
-    //     map(([customerId, userId]) => {
-    //       if (customerId && userId) {
-    //         debugger;
-    //         return `${customerId}.${environment.applicationId}.${userId}.${MEP_GRID_VIEWS_FEATURE_KEY}`;
-    //       }
-    //     })
-    //   )
-    //   .subscribe((viewSettingsGroupKey) => {
-    //     debugger;
-    //     console.log('GRID FEATURE KEYYYY ', viewSettingsGroupKey)
-    //     this.viewSettingsGroupKey = viewSettingsGroupKey;
-    //   });
-
     this.mepAuthenticateFacade.userId$.pipe(filter((userId) => !!userId)).subscribe((userId) => {
       this.viewSettingsGroupKey = `${environment.applicationId}.${userId}.${MEP_GRID_VIEWS_FEATURE_KEY}`;
-      console.log('View Settings Group Key ', this.viewSettingsGroupKey);
     });
   }
 
@@ -78,6 +61,10 @@ export class QuantityTakeoffFeatureStateService extends StateService {
 
   saveMepGridView(view: View) {
     this.mepGridViewsFacade.saveMepGridView(this.viewSettingsGroupKey, view);
+  }
+
+  updateMepGridView(id: string, propertyPath: string, value: any) {
+    this.mepGridViewsFacade.updateMepGridView(this.viewSettingsGroupKey, id, propertyPath, value);
   }
 
   setSelectedView(view: View) {
