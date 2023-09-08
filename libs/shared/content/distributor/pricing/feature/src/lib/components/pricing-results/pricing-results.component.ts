@@ -68,7 +68,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     private pricingResultsGridColumnDefinition: PricingResultsGridColumnDefinition,
     private translocoLocaleService: TranslocoLocaleService
   ) {
-    combineLatest([this.distributorPricingFacade.selectedDistributors$, this.stateService.isDistributorStockVisible$, this.distributorPricingFacade.dispalyAlternatesItems$])
+    combineLatest([this.distributorPricingFacade.selectedDistributors$, this.stateService.isDistributorStockVisible$, this.distributorPricingFacade.displayAlternatesItems$])
       .pipe(take(1), takeUntil(this.unsubscribe))
       .subscribe(([selectedDistributors, isDistributorStockVisible, displayAlternatesItems]) => {
         this.isDistributorStockVisible = isDistributorStockVisible;
