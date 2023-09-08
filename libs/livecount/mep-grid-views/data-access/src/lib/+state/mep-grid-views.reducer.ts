@@ -1,6 +1,7 @@
 import { createReducer, on, Action } from '@ngrx/store';
 import * as MepGridViewsActions from './mep-grid-views.actions';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
+import cloneDeep from 'lodash/cloneDeep';
 
 export const MEP_GRID_VIEWS_FEATURE_KEY = 'mepGridViews';
 
@@ -42,6 +43,17 @@ const reducer = createReducer(
     selectedView: action.view,
     selectedViewId: action.view.id,
   })),
+  on(MepGridViewsActions.updateMepGridViewSuccess, (state, action) => {
+    const views: View[] = cloneDeep(state.views);
+    let indexToUpdate = views.findIndex(view => view.id === action.view.id);
+    views[indexToUpdate] = action.view;
+
+    return {
+      ...state,
+      views,
+      selectedView: action.view,
+    }
+  }),
   on(MepGridViewsActions.setSelectedView, (state, action) => ({
     ...state,
     selectedView: action.view,
@@ -60,3 +72,4 @@ const reducer = createReducer(
 export function mepGridViewsReducer(state: ViewsState | undefined, action: Action) {
   return reducer(state, action);
 }
+

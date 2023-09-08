@@ -23,8 +23,9 @@ export abstract class StateService {
   abstract toggleCreateViewDialog(toggleDialog: boolean);
 
   abstract getAllMepGridViews();
-  abstract loadSelectedViewGridConfig(): Promise<any>;
+  abstract loadSelectedViewGridConfig;
   abstract saveMepGridView(view: View);
+  abstract updateMepGridView(id: string, propertyPath: string, value: any);
   abstract setSelectedView(view: View);
   abstract checkApplicationSettingsGroupExists();
 }
