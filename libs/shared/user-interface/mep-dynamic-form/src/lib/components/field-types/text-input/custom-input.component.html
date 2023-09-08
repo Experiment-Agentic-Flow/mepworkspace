@@ -1,0 +1,10 @@
+<!-- Using a custom input allows us to apply any theming and configuration per our requirements -->
+<div class="inline">
+  <!--<div class="inline">{{field.props.inlineLabel}}</div><input class="small" [type]="inputType" [formControl]="formControl" [formlyAttributes]="field" [maxLength]="props.maxLength || 8" [size]="props.maxLength || 8" />-->
+  <dx-number-box 
+    class="dimension-input" 
+    format="#,##0.##"
+    [min]="0"
+  >
+  </dx-number-box>
+</div>

@@ -1,0 +1,9 @@
+<div class="custom-wrapper-container col">
+  <label class="theme-input-label dimension-label inline" [class.input-required-asterisk]="props['isRequired']">{{ props.label }}</label>
+  <div class="inline">
+    <ng-container #fieldComponent></ng-container>
+  </div>
+  <div *ngIf="showError && field.formControl?.touched" class="invalid-feedback" [style.display]="'block'" >
+    <formly-validation-message [field]="field"></formly-validation-message>
+  </div>
+</div>
