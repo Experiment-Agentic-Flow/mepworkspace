@@ -243,7 +243,9 @@ export class AutomaticFittingsEffects {
           ...this.automaticFittingsSolverService.getLineItemPartialSolution(bendAngle, action.groupInformation.id, action.connectorId)
         } as EstimateLineItem;
 
-        return AutomaticFittingsActions.generateCustomSolutionSuccess({ lineItemFittingSolution: lineItemFittingSolution });
+        return AutomaticFittingsActions.generateCustomSolutionSuccess({
+          lineItemFittingSolution: lineItemFittingSolution,
+        });
       })
     )
   );
@@ -253,16 +255,15 @@ export class AutomaticFittingsEffects {
       ofType(AutomaticFittingsActions.generateCustomSolutionSuccess),
       withLatestFrom(this.annotationsFacade.currentAnnotation$),
       map(([action, currentAnnotation]) => {
-        const currentAnnotationCopy: AnnotationGroup<TakeoffAnnotation> = cloneDeep(currentAnnotation); 
-        
-        const annotationToBeLinked = currentAnnotationCopy.annotations.find(
-          (annotation) => annotation.id === action.lineItemFittingSolution.annotationId
-        );
-        if (annotationToBeLinked) {
-          annotationToBeLinked.takeoffId = action.lineItemFittingSolution.id;
-        }
+        const currentAnnotationCopy: AnnotationGroup<TakeoffAnnotation> = cloneDeep(currentAnnotation);
 
-        return AnnotationActions.updateAnnotationGroup(currentAnnotationCopy);
+        currentAnnotationCopy.annotations.find((annotation) => {
+          const annotationToBeLinked = annotation.id === action.lineItemFittingSolution.annotationId;
+          if (annotationToBeLinked) {
+            annotation.takeoffId = action.lineItemFittingSolution.id;
+          }
+        });
+        return AnnotationActions.updateCurrentAnnotationGroup(currentAnnotationCopy);
       })
     )
   );
