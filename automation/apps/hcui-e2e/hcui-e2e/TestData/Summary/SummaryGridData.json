@@ -370,5 +370,71 @@
     "LaborUnit": "1",
     "TotalPrice": "0.00",
     "TotalLaborHrs": "7.492"
+  },
+   {
+    // Summary Edit Item details for NetPrice
+    // USElec Trade Service
+    "ItemType": "Diecast Aluminum Device Box",
+    "CatalogNumber": "TP7102",
+    "ItemDescription": "Device Box 2-Gang 5-Hub 2@Top+2@Bottom+Back - Diecast Aluminum Gray",
+    "Size": "2\" D x 1/2\"",
+    "Manufacturer": "Crouse-Hinds",
+    "Supplier": "",
+    "QuoteRequest": "",
+    "Quantity": "10.00",
+    "Price": "2,547.01",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "8.88",
+    "LaborHrs": "0.500",
+    "PriceUnit": "100",
+    "LaborUnit": "1",
+    "TotalPrice": "0.89",
+    "TotalLaborHrs": "5.000",
+    "UpdatedDiscountMultiplier": "0.003",
+    "UpdatedNetPrice": "8.88",
+	"UpdatedLaborHrs": "1.000",
+	"TotalPriceInFooter": "$0.89"
+  },
+  {
+    //Summary Edit Item details for DiscountMultiplier
+    // USElec Trade Service
+    "ItemType": "Diecast Aluminum Device Box",
+    "CatalogNumber": "TP7102",
+    "ItemDescription": "Device Box 2-Gang 5-Hub 2@Top+2@Bottom+Back - Diecast Aluminum Gray",
+    "Size": "2\" D x 1/2\"",
+    "Manufacturer": "Crouse-Hinds",
+    "Supplier": "",
+    "QuoteRequest": "",
+    "Quantity": "10.00",
+    "Price": "2,547.01",
+    "DiscountMultiplier": "0.003",
+    "NetPrice": "7.64",
+    "LaborHrs": "0.500",
+    "PriceUnit": "100",
+    "LaborUnit": "1",
+    "TotalPrice": "0.76",
+    "TotalLaborHrs": "5.000",
+	"TotalPriceInFooter": "$0.76",
+	"UpdatedDiscountMultiplier": "0.003",
+  },
+  {
+      // Summary Edit Item details for Labor
+    // USElec Trade Service
+    "ItemType": "Diecast Aluminum Device Box",
+    "CatalogNumber": "TP7102",
+    "ItemDescription": "Device Box 2-Gang 5-Hub 2@Top+2@Bottom+Back - Diecast Aluminum Gray",
+    "Size": "2\" D x 1/2\"",
+    "Manufacturer": "Crouse-Hinds",
+    "Supplier": "",
+    "QuoteRequest": "",
+    "Quantity": "10.00",
+    "Price": "2,547.01",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "2,547.01",
+    "LaborHrs": "1.000",
+    "PriceUnit": "100",
+	  "LaborUnit": "1",
+    "TotalPrice": "254.70",
+    "TotalLaborHrs": "10.000"
   }
 ]

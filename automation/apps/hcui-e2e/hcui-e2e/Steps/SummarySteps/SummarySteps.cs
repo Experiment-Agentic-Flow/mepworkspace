@@ -8,6 +8,15 @@ using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
+using hcui_e2e.Helpers.Common;
+using hcui_e2e.Helpers.AssertHelper;
+using hcui_e2e.Helpers.Content;
+using hcui_e2e.Helpers.CustomItemHelper;
+using hcui_e2e.Pages.AuditTrail;
+using hcui_e2e.TestData;
+using MEP.automation.core.Helpers;
+using System.Collections;
+using System.Linq;
 
 namespace hcui_e2e.Steps.SummarySteps
 {
@@ -18,15 +27,39 @@ namespace hcui_e2e.Steps.SummarySteps
     private NavigationMenuPage _navigationMenuPage;
     private ProjectHelper _projectHelper;
     private SummaryPage _summaryPage;
-    private List<SummaryGridData> summaryDataList = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"));
+    private AssertHelper _assertHelper;
+    private AuditTrailPage _auditTrailPage;
+    private ContentSearchHelper _contentSearchHelper;
+    private CommonHelper _commonHelper;
+    private CustomItemHelper _customItemHelper;
+    private ScenarioContext _scenarioContext;
+    private WaitHelper _waitHelper;
 
-    public SummarySteps(NavigationMenuPage navigationMenuPage, SummaryHelper summaryHelper, ProjectHelper projectHelper, SummaryPage summaryPage)
+    private List<SummaryGridData> summaryDataList = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"));
+    private SummaryGridData EditNetPrice = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[20];
+    private SummaryGridData EditDiscountMultiplier = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[21];
+    private SummaryGridData EditLabor = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[22];
+
+    private string _scenarioRegionIndustry;
+    private int[] xyCoords = { 0, 0, 500, 0 };
+    public SummarySteps(AssertHelper assertHelper, AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper, CommonHelper commonHelper, CustomItemHelper customItemHelper,
+      NavigationMenuPage navigationMenuPage, ProjectHelper projectHelper, ScenarioContext scenarioContext, SummaryHelper summaryHelper,
+      SummaryPage summaryPage, WaitHelper waitHelper)
     {
       _navigationMenuPage = navigationMenuPage;
       _summaryHelper = summaryHelper;
       _projectHelper = projectHelper;
       _summaryHelper = summaryHelper;
       _summaryPage = summaryPage;
+      _assertHelper = assertHelper;
+      _auditTrailPage = auditTrailPage;
+      _contentSearchHelper = contentSearchHelper;
+      _commonHelper = commonHelper;
+      _customItemHelper = customItemHelper;
+      _scenarioContext = scenarioContext;
+      _waitHelper = waitHelper;
+
+      _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
     }
 
     [Then(@"the correct number of filtered items is displayed in Summary grid")]
@@ -144,6 +177,53 @@ namespace hcui_e2e.Steps.SummarySteps
     public void WhenTheEstimatorViewTheNotificationOfEmptyPriceItem()
     {
       _summaryHelper.ApplyEmptyPriceNotification();
+    }
+
+    [Given(@"the estimator navigate to summary page after takeoff a count based Trade Service item in Fullscreen Takeoff")]
+    public void GivenTheEstimatorNavigatetoSummaryPageAfterTakeoffACountBasedTradeServiceItemInFullscreenTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen();
+      _navigationMenuPage.ClickSummaryLink();
+
+    }
+
+    [When(@"the estimator edits net price for the content search item")]
+    public void WhenTheEstimatorEditsNetPriceForTheContentSearchItem()
+    {
+      _summaryHelper.UpdateNetPrice(EditNetPrice.UpdatedNetPrice, 16, false);
+    }
+
+    [When(@"the estimator edits discount multiplier for the content search item")]
+    public void WhenTheEstimatorEditsDiscountMultiplierForTheContentSearchItem()
+    {
+      _summaryHelper.UpdateDiscountMultiplier(EditNetPrice.UpdatedDiscountMultiplier, 16, false);
+    }
+
+    [When(@"the estimator edits labor for the content search item")]
+    public void WhenTheEstimatorEditsLaborForTheContentSearchItem()
+    {
+      _summaryHelper.UpdateLabor(EditNetPrice.UpdatedLaborHrs, 16, false);
+    }
+
+    [Then(@"the correct Summary grid data and footer Price shown after editing net price for a count based trade service item")]
+    public void ThenTheSummaryItemDetailsAfterEditingNetPriceForACountBasedTradeServiceItem()
+    {
+      _assertHelper.AssertHelper_SummaryGrid(EditNetPrice, 0);
+      _summaryHelper.AssertHelper(EditNetPrice.UpdatedDiscountMultiplier, EditNetPrice.TotalPrice, EditNetPrice.TotalPriceInFooter, false);
+    }
+
+    [Then(@"the correct Summary grid data and footer Price shown after editing discount multiplier for a count based trade service item")]
+    public void ThenTheSummaryItemDetailsAfterEditingDiscountMultiplierForACountBasedTradeServiceItem()
+    {
+      _assertHelper.AssertHelper_SummaryGrid(EditDiscountMultiplier, 0);
+      _summaryHelper.AssertHelper(EditDiscountMultiplier.UpdatedDiscountMultiplier, EditDiscountMultiplier.TotalPrice, EditDiscountMultiplier.TotalPriceInFooter, false);
+    }
+
+    [Then(@"the correct Summary grid data and footer labor shown after editing labor for a count based trade service item")]
+    public void ThenTheSummaryItemDetailsAfterEditingLaborForACountBasedTradeServiceItem()
+    {
+      _assertHelper.AssertHelper_SummaryGrid(EditLabor, 0);
+      _summaryHelper.AssertHelper(EditLabor.TotalLaborHrs, false);
     }
   }
 }

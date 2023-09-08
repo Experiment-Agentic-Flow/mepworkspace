@@ -4,6 +4,7 @@ using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
 using System.Collections.Generic;
+using Xunit;
 
 namespace hcui_e2e.Helpers.Summary
 {
