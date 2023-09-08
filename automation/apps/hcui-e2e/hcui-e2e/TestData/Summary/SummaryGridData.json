@@ -433,8 +433,9 @@
     "NetPrice": "2,547.01",
     "LaborHrs": "1.000",
     "PriceUnit": "100",
-	  "LaborUnit": "1",
+	"LaborUnit": "1",
     "TotalPrice": "254.70",
-    "TotalLaborHrs": "10.000"
+    "TotalLaborHrs": "10.000",
+	"TotalPriceInFooter": "$254.70",
   }
 ]
