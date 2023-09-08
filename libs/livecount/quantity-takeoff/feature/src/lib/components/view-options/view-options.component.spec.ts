@@ -2,15 +2,32 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { ViewOptionsComponent } from './view-options.component';
 import { DxMenuModule, DxButtonModule } from 'devextreme-angular';
+import { MockService } from 'ng-mocks';
+import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { EMPTY } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+
 describe('ViewOptionsComponent', () => {
   let component: ViewOptionsComponent;
   let fixture: ComponentFixture<ViewOptionsComponent>;
+
+  const quantityTakeoffManagerFacadeStub = MockService(QuantityTakeoffManagerFacade, {
+    isGridEdited$: EMPTY,
+  });
+
+  const stateServiceStub = MockService(StateService, {
+    toggleCreateViewDialog: () => {},
+  });
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, DxMenuModule, DxButtonModule],
       declarations: [ViewOptionsComponent],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: QuantityTakeoffManagerFacade, useValue: quantityTakeoffManagerFacadeStub },
+        { provide: StateService, useValue: stateServiceStub },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ViewOptionsComponent);
@@ -30,6 +47,8 @@ describe('ViewOptionsComponent', () => {
     expect(component.menuItemsShown).toBeFalse();
   });
   it('onItemClick', () => {
-    component.onItemClick({});
+    component.onItemClick({ itemData: { id: component.optionsIds.saveAs } });
+
+    //TODO: Assert stateservice toggleCreateViewDialog spy method call
   });
 });

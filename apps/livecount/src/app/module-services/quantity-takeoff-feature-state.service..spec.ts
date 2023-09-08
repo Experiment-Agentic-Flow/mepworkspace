@@ -7,12 +7,16 @@ import { EMPTY, of } from 'rxjs';
 import { CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 describe('QuantityTakeoffFeatureStateService', () => {
   let annotationsFacadeStub: AnnotationsFacade;
   let mepAuthenticateFacadeStub: MepAuthenticateFacade;
   let estimatesFacadeStub: EstimatesFacade;
   let drawingsFacadeStub: DrawingsFacade;
+  let mepGridViewsFacadeStub: MepGridViewsFacade;
+  let customerFacade: CustomerFacade;
 
   beforeEach(() => {
     annotationsFacadeStub = MockService(AnnotationsFacade);
@@ -32,6 +36,17 @@ describe('QuantityTakeoffFeatureStateService', () => {
       selectedId$: EMPTY,
     });
 
+    mepGridViewsFacadeStub = MockService(MepGridViewsFacade, {
+      views$: EMPTY,
+      selectedView$: EMPTY,
+      isApplicationSettingsGroupExists$: EMPTY,
+    });
+    spyOnAllFunctions(mepGridViewsFacadeStub);
+
+    customerFacade = MockService(CustomerFacade, {
+      selectedCustomerId$: EMPTY,
+    });
+
     TestBed.configureTestingModule({
       providers: [
         QuantityTakeoffFeatureStateService,
@@ -47,6 +62,14 @@ describe('QuantityTakeoffFeatureStateService', () => {
         {
           provide: DrawingsFacade,
           useFactory: () => drawingsFacadeStub,
+        },
+        {
+          provide: MepGridViewsFacade,
+          useFactory: () => mepGridViewsFacadeStub,
+        },
+        {
+          provide: CustomerFacade,
+          useFactory: () => customerFacade,
         },
       ],
     });
@@ -165,7 +188,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
 
     expect(result).toEqual('d-1');
   });
-  
+
   it('should set isAnnotationGroupDeleted$ from AnnotationsFacade', () => {
     const annotationsFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);
     annotationsFacade.isAnnotationGroupDeleted$ = of(true);

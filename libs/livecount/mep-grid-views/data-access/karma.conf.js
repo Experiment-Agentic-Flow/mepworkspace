@@ -10,7 +10,6 @@ module.exports = function (config) {
     coverageReporter: {
       ...baseConfig.coverageReporter,
       check: {
-        emitWarning: false,
         global: {
           statements: 100,
           branches: 100,
