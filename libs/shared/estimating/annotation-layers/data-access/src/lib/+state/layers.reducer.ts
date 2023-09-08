@@ -13,7 +13,7 @@ export interface LayersState {
   layers: LayerNode[];
   treeLoaded: boolean;
   nodesLoaded: boolean;
-  createLayerPopupVisible: boolean;
+  isCreateOrEditLayerPopupVisible: boolean;
   manageLayersVisible: boolean;
   isLayerSaveInProgress: boolean;
   isLayerDeleteInProgress: boolean;
@@ -34,7 +34,7 @@ export const initialState: LayersState = {
   layers: [],
   treeLoaded: false,
   nodesLoaded: false,
-  createLayerPopupVisible: false,
+  isCreateOrEditLayerPopupVisible: false,
   manageLayersVisible: false,
   isLayerSaveInProgress: false,
   isLayerDeleteInProgress: false,
@@ -83,7 +83,7 @@ const layersReducer = createReducer(
     layers: [],
     isLayerSaveInProgress: false,
     isLayerDeleteInProgress: false,
-    createLayerPopupVisible: false,
+    isCreateOrEditLayerPopupVisible: false,
     manageLayersVisible: false,
     selectedLayerId: null,
   })),
@@ -91,13 +91,13 @@ const layersReducer = createReducer(
     ...state,
     treeLoaded: true,
     currentTree: action.treeDetail,
-    createLayerPopupVisible: false,
+    isCreateOrEditLayerPopupVisible: false,
   })),
   on(LayersActions.createLayerTreeSuccess, (state, action) => ({
     ...state,
     treeLoaded: true,
     currentTree: action.treeDetail,
-    createLayerPopupVisible: false,
+    isCreateOrEditLayerPopupVisible: false,
   })),
   on(LayersActions.loadLayerNodes, (state, action) => ({
     ...state,
@@ -132,11 +132,11 @@ const layersReducer = createReducer(
     ...state,
     layers: [action.node, ...state.layers],
     isLayerSaveInProgress: false,
-    createLayerPopupVisible: false,
+    isCreateOrEditLayerPopupVisible: false,
   })),
   on(LayersActions.toggleCreateLayerDialog, (state, action) => ({
     ...state,
-    createLayerPopupVisible: action.state,
+    isCreateOrEditLayerPopupVisible: action.state,
   })),
   on(LayersActions.toggleManageLayerSlider, (state, action) => ({
     ...state,
@@ -201,7 +201,7 @@ const layersReducer = createReducer(
       layers: updatedLayers,
       selectedLayerId: null,
       isLayerSaveInProgress: false,
-      createLayerPopupVisible: false,
+      isCreateOrEditLayerPopupVisible: false,
     };
   }),
   on(LayersActions.setLayerStyleSuccess, (state, action) => {
