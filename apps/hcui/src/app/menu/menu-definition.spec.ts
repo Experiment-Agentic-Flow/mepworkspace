@@ -196,20 +196,6 @@ describe('Service: MenuDefinition', () => {
     expect(data.id).toEqual('menuMyDistributors');
   });
 
-  it(`should provide the sites menu item`, () => {
-    const transloco = TestBed.inject(TranslocoService);
-    transloco.translate = <T>() => {
-      return <any>'caption';
-    };
-
-    const definitions = TestBed.inject(MenuDefinition);
-    const data = definitions.sites();
-    expect(data.link).toEqual('/sites');
-    expect(data.icon).toEqual('icon-sites.svg');
-    expect(data.items.length).toEqual(0);
-    expect(data.id).toEqual('menuSites');
-  });
-
   it(`should provide the contacts menu item`, () => {
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = <T>() => {

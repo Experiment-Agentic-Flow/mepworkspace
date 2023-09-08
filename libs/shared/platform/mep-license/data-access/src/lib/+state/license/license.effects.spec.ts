@@ -1,17 +1,16 @@
 import { HttpResponse, HttpStatusCode } from '@angular/common/http';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { MepFeatureService } from '@hcworkspace/shared/feature-flags/data-access';
+import { FeatureToggleData, initialFeatureData } from '@hcworkspace/shared/feature-flags/model';
+import { LicenseType, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { StoreModule } from '@ngrx/store';
 import { cold, hot } from 'jasmine-marbles';
-import { Observable, of, ReplaySubject, throwError } from 'rxjs';
+import { MockService } from 'ng-mocks';
+import { Observable, ReplaySubject, of, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-
-import { MepFeatureService } from '@hcworkspace/shared/feature-flags/data-access';
-import { FeatureToggleData, initialFeatureData } from '@hcworkspace/shared/feature-flags/model';
-import { LicenseType, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
-
 import { MepLicenseConfig } from '../../config/mep-license.config';
 import { LicenseService } from '../../services/license.service';
 import { CustomerFacade } from '../customer/customer.facade';
@@ -22,16 +21,17 @@ import { LicenseFacade } from './license.facade';
 describe('LicenseEffects', () => {
   let actions$: Observable<any>;
   let configStub: MepLicenseConfig;
+  let featureFlagsService: MepFeatureService;
 
   beforeEach(() => {
-    const mepFeatureServiceStub: MepFeatureService = <any>{
+    featureFlagsService = MockService(MepFeatureService, {
       requestFeatureFlags() {
         return of(['FlagNr1Labor', 'FlagNr2EventLog', 'FlagNr3MCAA']);
       },
       getFeatureFlagsByGroup() {
         return of();
       },
-    };
+    });
 
     const licenseServiceStub: LicenseService = <any>{
       getCustomers() {
@@ -70,9 +70,9 @@ describe('LicenseEffects', () => {
           provide: MepLicenseConfig,
           useFactory: () => configStub,
         },
-        { provide: MepFeatureService, useFactory: () => mepFeatureServiceStub },
+        { provide: MepFeatureService, useFactory: () => featureFlagsService },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
       ],
     });
   });
@@ -96,8 +96,7 @@ describe('LicenseEffects', () => {
           sku: expectedSku,
           feature: expectedFeature,
           uuid: expectedUuid,
-        }
-        );
+        });
         const testLicense: TrimbleLicense = {
           id: '123_test',
           accountName: expectedCustomerName,
@@ -113,14 +112,16 @@ describe('LicenseEffects', () => {
         const licenseService = TestBed.inject(LicenseService);
         const checkoutLicenseSpy = spyOn(licenseService, 'checkoutLicense').and.returnValue(of(testLicense));
 
-        actions$ = hot('a', { a: LicenseActions.loadLicense(<any>{ customerId: expectedAccountId, licenseType: 'EmsNamed' }) });
+        actions$ = hot('a', {
+          a: LicenseActions.loadLicense(<any>{ customerId: expectedAccountId, licenseType: 'EmsNamed' }),
+        });
 
         const expectedLicenseOnCheckout: any = {
           licenseType: expectedLicenseType,
           deviceId: '0',
           accountId: expectedAccountId,
           coreFeature: expectedFeature,
-        }
+        };
         const effects = TestBed.inject(LicenseEffects);
 
         expect(effects.loadLicense$).toBeObservable(
@@ -145,7 +146,6 @@ describe('LicenseEffects', () => {
 
   describe('automaticPoolLicenseRefresh$', () => {
     [true, false].forEach((isEmsv4) => {
-
       it('should ONLY refresh the pool license when the time to expiry falls below the threshold of 5 minutes', fakeAsync(() => {
         const licenseFacade = TestBed.inject(LicenseFacade);
         licenseFacade.isEmsV4$ = of(isEmsv4);
@@ -462,6 +462,29 @@ describe('LicenseEffects', () => {
 
       expect(licenseEffects.loadFeatureFlagsByGroup$).toBeObservable(
         hot('a', { a: LicenseActions.loadFeatureFlagsFailure({ error: error }) })
+      );
+    });
+  });
+
+  describe('loadFeatureFlagsByGroups$', () => {
+    it('should get feature flags for every group and combine them (flag is on if provided by at least one group)', () => {
+      const region = 'US';
+      const customerId = 'test-customer-id';
+      spyOn(featureFlagsService, 'getFeatureFlagsByGroup').and.callFake((group) => {
+        if (group === region) {
+          return of(['CommonFlag', 'RegionFlag']);
+        }
+        if (group === customerId) {
+          return of(['CommonFlag', 'CustomerFlag']);
+        }
+      });
+
+      actions$ = hot('a', { a: LicenseActions.loadFeatureFlagsByGroups({ groups: [region, customerId] }) });
+      const licenseEffects = TestBed.inject(LicenseEffects);
+
+      const expectedFlags = { ...initialFeatureData, CommonFlag: true, RegionFlag: true, CustomerFlag: true };
+      expect(licenseEffects.loadFeatureFlagsByGroups$).toBeObservable(
+        hot('a', { a: LicenseActions.loadFeatureFlagsByGroupSuccess({ flags: expectedFlags }) })
       );
     });
   });

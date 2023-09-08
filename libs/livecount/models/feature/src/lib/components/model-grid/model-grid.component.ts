@@ -5,6 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../../transloco.scope';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Model3D } from '@hcworkspace/livecount/models/model';
+import { Router } from '@angular/router';
 @Component({
   selector: 'mep-model-grid',
   templateUrl: './model-grid.component.html',
@@ -21,6 +22,7 @@ export class ModelGridComponent implements OnInit {
     private newModelsListGridConfig: ModelGridConfig,
     private translocoService: TranslocoService,
     private modelsFacade: ModelsFacade,
+    private router: Router
   ) {
     this.configureGridOptions();
   }
@@ -59,6 +61,7 @@ export class ModelGridComponent implements OnInit {
     this.gridOptions.selection.selectionValueChanged = (e) => this.onHeaderCheckboxSelectionValueChanged(e);
     this.gridOptions.onSelectionChanged = (e) => this.onRowSelectionChanged(e);
     this.gridOptions.onRowUpdating = this.onRowUpdating;
+    this.gridOptions.onCellClick = (event) => this.onCellClick(event);
   }
 
   onRowUpdating = (event) => {
@@ -100,5 +103,11 @@ export class ModelGridComponent implements OnInit {
         selectAll: this.selectAll,
       },
     };
+  }
+  onCellClick(e: any) {
+    if (e.rowType === 'data' && e.column.dataField === 'thumbnailPath') {
+      this.modelsFacade.selectedModel(e.key);
+      this.router.navigate(['/quantity-takeoff/' + e.key]);
+    }
   }
 }
