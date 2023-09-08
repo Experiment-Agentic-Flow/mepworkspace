@@ -184,20 +184,24 @@ describe('HvacStandardsFacade', () => {
     expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.loadPressureClasses({ standardId }));
   });
 
-  it('should dispatch an action to create the standard', () => {
-    const mockStore = TestBed.inject(Store);
-    mockStore.dispatch = jasmine.createSpy('dispatch');
-    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+  [
+    {
+      request: { name: 'New dummy standard', shopId: "Dummy shop id", projectId: "Dummy project id" }
+    },
+    {
+      request: { name: 'New dummy standard', shopId: "Dummy shop id" }
+    }
 
-    const createStandardRequest = {
-      name: 'New dummy standard',
-      shopId: "Dummy shop id"
-    } as CreateStandardRequest;
+  ].forEach((testCase) =>
+    it('should dispatch an action to create the standard', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
 
-    subject.createStandard(createStandardRequest);
+      subject.createStandard(testCase.request);
 
-    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.createStandard({ createStandardRequest }));
-  });
+      expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.createStandard({ createStandardRequest: testCase.request }));
+    }));
 
   it('should dispatch an action to delete the standard', () => {
     const mockStore = TestBed.inject(Store);

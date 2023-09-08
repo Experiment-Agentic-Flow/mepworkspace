@@ -5,7 +5,8 @@ import {
   Gauge, Material, UpdateMaterialRequest, Shop, CreateShopRequest,
   ShopStandard, UpdateStandardRequest, CreateStandardRequest, PressureClass,
   Dimension, Shape, UpdateDimensionRequest, CreatePressureClassRequest,
-  UpdatePressureClassRequest, CreateDimensionRequest, PageResponse, CreateShopResponse, ProjectStandardResponse, CreateProjectStandardResponse, CreateShopStandardResponse
+  UpdatePressureClassRequest, CreateDimensionRequest, PageResponse, CreateShopResponse,
+  ProjectStandardResponse, CreateProjectStandardResponse, CreateShopStandardResponse
 } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { delay, concatMap, map, mergeMap } from 'rxjs/operators';
