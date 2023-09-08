@@ -5,6 +5,7 @@ using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography.X509Certificates;
 using TechTalk.SpecFlow;
 
 namespace MEP.automation.settings.Helper
@@ -64,6 +65,24 @@ namespace MEP.automation.settings.Helper
       _waitHelper.PowerNap("medium");
     }
 
+    public void DeleteAnyStyleByName(string styleName)
+    {
+      _settingsStylePage.SendKeysStylesListSearchField(styleName);
+      _settingsStylePage.IsLcnCustomStyleVisible();
+      _settingsStylePage.ClickCustomLcnStyle();
+      _settingsStylePage.ClickDeleteStyleButton();
+      _settingsStylePage.ClickConfirmDeleteStyleButton();
+      _settingsStylePage.WaitUntilCustomStyleElementRemoved();
+    }
+
+    public void DeleteCustomJobAndCompanyStyle()
+    {
+      _settingsStylePage.ClickJobStylesLink();
+      DeleteAnyStyleByName(customStyleProperties.styleName);
+      _settingsStylePage.ClickCompanyStylesLink();
+      DeleteCustomStyleIfOneExists();
+    }
+
     public void DeleteCustomStyleIfOneExists()
     {
       // if feature file contains tag > click company style > proceed with deletion
@@ -95,15 +114,31 @@ namespace MEP.automation.settings.Helper
       }
     }
 
-    public void DeleteStyleByName()
+    public void DuplicateStyle()
+    {
+      _settingsStylePage.ClickCustomLcnStyle();
+      _settingsStylePage.ClickDuplicateStyleButton();
+      DefineStyleName(customStyleProperties.duplicateCompanyStyleName);
+      CreateCustomStyle();
+      _settingsStylePage.ClearStylesListSearchField();
+      _settingsStylePage.SendKeysStylesListSearchField(customStyleProperties.duplicateCompanyStyleName);
+    }
+
+    public void ImportCompanyStyleToJobStyles()
+    {
+      _settingsStylePage.ClickJobStylesLink();
+      _settingsStylePage.ClickImportStylesButton();
+      _waitHelper.PowerNap("large");
+      _settingsStylePage.ClickSelectAllCompanyStylesCheckBox();
+      //_waitHelper.PowerNap("large");
+      _settingsStylePage.ClickAddStylesButton();
+      _waitHelper.PowerNap("large");
+    }
+
+    public void NavigateToStylePageDeleteStyleByName()
     {
       _settingsStylePage.ClickSettingsStyleTab();
-      _settingsStylePage.SendKeysStylesListSearchField(customStyleProperties.styleName);
-      _settingsStylePage.IsLcnCustomStyleVisible();
-      _settingsStylePage.ClickCustomLcnStyle();
-      _settingsStylePage.ClickDeleteStyleButton();
-      _settingsStylePage.ClickConfirmDeleteStyleButton();
-      _settingsStylePage.WaitUntilCustomStyleElementRemoved();
+      DeleteAnyStyleByName(customStyleProperties.styleName);
     }
 
     public void SelectStyleColorProperties()
