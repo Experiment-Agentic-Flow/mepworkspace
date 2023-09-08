@@ -1100,49 +1100,31 @@ describe('LayersEffects', () => {
     it('should dispatch changeLayerTemplateLayerNodesSuccess when response is ok', fakeAsync(() => {
       const layerTemplateId = 'layer-template-id';
       const templateLayerChangedNodes = [
-        { nodeName: 'layer 1', metadata: { styleReferenceId: 'style-id-1' } },
-        { nodeName: 'layer 2', metadata: { styleReferenceId: 'style-id-2' } },
+        { id: 'layerId-1', nodeName: 'layer 1', metadata: { styleReferenceId: 'style-id-1' } },
+        { id: 'layerId-2', nodeName: 'layer 2', metadata: { styleReferenceId: 'style-id-2' } },
+        { id: 'layerId-3', nodeName: 'layer 3', metadata: { styleReferenceId: 'style-id-3' }, deleted: true },
       ];
 
-      const layerNodes: LayerNode[] = [
+      const nodesResponse: TC.NodeResponse[] = [
         {
           id: 'layerId-1',
           forestId: 'forestId',
-          treeId: 'layer-template-id',
-          nodeName: 'layer 1',
+          treeId: layerTemplateId,
+          name: 'layer 1',
           metadata: { styleReferenceId: 'style-id-1' },
           deleted: false,
-        },
+        } as TC.NodeResponse,
         {
           id: 'layerId-2',
           forestId: 'forestId',
-          treeId: 'layer-template-id',
-          nodeName: 'layer 2',
+          treeId: layerTemplateId,
+          name: 'layer 2',
           metadata: { styleReferenceId: 'style-id-2' },
           deleted: false,
-        },
+        } as TC.NodeResponse,
       ];
       const serviceResponse: TC.ServiceResponse<TC.OrgChangesetResponseInline> = {
-        data: {
-          nodes: [
-            {
-              id: 'layerId-1',
-              forestId: 'forestId',
-              treeId: 'layer-template-id',
-              name: 'layer 1',
-              metadata: { styleReferenceId: 'style-id-1' },
-              deleted: false,
-            } as TC.NodeResponse,
-            {
-              id: 'layerId-2',
-              forestId: 'forestId',
-              treeId: 'layer-template-id',
-              name: 'layer 2',
-              metadata: { styleReferenceId: 'style-id-2' },
-              deleted: false,
-            } as TC.NodeResponse,
-          ],
-        } as TC.OrgChangesetResponseInline,
+        data: { nodes: nodesResponse } as TC.OrgChangesetResponseInline,
         response: { ok: true, status: 200, statusText: 'OK' } as Response,
       } as TC.ServiceResponse<TC.OrgChangesetResponseInline>;
 
@@ -1155,12 +1137,25 @@ describe('LayersEffects', () => {
           templateLayerNodesChanges: templateLayerChangedNodes,
         }),
       });
+
+      const layerNodes: LayerNode[] = nodesResponse.map((responseNode) => {
+        const { forestId, id, name: nodeName, treeId, deleted, metadata } = responseNode;
+        return { forestId, id, nodeName, treeId, deleted, metadata };
+      });
       const expected = hot('-b-|', {
         b: LayersActions.changeLayerTemplateLayerNodesSuccess({ layerTemplateId, layerNodes }),
       });
 
       expect(effects.changeLayerTemplateLayerNodes$).toBeObservable(expected);
-      expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
+
+      const bulkUpdateNodes_LayerNodesArg: LayerNode[] = templateLayerChangedNodes.map((node) => {
+        return { ...node, forestId: 'layer-templates-forest-id', treeId: layerTemplateId } as LayerNode;
+      });
+      expect(bulkUpdateNodesSpy).toHaveBeenCalledOnceWith(
+        bulkUpdateNodes_LayerNodesArg,
+        'layer-templates-forest-id',
+        layerTemplateId
+      );
     }));
 
     it('should dispatch changeLayerTemplateLayerNodesFailure when response is not ok', fakeAsync(() => {
@@ -1216,7 +1211,7 @@ describe('LayersEffects', () => {
   describe('loadLayerTemplateLayerNodes$', () => {
     it('should dispatch loadLayerTemplateLayerNodesSuccess when response is ok', fakeAsync(() => {
       const layerTemplateId = 'layer-template-id';
-      const responseNodes: TC.NodeResponse[] = [
+      const nodesResponse: TC.NodeResponse[] = [
         {
           id: 'layerId-1',
           forestId: 'forestId',
@@ -1234,13 +1229,13 @@ describe('LayersEffects', () => {
           deleted: false,
         } as TC.NodeResponse,
       ];
-      const layerNodes: LayerNode[] = responseNodes.map((responseNode) => {
+      const layerNodes: LayerNode[] = nodesResponse.map((responseNode) => {
         const { forestId, id, name: nodeName, treeId, deleted, metadata } = responseNode;
         return { forestId, id, nodeName, treeId, deleted, metadata };
       });
 
       const serviceResponse: TC.ServiceResponse<TC.ListNodesResponse> = {
-        data: { items: responseNodes } as TC.ListNodesResponse,
+        data: { items: nodesResponse } as TC.ListNodesResponse,
         response: { ok: true, status: 200, statusText: 'OK' } as Response,
       } as TC.ServiceResponse<TC.ListNodesResponse>;
 

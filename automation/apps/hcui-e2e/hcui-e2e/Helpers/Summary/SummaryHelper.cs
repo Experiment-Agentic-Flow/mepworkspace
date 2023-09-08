@@ -4,6 +4,7 @@ using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
 using System.Collections.Generic;
+using Xunit;
 
 namespace hcui_e2e.Helpers.Summary
 {
@@ -152,5 +153,19 @@ namespace hcui_e2e.Helpers.Summary
       }
       _projectHelper.DeleteAllProjects();
     }
+    
+    public void VerifySummaryFooterPriceAndLabor(string totalLaborInFooter, string totalPriceInFooter, bool scroll)
+    {
+      _waitHelper.PowerNap("large");
+      if (scroll)
+      {
+        _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
+        _waitHelper.PowerNap("large");
+      }
+      Assert.Equal(totalPriceInFooter, _summaryPage.ReturnTotalPriceInFooter());
+      Assert.Equal(totalLaborInFooter, _summaryPage.ReturnTotalLaborInFooter());
+      _projectHelper.DeleteAllProjects();
+    }
+
   }
 }
