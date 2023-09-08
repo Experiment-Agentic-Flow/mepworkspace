@@ -8,7 +8,7 @@ export const toggleCreateViewDialog = createAction(
 
 export const saveMepGridView = createAction(
   '[MepGridViews] Save Mep Grid View',
-  props<{ groupKey: string; view: View }>()
+  props<{ groupKey: string; view: View, showToast: boolean }>()
 );
 
 export const saveMepGridViewSuccess = createAction(
@@ -83,17 +83,17 @@ export const setSelectedView = createAction(
   props<{ view: View }>()
 );
 
-export const isApplicationSettingsGroupExists = createAction(
+export const checkIsApplicationSettingsGroupExists = createAction(
   '[MepGridViews] Check Is Application Settings Group Exists',
   props<{ groupKey: string }>()
 );
 
-export const isApplicationSettingsGroupExistsSuccess = createAction(
-  '[MepGridViews] Is Application Settings Group Exists Success',
+export const checkIsApplicationSettingsGroupExistsSuccess = createAction(
+  '[MepGridViews] Check Is Application Settings Group Exists Success',
   props<{ isExists: boolean }>()
 );
 
-export const isApplicationSettingsGroupExistsFailure = createAction(
-  '[MepGridViews] Is Application Settings Group Exists Failure',
+export const checkIsApplicationSettingsGroupExistsFailure = createAction(
+  '[MepGridViews] Check Is Application Settings Group Exists Failure',
   props<{ error: any }>()
 );

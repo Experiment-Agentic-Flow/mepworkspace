@@ -11,7 +11,6 @@ export class MepGridViewsFacade {
   isPopupVisible$ = this.store.pipe(select(MepGridViewsSelectors.isPopupVisible));
   views$ = this.store.pipe(select(MepGridViewsSelectors.getViews));
   selectedView$ = this.store.pipe(select(MepGridViewsSelectors.getSelectedView));
-  selectedViewId$ = this.store.pipe(select(MepGridViewsSelectors.getSelectedViewId));
   isApplicationSettingsGroupExists$ = this.store.pipe(select(MepGridViewsSelectors.getIsApplicationSettingsGroupExists));
 
   async loadSelectedViewGridConfig() {
@@ -28,8 +27,8 @@ export class MepGridViewsFacade {
   getAllMepGridViews = (groupKey: string) =>
     this.store.dispatch(MepGridViewsActions.getAllMepGridViews({ groupKey }));
 
-  saveMepGridView = (groupKey: string, view: View) =>
-    this.store.dispatch(MepGridViewsActions.saveMepGridView({ groupKey, view }));
+  saveMepGridView = (groupKey: string, view: View, showToast?: boolean) =>
+    this.store.dispatch(MepGridViewsActions.saveMepGridView({ groupKey, view, showToast }));
 
   getMepGridViewById = (groupKey: string, id: string) =>
     this.store.dispatch(MepGridViewsActions.getMepGridViewById({ groupKey, id }));
@@ -44,7 +43,7 @@ export class MepGridViewsFacade {
     this.store.dispatch(MepGridViewsActions.setSelectedView({ view }));  
 
   checkApplicationSettingsGroupExists = (groupKey: string) =>
-    this.store.dispatch(MepGridViewsActions.isApplicationSettingsGroupExists({ groupKey }));  
+    this.store.dispatch(MepGridViewsActions.checkIsApplicationSettingsGroupExists({ groupKey }));  
 
   constructor(private store: Store<MepGridViewsPartialState>) {}
     

@@ -9,8 +9,6 @@ export const getViews = createSelector(mepGridViewsState, (state: ViewsState) =>
 
 export const getSelectedView = createSelector(mepGridViewsState, (state: ViewsState) => state.selectedView);
 
-export const getSelectedViewId = createSelector(mepGridViewsState, (state: ViewsState) => state.selectedViewId);
-
 export const getSelectedViewGridConfig = createSelector(mepGridViewsState, (state: ViewsState) => state.selectedView?.gridConfig);
 
 export const getIsApplicationSettingsGroupExists = createSelector(mepGridViewsState, (state: ViewsState) => state.isApplicationSettingsGroupExists);

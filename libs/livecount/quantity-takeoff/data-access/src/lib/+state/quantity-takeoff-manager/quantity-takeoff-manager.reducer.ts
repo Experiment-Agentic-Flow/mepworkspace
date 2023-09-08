@@ -8,7 +8,6 @@ export interface QuantityTakeoffManagerState {
   isTakeoffManagerLoaded: boolean;
   isTakeoffItemDeleted: boolean;
   gridViews: any;
-  selectedViewId: string;
   currentGridState: any;
   isGridEdited: boolean;
 }
@@ -19,7 +18,6 @@ export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
   isTakeoffManagerLoaded: false,
   isTakeoffItemDeleted: undefined,
   gridViews: [],
-  selectedViewId: '',
   currentGridState: undefined,
   isGridEdited: false,
 };

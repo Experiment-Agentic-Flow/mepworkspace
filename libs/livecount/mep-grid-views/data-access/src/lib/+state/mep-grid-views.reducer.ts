@@ -9,7 +9,6 @@ export interface ViewsState {
   createViewPopupVisible: boolean;
   views: View[];
   selectedView: View;
-  selectedViewId: string;
   isApplicationSettingsGroupExists: boolean;
 }
 
@@ -21,7 +20,6 @@ export const initialMepGridViewsState: ViewsState = {
   createViewPopupVisible: false,
   views: [],
   selectedView: null,
-  selectedViewId: null,
   isApplicationSettingsGroupExists: undefined,
 };
 
@@ -35,13 +33,11 @@ const reducer = createReducer(
     ...state,
     views: action.views,
     selectedView: action.views[0],
-    selectedViewId: action.views[0].id,
   })),
   on(MepGridViewsActions.saveMepGridViewSuccess, (state, action) => ({
     ...state,
     views: [...state.views, action.view],
     selectedView: action.view,
-    selectedViewId: action.view.id,
   })),
   on(MepGridViewsActions.updateMepGridViewSuccess, (state, action) => {
     const views: View[] = cloneDeep(state.views);
@@ -57,13 +53,12 @@ const reducer = createReducer(
   on(MepGridViewsActions.setSelectedView, (state, action) => ({
     ...state,
     selectedView: action.view,
-    selectedViewId: action.view.id,
   })),
-  on(MepGridViewsActions.isApplicationSettingsGroupExists, (state, action) => ({
+  on(MepGridViewsActions.checkIsApplicationSettingsGroupExists, (state, action) => ({
     ...state,
     isApplicationSettingsGroupExists: undefined,
   })),
-  on(MepGridViewsActions.isApplicationSettingsGroupExistsSuccess, (state, action) => ({
+  on(MepGridViewsActions.checkIsApplicationSettingsGroupExistsSuccess, (state, action) => ({
     ...state,
     isApplicationSettingsGroupExists: action.isExists,
   })),
