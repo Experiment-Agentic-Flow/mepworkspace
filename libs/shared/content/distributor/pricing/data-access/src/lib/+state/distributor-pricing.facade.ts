@@ -18,7 +18,7 @@ export class DistributorPricingFacade {
   isApplyingPrices$ = this.store.select(distributorPricingQuery.getIsApplyingPrices);
   pricingRequestId$ = this.store.select(distributorPricingQuery.getPricingRequestId);
   selectedDistributors$ = this.store.select(distributorPricingQuery.getSelectedDistributors);
-  dispalyAlternatesItems$ = this.store.select(distributorPricingQuery.dispalyAlternatesItems);
+  displayAlternatesItems$ = this.store.select(distributorPricingQuery.displayAlternatesItems);
 
   constructor(private store: Store<DistributorPricingPartialState>, private actions$: Actions) {}
 
@@ -59,7 +59,7 @@ export class DistributorPricingFacade {
     this.store.dispatch(DistributorPricingActions.selectLowestPrice());
   }
 
-  displayAlternatesItems(dispalyItems: boolean) {
-    this.store.dispatch(DistributorPricingActions.displatAlternatesItems({ dispalyItems }));
+  displayAlternatesItems(displayItems: boolean) {
+    this.store.dispatch(DistributorPricingActions.displayAlternatesItems({ displayItems }));
   }
 }
