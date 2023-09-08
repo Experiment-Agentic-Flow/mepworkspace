@@ -61,9 +61,10 @@ namespace vnui_e2e.Helper.TakeoffManager
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
-    public void ClickIntoQuantityField(string quantityFieldIdAttributeValue)
+    // The below function accepts a quantity field's name in camel case as its argument
+    public void ClickIntoQuantityField(string quantity)
     {
-      var quantityField = By.CssSelector("dx-number-box[id='" + quantityFieldIdAttributeValue + "']");
+      var quantityField = By.CssSelector("dx-number-box[id='" + quantity + "']");
       _actionsHelper.Click(quantityField);
     }
 
@@ -80,6 +81,7 @@ namespace vnui_e2e.Helper.TakeoffManager
       }
     }
 
+    // The below function accepts a quantity field's name in camel case as its argument
     public string GetAnnotationTypeBasedOnQuantity(string quantity)
     {
       foreach (var mapping in _takeoffItemConfig.AnnotationTypeQuantitiesMapping)
@@ -92,22 +94,28 @@ namespace vnui_e2e.Helper.TakeoffManager
       throw new ArgumentException($"No annotation type found for the {quantity}");
     }
 
+    // The below function accepts a quantity field's name in camel case as its argument
+    public void LinkQuantityOfTheNewTakeoffItemToAnnotationOnTheDrawing(string quantityFieldName)
+    {
+      ClickIntoQuantityField(quantityFieldName);
+
+      if (quantityBasedXYCoordinatesData.QuantityBasedCanvasCoordinatesData.ContainsKey(quantityFieldName))
+      {
+        int[] xyCoordinates = quantityBasedXYCoordinatesData.QuantityBasedCanvasCoordinatesData[quantityFieldName].ToArray();
+        _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoordinates);
+        _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      }
+      else
+      {
+        throw new Exception($"XY coordinates data not found for the quantity \"{quantityFieldName}\"");
+      }
+    }
+
     public void LinkQuantitiesOfTheNewTakeoffItemToAnnotationsOnTheDrawing(List<string> quantitiesForTheGivenItemType)
     {
       foreach (var quantity in quantitiesForTheGivenItemType)
       {
-        ClickIntoQuantityField(quantity);
-
-        if (quantityBasedXYCoordinatesData.QuantityBasedCanvasCoordinatesData.ContainsKey(quantity))
-        {
-          int[] xyCoordinates = quantityBasedXYCoordinatesData.QuantityBasedCanvasCoordinatesData[quantity].ToArray();
-          _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoordinates);
-          _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-        }
-        else
-        {
-          throw new Exception($"XY coordinates data not found for the quantity \"{quantity}\"");
-        }
+        LinkQuantityOfTheNewTakeoffItemToAnnotationOnTheDrawing(quantity);
       }
     }
 
