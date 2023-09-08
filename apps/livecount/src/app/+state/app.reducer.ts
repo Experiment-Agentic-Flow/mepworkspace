@@ -20,6 +20,7 @@ import { USER_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/platform/user-set
 import * as LogRocket from 'logrocket';
 import createNgrxMiddleware from 'logrocket-ngrx';
 import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';
+import { MEP_GRID_VIEWS_FEATURE_KEY } from '@hcworkspace/livecount/mep-grid-views/data-access';
 
 export interface AppState {}
 
@@ -54,6 +55,7 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       ORCHESTRATION_FEATURE_KEY,
       APPLICATION_SETTINGS_FEATURE_KEY,
       TERMS_FEATURE_KEY,
+      MEP_GRID_VIEWS_FEATURE_KEY,
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {

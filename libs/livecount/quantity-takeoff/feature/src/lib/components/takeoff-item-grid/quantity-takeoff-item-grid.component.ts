@@ -40,6 +40,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-quantity-takeoff-item-grid',
@@ -66,7 +67,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   views: View[] = [];
   selectedView: View;
   defaultView: View = {
-    id: 'default',
+    id: Guid.create().toString(),
     name: this.translocoService.translate('quantityTakeoffFeature.views.defaultView'),
     gridConfig: {},
   };
