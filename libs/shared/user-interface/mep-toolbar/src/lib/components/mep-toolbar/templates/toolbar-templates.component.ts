@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 
@@ -9,6 +9,7 @@ import { getBrowserCultureLang } from '@ngneat/transloco';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ToolbarTemplatesComponent {
+  @Input() itemSelected = false;
   @Output() toolbarItemClicked: EventEmitter<any> = new EventEmitter();
   activeItemId;
   activeActionPopupTarget;

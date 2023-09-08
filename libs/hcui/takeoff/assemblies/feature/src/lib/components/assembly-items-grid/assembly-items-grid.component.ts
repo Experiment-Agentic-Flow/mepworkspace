@@ -119,15 +119,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
             tooltipText = this.translocoService.translate(
               'assembliesTakeoffFeature.assemblyItems.assemblyItemListCannotBeEmpty'
             );
-          } else {
-            //Delete Assembly Item
-            tooltipText = this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.deleteAssemblyItem');
           }
-        } else {
-          //To delete an item, select a row first
-          tooltipText = this.translocoService.translate(
-            'assembliesTakeoffFeature.assemblyItems.toDeleteAnItemSelectARowFirst'
-          );
         }
 
         return tooltipText;

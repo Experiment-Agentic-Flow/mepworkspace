@@ -9,10 +9,8 @@ import {
   defaultEditToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { EventInfo } from 'devextreme/events';
-import dxDataGrid, { SelectionChangedInfo } from 'devextreme/ui/data_grid';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { map, take, takeUntil, tap } from 'rxjs/operators';
+import { map, skip, take, takeUntil, tap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { scopeName } from '../../transloco.scope';
 import { LayerTemplatesGridConfig } from './configuration/layer-templates.grid.config';
@@ -29,9 +27,9 @@ export class LayerTemplatesComponent implements OnDestroy {
   userId: string;
   createEditPopupTitle: string;
   createEditLayerTemplateDialogOpenState$ = this.layersFacade.isSaveTemplateDialogOpen$;
+  selectedLayerTemplate: LayerTemplate;
   private unsubscribe$ = new Subject();
-  private selectedLayerTemplate: LayerTemplate;
-  private disableDeleteButton$ = new BehaviorSubject<boolean>(true);
+  private selectedRowsBehaviorSubject = new BehaviorSubject<LayerTemplate>(null);
 
   constructor(
     private dialogService: MepDialogService,
@@ -62,42 +60,58 @@ export class LayerTemplatesComponent implements OnDestroy {
       {
         ...defaultDeleteToolbarItem,
         id: 'layer-templates-list-delete-button',
-        disableItem$: this.disableDeleteButton$,
+        disableItem$: this.selectedRowsBehaviorSubject.pipe(map((selectedItem) => !selectedItem)),
         tooltipText: this.translocoService.translate(`${scopeName}.layerTemplatesToolbar.deleteButton`),
         itemClicked: () => this.onDeleteLayerTemplate(),
       },
       {
         ...defaultEditToolbarItem,
         id: 'layer-templates-list-edit-button',
+        disableItem$: this.selectedRowsBehaviorSubject.pipe(map((selectedItem) => !selectedItem)),
         tooltipText: this.translocoService.translate(`${scopeName}.layerTemplatesToolbar.editButton`),
-        itemClicked: () => {},
+        itemClicked: () => this.editLayerTemplate(),
       },
       {
         ...defaultCreateToolbarItem,
         id: 'add-layer-template-button',
         text: this.translocoService.translate(`${scopeName}.layerTemplates.newTemplate`),
-        itemClicked: () => {
-          this.createLayerTemplate();
-        },
+        itemClicked: () => this.createLayerTemplate(),
       },
     ];
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
-    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
+    this.gridOptions.onSelectionChanged = (event) => {
+      this.selectedRowsBehaviorSubject.next((event.selectedRowsData || [])[0]);
+    };
 
     this.layersFacade.layerTemplates$.pipe(takeUntil(this.unsubscribe$)).subscribe((layerTemplates) => {
       this.gridOptions.dataSource = layerTemplates;
     });
   }
 
-  private onSelectionChanged(event: EventInfo<dxDataGrid> & SelectionChangedInfo) {
-    this.selectedLayerTemplate = event.selectedRowsData[0];
-
-    event.selectedRowsData[0] ? this.disableDeleteButton$.next(false) : this.disableDeleteButton$.next(true);
-  }
-
   private createLayerTemplate() {
+    this.selectedLayerTemplate = null;
     this.createEditPopupTitle = this.translocoService.translate(`${scopeName}.layerTemplates.newLayerTemplate`);
     this.layersFacade.toggleSaveLayerTemplateDialog();
+  }
+
+  private editLayerTemplate() {
+    this.selectedLayerTemplate = this.selectedRowsBehaviorSubject.value;
+    this.createEditPopupTitle = this.translocoService.translate(`${scopeName}.layerTemplates.editLayerTemplate`);
+
+    //load layer nodes for selected layer template
+    if (!Array.isArray(this.selectedLayerTemplate.layers) || !(this.selectedLayerTemplate.layers.length > 0)) {
+      this.layersFacade.layerTemplates$
+        .pipe(takeUntil(this.unsubscribe$), skip(1), take(1))
+        .subscribe((layerTemplates) => {
+          const layerTemplate = layerTemplates.find((t) => t.id === this.selectedLayerTemplate.id);
+          this.selectedLayerTemplate = layerTemplate;
+          this.layersFacade.toggleSaveLayerTemplateDialog();
+        });
+
+      this.layersFacade.loadLayerTemplateLayerNodes(this.selectedLayerTemplate.id);
+    } else {
+      this.layersFacade.toggleSaveLayerTemplateDialog();
+    }
   }
 
   private onToolbarPreparing(e) {
@@ -107,11 +121,13 @@ export class LayerTemplatesComponent implements OnDestroy {
     items.unshift(items.splice(searchPanelIndex, 1)[0]);
   }
 
-  onCreateStyleCanceled() {
+  onCreateLayerTemplateCanceled() {
     this.layersFacade.toggleSaveLayerTemplateDialog();
   }
 
   private onDeleteLayerTemplate() {
+    this.selectedLayerTemplate = this.selectedRowsBehaviorSubject.value;
+
     const deleteDialog = this.dialogService.deleteConfirmation();
     deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed && this.selectedLayerTemplate) {
