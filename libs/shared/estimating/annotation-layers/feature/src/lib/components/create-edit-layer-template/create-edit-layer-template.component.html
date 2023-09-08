@@ -89,7 +89,7 @@
               class="remove-layer-button ticons ticons-trash_outline"
               [disabled]="layers.controls.length < 2"
               (click)="removeLayerControl(i)"
-              [title]="layers.controls.length < 2 ? t('unableToDeleteLayer') : ''"
+              [title]="layers.controls.length < 2 ? t('unableToDeleteLayer') : t('removeLayer')"
             ></button>
           </div>
         </div>
