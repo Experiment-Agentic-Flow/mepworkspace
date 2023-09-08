@@ -8,7 +8,6 @@
   "assemblyItems": {
     "header": "Détails",
     "noItems": "Aucun article d'assemblage trouvé",
-    "deleteAssemblyItem": "Supprimer un article d'assemblage",
     "listCannotBeEmpty": "La liste d'articles d'assemblage ne peut pas être vide",
     "selectRowToDelete": "Pour supprimer un article, sélectionnez d'abord une ligne",
     "addAssemblyItem": "Ajouter un article d'assemblage",
@@ -22,7 +21,6 @@
     "length": "Longueur",
     "assemblyItemFrequencyValidationRangeMessage": "Cette valeur doit être un nombre supérieur à 0",
     "assemblyItemCountValidationRangeMessage": "Cette valeur doit être un nombre supérieur ou égal à 0",
-    "toDeleteAnItemSelectARowFirst": "To delete an item, select a row first",
     "assemblyItemListCannotBeEmpty": "Assembly item list cannot be empty"
   },
   "assemblyItemSearch": {

@@ -65,5 +65,17 @@ describe('Models Reducer', () => {
       const result: ModelsState = modelsReducer(<any>state, action);
       expect(result.psetDefinitionCreated).toBe(false);
     });
+    it('should set selectedModelId', () => {
+      const state = { selectedModelId: undefined };
+      const action = ModelsActions.selectedModel({ modelId: 'modelId' });
+      const result: ModelsState = modelsReducer(<any>state, action);
+      expect(result.selectedModelId).toBe('modelId');
+    });
+    it('should clear clearSelectedModelId', () => {
+      const state = { selectedModelId: 'modelId' };
+      const action = ModelsActions.clearSelectedModel();
+      const result: ModelsState = modelsReducer(<any>state, action);
+      expect(result.selectedModelId).toBe(undefined);
+    });
   });
 });

@@ -4,7 +4,7 @@ import {
   MEPGridOptions,
   createExtensionMethods,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
+import { TakeoffItemGridConfig, ValidEditOperations } from './configuration/takeoff-item-grid-config';
 import { TakeoffItemGridColumnDefinition } from './configuration/takeoff-item-grid-column-definition';
 import { TranslocoService } from '@ngneat/transloco';
 import {
@@ -34,6 +34,7 @@ import * as $ from 'jquery';
 import { StateService } from '../../application-services/state.service';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
+import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 
 @Component({
   selector: 'mep-quantity-takeoff-item-grid',
@@ -61,7 +62,9 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   views: View[] = [];
   selectedView: View;
   defaultView: View = { id: 'default', name: this.translocoService.translate('quantityTakeoffFeature.views.defaultView') };
-
+  isGridEdited: boolean;
+  isGridLoaded: boolean;
+  
   @Output() addTakeoff = new EventEmitter();
   @Output() on3DViewerToggleChange: EventEmitter<boolean> = new EventEmitter();
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
@@ -75,6 +78,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     private stateService: StateService,
     private quantityTakeoffFacade: QuantityTakeoffFacade,
     private toastService: MepToastService,
+    private route: ActivatedRoute,
+    private router: Router
   ) {
     this.itemTypes = this.quantityTakeoffService.getItemTypes();
 
@@ -82,7 +87,11 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.quantityTakeoffManagerFacade.setSelectedView(this.defaultView);
   }
 
-  ngOnInit(): void { 
+  ngOnInit(): void {
+    this.route.paramMap.subscribe((params: ParamMap) => {
+      this.show3DViewer = params.get('modelId') ? true : false;
+      if (this.show3DViewer) this.on3DViewToggleClick({ value: this.show3DViewer });
+    });
     this.stateService.selectedEstimateId$
       .pipe(
         takeUntil(this.unsubscribe$),
@@ -120,6 +129,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
         this.hasAnnotation = false;
         this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
+        this.isGridLoaded = true;
+        this.selectedView = this.views.find(view => view.id === this.selectedView?.id);
       });
 
     this.quantityTakeoffManagerFacade.selectedRowItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((row) => {
@@ -187,6 +198,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
     this.quantityTakeoffManagerFacade.gridViews$.pipe(takeUntil(this.unsubscribe$)).subscribe((gridViews) => {
       this.views = gridViews;
+      this.selectedView = gridViews.find(view => view.id === this.selectedView?.id);
     });
 
     this.quantityTakeoffManagerFacade.selectedView$
@@ -348,7 +360,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     });
   }
 
-  
+
   onCellClick = (event: CellClickEvent) => {
     if (event) {
       let data = event.data;
@@ -361,6 +373,10 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       }
     }
   };
+
+  onViewSelectionChange(event: View){
+    this.selectedView = event;
+  }
 
   private getUniqueItemTypes(gridItems: any[]) {
     let uniqueItemTypes = [];
@@ -419,10 +435,34 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   };
 
   private onOptionChanged = (event) => {
+    this.validateIsGridEditEvent(event);
+
     if (event.fullName.match(/columns\[\d+].filterValue/)) {
       this.isColumnFilterActive = event.value !== null;
     }
   };
+
+  private validateIsGridEditEvent(event){
+    const eventName = event.fullName.includes("columns")? event.fullName.split(".")[1]: event.fullName;
+    const validEditOperations = this.gridConfig.validEditOperations;
+
+    if (!this.isGridLoaded || !validEditOperations.includes(eventName)) {
+      return;
+    }
+    else if (!this.isGridEdited && eventName){
+      switch(eventName){
+        case ValidEditOperations.resizing :
+        case ValidEditOperations.orderChange: {
+          this.isGridEdited = event.previousValue !== event.value;
+        }
+        case ValidEditOperations.filtering: 
+        case ValidEditOperations.grouping:
+        case ValidEditOperations.sorting: {
+          this.isGridEdited = event.value !== null || (event.value === null && event.previousValue !== null);
+        }
+      }
+    }
+  }
 
   private addNoDataText(event: any) {
     const noDataSpan = $(event.component.element()).find('.dx-datagrid-nodata');
@@ -449,5 +489,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   on3DViewToggleClick($event) {
     this.show3DViewer = $event.value;
     this.on3DViewerToggleChange.emit(this.show3DViewer);
+    if (!this.show3DViewer) this.router.navigate(['/quantity-takeoff']);
   }
 }

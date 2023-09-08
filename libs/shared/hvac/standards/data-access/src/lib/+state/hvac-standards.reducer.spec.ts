@@ -24,8 +24,8 @@ describe('HvacStandards Reducer', () => {
   ];
 
   const defaultDimensions: Dimension[] = [
-    { dimensionId: 'dimensionId1', dimension: 10, gauge: 16, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
-    { dimensionId: 'dimensionId2', dimension: 12, gauge: 16, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' }
+    { id: 'dimensionId1', longSideDimension: 10, gaugeLabel: 16, shape: Shape.Rectangular },
+    { id: 'dimensionId2', longSideDimension: 12, gaugeLabel: 16, shape: Shape.Rectangular }
   ];
 
   describe('createStandard', () => {
@@ -335,7 +335,7 @@ describe('HvacStandards Reducer', () => {
       const action = hvacStandardsActions.loadDimensionsSuccess({ dimensions: defaultDimensions });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
-      expect(result.dimensions[0].dimensionId).toEqual('dimensionId1');
+      expect(result.dimensions[0].id).toEqual('dimensionId1');
       expect(result.dimensions).toEqual(defaultDimensions);
       expect(result.isSpinnerVisible).toEqual(false);
     });
@@ -359,14 +359,14 @@ describe('HvacStandards Reducer', () => {
         dimensions: defaultDimensions,
       };
 
-      const dimension = { ...defaultDimensions[0], dimension: 1 };
+      const dimension = { ...defaultDimensions[0], longSideDimension: 1 };
 
       const action = hvacStandardsActions.editDimensionSuccess({ payload: dimension });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
       // the state order is not necessarily preserved, so finding them by index won't work
-      expect(result.dimensions.find((m) => m.dimensionId == 'dimensionId1').dimension).toEqual(1);
-      expect(result.dimensions.find((m) => m.dimensionId == 'dimensionId2').dimension).toEqual(12);
+      expect(result.dimensions.find((m) => m.id == 'dimensionId1').longSideDimension).toEqual(1);
+      expect(result.dimensions.find((m) => m.id == 'dimensionId2').longSideDimension).toEqual(12);
       expect(result.dimensions.length).toEqual(2);
     });
   });
@@ -711,8 +711,8 @@ describe('HvacStandards Reducer', () => {
       const action = hvacStandardsActions.deleteDimensionSuccess({ dimensionId });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
-      expect(result.dimensions.find((m) => m.dimensionId == dimensionId)).toBeUndefined();
-      expect(result.dimensions.find((m) => m.dimensionId == 'dimensionId2').dimension).toEqual(12);
+      expect(result.dimensions.find((m) => m.id == dimensionId)).toBeUndefined();
+      expect(result.dimensions.find((m) => m.id == 'dimensionId2').longSideDimension).toEqual(12);
       expect(result.dimensions.length).toEqual(1);
     });
   });
@@ -749,18 +749,17 @@ describe('HvacStandards Reducer', () => {
       };
 
       const dimension: Dimension = {
-        dimension: 14,
-        dimensionId: 'dimensionId3',
-        pressureClassId: 'pressureClassId1',
-        gauge: 1,
+        longSideDimension: 14,
+        id: 'dimensionId3',
+        gaugeLabel: 1,
         shape: 'Rectangular'
       };
 
       const action = hvacStandardsActions.createDimensionSuccess({ payload: dimension });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
-      expect(result.dimensions.find((m) => m.dimensionId == 'dimensionId3')).toEqual(dimension);
-      expect(result.dimensions.find((m) => m.dimensionId == 'dimensionId2').dimension).toEqual(12);
+      expect(result.dimensions.find((m) => m.id == 'dimensionId3')).toEqual(dimension);
+      expect(result.dimensions.find((m) => m.id == 'dimensionId2').longSideDimension).toEqual(12);
       expect(result.dimensions.length).toEqual(3);
       expect(result.isSpinnerVisible).toEqual(false);
     });
