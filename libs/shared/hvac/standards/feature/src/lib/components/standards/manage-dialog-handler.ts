@@ -167,9 +167,9 @@ export class ManageDialogHandler {
   }
 
   createStandard(standardName: string): void {
-    this.hvacStandardsFacade.selectedProjectId$.pipe( take(1), withLatestFrom(this.hvacStandardsFacade.selectedShopId$)).subscribe(([selectedProjectId, slectedShopId]) => {
+    this.hvacStandardsFacade.selectedProjectId$.pipe(take(1), withLatestFrom(this.hvacStandardsFacade.selectedShopId$)).subscribe(([selectedProjectId, slectedShopId]) => {
       const createStandardRequest: CreateStandardRequest = { name: standardName, shopId: slectedShopId };
-      if(selectedProjectId) {
+      if (selectedProjectId) {
         createStandardRequest.projectId = selectedProjectId;
       }
       this.hvacStandardsFacade.createStandard(createStandardRequest);

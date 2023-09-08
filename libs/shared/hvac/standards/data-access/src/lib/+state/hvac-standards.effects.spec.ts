@@ -102,7 +102,7 @@ describe('HvacStandardsEffects', () => {
     const standard: UiStandard = {
       id: standardId,
       name: createStandardRequest.name,
-      projectId:undefined,
+      projectId: undefined,
       pressureClasses: []
     };
 
@@ -676,7 +676,7 @@ describe('HvacStandardsEffects', () => {
       const pressureClasses: PressureClass[] = [
         { name: 'pressureClass1', id: 'pressureClassId' }
       ];
-      
+
       actions$ = hot('a', { a: hvacStandardsActions.loadPressureClasses({ standardId }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
@@ -941,8 +941,8 @@ describe('HvacStandardsEffects', () => {
   describe('setSelectedMaterial$ effect', () => {
     const materialId = 'materialId';
     const gauges: Gauge[] = [
-      { id: 'gauge1Id',  label: 16, cost: 1.0, weight: 1.0 },
-      { id: 'gauge2Id',  label: 12, cost: 2.0, weight: 2.0 },
+      { id: 'gauge1Id', label: 16, cost: 1.0, weight: 1.0 },
+      { id: 'gauge2Id', label: 12, cost: 2.0, weight: 2.0 },
     ];
     it('should return loadGaugesSuccess when a material is selected', () => {
       actions$ = hot('a', { a: hvacStandardsActions.setSelectedMaterial({ materialId: materialId }) });
