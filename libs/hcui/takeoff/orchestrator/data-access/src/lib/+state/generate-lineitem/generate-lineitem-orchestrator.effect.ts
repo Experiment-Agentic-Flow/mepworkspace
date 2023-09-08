@@ -81,7 +81,7 @@ export class GenerateLineItemOrchestratorEffects {
             ) {
               return AutomaticFittingsAction.getConnectorPoints({ estimateLineItem: estimateLineItem });
             }
-            
+
             //When there are annotations associated with the line and auto fittings is DISABLED.
             //Dispatch an action to save the takeoff using the existing "createLineItemsAnnotations" action.
             else if (estimateLineItem.annotationGroupId) {
@@ -164,18 +164,19 @@ export class GenerateLineItemOrchestratorEffects {
 }
 
 function updateLineItemFittingsSolutions(estimateLineItem: EstimateLineItem, lineItemsfittings: EstimateLineItem[]) {
-  lineItemsfittings.forEach((lineItemFitting: EstimateLineItem) => {  
+  lineItemsfittings.forEach((lineFitting: EstimateLineItem) => {  
+    lineFitting.itemDescription = lineFitting.itemDescription.concat(` | ${estimateLineItem?.itemDescription}`);
+    if (estimateLineItem.sizeString) {
+      lineFitting.itemDescription = lineFitting.itemDescription.concat(` | ${estimateLineItem?.sizeString}`);
+    }
 
-    const fittingDescription =  lineItemFitting.itemDescription   
-    lineItemFitting.itemDescription = fittingDescription.concat(` | ${estimateLineItem?.itemDescription}`);
-
-    lineItemFitting.estimateId = estimateLineItem.estimateId;
-    lineItemFitting.drawingId = estimateLineItem.drawingId;
-    lineItemFitting.wbsMetadata = estimateLineItem.wbsMetadata;
-    lineItemFitting.workBreakdown1 = estimateLineItem.workBreakdown1;
-    lineItemFitting.workBreakdown2 = estimateLineItem.workBreakdown2;
-    lineItemFitting.workBreakdown3 = estimateLineItem.workBreakdown3;
-    lineItemFitting.workBreakdown4 = estimateLineItem.workBreakdown4;
+    lineFitting.estimateId = estimateLineItem.estimateId;
+    lineFitting.drawingId = estimateLineItem.drawingId;
+    lineFitting.wbsMetadata = estimateLineItem.wbsMetadata;
+    lineFitting.workBreakdown1 = estimateLineItem.workBreakdown1;
+    lineFitting.workBreakdown2 = estimateLineItem.workBreakdown2;
+    lineFitting.workBreakdown3 = estimateLineItem.workBreakdown3;
+    lineFitting.workBreakdown4 = estimateLineItem.workBreakdown4;
   })
 }
 
