@@ -27,6 +27,27 @@ namespace hcui_e2e.Helpers.Summary
       _waitHelper = waitHelper;
     }
 
+    public void ApplyEmptyLaborNotification()
+    {
+      _spinner.WaitForBigBlueSpinnerToBeVisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _summaryPage.ClickNotificationIcon();
+      _summaryPage.ClickMissingLaborButton();
+      _waitHelper.PowerNap("small");
+      _summaryPage.ClickShowOnlyRowsWithNotification();
+      _waitHelper.PowerNap("large");
+    }
+
+    public void ApplyEmptyPriceNotification()
+    {
+      _spinner.WaitForBigBlueSpinnerToBeVisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _summaryPage.ClickNotificationIcon();
+      _summaryPage.ClickMissingPriceButton();
+      _summaryPage.ClickShowOnlyRowsWithNotification();
+      _waitHelper.PowerNap("large");
+    }
+
     public void ClearEmptyPriceNotification()
     {
       _summaryPage.ClickClearEmptyItemLink();
@@ -130,16 +151,6 @@ namespace hcui_e2e.Helpers.Summary
         _assertHelper.AssertHelper_SummaryGrid(summaryGridDataList[index], index);
       }
       _projectHelper.DeleteAllProjects();
-    }
-
-    public void ApplyEmptyPriceNotification()
-    {
-      _spinner.WaitForBigBlueSpinnerToBeVisible();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _summaryPage.ClickNotificationIcon();
-      _summaryPage.ClickMissingPriceButton();
-      _summaryPage.ClickShowOnlyRowsWithNotification();
-      _waitHelper.PowerNap("large");
     }
   }
 }

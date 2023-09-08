@@ -370,5 +370,24 @@
     "LaborUnit": "1",
     "TotalPrice": "0.00",
     "TotalLaborHrs": "7.492"
+  },
+  // *********************** Length based Custom Item With Empty Labor ***********************
+  {
+    "ItemType": "Cable",
+    "CatalogNumber": "Cat123",
+    "ItemDescription": "CustomItem1",
+    "Size": "1x2x3",
+    "Manufacturer": "Manufacturer1",
+    "Supplier": "",
+    "QuoteRequest": "",
+    "Quantity": "3.33",
+    "Price": "2.25",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "2.25",
+    "LaborHrs": "0.000",
+    "PriceUnit": "1",
+    "LaborUnit": "1",
+    "TotalPrice": "7.49",
+    "TotalLaborHrs": "0.000"
   }
 ]
