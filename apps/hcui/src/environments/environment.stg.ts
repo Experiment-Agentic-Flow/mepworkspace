@@ -101,7 +101,6 @@ export const environment: IEnvironment = {
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   pricingUpdateURI: 'https://stg-services.trimbleplatform.ninja/priceupdates',
   scalesURI: 'https://stg-services.trimbleplatform.ninja/drawings/scales',
-  sitesURI: 'https://stg-services.trimbleplatform.ninja/sites/site',
   symbolPointsURI: 'https://stg-services.trimbleplatform.ninja/symbolpoint',
   summaryV2_URI: 'https://stg-services.trimbleplatform.ninja/takeoffs/V2/summary',
   takeoffOrchestratorURI: 'https://stg-services.trimbleplatform.ninja/takeofforchestrators/takeofforchestrator',

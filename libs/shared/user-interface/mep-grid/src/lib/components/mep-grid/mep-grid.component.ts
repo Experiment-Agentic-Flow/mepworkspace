@@ -59,6 +59,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
   allGroups: GroupingSelectionModel[] = [];
   groupByColumns: string[] = [];
+  isRowSelected = false;
 
   private destroyed$: Subject<void> = new Subject();
   private customCellTemplateComponents = [];
@@ -103,7 +104,11 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   onSelectionChanged(event: { selectedRowKeys: string[]; selectedRowsData: any[] }) {
     if (event?.selectedRowKeys?.length) {
+      this.isRowSelected = true;
       this.selectedRowEvent.emit(event.selectedRowsData);
+    }
+    else {
+      this.isRowSelected = false;
     }
   }
 

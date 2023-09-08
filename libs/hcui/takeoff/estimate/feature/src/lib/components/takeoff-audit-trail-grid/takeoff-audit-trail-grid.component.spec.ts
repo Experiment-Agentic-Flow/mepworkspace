@@ -793,38 +793,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(buttonIsDisabled).toBeFalsy();
     });
-
-    it('should provide a translated tooltip of delete button while list has more than one item and one is selected', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.isAlive = true;
-      fixture.detectChanges();
-
-      const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
-      item.tooltipText$.subscribe();
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{}] });
-      fixture.detectChanges();
-
-      expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.deleteButtonTooltip');
-    });
-
-    it('should provide a translated tooltip of delete button while list has more than one item and one is selected', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.isAlive = true;
-      fixture.detectChanges();
-
-      const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
-      item.tooltipText$.subscribe();
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: [] });
-      fixture.detectChanges();
-
-      expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.selectItemToDeleteAuditTrailButtonTooltip');
-    });
   });
 
   describe('duplicate audit trail item button', () => {

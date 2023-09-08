@@ -8,8 +8,7 @@ export interface IFeatureToggle {
   TruEst_Takeoff_FullPricing: boolean;
   TruEst_Dev_SetCountLength: boolean;
   TruEst_LMP: boolean;
-  TruEst_ContractManagement: boolean;
-  TruEst_ServerSideCalculations: boolean;
+ TruEst_ServerSideCalculations: boolean;
   TruEst_ImportFavourites: boolean;
   TruEst_DuplicateRowAuditTrail: boolean;
   TruEst_ProFixedWBS: boolean;
@@ -49,7 +48,6 @@ export interface IFeatureToggle {
   TruEst_HCUI_ClearLocalStorage: boolean;
   CT_Access3DViewer: boolean;
   SX_DEV_CreateBOM: boolean;
-  TruEst_AssembliesDrilldowns: boolean;
   SX_DistributorPortal: boolean;
   TruEst_DEV_RefactorTakeoff: boolean;
   TruEst_DEV_RefactorAssemblyTakeoff: boolean;
@@ -86,7 +84,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_Dev_SetCountLength: boolean;
   TruEst_ServerlessConversion: boolean;
   TruEst_LMP: boolean;
-  TruEst_ContractManagement: boolean;
   TruEst_ServerSideCalculations: boolean;
   TruEst_ImportFavourites: boolean;
   TruEst_DuplicateRowAuditTrail: boolean;
@@ -132,7 +129,6 @@ export class FeatureToggleData implements IFeatureToggle {
   CT_Access3DViewer: boolean;
   TruEst_LC_SaveOverlays: boolean;
   SX_DEV_CreateBOM: boolean;
-  TruEst_AssembliesDrilldowns: boolean;
   SX_DistributorPortal: boolean;
   SX_SearchItemForBoms: boolean;
   TruEst_DEV_RefactorTakeoff: boolean;
@@ -173,7 +169,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_Dev_SetCountLength: false,
   TruEst_ServerlessConversion: false,
   TruEst_LMP: false,
-  TruEst_ContractManagement: false,
   TruEst_ServerSideCalculations: false,
   TruEst_ImportFavourites: false,
   TruEst_DuplicateRowAuditTrail: false,
@@ -219,7 +214,6 @@ export const initialFeatureData: FeatureToggleData = {
   CT_Access3DViewer: false,
   TruEst_LC_SaveOverlays: false,
   SX_DEV_CreateBOM: false,
-  TruEst_AssembliesDrilldowns: false,
   SX_DistributorPortal: false,
   SX_SearchItemForBoms: false,
   TruEst_DEV_RefactorTakeoff: false,
