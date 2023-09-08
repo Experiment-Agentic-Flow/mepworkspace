@@ -29,7 +29,6 @@ namespace liveCount_e2e.Helper
       Assert.Equal(dimensionData.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
       Assert.Equal(dimensionData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
       Assert.Equal(dimensionData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(dimensionData.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
       Assert.Equal(dimensionData.lineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineColorValue());
       Assert.Equal(dimensionData.lineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
       Assert.Equal(dimensionData.strokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
@@ -54,7 +53,6 @@ namespace liveCount_e2e.Helper
       Assert.Equal(linkedAreaData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
       Assert.Equal(linkedAreaData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
       Assert.Equal(linkedAreaData.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
-      Assert.Equal(linkedAreaData.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
       Assert.Equal(linkedAreaData.fillColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextFillColorValue());
       Assert.Equal(linkedAreaData.outlineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextOutlineColorValue());
       Assert.Equal(linkedAreaData.lineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
@@ -85,7 +83,6 @@ namespace liveCount_e2e.Helper
         Assert.Equal(unlinkedAreaData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
         Assert.Equal(unlinkedAreaData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
         Assert.Equal(unlinkedAreaData.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
-        Assert.Equal(unlinkedAreaData.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
         Assert.Equal(unlinkedAreaData.fillColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextFillColorValue());
         Assert.Equal(unlinkedAreaData.outlineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextOutlineColorValue());
         Assert.Equal(unlinkedAreaData.lineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());

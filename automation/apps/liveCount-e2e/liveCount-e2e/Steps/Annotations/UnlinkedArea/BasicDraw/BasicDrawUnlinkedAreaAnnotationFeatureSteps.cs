@@ -109,7 +109,6 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
     }
 
     [Then(@"the estimator validates the unlinked area annotation drawn on default layer and style")]
-    [Then(@"the estimator validates the linked area annotation copy drawn on default layer and style")]
     public void ThenTheEstimatorValidatesTheUnlinkedAreaAnnotationDrawnOnDefaultLayerAndStyle()
     {
       _assertHelper.UnlinkedAreaAssertHelper(_expectedUnlinkedAreaStyleData, area: _expectedUnlinkedAreaLengthData.area, perimeter: _expectedUnlinkedAreaLengthData.perimeter);
@@ -154,7 +153,6 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
     }
 
     [Then(@"the estimator validates the unlinked area annotation drawn on custom layer and style")]
-    [Then(@"the estimator validates the linked area annotation copy drawn on custom layer and style")]
     public void ThenTheEstimatorValidatesTheUnlinkedAreaAnnotationDrawnOnCustomLayerAndStyle()
     {
       _assertHelper.UnlinkedAreaAssertHelper(_expectedUnlinkedAreaStyleData, area: _expectedUnlinkedAreaLengthData.area, perimeter: _expectedUnlinkedAreaLengthData.perimeter);

@@ -15,10 +15,12 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.CopyPaste
   {
 
     #region Data
+
     CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
     CanvasCoordinates xy100CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[1];
-    CanvasCoordinates xy130CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[5];
-    CanvasCoordinates xy150CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[24];
+    CanvasCoordinates xy130CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[24];
+    CanvasCoordinates xy155CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[25];
+
     #endregion Data
 
     #region Private Variables
@@ -55,7 +57,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.CopyPaste
     {
       int[] xyCoordsOutsideAnnotation = { xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord };
       // xyCoordsSelectAnnotation coordinates are no longer valid in the case of adding new features in the context menu. Pasting the annotation will be done in the middle of the pasting feature from the context menu.
-      int[] xyCoordsSelectAnnotation = { xy130CanvasCoordinates.xCoord, xy150CanvasCoordinates.yCoord };
+      int[] xyCoordsSelectAnnotation = { xy130CanvasCoordinates.xCoord, xy155CanvasCoordinates.yCoord };
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "copy");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoordsOutsideAnnotation);
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord, "paste");
@@ -68,7 +70,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.CopyPaste
     {
       int[] xyCoordsOutsideAnnotation = { xy100CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
       // xyCoordsSelectAnnotation coordinates are no longer valid in the case of adding new features in the context menu. Pasting the annotation will be done in the middle of the pasting feature from the context menu.
-      int[] xyCoordsSelectAnnotation = { xy130CanvasCoordinates.xCoord, xy150CanvasCoordinates.yCoord };
+      int[] xyCoordsSelectAnnotation = { xy130CanvasCoordinates.xCoord, xy155CanvasCoordinates.yCoord };
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "copy");
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasDrawingDropdownPage.ClickDrawingDropdown();

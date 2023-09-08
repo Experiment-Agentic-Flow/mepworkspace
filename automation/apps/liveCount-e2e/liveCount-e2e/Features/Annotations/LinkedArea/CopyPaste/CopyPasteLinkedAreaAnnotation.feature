@@ -4,7 +4,7 @@ Feature: Copy and Paste Linked Area Annotation
 @copyPasteLinkedAreaAnnotationDefaultLayerStyleSameDrawing
 Scenario: Copy Paste a linked area annotation with default layer and style on same drawing
   Given the estimator for <regionIndustry> has logged in
-  When the estimator upload a single page drawing and draws a dimension annotation on default layer with default style
+  When the estimator upload a single page drawing and draws a linked area annotation on default layer with default style
   And the estimator copy and pastes the linked area annotation on same drawing
   And the estimator selects the area at pasted location
   Then the estimator validates the linked area annotation copy drawn on default layer and style
@@ -17,7 +17,7 @@ Scenario: Copy Paste a linked area annotation with default layer and style on sa
 @copyPasteLinkedAreaAnnotationCustomLayerStyleSameDrawing
 Scenario: Copy Paste a linked area annotation with custom layer and style on same drawing
   Given the estimator for <regionIndustry> has logged in
-  When the estimator upload a single page drawing and draws a dimension annotation on custom layer with custom style 
+  When the estimator upload a single page drawing and draws a linked area annotation on custom layer with custom style 
   And the estimator copy and pastes the linked area annotation on same drawing
   And the estimator selects the area at pasted location
   Then the estimator validates the linked area annotation copy drawn on custom layer and style
