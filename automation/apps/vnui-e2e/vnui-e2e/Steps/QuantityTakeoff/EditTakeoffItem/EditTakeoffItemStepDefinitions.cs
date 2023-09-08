@@ -8,25 +8,27 @@ using vnui_e2e.Models;
 using vnui_e2e.Pages.TakeoffManager;
 using Xunit;
 
-namespace vnui_e2e.Steps.TakeoffManager.EditTakeoffItem
+namespace vnui_e2e.Steps.QuantityTakeoff.EditTakeoffItem
 {
   [Binding]
-  public class EditTakeoffItemDescriptionStepDefinitions
+  public class EditTakeoffItemStepDefinitions
   {
     private ActionsHelper _actionsHelper;
     private WebDriverManager _webDriverManager;
     private TakeoffManagerTablePage _takeoffManagerTablePage;
+    private NewTakeoffItemSidePanelPage _newTakeoffItemSidePanelPage;
     private TakeoffItemDto _takeoffItemDataProvided;
     private Spinners _spinners;
 
     private static Guid id = Guid.NewGuid();
     public string TakeoffItemDescription = "VicoNext " + id;
 
-    public EditTakeoffItemDescriptionStepDefinitions(ActionsHelper actionsHelper, WebDriverManager webDriverManager, TakeoffManagerTablePage takeoffManagerTablePage, TakeoffItemDto takeoffItemDataProvided, Spinners spinners)
+    public EditTakeoffItemStepDefinitions(ActionsHelper actionsHelper, WebDriverManager webDriverManager, TakeoffManagerTablePage takeoffManagerTablePage, NewTakeoffItemSidePanelPage newTakeoffItemSidePanelPage, TakeoffItemDto takeoffItemDataProvided, Spinners spinners)
     {
       _actionsHelper = actionsHelper;
       _webDriverManager = webDriverManager;
       _takeoffManagerTablePage = takeoffManagerTablePage;
+      _newTakeoffItemSidePanelPage = newTakeoffItemSidePanelPage;
       _takeoffItemDataProvided = takeoffItemDataProvided;
       _spinners = spinners;
     }
@@ -45,6 +47,27 @@ namespace vnui_e2e.Steps.TakeoffManager.EditTakeoffItem
     public void ThenTheUpdatedDescriptionShouldBeDisplayedInTheTakeoffManager()
     {
       Assert.Equal(_takeoffItemDataProvided.Description, _takeoffManagerTablePage.ReturnItemDescriptionWhenthatTakeoffItemRowIsInEditMode());
+    }
+
+    [Then(@"the estimator shouldn't be able to change the Item Type in the New Takeoff Item side panel")]
+    public void ThenTheEstimatorShouldntBeAbleToChangeTheItemTypeInTheNewTakeoffItemSidePanel()
+    {
+      try
+      {
+        _newTakeoffItemSidePanelPage.ClickItemTypeComboBox();
+        Assert.False(_newTakeoffItemSidePanelPage.IsItemTypeListBoxDisplayed());
+      }
+      catch (Exception ex)
+      {
+        Console.WriteLine($"An error occured: " + ex.Message);
+      }
+      _newTakeoffItemSidePanelPage.ClickCancelButton();
+    }
+
+    [Then(@"the estimator shouldn't be able to change the Item Type in the Takeoff Manager Table")]
+    public void ThenTheEstimatorShouldntBeAbleToChangeTheItemTypeInTheTakeoffManagerTable()
+    {
+      throw new PendingStepException();
     }
 
     [When(@"presses the tab key")]

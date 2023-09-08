@@ -1,5 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 
 namespace vnui_e2e.Pages.TakeoffManager
@@ -61,6 +62,7 @@ namespace vnui_e2e.Pages.TakeoffManager
     public void WaitForInvisibilityOfToastMessage() => WaitHelper.WaitUntilElementIsInvisible(_byToastMessage);
 
     public void WaitForVisibilityOfToastMessage() => WaitHelper.WaitUntilElementIsVisible(_byToastMessage);
+
     #endregion Methods
   }
 }
