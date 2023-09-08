@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormArray, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { LayerNode, LayerTemplate } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { UniqueItemNameDirective } from '@hcworkspace/shared/legacy/ui';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -48,6 +49,8 @@ describe('CreateEditLayerTemplateComponent', () => {
     fixture = TestBed.createComponent(CreateEditLayerTemplateComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+
+    return component;
   }
 
   describe('ngOnInit', () => {
@@ -69,6 +72,70 @@ describe('CreateEditLayerTemplateComponent', () => {
         { key: 'HVAC', value: 'en.layersFeature.layerTemplates.hvac' },
         { key: 'ICT', value: 'en.layersFeature.layerTemplates.ict' },
       ]);
+    });
+
+    describe('setupForm', () => {
+      describe('on create layer template', () => {
+        it('should have empty values for all inputs and added layer node with empty values', () => {
+          createComponent();
+
+          expect(component.layerTemplateForm).toBeDefined();
+          expect(component.layerTemplateForm.value.name).toEqual('');
+          expect(component.layerTemplateForm.value.industries).toEqual(null);
+          expect(component.layerTemplateForm.value.description).toEqual('');
+          expect(component.layerTemplateForm.value.layers).toBeDefined();
+          expect(component.layerTemplateForm.value.layers).toEqual([{ layerId: '', layerName: '', layerStyle: null }]);
+        });
+      });
+      describe('on edit layer template', () => {
+        it('should have values for all inputs and layers', () => {
+          const layerTemplate: LayerTemplate = {
+            id: 'layerTemplateId',
+            name: 'layerTemplateName',
+            description: 'layerTemplateDescription',
+            industries: ['industry'],
+            layers: [
+              { id: 'layerId1', nodeName: 'layerName1', metadata: { styleReferenceId: 'layerStyle' } } as LayerNode,
+              { id: 'layerId2', nodeName: 'layerName2', metadata: { styleReferenceId: null } } as LayerNode,
+            ],
+          };
+
+          createComponent().layerTemplate = layerTemplate;
+
+          component.ngOnInit();
+
+          expect(component.layerTemplateForm).toBeDefined();
+          expect(component.layerTemplateForm.value.name).toEqual(layerTemplate.name);
+          expect(component.layerTemplateForm.value.industries).toEqual(layerTemplate.industries);
+          expect(component.layerTemplateForm.value.description).toEqual(layerTemplate.description);
+          expect(component.layerTemplateForm.value.layers).toBeDefined();
+          expect(component.layerTemplateForm.value.layers).toEqual([
+            { layerId: 'layerId1', layerName: 'layerName1', layerStyle: 'layerStyle' },
+            { layerId: 'layerId2', layerName: 'layerName2', layerStyle: null },
+          ]);
+        });
+
+        it('should add default layer node on layer template when they are not defined', () => {
+          const layerTemplate: LayerTemplate = {
+            id: 'layerTemplateId',
+            name: 'layerTemplateName',
+            description: 'layerTemplateDescription',
+            industries: ['industry'],
+            layers: [],
+          };
+
+          createComponent().layerTemplate = layerTemplate;
+
+          component.ngOnInit();
+
+          expect(component.layerTemplateForm).toBeDefined();
+          expect(component.layerTemplateForm.value.name).toEqual(layerTemplate.name);
+          expect(component.layerTemplateForm.value.industries).toEqual(layerTemplate.industries);
+          expect(component.layerTemplateForm.value.description).toEqual(layerTemplate.description);
+          expect(component.layerTemplateForm.value.layers).toBeDefined();
+          expect(component.layerTemplateForm.value.layers).toEqual([{ layerId: '', layerName: '', layerStyle: null }]);
+        });
+      });
     });
   });
 
@@ -160,6 +227,56 @@ describe('CreateEditLayerTemplateComponent', () => {
       expect(layersFacade.toggleSaveLayerTemplateDialog).toHaveBeenCalled();
       expect(component.submitted).toBeTrue();
     });
+
+    it('should update layer template and close form dialog', () => {
+      createComponent();
+      component.submitted = false;
+      component.layerTemplate = {
+        id: 'layerTemplateId',
+        name: 'layerTemplateName',
+        description: 'layerTemplateDescription',
+        industries: ['industry'],
+        layers: [
+          { id: 'layerId1', nodeName: 'layerName1', metadata: { styleReferenceId: 'layerStyle' } } as LayerNode,
+          { id: 'layerId2', nodeName: 'layerName2', metadata: { styleReferenceId: null } } as LayerNode,
+        ],
+      };
+      component.layerTemplateForm = {
+        invalid: false,
+        value: {
+          name: 'name',
+          description: 'description',
+          industries: ['industry'],
+          layers: [
+            { layerId: 'layerId1', layerName: 'insertName1', layerStyle: 'layerStyle1' },
+            { layerId: 'layerId2', layerName: '', layerStyle: 'layerStyle2' },
+            { layerId: '', layerName: 'insertName2', layerStyle: null },
+          ],
+        },
+      } as FormGroup;
+
+      component.onSaveLayerTemplate();
+
+      expect(layersFacade.updateLayerTemplate).toHaveBeenCalledOnceWith({
+        id: 'layerTemplateId',
+        name: 'name',
+        metadata: {
+          description: 'description',
+          industries: ['industry'],
+        },
+        layers: [
+          { id: 'layerId1', nodeName: 'insertName1', metadata: { styleReferenceId: 'layerStyle1' } },
+          {
+            id: 'layerId2',
+            nodeName: 'en.layersFeature.layerTemplates.layer 2',
+            metadata: { styleReferenceId: 'layerStyle2' },
+          },
+          { nodeName: 'insertName2', metadata: { styleReferenceId: null } },
+        ],
+      });
+      expect(layersFacade.toggleSaveLayerTemplateDialog).toHaveBeenCalled();
+      expect(component.submitted).toBeTrue();
+    });
   });
 
   describe('formControls getter', () => {
@@ -167,6 +284,9 @@ describe('CreateEditLayerTemplateComponent', () => {
       createComponent();
       component.layerTemplateForm = new FormGroup({
         name: new FormControl('formControlValue'),
+        description: new FormControl('formControlValue'),
+        industries: new FormControl(['formControlValue']),
+        layers: new FormArray([]),
       });
 
       expect(component.formControls.name.value).toEqual('formControlValue');
@@ -181,7 +301,7 @@ describe('CreateEditLayerTemplateComponent', () => {
       component.addLayerControl();
       component.addLayerControl();
 
-      component.layers.controls[1].setValue({ layerName: 'layerName1', layerStyle: 'layerStyle1' });
+      component.layers.controls[1].setValue({ layerId: 'layerId', layerName: 'layerName1', layerStyle: 'layerStyle1' });
 
       component.removeLayerControl(1);
 
