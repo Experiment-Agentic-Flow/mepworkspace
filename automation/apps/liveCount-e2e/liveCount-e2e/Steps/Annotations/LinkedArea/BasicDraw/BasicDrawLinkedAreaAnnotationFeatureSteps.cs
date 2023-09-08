@@ -1,6 +1,7 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData.LinkedArea;
+using liveCount_e2e.TestData.UnlinkedArea;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
@@ -30,12 +31,19 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
       #region Private Variables
 
       private static List<LinkedAreaData> _linkedAreaDataAll;
+      private static List<UnlinkedAreaData> _unlinkedAreaDataAll;
       private static LinkedAreaData _imperialLinkedAreaData;
       private static LinkedAreaData _metricLinkedAreaData;
+      private static UnlinkedAreaData _imperialUnlinkedAreaData;
+      private static UnlinkedAreaData _metricUnlinkedAreaData;
       private static LinkedAreaData _customLinkedAreaStyleData;
       private static LinkedAreaData _defaultLinkedAreaStyleData;
+      private static UnlinkedAreaData _customUnlinkedAreaStyleData;
+      private static UnlinkedAreaData _defaultUnlinkedAreaStyleData;
       private static LinkedAreaData _expectedLinkedAreaLengthData;
       private static LinkedAreaData _expectedLinkedAreaStyleData;
+      private static UnlinkedAreaData _expectedUnlinkedAreaLengthData;
+      private static UnlinkedAreaData _expectedUnlinkedAreaStyleData;
       private LC_AssertHelper _assertHelper;
       private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
       private CanvasSetupHelper _canvasSetupHelper;
@@ -69,10 +77,15 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
         _scenarioContext = scenarioContext;
         _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
         _linkedAreaDataAll = JsonConvert.DeserializeObject<List<LinkedAreaData>>(File.ReadAllText(@"TestData/LinkedArea/LinkedAreaData.json"));
+        _unlinkedAreaDataAll = JsonConvert.DeserializeObject<List<UnlinkedAreaData>>(File.ReadAllText(@"TestData/UnlinkedArea/UnlinkedAreaData.json"));
         _imperialLinkedAreaData = _linkedAreaDataAll[0];
         _metricLinkedAreaData = _linkedAreaDataAll[1];
         _defaultLinkedAreaStyleData = _linkedAreaDataAll[2];
         _customLinkedAreaStyleData = _linkedAreaDataAll[3];
+        _imperialUnlinkedAreaData = _unlinkedAreaDataAll[0];
+        _metricUnlinkedAreaData = _unlinkedAreaDataAll[1];
+        _defaultUnlinkedAreaStyleData = _unlinkedAreaDataAll[2];
+        _customUnlinkedAreaStyleData = _unlinkedAreaDataAll[3];
       }
 
       #endregion Constructor
@@ -95,11 +108,15 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
 
         _expectedLinkedAreaLengthData = _imperialLinkedAreaData;
         _expectedLinkedAreaStyleData = _defaultLinkedAreaStyleData;
+        _expectedUnlinkedAreaLengthData = _imperialUnlinkedAreaData;
+        _expectedUnlinkedAreaStyleData = _defaultUnlinkedAreaStyleData;
 
         if (_scenarioRegionIndustry != "LcSeleniumImperial")
         {
           _expectedLinkedAreaLengthData = _metricLinkedAreaData;
           _expectedLinkedAreaStyleData = _defaultLinkedAreaStyleData;
+          _expectedUnlinkedAreaLengthData = _metricUnlinkedAreaData;
+          _expectedUnlinkedAreaStyleData = _defaultUnlinkedAreaStyleData;
         }
         _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
         _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Area", xyCoords);
@@ -117,6 +134,12 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
       public void ThenTheEstimatorValidatesTheLinkedAreaAnnotationDrawnOnDefaultLayerAndStyle()
       {
         _assertHelper.LinkedAreaAssertHelper(_expectedLinkedAreaStyleData, area: _expectedLinkedAreaLengthData.area, perimeter: _expectedLinkedAreaLengthData.perimeter);
+      }
+
+      [Then(@"the estimator validates the linked area annotation copy drawn on default layer and style")]
+      public void ThenTheEstimatorValidatesTheLinkedAreaAnnotationCopyDrawnOnDefaultLayerAndStyle()
+      {
+        _assertHelper.UnlinkedAreaAssertHelper(_expectedUnlinkedAreaStyleData, area: _expectedUnlinkedAreaLengthData.area, perimeter: _expectedUnlinkedAreaLengthData.perimeter);
       }
 
       [When(@"the estimator upload a single page drawing and draws a linked area annotation on custom layer with custom style")]
@@ -137,11 +160,15 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
 
         _expectedLinkedAreaLengthData = _imperialLinkedAreaData;
         _expectedLinkedAreaStyleData = _customLinkedAreaStyleData;
+        _expectedUnlinkedAreaLengthData = _imperialUnlinkedAreaData;
+        _expectedUnlinkedAreaStyleData = _customUnlinkedAreaStyleData;
 
         if (_scenarioRegionIndustry != "LcSeleniumImperial")
         {
           _expectedLinkedAreaLengthData = _metricLinkedAreaData;
           _expectedLinkedAreaStyleData = _customLinkedAreaStyleData;
+          _expectedUnlinkedAreaLengthData = _metricUnlinkedAreaData;
+          _expectedUnlinkedAreaStyleData = _customUnlinkedAreaStyleData;
         }
         _leftHandNavigationPanelPage.ClickDrawingsLink();
         _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
@@ -161,6 +188,12 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
       public void ThenTheEstimatorValidatesTheLinkedAreaAnnotationDrawnOnCustomLayerAndStyle()
       {
         _assertHelper.LinkedAreaAssertHelper(_expectedLinkedAreaStyleData, area: _expectedLinkedAreaLengthData.area, perimeter: _expectedLinkedAreaLengthData.perimeter);
+      }
+
+      [Then(@"the estimator validates the linked area annotation copy drawn on custom layer and style")]
+      public void ThenTheEstimatorValidatesTheLinkedAreaAnnotationCopyDrawnOnCustomLayerAndStyle()
+      {
+        _assertHelper.UnlinkedAreaAssertHelper(_expectedUnlinkedAreaStyleData, area: _expectedUnlinkedAreaLengthData.area, perimeter: _expectedUnlinkedAreaLengthData.perimeter);
       }
     }
   }

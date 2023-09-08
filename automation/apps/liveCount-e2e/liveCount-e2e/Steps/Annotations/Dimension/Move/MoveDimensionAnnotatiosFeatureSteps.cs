@@ -56,13 +56,13 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.Move
     [When(@"the estimator moves the dimension annotation to a new location by its (.*)")]
     public void WhenTheEstimatorMovesTheDimensionAnnotationToANewLocationByItsPoint(string point)
     {
-      int[] startXyCoords = { 87, 85, 150, 85 };
+      int[] startXyCoords = { 90, 85, 150, 85 };
 
-      int[] movedStartPoint = { 117, 142 };
+      int[] movedStartPoint = { 113, 143 };
 
-      int[] endXyCoords = { 87, 200, 150, 200 };
+      int[] endXyCoords = { 90, 200, 150, 200 };
 
-      int[] movedEndPoint = { 117, 142 };
+      int[] movedEndPoint = { 113, 143 };
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(movedStartPoint);
       
