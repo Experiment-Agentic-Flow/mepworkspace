@@ -34,7 +34,6 @@ namespace hcui_e2e.Helpers.Summary
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _summaryPage.ClickNotificationIcon();
       _summaryPage.ClickMissingLaborButton();
-      _waitHelper.PowerNap("small");
       _summaryPage.ClickShowOnlyRowsWithNotification();
       _waitHelper.PowerNap("large");
     }
