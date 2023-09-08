@@ -8,8 +8,7 @@ export interface IFeatureToggle {
   TruEst_Takeoff_FullPricing: boolean;
   TruEst_Dev_SetCountLength: boolean;
   TruEst_LMP: boolean;
-  TruEst_ContractManagement: boolean;
-  TruEst_ServerSideCalculations: boolean;
+ TruEst_ServerSideCalculations: boolean;
   TruEst_ImportFavourites: boolean;
   TruEst_DuplicateRowAuditTrail: boolean;
   TruEst_ProFixedWBS: boolean;
@@ -85,7 +84,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_Dev_SetCountLength: boolean;
   TruEst_ServerlessConversion: boolean;
   TruEst_LMP: boolean;
-  TruEst_ContractManagement: boolean;
   TruEst_ServerSideCalculations: boolean;
   TruEst_ImportFavourites: boolean;
   TruEst_DuplicateRowAuditTrail: boolean;
@@ -171,7 +169,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_Dev_SetCountLength: false,
   TruEst_ServerlessConversion: false,
   TruEst_LMP: false,
-  TruEst_ContractManagement: false,
   TruEst_ServerSideCalculations: false,
   TruEst_ImportFavourites: false,
   TruEst_DuplicateRowAuditTrail: false,
