@@ -11,7 +11,7 @@ export class LayersFacade {
   activeTreeId$ = this.store.pipe(select(layersQuery.getCurrentTreeId));
   activeLayers$ = this.store.pipe(select(layersQuery.getActiveLayers));
   layers$ = this.store.pipe(select(layersQuery.getAllSortedLayers));
-  isPopupVisible$ = this.store.select(layersQuery.isPopupVisible);
+  isCreateOrEditLayerPopupVisible$ = this.store.select(layersQuery.isCreateOrEditLayerPopupVisible);
   isManageLayersVisible$ = this.store.select(layersQuery.isManageLayersVisible);
   isLayerSaveInProgress$ = this.store.select(layersQuery.isLayerSaveInProgress);
   isBusy$ = this.store.select(layersQuery.isBusy);

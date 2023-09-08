@@ -29,7 +29,7 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
   isLayerEdit$: Observable<boolean>;
   isBusy$: Observable<boolean>;
 
-  isPopupVisible$: Observable<boolean>;
+  isCreateOrEditLayerPopupVisible$: Observable<boolean>;
   styles: Array<Style> = [];
   gridOptions: MEPGridOptions;
   selectionChangedRaised = false;
@@ -69,7 +69,7 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.isPopupVisible$ = this.layersFacade.isPopupVisible$;
+    this.isCreateOrEditLayerPopupVisible$ = this.layersFacade.isCreateOrEditLayerPopupVisible$;
     this.isBusy$ = this.layersFacade.isBusy$;
     this.isLayerSaving$ = this.layersFacade.isLayerSaveInProgress$;
 
