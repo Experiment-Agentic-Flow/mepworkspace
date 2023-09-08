@@ -105,10 +105,11 @@ const layersReducer = createReducer(
   })),
   on(LayersActions.loadLayerNodesSuccess, (state, action) => {
     const defaultLayerNodeLowercaseName = defaultLayerNode.nodeName.toLocaleLowerCase();
-    const foundIndex = action.layerNodes.findIndex(
+    const defaultLayerNodeIndex = action.layerNodes.findIndex(
       (layer) => layer.nodeName.toLocaleLowerCase() === defaultLayerNodeLowercaseName
     );
-    const allLayerNodes = foundIndex === -1 ? [defaultLayerNode, ...action.layerNodes] : [...action.layerNodes];
+    const allLayerNodes =
+      defaultLayerNodeIndex === -1 ? [defaultLayerNode, ...action.layerNodes] : [...action.layerNodes];
 
     return {
       ...state,
@@ -182,7 +183,6 @@ const layersReducer = createReducer(
     ...state,
     isLayerDeleteInProgress: false,
   })),
-
   on(LayersActions.editLayerNode, (state, action) => ({
     ...state,
     isLayerSaveInProgress: true,
@@ -242,10 +242,67 @@ const layersReducer = createReducer(
   })),
   on(LayersActions.createLayerTemplateSuccess, (state, action) => ({
     ...state,
-    layerTemplates: [...state.layerTemplates, action.newLayerTemplate],
-  }))
+    layerTemplates: [...state.layerTemplates, action.layerTemplate],
+  })),
+  on(LayersActions.updateLayerTemplateSuccess, (state, action) => {
+    const layerTemplateIndex = state.layerTemplates.findIndex((x) => x.id === action.layerTemplate.id);
+    const updatedLayerTemplates = [...state.layerTemplates];
+    updatedLayerTemplates[layerTemplateIndex] = action.layerTemplate;
+
+    return {
+      ...state,
+      layerTemplates: updatedLayerTemplates,
+    };
+  }),
+  on(LayersActions.loadLayerTemplateLayerNodesSuccess, (state, action) => {
+    const updatedLayerTemplates = updateLayerNodesOnLayerTemplate(
+      state.layerTemplates,
+      action.layerTemplateId,
+      action.layerNodes
+    );
+
+    return { ...state, layerTemplates: updatedLayerTemplates };
+  }),
+  on(LayersActions.changeLayerTemplateLayerNodesSuccess, (state, action) => {
+    const updatedLayerTemplates = updateLayerNodesOnLayerTemplate(
+      state.layerTemplates,
+      action.layerTemplateId,
+      action.layerNodes
+    );
+
+    return { ...state, layerTemplates: updatedLayerTemplates };
+  }),
+  on(LayersActions.deleteLayerTemplateSuccess, (state, action) => {
+    const layerTemplates = state.layerTemplates.filter(
+      (layerTemplate) => layerTemplate.id !== action.deletedLayerTemplateId
+    );
+
+    return {
+      ...state,
+      layerTemplates,
+    };
+  })
 );
 
 export function reducer(state: LayersState | undefined, action: Action) {
   return layersReducer(state, action);
+}
+
+function updateLayerNodesOnLayerTemplate(
+  layerTemplates: LayerTemplate[],
+  layerTemplateId: string,
+  layerNodes: LayerNode[]
+): LayerTemplate[] {
+  const layerTemplateIndex = layerTemplates.findIndex((x) => x.id === layerTemplateId);
+  const layerTemplateToUpdate = { ...layerTemplates[layerTemplateIndex] };
+  layerTemplateToUpdate.layers = [...layerNodes.filter((node) => !node.deleted)].sort((a, b) =>
+    a.nodeName.localeCompare(b.nodeName, undefined, {
+      numeric: true,
+      sensitivity: 'base',
+    })
+  );
+  const updatedLayerTemplates = [...layerTemplates];
+  updatedLayerTemplates[layerTemplateIndex] = layerTemplateToUpdate;
+
+  return updatedLayerTemplates;
 }

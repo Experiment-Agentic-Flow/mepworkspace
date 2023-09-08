@@ -1,10 +1,9 @@
-import { Component, Inject, OnInit } from '@angular/core';
-import { featureScopeName } from '@hcworkspace/hcui/takeoff/core/feature';
+import { Component, OnInit } from '@angular/core';
 import { HvacTakeoffFacade } from '@hcworkspace/hcui/takeoff/hvac/data-access';
-import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
-import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
-import { take } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
+import { Observable } from 'rxjs';
+import { map, take } from 'rxjs/operators';
+import { TakeoffHvacFeatureStateServiceInterface } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-hvac-takeoff',
@@ -12,31 +11,18 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./hvac-takeoff.component.scss'],
 })
 export class HvacTakeoffComponent implements OnInit {
-  contentSearchOptions = new ContentSearchOptions();
+  providerConfigs$: Observable<ContentSearchProviderConfig[]>;
 
-  constructor(
-    private stateService: StateService,
-    private translocoService: TranslocoService,
-    private hvacTakeoffFacade: HvacTakeoffFacade,
-    @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
-  ) {
-    const featureScope = scopes.find((x) => x.scope === featureScopeName);
-    this.translocoService
-      .selectTranslate('takeoff.addTakeoffButton', {}, featureScope)
-      .pipe(take(1))
-      .subscribe((translation) => (this.contentSearchOptions.actions.addSearchItem.text = translation));
-  }
+  constructor(private stateService: TakeoffHvacFeatureStateServiceInterface, private hvacTakeoffFacade: HvacTakeoffFacade) {}
 
   ngOnInit() {
-    this.stateService.hvacContentProviders$.pipe(take(1)).subscribe((providers) => {
-      this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
-    });
+    this.providerConfigs$ = this.stateService.hvacContentProviders$.pipe(
+      map((providers) => providers.map((p) => p.contentSearchConfig)),
+      take(1)
+    );
   }
 
-  onContentSearchReady(options: ContentSearchOptions) {
-    options?.api?.events.searchItemsAdded$.subscribe((e) => {
-      const searchedItem = e.data[0];
-      this.hvacTakeoffFacade.takeoffContentSelected(e.providerKey, searchedItem.id);
-    });
+  onTakeoffClicked(e: { providerKey: string; item: any }) {
+    this.hvacTakeoffFacade.contentSelected(e.providerKey, e.item.id);
   }
 }

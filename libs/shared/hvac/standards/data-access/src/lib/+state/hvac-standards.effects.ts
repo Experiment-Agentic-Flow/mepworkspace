@@ -8,7 +8,8 @@ import { of } from 'rxjs';
 import { Router } from '@angular/router';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
-import { CreateShopResponse, PressureClass, Shop, ShopStandard, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
+import { CreateShopResponse, PressureClass, ProjectStandardResponse, Shop, ShopStandard, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
+import { Guid } from 'guid-typescript';
 
 @Injectable()
 export class HvacStandardsEffects {
@@ -148,24 +149,17 @@ export class HvacStandardsEffects {
     this.actions$.pipe(
       ofType(hvacStandardsActions.loadStandards),
       switchMap((action) => {
-        return this.shopDcsService.getAllShopStandards(action.payload.shopId).pipe(
-          map((shopStandards) => {
-            let standards : UiStandard[] = [];
-            shopStandards.forEach(shopStandard => {
-              standards.push( {
-                id: shopStandard.id,
-                name: shopStandard.name,
-                pressureClasses: []
-              });
-            });
-            return hvacStandardsActions.loadStandardsSuccess({ standards });
-          }),
-          catchError((error) => {
-            const innerError = this.createErrorMessage('hvacStandards.standards.loadStandardsError', error);
-            this.showApiError(innerError);
-            return of(hvacStandardsActions.loadStandardsFailure());
-          })
-        );
+        if (action.payload.projectId) {
+          return this.shopDcsService.getAllProjectStandards(action.payload.shopId, action.payload.projectId).pipe(
+            map((projectStandards) => this.projectStandardsToUiStandards(projectStandards, action.payload.projectId)),
+            catchError((error) => this.showLoadStandardsError(error))
+          );
+        } else {
+          return this.shopDcsService.getAllShopStandards(action.payload.shopId).pipe(
+            map((projectStandards) => this.shopStandardsToUiStandards(projectStandards)),
+            catchError((error) => this.showLoadStandardsError(error))
+          );
+        }
       })
     )
   );
@@ -232,7 +226,7 @@ export class HvacStandardsEffects {
     this.actions$.pipe(
       ofType(hvacStandardsActions.loadDimensions),
       switchMap((action) => {
-        return this.shopDcsService.getDimensions(action.pressureClassId).pipe(
+        return this.shopDcsService.getAllDimensions(action.pressureClassId).pipe(
           map((dimensions) => {
             return hvacStandardsActions.loadDimensionsSuccess({ dimensions });
           }),
@@ -376,5 +370,49 @@ export class HvacStandardsEffects {
   private showErrorNotification(error: any): void {
     console.error(error);
     this.toastService.error(error.message);
+  }
+
+  private projectStandardsToUiStandards(projectStandards: ProjectStandardResponse[], projectId: string)
+  {
+    {
+      let standards : UiStandard[] = [];
+      projectStandards.forEach(projectStandard => {
+        standards.push( {
+          id: projectStandard.id,
+          name: projectStandard.name,
+          projectId: projectId,
+          // TODO temporary workaround to the standards treeview not having the pressure classes loaded
+          // when the page is opened. Load a dummy pressure class which will be replaced when the user
+          // clicks on the standard or expands the node.
+          pressureClasses: [{id: Guid.create().toString(), name: " "}],
+        });
+      });
+      return hvacStandardsActions.loadStandardsSuccess({ standards });
+    }
+  }
+
+  private shopStandardsToUiStandards(shopStandards: ShopStandard[])
+  {
+    {
+      let standards : UiStandard[] = [];
+      shopStandards.forEach(shopStandard => {
+        standards.push( {
+          id: shopStandard.id,
+          name: shopStandard.name,
+          // TODO temporary workaround to the standards treeview not having the pressure classes loaded
+          // when the page is opened. Load a dummy pressure class which will be replaced when the user
+          // clicks on the standard or expands the node.
+          pressureClasses: [{id: Guid.create().toString(), name: " "}],
+        });
+      });
+      return hvacStandardsActions.loadStandardsSuccess({ standards });
+    }
+  }
+
+  private showLoadStandardsError(error)
+  {
+    const innerError = this.createErrorMessage('hvacStandards.standards.loadStandardsError', error);
+    this.showApiError(innerError);
+    return of(hvacStandardsActions.loadStandardsFailure());
   }
 }

@@ -24,17 +24,10 @@ export class ExportEstimateEffects {
       switchMap((action) => {
         return this.estimateExportService.getExcelTemplate().pipe(
           map((resource) => {
-            if (action.selectedEstimate.version === 2) {
-              return EstimateActions.GetSummaryInfoV2({
-                resource: resource,
-                selectedEstimate: action.selectedEstimate,
-              });
-            } else {
-              return EstimateActions.GetSummaryInfoV1({
-                resource: resource,
-                selectedEstimate: action.selectedEstimate,
-              });
-            }
+            return EstimateActions.GetSummaryInfo({
+              resource: resource,
+              selectedEstimate: action.selectedEstimate,
+            });
           }),
           catchError((error) => {
             this.toastService.error(this.translocoService.translate('estimateExport.readExcelTemplateError'));
@@ -67,38 +60,16 @@ export class ExportEstimateEffects {
     )
   );
 
-  getSummaryInfoV1$ = createEffect(() =>
+  getSummaryInfo$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateActions.GetSummaryInfoV1),
-      withLatestFrom(this.stateService.allDrawings$),
-      switchMap(([action, allDrawings]) => {
-        return this.stateService.getSummaryWithDrawings(allDrawings, action.selectedEstimate).pipe(
-          map((takeoffSummary) => {
-            return EstimateActions.ExportEstimate({
-              resource: action.resource,
-              selectedEstimate: action.selectedEstimate,
-              bomItems: this.estimateExportService.getBomListSummaryV1(takeoffSummary.pricedItems),
-            });
-          }),
-          catchError((error) => {
-            this.toastService.error(this.translocoService.translate('estimateExport.estimateExportError' + error));
-            return of(EstimateActions.ExportEstimateError({ error: error }));
-          })
-        );
-      })
-    )
-  );
-
-  getSummaryInfoV2$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateActions.GetSummaryInfoV2),
+      ofType(EstimateActions.GetSummaryInfo),
       switchMap((action) => {
         return this.stateService.getSummary(action.selectedEstimate.id).pipe(
           map((estimateLineItemList) => {
             return EstimateActions.ExportEstimate({
               resource: action.resource,
               selectedEstimate: action.selectedEstimate,
-              bomItems: this.estimateExportService.getBomListSummaryV2(estimateLineItemList.data),
+              bomItems: this.estimateExportService.getBomListSummary(estimateLineItemList.data),
             });
           }),
           catchError((error) => {

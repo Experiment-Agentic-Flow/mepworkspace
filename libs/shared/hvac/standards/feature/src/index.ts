@@ -1,4 +1,5 @@
 export * from './lib/application-services/state.service';
+export * from './lib/services/unit-conversion.service';
 export * from './lib/components/shell/shell.component';
 export * from './lib/components/materials/materials.component';
 export * from './lib/components/projects/hvac-projects.component';

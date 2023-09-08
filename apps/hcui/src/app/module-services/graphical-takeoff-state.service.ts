@@ -58,9 +58,7 @@ export class GraphicalTakeoffStateService extends StateService {
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
   createAnnotationGroup = (payload: any) => this.annotationsFacade.createAnnotationGroup(payload);
   resetCurrentTakeoff = () => this.annotationsFacade.resetCurrentTakeoff();
-  updateSelectedLineItemQuantity = (quantity: number) =>
-    this.estimateTakeoffFacade.updateSelectedLineItemQuantity(quantity);
-
+  
   constructor(
     private annotationsFacade: AnnotationsFacade,
     private drawingsFacade: DrawingsFacade,
@@ -102,7 +100,6 @@ export class GraphicalTakeoffStateService extends StateService {
       })
     );
     this.featureAutomaticFittings$ = this.licenseFacade.featureAutomaticFittings$;
-    this.isAutoFittingsToggled$ = this.estimateTakeoffFacade.isAutoFittingsToggled$;
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.userName$ = this.mepAuthenticationFacade.userName$;
     this.hvacIndustryEnabled$ = this.licenseFacade.featureHvacIndustry$;
@@ -126,9 +123,6 @@ export class GraphicalTakeoffStateService extends StateService {
     this.featureDevAutomaticFittingsPreview$ = this.licenseFacade.featureDevAutomaticFittingsPreview$;
   }
 
-  updateSelectedAssemblyQuantities(assemblyLength: number, assemblyCount: number) {
-    return this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(assemblyLength, assemblyCount);
-  }
 
   startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) {
     return this.takeoffOrchestratorFacade.startDeleteTakeoff(deleteItem);
