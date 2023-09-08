@@ -28,7 +28,7 @@ namespace hcui_e2e.Pages.Estimates
     private By _byStatusCombobox = By.CssSelector("div[class^='ng-option']");
     private By _byStatusDropdown = By.Id("estimateStatus");
 
-    #endregion
+    #endregion By Elements
 
     #region Methods
 
@@ -69,8 +69,7 @@ namespace hcui_e2e.Pages.Estimates
     public void SelectCreatNewProject()
     {
       ClickSelectProjectDropdown();
-      ActionsHelper.Click(_bySelectCreateNewProjectOption);
-    }    
+    }
 
     public void SelectLaborUnits(string laborUnits)
     {
@@ -92,6 +91,6 @@ namespace hcui_e2e.Pages.Estimates
       ActionsHelper.ClickOnEqualText(_byStatusCombobox, status);
     }
 
-    #endregion
+    #endregion Methods
   }
 }
