@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import {AlternateDialogComponent} from "../alternate-dialog/alternate-dialog.component";
 
-describe('AlternatesGroupingTemplateComponent', () => {
+describe('AlternatesDialogComponent', () => {
     let component: AlternateDialogComponent;
     let fixture: ComponentFixture<AlternateDialogComponent>;
 
