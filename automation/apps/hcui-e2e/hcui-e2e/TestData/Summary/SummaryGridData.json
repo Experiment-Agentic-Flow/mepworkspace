@@ -411,8 +411,8 @@
     "TotalLaborHrs": "5.000",
     "UpdatedDiscountMultiplier": "0.003",
     "UpdatedNetPrice": "8.88",
-	"UpdatedLaborHrs": "1.000",
-	"TotalPriceInFooter": "$0.89"
+	  "UpdatedLaborHrs": "1.000",
+	  "TotalPriceInFooter": "$0.89"
   },
   {
     //Summary Edit Item details for DiscountMultiplier
@@ -433,8 +433,8 @@
     "LaborUnit": "1",
     "TotalPrice": "0.76",
     "TotalLaborHrs": "5.000",
-	"TotalPriceInFooter": "$0.76",
-	"UpdatedDiscountMultiplier": "0.003",
+	  "TotalPriceInFooter": "$0.76",
+	  "UpdatedDiscountMultiplier": "0.003"
   },
   {
       // Summary Edit Item details for Labor
@@ -452,9 +452,9 @@
     "NetPrice": "2,547.01",
     "LaborHrs": "1.000",
     "PriceUnit": "100",
-	"LaborUnit": "1",
+	  "LaborUnit": "1",
     "TotalPrice": "254.70",
     "TotalLaborHrs": "10.000",
-	"TotalPriceInFooter": "$254.70",
+	  "TotalPriceInFooter": "$254.70"
   }
 ]
