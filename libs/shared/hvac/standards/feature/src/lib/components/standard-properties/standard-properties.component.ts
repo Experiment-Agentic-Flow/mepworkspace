@@ -42,7 +42,6 @@ export class StandardPropertiesComponent implements OnInit, OnDestroy {
   }
 
   get hasPressureClasses() {
-    //alert(this.standard)
     return this.standard?.pressureClasses?.length > 0;
   }
 
