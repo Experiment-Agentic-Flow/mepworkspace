@@ -102,15 +102,6 @@
     <None Update="TestData\SearchReplaceAssertion\SearchReplaceSingleInstance.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\Summary\SummaryEditItemDetails.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="TestData\Summary\SummaryGridDataEditLabor.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="TestData\Summary\SummaryGridDataEditNetPrice.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
     <None Update="TestData\Takeoff.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
