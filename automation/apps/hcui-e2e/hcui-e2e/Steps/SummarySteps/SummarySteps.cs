@@ -209,21 +209,21 @@ namespace hcui_e2e.Steps.SummarySteps
     public void ThenTheSummaryItemDetailsAfterEditingNetPriceForACountBasedTradeServiceItem()
     {
       _assertHelper.AssertHelper_SummaryGrid(EditNetPrice, 0);
-      _summaryHelper.AssertHelper(EditNetPrice.UpdatedDiscountMultiplier, EditNetPrice.TotalPrice, EditNetPrice.TotalPriceInFooter, false);
+      _summaryHelper.VerifySummaryFooterPriceAndLabor(EditNetPrice.TotalLaborHrs, EditNetPrice.TotalPriceInFooter, false);
     }
 
     [Then(@"the correct Summary grid data and footer Price shown after editing discount multiplier for a count based trade service item")]
     public void ThenTheSummaryItemDetailsAfterEditingDiscountMultiplierForACountBasedTradeServiceItem()
     {
       _assertHelper.AssertHelper_SummaryGrid(EditDiscountMultiplier, 0);
-      _summaryHelper.AssertHelper(EditDiscountMultiplier.UpdatedDiscountMultiplier, EditDiscountMultiplier.TotalPrice, EditDiscountMultiplier.TotalPriceInFooter, false);
+      _summaryHelper.VerifySummaryFooterPriceAndLabor(EditDiscountMultiplier.TotalLaborHrs, EditDiscountMultiplier.TotalPriceInFooter, false);
     }
 
     [Then(@"the correct Summary grid data and footer labor shown after editing labor for a count based trade service item")]
     public void ThenTheSummaryItemDetailsAfterEditingLaborForACountBasedTradeServiceItem()
     {
       _assertHelper.AssertHelper_SummaryGrid(EditLabor, 0);
-      _summaryHelper.AssertHelper(EditLabor.TotalLaborHrs, false);
+      _summaryHelper.VerifySummaryFooterPriceAndLabor(EditLabor.TotalLaborHrs, EditLabor.TotalPriceInFooter, false);
     }
   }
 }
