@@ -1,5 +1,5 @@
 import { Subject } from 'rxjs';
-import { WbsDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { Wbs, WbsDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { CostDto, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ElementRef } from '@angular/core';
 import { Guid } from 'guid-typescript';
@@ -16,14 +16,11 @@ import { CostItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/CostIt
 // contains a WbsItem
 
 export class BrowserListWbsItem  {
+  static wbsItemTitleSeparator = " - ";
   static wbsItemClicked$ = new Subject<BrowserListWbsItem>();
   
   public static compare(wbsItem1: {code: string; name: string}, wbsItem2: {code: string; name: string}): number {
-    let cmp = FieldUtils.compareStrings(wbsItem1.code, wbsItem2.code);
-    if (cmp === 0) 
-      cmp = FieldUtils.compareStrings(wbsItem1.name, wbsItem2.name);
-
-    return cmp;
+    return FieldUtils.compareCodeAndName(wbsItem1, wbsItem2);
   }  
 
   wbsDto: WbsDto;
@@ -52,10 +49,7 @@ export class BrowserListWbsItem  {
   set parentWorkBreakDownId(value: string) { this.wbsDto.parentWorkBreakDownId = value;}
   set workBreakDownTypeId(value: string) { this.wbsDto.workBreakDownTypeId = value;}
 
-
-
-  // Required by EstimateWbsItemRowComponent
-  // Dan, did you comment it out by mistake?
+  /*
   get title(): string {
     let title: string;
 
@@ -75,10 +69,39 @@ export class BrowserListWbsItem  {
 
     return title ? title.trim() : '';
   }
+*/
+
+  get title(): string {
+    let title = "";
+
+    const code = this.code?.trim();
+    if (code) {
+      title = code;
+    }
+
+    const name = this.name?.trim();
+    if (name) {
+      if (title) {
+        title += BrowserListWbsItem.wbsItemTitleSeparator;
+      }
+
+      title += name;
+    }
+
+    return title;
+  }
 
   levelNumber: number;
   isExpanded = false;
-  isSelected = false;
+  private _isSelected = false;
+  get isSelected(): boolean {
+    return this._isSelected;
+  }
+
+  set isSelected(value: boolean) {
+    this._isSelected = value;
+  }
+
   children: BrowserListWbsItem[] = [];
 }
 
@@ -89,15 +112,28 @@ export class BrowserListItem {
   constructor() {
   }
 
-  protected dto: ItemDto | AssemblyDto = {} as ItemDto;
+  protected dto: ItemDto | AssemblyDto | WbsDto = {} as ItemDto;
 
+  isItem: boolean = true;
   isAssembly: boolean = false;
-
+  isWbsItemHeader: boolean = false;
   costLibraryId = '';
 
   divElement: ElementRef;
   isRowSelected = false;
   costCenterId = '';
+
+  static createFromWbsItemDto(wbsItemDto: WbsDto): BrowserListItem {
+    const estimateTakeoffItem = new BrowserListItem();
+
+    estimateTakeoffItem.dto = wbsItemDto;
+
+    estimateTakeoffItem.isItem = false;
+    estimateTakeoffItem.isAssembly = false;
+    estimateTakeoffItem.isWbsItemHeader = true;
+  
+    return estimateTakeoffItem;
+  }
 
   static createFromItemDto(itemDto: ItemDto, costCenterId: string): BrowserListItem {
     const estimateTakeoffItem = new BrowserListItem();
@@ -105,7 +141,10 @@ export class BrowserListItem {
       estimateTakeoffItem.dto = itemDto;
 
     estimateTakeoffItem.costCenterId = costCenterId;
+
+    estimateTakeoffItem.isItem = true;
     estimateTakeoffItem.isAssembly = false;
+    estimateTakeoffItem.isWbsItemHeader = false;
 
     return estimateTakeoffItem;
   }
@@ -116,7 +155,10 @@ export class BrowserListItem {
       estimateTakeoffItem.dto = assemblyDto;
       
     estimateTakeoffItem.costCenterId = costCenterId;
+
+    estimateTakeoffItem.isItem = false;
     estimateTakeoffItem.isAssembly = true;
+    estimateTakeoffItem.isWbsItemHeader = false;
 
     return estimateTakeoffItem;
   }
@@ -128,21 +170,44 @@ export class BrowserListItem {
   }
 
   get description(): string {
-    return this.dto.description ?? "";
+    let description = ""
+    if ((this.dto instanceof WbsDto || this.dto instanceof Wbs)) {
+      const dto = this.dto as WbsDto;
+      description = dto.code ? (dto.code + " - " + dto.name) : dto.name;
+    } else if (this.dto instanceof AssemblyDto || this.dto instanceof ItemDto) {
+      description = this.dto.description ?? "";
+    } 
+
+    return description;
   }
 
   set description(value: string) {
-    this.dto.description = value;
+    if ( ! (this.dto instanceof WbsDto || this.dto instanceof Wbs)) 
+      this.dto.description = value;
   }
 
   get unit(): string {
     let unit: string
     if (this.isAssembly) 
       unit = ((this.dto) as AssemblyDto).unit;
-    else
+    else if (this.isWbsItemHeader)
+      unit = "";
+    else 
       unit = ((this.dto) as ItemDto).takeoffUnit;
 
     return unit ?? "";
+  }
+
+  get partNumber(): string {
+    let partNumber: string
+    if (this.isAssembly) 
+      partNumber = ((this.dto) as AssemblyDto).partNumber;
+    else if (this.isWbsItemHeader)
+      partNumber = "";
+    else 
+      partNumber = ((this.dto) as ItemDto).partNumber;
+
+    return partNumber ?? "";
   }
 
   get id(): string {
@@ -154,11 +219,15 @@ export class BrowserListItem {
   }
 
   get code(): string {
+    if ( this.dto instanceof WbsDto || this.dto instanceof Wbs)
+      return " ";
+
     return this.dto.code ?? ""; 
   }
 
   set code(value: string) {
-    this.dto.code = value;
+    if ( ! (this.dto instanceof WbsDto || this.dto instanceof Wbs))
+      this.dto.code = value;
   }
   
   get keyFieldDisplayValue(): string {
@@ -172,20 +241,29 @@ export class BrowserListItem {
   get descValue(): string {
     let value = "";
 
-    value += this.dto.description;
+    value += this.description;
 
     return value;
   }
 
   get workBreakDownIds(): { [wbsTypeCode: string]: string } {
+    if (this.dto instanceof WbsDto)
+      return {};
+
     return this.dto.workBreakDownIds ?? {};
   }
 
   set workBreakDownIds(value: { [wbsTypeCode: string]: string }) {
+    if (this.dto instanceof WbsDto)
+      return;
+
     this.dto.workBreakDownIds = value;
   }
 
   get costs(): { [costTypeCode: string]: CostDto } {
+    if (this.isWbsItemHeader)
+      return {};
+
     if ( ! this.isAssembly) 
       return ((this.dto) as ItemDto).costs ?? {};
 
@@ -193,6 +271,9 @@ export class BrowserListItem {
   }
 
   set costs(value: { [costTypeCode: string]: CostDto }) {
+    if (this.isWbsItemHeader)
+      return;
+
     if ( ! this.isAssembly) 
       ((this.dto) as ItemDto).costs = value;
   }
@@ -202,9 +283,10 @@ export class BrowserListItem {
 // is contains cost library assembly or a cost library item with the ability to change the description
 //
 export class AddEstimateTakeoffItem extends BrowserListItem {
-  constructor() {
+  constructor(dto = new ItemDto()) {
     super();
     this.descriptionLogic = new TextInputLogic();
+    this.dto = dto;
   }
 
   assemblyMembersResolved: ItemDto[] = [];
