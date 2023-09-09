@@ -1,4 +1,6 @@
 using analyticsPortal_e2e.Pages;
+using analyticsPortal_e2e.Pages.Reports;
+using Mep.Platform.Extensions.DotNet;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
@@ -151,7 +153,6 @@ namespace analyticsPortal_e2e.Helper
           _output.WriteLine("~~~~VerifyPageLoaded() Invalid case");
           break;
       }
-
       return result;
     }
 
@@ -332,7 +333,7 @@ namespace analyticsPortal_e2e.Helper
       {
         _caLoginHelper = new CALoginHelper(_webDriverManager, _output);
         _caLoginHelper.WaitForPageToRefresh();
-        if (!_webDriverManager.WebDriver.Url.Contains("reports/" + reportName)) ClickReportTab(reportName);
+        if (!_webDriverManager.WebDriver.Url.Contains("reports/" + reportName.ToLowerStart())) ClickReportTab(reportName);
         iFrameIndex = 0;
       }
       else

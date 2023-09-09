@@ -1,3 +1,5 @@
+using analyticsPortal_e2e.Pages;
+using analyticsPortal_e2e.Pages.Reports;
 using MEP.automation.authentication.Helper;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
@@ -15,8 +17,10 @@ namespace analyticsPortal_e2e.Hooks
   [Binding]
   public sealed class HookInitialization
   {
+    static int seq;
     public HookInitialization()
     {
+      seq = 0;
     }
 
     public enum RegionIndustry
@@ -40,7 +44,9 @@ namespace analyticsPortal_e2e.Hooks
       }
       else
       {
+        seq = seq + 1;
         outputHelper.WriteLine($"Starting webdriver for : {featureContext.FeatureInfo.Title}, base URL= " + ConfigurationHelper.EnvironmentConfiguration.BaseUrl);
+        outputHelper.WriteLine(" >>>>>>>> Sequence= " + seq);
         webDriverManager.StartWebDriver(scenarioRegionIndustry, 1280, 825);
 
         if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
@@ -73,6 +79,7 @@ namespace analyticsPortal_e2e.Hooks
     {
       if (scenarioContext.StepContext.Status.ToString() != "OK")
       {
+        new ManufacturerReportsPage(webDriverManager).SwitchToParentFrame();
         string scenarioTitle = scenarioContext.ScenarioInfo.Title;
         scenarioTitle = scenarioTitle.Replace(" ", String.Empty);
         var fileName = Path.ChangeExtension(scenarioTitle, "png");
@@ -86,6 +93,9 @@ namespace analyticsPortal_e2e.Hooks
     [AfterScenario]
     public static void OnError(ScenarioContext scenarioContext, ISpecFlowOutputHelper specFlowOutputHelper, WebDriverManager webDriverManager)
     {
+      int def = scenarioContext.ScenarioInfo.Arguments.Count;
+      scenarioContext.ScenarioInfo.Arguments.Add("seq", 1);
+      specFlowOutputHelper.WriteLine(" AfterScenario[] - ScenarioContext.ScenarioInfo.Arguments.Count = " + def.ToString());
       if (scenarioContext.TestError == null)
       {
         return;

@@ -1,16 +1,25 @@
 using MEP.automation.core;
+using MEP.automation.core.Helpers;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
+using OpenQA.Selenium.Interactions;
 using System.Collections.Generic;
+using Xunit.Sdk;
+//using System.Linq;
 
-namespace analyticsPortal_e2e.Pages
+namespace analyticsPortal_e2e.Pages.Reports
 {
   class ManufacturerReportsPage : BasePageModel
   {
     private WebDriverManager _webDriverManager;
+    private readonly WaitHelper _waitHelper;
+    private readonly Actions _actions;
 
     public ManufacturerReportsPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
       _webDriverManager = webDriverManager;
+      _waitHelper = new WaitHelper(_webDriverManager);
+      _actions = new Actions(_webDriverManager.WebDriver);
     }
 
     #region By Locators
@@ -32,10 +41,12 @@ namespace analyticsPortal_e2e.Pages
 
     private By _byFirstSummaryStatisticBox =
       By.XPath("//*[@id='pvExplorationHost']//explore-canvas/div/div[2]/div/div[2]/div[2]/visual-container-repeat/visual-container[13]/transform/div/div[2]/div/visual-modern/div");
-      //By.XPath("//*[@id='pvExplorationHost']/div/div/exploration/div/explore-canvas/div/div[2]/div/div[2]/div[2]/visual-container-repeat/visual-container[13]/transform/div/div[2]/div/visual-modern/div");
+    //By.XPath("//*[@id='pvExplorationHost']/div/div/exploration/div/explore-canvas/div/div[2]/div/div[2]/div[2]/visual-container-repeat/visual-container[13]/transform/div/div[2]/div/visual-modern/div");
     private By _bySummaryStatisticFields = By.CssSelector("svg.card");
 
     private By _byGridFirstColumn = By.CssSelector("div.mid-viewport > div > div > div > div > div:nth-child(2)");   // matches on 3 elements
+
+    private By _byFilterCheckbox = By.CssSelector("div.slicerCheckbox");
 
 
     #endregion
@@ -56,12 +67,25 @@ namespace analyticsPortal_e2e.Pages
     public List<string> GetAllGridFirstColumnFirstRow() => ActionsHelper.ReturnTexts(_allGridFirstColumnFirstRow, _byGridFirstColumn);
     private IReadOnlyCollection<IWebElement> _allGridEntireRow => WebDriver.FindElements(By.CssSelector("div.mid-viewport > div > div > div > div"));
     public List<string> GetAllGridDataEntireRow() => ActionsHelper.ReturnTexts(_allGridEntireRow, By.CssSelector("div.mid-viewport > div > div > div > div"));
+    private IReadOnlyCollection<IWebElement> _allFilterCheckboxes => WebDriver.FindElements(_byFilterCheckbox);
+    public List<string> GetAllFilterCheckboxes() => ActionsHelper.ReturnTexts(_allFilterNames, _byFilterHeadings);
 
-
+    public void ClickFilterCheckbox(int index) => ActionsHelper.Click(_byFilterCheckbox, index: index);
+    public void ClickFilterCheckbox2(int index) => ActionsHelper.ClickByIndex(_allFilterCheckboxes, index: index);
+    public void MoveToFilterCheckbox(int index) => ActionsHelper.MoveToElementByIndex(_byFilterCheckbox, index: index);
+    public void MoveToFilterClearSelections(int index) => ActionsHelper.MoveToElementByIndex(_byFilterClearSelections, index: index);
+    public void ClickFilterClearSelectionsButton(int index) => ActionsHelper.Click(_byFilterClearSelections, index: index);
+    public void ClickChevronDown(int index) => ActionsHelper.Click(_byChevronDown, index: index);
+    public void ClickChevronUp() => ActionsHelper.Click(_byChevronUp);
 
     #region Methods
 
-    public void SwitchToIframe(int index) => _webDriverManager.WebDriver.SwitchTo().Frame(index);
+    public void SwitchToIframe(int index)
+    {
+      _webDriverManager.WebDriver.SwitchTo().Frame(index);
+      _waitHelper.PowerNap("medium");
+    }
+
     public void SwitchToParentFrame() => _webDriverManager.WebDriver.SwitchTo().ParentFrame();
     public string GetTitleSummaryStatisticBox(int index) => ActionsHelper.ReturnText(_bySummaryStatisticsTitle, index: index, 9000);
     public string GetTextFirstSummaryStatistic() => ActionsHelper.ReturnText(_byFirstSummaryStatisticBox);
@@ -70,5 +94,22 @@ namespace analyticsPortal_e2e.Pages
 
     #endregion
 
+    //public void MoveToElementByIndex(By locator, int index, double maxWaitMs = Times.MINUTE)
+    //{
+    //  _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+    //  var element = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs);
+    //  _actions.Reset();
+    //  IWebElement elementByIndex = element.ElementAt(index);
+    //  _actions.MoveToElement(elementByIndex).Perform();
+    //}
+
+    public void ActionsReset()
+    {
+      //_waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+      //var element = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs);
+      _actions.Reset();
+      //IWebElement elementByIndex = element.ElementAt(index);
+      //_actions.MoveToElement(elementByIndex).Perform();
+    }
   }
 }
