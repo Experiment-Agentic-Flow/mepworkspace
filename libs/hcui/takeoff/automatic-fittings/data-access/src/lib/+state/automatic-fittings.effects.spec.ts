@@ -713,7 +713,7 @@ describe('AutomaticFittingsEffects', () => {
       expect(effects.generateCustomSolution$).toBeObservable(
         hot('(a)', {
           a: AutomaticFittingsActions.generateCustomSolutionSuccess({
-            lineItemFittingSolution: lineItemBendSolution,
+            partialLineItemFittingSolution: lineItemBendSolution,
           }),
         })
       );

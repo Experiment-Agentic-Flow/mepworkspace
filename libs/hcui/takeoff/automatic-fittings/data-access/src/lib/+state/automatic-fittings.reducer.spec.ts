@@ -158,7 +158,7 @@ describe('AutomaticFittings Reducer', () => {
     };
 
     const expectedLineItemFittingSolution = <any>{ id: '12' };
-    const result = reducer(state, AutomaticFittingsActions.generateCustomSolutionSuccess({ lineItemFittingSolution: expectedLineItemFittingSolution }));
+    const result = reducer(state, AutomaticFittingsActions.generateCustomSolutionSuccess({ partialLineItemFittingSolution: expectedLineItemFittingSolution }));
 
     expect(result.partialFittingSolutions).toEqual([...fittingSolutions, expectedLineItemFittingSolution]);
   });

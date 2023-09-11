@@ -19,6 +19,7 @@ import { AnnotationGroup, TakeoffAnnotation } from '@hcworkspace/shared/estimati
 
 @Injectable()
 export class GenerateLineItemOrchestratorEffects {
+  
   constructor(
     private actions$: Actions,
     private coreTakeoffFacade: CoreTakeoffFacade,
@@ -67,11 +68,11 @@ export class GenerateLineItemOrchestratorEffects {
               estimateLineItem.measureType === ItemMeasureType.Length
             ) {
               const fittingSolutionsCopy: Partial<EstimateLineItem>[] = cloneDeep(fittingsSolutions);
-              updateLineItemFittingsSolutions(estimateLineItem, fittingSolutionsCopy);
+              this.updateLineItemFittingsSolutions(estimateLineItem, fittingSolutionsCopy);
 
               const lineItemsFittings = fittingSolutionsCopy as EstimateLineItem[];
               const annotationGroupCopy: AnnotationGroup<TakeoffAnnotation> = cloneDeep(annotationGroup);
-              linkAnnotationsWithLineItemFittingSolutions(annotationGroupCopy, lineItemsFittings);
+              this.linkAnnotationsWithLineItemFittingSolutions(annotationGroupCopy, lineItemsFittings);
 
               return TakeoffOrchestratorAction.createLineItemsAnnotations({
                 lineItems: [estimateLineItem, ...lineItemsFittings],
@@ -167,40 +168,41 @@ export class GenerateLineItemOrchestratorEffects {
   ): Partial<EstimateLineItem> {
     this.takeoffWbsBuilderService.setWbsPropertiesForLineItem(estimateLineItem as EstimateLineItem, wbsNodesExtended);
     return estimateLineItem;
+  } 
+   
+  private updateLineItemFittingsSolutions(
+    estimateLineItem: EstimateLineItem,
+    lineItemsfittings: Partial<EstimateLineItem>[]
+  ) {
+    lineItemsfittings.forEach((lineFitting: EstimateLineItem) => {
+      lineFitting.itemDescription = lineFitting.itemDescription.concat(` | ${estimateLineItem.itemDescription}`);
+      if (estimateLineItem.sizeString) {
+        lineFitting.itemDescription = lineFitting.itemDescription.concat(` | ${estimateLineItem.sizeString}`);
+      }
+
+      lineFitting.estimateId = estimateLineItem.estimateId;
+      lineFitting.drawingId = estimateLineItem.drawingId;
+      lineFitting.wbsMetadata = estimateLineItem.wbsMetadata;
+      lineFitting.workBreakdown1 = estimateLineItem.workBreakdown1;
+      lineFitting.workBreakdown2 = estimateLineItem.workBreakdown2;
+      lineFitting.workBreakdown3 = estimateLineItem.workBreakdown3;
+      lineFitting.workBreakdown4 = estimateLineItem.workBreakdown4;
+    });
+  }
+
+  private linkAnnotationsWithLineItemFittingSolutions(
+    annotationGroup: AnnotationGroup<TakeoffAnnotation>,
+    lineItemsFittings: EstimateLineItem[]
+  ) {
+    lineItemsFittings.forEach((lineItem) => {
+      const annotationToBeLinked = annotationGroup.annotations.find(
+        (annotation) => annotation.id === lineItem.annotationId
+      );
+      if (annotationToBeLinked) {
+        annotationToBeLinked.takeoffId = lineItem.id;
+      }
+    });
   }
 }
 
-function updateLineItemFittingsSolutions(
-  estimateLineItem: EstimateLineItem,
-  lineItemsfittings: Partial<EstimateLineItem>[]
-) {
-  lineItemsfittings.forEach((lineFitting: EstimateLineItem) => {
-    lineFitting.itemDescription = lineFitting.itemDescription.concat(` | ${estimateLineItem?.itemDescription}`);
-    if (estimateLineItem.sizeString) {
-      lineFitting.itemDescription = lineFitting.itemDescription.concat(` | ${estimateLineItem?.sizeString}`);
-    }
-
-    lineFitting.estimateId = estimateLineItem.estimateId;
-    lineFitting.drawingId = estimateLineItem.drawingId;
-    lineFitting.wbsMetadata = estimateLineItem.wbsMetadata;
-    lineFitting.workBreakdown1 = estimateLineItem.workBreakdown1;
-    lineFitting.workBreakdown2 = estimateLineItem.workBreakdown2;
-    lineFitting.workBreakdown3 = estimateLineItem.workBreakdown3;
-    lineFitting.workBreakdown4 = estimateLineItem.workBreakdown4;
-  });
-}
-
-function linkAnnotationsWithLineItemFittingSolutions(
-  annotationGroup: AnnotationGroup<TakeoffAnnotation>,
-  lineItemsFittings: EstimateLineItem[]
-) {
-  lineItemsFittings.forEach((lineItem) => {
-    const annotationToBeLinked = annotationGroup.annotations.find(
-      (annotation) => annotation.id === lineItem.annotationId
-    );
-    if (annotationToBeLinked) {
-      annotationToBeLinked.takeoffId = lineItem.id;
-    }
-  });
-}
 

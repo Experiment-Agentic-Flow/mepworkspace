@@ -73,13 +73,8 @@ export class AutomaticFittingsSolverService {
     annotationId: string,
     estimateLineItem: EstimateLineItem
   ): EstimateLineItem {
-
-    let lineItem: EstimateLineItem = {
-      ...this.getLineItemPartialSolution(bendAngle, annotationGroupId, annotationId)
-    } as EstimateLineItem;
-
+    let lineItem: Partial<EstimateLineItem> = this.getLineItemPartialSolution(bendAngle, annotationGroupId, annotationId);
     let itemDescription = lineItem.itemDescription.concat(` | ${estimateLineItem.itemDescription}`);
-
     if (estimateLineItem.sizeString) {
       itemDescription = itemDescription.concat(` | ${estimateLineItem?.sizeString}`);
     }
@@ -93,7 +88,7 @@ export class AutomaticFittingsSolverService {
     lineItem.workBreakdown3 = estimateLineItem.workBreakdown3;
     lineItem.workBreakdown4 = estimateLineItem.workBreakdown4;
     
-    return lineItem;
+    return lineItem as EstimateLineItem;
   }
 
   getLineItemPartialSolution(
