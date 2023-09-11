@@ -495,7 +495,30 @@ describe('Layers Reducer', () => {
     }));
   });
 
-  describe('createLayerTemplateLayerNodesSuccess', () => {
+  describe('updateLayerTemplateSuccess', () => {
+    it('should update the layer template with given id', fakeAsync(() => {
+      const layerTemplate: LayerTemplate = {
+        id: 'layerTemplateId',
+        name: 'Layer template 1',
+        industries: ['electrical', 'mechanical'],
+        layers: [],
+      };
+
+      const state = {
+        layerTemplates: <LayerTemplate[]>[
+          { id: 'layerTemplateId', name: 'Layer template 1' },
+          { id: 'layerTemplateId_2', name: 'Layer template 2' },
+        ],
+      };
+
+      const result = reducer(<any>state, LayersActions.updateLayerTemplateSuccess({ layerTemplate }));
+
+      expect(result.layerTemplates.length).toBe(2);
+      expect(result.layerTemplates[0]).toEqual(layerTemplate);
+    }));
+  });
+
+  describe('changeLayerTemplateLayerNodesSuccess', () => {
     it('should update the layer template with layer nodes', fakeAsync(() => {
       const layerTemplateId_2 = 'layerTemplateId_2';
       const state = {
@@ -512,7 +535,7 @@ describe('Layers Reducer', () => {
 
       const result = reducer(
         <any>state,
-        LayersActions.createLayerTemplateLayerNodesSuccess({
+        LayersActions.changeLayerTemplateLayerNodesSuccess({
           layerTemplateId: layerTemplateId_2,
           layerNodes: layerNodes,
         })
@@ -521,6 +544,145 @@ describe('Layers Reducer', () => {
       expect(result.layerTemplates.length).toBe(2);
       expect(result.layerTemplates[0].layers).toBe(undefined);
       expect(result.layerTemplates[1].layers).toEqual(layerNodes);
+    }));
+
+    it('should update the layer template with layer nodes and sort them', fakeAsync(() => {
+      const layerTemplateId_2 = 'layerTemplateId_2';
+      const state = {
+        layerTemplates: [
+          { id: 'layerTemplateId_1', name: 'layerTemplateId_1' } as LayerTemplate,
+          { id: layerTemplateId_2, name: 'layerTemplateId_2' } as LayerTemplate,
+        ],
+      };
+
+      const layerNodes: LayerNode[] = [
+        { id: 'layerNodeId_2', treeId: layerTemplateId_2, forestId: 'forestId', nodeName: 'layerNode 2' },
+        { id: 'layerNodeId_1', treeId: layerTemplateId_2, forestId: 'forestId', nodeName: 'layerNode 1' },
+        { id: 'layerNodeId_3', treeId: layerTemplateId_2, forestId: 'forestId', nodeName: 'layerNode 3' },
+      ];
+
+      const sortedLayerNodesByNodeName = layerNodes.sort((a, b) =>
+        a.nodeName.localeCompare(b.nodeName, undefined, { sensitivity: 'base' })
+      );
+
+      const result = reducer(
+        <any>state,
+        LayersActions.changeLayerTemplateLayerNodesSuccess({
+          layerTemplateId: layerTemplateId_2,
+          layerNodes: layerNodes,
+        })
+      );
+
+      expect(result.layerTemplates.length).toBe(2);
+      expect(result.layerTemplates[0].layers).toBe(undefined);
+      expect(result.layerTemplates[1].layers).toEqual(sortedLayerNodesByNodeName);
+    }));
+
+    it('should update the layer template with un-deleted layer nodes and sort them', fakeAsync(() => {
+      const layerTemplateId_2 = 'layerTemplateId_2';
+      const state = {
+        layerTemplates: [
+          { id: 'layerTemplateId_1', name: 'layerTemplateId_1' } as LayerTemplate,
+          { id: layerTemplateId_2, name: 'layerTemplateId_2' } as LayerTemplate,
+        ],
+      };
+
+      const layerNodes: LayerNode[] = [
+        { id: 'layerNodeId_2', treeId: layerTemplateId_2, forestId: 'forestId', nodeName: 'layerNode 2' },
+        {
+          id: 'layerNodeId_4',
+          treeId: layerTemplateId_2,
+          forestId: 'forestId',
+          nodeName: 'layerNode 4',
+          deleted: true,
+        },
+        { id: 'layerNodeId_1', treeId: layerTemplateId_2, forestId: 'forestId', nodeName: 'layerNode 1' },
+        { id: 'layerNodeId_3', treeId: layerTemplateId_2, forestId: 'forestId', nodeName: 'layerNode 3' },
+        {
+          id: 'layerNodeId_5',
+          treeId: layerTemplateId_2,
+          forestId: 'forestId',
+          nodeName: 'layerNode 5',
+          deleted: true,
+        },
+      ];
+
+      const undeletedAndSortedLayerNodesByNodeName = layerNodes
+        .filter((n) => !n.deleted)
+        .sort((a, b) => a.nodeName.localeCompare(b.nodeName, undefined, { sensitivity: 'base' }));
+
+      const result = reducer(
+        <any>state,
+        LayersActions.changeLayerTemplateLayerNodesSuccess({
+          layerTemplateId: layerTemplateId_2,
+          layerNodes: layerNodes,
+        })
+      );
+
+      expect(result.layerTemplates.length).toBe(2);
+      expect(result.layerTemplates[0].layers).toBe(undefined);
+      expect(result.layerTemplates[1].layers).toEqual(undeletedAndSortedLayerNodesByNodeName);
+    }));
+  });
+
+  describe('loadLayerTemplateLayerNodesSuccess', () => {
+    it('should update the layer template with layer nodes', fakeAsync(() => {
+      const layerTemplateId_2 = 'layerTemplateId_2';
+      const state = {
+        layerTemplates: <LayerTemplate[]>[
+          { id: 'layerTemplateId_1', name: 'layerTemplateId_1' },
+          { id: layerTemplateId_2, name: 'layerTemplateId_2' },
+        ],
+      };
+
+      const layerNodes: LayerNode[] = [
+        { id: 'layerNodeId_1', treeId: layerTemplateId_2, forestId: 'forestId', nodeName: 'layerNode 1' },
+        { id: 'layerNodeId_2', treeId: layerTemplateId_2, forestId: 'forestId', nodeName: 'layerNode 2' },
+      ];
+
+      const result = reducer(
+        <any>state,
+        LayersActions.loadLayerTemplateLayerNodesSuccess({
+          layerTemplateId: layerTemplateId_2,
+          layerNodes: layerNodes,
+        })
+      );
+
+      expect(result.layerTemplates.length).toBe(2);
+      expect(result.layerTemplates[0].layers).toBe(undefined);
+      expect(result.layerTemplates[1].layers).toEqual(layerNodes);
+    }));
+
+    it('should update the layer template with layer nodes and sort them', fakeAsync(() => {
+      const layerTemplateId_2 = 'layerTemplateId_2';
+      const state = {
+        layerTemplates: [
+          { id: 'layerTemplateId_1', name: 'layerTemplateId_1' } as LayerTemplate,
+          { id: layerTemplateId_2, name: 'layerTemplateId_2' } as LayerTemplate,
+        ],
+      };
+
+      const layerNodes: LayerNode[] = [
+        { id: 'layerNodeId_2', treeId: layerTemplateId_2, forestId: 'forestId', nodeName: 'layerNode 2' },
+        { id: 'layerNodeId_1', treeId: layerTemplateId_2, forestId: 'forestId', nodeName: 'layerNode 1' },
+        { id: 'layerNodeId_3', treeId: layerTemplateId_2, forestId: 'forestId', nodeName: 'layerNode 3' },
+      ];
+
+      const sortedLayerNodesByNodeName = layerNodes.sort((a, b) =>
+        a.nodeName.localeCompare(b.nodeName, undefined, { sensitivity: 'base' })
+      );
+
+      const result = reducer(
+        <any>state,
+        LayersActions.changeLayerTemplateLayerNodesSuccess({
+          layerTemplateId: layerTemplateId_2,
+          layerNodes: layerNodes,
+        })
+      );
+
+      expect(result.layerTemplates.length).toBe(2);
+      expect(result.layerTemplates[0].layers).toBe(undefined);
+      expect(result.layerTemplates[1].layers).toEqual(sortedLayerNodesByNodeName);
     }));
   });
 

@@ -125,7 +125,8 @@ export class SupplyVoltagedropsettingModusComponent implements OnInit {
     return this.voltageDropSettingsOptions!.voltageDropMode.availableOptions.find(obj => obj.value == mode)!;
   }
 
-  onAddAdditionalWiringSystems(vds: VoltageDropSettings): void {
+  onAddAdditionalWiringSystems(vds: VoltageDropSettings, addDropAllowance: boolean): void {
+    vds.addAdditionalDropAllowance = addDropAllowance;
     this.store.dispatch(setVoltageDropSettings({ voltageDropSettings: vds }));
   }
 

@@ -7,8 +7,8 @@ import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { SxSearchConfigFactory } from '@hcworkspace/sxui/search/feature';
-import {ApplicationSettings} from "@hcworkspace/shared/application-settings/model";
-import {SxSearchConfigFactoryAdapter} from "./adapters/sxui-search-config.adapter";
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { SxSearchConfigFactoryAdapter } from './adapters/sxui-search-config.adapter';
 
 describe('SxuiSearchConfigFactory ', () => {
   beforeEach(() => {
@@ -20,7 +20,7 @@ describe('SxuiSearchConfigFactory ', () => {
     });
     const appSettingsFacadeStub = <ApplicationSettingsFacade>{
       applicationSettings$: of(<CompanySettings>{
-        industry: 'Electrical',
+        selectedIndustries: ['Electrical'],
       }),
     };
 
@@ -64,7 +64,7 @@ describe('SxuiSearchConfigFactory ', () => {
 
     const applicationFacade = TestBed.inject(ApplicationSettingsFacade);
     applicationFacade.applicationSettings$ = of(<ApplicationSettings>{
-      industry: 'Mechanical'
+      selectedIndustries: ['Mechanical']
     })
 
     const componentSearchConfigFactory = TestBed.inject(SxSearchConfigFactoryAdapter);
@@ -104,7 +104,7 @@ describe('SxuiSearchConfigFactory ', () => {
 
     const applicationFacade = TestBed.inject(ApplicationSettingsFacade);
     applicationFacade.applicationSettings$ = of(<ApplicationSettings>{
-      industry: 'Mechanical'
+      selectedIndustries: ['Mechanical']
     })
 
     const componentSearchConfigFactory = TestBed.inject(SxSearchConfigFactoryAdapter);
