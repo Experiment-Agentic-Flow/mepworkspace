@@ -592,11 +592,10 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   private isOrderLineWithChangesNeeded(orderLine: OrderLineResponse): boolean {
-    let x= (
+    return (
       (orderLine.responsePricing.totalPrice !== orderLine.requestPricing.totalPrice || orderLine.responsePricing.quantity !== orderLine.requestPricing.quantity) &&
       orderLine.responsePricing.quantity > 0
-    )
-    return x;
+    );
   }
 
   private calculateOrderTotal(field: string): Observable<number> {
