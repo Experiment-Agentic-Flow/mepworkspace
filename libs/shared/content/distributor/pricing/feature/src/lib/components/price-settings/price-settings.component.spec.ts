@@ -29,8 +29,7 @@ describe('PriceSettingsComponent', () => {
     const stateServiceStub = MockService(StateService, {
       startingBreadcrumb$: of([]),
       isAlternatesVisible$: of(false),
-      priceResultsRoute: 'pricing-results',
-      featureDevAlternates$: EMPTY,
+      priceResultsRoute: 'pricing-results'
     });
 
     const routes: Routes = [
