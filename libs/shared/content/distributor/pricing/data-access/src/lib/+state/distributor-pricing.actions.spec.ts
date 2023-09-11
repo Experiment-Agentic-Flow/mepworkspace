@@ -56,15 +56,4 @@ describe('Distributor Pricing Actions', () => {
   it('should return display alternates items action', () => {
     expect(DistributorPricingActions.displayAlternatesItems.type).toEqual('[DistributorPricing] Display Alternates Items');
   });
-  
-
-  
-
-  
-  
-  
-
-  
-
-
 });
