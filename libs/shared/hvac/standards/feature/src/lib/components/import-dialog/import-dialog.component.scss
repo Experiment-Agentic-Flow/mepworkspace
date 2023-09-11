@@ -56,6 +56,7 @@
     margin-top: -15px;
     display: flex;
     margin-bottom: $spacing-03; // 16px
+
     & .form-group {
       margin: 0;
       width: 100%;
@@ -64,12 +65,12 @@
         margin-top: $spacing-02; // 8px
       }
 
-      & .import-drop-down{
+      & .import-drop-down {
 
         width: inherit;
         height: inherit;
-    }
-    
+      }
+
     }
   }
 
@@ -94,7 +95,9 @@
     font-size: 0.625rem;
   }
 
-  #dialogInput, .form-group > div:has(ng-select) { // Apply max width if the select dropdown is hidden
+  #dialogInput,
+  .form-group>div:has(ng-select) {
+    // Apply max width if the select dropdown is hidden
     max-width: 275px;
 
     &.input-container.error {
@@ -102,4 +105,31 @@
     }
   }
 
+}
+
+
+::ng-deep .dx-treeview .dx-item.dx-treeview-item {
+
+  background-color: inherit;
+
+  & .dx-item-content.dx-treeview-item-content {
+
+
+    & span {
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
+      display: block;
+      width: inherit;
+    }
+  }
+}
+
+::ng-deep .dx-overlay-content.dx-popup-normal.dx-resizable.dx-popup-flex-height{
+  border-radius: 0;
+  padding: 0;
+}
+
+::ng-deep .dx-popup-content{
+  padding: 0;
 }

@@ -8,7 +8,7 @@ import {
   UpdatePressureClassRequest, CreateDimensionRequest, PageResponse, CreateShopResponse, ProjectStandardResponse
 } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
-import { delay, concatMap, map, mergeMap } from 'rxjs/operators';
+import { delay, concatMap, map, mergeMap, switchMap } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class ShopDcsService {
@@ -474,26 +474,31 @@ export class ShopDcsService {
   }
 
   importStandards(shopId, projectId, shopStandards: ShopStandard[]) {
+    return this.getAllProjectStandards(shopId, projectId).pipe(switchMap(projectStandards => {
+      let requests = [];
+      if (shopStandards && shopStandards.length > 0)
+        shopStandards.forEach(shopStandard => {
 
-    let requests = []; 
-    if (shopStandards && shopStandards.length>0)
-    shopStandards.forEach(element => {
+          let shopStandardName = shopStandard.name;
+          let index = 1;
+          if (projectStandards.find(projectStandard => projectStandard.name === shopStandard.name)) {
+            while (projectStandards.find(projectStandard => projectStandard.name === `${shopStandard.name} ${index}`)) {
+              index++;
+            }
+            shopStandardName += " " + index.toString();
+          }
+          let body = {
+            shopId: shopId,
+            name: shopStandardName,
+            projectId: projectId,
+            standardId: shopStandard.id
+          }
 
-      let body = {
-        shopId: shopId,
-        name: element.name,
-        projectId: projectId,
-        standardId: element.id
-      }
+          requests.push(this.postProjectStandard(body));
+        });
 
-      requests.push(this.postProjectStandard(body));
-    });
-
-    return forkJoin([ ...requests])
-    // duplicate standards for projects  
-
-    // check if all children are duplicated
-
+      return forkJoin([...requests])
+    }));
   }
 
   private extractItemsFromPages<T extends Material | Shop | Gauge | ShopStandard | PressureClass | Dimension>(pageResponses: PageResponse<T>[], duplicateValidation: (item1: T, item2: T) => boolean): T[] {
@@ -542,7 +547,7 @@ export class ShopDcsService {
     return this.httpClient.get<PageResponse<Shop>>(this.config.shopDcsURI + `/shops?pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
 
-  private postProjectStandard( body: any): Observable<any> {
+  private postProjectStandard(body: any): Observable<any> {
     return this.httpClient.post(this.config.shopDcsURI + `/ProjectStandards`, body);
   }
 
