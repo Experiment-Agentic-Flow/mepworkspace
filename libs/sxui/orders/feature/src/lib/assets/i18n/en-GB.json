@@ -22,7 +22,7 @@
   "save": "Save",
   "applyPrices": {
     "applyPricesBtnLabel": "Apply Prices to BOM",
-    "disabledButtonTooltipApplyPrices": "All changes from supplier require a resolution before confirming the order",
+    "disabledButtonTooltipApplyPrices": "All changes from supplier require a resolution before pricing apply",
     "applyPricesSuccess": "Prices successfully applied",
     "applyPricesFailure": "Failed to apply pricing updates, please try again"
   },

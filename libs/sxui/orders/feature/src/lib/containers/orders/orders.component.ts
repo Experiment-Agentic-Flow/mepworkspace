@@ -372,26 +372,23 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
           this.acceptedOrderLines.subscribe((orderLines) => {
             orderLines.forEach((orderLine) =>{
             this.ordersFacade.updateBomLine(
-              orderLine.bomLineId,
-              'add',
-              '/supplierPrice',
-              orderLine.responsePricing.totalPrice.toString()
-            );
-          });
+                orderLine.bomLineId,
+                'add',
+                '/supplierPrice',
+                orderLine.responsePricing.totalPrice.toString()
+              );
+            });
           });
 
-          this.ordersFacade.isUpdatedBomLineSuccess$.pipe(take(1)).subscribe((_) => {
+          this.ordersFacade.isUpdatedBomLineSuccess$.pipe(take(1),
+          takeUntil(this.unsubscribe$)).subscribe(() => {
             this.toastService.success(this.translocoService.translateObject('orders.applyPrices.applyPricesSuccess'), null, 1000);
-            // this.ordersFacade.order$.subscribe((order) => {
-            //   this.router.navigate([`/bom/${order.bomName}`]);
-            // });
+            this.router.navigate([`/bom/${this.order.bomId}`]);
           });
 
-          this.ordersFacade.isUpdatedBomLineFailure$.pipe(take(1)).subscribe((_) => {
+          this.ordersFacade.isUpdatedBomLineFailure$.pipe(take(1),
+          takeUntil(this.unsubscribe$)).subscribe((_) => {
             this.toastService.error(this.translocoService.translateObject('orders.applyPrices.applyPricesFailure'), null, 1000);
-            // this.ordersFacade.order$.subscribe((order) => {
-            //   this.router.navigate([`/bom/${order.bomName}`]);
-            // });
           });
         },
       },
@@ -409,6 +406,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         itemClicked: () => {
           this.ordersFacade.confirmOrderSuccess();
           this.toastService.success(this.translocoService.translateObject('orders.sendOrder.confirmOrderSuccess'));
+
+          console.log('7');
         },
       },
     ] as MEPToolbarItem[];
