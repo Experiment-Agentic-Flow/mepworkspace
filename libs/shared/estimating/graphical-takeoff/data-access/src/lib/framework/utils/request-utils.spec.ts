@@ -152,7 +152,7 @@ describe('RequestUtils', () => {
   });
 });
 
-function createSpy(fake: any): jasmine.Spy<jasmine.Func> {
+function createSpy(fake: any) {
   return jasmine.createSpy().and.callFake(fake);
 }
 
