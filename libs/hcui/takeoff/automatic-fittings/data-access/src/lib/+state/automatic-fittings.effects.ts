@@ -239,12 +239,9 @@ export class AutomaticFittingsEffects {
           action.lineSegments.firstLine,
           action.lineSegments.secondLine
         );
-        const lineItemFittingSolution = this.automaticFittingsSolverService.getLineItemBendSolution(
-          bendAngle,
-          action.groupInformation.id,
-          action.connectorId,
-          <EstimateLineItem>{ itemDescription: action.groupInformation.description }
-        );
+        const lineItemFittingSolution: EstimateLineItem = {
+          ...this.automaticFittingsSolverService.getLineItemPartialSolution(bendAngle, action.groupInformation.id, action.connectorId)
+        } as EstimateLineItem;
 
         return AutomaticFittingsActions.generateCustomSolutionSuccess({
           lineItemFittingSolution: lineItemFittingSolution,
