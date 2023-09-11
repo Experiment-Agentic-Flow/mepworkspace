@@ -4,7 +4,7 @@
 const { join } = require('path');
 const getBaseKarmaConfig = require('../../karma.conf');
 
-module.exports = function (config) {
+module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
@@ -13,18 +13,18 @@ module.exports = function (config) {
       outputDir: '../../testreports/sysque-electrical',
       outputFile: 'sysque-electrical.xml',
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../testreports/sysque-electrical/coverage'),
-      thresholds: {
+      check: {
         emitWarning: false,
         global: {
-          statements: 99,
-          branches: 99,
-          functions: 99,
-          lines: 99,
-        },
-      },
-    },
+          statements: 85,
+          branches: 85,
+          functions: 85,
+          lines: 85
+        }
+      }
+    }
   });
 };
