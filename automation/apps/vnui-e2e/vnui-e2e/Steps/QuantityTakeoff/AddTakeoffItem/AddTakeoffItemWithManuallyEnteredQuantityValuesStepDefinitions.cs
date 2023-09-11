@@ -7,7 +7,7 @@ using vnui_e2e.Models;
 using vnui_e2e.Pages.TakeoffManager;
 using vnui_e2e.TestData.AddTakeoffItemWithQuantitiesLinkedToAnnotations;
 
-namespace vnui_e2e.Steps.TakeoffManager.AddTakeoffItem
+namespace vnui_e2e.Steps.QuantityTakeoff.AddTakeoffItem
 {
   [Binding]
   public class AddTakeoffItemWithManuallyEnteredQuantityValuesStepDefinitions

@@ -20,6 +20,7 @@ namespace vnui_e2e.Pages.TakeoffManager
     private By _byHeightTextInput = By.Id("height");
     private By _byItemDescriptionTextInput = By.Id("txtItemDescription");
     private By _byItemTypeComboBox = By.Id("itemTypeSelect");
+    private By _byItemTypeListBox = By.CssSelector("ng-select[id=\"itemTypeSelect\"] ng-dropdown-panel[role=\"listbox\"]");
     private By _byItemTypeOptions = By.CssSelector("div[role='option']");
     private By _byPerimeterTextInput = By.Id("perimeter");
     private By _bySidePanel = By.Id("sidePanel");
@@ -47,6 +48,8 @@ namespace vnui_e2e.Pages.TakeoffManager
     public void ClickWidthQuantityField() => ActionsHelper.Click(_byWidthTextInput);
 
     public void EnterTakeoffItemDescription(string description) => ActionsHelper.SendKeys(_byItemDescriptionTextInput, description);
+
+    public bool IsItemTypeListBoxDisplayed() => ActionsHelper.IsElementDisplayed(_byItemTypeListBox, Times.FIVE_SECONDS);
 
     public bool IsSidePanelDisplayed() => ActionsHelper.IsElementDisplayed(_bySidePanel, Times.FIVE_SECONDS);
 
