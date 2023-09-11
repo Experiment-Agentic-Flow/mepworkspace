@@ -108,4 +108,15 @@ describe('TakeoffManagerOverviewComponent', () => {
     component.selectedTakeoffIdFromGrid('123');
     expect(spy).toHaveBeenCalledWith('123');
   });
+
+  it('should update current grid state whenever there is any change', () => {
+    const quantityTakeoffManagerFacadeStub = TestBed.inject(QuantityTakeoffManagerFacade);
+    const gridState = {columns: [], filterValue: null, pageIndex: 0, pageSize: 100, searchText: "" } as any;
+    expect(component.currentGridState).toBeUndefined();
+
+    quantityTakeoffManagerFacadeStub.getCurrentGridState$ = of(gridState);
+    component.ngOnInit();
+
+    expect(component.currentGridState).toEqual(gridState);
+  });
 });

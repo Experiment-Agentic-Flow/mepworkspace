@@ -828,6 +828,58 @@ describe('TakeoffItemGridComponent', () => {
     //TODO: Assert stateservice setSelectedView spy method call
   });
 
+  it("should get Application Settings Group if exists",()=>{
+    createComponent();
+    stateService.isApplicationSettingsGroupExists$ = of(true);
+    let getAllMepGridViewsSpy = spyOn(stateService, "getAllMepGridViews");
+
+    component.ngOnInit();
+    expect(getAllMepGridViewsSpy).toHaveBeenCalled();
+  });
+
+  it("should save mep grid views if there is no app setting views",()=>{
+    createComponent();
+    stateService.isApplicationSettingsGroupExists$ = of(false);
+    component.defaultView = {id: "default", name: "Default"} as View;
+    let saveMepGridViewSpy = spyOn(stateService, "saveMepGridView");
+
+    component.ngOnInit();
+    expect(saveMepGridViewSpy).toHaveBeenCalled();
+  });
+
+  it("should set isGridEdited flag accordingly on facade flag change",()=>{
+    createComponent();
+    fixture.detectChanges();
+
+    quantityTakeoffManagerFacade.isGridEdited$ = of(true);
+    component.ngOnInit();
+    expect(component.isGridEdited).toBeTruthy();
+
+    quantityTakeoffManagerFacade.isGridEdited$ = of(false);
+    component.ngOnInit();
+    expect(component.isGridEdited).toBeFalsy();
+  });
+
+  it("should set the current grid state on custom view save",()=>{
+    createComponent();
+    fixture.detectChanges();
+
+    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+    let updateMepGridViewServiceSpy = spyOn(stateService, "updateMepGridView");
+
+    const view: View = { id: 'view-id', name: 'view-name' };
+    component.defaultView = view;
+    component.selectedView = { id: 'view-id', name: 'view-name', gridConfig: { } };
+
+    const takeoffManagerFacade: QuantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
+    const setCurrentGridStateSpy = spyOn(takeoffManagerFacade, 'setCurrentGridState');
+    const gridState = {columns: [], filterValue: null, pageIndex: 0, pageSize: 100, searchText: "" } as any;
+
+    mepGrid.gridOptions.stateStoring.customSave(gridState);
+    expect(updateMepGridViewServiceSpy).toHaveBeenCalledWith(view.id, 'Value', { gridConfig: gridState });
+    expect(setCurrentGridStateSpy).toHaveBeenCalledWith(gridState);
+  });
+
   describe("on Editing Grid ",()=>{
     it("should not show edited tag on unwanted mouse and edit events",()=>{
       createComponent();
