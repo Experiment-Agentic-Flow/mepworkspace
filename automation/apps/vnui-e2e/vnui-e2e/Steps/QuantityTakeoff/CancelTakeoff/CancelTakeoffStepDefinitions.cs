@@ -6,7 +6,7 @@ using vnui_e2e.Models;
 using vnui_e2e.Pages.TakeoffManager;
 using Xunit;
 
-namespace vnui_e2e.Steps.TakeoffManager.CancelTakeoff
+namespace vnui_e2e.Steps.QuantityTakeoff.CancelTakeoff
 {
   [Binding]
   public class CancelTakeoffStepDefinitions
