@@ -10,7 +10,7 @@ import { setReducedNeutral, setReducedNeutralSizeId } from "../../../../../data-
   styleUrls: ['./cable-neutral-conductor-sizing.component.scss'],
 })
 export class CableNeutralConductorSizingComponent implements OnInit {
-  constructor(private cableFacade: CableFacade, private readonly store: Store<CableEntity>) {
+  constructor(private readonly cableFacade: CableFacade, private readonly store: Store<CableEntity>) {
     this.initialize();
   }
 
