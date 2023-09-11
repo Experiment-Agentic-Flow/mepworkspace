@@ -6,7 +6,7 @@ using vnui_e2e.Pages.TakeoffManager;
 using vnui_e2e.TestData.Toast;
 using Xunit;
 
-namespace vnui_e2e.Steps.TakeoffManager.DeleteTakeoffItem
+namespace vnui_e2e.Steps.QuantityTakeoff.DeleteTakeoffItem
 {
   [Binding]
   public class DeleteTakeoffItemStepDefinitions
