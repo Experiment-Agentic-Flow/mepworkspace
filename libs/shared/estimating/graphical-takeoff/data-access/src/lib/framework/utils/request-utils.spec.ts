@@ -137,10 +137,22 @@ describe('RequestUtils', () => {
 
       expect(result1).not.toBe(result2);
     });
+
+    describe('waitHonorMostRecent()', () => {
+      it('should wait for anything currently in progress', function () {
+        const deferred1 = defer<void>();
+
+        const func1 = createSpy(() => deferred1.promise);
+        const result1 = requestUtils.waitHonorMostRecent('test-tag');
+
+        expect(func1).toHaveBeenCalled();
+        expect(result1).toBeObservable;
+      });
+    });
   });
 });
 
-function createSpy(fake: any) {
+function createSpy(fake: any): jasmine.Spy<jasmine.Func> {
   return jasmine.createSpy().and.callFake(fake);
 }
 
