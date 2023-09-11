@@ -167,6 +167,14 @@ export class CreateEditLayerTemplateComponent implements OnInit {
         return changedLayer;
       });
 
+      const deletedLayers = this.layerTemplate.layers
+        .filter((layer) => {
+          return !this.layerTemplateForm.value.layers.some((layerForm) => layerForm.layerId === layer.id);
+        })
+        .map((layer) => ({ ...layer, deleted: true } as LayerNodeChange));
+
+      const allChangedLayersNodes = changedLayerNodes.concat(deletedLayers);
+
       const layerTemplateToUpdate: LayerTemplateToUpdate = {
         id: this.layerTemplate.id,
         name: this.layerTemplateForm.value.name,
@@ -174,7 +182,7 @@ export class CreateEditLayerTemplateComponent implements OnInit {
           description: this.layerTemplateForm.value.description,
           industries: this.layerTemplateForm.value.industries,
         },
-        layers: changedLayerNodes,
+        layers: allChangedLayersNodes,
       };
 
       this.layersFacade.updateLayerTemplate(layerTemplateToUpdate);
