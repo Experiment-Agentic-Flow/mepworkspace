@@ -1229,7 +1229,13 @@ describe('OrderItemsComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = of({ isDigital: true, status: { value: OrderStatusEnum.ChangesPending } } as OrderResponse);
       ordersFacade.orderLines$ = of({
-        items: [{ id: 'id-1', requestPricing: { quantity: 10, totalPrice: 10 } as Pricing, responsePricing: { quantity: 10, totalPrice: 0.5 } as Pricing }],
+        items: [
+          {
+            id: 'id-1', requestPricing: { quantity: 10, totalPrice: 10 } as Pricing,
+            responsePricing: { quantity: 10, totalPrice: 0.5 } as Pricing,
+            resolution: ResolutionEnum.NoAction
+          }
+        ],
       } as Paginated<OrderLineResponse>);
 
       const fixture = TestBed.createComponent(OrderItemsComponent);
