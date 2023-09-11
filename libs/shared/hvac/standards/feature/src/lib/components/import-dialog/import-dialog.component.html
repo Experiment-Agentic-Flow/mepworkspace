@@ -4,7 +4,7 @@
     <div id="dialogBody">
       <div class="form-group">
         <label id="dialogSubTitle" class="dialog-label theme-input-label theme-input-required-asterisk">
-      {{ importData.inputField.label }} 
+      {{ importData.inputField.nameLabel }} 
         </label>
         <dx-drop-down-box class="import-drop-down" [(value)]="treeBoxValue" valueExpr="id" displayExpr="name"
           placeholder="Select a value..." [showClearButton]="true" [dataSource]="importData.inputField.list$ |async"
@@ -16,8 +16,8 @@
             </dx-tree-view>
           </div>
         </dx-drop-down-box>
-        <label id="dialogSubTitle" class="dialog-label theme-input-label">
-          {{ importData.inputField.tip }}
+        <label id="dialogTip" class="dialog-label theme-input-label">
+          <b>{{ importData.inputField.tipLabel |uppercase  }}</b>{{ importData.inputField.tipText}}
         </label>
       </div>
     </div>

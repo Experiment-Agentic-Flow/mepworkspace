@@ -48,8 +48,9 @@ export class ImportDialogHandler {
       primaryCallback: this.importDialogCallback.bind(this),
       secondaryCallback: this.dialogHide.bind(this),
       inputField: {
-        label: this.translocoService.translate('hvacStandards.standards.importDialog.name'),
-        tip: this.translocoService.translate('hvacStandards.standards.importDialog.tip'),
+        nameLabel: this.translocoService.translate('hvacStandards.standards.importDialog.name'),
+        tipLabel: this.translocoService.translate('hvacStandards.standards.importDialog.tipLabel'),
+        tipText: this.translocoService.translate('hvacStandards.standards.importDialog.tipText'),
         maxLength: 128,
         list$: of(shopStandards),
         // check if are some errors 
@@ -77,7 +78,6 @@ export class ImportDialogHandler {
 
   getShopStandards(): Observable<ShopStandard[]> {
     return this.hvacStandardsFacade.selectedShopId$.pipe( mergeMap((shopID) => {
-alert('here')
       this.shopId = shopID;
       return this.shopDcsService.getAllShopStandards(shopID);
     }));
