@@ -4,7 +4,7 @@ import { ViewOptionsComponent } from './view-options.component';
 import { DxMenuModule, DxButtonModule } from 'devextreme-angular';
 import { MockService } from 'ng-mocks';
 import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { EMPTY } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 
 describe('ViewOptionsComponent', () => {
@@ -50,5 +50,16 @@ describe('ViewOptionsComponent', () => {
     component.onItemClick({ itemData: { id: component.optionsIds.saveAs } });
 
     //TODO: Assert stateservice toggleCreateViewDialog spy method call
+  });
+
+  it("should set enable/disable save as flag accordingly on grid edit change",()=>{
+    const quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
+    quantityTakeoffManagerFacade.isGridEdited$ = of(true);
+    component.ngOnInit();
+    expect(component.disableSaveAs).toBeFalsy();
+
+    quantityTakeoffManagerFacade.isGridEdited$ = of(false);
+    component.ngOnInit();
+    expect(component.disableSaveAs).toBeTruthy();
   });
 });
