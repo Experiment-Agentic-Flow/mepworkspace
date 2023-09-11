@@ -44,7 +44,7 @@ export class HvacStandardsEffects {
       switchMap((action) =>
         this.shopDcsService.createStandard(action.createStandardRequest).pipe(
           map((newStandardId) => {
-            const newStandard : UiStandard = {
+            const newStandard: UiStandard = {
               ...action.createStandardRequest,
               id: newStandardId,
               pressureClasses: [],
@@ -84,8 +84,8 @@ export class HvacStandardsEffects {
       ofType(hvacStandardsActions.editStandard),
       switchMap((action) =>
         this.shopDcsService.editStandard(action.payload.standardId, action.payload.request).pipe(
-          map((standard : ShopStandard) => {
-            var uiStandard : UiStandard = {
+          map((standard: ShopStandard) => {
+            var uiStandard: UiStandard = {
               id: standard.id,
               name: standard.name,
               pressureClasses: action.payload.request.pressureClasses
@@ -145,36 +145,36 @@ export class HvacStandardsEffects {
   );
 
   importShopStandards$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(hvacStandardsActions.importShopStandards),
-    switchMap((action) => {
-      return this.shopDcsService.importStandards(action.shopId, action.projectId, action.shopStandards).pipe(
-        map(() => {
-          return hvacStandardsActions.importShopStandardsSuccess({payload:{projectId:action.projectId, shopId:action.shopId}});
-        }),
-        catchError((error) => {
+    this.actions$.pipe(
+      ofType(hvacStandardsActions.importShopStandards),
+      switchMap((action) => {
+        return this.shopDcsService.importStandards(action.shopId, action.projectId, action.shopStandards).pipe(
+          map((_) => {
+            return hvacStandardsActions.loadStandards({ payload: { projectId: action.projectId, shopId: action.shopId } });
+          }),
+          catchError((error) => {
 
-          //TODO:Error should be specified for importing  
-          const innerError = this.createErrorMessage('hvacStandards.materials.loadMaterialsError', error);
-          this.showApiError(innerError);
-          return of(hvacStandardsActions.loadMaterialsFailure());
-        })
-      );
-    })
-  )
-);
+            //TODO:Error should be specified for importing  
+            const innerError = this.createErrorMessage('hvacStandards.materials.loadMaterialsError', error);
+            this.showApiError(innerError);
+            return of(hvacStandardsActions.loadMaterialsFailure());
+          })
+        );
+      })
+    )
+  );
 
   loadStandards$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(hvacStandardsActions.loadStandards, hvacStandardsActions.importShopStandardsSuccess),
+      ofType(hvacStandardsActions.loadStandards),
       switchMap((action) => {
-        if ( action.payload && action.payload.projectId) {
+        if (action.payload && action.payload.projectId) {
           return this.shopDcsService.getAllProjectStandards(action.payload.shopId, action.payload.projectId).pipe(
             map((projectStandards) => this.projectStandardsToUiStandards(projectStandards, action.payload.projectId)),
             catchError((error) => this.showLoadStandardsError(error))
           );
           // check why in some situations action.payload is null 
-        } else if( action.payload && action.payload.shopId){
+        } else if (action.payload && action.payload.shopId) {
           return this.shopDcsService.getAllShopStandards(action.payload.shopId).pipe(
             map((projectStandards) => this.shopStandardsToUiStandards(projectStandards)),
             catchError((error) => this.showLoadStandardsError(error))
@@ -393,12 +393,11 @@ export class HvacStandardsEffects {
     this.toastService.error(error.message);
   }
 
-  private projectStandardsToUiStandards(projectStandards: ProjectStandardResponse[], projectId: string)
-  {
+  private projectStandardsToUiStandards(projectStandards: ProjectStandardResponse[], projectId: string) {
     {
-      let standards : UiStandard[] = [];
+      let standards: UiStandard[] = [];
       projectStandards.forEach(projectStandard => {
-        standards.push( {
+        standards.push({
           id: projectStandard.id,
           name: projectStandard.name,
           projectId: projectId,
@@ -409,12 +408,11 @@ export class HvacStandardsEffects {
     }
   }
 
-  private shopStandardsToUiStandards(shopStandards: ShopStandard[])
-  {
+  private shopStandardsToUiStandards(shopStandards: ShopStandard[]) {
     {
-      let standards : UiStandard[] = [];
+      let standards: UiStandard[] = [];
       shopStandards.forEach(shopStandard => {
-        standards.push( {
+        standards.push({
           id: shopStandard.id,
           name: shopStandard.name,
           pressureClasses: [],
@@ -424,8 +422,7 @@ export class HvacStandardsEffects {
     }
   }
 
-  private showLoadStandardsError(error)
-  {
+  private showLoadStandardsError(error) {
     const innerError = this.createErrorMessage('hvacStandards.standards.loadStandardsError', error);
     this.showApiError(innerError);
     return of(hvacStandardsActions.loadStandardsFailure());
