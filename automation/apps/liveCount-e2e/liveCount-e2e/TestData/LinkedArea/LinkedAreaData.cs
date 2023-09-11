@@ -1,10 +1,7 @@
-using System;
-using System.Collections.Generic;
-using System.Text;
 
-namespace liveCount_e2e.TestData.UnlinkedArea.BasicDraw
+namespace liveCount_e2e.TestData.LinkedArea
 {
-  internal class Imperial
+  public class LinkedAreaData
   {
     public string annotationType { get; set; }
     public string layer { get; set; }
@@ -12,7 +9,9 @@ namespace liveCount_e2e.TestData.UnlinkedArea.BasicDraw
     public string linkedState { get; set; }
     public string userName { get; set; }
     public string area { get; set; }
+    public string movedAnnotationArea { get; set; }
     public string perimeter { get; set; }
+    public string movedAnnotationPerimeter { get; set; }
     public string fillColor { get; set; }
     public string outlineColor { get; set; }
     public string lineStyle { get; set; }
