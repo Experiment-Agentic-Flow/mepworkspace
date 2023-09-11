@@ -20,7 +20,6 @@ import {
 import { NodeSolverService } from '../services/nodesolver.service';
 import * as AutomaticFittingsActions from './automatic-fittings.actions';
 import { AutomaticFittingsFacade } from './automatic-fittings.facade';
-import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
 
 @Injectable()
 export class AutomaticFittingsEffects {
@@ -239,31 +238,13 @@ export class AutomaticFittingsEffects {
           action.lineSegments.firstLine,
           action.lineSegments.secondLine
         );
-        const lineItemFittingSolution: EstimateLineItem = {
+        const partialLineItemFittingSolution: EstimateLineItem = {
           ...this.automaticFittingsSolverService.getLineItemPartialSolution(bendAngle, action.groupInformation.id, action.connectorId)
         } as EstimateLineItem;
 
         return AutomaticFittingsActions.generateCustomSolutionSuccess({
-          lineItemFittingSolution: lineItemFittingSolution,
+          partialLineItemFittingSolution: partialLineItemFittingSolution,
         });
-      })
-    )
-  );
-
-  linkGeneratedSolutionWithAnnotation$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AutomaticFittingsActions.generateCustomSolutionSuccess),
-      withLatestFrom(this.annotationsFacade.currentAnnotation$),
-      map(([action, currentAnnotation]) => {
-        const currentAnnotationCopy: AnnotationGroup<TakeoffAnnotation> = cloneDeep(currentAnnotation);
-
-        currentAnnotationCopy.annotations.find((annotation) => {
-          const annotationToBeLinked = annotation.id === action.lineItemFittingSolution.annotationId;
-          if (annotationToBeLinked) {
-            annotation.takeoffId = action.lineItemFittingSolution.id;
-          }
-        });
-        return AnnotationActions.updateCurrentAnnotationGroup(currentAnnotationCopy);
       })
     )
   );
