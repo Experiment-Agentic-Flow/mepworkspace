@@ -4,6 +4,7 @@ import {
   LayerNode,
   LayerTemplate,
   LayerTemplateToCreate,
+  LayerTemplateToUpdate,
   LayerTreeResponse,
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { Store } from '@ngrx/store';
@@ -253,6 +254,36 @@ describe('LayersFacade', () => {
 
       const subject = TestBed.inject(LayersFacade);
       subject.createLayerTemplate(layerTemplate);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+    });
+  });
+
+  describe('updateLayerTemplate', () => {
+    it('should dispatch the action updateLayerTemplate', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+
+      const layerTemplateToUpdate = { name: 'Layer template' } as LayerTemplateToUpdate;
+      const action = LayersActions.updateLayerTemplate({ layerTemplateToUpdate });
+
+      const subject = TestBed.inject(LayersFacade);
+      subject.updateLayerTemplate(layerTemplateToUpdate);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+    });
+  });
+
+  describe('loadLayerTemplateLayerNodes', () => {
+    it('should dispatch the action loadLayerTemplateLayerNodes', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+
+      const layerTemplateId = 'layer-template-id';
+      const action = LayersActions.loadLayerTemplateLayerNodes({ layerTemplateId });
+
+      const subject = TestBed.inject(LayersFacade);
+      subject.loadLayerTemplateLayerNodes(layerTemplateId);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(action);
     });
