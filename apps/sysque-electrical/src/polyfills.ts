@@ -71,6 +71,10 @@ import '@angular/localize/init';
  */
 import 'zone.js'; // Included with Angular CLI.
 
+// Polyfill for Array.prototype.flat() method, which is an ES2019 feature.
+// This ensures compatibility with browsers supporting up to ES2018, as defined in our browserslist.
+import "core-js/actual/array/flat";
+
 /***************************************************************************************************
  * APPLICATION IMPORTS
  */

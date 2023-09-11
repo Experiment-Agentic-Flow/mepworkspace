@@ -3,8 +3,11 @@
   "compilerOptions": {
     "outDir": "../../dist/out-tsc/apps/sysque-electrical",
     "types": [],
-    "resolveJsonModule": true
+    "target": "ES2022",
+    "useDefineForClassFields": false
   },
-  "exclude": ["src/test.ts", "**/*.spec.ts"],
-  "files": ["src/main.ts", "src/polyfills.ts"]
+  "files": ["src/main.ts", "src/polyfills.ts"],
+  "angularCompilerOptions": {
+    "enableIvy": true
+  }
 }

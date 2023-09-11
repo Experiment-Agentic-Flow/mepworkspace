@@ -14,7 +14,7 @@
       "executor": "@angular-devkit/build-angular:browser",
       "options": {
         "outputPath": "dist/apps/sysque-electrical",
-        "index": "apps/sysque-electrical/src/index.html",
+        "index": "apps/sysque-electrical/src/index/index.html",
         "main": "apps/sysque-electrical/src/main.ts",
         "polyfills": "apps/sysque-electrical/src/polyfills.ts",
         "tsConfig": "apps/sysque-electrical/tsconfig.app.json",

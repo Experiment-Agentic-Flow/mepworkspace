@@ -1,10 +1,11 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "types": ["jasmine"]
+    "types": ["jasmine"],
+    "target": "es2018" // Downgraded due to compatibility issues between the EMCAScript version and the Chromium version loaded by default by Revit
   },
-  "include": [],
   "files": [],
+  "include": [],
   "references": [
     {
       "path": "./tsconfig.app.json"
