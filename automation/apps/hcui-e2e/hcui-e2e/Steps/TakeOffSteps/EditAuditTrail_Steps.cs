@@ -13,6 +13,7 @@ using System.Linq;
 using TechTalk.SpecFlow;
 using Xunit;
 using hcui_e2e.TestData;
+using hcui_e2e.Helpers.Common;
 
 namespace hcui_e2e.Steps.TakeOffSteps
 {
@@ -30,6 +31,8 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private EstimateLineItemData _editLengthItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[1];
     private EstimateLineItemData _editLengthItem_2 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[3];
     private EstimateLineItemData _editLengthItem_3 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[5];
+    private List<EstimateLineItemData> auditTrailDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"));
+    private EstimateLineItemData editCountItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[0];
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
     private Spinners _spinner;
@@ -38,11 +41,12 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private string countQuantity_2 = "  100.00  ";
     private string lengthQuantity = "12.55";
     private WaitHelper _waitHelper;
+    private CommonHelper _commonHelper;
 
     public EditAuditTrail_Steps(AssertHelper assertHelper, AuditTrailHelper auditTrailHelper,
       AuditTrailPage auditTrailPage, ContentSearchPage contentSearchPage,
       ProjectHelper projectHelper, ScenarioContext scenarioContext, Spinners spinners,
-      WaitHelper waitHelper)
+      WaitHelper waitHelper,CommonHelper commonHelper)
     {
       _assertHelper = assertHelper;
       _auditTrailHelper = auditTrailHelper;
@@ -53,6 +57,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _spinner = spinners;
       _waitHelper = waitHelper;
+      _commonHelper = commonHelper;
     }
 
     [Then(@"the count based custom item after the edit is displayed in audit trail grid")]
@@ -146,6 +151,61 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _contentSearchPage.ClickColumnPicker();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _auditTrailHelper.DeleteItemFromAuditTrail(0);
+    }
+
+    [When(@"the estimator selects scale as OneSixteenthToOne")]
+    public void WhenEstimatorSelectsScaleAsOneSixteenthToOne()
+    {
+      _commonHelper.CommonStepsToChangeTheCanvasScaleInGraphicalTakeoff();
+    }
+
+    [Then(@"the count based Custom item is displayed in audit trail")]
+    public void ThenTheCountBasedCustomItemIsDisplayedInAuditTrail()
+    {
+      var _countBasedCustomItem = new EstimateLineItemData() { countQuantity[0]};
+      _auditTrailHelper.CommonStepsToVerifyTheScaleChangeInAuditTrailGrid("count based Custom Item", _countBasedCustomItem);
+    }
+
+    [Then(@"the length based Custom item is displayed in audit trail")]
+    public void ThenTheLengthBasedCustomItemIsDisplayedInAuditTrail()
+    {
+      var _lengthBasedCustomItem = new List<EstimateLineItemData>() { auditTrailDataList[1] };
+      _auditTrailHelper.CommonStepsToVerifyTheScaleChangeInAuditTrailGrid("length based Custom Item", _lengthBasedCustomItem);
+    }
+
+    [Then(@"the count based Trade Service item is displayed in audit trail")]
+    public void ThenTheCountBasedTradeServiceItemIsDisplayedInAuditTrail()
+    {
+      var _countBasedTradeServiceItem = new List<EstimateLineItemData>() { auditTrailDataList[2] };
+      _auditTrailHelper.CommonStepsToVerifyTheScaleChangeInAuditTrailGrid("count based Trade Service Item", _countBasedTradeServiceItem);
+    }
+
+    [Then(@"the length based Trade Service item is displayed in audit trail")]
+    public void ThenTheLengthBasedTradeServiceItemIsDisplayedInAuditTrail()
+    {
+      var _lengthBasedTradeServiceItem = new List<EstimateLineItemData>() { auditTrailDataList[3] };
+      _auditTrailHelper.CommonStepsToVerifyTheScaleChangeInAuditTrailGrid("length based Trade Service Item", _lengthBasedTradeServiceItem);
+    }
+
+    [Then(@"the count only Assembly item is displayed in audit trail")]
+    public void ThenTheCountOnlyAssemblyItemIsDisplayedInAuditTrail()
+    {
+      var _countOnlyAssemblyItem = new List<EstimateLineItemData>() { auditTrailDataList[4] };
+      _auditTrailHelper.CommonStepsToVerifyTheScaleChangeInAuditTrailGrid("length based Custom Item", _countOnlyAssemblyItem);
+    }
+
+    [Then(@"the length only Assembly item is displayed in audit trail")]
+    public void ThenTheLengthOnlyAssemblyItemIsDisplayedInAuditTrail()
+    {
+      var _lengthOnlyAssemblyItem = new List<EstimateLineItemData>() { auditTrailDataList[5] };
+      _auditTrailHelper.CommonStepsToVerifyTheScaleChangeInAuditTrailGrid("length based Custom Item", _lengthOnlyAssemblyItem);
+    }
+
+    [Then(@"the length and count only Assembly item is displayed in audit trail")]
+    public void ThenTheLengthAndCountAssemblyItemIsDisplayedInAuditTrail()
+    {
+      var _lengthAndCountAssemblyItem = new List<EstimateLineItemData>() { auditTrailDataList[6] };
+      _auditTrailHelper.CommonStepsToVerifyTheScaleChangeInAuditTrailGrid("length based Custom Item", _lengthAndCountAssemblyItem);
     }
 
     [Then(@"the item is deleted from audit trail")]
