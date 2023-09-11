@@ -10,9 +10,12 @@ import { DxTreeViewComponent } from 'devextreme-angular';
 })
 export class ImportDialogComponent {
   @ViewChild(DxTreeViewComponent, { static: false }) treeView;
-  @Input() importData:any;
+  @Input() importData: any;
 
   treeBoxValue: string[];
+  tooltipContent: string;
+  target: any;
+  isVisible: boolean = false;
 
   constructor() {
     this.treeBoxValue = [];
@@ -24,6 +27,15 @@ export class ImportDialogComponent {
 
   onTreeViewReady(e) {
     this.updateSelection(e.component);
+    let elements = e.component.element().querySelectorAll(".dx-treeview-item");
+    let that = this;
+    elements.forEach((el, index) => {
+      el.addEventListener("mouseenter", event => {
+        that.tooltipContent = e.component.getDataSource().items()[index].name;
+        that.target = event.target;
+        that.isVisible = true;
+      });
+    });
   }
 
   updateSelection(treeView) {
@@ -42,5 +54,6 @@ export class ImportDialogComponent {
 
   onTreeViewSelectionChanged(e) {
     this.treeBoxValue = e.component.getSelectedNodeKeys();
+   
   }
 }

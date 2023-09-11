@@ -2,6 +2,7 @@
   <form id="dialogForm">
     <div id="dialogBody">
       <div class="form-group">
+
         <label id="dialogSubTitle" class="dialog-label theme-input-label theme-input-required-asterisk">
           {{ importData.inputField.nameLabel }}
         </label>
@@ -9,11 +10,20 @@
           placeholder="Select a value..." [showClearButton]="true" [dataSource]="importData.inputField.list$ |async"
           (onValueChanged)="onDropDownBoxValueChanged($event)">
           <div *dxTemplate="let data of 'content'">
-            <dx-tree-view [dataSource]="importData.inputField.list$ |async" dataStructure="plain" keyExpr="id"
-              selectionMode="multiple" showCheckBoxesMode="normal" [selectNodesRecursive]="false" displayExpr="name"
-              [selectByClick]="true" (onContentReady)="onTreeViewReady($event)" 
-              (onItemSelectionChanged)="onTreeViewSelectionChanged($event)">
-            </dx-tree-view>
+            <div class="form">
+              <dx-tree-view [dataSource]="importData.inputField.list$ |async" dataStructure="plain" keyExpr="id"
+                selectionMode="multiple" showCheckBoxesMode="normal" [selectNodesRecursive]="false" displayExpr="name"
+                [selectByClick]="true" (onContentReady)="onTreeViewReady($event)"
+                (onItemSelectionChanged)="onTreeViewSelectionChanged($event)">
+
+              </dx-tree-view>
+              <dx-tooltip [target]="target" [(visible)]="isVisible">
+                <div *dxTemplate="let d = d of 'content'">
+                  <span>{{tooltipContent}}</span>
+                </div>
+              </dx-tooltip>
+
+            </div>
           </div>
         </dx-drop-down-box>
         <label id="dialogTip" class="dialog-label theme-input-label">
