@@ -83,6 +83,7 @@ export class AutomaticFittingsSolverService {
     if (estimateLineItem.sizeString) {
       itemDescription = itemDescription.concat(` | ${estimateLineItem?.sizeString}`);
     }
+    
     lineItem.itemDescription = itemDescription;
     lineItem.drawingId = estimateLineItem.drawingId;
     lineItem.estimateId = estimateLineItem.estimateId;

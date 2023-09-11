@@ -15,6 +15,7 @@ import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.ser
 import { CoreTakeoffFacade, CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationGroup, TakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Injectable()
 export class GenerateLineItemOrchestratorEffects {
@@ -59,17 +60,23 @@ export class GenerateLineItemOrchestratorEffects {
             
             //When auto fittings toggle is ON, AF preview ON and has a length based annotation that was drawing on the canvas,
             //Update fittings solutions properties with the line item pipe's properties and then dispatch an action to save the takeoff using the existing "createLineItemsAnnotations" action
-            if(isAutoFittingsEnabled && 
-              isFeatureDevAfPreviewEnabled && 
+            if (
+              isAutoFittingsEnabled &&
+              isFeatureDevAfPreviewEnabled &&
               estimateLineItem.annotationGroupId &&
-              estimateLineItem.measureType === ItemMeasureType.Length){
-                const lineItemsFittings: EstimateLineItem[] = cloneDeep(fittingsSolutions); 
-                updateLineItemFittingsSolutions(estimateLineItem, lineItemsFittings);
-                
-                return TakeoffOrchestratorAction.createLineItemsAnnotations({
-                  lineItems: [estimateLineItem, ...lineItemsFittings],
-                  annotationGroup: annotationGroup,
-                });
+              estimateLineItem.measureType === ItemMeasureType.Length
+            ) {
+              const fittingSolutionsCopy: Partial<EstimateLineItem>[] = cloneDeep(fittingsSolutions);
+              updateLineItemFittingsSolutions(estimateLineItem, fittingSolutionsCopy);
+
+              const lineItemsFittings = fittingSolutionsCopy as EstimateLineItem[];
+              const annotationGroupCopy: AnnotationGroup<TakeoffAnnotation> = cloneDeep(annotationGroup);
+              linkAnnotationsWithLineItemFittingSolutions(annotationGroupCopy, lineItemsFittings);
+
+              return TakeoffOrchestratorAction.createLineItemsAnnotations({
+                lineItems: [estimateLineItem, ...lineItemsFittings],
+                annotationGroup: annotationGroupCopy,
+              });
             }
 
             //When auto fittings generation has been ENABLED and has a length based annotation that was drawing on the canvas.
@@ -163,8 +170,11 @@ export class GenerateLineItemOrchestratorEffects {
   }
 }
 
-function updateLineItemFittingsSolutions(estimateLineItem: EstimateLineItem, lineItemsfittings: EstimateLineItem[]) {
-  lineItemsfittings.forEach((lineFitting: EstimateLineItem) => {  
+function updateLineItemFittingsSolutions(
+  estimateLineItem: EstimateLineItem,
+  lineItemsfittings: Partial<EstimateLineItem>[]
+) {
+  lineItemsfittings.forEach((lineFitting: EstimateLineItem) => {
     lineFitting.itemDescription = lineFitting.itemDescription.concat(` | ${estimateLineItem?.itemDescription}`);
     if (estimateLineItem.sizeString) {
       lineFitting.itemDescription = lineFitting.itemDescription.concat(` | ${estimateLineItem?.sizeString}`);
@@ -177,7 +187,20 @@ function updateLineItemFittingsSolutions(estimateLineItem: EstimateLineItem, lin
     lineFitting.workBreakdown2 = estimateLineItem.workBreakdown2;
     lineFitting.workBreakdown3 = estimateLineItem.workBreakdown3;
     lineFitting.workBreakdown4 = estimateLineItem.workBreakdown4;
-  })
+  });
 }
 
+function linkAnnotationsWithLineItemFittingSolutions(
+  annotationGroup: AnnotationGroup<TakeoffAnnotation>,
+  lineItemsFittings: EstimateLineItem[]
+) {
+  lineItemsFittings.forEach((lineItem) => {
+    const annotationToBeLinked = annotationGroup.annotations.find(
+      (annotation) => annotation.id === lineItem.annotationId
+    );
+    if (annotationToBeLinked) {
+      annotationToBeLinked.takeoffId = lineItem.id;
+    }
+  });
+}
 
