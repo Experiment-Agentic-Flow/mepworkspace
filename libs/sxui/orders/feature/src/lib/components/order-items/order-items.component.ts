@@ -572,7 +572,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     this.isAcceptAllChangesEnabled$ = combineLatest([
       this.ordersFacade.orderLines$.pipe(
         map((orderLines) =>
-          orderLines.items.some((orderLine) => this.isOrderLineWithChangesNeeded(orderLine) && !orderLine?.resolution)
+          orderLines.items.some((orderLine) => this.isOrderLineWithChangesNeeded(orderLine) && orderLine?.resolution === ResolutionEnum.NoAction)
         )
       ),
       this.ordersFacade.order$.pipe(
@@ -592,10 +592,11 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   private isOrderLineWithChangesNeeded(orderLine: OrderLineResponse): boolean {
-    return (
+    let x= (
       (orderLine.responsePricing.totalPrice !== orderLine.requestPricing.totalPrice || orderLine.responsePricing.quantity !== orderLine.requestPricing.quantity) &&
       orderLine.responsePricing.quantity > 0
-    );
+    )
+    return x;
   }
 
   private calculateOrderTotal(field: string): Observable<number> {
