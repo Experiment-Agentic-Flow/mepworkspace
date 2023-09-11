@@ -35,7 +35,7 @@
     "workspace-generator": "nx workspace-generator",
     "copyCreatorFiles": "cpy \"node_modules/@trimble-creator/assembly/dist/**\" \"node_modules/@trimble-creator\""
   },
-  "private": true, 
+  "private": true,
   "dependencies": {
     "@angular/animations": "16.2.2",
     "@angular/cdk": "16.2.1",
@@ -126,7 +126,7 @@
     "ngx-trim-directive": "2.0.0",
     "pdfjs-dist": "3.2.146",
     "powerbi-client": "2.19.1",
-    "rxjs": "6.6.7",
+    "rxjs": "7.8.1",
     "signalr": "2.4.2",
     "svg2pdf.js": "2.2.0",
     "three": "0.134.0",
