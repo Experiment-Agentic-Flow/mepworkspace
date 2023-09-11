@@ -3,31 +3,11 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/sysque-electrical-e2e/src",
   "projectType": "application",
-  "targets": {
-    "e2e": {
-      "executor": "@nx/cypress:cypress",
-      "options": {
-        "cypressConfig": "apps/sysque-electrical-e2e/cypress.config.ts",
-        "devServerTarget": "sysque-electrical:serve:development",
-        "testingType": "e2e"
-      },
-      "configurations": {
-        "production": {
-          "devServerTarget": "sysque-electrical:serve:production"
-        },
-        "ci": {
-          "devServerTarget": "sysque-electrical:serve-static"
-        }
-      }
-    },
-    "lint": {
-      "executor": "@nx/linter:eslint",
-      "outputs": ["{options.outputFile}"],
-      "options": {
-        "lintFilePatterns": ["apps/sysque-electrical-e2e/**/*.{js,ts}"]
-      }
+  "lint": {
+    "executor": "@angular-eslint/builder:lint",
+    "options": {
+      "lintFilePatterns": ["apps/sysque-electrical-e2e/**/*.ts", "apps/sysque-electrical-e2e/**/*.html"]
     }
   },
-  "tags": [],
-  "implicitDependencies": ["sysque-electrical"]
+  "tags": []
 }
