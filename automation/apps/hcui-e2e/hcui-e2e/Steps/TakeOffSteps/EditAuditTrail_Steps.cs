@@ -162,49 +162,49 @@ namespace hcui_e2e.Steps.TakeOffSteps
     [Then(@"the count based Custom item is displayed in audit trail")]
     public void ThenTheCountBasedCustomItemIsDisplayedInAuditTrail()
     {
-      var _countBasedCustomItem = new EstimateLineItemData() { countQuantity[0]};
+      var _countBasedCustomItem = auditTrailDataList[1];
       _auditTrailHelper.CommonStepsToVerifyTheScaleChangeInAuditTrailGrid("count based Custom Item", _countBasedCustomItem);
     }
 
     [Then(@"the length based Custom item is displayed in audit trail")]
     public void ThenTheLengthBasedCustomItemIsDisplayedInAuditTrail()
     {
-      var _lengthBasedCustomItem = new List<EstimateLineItemData>() { auditTrailDataList[1] };
+      var _lengthBasedCustomItem = auditTrailDataList[1];
       _auditTrailHelper.CommonStepsToVerifyTheScaleChangeInAuditTrailGrid("length based Custom Item", _lengthBasedCustomItem);
     }
 
     [Then(@"the count based Trade Service item is displayed in audit trail")]
     public void ThenTheCountBasedTradeServiceItemIsDisplayedInAuditTrail()
     {
-      var _countBasedTradeServiceItem = new List<EstimateLineItemData>() { auditTrailDataList[2] };
+      var _countBasedTradeServiceItem = auditTrailDataList[1];
       _auditTrailHelper.CommonStepsToVerifyTheScaleChangeInAuditTrailGrid("count based Trade Service Item", _countBasedTradeServiceItem);
     }
 
     [Then(@"the length based Trade Service item is displayed in audit trail")]
     public void ThenTheLengthBasedTradeServiceItemIsDisplayedInAuditTrail()
     {
-      var _lengthBasedTradeServiceItem = new List<EstimateLineItemData>() { auditTrailDataList[3] };
+      var _lengthBasedTradeServiceItem = auditTrailDataList[1];
       _auditTrailHelper.CommonStepsToVerifyTheScaleChangeInAuditTrailGrid("length based Trade Service Item", _lengthBasedTradeServiceItem);
     }
 
     [Then(@"the count only Assembly item is displayed in audit trail")]
     public void ThenTheCountOnlyAssemblyItemIsDisplayedInAuditTrail()
     {
-      var _countOnlyAssemblyItem = new List<EstimateLineItemData>() { auditTrailDataList[4] };
+      var _countOnlyAssemblyItem = auditTrailDataList[1];
       _auditTrailHelper.CommonStepsToVerifyTheScaleChangeInAuditTrailGrid("length based Custom Item", _countOnlyAssemblyItem);
     }
 
     [Then(@"the length only Assembly item is displayed in audit trail")]
     public void ThenTheLengthOnlyAssemblyItemIsDisplayedInAuditTrail()
     {
-      var _lengthOnlyAssemblyItem = new List<EstimateLineItemData>() { auditTrailDataList[5] };
+      var _lengthOnlyAssemblyItem = auditTrailDataList[1];
       _auditTrailHelper.CommonStepsToVerifyTheScaleChangeInAuditTrailGrid("length based Custom Item", _lengthOnlyAssemblyItem);
     }
 
     [Then(@"the length and count only Assembly item is displayed in audit trail")]
     public void ThenTheLengthAndCountAssemblyItemIsDisplayedInAuditTrail()
     {
-      var _lengthAndCountAssemblyItem = new List<EstimateLineItemData>() { auditTrailDataList[6] };
+      var _lengthAndCountAssemblyItem = auditTrailDataList[1];
       _auditTrailHelper.CommonStepsToVerifyTheScaleChangeInAuditTrailGrid("length based Custom Item", _lengthAndCountAssemblyItem);
     }
 
