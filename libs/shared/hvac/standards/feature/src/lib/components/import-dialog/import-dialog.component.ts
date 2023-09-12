@@ -26,6 +26,7 @@ export class ImportDialogComponent {
   }
 
   onTreeViewReady(e) {
+
     this.updateSelection(e.component);
     let elements = e.component.element().querySelectorAll(".dx-treeview-item");
     let that = this;
