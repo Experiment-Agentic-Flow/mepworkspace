@@ -139,7 +139,7 @@ describe('RequestUtils', () => {
     });
 
     describe('waitHonorMostRecent()', () => {
-      fit('should wait for anything currently in progress', function () {
+      it('should wait for anything currently in progress', function () {
         const deferred1 = defer<void>();
         const func1 = createSpy(() => deferred1.promise);
 
