@@ -96,29 +96,44 @@ describe('HvacStandardsEffects', () => {
 
     const createStandardRequest: CreateStandardRequest = {
       name: 'New dummy standard',
+      shopId: 'Dummy Shop Id'
     };
 
-    const standard: UiStandard = {
-      id: standardId,
-      name: createStandardRequest.name,
-      pressureClasses: []
-    };
+    [
+      {
+        request: { name: 'New dummy standard', shopId: 'Dummy Shop Id', projectId: 'Dummy Project Id' },
+        standard: {
+          id: standardId,
+          name: createStandardRequest.name,
+          projectId: 'Dummy Project Id',
+          pressureClasses: []
+        }
+      },
+      {
+        request: { name: 'New dummy standard', shopId: 'Dummy Shop Id' },
+        standard: {
+          id: standardId,
+          name: createStandardRequest.name,
+          projectId: undefined,
+          pressureClasses: []
+        }
+      }
+    ].forEach((testCase) =>
+      it('should return createStandardSuccess with the create standard on success', () => {
+        actions$ = hot('a', { a: hvacStandardsActions.createStandard({ createStandardRequest: testCase.request }) });
 
-    it('should return createStandardSuccess with the create standard on success', () => {
-      actions$ = hot('a', { a: hvacStandardsActions.createStandard({ createStandardRequest: createStandardRequest }) });
+        const shopDcsService = TestBed.inject(ShopDcsService);
+        const serviceSpy = spyOn(shopDcsService, 'createStandard').and.returnValue(of(standardId));
 
-      const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'createStandard').and.returnValue(of(standardId));
+        const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
-      const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
-
-      expect(hvacStandardsEffects.createStandard$).toBeObservable(
-        hot('a', {
-          a: hvacStandardsActions.createStandardSuccess({ standard: standard }),
-        })
-      );
-      expect(serviceSpy).toHaveBeenCalled();
-    });
+        expect(hvacStandardsEffects.createStandard$).toBeObservable(
+          hot('a', {
+            a: hvacStandardsActions.createStandardSuccess({ standard: testCase.standard }),
+          })
+        );
+        expect(serviceSpy).toHaveBeenCalled();
+      }));
 
     it('should return createStandardFailure with the error message on failure', () => {
       const toastServiceStub = TestBed.inject(MepToastService);
@@ -674,7 +689,7 @@ describe('HvacStandardsEffects', () => {
       const pressureClasses: PressureClass[] = [
         { name: 'pressureClass1', id: 'pressureClassId' }
       ];
-      
+
       actions$ = hot('a', { a: hvacStandardsActions.loadPressureClasses({ standardId }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
@@ -939,8 +954,8 @@ describe('HvacStandardsEffects', () => {
   describe('setSelectedMaterial$ effect', () => {
     const materialId = 'materialId';
     const gauges: Gauge[] = [
-      { id: 'gauge1Id',  label: 16, cost: 1.0, weight: 1.0 },
-      { id: 'gauge2Id',  label: 12, cost: 2.0, weight: 2.0 },
+      { id: 'gauge1Id', label: 16, cost: 1.0, weight: 1.0 },
+      { id: 'gauge2Id', label: 12, cost: 2.0, weight: 2.0 },
     ];
     it('should return loadGaugesSuccess when a material is selected', () => {
       actions$ = hot('a', { a: hvacStandardsActions.setSelectedMaterial({ materialId: materialId }) });

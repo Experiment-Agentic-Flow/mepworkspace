@@ -5,5 +5,8 @@
   "toolbarComponent": {
     "dimensions": "Dimensions",
     "takeoff": "Takeoff"
+  },
+  "dimensionRowComponment": {
+    "minMaxError": "{{shortName}} must be between {{minValue}} and {{maxValue}}"
   }
 }
