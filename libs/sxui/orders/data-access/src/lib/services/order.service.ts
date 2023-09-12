@@ -128,7 +128,8 @@ export class OrderService {
       let orderLine: UpdateOrderLineView = {
         orderLineId: item.id,
         quantity: item.requestPricing.quantity,
-        costCode: item.costCode
+        costCode: item.costCode,
+        resolution: item.resolution
       }
 
       updateOrderLine.push(orderLine);

@@ -575,6 +575,7 @@
       "unitTypeMisMatchErrorMessage": "The Cost Library Item \"{{CLItemDesc}}\" has a takeoff unit of \"{{CLItemUnit}}\" but the formula unit is \"{{newUnit}}\". You should update your formula to calculate a \"{{CLItemUnit}}\" value or a value with the same Unit Type as \"{{CLItemUnit}}\".",
       "generalTab": "General",
       "formulaTab": "Formula",
+      "formulaTestTab": "Test",
       "dimensional": "Dimensional",
       "emptyCard": {
         "noWbs1": "No WBS Assigned",
@@ -854,6 +855,7 @@
     "unknown": "Unknown"
   },
   "takeoffCalculator": {
+    "busyCalculatingTryAgain": "Calculation is not complete, please try again.",
     "calculating": "Calculating...",
     "loading": "Loading...",
     "definitionErrorLabel": "Error",
@@ -865,6 +867,7 @@
     "memberItemDeleted": "Selected Member Item '[[0]]' is deleted",
     "memberItemDeletedOnHeader": "Member Item(s) '[[0]]' of the Selected Assembly is deleted",
     "quantityResult": "Quantity Result",
+    "result": "Result",
     "passRemark": "Remark",
     "addButton": "Add",
     "subtractButton": "Subtract",
@@ -939,10 +942,10 @@
     "numberOfPassesTitle": "Number of Passes: [[value]]",
     "numberOfOutofSyncPassesTitle": "Number of out-of-sync Passes: [[value]]",
     "currentPassTitle": "Current Pass: [[value]]",
-    "addPassSnackbar": "Created a Pass that added [[value]]",
-    "subtractPassSnackbar": "Created a Pass that subtracted [[value]]",
-    "replacePassSnackbar": "Replaced Pass [[value]]",
-    "removePassSnackbar": "Removed Pass [[value]]",
+    "addPassSnackbar": "Created a Pass that added {{value}}",
+    "subtractPassSnackbar": "Created a Pass that subtracted {{value}}",
+    "replacePassSnackbar": "Replaced Pass {{value}}",
+    "removePassSnackbar": "Removed Pass {{value}}",
     "enteredValueLabel": "Entered Value",
     "passReviewPrefix": "Pass Review",
     "header": "Passes - [[value]]"
@@ -986,7 +989,8 @@
 
   "estimates": {
     "estimate": {
-      "addItemsButton": "Add",
+      "addItemsFromCostLibraryButton": "Add Items from Cost Library",
+      "addItemsFromCostLibraryTooltip": "Add Items or Assemblies from Cost Library to Estimate",
       "manageTotalsPage": {
         "defaultNetCostsName": "Net Costs",
         "defaultGrandTotalName": "Grand Total",
@@ -1684,6 +1688,7 @@
       "spreadsheetRowCell.ClipboardPaste.Cell": "Paste Cell",
       "spreadsheetRowCell.ClipboardPaste.Cells": "Paste Cells",
       "spreadsheetRowCell.ClipboardPasteInsert": "Paste Insert",
+      "spreadsheetRowCell.AddNew": "Add New Item",
       "spreadsheetRowCell.Delete": "Delete",
       "spreadsheetRowCell.Filldown": "Fill Down",
       "spreadsheetRowCell.Refresh": "Refresh",
@@ -1706,7 +1711,7 @@
     },
     "tooltips": {
       "spreadsheetRowCell.Delete": "Delete selected cells or rows",
-      "estimate.AddEstimateItems": "Add Items or Assemblies to Estimate",
+      "estimate.AddEstimateItems": "Add Items or Assemblies from Cost Library to Estimate",
       "estimate.ManageTotalsPageItems": "Manage Totals Page Items"
     },
     "placeholders": {
