@@ -9,6 +9,5 @@ import { FieldWrapper } from '@ngx-formly/core';
 export class CustomFieldWrapper extends FieldWrapper {
   constructor() {
     super();
-    // console.log("CustomFieldWrapper", this.field);
   }
 }
