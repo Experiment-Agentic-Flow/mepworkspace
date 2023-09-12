@@ -473,14 +473,6 @@ export class ShopDcsService {
     );
   }
 
-  private postProjectStandard(body: CreateStandardRequest): Observable<any> {
-    return this.httpClient.post<CreateProjectStandardResponse>(this.config.shopDcsURI + this.projectStandarsControllerName, body).pipe(map(response => response.projectStandardId));
-  }
-
-  private postShopStandard(body: CreateStandardRequest): Observable<any> {
-    return this.httpClient.post<CreateShopStandardResponse>(this.config.shopDcsURI + this.shopStandardsControllerName, body).pipe(map(response => response.shopStandardId));
-  }
-
   importStandards(shopId, projectId, shopStandards: ShopStandard[]) {
     return this.getAllProjectStandards(shopId, projectId).pipe(switchMap(projectStandards => {
       let requests = [];
@@ -527,6 +519,15 @@ export class ShopDcsService {
     return itemsList;
   }
 
+  
+  private postProjectStandard(body: CreateStandardRequest): Observable<any> {
+    return this.httpClient.post<CreateProjectStandardResponse>(this.config.shopDcsURI + this.projectStandarsControllerName, body).pipe(map(response => response.projectStandardId));
+  }
+
+  private postShopStandard(body: CreateStandardRequest): Observable<any> {
+    return this.httpClient.post<CreateShopStandardResponse>(this.config.shopDcsURI + this.shopStandardsControllerName, body).pipe(map(response => response.shopStandardId));
+  }
+
   private getGauges(materialId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<Gauge>> {
     return this.httpClient.get<PageResponse<Gauge>>(this.config.shopDcsURI + `${this.gaugesControllerName}?materialId=${materialId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
@@ -553,10 +554,6 @@ export class ShopDcsService {
 
   private getShops(pageNumber: number, pageSize: number = 100): Observable<PageResponse<Shop>> {
     return this.httpClient.get<PageResponse<Shop>>(this.config.shopDcsURI + `${this.shopsControllerName}?pageNumber=${pageNumber}&pageSize=${pageSize}`);
-  }
-
-  private postProjectStandard(body: any): Observable<any> {
-    return this.httpClient.post(this.config.shopDcsURI + `/ProjectStandards`, body);
   }
 
   // adding this so that it can be deleted and all logging will fail, making cleanup easier
