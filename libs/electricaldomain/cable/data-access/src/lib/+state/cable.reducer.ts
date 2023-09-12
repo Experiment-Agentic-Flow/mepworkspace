@@ -341,6 +341,30 @@ on(CableActions.setSizeIsAuto, (state, {sizeIsAuto}) => ({...state,
     }
   })),
 
+on(CableActions.setReducedNeutral, (state, {reducedNeutral}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        cableNeutralSetting: 
+        {...state.cableEntity?.currentState?.cableNeutralSetting!, reducedNeutral: reducedNeutral
+        }
+      }
+    }
+  })),
+
+on(CableActions.setReducedNeutralSizeId, (state, {reducedNeutralSizeId}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        cableNeutralSetting: 
+        {...state.cableEntity?.currentState?.cableNeutralSetting!, reducedNeutralSizeId: reducedNeutralSizeId
+        }
+      }
+    }
+  })),
+
 );
 
 export function cableReducer(state: CableState | undefined, action: Action) {

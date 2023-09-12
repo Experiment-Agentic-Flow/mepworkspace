@@ -160,7 +160,7 @@ describe(EditAssembliesContainerComponent.name, () => {
 
   it('should disable rightpanel when formula definition textarea clicked', () => {
     component.disableRightPanel();
-    expect(component.showEditvariablePanel).toBeFalsy();
+    expect(component.showEditVariablePanel).toBeFalsy();
     expect(component.showEditMemberPanel).toBeFalsy();
     expect(component.noAssembliesSelected).toBeTruthy();
     expect(component.selectedVariableRow).toBeUndefined();
@@ -245,13 +245,13 @@ describe(EditAssembliesContainerComponent.name, () => {
     component.onMemberRowClick({ row: new AssemblyMember()});
     expect(component.showEditMemberPanel).toBeTruthy();
     expect(component.noAssembliesSelected).toBeFalsy();
-    expect(component.showEditvariablePanel).toBeFalsy();
+    expect(component.showEditVariablePanel).toBeFalsy();
     expect(component.isVariableAddDisabled).toBeFalsy();
 
     component.onVariableRowClick({row: new Variable()});
     expect(component.showEditMemberPanel).toBeFalsy();
     expect(component.noAssembliesSelected).toBeFalsy();
-    expect(component.showEditvariablePanel).toBeTruthy();
+    expect(component.showEditVariablePanel).toBeTruthy();
 
     const variable = new Variable();
     //variable.isRowSelected = false;
@@ -571,7 +571,7 @@ describe(EditAssembliesContainerComponent.name, () => {
 
     component.assemblyVariables = [variable1];
     component.deleteAssemblyVariable(variable1);
-    expect(component.showEditvariablePanel).toBe(false);
+    expect(component.showEditVariablePanel).toBe(false);
     //expect(component.variablesColumnHeadersLogic.rows.length).toBe(0);
 
     component.deleteAssemblyVariable(variable);

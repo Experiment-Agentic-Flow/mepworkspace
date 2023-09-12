@@ -152,7 +152,7 @@ describe('ShopDcsService', () => {
         service.getAllPressureClasses(dummStandardId).subscribe((e) => emission = e);
 
         for (let i = 0; i < scenario.pageResponses.length; i++) {
-          ShopDcsHelper.setHttpTestRequest(httpTestController, scenario.pageResponses[i], config.shopDcsURI + `/pressureClasses?standardId=${dummStandardId}&pageNumber=${i + 1}&pageSize=100`, 'GET')
+          ShopDcsHelper.setHttpTestRequest(httpTestController, scenario.pageResponses[i], config.shopDcsURI + `/pressureclasses?standardId=${dummStandardId}&pageNumber=${i + 1}&pageSize=100`, 'GET')
         }
         expect(emission.length).toEqual(scenario.expectedItems.length);
 
@@ -174,7 +174,7 @@ describe('ShopDcsService', () => {
       ShopDcsHelper.getAllItemsNoPagesScenario
     ].forEach((scenario) => {
       it(`${scenario.testDescription}`, async () => {
-        const pressureClassId = "DummyPressureClassId"; 
+        const pressureClassId = "DummyPressureClassId";
         const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
         const service: ShopDcsService = TestBed.inject(ShopDcsService);
         let emission = undefined;
@@ -203,7 +203,7 @@ describe('ShopDcsService', () => {
       ShopDcsHelper.getAllItemsNoPagesScenario
     ].forEach((scenario) => {
       it(`get All gauges - ${scenario.testDescription}`, async () => {
-        const materialId = "DummyMaterialId"; 
+        const materialId = "DummyMaterialId";
         const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
         const service: ShopDcsService = TestBed.inject(ShopDcsService);
         let emission = undefined;
@@ -242,21 +242,39 @@ describe('ShopDcsService', () => {
   });
 
   describe('createStandard', () => {
-    it('should create a new standard', fakeAsync(() => {
-      const service: ShopDcsService = TestBed.inject(ShopDcsService);
+    [
+      {
+        createStandardRequest: {
+          name: "New Dummy Standard",
+          shopId: "Dummy Shop id",
+          projectId: "Dummy Project id"
+        },
+        requestRoute: "/projectstandards",
+        mockedResult: { "projectStandardId": "Dummy project standard id" },
+        expectedId: "Dummy project standard id"
+      },
+      {
+        createStandardRequest: {
+          name: "New Dummy Standard",
+          shopId: "Dummy Shop id"
+        },
+        requestRoute: "/shopstandards",
+        mockedResult: { "shopStandardId": "Dummy shop standard id" },
+        expectedId: "Dummy shop standard id"
+      }
+    ].forEach((scenario) => {
+      it('should create a new project standard', fakeAsync(() => {
+        const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+        const service: ShopDcsService = TestBed.inject(ShopDcsService);
 
-      const createStandardRequest: CreateStandardRequest = {
-        name: "New Dummy Standard"
-      };
+        const emissions = [];
+        service.createStandard(scenario.createStandardRequest).subscribe((e) => emissions.push(e));
 
-      const emissions = [];
-      service.createStandard(createStandardRequest).subscribe((e) => emissions.push(e));
+        ShopDcsHelper.setHttpTestRequest(httpTestController, scenario.mockedResult, config.shopDcsURI + scenario.requestRoute, 'POST')
 
-      // account for the delay
-      tick(1501);
-
-      expect(emissions[0].startsWith('New Standard ')).toBeTrue();
-    }));
+        expect(emissions[0]).toEqual(scenario.expectedId);
+      }));
+    });
   });
 
   describe('editMaterial', () => {
@@ -340,7 +358,7 @@ describe('ShopDcsService', () => {
       const service: ShopDcsService = TestBed.inject(ShopDcsService);
       // mock the results so that we can test what we get back
       const standardId = 'Aluminum SMACNA';
-      const standard = {id: standardId} as ShopStandard
+      const standard = { id: standardId } as ShopStandard
 
       const emissions = [];
       service.deleteStandard(standardId).subscribe((e) => emissions.push(e));
@@ -360,7 +378,7 @@ describe('ShopDcsService', () => {
 
       const emissions = [];
       service.deletePressureClass(pressureClassId).subscribe((e) => emissions.push(e));
- 
+
       // account for the delay
       tick(1501);
 

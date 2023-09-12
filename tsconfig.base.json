@@ -242,6 +242,13 @@
         "libs/shared/content/distributor/pricing/model/src/index.ts"
       ],
       "@hcworkspace/shared/content/distributor/shared/ui": ["libs/shared/content/distributor/shared/ui/src/index.ts"],
+      "@hcworkspace/shared/content/list-management/data-access": [
+        "libs/shared/content/list-management/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/content/list-management/feature": [
+        "libs/shared/content/list-management/feature/src/index.ts"
+      ],
+      "@hcworkspace/shared/content/list-management/model": ["libs/shared/content/list-management/model/src/index.ts"],
       "@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access": [
         "libs/shared/content/provider/assembly-library/assemblies/data-access/src/index.ts"
       ],
@@ -441,6 +448,9 @@
       "@hcworkspace/shared/user-interface/mep-civic-address": [
         "libs/shared/user-interface/mep-civic-address/src/index.ts"
       ],
+      "@hcworkspace/shared/user-interface/mep-alternate-dialog" : [
+        "libs/shared/user-interface/mep-alternate-dialog/src/index.ts"
+      ],
       "@hcworkspace/shared/user-interface/mep-dialog": ["libs/shared/user-interface/mep-dialog/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-dynamic-form": [
         "libs/shared/user-interface/mep-dynamic-form/src/index.ts"
@@ -491,6 +501,7 @@
       "@hcworkspace/sxui/settings/feature": ["libs/sxui/settings/feature/src/index.ts"],
       "@hcworkspace/sxui/settings/model": ["libs/sxui/settings/model/src/index.ts"],
       "@hcworkspace/sxui/utils-common": ["libs/sxui/utils-common/src/index.ts"],
+      "@hcworkspace/sysque/toolbelt/feature": ["libs/sysque/toolbelt/feature/src/index.ts"],
       "@hcworkspace/takeoff/estimate/data-access": ["libs/hcui/takeoff/estimate/data-access/src/index.ts"],
       "@hcworkspace/takeoff/estimate/feature": ["libs/hcui/takeoff/estimate/feature/src/index.ts"],
       "@hcworkspace/takeoff/estimate/model": ["libs/hcui/takeoff/estimate/model/src/index.ts"],
