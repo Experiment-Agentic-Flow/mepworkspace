@@ -4,8 +4,8 @@ import { MepDynamicFormComponent } from './components/mep-dynamic-form/mep-dynam
 import { FormlyBootstrapModule } from '@ngx-formly/bootstrap';
 import { FormlyModule } from '@ngx-formly/core';
 import { ReactiveFormsModule } from '@angular/forms';
-import { CustomInputFieldTypeComponent } from './components/field-types/text-input/custom-input.component';
-import { CustomFieldWrapper } from './components/field-wrappers/custom-wrapper.component';
+import { CustomNumberInputFieldTypeComponent } from './components/field-types/number-input/number-input.component';
+import { CustomFieldWrapperComponent } from './components/field-wrappers/custom-wrapper/custom-wrapper.component';
 import { DxNumberBoxModule } from 'devextreme-angular';
 
 @NgModule({
@@ -15,7 +15,7 @@ import { DxNumberBoxModule } from 'devextreme-angular';
     FormlyModule.forRoot({
       // Register custom field wrapper components that house field types. 
       // Custom wrappers give us more control and how the fields are rendered e.g. layout, validation messages positioning etc.
-      wrappers: [{ name: 'custom-wrapper', component: CustomFieldWrapper }],
+      wrappers: [{ name: 'custom-wrapper', component: CustomFieldWrapperComponent }],
       
       // Register validation functions. The name property acts as a key to lookup the validator to associate with the field.
       // This approach has limitations in regards to injectable dependencies such as translation services.
@@ -28,8 +28,8 @@ import { DxNumberBoxModule } from 'devextreme-angular';
       // The complete set of types should be extracted into another file so that we can simply specify a reference to an array of custom types.
       types: [
         {
-          name: 'customInput',
-          component: CustomInputFieldTypeComponent,
+          name: 'numberInput',
+          component: CustomNumberInputFieldTypeComponent,
           wrappers: ['custom-wrapper'],
         },
       ],
@@ -39,8 +39,8 @@ import { DxNumberBoxModule } from 'devextreme-angular';
   ],
   declarations:[
     MepDynamicFormComponent,
-    CustomInputFieldTypeComponent,
-    CustomFieldWrapper,
+    CustomNumberInputFieldTypeComponent,
+    CustomFieldWrapperComponent,
   ],
   exports:[
     MepDynamicFormComponent,
