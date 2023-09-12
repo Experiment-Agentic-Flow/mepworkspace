@@ -690,9 +690,9 @@ describe('AutomaticFittingsEffects', () => {
       };
 
       const automaticFittingsSolverService = TestBed.inject(AutomaticFittingsSolverService);
-      const getLineItemBendSolutionSpy = spyOn(
+      const getLineItemPartialSolutionSpy = spyOn(
         automaticFittingsSolverService,
-        'getLineItemBendSolution'
+        'getLineItemPartialSolution'
       ).and.returnValue(lineItemBendSolution);
       const getBendAngleSpy = spyOn(automaticFittingsSolverService, 'getBendAngle').and.returnValue(45);
 
@@ -713,14 +713,12 @@ describe('AutomaticFittingsEffects', () => {
       expect(effects.generateCustomSolution$).toBeObservable(
         hot('(a)', {
           a: AutomaticFittingsActions.generateCustomSolutionSuccess({
-            lineItemFittingSolution: lineItemBendSolution,
+            partialLineItemFittingSolution: lineItemBendSolution,
           }),
         })
       );
       expect(getBendAngleSpy).toHaveBeenCalledOnceWith(lineSegments.firstLine, lineSegments.secondLine);
-      expect(getLineItemBendSolutionSpy).toHaveBeenCalledOnceWith(45, groupInformation.id, connectorId, <
-        EstimateLineItem
-      >{ itemDescription: groupInformation.description });
+      expect(getLineItemPartialSolutionSpy).toHaveBeenCalledOnceWith(45, groupInformation.id, connectorId);
     });
   });
 });
