@@ -3,7 +3,7 @@ import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-ta
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MockService } from 'ng-mocks';
-import { EMPTY } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { MepGridViewsFeatureStateService } from './mep-grid-views-feature-state.service';
 
 describe('MepGridViewsFeatureStateService', () => {
@@ -42,5 +42,29 @@ describe('MepGridViewsFeatureStateService', () => {
   it('should be created', () => {
     const service: MepGridViewsFeatureStateService = TestBed.inject(MepGridViewsFeatureStateService);
     expect(service).toBeTruthy();
+  });
+
+  it('should set grid edited',()=>{
+    const service: MepGridViewsFeatureStateService = TestBed.inject(MepGridViewsFeatureStateService);
+    expect(service).toBeTruthy();
+
+    service.setGridEdited(true);
+    expect(quantityTakeoffManagerFacadeStub.setGridEdited).toHaveBeenCalledWith(true);
+  });
+
+  it('should set view Settings Group Key',()=>{
+    let customerFacade = TestBed.inject(CustomerFacade);
+    customerFacade.selectedCustomerId$ = of("123");
+
+    let mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.userId$ = of("1212");
+
+    const service: MepGridViewsFeatureStateService = TestBed.inject(MepGridViewsFeatureStateService);
+    expect(service).toBeTruthy();
+  
+    let result = '';
+    service.viewSettingsGroupKey$.subscribe((groupKey) => (result = groupKey));
+
+    expect(result).toEqual('123.livecount-next.1212.mepGridViews');
   });
 });
