@@ -1,15 +1,15 @@
 import { getCurrencySymbol } from '@angular/common';
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { FormBuilder, FormGroup, NG_VALIDATORS, ValidationErrors, Validator, ValidatorFn } from '@angular/forms';
 import { TakeoffPricingFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, MEPGridOptions, MepGridItemsUpdateMonitor, UPDATE_STATUS, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
+import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { createEditingOptions } from 'libs/shared/user-interface/mep-grid/src/lib/components/mep-grid/options/editing-options';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { TakeoffPricingGridColumnDefinition } from './configuration/takeoff-pricing-grid-column-definition';
-import ArrayStore from 'devextreme/data/array_store';
-import { FormBuilder, FormGroup, NG_VALIDATORS, ValidationErrors, Validator, ValidatorFn } from '@angular/forms';
 
 @Component({
   selector: 'mep-takeoff-pricing',
@@ -26,6 +26,7 @@ import { FormBuilder, FormGroup, NG_VALIDATORS, ValidationErrors, Validator, Val
   ],
 })
 export class TakeoffPricingComponent implements OnInit, OnDestroy, Validator {
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
   @Input() isEditable = false;
   @Input() takeoffForm: FormGroup;
@@ -43,7 +44,8 @@ export class TakeoffPricingComponent implements OnInit, OnDestroy, Validator {
     private takeoffPricingFacade: TakeoffPricingFacade,
     private columnDefinitions: TakeoffPricingGridColumnDefinition,
     private translocoService: TranslocoService,
-    private formBuilder: FormBuilder
+    private formBuilder: FormBuilder,
+    private gridItemsUpdateMonitor: MepGridItemsUpdateMonitor
   ) {
     this.validate = this.validate.bind(this);
   }
@@ -92,6 +94,7 @@ export class TakeoffPricingComponent implements OnInit, OnDestroy, Validator {
         mode: 'cell',
       }),
       onRowUpdating: this.onRowUpdating.bind(this),
+      onRowUpdated: this.onRowUpdated.bind(this),
       onEditingStart: this.onEditingStart.bind(this),
       onRowValidating: this.onRowValidating.bind(this),
       onKeyDown: this.onKeyDown.bind(this),
@@ -106,7 +109,35 @@ export class TakeoffPricingComponent implements OnInit, OnDestroy, Validator {
         },
       ];
     });
+
+    //when saving from a component is done, the price items grid needs to be first updated
+    this.gridItemsUpdateMonitor.updateStatusItemsGrid$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((updateStatusItemsGrid) => {
+        if (updateStatusItemsGrid === UPDATE_STATUS.updateNeeded) {
+          this.gridItemsUpdateMonitor.updateMepGridItemData(this.mepGrid.dxGrid.instance);
+        }
+      });
   }
+
+  // private updateAssemblyItemGridData() {
+  //   const dataGrid = this.mepGrid.dxGrid.instance;
+  //   //if price item value has been changed
+  //   if (dataGrid.hasEditData()) {
+  //     dataGrid.saveEditData().then(async () => {
+  //       if (dataGrid.hasEditData()) {
+  //         //the changed value is invalid, editing has to be stopped until valid data is entered, the update of the grid failed
+  //         this.gridItemsUpdateMonitor.setUpdateStatusItemsGrid(UPDATE_STATUS.updateFailure);
+  //       } else {
+  //         //the changed value is successfully saved, the update of the grid is completed
+  //         this.gridItemsUpdateMonitor.setUpdateStatusItemsGrid(UPDATE_STATUS.updateCompleted);
+  //       }
+  //     });
+  //   } else {
+  //     //price item was only clicked, its value has not been changed, update is completed
+  //     this.gridItemsUpdateMonitor.setUpdateStatusItemsGrid(UPDATE_STATUS.updateCompleted);
+  //   }
+  // }
 
   onEditingStart = (e) => {
     this.cellEditDataField = e.column.dataField;
@@ -131,6 +162,10 @@ export class TakeoffPricingComponent implements OnInit, OnDestroy, Validator {
         break;
     }
   }
+
+  onRowUpdated = () => {
+    this.gridItemsUpdateMonitor.setUpdateStatusItemsGrid(UPDATE_STATUS.none);
+  };
 
   onRowValidating(e) {
     this.isPricingInvalid = !e.isValid;
