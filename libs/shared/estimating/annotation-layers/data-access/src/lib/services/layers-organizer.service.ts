@@ -3,6 +3,7 @@ import { Inject, Injectable } from '@angular/core';
 import {
   LayerNode,
   LayerTemplateTreeToCreate,
+  LayerTemplateTreeToUpdate,
   LayerTreeResponse,
   LayerTreeToCreate,
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -13,11 +14,9 @@ import * as TC from 'trimble-connect-sdk';
 import {
   ChangeNodeRequest,
   ChangesetOptions,
-  CreateNodeRequest,
   NodeResponse,
   OrgChangesetRequest,
   OrgChangesetResponseInline,
-  UpdateNodeRequest,
 } from 'trimble-connect-sdk';
 import { LayersConfig } from '../config/layersConfig';
 import { OrganizerClient } from './organizer.client';
@@ -74,6 +73,44 @@ export class LayersOrganizerService {
     return from(createTreeResult);
   }
 
+  updateTree(treeToUpdate: LayerTemplateTreeToUpdate): Observable<TC.ServiceResponse<LayerTreeResponse>> {
+    this.validateConfiguration();
+
+    const aclPrincipal =
+      this.layersConfig.applicationName === 'livecount-next' ? '*' : `account:${treeToUpdate.accountPolicyClaim}`;
+
+    const treeRequest: TC.UpdateTreeRequest = {
+      name: treeToUpdate.treeName,
+      policy: {
+        statements: [
+          {
+            effect: 'Allow',
+            principal: aclPrincipal,
+            action: '*',
+            resource: '*',
+          },
+        ],
+      },
+    };
+
+    let params: TC.ListTreesOptions = undefined;
+
+    if ('metadata' in treeToUpdate) {
+      treeRequest.metadata = treeToUpdate.metadata;
+      params = {
+        fields: 'metadata',
+      };
+    }
+
+    const updateTreeResult = this.organizerClient.updateTree(
+      treeToUpdate.forestId,
+      treeToUpdate.treeId,
+      treeRequest,
+      params
+    ) as Promise<TC.ServiceResponse<LayerTreeResponse>>;
+    return from(updateTreeResult);
+  }
+
   listNodes(
     forestId: string,
     treeId: string,
@@ -93,7 +130,7 @@ export class LayersOrganizerService {
     treeId: string
   ): Observable<TC.ServiceResponse<OrgChangesetResponseInline>> {
     const changeNodeRequestList: ChangeNodeRequest[] = layerNodes.map((node) => {
-      const changeNode: ChangeNodeRequest = <CreateNodeRequest | UpdateNodeRequest>{
+      const changeNode: ChangeNodeRequest = {
         id: node.id,
         deleted: node.deleted,
         name: node.nodeName,
@@ -171,6 +208,19 @@ export class LayersOrganizerService {
     );
   }
 
+  updateTreeWithRetry(treeToUpdate: LayerTemplateTreeToUpdate): Observable<TC.ServiceResponse<LayerTreeResponse>> {
+    return this.updateTree(treeToUpdate).pipe(
+      catchError((error) => {
+        if (error.response.status === 409) {
+          return this.refreshConnectActivations()
+            .pipe(concatMap(() => this.refreshClaimsCache()))
+            .pipe(switchMap(() => throwError({ retry: true })));
+        }
+        return throwError(error);
+      })
+    );
+  }
+
   deleteTree(forestId: string, treeId: string):Observable<TC.ServiceResponse<TC.TreeResponse>>{
     return from(this.organizerClient.deleteTree(forestId, treeId));
   }
@@ -188,7 +238,7 @@ export class LayersOrganizerService {
   }
 
   private validateConfiguration() {
-    if (this.organizerClient.config.credentials?.token == null) {
+    if (!this.organizerClient.config.credentials?.token) {
       const errorMessage = 'requestAuthenticateWithLayersFailed';
       this.logsFacade.saveLog(errorMessage, 'error');
       throw new Error(errorMessage);

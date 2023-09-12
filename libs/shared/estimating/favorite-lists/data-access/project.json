@@ -3,7 +3,7 @@
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/favorite-lists/data-access/src",
-  "prefix": "hcworkspace",
+  "prefix": "mep",
   "targets": {
     "test": {
       "executor": "@angular-devkit/build-angular:karma",
@@ -29,5 +29,5 @@
       "style": "scss"
     }
   },
-  "tags": ["scope:estimating", "type:data-access"]
+  "tags": ["scope:shared", "type:data-access"]
 }
