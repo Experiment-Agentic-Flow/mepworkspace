@@ -3,14 +3,13 @@ import { Actions, act, createEffect, ofType } from '@ngrx/effects';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import * as hvacStandardsActions from './hvac-standards.actions';
 import { ShopDcsService } from '../services/shop-dcs.service';
-import { map, switchMap, catchError, filter, delay } from 'rxjs/operators';
+import { map, switchMap, catchError, filter } from 'rxjs/operators';
 import { EMPTY, of } from 'rxjs';
 import { Router } from '@angular/router';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { CreateShopResponse, PressureClass, ProjectStandardResponse, Shop, ShopStandard, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 import { Guid } from 'guid-typescript';
-
 @Injectable()
 export class HvacStandardsEffects {
   constructor(

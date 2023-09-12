@@ -1,6 +1,6 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, forkJoin, of } from 'rxjs';
+import { EMPTY, Observable, forkJoin, of } from 'rxjs';
 import {
   Gauge, Material, UpdateMaterialRequest, Shop, CreateShopRequest,
   ShopStandard, UpdateStandardRequest, CreateStandardRequest, PressureClass,
@@ -10,6 +10,7 @@ import {
 } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { delay, concatMap, map, mergeMap, switchMap } from 'rxjs/operators';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Injectable({ providedIn: 'root' })
 export class ShopDcsService {
@@ -24,6 +25,8 @@ export class ShopDcsService {
 
   constructor(
     @Inject(HvacStandardsConfig) private readonly config: HvacStandardsConfig,
+    protected toastService: MepToastService,
+    //protected translocoService: TranslocoService,
     private readonly httpClient: HttpClient) {
   }
 
@@ -473,31 +476,51 @@ export class ShopDcsService {
     );
   }
 
-  importStandards(shopId, projectId, shopStandards: ShopStandard[]) {
-    return this.getAllProjectStandards(shopId, projectId).pipe(switchMap(projectStandards => {
+  importStandards(shopId, projectId, shopStandardsToImport: ShopStandard[]) {
+    return forkJoin([this.getAllProjectStandards(shopId, projectId), this.getAllShopStandards(shopId)]).pipe(switchMap(([projectStandards, shopStandards]) => {
       let requests = [];
-      if (shopStandards && shopStandards.length > 0)
-        shopStandards.forEach(shopStandard => {
+      //  alert("here")
+      let numbersOfOk = 0;
+      let numbersOfWrong = 0;
+      if (shopStandardsToImport && shopStandardsToImport.length > 0)
+        shopStandardsToImport.forEach(shopStandardToImport => {
 
-          let shopStandardName = shopStandard.name;
-          let index = 1;
-          if (projectStandards.find(projectStandard => projectStandard.name === shopStandard.name)) {
-            while (projectStandards.find(projectStandard => projectStandard.name === `${shopStandard.name} ${index}`)) {
-              index++;
+          if (!shopStandards.find(shopS => shopStandardToImport.id === shopS.id)) {
+            numbersOfWrong++;
+          } else {
+            numbersOfOk++;
+            let shopStandardName = shopStandardToImport.name;
+            let index = 1;
+            if (projectStandards.find(projectStandard => projectStandard.name === shopStandardToImport.name)) {
+              while (projectStandards.find(projectStandard => projectStandard.name === `${shopStandardToImport.name} ${index}`)) {
+                index++;
+              }
+              shopStandardName += " " + index.toString();
             }
-            shopStandardName += " " + index.toString();
-          }
-          let body = {
-            shopId: shopId,
-            name: shopStandardName,
-            projectId: projectId,
-            standardId: shopStandard.id
+            let body = {
+              shopId: shopId,
+              name: shopStandardName,
+              projectId: projectId,
+              standardId: shopStandardToImport.id
+            }
+            requests.push(this.postProjectStandard(body));
           }
 
-          requests.push(this.postProjectStandard(body));
+          if (numbersOfWrong === 0) {
+            this.toastService.success(`${numbersOfOk} standards successfully imported. 0 standards failed.`)
+          } else if (numbersOfOk === 0) {
+            this.toastService.error(`0 standards successfully imported. ${numbersOfWrong} standards failed.`)
+          } else {
+            this.toastService.warning(`${numbersOfOk} standards successfully imported.  ${numbersOfWrong} standards failed.`)
+          }
+
         });
 
-      return forkJoin([...requests])
+      if (requests && requests.length > 0) {
+        return forkJoin([...requests])
+      }
+      return of([]);
+
     }));
   }
 
@@ -519,7 +542,7 @@ export class ShopDcsService {
     return itemsList;
   }
 
-  
+
   private postProjectStandard(body: CreateStandardRequest): Observable<any> {
     return this.httpClient.post<CreateProjectStandardResponse>(this.config.shopDcsURI + this.projectStandarsControllerName, body).pipe(map(response => response.projectStandardId));
   }
