@@ -2,10 +2,13 @@ using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
+using Newtonsoft.Json;
 using OpenQA.Selenium;
+using System.Security.AccessControl;
 using TechTalk.SpecFlow;
 using vnui_e2e.Models;
 using vnui_e2e.Pages.TakeoffManager;
+using vnui_e2e.TestData.AddTakeoffItemWithQuantitiesLinkedToAnnotations;
 using Xunit;
 
 namespace vnui_e2e.Steps.QuantityTakeoff.EditTakeoffItem
@@ -21,7 +24,9 @@ namespace vnui_e2e.Steps.QuantityTakeoff.EditTakeoffItem
     private Spinners _spinners;
 
     private static Guid id = Guid.NewGuid();
-    public string TakeoffItemDescription = "VicoNext " + id;
+    private string TakeoffItemDescription = "VicoNext " + id;
+
+    private Quantities quantities = JsonConvert.DeserializeObject<Quantities>(File.ReadAllText(@"../../../TestData/AddTakeoffItemWithQuantitiesLinkedToAnnotations/Quantities.json"));
 
     public EditTakeoffItemStepDefinitions(ActionsHelper actionsHelper, WebDriverManager webDriverManager, TakeoffManagerTablePage takeoffManagerTablePage, NewTakeoffItemSidePanelPage newTakeoffItemSidePanelPage, TakeoffItemDto takeoffItemDataProvided, Spinners spinners)
     {
@@ -81,6 +86,23 @@ namespace vnui_e2e.Steps.QuantityTakeoff.EditTakeoffItem
     {
       _takeoffItemDataProvided.Description = TakeoffItemDescription;
       _takeoffManagerTablePage.EditTakeoffItemDescription(_takeoffItemDataProvided.Description, 0);
+    }
+
+
+    [When(@"the estimator modifies the quantity of the recently added takeoff item in the Takeoff Manager Table")]
+    public void WhenTheEstimatorModifiesTheQuantityOfTheRecentlyAddedTakeoffItemInTheTakeoffManagerTable()
+    {
+      _takeoffManagerTablePage.ClickQuantityGridCellByIndex(quantities.Count, 0);
+      _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys("1");
+    }
+
+    [Then(@"the updated quantity should be displayed in the takeoff manager")]
+    public void ThenTheUpdatedQuantityShouldBeDisplayedInTheTakeoffManager()
+    {
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      decimal actualQuantityGridCellValue = _takeoffManagerTablePage.GetQuantityGridCellValueByIndex(quantities.Count, 0);
+      Assert.Equal(decimal.Parse("1"), actualQuantityGridCellValue);
     }
   }
 }

@@ -27,8 +27,8 @@ namespace vnui_e2e.Steps.QuantityTakeoff.DeleteTakeoffItem
       _takeoffHelper = takeoffHelper;
     }
 
-    [Given(@"the estimator has added a new Takeoff Item")]
-    public void GivenTheEstimatorHasAddedANewTakeoffItem()
+    [Given(@"the estimator has added a Window based Takeoff Item with manually entered quantity values")]
+    public void GivenTheEstimatorHasAddedAWindowBasedTakeoffItemWithManuallyEnteredQuantityValues()
     {
       if (_takeoffItemDataJson != null)
       {
