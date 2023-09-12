@@ -121,7 +121,7 @@ describe('AutomaticFittings Actions', () => {
   it('should return generateCustomSolutionSuccess action', () => {
     expect(
       AutomaticFittingsActions.generateCustomSolutionSuccess({
-        lineItemFittingSolution: <EstimateLineItem>{ id: '4' },
+        partialLineItemFittingSolution: <EstimateLineItem>{ id: '4' },
       }).type
     ).toBe('[Automatic Fittings] Generate Custom Solution Success');
   });
