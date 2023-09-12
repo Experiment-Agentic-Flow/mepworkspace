@@ -16,7 +16,7 @@ export class QuantityTakeoffEffects {
     private actions$: Actions,
     private quantityTakeoffService: QuantityTakeoffService,
     private store: Store,
-    private stateService: StateService
+    private stateService: StateService,
   ) { }
 
   addTakeoff$ = createEffect(() =>
@@ -40,4 +40,5 @@ export class QuantityTakeoffEffects {
         );
       })
     ));
+
 }

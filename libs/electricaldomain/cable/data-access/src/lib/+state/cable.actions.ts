@@ -1,7 +1,7 @@
 import { createAction, props } from '@ngrx/store';
 import { CableEntity, ViewCable, CableType, CableEuroClassification, EuroClass, CableEuroClassificationOptions, InstallationMethod, CableLength,
-    CableConfig } from './cable.models';
-import { ApplyResponse } from '../../../../../common/data-access/src/lib/common.models';
+    CableConfig, ReducedNeutral } from './cable.models';
+import { ApplyResponse, Phase } from '../../../../../common/data-access/src/lib/common.models';
 
 export const getCableOptions = createAction('[Get Cable Options]', props<{projectId: string, cableId: string}>());
 export const getCableOptionsSuccess = createAction('[Get Cable Options] Success', props<{projectId: string, cableId: string, cable: CableEntity}>());
@@ -31,6 +31,10 @@ export const getCalculatedCi = createAction('[Get Calculated Ci]');
 export const getCalculatedCiSuccess = createAction('Get Calculated Ci Success', props<{calculatedCi: number | undefined}>());
 export const getCalculatedCiFailure = createAction('Get Calculated Ci Failure', props<{error: any}>());
 
+export const getCalculatedCa = createAction('[Get Calculated Ca]');
+export const getCalculatedCaSuccess = createAction('Get Calculated Ca Success', props<{calculatedCa: number | undefined}>());
+export const getCalculatedCaFailure = createAction('Get Calculated Ca Failure', props<{error: any}>());
+
 export const setCableType = createAction('[Set Cable Type]', props<{cableType: CableType}>());
 export const setCableEuroClassification = createAction('[Set Cable Euro Classification]', props<{cableEuroClassification: CableEuroClassification}>());
 export const setInstallationMethod = createAction('[Set Installation Method]', props<{installationMethod: InstallationMethod}>());
@@ -42,8 +46,14 @@ export const setSoilThermalResistivity = createAction('[Set Soil Thermal Resisti
 export const setOverrideCs = createAction('[Set Override Cs]', props<{overrideCs: number}>());
 export const setShouldOverrideCs = createAction('[Set Should Override Cs]', props<{ shouldOverrideCs: boolean }>());
 export const setConfiguration = createAction('[Set Configuration]', props<{ configuration: CableConfig }>());
+export const setPhase = createAction('[Set Phase]', props<{ phase: Phase }>());
 export const setDistance = createAction('[Set Distance]', props<{distance: number}>());
 export const setOverrideCi = createAction('[Set Override Ci]', props<{overrideCi: number}>());
 export const setShouldOverrideCi = createAction('[Set Should Override Ci]', props<{shouldOverrideCi: boolean}>());
 export const setSizeId = createAction('[Set Size Id]', props<{sizeId: number}>());
 export const setSizeIsAuto = createAction('[Set Size IsAuto]', props<{sizeIsAuto: boolean}>());
+export const setTemperature = createAction('[Set Temperature]', props<{temperature: number}>());
+export const setOverrideCa = createAction('[Set Override Ca]', props<{overrideCa: number}>());
+export const setShouldOverrideCa = createAction('[Set Should Override Ca]', props<{shouldOverrideCa: boolean}>());
+export const setReducedNeutral = createAction('[Set Reduced Neutral]', props<{reducedNeutral: ReducedNeutral}>());
+export const setReducedNeutralSizeId = createAction('[Set Reduced Neutral Size Id]', props<{reducedNeutralSizeId: number}>());
