@@ -7,55 +7,42 @@ describe('Livecount Mep Grid Views feature transloco scope', () => {
   });
 
   describe('Each language translation strings', () => {
-    const viewSection = ['view', 'manageView', 'selectView', 'noItemsFound'];
-    const manageView = ['name', 'defaultStyle', 'createView', 'defaultView', 'deleteView', 'editView'];
-    const createView = [
-      'name',
-      'enterName',
-      'nameRequired',
-      'duplicateName',
-      'defaultStyle',
-      'selectStyle',
-      'removeDefaultStyle',
-      'create',
-      'cancel',
-      'save',
-    ];
+    const manageView = ['saveNewView'];
+    const createView = ['name', 'enterName', 'nameRequired', 'saveView', 'cancel', 'saveMepGridViewSuccess'];
 
     ['en-US', 'en-GB'].forEach((value) =>
       it(`should check translation strings for (${value})`, async () => {
-/*         const result = await scopeLoader['de']();
-        expect(Object.keys(result.viewSection)).toEqual(viewSection);
+        const result = await scopeLoader['en-GB']();
         expect(Object.keys(result.manageView)).toEqual(manageView);
-        expect(Object.keys(result.createView)).toEqual(createView); */
+        expect(Object.keys(result.createView)).toEqual(createView);
       })
     );
   });
 
   describe('Translation override', () => {
     it('should override value when US translation called', async () => {
-      /*       LivecountMepGridViewsFeatureModule.overrideTranslations({
+      LivecountMepGridViewsFeatureModule.overrideTranslations({
         'en-US': {
-          viewSection: {
-            view: 'View',
+          manageView: {
+            saveNewView: 'Create New View',
           },
         },
       });
 
       const result = await scopeLoader['en-US']();
-      expect(result.viewSection.view).toEqual('View'); */
+      expect(result.manageView.saveNewView).toEqual('Create New View');
     });
 
     it('should not override value when UK translation called', async () => {
       LivecountMepGridViewsFeatureModule.overrideTranslations({
         'en-US': {
-          viewSection: {
-            view: 'No View',
+          manageView: {
+            saveNewView: 'No Save New View',
           },
         },
       });
       const result = await scopeLoader['en-GB']();
-      // expect(result.viewSection.view).not.toEqual('No View');
+      expect(result.manageView.saveNewView).not.toEqual('No Save New View');
     });
   });
 });
