@@ -20,7 +20,7 @@ import { LayerSelectorComponent } from './components/layer-selector/layer-select
 import { LayerTemplatesComponent } from './components/layer-templates/layer-templates.component';
 import { ManageAnnotationLayerComponent } from './components/manage-annotation-layer/manage-annotation-layer.component';
 import { NewLayerComponent } from './components/new-layer/new-layer.component';
-import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { layersFeatureScopeName, overrideTranslations, scopeLoader } from './transloco.scope';
 
 @NgModule({
   imports: [
@@ -60,7 +60,7 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
     {
       provide: TRANSLOCO_SCOPE,
       useValue: {
-        scope: scopeName,
+        scope: layersFeatureScopeName,
         loader: scopeLoader,
       },
       multi: true,

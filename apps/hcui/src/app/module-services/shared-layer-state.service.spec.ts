@@ -2,21 +2,16 @@ import { TestBed } from '@angular/core/testing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { SharedLayerStateService } from './shared-layer-state.service';
 
 describe('SharedLayerStateService', () => {
+  let annotationsFacade: AnnotationsFacade;
+  let mepAuthenticateFacade: MepAuthenticateFacade;
+  let licenseFacade: LicenseFacade;
   let stylesFacade: StylesFacade;
-
-  const annotationsFacadeStub = <any>{
-    selectedAnnotationLayerId$: of(),
-    selectedAnnotationLayerChanged() {},
-  };
-
-  const mepAuthenticateFacadeStub = <any>{
-    userId$: of(),
-  };
 
   const JOB_STYLES_MOCK = [
     {
@@ -49,6 +44,19 @@ describe('SharedLayerStateService', () => {
   ];
 
   beforeEach(() => {
+    annotationsFacade = MockService(AnnotationsFacade, {
+      selectedAnnotationLayerId$: EMPTY,
+    });
+    spyOnAllFunctions(annotationsFacade);
+
+    mepAuthenticateFacade = MockService(MepAuthenticateFacade, {
+      userId$: EMPTY,
+    });
+
+    licenseFacade = MockService(LicenseFacade, {
+      featureFlagData$: EMPTY,
+    });
+
     stylesFacade = MockService(StylesFacade, {
       companyStyles$: of([]),
       jobStyles$: of([]),
@@ -57,9 +65,10 @@ describe('SharedLayerStateService', () => {
     TestBed.configureTestingModule({
       providers: [
         SharedLayerStateService,
+        { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
+        { provide: LicenseFacade, useValue: licenseFacade },
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacade },
         { provide: StylesFacade, useFactory: () => stylesFacade },
-        { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
-        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
       ],
     });
   });

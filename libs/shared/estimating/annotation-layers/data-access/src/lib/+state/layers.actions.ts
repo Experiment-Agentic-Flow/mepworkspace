@@ -234,6 +234,7 @@ export const deleteLayerTemplateFailure = createAction(
 );
 
 export const toggleSaveLayerTemplateDialog = createAction('[LayerTemplates] Toggle create/edit layer template dialog');
+export const toggleImportLayerTemplateDialog = createAction('[LayerTemplates] Toggle import layer template dialog');
 
 const layersActions = union({
   layersEffectsInit,

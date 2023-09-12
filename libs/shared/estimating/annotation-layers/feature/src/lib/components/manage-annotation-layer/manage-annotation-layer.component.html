@@ -60,3 +60,22 @@
     <mep-new-layer [layer]="layer"></mep-new-layer>
   </dx-popup>
 </div>
+
+<div *transloco="let t; read: 'layersFeature.importLayerTemplate'">
+  <dx-popup
+    *ngIf="isImportLayerTemplatePopupVisible$ | async"
+    [width]="420"
+    [height]="250"
+    [showTitle]="true"
+    title="{{ t('importLayerTemplateTitle') }}"
+    [dragEnabled]="false"
+    [hideOnOutsideClick]="false"
+    [showCloseButton]="true"
+    (onHiding)="onImportLayerTemplateCanceled()"
+    [visible]="isImportLayerTemplatePopupVisible$ | async"
+    mepSpinnerSize="large"
+    (onShowing)="onShowing($event)"
+  >
+    <div>Import Layers Container = Component</div>
+  </dx-popup>
+</div>

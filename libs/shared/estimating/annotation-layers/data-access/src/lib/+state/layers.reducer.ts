@@ -19,10 +19,10 @@ export interface LayersState {
   isLayerDeleteInProgress: boolean;
   selectedLayerId: string;
   activeLayerId: string;
-
   customerLayerTemplateForestId: string;
   layerTemplates: LayerTemplate[];
   isSaveTemplateDialogOpen: boolean;
+  isImportLayerTemplatePopupVisible: boolean;
 }
 
 export interface LayersPartialState {
@@ -43,6 +43,7 @@ export const initialState: LayersState = {
   customerLayerTemplateForestId: null,
   layerTemplates: [],
   isSaveTemplateDialogOpen: false,
+  isImportLayerTemplatePopupVisible: false,
 };
 
 const defaultLayerNode: LayerNode = {
@@ -239,6 +240,10 @@ const layersReducer = createReducer(
   on(LayersActions.toggleSaveLayerTemplateDialog, (state) => ({
     ...state,
     isSaveTemplateDialogOpen: !state.isSaveTemplateDialogOpen,
+  })),
+  on(LayersActions.toggleImportLayerTemplateDialog, (state) => ({
+    ...state,
+    isImportLayerTemplatePopupVisible: !state.isImportLayerTemplatePopupVisible,
   })),
   on(LayersActions.createLayerTemplateSuccess, (state, action) => ({
     ...state,

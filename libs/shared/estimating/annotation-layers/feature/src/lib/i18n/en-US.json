@@ -56,5 +56,8 @@
   "layerTemplatesToolbar": {
     "deleteButton": "Delete",
     "editButton": "Edit"
+  },
+  "importLayerTemplate": {
+    "importLayerTemplateTitle": "Import Layer Template"
   }
 }

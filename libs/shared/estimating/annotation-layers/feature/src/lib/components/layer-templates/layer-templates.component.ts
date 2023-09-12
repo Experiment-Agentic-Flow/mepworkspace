@@ -12,7 +12,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { map, skip, take, takeUntil, tap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { scopeName } from '../../transloco.scope';
+import { layersFeatureScopeName } from '../../transloco.scope';
 import { LayerTemplatesGridConfig } from './configuration/layer-templates.grid.config';
 
 @Component({
@@ -54,27 +54,27 @@ export class LayerTemplatesComponent implements OnDestroy {
     this.gridOptions.searchPanel = {
       visible: true,
       width: 240,
-      placeholder: this.translocoService.translate(`${scopeName}.layerTemplates.search`),
+      placeholder: this.translocoService.translate(`${layersFeatureScopeName}.layerTemplates.search`),
     };
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
         id: 'layer-templates-list-delete-button',
         disableItem$: this.selectedRowsBehaviorSubject.pipe(map((selectedItem) => !selectedItem)),
-        tooltipText: this.translocoService.translate(`${scopeName}.layerTemplatesToolbar.deleteButton`),
+        tooltipText: this.translocoService.translate(`${layersFeatureScopeName}.layerTemplatesToolbar.deleteButton`),
         itemClicked: () => this.onDeleteLayerTemplate(),
       },
       {
         ...defaultEditToolbarItem,
         id: 'layer-templates-list-edit-button',
         disableItem$: this.selectedRowsBehaviorSubject.pipe(map((selectedItem) => !selectedItem)),
-        tooltipText: this.translocoService.translate(`${scopeName}.layerTemplatesToolbar.editButton`),
+        tooltipText: this.translocoService.translate(`${layersFeatureScopeName}.layerTemplatesToolbar.editButton`),
         itemClicked: () => this.editLayerTemplate(),
       },
       {
         ...defaultCreateToolbarItem,
         id: 'add-layer-template-button',
-        text: this.translocoService.translate(`${scopeName}.layerTemplates.newTemplate`),
+        text: this.translocoService.translate(`${layersFeatureScopeName}.layerTemplates.newTemplate`),
         itemClicked: () => this.createLayerTemplate(),
       },
     ];
@@ -90,13 +90,17 @@ export class LayerTemplatesComponent implements OnDestroy {
 
   private createLayerTemplate() {
     this.selectedLayerTemplate = null;
-    this.createEditPopupTitle = this.translocoService.translate(`${scopeName}.layerTemplates.newLayerTemplate`);
+    this.createEditPopupTitle = this.translocoService.translate(
+      `${layersFeatureScopeName}.layerTemplates.newLayerTemplate`
+    );
     this.layersFacade.toggleSaveLayerTemplateDialog();
   }
 
   private editLayerTemplate() {
     this.selectedLayerTemplate = this.selectedRowsBehaviorSubject.value;
-    this.createEditPopupTitle = this.translocoService.translate(`${scopeName}.layerTemplates.editLayerTemplate`);
+    this.createEditPopupTitle = this.translocoService.translate(
+      `${layersFeatureScopeName}.layerTemplates.editLayerTemplate`
+    );
 
     //load layer nodes for selected layer template
     if (!Array.isArray(this.selectedLayerTemplate.layers) || !(this.selectedLayerTemplate.layers.length > 0)) {
