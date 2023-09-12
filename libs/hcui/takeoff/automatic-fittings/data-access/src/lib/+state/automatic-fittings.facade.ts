@@ -9,8 +9,9 @@ import { automaticFittingsQuery } from './automatic-fittings.selectors';
 export class AutomaticFittingsFacade {
   isFittingGenerationEnabled$ = this.store.select(ToggleQuery.getIsFittingGenerationEnabled);
   nodeSolverResults$ = this.store.select(automaticFittingsQuery.getNodeSolverResults);
-  nextConnector$ = this.store.select(automaticFittingsQuery.getNextConnector);
+  connectorToSolve$ = this.store.select(automaticFittingsQuery.getConnectorToSolve);
   lineSegments$ = this.store.select(automaticFittingsQuery.getLineSegments);
+  fittingsSolutions$ = this.store.select(automaticFittingsQuery.getFittingsSolutions);
 
   constructor(private readonly store: Store) {}
 

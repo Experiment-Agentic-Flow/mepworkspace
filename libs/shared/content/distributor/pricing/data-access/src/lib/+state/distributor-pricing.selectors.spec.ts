@@ -12,6 +12,7 @@ describe('Distributor Pricing Selectors', () => {
         pricingRequestId: undefined,
         selectedDistributors: [],
         isApplyingPrices: false,
+        displayAlternatesItems: false
       },
     };
   });
@@ -49,4 +50,13 @@ describe('Distributor Pricing Selectors', () => {
       expect(result).toEqual(true);
     });
   });
+
+  describe('displayAlternatesItems', () => {
+    it('should return the displayAlternatesItems', () => {
+      storeState.distributorPricing.displayAlternatesItems = true;
+      const result = distributorPricingQuery.displayAlternatesItems(storeState);
+      expect(result).toEqual(true);
+    });
+  });
+
 });

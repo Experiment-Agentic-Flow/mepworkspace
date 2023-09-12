@@ -76,7 +76,8 @@ this.actions$.pipe(
 
 callCableActionsGetCableOptions$ = createEffect(() =>
 this.actions$.pipe(
-  ofType(CableActions.setCableType, CableActions.setInstallationMethod, CableActions.setConfiguration, CableActions.setSizeIsAuto),
+  ofType(CableActions.setCableType, CableActions.setInstallationMethod, CableActions.setConfiguration, CableActions.setSizeIsAuto, 
+    CableActions.setReducedNeutral),
   withLatestFrom(this.cableFacade$.fetchedProjectId$),
   withLatestFrom(this.cableFacade$.fetchedCableId$),
   withLatestFrom(this.cableFacade$.fetchedCable$),
@@ -254,5 +255,55 @@ this.actions$.pipe(
   )
 )
 );
+
+  callCableActionsGetCalculatedCa$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CableActions.setTemperature),
+      switchMap(
+        (action) => [CableActions.getCalculatedCa()]
+      )
+    )
+  );
+
+  getCalculatedCa$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CableActions.getCalculatedCa),
+      withLatestFrom(this.cableFacade$.fetchedCable$),
+      withLatestFrom(this.cableFacade$.fetchedCableThermalSettingsOptions$),
+      switchMap(
+        ([[action, cable], options]) => {
+          let request: any;
+          let requestObersvable;
+          
+          request =
+          {
+            //TODO add real RegulatoryAuthority
+            regulatoryAuthority: RegulatoryAuthority.UKAMD2,
+            cableTypeId: cable?.cableType?.id as number,
+            cablePhase: cable?.phase,
+            installationMethodId: cable?.installationMethod?.id,
+            temperature: cable?.cableThermalSettings?.temperature as number,
+          }
+
+          requestObersvable = options?.isInGround
+            ? this.cableService$.getCalculatedCtg.bind(this.cableService$)
+            : this.cableService$.getCalculatedCa.bind(this.cableService$);
+          
+          return requestObersvable(request).pipe(
+            map(
+              (response: number | undefined) => {
+                // console.log(`in \getCalculatedCa$\ request=${request} response:${response}  `);
+
+                return CableActions.getCalculatedCaSuccess({ calculatedCa: response })
+              }
+            ),
+            catchError((error) => {
+              console.log(error.error.errors);
+              alert(error.message);
+              return of(CableActions.getCalculatedCaFailure({ error }));
+            })
+          )
+        })
+    ));
 
 }

@@ -54,3 +54,24 @@ export const removeLastConnector = createAction('[Automatic Fittings] Remove Las
 export const setNextConnector = createAction('[Automatic Fittings] Set Next Connector', props<{ nextConnector: LengthTakeoffCircleAnnotation }>());
 export const clearSolutions = createAction('[Automatic Fittings] Clear Solutions');
 
+export const getFittingSolution = createAction(
+  '[Automatic Fittings] Get Fitting Solution',
+  props<{
+    connector: LengthTakeoffCircleAnnotation;
+    groupInformation: { id: string; description: string };
+  }>()
+);
+export const noSolutionForUncountedElements = createAction('[Automatic Fittings] No Solution For Uncounted Elements');
+export const generateCustomSolution = createAction(
+  '[Automatic Fittings] Generate Custom Solution',
+  props<{
+    lineSegments: { firstLine: LengthTakeoffLineAnnotation; secondLine: LengthTakeoffLineAnnotation };
+    groupInformation: { id: string; description: string };
+    connectorId: string;
+  }>()
+);
+export const generateCustomSolutionSuccess = createAction(
+  '[Automatic Fittings] Generate Custom Solution Success',
+  props<{ partialLineItemFittingSolution: Partial<EstimateLineItem> }>()
+);
+export const generateNodeSolverSolution = createAction('[Automatic Fittings] Generate Node Solver Solution');

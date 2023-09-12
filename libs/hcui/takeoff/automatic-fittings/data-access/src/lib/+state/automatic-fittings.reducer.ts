@@ -2,6 +2,7 @@ import { createReducer, Action, on } from '@ngrx/store';
 import * as AutomaticFittingsAction from './automatic-fittings.actions';
 import * as AutomaticFittingToggleAction from './automatic-fittings-toggle/automatic-fittings-toggle.actions';
 import { LengthTakeoffCircleAnnotation, LengthTakeoffLineAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 export const AUTOMATIC_FITTINGS_FEATURE_KEY = 'automaticFittings';
 
@@ -10,7 +11,8 @@ export interface AutomaticFittingsState {
   nodeSolverResults: any[];
   connectors: LengthTakeoffCircleAnnotation[];
   lineSegments: LengthTakeoffLineAnnotation[];
-  nextConnector: LengthTakeoffCircleAnnotation;
+  connectorToSolve: LengthTakeoffCircleAnnotation;
+  partialFittingSolutions: Partial<EstimateLineItem>[];
 }
 
 export interface AutomaticFittingsPartialState {
@@ -22,7 +24,8 @@ export const initialState: AutomaticFittingsState = {
   nodeSolverResults: [],
   connectors: [],
   lineSegments: [],
-  nextConnector: undefined
+  connectorToSolve: undefined,
+  partialFittingSolutions: []
 };
 
 const automaticFittingsReducer = createReducer(
@@ -55,18 +58,24 @@ const automaticFittingsReducer = createReducer(
       ...state,
       connectors: connectorsAfterUndo,
       lineSegments: state.lineSegments.slice(0, state.lineSegments.length - 1),
-      nextConnector: connectorsAfterUndo[connectorsAfterUndo.length - 1],
+      connectorToSolve: connectorsAfterUndo[connectorsAfterUndo.length - 1],
+      partialFittingSolutions: state.partialFittingSolutions.slice(0, state.partialFittingSolutions.length-1)
     };
   }),
   on(AutomaticFittingsAction.setNextConnector, (state, action) => ({
     ...state,
-    nextConnector: action.nextConnector,
+    connectorToSolve: action.nextConnector,
   })),
   on(AutomaticFittingsAction.clearSolutions, (state) => ({
     ...state,
     connectors: [],
     lineSegments: [],
-    nextConnector: undefined
+    connectorToSolve: undefined,
+    partialFittingSolutions: []
+  })),
+  on(AutomaticFittingsAction.generateCustomSolutionSuccess, (state, action) => ({
+    ...state,
+    partialFittingSolutions: [...state.partialFittingSolutions, action.partialLineItemFittingSolution]
   }))
 );
 

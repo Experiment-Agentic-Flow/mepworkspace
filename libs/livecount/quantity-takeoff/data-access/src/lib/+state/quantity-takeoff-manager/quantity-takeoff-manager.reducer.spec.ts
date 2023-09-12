@@ -96,4 +96,38 @@ describe('QunatityTakeoffItemDetailReducer', () => {
     });
   });
 
+  describe('generateDefaultView', () => {
+    it('should generate default view', () => {
+      const view = { id: 'view-id', name: 'view-name' };
+      state.gridViews = [];
+      state.selectedView = view;
+      const result = quantityTakeoffManagerReducer(
+        state,
+        quantityTakeoffManagerAction.generateDefaultView({ gridState: view })
+      );
+
+      expect(result.gridViews).toEqual([view]);
+    });
+
+    it('should generate default view with grid state', () => {
+      const view = { id: 'view-id', name: 'view-name' };
+      state.gridViews = [view];
+      state.selectedView = view;
+      const result = quantityTakeoffManagerReducer(
+        state,
+        quantityTakeoffManagerAction.generateDefaultView({ gridState: {selectedRowKeys: []} })
+      );
+
+      expect(result.gridViews).toEqual([{ id: 'view-id', name: 'view-name', gridConfig: {selectedRowKeys: []} }]);
+    });
+  });
+
+  describe('setSelectedView', () => {
+    it('should set selected view', () => {
+      const view = { id: 'view-id', name: 'view-name' };
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.setSelectedView({ view }));
+
+      expect(result.selectedView).toBe(view);
+    });
+  });
 });

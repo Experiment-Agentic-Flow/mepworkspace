@@ -1,7 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { CanvasStyle } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { CanvasStyleMapper } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
@@ -16,6 +14,8 @@ import {
   PolarSettings,
   SegmentLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { CanvasStyleMapper } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { CanvasStyle } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
@@ -265,31 +265,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       })
     );
   });
-
-  describe('enableLengthTool$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        environment.features.lengthTool = false;
-        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_LengthAnnotation: value } });
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.enableLengthTool$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('enableManualCountTool$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
-        environment.features.manualCountTool = false;
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_ManualCountAnnotation: value } });
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.enableManualCountTool$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
+  
   describe('enableLegend$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -332,17 +308,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_MultiPageRuns: value } });
         const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
         expect(subject.enableMultiPageRuns$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('featureMeasurementSummary$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_MeasurementSummary: value } });
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.featureMeasurementSummary$).toBeObservable(hot('a', { a: value }));
       })
     );
   });
@@ -565,7 +530,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       name: 'name',
     } as MEPEstimateDto;
     const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
-    estimatesFacadeStub.seletedEstimate$ = of(estimate);
+    estimatesFacadeStub.selectedEstimate$ = of(estimate);
 
     const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
 

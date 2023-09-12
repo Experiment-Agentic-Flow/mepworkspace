@@ -30,6 +30,7 @@ import { StateService } from '../../application-services/state.service';
 import { OrderTemplateService } from '../../services/order-template.service';
 import { OrderDetailsComponent } from '../../components/order-details/order-details.component';
 import { OrderItemsComponent } from '../../components/order-items/order-items.component';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 
 @Component({
   selector: 'mep-orders',
@@ -48,7 +49,6 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   private requestorName: string;
   private contractorContactDetails: string;
   private numberOfItems: string;
-  private previousRoute: string;
   private readonly ADDRESS: string = 'mep@buildings.trimble.com';
 
   order: OrderResponse;
@@ -80,11 +80,10 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
     private toastService: MepToastService,
     private dialogService: MepDialogService,
-    private orderTemplateService: OrderTemplateService
+    private orderTemplateService: OrderTemplateService,
+    private navigationFacade: NavigationFacade
   ) {
     const breadCrumbs = this.router.getCurrentNavigation()?.extras?.state?.breadCrumbs;
-
-    this.previousRoute = this.router.getCurrentNavigation()?.previousNavigation?.finalUrl?.toString();
 
     if (breadCrumbs?.length > 0) {
       this.ordersFacade.setOrdersBreadcrumbs(breadCrumbs);
@@ -92,6 +91,12 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   ngOnInit() {
+    let previousRoute = JSON.parse(sessionStorage.getItem('previousRoute'));
+
+    if (previousRoute?.route === '/orders/quoteandorderlist') {
+      this.navigationFacade.setActiveMenu(['menuProjects']);
+    }
+
     this.route.queryParams
       .pipe(
         switchMap((params) => {
@@ -597,7 +602,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   private isOrderLineWithChangesNeeded(orderLine: OrderLineResponse): boolean {
     return (
-      (orderLine.responsePricing?.totalPrice !== orderLine.requestPricing.totalPrice || orderLine.responsePricing?.quantity !== orderLine.requestPricing.quantity) &&
+      (orderLine.responsePricing?.totalPrice !== orderLine.requestPricing.totalPrice ||
+        orderLine.responsePricing?.quantity !== orderLine.requestPricing.quantity) &&
       orderLine.responsePricing?.quantity > 0
     );
   }

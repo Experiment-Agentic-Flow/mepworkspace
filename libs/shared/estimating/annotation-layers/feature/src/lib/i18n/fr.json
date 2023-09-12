@@ -42,6 +42,19 @@
     "hvac": "CVC",
     "ict": "TIC",
     "saveLayerTemplate": "Enregistrer le modèle",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "addLayer": "+ Ajouter un calque",
+    "layers": "Calques",
+    "layerName": "Nom du calque",
+    "defaultStyle": "Style par défaut",
+    "layer": "Calque",
+    "selectStyle": "Sélectionnez le style",
+    "removeLayer": "Supprimer le calque",
+    "unableToDeleteLayer": "Impossible de supprimer. Vous devez avoir au moins une couche.",
+    "editLayerTemplate": "Modifier le modèle de calque"
+  },
+  "layerTemplatesToolbar": {
+    "deleteButton": "Supprimer",
+    "editButton": "Modifier"
   }
 }

@@ -3,6 +3,8 @@ import {
   LayerMetadata,
   LayerNode,
   LayerTemplate,
+  LayerTemplateToCreate,
+  LayerTemplateToUpdate,
   LayerTreeResponse,
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { Store } from '@ngrx/store';
@@ -13,7 +15,6 @@ import { LayersPartialState, LayersState } from './layers.reducer';
 import { layersQuery } from './layers.selectors';
 
 describe('LayersFacade', () => {
-  let facade: LayersFacade;
   const initialState: LayersState = {
     customerLayerForestId: 'customer_forest',
     estimateTreeId: 'customer_tree',
@@ -248,11 +249,56 @@ describe('LayersFacade', () => {
       const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'dispatch');
 
-      const layerTemplate = <LayerTemplate>{ name: 'Layer template' };
-      const action = LayersActions.createLayerTemplate({ layerTemplate });
+      const layerTemplate = <LayerTemplateToCreate>{ name: 'Layer template' };
+      const action = LayersActions.createLayerTemplate({ layerTemplateToCreate: layerTemplate });
 
       const subject = TestBed.inject(LayersFacade);
       subject.createLayerTemplate(layerTemplate);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+    });
+  });
+
+  describe('updateLayerTemplate', () => {
+    it('should dispatch the action updateLayerTemplate', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+
+      const layerTemplateToUpdate = { name: 'Layer template' } as LayerTemplateToUpdate;
+      const action = LayersActions.updateLayerTemplate({ layerTemplateToUpdate });
+
+      const subject = TestBed.inject(LayersFacade);
+      subject.updateLayerTemplate(layerTemplateToUpdate);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+    });
+  });
+
+  describe('loadLayerTemplateLayerNodes', () => {
+    it('should dispatch the action loadLayerTemplateLayerNodes', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+
+      const layerTemplateId = 'layer-template-id';
+      const action = LayersActions.loadLayerTemplateLayerNodes({ layerTemplateId });
+
+      const subject = TestBed.inject(LayersFacade);
+      subject.loadLayerTemplateLayerNodes(layerTemplateId);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+    });
+  });
+
+  describe('deleteLayerTemplate', () => {
+    it('should dispatch the action deleteLayerTemplate', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+
+      const layerTemplateId = 'layer-template-id';
+      const action = LayersActions.deleteLayerTemplate({ layerTemplateId });
+
+      const subject = TestBed.inject(LayersFacade);
+      subject.deleteLayerTemplate(layerTemplateId);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(action);
     });
