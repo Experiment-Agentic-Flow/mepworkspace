@@ -1,7 +1,7 @@
 import { HvacStandardsFacade, ShopDcsService } from '@hcworkspace/shared/hvac/standards/data-access';
-import { ShopStandard, UiStandard, UpdatePressureClassRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { ShopStandard } from '@hcworkspace/shared/hvac/standards/model';
 import { Subject, BehaviorSubject, Observable, of } from 'rxjs';
-import { mergeMap, take, takeUntil } from 'rxjs/operators';
+import { map, mergeMap, take } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 
 export class ImportDialogHandler {
@@ -36,8 +36,8 @@ export class ImportDialogHandler {
   }
 
   // shop standards should be get dynamically
-  createImportDialog(shopStandards:ShopStandard[]): any {
-    
+  createImportDialog(shopStandards: ShopStandard[]): any {
+
     return {
       action: 'import',
       title: this.translocoService.translate('hvacStandards.standards.importDialog.title'),
@@ -52,7 +52,13 @@ export class ImportDialogHandler {
         tipLabel: this.translocoService.translate('hvacStandards.standards.importDialog.tipLabel'),
         tipText: this.translocoService.translate('hvacStandards.standards.importDialog.tipText'),
         maxLength: 128,
-        list$: of(shopStandards),
+        list$: of(shopStandards.sort(
+          (shopS1, shopS2) => {
+            if (shopS1.name < shopS2.name) {
+              return -1;
+            }
+            return 1;
+          })),
         // check if are some errors 
       }
     };
@@ -65,9 +71,9 @@ export class ImportDialogHandler {
       let currentShopStandard = this.standardsDataSource.find(shop => shop.id === templateValue)
       shopStandards.push(currentShopStandard);
     })
-    
-    this.hvacStandardsFacade.importStandards(this.shopId,this.selectedProjectId, shopStandards);
-   
+
+    this.hvacStandardsFacade.importStandards(this.shopId, this.selectedProjectId, shopStandards);
+
     this.dialogHide(data);
   }
 
@@ -76,10 +82,19 @@ export class ImportDialogHandler {
     this.isDialogVisible$.next(false);
   }
 
+  // TODO: Remove if this is not needed anymore
+  // Check why is not working anymore 
   getShopStandards(): Observable<ShopStandard[]> {
-    return this.hvacStandardsFacade.selectedShopId$.pipe( mergeMap((shopID) => {
+    return this.hvacStandardsFacade.selectedShopId$.pipe(mergeMap((shopID) => {
       this.shopId = shopID;
-      return this.shopDcsService.getAllShopStandards(shopID);
+      return this.shopDcsService.getAllShopStandards(shopID).pipe(map((shopStandards => shopStandards.sort(
+        (shopS1, shopS2) => {
+          if (shopS1.name < shopS2.name) {
+            return -1;
+          }
+          return 1;
+        }
+      ))))
     }));
   }
 
