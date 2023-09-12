@@ -118,6 +118,16 @@
     //"xy118" "Coordinates"
     "xCoord": 118,
     "yCoord": 118
+  },
+  {
+    // xy130CanvasCoordinates
+    "xCoord": 130,
+    "yCoord": 130
+  },
+  {
+    // xy155CanvasCoordinates
+    "xCoord": 155,
+    "yCoord": 155
   }
 ]
 

@@ -30,6 +30,7 @@ export interface ViewCable {
   inGroundProperties?: InGroundProperties;
   thermalInsulation?: CableThermalInsulation;
   size?: CableSize;
+  cableNeutralSetting?: CableNeutral;
 }
 
 export interface CableOptions {
@@ -43,7 +44,8 @@ export interface CableOptions {
   thermalInsulation?: CableThermalInsulationOptions;
   cableThermalSettings?: CableThermalPropertiesOptions;
   size?: CableSizeOptions;
-  phase?: SelectionOptions<Phase>
+  phase?: SelectionOptions<Phase>;
+  cableNeutralSetting?: NeutralSizeConductorOptions;
 }
 
 export interface CableType {
@@ -230,6 +232,17 @@ export interface CableThermalInsulation {
   overrideCi: number;
 }
 
+export interface CableNeutral {
+  reducedNeutral: ReducedNeutral;
+  reducedNeutralSizeId: number;
+}
+
+export enum ReducedNeutral {
+  Auto,
+  Double,
+  Manual
+}
+
 export interface CableTypeOptions {
   id: CableTypeSelectionOptions;
 }
@@ -331,6 +344,12 @@ export interface CableThermalPropertiesOptions{
   overrideCa?: NumberOptions;
   isInGround: boolean;
   calculatedCa?: number;
+}
+
+export interface NeutralSizeConductorOptions {
+  reducedNeutral: SelectionOptions<ReducedNeutral>;
+  reducedNeutralSizeId: SelectionOptions<number>;
+  showReducedNeutralSizeSettings: boolean;
 }
 
 // Class used for the [FromBody] request of the GetCalculatedCd service.

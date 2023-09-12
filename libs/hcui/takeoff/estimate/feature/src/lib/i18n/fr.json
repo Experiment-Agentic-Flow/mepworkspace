@@ -9,8 +9,6 @@
     "assemblyDetailsRetrievalError": "Les détails de l'assemblage n'ont pas été récupérés avec succès. Veuillez réessayer",
     "assemblyPriceLaborCalculationError": "Les informations relatives au prix de l'assemblage et à la main-d'œuvre n'ont pas pu être calculées"
   },
-  "deleteButtonTooltip": "Supprimer l'article",
-  "selectItemToDeleteAuditTrailButtonTooltip": "Pour supprimer un article, sélectionnez d'abord une ligne",
   "discountMultiplierGreater": "Le facteur de réduction doit être un nombre supérieur ou égal à 0",
   "netPrice": "Le prix net doit être compris entre 0,00 et 99999,00",
   "laborGreater": "La main d'œuvre doit être une valeur égale à 0.000 ou plus",
