@@ -1,13 +1,12 @@
 import { Injectable } from '@angular/core';
 import { StateService } from '@hcworkspace/shared/estimating/annotation-styles/feature';
-import { Observable, of } from 'rxjs';
+import { EMPTY } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class SharedStylesFeatureStateService extends StateService {
-  estimateId$: Observable<string>;
+  selectedEstimate$ = EMPTY;
 
   constructor() {
     super();
-    this.estimateId$ = of("");
   }
 }

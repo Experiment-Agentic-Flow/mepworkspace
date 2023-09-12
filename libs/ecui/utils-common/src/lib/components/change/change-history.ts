@@ -346,7 +346,26 @@ export class HistoryFieldChange implements FieldInfoBase {
             break;
 
           case DataType.Number:
-            formatString = "V8:S+:Z+";
+            formatString = this.format || "V4:S+:Z+";
+            
+            // force zero display
+            if (formatString.includes(":Z-")) {
+              formatString = formatString.replace(":Z-", "")
+            } 
+            
+            if ( ! formatString.includes(":Z+")) {
+              formatString = formatString += ":Z+";
+            }
+
+            // force separator display
+            if (formatString.includes(":S-")) {
+              formatString = formatString.replace(":S-", "")
+            } 
+            
+            if ( ! formatString.includes(":S+")) {
+              formatString = formatString += ":S+";
+            }
+
             value = Undefined.toZero(value);
             if (valueToTextMap) {
               text = ValueToText.lookupValueText(valueToTextMap, value);

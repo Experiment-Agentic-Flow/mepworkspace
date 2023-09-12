@@ -83,7 +83,7 @@ describe('ChooseCrewComponent', () => {
     let selection = { databaseId: labEqDatabases[0].id, crewCode: labEqCrews[0].code, rateTableName: labEqLaborRateTables[0].name, rateTableColumnName: labEqLaborRateTables[0].baseRateColumns[0].name, rate: 1 };
 
     sessionStorage.setItem("chooseCrewSelections", JSON.stringify(selection));
-    component.loadData(labEqDatabases, labEqTrades, labEqCrews, labEqLaborRateTables, labEqLaborRateTableMembers);
+    component.loadData(labEqDatabases, labEqTrades, labEqCrews, labEqLaborRateTables, labEqLaborRateTableMembers, labEqCrews[0].code);
     expect(component.crewTextInputLogic.value).toEqual(labEqCrews[0].code + " " + labEqCrews[0].name);
     expect(component.databaseTextInputLogic.value).toEqual(labEqDatabases[0].name);
     expect(component.rateTableTextInputLogic.value).toEqual(labEqLaborRateTables[0].name);

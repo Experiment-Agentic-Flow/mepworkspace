@@ -4,7 +4,7 @@ To Replace a Item library item with Custom item,Trade service item and Item Libr
 
 Scenario: Replace Count based Item Library item with Count based Custom item
   Given the estimator for <regionIndustry> has logged in
-  When the estimator creates an item in an item list
+  When the estimator creates a count based item in an item list
   And the estimator take off a count item without drawing
   And the estimator creates and commits a count custom item
   And the estimator choose to replace the Item Library item with count based Custom item
@@ -16,7 +16,7 @@ Examples:
 
 Scenario: Replace Count based Item Library item with Length based Custom item
   Given the estimator for <regionIndustry> has logged in
-  When the estimator creates an item in an item list
+  When the estimator creates a count based item in an item list
   And the estimator take off a count item without drawing
   And the estimator creates and commits a length custom item
   And the estimator choose to replace the Item Library item with length based Custom item
@@ -28,7 +28,7 @@ Examples:
 
 Scenario: Replace Length based Item Library item with Count based Custom item
   Given the estimator for <regionIndustry> has logged in
-  When the estimator creates a Length Based item in an item list
+  When the estimator creates a length based item in an item list
   And the estimator take off an item without drawing
   And the estimator creates and commits a count custom item
   And the estimator choose to replace the Item Library item with count based Custom item
@@ -40,7 +40,7 @@ Examples:
 
 Scenario: Replace Length based Item Library item with Length based Custom item
   Given the estimator for <regionIndustry> has logged in
-  When the estimator creates a Length Based item in an item list
+  When the estimator creates a length based item in an item list
   And the estimator take off an item without drawing
   And the estimator creates and commits a length custom item
   And the estimator choose to replace the Item Library item with length based Custom item
@@ -52,7 +52,7 @@ Examples:
 
 Scenario: Replace Count based Item Library item with Count based Trade Service item
   Given the estimator for <regionIndustry> has logged in
-  When the estimator creates an item in an item list
+  When the estimator creates a count based item in an item list
   And the estimator take off a count item without drawing
   And the estimator choose to replace the Item Library item with count based Trade Service item
   Then Then the count based Item Library item should replace with the count based Trade service item in the Audit Trail 
@@ -63,7 +63,7 @@ Examples:
 
 Scenario: Replace Count based Item Library item with Length based Trade Service item
   Given the estimator for <regionIndustry> has logged in
-  When the estimator creates an item in an item list
+  When the estimator creates a count based item in an item list
   And the estimator take off a count item without drawing
   And the estimator choose to replace the Item Library item with length based Trade Service item
   Then Then the count based Item Library item should replace with the length based Trade service item in the Audit Trail 
@@ -74,7 +74,7 @@ Examples:
 
 Scenario: Replace Length based Item Library item with Count based Trade Service item
   Given the estimator for <regionIndustry> has logged in
-  When the estimator creates a Length Based item in an item list
+  When the estimator creates a length based item in an item list
   And the estimator take off an item without drawing
   And the estimator choose to replace the Item Library item with count based Trade Service item
   Then Then the length based Item Library item should replace with the count based Trade service item in the Audit Trail 
@@ -85,7 +85,7 @@ Examples:
 
 Scenario: Replace Length based Item Library item with Length based Trade Service item
   Given the estimator for <regionIndustry> has logged in
-  When the estimator creates a Length Based item in an item list
+  When the estimator creates a length based item in an item list
   And the estimator take off an item without drawing
   And the estimator choose to replace the Item Library item with length based Trade Service item
   Then Then the length based Item Library item should replace with the length based Trade service item in the Audit Trail 

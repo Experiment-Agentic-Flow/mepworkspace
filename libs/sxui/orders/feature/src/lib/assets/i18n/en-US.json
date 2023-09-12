@@ -67,7 +67,7 @@
     "title": "Items in Order",
     "subtitle": "The supplier has changes to your requested order.",
     "sendToERP": "Sync to ERP",
-    "acceptAllChanges":"Accept All Changes",
+    "acceptAllChanges": "Accept All Changes",
     "itemDescription": "Item Description",
     "size": "Size",
     "price": "Price ($)",
@@ -91,8 +91,8 @@
       "enabled": "Remove item from order",
       "disabled": "Select an item to remove it from the order"
     },
-    "acceptIconTooltip":"Accept the requested change",
-    "declineIconTooltip":"Decline the requested change",
+    "acceptIconTooltip": "Accept the requested change",
+    "declineIconTooltip": "Decline the requested change",
     "deleteConfirmation": {
       "title": "Remove Item?",
       "message": "This will remove the item from the purchase order.",
@@ -129,7 +129,7 @@
     "cancel": "Cancel",
     "continue": "Proceed"
   },
-  "orderListGrid":{
+  "orderListGrid": {
     "po#": "Quote/Order #",
     "type": "Type",
     "supplier": "Supplier",
@@ -147,6 +147,7 @@
   "projects": "Projects",
   "orders": "Orders",
   "quotesAndOrders": "Quotes & Orders",
+  "myQuotesAndOrders": "My Quotes & Orders",
   "zeroQtyItemsDialog": {
     "title": "Zero Quantity Items",
     "message": "The purchase order can not be saved with zero quantity items included, please remove or amend them",
