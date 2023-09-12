@@ -7,11 +7,11 @@ import { Subject } from 'rxjs';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 
 @Component({
-  selector: 'mep-new-view',
-  templateUrl: './new-view.component.html',
-  styleUrls: ['./new-view.component.scss'],
+  selector: 'mep-create-view',
+  templateUrl: './create-view.component.html',
+  styleUrls: ['./create-view.component.scss'],
 })
-export class NewViewComponent implements OnInit {
+export class CreateViewComponent implements OnInit {
   @Input() gridState: any;
 
   createViewForm: FormGroup;
@@ -58,7 +58,7 @@ export class NewViewComponent implements OnInit {
   }
 
   onClose() {
-    this.mepGridViewsFacade.toggleCreateViewDialog(false);
+    this.mepGridViewsFacade.showCreateViewDialog(false);
   }
 
   onSaveView() {
@@ -69,7 +69,7 @@ export class NewViewComponent implements OnInit {
     let view: View = { id: null, name: this.createViewForm.value.name, gridConfig: this.gridState };
 
     this.mepGridViewsFacade.saveMepGridView(this.viewSettingsGroupKey, view, true);
-    this.mepGridViewsFacade.toggleCreateViewDialog(false);
+    this.mepGridViewsFacade.showCreateViewDialog(false);
     this.stateService.setGridEdited(false);
   }
 }

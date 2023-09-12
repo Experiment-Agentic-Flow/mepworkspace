@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { NewViewComponent } from './new-view.component';
+import { CreateViewComponent } from './create-view.component';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-access';
 import { MockService } from 'ng-mocks';
@@ -10,13 +10,13 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 
-describe('NewViewComponent', () => {
-  let component: NewViewComponent;
-  let fixture: ComponentFixture<NewViewComponent>;
+describe('CreateViewComponent', () => {
+  let component: CreateViewComponent;
+  let fixture: ComponentFixture<CreateViewComponent>;
 
   const mepGridViewsFacadeStub = MockService(MepGridViewsFacade, {
     views$: EMPTY,
-    toggleCreateViewDialog: () => {},
+    showCreateViewDialog: () => {},
     saveMepGridView: () => {},
   });
 
@@ -34,7 +34,7 @@ describe('NewViewComponent', () => {
         TranslocoTestingModule,
         TranslocoLocaleModule.forRoot(),
       ],
-      declarations: [NewViewComponent],
+      declarations: [CreateViewComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: MepGridViewsFacade, useValue: mepGridViewsFacadeStub },
@@ -47,7 +47,7 @@ describe('NewViewComponent', () => {
   });
 
   function createComponent() {
-    fixture = TestBed.createComponent(NewViewComponent);
+    fixture = TestBed.createComponent(CreateViewComponent);
     component = fixture.componentInstance;
   }
 
@@ -76,15 +76,15 @@ describe('NewViewComponent', () => {
     expect(component.viewSettingsGroupKey).toEqual('test-key');
   });
 
-  it('should toggleCreateViewDialog with false when cancel button is clicked', () => {
-    const toggleCreateViewDialogSpy = spyOn(mepGridViewsFacadeStub, 'toggleCreateViewDialog');
+  it('should showCreateViewDialog with false when cancel button is clicked', () => {
+    const showCreateViewDialogSpy = spyOn(mepGridViewsFacadeStub, 'showCreateViewDialog');
     component.onClose();
-    expect(toggleCreateViewDialogSpy).toHaveBeenCalledWith(false);
+    expect(showCreateViewDialogSpy).toHaveBeenCalledWith(false);
   });
 
   it('should save view when save button is clicked', () => {
     const saveMepGridViewSpy = spyOn(mepGridViewsFacadeStub, 'saveMepGridView');
-    const toggleCreateViewDialogSpy = spyOn(mepGridViewsFacadeStub, 'toggleCreateViewDialog');
+    const showCreateViewDialogSpy = spyOn(mepGridViewsFacadeStub, 'showCreateViewDialog');
     const setGridEditedSpy = spyOn(stateServiceStub, 'setGridEdited');
 
     createComponent();
@@ -100,13 +100,13 @@ describe('NewViewComponent', () => {
 
     component.onSaveView();
     expect(saveMepGridViewSpy).toHaveBeenCalledWith(component.viewSettingsGroupKey, expectedView, true);
-    expect(toggleCreateViewDialogSpy).toHaveBeenCalledWith(false);
+    expect(showCreateViewDialogSpy).toHaveBeenCalledWith(false);
     expect(setGridEditedSpy).toHaveBeenCalledWith(false);
   });
 
   it('should not save view when form is invalid', () => {
     const saveMepGridViewSpy = spyOn(mepGridViewsFacadeStub, 'saveMepGridView');
-    const toggleCreateViewDialogSpy = spyOn(mepGridViewsFacadeStub, 'toggleCreateViewDialog');
+    const showCreateViewDialogSpy = spyOn(mepGridViewsFacadeStub, 'showCreateViewDialog');
     const setGridEditedSpy = spyOn(stateServiceStub, 'setGridEdited');
 
     createComponent();
@@ -120,7 +120,7 @@ describe('NewViewComponent', () => {
     component.onSaveView();
 
     expect(saveMepGridViewSpy).not.toHaveBeenCalled();
-    expect(toggleCreateViewDialogSpy).not.toHaveBeenCalled();
+    expect(showCreateViewDialogSpy).not.toHaveBeenCalled();
     expect(setGridEditedSpy).not.toHaveBeenCalled();
   });
 });

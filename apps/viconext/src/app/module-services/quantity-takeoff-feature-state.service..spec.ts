@@ -27,7 +27,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
       saveMepGridView: ()=> of([]),
       setSelectedView: ()=> of([]),
       updateMepGridView: ()=> of([]),
-      toggleCreateViewDialog: () => of([])
+      showCreateViewDialog: () => of([])
     });
     spyOnAllFunctions(mepGridViewsFacadeStub);
 
@@ -83,9 +83,9 @@ describe('QuantityTakeoffFeatureStateService', () => {
   it('should toggle Create View Dialog', () => {
     const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
 
-    service.toggleCreateViewDialog(true);
+    service.showCreateViewDialog(true);
 
-    expect(mepGridViewsFacadeStub.toggleCreateViewDialog).toHaveBeenCalledWith(true);
+    expect(mepGridViewsFacadeStub.showCreateViewDialog).toHaveBeenCalledWith(true);
   });
 
   it('should set userId$ with the userId$ from MepAuthenticateFacade', () => {

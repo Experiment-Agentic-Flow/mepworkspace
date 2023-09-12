@@ -820,12 +820,13 @@ describe('TakeoffItemGridComponent', () => {
   });
 
   it('On View Selection Change',()=>{
+    const setSelectedViewSpy = spyOn(stateService, "setSelectedView");
     createComponent();
-    let view = {id: "default", name: "Default"} as View;
 
+    let view = {id: "default", name: "Default"} as View;
     component.onViewSelectionChange(view);
 
-    //TODO: Assert stateservice setSelectedView spy method call
+    expect(setSelectedViewSpy).toHaveBeenCalledWith(view);
   });
 
   it("should get Application Settings Group if exists",()=>{

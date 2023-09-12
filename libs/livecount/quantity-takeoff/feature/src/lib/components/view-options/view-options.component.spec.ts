@@ -16,7 +16,7 @@ describe('ViewOptionsComponent', () => {
   });
 
   const stateServiceStub = MockService(StateService, {
-    toggleCreateViewDialog: () => {},
+    showCreateViewDialog: () => {},
   });
 
   beforeEach(async () => {
@@ -47,9 +47,12 @@ describe('ViewOptionsComponent', () => {
     expect(component.menuItemsShown).toBeFalse();
   });
   it('onItemClick', () => {
+    const stateService = TestBed.inject(StateService);
+    const showCreateViewDialogSpy = spyOn(stateService, 'showCreateViewDialog');
+
     component.onItemClick({ itemData: { id: component.optionsIds.saveAs } });
 
-    //TODO: Assert stateservice toggleCreateViewDialog spy method call
+    expect(showCreateViewDialogSpy).toHaveBeenCalledWith(true);
   });
 
   it("should set enable/disable save as flag accordingly on grid edit change",()=>{

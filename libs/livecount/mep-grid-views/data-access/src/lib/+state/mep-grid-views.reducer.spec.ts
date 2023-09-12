@@ -15,7 +15,7 @@ describe('mepGridViewsReducer', () => {
   });
 
   it('should toggle create view dialog', () => {
-    const action = MepGridViewsActions.toggleCreateViewDialog({ state: true });
+    const action = MepGridViewsActions.showCreateViewDialog({ show: true });
     const state = mepGridViewsReducer(initialMepGridViewsState, action);
 
     expect(state.createViewPopupVisible).toBe(true);
