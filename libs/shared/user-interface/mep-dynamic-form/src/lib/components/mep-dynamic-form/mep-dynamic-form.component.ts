@@ -28,7 +28,7 @@ export class MepDynamicFormComponent{
       fieldGroup: [
         {
           key: 'w1',
-          type: 'customInput', //custom input type uses the custom wrapper, this is configured in the SharedUserInterfaceMepDynamicFormModule
+          type: 'customNumberInput', //custom input type uses the custom wrapper, this is configured in the SharedUserInterfaceMepDynamicFormModule
           props: {
             id: 'w1',
             label: 'W1',
@@ -39,7 +39,7 @@ export class MepDynamicFormComponent{
         },
         {
           key: 'h1',
-          type: 'customInput',
+          type: 'customNumberInput',
           props: {
             id: 'h1',
             label: 'H1',
