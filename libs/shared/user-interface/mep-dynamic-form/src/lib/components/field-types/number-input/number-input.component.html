@@ -2,8 +2,9 @@
 <div class="inline">
   <dx-number-box 
     class="dimension-input" 
-    format="#,##0.##"
+    [format]="numberFormat"
     [min]="0"
+    (onInput)="onInput($event)"
   >
   </dx-number-box>
 </div>
