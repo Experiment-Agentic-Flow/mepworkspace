@@ -35,4 +35,26 @@ describe('ManageViewComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should call toggleCreateViewDialog with false when cancel button is clicked', () => {
+    const toggleCreateViewDialogSpy = spyOn(
+      mepGridViewsFacadeStub,
+      'toggleCreateViewDialog'
+    );
+    component.onSaveViewCanceled();
+    expect(toggleCreateViewDialogSpy).toHaveBeenCalledWith(false);
+  });
+
+  
+  it('should set overflow on onShowing()', () => {
+    const event = <any>{
+      component: {
+        _$content: [{ style: { overflow: 'disable' } }],
+      },
+    };
+
+    component.onShowing(event);
+    fixture.detectChanges();
+    expect(event.component._$content[0].style.overflow).toEqual('visible');
+  });
 });
