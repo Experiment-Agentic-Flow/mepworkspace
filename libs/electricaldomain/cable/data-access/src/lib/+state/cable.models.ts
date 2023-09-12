@@ -189,11 +189,6 @@ export interface CableThermalProperties {
   shouldOverrideCa: boolean;
 }
 
-export enum TemperatureMode {
-  Air = 1,
-  Ground
-}
-
 export interface EarthFaultDisconnectionTime {
   maxDisconnectionTimeMode: MaxDisconnectionTimeMode;
   disconnectionTime: number;
@@ -383,17 +378,12 @@ interface CableTypeBaseRequest {
 }
 
 export interface CaCalculationRequest extends CableTypeBaseRequest {
-  // The air temperature
-  airTemperature: number;
-}
-
-export interface CtgCalculationRequest extends CableTypeBaseRequest {
-  // The ground temperature
-  groundTemperature: number;
   // The phase of the cable.
   cablePhase: Phase;
   // The installation method id.
   installationMethodId: number;
+  // The temperature
+  temperature: number;
 }
 
 // Class used for the [FromBody] request of the GetCalculatedCi service.
