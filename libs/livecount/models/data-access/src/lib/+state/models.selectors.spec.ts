@@ -54,4 +54,9 @@ describe('models selectors', () => {
     const results = ModelsQuery.getModelsLoadError(storeState);
     expect(results).toBe(error);
   });
+  it('getSelectedModelId() should return the selected modelId', () => {
+    modelsState.selectedModelId = 'modelId';
+    const results = ModelsQuery.getSelectedModelId(storeState);
+    expect(results).toBe('modelId');
+  });
 });
