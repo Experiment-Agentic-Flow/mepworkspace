@@ -37,6 +37,7 @@ export interface CableOptions {
   cableType?: CableTypeOptions;
   cableLength?: CableLengthOptions;
   euroClassification?: CableEuroClassificationOptions;
+  complianceRules?: ComplianceRuleOptions;
   installationMethod?: InstallationMethodOptions;
   inGroundProperties?: InGroundPropertiesOptions;
   configuration?: SelectionOptions<CableConfig>;
@@ -156,32 +157,17 @@ export enum FlamingDroplets {
 }
 
 export interface ComplianceRule {
-  construction: Construction;
-  compliance: Compliance;
-  userDefinedProvision: string;
-  is30maRcdUsed: boolean;
+  concealedInCeilingsOrFloorsComplianceRule: ConcealedInCeilingsOrFloorsComplianceRule;
+  concealedInWallsOrPartitionsComplianceRule: ConcealedInWallsOrPartitionsComplianceRule;
 }
 
-export enum Construction {
-  NotMetallic,
-  Metallic
+export interface ConcealedInCeilingsOrFloorsComplianceRule {
+  compliesTo5226201Or5226204: boolean;
 }
 
-export enum Compliance {
-  MetalicCover,
-  CableGreaterthan50,
-  CableDeep,
-  EarthedConduit,
-  Protection_Nails,
-  Zone,
-  RCDOnly,
-  RCD_Cable,
-  RCD_Zone,
-  Protection_Construction,
-  Protection_Cable,
-  Non_Compliance,
-  UserDefined,
-  Compliant
+export interface ConcealedInWallsOrPartitionsComplianceRule {
+  compliesTo5226202Or5226203: boolean;
+  compliesTo5226204: boolean;
 }
 
 export interface DeratingOverrides {
@@ -278,6 +264,20 @@ export interface CableEuroClassificationOptions {
   smokeProduction: SelectionOptions<SmokeProduction>;
   acidity: SelectionOptions<Acidity>;
   flamingDroplets: SelectionOptions<FlamingDroplets>;
+}
+
+export interface ComplianceRuleOptions {
+  concealedInCeilingsOrFloorsComplianceRule: ConcealedInCeilingsOrFloorsComplianceRuleOptions;
+  concealedInWallsOrPartitionsComplianceRule: ConcealedInWallsOrPartitionsComplianceRuleOptions;
+}
+
+export interface ConcealedInCeilingsOrFloorsComplianceRuleOptions {
+  compliesTo5226201Or5226204: BooleanOptions;
+}
+
+export interface ConcealedInWallsOrPartitionsComplianceRuleOptions {
+  compliesTo5226202Or5226203: BooleanOptions;
+  compliesTo5226204: BooleanOptions;
 }
 
 export interface InstallationMethodOptions {
