@@ -25,9 +25,7 @@ describe('FavoriteLists Reducer', () => {
   });
 
   describe('Metareducer clearState', () => {
-    [
-      FavoriteListsActions.clearState,
-    ].forEach((clearAction) => {
+    [FavoriteListsActions.clearState].forEach((clearAction) => {
       it(`should clear the state when clear state action ${clearAction.type} type is received`, () => {
         const populatedState = cloneDeep(initialState);
         populatedState.activeIndustry = 'Electrical';

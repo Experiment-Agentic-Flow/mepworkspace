@@ -572,7 +572,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     this.isAcceptAllChangesEnabled$ = combineLatest([
       this.ordersFacade.orderLines$.pipe(
         map((orderLines) =>
-          orderLines.items.some((orderLine) => this.isOrderLineWithChangesNeeded(orderLine) && !orderLine?.resolution)
+          orderLines.items.some((orderLine) => this.isOrderLineWithChangesNeeded(orderLine) && orderLine?.resolution === ResolutionEnum.NoAction)
         )
       ),
       this.ordersFacade.order$.pipe(
