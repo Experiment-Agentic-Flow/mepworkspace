@@ -4,12 +4,10 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { MepGridViewsFeatureStateService } from './mep-grid-views-feature-state.service';
-import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 describe('MepGridViewsFeatureStateService', () => {
   let quantityTakeoffManagerFacadeStub: QuantityTakeoffManagerFacade;
   let mepAuthenticateFacadeStub: MepAuthenticateFacade;
-  let customerFacade: CustomerFacade;
 
   beforeEach(() => {
     quantityTakeoffManagerFacadeStub = MockService(QuantityTakeoffManagerFacade);
@@ -17,10 +15,6 @@ describe('MepGridViewsFeatureStateService', () => {
 
     mepAuthenticateFacadeStub = MockService(MepAuthenticateFacade, {
       userId$: EMPTY,
-    });
-
-    customerFacade = MockService(CustomerFacade, {
-      selectedCustomerId$: EMPTY,
     });
     
     TestBed.configureTestingModule({
@@ -30,11 +24,7 @@ describe('MepGridViewsFeatureStateService', () => {
         {
           provide: MepAuthenticateFacade,
           useFactory: () => mepAuthenticateFacadeStub,
-        },
-        {
-          provide: CustomerFacade,
-          useFactory: () => customerFacade,
-        },
+        }
       ],
     });
   });
@@ -53,9 +43,6 @@ describe('MepGridViewsFeatureStateService', () => {
   });
 
   it('should set view Settings Group Key',()=>{
-    let customerFacade = TestBed.inject(CustomerFacade);
-    customerFacade.selectedCustomerId$ = of("123");
-
     let mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     mepAuthenticateFacade.userId$ = of("1212");
 
