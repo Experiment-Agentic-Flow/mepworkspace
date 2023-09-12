@@ -59,16 +59,11 @@ import { SubquoteComponent } from './components/subquote/subquote.component';
 import { SubquotelistComponent } from './components/subquotelist/subquotelist.component';
 import { SwitchRateComponent } from './components/switch-rate/switch-rate.component';
 import { WorkBreakdownCategoryColorDirective } from './components/break-work-breakdown-structure/work-breakdown-category-color.directive';
-import { CloseoutComponent } from './containers/closeout/closeout.component';
 import { EstimateCloseoutComponent } from './containers/estimate-closeout/estimate-closeout.component';
 import { SharedUserInterfaceAutoSelectModule } from '@hcworkspace/shared/user-interface/auto-select';
 import { featureScopeLoader, scopeName } from './transloco.scope';
 import { CloseoutBreadcrumbResolver } from './services/closeout-breadcrumb.resolver';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-
-export const closeoutRoutes: Route[] = [
-  { path: '', component: CloseoutComponent, canActivate: [MepAuthenticateGuard] },
-];
 
 export const estimateCloseoutRoutes = (menuType) => [
   {
@@ -224,7 +219,6 @@ export const estimateCloseoutRoutes = (menuType) => [
     SharedUserInterfaceAutoSelectModule,
   ],
   declarations: [
-    CloseoutComponent,
     LaborComponent,
     EquipmenttabComponent,
     GetabComponent,

@@ -2,12 +2,13 @@ import { Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { TranslocoModule, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockModule } from 'ng-mocks';
+import { TRANSLOCO_CONFIG, TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
+import { AngularSvgIconModule } from 'angular-svg-icon';
+import { DxSelectBoxModule } from 'devextreme-angular';
+import { MockModule, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { NewLayerComponent } from './new-layer.component';
-import { DxSelectBoxModule } from 'devextreme-angular';
 
 @Directive({ selector: '[formGroup]' })
 class FormGroupStubDirective {
@@ -27,27 +28,27 @@ class UniqueItemNameStubDirective {
 describe('NewLayerComponent', () => {
   let component: NewLayerComponent;
   let fixture: ComponentFixture<NewLayerComponent>;
+  let layersFacade: LayersFacade;
+  let stateService: StateService;
 
   const formBuilder: FormBuilder = new FormBuilder();
 
-  const stateServiceStub = {
-    styles$: of([]),
-  };
-
-  const layersFacadeStub = {
-    toggleCreateLayerDialog() {},
-    createLayer() {},
-    editLayer() {},
-    activeLayers$: of([]),
-  };
-
   beforeEach(async () => {
+    layersFacade = MockService(LayersFacade, {
+      activeLayers$: of([]),
+    });
+    spyOnAllFunctions(layersFacade);
+
+    stateService = MockService(StateService, {
+      jobStyles$: of([]),
+    });
+
     await TestBed.configureTestingModule({
-      imports: [MockModule(DxSelectBoxModule), TranslocoTestingModule],
+      imports: [MockModule(DxSelectBoxModule), TranslocoTestingModule, MockModule(AngularSvgIconModule.forRoot())],
       declarations: [NewLayerComponent, FormGroupStubDirective, UniqueItemNameStubDirective],
       providers: [
-        { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: LayersFacade, useFactory: () => layersFacadeStub },
+        { provide: StateService, useValue: stateService },
+        { provide: LayersFacade, useValue: layersFacade },
         { provide: FormBuilder, useFactory: () => formBuilder },
         TranslocoModule,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -66,13 +67,10 @@ describe('NewLayerComponent', () => {
   });
 
   it('should call toggleCreateLayerDialog with false on onClose()', () => {
-    const layersFacade = TestBed.inject(LayersFacade);
-    const facadeSpy = spyOn(layersFacade, 'toggleCreateLayerDialog');
-
     component.onClose();
     fixture.detectChanges();
 
-    expect(facadeSpy).toHaveBeenCalledWith(false);
+    expect(layersFacade.toggleCreateLayerDialog).toHaveBeenCalledWith(false);
   });
 
   it('should call createLayer on onCreateOrEditLayer()', () => {
@@ -82,13 +80,10 @@ describe('NewLayerComponent', () => {
     };
     component.createLayerForm.patchValue(layerDetail);
 
-    const layersFacade = TestBed.inject(LayersFacade);
-    const facadeSpy = spyOn(layersFacade, 'createLayer');
-
     component.onCreateOrEditLayer();
     fixture.detectChanges();
 
-    expect(facadeSpy).toHaveBeenCalled();
+    expect(layersFacade.createLayer).toHaveBeenCalled();
   });
 
   it('should not call createLayer on onCreateOrEditLayer() when form invalid', () => {
@@ -96,17 +91,13 @@ describe('NewLayerComponent', () => {
       name: '',
       layerDefaultStyle: '12',
     };
+
     component.createLayerForm.patchValue(layerDetail);
-    const nameComponent = component.formControls.name;
-
-    const layersFacade = TestBed.inject(LayersFacade);
-    const facadeSpy = spyOn(layersFacade, 'createLayer');
-
     component.onCreateOrEditLayer();
     fixture.detectChanges();
 
     expect(component.createLayerForm.invalid).toBeTruthy();
-    expect(facadeSpy).not.toHaveBeenCalled();
+    expect(layersFacade.createLayer).not.toHaveBeenCalled();
   });
 
   it('should call on ngOnInit', () => {
@@ -129,13 +120,11 @@ describe('NewLayerComponent', () => {
 
       component.createLayerForm.patchValue(layer);
       component.layer = layer;
-      const layersFacade = TestBed.inject(LayersFacade);
-      const facadeSpy = spyOn(layersFacade, 'editLayer');
 
       fixture.detectChanges();
 
       component.onCreateOrEditLayer();
-      expect(facadeSpy).toHaveBeenCalledWith(layer.id, layer.name, layer.layerDefaultStyle);
+      expect(layersFacade.editLayer).toHaveBeenCalledWith(layer.id, layer.name, layer.layerDefaultStyle);
     });
   });
 });

@@ -33,10 +33,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Features\TakeoffManager\CancelTakeoff\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <Compile Update="Steps\TakeoffManager\AddTakeoffItem\AddTakeoffItemWithManuallyEnteredQuantityValuesStepDefinitions.cs">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Compile>

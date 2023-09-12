@@ -5,37 +5,37 @@ import {
   Gauge, Material, UpdateMaterialRequest, Shop, CreateShopRequest,
   ShopStandard, UpdateStandardRequest, CreateStandardRequest, PressureClass,
   Dimension, Shape, UpdateDimensionRequest, CreatePressureClassRequest,
-  UpdatePressureClassRequest, CreateDimensionRequest, PageResponse, CreateShopResponse, ProjectStandardResponse
+  UpdatePressureClassRequest, CreateDimensionRequest, PageResponse, CreateShopResponse,
+  ProjectStandardResponse, CreateProjectStandardResponse, CreateShopStandardResponse
 } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { delay, concatMap, map, mergeMap, switchMap } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class ShopDcsService {
+
+  private readonly shopsControllerName = '/shops';
+  private readonly dimensionsControllerName = '/dimensions';
+  private readonly pressureClassesControllerName = '/pressureclasses';
+  private readonly gaugesControllerName = '/gauges';
+  private readonly materialsControllerName = '/materials';
+  private readonly shopStandardsControllerName = '/shopstandards';
+  private readonly projectStandarsControllerName = '/projectstandards';
+
   constructor(
     @Inject(HvacStandardsConfig) private readonly config: HvacStandardsConfig,
     private readonly httpClient: HttpClient) {
   }
 
   createShop(shopCreateRequest: CreateShopRequest): Observable<CreateShopResponse> {
-    return this.httpClient.post<CreateShopResponse>(this.config.shopDcsURI + '/shops', shopCreateRequest);
+    return this.httpClient.post<CreateShopResponse>(this.config.shopDcsURI + this.shopsControllerName, shopCreateRequest);
   }
 
   createStandard(createRequest: CreateStandardRequest): Observable<string> {
-    //return this.httpClient.post<CreateStandardRequest>(`${this.config.hvacShopDataURI}/standards/`);
-
-    const newStandard: ShopStandard = {
-      ...createRequest,
-      id: `New Standard ${Math.floor((Math.random() * 1000) + 1)}`,
-    };
-
-    return of(newStandard.id).pipe(
-      delay(1500),
-      concatMap(standard => {
-        this.debugLogger('Standard added:', newStandard);
-        return of(standard);
-      })
-    );
+    if (createRequest.projectId) {
+      return this.postProjectStandard(createRequest);
+    }
+    return this.postShopStandard(createRequest);
   }
 
   editMaterial(materialId: string, request: UpdateMaterialRequest): Observable<Material> {
@@ -473,6 +473,14 @@ export class ShopDcsService {
     );
   }
 
+  private postProjectStandard(body: CreateStandardRequest): Observable<any> {
+    return this.httpClient.post<CreateProjectStandardResponse>(this.config.shopDcsURI + this.projectStandarsControllerName, body).pipe(map(response => response.projectStandardId));
+  }
+
+  private postShopStandard(body: CreateStandardRequest): Observable<any> {
+    return this.httpClient.post<CreateShopStandardResponse>(this.config.shopDcsURI + this.shopStandardsControllerName, body).pipe(map(response => response.shopStandardId));
+  }
+
   importStandards(shopId, projectId, shopStandards: ShopStandard[]) {
     return this.getAllProjectStandards(shopId, projectId).pipe(switchMap(projectStandards => {
       let requests = [];
@@ -520,31 +528,31 @@ export class ShopDcsService {
   }
 
   private getGauges(materialId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<Gauge>> {
-    return this.httpClient.get<PageResponse<Gauge>>(this.config.shopDcsURI + `/gauges?materialId=${materialId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
+    return this.httpClient.get<PageResponse<Gauge>>(this.config.shopDcsURI + `${this.gaugesControllerName}?materialId=${materialId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
 
   private getShopStandards(shopId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<ShopStandard>> {
-    return this.httpClient.get<PageResponse<ShopStandard>>(this.config.shopDcsURI + `/shopstandards?shopId=${shopId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
+    return this.httpClient.get<PageResponse<ShopStandard>>(this.config.shopDcsURI + `${this.shopStandardsControllerName}?shopId=${shopId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
 
   private getProjectStandards(shopId: string, projectId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<ShopStandard>> {
-    return this.httpClient.get<PageResponse<ShopStandard>>(this.config.shopDcsURI + `/projectstandards?shopId=${shopId}&projectId=${projectId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
+    return this.httpClient.get<PageResponse<ShopStandard>>(this.config.shopDcsURI + `${this.projectStandarsControllerName}?shopId=${shopId}&projectId=${projectId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
 
   private getPressureClasses(standardId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<ShopStandard>> {
-    return this.httpClient.get<PageResponse<PressureClass>>(this.config.shopDcsURI + `/pressureClasses?standardId=${standardId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
+    return this.httpClient.get<PageResponse<PressureClass>>(this.config.shopDcsURI + `${this.pressureClassesControllerName}?standardId=${standardId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
 
   private getDimensions(pressureClassId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<Dimension>> {
-    return this.httpClient.get<PageResponse<Dimension>>(this.config.shopDcsURI + `/dimensions?pressureClassId=${pressureClassId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
+    return this.httpClient.get<PageResponse<Dimension>>(this.config.shopDcsURI + `${this.dimensionsControllerName}?pressureClassId=${pressureClassId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
 
   private getMaterials(shopId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<Material>> {
-    return this.httpClient.get<PageResponse<Material>>(this.config.shopDcsURI + `/materials?shopId=${shopId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
+    return this.httpClient.get<PageResponse<Material>>(this.config.shopDcsURI + `${this.materialsControllerName}?shopId=${shopId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
 
   private getShops(pageNumber: number, pageSize: number = 100): Observable<PageResponse<Shop>> {
-    return this.httpClient.get<PageResponse<Shop>>(this.config.shopDcsURI + `/shops?pageNumber=${pageNumber}&pageSize=${pageSize}`);
+    return this.httpClient.get<PageResponse<Shop>>(this.config.shopDcsURI + `${this.shopsControllerName}?pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
 
   private postProjectStandard(body: any): Observable<any> {

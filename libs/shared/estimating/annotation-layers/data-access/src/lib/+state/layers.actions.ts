@@ -1,5 +1,12 @@
-import { LayerNode, LayerTemplate, LayerTreeResponse } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import {
+  LayerNode,
+  LayerTemplate,
+  LayerTemplateToCreate,
+  LayerTemplateToUpdate,
+  LayerTreeResponse,
+} from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { createAction, props, union } from '@ngrx/store';
+import { LayerNodeChange } from 'libs/shared/estimating/annotation-layers/model/src/lib/models/layerNodeChange';
 
 export const layersEffectsInit = createAction('[Layers][Layer Templates] Init');
 
@@ -154,19 +161,75 @@ export const loadLayerTemplatesFailure = createAction(
 );
 
 export const createLayerTemplate = createAction(
-  '[LayerTemplates] Create Layer Template Tree for a Customer',
+  '[LayerTemplates] Create Layer Template for a customer',
   props<{
-    layerTemplate: Omit<LayerTemplate, 'id'>;
+    layerTemplateToCreate: LayerTemplateToCreate;
+  }>()
+);
+export const createLayerTemplateSuccess = createAction(
+  '[LayerTemplates] Create layer template for a customer with Success',
+  props<{ layerTemplate: LayerTemplate }>()
+);
+export const createLayerTemplateFailure = createAction(
+  '[LayerTemplates] Create layer template for a customer Failure',
+  props<{ error: any }>()
+);
+
+export const loadLayerTemplateLayerNodes = createAction(
+  '[LayerTemplates] Load layer nodes for a layer template',
+  props<{ layerTemplateId: string }>()
+);
+export const loadLayerTemplateLayerNodesSuccess = createAction(
+  '[LayerTemplates] Load layer nodes for a layer template Success',
+  props<{ layerTemplateId: string; layerNodes: LayerNode[] }>()
+);
+export const loadLayerTemplateLayerNodesFailure = createAction(
+  '[LayerTemplates] Load layer nodes for a layer template Failure',
+  props<{ error: any }>()
+);
+
+export const updateLayerTemplate = createAction(
+  '[LayerTemplates] Update Layer Template for a customer',
+  props<{
+    layerTemplateToUpdate: LayerTemplateToUpdate;
+  }>()
+);
+export const updateLayerTemplateSuccess = createAction(
+  '[LayerTemplates] Update layer template for a customer with Success',
+  props<{ layerTemplate: LayerTemplate }>()
+);
+export const updateLayerTemplateFailure = createAction(
+  '[LayerTemplates] Update layer template for a customer Failure',
+  props<{ error: any }>()
+);
+
+export const changeLayerTemplateLayerNodes = createAction(
+  '[LayerTemplates] Change layer nodes for a layer template',
+  props<{ layerTemplateId: string; templateLayerNodesChanges: LayerNodeChange[] }>()
+);
+export const changeLayerTemplateLayerNodesSuccess = createAction(
+  '[LayerTemplates] Change layer nodes for a layer template Success',
+  props<{ layerTemplateId: string; layerNodes: LayerNode[] }>()
+);
+export const changeLayerTemplateLayerNodesFailure = createAction(
+  '[LayerTemplates] Change layer nodes for a layer template Failure',
+  props<{ error: any }>()
+);
+
+export const deleteLayerTemplate = createAction(
+  '[LayerTemplates] Delete Layer Template ',
+  props<{
+    layerTemplateId: string;
   }>()
 );
 
-export const createLayerTemplateSuccess = createAction(
-  '[LayerTemplates] Create layer template tree for a customer with Success',
-  props<{ newLayerTemplate: LayerTemplate }>()
+export const deleteLayerTemplateSuccess = createAction(
+  '[LayerTemplates] Delete Layer Template Success',
+  props<{ deletedLayerTemplateId: string }>()
 );
 
-export const createLayerTemplateFailure = createAction(
-  '[LayerTemplates] Create layer template tree for a customer Failure',
+export const deleteLayerTemplateFailure = createAction(
+  '[LayerTemplates] Delete Layer Template Failure',
   props<{ error: any }>()
 );
 
@@ -207,8 +270,19 @@ const layersActions = union({
   initializeLayerTemplatesForestSuccess,
   loadLayerTemplates,
   loadLayerTemplatesSuccess,
-  createLayerTemplate,
   toggleSaveLayerTemplateDialog,
+  createLayerTemplate,
+  createLayerTemplateSuccess,
+  createLayerTemplateFailure,
+  loadLayerTemplateLayerNodes,
+  loadLayerTemplateLayerNodesSuccess,
+  loadLayerTemplateLayerNodesFailure,
+  updateLayerTemplate,
+  updateLayerTemplateSuccess,
+  updateLayerTemplateFailure,
+  changeLayerTemplateLayerNodes,
+  changeLayerTemplateLayerNodesSuccess,
+  changeLayerTemplateLayerNodesFailure,
 });
 
 export type layersActionsUnion = typeof layersActions;

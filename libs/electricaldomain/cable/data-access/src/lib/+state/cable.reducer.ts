@@ -272,6 +272,15 @@ on(CableActions.setConfiguration, (state, {configuration}) => ({...state,
     }
   })),
 
+on(CableActions.setPhase, (state, { phase }) => ({...state,
+  cableEntity:
+    {...state.cableEntity,
+      currentState:
+      {...state.cableEntity?.currentState, phase: phase
+      }
+    }
+  })),
+
 on(CableActions.setDistance, (state, {distance}) => ({...state, 
   cableEntity: 
     {...state.cableEntity,
@@ -327,6 +336,30 @@ on(CableActions.setSizeIsAuto, (state, {sizeIsAuto}) => ({...state,
       {...state.cableEntity?.currentState, 
         size: 
         {...state.cableEntity?.currentState?.size!, isAuto: sizeIsAuto
+        }
+      }
+    }
+  })),
+
+on(CableActions.setReducedNeutral, (state, {reducedNeutral}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        cableNeutralSetting: 
+        {...state.cableEntity?.currentState?.cableNeutralSetting!, reducedNeutral: reducedNeutral
+        }
+      }
+    }
+  })),
+
+on(CableActions.setReducedNeutralSizeId, (state, {reducedNeutralSizeId}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        cableNeutralSetting: 
+        {...state.cableEntity?.currentState?.cableNeutralSetting!, reducedNeutralSizeId: reducedNeutralSizeId
         }
       }
     }
