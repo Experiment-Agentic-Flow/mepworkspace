@@ -49,6 +49,9 @@
         "tooltipForNoSupplier": "To create an order, supplier pricing must be applied",
         "text": "Order"
       },
+      "addNewButton": {
+        "text": "Add New Item(s)"
+      },
       "quoteButton": {
         "tooltipForNoItemSelected": "To create a quote, select an item(s) first",
         "tooltipForNoSupplier": "To create a quote, supplier pricing must be applied",

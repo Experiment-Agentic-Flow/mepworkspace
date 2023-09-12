@@ -131,10 +131,10 @@ export class SxuiProjectsEffects extends ProjectsEffects {
           }))
         }),
         catchError((error: string) => of(error)),
-        mergeMap((x: any) => {   
+        mergeMap((x: any) => {
           if (x instanceof Observable) {
             let receivedValue;
-            x.subscribe(val => { receivedValue = val }) 
+            x.subscribe(val => { receivedValue = val })
             return of(SxuiProjectsActions.createBomDefinitionSuccess({bomDefinitionId: receivedValue.bomDefinitionId}));
           } else {
             const response = x as HttpErrorResponse;
@@ -177,6 +177,26 @@ export class SxuiProjectsEffects extends ProjectsEffects {
           }),
           catchError((error) => {
             return of(SxuiProjectsActions.updateBomLineFailure({ errorMessage: error }));
+          })
+        )
+      })
+    )
+  );
+
+  updateBomComponents$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SxuiProjectsActions.updateBomComponents),
+      switchMap((action) => {
+        return this.bomService.updateBomComponents(action.value, action.bomId).pipe(
+          map((response) => {
+            if(response.status === 201) {
+              return SxuiProjectsActions.updateBomComponentsSuccess();
+            }
+
+            return SxuiProjectsActions.updateBomComponentsFailure({ errorMessage: response.body });
+          }),
+          catchError((error) => {
+            return of(SxuiProjectsActions.updateBomComponentsFailure({ errorMessage: error }));
           })
         )
       })

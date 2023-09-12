@@ -101,4 +101,11 @@ export class BomService {
       { observe: 'response' }
     );
   }
+
+  updateBomComponents(value, id: string) {
+    return this.httpClient.post(`${this.config.contentProcurementManagerURI}/v2/bomLines/${id}`,
+      value,
+      { observe: 'response' }
+    );
+  }
 }

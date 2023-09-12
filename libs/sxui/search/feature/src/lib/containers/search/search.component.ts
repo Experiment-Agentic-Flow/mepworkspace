@@ -5,6 +5,8 @@ import { take, takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { featureScopeName } from '../../transloco.scope';
+import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-search',
@@ -14,12 +16,16 @@ import { featureScopeName } from '../../transloco.scope';
 export class SearchComponent implements OnInit {
   contentSearchOptions = new ContentSearchOptions();
   unsubscribe$ = new Subject();
+  bomId: string;
+
   private translationScope: ProviderScope | undefined;
 
   constructor(
     private stateService: StateService,
     private translocoService: TranslocoService,
-    @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
+    @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
+    private projectFacade: SxuiProjectsFacade,
+    private router: Router
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
@@ -36,5 +42,43 @@ export class SearchComponent implements OnInit {
     this.stateService.searchProviderConfigs$.pipe(takeUntil(this.unsubscribe$)).subscribe((providers) => {
       this.contentSearchOptions.providers = providers;
     });
+
+    this.projectFacade.selectedBom$.subscribe(bom => {
+      this.bomId = bom.id
+    })
+
+    this.projectFacade.isUpdatedBomComponentsSuccess$.subscribe(isUpdateSuccess => {
+      this.router.navigate([`/bom/${this.bomId}`])
+    })
+  }
+
+  onContentSearchReady(options: ContentSearchOptions) {
+    options.api.events.searchItemsAdded$.subscribe((selected) => {
+      const components = selected.data.map(this.mapModel)
+
+      this.updateBomComponents(this.bomId, components)
+    });
+  }
+
+  mapModel = (item) => {
+    return {
+      Description: item.itemDescription,
+      Catalog: item.catalogNumber,
+      ManufacturerName: item.manufacturerName,
+      PriceQuantity: item.priceQuantity,
+      ProductType: item.itemType,
+      Size: item.size,
+      CrossReferences: [{
+        Source: 'Topaz',
+        Identifier: this.bomId
+      },{
+        Source: 'Topaz',
+        Identifier: this.bomId
+      }]
+    }
+  }
+
+  updateBomComponents(bomId: string, value: any[]) {
+    this.projectFacade.updateBomComponents(bomId, value)
   }
 }

@@ -13,10 +13,23 @@ import {
   featureScopeLoader,
   featureScopeName
 } from '../../../../../../../hcui/takeoff/assemblies/ui/src/lib/transloco.scope';
+import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 
 describe('SearchComponent', () => {
   let component: SearchComponent;
   let fixture: ComponentFixture<SearchComponent>;
+
+  const facadeStub = {
+    get selectedBom$() {
+      return of({
+        id: '123'
+      })
+    },
+
+    get isUpdatedBomComponentsSuccess$() {
+      return of(true)
+    }
+  }
 
   const stateServiceStub = {
     get isSearchItemEnabled$() {
@@ -34,6 +47,8 @@ describe('SearchComponent', () => {
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: SxuiProjectsFacade, useFactory: () => facadeStub },
+
         {
           provide: TRANSLOCO_SCOPE,
           useValue: {
@@ -84,4 +99,35 @@ describe('SearchComponent', () => {
       { id: '2', contentSearchConfig: { providerKey: 'second' } },
     ]);
   });
+
+  it('should correctly map property', () => {
+    const fixture = TestBed.createComponent(SearchComponent);
+
+    const item = {
+      itemDescription: 'itemDescription',
+      catalogNumber: 'Catalog',
+      manufacturerName: 'ManufacturerName',
+      priceQuantity: 'PriceQuantity',
+      itemType: 'ProductType',
+      size: 'Size',
+    }
+
+    fixture.componentInstance.bomId = '123'
+
+    expect(fixture.componentInstance.mapModel(item)).toEqual({
+      Description: item.itemDescription,
+      Catalog: item.catalogNumber,
+      ManufacturerName: item.manufacturerName,
+      PriceQuantity: item.priceQuantity,
+      ProductType: item.itemType,
+      Size: item.size,
+      CrossReferences: [{
+        Source: 'Topaz',
+        Identifier: '123'
+      },{
+        Source: 'Topaz',
+        Identifier: '123'
+      }]
+    })
+  })
 });

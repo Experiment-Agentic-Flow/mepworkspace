@@ -38,6 +38,12 @@ export const updateBomLineSuccess = createAction('[Procurement Projects] Update 
 
 export const updateBomLineFailure = createAction('[Procurement Projects] Update Bom Line Failure', props<{ errorMessage: any }>());
 
+export const updateBomComponents = createAction('[Procurement Projects] Update Bom Components', props<{ bomId: string, value: any[] }>());
+
+export const updateBomComponentsSuccess = createAction('[Procurement Projects] Update Bom Components Success');
+
+export const updateBomComponentsFailure = createAction('[Procurement Projects] Update Bom Components Failure', props<{ errorMessage: any }>());
+
 export const bomSelected = createAction('[Procurement Projects] Bom Selected', (bom: BomModel) => ({ bom }));
 
 export const bomUnloaded = createAction('[Procurement Projects] Bom Unloaded');

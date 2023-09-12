@@ -310,6 +310,17 @@ describe('ProjectsFacade', () => {
     });
   });
 
+  describe('updateBomComponents', () => {
+    it('should dispatch an action to updateBomComponents', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(SxuiProjectsFacade);
+      subject.updateBomComponents('bomId', [{ test: 'test' }]);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.updateBomComponents({ bomId: 'bomId', value: [{ test: 'test' }]}));
+    });
+  });
+
   describe('Selected BOM', () => {
     it('should dispatch an action that BOM was selected', () => {
       const storeMock = TestBed.inject(Store);
@@ -472,6 +483,30 @@ describe('ProjectsFacade', () => {
       actions$.next(SxuiProjectsActions.updateBomLineFailure({ errorMessage: 'error' }));
 
       expect(emits[0]).toEqual(SxuiProjectsActions.updateBomLineFailure({ errorMessage: 'error' }));
+    });
+  });
+
+  describe('isUpdatedBomComponentsSuccess$', () => {
+    it('should capture BOM components updated success action', () => {
+      const subject = TestBed.inject(SxuiProjectsFacade);
+      const emits = [];
+      subject.isUpdatedBomComponentsSuccess$.subscribe((success) => emits.push(success));
+
+      actions$.next(SxuiProjectsActions.updateBomComponentsSuccess());
+
+      expect(emits[0]).toEqual(SxuiProjectsActions.updateBomComponentsSuccess());
+    });
+  });
+
+  describe('isUpdatedBomComponentsFailure$', () => {
+    it('should capture BOM components update failure action', () => {
+      const subject = TestBed.inject(SxuiProjectsFacade);
+      const emits = [];
+      subject.isUpdatedBomComponentsFailure$.subscribe((failure) => emits.push(failure));
+
+      actions$.next(SxuiProjectsActions.updateBomComponentsFailure({ errorMessage: 'error' }));
+
+      expect(emits[0]).toEqual(SxuiProjectsActions.updateBomComponentsFailure({ errorMessage: 'error' }));
     });
   });
 });
