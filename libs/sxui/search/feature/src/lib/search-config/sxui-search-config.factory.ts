@@ -23,7 +23,7 @@ export class SxSearchConfigFactory {
     this.searchProviderConfigs$ = combineLatest([
       this.appSettingsFacade.applicationSettings$.pipe(
          filter((companySettings) => !!companySettings),
-         map((companySettings) => companySettings.industry)
+         map((companySettings) => companySettings.selectedIndustries)
       ),
       this.licenseFacade.isUkLicenseFlag$,
       this.licenseFacade.featureTopazDiscoveryUK$,
@@ -31,21 +31,23 @@ export class SxSearchConfigFactory {
     ]).pipe(
       switchMap(([industry, isUKLicense , isTopazUKEnabled]) => {
         const configs: Observable<ContentSearchProviderConfig>[] = [];
+        const isElectricalSelected = industry.includes(DiscriminatorIndustry.Electrical)
+        const isMechanicalSelected = industry.includes(DiscriminatorIndustry.Mechanical)
 
         if (isUKLicense) {
           if (isTopazUKEnabled) {
-            if (industry === DiscriminatorIndustry.Electrical) {
+            if (isElectricalSelected) {
               configs.push(this.sxuiSearchConfigAdapter.getSearchConfig(TopazComponentProvider.ElectricalUK));
             }
-            if (industry === DiscriminatorIndustry.Mechanical) {
+            if (isMechanicalSelected) {
               configs.push(this.sxuiSearchConfigAdapter.getSearchConfig(TopazComponentProvider.MechanicalUK));
             }
           }
         } else {
-          if (industry === DiscriminatorIndustry.Electrical) {
+          if (isElectricalSelected) {
             configs.push(this.sxuiSearchConfigAdapter.getSearchConfig(TopazComponentProvider.ElectricalNA));
           }
-          if (industry === DiscriminatorIndustry.Mechanical) {
+          if (isMechanicalSelected) {
             configs.push(this.sxuiSearchConfigAdapter.getSearchConfig(TopazComponentProvider.MechanicalNA));
           }
         }

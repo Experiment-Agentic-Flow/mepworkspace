@@ -1,12 +1,9 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { Column } from 'devextreme/ui/data_grid';
 import {
   DistributorPricingFacade,
   DistributorPricingService,
 } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import {
-  createExtensionMethods,
-  createMEPCellNotification,
   MEPGridComponent,
   MEPGridOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -17,7 +14,7 @@ import { PricingResultsGridDistributorColumnDefinition } from './configuration/p
 import { combineLatest, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { PricingResultsRequestOptions } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { AcceptDistributorPriceRequest, PricingResultsRequestOptions } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { Router } from '@angular/router';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
@@ -48,8 +45,8 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   isGridRefreshing = false;
   isDistributorStockVisible: boolean;
   isCurrencySymbolVisible: boolean;
-  dataSource: DataSource<any, any>;
-  noDistributorPricingFound = true;
+  noDistributorPricingFound = false;
+  displayAlternatesItems = false;
   dataSourceChangedCount = 0;
 
   private isPriceSelectionInProgress = false;
@@ -71,10 +68,11 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     private pricingResultsGridColumnDefinition: PricingResultsGridColumnDefinition,
     private translocoLocaleService: TranslocoLocaleService
   ) {
-    combineLatest([this.distributorPricingFacade.selectedDistributors$, this.stateService.isDistributorStockVisible$])
+    combineLatest([this.distributorPricingFacade.selectedDistributors$, this.stateService.isDistributorStockVisible$, this.distributorPricingFacade.displayAlternatesItems$])
       .pipe(take(1), takeUntil(this.unsubscribe))
-      .subscribe(([selectedDistributors, isDistributorStockVisible]) => {
+      .subscribe(([selectedDistributors, isDistributorStockVisible, displayAlternatesItems]) => {
         this.isDistributorStockVisible = isDistributorStockVisible;
+        this.displayAlternatesItems = displayAlternatesItems;
         this.selectedDistributors = cloneDeep(selectedDistributors);
         this.gridOptions = this.gridConfig.getGridOptions(this.selectedDistributors, this.isDistributorStockVisible);
         this.setupGridOptions();
@@ -104,14 +102,24 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
       .subscribe(([pricingRequestId, sessionToken]) => {
         this.requestOptions.pricingRequestId = pricingRequestId;
         this.requestOptions.authorizationToken = sessionToken.accessToken;
-        this.gridOptions.dataSource = this.distributorPricingService.getPricingResultsDataSource(this.requestOptions);
-        this.dataSource = this.gridOptions.dataSource as DataSource<any, any>;
 
+        this.gridOptions.dataSource = this.distributorPricingService.getPricingResultsDataSource(this.requestOptions);
         this.gridOptions.dataSource.on('changed', (_) => {
-          
-        this.noDistributorPricingFound = !this.dataSource.items().some(item =>
-          item.distributors.some(distributor => distributor.distributorTotalPrice !== 0)
-        );
+
+        const dataSourceItems = (this.gridOptions.dataSource as DataSource).items();
+        const hasDistributorWithPrice = (items) => {
+          return items.some(item =>
+            item.distributors && item.distributors.some(distributor => distributor.distributorTotalPrice !== 0)
+          );
+        };
+
+        dataSourceItems.forEach(response => {
+          if(response.items) {
+            this.noDistributorPricingFound = !hasDistributorWithPrice(response.items);
+          } else {
+            this.noDistributorPricingFound = !hasDistributorWithPrice(dataSourceItems);
+          }
+        });
 
         this.dataSourceChangedCount++;
 
@@ -148,6 +156,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     this.gridOptions.selection.mode = 'none';
     this.gridOptions.onCellClick = this.onCellClicked;
     this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.grouping.autoExpandAll = true;
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultCustomButtonToolbarItem,
@@ -160,7 +169,11 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
         },
       },
     ];
-    this.gridOptions.extensionMethods = createExtensionMethods({ showCellNotification: this.showCellNotification });
+
+    if(!this.displayAlternatesItems) {
+      this.gridOptions.columns = this.gridOptions.columns.filter(x=>x.dataField !== this.gridConfig.columnDefinitions.groupAlternate.dataField)
+    }
+
     this.gridOptions.summary = this.setupPricingResultsTotals();
   }
 
@@ -172,7 +185,6 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
           column: this.pricingResultsGridColumnDefinition.acceptedPrice.dataField,
           summaryType: 'sum',
           showInGroupFooter: false,
-          alignByColumn: true,
           showInColumn: this.pricingResultsGridColumnDefinition.acceptedPrice.dataField,
           customizeText: (e) => this.localizeNumber(e.value, 'decimal', 2, 2),
         },
@@ -180,7 +192,6 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
           column: this.pricingResultsGridColumnDefinition.budget.dataField,
           summaryType: 'sum',
           showInGroupFooter: false,
-          alignByColumn: true,
           showInColumn: this.pricingResultsGridColumnDefinition.budget.dataField,
           customizeText: (e) => this.localizeNumber(e.value, 'decimal', 2, 2),
         },
@@ -204,7 +215,6 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
         column: distributor.distributorId,
         summaryType: 'distributorPricesSum',
         showInGroupFooter: false,
-        alignByColumn: true,
         showInColumn: distributor.distributorId,
         customizeText: (e) => this.localizeNumber(e.value, 'decimal', 2, 2),
       });
@@ -217,19 +227,6 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     });
     return summaryConfig;
   }
-
-  private showCellNotification = (cell: { data?: any; column?: Column }) => {
-    const notification = createMEPCellNotification({
-      iconMode: 'image',
-      iconImageUrl: 'assets/shared/images/lowest-price.svg',
-    });
-    const distributor = cell.data.distributors.find((d) => d.distributorId === cell.column.dataField);
-    if (distributor.isPriceExists && distributor.distributorTotalPrice === cell.data.lowestPrice) {
-      notification.visible = true;
-      notification.tooltip = this.translocoService.translateObject('distributorPricing.priceResultsGrid.lowestPrice');
-    }
-    return notification;
-  };
 
   onPricingStatusHidden(e: { isSuccess: boolean; isFinal: boolean }) {
     if (e.isSuccess) {
@@ -247,14 +244,21 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
       e.data.distributors.find((d) => d.distributorId === e.column.dataField)?.isPriceExists
     ) {
       this.isPriceSelectionInProgress = true;
-      const pricingLineId = e.key;
+      const isAlternate = e.data.isAlternate;
+      const pricingLineId = isAlternate ? e.data.parentId : e.key;
       const selectedDistributorId = e.column.dataField;
 
       const distributorSelected = e.data.distributors.find((d) => d.distributorId === selectedDistributorId).isSelected;
 
+      const acceptDistributorPriceRequest = {
+        id: pricingLineId,
+        distributorId: selectedDistributorId,
+        isAlternate: isAlternate
+      } as AcceptDistributorPriceRequest;
+
       const acceptedPriceSelectionChange$ = distributorSelected
-        ? this.distributorPricingService.clearAcceptedDistributorPrice(pricingLineId)
-        : this.distributorPricingService.acceptDistributorPrice(pricingLineId, selectedDistributorId);
+        ? this.distributorPricingService.clearAcceptedDistributorPrice(pricingLineId, isAlternate)
+        : this.distributorPricingService.acceptDistributorPrice(acceptDistributorPriceRequest);
 
       acceptedPriceSelectionChange$.pipe(takeUntil(this.unsubscribe)).subscribe((_) => {
         this.refreshGrid();
@@ -316,7 +320,6 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     // Seperating the loading and rendering stages appears to resolve this somewhat bizarre issue, which needs some further investigation
     // and will be carried out as part of: https://jira.trimble.tools/browse/HON-15723
     this.isGridRefreshing = true;
-    this.mepGrid.dxGrid.instance.beginUpdate();
     (this.gridOptions.dataSource as DataSource).reload();
   }
 

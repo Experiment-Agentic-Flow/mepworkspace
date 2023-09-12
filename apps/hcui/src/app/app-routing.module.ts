@@ -19,7 +19,6 @@ import {
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { contactsFeatureRoutes } from '@hcworkspace/shared-platform-mep-contacts-feature';
-import { sharedSitesFeatureRoutes } from '@hcworkspace/shared-platform-mep-sites-feature';
 import { AccessGuard, FeatureGuard } from '@hcworkspace/shared/application/guard/data-access';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
@@ -458,17 +457,6 @@ const appRoutes: Routes = [
       breadcrumb: { skip: true },
       menuType: menuType.home,
       menuItemIds: ['menuContacts'],
-      shouldChangeExpanded: true,
-    },
-  },
-  {
-    path: 'sites',
-    children: [...sharedSitesFeatureRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard],
-    data: {
-      breadcrumb: { skip: true },
-      menuType: menuType.home,
-      menuItemIds: ['menuSites'],
       shouldChangeExpanded: true,
     },
   },
