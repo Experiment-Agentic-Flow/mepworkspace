@@ -133,20 +133,22 @@ describe('HvacTakeoffPanelComponent', () => {
     });
   });
 
-  describe('HvacTakeoffDimensionsComponent', () => {
-    it('should set is required to true', () => {
+  describe('HvacDimensionsTabComponent', () => {
+    it('should set is required to true and takeoffForm to the form', () => {
+      const expectedForm = new FormGroup({});
       const fixture = TestBed.createComponent(HvacTakeoffPanelComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
       const mockDirective = ngMocks.findInstance(MEPFormTemplateDirective);
-      ngMocks.render(mockDirective, mockDirective, {});
+      ngMocks.render(mockDirective, mockDirective, expectedForm);
 
       const dimensionsComponent = fixture.debugElement
         .query(By.directive(HvacDimensionsTabComponent))
         .injector.get(HvacDimensionsTabComponent);
 
       expect(dimensionsComponent.isRequired).toBe(true);
+      expect(dimensionsComponent.takeoffForm).toBe(expectedForm);
     });
 
     it('should be shown when the activeToolbarOption is dimensions', () => {

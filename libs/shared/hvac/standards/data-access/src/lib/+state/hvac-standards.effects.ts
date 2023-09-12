@@ -45,9 +45,10 @@ export class HvacStandardsEffects {
       switchMap((action) =>
         this.shopDcsService.createStandard(action.createStandardRequest).pipe(
           map((newStandardId) => {
-            const newStandard : UiStandard = {
-              ...action.createStandardRequest,
+            const newStandard: UiStandard = {
               id: newStandardId,
+              name: action.createStandardRequest.name,
+              projectId: action.createStandardRequest?.projectId,
               pressureClasses: [],
             };
             return hvacStandardsActions.createStandardSuccess({ standard: newStandard });
@@ -85,8 +86,8 @@ export class HvacStandardsEffects {
       ofType(hvacStandardsActions.editStandard),
       switchMap((action) =>
         this.shopDcsService.editStandard(action.payload.standardId, action.payload.request).pipe(
-          map((standard : ShopStandard) => {
-            var uiStandard : UiStandard = {
+          map((standard: ShopStandard) => {
+            var uiStandard: UiStandard = {
               id: standard.id,
               name: standard.name,
               pressureClasses: action.payload.request.pressureClasses
@@ -372,45 +373,42 @@ export class HvacStandardsEffects {
     this.toastService.error(error.message);
   }
 
-  private projectStandardsToUiStandards(projectStandards: ProjectStandardResponse[], projectId: string)
-  {
+  private projectStandardsToUiStandards(projectStandards: ProjectStandardResponse[], projectId: string) {
     {
-      let standards : UiStandard[] = [];
+      let standards: UiStandard[] = [];
       projectStandards.forEach(projectStandard => {
-        standards.push( {
+        standards.push({
           id: projectStandard.id,
           name: projectStandard.name,
           projectId: projectId,
           // TODO temporary workaround to the standards treeview not having the pressure classes loaded
           // when the page is opened. Load a dummy pressure class which will be replaced when the user
           // clicks on the standard or expands the node.
-          pressureClasses: [{id: Guid.create().toString(), name: " "}],
+          pressureClasses: [{ id: Guid.create().toString(), name: " " }],
         });
       });
       return hvacStandardsActions.loadStandardsSuccess({ standards });
     }
   }
 
-  private shopStandardsToUiStandards(shopStandards: ShopStandard[])
-  {
+  private shopStandardsToUiStandards(shopStandards: ShopStandard[]) {
     {
-      let standards : UiStandard[] = [];
+      let standards: UiStandard[] = [];
       shopStandards.forEach(shopStandard => {
-        standards.push( {
+        standards.push({
           id: shopStandard.id,
           name: shopStandard.name,
           // TODO temporary workaround to the standards treeview not having the pressure classes loaded
           // when the page is opened. Load a dummy pressure class which will be replaced when the user
           // clicks on the standard or expands the node.
-          pressureClasses: [{id: Guid.create().toString(), name: " "}],
+          pressureClasses: [{ id: Guid.create().toString(), name: " " }],
         });
       });
       return hvacStandardsActions.loadStandardsSuccess({ standards });
     }
   }
 
-  private showLoadStandardsError(error)
-  {
+  private showLoadStandardsError(error) {
     const innerError = this.createErrorMessage('hvacStandards.standards.loadStandardsError', error);
     this.showApiError(innerError);
     return of(hvacStandardsActions.loadStandardsFailure());

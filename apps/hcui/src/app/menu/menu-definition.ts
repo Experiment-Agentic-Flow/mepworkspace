@@ -132,16 +132,6 @@ export class MenuDefinition {
     };
   }
 
-  sites(): Menu {
-    return {
-      id: 'menuSites',
-      text: this.translocoService.translate('leftNavigation.sites'),
-      link: '/sites',
-      icon: 'icon-sites.svg',
-      items: [],
-    };
-  }
-
   contacts(): Menu {
     return {
       id: 'menuContacts',
