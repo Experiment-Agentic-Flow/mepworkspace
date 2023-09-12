@@ -34,6 +34,12 @@ namespace vnui_e2e.Pages.TakeoffManager
 
     public void ClickTakeoffItemDescriptionCellByIndex(int index) => ActionsHelper.Click(_byItemDescriptionCell, index);
 
+    public void ClickQuantityGridCellByIndex(string quantityCellName, int index)
+    {
+      var quantityCell = By.CssSelector("div[data-test-field^='" + quantityCellName + "']");
+      ActionsHelper.Click(quantityCell, index);
+    }
+
     public void EditTakeoffItemDescription(string description, int index)
     {
       ClickTakeoffItemDescriptionCellByIndex(index);
