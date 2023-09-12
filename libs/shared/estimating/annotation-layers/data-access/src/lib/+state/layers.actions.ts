@@ -3,6 +3,7 @@ import {
   LayerTemplate,
   LayerTemplateToCreate,
   LayerTemplateToUpdate,
+  LayerToImport,
   LayerTreeResponse,
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { createAction, props, union } from '@ngrx/store';
@@ -230,6 +231,20 @@ export const deleteLayerTemplateSuccess = createAction(
 
 export const deleteLayerTemplateFailure = createAction(
   '[LayerTemplates] Delete Layer Template Failure',
+  props<{ error: any }>()
+);
+
+export const importLayersFromLayerTemplate = createAction(
+  '[Layers] Import Layers From Layer Template',
+  props<{ layersToImport: LayerToImport[] }>()
+);
+export const importLayersFromLayerTemplateSuccess = createAction(
+  '[Layers] Import Layers From Layer Template Success',
+  props<{ importedLayers: LayerNode[] }>()
+);
+
+export const importLayersFromLayerTemplateFailure = createAction(
+  '[Layers] Import Layers From Layer Template Failure',
   props<{ error: any }>()
 );
 

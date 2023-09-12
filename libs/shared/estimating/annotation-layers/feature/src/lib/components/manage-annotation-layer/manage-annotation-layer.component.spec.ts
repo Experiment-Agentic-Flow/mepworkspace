@@ -12,6 +12,7 @@ import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { ImportLayersFromLayerTemplateComponent } from '../import-layer-templates/import-layers-from-layer-template.component';
 import { NewLayerComponent } from '../new-layer/new-layer.component';
 import { ManageAnnotationLayersGridConfig } from './configuration/manage-annotation-layer.grid.config';
 import { ManageAnnotationLayerComponent } from './manage-annotation-layer.component';
@@ -85,6 +86,7 @@ describe('ManageAnnotationLayerComponent', () => {
         MockComponent(MEPGridComponent),
         MockComponent(MepToolbarComponent),
         CdkTrapFocusStubDirective,
+        MockComponent(ImportLayersFromLayerTemplateComponent),
       ],
       providers: [
         { provide: LayersFacade, useValue: layersFacade },

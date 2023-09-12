@@ -65,7 +65,7 @@
   <dx-popup
     *ngIf="isImportLayerTemplatePopupVisible$ | async"
     [width]="420"
-    [height]="250"
+    [height]="'auto'"
     [showTitle]="true"
     title="{{ t('importLayerTemplateTitle') }}"
     [dragEnabled]="false"
@@ -76,6 +76,6 @@
     mepSpinnerSize="large"
     (onShowing)="onShowing($event)"
   >
-    <div>Import Layers Container = Component</div>
+    <mep-import-layers-from-layer-template></mep-import-layers-from-layer-template>
   </dx-popup>
 </div>
