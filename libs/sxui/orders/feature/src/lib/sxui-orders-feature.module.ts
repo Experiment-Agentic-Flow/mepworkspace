@@ -37,6 +37,8 @@ import { TotalCostCellTemplateComponent } from './components/order-items/templat
 import { SharedMepCivicAddressModule } from '@hcworkspace/shared/user-interface/mep-civic-address';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { OrderTotalCostCellTemplateComponent } from './components/order-list-grid/templates/order-total-cost-cell-template.component';
+import {SharedContentUnifiedSearchUiModule} from '@hcworkspace/shared/content/unified-search/ui';
+
 
 export const ordersFeatureRoutes: Route[] = [
   {
@@ -88,6 +90,7 @@ export const ordersFeatureRoutes: Route[] = [
     MatIconModule,
     MatExpansionModule,
     SharedUserInterfaceMepSpinnerModule,
+    SharedContentUnifiedSearchUiModule
   ],
   declarations: [
     OrdersComponent,

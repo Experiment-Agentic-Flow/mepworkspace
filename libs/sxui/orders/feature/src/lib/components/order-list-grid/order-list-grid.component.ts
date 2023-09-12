@@ -1,13 +1,14 @@
-import { OnChanges } from '@angular/core';
+import { OnChanges, ViewChild } from '@angular/core';
 import { OrderSummaryResponse } from '@hcworkspace/sxui/orders/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Input, OnDestroy } from '@angular/core';
 import { OrderListGridColumnDefinition } from './configuration/order-list-grid-column-definition';
 import { OrderListGridConfig } from './configuration/order-list-grid-config';
 import { Component, OnInit } from '@angular/core';
-import { defaultMEPGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { defaultMEPGridOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Subject } from 'rxjs';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
+import { AppliedResultFilter } from '@hcworkspace/shared/content/unified-search/ui';
 
 @Component({
   selector: 'mep-sxui-order-list-grid',
@@ -22,8 +23,10 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
 
   @Input() orderSummaries: OrderSummaryResponse[];
   @Input() isProjectNameVisible = true;
+  public appliedResultFilters: Array<AppliedResultFilter> = [];
   private unsubscribe$ = new Subject();
   gridOptions: MEPGridOptions = defaultMEPGridOptions;
+  @ViewChild("mepGrid") mepGrid: MEPGridComponent;
 
   isDataLoaded = false;
   initialLoadDone = false;
@@ -86,5 +89,28 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+  }
+
+  public clearFilter(filterId: string): void {
+    const filter = this.appliedResultFilters.find(x => x.id === filterId);
+    if (filter){
+      this.mepGrid.clearFilter(filter.filterKey, filter.filterText);
+    } else {
+      this.mepGrid.clearFilter(null,null);
+    }
+  }
+
+  public filterChangedEvent(filterMap: Map<string, string[]>): void {
+    this.appliedResultFilters.splice(0);
+
+    filterMap.forEach((values, key) => {
+      values.forEach(value => {
+        this.appliedResultFilters.push({
+          filterKey: key,
+          id: `${key}_${value}`,
+          filterText: value
+        });
+      });
+    });
   }
 }
