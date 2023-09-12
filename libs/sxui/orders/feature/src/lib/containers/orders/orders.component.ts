@@ -60,7 +60,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   hasUnsavedChanges$ = new BehaviorSubject<boolean>(false);
   sendOrderButtonDisabledStatus$: Observable<any>;
-  applyPricesButtonDisabledStatus$: Observable<any>;
+  applyChangesButtonDisabledStatus$: Observable<any>;
   isOrderEmailToSupplier$ = new BehaviorSubject<boolean>(false);
   isInvalid$ = new BehaviorSubject<boolean>(true);
   isEditingOrderLine$ = new BehaviorSubject<boolean>(false);
@@ -69,7 +69,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   isChangePendingOrder = false;
   isConfirmOrderEnabled$: Observable<boolean>;
-  isApplyPricesEnabled$: Observable<boolean>;
+  isApplyChangesEnabled$: Observable<boolean>;
   confirmOrderButtonDisabledStatus$: Observable<any>;
   isOrderSaved: boolean;
   acceptedOrderLines: Observable<OrderLineResponse[]>;
@@ -157,10 +157,10 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.setupSaveOrderStream(hasZeroQuantityLines$);
     this.setupSendOrderStream(hasZeroQuantityLines$);
     this.checkConfirmOrderEnabled();
-    this.checkApplyPricesEnabled();
+    this.checkApplyChangesEnabled();
     this.setupSendButtonDisabledStream();
     this.setupConfirmOrderButtonDisabledStream();
-    this.setupApplyPricesButtonDisabledStream();
+    this.setupApplyChangesButtonDisabledStream();
 
     this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
       this.setupBreadCrumbs();
@@ -234,16 +234,16 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     }
   }
 
-  calculateApplyPricesStatus(isDigitalOrder: boolean, isApplyPricesEnable: boolean) {
-    if (isDigitalOrder && this.isChangePendingOrder && isApplyPricesEnable) {
+  calculateApplyChangesStatus(isDigitalOrder: boolean, isApplyChangesEnable: boolean) {
+    if (isDigitalOrder && this.isChangePendingOrder && isApplyChangesEnable) {
       return {
         isDisabled: true,
-        tooltipText: this.translocoService.translate('orders.applyPrices.disabledButtonTooltipApplyPrices'),
+        tooltipText: this.translocoService.translate('orders.applyChanges.disabledButtonTooltipApplyChanges'),
       };
     } else {
       return {
         isDisabled: false,
-        tooltipText: this.translocoService.translate('orders.applyPrices.applyPricesBtnLabel'),
+        tooltipText: this.translocoService.translate('orders.applyChanges.applyChangesBtnLabel'),
       };
     }
   }
@@ -357,15 +357,15 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       },
       {
         ...defaultCustomButtonToolbarItem,
-        id: 'applyPricesButton',
+        id: 'applyChangesButton',
         templateCssClass: 'theme-button-primary',
-        text: this.translocoService.translateObject('orders.applyPrices.applyPricesBtnLabel'),
+        text: this.translocoService.translateObject('orders.applyChanges.applyChangesBtnLabel'),
         hideItem$: this.ordersFacade.order$.pipe(
           filter((order) => !!order),
-          map((order) => !(order.isDigital && order.status.value === OrderStatusEnum.ChangesPending))
+          map((order) => !(order.isDigital && order.status.value === OrderStatusEnum.ChangesPending && order?.phaseType === "Quote"))
         ),
-        disableItem$: this.applyPricesButtonDisabledStatus$.pipe(map((status) => status.isDisabled)),
-        tooltipText$: this.applyPricesButtonDisabledStatus$.pipe(map((status) => status.tooltipText)),
+        disableItem$: this.applyChangesButtonDisabledStatus$.pipe(map((status) => status.isDisabled)),
+        tooltipText$: this.applyChangesButtonDisabledStatus$.pipe(map((status) => status.tooltipText)),
         itemClicked: () => {
           this.setupAcceptedOrderLinesList();
 
@@ -382,13 +382,13 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
           this.ordersFacade.isUpdatedBomLineSuccess$.pipe(take(1),
           takeUntil(this.unsubscribe$)).subscribe(() => {
-            this.toastService.success(this.translocoService.translateObject('orders.applyPrices.applyPricesSuccess'), null, 1000);
+            this.toastService.success(this.translocoService.translateObject('orders.applyChanges.applyChangesSuccess'), null, 1000);
             this.router.navigate([`/bom/${this.order.bomId}`]);
           });
 
           this.ordersFacade.isUpdatedBomLineFailure$.pipe(take(1),
           takeUntil(this.unsubscribe$)).subscribe((_) => {
-            this.toastService.error(this.translocoService.translateObject('orders.applyPrices.applyPricesFailure'), null, 1000);
+            this.toastService.error(this.translocoService.translateObject('orders.applyChanges.applyChangesFailure'), null, 1000);
           });
         },
       },
@@ -406,8 +406,6 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         itemClicked: () => {
           this.ordersFacade.confirmOrderSuccess();
           this.toastService.success(this.translocoService.translateObject('orders.sendOrder.confirmOrderSuccess'));
-
-          console.log('7');
         },
       },
     ] as MEPToolbarItem[];
@@ -631,8 +629,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     );
   }
 
-  private setupApplyPricesButtonDisabledStream() {
-    this.applyPricesButtonDisabledStatus$ = combineLatest([
+  private setupApplyChangesButtonDisabledStream() {
+    this.applyChangesButtonDisabledStatus$ = combineLatest([
       this.ordersFacade.order$.pipe(map((order) => order?.isDigital)),
       this.ordersFacade.orderLines$.pipe(
         map((orderLines) =>
@@ -643,11 +641,11 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         )
       )
       .pipe(map((isResolutionUnset) => isResolutionUnset)),
-      this.isApplyPricesEnabled$,
+      this.isApplyChangesEnabled$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      map(([isDigitalOrder, isApplyPricesEnable]) =>
-        this.calculateApplyPricesStatus(isDigitalOrder, isApplyPricesEnable)
+      map(([isDigitalOrder, isApplyChangesEnable]) =>
+        this.calculateApplyChangesStatus(isDigitalOrder, isApplyChangesEnable)
       )
     );
   }
@@ -692,8 +690,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     ]).pipe(map(([isResolutionUnset, isDigitalAndChangesPending]) => isResolutionUnset && isDigitalAndChangesPending));
   }
 
-  checkApplyPricesEnabled() {
-    this.isApplyPricesEnabled$ = combineLatest([
+  checkApplyChangesEnabled() {
+    this.isApplyChangesEnabled$ = combineLatest([
       this.ordersFacade.orderLines$.pipe(
         map((orderLines) =>
           orderLines?.items?.some((orderLine) => this.isOrderLineWithChangesNeeded(orderLine) && !orderLine?.resolution)

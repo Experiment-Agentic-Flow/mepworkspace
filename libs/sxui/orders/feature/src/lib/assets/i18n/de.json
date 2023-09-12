@@ -20,11 +20,11 @@
   "billingAddress": "Rechnungsadresse",
   "internalNotes": "Interne Notizen",
   "save": "Speichern",
-  "applyPrices": {
-    "applyPricesBtnLabel": "Apply Prices to BOM",
-    "disabledButtonTooltipApplyPrices": "All changes from supplier require a resolution before pricing apply",
-    "applyPricesSuccess": "Prices successfully applied",
-    "applyPricesFailure": "Failed to apply pricing updates, please try again"
+  "applyChanges": {
+    "applyChangesBtnLabel": "Apply Changes to BOM",
+    "disabledButtonTooltipApplyChanges": "All changes from supplier require a resolution before pricing apply",
+    "applyChangesSuccess": "Changes successfully applied",
+    "applyChangesFailure": "Failed to apply pricing updates, please try again"
   },
   "sendOrder": {
     "buttonLabel": "Bestellung senden",
