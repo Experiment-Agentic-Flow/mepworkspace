@@ -1,13 +1,12 @@
 using MEP.automation.core;
 using OpenQA.Selenium;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace MEP.automation.graphicalTakeoff.Pages
 {
   public class CanvasDrawingDropdownPage : BasePageModel
   {
     private WebDriverManager _webDriverManager;
+
     public CanvasDrawingDropdownPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
     { _webDriverManager = WebDriverManager; }
 
@@ -15,20 +14,24 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     private By _byActiveDrawingName = By.CssSelector("div[class=\"dropdown-btn\"] div");
     private By _byCanvasDrawingDropdown = By.CssSelector("div[class=\"dropdown-btn\"]");
-    private By _byExpandedListDrawingName = By.ClassName("drawing-option-name");
     private By _byExpandedCanvasScaleDropdown = By.CssSelector("[class=\"ng-dropdown-panel ng-select-bottom\"]");
-    private By _bySecondaryDrawingWindowDropdownButton = By.CssSelector("[class=\"ticons ticons-launch\"]");
+    private By _byExpandedListDrawingName = By.ClassName("drawing-option-name");
+    private By _bySecondaryDrawingWindowDropdownButton = By.Id("detachedWindow0");
 
-    #endregion
+    #endregion By Locators
 
     #region Methods
 
     public void ClickCanvasDrawingByIndex(int index) => ActionsHelper.Click(_byExpandedListDrawingName, index: index);
+
     public void ClickDrawingDropdown() => ActionsHelper.Click(_byCanvasDrawingDropdown);
-    public void ClickDrawingDropdownSecondaryDrawingWindowButton(int index) => ActionsHelper.Click(_bySecondaryDrawingWindowDropdownButton, index: index);
-    public string GetTextActiveDrawingName() => ActionsHelper.ReturnText(_byActiveDrawingName, index: 0 );
+
+    public void ClickDrawingDropdownSecondaryDrawingWindowButton() => ActionsHelper.Click(_bySecondaryDrawingWindowDropdownButton);
+
+    public string GetTextActiveDrawingName() => ActionsHelper.ReturnText(_byActiveDrawingName, index: 0);
+
     public void WaitForInvisibilityOfExpandedCanvasScaleDropdown() => ActionsHelper.IsElementInvisible(_byExpandedCanvasScaleDropdown);
 
-    #endregion
+    #endregion Methods
   }
 }

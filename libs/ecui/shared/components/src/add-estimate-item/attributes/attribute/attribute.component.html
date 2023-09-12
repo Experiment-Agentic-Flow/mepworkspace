@@ -11,7 +11,7 @@
             <a class="attribute-breadcrumb row" tabindex="0" (click)="clickBreadcrumb(i)" (keydown)="keyDownBreadCrumb($event, i)">{{breadcrumb.text}}</a>
         </ng-container>
         <div class="row"[ngClass]="dropdownVisible ? '' : 'text-input'">
-            <input #wbsAttributeDropdown type="text" class="text col-11" placeholder="{{tl('estimates.estimate.addEstimateItem.attributeWbsPlaceHolder')}}" name="'wbsAttribute" [(ngModel)]="filterText" (keyup)="onKeyUpTextEdit($event)" [value]="filterText" (focus)="dropdownVisible = true" (click)="dropdownVisible = true" [id]="attribute.wbsHierarchy.name + 'FilterText'" autocomplete="off"/>
+            <input #wbsAttributeDropdown type="text" class="text col-11" placeholder="{{tl('addFromCostLibraryBrowser.attributeWbsPlaceholder')}}" name="'wbsAttribute" [(ngModel)]="filterText" (keyup)="onKeyUpTextEdit($event)" [value]="filterText" (focus)="dropdownVisible = true" (click)="dropdownVisible = true" [id]="attribute.wbsHierarchy.name + 'FilterText'" autocomplete="off"/>
             <div class="col-1 wbs-dropdown-icon" tabindex="0" (click)="dropdownVisible = !dropdownVisible" (keyup)="keyUpDropdownExpandCollapse($event)"><i [ngClass]="dropdownVisible ? 'ticons ticons-arrow_drop_up' : 'ticons ticons-arrow_drop_down'"></i></div>
         </div>
         <ul *ngIf="dropdownVisible" class="attribute-drill-wbs-items col" [id]="attribute.wbsHierarchy.name + 'WbsList'">

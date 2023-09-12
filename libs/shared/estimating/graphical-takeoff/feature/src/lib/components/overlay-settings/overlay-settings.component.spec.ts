@@ -1,52 +1,31 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxNumberBoxModule, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
-import { MockModule, MockService, MockComponent } from 'ng-mocks';
-import { ColorPickerModule } from 'ngx-color-picker';
-import { Subject, of } from 'rxjs';
-import { OverlaySettingsComponent } from './overlay-settings.component';
-import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
-import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { CompareDrawingsComponent } from '../../containers/compare-drawings/compare-drawings.component';
-import { StateService } from '../../application-services/state.service';
 import { By } from '@angular/platform-browser';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
+import { ColorPickerModule } from 'ngx-color-picker';
+import { of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { OverlaySettingsComponent } from './overlay-settings.component';
 
 describe('OverlaySettingsComponent', () => {
   let component: OverlaySettingsComponent;
   let fixture: ComponentFixture<OverlaySettingsComponent>;
-  let savedOverlaysService;
   let canvasManager: CanvasManager;
   let stateServiceMock: StateService;
 
   beforeEach(async () => {
-    MockModule(ColorPickerModule),
     canvasManager = MockService(CanvasManager);
-    savedOverlaysService = {
-      notifyOverlayClosed$: new Subject(),
-    };
 
-    stateServiceMock = MockService(StateService,{
+    stateServiceMock = MockService(StateService, {
       featureOverlaySettings$: of(false),
     });
 
     await TestBed.configureTestingModule({
-      imports: [
-        TranslocoTestingModule,
-        TranslocoLocaleModule.forRoot(),
-        FormsModule,
-        ReactiveFormsModule,
-        DxTooltipModule,
-        DxTemplateModule,
-        DxNumberBoxModule,
-        DevextremeTestDoublesModule,
-      ],
-      declarations: [
-        OverlaySettingsComponent,
-        MockComponent(ToggleButtonComponent),
-      ],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), MockModule(ColorPickerModule)],
+      declarations: [OverlaySettingsComponent, MockComponent(ToggleButtonComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CanvasManager, useValue: canvasManager },
@@ -134,7 +113,7 @@ describe('OverlaySettingsComponent', () => {
         spyOn(canvasManager, 'showImage');
         component.resetInProgress = false;
         const isOverlayImage = 1;
-        const opacity = component.transparencyToOpacity(component.entries[isOverlayImage].transparency);        
+        const opacity = component.transparencyToOpacity(component.entries[isOverlayImage].transparency);
         component.activeImageToggle = null;
         component.overlayImageToggle = null;
 
@@ -181,7 +160,7 @@ describe('OverlaySettingsComponent', () => {
     it('should set the value showColorAndTransparency to the value emitted', () => {
       const stateService = TestBed.inject(StateService);
       stateService.featureOverlaySettings$ = of(true);
-      
+
       const fixture = TestBed.createComponent(OverlaySettingsComponent);
       const component = fixture.componentInstance;
 
@@ -228,11 +207,10 @@ describe('OverlaySettingsComponent', () => {
     });
   });
 
-
   describe('set transparency and color to overlay image', () => {
     it('should set the transparency', () => {
-      const event1 =  { target: { value: 33 } };
-      const event2 =  { target: { value: "44" } };
+      const event1 = { target: { value: 33 } };
+      const event2 = { target: { value: '44' } };
       component.ngOnChanges({});
 
       component.onTransparencyChange(event1, 0);
@@ -245,11 +223,11 @@ describe('OverlaySettingsComponent', () => {
     it('should set the color', () => {
       component.ngOnChanges({});
 
-      component.onColorPickerChanged("yellow", 0);
-      expect(component.entries[0].color).toEqual("yellow");
+      component.onColorPickerChanged('yellow', 0);
+      expect(component.entries[0].color).toEqual('yellow');
 
-      component.onColorPickerChanged("green", 1);
-      expect(component.entries[1].color).toEqual("green");
+      component.onColorPickerChanged('green', 1);
+      expect(component.entries[1].color).toEqual('green');
     });
   });
 });

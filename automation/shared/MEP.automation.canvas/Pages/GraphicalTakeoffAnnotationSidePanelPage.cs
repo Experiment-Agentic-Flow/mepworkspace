@@ -33,10 +33,11 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byStrokeWidth = By.CssSelector("[formcontrolname='strokeWidth']");
     private By _byStyleDropdown = By.CssSelector("#style-selector > div > div > div.ng-value > span.ng-value-label");
     private By _byStyleDropdownValue = By.XPath("//div[@id='form-group']//span[@class='ng-value-label']");
-    private By _byTotalCount = By.CssSelector("#annotation-content > div:nth-of-type(5) > .annotation-detail-value");
-    private By _byTotalLength = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
+    private By _byTotalCount = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
+    private By _byTotalDimensionLength = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
+    private By _byTotalLength = By.CssSelector("#annotation-content > div:nth-of-type(6) > .annotation-detail-value");
     private By _byTotalManualCount = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
-    private By _byTotalSegments = By.CssSelector("#annotation-content > div:nth-of-type(6) > .annotation-detail-value");
+    private By _byTotalSegments = By.CssSelector("#annotation-content > div:nth-of-type(5) > .annotation-detail-value");
     private By _byTransparency = By.CssSelector(".label-font");
     private By _byUserName = By.CssSelector("#annotation-content > div.annotation-details > span");
     private By _byWorkspaceNameField = By.Id("updateWorkspaceNameInput");
@@ -91,6 +92,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public string ReturnTextStyleDropdownValue() => ActionsHelper.ReturnText(_byStyleDropdownValue);
 
     public string ReturnTextTotalCount() => ActionsHelper.ReturnText(_byTotalCount);
+
+    public string ReturnTextTotalDimensionLength() => ActionsHelper.ReturnText(_byTotalDimensionLength);
 
     public string ReturnTextTotalLength() => ActionsHelper.ReturnText(_byTotalLength);
 

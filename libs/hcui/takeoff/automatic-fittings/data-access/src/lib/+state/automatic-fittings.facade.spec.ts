@@ -6,6 +6,7 @@ import * as AutomaticFittingsActions from './automatic-fittings.actions';
 import * as AutomaticFittingsSelectors from './automatic-fittings.selectors';
 import { of } from 'rxjs';
 import { LengthTakeoffCircleAnnotation, LengthTakeoffLineAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('AutomaticFittingsFacade', () => {
   beforeEach(() => {
@@ -70,13 +71,13 @@ describe('AutomaticFittingsFacade', () => {
     expect(emits[0]).toEqual(lineSegments);
   });
 
-  it('nextConnector$ should return the next connector stored in state', () => {
+  it('fittingsSolutions$ should return the fittings solutions stored in state', () => {
     const storeMock = TestBed.inject(Store);
-    const nextConnector = <LengthTakeoffCircleAnnotation>{ id: '11' };
+    const fittingsSolutions = <EstimateLineItem[]>[{ id: '1', itemDescription:'desc1' }, { id: '2',  itemDescription:'desc2' }];
 
     spyOn(storeMock, 'select').and.callFake((selector) => {
-      if (selector === AutomaticFittingsSelectors.getNextConnector) {
-        return of(nextConnector);
+      if (selector === AutomaticFittingsSelectors.getFittingsSolutions) {
+        return of(fittingsSolutions);
       }
       return of([]);
     });
@@ -84,9 +85,28 @@ describe('AutomaticFittingsFacade', () => {
     const subject = TestBed.inject(AutomaticFittingsFacade);
 
     const emits = [];
-    subject.nextConnector$.subscribe((result) => emits.push(result));
+    subject.fittingsSolutions$.subscribe((result) => emits.push(result));
 
-    expect(emits[0]).toEqual(nextConnector);
+    expect(emits[0]).toEqual(fittingsSolutions);
+  });
+
+  it('connectorToSolve$ should return the connector to solve stored in state', () => {
+    const storeMock = TestBed.inject(Store);
+    const connectorToSolve = <LengthTakeoffCircleAnnotation>{ id: '11' };
+
+    spyOn(storeMock, 'select').and.callFake((selector) => {
+      if (selector === AutomaticFittingsSelectors.getConnectorToSolve) {
+        return of(connectorToSolve);
+      }
+      return of([]);
+    });
+
+    const subject = TestBed.inject(AutomaticFittingsFacade);
+
+    const emits = [];
+    subject.connectorToSolve$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toEqual(connectorToSolve);
   });
 
   it('addConnector() should dispatch a addConnector() action to set the connectors, lineSegments and groupInformation in state', () => {

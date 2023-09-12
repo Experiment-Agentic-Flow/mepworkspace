@@ -1,4 +1,4 @@
 export interface UpdateDimensionRequest {
-  dimension: number;
-  gauge: number;
+  longSideDimension: number;
+  gaugeLabel: number;
 }

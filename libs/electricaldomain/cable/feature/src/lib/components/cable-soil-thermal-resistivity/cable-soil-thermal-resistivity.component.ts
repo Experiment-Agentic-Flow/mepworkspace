@@ -27,13 +27,6 @@ export class CableSoilThermalResistivityComponent implements OnInit {
 
   ngOnInit(): void {}
 
-  showOverrideCsSection(): boolean{
-    return this.inGroundPropertiesOptions !== undefined && 
-           this.inGroundPropertiesOptions.overrideCs !== undefined && 
-           this.inGroundPropertiesOptions.overrideCs.available &&
-           this.inGroundProperties!.shouldOverrideCs;
-  }
-
   onUpdateSoilThermalResistivity(isDropDown:boolean): void {
     console.log("Entered the \"onUpdateSoilThermalResistivity\" function");
 

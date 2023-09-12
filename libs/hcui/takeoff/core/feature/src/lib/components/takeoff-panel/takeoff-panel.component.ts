@@ -39,7 +39,7 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   isPanelBusy$: Observable<boolean>;
   isOpen = false;
   takeoffPanelForm: FormGroup;
-  isCommitButtonDisabled$: Observable<boolean>;
+  isAnyFormControlInvalid$: Observable<boolean>;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -51,7 +51,7 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.isCommitButtonDisabled$ = this.takeoffPanelForm.statusChanges.pipe(
+    this.isAnyFormControlInvalid$ = this.takeoffPanelForm.statusChanges.pipe(
       startWith('INVALID' as FormControlStatus),
       filter((status) => status !== 'PENDING'),
       map((status) => status === 'INVALID')
@@ -60,7 +60,7 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
     this.toggleVisibilityOnOpenChange();
 
     this.takeoffPanelFacade.commitTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.formGroupRef.onSubmit({} as Event);
+      this.commitTakeoff();
     });
 
     this.takeoffPanelFacade.cancelTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
@@ -88,18 +88,22 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
     this.handlePanelCancelled();
   }
 
-  onFormSubmit() {
+  onCommitButtonClicked() {
+    this.commitTakeoff();
+  }
+
+  ngOnDestroy() {
+    this.takeoffPanelFacade.takeoffPanelDestroyed();
+    this.unsubscribe$.next();
+  }
+
+  private commitTakeoff() {
     if (this.takeoffPanelForm.valid) {
       this.takeoffPanelFacade.takeoffPanelCommitted();
       this.committed.emit();
     } else {
       this.validateAllFormFields(this.takeoffPanelForm);
     }
-  }
-
-  ngOnDestroy() {
-    this.takeoffPanelFacade.takeoffPanelDestroyed();
-    this.unsubscribe$.next();
   }
 
   private handlePanelCancelled() {

@@ -48,19 +48,9 @@ export const getIsLineItemDescriptionUniqueError = createSelector(
   (state: EstimateTakeoffState) => state.isLineItemDescriptionUniqueError
 );
 
-const getEstimateItemToCreate = createSelector(
-  getEstimateTakeoffState,
-  (state: EstimateTakeoffState) => state.lineItemToCreate
-);
-
 export const getIsAuditTrailLoaded = createSelector(
   getEstimateTakeoffState,
   (state: EstimateTakeoffState) => state.isAuditTrailLoaded
-);
-
-export const getIsAutoFittingsToggled = createSelector(
-  getEstimateTakeoffState,
-  (state: EstimateTakeoffState) => state.isAutoFittingsToggled
 );
 
 export const getIsLineItemReplaced = createSelector(
@@ -78,8 +68,6 @@ export const estimateTakeoffQuery = {
   getIsLineItemError,
   getAvailableLineItemSizes,
   getIsLineItemDescriptionUniqueError,
-  getEstimateItemToCreate,
   getIsAuditTrailLoaded,
-  getIsAutoFittingsToggled,
   getIsLineItemReplaced,
 };
