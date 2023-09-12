@@ -1,4 +1,4 @@
-import { PressureClass, UiStandard, UpdatePressureClassRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { CreateStandardRequest, PressureClass, UiStandard, UpdatePressureClassRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { waitForAsync } from '@angular/core/testing';
 import { TranslocoService } from '@ngneat/transloco';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
@@ -302,34 +302,39 @@ describe('ManageDialogHandler', () => {
   });
 
   describe('createStandard', () => {
-    it('should call createStandard on the facade with the standardId and a CreateStandardRequest', () => {
-      hvacFacade.selectedProjectId$ = of(null);
-      const standardId = 'standardId';
-      const standardName = 'standardName';
-      const pressureClasses = [{ name: 'pressureClass', id: 'pressureClassId' }];
-      const request = { name: standardName }; // The pressure classes are not available when a standard is created
+    const standardId = 'standardId';
+    const shopId = 'Dummy shop id';
+    const standardName = 'standardName';
+    const pressureClasses = [{ name: 'pressureClass', id: 'pressureClassId' }];
+    const projectId = "Dummy project id";
+    [
+      {
+        projectId: projectId,
+        standardDataSource: { id: standardId, name: standardName, pressureClasses: pressureClasses, projectId },
+        request: { name: standardName, shopId: shopId, projectId: projectId }
+      },
+      {
+        projectId: null,
+        standardDataSource: { id: standardId, name: standardName, pressureClasses: pressureClasses },
+        request: { name: standardName, shopId: shopId }
+      },
 
-      manageDialogHandler.standardsDataSource = [{ id: standardId, name: standardName, pressureClasses: pressureClasses }];
+    ].forEach((testCase) =>
+      it('should call createStandard on the facade with the standardId and a CreateStandardRequest', () => {
+        hvacFacade.selectedProjectId$ = of(testCase.projectId);
+        hvacFacade.selectedShopId$ = of(shopId);
 
-      manageDialogHandler.createStandard(standardName);
+        const request: CreateStandardRequest = testCase.request; // The pressure classes are not available when a standard is created
 
-      expect(hvacFacade.createStandard).toHaveBeenCalledWith(request);
-    });
+        manageDialogHandler.standardsDataSource = [testCase.standardDataSource];
 
-    it('should call createStandard on the facade with the standardId and a CreateStandardRequest containing the projectId if it is available', () => {
-      const projectId = 'projectId';
-      const standardId = 'standardId';
-      const standardName = 'standardName';
-      const pressureClasses = [{ name: 'pressureClass', id: 'pressureClassId' }];
-      const request = { name: standardName, projectId }; // The pressure classes are not available when a standard is created
-      hvacFacade.selectedProjectId$ = of(projectId);
+        manageDialogHandler.createStandard(standardName);
 
-      manageDialogHandler.standardsDataSource = [{  id: standardId, name: standardName, pressureClasses: pressureClasses }];
+        expect(hvacFacade.createStandard).toHaveBeenCalledWith(request);
+      }));
 
-      manageDialogHandler.createStandard(standardName);
 
-      expect(hvacFacade.createStandard).toHaveBeenCalledWith(request);
-    });
+
   });
 
   describe('createPressure', () => {
@@ -356,7 +361,7 @@ describe('ManageDialogHandler', () => {
       const pressureClasses = [{ name: 'pressureClass', id: 'pressureClassId' }];
       const request: UpdateStandardRequest = { name: standardName, pressureClasses: pressureClasses };
       manageDialogHandler.selectedStandardItem = { id: standardId } as UiStandard;
-      manageDialogHandler.standardsDataSource = [{  id: standardId, name: standardName, pressureClasses: pressureClasses }];
+      manageDialogHandler.standardsDataSource = [{ id: standardId, name: standardName, pressureClasses: pressureClasses }];
 
       manageDialogHandler.editStandard(standardName);
 
@@ -371,7 +376,7 @@ describe('ManageDialogHandler', () => {
       const standardId = 'standardId';
       const standardName = 'standardName';
       const request: UpdatePressureClassRequest = { name: pressureClassName };
-      manageDialogHandler.standardsDataSource = [{  id: standardId, name: standardName, pressureClasses: [{id: pressureClassId, name: pressureClassName}] }] as UiStandard[];
+      manageDialogHandler.standardsDataSource = [{ id: standardId, name: standardName, pressureClasses: [{ id: pressureClassId, name: pressureClassName }] }] as UiStandard[];
       manageDialogHandler.selectedPressureClassItem = { id: pressureClassId } as PressureClass;
 
       manageDialogHandler.editPressure(pressureClassName);

@@ -30,5 +30,6 @@ export class CableFacade {
   fetchedCalculatedCa$ = this.store.pipe(select(CableSelectors.fetchedCalculatedCa));
   fetchedSizeOptions$ = this.store.pipe(select(CableSelectors.fetchedSizeOptions));
   fetchedCableThermalSettingsOptions$ = this.store.pipe(select(CableSelectors.fetchedCableThermalSettingsOptions));
+  fetchedCableNeutralSettingOptions$ = this.store.pipe(select(CableSelectors.fetchedCableNeutralSettingOptions));
   fetchedComplianceRulesOptions$ = this.store.pipe(select(CableSelectors.fetchedComplianceRulesOptions));
 }

@@ -9,8 +9,6 @@
     "assemblyDetailsRetrievalError": "Assembly details were not retrieved successfully. Please try again",
     "assemblyPriceLaborCalculationError": "Assembly price and labor information could not be calculated"
   },
-  "deleteButtonTooltip": "Delete Item",
-  "selectItemToDeleteAuditTrailButtonTooltip": "To delete an item, select a row first",
   "discountMultiplierGreater": "Discount multiplier must be a number greater than or equal to 0",
   "netPrice": "Net price must be between 0.00 and 99999.00",
   "laborGreater": "Labor must be a value of 0.000 or greater",

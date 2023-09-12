@@ -29,6 +29,12 @@ export class FormulaEngineManager {
     private formulaEngineService: FormulaEngineService
   ) {}
   static unitTesting = false;
+  static nameOfUserErrorMessageFunctionCSharp = "ErrorMessage";
+  static nameOfUserWarningMessageFunctionCSharp = "WarningMessage";
+  static regExpUserErrorMessageFunctionCSharp = /\WErrorMessage\s*\(/g;
+  static regExpUserWarningMessageFunctionCSharp = /\WWarningMessage\s*\(/g;
+  static nameOfUserErrorMessageFunctionJS = "userErrorMessage";
+  static nameOfUserWarningMessageFunctionJS = "userWarningMessage";
 
   static errorMessagesToString(
     error: { message: string; lineNumber: number; columnNumber: number },
@@ -49,8 +55,8 @@ export class FormulaEngineManager {
     else lineColumn = translation ? translation.translate('formulaDefinition.errorPrefix') : 'Error:';
 
     if (error.lineNumber) {
-      lineColumn = lineColumn.replace('[[lineNumber]]', FormatParse.getFormattedNumberText(error.lineNumber, ''));
-      lineColumn = lineColumn.replace('[[columnNumber]]', FormatParse.getFormattedNumberText(error.columnNumber, ''));
+      lineColumn = lineColumn.replaceAll('[[lineNumber]]', FormatParse.getFormattedNumberText(error.lineNumber, ''));
+      lineColumn = lineColumn.replaceAll('[[columnNumber]]', FormatParse.getFormattedNumberText(error.columnNumber, ''));
     } else {
       lineColumn = '';
     }
@@ -315,6 +321,8 @@ export class FormulaEngineManager {
         result.errors = [];
         result.itemPropertiesUpdated = {};
         result.variablesReferenced = [];
+        result.userErrorMessages = [];
+        result.userWarningMessages = [];
         result.resultVariableValue = new FormulaEngineVariableValue('', 0, unit);
 
         return result;
@@ -331,6 +339,7 @@ export class FormulaEngineManager {
     static evaluateFormulaLocally(formulaIn: Formula, variablesOpt: Variable[], values: { name: string, value: number, unit: string }[], getUnitByKey: (unit: string) => UnitWithCode): EvaluatedFormulaResult {
         const variablesIn = variablesOpt ? variablesOpt : formulaIn.variables;
         const result = new EvaluatedFormulaResult(formulaIn.id);
+        const isProcedure = formulaIn.formulaMetaData.isProcedure;
 
         if (variablesIn.length === 1 && formulaIn.formulaDefinition.trim() === variablesIn[0].name) {
           const value = values.firstOrDefault(v => v.name === variablesIn[0].name);
@@ -358,6 +367,16 @@ export class FormulaEngineManager {
         }
 
         const evaluateState = {};
+        evaluateState[FormulaEngineManager.nameOfUserErrorMessageFunctionJS] = (str: string) => { 
+          if (str != undefined)
+              result.userErrorMessages.push(str);
+        };
+
+        evaluateState[FormulaEngineManager.nameOfUserWarningMessageFunctionJS] = (str: string) => { 
+          if (str != undefined)
+            result.userWarningMessages.push(str);
+        };
+
         for (let ix = 0; ix < formula.variables.length; ++ix) {
             const variable = formula.variables[ix];
             const value = valueMap[variable.name];
@@ -372,19 +391,22 @@ export class FormulaEngineManager {
               const indexname = "@@@" + ix + "@@@";
 
               while (definition.indexOf(variable.name) >= 0)
-                  definition = definition.replace(variable.name, indexname);
+                  definition = definition.replaceAll(variable.name, indexname);
 
               const varRef = FormulaEngineManager.evaluationStateObjectName + "." + variable.name;
               evaluateState[variable.name] = convertedValue;
               while (definition.indexOf(indexname) >= 0)
-                  definition = definition.replace(indexname, varRef);
+                  definition = definition.replaceAll(indexname, varRef);
             }
         }
 
+        definition = definition.replaceAll(this.nameOfUserErrorMessageFunctionCSharp, FormulaEngineManager.evaluationStateObjectName + "." + this.nameOfUserErrorMessageFunctionJS);
+        definition = definition.replaceAll(this.nameOfUserWarningMessageFunctionCSharp, FormulaEngineManager.evaluationStateObjectName + "." + this.nameOfUserWarningMessageFunctionJS);
+
         let convertedValue = 0;
         try {
-            const isProcedure = false;
-            const resultValueAndError = FormulaEngineManager.evaluateWithFunction(definition, isProcedure, evaluateState);
+            const func = FormulaEngineManager.createLocalEvaluateFunction(definition, isProcedure);
+            const resultValueAndError = FormulaEngineManager.evaluateWithFunction(func, evaluateState);
             
             if (!resultValueAndError.error) {
                 const unit = getUnitByKey(formula.unit);
@@ -423,15 +445,13 @@ export class FormulaEngineManager {
 
     static evaluationStateObjectName = "evaluationStateObject";
 
-    static evaluateWithFunction(definition: string, isProcedure: boolean, evalState: object): { result: number, error: string } {
+    static evaluateWithFunction(func: Function, evalState: object): { result: number, error: string } {
 
         try {
-            const body = ! isProcedure ? `"use strict";\r\n return ${definition};` : `"use strict";\r\n${definition}`;
-            const stateArg = FormulaEngineManager.evaluationStateObjectName;
+            
             if (FormulaEngineManager.unitTesting)
               return { result: 0, error: "" };
 
-            const func = Function(stateArg, body);
             const result = func(evalState);
             const returnValue = { result: result, error: "" };
             return returnValue;
@@ -440,6 +460,14 @@ export class FormulaEngineManager {
             return { result: undefined, error: "evalError" };
         }
     }
+
+    static createLocalEvaluateFunction(definition: string, isProcedure: boolean): Function {
+
+        const body = ! isProcedure ? `"use strict";\r\n return ${definition};` : `"use strict";\r\n${definition}`;
+
+        return Function(FormulaEngineManager.evaluationStateObjectName, body);
+    }
+
 
     static createVariableNameMap(names: string[]):  { [name: string]: string }  {
         let map: { [name: string]: string } = {};
@@ -485,7 +513,7 @@ export class FormulaEngineManager {
                 const replacement = variableNameMap[v.name];
                 if (definition && replacement) {
                     while (definition.indexOf(v.name) >= 0) {
-                        definition = definition.replace(v.name, replacement);
+                        definition = definition.replaceAll(v.name, replacement);
                     }
                 }
                 v.name = replacement;
@@ -508,7 +536,7 @@ export class FormulaEngineManager {
         if (formula.formulaMetaData?.errors?.length > 0)
             return false;
 
-        // see if this is an auto-formula.  If so, we can definitely evaluate locally
+        // see if this is an auto-formula.  If so, we can definitely evaluate as JS
         if (variables.length === 1 && formula.formulaDefinition.trim() === variables[0].name)
           return true;
 
@@ -517,6 +545,9 @@ export class FormulaEngineManager {
         // an empty formula will be treated as if it were "0"
         if (definition.trim() === "")
           return true;
+
+        // add space at start and end to eleminate need to test for start and end of text in regexp
+        definition = " " + definition + " ";
 
         const variableInLengthOrder = [...variables];
 
@@ -529,14 +560,23 @@ export class FormulaEngineManager {
         variableInLengthOrder.forEach(v => {
             if (definition.indexOf(v.name) >= 0) {
                 while (definition.indexOf(v.name) >= 0)
-                    definition = definition.replace(v.name, "[(@)]");
+                    definition = definition.replaceAll(v.name, "[(@)]");
             }
         });
 
+        definition = definition.replace(/\Wvar\s+/g, "");
+        definition = definition.replace(/\Wif\s*\(/g, "(");
+        definition = definition.replace(/\Wwhile\s*\(/g, "(");
+        definition = definition.replace(/\Wdo\s+\{/g, "{");
+        definition = definition.replace(/\Wfor\s*\(/g, "(");
+        definition = definition.replace(/\Wreturn[\(;\s]/g, "");
+        definition = definition.replace(this.regExpUserErrorMessageFunctionCSharp, "(");
+        definition = definition.replace(this.regExpUserWarningMessageFunctionCSharp, "(");
+        
         definition = definition.removeDiacritics();
 
         // we did the following: 1) removed comments, 2) transformed strings to [[n]] and
-        // transformed variable refs to [(@)] 3) transformed any remaining letters (which might be accented!) to [a-zA-Z].
+        // transformed variable refs to [(@)] 3) transformed common keywords 4) transformed any remaining letters (which might be accented!) to [a-zA-Z].
         // So if we find any letters or _ now, then we have an expression we cannot evaluate because it might contains
         // 'if' logic or 'while' or 'for' or other keywords or function calls etc. 
         // Our "local" evaluation only works on simple expressions.  In theory we could handle "if" logic since C# if statements

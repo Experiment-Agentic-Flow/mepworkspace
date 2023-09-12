@@ -341,49 +341,25 @@ on(CableActions.setSizeIsAuto, (state, {sizeIsAuto}) => ({...state,
     }
   })),
 
-on(CableActions.setCompliesTo5226201Or5226204, (state, {compliesTo5226201Or5226204}) => ({...state, 
+on(CableActions.setReducedNeutral, (state, {reducedNeutral}) => ({...state, 
   cableEntity: 
     {...state.cableEntity,
       currentState: 
       {...state.cableEntity?.currentState, 
-        complianceRules: 
-        {...state.cableEntity?.currentState?.complianceRules!, 
-          concealedInCeilingsOrFloorsComplianceRule: 
-          {
-            ...state.cableEntity?.currentState?.complianceRules?.concealedInCeilingsOrFloorsComplianceRule!, compliesTo5226201Or5226204: compliesTo5226201Or5226204
-          }
+        cableNeutralSetting: 
+        {...state.cableEntity?.currentState?.cableNeutralSetting!, reducedNeutral: reducedNeutral
         }
       }
     }
   })),
 
-on(CableActions.setCompliesTo5226202Or5226203, (state, {compliesTo5226202Or5226203}) => ({...state, 
+on(CableActions.setReducedNeutralSizeId, (state, {reducedNeutralSizeId}) => ({...state, 
   cableEntity: 
     {...state.cableEntity,
       currentState: 
       {...state.cableEntity?.currentState, 
-        complianceRules: 
-        {...state.cableEntity?.currentState?.complianceRules!, 
-          concealedInWallsOrPartitionsComplianceRule: 
-          {
-            ...state.cableEntity?.currentState?.complianceRules?.concealedInWallsOrPartitionsComplianceRule!, compliesTo5226202Or5226203: compliesTo5226202Or5226203
-          }
-        }
-      }
-    }
-  })),
-
-on(CableActions.setCompliesTo5226204, (state, {compliesTo5226204}) => ({...state, 
-  cableEntity: 
-    {...state.cableEntity,
-      currentState: 
-      {...state.cableEntity?.currentState, 
-        complianceRules: 
-        {...state.cableEntity?.currentState?.complianceRules!, 
-          concealedInWallsOrPartitionsComplianceRule: 
-          {
-            ...state.cableEntity?.currentState?.complianceRules?.concealedInWallsOrPartitionsComplianceRule!, compliesTo5226204: compliesTo5226204
-          }
+        cableNeutralSetting: 
+        {...state.cableEntity?.currentState?.cableNeutralSetting!, reducedNeutralSizeId: reducedNeutralSizeId
         }
       }
     }
