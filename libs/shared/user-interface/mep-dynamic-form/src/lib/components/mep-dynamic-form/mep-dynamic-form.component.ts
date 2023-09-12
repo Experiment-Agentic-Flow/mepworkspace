@@ -1,6 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { FormlyFieldConfig, FormlyFormOptions } from '@ngx-formly/core';
+import { CustomNumberInput } from '../../models/custom-number-input';
 
 @Component({
   selector: 'mep-dynamic-form',
@@ -20,6 +21,8 @@ export class MepDynamicFormComponent{
     },
   };
 
+
+
   //See the Readme file for more details on how the following json object is configured
   //This will be provided by an input or service in later stories
   fields: FormlyFieldConfig[] = [
@@ -34,8 +37,9 @@ export class MepDynamicFormComponent{
             label: 'W1',
             isRequired: true,
             maxLength: 8,
-            size: 'small',
-          },
+            defaultValue: 0,
+            decimalPoints: 2,
+          } as CustomNumberInput,
         },
         {
           key: 'h1',
