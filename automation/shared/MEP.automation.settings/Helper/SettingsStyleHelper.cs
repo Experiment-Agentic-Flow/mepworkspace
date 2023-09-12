@@ -95,6 +95,7 @@ namespace MEP.automation.settings.Helper
       if (customStyleVisible == true)
       {
         //custom style exists and is visible in grid
+        _waitHelper.PowerNap("large");
         _settingsStylePage.ClickCustomLcnStyle();
         _settingsStylePage.ClickDeleteStyleButton();
         _settingsStylePage.ClickConfirmDeleteStyleButton();
@@ -102,6 +103,7 @@ namespace MEP.automation.settings.Helper
       if (customStyleVisible == false)
       {
         //custom style exists and is not visible in grid
+        _waitHelper.PowerNap("large");
         _settingsStylePage.SendKeysStylesListSearchField(customStyleProperties.styleName);
         var filteredCustomStyleVisible = _settingsStylePage.IsLcnCustomStyleVisible();
         if (filteredCustomStyleVisible == true)
