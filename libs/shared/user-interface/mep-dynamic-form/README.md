@@ -14,8 +14,8 @@ Each object in the fields config array is a group of controls
 https://formly.dev/docs/api/core#formlyfieldconfig
   
   fields: FormlyFieldConfig[] = [
-    // jsonSchema would need to declare a group in order to be able to resolve into a formly fieldGroup object.
-    // We would need a formlyFieldGroup resolver that makes use of helper functions to create a group, allowing us to split the repsonsibilities into smaller chunks.
+    jsonSchema would need to declare a group in order to be able to resolve into a formly fieldGroup object.
+    We would need a formlyFieldGroup resolver that makes use of helper functions to create a group, allowing us to split the repsonsibilities into smaller chunks.
     
     {
       // CSS class that will be applied to the field group container component. This gives us alot of control on the default layout of a group
