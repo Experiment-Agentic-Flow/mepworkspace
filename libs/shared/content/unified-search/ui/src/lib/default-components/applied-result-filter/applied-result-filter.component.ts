@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { AppliedResultFilter } from '../../models/applied-result-filter';
 import { IAppliedResultFilterPanelComponent } from '../../models/applied-result-filter-panel-component';
 import {
@@ -14,8 +14,8 @@ import {
 export class AppliedResultFilterComponent implements IAppliedResultFilterPanelComponent, OnInit {
   @Input() appliedResultFilters: Array<AppliedResultFilter> = [];
   @Input() config: AppliedResultFilterComponentConfig;
-  filterSelected: EventEmitter<string> = new EventEmitter();
-  clearAllFilters: EventEmitter<void> = new EventEmitter();
+  @Output() filterSelected: EventEmitter<string> = new EventEmitter();
+  @Output() clearAllFilters: EventEmitter<void> = new EventEmitter();
   appliedResultFilterConfig: AppliedResultFilterComponentConfig;
 
   ngOnInit() {

@@ -23,8 +23,8 @@ import { MEPGridOptions } from './options/grid-options';
 import * as $ from 'jquery';
 import dxDataGrid, { Column } from 'devextreme/ui/data_grid';
 import DataSource from 'devextreme/data/data_source';
-import { BehaviorSubject, Observable, ReplaySubject, Subject } from 'rxjs';
-import { map, takeUntil, tap } from 'rxjs/operators';
+import { BehaviorSubject, Observable, ReplaySubject, Subject, from } from 'rxjs';
+import { distinct, map, takeUntil, tap, toArray } from 'rxjs/operators';
 import { defaultCustomButtonToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { Properties } from 'devextreme/ui/toolbar';
 import { TranslocoService } from '@ngneat/transloco';
@@ -49,6 +49,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   // HON-12954: Remove this event, consumer should use native selectionChanged event to determine if there is a selected row
   @Output() selectedRowEvent = new EventEmitter();
+  @Output() filterChangedEvent = new EventEmitter<Map<string, string[]>>();
 
   isGroupingApplied = false;
   private isDataGridEmpty$ = new BehaviorSubject(false);
@@ -235,10 +236,6 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     });
   }
 
-  /**
-   * Dynamically load any custom templates defined in the specified column options and set
-   * the appropriate cellTemplate name to match that of the custom template.
-   **/
   private loadColumnsCellTemplates(
     columns: any[],
     customCellTemplates: { templateName: string; component: Type<any> }[]
@@ -266,10 +263,6 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     });
   }
 
-  /**
-   * Dynamically load any custom templates defined in the specified column options and set
-   * the appropriate cellTemplate name to match that of the custom template.
-   **/
   private loadCustomCellTemplates(columns: MEPColumnOptions[]) {
     const customCellTemplates: { templateName: string; component: Type<any> }[] = [];
 
@@ -466,7 +459,86 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     }
   }
 
+  onOptionChanged(e) {
+    if (e.fullName.indexOf("filter") !== -1) {
+      this.filterChangedEvent.emit(this.getFilterValues());
+    }
+  }
+
+  getFilterValues() {
+    const store = this.dxGrid.instance.getDataSource().store();
+    const columns = this.dxGrid.instance.getVisibleColumns();
+    const filterMap = new Map<string, string[]>();
+
+    columns.forEach(column => {
+      const filterType = column.filterType;
+      const filterValues = column.filterValues;
+
+      if (filterValues) {
+        if (filterType === 'exclude') {
+          store
+            .load({ group: column.dataField })
+            .then((result) => {
+              if (Array.isArray(result)) {
+                var newFilterValues = result
+                  .map((group) => group.key)
+                  .filter((value) => filterValues.indexOf(value) < 0);
+                filterMap.set(column.caption, newFilterValues.map(value => value.toString()));
+              }
+            });
+        } else {
+          filterMap.set(column.caption, filterValues.map(value => value.toString()));
+        }
+      }
+    });
+
+    return filterMap;
+  }
+
   ngOnDestroy(): void {
     this.destroyed$.next();
+  }
+
+  clearFilter(filterKey: string, filterValue: string): void {
+    if (filterKey && filterValue) {
+      const column = this.dxGrid.instance.columnOption(filterKey);
+      const filterType = column.filterType;
+      const filterValues = column.filterValues;
+
+      if (filterValues) {
+        if (filterType === 'exclude') {
+          this.dxGrid.instance.getDataSource().store()
+          .load({ group: column.dataField })
+          .then((result) => {
+            if (Array.isArray(result)) {
+              var allFilterValues = result
+                .map((group) => group.key);
+
+                if (allFilterValues.length === column.filterValues.length + 1){
+                  column.filterValues = [];
+                } else {
+                  column.filterValues.push(filterValue);
+                }
+            }
+          });
+
+          setTimeout(() => {
+          this.filterChangedEvent.emit(this.getFilterValues());
+          this.dxGrid.instance.refresh();
+          },1);
+        } else {
+          const index = column.filterValues.indexOf(filterValue);
+          if (index !== -1) {
+            column.filterValues.splice(index, 1);
+
+            this.filterChangedEvent.emit(this.getFilterValues());
+            this.dxGrid.instance.refresh();
+          }
+        }
+      }
+
+    } else {
+      this.dxGrid.instance.clearFilter();
+    }
   }
 }

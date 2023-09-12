@@ -2,5 +2,6 @@
   [mepSpinner]="isDataLoaded"
   mepSpinnerSize="large"
   mepSpinnerPosition="centre">
-  <mep-grid id="order-list-grid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"></mep-grid>
+  <mep-applied-result-filter id="order-list-grid-applied-result-filter" *ngIf="appliedResultFilters.length > 0" [appliedResultFilters]="appliedResultFilters" (filterSelected)="clearFilter($event)" (clearAllFilters)="clearFilter($event)"></mep-applied-result-filter>
+  <mep-grid #mepGrid id="order-list-grid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true" (filterChangedEvent)="filterChangedEvent($event)"></mep-grid>
 </div>
