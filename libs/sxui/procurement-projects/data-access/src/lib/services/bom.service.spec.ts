@@ -185,18 +185,18 @@ describe('BomService', () => {
       it('should call endpoint to upload bom', () => {
 
         const bomService = TestBed.inject(BomService);
-  
-        bomService.uploadBomFile('url', { 
-          applicationName: '', 
-          userId: '', 
-          sourceId: '', 
-          customerId: '', 
-          fileName: '', 
-          batchStatus: '', 
-          uploadedUtc: '', 
+
+        bomService.uploadBomFile('url', {
+          applicationName: '',
+          userId: '',
+          sourceId: '',
+          customerId: '',
+          fileName: '',
+          batchStatus: '',
+          uploadedUtc: '',
           contentType:'',
           costCode: '' }, new File([], testCase)).subscribe();
-  
+
         const httpTestingController = TestBed.inject(HttpTestingController);
         const req = httpTestingController.expectOne('url');
         expect(req.request.method).toEqual('PUT');
@@ -261,6 +261,28 @@ describe('BomService', () => {
         expect(results[0]).toBeTruthy();
         expect(request.request.method).toEqual('PATCH');
         expect(request.request.url).toEqual(`http://contentprocurementmanager/v2/bomLines/${bomLineId}`);
+    });
+  });
+
+  describe('updateBomComponents', () => {
+    it('should update bom components', () => {
+      const config: BomConfig = TestBed.inject(BomConfig);
+      const bomId = '1';
+      config.contentProcurementManagerURI = 'http://contentprocurementmanager';
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(BomService);
+
+      const results = [];
+
+      subject.updateBomComponents([{ test: 'test' }], bomId).subscribe((result) => results.push(result));
+
+      const request = httpTestingController.expectOne(`http://contentprocurementmanager/v2/bomLines/${bomId}`);
+      request.flush(true);
+
+      expect(results[0]).toBeTruthy();
+      expect(request.request.method).toEqual('POST');
+      expect(request.request.url).toEqual(`http://contentprocurementmanager/v2/bomLines/${bomId}`);
     });
   });
 });

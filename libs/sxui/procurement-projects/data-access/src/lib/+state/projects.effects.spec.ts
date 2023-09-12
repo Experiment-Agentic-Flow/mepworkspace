@@ -363,14 +363,14 @@ describe('ProjectsEffects', () => {
 
       actions$.next(SxuiProjectsActions.createBomDefinition(
         {
-          createdByName: '', 
-          sourceId: '', 
-          applicationName: '', 
-          projectId: '', 
-          description: '', 
+          createdByName: '',
+          sourceId: '',
+          applicationName: '',
+          projectId: '',
+          description: '',
           name: '',
           costCode: 'Cost Code'
-        }, 
+        },
         new File([], ''),
         JobContentsSource.Estimation));
 
@@ -401,14 +401,14 @@ describe('ProjectsEffects', () => {
 
       actions$.next(SxuiProjectsActions.createBomDefinition(
         {
-          createdByName: '', 
-          sourceId: '', 
-          applicationName: '', 
-          projectId: '', 
-          description: '', 
+          createdByName: '',
+          sourceId: '',
+          applicationName: '',
+          projectId: '',
+          description: '',
           name: '',
           costCode: ''
-        }, 
+        },
         new File([], ''),
         JobContentsSource.Estimation));
 
@@ -433,14 +433,14 @@ describe('ProjectsEffects', () => {
 
       actions$.next(SxuiProjectsActions.createBomDefinition(
         {
-          createdByName: '', 
-          sourceId: '', 
-          applicationName: '', 
-          projectId: '', 
-          description: '', 
+          createdByName: '',
+          sourceId: '',
+          applicationName: '',
+          projectId: '',
+          description: '',
           name: '',
           costCode: ''
-        }, 
+        },
         new File([], ''),
         JobContentsSource.Estimation));
 
@@ -533,6 +533,63 @@ describe('ProjectsEffects', () => {
 
         expect(service.updateBomLine).toHaveBeenCalledTimes(1);
         expect(result).toEqual(SxuiProjectsActions.updateBomLineFailure({ errorMessage: 'error' }));
+      });
+    });
+
+    describe('updateBomComponents', () => {
+      it('should return an action when update bom components got success', () => {
+        const service = TestBed.inject(BomService);
+        const response = {
+          status: 201,
+          statusText: 'No Content',
+          ok: true,
+          type: HttpEventType.Response
+        } as HttpResponse<Object>;
+
+        service.updateBomComponents = jasmine.createSpy('updateBomComponents').and.returnValue(of(response));
+
+        let result;
+        effects.updateBomComponents$.subscribe((action) => (result = action));
+
+        actions$.next(SxuiProjectsActions.updateBomComponents({ bomId: 'id', value: [{ test: 'test' }] }));
+
+        expect(service.updateBomComponents).toHaveBeenCalledTimes(1);
+        expect(result).toEqual(SxuiProjectsActions.updateBomComponentsSuccess());
+      });
+
+      it('should return an action when update bom components got failed', () => {
+        const service = TestBed.inject(BomService);
+        const response = {
+          status: 401,
+          statusText: 'Unauthorized',
+          ok: false,
+          type: HttpEventType.Response,
+          body: 'Error' as any
+        } as HttpResponse<Object>;
+
+        service.updateBomComponents = jasmine.createSpy('updateBomComponents').and.returnValue(of(response));
+
+        let result;
+        effects.updateBomComponents$.subscribe((action) => (result = action));
+
+        actions$.next(SxuiProjectsActions.updateBomComponents({ bomId: 'id', value: [{ test: 'test' }] }));
+
+        expect(service.updateBomComponents).toHaveBeenCalledTimes(1);
+        expect(result).toEqual(SxuiProjectsActions.updateBomComponentsFailure({ errorMessage: 'Error' }));
+      });
+
+      it('should dispatch updateBomComponentsFailure action when error is thrown from updateBomComponents() on the service ', () => {
+        const service = TestBed.inject(BomService);
+
+        service.updateBomComponents = jasmine.createSpy('updateBomComponents').and.returnValue(throwError('error'));
+        spyOn<any>(console, 'error');
+
+        let result;
+        effects.updateBomComponents$.subscribe((action) => (result = action));
+        actions$.next(SxuiProjectsActions.updateBomComponents({ bomId: 'id', value: [{ test: 'test' }] }));
+
+        expect(service.updateBomComponents).toHaveBeenCalledTimes(1);
+        expect(result).toEqual(SxuiProjectsActions.updateBomComponentsFailure({ errorMessage: 'error' }));
       });
     });
   });
