@@ -18,6 +18,7 @@ namespace MEP.automation.pricing.Pages
     private By _byBudgetColumnHeader = By.CssSelector("[data-test-header='budget']");
     private By _byItemDescription = By.CssSelector("[data-test-field='itemDescription']");
     private By _byItemDescriptionColumnHeader = By.CssSelector("[data-test-header='itemDescription']");
+    private By _byItemDescriptionSearch = By.CssSelector(".dx-texteditor-input");
     private By _byItemQuantity = By.CssSelector("[data-test-field='quantity']");
     private By _byLowestPrice = By.CssSelector("[data-test-field='Trimble Tech - XMEN Distributing 1 ($)']");
     private By _byLowestPriceIcon = By.CssSelector("img[src='assets/shared/images/lowest-price.svg']");
@@ -36,6 +37,8 @@ namespace MEP.automation.pricing.Pages
     #region Methods
 
     public void ClickApplySelectionsButton() => ActionsHelper.Click(_byApplySelectionsButton);
+
+    public void ClickItemDescriptionSearch() => ActionsHelper.Click(_byItemDescriptionSearch);
 
     public void ClickSelectLowestPriceButton() => ActionsHelper.Click(_bySelectLowestPriceButton);
 

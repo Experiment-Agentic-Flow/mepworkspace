@@ -14,10 +14,12 @@ namespace sxui_e2e.Steps
   [Binding]
   public class BOMSteps
   {
-    private static List<BOMFieldsData> _bOMFieldsDataAll;
+    private static List<BOMCreation> _bOMCreationDataAll;
     private BOMDetailPage _bomdetailPage;
-    private BOMFieldsData _bOMFieldsAccubidClassic;
+    private BOMCreation _bOMFieldsAccubidClassic;
+    private BOMCreation _bOMFieldsAutobid;
     private BOMHelper _bOMHelper;
+    private BOMResults _bOMResults;
     private PricingHelper _pricingHelper;
     private ProjectFields _projectFields;
     private ProjectHelper _projectHelper;
@@ -30,8 +32,10 @@ namespace sxui_e2e.Steps
       _projectHelper = projectHelper;
       _pricingHelper = pricingHelper;
       _projectFields = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"TestData/ProjectFieldsData.json"))[0];
-      _bOMFieldsDataAll = JsonConvert.DeserializeObject<List<BOMFieldsData>>(File.ReadAllText(@"TestData/BOMFieldsData.json"));
-      _bOMFieldsAccubidClassic = _bOMFieldsDataAll[0];
+      _bOMResults = JsonConvert.DeserializeObject<List<BOMResults>>(File.ReadAllText(@"TestData/BOMResults.json"))[0];
+      _bOMCreationDataAll = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMCreation.json"));
+      _bOMFieldsAccubidClassic = _bOMCreationDataAll[0];
+      _bOMFieldsAutobid = _bOMCreationDataAll[1];
       _bomdetailPage = bomdetailPage;
       _scenarioContext = scenarioContext;
     }
@@ -39,22 +43,22 @@ namespace sxui_e2e.Steps
     [Then(@"the BOM is created")]
     public void ThenTheBOMIsCreated()
     {
-      Assert.Equal(_bOMFieldsAccubidClassic.ExpectedNumberOfItems, _bomdetailPage.ReturnItemCount());
-      Assert.Equal(_bOMFieldsAccubidClassic.Name, _bomdetailPage.ReturnBOMName());
-      Assert.Equal(_bOMFieldsAccubidClassic.ProjectName, _bomdetailPage.ReturnProjectName());
-      Assert.Equal(_bOMFieldsAccubidClassic.ExpectedManufacturer, _bomdetailPage.ReturnManufacturerName());
-      Assert.Equal(_bOMFieldsAccubidClassic.ExpectedCatalogNumber, _bomdetailPage.ReturnCatalogNumber());
-      Assert.Equal(_bOMFieldsAccubidClassic.ExpectedDescription, _bomdetailPage.ReturnItemDescription());
+      Assert.Equal(_bOMResults.ExpectedNumberOfItems, _bomdetailPage.ReturnItemCount());
+      Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bomdetailPage.ReturnBOMName());
+      Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bomdetailPage.ReturnProjectName());
+      Assert.Equal(_bOMResults.ExpectedManufacturer, _bomdetailPage.ReturnManufacturerName());
+      Assert.Equal(_bOMResults.ExpectedCatalogNumber, _bomdetailPage.ReturnCatalogNumber());
+      Assert.Equal(_bOMResults.ExpectedDescription, _bomdetailPage.ReturnItemDescription());
       _bomdetailPage.MoveScrollbarToRight(xyCoords);
-      Assert.Equal(_bOMFieldsAccubidClassic.ExpectedRequiredQuantity, _bomdetailPage.ReturnRequiredQuantity());
-      Assert.Equal(_bOMFieldsAccubidClassic.ExpectedOrderedQuantity, _bomdetailPage.ReturnOrderedQuantity());
-      Assert.Equal(_bOMFieldsAccubidClassic.ExpectedOutstandingQuantity, _bomdetailPage.ReturnOutstandingQuantity());
+      Assert.Equal(_bOMResults.ExpectedRequiredQuantity, _bomdetailPage.ReturnRequiredQuantity());
+      Assert.Equal(_bOMResults.ExpectedOrderedQuantity, _bomdetailPage.ReturnOrderedQuantity());
+      Assert.Equal(_bOMResults.ExpectedOutstandingQuantity, _bomdetailPage.ReturnOutstandingQuantity());
     }
 
     [When(@"BOM pricing is initiated")]
     public void WhenBOMPricingIsInitiated()
     {
-      _projectHelper.CreateProject(_scenarioContext.ScenarioInfo.Title + " Project", _projectFields);
+      _projectHelper.CreateProject(_scenarioContext.ScenarioInfo.Title, _projectFields);
       _bOMHelper.CreateBOMAndInitiatePricing();
       _pricingHelper.PickSuppliers();
     }
@@ -62,8 +66,15 @@ namespace sxui_e2e.Steps
     [When(@"the user creates an Accubid Classic BOM")]
     public void WhenTheUserCreatesAnAccubidClassicBOM()
     {
-      _projectHelper.CreateProject(_bOMFieldsAccubidClassic.ProjectName, _projectFields);
+      _projectHelper.CreateProject(_scenarioContext.ScenarioInfo.Title, _projectFields);
       _bOMHelper.CreateBOM(_bOMFieldsAccubidClassic);
+    }
+
+    [When(@"the user creates an Autobid BOM")]
+    public void WhenTheUserCreatesAnAutobidBOM()
+    {
+      _projectHelper.CreateProject(_scenarioContext.ScenarioInfo.Title, _projectFields);
+      _bOMHelper.CreateBOM(_bOMFieldsAutobid);
     }
   }
 }
