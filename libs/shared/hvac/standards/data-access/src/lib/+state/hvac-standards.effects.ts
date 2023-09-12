@@ -9,6 +9,7 @@ import { Router } from '@angular/router';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { CreateShopResponse, PressureClass, ProjectStandardResponse, Shop, ShopStandard, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
+import { Guid } from 'guid-typescript';
 
 @Injectable()
 export class HvacStandardsEffects {
@@ -45,8 +46,9 @@ export class HvacStandardsEffects {
         this.shopDcsService.createStandard(action.createStandardRequest).pipe(
           map((newStandardId) => {
             const newStandard: UiStandard = {
-              ...action.createStandardRequest,
               id: newStandardId,
+              name: action.createStandardRequest.name,
+              projectId: action.createStandardRequest?.projectId,
               pressureClasses: [],
             };
             return hvacStandardsActions.createStandardSuccess({ standard: newStandard });
@@ -401,7 +403,10 @@ export class HvacStandardsEffects {
           id: projectStandard.id,
           name: projectStandard.name,
           projectId: projectId,
-          pressureClasses: [],
+          // TODO temporary workaround to the standards treeview not having the pressure classes loaded
+          // when the page is opened. Load a dummy pressure class which will be replaced when the user
+          // clicks on the standard or expands the node.
+          pressureClasses: [{ id: Guid.create().toString(), name: " " }],
         });
       });
       return hvacStandardsActions.loadStandardsSuccess({ standards });
@@ -415,7 +420,10 @@ export class HvacStandardsEffects {
         standards.push({
           id: shopStandard.id,
           name: shopStandard.name,
-          pressureClasses: [],
+          // TODO temporary workaround to the standards treeview not having the pressure classes loaded
+          // when the page is opened. Load a dummy pressure class which will be replaced when the user
+          // clicks on the standard or expands the node.
+          pressureClasses: [{ id: Guid.create().toString(), name: " " }],
         });
       });
       return hvacStandardsActions.loadStandardsSuccess({ standards });

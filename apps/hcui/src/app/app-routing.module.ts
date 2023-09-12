@@ -1,11 +1,6 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import {
-  EquipmentResolverService,
-  GeneralExpenseResolverService,
-  LaborResolverService,
-  SubResolverService,
-  closeoutRoutes,
   estimateCloseoutRoutes,
 } from '@hcworkspace/hcui/closeout/feature';
 import {
@@ -24,7 +19,6 @@ import {
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { contactsFeatureRoutes } from '@hcworkspace/shared-platform-mep-contacts-feature';
-import { sharedSitesFeatureRoutes } from '@hcworkspace/shared-platform-mep-sites-feature';
 import { AccessGuard, FeatureGuard } from '@hcworkspace/shared/application/guard/data-access';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
@@ -423,23 +417,6 @@ const appRoutes: Routes = [
     },
   },
   {
-    path: 'closeout',
-    children: [...closeoutRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
-    resolve: {
-      equipments: EquipmentResolverService,
-      generalexpenses: GeneralExpenseResolverService,
-      labors: LaborResolverService,
-      subs: SubResolverService,
-    },
-    data: {
-      breadcrumb: { skip: true },
-      estimatesGuard: { redirectTo: 'estimates' },
-      menuType: menuType.estimates,
-      menuItemIds: ['menuCloseout'],
-    },
-  },
-  {
     path: 'estimate-closeout',
     children: estimateCloseoutRoutes(menuType),
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
@@ -480,17 +457,6 @@ const appRoutes: Routes = [
       breadcrumb: { skip: true },
       menuType: menuType.home,
       menuItemIds: ['menuContacts'],
-      shouldChangeExpanded: true,
-    },
-  },
-  {
-    path: 'sites',
-    children: [...sharedSitesFeatureRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard],
-    data: {
-      breadcrumb: { skip: true },
-      menuType: menuType.home,
-      menuItemIds: ['menuSites'],
       shouldChangeExpanded: true,
     },
   },

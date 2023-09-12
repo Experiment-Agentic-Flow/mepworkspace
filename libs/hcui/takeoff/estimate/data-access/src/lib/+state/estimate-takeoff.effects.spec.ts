@@ -300,7 +300,6 @@ describe('EstimateTakeoffEffects', () => {
     it('should call deleteEstimateLineItems() method and dispatch deleteLineItemsByAnnotationGroupSuccess when the service result is valid', () => {
        const stateService: StateService = TestBed.inject(StateService);
        const toastServiceStub = TestBed.inject(ToastService);
-      stateService.selectedEstimateId$ = of('id3');
 
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const serviceSpy = spyOn(estimateItemService, 'deleteEstimateLineItems').and.returnValue(of(true));
@@ -327,7 +326,6 @@ describe('EstimateTakeoffEffects', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const toastServiceStub = TestBed.inject(ToastService);
       const createToastSpy = spyOn(toastServiceStub, 'error');
-      stateService.selectedEstimateId$ = of('id1');
 
       const errorMessage = { message: 'Server error' };
       spyOn(estimateItemService, 'deleteEstimateLineItems').and.returnValue(throwError(errorMessage));
@@ -394,7 +392,6 @@ describe('EstimateTakeoffEffects', () => {
   describe('deleteLineItemsByAnnotations$', () => {
     it('should call deleteEstimateLineItems() method and dispatch deleteLineItemsSuccess when the service result is valid', () => {
       const stateService: StateService = TestBed.inject(StateService);
-      stateService.selectedEstimateId$ = of('id3');
 
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const serviceSpy = spyOn(estimateItemService, 'deleteEstimateLineItems').and.returnValue(of(true));
@@ -436,7 +433,6 @@ describe('EstimateTakeoffEffects', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const toastServiceStub = TestBed.inject(ToastService);
       const createToastSpy = spyOn(toastServiceStub, 'error');
-      stateService.selectedEstimateId$ = of('id1');
 
       const errorMessage = { message: 'Server error' };
       spyOn(estimateItemService, 'deleteEstimateLineItems').and.returnValue(throwError(errorMessage));

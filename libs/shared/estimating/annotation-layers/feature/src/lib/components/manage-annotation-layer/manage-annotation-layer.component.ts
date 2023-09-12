@@ -6,7 +6,7 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { combineLatest, Observable } from 'rxjs';
+import { Observable, combineLatest } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ManageAnnotationLayersGridConfig } from './configuration/manage-annotation-layer.grid.config';
@@ -94,7 +94,7 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
     ] as MEPToolbarItem[];
 
     //Wanted to refresh the grid on any changes in layers or styles
-    combineLatest([this.layersFacade.activeLayers$, this.stateService.styles$])
+    combineLatest([this.layersFacade.activeLayers$, this.stateService.jobStyles$])
       .pipe(takeWhile(() => this.alive))
       .subscribe(([activeLayers, _]) => {
         this.gridOptions.dataSource = activeLayers;

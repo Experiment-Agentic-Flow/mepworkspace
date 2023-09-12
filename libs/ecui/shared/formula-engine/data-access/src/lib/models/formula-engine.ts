@@ -26,7 +26,9 @@ export class EvaluatedFormulaResult {
     itemPropertiesReferenced: string[];
     supportFormulasReferenced: string[];
     unitsReferenced: string[];
-
+    userErrorMessages: string[];
+    userWarningMessages: string[];
+    
     constructor(id?: string) {
         this.id = id ?? "";
         this.isProcedure = false;
@@ -36,7 +38,9 @@ export class EvaluatedFormulaResult {
         this.itemPropertiesReferenced = [];
         this.supportFormulasReferenced = [];
         this.unitsReferenced = [];
-        //this.resultVariableValue = {};
+        this.userErrorMessages = [];
+        this.userWarningMessages = [];
+            //this.resultVariableValue = {};
     }
 }
 

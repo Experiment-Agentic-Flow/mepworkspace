@@ -167,15 +167,6 @@ describe('GraphicalTakeoffStateService', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should call updateSelectedLineItemQuantity', () => {
-    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    estimateTakeoffFacade.updateSelectedLineItemQuantity = jasmine.createSpy('updateSelectedLineItemQuantity');
-    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-    service.updateSelectedLineItemQuantity(100);
-
-    expect(estimateTakeoffFacade.updateSelectedLineItemQuantity).toHaveBeenCalledWith(100);
-  });
-
   it('should cancel current takeoff', () => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
     spyOn(annotationsFacade, 'cancelTakeoff');
@@ -204,16 +195,6 @@ describe('GraphicalTakeoffStateService', () => {
     service.clearSelectedLineItem();
 
     expect(estimateTakeoffFacade.clearSelectedLineItem).toHaveBeenCalled();
-  });
-
-  it('updateSelectedAssemblyQuantities should call updateSelectedAssemblyQuantities from EstimateTakeoffFacade', () => {
-    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    spyOn(estimateTakeoffFacade, 'updateSelectedAssemblyQuantities');
-    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-
-    service.updateSelectedAssemblyQuantities(6, 7);
-
-    expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(6, 7);
   });
 
   it('should call notifyDetachedWindowService.notifyActiveAnnotationsUpdated() to notify detached window', () => {
@@ -510,19 +491,6 @@ describe('GraphicalTakeoffStateService', () => {
 
     expect(result[0]).toEqual(expectedAnnotationGroups);
   });
-
-  [true, false].forEach((value) =>
-    it('should set isAutoFittingsToggled$ with the isAutoFittingsToggled$ from estimateTakeoffFacade', () => {
-      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.isAutoFittingsToggled$ = of(value);
-
-      const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-      const result = [];
-      service.isAutoFittingsToggled$.subscribe((res) => result.push(res));
-
-      expect(result[0]).toEqual(value);
-    })
-  );
 
   it('should set selectedLineItem$ with the selectedLineItem$ from EstimateTakeoffFacade', () => {
     const estimateLineItem = {
