@@ -1,41 +1,23 @@
-<div class="standards" *transloco="let t; read: 'hvacStandards.standards'"
-  [mepSpinner]="isSpinnerVisible"
+<div class="standards" *transloco="let t; read: 'hvacStandards.standards'" [mepSpinner]="isSpinnerVisible"
   mepSpinnerSize="medium">
 
   <div class="breadcrumb-container" *ngIf="!selectedProjectId">
-    <mep-breadcrumb
-      [breadcrumbList]="breadcrumbs"
-      (itemSelected)="onBreadcrumbSelected($event)">
+    <mep-breadcrumb [breadcrumbList]="breadcrumbs" (itemSelected)="onBreadcrumbSelected($event)">
     </mep-breadcrumb>
   </div>
 
   <as-split direction="horizontal" unit="pixel" gutterSize="0" class="split-container">
     <as-split-area size="284" id="standardsTreeArea">
-      <create-popover-menu
-        *ngIf="isAddTreeItemPopoverVisible"
-        (onOutsideClick)="isAddTreeItemPopoverVisible=false"
-        (onAddStandardClick)="openAddStandardDialog()"
-        (onAddPressureClick)="openAddPressureDialog()"
-        [isAddPressureDisabled]="!selectedStandardItem && !selectedPressureClassItem"
-        >
+      <create-popover-menu *ngIf="isAddTreeItemPopoverVisible" (onOutsideClick)="isAddTreeItemPopoverVisible=false"
+        (onAddStandardClick)="openAddStandardDialog()" (onAddPressureClick)="openAddPressureDialog()"
+        [isAddPressureDisabled]="!selectedStandardItem && !selectedPressureClassItem">
       </create-popover-menu>
 
-      <mep-tree
-        #mepTree
-        [toolbarItems]="toolbarItems"
-        [dataSource]="standardsDataSource"
-        [idPrefix]="'standards'"
-        [displayExpr]="'name'"
-        [keyExpr]="'id'"
-        [itemsExpr]="'pressureClasses'"
-        [width]="284"
-        [selectNodesRecursive]="false"
-        [selectionMode]="'single'"
-        [animationEnabled]="false"
-        (itemClickEvent)="onItemClick($event)"
-        (itemCollapsedEvent)="onItemCollapsed($event)"
-        (itemExpandedEvent)="onItemExpanded($event)"
-        >
+      <mep-tree #mepTree [toolbarItems]="toolbarItems" [dataSource]="standardsDataSource" [idPrefix]="'standards'"
+        [displayExpr]="'name'" [keyExpr]="'id'" [itemsExpr]="'pressureClasses'" [width]="284"
+        [selectNodesRecursive]="false" [selectionMode]="'single'" [animationEnabled]="false"
+        (itemClickEvent)="onItemClick($event)" (itemCollapsedEvent)="onItemCollapsed($event)"
+        (itemExpandedEvent)="onItemExpanded($event)">
       </mep-tree>
     </as-split-area>
 
@@ -43,7 +25,8 @@
       <div class="details-container" *ngIf="selectedStandardItem || selectedPressureClassItem; else noSelectedStandard">
 
         <div *ngIf="isPressureClassSelected$ | async; else standardSelected">
-          <mep-hvac-standards-pressure-classes id="pressureClasses" #pressureClasses></mep-hvac-standards-pressure-classes>
+          <mep-hvac-standards-pressure-classes id="pressureClasses"
+            #pressureClasses></mep-hvac-standards-pressure-classes>
         </div>
         <ng-template #standardSelected>
           <hvac-standards-standard-properties></hvac-standards-standard-properties>
@@ -53,52 +36,39 @@
 
       <ng-template #noSelectedStandard>
         <div id="noItemsCardContainer">
-          <div id="noItemsCard">
+          <div id="noItemsCard"
+            [ngClass]="noProjectStandards() ? 'height-no-project-standards' : 'height-select-standard'">
             <div id="noItemsMessage">
-              <div id="noItemsTitle">{{ t('selectAStandard') }}</div>
-              <div id="noItemsBody">{{ t('noItemsBody') }}</div>
+              <div id="noItemsTitle">{{noProjectStandards()?
+                t('projectStandard.title'): t('selectAStandard') }}</div>
+              <div id="noItemsBody">{{noProjectStandards()?
+                t('projectStandard.body'):t('noItemsBody') }}</div>
+
             </div>
+            <button *ngIf="noProjectStandards()" id="importButton" type="button" class="btn btn-secondary"
+              (click)="importStandardsItem()">
+              {{t('projectStandard.importButton')}}
+
+            </button>
           </div>
         </div>
       </ng-template>
     </as-split-area>
   </as-split>
 
-  <dx-popup
-  #importDialog
-  id="importStandardDialog"
-  [width]="358"
-  [height]="'auto'"
-  [showTitle]="true"
-  [title]="importDialogParameters?.title"
-  [dragEnabled]="false"
-  [shading]="true"
-  [hideOnOutsideClick]="false"
-  [showCloseButton]="true"
-  [visible]="isImportDialogVisible$ | async"
-  [wrapperAttr]="{ class: 'dx-edit-dialog' }"
->
-  <div >
-    <div *dxTemplate="let data of 'content'">
-      <mep-import-dialog [importData]="importDialogParameters"></mep-import-dialog>
+  <dx-popup #importDialog id="importStandardDialog" [width]="358" [height]="'auto'" [showTitle]="true"
+    [title]="importDialogParameters?.title" [dragEnabled]="false" [shading]="true" [hideOnOutsideClick]="false"
+    [showCloseButton]="true" [visible]="isImportDialogVisible$ | async" [wrapperAttr]="{ class: 'dx-edit-dialog' }">
+    <div>
+      <div *dxTemplate="let data of 'content'">
+        <mep-import-dialog [importData]="importDialogParameters"></mep-import-dialog>
+      </div>
     </div>
-   </div>
-</dx-popup>
+  </dx-popup>
 
-  <dx-popup
-    #manageDialog
-    id="editStandardDialog"
-    [width]="358"
-    [height]="'auto'"
-    [showTitle]="true"
-    [title]="dialogParameters?.title"
-    [dragEnabled]="false"
-    [shading]="true"
-    [hideOnOutsideClick]="false"
-    [showCloseButton]="true"
-    [visible]="isDialogVisible$ | async"
-    [wrapperAttr]="{ class: 'dx-edit-dialog' }"
-  >
+  <dx-popup #manageDialog id="editStandardDialog" [width]="358" [height]="'auto'" [showTitle]="true"
+    [title]="dialogParameters?.title" [dragEnabled]="false" [shading]="true" [hideOnOutsideClick]="false"
+    [showCloseButton]="true" [visible]="isDialogVisible$ | async" [wrapperAttr]="{ class: 'dx-edit-dialog' }">
     <div *dxTemplate="let data of 'content'">
       <mep-hvac-manage-dialog [data]="dialogParameters"></mep-hvac-manage-dialog>
     </div>

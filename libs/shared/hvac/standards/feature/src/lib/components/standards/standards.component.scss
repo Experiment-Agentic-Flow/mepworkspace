@@ -3,22 +3,22 @@
 $breadcrumb_container_height: 36px;
 $dimension_offset: 64px;
 
-::ng-deep .dx-edit-dialog > .dx-overlay-content > .dx-popup-title > .dx-toolbar-items-container
-> .dx-toolbar-before > .dx-item > .dx-item-content > div {
+::ng-deep .dx-edit-dialog>.dx-overlay-content>.dx-popup-title>.dx-toolbar-items-container>.dx-toolbar-before>.dx-item>.dx-item-content>div {
   text-transform: none;
 }
 
-.standards, .details-container {
+.standards,
+.details-container {
   height: 100%;
   width: 100%;
   background-color: white;
 }
 
-.details-container > div {
+.details-container>div {
   height: calc(100% - $dimension_offset);
 }
 
-::ng-deep as-split > as-split-area.as-split-area#standardsTreeArea {
+::ng-deep as-split>as-split-area.as-split-area#standardsTreeArea {
   overflow-y: hidden;
   position: relative;
 }
@@ -53,6 +53,7 @@ $dimension_offset: 64px;
 #noItemsCardContainer {
   display: flex;
   align-items: center;
+
   justify-content: center;
   height: calc(100% - 50px);
   width: 100%;
@@ -64,17 +65,34 @@ $dimension_offset: 64px;
   align-items: center;
   justify-content: center;
   width: 400px;
-  height: 192px;
   background-color: $col_neutral_gray_light;
   border-radius: 32px;
-
   background-image: url('/assets/images/left-panel.svg');
   background-repeat: no-repeat;
   background-position: 50% 16%;
 }
 
+#importButton {
+  width: 208px;
+  height: 32px;
+  border-radius: 2px;
+  padding: 6px, 16px, 6px, 32px;
+  background-color: #0D6AA8;
+  color: #FFFFFF;
+  margin-top: 61px;
+}
+
+.height-no-project-standards {
+  height: 301px;
+}
+
+.height-select-standard {
+  height: 192px;
+}
+
 #noItemsMessage {
   padding-top: 80px;
+
 }
 
 #noItemsTitle {
@@ -122,7 +140,8 @@ $dimension_offset: 64px;
     color: $col_neutral_gray_6;
   }
 
-  & ::ng-deep .breadcrumb-active, ::ng-deep .breadcrumb-inactive {
+  & ::ng-deep .breadcrumb-active,
+  ::ng-deep .breadcrumb-inactive {
     font-weight: 400;
     font-size: 12px;
     line-height: 18px;

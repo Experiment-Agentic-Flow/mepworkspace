@@ -63,6 +63,11 @@
         "add": {
           "title": "You Don't Have a Pressure!",
           "body": "Click on the + icon to add a pressure to your duct construction standard."
+        },
+        "projectStandard": {
+          "title": "No project standards have been added ",
+          "body": "Import HVAC standards to customize or click on the  + icon to create your own project",
+          "importStandardButton": "Import HVAC standards"
         }
       }
     },
