@@ -22,12 +22,6 @@ describe('QuantityTakeoffFeatureStateService', () => {
       views$: EMPTY,
       selectedView$: EMPTY,
       isApplicationSettingsGroupExists$: EMPTY,
-      checkApplicationSettingsGroupExists:() => of([]),
-      getAllMepGridViews: ()=> of([]),
-      saveMepGridView: ()=> of([]),
-      setSelectedView: ()=> of([]),
-      updateMepGridView: ()=> of([]),
-      showCreateViewDialog: () => of([])
     });
     spyOnAllFunctions(mepGridViewsFacadeStub);
 
