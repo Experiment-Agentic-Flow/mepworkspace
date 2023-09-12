@@ -28,7 +28,7 @@ import { DxNumberBoxModule } from 'devextreme-angular';
       // The complete set of types should be extracted into another file so that we can simply specify a reference to an array of custom types.
       types: [
         {
-          name: 'numberInput',
+          name: 'customNumberInput',
           component: CustomNumberInputFieldTypeComponent,
           wrappers: ['custom-wrapper'],
         },
