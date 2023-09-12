@@ -6,6 +6,7 @@ import { Store } from '@ngrx/store';
 import { MepGridViewsFacade } from './mep-grid-views.facade';
 import * as MepGridViewsActions from './mep-grid-views.actions';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
+import { of } from 'rxjs';
 
 describe('MepGridViewsFacade', () => {
   let store: MockStore<MepGridViewsPartialState>;
@@ -17,6 +18,14 @@ describe('MepGridViewsFacade', () => {
     store = TestBed.inject(Store) as MockStore<MepGridViewsPartialState>;
     spyOn(store, 'dispatch');
     spyOn(store, 'select');
+  });
+
+  it('should load selected view grid config', async () => {
+    const facade = TestBed.inject(MepGridViewsFacade);
+    const mockGridConfig = [{ id: 'testId', name: 'testName', type: 'testType' }];
+    spyOn(store, 'pipe').and.returnValue(of(mockGridConfig));
+    const result = await facade.loadSelectedViewGridConfig();
+    expect(result).toEqual(mockGridConfig);
   });
 
   it('should dispatch toggleCreateViewDialog action', () => {
@@ -85,5 +94,4 @@ describe('MepGridViewsFacade', () => {
       MepGridViewsActions.checkIsApplicationSettingsGroupExists({ groupKey })
     );
   });
-  
 });
