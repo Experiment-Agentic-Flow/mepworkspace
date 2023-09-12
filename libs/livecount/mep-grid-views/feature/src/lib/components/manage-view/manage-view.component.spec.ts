@@ -4,7 +4,7 @@ import { DxPopupModule } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY } from 'rxjs';
 import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-access';
-import { NewViewComponent } from '../new-view/new-view.component';
+import { CreateViewComponent } from '../create-view/create-view.component';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
@@ -14,13 +14,13 @@ describe('ManageViewComponent', () => {
 
   const mepGridViewsFacadeStub = MockService(MepGridViewsFacade, {
     isPopupVisible$: EMPTY,
-    toggleCreateViewDialog: () => {},
+    showCreateViewDialog: () => {},
   });
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), DxPopupModule],
-      declarations: [ManageViewComponent, MockComponent(NewViewComponent)],
+      declarations: [ManageViewComponent, MockComponent(CreateViewComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: MepGridViewsFacade, useValue: mepGridViewsFacadeStub },
@@ -36,13 +36,13 @@ describe('ManageViewComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call toggleCreateViewDialog with false when cancel button is clicked', () => {
-    const toggleCreateViewDialogSpy = spyOn(
+  it('should call showCreateViewDialog with false when cancel button is clicked', () => {
+    const showCreateViewDialogSpy = spyOn(
       mepGridViewsFacadeStub,
-      'toggleCreateViewDialog'
+      'showCreateViewDialog'
     );
     component.onSaveViewCanceled();
-    expect(toggleCreateViewDialogSpy).toHaveBeenCalledWith(false);
+    expect(showCreateViewDialogSpy).toHaveBeenCalledWith(false);
   });
 
   

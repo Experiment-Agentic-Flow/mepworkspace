@@ -35,7 +35,7 @@ export class TakeoffManagerOverviewComponent implements AfterViewInit {
   }
 
   ngOnInit(): void {
-    this.stateService.toggleCreateViewDialog(false);
+    this.stateService.showCreateViewDialog(false);
 
     this.quantityTakeoffManagerFacade.getCurrentGridState$
       .pipe(takeUntil(this.unsubscribe))

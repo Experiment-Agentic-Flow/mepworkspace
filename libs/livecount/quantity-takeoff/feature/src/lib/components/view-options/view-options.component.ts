@@ -30,7 +30,7 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
 
   onItemClick(event: any) {
     if (event.itemData.id === this.optionsIds.saveAs) {
-      this.stateService.toggleCreateViewDialog(true);
+      this.stateService.showCreateViewDialog(true);
     }
   }
 

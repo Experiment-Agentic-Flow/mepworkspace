@@ -21,8 +21,8 @@ export class MepGridViewsFacade {
     }
   }
 
-  toggleCreateViewDialog = (toggleDialog: boolean) =>
-    this.store.dispatch(MepGridViewsActions.toggleCreateViewDialog({ state: toggleDialog }));
+  showCreateViewDialog = (show: boolean) =>
+    this.store.dispatch(MepGridViewsActions.showCreateViewDialog({ show }));
 
   getAllMepGridViews = (groupKey: string) =>
     this.store.dispatch(MepGridViewsActions.getAllMepGridViews({ groupKey }));

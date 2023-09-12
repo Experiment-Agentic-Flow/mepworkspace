@@ -28,11 +28,11 @@ describe('MepGridViewsFacade', () => {
     expect(result).toEqual(mockGridConfig);
   });
 
-  it('should dispatch toggleCreateViewDialog action', () => {
+  it('should dispatch showCreateViewDialog action', () => {
     const facade = TestBed.inject(MepGridViewsFacade);
-    const toggleDialog = true;
-    facade.toggleCreateViewDialog(toggleDialog);
-    expect(store.dispatch).toHaveBeenCalledWith(MepGridViewsActions.toggleCreateViewDialog({ state: toggleDialog }));
+    const show = true;
+    facade.showCreateViewDialog(show);
+    expect(store.dispatch).toHaveBeenCalledWith(MepGridViewsActions.showCreateViewDialog({ show }));
   });
 
   it('should dispatch getAllMepGridViews action', () => {

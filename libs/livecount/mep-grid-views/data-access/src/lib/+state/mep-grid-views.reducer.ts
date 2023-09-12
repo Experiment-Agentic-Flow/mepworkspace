@@ -25,9 +25,9 @@ export const initialMepGridViewsState: ViewsState = {
 
 const reducer = createReducer(
   initialMepGridViewsState,
-  on(MepGridViewsActions.toggleCreateViewDialog, (state, action) => ({
+  on(MepGridViewsActions.showCreateViewDialog, (state, action) => ({
     ...state,
-    createViewPopupVisible: action.state,
+    createViewPopupVisible: action.show,
   })),
   on(MepGridViewsActions.getAllMepGridViewsSuccess, (state, action) => ({
     ...state,

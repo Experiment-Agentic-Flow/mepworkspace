@@ -19,7 +19,7 @@ export class ManageViewComponent implements OnInit {
   }
 
   onSaveViewCanceled() {
-    this.mepGridViewsFacade.toggleCreateViewDialog(false);
+    this.mepGridViewsFacade.showCreateViewDialog(false);
   }
 
   onShowing(e: any) {

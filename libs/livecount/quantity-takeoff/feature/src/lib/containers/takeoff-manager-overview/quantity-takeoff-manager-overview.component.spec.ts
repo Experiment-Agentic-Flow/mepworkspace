@@ -45,7 +45,7 @@ describe('TakeoffManagerOverviewComponent', () => {
     });
 
     const stateServiceStub = MockService(StateService, {
-      toggleCreateViewDialog: () => {},
+      showCreateViewDialog: () => {},
       checkApplicationSettingsGroupExists: () => {},
     });
 

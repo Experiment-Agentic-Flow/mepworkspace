@@ -31,7 +31,7 @@ export class QuantityTakeoffFeatureStateService extends StateService {
   resetCurrentTakeoff = () => this.annotationsFacade.resetCurrentTakeoff();
   loadAnnotationsForDrawing = (drawingId: string) => this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
 
-  toggleCreateViewDialog = (toggleDialog: boolean) => this.mepGridViewsFacade.toggleCreateViewDialog(toggleDialog);
+  showCreateViewDialog = (show: boolean) => this.mepGridViewsFacade.showCreateViewDialog(show);
   loadSelectedViewGridConfig = this.mepGridViewsFacade.loadSelectedViewGridConfig;
 
   constructor(

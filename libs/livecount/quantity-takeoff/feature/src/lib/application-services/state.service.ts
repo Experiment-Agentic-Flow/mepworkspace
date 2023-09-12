@@ -22,7 +22,7 @@ export abstract class StateService {
   abstract deleteAnnotationGroupByQuantityTakeoffId(quantityTakeoffId: string);
 
   abstract loadSelectedViewGridConfig;
-  abstract toggleCreateViewDialog(toggleDialog: boolean);
+  abstract showCreateViewDialog(show: boolean);
   abstract getAllMepGridViews();
   abstract saveMepGridView(view: View);
   abstract updateMepGridView(id: string, propertyPath: string, value: any);
