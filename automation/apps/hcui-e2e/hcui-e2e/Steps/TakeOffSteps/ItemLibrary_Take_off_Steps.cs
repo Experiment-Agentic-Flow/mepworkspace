@@ -194,6 +194,31 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _contentSearchHelper.CommonStepsAfterTakeoffAssembly();
     }
 
+    [Given(@"the estimator takeoff multiple count based item library items")]
+    public void GivenTheEstimatorTakeoffMultipleCountBasedItemLibraryItems()
+    {
+      CommonStepsTillTakeOffWithoutDrawings();
+      for (int i = 0; i < 2; i++)
+      {
+        _contentSearchHelper.SearchForItemLibrary(naElecItem.Source);
+        _itemHelper.TakeoffItem(naElecItem, quantity);
+        _contentSearchHelper.CommonStepsAfterTakeoffAssembly();
+      }
+    }
+
+    [Given(@"the estimator takeoff multiple length based item library items")]
+    public void GivenTheEstimatorTakeoffMultipleLengthBasedItemLibraryItems()
+    {
+      CommonStepsTillTakeOffWithoutDrawings();
+      for (int i = 0; i < 2; i++)
+      {
+        _contentSearchHelper.SearchForItemLibrary(naElecItem_lengthBased.Source);
+        _itemHelper.TakeoffItem(naElecItem_lengthBased, quantity);
+        _contentSearchHelper.CommonStepsAfterTakeoffAssembly();
+      }
+    }
+
+
     #region private method #1
 
     private void Assertions(ItemLibrary item)
