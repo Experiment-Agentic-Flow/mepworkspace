@@ -27,15 +27,20 @@
     "addPressure": "Add Pressure",
     "addTooltip": "Add a new Standard or Pressure",
     "importTooltip": "Import Company Standard",
-    "editTooltip":{
+    "projectStandard": {
+      "title": "No project standards have been added ",
+      "body": "Import HVAC standards to customize or click on the  + icon to create your own project",
+      "importButton": "Import HVAC standards"
+    },
+    "editTooltip": {
       "editDisabledTooltip": "To edit an item, select a Standard or Pressure first",
       "editStandardTooltip": "Edit Standard",
       "editPressureTooltip": "Edit Pressure"
     },
     "deleteTooltip": {
-      "deleteDisabledTooltip":"To delete an item, select a Standard or Pressure first",
-      "deleteStandardTooltip":"Delete Standard",
-      "deletePressureTooltip":"Delete Pressure"
+      "deleteDisabledTooltip": "To delete an item, select a Standard or Pressure first",
+      "deleteStandardTooltip": "Delete Standard",
+      "deletePressureTooltip": "Delete Pressure"
     },
     "editStandardDialog": {
       "editStandard": "Edit Standard",
@@ -108,7 +113,7 @@
         "body": "Click on the + icon to add a diameter."
       }
     },
-    "panel" : {
+    "panel": {
       "title": {
         "rectangular": "Add Dimension",
         "round": "Add Diameter"
@@ -130,7 +135,7 @@
       }
     }
   },
-  "underConstruction" : {
+  "underConstruction": {
     "title": "Site Under Construction",
     "text": "This application is currently under construction. Thank you for your patience!"
   },

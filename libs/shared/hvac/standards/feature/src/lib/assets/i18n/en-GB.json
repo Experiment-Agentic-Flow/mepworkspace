@@ -27,6 +27,11 @@
     "addPressure": "Add Pressure",
     "addTooltip": "Add a new Standard or Pressure",
     "importTooltip": "Import Company Standard",
+    "projectStandard": {
+      "title": "No project standards have been added ",
+      "body": "Import HVAC standards to customize or click on the  + icon to create your own project ",
+      "importButton": "Import HVAC standards"
+    },
     "editTooltip": {
       "editDisabledTooltip": "To edit an item, select a Standard or Pressure first",
       "editStandardTooltip": "Edit Standard",
@@ -49,21 +54,22 @@
       "duplicateNameMessage": "Standard name must be unique",
       "createStandard": "Create Standard",
       "material": "Material"
+    }
+  },
+  "properties": {
+    "generalProperties": "General Properties",
+    "general": {
+      "standardMaterialLabel": "Standard Material"
     },
-    "properties": {
-      "generalProperties": "General Properties",
-      "general": {
-        "standardMaterialLabel": "Standard Material"
+    "info": {
+      "select": {
+        "title": "Select a Pressure",
+        "body": "Otherwise, click on the + icon to add a pressure to your duct construction standard."
       },
-      "info": {
-        "select": {
-          "title": "Select a Pressure",
-          "body": "Otherwise, click on the + icon to add a pressure to your duct construction standard."
-        },
-        "add": {
-          "title": "You Don't Have a Pressure!",
-          "body": "Click on the + icon to add a pressure to your duct construction standard."
-        }
+      "add": {
+        "title": "You Don't Have a Pressure!",
+        "body": "Click on the + icon to add a pressure to your duct construction standard.",
+        "importStandardButton": "Import HVAC standards"
       }
     },
     "pressureClass": {
@@ -108,7 +114,7 @@
         "body": "Click on the + icon to add a diameter."
       }
     },
-    "panel" : {
+    "panel": {
       "title": {
         "rectangular": "Add Dimension",
         "round": "Add Diameter"

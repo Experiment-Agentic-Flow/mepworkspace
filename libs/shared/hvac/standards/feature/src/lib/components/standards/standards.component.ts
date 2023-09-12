@@ -89,7 +89,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
       }))
       .subscribe((standards) => {
         this.shopStandardDataSource = standards;
-        if(this.shopStandardDataSource && this.shopStandardDataSource.length > 0) {
+        if (this.shopStandardDataSource && this.shopStandardDataSource.length > 0) {
 
           this.isImportDisabled$.next(false);
         }
@@ -194,7 +194,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
         disableItem$: this.isImportDisabled$,
         visible: this.selectedProjectId ? true : false,
         id: 'importStandard',
-        tooltipText: this.translocoService.translate('hvacStandards.standards.importTooltip'), 
+        tooltipText: this.translocoService.translate('hvacStandards.standards.importTooltip'),
         templateCssClass: 'theme-input-icon ticons ticons-file_download action-icon icon-small',
         iconOnly: true,
         itemClicked: (action: MEPToolbarItem) => {
@@ -496,6 +496,9 @@ export class StandardsComponent implements OnInit, OnDestroy {
     }
   }
 
+  noProjectStandards() {
+    return this.selectedProjectId && (!this.standardsDataSource || this.standardsDataSource.length <= 0);
+  }
   ngOnDestroy(): void {
     this.hvacStandardsFacade.setSelectedStandard(undefined);
     this.unsubscribe$.next();
