@@ -30,6 +30,7 @@ export class DxSelectBoxTestDoubleComponent {
   @Input() minSearchLength;
   @Input() searchExpr;
   @Input() selectedItem;
+  @Input() elementAttr;
 
   instance = {
     reset() {},

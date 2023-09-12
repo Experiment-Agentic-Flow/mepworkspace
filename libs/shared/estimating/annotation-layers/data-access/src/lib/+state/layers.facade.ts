@@ -22,6 +22,7 @@ export class LayersFacade {
   layerTemplates$ = this.store.select(layersQuery.getLayerTemplates);
   isSaveTemplateDialogOpen$ = this.store.select(layersQuery.getIsSaveTemplateDialogOpen);
   layerTemplatesForestId$ = this.store.select(layersQuery.getLayerTemplatesForestId);
+  isImportLayerTemplatePopupVisible$ = this.store.select(layersQuery.isImportLayerTemplatePopupVisible);
 
   constructor(private store: Store<fromLayers.LayersPartialState>) {}
 
@@ -82,5 +83,9 @@ export class LayersFacade {
 
   deleteLayerTemplate(layerTemplateId: string) {
     this.store.dispatch(LayersActions.deleteLayerTemplate({ layerTemplateId }));
+  }
+
+  toggleImportLayerTemplateDialog() {
+    this.store.dispatch(LayersActions.toggleImportLayerTemplateDialog());
   }
 }
