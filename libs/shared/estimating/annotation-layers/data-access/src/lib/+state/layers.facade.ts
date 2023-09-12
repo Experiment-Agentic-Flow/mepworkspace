@@ -1,5 +1,9 @@
 import { Injectable } from '@angular/core';
-import { LayerTemplateToCreate, LayerTemplateToUpdate } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import {
+  LayerTemplateToCreate,
+  LayerTemplateToUpdate,
+  LayerToImport,
+} from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { Store, select } from '@ngrx/store';
 import * as LayersActions from './layers.actions';
 import * as fromLayers from './layers.reducer';
@@ -87,5 +91,9 @@ export class LayersFacade {
 
   toggleImportLayerTemplateDialog() {
     this.store.dispatch(LayersActions.toggleImportLayerTemplateDialog());
+  }
+
+  importLayersFromLayerTemplate(layersToImport: LayerToImport[]) {
+    this.store.dispatch(LayersActions.importLayersFromLayerTemplate({ layersToImport }));
   }
 }
