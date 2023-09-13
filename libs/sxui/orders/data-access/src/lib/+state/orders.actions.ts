@@ -68,6 +68,15 @@ export const saveOrderSuccess = createAction('[Orders] Save Order Success');
 
 export const saveOrderFailure = createAction('[Orders] Save Order Failure');
 
+export const saveOrderLines = createAction(
+  '[Orders] Save Order Lines',
+  props<{ orderLineIds: string[] }>()
+);
+
+export const saveOrderLinesSuccess = createAction('[Orders] Save Order Lines Success');
+
+export const saveOrderLinesFailure = createAction('[Orders] Save Order Lines Failure');
+
 export const sendOrder = createAction(
   '[Orders] Send Order',
   props<{ emailRequest: OrderEmailRequestModel }>()

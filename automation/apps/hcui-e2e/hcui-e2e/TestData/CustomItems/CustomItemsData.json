@@ -199,5 +199,34 @@
     "origin": "Manual",
     "source": "Custom",
     "measure": "L"
+  },
+  {
+    //Create a length based custom item with empty labor
+    //Assert the created length based custom item empty labor in summary grid
+    "itemDescription": "CustomItem1",
+    "catalogueNumber": "Cat123",
+    "itemIs": "Length Based",
+    "quantity": "3.33",
+    "wbsTag": "WBS",
+    "sizeOne": "1",
+    "sizeTwo": "2",
+    "sizeThree": "3",
+    "sizes": "1x2x3",
+    "itemType": "Cable",
+    "manufacturer": "Manufacturer1",
+    "price": "2.250",
+    "priceUnit": "1",
+    "labor": "",
+    "laborUnit": "1",
+    "drawing": "No drawing",
+    "length": "3.33",
+    "count": "",
+    "discountMultiplier": "1.000",
+    "netPrice": "0.00",
+    "totalPrice": "7.492",
+    "totalLabor": "0.00",
+    "origin": "Manual",
+    "source": "Custom",
+    "measure": "L"
   }
 ]
