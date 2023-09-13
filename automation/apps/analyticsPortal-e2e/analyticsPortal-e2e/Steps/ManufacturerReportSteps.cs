@@ -15,7 +15,6 @@ namespace analyticsPortal_e2e.Steps
     public List<string> allSummaryStatTitles;   
     public List<string> allSummaryStats;    
     public List<string> allGridEntireRow;    
-
   }
 
   [Binding]
@@ -23,22 +22,23 @@ namespace analyticsPortal_e2e.Steps
   {
     private readonly ITestOutputHelper _output;
     private WebDriverManager _webDriverManager;
+    private readonly ScenarioContext _scenarioContext;
     private readonly CANavHelper _caNavHelper;
     private readonly ReportsPage _reportsPage;
-    private readonly ManufacturerReportsPage _mfgReportsPage;
+    private readonly ReportFiltersAndDataPage _mfgReportsPage;
     private readonly ReportsHelper _reportsHelper;
     private WaitHelper _waitHelper;
     private ReportMatrix _itemSearchReport;
     private ReportMatrix _itemSearchReport2;
-    private ReportMatrix _trimbleConstructionContentReport;
-    private ReportMatrix _trimbleConstructionContentReport2;
+    private ReportMatrix _reportData;
 
     public ManufacturerReportSteps(WebDriverManager webDriverManager, ScenarioContext scenarioContext, ITestOutputHelper output, WaitHelper waitHelper)
     {
       _webDriverManager = webDriverManager;
+      _scenarioContext = scenarioContext;
       _reportsPage = new ReportsPage(webDriverManager);
-      _caNavHelper = new CANavHelper(_webDriverManager, output);
-      _mfgReportsPage = new ManufacturerReportsPage(webDriverManager);
+      _caNavHelper = new CANavHelper(_webDriverManager, scenarioContext, output);
+      _mfgReportsPage = new ReportFiltersAndDataPage(webDriverManager);
       _reportsHelper = new ReportsHelper(webDriverManager, output);
       _waitHelper = waitHelper;
       _output = output;
@@ -48,23 +48,28 @@ namespace analyticsPortal_e2e.Steps
     public void WhenUserOpensReportAndLoadsReportData(string reportName)
     {
       int iFrameIndex = _caNavHelper.ReportsPageRefresh(reportName);       // Navigates to specified report on Reports page
+      _output.WriteLine(" >>>> iFrameIndex= " + iFrameIndex);
       _mfgReportsPage.SwitchToIframe(iFrameIndex);
 
-      switch (reportName)
-      {
-        case "ItemSearch":
-          _itemSearchReport = _reportsHelper.CaptureDataFromReport();
-          break;
-        case "TrimbleConstructionContent":
-          _trimbleConstructionContentReport = _reportsHelper.CaptureDataFromReport();
-          break;
-      }
+      _scenarioContext.Add("ReportName", reportName);
+      _reportData = _reportsHelper.CaptureDataFromReport();
     }
 
     [Then(@"Report data is displayed")]
     public void ThenTheReportDataIsDisplayed()
     {
-      IDictionary<string, bool> validationResults = _reportsHelper.ValidateItemSearchReport(_itemSearchReport, "ItemSearch1");
+      IDictionary<string, bool> validationResults = null;
+
+      switch (_scenarioContext.Get<string>("ReportName"))
+      {
+        case "ItemSearch":
+          validationResults = _reportsHelper.ValidateItemSearchReport(_reportData, "ItemSearch1");
+          break;
+        case "TrimbleConstructionContent":
+          validationResults = _reportsHelper.ValidateTCCReport(_reportData, "TCC");
+          break;
+      }
+
       foreach (var (key, value) in validationResults)
       {
         _output.WriteLine($" --- {key}: {value}");
@@ -78,7 +83,7 @@ namespace analyticsPortal_e2e.Steps
     public void WhenReportFiltersAreSelectedAndReportDataCheckedAgain()
     {
       // capture initial values from Report
-      IDictionary<string, bool> validationResults = _reportsHelper.ValidateItemSearchReport(_itemSearchReport, "ItemSearch2");
+      IDictionary<string, bool> validationResults = _reportsHelper.ValidateItemSearchReport(_reportData, "ItemSearch2");
 
       foreach (var (key, value) in validationResults)
       {
@@ -86,19 +91,20 @@ namespace analyticsPortal_e2e.Steps
         Assert.True(value);                              
       }
 
-      _waitHelper.PowerNap("large");
       _output.WriteLine("[] Now to change the report filters...");
       _mfgReportsPage.ClickChevronDown(1);        // clicks the first dropdown-filter 'Company' 
       _mfgReportsPage.MoveToFilterCheckbox(2);
-      _mfgReportsPage.ClickFilterCheckbox2(2);    // clicks the 3rd checkbox on first filter selection
-      _mfgReportsPage.ClickFilterCheckbox2(3); 
-      _mfgReportsPage.ClickFilterCheckbox2(4); 
+      _mfgReportsPage.ClickAllFilterCheckbox(2);    // clicks the 3rd checkbox on first filter selection
+      _mfgReportsPage.ClickAllFilterCheckbox(3); 
+      _mfgReportsPage.ClickAllFilterCheckbox(4); 
       _mfgReportsPage.ClickChevronUp();
       _mfgReportsPage.ClickChevronDown(3);        // clicks drop-down filter at position 3
-      _waitHelper.PowerNap("large");
-      _mfgReportsPage.ClickFilterCheckbox2(15);   // clicks the 3rd checkbox on second filter selection
+      _waitHelper.PowerNap("medium");
+      _mfgReportsPage.FindChevronUpElement();
+      _mfgReportsPage.FindSelectAllCheckboxText();
+      _mfgReportsPage.ClickAllFilterCheckbox(15);   // clicks the 3rd checkbox on second filter selection
       _mfgReportsPage.ClickChevronUp();
-      _waitHelper.PowerNap("large");
+      _waitHelper.PowerNap("medium");
       _itemSearchReport2 = _reportsHelper.CaptureDataFromReport();  // capture new values from Report
     }
 

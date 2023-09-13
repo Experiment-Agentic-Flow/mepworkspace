@@ -28,7 +28,7 @@ Scenario: Manufacturer Item Search - view report titles and content
 
 
 @ReportsPage
-Scenario: Manufacturer Item Search - check loading of data and filter selections
+Scenario: Manufacturer Item Search - select filters and load report data
  Given the user '<UserRole>' has logged in
  When User opens ItemSearch report and views titles and report data
  And Report filters are selected and report data checked again
