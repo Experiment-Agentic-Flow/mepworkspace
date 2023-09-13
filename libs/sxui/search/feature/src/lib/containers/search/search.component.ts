@@ -48,7 +48,7 @@ export class SearchComponent implements OnInit {
       this.bomId = bom.id
     })
 
-    this.projectFacade.isAddNewBomLineSuccessSuccess$.subscribe(isUpdateSuccess => {
+    this.projectFacade.isAddNewBomLineSuccess$.subscribe(isUpdateSuccess => {
       this.router.navigate([`/bom/${this.bomId}`])
     })
   }
