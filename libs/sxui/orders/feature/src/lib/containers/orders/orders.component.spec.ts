@@ -1,10 +1,11 @@
+import { provideMockActions } from '@ngrx/effects/testing';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { Location } from '@angular/common';
 import { SpyLocation } from '@angular/common/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { SxuiProjectsActions, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -37,8 +38,11 @@ describe('OrdersComponent', () => {
   let fixture: ComponentFixture<OrdersComponent>;
   let location: SpyLocation;
   let mockOrderLineResponse: Paginated<OrderLineResponse>;
+  let actions$: Subject<any>;
 
   beforeEach(waitForAsync(() => {
+    actions$ = new Subject();
+
     mockOrderLineResponse = {
       items: [
         {
@@ -104,6 +108,7 @@ describe('OrdersComponent', () => {
       selectedCustomer$: EMPTY,
       sessionToken$: EMPTY,
       selectedProject$: EMPTY,
+      loadErpRegistrations: () => {}
     });
 
     const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
@@ -145,6 +150,7 @@ describe('OrdersComponent', () => {
         { provide: OrderTemplateService, useFactory: () => orderTemplateService },
         { provide: Location, useClass: SpyLocation },
         { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
+        provideMockActions(() => actions$)
       ],
     }).compileComponents();
   }));
@@ -175,7 +181,7 @@ describe('OrdersComponent', () => {
     beforeEach(() => {
       navigationFacade = TestBed.inject(NavigationFacade);
       spyOn(navigationFacade, 'setActiveMenu');
-      
+
       navigationFacade.setActiveMenu(['menuTest']);
     });
 
@@ -745,6 +751,55 @@ describe('OrdersComponent', () => {
         fixture.detectChanges();
 
         expect(component.isOrderSaved).toBe(true);
+      });
+
+      it('should return true when supplierName is on database', () => {
+        const stateService = TestBed.inject(StateService);
+        spyOn(stateService, 'loadErpRegistrations');
+
+        initComponent();
+
+        component.orderDetailsComponent.supplierWasChanged = true;
+        component.orderDetailsComponent.isBillingValid = true;
+        component.orderDetailsComponent.isDeliveryValid = true;
+
+        component.onOrderDetailsValidationChanged({ isValid: true });
+        component.onOrderLineEditingChanged(false);
+
+        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveOrderButton');
+        saveOrderToolbarItem.itemClicked({});
+
+        const emits = [];
+        component['hasErpRegistrations']('1').subscribe((result) => emits.push(result));
+
+        actions$.next(SxuiProjectsActions.loadErpRegistrationsSuccess());
+        const isDigital = emits[0];
+
+        expect(isDigital).toBeTruthy();
+      });
+
+      it('should return false when supplierName is not on database', () => {
+        const stateService = TestBed.inject(StateService);
+        spyOn(stateService, 'loadErpRegistrations');
+
+        initComponent();
+        component.orderDetailsComponent.supplierWasChanged = true;
+        component.orderDetailsComponent.isBillingValid = true;
+        component.orderDetailsComponent.isDeliveryValid = true;
+
+        component.onOrderDetailsValidationChanged({ isValid: true });
+        component.onOrderLineEditingChanged(false);
+
+        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveOrderButton');
+        saveOrderToolbarItem.itemClicked({});
+
+        const emits = [];
+        component['hasErpRegistrations']('1').subscribe((result) => emits.push(result));
+
+        actions$.next(SxuiProjectsActions.loadErpRegistrationsFailure({ errorMessage: 'error-message' }));
+        const isDigital = emits[0];
+
+        expect(isDigital).toBeFalsy();
       });
     });
 

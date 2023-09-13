@@ -179,7 +179,7 @@
   <div class="col" style="padding-top: 0; padding-left: 8px; height: calc(100vh - 270px)">
     <div class="card h-100 mw-100 sidePanelScroll">
       <div *ngIf="showEditMemberPanel && toggle.assemblyMember">
-        <edit-member
+        <edit-assembly-member
           [id]="assemblyMemberLabel"
           [assemblyMember]="assemblyMember"
           [variables]="assemblyVariables"
@@ -189,10 +189,10 @@
           (fieldChanged)="onChangeMember($event)"
           (tabSelectionReset)="selectedMemberIsNew = $event"
           [isAssemblyNameHasError]="isDisableButton"
-        ></edit-member>
+        ></edit-assembly-member>
       </div>
 
-      <div *ngIf="showEditvariablePanel && toggle.variable">
+      <div *ngIf="showEditVariablePanel && toggle.variable">
         <edit-variable
           [id]="assemblyVariableLabel"
           [variableToEdit]="assemblyVariable"

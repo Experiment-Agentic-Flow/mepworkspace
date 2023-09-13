@@ -370,7 +370,7 @@ import { autoRenameConfig } from './module-configs/auto-rename-data-access.confi
 import { SharedEstimatingFavoriteListsDataAccessModule } from '@hcworkspace/shared/estimating/favorite-lists/data-access';
 import { HvacTakeoffDataAccessStateService } from '@hcworkspace/hcui/takeoff/hvac/data-access';
 import { SharedEstimatingUtilitiesRegionsIndustriesModule } from '@hcworkspace/shared/estimating/utilities/regions-industries';
-import { StateService as FavoriteListsFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/favorite-lists/feature';
+import { StateService as FavoriteListsFeatureStateServiceInterface, SharedEstimatingFavoriteListsFeatureModule } from '@hcworkspace/shared/estimating/favorite-lists/feature';
 import { FavoriteListsFeatureStateService } from './module-services/favorite-lists-feature-state.service';
 
 @NgModule({
@@ -645,7 +645,8 @@ import { FavoriteListsFeatureStateService } from './module-services/favorite-lis
     SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule,
     SharedEstimatingAutoRenameDataAccessModule.forRoot(autoRenameConfig),
     SharedEstimatingFavoriteListsDataAccessModule,
-    SharedEstimatingUtilitiesRegionsIndustriesModule,
+    SharedEstimatingFavoriteListsFeatureModule,
+    SharedEstimatingUtilitiesRegionsIndustriesModule
   ],
   bootstrap: [AppComponent],
 })

@@ -40,8 +40,8 @@
                 [configuration]="cable.configuration"
                 [configurationOptions]="configurationOptions">       
             </mep-cable-configuration>
-            <mep-cable-size-and-rating>
-            </mep-cable-size-and-rating>
+            <mep-cable-compliance-rule/>
+            <mep-cable-size-and-rating/>
             <mep-cable-distance
                 (isValid)="isValidDistance=$event">     
             </mep-cable-distance>
@@ -59,6 +59,7 @@
             </mep-cable-soil-thermal-resistivity>     
             <mep-cable-temperature (isValid)="isValidTemperature=$event">
             </mep-cable-temperature>
+            <mep-cable-neutral-conductor-sizing/>
             <mep-cable-phase/>
         </section>
         <br><br><br>
