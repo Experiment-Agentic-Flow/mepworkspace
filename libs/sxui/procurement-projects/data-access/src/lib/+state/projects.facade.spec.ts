@@ -315,9 +315,9 @@ describe('ProjectsFacade', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(SxuiProjectsFacade);
-      subject.updateBomComponents('bomId', [{ test: 'test' }]);
+      subject.addNewBomLine('bomId', [{ test: 'test' }]);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.updateBomComponents({ bomId: 'bomId', value: [{ test: 'test' }]}));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.addNewBomLine({ bomId: 'bomId', value: [{ test: 'test' }]}));
     });
   });
 
@@ -492,9 +492,9 @@ describe('ProjectsFacade', () => {
       const emits = [];
       subject.isUpdatedBomComponentsSuccess$.subscribe((success) => emits.push(success));
 
-      actions$.next(SxuiProjectsActions.updateBomComponentsSuccess());
+      actions$.next(SxuiProjectsActions.addNewBomLineSuccess());
 
-      expect(emits[0]).toEqual(SxuiProjectsActions.updateBomComponentsSuccess());
+      expect(emits[0]).toEqual(SxuiProjectsActions.addNewBomLineSuccess());
     });
   });
 
@@ -504,9 +504,9 @@ describe('ProjectsFacade', () => {
       const emits = [];
       subject.isUpdatedBomComponentsFailure$.subscribe((failure) => emits.push(failure));
 
-      actions$.next(SxuiProjectsActions.updateBomComponentsFailure({ errorMessage: 'error' }));
+      actions$.next(SxuiProjectsActions.addNewBomLineFailure({ errorMessage: 'error' }));
 
-      expect(emits[0]).toEqual(SxuiProjectsActions.updateBomComponentsFailure({ errorMessage: 'error' }));
+      expect(emits[0]).toEqual(SxuiProjectsActions.addNewBomLineFailure({ errorMessage: 'error' }));
     });
   });
 });

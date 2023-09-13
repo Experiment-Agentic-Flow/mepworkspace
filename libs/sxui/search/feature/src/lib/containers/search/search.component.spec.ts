@@ -2,7 +2,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SearchComponent } from './search.component';
 import { StateService } from '../../application-services/state.service';
-import { of } from 'rxjs';
+import {of, Subject} from 'rxjs';
 import {
   TranslocoTestingModule,
   TRANSLOCO_CONFIG,
@@ -14,6 +14,8 @@ import {
   featureScopeName
 } from '../../../../../../../hcui/takeoff/assemblies/ui/src/lib/transloco.scope';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import {FavoritesService} from "@hcworkspace/hcui/item-manager/data-access";
+import {ContentSearchOptions} from "@hcworkspace/shared/content/unified-search/feature";
 
 describe('SearchComponent', () => {
   let component: SearchComponent;
@@ -28,6 +30,10 @@ describe('SearchComponent', () => {
 
     get isUpdatedBomComponentsSuccess$() {
       return of(true)
+    },
+
+    updateBomComponents() {
+      return of([])
     }
   }
 
@@ -130,4 +136,90 @@ describe('SearchComponent', () => {
       }]
     })
   })
+
+  it('should call updateBomComponents when a search item is added', () => {
+    const fixture = TestBed.createComponent(SearchComponent);
+    const addNewBomLine = spyOn(fixture.componentInstance, 'addNewBomLine');
+
+    fixture.componentInstance.bomId = '123';
+
+    const addItemSubject = new Subject();
+    const options = new ContentSearchOptions();
+    options.api = <any>{
+      events: {
+        searchItemsAdded$: addItemSubject.asObservable(),
+      },
+    };
+
+    const searchItemAdded = {
+      providerKey: '',
+      data: [
+        {
+          itemDescription: 'itemDescription',
+          catalogNumber: 'Catalog',
+          manufacturerName: 'ManufacturerName',
+          priceQuantity: 'PriceQuantity',
+          itemType: 'ProductType',
+          size: 'Size',
+        },
+      ],
+    };
+
+    const item = {
+      itemDescription: 'itemDescription',
+      catalogNumber: 'Catalog',
+      manufacturerName: 'ManufacturerName',
+      priceQuantity: 'PriceQuantity',
+      itemType: 'ProductType',
+      size: 'Size',
+    }
+
+    const mapped = {
+      Description: item.itemDescription,
+      Catalog: item.catalogNumber,
+      ManufacturerName: item.manufacturerName,
+      PriceQuantity: item.priceQuantity,
+      ProductType: item.itemType,
+      Size: item.size,
+      CrossReferences: [{
+        Source: 'Topaz',
+        Identifier: '123'
+      },{
+        Source: 'Topaz',
+        Identifier: '123'
+      }]
+    }
+
+    fixture.componentInstance.onContentSearchReady(options);
+
+    addItemSubject.next(searchItemAdded);
+
+    expect(addNewBomLine).toHaveBeenCalledWith('123', [mapped]);
+  });
+
+  it('updateBomComponents should call facade.updateComponent()', () => {
+    const fixture = TestBed.createComponent(SearchComponent);
+    const facadeService: SxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
+    const addNewBomLine = spyOn(facadeService, 'addNewBomLine')
+    fixture.componentInstance.bomId = '123';
+    const mapped = {
+      Description: 'itemDescription',
+      Catalog: 'Catalog',
+      ManufacturerName: 'ManufacturerName',
+      PriceQuantity: 'PriceQuantity',
+      ProductType: 'ProductType',
+      Size: 'Size',
+      CrossReferences: [{
+        Source: 'Topaz',
+        Identifier: '123'
+      },{
+        Source: 'Topaz',
+        Identifier: '123'
+      }]
+    }
+
+    fixture.componentInstance.addNewBomLine('123', [mapped]);
+
+    expect(addNewBomLine).toHaveBeenCalledWith('123', [mapped]);
+  });
 });

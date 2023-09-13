@@ -14,6 +14,7 @@ import { BomConfig } from '../config/bomConfig';
 import { JobContentsConfig } from '../config/job-contents.config';
 import { Observable } from 'rxjs';
 import { Paginated } from '@hcworkspace/sxui/orders/model';
+import {BomLineInterface} from "../../../../../search/feature/src/lib/containers/search/bom-line.interface";
 
 @Injectable({
   providedIn: 'root',
@@ -102,7 +103,7 @@ export class BomService {
     );
   }
 
-  updateBomComponents(value, id: string) {
+  addNewBomLine(value: BomLineInterface[], id: string) {
     return this.httpClient.post(`${this.config.contentProcurementManagerURI}/v2/bomLines/${id}`,
       value,
       { observe: 'response' }

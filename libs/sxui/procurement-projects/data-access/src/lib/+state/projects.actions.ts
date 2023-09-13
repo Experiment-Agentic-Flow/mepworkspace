@@ -1,6 +1,7 @@
 import { BomLineResponse, BomModel, CreateBomDefinitionRequest, ErpProjectResponse, JobContentsSource } from '@hcworkspace/sxui/procurement-projects/model';
 import { MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { createAction, props } from '@ngrx/store';
+import {BomLineInterface} from "../../../../../search/feature/src/lib/containers/search/bom-line.interface";
 
 export const loadProjectDistributors = createAction(
   '[Procurement Projects] Load Distributors',
@@ -38,11 +39,11 @@ export const updateBomLineSuccess = createAction('[Procurement Projects] Update 
 
 export const updateBomLineFailure = createAction('[Procurement Projects] Update Bom Line Failure', props<{ errorMessage: any }>());
 
-export const updateBomComponents = createAction('[Procurement Projects] Update Bom Components', props<{ bomId: string, value: any[] }>());
+export const addNewBomLine = createAction('[Procurement Projects] Add New Bom Line', props<{ bomId: string, value: BomLineInterface[] }>());
 
-export const updateBomComponentsSuccess = createAction('[Procurement Projects] Update Bom Components Success');
+export const addNewBomLineSuccess = createAction('[Procurement Projects] Add New Bom Line Success');
 
-export const updateBomComponentsFailure = createAction('[Procurement Projects] Update Bom Components Failure', props<{ errorMessage: any }>());
+export const addNewBomLineFailure = createAction('[Procurement Projects] Add New Bom Line Failure', props<{ errorMessage: any }>());
 
 export const bomSelected = createAction('[Procurement Projects] Bom Selected', (bom: BomModel) => ({ bom }));
 
