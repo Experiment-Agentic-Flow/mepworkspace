@@ -400,6 +400,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
   onViewSelectionChange(event: View) {
     this.stateService.setSelectedView(event);
+    this.quantityTakeoffManagerFacade.setGridEdited(false);
   }
 
   private getUniqueItemTypes(gridItems: any[]) {

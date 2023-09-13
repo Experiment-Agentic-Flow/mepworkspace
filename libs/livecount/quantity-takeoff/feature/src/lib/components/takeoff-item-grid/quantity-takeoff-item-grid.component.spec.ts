@@ -820,6 +820,8 @@ describe('TakeoffItemGridComponent', () => {
   });
 
   it('On View Selection Change',()=>{
+    const takeoffManagerFacade: QuantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
+    const setGridEditedSpy = spyOn(takeoffManagerFacade, 'setGridEdited');
     const setSelectedViewSpy = spyOn(stateService, "setSelectedView");
     createComponent();
 
@@ -827,6 +829,7 @@ describe('TakeoffItemGridComponent', () => {
     component.onViewSelectionChange(view);
 
     expect(setSelectedViewSpy).toHaveBeenCalledWith(view);
+    expect(setGridEditedSpy).toHaveBeenCalledWith(false);
   });
 
   it("should get Application Settings Group if exists",()=>{
