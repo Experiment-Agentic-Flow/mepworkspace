@@ -14,12 +14,15 @@ import {
   featureScopeName
 } from '../../../../../../../hcui/takeoff/assemblies/ui/src/lib/transloco.scope';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import {FavoritesService} from "@hcworkspace/hcui/item-manager/data-access";
-import {ContentSearchOptions} from "@hcworkspace/shared/content/unified-search/feature";
+import { ContentSearchOptions } from "@hcworkspace/shared/content/unified-search/feature";
+import { BomLineInterface } from "./bom-line.interface";
+import {Router} from "@angular/router";
+import {MockService} from "ng-mocks";
 
 describe('SearchComponent', () => {
   let component: SearchComponent;
   let fixture: ComponentFixture<SearchComponent>;
+  const routerStub = MockService(Router);
 
   const facadeStub = {
     get selectedBom$() {
@@ -28,11 +31,11 @@ describe('SearchComponent', () => {
       })
     },
 
-    get isUpdatedBomComponentsSuccess$() {
+    get isAddNewBomLineSuccessSuccess$() {
       return of(true)
     },
 
-    updateBomComponents() {
+    addNewBomLine() {
       return of([])
     }
   }
@@ -48,12 +51,13 @@ describe('SearchComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), ],
       declarations: [ SearchComponent ],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: SxuiProjectsFacade, useFactory: () => facadeStub },
+        { provide: Router, useFactory: () => routerStub },
 
         {
           provide: TRANSLOCO_SCOPE,
@@ -113,7 +117,7 @@ describe('SearchComponent', () => {
       itemDescription: 'itemDescription',
       catalogNumber: 'Catalog',
       manufacturerName: 'ManufacturerName',
-      priceQuantity: 'PriceQuantity',
+      priceQuantity: 123,
       itemType: 'ProductType',
       size: 'Size',
     }
@@ -137,7 +141,7 @@ describe('SearchComponent', () => {
     })
   })
 
-  it('should call updateBomComponents when a search item is added', () => {
+  it('should call addNewBomLine when a search item is added', () => {
     const fixture = TestBed.createComponent(SearchComponent);
     const addNewBomLine = spyOn(fixture.componentInstance, 'addNewBomLine');
 
@@ -158,7 +162,7 @@ describe('SearchComponent', () => {
           itemDescription: 'itemDescription',
           catalogNumber: 'Catalog',
           manufacturerName: 'ManufacturerName',
-          priceQuantity: 'PriceQuantity',
+          priceQuantity: 123,
           itemType: 'ProductType',
           size: 'Size',
         },
@@ -169,7 +173,7 @@ describe('SearchComponent', () => {
       itemDescription: 'itemDescription',
       catalogNumber: 'Catalog',
       manufacturerName: 'ManufacturerName',
-      priceQuantity: 'PriceQuantity',
+      priceQuantity: 123,
       itemType: 'ProductType',
       size: 'Size',
     }
@@ -188,7 +192,7 @@ describe('SearchComponent', () => {
         Source: 'Topaz',
         Identifier: '123'
       }]
-    }
+    } as BomLineInterface
 
     fixture.componentInstance.onContentSearchReady(options);
 
@@ -197,7 +201,7 @@ describe('SearchComponent', () => {
     expect(addNewBomLine).toHaveBeenCalledWith('123', [mapped]);
   });
 
-  it('updateBomComponents should call facade.updateComponent()', () => {
+  it('addNewBomLine should call facade.addNewBomLine()', () => {
     const fixture = TestBed.createComponent(SearchComponent);
     const facadeService: SxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
     const addNewBomLine = spyOn(facadeService, 'addNewBomLine')
@@ -206,7 +210,7 @@ describe('SearchComponent', () => {
       Description: 'itemDescription',
       Catalog: 'Catalog',
       ManufacturerName: 'ManufacturerName',
-      PriceQuantity: 'PriceQuantity',
+      PriceQuantity: 123,
       ProductType: 'ProductType',
       Size: 'Size',
       CrossReferences: [{
@@ -216,7 +220,7 @@ describe('SearchComponent', () => {
         Source: 'Topaz',
         Identifier: '123'
       }]
-    }
+    } as BomLineInterface
 
     fixture.componentInstance.addNewBomLine('123', [mapped]);
 
