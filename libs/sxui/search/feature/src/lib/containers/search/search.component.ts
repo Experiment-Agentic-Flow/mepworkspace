@@ -7,6 +7,7 @@ import { StateService } from '../../application-services/state.service';
 import { featureScopeName } from '../../transloco.scope';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { Router } from '@angular/router';
+import {BomLineInterface} from "./bom-line.interface";
 
 @Component({
   selector: 'mep-search',
@@ -47,7 +48,7 @@ export class SearchComponent implements OnInit {
       this.bomId = bom.id
     })
 
-    this.projectFacade.isUpdatedBomComponentsSuccess$.subscribe(isUpdateSuccess => {
+    this.projectFacade.isAddNewBomLineSuccessSuccess$.subscribe(isUpdateSuccess => {
       this.router.navigate([`/bom/${this.bomId}`])
     })
   }
@@ -56,11 +57,11 @@ export class SearchComponent implements OnInit {
     options.api.events.searchItemsAdded$.subscribe((selected) => {
       const components = selected.data.map(this.mapModel)
 
-      this.updateBomComponents(this.bomId, components)
+      this.addNewBomLine(this.bomId, components)
     });
   }
 
-  mapModel = (item) => {
+  mapModel = (item): BomLineInterface => {
     return {
       Description: item.itemDescription,
       Catalog: item.catalogNumber,
@@ -78,7 +79,7 @@ export class SearchComponent implements OnInit {
     }
   }
 
-  updateBomComponents(bomId: string, value: any[]) {
-    this.projectFacade.updateBomComponents(bomId, value)
+  addNewBomLine(bomId: string, value: BomLineInterface[]) {
+    this.projectFacade.addNewBomLine(bomId, value)
   }
 }

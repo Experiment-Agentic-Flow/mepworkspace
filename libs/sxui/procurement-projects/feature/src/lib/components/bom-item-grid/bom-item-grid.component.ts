@@ -356,7 +356,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     ];
   }
 
-  private openSearchPage(): void {
+  openSearchPage(): void {
     this.router.navigate(['/search'])
   }
 
