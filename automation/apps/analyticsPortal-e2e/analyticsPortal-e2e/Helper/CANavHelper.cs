@@ -339,6 +339,11 @@ namespace analyticsPortal_e2e.Helper
         if (!_webDriverManager.WebDriver.Url.Contains("reports/" + reportName.ToLowerStart())) ClickReportTab(reportName);
         iFrameIndex = 0;
       }
+      else if (reportName == "TrimbleConstructionContent")
+      {
+        if (!_webDriverManager.WebDriver.Url.Contains("reports/" + reportName.ToLowerStart())) ClickReportTab(reportName);
+        iFrameIndex = 0;
+      }
       else
       {
         NavigateToPage("ReportsMFG");
