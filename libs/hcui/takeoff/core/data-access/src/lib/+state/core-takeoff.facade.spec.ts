@@ -4,9 +4,9 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { BehaviorSubject, ReplaySubject } from 'rxjs';
 import * as CoreTakeoffAction from './core-takeoff.actions';
-import * as TakeoffMeasureAction from './takeoff-measure/takeoff-measure.actions';
 import { CoreTakeoffFacade } from './core-takeoff.facade';
 import * as TakeoffSelectors from './core-takeoff.selectors';
+import * as TakeoffMeasureAction from './takeoff-measure/takeoff-measure.actions';
 
 describe('CoreTakeoffFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -195,6 +195,18 @@ describe('CoreTakeoffFacade', () => {
       subject.commitTakeoff();
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(CoreTakeoffAction.commitTakeoff());
+    });
+  });
+
+  describe('commitTakeoffFailure', () => {
+    it('should dispatch takeoffCommitFailure action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(CoreTakeoffFacade);
+      subject.commitTakeoffFailure();
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(CoreTakeoffAction.takeoffCommitFailure());
     });
   });
 

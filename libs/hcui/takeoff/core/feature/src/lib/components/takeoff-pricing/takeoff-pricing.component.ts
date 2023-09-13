@@ -110,7 +110,7 @@ export class TakeoffPricingComponent implements OnInit, OnDestroy, Validator {
       ];
     });
 
-    //when saving from a component is done, the price items grid needs to be first updated
+    //when saving is done from a component, the price items grid needs to be first updated
     this.gridItemsUpdateMonitor.updateStatusItemsGrid$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((updateStatusItemsGrid) => {
@@ -119,25 +119,6 @@ export class TakeoffPricingComponent implements OnInit, OnDestroy, Validator {
         }
       });
   }
-
-  // private updateAssemblyItemGridData() {
-  //   const dataGrid = this.mepGrid.dxGrid.instance;
-  //   //if price item value has been changed
-  //   if (dataGrid.hasEditData()) {
-  //     dataGrid.saveEditData().then(async () => {
-  //       if (dataGrid.hasEditData()) {
-  //         //the changed value is invalid, editing has to be stopped until valid data is entered, the update of the grid failed
-  //         this.gridItemsUpdateMonitor.setUpdateStatusItemsGrid(UPDATE_STATUS.updateFailure);
-  //       } else {
-  //         //the changed value is successfully saved, the update of the grid is completed
-  //         this.gridItemsUpdateMonitor.setUpdateStatusItemsGrid(UPDATE_STATUS.updateCompleted);
-  //       }
-  //     });
-  //   } else {
-  //     //price item was only clicked, its value has not been changed, update is completed
-  //     this.gridItemsUpdateMonitor.setUpdateStatusItemsGrid(UPDATE_STATUS.updateCompleted);
-  //   }
-  // }
 
   onEditingStart = (e) => {
     this.cellEditDataField = e.column.dataField;
