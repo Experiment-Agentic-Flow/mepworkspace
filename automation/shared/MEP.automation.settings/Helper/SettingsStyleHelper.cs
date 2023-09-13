@@ -81,6 +81,7 @@ namespace MEP.automation.settings.Helper
       _settingsStylePage.ClickJobStylesLink();
       _waitHelper.PowerNap("large");
       DeleteAnyStyleByName(customStyleProperties.styleName);
+      _waitHelper.PowerNap("large");
       _settingsStylePage.ClickCompanyStylesLink();
       DeleteCustomStyleIfOneExists();
     }
