@@ -51,18 +51,17 @@
       },
       "quoteButton": {
         "tooltipForNoItemSelected": "To create a quote, select an item(s) first",
-        "tooltipForNoSupplier": "To create a quote, supplier pricing must be applied",
         "text": "Quote"
       },
       "pricing": {
         "getPrice": "Obtenir des prix",
         "selectToGetPrice": "Pour obtenir les prix, sélectionnez d'abord un ou plusieurs articles",
-        "operationNotAllowed": "Operation not allowed for items not matched",
         "getPriceRequestFailedMessage": "Erreur lors de l'envoi des articles pour la tarification",
         "priceUpdateSuccessMessage": "Les prix ont été mis à jour",
         "priceUpdateFailedMessage": "Erreur lors de l'application des mises à jour de prix. Veuillez réessayer",
         "userDefinedPriceTooltip": "Prix du fournisseur défini par l'utilisateur"
       },
+      "operationNotAllowed": "Operation not allowed for items not matched",
       "createOrdersFailure": "Une erreur s'est produite lors de la création de la ou des commandes, veuillez réessayer",
       "orderDialog": {
         "continue": "Continuer",
@@ -76,7 +75,7 @@
           "someSupplierNotSet": "Vous avez sélectionné des articles qui n'ont pas de fournisseur. Ils ne feront pas partie d'une commande."
         }
       },
-      "getPriceDialog": {
+      "warningDialog": {
         "continue": "Continue",
         "cancel": "Cancel",
         "title": "Not Matched Items",
