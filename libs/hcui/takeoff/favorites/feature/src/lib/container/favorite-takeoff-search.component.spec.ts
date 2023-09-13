@@ -1,4 +1,4 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
@@ -158,17 +158,18 @@ describe('FavoriteTakeoffComponent', () => {
     describe('Assemblies Favorite', () => {
       const testCases = [Catalog.Assemblies, Catalog.AssemblyLibrary];
       testCases.forEach((assemblyCatalog) => {
-        it(`should call takeoffAssemblyContent when the item selected originates from ${assemblyCatalog}`, () => {
+        it(`should call takeoffAssemblyContent when the item selected originates from ${assemblyCatalog}`, fakeAsync(() => {
           const assemblyTakeoffFacade = TestBed.inject(AssemblyTakeoffFacade);
           spyOn(assemblyTakeoffFacade, 'takeoffAssemblyContent');
           const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
 
           // Act
           fixture.componentInstance.onTakeoffClicked({ item: { source: assemblyCatalog, sourceId: 'item-id' } });
+          tick();
 
           // Assert
           expect(assemblyTakeoffFacade.takeoffAssemblyContent).toHaveBeenCalledWith(assemblyCatalog, 'item-id');
-        });
+        }));
 
         it(`should NOT call takeoffAssemblyContent when the item selected does not originate from ${assemblyCatalog}`, () => {
           const assemblyTakeoffFacade = TestBed.inject(AssemblyTakeoffFacade);
@@ -195,7 +196,7 @@ describe('FavoriteTakeoffComponent', () => {
           expect(assemblyTakeoffPanel).toBeNull();
         });
 
-        it(`should show the assembly takeoff panel when the item selected originates from ${assemblyCatalog}`, () => {
+        it(`should show the assembly takeoff panel when the item selected originates from ${assemblyCatalog}`, fakeAsync(() => {
           const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
 
           // Act
@@ -204,9 +205,10 @@ describe('FavoriteTakeoffComponent', () => {
 
           // Assert
           const assemblyTakeoffPanel = fixture.debugElement.query(By.directive(AssemblyTakeoffPanelComponent));
+          tick();
 
           expect(assemblyTakeoffPanel).not.toBeNull();
-        });
+        }));
 
         it('should hide the assembly takeoff panel after takeoff has finished', () => {
           const takeoffFinishedSubject = new Subject<void>();

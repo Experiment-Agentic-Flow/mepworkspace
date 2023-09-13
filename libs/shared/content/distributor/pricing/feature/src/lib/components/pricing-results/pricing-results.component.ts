@@ -1,9 +1,12 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Column } from 'devextreme/ui/data_grid';
 import {
   DistributorPricingFacade,
   DistributorPricingService,
 } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import {
+  createExtensionMethods,
+  createMEPCellNotification,
   MEPGridComponent,
   MEPGridOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -170,6 +173,8 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
       },
     ];
 
+    this.gridOptions.extensionMethods = createExtensionMethods({ showCellNotification: this.showCellNotification });
+
     if(!this.displayAlternatesItems) {
       this.gridOptions.columns = this.gridOptions.columns.filter(x=>x.dataField !== this.gridConfig.columnDefinitions.groupAlternate.dataField)
     }
@@ -227,6 +232,20 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     });
     return summaryConfig;
   }
+
+  private showCellNotification = (cell: { data?: any; column?: Column }) => {
+    const notification = createMEPCellNotification({
+      iconMode: 'image',
+      iconImageUrl: 'assets/shared/images/lowest-price.svg',
+    });
+    const distributor = cell.data.distributors.find((d) => d.distributorId === cell.column.dataField);
+
+    if (distributor.isPriceExists && distributor.distributorTotalPrice === cell.data.lowestPrice) {
+      notification.visible = true;
+      notification.tooltip = this.translocoService.translateObject('distributorPricing.priceResultsGrid.lowestPrice');
+    }
+    return notification;
+  };
 
   onPricingStatusHidden(e: { isSuccess: boolean; isFinal: boolean }) {
     if (e.isSuccess) {

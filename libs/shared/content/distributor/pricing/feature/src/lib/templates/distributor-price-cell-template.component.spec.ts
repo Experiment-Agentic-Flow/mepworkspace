@@ -10,7 +10,6 @@ describe('DistributorPriceCellTemplateComponent', () => {
     isPriceExists: boolean;
     distributorTotalPrice: number;
     isSelected: boolean;
-    isAlternate: boolean;
   }[] = [
     {
       distributorId: '1',
@@ -19,7 +18,6 @@ describe('DistributorPriceCellTemplateComponent', () => {
       isPriceExists: true,
       distributorTotalPrice: 10,
       isSelected: true,
-      isAlternate: true,
     },
     {
       distributorId: '2',
@@ -28,7 +26,6 @@ describe('DistributorPriceCellTemplateComponent', () => {
       isPriceExists: true,
       distributorTotalPrice: 10,
       isSelected: false,
-      isAlternate: true,
     },
     {
       distributorId: '3',
@@ -37,17 +34,18 @@ describe('DistributorPriceCellTemplateComponent', () => {
       distributorPrice: null,
       distributorTotalPrice: 0,
       isSelected: false,
-      isAlternate: false,
     },
   ];
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [DistributorPriceCellTemplateComponent],
-    }).compileComponents();
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        declarations: [DistributorPriceCellTemplateComponent],
+      }).compileComponents();
 
-    fixture = TestBed.createComponent(DistributorPriceCellTemplateComponent);
-  }));
+      fixture = TestBed.createComponent(DistributorPriceCellTemplateComponent);
+    })
+  );
 
   describe('getDistributorPrice', () => {
     it('should show distributor price based on distributor id', () => {
@@ -82,45 +80,4 @@ describe('DistributorPriceCellTemplateComponent', () => {
       expect(distributorPrice).toEqual('');
     });
   });
-
-  describe('displayLowestPrice', () => {
-    [
-      { expectedValue: true, dataField: '1' },
-      { expectedValue: false, dataField: '3' },
-    ].forEach((testCase) => {
-      it('should display the lowest price icon', () => {
-        const cell = {
-          data: {
-            lowestPrice: 10,
-            distributors,
-          },
-          column: { dataField: testCase.dataField },
-        };
-
-        const distributorPrice = fixture.componentInstance.displayLowestPriceIcon(cell);
-        expect(distributorPrice).toBe(testCase.expectedValue);
-      });
-    });
-  });
-
-  describe('displayAlternatePriceIcon', () => {
-    [
-      { isAlternate: true, expectedValue: true, dataField: '1' },
-      { isAlternate: false, expectedValue: false, dataField: '2' },
-    ].forEach((testCase) => {
-      it('should display the alternate icon', () => {
-        const cell = {
-          data: {
-            lowestPrice: 100,
-            distributors,
-            isAlternate: testCase.isAlternate,
-          },
-          column: { dataField: testCase.dataField },
-        };
-
-        const alternateIcon = fixture.componentInstance.displayAlternatePriceIcon(cell);
-        expect(alternateIcon).toBe(testCase.expectedValue);
-      });
-    });
-  });
-});
+})
