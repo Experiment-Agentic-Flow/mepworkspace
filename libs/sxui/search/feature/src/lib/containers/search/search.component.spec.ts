@@ -31,7 +31,7 @@ describe('SearchComponent', () => {
       })
     },
 
-    get isAddNewBomLineSuccessSuccess$() {
+    get isAddNewBomLineSuccess$() {
       return of(true)
     },
 
