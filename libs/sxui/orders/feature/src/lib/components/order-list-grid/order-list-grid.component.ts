@@ -14,19 +14,15 @@ import { AppliedResultFilter } from '@hcworkspace/shared/content/unified-search/
   selector: 'mep-sxui-order-list-grid',
   templateUrl: './order-list-grid.component.html',
   styleUrls: ['./order-list-grid.component.scss'],
-  providers:[
-    OrderListGridConfig,
-    OrderListGridColumnDefinition
-  ]
+  providers: [OrderListGridConfig, OrderListGridColumnDefinition],
 })
 export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
-
   @Input() orderSummaries: OrderSummaryResponse[];
   @Input() isProjectNameVisible = true;
   public appliedResultFilters: Array<AppliedResultFilter> = [];
   private unsubscribe$ = new Subject();
   gridOptions: MEPGridOptions = defaultMEPGridOptions;
-  @ViewChild("mepGrid") mepGrid: MEPGridComponent;
+  @ViewChild('mepGrid') mepGrid: MEPGridComponent;
 
   isDataLoaded = false;
   initialLoadDone = false;
@@ -36,12 +32,12 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
     private gridConfig: OrderListGridConfig,
     private translocoService: TranslocoService,
     private ordersTranslocoLoadService: OrdersTranslocoLoadService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
-      this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
-        this.setupGridOptions();
-        this.removeProjectNameColumn();
+    this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
+      this.setupGridOptions();
+      this.removeProjectNameColumn();
     });
   }
 
@@ -56,8 +52,8 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
     this.gridOptions.onContentReady = this.setLoadingDone;
     this.gridOptions.sorting.mode = 'multiple';
     this.gridOptions.headerFilter = {
-      visible: true
-    }
+      visible: true,
+    };
     this.gridOptions.noDataText = `${this.translocoService.translate('orders.orderListGrid.noData')}`;
   }
 
@@ -72,9 +68,10 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
   };
 
   removeProjectNameColumn(): void {
-    if(!this.isProjectNameVisible) {
-      this.gridOptions.columns = this.gridOptions.columns
-        .filter(column => column.dataField !== this.gridConfig.columnDefinitions.projectName.dataField);
+    if (!this.isProjectNameVisible) {
+      this.gridOptions.columns = this.gridOptions.columns.filter(
+        (column) => column.dataField !== this.gridConfig.columnDefinitions.projectName.dataField
+      );
     }
   }
 
@@ -87,30 +84,38 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
     this.gridOptions.dataSource = this.orderSummaries;
   }
 
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
-  }
-
-  public clearFilter(filterId: string): void {
-    const filter = this.appliedResultFilters.find(x => x.id === filterId);
-    if (filter){
+  clearFilter(filterId: string): void {
+    const filter = this.appliedResultFilters.find((x) => x.id === filterId);
+    if (filter) {
       this.mepGrid.clearFilter(filter.filterKey, filter.filterText);
     } else {
-      this.mepGrid.clearFilter(null,null);
+      this.mepGrid.clearFilter();
     }
   }
 
-  public filterChangedEvent(filterMap: Map<string, string[]>): void {
-    this.appliedResultFilters.splice(0);
+  filterChangedEvent(filterMap: Map<string, string[]>): void {
+    this.appliedResultFilters = this.mapAppliedFilters(filterMap);
+  }
 
+  private mapAppliedFilters(filterMap: Map<string, string[]>): AppliedResultFilter[] {
+    let result = [];
+
+    let i = 0;
     filterMap.forEach((values, key) => {
-      values.forEach(value => {
-        this.appliedResultFilters.push({
+      values.forEach((value) => {
+        result.push({
           filterKey: key,
-          id: `${key}_${value}`,
-          filterText: value
+          id: i.toString(),
+          filterText: value,
         });
+        i++;
       });
     });
+
+    return result;
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 }
