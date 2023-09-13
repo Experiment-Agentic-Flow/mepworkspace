@@ -20,6 +20,7 @@ export class MepGridItemsUpdateMonitor {
   updateMepGridItemData(dataGrid) {
     if (!dataGrid) {
       this.setUpdateStatusItemsGrid(UPDATE_STATUS.updateFailure);
+      return;
     }
     //if price item value has been changed
     if (dataGrid.hasEditData()) {
