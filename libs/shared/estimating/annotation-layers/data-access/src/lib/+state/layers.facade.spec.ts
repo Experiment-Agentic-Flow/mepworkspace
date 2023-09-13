@@ -5,6 +5,7 @@ import {
   LayerTemplate,
   LayerTemplateToCreate,
   LayerTemplateToUpdate,
+  LayerToImport,
   LayerTreeResponse,
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { Store } from '@ngrx/store';
@@ -313,6 +314,21 @@ describe('LayersFacade', () => {
 
       const subject = TestBed.inject(LayersFacade);
       subject.toggleImportLayerTemplateDialog();
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+    });
+  });
+
+  describe('importLayerTemplate', () => {
+    it('should dispatch the action importLayerTemplate', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+
+      const layersToImport: LayerToImport[] = [{ name: 'Layer template', metadata: { styleReferenceId: 'style-id' } }];
+      const action = LayersActions.importLayersFromLayerTemplate({ layersToImport });
+
+      const subject = TestBed.inject(LayersFacade);
+      subject.importLayersFromLayerTemplate(layersToImport);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(action);
     });
