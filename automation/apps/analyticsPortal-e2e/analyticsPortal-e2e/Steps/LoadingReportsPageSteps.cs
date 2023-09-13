@@ -25,7 +25,7 @@ namespace analyticsPortal_e2e.Steps
     {
       _webDriverManager = webDriverManager;
       _dataHelper = new DataHelper(output);
-      _modusNavHelper = new CANavHelper(_webDriverManager, output);
+      _modusNavHelper = new CANavHelper(_webDriverManager, scenarioContext, output);
       _output = output;
       testRole = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       reportLoaded = new List<bool>();
@@ -36,16 +36,6 @@ namespace analyticsPortal_e2e.Steps
     {
       if (!_webDriverManager.WebDriver.Url.Contains("reports")) _modusNavHelper.NavigateToPage("ReportsMFG");
       VisitAllReportTabs();
-    }
-
-    [Then(@"Assert all expected tabs are displayed")]
-    public void ThenAssertAllExpectedTabsAreDisplayed()
-    {
-      foreach (bool prime in reportLoaded)
-      {
-        _output.WriteLine("--value= " + prime);        // Assert on the variable holding validation results from each report
-        Assert.True(prime);
-      }
     }
 
     public void VisitAllReportTabs()

@@ -45,6 +45,7 @@ namespace analyticsPortal_e2e.Hooks
       else
       {
         seq = seq + 1;
+        scenarioContext.Add("Sequence", seq);             // makes the variable for Test execution sequence number available to the TEST being executed
         outputHelper.WriteLine($"Starting webdriver for : {featureContext.FeatureInfo.Title}, base URL= " + ConfigurationHelper.EnvironmentConfiguration.BaseUrl);
         outputHelper.WriteLine(" >>>>>>>> Sequence= " + seq);
         webDriverManager.StartWebDriver(scenarioRegionIndustry, 1280, 825);
@@ -66,7 +67,7 @@ namespace analyticsPortal_e2e.Hooks
           if(featureContext.FeatureInfo.Title == "Visit Each CA Page")
           {
             outputHelper.WriteLine(" >>> For this test - start at Default page");
-            new Helper.CANavHelper(webDriverManager, outputHelper).NavigateToDefaultPage(scenarioRegionIndustry);
+            new Helper.CANavHelper(webDriverManager, scenarioContext, outputHelper).NavigateToDefaultPage(scenarioRegionIndustry);
           }
         }
       }
@@ -79,7 +80,7 @@ namespace analyticsPortal_e2e.Hooks
     {
       if (scenarioContext.StepContext.Status.ToString() != "OK")
       {
-        new ManufacturerReportsPage(webDriverManager).SwitchToParentFrame();
+        new ReportFiltersAndDataPage(webDriverManager).SwitchToParentFrame();
         string scenarioTitle = scenarioContext.ScenarioInfo.Title;
         scenarioTitle = scenarioTitle.Replace(" ", String.Empty);
         var fileName = Path.ChangeExtension(scenarioTitle, "png");

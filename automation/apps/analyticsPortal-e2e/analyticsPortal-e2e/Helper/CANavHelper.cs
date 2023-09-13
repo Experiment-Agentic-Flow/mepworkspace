@@ -4,6 +4,7 @@ using Mep.Platform.Extensions.DotNet;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
+using TechTalk.SpecFlow;
 using Xunit.Abstractions;
 
 namespace analyticsPortal_e2e.Helper
@@ -12,6 +13,7 @@ namespace analyticsPortal_e2e.Helper
   {
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
+    private readonly ScenarioContext _scenarioContext;
     private readonly UICommonPage _uICommonPage;
     private readonly HomePage _homePage;
     private readonly ReportsPage _reportsPage;
@@ -23,10 +25,11 @@ namespace analyticsPortal_e2e.Helper
     private readonly DataHelper _dataHelper;
     private CALoginHelper _caLoginHelper;
 
-    public CANavHelper(WebDriverManager webDriverManager, ITestOutputHelper output)
+    public CANavHelper(WebDriverManager webDriverManager, ScenarioContext scenarioContext, ITestOutputHelper output)
     {
       _webDriverManager = webDriverManager;
       _waitHelper = new WaitHelper(_webDriverManager);
+      _scenarioContext = scenarioContext;
       _uICommonPage = new UICommonPage(_webDriverManager);
       _homePage = new HomePage(_webDriverManager);
       _reportsPage = new ReportsPage(_webDriverManager);
@@ -332,7 +335,7 @@ namespace analyticsPortal_e2e.Helper
       if (_webDriverManager.WebDriver.Url.Contains("reports"))
       {
         _caLoginHelper = new CALoginHelper(_webDriverManager, _output);
-        _caLoginHelper.WaitForPageToRefresh();
+        if (_scenarioContext.Get<int>("Sequence") != 1) _caLoginHelper.WaitForPageToRefresh();
         if (!_webDriverManager.WebDriver.Url.Contains("reports/" + reportName.ToLowerStart())) ClickReportTab(reportName);
         iFrameIndex = 0;
       }
