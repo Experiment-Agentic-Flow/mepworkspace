@@ -35,8 +35,12 @@
     }
   }
 
+  & .text-capitalize {
+    text-transform: capitalize;
+  }
+
   & .dialog-label {
-    color: #6A6976;
+    color: $col_gray_8;
     margin-bottom: 3px;
     height: 16px;
 
@@ -45,7 +49,6 @@
     line-height: 15px;
 
     letter-spacing: 0.005em;
-    text-transform: capitalize;
 
     &.theme-input-label.theme-input-required-asterisk.error {
       color: $col_red;
@@ -107,6 +110,9 @@
 
 }
 
+::ng-deep .dx-treeview {
+  max-height: 260px;
+}
 
 ::ng-deep .dx-treeview .dx-item.dx-treeview-item {
 
@@ -125,11 +131,18 @@
   }
 }
 
-::ng-deep .dx-overlay-content.dx-popup-normal.dx-resizable.dx-popup-flex-height{
+::ng-deep .dx-overlay-content.dx-popup-normal.dx-resizable.dx-popup-flex-height {
   border-radius: 0;
   padding: 0;
 }
 
-::ng-deep .dx-popup-content{
+::ng-deep .dx-popup-content {
   padding: 0;
+}
+
+::ng-deep .dx-checkbox-checked {
+  & .dx-checkbox-icon {
+    background-color: $col_trimble_blue_mid;
+    color: $col_white;
+  }
 }
