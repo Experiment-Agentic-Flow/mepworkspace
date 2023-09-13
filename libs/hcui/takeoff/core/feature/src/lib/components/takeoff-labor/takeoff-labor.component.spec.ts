@@ -1,11 +1,15 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TakeoffLaborFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  MEPGridComponent,
+  MepGridItemsUpdateMonitor,
+  UPDATE_STATUS,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { TakeoffLaborGridColumnDefinition } from './configuration/takeoff-labor-grid-column-definition';
 import { TakeoffLaborComponent } from './takeoff-labor.component';
 
@@ -23,11 +27,15 @@ describe('TakeoffLaborComponent', () => {
     laborQuantity: 9,
     laborTotal: 78.45,
   });
+  let gridItemsUpdateMonitor: MepGridItemsUpdateMonitor;
 
   beforeEach(waitForAsync(() => {
     const takeoffLaborFacade = MockService(TakeoffLaborFacade, {
       takeoffLabor$: takeoffLaborSubject.asObservable(),
     });
+    gridItemsUpdateMonitor = MockService(MepGridItemsUpdateMonitor);
+    spyOnAllFunctions(gridItemsUpdateMonitor);
+    gridItemsUpdateMonitor.updateStatusItemsGrid$ = of();
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), FormsModule, ReactiveFormsModule],
@@ -35,6 +43,7 @@ describe('TakeoffLaborComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TakeoffLaborFacade, useFactory: () => takeoffLaborFacade },
+        { provide: MepGridItemsUpdateMonitor, useValue: gridItemsUpdateMonitor },
         TakeoffLaborGridColumnDefinition,
       ],
     })
@@ -197,6 +206,23 @@ describe('TakeoffLaborComponent', () => {
         })
       );
     });
+
+    it('should call updateMepGridItemData on UPDATE_STATUS.updateNeeded', () => {
+      gridItemsUpdateMonitor.updateStatusItemsGrid$ = of(UPDATE_STATUS.updateNeeded);
+      const fixture = TestBed.createComponent(TakeoffLaborComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{
+          saveEditData: () => {},
+          hasEditData: () => false,
+        },
+      };
+      component.ngOnInit();
+
+      expect(gridItemsUpdateMonitor.updateMepGridItemData).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('ngOnDestroy', () => {
@@ -308,6 +334,18 @@ describe('TakeoffLaborComponent', () => {
       component.onRowUpdating(onRowUpdatingEvent);
 
       expect(takeoffLaborFacade.laborQuantityUpdated).toHaveBeenCalledWith(5);
+    });
+  });
+
+  describe('onRowUpdated', () => {
+    it('should set status on none', () => {
+      const fixture = TestBed.createComponent(TakeoffLaborComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onRowUpdated();
+
+      expect(gridItemsUpdateMonitor.setUpdateStatusItemsGrid).toHaveBeenCalledOnceWith(UPDATE_STATUS.none);
     });
   });
 
