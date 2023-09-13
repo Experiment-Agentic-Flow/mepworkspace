@@ -10,7 +10,7 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./user-settings.component.scss'],
 })
 export class UserSettingsComponent implements OnInit, OnDestroy {
-  private readonly unsubscribe$ = new Subject();
+  private readonly unsubscribe$ = new Subject<boolean>();
   isSpinnerVisible = true;
   measurementUnit: string | undefined;
 

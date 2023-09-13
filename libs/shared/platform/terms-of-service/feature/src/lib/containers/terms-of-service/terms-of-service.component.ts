@@ -12,7 +12,7 @@ export class TermsOfServiceComponent implements OnInit, OnDestroy {
   pdfUrl$ = this.termsFacade.termsDownloadUrl$;
   isTermsLoaded$ = this.termsFacade.isTermsLoaded$;
   termsOfService: Terms = null;
-  private unsubscribe = new Subject();
+  private unsubscribe = new Subject<void>();
   showBusy = false;
   sku: string;
 

@@ -10,7 +10,7 @@ import { UiStandard } from '@hcworkspace/shared/hvac/standards/model';
   styleUrls: ['./general-properties.component.scss'],
 })
 export class GeneralPropertiesComponent implements OnInit, OnDestroy {
-  private readonly unsubscribe$ = new Subject();
+  private readonly unsubscribe$ = new Subject<void>();
   standards: UiStandard[] = null;
   selectedStandardId: string = null;
 

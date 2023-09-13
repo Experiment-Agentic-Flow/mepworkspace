@@ -14,7 +14,7 @@ import { NavigationFacade } from '@hcworkspace/shared/application/navigation/dat
 })
 export class AppComponent implements OnInit, OnDestroy {
   title = 'CSUI';
-  private readonly unsubscribe = new Subject();
+  private readonly unsubscribe = new Subject<void>();
 
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,

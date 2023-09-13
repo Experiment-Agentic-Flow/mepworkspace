@@ -12,7 +12,7 @@ import { CreateShopRequest } from '@hcworkspace/shared/hvac/standards/model';
   styleUrls: ['./shell.component.scss'],
 })
 export class ShellComponent implements OnInit, OnDestroy {
-  private readonly unsubscribe$ = new Subject();
+  private readonly unsubscribe$ = new Subject<void>();
 
   customerAccountName: string;
   region: Region;

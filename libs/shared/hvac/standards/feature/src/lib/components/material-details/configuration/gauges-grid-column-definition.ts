@@ -13,7 +13,7 @@ import { MeasurementType, UnitConversionService } from '../../../services/unit-c
 @Injectable()
 export class GaugesGridColumnDefinition implements OnDestroy {
   private currency: string;
-  private readonly unsubscribe$ = new Subject();
+  private readonly unsubscribe$ = new Subject<boolean>();
 
   constructor(
     private translocoService: TranslocoService, 

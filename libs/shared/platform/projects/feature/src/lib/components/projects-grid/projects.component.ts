@@ -30,7 +30,7 @@ export class ProjectsComponent implements OnInit {
   @Output() rowDbClickEvent = new EventEmitter();
   @Output() editClickEvent = new EventEmitter();
 
-  unsubscribe = new Subject();
+  unsubscribe = new Subject<void>();
   gridOptions: MEPGridOptions;
   hasProjects = false;
   isManageProjectPopUpVisible: boolean;

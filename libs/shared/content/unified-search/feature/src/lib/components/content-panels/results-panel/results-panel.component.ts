@@ -22,8 +22,8 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
 
   isSearching$: Observable<boolean>;
   isComponentBusy = false;
-  private componentSubscriptionActive = new Subject();
-  private readonly unsubscribe = new Subject();
+  private componentSubscriptionActive = new Subject<void>();
+  private readonly unsubscribe = new Subject<void>();
 
   constructor(
     private searchProviderFacade: SearchProviderFacade,
