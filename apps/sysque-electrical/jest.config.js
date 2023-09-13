@@ -5,6 +5,9 @@
 module.exports = {
   preset: 'jest-preset-angular',
   setupFilesAfterEnv: ['<rootDir>/src/test.ts'],
+  "moduleDirectories": [
+    "node_modules"
+  ],
   globals: {
     'ts-jest': {
       tsconfig: '<rootDir>/tsconfig.spec.json',
@@ -17,9 +20,42 @@ module.exports = {
   },
   testMatch: ['**/+(*.)+(spec).+(ts)'],
   collectCoverage: true,
-  coverageReporters: ['html'],
-  coverageDirectory: 'coverage/angular-jest',
+  coverageReporters: ['html', 'lcovonly', 'clover', 'text-summary'],
+  coverageDirectory: '<rootDir>/testreports/sysque-electrical/coverage',
+  coverageThreshold: {
+    global: {
+      branches: 80,
+      functions: 80,
+      lines: 80,
+      statements: 80
+    }
+  },
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/src/$1"
-  }
+  },
+  reporters: [
+    'default',
+    [
+      'jest-html-reporter',
+      {
+        pageTitle: 'Test Report',
+        outputPath: '<rootDir>/testreports/sysque-electrical/sysque-electrical.html',
+        includeFailureMsg: true,
+        includeSuiteFailure: true
+      }
+    ],
+    [
+      'jest-junit',
+      {
+        suiteName: 'jest tests',
+        outputDirectory: '<rootDir>/testreports/sysque-electrical',
+        outputName: 'sysque-electrical.xml',
+        uniqueOutputName: 'false',
+        classNameTemplate: '{classname}-{title}',
+        titleTemplate: '{classname}-{title}',
+        ancestorSeparator: ' > ',
+        usePathForSuiteName: 'true'
+      }
+    ]
+  ]
 };
