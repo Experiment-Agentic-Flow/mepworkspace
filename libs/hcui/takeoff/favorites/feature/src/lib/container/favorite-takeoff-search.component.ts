@@ -28,7 +28,7 @@ export class FavoriteTakeoffSearchComponent implements OnInit, OnDestroy {
     private assemblyTakeoffFacade: AssemblyTakeoffFacade,
     private stateService: TakeoffFavoritesFeatureStateServiceInterface,
     private translocoService: TranslocoService,
-    private toastService: MepToastService,
+    private toastService: MepToastService
   ) {}
 
   ngOnInit() {
@@ -37,7 +37,7 @@ export class FavoriteTakeoffSearchComponent implements OnInit, OnDestroy {
     this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntil(this.destroyed$)).subscribe(() => {
       this.showAssemblyPanel = false;
       this.showLibraryItemPanel = false;
-    })
+    });
   }
 
   ngOnDestroy() {
@@ -54,7 +54,14 @@ export class FavoriteTakeoffSearchComponent implements OnInit, OnDestroy {
       case Catalog.AssemblyLibrary:
         this.showLibraryItemPanel = false;
         this.showAssemblyPanel = true;
-        this.assemblyTakeoffFacade.takeoffAssemblyContent(catalog, itemId);
+
+        /*Workaround for solve intermittent issue https://jira.trimble.tools/browse/HON-23403.
+          SomeTime assembly details loaded before takeoff panel open causing the issue 
+          Created ticket https://jira.trimble.tools/browse/HON-23521 investigate and apply proper
+          solution and remove the setTimeout*/
+        setTimeout(() => {
+          this.assemblyTakeoffFacade.takeoffAssemblyContent(catalog, itemId);
+        });
         break;
       case Catalog.Luckins:
         this.toastService.error(this.translocoService.translate('favoriteTakeoffFeature.addItem.luckinsError'));

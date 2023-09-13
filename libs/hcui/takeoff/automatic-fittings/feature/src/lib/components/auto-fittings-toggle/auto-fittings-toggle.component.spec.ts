@@ -4,14 +4,15 @@ import { AutomaticFittingsToggleFacade } from '@hcworkspace/hcui/takeoff/automat
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ToggleButtonComponent } from 'libs/shared/user-interface/toggle-button/src/lib/components/toggle-button/toggle-button.component';
 import { MockComponent, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { TakeoffAutoFittingsToggleComponent } from './auto-fittings-toggle.component';
-import { StateService } from '../../application-services/state.service';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 describe('TakeoffAutoFittingsToggleComponent', () => {
   beforeEach(waitForAsync(() => {
     const toggleFacade = MockService(AutomaticFittingsToggleFacade);
-    const stateServiceStub = {
+
+    const coreTakeoffFacadeStub = {
       get measureReadOnly$() {
         return of();
       },
@@ -23,7 +24,10 @@ describe('TakeoffAutoFittingsToggleComponent', () => {
       providers: [
         { provide: AutomaticFittingsToggleFacade, useFactory: () => toggleFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: StateService, useFactory: () => stateServiceStub },
+        {
+          provide: CoreTakeoffFacade,
+          useFactory: () => coreTakeoffFacadeStub,
+        },
       ],
     }).compileComponents();
   }));
@@ -84,8 +88,8 @@ describe('TakeoffAutoFittingsToggleComponent', () => {
   });
 
   it('should display the automatic fittings toggle disabled', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'measureReadOnly$').and.returnValue(of(true));
+    const coreTakeoffFacade: CoreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+    spyOnProperty(coreTakeoffFacade, 'measureReadOnly$').and.returnValue(of(true));
     const fixture = setupFixture();
 
     const toggle = fixture.debugElement
@@ -96,8 +100,8 @@ describe('TakeoffAutoFittingsToggleComponent', () => {
   });
 
   it('should display the automatic fittings toggle not disabled', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'measureReadOnly$').and.returnValue(of(false));
+    const coreTakeoffFacade: CoreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+    spyOnProperty(coreTakeoffFacade, 'measureReadOnly$').and.returnValue(of(false));
     const fixture = setupFixture();
 
     const toggle = fixture.debugElement
