@@ -1,9 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import * as AutomaticFittingsAction from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
-import * as SharedTakeoffAction from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { CoreTakeoffFacade, CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as EstimateTakeoffAction from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import {
@@ -28,6 +27,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
     const stateServiceStub: TakeoffOrchestratorDataAccessStateServiceInterface = {
       featureDevRefactorTakeoff$: of(false),
+      featureDevAutomaticFittingsPreview$: of(false),
       selectedEstimateId$: of(''),
       selectedDrawing$: of(<any>{ id: '' }),
       currentAnnotation$: of(<any>{
@@ -51,7 +51,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       price: 0,
     };
 
-    let sharedTakeoffFacadeStub = {
+    let coreTakeoffFacadeStub = {
       activeTakeoff$: of({
         catalog: '',
         catalogNumber: '',
@@ -68,12 +68,13 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
     let automaticFittingsFacadeStub = {
       isFittingGenerationEnabled$: of(false),
+      fittingsSolutions$: of([]),
     } as any;
 
     TestBed.configureTestingModule({
       providers: [
         GenerateLineItemOrchestratorEffects,
-        { provide: SharedTakeoffFacade, useFactory: () => MockService(SharedTakeoffFacade, sharedTakeoffFacadeStub) },
+        { provide: CoreTakeoffFacade, useFactory: () => MockService(CoreTakeoffFacade, coreTakeoffFacadeStub) },
         {
           provide: AutomaticFittingsFacade,
           useFactory: () => MockService(AutomaticFittingsFacade, automaticFittingsFacadeStub),
@@ -93,24 +94,22 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
   describe('generateEstimateLineItem$', () => {
     it('should check for and create auto fittings if auto fittings are enabled and has a length based annotation drawn on the canvas', () => {
-      const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
       const autoFittings = TestBed.inject(AutomaticFittingsFacade);
-      const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface)
+      const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
 
       stateService.currentAnnotation$ = of(<any>{
-        id: "ann_12345",
-        annotations: [
-          {id:"5678"}
-        ]
+        id: 'ann_12345',
+        annotations: [{ id: '5678' }],
       });
       stateService.selectedDrawing$ = of(<any>{
-        id: "draw_123456",
-        name: "test drawing"
+        id: 'draw_123456',
+        name: 'test drawing',
       });
-      stateService.selectedEstimateId$ = of("est_1234");
+      stateService.selectedEstimateId$ = of('est_1234');
 
-      sharedTakeoffFacade.activeTakeoff$ = of(<any>{
-        id: "123456",
+      coreTakeoffFacade.activeTakeoff$ = of(<any>{
+        id: '123456',
         catalogNumber: 'catalog-number-1',
         description: 'description',
         itemId: 'item-id',
@@ -136,42 +135,44 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       effect.generateEstimateLineItem$.subscribe((action) => emits.push(action));
 
       const line: Partial<EstimateLineItem> = {
-        material: "copper",
-        sizeString: "1/4",
-        sizes: ["1/4","1/2"]
+        material: 'copper',
+        sizeString: '1/4',
+        sizes: ['1/4', '1/2'],
       };
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
 
-      expect(emits[0]).toEqual(AutomaticFittingsAction.getConnectorPoints(<any>{
-        estimateLineItem: jasmine.objectContaining(<any>{
-          id: "123456",
-          material: "copper",
-          sizeString: "1/4",
-          sizes: ["1/4","1/2"],
-          catalogNumber: 'catalog-number-1',
-          itemDescription: 'description',
-          annotationGroupId: "ann_12345",
-          drawingId: "draw_123456",
-          estimateId: "est_1234"
+      expect(emits[0]).toEqual(
+        AutomaticFittingsAction.getConnectorPoints(<any>{
+          estimateLineItem: jasmine.objectContaining(<any>{
+            id: '123456',
+            material: 'copper',
+            sizeString: '1/4',
+            sizes: ['1/4', '1/2'],
+            catalogNumber: 'catalog-number-1',
+            itemDescription: 'description',
+            annotationGroupId: 'ann_12345',
+            drawingId: 'draw_123456',
+            estimateId: 'est_1234',
+          }),
         })
-      }));
+      );
     });
 
     it('should dispatch the createLineItem action if auto fitting are enabled line item is length based but the length was entered manually and not drawn on the canvas', () => {
-      const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
       const autoFittings = TestBed.inject(AutomaticFittingsFacade);
-      const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface)
+      const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
 
       autoFittings.isFittingGenerationEnabled$ = of(true);
       stateService.currentAnnotation$ = of(null);
       stateService.selectedDrawing$ = of(<any>{
-        id: "draw_123456",
-        name: "test drawing"
+        id: 'draw_123456',
+        name: 'test drawing',
       });
-      stateService.selectedEstimateId$ = of("est_1234");
+      stateService.selectedEstimateId$ = of('est_1234');
 
-      sharedTakeoffFacade.activeTakeoff$ = of(<any>{
-        id: "123456",
+      coreTakeoffFacade.activeTakeoff$ = of(<any>{
+        id: '123456',
         catalogNumber: 'catalog-number-1',
         description: 'description',
         itemId: 'item-id',
@@ -195,46 +196,46 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       effect.generateEstimateLineItem$.subscribe((action) => emits.push(action));
 
       const line: Partial<EstimateLineItem> = {
-        material: "copper",
-        sizeString: "1/4",
-        sizes: ["1/4","1/2"]
+        material: 'copper',
+        sizeString: '1/4',
+        sizes: ['1/4', '1/2'],
       };
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
 
-      expect(emits[0]).toEqual(EstimateTakeoffAction.createLineItem(<any>{
-        item: jasmine.objectContaining(<any>{
-          id: "123456",
-          material: "copper",
-          sizeString: "1/4",
-          sizes: ["1/4","1/2"],
-          catalogNumber: 'catalog-number-1',
-          itemDescription: 'description',
-          annotationGroupId: undefined,
-          drawingId: "draw_123456",
-          estimateId: "est_1234"
+      expect(emits[0]).toEqual(
+        EstimateTakeoffAction.createLineItem(<any>{
+          item: jasmine.objectContaining(<any>{
+            id: '123456',
+            material: 'copper',
+            sizeString: '1/4',
+            sizes: ['1/4', '1/2'],
+            catalogNumber: 'catalog-number-1',
+            itemDescription: 'description',
+            annotationGroupId: undefined,
+            drawingId: 'draw_123456',
+            estimateId: 'est_1234',
+          }),
         })
-      }));
+      );
     });
 
     it('should dispatch the createLineItemsAnnotations action if auto fitting are enabled but line item is count based', () => {
-      const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
       const autoFittings = TestBed.inject(AutomaticFittingsFacade);
-      const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface)
+      const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
 
       stateService.currentAnnotation$ = of(<any>{
-        id: "ann_12345",
-        annotations: [
-          {id:"5678"}
-        ]
+        id: 'ann_12345',
+        annotations: [{ id: '5678' }],
       });
       stateService.selectedDrawing$ = of(<any>{
-        id: "draw_123456",
-        name: "test drawing"
+        id: 'draw_123456',
+        name: 'test drawing',
       });
-      stateService.selectedEstimateId$ = of("est_1234");
+      stateService.selectedEstimateId$ = of('est_1234');
 
-      sharedTakeoffFacade.activeTakeoff$ = of(<any>{
-        id: "123456",
+      coreTakeoffFacade.activeTakeoff$ = of(<any>{
+        id: '123456',
         catalogNumber: 'catalog-number-1',
         description: 'description',
         itemId: 'item-id',
@@ -260,52 +261,52 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       effect.generateEstimateLineItem$.subscribe((action) => emits.push(action));
 
       const line: Partial<EstimateLineItem> = {
-        material: "copper",
-        sizeString: "1/4",
-        sizes: ["1/4","1/2"]
+        material: 'copper',
+        sizeString: '1/4',
+        sizes: ['1/4', '1/2'],
       };
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
 
-      expect(emits[0]).toEqual(TakeoffOrchestratorAction.createLineItemsAnnotations(<any>{
-        lineItems: [jasmine.objectContaining(<any>{
-          id: "123456",
-          material: "copper",
-          sizeString: "1/4",
-          sizes: ["1/4","1/2"],
-          catalogNumber: 'catalog-number-1',
-          itemDescription: 'description',
-          annotationGroupId: "ann_12345",
-          drawingId: "draw_123456",
-          estimateId: "est_1234"
-        })],
-        annotationGroup: <any>{
-          id: "ann_12345",
-          annotations: [
-            {id:"5678"}
-          ]
-        }
-      }));
+      expect(emits[0]).toEqual(
+        TakeoffOrchestratorAction.createLineItemsAnnotations(<any>{
+          lineItems: [
+            jasmine.objectContaining(<any>{
+              id: '123456',
+              material: 'copper',
+              sizeString: '1/4',
+              sizes: ['1/4', '1/2'],
+              catalogNumber: 'catalog-number-1',
+              itemDescription: 'description',
+              annotationGroupId: 'ann_12345',
+              drawingId: 'draw_123456',
+              estimateId: 'est_1234',
+            }),
+          ],
+          annotationGroup: <any>{
+            id: 'ann_12345',
+            annotations: [{ id: '5678' }],
+          },
+        })
+      );
     });
 
     it('should dispatch the createLineItemsAnnotations action if auto fittings are not enabled', () => {
-      const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
       const autoFittings = TestBed.inject(AutomaticFittingsFacade);
-      const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface)
+      const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
 
       stateService.currentAnnotation$ = of(<any>{
-        id: "ann_12345",
-        annotations: [
-          {id:"5678"}
-        ]
+        id: 'ann_12345',
+        annotations: [{ id: '5678' }],
       });
       stateService.selectedDrawing$ = of(<any>{
-        id: "draw_123456",
-        name: "test drawing"
+        id: 'draw_123456',
+        name: 'test drawing',
       });
-      stateService.selectedEstimateId$ = of("est_1234");
+      stateService.selectedEstimateId$ = of('est_1234');
 
-      sharedTakeoffFacade.activeTakeoff$ = of(<any>{
-        id: "123456",
+      coreTakeoffFacade.activeTakeoff$ = of(<any>{
+        id: '123456',
         catalogNumber: 'catalog-number-1',
         description: 'description',
         itemId: 'item-id',
@@ -331,65 +332,67 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       effect.generateEstimateLineItem$.subscribe((action) => emits.push(action));
 
       const line: Partial<EstimateLineItem> = {
-        material: "copper",
-        sizeString: "1/4",
-        sizes: ["1/4","1/2"]
+        material: 'copper',
+        sizeString: '1/4',
+        sizes: ['1/4', '1/2'],
       };
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
 
-      expect(emits[0]).toEqual(TakeoffOrchestratorAction.createLineItemsAnnotations(<any>{
-        lineItems: [jasmine.objectContaining(<any>{
-          id: "123456",
-          material: "copper",
-          sizeString: "1/4",
-          sizes: ["1/4","1/2"],
-          catalogNumber: 'catalog-number-1',
-          itemDescription: 'description',
-          annotationGroupId: "ann_12345",
-          drawingId: "draw_123456",
-          estimateId: "est_1234"
-        })],
-        annotationGroup: <any>{
-          id: "ann_12345",
-          annotations: [
-            {id:"5678"}
-          ]
-        }
-      }));
+      expect(emits[0]).toEqual(
+        TakeoffOrchestratorAction.createLineItemsAnnotations(<any>{
+          lineItems: [
+            jasmine.objectContaining(<any>{
+              id: '123456',
+              material: 'copper',
+              sizeString: '1/4',
+              sizes: ['1/4', '1/2'],
+              catalogNumber: 'catalog-number-1',
+              itemDescription: 'description',
+              annotationGroupId: 'ann_12345',
+              drawingId: 'draw_123456',
+              estimateId: 'est_1234',
+            }),
+          ],
+          annotationGroup: <any>{
+            id: 'ann_12345',
+            annotations: [{ id: '5678' }],
+          },
+        })
+      );
     });
 
     it('should add wbs data to the line item and child line items if a wbs node was selected', () => {
-      const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
       const autoFittings = TestBed.inject(AutomaticFittingsFacade);
-      const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface)
-      const takeoffWbsBuilderService = TestBed.inject(TakeoffWbsBuilderService)
+      const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
+      const takeoffWbsBuilderService = TestBed.inject(TakeoffWbsBuilderService);
 
-      const selectedNodes = [{
-        id: "ab1817b6-efdc-0301-cd37-5772ee3b75d9",
-        nodeName: "wire",
-        treeId: "f4c0e94c-5182-4514-9502-9678ddf3199c",
-        forestId: "MepWbsCustomerForest_1591863922332721_dev",
-        treeName: "Work Breakdown",
-        color: "#363545",
-        isSelected: true
-      }];
-      stateService.selectedNodesExtended$ = of(selectedNodes)
-      spyOn(takeoffWbsBuilderService, "setWbsPropertiesForLineItem");
+      const selectedNodes = [
+        {
+          id: 'ab1817b6-efdc-0301-cd37-5772ee3b75d9',
+          nodeName: 'wire',
+          treeId: 'f4c0e94c-5182-4514-9502-9678ddf3199c',
+          forestId: 'MepWbsCustomerForest_1591863922332721_dev',
+          treeName: 'Work Breakdown',
+          color: '#363545',
+          isSelected: true,
+        },
+      ];
+      stateService.selectedNodesExtended$ = of(selectedNodes);
+      spyOn(takeoffWbsBuilderService, 'setWbsPropertiesForLineItem');
 
       stateService.currentAnnotation$ = of(<any>{
-        id: "ann_12345",
-        annotations: [
-          {id:"5678"}
-        ]
+        id: 'ann_12345',
+        annotations: [{ id: '5678' }],
       });
       stateService.selectedDrawing$ = of(<any>{
-        id: "draw_123456",
-        name: "test drawing"
+        id: 'draw_123456',
+        name: 'test drawing',
       });
-      stateService.selectedEstimateId$ = of("est_1234");
+      stateService.selectedEstimateId$ = of('est_1234');
 
-      sharedTakeoffFacade.activeTakeoff$ = of(<any>{
-        id: "123456",
+      coreTakeoffFacade.activeTakeoff$ = of(<any>{
+        id: '123456',
         catalogNumber: 'catalog-number-1',
         description: 'description',
         itemId: 'item-id',
@@ -415,57 +418,62 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       effect.generateEstimateLineItem$.subscribe((action) => emits.push(action));
 
       const line: Partial<EstimateLineItem> = {
-        material: "copper",
-        sizeString: "1/4",
-        sizes: ["1/4","1/2"]
+        material: 'copper',
+        sizeString: '1/4',
+        sizes: ['1/4', '1/2'],
       };
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
-      expect(takeoffWbsBuilderService.setWbsPropertiesForLineItem).toHaveBeenCalledWith(jasmine.objectContaining(<any>{
-        id: "123456",
-        material: "copper",
-        sizeString: "1/4",
-        sizes: ["1/4","1/2"],
-        catalogNumber: 'catalog-number-1',
-        itemDescription: 'description',
-        annotationGroupId: "ann_12345",
-        drawingId: "draw_123456",
-        estimateId: "est_1234"
-      }),selectedNodes)
-
-      expect(emits[0]).toEqual(TakeoffOrchestratorAction.createLineItemsAnnotations(<any>{
-        lineItems: [jasmine.objectContaining(<any>{
-          id: "123456",
-          material: "copper",
-          sizeString: "1/4",
-          sizes: ["1/4","1/2"],
+      expect(takeoffWbsBuilderService.setWbsPropertiesForLineItem).toHaveBeenCalledWith(
+        jasmine.objectContaining(<any>{
+          id: '123456',
+          material: 'copper',
+          sizeString: '1/4',
+          sizes: ['1/4', '1/2'],
           catalogNumber: 'catalog-number-1',
           itemDescription: 'description',
-          annotationGroupId: "ann_12345",
-          drawingId: "draw_123456",
-          estimateId: "est_1234",
-        })],
-        annotationGroup: <any>{
-          id: "ann_12345",
-          annotations: [
-            {id:"5678"}
-          ]
-        }
-      }));
+          annotationGroupId: 'ann_12345',
+          drawingId: 'draw_123456',
+          estimateId: 'est_1234',
+        }),
+        selectedNodes
+      );
+
+      expect(emits[0]).toEqual(
+        TakeoffOrchestratorAction.createLineItemsAnnotations(<any>{
+          lineItems: [
+            jasmine.objectContaining(<any>{
+              id: '123456',
+              material: 'copper',
+              sizeString: '1/4',
+              sizes: ['1/4', '1/2'],
+              catalogNumber: 'catalog-number-1',
+              itemDescription: 'description',
+              annotationGroupId: 'ann_12345',
+              drawingId: 'draw_123456',
+              estimateId: 'est_1234',
+            }),
+          ],
+          annotationGroup: <any>{
+            id: 'ann_12345',
+            annotations: [{ id: '5678' }],
+          },
+        })
+      );
     });
 
     it('should set the annotationGroupId to undefined if no annotations in the group and dispatch a createLineItem action if a non assembly item', () => {
-      const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-      const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface)
+      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+      const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
 
       stateService.currentAnnotation$ = of(null);
       stateService.selectedDrawing$ = of(<any>{
-        id: "draw_123456",
-        name: "test drawing"
+        id: 'draw_123456',
+        name: 'test drawing',
       });
-      stateService.selectedEstimateId$ = of("est_1234");
+      stateService.selectedEstimateId$ = of('est_1234');
 
-      sharedTakeoffFacade.activeTakeoff$ = of(<any>{
-        id: "123456",
+      coreTakeoffFacade.activeTakeoff$ = of(<any>{
+        id: '123456',
         catalogNumber: 'catalog-number-1',
         description: 'description',
         itemId: 'item-id',
@@ -489,42 +497,44 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       effect.generateEstimateLineItem$.subscribe((action) => emits.push(action));
 
       const line: Partial<EstimateLineItem> = {
-        material: "copper",
-        sizeString: "1/4",
-        sizes: ["1/4","1/2"],
-        isAssembly: false
+        material: 'copper',
+        sizeString: '1/4',
+        sizes: ['1/4', '1/2'],
+        isAssembly: false,
       };
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
 
-      expect(emits[0]).toEqual(EstimateTakeoffAction.createLineItem(<any>{
-        item: jasmine.objectContaining(<any>{
-          id: "123456",
-          material: "copper",
-          sizeString: "1/4",
-          sizes: ["1/4","1/2"],
-          catalogNumber: 'catalog-number-1',
-          itemDescription: 'description',
-          annotationGroupId: undefined,
-          drawingId: "draw_123456",
-          estimateId: "est_1234",
+      expect(emits[0]).toEqual(
+        EstimateTakeoffAction.createLineItem(<any>{
+          item: jasmine.objectContaining(<any>{
+            id: '123456',
+            material: 'copper',
+            sizeString: '1/4',
+            sizes: ['1/4', '1/2'],
+            catalogNumber: 'catalog-number-1',
+            itemDescription: 'description',
+            annotationGroupId: undefined,
+            drawingId: 'draw_123456',
+            estimateId: 'est_1234',
+          }),
         })
-      }));
+      );
     });
 
     it('should set the annotationGroupId to undefined if no annotations in the group and dispatch a createAssembly action if an assembly item', () => {
-      const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
       const autoFittings = TestBed.inject(AutomaticFittingsFacade);
-      const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface)
+      const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
 
       stateService.currentAnnotation$ = of(null);
       stateService.selectedDrawing$ = of(<any>{
-        id: "draw_123456",
-        name: "test drawing"
+        id: 'draw_123456',
+        name: 'test drawing',
       });
-      stateService.selectedEstimateId$ = of("est_1234");
+      stateService.selectedEstimateId$ = of('est_1234');
 
-      sharedTakeoffFacade.activeTakeoff$ = of(<any>{
-        id: "123456",
+      coreTakeoffFacade.activeTakeoff$ = of(<any>{
+        id: '123456',
         catalogNumber: 'catalog-number-1',
         description: 'description',
         itemId: 'item-id',
@@ -548,98 +558,263 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       effect.generateEstimateLineItem$.subscribe((action) => emits.push(action));
 
       const line: Partial<EstimateLineItem> = {
-        material: "copper",
-        sizeString: "1/4",
-        sizes: ["1/4","1/2"],
-        isAssembly: true
+        material: 'copper',
+        sizeString: '1/4',
+        sizes: ['1/4', '1/2'],
+        isAssembly: true,
       };
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
 
-      expect(emits[0]).toEqual(EstimateTakeoffAction.createAssembly(<any>{
-        assembly: jasmine.objectContaining(<any>{
-          id: "123456",
-          material: "copper",
-          sizeString: "1/4",
-          sizes: ["1/4","1/2"],
-          catalogNumber: 'catalog-number-1',
-          itemDescription: 'description',
-          annotationGroupId: undefined,
-          drawingId: "draw_123456",
-          estimateId: "est_1234"
+      expect(emits[0]).toEqual(
+        EstimateTakeoffAction.createAssembly(<any>{
+          assembly: jasmine.objectContaining(<any>{
+            id: '123456',
+            material: 'copper',
+            sizeString: '1/4',
+            sizes: ['1/4', '1/2'],
+            catalogNumber: 'catalog-number-1',
+            itemDescription: 'description',
+            annotationGroupId: undefined,
+            drawingId: 'draw_123456',
+            estimateId: 'est_1234',
+          }),
         })
-      }));
+      );
+    });
+
+    it('should dispatch createLineItemsAnnotations when AF toggle is enabled, AF preview is enabled and has a length based annotation drawn on the canvas', () => {
+      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+      const autoFittings = TestBed.inject(AutomaticFittingsFacade);
+      const drawingId = 'draw_123';
+      const estimateId = 'est_456';
+      const annotationGroupId = 'ann_789';
+      const lineItemPipeId = 'pipe_444';
+
+      const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
+      stateService.featureDevAutomaticFittingsPreview$ = of(true);
+      stateService.selectedEstimateId$ = of(estimateId);
+
+      const drawnAnnotations = [
+        { id: '111', takeoffId: lineItemPipeId, type: 'line' }, //pipe
+        { id: '222', takeoffId: lineItemPipeId, type: 'circle' }, //bend
+        { id: '333', takeoffId: lineItemPipeId, type: 'line' }, //pipe
+        { id: '444', takeoffId: lineItemPipeId, type: 'circle' }, //bend
+      ];
+      stateService.currentAnnotation$ = of(<any>{
+        id: annotationGroupId,
+        annotations: drawnAnnotations,
+      });
+
+      stateService.selectedDrawing$ = of(<any>{
+        id: drawingId,
+        name: 'test drawing',
+      });
+
+      const pipeDescription = 'pipe Item description';
+      coreTakeoffFacade.activeTakeoff$ = of(<any>{
+        id: lineItemPipeId,
+        catalogNumber: 'catalog-number-1',
+        description: pipeDescription,
+        itemId: 'item-id',
+        itemType: 'item-type',
+        manufacturer: 'manufacturer',
+        pricing: {
+          price: 4.7,
+          priceQuantity: 2.8,
+          priceTotal: 7.77,
+        },
+        labor: {
+          labor: 3,
+          laborUnit: 5.5,
+          laborTotal: 22.7,
+        },
+        measureType: 'length',
+      });
+
+      autoFittings.isFittingGenerationEnabled$ = of(true);
+
+      const fittingSolution1: Partial<EstimateLineItem> = {
+        id: '45x',
+        annotationId: drawnAnnotations[1].id,
+        annotationGroupId: annotationGroupId,
+        isAutomaticFitting: true,
+        itemDescription: 'Bend 45 degree',
+        catalog: Catalog.Custom,
+      };
+      const fittingSolution2: Partial<EstimateLineItem> = {
+        id: '90x',
+        annotationId: drawnAnnotations[3].id,
+        annotationGroupId: annotationGroupId,
+        isAutomaticFitting: true,
+        itemDescription: 'Bend 90 degree',
+        catalog: Catalog.Custom,
+      };
+
+      autoFittings.fittingsSolutions$ = of([fittingSolution1, fittingSolution2]);
+
+      const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
+      const emits = [];
+      effect.generateEstimateLineItem$.subscribe((action) => emits.push(action));
+
+      const line: Partial<EstimateLineItem> = {
+        material: 'copper',
+        sizeString: '1/4',
+        sizes: ['1/4', '1/2'],
+      };
+      actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
+
+      let fitting1ExpectedDescription = fittingSolution1.itemDescription.concat(` | ${pipeDescription} | 1/4`);
+      let fitting2ExpectedDescription = fittingSolution2.itemDescription.concat(` | ${pipeDescription} | 1/4`);
+
+      expect(emits[0]).toEqual(
+        TakeoffOrchestratorAction.createLineItemsAnnotations(<any>{
+          lineItems: [
+            <any>{
+              id: lineItemPipeId,
+              material: 'copper',
+              sizeString: '1/4',
+              sizes: ['1/4', '1/2'],
+              catalogNumber: 'catalog-number-1',
+              itemDescription: pipeDescription,
+              annotationGroupId: annotationGroupId,
+              drawingId: drawingId,
+              estimateId: estimateId,
+              catalog: undefined,
+              discountMultiplier: 1,
+              isAssembly: undefined,
+              itemId: 'item-id',
+              itemType: 'item-type',
+              labor: 3,
+              laborQuantity: undefined,
+              laborTotal: 22.7,
+              manufacturer: 'manufacturer',
+              measureType: 'length',
+              netPrice: 4.7,
+              origin: 'Manual',
+              priceQuantity: 2.8,
+              priceTotal: 7.77,
+              quantity: undefined,
+              unitPrice: 4.7,
+              assemblyCount: undefined,
+              assemblyLength: undefined,
+              children: null,
+            },
+            <any>{
+              isAutomaticFitting: fittingSolution1.isAutomaticFitting,
+              catalog: fittingSolution1.catalog,
+              id: fittingSolution1.id,
+              annotationId: drawnAnnotations[1].id,
+              itemDescription: fitting1ExpectedDescription,
+              annotationGroupId: annotationGroupId,
+              drawingId: drawingId,
+              estimateId: estimateId,
+              wbsMetadata: undefined,
+              workBreakdown1: undefined,
+              workBreakdown2: undefined,
+              workBreakdown3: undefined,
+              workBreakdown4: undefined,
+            },
+            <any>{
+              isAutomaticFitting: fittingSolution2.isAutomaticFitting,
+              catalog: fittingSolution2.catalog,
+              id: fittingSolution2.id,
+              annotationId: drawnAnnotations[3].id,
+              itemDescription: fitting2ExpectedDescription,
+              annotationGroupId: annotationGroupId,
+              drawingId: drawingId,
+              estimateId: estimateId,
+              wbsMetadata: undefined,
+              workBreakdown1: undefined,
+              workBreakdown2: undefined,
+              workBreakdown3: undefined,
+              workBreakdown4: undefined,
+            },
+          ],
+          annotationGroup: <any>{
+            id: annotationGroupId,
+            annotations: [
+              { id: '111', takeoffId: lineItemPipeId, type: 'line' }, //pipe
+              { id: '222', takeoffId: fittingSolution1.id, type: 'circle' }, //bend 45
+              { id: '333', takeoffId: lineItemPipeId, type: 'line' }, //pipe
+              { id: '444', takeoffId: fittingSolution2.id, type: 'circle' }, //bend 90
+            ],
+          },
+        })
+      );
     });
   });
 
   describe('createLineItemsWithAutoFittings$', () => {
     it('should dispatch the createLineItemsAnnotations action if the RefactorTakeoff feature flag is enabled ', () => {
-      const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface)
+      const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
 
       stateService.currentAnnotation$ = of(<any>{
-        id: "ann_12345",
-        annotations: [
-          {id:"5678"}
-        ]
+        id: 'ann_12345',
+        annotations: [{ id: '5678' }],
       });
       stateService.featureDevRefactorTakeoff$ = of(true);
 
       const estimateLineItem = <any>{
-        id: "123456",
-        material: "copper",
-        sizeString: "1/4",
-        sizes: ["1/4","1/2"],
+        id: '123456',
+        material: 'copper',
+        sizeString: '1/4',
+        sizes: ['1/4', '1/2'],
         catalogNumber: 'catalog-number-1',
         itemDescription: 'description',
-        annotationGroupId: "ann_12345",
-        drawingId: "draw_123456",
-        estimateId: "est_1234"
-      }
+        annotationGroupId: 'ann_12345',
+        drawingId: 'draw_123456',
+        estimateId: 'est_1234',
+      };
 
       const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
       const emits = [];
       effect.createLineItemsWithAutoFittings$.subscribe((action) => emits.push(action));
 
       const line: Partial<EstimateLineItem> = {
-        material: "copper",
-        sizeString: "1/4",
-        sizes: ["1/4","1/2"]
+        material: 'copper',
+        sizeString: '1/4',
+        sizes: ['1/4', '1/2'],
       };
       actions$.next(
         AutomaticFittingsAction.generateLineItemFittingsSuccess({
           estimateLineItem: estimateLineItem,
-          automaticFittings: [<any>{id: "12345"}],
+          automaticFittings: [<any>{ id: '12345' }],
         })
       );
 
-      expect(emits[0]).toEqual(TakeoffOrchestratorAction.createLineItemsAnnotations(<any>{
-        lineItems: [
-          <any>{
-            id: "123456",
-            material: "copper",
-            sizeString: "1/4",
-            sizes: ["1/4","1/2"],
-            catalogNumber: 'catalog-number-1',
-            itemDescription: 'description',
-            annotationGroupId: "ann_12345",
-            drawingId: "draw_123456",
-            estimateId: "est_1234"
+      expect(emits[0]).toEqual(
+        TakeoffOrchestratorAction.createLineItemsAnnotations(<any>{
+          lineItems: [
+            <any>{
+              id: '123456',
+              material: 'copper',
+              sizeString: '1/4',
+              sizes: ['1/4', '1/2'],
+              catalogNumber: 'catalog-number-1',
+              itemDescription: 'description',
+              annotationGroupId: 'ann_12345',
+              drawingId: 'draw_123456',
+              estimateId: 'est_1234',
+            },
+            { id: '12345' },
+          ],
+          annotationGroup: <any>{
+            id: 'ann_12345',
+            annotations: [{ id: '5678' }],
           },
-          {id: "12345"}
-        ],
-        annotationGroup: <any>{
-          id: "ann_12345",
-          annotations: [
-            {id:"5678"}
-          ]
-        }
-      }));
+        })
+      );
     });
   });
 
   describe('takeoffSuccess$', () => {
-    [TakeoffOrchestratorAction.takeoffCreated, EstimateTakeoffAction.createLineItemSuccess, EstimateTakeoffAction.createAssemblySuccess].forEach((successAction) => {
+    [
+      TakeoffOrchestratorAction.takeoffCreated,
+      EstimateTakeoffAction.createLineItemSuccess,
+      EstimateTakeoffAction.createAssemblySuccess,
+    ].forEach((successAction) => {
       it('should dispatch the takeoffCommitSuccess when takeoff has been created successfully', () => {
-        const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface)
+        const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
         stateService.featureDevRefactorTakeoff$ = of(true);
 
         const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
@@ -648,7 +823,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
         actions$.next(successAction);
 
-        expect(emits[0]).toEqual(jasmine.objectContaining(SharedTakeoffAction.takeoffCommitSuccess()));
+        expect(emits[0]).toEqual(jasmine.objectContaining(CoreTakeoffAction.takeoffCommitSuccess()));
       });
     });
 
@@ -669,9 +844,9 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
   describe('takeoffError$', () => {
     [
-      TakeoffOrchestratorAction.takeoffError, 
-      EstimateTakeoffAction.estimateTakeoffError, 
-      EstimateTakeoffAction.setIsLineItemDescriptionUniqueError
+      TakeoffOrchestratorAction.takeoffError,
+      EstimateTakeoffAction.estimateTakeoffError,
+      EstimateTakeoffAction.setIsLineItemDescriptionUniqueError,
     ].forEach((errorAction) => {
       it('should dispatch the takeoffCommitFailure action when an error occurs creating takeoff', () => {
         const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
@@ -682,14 +857,14 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
         actions$.next(errorAction);
 
-        expect(emits[0]).toEqual(jasmine.objectContaining(SharedTakeoffAction.takeoffCommitFailure()));
+        expect(emits[0]).toEqual(jasmine.objectContaining(CoreTakeoffAction.takeoffCommitFailure()));
       });
     });
 
     [
-      TakeoffOrchestratorAction.takeoffError, 
-      EstimateTakeoffAction.estimateTakeoffError, 
-      EstimateTakeoffAction.setIsLineItemDescriptionUniqueError
+      TakeoffOrchestratorAction.takeoffError,
+      EstimateTakeoffAction.estimateTakeoffError,
+      EstimateTakeoffAction.setIsLineItemDescriptionUniqueError,
     ].forEach((errorAction) => {
       it('should NOT dispatch the takeoffCommitFailure action when the refactor flag is disabled', () => {
         const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);

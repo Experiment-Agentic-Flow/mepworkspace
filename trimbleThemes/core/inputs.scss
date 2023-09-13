@@ -89,6 +89,7 @@ button.theme-input-icon {
 
   &:disabled {
     color: $col_neutral_gray_0;
+    pointer-events: none;
   }
 
   &.clear {

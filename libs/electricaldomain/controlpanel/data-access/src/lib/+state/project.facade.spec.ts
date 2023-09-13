@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
-import { readFirst } from '@nrwl/angular/testing';
+import { readFirst } from '@nx/angular/testing';
 
 import * as SupplyActions from './project.actions';
 import { ProjectEffects } from './project.effects';
@@ -23,13 +23,17 @@ describe('ProjectFacade', () => {
   const createProjectEntity = (id: string, name = '', prjid = ''): Project => ({
     id: prjid,
     name: name || `name-${id}`,
-    Components: {}
+    Components: {},
   });
 
-  describe('used in NgModule', () => { 
+  describe('used in NgModule', () => {
     beforeEach(() => {
       @NgModule({
-        imports: [StoreModule.forFeature(PROJECT_FEATURE_KEY, projectReducer), EffectsModule.forFeature([ProjectEffects]), HttpClientModule],
+        imports: [
+          StoreModule.forFeature(PROJECT_FEATURE_KEY, projectReducer),
+          EffectsModule.forFeature([ProjectEffects]),
+          HttpClientModule,
+        ],
         providers: [ProjectFacade, ControlPanelDataAccessConfig],
       })
       class CustomFeatureModule {}

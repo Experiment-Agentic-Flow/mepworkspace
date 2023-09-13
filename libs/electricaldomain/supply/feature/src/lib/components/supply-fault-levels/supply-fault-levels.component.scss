@@ -1,4 +1,4 @@
-mat-divider.faultLevels {
+import .mat-divider.faultLevels {
     border-top-color: black;
     width: 680px;
     margin-left: 90px;
@@ -12,32 +12,32 @@ div.validationErrorFaultLevels {
     margin-top: 10px;
 }
 
-div.table{
+div.table {
     display: table;
     margin-left: 100px;
 }
 
-div.row{
+div.row {
     display: table-row;
 }
 
-div.col1st{
+div.col1st {
     display: table-cell;
     padding-top: 15px;
 }
 
-div.col{
+div.col {
     display: table-cell;
     padding-top: 15px;
     padding-left: 70px;
 }
 
-input.with1pxMarginLeft[type='number']{
+input.with1pxMarginLeft[type='number'] {
     width: 70px;
     margin-left: 1px;
 }
 
-input.with5pxMarginLeft[type='number']{
+input.with5pxMarginLeft[type='number'] {
     width: 70px;
     margin-left: 5px;
 }

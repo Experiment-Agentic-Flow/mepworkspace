@@ -36,8 +36,7 @@ namespace hcui_e2e.Helpers.WBS
       _wbsComboAndSliderPage.ClickWbsDropDownList();
       _wbsComboAndSliderPage.ClickManageWbsButton();
       var count = _wbsComboAndSliderPage.ReturnCountOfWbsName();
-      for (int i = 0; i < count; i++)
-      {
+      for (int i = count - 1; i >= 0; i--) {
         _wbsComboAndSliderPage.ClickWbsName(i);
         _wbsComboAndSliderPage.ClickDeleteWbsIcon();
         _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
@@ -94,8 +93,7 @@ namespace hcui_e2e.Helpers.WBS
         }
         else
         {
-          _wbsComboAndSliderPage.ClickWbsDropDownList();
-          SelectWbsTag(wbsTagName);
+          _wbsComboAndSliderPage.SelectWBSTagFromCombo(wbsTagName);
         }
       }
     }

@@ -1,6 +1,7 @@
 using liveCount_e2e.Pages.Header;
 using liveCount_e2e.Pages.Jobs;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
+using liveCount_e2e.TestData;
 using liveCount_e2e.TestData.Canvas;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
@@ -22,12 +23,13 @@ namespace liveCount_e2e.Helper
   public class CanvasSetupHelper
   {
     #region Data
-
+    private static List<CanvasDrawings> canvasDrawingsPages = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"));
     private static List<DrawingScale> scales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"));
+    private CanvasDrawings canvasDrawings = canvasDrawingsPages[0];
     private DrawingScale _imperialScales = scales[0];
     private DrawingScale _metricScales = scales[1];
 
-    #endregion
+    #endregion Data
 
     #region Private Variables
 
@@ -35,9 +37,10 @@ namespace liveCount_e2e.Helper
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasScaleDropdownPage _canvasScaleDropdownPage;
     private DrawingsHelper _drawingsHelper;
+    private DrawingsPage _drawingsPage;
     private HeaderPage _headerPage;
-    private JobsPage _jobsPage; 
     private JobsHelper _jobsHelper;
+    private JobsPage _jobsPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
@@ -45,15 +48,17 @@ namespace liveCount_e2e.Helper
     private Spinners _spinner;
     private WaitHelper _waitHelper;
 
-    #endregion
+    #endregion Private Variables
 
     #region Constructor
+
     public CanvasSetupHelper
       (
       CanvasLayerHelper canvasLayerHelper,
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       CanvasScaleDropdownPage canvasScaleDropdownPage,
       DrawingsHelper drawingsHelper,
+      DrawingsPage drawingsPage,
       HeaderPage headerPage,
       JobsPage jobsPage,
       JobsHelper jobsHelper,
@@ -68,6 +73,7 @@ namespace liveCount_e2e.Helper
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasScaleDropdownPage = canvasScaleDropdownPage;
       _drawingsHelper = drawingsHelper;
+      _drawingsPage = drawingsPage;
       _headerPage = headerPage;
       _jobsPage = jobsPage;
       _jobsHelper = jobsHelper;
@@ -77,6 +83,22 @@ namespace liveCount_e2e.Helper
       _settingsStyleHelper = settingsStyleHelper;
       _spinner = spinner;
       _waitHelper = waitHelper;
+    }
+
+    #endregion Constructor
+
+    public void CreateCustomLayerWithStyleSetActiveOnCanvas()
+    {
+      _leftHandNavigationPanelPage.ClickSettingsLink();
+      _waitHelper.WaitUntilUrlContains("settings", Times.MINUTE);
+      _settingsStyleHelper.CreateNewStyleWithParameters();
+      _headerPage.ClickGoBackLink();
+      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
+      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
+      _canvasLayerHelper.CreateCustomLayerWithAssociatedStyle();
+      _canvasLayerHelper.SelectLayerByNameFromDropdown();
+      _waitHelper.PowerNap();
     }
 
     public void CreateJobUploadDrawing(string drawingName)
@@ -110,41 +132,75 @@ namespace liveCount_e2e.Helper
       LaunchCanvasSetActualSize();
     }
 
-    #endregion
+    public void CreateJobUploadMultipleDrawings()
+    {
+      int scale = 14;
+      var unitOfMeasure = "Imperial (feet, inches)";
+
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+
+      if (_scenarioRegionIndustry != "LcSeleniumImperial")
+      {
+        scale = 13;
+        unitOfMeasure = "Metric (centimeters, meters)";
+      }
+
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+
+      if (_jobsPage.IsFirstJobDisplayed())
+      {
+        _jobsHelper.DeleteAllJobs();
+      }
+
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _jobsHelper.CreateJob(unitOfMeasure);
+      _jobsPage.IsFirstJobDisplayed();
+      _jobsPage.ClickFirstJobDisplayed();
+      _jobsPage.DoubleClickFirstJobDisplayed();
+      _drawingsHelper.UploadDrawingsAndWaitToBeUploaded(new List<(string fileName, FileExtension fileExtension)> {
+        (canvasDrawings.multiPageDrawing1, FileExtension.Png),
+        (canvasDrawings.multiPageDrawing2, FileExtension.Png),
+        (canvasDrawings.multiPageDrawing3, FileExtension.Png),
+        (canvasDrawings.multiPageDrawing4, FileExtension.Png)
+      });
+      _drawingsHelper.SetSingleScaleMultipleDrawings(scale);
+      LaunchCanvasSetActualSize();
+    }
+
     public void LaunchCanvasSetActualSize()
     {
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _drawingsPage.MoveToDrawingThumbnail(0);
+      _waitHelper.PowerNap();
+      _drawingsPage.ClickDrawingThumbnailByIndex(0);
       _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _waitHelper.PowerNap();
       _canvasLeftHandNavigationToolbarPage.WaitUntilInvisibilityOfDisabledLeftHandToolBar();
+      _spinner.WaitForBigBlueSpinnerToBeVisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+    }
+
+    public void GoToDrawingsAndClickTakeoffLink()
+    {
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
+      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
+      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
     }
 
     public void LaunchCanvasSetFitToWindow()
     {
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _drawingsPage.MoveToDrawingThumbnail(0);
+      _waitHelper.PowerNap();
+      _drawingsPage.ClickDrawingThumbnailByIndex(0);
       _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _waitHelper.PowerNap();
       _canvasLeftHandNavigationToolbarPage.WaitUntilInvisibilityOfDisabledLeftHandToolBar();
       _canvasLeftHandNavigationToolbarPage.ClickFitToWindowButton();
     }
 
-    public void CreateCustomLayerWithStyleSetActiveOnCanvas()
-    {
-      _leftHandNavigationPanelPage.ClickSettingsLink();
-      _waitHelper.WaitUntilUrlContains("settings", Times.MINUTE);
-      _settingsStyleHelper.CreateNewStyleWithParameters();
-      _headerPage.ClickGoBackLink();
-      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
-      _canvasLayerHelper.CreateCustomLayerWithAssociatedStyle();
-      _canvasLayerHelper.SelectLayerByNameFromDropdown();
-      _waitHelper.PowerNap();
-    }
-
     public void SetScale(string scale, string scaleLocation)
-    { 
+    {
       if (scaleLocation == "drawingsPage")
       {
         _drawingsHelper.ClickScaleDropdownSelectScale(0, scale);

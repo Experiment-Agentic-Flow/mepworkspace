@@ -1,6 +1,13 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { BomLineResponse, BomMetaData, BomModel, CreateBomDefinitionRequest, UploadBomFileResponse } from '@hcworkspace/sxui/procurement-projects/model';
+import {
+  BomLineResponse,
+  BomMetaData,
+  BomModel,
+  CreateBomDefinitionRequest,
+  JobContentsSource,
+  UploadBomFileResponse
+} from '@hcworkspace/sxui/procurement-projects/model';
 import { Store } from '@ngrx/store';
 import { ProjectsPartialState } from '@hcworkspace/shared/platform/projects/data-access';
 import { BomConfig } from '../config/bomConfig';
@@ -35,8 +42,12 @@ export class BomService {
     return this.httpClient.get<number>(`${this.config.contentProcurementManagerURI}/bom/count/${projectId}`);
   }
 
-  getBomFileUploadUri(applicationName: string): Observable<UploadBomFileResponse> {
-    return this.httpClient.get<UploadBomFileResponse>(`${this.jobContentsConfig.jobContentURI}/UploadRequest?application-name=${applicationName}`);
+  getBomFileUploadUri(applicationName: string, source: JobContentsSource): Observable<UploadBomFileResponse> {
+    const uri = source === JobContentsSource.Estimation
+      ? this.jobContentsConfig.jobContentURI
+      : this.jobContentsConfig.modelItemURI;
+    var request = this.httpClient.get<UploadBomFileResponse>(`${uri.trim()}/UploadRequest?application-name=${applicationName}`);
+    return request;
   }
 
   uploadBomFile(url: string, metadata: BomMetaData, file: File) {
@@ -69,7 +80,9 @@ export class BomService {
       headers: {
         'x-ms-blob-type': 'BlockBlob',
         'x-ms-meta-filedata': JSON.stringify(metadata),
-        'content-type': contentType
+        'content-type': contentType,
+        // Azure blob upload needs Authorization header removed
+        'noAuthorization': 'true'
       }
     });
   }

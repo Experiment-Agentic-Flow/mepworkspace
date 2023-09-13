@@ -49,27 +49,10 @@ describe('UserService', () => {
     });
   });
 
-  it('should call an http get when calling getUserBookmark', async () => {
-    const bookmark = 'abcdefg';
-    const spy = spyOn(service['http'], 'get').and.returnValue(of(bookmark));
-    service.getUserBookmark('appId', 'userId').subscribe((result) => {
-      expect(spy).toHaveBeenCalled();
-      expect(result).toEqual(bookmark);
-    });
-  });
-
   it('should call an http get when calling getUserProfile', async () => {
     const payload = new UserViewModel();
     const spy = spyOn(service['http'], 'get').and.returnValue(of(payload));
-    service.getUserProfile('appId', 'userId').subscribe(() => {
-      expect(spy).toHaveBeenCalled();
-    });
-  });
-
-  it('should call an http put when calling putUserBookmark', async () => {
-    const payload = 1;
-    const spy = spyOn(service['http'], 'put').and.returnValue(of(payload));
-    service.putUserBookmark('appId', 'userId', 'bookmarkId').subscribe(() => {
+    service.getUserProfile('userId').subscribe(() => {
       expect(spy).toHaveBeenCalled();
     });
   });

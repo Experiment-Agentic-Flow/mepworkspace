@@ -8,7 +8,7 @@
       (keyup)="$event.preventDefault(); $event.stopPropagation()"
       (click)="onRotationChanged(-90)"
     >
-      <i class="ticons ticons-rotate_left{{ iconStyle === 'fa' ? '_alt' : '' }}"></i>
+    <svg-icon class="canvas-toolbar-svg-icon" src="\assets\estimation\images\rotate-left.svg"></svg-icon>
     </button>
   </div>
   <div id="btnRotateRightHolder" [title]="canRotate ? t('footer.rotateRight') : t('footer.unableToRotate')">
@@ -20,7 +20,7 @@
       (keyup)="$event.preventDefault(); $event.stopPropagation()"
       (click)="onRotationChanged(90)"
     >
-      <i class="ticons ticons-rotate_right{{ iconStyle === 'fa' ? '_alt' : '' }}"></i>
+    <svg-icon class="canvas-toolbar-svg-icon" src="\assets\estimation\images\rotate-right.svg"></svg-icon>
     </button>
   </div>
 </div>

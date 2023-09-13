@@ -31,3 +31,25 @@ Then the BOM Detail page is valid
 Examples:
       | user           |
       | ProjectOwner   |
+
+@BOMPricing
+Scenario: Pick Suppliers With Alternates
+Given the <user> has logged in
+When BOM pricing is initiated
+And Alternates is selected
+Then the Initial Pricing Results page is valid
+
+Examples:
+      | user           |
+      | ProjectOwner   |
+
+@BOMPricing
+Scenario: Pick Suppliers WithOut Alternates
+Given the <user> has logged in
+When BOM pricing is initiated
+And Alternates is not selected
+Then the Initial Pricing Results page is valid
+
+Examples:
+      | user           |
+      | ProjectOwner   |

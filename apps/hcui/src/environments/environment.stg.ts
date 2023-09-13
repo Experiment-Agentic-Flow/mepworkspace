@@ -1,10 +1,9 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { Product } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { IEnvironment } from './ienvironment';
+import { RegionIndustries } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 
 export const environment: IEnvironment = {
   applicationHome: 'projects',
@@ -27,8 +26,6 @@ export const environment: IEnvironment = {
     drawingLegend: false,
     symbolPoints: false,
     layerTemplates: false,
-    manualCountTool: false,
-    lengthTool: false,
     autoCountTool: false,
     automateTakeoffTool: false,
     areaTool: false,
@@ -36,13 +33,13 @@ export const environment: IEnvironment = {
     multiPageRuns: false,
     debugTools: false,
     craftTableAssemblyTakeoff: false,
-    measurementSummary: false,
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,
     isProjectAddressVisible: false,
     showDistributorStock: false,
-    showVendorCode: false
+    showCurrencySymbol: false,
+    showVendorCode: false,
   },
   logRocketKey: 'nrtgow/estimationmepstg',
   termsCommonTag: 'MEP-COMMON',
@@ -81,7 +78,6 @@ export const environment: IEnvironment = {
   estimateDataURIV2: 'https://stg-services.trimbleplatform.ninja/estimatedata/v2/estimate',
   estimateLineItemURI: 'https://stg-services.trimbleplatform.ninja/estimatelineitem',
   estimateLineItemURIV2: 'https://stg-services.trimbleplatform.ninja/estimatelineitem/v2',
-  estimateURI: 'https://stg-services.trimbleplatform.ninja/estimates/estimate',
   extendedProjectsURI: 'https://stg-services.trimbleplatform.ninja/extendedprojects/project',
   profilesURI: 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0/profiles',
   favoriteURI: 'https://stg-services.trimbleplatform.ninja/inventories/favorite',
@@ -103,19 +99,15 @@ export const environment: IEnvironment = {
   myTrimbleURI: 'https://sit.my.trimblecloud.com',
   nodesolverURI: 'https://stg-nodesolverws.mepdevelopment.com',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
-  picklistURI: 'https://stg-services.trimbleplatform.ninja/estimates/picklist',
   pricingUpdateURI: 'https://stg-services.trimbleplatform.ninja/priceupdates',
   scalesURI: 'https://stg-services.trimbleplatform.ninja/drawings/scales',
-  sitesURI: 'https://stg-services.trimbleplatform.ninja/sites/site',
   symbolPointsURI: 'https://stg-services.trimbleplatform.ninja/symbolpoint',
   summaryV2_URI: 'https://stg-services.trimbleplatform.ninja/takeoffs/V2/summary',
-  systemURI: 'https://stg-services.trimbleplatform.ninja/estimates/system',
   takeoffOrchestratorURI: 'https://stg-services.trimbleplatform.ninja/takeofforchestrators/takeofforchestrator',
   takeoffSagaHubConfig: {
     hubName: 'TakeoffHub',
     url: 'https://stg-services.trimbleplatform.ninja/takeofforchestrators/takeoffhub',
   },
-  takeoffV2_URI: 'https://stg-services.trimbleplatform.ninja/takeoffs/V2',
   termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
   toolsURI: '',
   topazAssembliesURI: 'https://stg-topaz.mepdevelopment.net/assembly',
@@ -125,13 +117,11 @@ export const environment: IEnvironment = {
     'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fstg-hcui.trimbleplatform.ninja',
   viewsURI: 'https://stg-services.trimbleplatform.ninja/drawings/view',
   wbsReferenceDataURI: 'https://stg-services.trimbleplatform.ninja/wbsreferencedata',
-  workbenchRegionsIndustriesConfig: <RegionsIndustriesConfig>{
-    regionsIndustries: [
-      { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
-      { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
-      { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] }
-    ],
-  },
+  workbenchRegionsIndustries: <RegionIndustries[]>[
+    { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
+    { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
+    { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
+  ],
   contentProcurementManagerURI: 'https://stg-services.trimbleplatform.ninja/contentprocurementmanager',
 
   mantaEmailServiceURI: 'https://stg-services.trimbleplatform.ninja/emails',

@@ -2,7 +2,13 @@ import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
 import { jobsRoutes } from '@hcworkspace/livecount/jobs/feature';
-import { ManageProjectComponent, SetProjectComponent, projectRoutes } from '@hcworkspace/livecount/projects/feature';
+import { ModelsResolver } from '@hcworkspace/livecount/models/feature';
+import {
+  ManageProjectComponent,
+  SetProjectComponent,
+  SetProjectsResolverService,
+  projectRoutes,
+} from '@hcworkspace/livecount/projects/feature';
 import {
   MepAuthenticateGuard,
   MepLoginAuthenticateGuard,
@@ -11,6 +17,7 @@ import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-f
 import { AUX_OUTLET_NAME, TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { attachmentsFeatureRoutes } from '@hcworkspace/shared/estimating/attachments/feature';
 import { DrawingsResolver, drawingRoutes } from '@hcworkspace/shared/estimating/drawings/feature';
+import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 import {
   CustomerResolverService,
   InvalidLicenseComponent,
@@ -26,8 +33,6 @@ import { CustomerSelectionGuard } from './services/guards/customer-selection.gua
 import { JobsGuard } from './services/guards/jobs.guard';
 import { ProjectGuard } from './services/guards/project.guard';
 import { SetJobComponent } from './set-job/set-job.component';
-import { ModelsResolver } from '@hcworkspace/livecount/models/feature';
-import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 
 const routes: Routes = [
   { path: '', redirectTo: ROUTE_PATHS.DRAWINGS, pathMatch: 'full' },
@@ -89,6 +94,7 @@ const routes: Routes = [
     path: ROUTE_PATHS.SET_PROJECT,
     component: SetProjectComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard],
+    resolve: { SetProjectsResolverService },
     data: {
       topBarElements: <TopBarElements>{
         isToggleAndTitleHidden: true,
@@ -122,9 +128,8 @@ const routes: Routes = [
   },
   {
     path: ROUTE_PATHS.MODELS,
-    loadChildren: () =>
-    import('@hcworkspace/livecount/models/feature').then((m) => m.LivecountModelsFeatureModule),
-    canActivate: [MepAuthenticateGuard, AccessGuard, JobsGuard,FeatureFlagGuard],
+    loadChildren: () => import('@hcworkspace/livecount/models/feature').then((m) => m.LivecountModelsFeatureModule),
+    canActivate: [MepAuthenticateGuard, AccessGuard, JobsGuard, FeatureFlagGuard],
     resolve: [ModelsResolver],
     data: {
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
@@ -142,6 +147,30 @@ const routes: Routes = [
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
       menuType: menuType.jobs,
       menuItemIds: ['menuGraphicalTakeoff'],
+    },
+  },
+  {
+    path: ROUTE_PATHS.QUANTITY_TAKEOFF,
+    loadChildren: () =>
+      import('@hcworkspace/livecount/quantity-takeoff/feature').then((m) => m.QuantityTakeoffFeatureModule),
+    canActivate: [MepAuthenticateGuard, AccessGuard, JobsGuard, FeatureFlagGuard],
+    data: {
+      jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
+      menuType: menuType.jobs,
+      menuItemIds: ['menuQuantityTakeoff'],
+      featureFlagGuard: { name: 'LiveCount_TakeoffManager', redirectTo: ROUTE_PATHS.JOBS, useDefaultRedirect: false },
+    },
+  },
+  {
+    path: ROUTE_PATHS.QUANTITY_TAKEOFF_3D_MODEL,
+    loadChildren: () =>
+      import('@hcworkspace/livecount/quantity-takeoff/feature').then((m) => m.QuantityTakeoffFeatureModule),
+    canActivate: [MepAuthenticateGuard, AccessGuard, JobsGuard, FeatureFlagGuard],
+    data: {
+      jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
+      menuType: menuType.jobs,
+      menuItemIds: ['menuQuantityTakeoff'],
+      featureFlagGuard: { name: 'LiveCount_TakeoffManager', redirectTo: ROUTE_PATHS.JOBS, useDefaultRedirect: false },
     },
   },
   {
@@ -283,8 +312,8 @@ const routes: Routes = [
   providers: [RedirectGuard],
   declarations: [RedirectGuard],
   imports: [
-    BrowserModule,
-    RouterModule.forRoot(routes, { relativeLinkResolution: 'legacy', paramsInheritanceStrategy: 'always' }),
+   BrowserModule, 
+   RouterModule.forRoot(routes, { paramsInheritanceStrategy: 'always' }),
   ],
   exports: [RouterModule],
 })

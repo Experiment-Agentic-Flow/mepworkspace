@@ -25,6 +25,7 @@ import { UserViewModel } from '../../../src/app/models/user-view-model';
 import { CustomerModel } from '../../app/models/customer-model';
 import { CustomerRole } from '../../app/models/customer-role';
 import { MockFactory } from '../mock-factory';
+import { AccountViewModel } from '../../app/models/responses/account-view-model';
 
 @Injectable({
   providedIn: 'root'
@@ -182,6 +183,10 @@ export class MockStateService {
 
   public editAlert(){
   }
+
+  public setLicenseAccounts(accounts: AccountViewModel[]) {
+
+  };
 
   public setHasValidToken(hasValidToken: boolean) {
     this.subjectHasValidToken.next(hasValidToken);

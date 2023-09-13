@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { readFirst } from '@nrwl/angular/testing';
+import { readFirst } from '@nx/angular/testing';
 
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
@@ -40,9 +40,8 @@ describe('AssembliesFacade', () => {
     wbses,
     note,
     imageId
-  ) =>
-    new AssemblyDto();
-    /*{
+  ) => new AssemblyDto();
+  /*{
       id,
       name: name || `name-${id}`,
       code,
@@ -64,20 +63,15 @@ describe('AssembliesFacade', () => {
       @NgModule({
         imports: [
           StoreModule.forFeature(ASSEMBLIES_FEATURE_KEY, reducer),
-          EffectsModule.forFeature([AssembliesEffects])
+          EffectsModule.forFeature([AssembliesEffects]),
         ],
-        providers: [AssembliesFacade]
+        providers: [AssembliesFacade],
       })
       class CustomFeatureModule {}
 
       @NgModule({
-        imports: [
-          HttpClientModule,
-          StoreModule.forRoot({}),
-          EffectsModule.forRoot([]),
-          CustomFeatureModule
-        ],
-        providers: [{ provide: CostLibraryConfig, useFactory: () => config }]
+        imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule],
+        providers: [{ provide: CostLibraryConfig, useFactory: () => config }],
       })
       class RootModule {}
       TestBed.configureTestingModule({ imports: [RootModule, RouterTestingModule] });
@@ -91,173 +85,173 @@ describe('AssembliesFacade', () => {
      */
     // TODO: Fix it when work on loading assemblies stories
     xit('loadAll() should return empty list with loaded == true', async () => {
-        let list = await readFirst(facade.allAssemblies$);
-        let isLoaded = await readFirst(facade.loaded$);
+      let list = await readFirst(facade.allAssemblies$);
+      let isLoaded = await readFirst(facade.loaded$);
 
-        expect(list.length).toBe(0);
-        expect(isLoaded).toBe(false);
+      expect(list.length).toBe(0);
+      expect(isLoaded).toBe(false);
 
-        facade.dispatch(AssembliesActions.loadAssemblies());
+      facade.dispatch(AssembliesActions.loadAssemblies());
 
-        list = await readFirst(facade.allAssemblies$);
-        isLoaded = await readFirst(facade.loaded$);
+      list = await readFirst(facade.allAssemblies$);
+      isLoaded = await readFirst(facade.loaded$);
 
-        expect(list.length).toBe(0);
-        expect(isLoaded).toBe(true);
+      expect(list.length).toBe(0);
+      expect(isLoaded).toBe(true);
     });
 
     /**
      * Use `loadAssembliesSuccess` to manually update list
      */
     it('allAssemblies$ should return the loaded list; and loaded flag == true', async () => {
-        let list = await readFirst(facade.allAssemblies$);
-        let isLoaded = await readFirst(facade.loaded$);
+      let list = await readFirst(facade.allAssemblies$);
+      let isLoaded = await readFirst(facade.loaded$);
 
-        expect(list.length).toBe(0);
-        expect(isLoaded).toBe(false);
+      expect(list.length).toBe(0);
+      expect(isLoaded).toBe(false);
 
-        facade.dispatch(
-          AssembliesActions.loadAssembliesSuccess({
-            payload: [
-              createAssembly('1', 'AAA', '12', '1', 'AAS', '', '', '', '', '', '', '', ''),
-              createAssembly('2', 'BBB', '12', '1', 'BBS', '', '', '', '', '', '', '', '')
-            ]
-          })
-        );
+      facade.dispatch(
+        AssembliesActions.loadAssembliesSuccess({
+          payload: [
+            createAssembly('1', 'AAA', '12', '1', 'AAS', '', '', '', '', '', '', '', ''),
+            createAssembly('2', 'BBB', '12', '1', 'BBS', '', '', '', '', '', '', '', ''),
+          ],
+        })
+      );
 
-        list = await readFirst(facade.allAssemblies$);
-        isLoaded = await readFirst(facade.loaded$);
+      list = await readFirst(facade.allAssemblies$);
+      isLoaded = await readFirst(facade.loaded$);
 
-        expect(list.length).toBe(2);
-        expect(isLoaded).toBe(true);
+      expect(list.length).toBe(2);
+      expect(isLoaded).toBe(true);
     });
 
     it('loadAllAssemblies should dispatch appropriate action', () => {
-        const mockStore = TestBed.inject(Store);
-        mockStore.dispatch = jasmine.createSpy('dispatch');
-        facade.loadAllAssemblies();
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      facade.loadAllAssemblies();
 
-        expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.loadAssemblies());
+      expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.loadAssemblies());
     });
 
     /**
      * Use `loadAssembliesByLibraryIdSuccess` to manually update list
      */
     it('assembliesByLibraryId$ should return the loaded list; and loaded flag == true', async () => {
-        let list = await readFirst(facade.assembliesByLibraryId$);
-        let isLoaded = await readFirst(facade.loaded$);
+      let list = await readFirst(facade.assembliesByLibraryId$);
+      let isLoaded = await readFirst(facade.loaded$);
 
-        expect(list.length).toBe(0);
-        expect(isLoaded).toBe(false);
+      expect(list.length).toBe(0);
+      expect(isLoaded).toBe(false);
 
-        facade.dispatch(
-          AssembliesActions.loadAssembliesByLibraryIdSuccess({
-            payload: [
-              createAssembly('1', 'AAA', '12', '1', 'AAS', '', '', '', '', '', '', '', ''),
-              createAssembly('2', 'BBB', '12', '1', 'BBS', '', '', '', '', '', '', '', '')
-            ]
-          })
-        );
+      facade.dispatch(
+        AssembliesActions.loadAssembliesByLibraryIdSuccess({
+          payload: [
+            createAssembly('1', 'AAA', '12', '1', 'AAS', '', '', '', '', '', '', '', ''),
+            createAssembly('2', 'BBB', '12', '1', 'BBS', '', '', '', '', '', '', '', ''),
+          ],
+        })
+      );
 
-        list = await readFirst(facade.assembliesByLibraryId$);
-        isLoaded = await readFirst(facade.loaded$);
+      list = await readFirst(facade.assembliesByLibraryId$);
+      isLoaded = await readFirst(facade.loaded$);
 
-        expect(list.length).toBe(2);
-        expect(isLoaded).toBe(true);
+      expect(list.length).toBe(2);
+      expect(isLoaded).toBe(true);
     });
 
     it('updateAssemblyError$ should return the undefined values', async () => {
-        let updateAssembly = await readFirst(facade.updateAssemblyError$);
-        let deleteAssembly = await readFirst(facade.deleteAssemblyError$);
+      let updateAssembly = await readFirst(facade.updateAssemblyError$);
+      let deleteAssembly = await readFirst(facade.deleteAssemblyError$);
 
-        expect(updateAssembly).toBeUndefined();
-        expect(deleteAssembly).toBeUndefined();
+      expect(updateAssembly).toBeUndefined();
+      expect(deleteAssembly).toBeUndefined();
     });
 
     it('loadAssembliesByLibraryId should dispatch appropriate action', () => {
-        const mockStore = TestBed.inject(Store);
-        mockStore.dispatch = jasmine.createSpy('dispatch');
-        facade.loadAssembliesByLibraryId('1');
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      facade.loadAssembliesByLibraryId('1');
 
-        expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.loadAssembliesByLibraryId({ payload: '1' }));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.loadAssembliesByLibraryId({ payload: '1' }));
     });
 
     it('addAssembly should dispatch appropriate action', () => {
-        const mockStore = TestBed.inject(Store);
-        mockStore.dispatch = jasmine.createSpy('dispatch');
-        const assembly = createAssembly('3', 'CCC', '12', '1', 'CCS', '', '', '', '', '', '', '', '');
-        facade.addAssembly(assembly);
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const assembly = createAssembly('3', 'CCC', '12', '1', 'CCS', '', '', '', '', '', '', '', '');
+      facade.addAssembly(assembly);
 
-        expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.addAssembly({ payload: assembly }));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.addAssembly({ payload: assembly }));
     });
 
     it('updateAssembly should dispatch appropriate action', () => {
-        const mockStore = TestBed.inject(Store);
-        mockStore.dispatch = jasmine.createSpy('dispatch');
-        const assembly = createAssembly('3', 'CCC', '12', '1', 'CCS', '', '', '', '', '', '', '', '');
-        const patch = new JsonPatch();
-        facade.updateAssembly(assembly.id, patch);
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const assembly = createAssembly('3', 'CCC', '12', '1', 'CCS', '', '', '', '', '', '', '', '');
+      const patch = new JsonPatch();
+      facade.updateAssembly(assembly.id, patch);
 
-        expect(mockStore.dispatch).toHaveBeenCalledWith(
-          AssembliesActions.updateAssembly({ id: assembly.id, patch: patch })
-        );
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        AssembliesActions.updateAssembly({ id: assembly.id, patch: patch })
+      );
     });
 
     it('deleteAssembly should dispatch appropriate action', () => {
-        const mockStore = TestBed.inject(Store);
-        mockStore.dispatch = jasmine.createSpy('dispatch');
-        const assembly = createAssembly('3', 'CCC', '12', '1', 'CCS', '', '', '', '', '', '', '', '');
-        facade.deleteAssembly(assembly.id);
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const assembly = createAssembly('3', 'CCC', '12', '1', 'CCS', '', '', '', '', '', '', '', '');
+      facade.deleteAssembly(assembly.id);
 
-        expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteAssembly({ payload: assembly.id }));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteAssembly({ payload: assembly.id }));
     });
 
     it('clearAssembly should dispatch appropriate action', () => {
-        const mockStore = TestBed.inject(Store);
-        mockStore.dispatch = jasmine.createSpy('dispatch');
-        facade.clearAssembly();
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      facade.clearAssembly();
 
-        expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.clearAssembly());
+      expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.clearAssembly());
     });
 
     it('clearDeletedAssembly should dispatch appropriate action', () => {
-        const mockStore = TestBed.inject(Store);
-        mockStore.dispatch = jasmine.createSpy('dispatch');
-        facade.clearDeletedAssembly();
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      facade.clearDeletedAssembly();
 
-        expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.clearDeletedAssembly());
+      expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.clearDeletedAssembly());
     });
 
     it('clearDeletedAssembly should dispatch appropriate action', () => {
-        const mockStore = TestBed.inject(Store);
-        mockStore.dispatch = jasmine.createSpy('dispatch');
-        facade.clearAssemblyError();
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      facade.clearAssemblyError();
 
-        expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.clearAssemblyError());
+      expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.clearAssemblyError());
     });
 
     it('clearAssembly should dispatch appropriate action', () => {
-        const mockStore = TestBed.inject(Store);
-        mockStore.dispatch = jasmine.createSpy('dispatch');
-        facade.uploadImage(new FormData());
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      facade.uploadImage(new FormData());
 
-        expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.uploadImage({ payload: new FormData() }));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.uploadImage({ payload: new FormData() }));
     });
 
     it('downloadImage should dispatch appropriate action', () => {
-        const mockStore = TestBed.inject(Store);
-        mockStore.dispatch = jasmine.createSpy('dispatch');
-        facade.downloadImage('');
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      facade.downloadImage('');
 
-        expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.downloadImage({ payload: '' }));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.downloadImage({ payload: '' }));
     });
 
     it('deleteImage should dispatch appropriate action', () => {
-        const mockStore = TestBed.inject(Store);
-        mockStore.dispatch = jasmine.createSpy('dispatch');
-        facade.deleteImage(new FormData());
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      facade.deleteImage(new FormData());
 
-        expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteImage({ payload: new FormData() }));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteImage({ payload: new FormData() }));
     });
   });
 });

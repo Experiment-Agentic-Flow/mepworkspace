@@ -57,6 +57,8 @@
     "totalCount": "Gesamtanzahl",
     "of": "von",
     "totalSegments": "Segmente insgesamt",
+    "adders": "[Adders]",
+    "totalLengthWithoutAdders": "[Total Length without Adders]",
     "area": "Bereich",
     "perimeter": "Umfang",
     "includeInCount": "In die Zählung einbeziehen",

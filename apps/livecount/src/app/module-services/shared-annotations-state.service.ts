@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LayerNode, LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
@@ -40,7 +41,6 @@ export class SharedAnnotationStateService extends StateService {
   currentDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   featureFlagData$: Observable<FeatureToggleData>;
   enableAddersElevation$: Observable<boolean>;
-  enableUnlinkedFeature$: Observable<boolean>;
   featureSaveOverlays$: Observable<boolean>;
   canvasSettings$: Observable<CanvasSettings>;
   isMetric$: Observable<boolean>;
@@ -106,15 +106,6 @@ export class SharedAnnotationStateService extends StateService {
     const environmentFeatures = environment.features;
     this.enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation)
-    );
-    this.enableUnlinkedFeature$ = this.licenseFacade.featureFlagData$.pipe(
-      map(
-        (data) =>
-          data.TruEst_LC_ManualCountAnnotation ||
-          environmentFeatures.manualCountTool ||
-          data.TruEst_LC_LengthAnnotation ||
-          environmentFeatures.lengthTool
-      )
     );
     this.featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SaveOverlays));
     this.canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(

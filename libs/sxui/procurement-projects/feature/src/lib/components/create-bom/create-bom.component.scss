@@ -48,7 +48,7 @@ label {
 }
 
 .bom-description-input{
-  height: 66px;
+  height: 150px;
   box-sizing: border-box;
   flex-direction: row;
   align-items: flex-start;
@@ -58,6 +58,7 @@ label {
   left: 0px;
   right: 0;
   position: inherit;
+  resize: none;
 }
 
 #dropzone{
@@ -144,4 +145,20 @@ div{
 
 .title {
   padding: 15px 0px 0px 10px;
+}
+
+.margin-top-6 {
+  margin-top: 6px;
+}
+
+.no-padding {
+  padding: 0px;
+}
+
+.project-item,
+.bom-format-item,
+.cost-code-item {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

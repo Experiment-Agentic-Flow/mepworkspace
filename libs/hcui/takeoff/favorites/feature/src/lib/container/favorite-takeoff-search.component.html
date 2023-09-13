@@ -1,11 +1,11 @@
-<div id="favoriteTakeoffContainer" class="h-100">
-  <div class="marker">Favorites Takeoff</div>
-  <mep-content-search
+<div id="favoriteTakeoffContainer">
+  <mep-takeoff-search
     id="favoritesTakeoffSearch"
     data-test="favoritesTakeoffSearch"
-    [options]="contentSearchOptions"
-    (searchReady)="onContentSearchReady($event)"
-  ></mep-content-search>
+    [providerConfigs]="providerConfigs$ | async"
+    (takeoffClicked)="onTakeoffClicked($event)"
+  ></mep-takeoff-search>
 
-  <mep-libary-takeoff-panel [isAutoFittingsEnabled]="isAutoFittingsEnabled" *ngIf="isLibraryItemSelected"></mep-libary-takeoff-panel>
+  <mep-library-takeoff-panel [isAutoFittingsEnabled]="isAutoFittingsEnabled" *ngIf="showLibraryItemPanel"></mep-library-takeoff-panel>
+  <mep-assembly-takeoff-panel *ngIf="showAssemblyPanel"> </mep-assembly-takeoff-panel>
 </div>

@@ -18,10 +18,10 @@ module.exports = function (config) {
       dir: join(__dirname, '../../../../../testreports/shared-estimating-annotation-layers-data-access/coverage'),
       check: {
         global: {
-          functions: 95,
-          statements: 95,
-          branches: 85,
-          lines: 95,
+          statements: 97,
+          branches: 94,
+          functions: 96,
+          lines: 97,
         },
       },
     },

@@ -33,7 +33,7 @@
         <text-input
           [id]="'item-' + item?.id + index"
           [textInput]="item?.descriptionLogic"
-          placeHolder="{{ tl('placeHolder') }}"
+          placeHolder="{{ tl(item?.isAssembly ? 'enterAssemblyNamePlaceholder' : 'enterItemDescriptionPlaceholder') }}"
           [isCssMedium]="true"
           [isReadOnly]="!item.onEditDesc"
           [inheritBackground]="true"
@@ -53,7 +53,7 @@
     </div>
     <div *ngIf="showSpace" style="height: 85px"></div>
   </div>
-  <div *ngIf="item?.isRowSelected || showIcons || isSelected" id="Takeoff-item-edit-icon" class="col-auto pr-3" style="height: 15px" title="{{ tl('editItemTooltip') }}">
+  <div *ngIf="item?.isRowSelected || showIcons || isSelected" id="Takeoff-item-edit-icon" class="col-auto pr-3" style="height: 15px" title="{{ tl(item?.isAssembly ? 'editAssemblyDescriptionTooltip' : 'editItemDescriptionTooltip') }}">
     <i
       class="ticons ticons-edit takeoff-item-icon"
       (click)="focusDescription()"
@@ -66,7 +66,7 @@
     id="Takeoff-item-duplicate-icon"
     class="col-auto pr-3"
     style="height: 15px"
-    title="{{ tl('duplicateItemTooltip') }}"
+    title="{{ tl(item?.isAssembly ? 'duplicateAssemblyTooltip' : 'duplicateItemTooltip') }}"
   >
     <i
       class="ticons ticons-library_add takeoff-item-icon"
@@ -75,7 +75,7 @@
       (keydown)="onKeyupDuplicateTakeoffItems($event, item)"
     ></i>
   </div>
-  <div *ngIf="item?.isRowSelected || showIcons || isSelected" id="Takeoff-item-cancel-icon" class="col-auto pr-3" style="height: 15px" title="{{ tl('deleteItemTooltip') }}">
+  <div *ngIf="item?.isRowSelected || showIcons || isSelected" id="Takeoff-item-cancel-icon" class="col-auto pr-3" style="height: 15px" title="{{ tl(item?.isAssembly ? 'deleteAssemblyTooltip' : 'deleteItemTooltip') }}">
     <i
       class="ticons ticons-cancel takeoff-item-icon"
       (click)="removeTakeoffItem(item)"

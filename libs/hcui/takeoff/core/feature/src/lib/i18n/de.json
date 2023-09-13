@@ -1,0 +1,43 @@
+{
+  "takeoffSearch": {
+    "addTakeoffButton": "Hinzufügen"
+  },
+  "takeoffPanel": {
+    "takeoffItem": "Artikel hinzufügen",
+    "cancel": "Abbrechen",
+    "commit": "Übernehmen",
+    "sizeRequired": "Bitte geben Sie eine Abmessung ein"
+  },
+  "takeoffPricingAndLabor": {
+    "pricingAndLabor": "Preisgestaltung und Arbeit"
+  },
+  "takeoffMeasure": {
+    "countBased": "Anzahl",
+    "lengthBased": "Länge",
+    "itemIs": "Artikel ist",
+    "count": "Anzahl",
+    "length": "Länge",
+    "countPlaceholder": "Anzahl eingeben",
+    "lengthPlaceholder": "Länge eingeben",
+    "countRequired": "Die Menge ist erforderlich",
+    "lengthRequired": "Die Menge ist erforderlich"
+  },
+  "takeoffPricing": {
+    "price": "Preis",
+    "priceUnit": "Preis Einheit",
+    "totalPrice": "Gesamtpreis",
+    "priceValidationRangeMessage": "Der Preis muss eine Zahl zwischen 0.00 und 99999.00 sein",
+    "priceLaborValidationRangeMessage": "Die Preiseinheit muss eine Zahl grösser als 0 sein"
+  },
+  "takeoffLabor": {
+    "labor": "Arbeit",
+    "laborQuantity": "Arbeit Einheit",
+    "totalLabor": "Gesamtarbeit",
+    "hrs": "Std",
+    "laborValidationMessage": "Arbeit muss eine Zahl grösser oder gleich 0.000 sein",
+    "laborUnitValidationMessage": "Die Arbeitseinheit muss eine Zahl grösser als 0 sein"
+  },
+  "auditTrailAttachments": {
+    "title": "Anhänge"
+  }
+}

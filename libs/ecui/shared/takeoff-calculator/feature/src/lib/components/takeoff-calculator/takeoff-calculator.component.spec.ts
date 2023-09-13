@@ -1,10 +1,10 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { AnnotationsChange, GraphicalTakeoffUtils, PassesChange, TakeoffCalculatorComponent, TakeoffCalculatorResult, TakeoffCalculatorStatus, TakeoffCalculatorMessageKey } from './takeoff-calculator.component';
+import { AnnotationsChange,  PassesChange, TakeoffCalculatorComponent, TakeoffCalculatorResult, TakeoffCalculatorStatus, TakeoffCalculatorMessageKey } from './takeoff-calculator.component';
 import { TakeoffVariable } from './takeoffVariable';
 import { Formula, FormulaResult, Variable, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
-import { TextInputLogic, UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { SnackbarService, TextInputLogic, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { ElementRef, SimpleChange } from '@angular/core';
 import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -53,6 +53,11 @@ describe('TakeoffCalculatorComponent', () => {
       }
     };
     
+    const snackBarServiceStub = <any>{
+      show() {},
+      clearEntry() {},
+    };
+     
     const unitRepositoryStub = <any>{
       doUnitConversion: () => {
         return 0;
@@ -110,6 +115,7 @@ describe('TakeoffCalculatorComponent', () => {
         { provide: FormulaEngineService, useFactory: () => formulaEngineServiceStub },
         { provide: TakeoffCalculatorService, useFactory: () => takeoffCalculatorService },
         { provide: StateService, useFactory: () => stateService },
+        { provide: SnackbarService, useFactory: () => snackBarServiceStub },        
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         AssemblyFormulaRepositoryStub.provide(),
       ]
@@ -150,7 +156,7 @@ describe('TakeoffCalculatorComponent', () => {
   });
 
   it('should emit onAddResult and onSubtractResult', () => {
-    component.quantityResultLogic.value= '12';
+    component.calculationResultLogic.value= '12';
     const onAddSpy=  spyOn(component.onAdd,'emit');
     component.onAddClicked();
     expect(onAddSpy).toHaveBeenCalled();
@@ -645,7 +651,7 @@ describe('TakeoffCalculatorComponent', () => {
     expect(takeoffVariable.linked).toBeFalsy();
     expect(takeoffVariable.annotationId).toBeNull();
     expect(takeoffVariable.drawingId).toBeNull();
-    expect(component.quantityResultLogic.value).toBe('');
+    expect(component.calculationResultLogic.value).toBe('');
     //expect(onLinkingVariableEmitSpy).toHaveBeenCalledWith(true);
   });
 
@@ -927,6 +933,48 @@ describe('TakeoffCalculatorComponent', () => {
 
     component.setPasses(passes);
     expect(component.passTable.passes.length).toBe(2); // we add a New Pass, so it's 2 
+  });
+
+  it('should onRemoveClicked', () => {
+    const spy = spyOn(component, 'showSuccessSnackBar');    
+    component.currentStatus = TakeoffCalculatorStatus.None;
+    component.onRemoveClicked();
+    expect(spy).toHaveBeenCalled();
+
+    const spyBusy = spyOn(component, 'showBusyCalculatingSnackBar');        
+    component.currentStatus = TakeoffCalculatorStatus.Calculating;
+    component.onRemoveClicked();
+    expect(spyBusy).toHaveBeenCalled();
+  });
+
+  it('should onReplaceClicked', () => {
+    const spy = spyOn(component, 'showSuccessSnackBar');    
+    component.currentStatus = TakeoffCalculatorStatus.None;
+    component.onReplaceClicked();
+    expect(spy).toHaveBeenCalled();
+
+    const spyBusy = spyOn(component, 'showBusyCalculatingSnackBar');        
+    component.currentStatus = TakeoffCalculatorStatus.Calculating;
+    component.onReplaceClicked();
+    expect(spyBusy).toHaveBeenCalled();
+  });
+
+  it('should showBusyCalculatingSnackBar', () => {
+    const spy = spyOn(component.snackbarService,'show');
+    
+    component.showBusyCalculatingSnackBar();
+    expect(spy).toHaveBeenCalled();
+
+  });
+
+  it('should set_formula', () => {
+    component.set_formula = undefined;
+    expect(component.formulaId).toBeFalsy();
+
+    let formula  = new Formula();
+    formula.id = "1234";
+    component.set_formula = formula;
+    expect(component.formulaId).toBe("1234");
   });
 
   it('should coverage', () => {

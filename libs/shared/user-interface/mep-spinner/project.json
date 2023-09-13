@@ -24,6 +24,10 @@
       "outputs": ["{workspaceRoot}/testreports/shared-user-interface-mep-spinner"]
     }
   },
-  "generators": { "@schematics/angular:component": { "style": "scss" } },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
   "tags": ["scope:shared", "type:ui"]
 }

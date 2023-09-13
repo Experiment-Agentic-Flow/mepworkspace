@@ -59,24 +59,24 @@ export class BomBreadcrumbsService {
         {
           id: 'projects',
           name: this.translocoService.translateObject('procurementProjects.projects'),
-          path: '/projects'
+          path: '/projects',
         },
         {
           id: 'projectName',
           name: project?.name,
-          path: '/projects/' + project?.id
+          path: '/projects/' + project?.id,
         },
         {
           id: 'orderList',
           name: this.translocoService.translateObject('procurementProjects.orders'),
-          path: '/orders/orderlist'
+          path: '/orders/quoteandorderlist',
         },
         {
           id: 'bomName',
           name: bom.name,
-          path: `/bom/${bom.id}`
+          path: `/bom/${bom.id}`,
         },
-      ]
+      ];
     })
   );
 }

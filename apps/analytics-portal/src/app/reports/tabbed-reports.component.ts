@@ -116,7 +116,7 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
 
   async ngOnInit(): Promise<void> {
     super.ngOnInit();
-    if (this.user.customerId === -1) {
+    if (this.user.customerId < 0) {
       this.showInvalidCustomerError = true;
     } else {
       this.createTabs();
@@ -332,6 +332,10 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
       {
         title: 'QBR', name: 'qbr', disabled: null, report: null, element: null,
 	      tooltip: 'Click to go to QBR', dormant: null
+      },
+      {
+        title: 'TC1 Seller Map', name: 'sellerMap', disabled: null, report: null, element: null,
+	      tooltip: 'Click to go to TC1 Seller Map', dormant: null
       }
 	  ];
   }

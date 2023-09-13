@@ -48,7 +48,6 @@ export const environment: IEnvironment = {
     //return 'http://localhost:50013/estimatedata/v2/estimate/';
   },
 
-  estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates/estimate',
   get drawingsURI() {
     return 'https://dev-services.trimbleplatform.ninja/drawings';
     // return "http://localhost:29791/drawings";
@@ -92,7 +91,6 @@ export const environment: IEnvironment = {
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   copyJobOrchestratorURI: 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators',
   symbolPointsURI: 'https://dev-services.trimbleplatform.ninja/symbolpoint',
-  systemURI: 'https://dev-services.trimbleplatform.ninja/estimates/system',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   licenseFeatures: [
     <Feature>{ coreFeature: 'FEA-LC-CORE-NAME', licenseType: LicenseType.EmsNamed },
@@ -111,8 +109,6 @@ export const environment: IEnvironment = {
     drawingLegend: true,
     symbolPoints: false,
     layerTemplates: false,
-    manualCountTool: true,
-    lengthTool: true,
     autoCountTool: false,
     automateTakeoffTool: false,
     areaTool: true,
@@ -122,7 +118,6 @@ export const environment: IEnvironment = {
     debugTools: false,
     subJobs: true,
     craftTableAssemblyTakeoff: false,
-    measurementSummary: false,
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,
@@ -138,5 +133,6 @@ export const environment: IEnvironment = {
   termsCommonTag: 'MEP-COMMON',
   viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
   trimbleConnectEnvironment: 'stage',
-  psetsURI:'https://pset-api.us-east-1.stage.connect.trimble.com/v1/'
+  psetsURI:'https://pset-api.us-east-1.stage.connect.trimble.com/v1/',
+  quantityTakeoffURI: 'https://dev-services.trimbleplatform.ninja/quantitytakeoff',
 };

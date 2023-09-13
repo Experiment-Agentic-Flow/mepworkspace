@@ -1,5 +1,6 @@
 {
   "name": "livecount-projects-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/livecount/projects/feature/src",
   "prefix": "mep",
@@ -17,7 +18,7 @@
         "tsConfig": "libs/livecount/projects/feature/tsconfig.spec.json",
         "karmaConfig": "libs/livecount/projects/feature/karma.conf.js"
       },
-      "outputs": ["testreports/livecount-projects-feature"]
+      "outputs": ["{workspaceRoot}/testreports/livecount-projects-feature"]
     }
   },
   "generators": {

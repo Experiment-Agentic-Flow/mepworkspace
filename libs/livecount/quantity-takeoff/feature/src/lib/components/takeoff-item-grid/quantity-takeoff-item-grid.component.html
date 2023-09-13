@@ -1,0 +1,35 @@
+<div class="takeoff-item-grid-container mep-grid mep-grid-compact">
+  <mep-grid id="takeoffItemGrid" [gridOptions]="gridOptions"></mep-grid>
+</div>
+<ng-template #showConnectViewer>
+  <mep-toggle-button id="showConnectViewer" [value]="show3DViewer" (valueChanged)="on3DViewToggleClick($event)">
+  </mep-toggle-button>
+</ng-template>
+
+<ng-template #viewSelector>
+  <div class="row" *transloco="let t read: 'quantityTakeoffFeature.views'">
+    <label class="col-2 view-label">{{ t('label') }}:</label>
+    <div class="col-auto" style="top: 3px;">
+      <ng-select [(ngModel)]="selectedView" [clearable]="false" [searchable]="false"
+        (change)="onViewSelectionChange($event)">
+        <ng-template ng-label-tmp let-item="item">
+          <span id="{{ item.id }}">{{item.name}}
+            <span *ngIf="isGridEdited" id="editedTag" class="edited-tag">
+              {{t('edited') }}
+            </span>
+          </span>
+        </ng-template>
+        <ng-option [value]="item" *ngFor="let item of views" >
+          <span id="{{ item.id }}">{{ item.name }}
+            <span *ngIf="isGridEdited && selectedView.id == item.id" id="editedTag" class="edited-tag">
+              {{ t('edited') }}
+            </span>
+          </span>
+        </ng-option>
+      </ng-select>
+    </div>
+  </div>
+</ng-template>
+<ng-template #viewMenus>
+  <mep-view-options></mep-view-options>
+</ng-template>
