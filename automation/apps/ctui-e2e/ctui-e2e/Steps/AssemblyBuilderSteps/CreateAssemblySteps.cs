@@ -10,11 +10,11 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
   [Binding]
   public class CreateAssemblySteps
   {
-    private WebDriverManager _webDriverManager;
-    private AssemblyBuilderHelper _assemblyBuilderHelper;
-    private AssembliesHelper _assembliesHelper;
-    private AssertHelper _assertHelper;
     private AssembliesData _assembliesData = AssembliesData.LoadFromJsonFile(@"../../../TestData/Assemblies/AssembliesData.json");
+    private AssembliesHelper _assembliesHelper;
+    private AssemblyBuilderHelper _assemblyBuilderHelper;
+    private AssertHelper _assertHelper;
+    private WebDriverManager _webDriverManager;
 
     public CreateAssemblySteps(WebDriverManager webDriverManager, AssemblyBuilderHelper assemblyBuilderHelper, AssembliesHelper assembliesHelper, AssertHelper assertHelper)
     {
@@ -24,16 +24,16 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
       _assertHelper = assertHelper;
     }
 
-    [Given(@"the estimator clicks on create assembly button")]
-    public void GivenTheEstimatorClicksOnCreateAssemblyButton()
-    {
-      _assembliesHelper.AddAssembly(0);
-    }
-
     [Given(@"the estimator adds an item")]
     public void GivenTheEstimatorAddsAnItem()
     {
       _assemblyBuilderHelper.AddItem(_assembliesData.itemName);
+    }
+
+    [Given(@"the estimator clicks on create assembly button")]
+    public void GivenTheEstimatorClicksOnCreateAssemblyButton()
+    {
+      _assembliesHelper.AddAssembly(0);
     }
 
     [Given(@"the estimator enters a name for the assembly")]
@@ -42,23 +42,10 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
       _assemblyBuilderHelper.AddAssemblyName(_assembliesData.assemblyName);
     }
 
-    [When(@"the estimator clicks on save button")]
-    public void WhenTheEstimatorClicksOnSaveButton()
+    [When(@"the estimatior clicks on leave button")]
+    public void WhenTheEstimatiorClicksOnLeaveButton()
     {
-      _assemblyBuilderHelper.SaveAssembly();
-    }
-
-    [When(@"the estimator clicks on close button")]
-    public void WhenTheEstimatorClicksOnCloseButton()
-    {
-      _assemblyBuilderHelper.CloseAssembly();
-    }
-
-    [Then(@"the assembly is saved successfully")]
-    public void ThenTheAssemblyIsSavedSuccessfully()
-    {
-      _assertHelper.AssertHelper_AssembliesGrid(_assembliesData.assemblyName);
-      _assembliesHelper.DeleteAllFolders();
+      _assemblyBuilderHelper.CancelCreateAssembly();
     }
 
     [When(@"the estimatior clicks on stay button")]
@@ -67,16 +54,28 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
       _assemblyBuilderHelper.StayOnAssembly();
     }
 
-    [Then(@"the estimator remains with the assembly opened")]
-    public void ThenTheEstimatorRemainsWithTheAssemblyOpened()
+    [When(@"the estimatior clicks on x button")]
+    public void WhenTheEstimatiorClicksOnXButton()
     {
-      _assertHelper.AssertHelper_AssemblyBuilderPageOpened();
+      _assemblyBuilderHelper.CloseAssemblyDialog();
     }
 
-    [When(@"the estimatior clicks on leave button")]
-    public void WhenTheEstimatiorClicksOnLeaveButton()
+    [When(@"the estimator clicks on close button")]
+    public void WhenTheEstimatorClicksOnCloseButton()
     {
-      _assemblyBuilderHelper.CancelCreateAssembly();
+      _assemblyBuilderHelper.CloseAssembly();
+    }
+
+    [When(@"the estimator clicks on save button")]
+    public void WhenTheEstimatorClicksOnSaveButton()
+    {
+      _assemblyBuilderHelper.SaveAssembly();
+    }
+
+    [Then(@"the assembly is saved successfully")]
+    public void ThenTheAssemblyIsSavedSuccessfully()
+    {
+      _assertHelper.AssertHelper_AssembliesGrid(_assembliesData.assemblyName);
     }
 
     [Then(@"the estimator cancels creation of the assembly")]
@@ -85,10 +84,10 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
       _assertHelper.AssertHelper_NoAssemblyCardPresent(_assembliesData.noAssemblyMessage);
     }
 
-    [When(@"the estimatior clicks on x button")]
-    public void WhenTheEstimatiorClicksOnXButton()
+    [Then(@"the estimator remains with the assembly opened")]
+    public void ThenTheEstimatorRemainsWithTheAssemblyOpened()
     {
-      _assemblyBuilderHelper.CloseAssemblyDialog();
+      _assertHelper.AssertHelper_AssemblyBuilderPageOpened();
     }
   }
 }

@@ -4,8 +4,8 @@ import { CommonModule } from '@angular/common';
 import { CableComponent } from './components/cable/cable.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
-import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatLegacyTooltipModule as MatTooltipModule } from '@angular/material/legacy-tooltip';
+import { MatLegacyProgressSpinnerModule as MatProgressSpinnerModule } from '@angular/material/legacy-progress-spinner';
 
 import { CableTypeComponent } from './components/cable-type/cable-type.component';
 import { CableEuroClassComponent } from './components/cable-euro-class/cable-euro-class.component';
@@ -14,6 +14,12 @@ import { CableLengthComponent } from './components/cable-length/cable-length.com
 import { CableDepthOfLayComponent } from './components/cable-depth-of-lay/cable-depth-of-lay.component';
 import { CableSoilThermalResistivityComponent } from './components/cable-soil-thermal-resistivity/cable-soil-thermal-resistivity.component';
 import { CableConfigurationComponent } from './components/cable-configuration/cable-configuration.component';
+import { CableDistanceComponent } from './components/cable-distance/cable-distance.component';
+import { CableSizeAndRatingComponent } from './components/cable-size-and-rating/cable-size-and-rating.component';
+import { CableTemperatureComponent } from './components/cable-temperature/cable-temperature.component';
+import { CablePhaseComponent } from './components/cable-phase/cable-phase.component';
+import { CableNeutralConductorSizingComponent } from './components/cable-neutral-conductor-sizing/cable-neutral-conductor-sizing.component';
+import { CableComplianceRuleComponent } from './components/cable-compliance-rule/cable-compliance-rule.component';
 
 export const cableRoutes: Route[] = [
   {
@@ -41,6 +47,12 @@ export const cableRoutes: Route[] = [
     CableDepthOfLayComponent,
     CableSoilThermalResistivityComponent,
     CableConfigurationComponent,
+    CableDistanceComponent,
+    CableSizeAndRatingComponent,
+    CableTemperatureComponent,
+    CablePhaseComponent,
+    CableNeutralConductorSizingComponent,
+    CableComplianceRuleComponent,
   ],
 
   exports: [CableComponent],

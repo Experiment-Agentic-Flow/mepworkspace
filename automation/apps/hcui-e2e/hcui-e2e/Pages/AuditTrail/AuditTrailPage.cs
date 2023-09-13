@@ -21,7 +21,7 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _byAssembliesLink = By.Id("assembliesTakeoff");
     private By _byLibraryLink = By.Id("estimateTakeoffSearch");
     private By _byCusomItemLink = By.Id("estimateTakeoffCustomItem");
-    private By _byDeleteButton = By.Id("deleteButton");
+    private By _byDeleteButton = By.CssSelector("#auditTrailGridToolbar #deleteButton");
     private By _byDiscountMultiplier = By.CssSelector("[data-test-field='discountMultiplier']");
     private By _byDrawing = By.CssSelector("[data-test-field='drawingId']");
     private By _byGreenToastMessage = By.Id("dx-toast-message");
@@ -42,6 +42,8 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _byTotalLaborHrs = By.CssSelector("[data-test-field=\"laborTotal\"]");
     private By _byTotalPrice = By.CssSelector("[data-test-field=\"priceTotal\"]");
     private By _byWorkBreakdown = By.CssSelector("[data-test-field=\"workBreakdown1\"]");
+    private By _byWbsOption = By.CssSelector("[data-test-field=\"nodeName\"]");
+    private By _byFreeSpace = By.ClassName("dx-freespace-row");
 
     #endregion By elements
 
@@ -83,6 +85,18 @@ namespace hcui_e2e.Pages.AuditTrail
       ActionsHelper.Clear(_byInput);
       ActionsHelper.SendKeys(_byInput, data + Keys.Enter);
       WaitHelper.PowerNap("large");
+    }
+    public void ClickWbsCell() => ActionsHelper.Click(_byWorkBreakdown);
+
+    public void SelectWbs(string wbs)
+    {
+      // Selects the Work Breakdown cell
+      ClickWbsCell();
+      // Opens the wbs dropdown
+      ClickWbsCell();
+      ActionsHelper.ClickOnEqualText(_byWbsOption, wbs);
+      // Defocus WBS column
+      ActionsHelper.Click(_byFreeSpace);
     }
 
     public int ReturnNoOfRowsInGrid() => ActionsHelper.ReturnCount(_byItemDescription, Times.TEN_SECONDS);

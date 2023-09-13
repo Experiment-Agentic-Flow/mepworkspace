@@ -51,6 +51,7 @@ namespace analyticsPortal_e2e.Pages
     public bool IsTabDisplayed(string tab) => ActionsHelper.IsElementTextPresent(_byActiveTab, tab.ToUpper());
     public string TextOnActiveTab() => ActionsHelper.ReturnText(_byActiveTab);
     public void ClickReportTab(string tabName) => ActionsHelper.Click(By.Id(tabName));
+    public void ClickItemSearchReportTab() => ActionsHelper.Click(_byItemSearchTab);
     public void ClickTOSButton() => ActionsHelper.Click(_byLoginDataTab);
     public void WaitForLoadingDataModalToBeVisible() => ActionsHelper.IsElementTextPresent(_byTextElementLoadingDataModal, "Loading data...");
     public void WaitForLoadingDataModalToClose() => ActionsHelper.IsElementInvisible(_byLoadingDataModal);

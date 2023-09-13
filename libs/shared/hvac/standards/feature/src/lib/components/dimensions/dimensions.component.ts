@@ -32,7 +32,7 @@ export class DimensionsComponent implements OnInit, OnDestroy {
   selectedDimensionId: string;
   dimensions: Dimension[];
   focusedCell: { row: number, column: number };
-  gauges = [...Array(40).keys()].map((num) => num + 1); // used to get gauges for 1..40
+  gauges = [...Array(50).keys()].map((num) => num + 1); // used to get gauges for 1..50
 
   constructor(
     readonly hvacStandardsFacade: HvacStandardsFacade,
@@ -74,9 +74,9 @@ export class DimensionsComponent implements OnInit, OnDestroy {
             return dimension.shape === this.shape;
           }).map(dimension => {
             // set the dimension's gauge to the 0th in the list if a valid one isn't already selected
-            dimension.gauge = this.gauges.find(gauge => gauge === dimension.gauge) ?? this.gauges[0];
+            dimension.gaugeLabel = this.gauges.find(gauge => gauge === dimension.gaugeLabel) ?? this.gauges[0];
             return dimension;
-          }).sort((a, b) => a.dimension - b.dimension);
+          }).sort((a, b) => a.longSideDimension - b.longSideDimension);
 
           // if this.gridOptions.dataSource is set with empty array([]), gridOptions will crash and subsequent options cannot be set
           this.gridOptions.dataSource = this.dimensions && this.dimensions.length > 0 ? this.dimensions : null;
@@ -99,7 +99,7 @@ export class DimensionsComponent implements OnInit, OnDestroy {
     this.gridOptions.showColumnLines = true;
     this.gridOptions.showRowLines = true;
     this.gridOptions.repaintChangesOnly = true;
-    this.gridOptions.keyExpr = 'dimensionId';
+    this.gridOptions.keyExpr = 'id';
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.onSaved = (event) => this.onSaved(event);
     this.gridOptions.onContentReady = (event) => this.onContentReady(event);
@@ -129,27 +129,27 @@ export class DimensionsComponent implements OnInit, OnDestroy {
 
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {
-         this.gridOptions.dataSource = this.dimensions.filter(dimension => dimension.dimensionId !== this.selectedDimensionId);
+         this.gridOptions.dataSource = this.dimensions.filter(dimension => dimension.id !== this.selectedDimensionId);
          this.hvacStandardsFacade.deleteDimension(this.selectedDimensionId);
         this.setSelectedDimensionId(null);
       }
     });
   }
 
-  setSelectedDimensionId(dimensionId) {
-    if (!dimensionId) {
+  setSelectedDimensionId(id) {
+    if (!id) {
       this.selectedDimensionId = null;
       this.toolbarItemDisabled$.next(true);
     }
     else {
-      this.selectedDimensionId = dimensionId;
+      this.selectedDimensionId = id;
       this.toolbarItemDisabled$.next(false);
     }
   }
 
   onSelectionChanged(event): void {
     if (event.selectedRowsData.length > 0) {
-      this.setSelectedDimensionId(event.selectedRowsData[0].dimensionId);
+      this.setSelectedDimensionId(event.selectedRowsData[0].id);
     }
     else {
       this.setSelectedDimensionId(null);
@@ -163,18 +163,18 @@ export class DimensionsComponent implements OnInit, OnDestroy {
   onSaved(event): void {
     const data = event?.changes?.[0]?.data;
     if (data) {
-      const dimension = this.dimensions.find(dimension => dimension.dimensionId === data.dimensionId);
+      const dimension = this.dimensions.find(dimension => dimension.id === data.id);
 
       if (data.gauges) {
-        dimension.gauge = event.changes[0].data.gauges;
+        dimension.gaugeLabel = event.changes[0].data.gauges;
       }
 
       const updateDimensionRequest: UpdateDimensionRequest = {
-        dimension: dimension.dimension,
-        gauge: dimension.gauge
+        longSideDimension: dimension.longSideDimension,
+        gaugeLabel: dimension.gaugeLabel
       };
 
-      this.hvacStandardsFacade.editDimension(dimension.dimensionId, updateDimensionRequest);
+      this.hvacStandardsFacade.editDimension(dimension.id, updateDimensionRequest);
     }
   }
 

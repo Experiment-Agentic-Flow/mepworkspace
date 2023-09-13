@@ -223,7 +223,7 @@ describe('SettingsManagementComponent', () => {
     });
   });
 
-  it('should not show usersettings features', () => {
+  it('should not show userSettings features', () => {
     fixture = TestBed.createComponent(SettingsManagementComponent);
     component = fixture.componentInstance;
 
@@ -235,7 +235,7 @@ describe('SettingsManagementComponent', () => {
     expect(component.settingsToolbarSections.length).toEqual(0);
   });
 
-  it('should show usersettings features tab when one of feature flag is true', () => {
+  it('should show userSettings features tab when one of feature flag is true', () => {
     fixture = TestBed.createComponent(SettingsManagementComponent);
     component = fixture.componentInstance;
 
@@ -282,15 +282,6 @@ describe('SettingsManagementComponent', () => {
       component.setSelectedSettingLink();
 
       expect(component.selectedSettingLink).toBe('canvasSettings.stylesSettings');
-    });
-    it('should set isJobStyleLevelVisible with the history.state.isJobStyleLevelVisible value', () => {
-      history.pushState({ tabName: 'stylesList', isJobStyleLevelVisible: true }, '');
-      component.settingsToolbarSections = [
-        { name: 'UserSettings', links: [{ name: 'scales', template: 'scales' }] },
-        { name: 'UserSettings', links: [{ name: 'canvasSettings.stylesSettings', template: 'stylesList' }] },
-      ];
-      component.setSelectedSettingLink();
-      expect(component.isJobStyleLevelVisible).toBeTruthy();
     });
   });
 

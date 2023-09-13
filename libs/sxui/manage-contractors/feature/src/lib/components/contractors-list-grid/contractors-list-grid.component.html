@@ -29,14 +29,14 @@
       template="template"
       [(opened)]="isDrawerOpen"
       [closeOnOutsideClick]="true"
-      [shading]="true"
+      [shading]="false"
     >
       <div *dxTemplate="let data of 'template'" class="side-drawer-template">
         <div *ngIf="isDrawerOpen">
           <div class="side-drawer-header fx-layout-row">
             <div class="fx-flex-85 margin-right-13 fx-layout-align-start">
               <span id="relationshipDetailsHeader" class="header">
-                {{ t('relationshipDetails') }}
+                <h4>{{ t('relationshipDetails') }}</h4>
               </span>
             </div>
             <div class="fx-flex-15 fx-layout-align-end">
@@ -55,6 +55,7 @@
           <dx-data-grid
             id="contractorsDataGrid"
             [dataSource] = "contractors"
+            [hoverStateEnabled]="true"
             [remoteOperations]="false"
             [allowColumnReordering]="false"
             [allowColumnResizing]="true"
@@ -80,7 +81,7 @@
                 }"
               ></dxi-item>
               <dxi-item location="before" id="ContractorRelationShipsCount" cssClass="list-count" name="listCount">
-                {{ contractorsDataSource.totalCount() }} {{ t(getTranslation(contractorsDataSource.totalCount())) }}
+                {{ contractors.length }} {{ t(getTranslation(contractors.length)) }}
               </dxi-item>
             </dxo-toolbar>
             <dxi-column name="groupHeaderSupplier" caption="{{ t('supplier') }}" headerCellTemplate="customGroupHeaderCellTemplate">

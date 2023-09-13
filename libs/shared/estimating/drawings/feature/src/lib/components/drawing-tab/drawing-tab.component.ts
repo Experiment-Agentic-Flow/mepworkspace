@@ -1,11 +1,13 @@
+import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { NOT_SET_SCALE_ID, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
-import { combineLatest, Observable } from 'rxjs';
+import { combineLatest } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { DropdownUtilitiesService } from './dropdown-utilities.service';
@@ -18,12 +20,13 @@ import { DropdownUtilitiesService } from './dropdown-utilities.service';
 export class DrawingTabComponent {
   @ViewChild('toggleButton') toggleButton: ElementRef;
   @ViewChild('dropdownContent') dropdownContent: ElementRef;
+  @ViewChild(CdkVirtualScrollViewport, { static: false }) cdkVirtualScrollViewport: CdkVirtualScrollViewport;
 
   @Input() isDisabled = false;
   @Input() selectedDrawing: Drawing;
   @Input() isMultiPageRunPanelOpen: boolean;
   @Input() detachedMode: boolean = false;
-  @Output() selectedDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
+  @Output() selectedDrawingChanged = new EventEmitter<Drawing>();
 
   drawingSearchText$ = this.drawingsFacade.drawingsListFilterText$;
   currentDrawingsSelection$ = this.drawingsFacade.currentDrawingsSelection$;
@@ -70,6 +73,10 @@ export class DrawingTabComponent {
         this.stateService.getFilesAndFolders();
       }
     });
+
+    this.drawingsFacade.currentDrawings$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.scrollToActiveDrawing();
+    });
   }
 
   toggleMenu() {
@@ -82,13 +89,15 @@ export class DrawingTabComponent {
           this.toggleMenu();
         }
       );
+
+      this.scrollToActiveDrawing();
     } else {
       this.hideOnOutsideClickListener?.remove();
       this.onCloseDrawingSelect();
     }
   }
 
-  onSelectedDrawingChanged(newSelection) {
+  onSelectedDrawingChanged(newSelection: Drawing) {
     this.selectedDrawingChanged.emit(newSelection);
     this.toggleMenu();
   }
@@ -130,5 +139,21 @@ export class DrawingTabComponent {
 
     const detachedWindow = window.open(url, '_blank');
     detachedWindow['stateOptions'] = { isDetached: true, activeDrawingId: drawingId };
+  }
+
+  private scrollToActiveDrawing() {
+    setTimeout(() => {
+      if (!this.cdkVirtualScrollViewport) {
+        return;
+      }
+
+      this.currentFilteredDrawingsWithScale$.pipe(take(1)).subscribe((filteredDrawings) => {
+        const index = filteredDrawings.findIndex((d) => this.selectedDrawing?.id === d.id);
+
+        if (index > -1) {
+          this.cdkVirtualScrollViewport.scrollToIndex(index, 'smooth');
+        }
+      });
+    });
   }
 }

@@ -164,7 +164,6 @@ describe('CanvasComponent', () => {
         commandArgs: 'args',
         category: TOOL_CATEGORY.commands,
         name: 'mockymock',
-        cssIcon: 'far fa-meh',
       };
       component.canvasCommand = mockModeCommand;
 
@@ -619,7 +618,6 @@ describe('CanvasComponent', () => {
       commandArgs: 'args',
       category: TOOL_CATEGORY.commands,
       name: 'mockymock',
-      cssIcon: 'far fa-meh',
     };
 
     component.processCommand(mockModeCommand);
@@ -635,7 +633,6 @@ describe('CanvasComponent', () => {
       category: TOOL_CATEGORY.commands,
       state: true,
       name: 'mockymock',
-      cssIcon: 'far fa-meh',
     };
 
     component.processCommand(mockModeCommand);
@@ -653,7 +650,6 @@ describe('CanvasComponent', () => {
       category: TOOL_CATEGORY.commands,
       state: false,
       name: 'mockymock',
-      cssIcon: 'far fa-meh',
     };
 
     component.processCommand(mockModeCommand);
@@ -671,7 +667,6 @@ describe('CanvasComponent', () => {
       category: TOOL_CATEGORY.commands,
       state: false,
       name: 'mockymock',
-      cssIcon: 'far fa-meh',
       tool: null,
     };
 
@@ -688,7 +683,6 @@ describe('CanvasComponent', () => {
       category: TOOL_CATEGORY.commands,
       state: false,
       name: 'mockymock',
-      cssIcon: 'far fa-meh',
       tool: null,
     };
 
@@ -706,7 +700,6 @@ describe('CanvasComponent', () => {
         category: TOOL_CATEGORY.commands,
         state: value,
         name: 'mockymock',
-        cssIcon: 'far fa-meh',
         tool: null,
       };
 
@@ -734,7 +727,6 @@ describe('CanvasComponent', () => {
         category: TOOL_CATEGORY.commands,
         state: value,
         name: 'mockymock',
-        cssIcon: 'far fa-meh',
         tool: null,
       };
 
@@ -925,7 +917,6 @@ describe('CanvasComponent', () => {
       category: TOOL_CATEGORY.commands,
       state: false,
       name: 'mockymock',
-      cssIcon: 'far fa-meh',
       tool: null,
     };
 
@@ -942,7 +933,6 @@ describe('CanvasComponent', () => {
       category: TOOL_CATEGORY.commands,
       state: false,
       name: 'mockymock',
-      cssIcon: 'far fa-meh',
       tool: null,
     };
 
@@ -958,7 +948,6 @@ describe('CanvasComponent', () => {
       commandArgs: 'args',
       category: TOOL_CATEGORY.commands,
       name: 'mockymock',
-      cssIcon: 'far fa-meh',
     };
 
     component.processCommand(mockModeCommand);
@@ -973,7 +962,6 @@ describe('CanvasComponent', () => {
       commandArgs: 'args',
       category: TOOL_CATEGORY.commands,
       name: 'mockymock',
-      cssIcon: 'far fa-meh',
     };
 
     component.processCommand(mockModeCommand);
