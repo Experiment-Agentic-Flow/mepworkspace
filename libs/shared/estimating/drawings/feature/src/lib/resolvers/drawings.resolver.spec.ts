@@ -99,7 +99,7 @@ describe('DrawingsResolverService', () => {
     const expected$ = hot('(a|)', { a: true });
     expect(subject.resolve(route, <any>{})).toBeObservable(expected$);
 
-    expect(router.navigate).toHaveBeenCalledWith(['takeoff']);
+    expect(router.navigate).toHaveBeenCalledWith(['estimate-takeoff']);
   }));
 
   it('should redirect to fullscreen takeoff when no physical drawings exist', () => {
@@ -119,7 +119,7 @@ describe('DrawingsResolverService', () => {
     const expected$ = hot('(a|)', { a: true });
 
     expect(subject.resolve(route, <any>{})).toBeObservable(expected$);
-    expect(router.navigate).toHaveBeenCalledWith(['ticksheet']);
+    expect(router.navigate).toHaveBeenCalledWith(['graphical-takeoff']);
   });
 
   it('should NOT perform any redirects when the router state is blank', () => {

@@ -80,7 +80,10 @@ export class OrderService {
         glCode: orderResponse.erpSync.glCode,
         vendorCode: orderResponse.erpSync.vendorCode
       },
-      phaseType: "Order"
+      phaseType: orderResponse.phaseType,
+      supplierId: orderResponse.supplierId,
+      supplierName: orderResponse.supplierName,
+      isDigital: orderResponse.isDigital
     } as UpdateOrderRequest;
 
     const url = `${this.config.procurementOrderURI}/${secondVersion}/orders/${orderResponse.id}`;
@@ -101,13 +104,8 @@ export class OrderService {
   }
 
   sendOrder(order: OrderResponse, orderLines: OrderLineResponse[], emailRequest: OrderEmailRequestModel) {
-    const newOrder = {
-      ...order,
-      phaseType: "Order"
-    } as OrderResponse;
-
     const sendOrderRequest = {
-      order: newOrder,
+      order,
       orderLines,
       emailRequest
     } as SendOrderRequest;
@@ -130,7 +128,8 @@ export class OrderService {
       let orderLine: UpdateOrderLineView = {
         orderLineId: item.id,
         quantity: item.requestPricing.quantity,
-        costCode: item.costCode
+        costCode: item.costCode,
+        resolution: item.resolution
       }
 
       updateOrderLine.push(orderLine);

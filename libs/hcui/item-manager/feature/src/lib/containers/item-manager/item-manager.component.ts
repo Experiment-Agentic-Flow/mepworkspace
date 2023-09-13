@@ -36,7 +36,6 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
   constructor(
     private itemManagerFacade: ItemManagerFacade,
     private stateService: StateService,
-    private translocoService: TranslocoService
   ) {
     this.selectedItemId$ = itemManagerFacade.selectedItemId$;
     this.breadCrumbs$ = itemManagerFacade.breadCrumbs$.pipe(filter((breadcrumbs) => !!breadcrumbs));
@@ -45,35 +44,6 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.navDataItems = [
-      {
-        path: '/mycontent',
-        name: this.translocoService.translate('itemManagerFeature.sidebar.itemLibrary'),
-        area: AreaType.ItemLibrary,
-        childElements: [],
-        identifier: 'item-library',
-      },
-      {
-        path: 'favorites',
-        name: this.translocoService.translate('itemManagerFeature.sidebar.favoriteLists'),
-        area: AreaType.FavoriteLists,
-        childElements: [],
-      },
-    ];
-
-    this.stateService.accessCraftTableEnabled$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe((accessCraftTableEnabled) => {
-        if (accessCraftTableEnabled) {
-          this.navDataItems.push({
-            path: '/assemblies',
-            name: this.translocoService.translate('itemManagerFeature.sidebar.assemblyLibrary'),
-            area: AreaType.FavoriteLists,
-            childElements: [],
-          });
-        }
-      });
-
     this.browserLang = getBrowserCultureLang();
   }
 

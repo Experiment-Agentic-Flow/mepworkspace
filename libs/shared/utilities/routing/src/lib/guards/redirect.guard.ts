@@ -1,4 +1,4 @@
-import { ActivatedRouteSnapshot, RouterStateSnapshot, CanActivate } from '@angular/router';
+import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { Injectable, Component } from '@angular/core';
 
 @Injectable()
@@ -6,7 +6,7 @@ import { Injectable, Component } from '@angular/core';
   template: '',
 })
 // eslint-disable-next-line @angular-eslint/component-class-suffix
-export class RedirectGuard implements CanActivate {
+export class RedirectGuard  {
   public window = window;
 
   constructor() {}

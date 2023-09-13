@@ -5,7 +5,7 @@ import { WbsItem } from './WbsItem';
 import { CostType } from './CostType';
 import { CostCenter } from './CostCenter';
 import { TypeId } from './TypeId';
-import { Enumerable, FieldPath, FlagField, RepositoryById, RepositoryByKey, RepositoryByKeys, TwineException, Undefined } from "@hcworkspace/ecui/utils-common";;
+import { Enumerable, FieldPath, FlagField, RepositoryById, RepositoryByKeys, Undefined, ValueToText } from "@hcworkspace/ecui/utils-common";;
 import { Guid } from 'guid-typescript';
 import { CostCategory, CostTypeFlags } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ChangeMethod, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
@@ -31,6 +31,17 @@ export enum CostItemFlags {
 export enum ConversionUnitKey {
   TimePerQty = "T/Q",
   QtyPerTime = "Q/T",
+}
+
+export class CostItemValueToTextMaps {
+  static readonly adjustmentMethod: ValueToText[] =  [
+      { value: AdjustmentMethod.Multiply, text: "", translationKey: "adjustmentMethod.multiply"}, 
+      { value: AdjustmentMethod.MarkupPercent, text: "", translationKey: "adjustmentMethod.markupPercent"},
+      { value: AdjustmentMethod.MarkupAmount, text: "", translationKey: "adjustmentMethod.markupAmount"},
+      { value: AdjustmentMethod.DiscountPercent, text: "", translationKey: "adjustmentMethod.discountPercent"},
+      { value: AdjustmentMethod.DiscountAmount, text: "", translationKey: "adjustmentMethod.discountAmount"},
+      { value: AdjustmentMethod.MarginPercent, text: "", translationKey: "adjustmentMethod.marginPercent"},
+    ];
 }
 
 export class CostItemBase extends EstimatingEntity {
@@ -794,6 +805,8 @@ export class CostItem extends CostItemBase {
       labEqCrewsFleets: RepositoryByKeys<LabEqCrewOrFleet>, 
       labEqRateTables: RepositoryByKeys<LabEqRateTable>,
       labEqRateTableMembers: RepositoryByKeys<LabEqRateTableMember>): boolean {
+        const autoSelectIfOnlyOne = true; // TODO: is this a reasonable idea?  If only one rate table or column in this db or rate table, just choose it for the user?
+
         let costItem = this;        
         //let oldLabEqDatabaseId = costItem.labEqDatabaseId;
         let newLabEqDatabaseId = costItem.labEqDatabaseId;
@@ -831,13 +844,22 @@ export class CostItem extends CostItemBase {
 
                 let selectedRateTable: LabEqRateTable;
                 if ( ! costItem.labEqRateTableName) {
-                    // TODO: is this a reasonable idea?  If only one rate table in this db, just choose it for the user?
-                    const labEqRateTablesThisDatabase = labEqRateTables.filter(rt => rt.databaseId === newLabEqDatabaseId);
-                    if (labEqRateTablesThisDatabase.length === 1) {
-                        selectedRateTable = labEqRateTablesThisDatabase[0]; 
+                    if (autoSelectIfOnlyOne) {
+                      const labEqRateTablesThisDatabase = labEqRateTables.filter(rt => rt.databaseId === newLabEqDatabaseId);
+                      if (labEqRateTablesThisDatabase.length === 1) {
+                          selectedRateTable = labEqRateTablesThisDatabase[0]; 
+                      }
                     }
-                } else if (costItem.labEqRateTableName) {
+                } else {
                     selectedRateTable = labEqRateTables.getByKeys([newLabEqDatabaseId, costItem.labEqRateTableName]);
+                    if ( ! selectedRateTable) {
+                      if (autoSelectIfOnlyOne) {
+                        const labEqRateTablesThisDatabase = labEqRateTables.filter(rt => rt.databaseId === newLabEqDatabaseId);
+                        if (labEqRateTablesThisDatabase.length === 1) {
+                            selectedRateTable = labEqRateTablesThisDatabase[0]; 
+                        }
+                      }
+                    }            
                 }
 
                 if ( ! selectedRateTable) {
@@ -847,10 +869,12 @@ export class CostItem extends CostItemBase {
                     let selectedColumn: LabEqRateTableBaseColumn;
                     costItem.labEqRateTableName = selectedRateTable.name;
 
-                    if ( ! costItem.labEqRateTableColumnName && selectedRateTable.baseRateColumns.length === 1) {
-                        // TODO: is this a reasonable idea?  If only one base rate column in this rateTable, just choose it for the user?
-                        selectedColumn = selectedRateTable.baseRateColumns[0]; 
-                    } else if (costItem.labEqRateTableColumnName) {
+                    if ( ! costItem.labEqRateTableColumnName) {
+                      if (autoSelectIfOnlyOne) {
+                        if (selectedRateTable.baseRateColumns.length === 1)
+                          selectedColumn = selectedRateTable.baseRateColumns[0];
+                      } 
+                    } else {
                         selectedColumn = selectedRateTable.baseRateColumns.firstOrDefault(bcr => bcr.name == costItem.labEqRateTableColumnName);
                     }
 
@@ -1939,12 +1963,12 @@ export class CostItem extends CostItemBase {
 
     static initializeFromCostType(costItem: CostItemBase, costType: CostType, isGroupRow: boolean, takeoffQuantityAdjusted?: number): void {
       let costTypeFlags = 0;
-      let costAdjustmentMethod = AdjustmentMethod.Multiply;
+      let costAdjustmentMethod = costItem.costAdjustmentMethod ?? AdjustmentMethod.Multiply;
       let quantityAdjustmentMethod = AdjustmentMethod.Multiply;
 
       if (costType) {
           costTypeFlags = costType.costTypeFlags;
-          costAdjustmentMethod = costType.costAdjustmentMethod ?? AdjustmentMethod.Multiply;
+          //costAdjustmentMethod = costType.costAdjustmentMethod ?? AdjustmentMethod.Multiply;
           quantityAdjustmentMethod = costType.quantityAdjustmentMethod ?? AdjustmentMethod.Multiply;
       } else {
           // TODO: should not get here!

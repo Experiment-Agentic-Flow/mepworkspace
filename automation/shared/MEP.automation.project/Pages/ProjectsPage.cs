@@ -23,7 +23,6 @@ namespace MEP.automation.project.Pages
     private By _byCreateButton = By.Id("btnCreateProject");
     private By _byCreateProjectButton = By.Id("createButton");
     private By _byDataTestFieldName = By.CssSelector("div[data-test-field=name]");
-    private By _byDateClear = By.CssSelector("[class='dx-icon dx-icon-clear']");
     private By _byDeleteIcon = By.Id("deleteButton");
     private By _byDescription = By.Id("projectDescription");
     private By _byEditIcon = By.Id("editButton");
@@ -47,10 +46,11 @@ namespace MEP.automation.project.Pages
     private By _byProjectsLink = By.Id("menuProjects");
     private By _bySaveButton = By.Id("btnCreateProject");
     private By _bySelectProjectButton = By.Id("selectToolbarButton");
+    private By _byStartDateClear = By.CssSelector("#startDate .dx-icon.dx-icon-clear");
+    private By _byStartDateTextInput = By.CssSelector("#startDate .dx-texteditor-input");
     private By _byStateDropDownArrow = By.Id("dropDownProjectState");
     private By _byStateProvince = By.CssSelector(".state-item");
     private By _byStateProvinceEntry = By.Id("inputProjectState");
-    private By _byTextInput = By.CssSelector("[class='dx-texteditor-input']");
 
     #endregion By Elements
 
@@ -174,8 +174,8 @@ namespace MEP.automation.project.Pages
 
     public void EnterStartDate(string startDate, bool edit = false)
     {
-      if (edit) ActionsHelper.Click(_byDateClear);
-      ActionsHelper.SendKeys(_byTextInput, startDate);
+      if (edit) ActionsHelper.Click(_byStartDateClear);
+      ActionsHelper.SendKeys(_byStartDateTextInput, startDate);
     }
 
     public void EnterState(string state, bool edit = false)
@@ -237,7 +237,7 @@ namespace MEP.automation.project.Pages
 
     public string ReturnProjectManager(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byProjectManager, attributeValue);
 
-    public string ReturnStartDate(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byTextInput, attributeValue);
+    public string ReturnStartDate(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byStartDateTextInput, attributeValue);
 
     public string ReturnStateProvince(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byStateProvinceEntry, attributeValue);
 

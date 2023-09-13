@@ -1,5 +1,6 @@
 {
   "name": "hcui-closeout-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/hcui/closeout/data-access/src",
   "prefix": "mep",

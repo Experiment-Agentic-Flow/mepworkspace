@@ -1,5 +1,4 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Product } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { environment as prodEuEnvironment } from './environment.prod-eu';
@@ -18,15 +17,6 @@ export const environment: IEnvironment = {
   consumerKey: '629ceee9-0906-4c02-a148-9753602f7a26',
   productId: '63032d2e-b4c5-425b-ae12-67033101ce6b',
   aptrinsicKey: 'AP-X1AUUBWKZXTL-2',
-  productSKUs: [
-    <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] },
-    <Product>{ sku: 'SUB-UKEST-ELEC-D', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK'] },
-    <Product>{ sku: 'SUB-UKEST-MECH-D', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK'] },
-    <Product>{ sku: 'SUB-UKEST-COMBO-D', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK'] },
-    <Product>{ sku: 'SUB-UKESTPLUS-ELEC-D', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK'] },
-    <Product>{ sku: 'SUB-UKESTPLUS-MECH-D', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK'] },
-    <Product>{ sku: 'SUB-UKESTPLUS-COMB-D', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK'] },
-  ],
   trimbleConnectEnvironment: 'prod',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   features: {
@@ -35,8 +25,6 @@ export const environment: IEnvironment = {
     drawingLegend: false,
     symbolPoints: false,
     layerTemplates: false,
-    manualCountTool: false,
-    lengthTool: false,
     autoCountTool: false,
     automateTakeoffTool: false,
     areaTool: false,
@@ -44,13 +32,13 @@ export const environment: IEnvironment = {
     multiPageRuns: false,
     debugTools: false,
     craftTableAssemblyTakeoff: false,
-    measurementSummary: false,
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.Off,
     organizeDrawings: false,
     isProjectAddressVisible: false,
     showDistributorStock: false,
-    showVendorCode: false
+    showCurrencySymbol: false,
+    showVendorCode: false,
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',
@@ -85,7 +73,6 @@ export const environment: IEnvironment = {
   estimateDataURIV2: 'https://euservices.trimbleplatform.com/estimatedata/v2/estimate',
   estimateLineItemURI: 'https://euservices.trimbleplatform.com/estimatelineitem',
   estimateLineItemURIV2: 'https://euservices.trimbleplatform.com/estimatelineitem/v2',
-  estimateURI: 'https://euservices.trimbleplatform.com/estimates/estimate',
   extendedProjectsURI: 'https://euservices.trimbleplatform.ninja/extendedprojects/project',
   favoriteURI: 'https://euservices.trimbleplatform.com/inventories/favorite',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
@@ -105,18 +92,14 @@ export const environment: IEnvironment = {
   myTrimbleURI: 'https://my.trimble.com',
   nodesolverURI: 'https://nodesolver.trimbleplatform.com',
   organizerURI: 'https://org-api.eu-west-1.connect.trimble.com/v1/',
-  picklistURI: 'https://euservices.trimbleplatform.com/estimates/picklist',
   pricingUpdateURI: 'https://euservices.trimbleplatform.com/priceupdates',
   scalesURI: 'https://euservices.trimbleplatform.com/drawings/scales',
-  sitesURI: 'https://euservices.trimbleplatform.com/sites/site',
   summaryV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2/summary',
-  systemURI: 'https://euservices.trimbleplatform.com/estimates/system',
   takeoffOrchestratorURI: 'https://euservices.trimbleplatform.com/takeofforchestrators/takeofforchestrator',
   takeoffSagaHubConfig: {
     hubName: 'TakeoffHub',
     url: 'https://euservices.trimbleplatform.com/takeofforchestrators/takeoffhub',
   },
-  takeoffV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2',
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
   toolsURI: '',
   topazAssembliesURI: 'https://cloud.api.trimble.com/topaz/assembly/v3',

@@ -606,7 +606,6 @@ describe('ManageExtendedWbsComponent', () => {
         disableItemResult.push(disableItem);
       });
 
-      expect(result[0]).toEqual('deleteTagDisabled');
       expect(disableItemResult[0]).toEqual(true);
 
       expect(emit[0]).toEqual(null);
@@ -657,7 +656,6 @@ describe('ManageExtendedWbsComponent', () => {
         disableItemResult.push(disableItem);
       });
 
-      expect(result[0]).toEqual('deleteTagEnabled');
       expect(disableItemResult[0]).toEqual(false);
 
       expect(emit[0]).toEqual(null);

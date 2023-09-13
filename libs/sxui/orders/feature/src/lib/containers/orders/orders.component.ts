@@ -1,7 +1,7 @@
 import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, combineLatest, Observable, of, Subject } from 'rxjs';
-import { filter, takeUntil, map, take, withLatestFrom, switchMap } from 'rxjs/operators';
+import { BehaviorSubject, combineLatest, merge, Observable, of, Subject } from 'rxjs';
+import { filter, takeUntil, map, take, withLatestFrom, switchMap, mapTo } from 'rxjs/operators';
 import { Location } from '@angular/common';
 import cloneDeep from 'lodash/cloneDeep';
 
@@ -9,7 +9,6 @@ import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import {
   defaultCustomHtmlToolbarItem,
-  defaultDeleteToolbarItem,
   defaultCustomButtonToolbarItem,
   MEPToolbarItem,
   defaultSecondaryButtonToolbarItem,
@@ -30,6 +29,9 @@ import { StateService } from '../../application-services/state.service';
 import { OrderTemplateService } from '../../services/order-template.service';
 import { OrderDetailsComponent } from '../../components/order-details/order-details.component';
 import { OrderItemsComponent } from '../../components/order-items/order-items.component';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { SxuiProjectsActions } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { Actions, ofType } from '@ngrx/effects';
 
 @Component({
   selector: 'mep-orders',
@@ -48,7 +50,6 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   private requestorName: string;
   private contractorContactDetails: string;
   private numberOfItems: string;
-  private previousRoute: string;
   private readonly ADDRESS: string = 'mep@buildings.trimble.com';
 
   order: OrderResponse;
@@ -80,11 +81,11 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
     private toastService: MepToastService,
     private dialogService: MepDialogService,
-    private orderTemplateService: OrderTemplateService
+    private orderTemplateService: OrderTemplateService,
+    private navigationFacade: NavigationFacade,
+    private actions$: Actions
   ) {
     const breadCrumbs = this.router.getCurrentNavigation()?.extras?.state?.breadCrumbs;
-
-    this.previousRoute = this.router.getCurrentNavigation()?.previousNavigation?.finalUrl?.toString();
 
     if (breadCrumbs?.length > 0) {
       this.ordersFacade.setOrdersBreadcrumbs(breadCrumbs);
@@ -92,6 +93,12 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   ngOnInit() {
+    let previousRoute = JSON.parse(sessionStorage.getItem('previousRoute'));
+
+    if (previousRoute?.route === '/orders/quoteandorderlist') {
+      this.navigationFacade.setActiveMenu(['menuProjects']);
+    }
+
     this.route.queryParams
       .pipe(
         switchMap((params) => {
@@ -283,22 +290,6 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       //    this.ordersFacade.refreshStatus();
       //  },
       //},
-      {
-        ...defaultCustomButtonToolbarItem,
-        templateCssClass: 'theme-button-outline',
-        id: 'cancelOrderButton',
-        text: this.translocoService.translateObject('orders.cancelOrder'),
-        hideItem$: this.ordersFacade.order$.pipe(
-          filter((order) => !!order),
-          map(
-            (order) =>
-              !(
-                order.status.value === OrderStatusEnum.Resubmitted ||
-                order.status.value === OrderStatusEnum.ChangesPending
-              )
-          )
-        ),
-      },
       {
         ...defaultSecondaryButtonToolbarItem,
         id: 'saveOrderButton',
@@ -502,8 +493,16 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     });
   }
 
-  private saveOrder() {
+  async saveOrder() {
     this.isBusy = true;
+
+    if(this.orderDetailsComponent.supplierWasChanged) {
+      const isDigital = await this.hasErpRegistrations(this.order.supplierId).toPromise();
+      this.order.isDigital = isDigital;
+
+      this.ordersFacade.orderDetailsChanged(this.order);
+    }
+
     this.ordersFacade.saveOrder();
 
     this.ordersFacade.isSaveOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
@@ -517,6 +516,15 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       this.isBusy = false;
       this.toastService.error(this.translocoService.translateObject('orders.saveOrderFailure'));
     });
+  }
+
+  private hasErpRegistrations(supplierId: string) {
+    this.stateService.loadErpRegistrations(supplierId, 'PurchaseOrder');
+
+    const success$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadErpRegistrationsSuccess), mapTo(true));
+    const error$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadErpRegistrationsFailure), mapTo(false));
+
+    return merge(success$, error$).pipe(take(1));
   }
 
   private setupSaveOrderStream(hasZeroQuantityLines$: Observable<boolean>) {
@@ -613,7 +621,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   private isOrderLineWithChangesNeeded(orderLine: OrderLineResponse): boolean {
     return (
-      (orderLine.responsePricing?.totalPrice !== orderLine.requestPricing.totalPrice || orderLine.responsePricing?.quantity !== orderLine.requestPricing.quantity) &&
+      (orderLine.responsePricing?.totalPrice !== orderLine.requestPricing.totalPrice ||
+        orderLine.responsePricing?.quantity !== orderLine.requestPricing.quantity) &&
       orderLine.responsePricing?.quantity > 0
     );
   }

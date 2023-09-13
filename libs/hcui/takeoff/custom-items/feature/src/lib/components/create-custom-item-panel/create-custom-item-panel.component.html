@@ -5,15 +5,17 @@
   (committed)="onTakeoffCommitted()"
 >
   <div *mepFormTemplate="let form of 'details'">
-    <mep-create-custom-item-detail [isAutoFittingsEnabled]="isAutoFittingsEnabled" [takeoffForm]="form"></mep-create-custom-item-detail>
-  </div>
-
-  <div *mepFormTemplate="let form of 'priceLaborDetails'">
-    <mep-takeoff-pricing
+    <mep-create-custom-item-detail [takeoffForm]="form"></mep-create-custom-item-detail>
+    <mep-auto-fittings *ngIf="isAutoFittingsEnabled"></mep-auto-fittings>
+    <mep-wbs-extended-selection [form]="form"></mep-wbs-extended-selection>
+    
+    <div class="panel-bottom-spacing"></div>
+    <mep-takeoff-pricing-and-labor
       [currency]="currency$ | async"
       [takeoffForm]="form"
-      [isEditable]="true"
-    ></mep-takeoff-pricing>
-    <mep-takeoff-labor [takeoffForm]="form" [isEditable]="true"></mep-takeoff-labor>
+      [pricingIsEditable]="true"
+      [laborIsEditable]="true"
+    ></mep-takeoff-pricing-and-labor>
+    <div class="panel-bottom-spacing"></div>
   </div>
 </mep-takeoff-panel>

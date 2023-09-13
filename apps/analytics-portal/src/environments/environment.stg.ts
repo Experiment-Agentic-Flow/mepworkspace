@@ -67,7 +67,7 @@ export const environment = {
   portalVersionUrl: 'https://stg-analyticsportal.mepdevelopment.net/version.json',
   notificationVersionUrl: 'https://stg-analyticsnotificationservice.mepdevelopment.net/Service/Health',
   userVersionUrl: 'https://stg-analyticsuserservice.mepdevelopment.net/Service/Health',
-  reportsVersionUrl: 'https://stg-analyticsreportservice.mepdevelopment.net/Service/Health',
+  reportsVersionUrl: 'https://stg-analyticsreportservice.mepdevelopment.net/connected/ping',
 
   //Profile Service Trns
   acceptedConsentTrn: 'trn:profiles:consents:062ccbaf-28de-49ef-9f94-a5c0b5f29e96',
@@ -123,7 +123,8 @@ export const environment = {
       rawContribution: 'cf3bf054-ad7b-4100-9ba5-241fda4a90bc',
       manufacturersGap: 'c96d3c0a-6d9e-4c25-a13e-1b85c4c6ac0d',
       manufacturerSegmentation: '388acf4a-bd33-4b3e-88f0-31733c9e4957',
-      qbr: '7d3c8e6f-586d-40c1-b776-a15c61fa1131'
+      qbr: '7d3c8e6f-586d-40c1-b776-a15c61fa1131',
+      sellerMap: 'be4f9a92-acdf-42d1-be69-c29195d7d744'
     }
   }
 };

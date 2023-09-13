@@ -1,12 +1,11 @@
 import { ProcurementProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
 import { ChangeDetectorRef, Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
-import { combineLatest, merge, Observable, of, Subject } from 'rxjs';
-import { filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
+import { combineLatest, merge, Observable, Subject } from 'rxjs';
+import { filter, map, pairwise, takeUntil } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
-
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { CivicAddress, OrderResponse, OrderStatusEnum } from '@hcworkspace/sxui/orders/model';
+import { CivicAddress, OrderResponse, OrderStatusEnum, PhaseTypeEnum } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
@@ -18,6 +17,7 @@ import { MEPToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/us
 import { TranslocoService } from '@ngneat/transloco';
 import isEqual from 'lodash.isequal';
 import { CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
+import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 
 @Component({
   selector: 'mep-sxui-order-details',
@@ -40,7 +40,8 @@ export class OrderDetailsComponent implements OnInit {
   order = <OrderResponse>{};
   INTERNAL_NOTES_MAX_LENGTH = 500;
   isOrderReadonly = false;
-  isOrderDraft = false;
+  isDraft = false;
+  isQuote = false;
   enableERPValidation = false;
   selectedTab: number;
   sameAddressIsCheck: boolean;
@@ -49,6 +50,9 @@ export class OrderDetailsComponent implements OnInit {
   isBillingValid: boolean;
   isDeliveryValid: boolean;
   deliveryMethods: string[];
+  tooltipText: string;
+  suppliers: MyDistributor[] = [];
+  billingPanelExpanded = true;
 
   private unsubscribe$ = new Subject();
   sameAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
@@ -85,11 +89,15 @@ export class OrderDetailsComponent implements OnInit {
   get statusControl() {
     return this.orderForm?.get('status');
   }
+  get supplierControl() {
+    return this.orderForm?.get('supplier');
+  }
 
   isSendSubmitted = false;
   isSyncSubmitted = false;
   isSendToERPEnabled$: Observable<boolean>;
   ordersToolbarItems: MEPToolbarItem[];
+  supplierWasChanged = false;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -119,6 +127,7 @@ export class OrderDetailsComponent implements OnInit {
     this.isSendSubmitted = true;
 
     this.addressesAreValid();
+    this.billingPanelExpanded = !this.isBillingValid;
     this.validate();
 
     this.sendOrderEvent.emit(true);
@@ -132,6 +141,11 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.stateService.loadMyDistributors();
+    this.stateService.approvedDistributors$.pipe(takeUntil(this.unsubscribe$)).subscribe((distributors) => {
+      this.suppliers = distributors;
+    });
+
     this.setupOrderForm();
     this.orderContacts$ = this.ordersFacade.order$.pipe(
       filter((order) => !!order),
@@ -161,7 +175,8 @@ export class OrderDetailsComponent implements OnInit {
 
         this.disableOrderFields();
 
-        this.isOrderDraft = this.order.status.value === OrderStatusEnum.Draft;
+        this.isDraft = this.order.status.value === OrderStatusEnum.Draft;
+        this.isQuote = this.order.phaseType === PhaseTypeEnum.Quote;
         this.orderStatuses = this.orderStatusService.getOrderStatuses(this.order.isDigital);
         this.contactSelectComponent?.clearSelectedContacts();
         this.orderForm.patchValue(
@@ -174,6 +189,7 @@ export class OrderDetailsComponent implements OnInit {
             glCode: this.order.erpSync.glCode,
             vendorCode: this.order.erpSync.vendorCode,
             erpJobCode:  this.erpJobCode,
+            supplier: this.order.supplierName
           },
           { emitEvent: false }
         );
@@ -259,7 +275,7 @@ export class OrderDetailsComponent implements OnInit {
   onStatusChanged(_: any) {
     this.isSendSubmitted = false;
     this.isSyncSubmitted = false;
-    this.isOrderDraft = this.order.status.value === OrderStatusEnum.Draft;
+    this.isDraft = this.order.status.value === OrderStatusEnum.Draft;
     this.syncOrderValidationChnaged.emit(false);
     this.syncOrderEvent.emit(false);
     this.validateERPFields();
@@ -362,7 +378,7 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   isRequiredByDateMissing(): boolean{
-    return (this.order.isDigital || !this.isOrderDraft || this.orderForm.get('isEmailToSupplier').value) && this.orderForm.get('requiredByDate').errors?.required
+    return (this.order.isDigital || !this.isDraft || this.orderForm.get('isEmailToSupplier').value) && this.orderForm.get('requiredByDate').errors?.required
   }
 
   ngOnDestroy() {
@@ -402,7 +418,8 @@ export class OrderDetailsComponent implements OnInit {
       glCode: [null, [ERPFieldRequiredValidator]],
       vendorCode: [null, [ERPFieldRequiredValidator]],
       erpJobCode: [null, [ERPFieldRequiredValidator, this.maxLenghtValidator.bind(this)]],
-      internalNotes: null
+      internalNotes: null,
+      supplier: null
     });
 
     this.orderForm.valueChanges
@@ -411,6 +428,8 @@ export class OrderDetailsComponent implements OnInit {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
+        const supplierId = this.suppliers.find(x => x.name === this.supplierControl.value)?.distributorId;
+
         this.order.isEmailToSupplier = this.isEmailToSupplierControl.value;
         this.order.contactEmails = this.contactEmailsControl.value;
         this.order.requiredByDate = this.requiredByDateControl.value;
@@ -418,6 +437,8 @@ export class OrderDetailsComponent implements OnInit {
         this.order.erpSync.erpJobCode = this.erpJobCodeControl.value;
         this.order.erpSync.glCode = this.glCodeControl.value;
         this.order.erpSync.vendorCode = this.vendorCodeControl.value;
+        this.order.supplierId = supplierId;
+        this.order.supplierName = this.supplierControl.value;
         if(!this.order.isDigital) {
           this.order.status.value = this.statusControl.value;
         }
@@ -426,6 +447,10 @@ export class OrderDetailsComponent implements OnInit {
 
     this.orderForm.statusChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
       this.validationChanged.emit({ isValid: this.orderForm.valid && this.isBillingValid && this.isDeliveryValid });
+    });
+
+    this.supplierControl.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
+      this.supplierWasChanged = true;
     });
   }
 
@@ -505,5 +530,11 @@ export class OrderDetailsComponent implements OnInit {
       this.vendorCodeControl.disable();
       this.internalNotesControl.disable();
     }
+  }
+
+  updateTextOfTooltip(event: any) {
+    const selectedItem = event.selectedItem;
+
+    this.tooltipText = selectedItem.name ? selectedItem.name : "";
   }
 }

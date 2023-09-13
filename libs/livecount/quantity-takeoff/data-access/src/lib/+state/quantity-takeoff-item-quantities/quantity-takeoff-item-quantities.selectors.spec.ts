@@ -22,11 +22,11 @@ describe('Takeoff Labor Selectors', () => {
 
   describe('getQuantityTakeoffItemQuantitiesState', () => {
     it('should return the takeoff quantity state', () => {
-      quantityTakeoffItemQuantitiesState.count = { value: 1 };
-      quantityTakeoffItemQuantitiesState.elementSurfaceArea = { value: 2 };
-      quantityTakeoffItemQuantitiesState.height = { value: 3 };
-      quantityTakeoffItemQuantitiesState.perimeter = { value: 3 };
-      quantityTakeoffItemQuantitiesState.width = { value: 4 };
+      quantityTakeoffItemQuantitiesState.count = { quantityTakeoffId: '1', value: 1 };
+      quantityTakeoffItemQuantitiesState.elementSurfaceArea = { quantityTakeoffId: '1', value: 2 };
+      quantityTakeoffItemQuantitiesState.height = { quantityTakeoffId: '1', value: 3 };
+      quantityTakeoffItemQuantitiesState.perimeter = { quantityTakeoffId: '1', value: 3 };
+      quantityTakeoffItemQuantitiesState.width = { quantityTakeoffId: '1', value: 4 };
 
       const result = TakeoffItemQuantitiesQuery.getQuantityTakeoffItemQuantitiesState(storeState);
 
@@ -36,11 +36,11 @@ describe('Takeoff Labor Selectors', () => {
 
   describe('getQuantityTakeoffItemQuantities', () => {
     it('should return the takeoff quantities from state', () => {
-      quantityTakeoffItemQuantitiesState.count = { value: 1 };
-      quantityTakeoffItemQuantitiesState.elementSurfaceArea = { value: 2 };
-      quantityTakeoffItemQuantitiesState.height = { value: 3 };
-      quantityTakeoffItemQuantitiesState.perimeter = { value: 3 };
-      quantityTakeoffItemQuantitiesState.width = { value: 4 };
+      quantityTakeoffItemQuantitiesState.count = { quantityTakeoffId: '1', value: 1 };
+      quantityTakeoffItemQuantitiesState.elementSurfaceArea = { quantityTakeoffId: '1', value: 2 };
+      quantityTakeoffItemQuantitiesState.height = { quantityTakeoffId: '1', value: 3 };
+      quantityTakeoffItemQuantitiesState.perimeter = { quantityTakeoffId: '1', value: 3 };
+      quantityTakeoffItemQuantitiesState.width = { quantityTakeoffId: '1', value: 4 };
 
       const result = TakeoffItemQuantitiesQuery.getQuantityTakeoffItemQuantities(storeState);
 
@@ -50,11 +50,11 @@ describe('Takeoff Labor Selectors', () => {
 
   describe('getItemQuantitiesCount', () => {
     it('should return the takeoff quantity count from state', () => {
-      quantityTakeoffItemQuantitiesState.count = { value: 1 };
-      quantityTakeoffItemQuantitiesState.elementSurfaceArea = { value: 2 };
-      quantityTakeoffItemQuantitiesState.height = { value: 3 };
-      quantityTakeoffItemQuantitiesState.perimeter = { value: 3 };
-      quantityTakeoffItemQuantitiesState.width = { value: 4 };
+      quantityTakeoffItemQuantitiesState.count = { quantityTakeoffId: '1', value: 1 };
+      quantityTakeoffItemQuantitiesState.elementSurfaceArea = { quantityTakeoffId: '1', value: 2 };
+      quantityTakeoffItemQuantitiesState.height = { quantityTakeoffId: '1', value: 3 };
+      quantityTakeoffItemQuantitiesState.perimeter = { quantityTakeoffId: '1', value: 3 };
+      quantityTakeoffItemQuantitiesState.width = { quantityTakeoffId: '1', value: 4 };
 
       const result = TakeoffItemQuantitiesQuery.getItemQuantitiesCount(storeState);
 
@@ -64,11 +64,11 @@ describe('Takeoff Labor Selectors', () => {
 
   describe('getItemQuantitiesElementSurfaceArea', () => {
     it('should return the takeoff quantity element surface area from state', () => {
-      quantityTakeoffItemQuantitiesState.count = { value: 1 };
-      quantityTakeoffItemQuantitiesState.elementSurfaceArea = { value: 2 };
-      quantityTakeoffItemQuantitiesState.height = { value: 3 };
-      quantityTakeoffItemQuantitiesState.perimeter = { value: 3 };
-      quantityTakeoffItemQuantitiesState.width = { value: 4 };
+      quantityTakeoffItemQuantitiesState.count = { quantityTakeoffId: '1', value: 1 };
+      quantityTakeoffItemQuantitiesState.elementSurfaceArea = { quantityTakeoffId: '1', value: 2 };
+      quantityTakeoffItemQuantitiesState.height = { quantityTakeoffId: '1', value: 3 };
+      quantityTakeoffItemQuantitiesState.perimeter = { quantityTakeoffId: '1', value: 3 };
+      quantityTakeoffItemQuantitiesState.width = { quantityTakeoffId: '1', value: 4 };
 
       const result = TakeoffItemQuantitiesQuery.getItemQuantitiesElementSurfaceArea(storeState);
 
@@ -78,11 +78,11 @@ describe('Takeoff Labor Selectors', () => {
 
   describe('getItemQuantitiesHeight', () => {
     it('should return the takeoff quantity height from state', () => {
-      quantityTakeoffItemQuantitiesState.count = { value: 1 };
-      quantityTakeoffItemQuantitiesState.elementSurfaceArea = { value: 2 };
-      quantityTakeoffItemQuantitiesState.height = { value: 3 };
-      quantityTakeoffItemQuantitiesState.perimeter = { value: 3 };
-      quantityTakeoffItemQuantitiesState.width = { value: 4 };
+      quantityTakeoffItemQuantitiesState.count = { quantityTakeoffId: '1', value: 1 };
+      quantityTakeoffItemQuantitiesState.elementSurfaceArea = { quantityTakeoffId: '1', value: 2 };
+      quantityTakeoffItemQuantitiesState.height = { quantityTakeoffId: '1', value: 3 };
+      quantityTakeoffItemQuantitiesState.perimeter = { quantityTakeoffId: '1', value: 3 };
+      quantityTakeoffItemQuantitiesState.width = { quantityTakeoffId: '1', value: 4 };
 
       const result = TakeoffItemQuantitiesQuery.getItemQuantitiesHeight(storeState);
 
@@ -92,11 +92,11 @@ describe('Takeoff Labor Selectors', () => {
 
   describe('getItemQuantitiesPerimeter', () => {
     it('should return the takeoff quantity perimeter from state', () => {
-      quantityTakeoffItemQuantitiesState.count = { value: 1 };
-      quantityTakeoffItemQuantitiesState.elementSurfaceArea = { value: 2 };
-      quantityTakeoffItemQuantitiesState.height = { value: 3 };
-      quantityTakeoffItemQuantitiesState.perimeter = { value: 3 };
-      quantityTakeoffItemQuantitiesState.width = { value: 4 };
+      quantityTakeoffItemQuantitiesState.count = { quantityTakeoffId: '1', value: 1 };
+      quantityTakeoffItemQuantitiesState.elementSurfaceArea = { quantityTakeoffId: '1', value: 2 };
+      quantityTakeoffItemQuantitiesState.height = { quantityTakeoffId: '1', value: 3 };
+      quantityTakeoffItemQuantitiesState.perimeter = { quantityTakeoffId: '1', value: 3 };
+      quantityTakeoffItemQuantitiesState.width = { quantityTakeoffId: '1', value: 4 };
 
       const result = TakeoffItemQuantitiesQuery.getItemQuantitiesPerimeter(storeState);
 
@@ -106,11 +106,11 @@ describe('Takeoff Labor Selectors', () => {
 
   describe('getItemQuantitiesWidth', () => {
     it('should return the takeoff quantity width from state', () => {
-      quantityTakeoffItemQuantitiesState.count = { value: 1 };
-      quantityTakeoffItemQuantitiesState.elementSurfaceArea = { value: 2 };
-      quantityTakeoffItemQuantitiesState.height = { value: 3 };
-      quantityTakeoffItemQuantitiesState.perimeter = { value: 3 };
-      quantityTakeoffItemQuantitiesState.width = { value: 4 };
+      quantityTakeoffItemQuantitiesState.count = { quantityTakeoffId: '1', value: 1 };
+      quantityTakeoffItemQuantitiesState.elementSurfaceArea = { quantityTakeoffId: '1', value: 2 };
+      quantityTakeoffItemQuantitiesState.height = { quantityTakeoffId: '1', value: 3 };
+      quantityTakeoffItemQuantitiesState.perimeter = { quantityTakeoffId: '1', value: 3 };
+      quantityTakeoffItemQuantitiesState.width = { quantityTakeoffId: '1', value: 4 };
 
       const result = TakeoffItemQuantitiesQuery.getItemQuantitiesWidth(storeState);
 

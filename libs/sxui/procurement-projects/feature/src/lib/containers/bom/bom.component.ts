@@ -64,7 +64,7 @@ export class BomComponent implements OnInit, OnDestroy {
         this.breadCrumbs$ = this.bomBreadcrumbsService.myQuotesAndOrdersBreadCrumbs$;
         break;
 
-      case '/orders/orderlist':
+      case '/orders/quoteandorderlist':
         this.breadCrumbs$ = this.bomBreadcrumbsService.orderListBreadCrumbs$;
         break;
 

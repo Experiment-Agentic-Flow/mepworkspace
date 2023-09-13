@@ -1,4 +1,4 @@
-import { BomLineResponse, BomModel, CreateBomDefinitionRequest, ErpProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
+import { BomLineResponse, BomModel, CreateBomDefinitionRequest, ErpProjectResponse, JobContentsSource } from '@hcworkspace/sxui/procurement-projects/model';
 import { MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -64,15 +64,15 @@ export const loadErpProjectsFailure = createAction('[Contrator Integration] Load
   props<{ errorMessage: any }>()
 );
 
-export const createBomDefinition = createAction('[Procurement Projects] Create Bom Definition', (createBomDefinitionRequest: CreateBomDefinitionRequest, file: File) => ({
+export const createBomDefinition = createAction('[Procurement Projects] Create Bom Definition', (createBomDefinitionRequest: CreateBomDefinitionRequest, file: File, source: JobContentsSource) => ({
   createBomDefinitionRequest,
-  file
+  file,
+  source
 }));
 
 export const createBomDefinitionFailed = createAction('[Procurement Projects] Create Bom Definition Failed', props<{ errorMessage: any }>());
 
 export const createBomDefinitionSuccess = createAction('[Procurement Projects] Create Bom Definition Success', props<{ bomDefinitionId: string }>());
-
 
 
 

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, Resolve, Router, RouterStateSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
 import { DrawingsActionTypes, DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Actions, ofType } from '@ngrx/effects';
@@ -10,7 +10,7 @@ import { StateService } from '../application-services/state.service';
 @Injectable({
   providedIn: 'root',
 })
-export class DrawingsResolver implements Resolve<boolean> {
+export class DrawingsResolver  {
   constructor(
     private actions$: Actions,
     private drawingsFacade: DrawingsFacade,
@@ -58,9 +58,9 @@ export class DrawingsResolver implements Resolve<boolean> {
       switchMapTo(this.drawingsFacade.allDrawings$),
       map((drawings) => {
         if (drawings.filter((x) => x.isDigitalDrawing).length > 0) {
-          this.router.navigate(['takeoff']);
+          this.router.navigate(['estimate-takeoff']);
         } else {
-          this.router.navigate(['ticksheet']);
+          this.router.navigate(['graphical-takeoff']);
         }
       }),
       mapTo(true)

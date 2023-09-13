@@ -1,5 +1,5 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { AssemblyItemsFacade, AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
@@ -12,7 +12,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { map, takeUntil } from 'rxjs/operators';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import ArrayStore from 'devextreme/data/array_store';
 import { AssemblyContentItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -38,8 +38,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
 
   constructor(
     private assemblyItemsFacade: AssemblyItemsFacade,
-    private assemblyTakeoffFacade: AssemblyTakeoffFacade,
-    private sharedTakeoffFacade: SharedTakeoffFacade,
+    private coreTakeoffFacade: CoreTakeoffFacade,
     private columnDefinitions: AssemblyItemsGridDefinition,
     private translocoService: TranslocoService,
     private dialogService: MepDialogService
@@ -69,7 +68,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.sharedTakeoffFacade.measureReadOnly$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
+    this.coreTakeoffFacade.measureReadOnly$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
       this.handleIsMeasureReadonlyChanged(result);
     });
   }
@@ -90,9 +89,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       {
         ...defaultDeleteToolbarItem,
         tooltipText$: this.tooltipText$,
-        disableItem$: this.selectedRow$.pipe(
-          map((row) => !row || (<any>this.mepGrid.dxGrid.dataSource).length < 2)
-        ),
+        disableItem$: this.selectedRow$.pipe(map((row) => !row || (<any>this.mepGrid.dxGrid.dataSource).length < 2)),
         itemClicked: () => {
           this.deleteSelectedAssemblyItem(this.selectedRow.value.itemId);
         },
@@ -112,25 +109,17 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   }
 
   configureDeleteTooltipText() {
-   this.tooltipText$ = this.selectedRow$.pipe(
+    this.tooltipText$ = this.selectedRow$.pipe(
       takeUntil(this.unsubscribe$),
       map((row) => {
-        let tooltipText = "";
+        let tooltipText = '';
         if (row) {
           if ((<any>this.mepGrid.dxGrid.dataSource).length < 2) {
             //Assembly item list cannot be empty
             tooltipText = this.translocoService.translate(
               'assembliesTakeoffFeature.assemblyItems.assemblyItemListCannotBeEmpty'
             );
-          } else {
-            //Delete Assembly Item
-            tooltipText =  this.translocoService.translate(
-              'assembliesTakeoffFeature.assemblyItems.deleteAssemblyItem'
-            );
           }
-        } else {
-          //To delete an item, select a row first
-          tooltipText =  this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.toDeleteAnItemSelectARowFirst');
         }
 
         return tooltipText;
@@ -143,9 +132,9 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
 
     if (change) {
       e.cancel = true;
-      if (Object.keys(change.data).includes("assemblyItemFrequency")) {
+      if (Object.keys(change.data).includes('assemblyItemFrequency')) {
         this.assemblyItemsFacade.itemsFrequencyChanged(change.key.itemId, change.data.assemblyItemFrequency);
-      } else if (Object.keys(change.data).includes("quantity")) {
+      } else if (Object.keys(change.data).includes('quantity')) {
         this.assemblyItemsFacade.itemsCountChanged(change.key.itemId, change.data.quantity);
       } else if (change.data.measureType) {
         this.assemblyItemsFacade.measureTypeChanged(change.key.itemId, change.data.measureType);

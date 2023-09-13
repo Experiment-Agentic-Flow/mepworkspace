@@ -21,31 +21,7 @@
     "source": "Custom Assembly",
     "totalLabor": "20.400",
     "totalPrice": "7,992.29",
-    "wbsTag": ""
-  },
-  //Custom Length only assembly
-  {
-    "itemDescription": "2 x 3\" EB Duct Bank",
-    "catalogueNumber": "",
-    "manufacturer": "",
-    "discountMultiplier": "1.000",
-    "drawing": "No drawing",
-    "labor": "0.584",
-    "measure": "L",
-    "netPrice": "155.77",
-    "origin": "Manual",
-    "price": "155.77",
-    "priceUnit": "1",
-    "laborUnit": "1",
-    "quantity": "10.00",
-    "length": "10.00",
-    "count": "",
-    "SearchString": "2 x 3\" EB Duct Bank",
-    "sizes": "",
-    "source": "Custom Assembly",
-    "totalLabor": "5.840",
-    "totalPrice": "1,557.70",
-    "wbsTag": ""
+    "wbsTag": "WBS"
   },
   //Custom Length and count only assembly
   {
@@ -69,7 +45,7 @@
     "source": "Custom Assembly",
     "totalLabor": "5.840",
     "totalPrice": "1,557.70",
-    "wbsTag": ""
+    "wbsTag": "WBS"
   },
   //Custom LnC Assembly
   {
@@ -93,7 +69,7 @@
     "source": "Custom Assembly",
     "totalLabor": "9.547",
     "totalPrice": "540.42",
-    "wbsTag": ""
+    "wbsTag": "WBS"
   },
   //Count Assembly
   {
@@ -116,7 +92,7 @@
     "source": "Custom Assembly",
     "totalLabor": "20.400",
     "totalPrice": "7,966.51",
-    "wbsTag": ""
+    "wbsTag": "WBS"
   },
   //Custom LnC assembly
   {
@@ -140,7 +116,7 @@
     "source": "Custom Assembly",
     "totalLabor": "15.528",
     "totalPrice": "7,731.20",
-    "wbsTag": ""
+    "wbsTag": "WBS"
   },
   //Custom Length Only assembly
   {
@@ -163,7 +139,7 @@
     "source": "Custom Assembly",
     "totalLabor": "0.968",
     "totalPrice": "1,296.61",
-    "wbsTag": ""
+    "wbsTag": "WBS"
   },
   //Custom Length Only assembly
   {
@@ -187,7 +163,7 @@
     "source": "Custom Assembly",
     "totalLabor": "5.840",
     "totalPrice": "1,531.92",
-    "wbsTag": ""
+    "wbsTag": "WBS"
   },
   //Custom LnC Assembly
   {
@@ -211,7 +187,7 @@
     "source": "Custom Assembly",
     "totalLabor": "4.675",
     "totalPrice": "305.11",
-    "wbsTag": ""
+    "wbsTag": "WBS"
   },
   //Custom LnC assembly
   {
@@ -235,7 +211,7 @@
     "source": "Custom Assembly",
     "totalLabor": "15.512",
     "totalPrice": "7,724.34",
-    "wbsTag": ""
+    "wbsTag": "WBS"
   },
   //Custom Length Only assembly
   {
@@ -258,7 +234,7 @@
     "source": "Custom Assembly",
     "totalLabor": "0.952",
     "totalPrice": "1,289.75",
-    "wbsTag": ""
+    "wbsTag": "WBS"
   },
   //Custom LnC Assembly
   {
@@ -282,30 +258,7 @@
     "source": "Custom Assembly",
     "totalLabor": "4.659",
     "totalPrice": "298.25",
-    "wbsTag": ""
-  },
-  //count only assembly
-  {
-    "itemDescription": "30A 600V Fusible Safety Switch NEMA 1",
-    "catalogueNumber": "",
-    "manufacturer": "",
-    "discountMultiplier": "1.000",
-    "drawing": "No drawing",
-    "labor": "2.040",
-    "measure": "C",
-    "netPrice": "799.23",
-    "origin": "Manual",
-    "price": "799.23",
-    "priceUnit": "1",
-    "laborUnit": "1",
-    "quantity": "10.00",
-    "count": "10.00",
-    "SearchString": "30A 600V Fusible Safety Switch NEMA 1",
-    "sizes": "",
-    "source": "Custom Assembly",
-    "totalLabor": "20.400",
-    "totalPrice": "7,992.29",
-    "wbsTag": ""
+    "wbsTag": "WBS"
   },
   // Length Only assembly
   {
@@ -328,7 +281,7 @@
     "source": "Custom Assembly",
     "totalLabor": "5.840",
     "totalPrice": "1,557.70",
-    "wbsTag": ""
+    "wbsTag": "WBS"
   },
   // LnC assembly
   {
@@ -352,7 +305,7 @@
     "source": "Custom Assembly",
     "totalLabor": "5.840",
     "totalPrice": "1,557.70",
-    "wbsTag": ""
+    "wbsTag": "WBS"
   },
   //Custom LnC Assembly
   {
@@ -376,7 +329,29 @@
     "source": "Custom Assembly",
     "totalLabor": "9.547",
     "totalPrice": "566.20",
-    "wbsTag": ""
+    "wbsTag": "WBS"
+  },
+  // Custom Count only assembly
+  {
+    "itemDescription": "30A 600V Fusible Safety Switch NEMA 1",
+    "catalogueNumber": "",
+    "manufacturer": "",
+    "discountMultiplier": "1.000",
+    "drawing": "No drawing",
+    "labor": "2.040",
+    "measure": "C",
+    "netPrice": "799.23",
+    "origin": "Manual",
+    "price": "799.23",
+    "priceUnit": "1",
+    "laborUnit": "1",
+    "quantity": "10.00",
+    "count": "10.00",
+    "SearchString": "30A 600V Fusible Safety Switch NEMA 1",
+    "sizes": "",
+    "source": "Custom Assembly",
+    "totalLabor": "20.400",
+    "totalPrice": "7,992.29",
+    "wbsTag": "WBS"
   }
-
 ]

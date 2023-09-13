@@ -1,4 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -6,6 +7,7 @@ import {
   CANVAS_CALLBACK_NAME,
   CANVAS_OBJECT_TYPE,
   FabricAnnotation,
+  FabricObjectWith,
   MiscFabricGroupType,
   ObjectConnection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -29,7 +31,6 @@ import Connection from './connection';
 import Decoration from './decoration';
 import Selector from './selector';
 import { ObjectUtils } from './utilities.object';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Injectable({
   providedIn: 'root',
@@ -704,25 +705,12 @@ export default class Utilities implements OnDestroy {
     return group;
   }
 
-  connectLineByOrdinal(connections: ObjectConnection[], ordinal: number, connectedObjects: any) {
-    // move inc line from object to next vertex in connectedObjects
-
-    for (var obj in connectedObjects) {
-      if (connectedObjects.hasOwnProperty(obj)) {
-        if (connectedObjects[obj].type === 'circle' && connectedObjects[obj].ordinal === ordinal) {
-          this.connection.connect(connectedObjects[obj], connections);
-          connectedObjects[obj].updateConnections();
-        }
-      }
-    }
-  }
-
   setObjectSpecialStyle(obj) {
     this.annotationObjectStyler.setSpecialStyle(obj, { renderShadows: Config.renderShadows });
   }
 
-  cloneDistinct(obj) {
-    let result;
+  cloneDistinct<T extends FabricObjectWith<'id'>>(obj: T) {
+    let result: T;
     obj.clone((cloned) => {
       result = cloned;
       result.id = ObjectUtils.generateGuid();

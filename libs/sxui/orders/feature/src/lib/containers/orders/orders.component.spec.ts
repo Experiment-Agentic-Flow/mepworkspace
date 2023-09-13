@@ -1,10 +1,11 @@
+import { provideMockActions } from '@ngrx/effects/testing';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { Location } from '@angular/common';
 import { SpyLocation } from '@angular/common/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { SxuiProjectsActions, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -30,15 +31,19 @@ import { StateService } from '../../application-services/state.service';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { OrderTemplateService } from '../../services/order-template.service';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 
 describe('OrdersComponent', () => {
   let component: OrdersComponent;
   let fixture: ComponentFixture<OrdersComponent>;
   let location: SpyLocation;
   let mockOrderLineResponse: Paginated<OrderLineResponse>;
+  let actions$: Subject<any>;
 
   beforeEach(waitForAsync(() => {
-     mockOrderLineResponse = {
+    actions$ = new Subject();
+
+    mockOrderLineResponse = {
       items: [
         {
           id: 'id-1',
@@ -49,27 +54,34 @@ describe('OrdersComponent', () => {
             unitPrice: 10,
             uomQuantity: 10,
             quantity: 10,
-            totalPrice: 10
+            totalPrice: 10,
           },
           responsePricing: {
             currency: 'USD',
             unitPrice: 100,
             uomQuantity: 100,
             quantity: 10,
-            totalPrice: 10
-          }
-        }
+            totalPrice: 10,
+          },
+        },
       ],
       itemCount: 2,
       totalItems: 2,
       totalPages: 1,
-      pageNumber: 1
+      pageNumber: 1,
     } as Paginated<OrderLineResponse>;
 
     const projectsFacadeStub = MockService(SxuiProjectsFacade, {
       selectedProject$: of(<any>{}),
       selectedBom$: of(<any>{}),
     });
+
+    const navigationFacadeStub = {
+      menuType$: EMPTY,
+      isMenuTypeLoaded$: EMPTY,
+      activeMenu$: EMPTY,
+      setActiveMenu: () => {},
+    };
 
     const ordersFacadeStub = MockService(OrdersFacade, {
       activeOrderLines$: EMPTY,
@@ -96,6 +108,7 @@ describe('OrdersComponent', () => {
       selectedCustomer$: EMPTY,
       sessionToken$: EMPTY,
       selectedProject$: EMPTY,
+      loadErpRegistrations: () => {}
     });
 
     const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
@@ -136,6 +149,8 @@ describe('OrdersComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: OrderTemplateService, useFactory: () => orderTemplateService },
         { provide: Location, useClass: SpyLocation },
+        { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
+        provideMockActions(() => actions$)
       ],
     }).compileComponents();
   }));
@@ -159,6 +174,37 @@ describe('OrdersComponent', () => {
 
   const getMepSpinnerDirective = () =>
     fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+
+  describe('Set MenuType', () => {
+    let navigationFacade: NavigationFacade;
+
+    beforeEach(() => {
+      navigationFacade = TestBed.inject(NavigationFacade);
+      spyOn(navigationFacade, 'setActiveMenu');
+
+      navigationFacade.setActiveMenu(['menuTest']);
+    });
+
+    afterEach(() => {
+      sessionStorage.clear();
+    });
+
+    it('should set active menu to menuProjects when the previous route is orders/quoteandorderlist', () => {
+      sessionStorage.setItem('previousRoute', JSON.stringify({ route: '/orders/quoteandorderlist' }));
+
+      initComponent();
+
+      expect(navigationFacade.setActiveMenu).toHaveBeenCalledWith(['menuProjects']);
+    });
+
+    it('should not change active menu to menuProjects when the previous route is NOT orders/quoteandorderlist', () => {
+      sessionStorage.setItem('previousRoute', JSON.stringify({ route: 'test' }));
+
+      initComponent();
+
+      expect(navigationFacade.setActiveMenu).not.toHaveBeenCalledWith(['menuProjects']);
+    });
+  });
 
   describe('Load Orders By Order Ids', () => {
     it('should load orders by order ids which is from route query params', () => {
@@ -706,6 +752,55 @@ describe('OrdersComponent', () => {
 
         expect(component.isOrderSaved).toBe(true);
       });
+
+      it('should return true when supplierName is on database', () => {
+        const stateService = TestBed.inject(StateService);
+        spyOn(stateService, 'loadErpRegistrations');
+
+        initComponent();
+
+        component.orderDetailsComponent.supplierWasChanged = true;
+        component.orderDetailsComponent.isBillingValid = true;
+        component.orderDetailsComponent.isDeliveryValid = true;
+
+        component.onOrderDetailsValidationChanged({ isValid: true });
+        component.onOrderLineEditingChanged(false);
+
+        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveOrderButton');
+        saveOrderToolbarItem.itemClicked({});
+
+        const emits = [];
+        component['hasErpRegistrations']('1').subscribe((result) => emits.push(result));
+
+        actions$.next(SxuiProjectsActions.loadErpRegistrationsSuccess());
+        const isDigital = emits[0];
+
+        expect(isDigital).toBeTruthy();
+      });
+
+      it('should return false when supplierName is not on database', () => {
+        const stateService = TestBed.inject(StateService);
+        spyOn(stateService, 'loadErpRegistrations');
+
+        initComponent();
+        component.orderDetailsComponent.supplierWasChanged = true;
+        component.orderDetailsComponent.isBillingValid = true;
+        component.orderDetailsComponent.isDeliveryValid = true;
+
+        component.onOrderDetailsValidationChanged({ isValid: true });
+        component.onOrderLineEditingChanged(false);
+
+        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveOrderButton');
+        saveOrderToolbarItem.itemClicked({});
+
+        const emits = [];
+        component['hasErpRegistrations']('1').subscribe((result) => emits.push(result));
+
+        actions$.next(SxuiProjectsActions.loadErpRegistrationsFailure({ errorMessage: 'error-message' }));
+        const isDigital = emits[0];
+
+        expect(isDigital).toBeFalsy();
+      });
     });
 
     describe('Failure', () => {
@@ -1162,7 +1257,9 @@ describe('OrdersComponent', () => {
             };
 
             const orderLinesSubject = new ReplaySubject<OrderLineResponse[]>(1);
-            const validOrderLines = <any>[{ requestPricing: { quantity: 10 }, responsePricing: { unitPrice: 1, quantity: 10, uomQuantity: 1 } }];
+            const validOrderLines = <any>[
+              { requestPricing: { quantity: 10 }, responsePricing: { unitPrice: 1, quantity: 10, uomQuantity: 1 } },
+            ];
             const ordersFacade = TestBed.inject(OrdersFacade);
             ordersFacade.order$ = of({ isDigital: true, status: { value: OrderStatusEnum.Draft } } as any);
             ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
@@ -1277,44 +1374,6 @@ describe('OrdersComponent', () => {
         //  expect(ordersFacade.refreshStatus).toHaveBeenCalled();
         //});
         //});
-
-        describe('Cancel Order', () => {
-          [
-            { order: { isDigital: true, status: { value: OrderStatusEnum.Resubmitted } } as OrderResponse },
-            { order: { isDigital: true, status: { value: OrderStatusEnum.ChangesPending } } as OrderResponse },
-          ].forEach((testData) => {
-            it(`should be visible if the order has ${testData.order.status} status`, () => {
-              const ordersFacade = TestBed.inject(OrdersFacade);
-              ordersFacade.order$ = of(testData.order);
-              initComponent();
-
-              let emit: boolean;
-              const cancelButton = component.ordersToolbarItems.find((x) => x.id === 'cancelOrderButton');
-              cancelButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
-
-              expect(emit).toBeFalsy();
-            });
-          });
-
-          [
-            { orderStatus: OrderStatusEnum.Declined },
-            { orderStatus: OrderStatusEnum.Draft },
-            { orderStatus: OrderStatusEnum.Ordered },
-            { orderStatus: OrderStatusEnum.Submitted },
-          ].forEach(({ orderStatus }) => {
-            it('should not be visible if the order has not changes pending status or resubmitted status', () => {
-              const ordersFacade = TestBed.inject(OrdersFacade);
-              ordersFacade.order$ = of({ id: '1', isDigital: true, status: { value: orderStatus } } as OrderResponse);
-              initComponent();
-
-              let emit: boolean;
-              const cancelButton = component.ordersToolbarItems.find((x) => x.id === 'cancelOrderButton');
-              cancelButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
-
-              expect(emit).toBeTruthy();
-            });
-          });
-        });
       });
 
       describe('Click', () => {
@@ -1853,11 +1912,11 @@ describe('OrdersComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = of({ isDigital: true, status: { value: OrderStatusEnum.ChangesPending } } as OrderResponse);
       mockOrderLineResponse.items[0].responsePricing = {
-          currency: 'USD',
-          unitPrice: 100,
-          uomQuantity: 10,
-          quantity: 10,
-          totalPrice: 100
+        currency: 'USD',
+        unitPrice: 100,
+        uomQuantity: 10,
+        quantity: 10,
+        totalPrice: 100,
       };
 
       ordersFacade.orderLines$ = of(mockOrderLineResponse);

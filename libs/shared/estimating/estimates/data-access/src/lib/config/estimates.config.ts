@@ -6,7 +6,6 @@ export class EstimatesConfig {
   estimateDataURI: string;
   estimateDataURIV2: string;
   drawingsURI: string;
-  systemURI: string;
   applicationId: string;
   licenseFeatures?: Feature[];
 }

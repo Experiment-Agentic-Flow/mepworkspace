@@ -13,13 +13,14 @@ import { map, take, takeUntil } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { TranslocoService } from '@ngneat/transloco';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { CustomItemDataSourceBuilderService, CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CustomItemDataSourceBuilderService, CustomItemGridFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 
 @Component({
   selector: 'mep-custom-item-takeoff-grid',
   templateUrl: './custom-item-grid.component.html',
   styleUrls: ['./custom-item-grid.component.scss'],
+  providers: [CustomItemGridFacade]
 })
 export class CustomItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
@@ -44,11 +45,11 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private translocoService: TranslocoService,
     private customItemDataSourceBuilderService: CustomItemDataSourceBuilderService,
-    private sharedTakeoffFacade: SharedTakeoffFacade,
-    private customItemsTakeoffFacade: CustomItemsTakeoffFacade
+    private coreTakeoffFacade: CoreTakeoffFacade,
+    private customItemGridFacade: CustomItemGridFacade
   ) {
     this.stateService.contentViewType$.pipe(takeUntil(this.unsubscribe$)).subscribe((viewType) => {
-      this.gridOptions = this.customItemGridConfigFactory.getGridOptions(viewType); 
+      this.gridOptions = this.customItemGridConfigFactory.getGridOptions(viewType);
       this.setUpGridOptions();
     });
   }
@@ -70,11 +71,11 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.sharedTakeoffFacade.takeoffSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.coreTakeoffFacade.takeoffSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.refreshGrid();
-    })
+    });
 
-    this.customItemsTakeoffFacade.refreshCustomItems$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.customItemGridFacade.refreshCustomItems$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
         this.refreshGrid();
     })
   }

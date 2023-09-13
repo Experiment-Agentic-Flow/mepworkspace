@@ -1,4 +1,4 @@
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { Count, MatchSelection, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
@@ -22,7 +22,6 @@ export abstract class StateService {
   abstract activeDrawingScale$: Observable<Scale>;
   abstract currentDrawingScale$: Observable<any>;
   abstract enableAddersElevation$: Observable<boolean>;
-  abstract enableUnlinkedFeature$: Observable<boolean>;
   abstract featureSaveOverlays$: Observable<boolean>;
   abstract canvasSettings$: Observable<CanvasSettings>;
   abstract selectedSearchId$: Observable<string>;

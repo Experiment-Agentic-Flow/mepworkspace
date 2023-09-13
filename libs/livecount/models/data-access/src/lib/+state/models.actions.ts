@@ -11,9 +11,14 @@ export enum ModelsActionTypes {
   CreateDefinition = '[Models] Create Definition',
   CreateDefinitionSuccess = '[Models] Create Definition Success',
   CreateDefinitionError = '[Models] Create Definition Error',
-  AddModel = '[Models] Add Model',
-  AddModelSuccess = '[Models] Add Model Success',
-  AddModelError = '[Models] Add Model Error',
+  addModel = '[Models] Add Model',
+  addModelSuccess = '[Models] Add Model Success',
+  addModelError = '[Models] Add Model Error',
+  updateModel = '[Models] Update Model',
+  updateModelSuccess = '[Models] Update Model Success',
+  updateModelError = '[Models] Update Model Error',
+  selectedModel = '[Models] Selected Model',
+  clearSelectedModel = '[Models] Clear Selected Model',
 }
 export const loadModels = createAction(ModelsActionTypes.LoadModels, props<{ psetParams: PsetParams }>());
 export const modelsLoaded = createAction(ModelsActionTypes.ModelsLoaded, props<{ models: Model3D[] }>());
@@ -30,6 +35,12 @@ export const createDefinitionSuccess = createAction(
   props<{ psetParams: PsetParams }>()
 );
 export const createDefinitionError = createAction(ModelsActionTypes.CreateDefinitionError, props<{ error: any }>());
-export const addModel = createAction(ModelsActionTypes.AddModel, props<{ model: Model3D }>());
-export const addModelSuccess = createAction(ModelsActionTypes.AddModelSuccess, props<{ model: Model3D }>());
-export const addModelError = createAction(ModelsActionTypes.AddModelError, props<{ error: any }>());
+export const addModel = createAction(ModelsActionTypes.addModel, props<{ model: Model3D }>());
+export const addModelSuccess = createAction(ModelsActionTypes.addModelSuccess, props<{ model: Model3D }>());
+export const addModelError = createAction(ModelsActionTypes.addModelError, props<{ error: any }>());
+export const updateModel = createAction(ModelsActionTypes.updateModel, props<{ model: Model3D }>());
+export const updateModelSuccess = createAction(ModelsActionTypes.updateModelSuccess, props<{ model: Model3D }>());
+export const updateModelError = createAction(ModelsActionTypes.updateModelError, props<{ error: any }>());
+export const selectedModel = createAction(ModelsActionTypes.selectedModel, props<{ modelId: string }>());
+export const clearSelectedModel = createAction(ModelsActionTypes.clearSelectedModel);
+
