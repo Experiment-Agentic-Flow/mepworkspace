@@ -13,18 +13,16 @@
       <ng-select [(ngModel)]="selectedView" [clearable]="false" [searchable]="false"
         (change)="onViewSelectionChange($event)">
         <ng-template ng-label-tmp let-item="item">
-          <span id="{{ item.id }}">{{item.name}}
+          <span id="{{ item.id }}" class="view-name">{{item.name}}</span>
             <span *ngIf="isGridEdited" id="editedTag" class="edited-tag">
               {{t('edited') }}
             </span>
-          </span>
         </ng-template>
         <ng-option [value]="item" *ngFor="let item of views" >
-          <span id="{{ item.id }}">{{ item.name }}
+          <span id="{{ item.id }}" class="view-name">{{ item.name }}</span>
             <span *ngIf="isGridEdited && selectedView.id == item.id" id="editedTag" class="edited-tag">
               {{ t('edited') }}
             </span>
-          </span>
         </ng-option>
       </ng-select>
     </div>

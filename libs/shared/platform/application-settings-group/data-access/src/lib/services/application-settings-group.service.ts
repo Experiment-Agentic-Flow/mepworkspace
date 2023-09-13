@@ -9,48 +9,48 @@ import { throwError } from 'rxjs';
   providedIn: 'root',
 })
 export class ApplicationSettingsGroupService {
-  public applicationSettingsURI: string;
+  private applicationSettingsGroupURI: string;
 
   constructor(
     @Inject(ApplicationSettingsGroupConfig) private applicationSettingsGroupConfig: ApplicationSettingsGroupConfig,
     private httpClient: HttpClient
   ) {
-    this.applicationSettingsURI = this.applicationSettingsGroupConfig.applicationSettingsURI + '/SettingsGroup';
+    this.applicationSettingsGroupURI = this.applicationSettingsGroupConfig.applicationSettingsURI + '/SettingsGroup';
   }
 
   getAllApplicationSettingsGroups(groupKey: string) {
     return this.httpClient
-      .get<ApplicationSettingsGroup[]>(`${this.applicationSettingsURI}/${groupKey}/list`)
+      .get<ApplicationSettingsGroup[]>(`${this.applicationSettingsGroupURI}/${groupKey}/list`)
       .pipe(catchError((error) => throwError(error)));
   }
 
   saveApplicationSettingsGroup(groupKey: string, settingsGroup: ApplicationSettingsGroup) {
     return this.httpClient
-      .post<ApplicationSettingsGroup>(`${this.applicationSettingsURI}/${groupKey}`, settingsGroup)
+      .post<ApplicationSettingsGroup>(`${this.applicationSettingsGroupURI}/${groupKey}`, settingsGroup)
       .pipe(catchError((error) => throwError(error)));
   }
 
   getApplicationSettingById(groupKey: string, id: string) {
     return this.httpClient
-      .get<ApplicationSettingsGroup>(`${this.applicationSettingsURI}/${groupKey}/${id}`)
+      .get<ApplicationSettingsGroup>(`${this.applicationSettingsGroupURI}/${groupKey}/${id}`)
       .pipe(catchError((error) => throwError(error)));
   }
 
   updateApplicationSettingById(groupKey: string, id: string, propertyPath: string, value: any) {
     return this.httpClient
-      .post<ApplicationSettingsGroup>(`${this.applicationSettingsURI}/${groupKey}/${id}/update`, { propertyKey: propertyPath, propertyValue: value })
+      .post<ApplicationSettingsGroup>(`${this.applicationSettingsGroupURI}/${groupKey}/${id}/update`, { propertyKey: propertyPath, propertyValue: value })
       .pipe(catchError((error) => throwError(error)));
   }
 
   deleteApplicationSettingById(groupKey: string, id: string) {
     return this.httpClient
-      .delete<boolean>(`${this.applicationSettingsURI}/${groupKey}/${id}`)
+      .delete<boolean>(`${this.applicationSettingsGroupURI}/${groupKey}/${id}`)
       .pipe(catchError((error) => throwError(error)));
   }
 
   isApplicationSettingsGroupExists(groupKey: string) {
     return this.httpClient
-      .get<boolean>(`${this.applicationSettingsURI}/${groupKey}/isgroupexists`)
+      .get<boolean>(`${this.applicationSettingsGroupURI}/${groupKey}/isgroupexists`)
       .pipe(catchError((error) => throwError(error)));
   }
 }
