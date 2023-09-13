@@ -23,10 +23,9 @@ import { MEPGridOptions } from './options/grid-options';
 import * as $ from 'jquery';
 import dxDataGrid, { Column } from 'devextreme/ui/data_grid';
 import DataSource from 'devextreme/data/data_source';
-import { BehaviorSubject, Observable, ReplaySubject, Subject, from } from 'rxjs';
-import { distinct, map, takeUntil, tap, toArray } from 'rxjs/operators';
+import { BehaviorSubject, Observable, Subject } from 'rxjs';
+import { map, takeUntil, tap } from 'rxjs/operators';
 import { defaultCustomButtonToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { Properties } from 'devextreme/ui/toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { ColumnPickerItem } from '../column-picker/column-picker-item.model';
 import CustomStore from 'devextreme/data/custom_store';
@@ -107,8 +106,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     if (event?.selectedRowKeys?.length) {
       this.isRowSelected = true;
       this.selectedRowEvent.emit(event.selectedRowsData);
-    }
-    else {
+    } else {
       this.isRowSelected = false;
     }
   }
@@ -460,85 +458,91 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   onOptionChanged(e) {
-    if (e.fullName.indexOf("filter") !== -1) {
-      this.filterChangedEvent.emit(this.getFilterValues());
+    if (e.fullName) {
+      if (e.fullName.toLowerCase().indexOf('filter') !== -1 || e.fullName.toLowerCase().indexOf('datasource') !== -1) {
+        this.filterChangedEvent.emit(this.getFilterValues());
+      }
     }
   }
 
   getFilterValues() {
+    const result = new Map<string, string[]>();
+
     const store = this.dxGrid.instance.getDataSource().store();
     const columns = this.dxGrid.instance.getVisibleColumns();
-    const filterMap = new Map<string, string[]>();
 
-    columns.forEach(column => {
+    columns.forEach((column) => {
       const filterType = column.filterType;
       const filterValues = column.filterValues;
 
-      if (filterValues) {
-        if (filterType === 'exclude') {
-          store
-            .load({ group: column.dataField })
-            .then((result) => {
-              if (Array.isArray(result)) {
-                var newFilterValues = result
-                  .map((group) => group.key)
-                  .filter((value) => filterValues.indexOf(value) < 0);
-                filterMap.set(column.caption, newFilterValues.map(value => value.toString()));
-              }
-            });
+      if (filterType && filterValues) {
+        if (filterType.toLowerCase() === 'exclude') {
+          store.load({ group: column.dataField }).then((loadResult) => {
+            if (Array.isArray(loadResult)) {
+              var newFilterValues = loadResult
+                .map((group) => group.key)
+                .filter((value) => filterValues.indexOf(value) < 0);
+              result.set(
+                column.caption,
+                newFilterValues.map((value) => value.toString())
+              );
+            }
+          });
         } else {
-          filterMap.set(column.caption, filterValues.map(value => value.toString()));
+          result.set(
+            column.caption,
+            filterValues.map((value) => value.toString())
+          );
         }
       }
     });
 
-    return filterMap;
+    return result;
   }
 
-  ngOnDestroy(): void {
-    this.destroyed$.next();
-  }
+  clearFilter(columnName: string, columnValue: string): void {
+    if (columnName && columnValue) {
+      const column = this.dxGrid.instance.columnOption(columnName);
 
-  clearFilter(filterKey: string, filterValue: string): void {
-    if (filterKey && filterValue) {
-      const column = this.dxGrid.instance.columnOption(filterKey);
       const filterType = column.filterType;
-      const filterValues = column.filterValues;
 
-      if (filterValues) {
-        if (filterType === 'exclude') {
-          this.dxGrid.instance.getDataSource().store()
-          .load({ group: column.dataField })
-          .then((result) => {
-            if (Array.isArray(result)) {
-              var allFilterValues = result
-                .map((group) => group.key);
+      if (column.filterValues) {
+        if (filterType.toLowerCase() === 'exclude') {
+          this.dxGrid.instance
+            .getDataSource()
+            .store()
+            .load({ group: column.dataField })
+            .then((loadResult) => {
+              if (Array.isArray(loadResult)) {
+                const allFilterValues = loadResult.map((group) => group.key);
 
-                if (allFilterValues.length === column.filterValues.length + 1){
-                  column.filterValues = [];
+                if (allFilterValues.length === column.filterValues.length + 1) {
+                  //all excluded values have been removed so we reset the filter value
+                  //otherwise no data will be displayed because all data are excluded
+                  this.dxGrid.instance.columnOption(column.dataField, 'filterValues', null);
                 } else {
-                  column.filterValues.push(filterValue);
+                  if (!column.filterValues.includes(columnValue)) {
+                    column.filterValues.push(columnValue);
+                  }
                 }
-            }
-          });
-
-          setTimeout(() => {
-          this.filterChangedEvent.emit(this.getFilterValues());
-          this.dxGrid.instance.refresh();
-          },1);
+              }
+            });
         } else {
-          const index = column.filterValues.indexOf(filterValue);
+          const index = column.filterValues.indexOf(columnValue);
           if (index !== -1) {
             column.filterValues.splice(index, 1);
-
-            this.filterChangedEvent.emit(this.getFilterValues());
-            this.dxGrid.instance.refresh();
           }
         }
       }
 
+      this.dxGrid.instance.refresh();
+      this.filterChangedEvent.emit(this.getFilterValues());
     } else {
       this.dxGrid.instance.clearFilter();
     }
+  }
+
+  ngOnDestroy(): void {
+    this.destroyed$.next();
   }
 }
