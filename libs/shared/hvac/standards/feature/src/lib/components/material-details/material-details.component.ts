@@ -13,7 +13,7 @@ import { takeUntil, withLatestFrom } from 'rxjs/operators';
   providers: [GaugesGridConfig, GaugesGridColumnDefinition],
 })
 export class MaterialDetailsComponent implements OnInit, OnDestroy {
-  private readonly unsubscribe$ = new Subject();
+  private readonly unsubscribe$ = new Subject<void>();
   gridOptions: MEPGridOptions;
   isGaugesGridVisible$ = new BehaviorSubject(false);
 

@@ -10,7 +10,7 @@ import { MeasurementType, UnitConversionService } from '../../../services/unit-c
 export class DimensionsGridColumnDefinition {
 
   private isMetric: boolean;
-  private readonly unsubscribe$ = new Subject();
+  private readonly unsubscribe$ = new Subject<void>();
 
   constructor(private translocoService: TranslocoService, 
      private unitConversionService: UnitConversionService) {}

@@ -41,7 +41,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
 
   loadAddressEvent: EventEmitter<CivicAddress> = new EventEmitter<CivicAddress>();
 
-  unsubscribe = new Subject();
+  unsubscribe = new Subject<void>();
   projectForm: FormGroup;
   isFormSubmitted = false;
   showSpinner = false;
