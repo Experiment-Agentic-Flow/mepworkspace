@@ -256,8 +256,8 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
             this.selectedRows$.value.filter((item) => this.isEmpty(item.componentId)).length > 0;
 
           if (itemsWithoutComponentId) {
-            const title = this.translocoService.translate(`${this.bomGridTranslationKey}.getPriceDialog.title`);
-            const message = this.translocoService.translate(`${this.bomGridTranslationKey}.getPriceDialog.message`);
+            const title = this.translocoService.translate(`${this.bomGridTranslationKey}.warningDialog.title`);
+            const message = this.translocoService.translate(`${this.bomGridTranslationKey}.warningDialog.message`);
             const result = this.dispalyDialog(title, message);
 
             result.afterClosed$.subscribe((result: boolean) => {
@@ -278,7 +278,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
                   ? `${this.bomGridTranslationKey}.pricing.getPrice`
                   : rows.every((item) => !this.isEmpty(item.componentId))
                   ? `${this.bomGridTranslationKey}.pricing.selectToGetPrice`
-                  : `${this.bomGridTranslationKey}.pricing.operationNotAllowed`
+                  : `${this.bomGridTranslationKey}.operationNotAllowed`
               )
             )
           ),
@@ -298,23 +298,37 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         text: this.translocoService.translate(`${this.bomGridTranslationKey}.quoteButton.text`),
         itemClicked: () => {
           this.phaseType = PhaseTypeEnum.Quote;
-          this.checkSuppliersName();
+          const itemsWithComponentId = this.selectedRows$.value.filter((item) => !this.isEmpty(item.componentId));
+
+          if (itemsWithComponentId.length !== this.selectedRows$.value.length) {
+            const title = this.translocoService.translate(`${this.bomGridTranslationKey}.warningDialog.title`);
+            const message = this.translocoService.translate(`${this.bomGridTranslationKey}.warningDialog.message`);
+            const result = this.dispalyDialog(title, message);
+
+            result.afterClosed$.subscribe((result: boolean) => {
+              if (result) {
+                this.mapOrderItemsFromSelectedRows(itemsWithComponentId);
+              }
+            });
+          } else {
+            this.mapOrderItemsFromSelectedRows(itemsWithComponentId);
+          }
         },
         tooltipText$: this.selectedRows$
           .asObservable()
           .pipe(
             map((rows) =>
               this.translocoService.translate(
-                rows.filter((row) => !!row.supplierName?.trim()).length > 0
+                rows.filter((item) => !this.isEmpty(item.componentId)).length > 0
                   ? `${this.bomGridTranslationKey}.quoteButton.text`
                   : rows.length === 0
                   ? `${this.bomGridTranslationKey}.quoteButton.tooltipForNoItemSelected`
-                  : `${this.bomGridTranslationKey}.quoteButton.tooltipForNoSupplier`
+                  : `${this.bomGridTranslationKey}.operationNotAllowed`
               )
             )
           ),
         disableItem$: this.selectedRows$.pipe(
-          map((rows) => rows.filter((row) => !!row.supplierName?.trim() && !!row.supplierId).length === 0)
+          map((rows) => rows.filter((item) => !this.isEmpty(item.componentId)).length === 0)
         ),
       },
       {
@@ -344,6 +358,16 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         ),
       },
     ];
+  }
+
+  private mapOrderItemsFromSelectedRows(itemsWithComponentId) {
+    const items: CreateOrderLineViewModel[] = [];
+
+    itemsWithComponentId.forEach((item) => {
+      items.push(this.createItem(item, false));
+    });
+
+    this.createOrder(items)
   }
 
   private setupGroupingTotals() {
