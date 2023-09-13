@@ -562,7 +562,9 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       this.stateService.isSendToERPEnabled$,
       this.ordersFacade.order$.pipe(
         map((order) => {
-          return order.erpSync.status?.value === ProgressStatusEnum.Failed || !order.erpSync.status?.value;
+          if(order && order.erpSync){
+            return order.erpSync.status?.value === ProgressStatusEnum.Failed || !order.erpSync.status?.value;
+          }
         })
       ),
     ]).pipe(map(([sendEnabled, orderHasSynced]) => sendEnabled && orderHasSynced));
