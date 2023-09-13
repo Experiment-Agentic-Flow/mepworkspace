@@ -1,16 +1,21 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { featureScopeName } from '@hcworkspace/hcui/takeoff/shared/feature';
-import { ContentSearchComponent } from '@hcworkspace/shared/content/unified-search/feature';
-import { TRANSLOCO_CONFIG, TRANSLOCO_SCOPE, TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { TakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/core/feature';
+import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
+import {
+  ContentSearchProviderConfig
+} from '@hcworkspace/shared/content/unified-search/feature';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { AssemblyTakeoffPanelComponent } from 'libs/hcui/takeoff/assemblies/feature/src/lib/components/assembly-takeoff-panel/assembly-takeoff-panel.component';
+import { LibraryTakeoffPanelComponent } from 'libs/hcui/takeoff/library/feature/src/lib/components/library-takeoff-panel/library-takeoff-panel.component';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, Subject, of } from 'rxjs';
 import { TakeoffFavoritesFeatureStateServiceInterface } from '../application-services/state.service';
 import { FavoriteTakeoffSearchComponent } from './favorite-takeoff-search.component';
-import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { LibraryTakeoffPanelComponent } from 'libs/hcui/takeoff/library/feature/src/lib/components/library-takeoff-panel/library-takeoff-panel.component';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('FavoriteTakeoffComponent', () => {
   beforeEach(waitForAsync(() => {
@@ -19,25 +24,25 @@ describe('FavoriteTakeoffComponent', () => {
     });
 
     const libraryTakeoffFacade = MockService(LibraryTakeoffFacade);
+    const assemblyTakeoffFacade = MockService(AssemblyTakeoffFacade);
+    const coreTakeoffFacade = MockService(CoreTakeoffFacade, {
+      takeoffFinished$: EMPTY
+    });
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
         FavoriteTakeoffSearchComponent,
-        MockComponent(ContentSearchComponent),
+        MockComponent(TakeoffSearchComponent),
         MockComponent(LibraryTakeoffPanelComponent),
+        MockComponent(AssemblyTakeoffPanelComponent),
       ],
       providers: [
+        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
         { provide: LibraryTakeoffFacade, useFactory: () => libraryTakeoffFacade },
+        { provide: AssemblyTakeoffFacade, useFactory: () => assemblyTakeoffFacade },
         { provide: TakeoffFavoritesFeatureStateServiceInterface, useFactory: () => stateServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        {
-          provide: TRANSLOCO_SCOPE,
-          useValue: {
-            scope: featureScopeName,
-          },
-          multi: true,
-        },
       ],
     }).compileComponents();
   }));
@@ -49,116 +54,179 @@ describe('FavoriteTakeoffComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('Search configuration', () => {
-    it('should add the provider configuration', () => {
+  describe('Takeoff Search', () => {
+    it('should add the content search configuration for each content provider', () => {
       const stateService = TestBed.inject(TakeoffFavoritesFeatureStateServiceInterface);
-      stateService.searchProviderConfigs$ = of(<any>[{ providerKey: 'favorites' }]);
+      const providerSearchConfigs = [
+        { providerKey: 'library1' },
+        { providerKey: 'library2' },
+      ] as ContentSearchProviderConfig[];
+      stateService.searchProviderConfigs$ = of(providerSearchConfigs);
 
       const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
       fixture.detectChanges();
 
-      const contentSearchComponent = fixture.debugElement
-        .query(By.directive(ContentSearchComponent))
-        .injector.get(ContentSearchComponent);
+      const takeoffSearchComponent = fixture.debugElement
+        .query(By.directive(TakeoffSearchComponent))
+        .injector.get(TakeoffSearchComponent);
 
-      expect(contentSearchComponent.options.providers).toEqual(<any>[{ providerKey: 'favorites' }]);
+      expect(takeoffSearchComponent.providerConfigs).toEqual(providerSearchConfigs);
     });
 
-    it('should configure the add button text', () => {
-      const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
-      fixture.detectChanges();
+    describe('Library Favorite Item', () => {
+      it('should call takeoffLibraryContent when the item selected originates from item library', () => {
+        const libraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
+        spyOn(libraryTakeoffFacade, 'takeoffLibraryContent');
+        const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
 
-      expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.text).toEqual(
-        'sharedTakeoffFeatureEn.takeoff.addTakeoffButton'
-      );
+        // Act
+        fixture.componentInstance.onTakeoffClicked({ item: { source: Catalog.Topaz, sourceId: 'item-id' } });
+
+        // Assert
+        expect(libraryTakeoffFacade.takeoffLibraryContent).toHaveBeenCalledWith(Catalog.Topaz, 'item-id');
+      });
+
+      it('should NOT call takeoffLibraryContent when the item selected does not originate from item library', () => {
+        const libraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
+        spyOn(libraryTakeoffFacade, 'takeoffLibraryContent');
+        const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
+
+        // Act
+        fixture.componentInstance.onTakeoffClicked({ item: { source: Catalog.Assemblies } });
+
+        // Assert
+        expect(libraryTakeoffFacade.takeoffLibraryContent).not.toHaveBeenCalled();
+      });
+
+      it('should hide the library takeoff panel when the item selected does not originate from item library', () => {
+        const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
+
+        // Act
+        fixture.componentInstance.onTakeoffClicked({ item: { source: Catalog.Assemblies } });
+        fixture.detectChanges();
+
+        // Assert
+        const libraryTakeoffPanel = fixture.debugElement.query(By.directive(LibraryTakeoffPanelComponent));
+
+        expect(libraryTakeoffPanel).toBeNull();
+      });
+
+      it('should show the library takeoff panel when the item selected originates from item library', () => {
+        const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
+
+        // Act
+        fixture.componentInstance.onTakeoffClicked({ item: { source: Catalog.Topaz } });
+        fixture.detectChanges();
+
+        // Assert
+        const libraryTakeoffPanel = fixture.debugElement.query(By.directive(LibraryTakeoffPanelComponent));
+
+        expect(libraryTakeoffPanel).not.toBeNull();
+      });
+
+      it('should display a toast error message to notify the user that historical Luckins Favorite items cannot be taken off', () => {
+        const toastService = TestBed.inject(MepToastService);
+        spyOn(toastService, 'error');
+        const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
+        fixture.detectChanges();
+
+        // Act
+        fixture.componentInstance.onTakeoffClicked({ item: { source: Catalog.Luckins } });
+
+        // Assert
+        expect(toastService.error).toHaveBeenCalledWith('en.favoriteTakeoffFeature.addItem.luckinsError');
+      });
+
+      it('should hide the takeoff panel after takeoff is finished', () => {
+        const takeoffFinishedSubject = new Subject<void>();
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.takeoffFinished$ = takeoffFinishedSubject.asObservable();
+        const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
+        fixture.componentInstance.showLibraryItemPanel = true;
+        fixture.detectChanges();
+        
+        // Act
+        takeoffFinishedSubject.next();
+        fixture.detectChanges();
+
+        // Assert
+        const libraryTakeoffPanel = fixture.debugElement.query(By.directive(AssemblyTakeoffPanelComponent));
+        expect(libraryTakeoffPanel).toBeNull();
+      });
     });
-  });
 
-  describe('Library Favorite Item', () => {
-    const configureSearchOptions = (catalog: string, id: string) => {
-      return {
-        api: {
-          events: {
-            searchItemsAdded$: of({
-              providerKey: 'Favorites',
-              data: [
-                {
-                  source: catalog,
-                  sourceId: id,
-                },
-              ],
-            }),
-          },
-        },
-      };
-    };
+    describe('Assemblies Favorite', () => {
+      const testCases = [Catalog.Assemblies, Catalog.AssemblyLibrary];
+      testCases.forEach((assemblyCatalog) => {
+        it(`should call takeoffAssemblyContent when the item selected originates from ${assemblyCatalog}`, fakeAsync(() => {
+          const assemblyTakeoffFacade = TestBed.inject(AssemblyTakeoffFacade);
+          spyOn(assemblyTakeoffFacade, 'takeoffAssemblyContent');
+          const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
 
-    it('should call takeoffLibraryContent when the item selected originates from item library', () => {
-      const libraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
-      spyOn(libraryTakeoffFacade, 'takeoffLibraryContent');
-      const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
+          // Act
+          fixture.componentInstance.onTakeoffClicked({ item: { source: assemblyCatalog, sourceId: 'item-id' } });
+          tick();
 
-      // Act
-      const options = configureSearchOptions(Catalog.Topaz, 'item-id');
-      fixture.componentInstance.onContentSearchReady(<any>options);
+          // Assert
+          expect(assemblyTakeoffFacade.takeoffAssemblyContent).toHaveBeenCalledWith(assemblyCatalog, 'item-id');
+        }));
 
-      // Assert
-      expect(libraryTakeoffFacade.takeoffLibraryContent).toHaveBeenCalledWith(Catalog.Topaz, 'item-id');
-    });
+        it(`should NOT call takeoffAssemblyContent when the item selected does not originate from ${assemblyCatalog}`, () => {
+          const assemblyTakeoffFacade = TestBed.inject(AssemblyTakeoffFacade);
+          spyOn(assemblyTakeoffFacade, 'takeoffAssemblyContent');
+          const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
 
-    it('should NOT call takeoffLibraryContent when the item selected does not originate from item library', () => {
-      const libraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
-      spyOn(libraryTakeoffFacade, 'takeoffLibraryContent');
-      const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
+          // Act
+          fixture.componentInstance.onTakeoffClicked({ item: { source: Catalog.Topaz, sourceId: 'item-id' } });
 
-      // Act
-      const options = configureSearchOptions(Catalog.Assemblies, 'item-id');
-      fixture.componentInstance.onContentSearchReady(<any>options);
+          // Assert
+          expect(assemblyTakeoffFacade.takeoffAssemblyContent).not.toHaveBeenCalled();
+        });
 
-      // Assert
-      expect(libraryTakeoffFacade.takeoffLibraryContent).not.toHaveBeenCalled();
-    });
+        it(`should hide the assembly takeoff panel when the item selected does not originate from ${assemblyCatalog}`, () => {
+          const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
 
-    it('should hide the library takeoff panel when the item selected does not originate from item library', () => {
-      const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
-      
-      // Act
-      const options = configureSearchOptions(Catalog.Assemblies, 'item-id');
-      fixture.componentInstance.onContentSearchReady(<any>options);
-      fixture.detectChanges();
+          // Act
+          fixture.componentInstance.onTakeoffClicked({ item: { source: Catalog.Topaz }});
+          fixture.detectChanges();
 
-      // Assert
-      const libraryTakeoffPanel = fixture.debugElement.query(By.directive(LibraryTakeoffPanelComponent));
+          // Assert
+          const assemblyTakeoffPanel = fixture.debugElement.query(By.directive(AssemblyTakeoffPanelComponent));
 
-      expect(libraryTakeoffPanel).toBeNull();
-    });
+          expect(assemblyTakeoffPanel).toBeNull();
+        });
 
-    it('should show the library takeoff panel when the item selected originates from item library', () => {
-      const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
-      
-      // Act
-      const options = configureSearchOptions(Catalog.Topaz, 'item-id');
-      fixture.componentInstance.onContentSearchReady(<any>options);
-      fixture.detectChanges();
+        it(`should show the assembly takeoff panel when the item selected originates from ${assemblyCatalog}`, fakeAsync(() => {
+          const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
 
-      // Assert
-      const libraryTakeoffPanel = fixture.debugElement.query(By.directive(LibraryTakeoffPanelComponent));
+          // Act
+          fixture.componentInstance.onTakeoffClicked({ item: { source: assemblyCatalog } });
+          fixture.detectChanges();
 
-      expect(libraryTakeoffPanel).not.toBeNull();
-    });
+          // Assert
+          const assemblyTakeoffPanel = fixture.debugElement.query(By.directive(AssemblyTakeoffPanelComponent));
+          tick();
 
-    it('should display a toast error message to notify the user that historical Luckins Favorite items cannot be taken off', () => {
-      const toastService = TestBed.inject(MepToastService);
-      spyOn(toastService, 'error');
-      const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
-      fixture.detectChanges();
+          expect(assemblyTakeoffPanel).not.toBeNull();
+        }));
 
-      // Act
-      const options = configureSearchOptions(Catalog.Luckins, 'item-id');
-      fixture.componentInstance.onContentSearchReady(<any>options);
-      
-      // Assert
-      expect(toastService.error).toHaveBeenCalledWith('en.favoriteTakeoffFeature.addItem.luckinsError');
+        it('should hide the assembly takeoff panel after takeoff has finished', () => {
+          const takeoffFinishedSubject = new Subject<void>();
+          const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+          coreTakeoffFacade.takeoffFinished$ = takeoffFinishedSubject.asObservable();
+          const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
+          fixture.componentInstance.showAssemblyPanel = true;
+          fixture.detectChanges();
+          
+          // Act
+          takeoffFinishedSubject.next();
+          fixture.detectChanges();
+
+          // Assert
+          const assemblyTakeoffPanel = fixture.debugElement.query(By.directive(AssemblyTakeoffPanelComponent));
+          expect(assemblyTakeoffPanel).toBeNull();
+        });
+      });
     });
   });
 
@@ -166,7 +234,7 @@ describe('FavoriteTakeoffComponent', () => {
     it('should configure the takeoff panel with the automatic fittings enabled state', () => {
       const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
       fixture.componentInstance.isAutoFittingsEnabled = true;
-      fixture.componentInstance.isLibraryItemSelected = true;
+      fixture.componentInstance.showLibraryItemPanel = true;
       fixture.detectChanges();
 
       const panelComponent = fixture.debugElement

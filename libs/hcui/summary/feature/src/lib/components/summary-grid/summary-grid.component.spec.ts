@@ -10,7 +10,7 @@ import {
   QuoteCreateRequestModel,
   StateService,
   SummaryDataAccessConfig,
-  SummaryFacade
+  SummaryFacade,
 } from '@hcworkspace/hcui/summary/data-access';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -36,8 +36,6 @@ import { SummaryGridConfigFactory } from './configuration/summary-grid-config-fa
 import { SummaryGridComponent } from './summary-grid.component';
 
 describe('SummaryGridComponent', () => {
-  let cases;
-
   const mockGridOptions = () => {
     return {
       editing: {},
@@ -117,6 +115,7 @@ describe('SummaryGridComponent', () => {
       labor: {},
       netPrice: {},
       workBreakdownExtendedColumns: [],
+      itemDescription: {},
     });
 
     const gridConfigFactoryStub = MockService(SummaryGridConfigFactory, {
@@ -938,6 +937,42 @@ describe('SummaryGridComponent', () => {
     });
   });
 
+  describe('Alternate item Notifications', () => {
+    it('should show icon on item description when item is an alternate', () => {
+      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+      columnDefinition.itemDescription.dataField = 'itemDescription';
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        column: { dataField: columnDefinition.itemDescription.dataField },
+        data: {
+          replacedId: 'replaced-id-1',
+        },
+      });
+
+      expect(result.visible).toEqual(true);
+    });
+
+    it('should not show icon on item description when item is not an alternate', () => {
+      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+      columnDefinition.itemDescription.dataField = 'itemDescription';
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        column: { dataField: columnDefinition.itemDescription.dataField },
+        data: {},
+      });
+
+      expect(result.visible).toEqual(false);
+    });
+  });
+
   describe('Grid Loading / Filtering', () => {
     it('should load the grid data with the default filter when grid state is NOT loaded ', () => {
       const summaryFacade = TestBed.inject(SummaryFacade);
@@ -1705,7 +1740,6 @@ describe('SummaryGridComponent', () => {
       expect(emit).toEqual(false);
     });
 
-
     it('should disable get prices button if all the selected items are custom items in the grid', () => {
       let emit: boolean;
       getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
@@ -1778,7 +1812,7 @@ describe('SummaryGridComponent', () => {
       });
 
       describe('Pricing Item Mapping', () => {
-        cases = [
+        [
           {
             item: {
               itemDescription: 'description',
@@ -1820,7 +1854,7 @@ describe('SummaryGridComponent', () => {
           });
         });
 
-        cases = [
+        [
           {
             item: { itemId: 'bd-001', catalog: Catalog.BuildingData, priceLaborUnitDisplayValue: '' },
             expected: { identifier: 'bd-001', source: IdentifierSource.BUILDINGDATA },

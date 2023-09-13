@@ -38,8 +38,6 @@
     "assemblyQuantityMessage": "Cette valeur doit être un nombre supérieur à 0",
     "assembly3DQuantityMessage": "[Qty for the 3D item cannot be decreased. Select the part in the 3D canvas and then delete it.]",
     "assemblyWholeNumberQuantityMessage": "[Must be a whole number]",
-    "deleteButtonTooltip": "Supprimer l'article",
-    "deleteButtonDisabledTooltip": "Sélectionner l'article à supprimer",
     "successDeleteItem": "L'article a été supprimé de l'assemblage",
     "failureDeleteItem": "L'article n'a pas été supprimé de l'assemblage"
   },
@@ -92,10 +90,6 @@
     "invalidFolderName": "Vous avez saisi un nom invalide",
     "uniqueFolderNameRequired": "Un nom de dossier unique est requis",
     "closeButtonTooltip": "Fermer"
-  },
-  "assembliesIndustryToolbar": {
-    "electrical": "Électricité",
-    "mechanical": "CVS"
   },
   "noDataText": "Il n'y a pas d'articles à afficher.",
   "deleteConfirmButtonText": "Supprimer",

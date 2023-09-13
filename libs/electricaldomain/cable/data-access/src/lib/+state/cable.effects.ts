@@ -6,7 +6,7 @@ import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
 
 import { CableService } from '../services/cable.services';
-import { CableEntity, CableEuroClassificationOptions, CdCalculationRequest, CsCalculationRequest } from './cable.models';
+import { CableEntity, CableEuroClassificationOptions, CdCalculationRequest, CsCalculationRequest, CiCalculationRequest } from './cable.models';
 import { ApplyResponse, RegulatoryAuthority } from '../../../../../common/data-access/src/lib/common.models';
 import { CableFacade } from './cable.facade';
 
@@ -76,7 +76,8 @@ this.actions$.pipe(
 
 callCableActionsGetCableOptions$ = createEffect(() =>
 this.actions$.pipe(
-  ofType(CableActions.setCableType, CableActions.setInstallationMethod, CableActions.setConfiguration),
+  ofType(CableActions.setCableType, CableActions.setInstallationMethod, CableActions.setConfiguration, CableActions.setSizeIsAuto, 
+    CableActions.setReducedNeutral),
   withLatestFrom(this.cableFacade$.fetchedProjectId$),
   withLatestFrom(this.cableFacade$.fetchedCableId$),
   withLatestFrom(this.cableFacade$.fetchedCable$),
@@ -104,7 +105,7 @@ this.actions$.pipe(
 
 callCableActionsGetCalculatedCd$ = createEffect(() =>
 this.actions$.pipe(
-  ofType(CableActions.setDepthOfLay),
+  ofType(CableActions.setDepthOfLay, CableActions.setSizeId),
   switchMap(
     (action) => [CableActions.getCalculatedCd()]
   )
@@ -213,5 +214,96 @@ this.actions$.pipe(
   )
 )
 );
+
+callCableActionsGetCalculatedCi$ = createEffect(() =>
+this.actions$.pipe(
+  ofType(CableActions.setDistance),
+  switchMap(
+    (action) => [CableActions.getCalculatedCi()]
+  )
+)
+);
+
+getCalculatedCi$ = createEffect(() =>
+this.actions$.pipe(
+  ofType(CableActions.getCalculatedCi),
+  withLatestFrom(this.cableFacade$.fetchedCable$),
+  switchMap(
+    ([action, cable]) => {
+      let ciCalculationRequest = {} as CiCalculationRequest;
+
+      // console.log("distance: " +  cable?.thermalInsulation?.distance!);
+      ciCalculationRequest = {
+        distance: cable?.thermalInsulation?.distance!
+      };
+
+      return this.cableService$.getCalculatedCi(ciCalculationRequest!).pipe(
+        map(
+          (response: number | undefined) => {
+            // console.log("response: " + response);
+            return CableActions.getCalculatedCiSuccess({calculatedCi: response})
+          }
+        ),
+        catchError((error) => {
+          console.log(error.error.errors);
+          alert(error.message);
+          return of(CableActions.getCalculatedCiFailure({error}));
+        }
+        )
+      )
+    }
+  )
+)
+);
+
+  callCableActionsGetCalculatedCa$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CableActions.setTemperature),
+      switchMap(
+        (action) => [CableActions.getCalculatedCa()]
+      )
+    )
+  );
+
+  getCalculatedCa$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CableActions.getCalculatedCa),
+      withLatestFrom(this.cableFacade$.fetchedCable$),
+      withLatestFrom(this.cableFacade$.fetchedCableThermalSettingsOptions$),
+      switchMap(
+        ([[action, cable], options]) => {
+          let request: any;
+          let requestObersvable;
+          
+          request =
+          {
+            //TODO add real RegulatoryAuthority
+            regulatoryAuthority: RegulatoryAuthority.UKAMD2,
+            cableTypeId: cable?.cableType?.id as number,
+            cablePhase: cable?.phase,
+            installationMethodId: cable?.installationMethod?.id,
+            temperature: cable?.cableThermalSettings?.temperature as number,
+          }
+
+          requestObersvable = options?.isInGround
+            ? this.cableService$.getCalculatedCtg.bind(this.cableService$)
+            : this.cableService$.getCalculatedCa.bind(this.cableService$);
+          
+          return requestObersvable(request).pipe(
+            map(
+              (response: number | undefined) => {
+                // console.log(`in \getCalculatedCa$\ request=${request} response:${response}  `);
+
+                return CableActions.getCalculatedCaSuccess({ calculatedCa: response })
+              }
+            ),
+            catchError((error) => {
+              console.log(error.error.errors);
+              alert(error.message);
+              return of(CableActions.getCalculatedCaFailure({ error }));
+            })
+          )
+        })
+    ));
 
 }

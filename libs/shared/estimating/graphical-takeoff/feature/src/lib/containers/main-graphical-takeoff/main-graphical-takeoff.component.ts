@@ -1,5 +1,15 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, TemplateRef, ViewChild, ContentChild } from '@angular/core';
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import {
+  Component,
+  ContentChild,
+  EventEmitter,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  TemplateRef,
+  ViewChild,
+} from '@angular/core';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { PopupType, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade, CanvasCommandBuilder } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -25,6 +35,7 @@ import {
   AnnotationSerializer,
   AnnotationsConstants,
 } from '@hcworkspace/shared/estimating/annotations/util';
+import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import {
   AutoCountSearchPopupComponent,
   AutoCountSearchResultComponent,
@@ -37,12 +48,7 @@ import {
   SearchResult,
   SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
-import {
-  NOT_SET_SCALE_ID,
-  Scale,
-  ScaleType,
-  getDefaultScale,
-} from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
@@ -61,9 +67,10 @@ import {
   CanvasCommand,
   LinkType,
   MultiPageRunInfo,
-  TOOL_CATEGORY,
   RenameMenuOptions,
+  TOOL_CATEGORY,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { MultiWindowService } from 'ngx-multi-window';
@@ -79,8 +86,6 @@ import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { ToolsProvider } from '../../services/tools.provider';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { AutoRenameFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -287,7 +292,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private toolsProvider: ToolsProvider,
     public annotationsFacade: AnnotationsFacade,
     public snackbarService: DrawingCanvasSnackbarService,
-    public stateService: StateService,
+    public stateService: StateService
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
     this.renameCurrentDrawingToolId = this.toolsProvider.renameCurrentDrawing.id;
@@ -390,7 +395,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         return;
       }
       this.isMetric = data[0].drawingUoM.isMetric;
-      this.knownLength.uom = data[0].drawingUoM;
+      this.knownLength = {
+        ...this.knownLength,
+        uom: data[0].drawingUoM,
+      };
     });
 
     this.stateService.allLayers$.pipe(takeUntil(this.unsubscribe)).subscribe((layers) => {
@@ -1032,7 +1040,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.knownLength.value = knownLengthValue;
     const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.setCalibrateKnownLength, this.knownLength, {
       displayName: 'set Scale',
-      cssIcon: 'far fa-meh',
       executeImmediately: true,
       blocking: false,
     });
@@ -1088,7 +1095,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   private enableCalibrateScaleMode() {
     const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.calibrateScaleMode, null, {
       displayName: 'set Scale',
-      cssIcon: 'far fa-meh',
       executeImmediately: true,
       blocking: false,
     });
@@ -1102,7 +1108,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.cleanupCalibration, null, {
       displayName: 'set Scale',
-      cssIcon: 'far fa-meh',
       executeImmediately: true,
       blocking: false,
     });
@@ -1646,6 +1651,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       contentElement.parentElement.style.overflow = 'visible';
       // by removing the 'dx-popup-normal' class we remove padding=16px on dx-popup container
       contentElement.parentElement.classList.remove('dx-popup-normal');
+      // by removing the 'dx-popup-content-scrollable' class the native scrolling is disabled
+      // see HON-23300
+      contentElement.classList.remove('dx-popup-content-scrollable');
     }
   }
 

@@ -14,7 +14,7 @@ const routes: Routes = [
     { 
         path: 'login',
         component: MepLoginAuthenticateGuard,
-        canActivate: [MepLoginAuthenticateGuard, DesktopAccessTokenGuard, ProjectIdGuard]
+        canActivate: [ProjectIdGuard, MepLoginAuthenticateGuard, DesktopAccessTokenGuard]
     },
     { 
       path: 'login/:code', 
@@ -27,7 +27,7 @@ const routes: Routes = [
           import('@hcworkspace/fmsconnect/feature').then(
             (m) => m.FmsConnectFeatureModule
           ),
-        canActivate: [MepAuthenticateGuard, DesktopAccessTokenGuard, ProjectIdGuard],
+        canActivate: [ProjectIdGuard, MepAuthenticateGuard],
         data: {},
     },
 ];
@@ -35,7 +35,7 @@ const routes: Routes = [
 @NgModule({
     providers: [RedirectGuard],
     declarations: [RedirectGuard],
-    imports: [BrowserModule, RouterModule.forRoot(routes, { relativeLinkResolution: 'legacy' })],
+    imports: [BrowserModule, RouterModule.forRoot(routes, {})],
     exports: [RouterModule],
 })
 

@@ -7,9 +7,6 @@ import { StateService } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
@@ -31,21 +28,18 @@ export class SharedDrawingsStateService extends StateService {
   selectedPhysicalDrawingId$: Observable<string>;
   isMetric$: Observable<boolean>;
   setProjectOnEstimateRoute = null;
-  enableOrganizeDrawings$: Observable<boolean>;
-  enableTrimbleConnectProjects$: Observable<boolean>;
-  selectedProject$: Observable<ProjectResponse> = this.projectsFacade.selectedProject$;
-  filesAndFolders$ = this.projectsFacade.filesAndFolders$;
+  enableOrganizeDrawings$ = of(false);
+  enableTrimbleConnectProjects$ = of(false);
+  selectedProject$ = of(undefined);
+  filesAndFolders$ = of([]);
   documentManagerRouteLink = undefined;
 
   constructor(
-    // private takeoffService: TakeoffService,
     private licenseFacade: LicenseFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private annotationsFacade: AnnotationsFacade,
-    private graphicalTakeoffFacade: GraphicalTakeoffFacade,
     private estimatesFacade: EstimatesFacade,
     private exportService: ExportService,
-    private projectsFacade: ProjectsFacade,
     private router: Router
   ) {
     super();
@@ -60,21 +54,13 @@ export class SharedDrawingsStateService extends StateService {
       ? this.estimatesFacade.allEstimates$.pipe(
           map((estimates) => estimates.find((estimate) => estimate.id === estimateId))
         )
-      : this.estimatesFacade.seletedEstimate$;
+      : this.estimatesFacade.selectedEstimate$;
 
     this.featureFlags$ = this.licenseFacade.featureFlagData$;
     this.featureServerlessConversion$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_ServerlessConversion)
     );
     this.isMetric$ = of(false);
-
-    this.enableOrganizeDrawings$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_OrganizeDrawings || environmentFeatures.organizeDrawings)
-    );
-
-    this.enableTrimbleConnectProjects$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.LC_TrimbleConnectProjects)
-    );
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {
@@ -88,7 +74,7 @@ export class SharedDrawingsStateService extends StateService {
   }
 
   updateEstimateItemsScale(drawingId: string, scaleMultiplierRatio: number) {
-    this.graphicalTakeoffFacade.updateScale(drawingId, scaleMultiplierRatio);
+   // this.graphicalTakeoffFacade.updateScale(drawingId, scaleMultiplierRatio);
   }
 
   clearSession() {
@@ -112,10 +98,10 @@ export class SharedDrawingsStateService extends StateService {
   }
 
   getProject(projectId: string) {
-    this.projectsFacade.getProject(projectId);
+    console.warn(`getProject(${projectId}) is not implemented`);
   }
 
   getFilesAndFolders() {
-    this.projectsFacade.getFilesAndFolders();
+    console.warn('getFilesAndFolders is not implemented');
   }
 }

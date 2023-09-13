@@ -141,9 +141,10 @@ export class OrchestrationEffects {
   companySettingsLoadedOrSaved$ = createEffect(() =>
     this.actions$.pipe(
       ofType(loadApplicationSettingsSuccess, saveApplicationSettingsSuccess),
-      mergeMap((action) => [
+      withLatestFrom(this.licenseFacade.license$),
+      mergeMap(([action, license]) => [
         LoginOrchestrationActions.sendGainsightInfo(),
-        LicenseActions.loadFeatureFlagsByGroup({ region: action.applicationSettings.region }),
+        LicenseActions.loadFeatureFlagsByGroups({ groups: [action.applicationSettings.region, license?.accountId] }),
         updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
       ])
     )

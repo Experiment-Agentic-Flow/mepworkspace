@@ -1,5 +1,5 @@
 <div *transloco="let tl" style="padding: 0px 1em 1em 1em; height: fit-content;">
-    <div *ngIf="variablesList && ! (isLoading || ! takeoffCalculatorEstimateItem); else noCalculator">
+    <div *ngIf="variablesList && ! (isLoading || ! (takeoffCalculatorEstimateItem || formula)); else noCalculator">
       <div *ngIf="itemTitleVisible" class="row">
         <div class="col-4">
           <span class="item-details">{{takeoffCalculatorEstimateItem.code}}</span>
@@ -91,10 +91,10 @@
           <div class="row" #qtyResult id="qtyResult">
             <div *ngIf="!takeoffCalculatorState.formulaNotFound || takeoffCalculatorState.isAssemblyHeader" class="col-12">
               <text-input
-                id="quantityResultInput"
-                [textInput]="quantityResultLogic"
+                id="calculationResultInputId"
+                [textInput]="calculationResultLogic"
                 [includeMagicLabel]="true"
-                [label]="quantityResultLabel"
+                [label]="calculationResultLabel"
                 [alwaysShowLabel]="true"
                 [placeHolder]="resultPlaceholder"
                 [maxLength]=""
@@ -307,7 +307,7 @@
     <ng-template #noCalculator>
       <div class="mt-5">
         <twineworkspace-empty-state 
-          *ngIf="! takeoffCalculatorEstimateItem || ! variablesList"
+          *ngIf="! (takeoffCalculatorEstimateItem || formula)"
           id="no-calculator-item"
           icon="calculator-empty-state.svg"
           iconWidth="154px"

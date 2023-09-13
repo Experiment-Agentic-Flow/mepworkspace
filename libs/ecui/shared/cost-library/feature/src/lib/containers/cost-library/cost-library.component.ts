@@ -36,7 +36,7 @@ import {
   WbsHierarchy,
   WbsType,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { JsonPatch } from '@hcworkspace/ecui/utils-common';
+import { FieldInfoBase, JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { ItemsContainerComponent } from '../../components/items/ItemsContainer/ItemsContainerComponent';
 import { forkJoin, Subject, throwError } from 'rxjs';
 import { catchError, take, takeUntil } from 'rxjs/operators';
@@ -78,6 +78,7 @@ import {
   UserAppDataViewModel,
   UserDataModelValue,
   UserAppSettingManager,
+  ItemFormCostRowColumns
 } from '@hcworkspace/ecui/shared/components';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { EstimateFieldInfoTemplates, EstimateFieldsLoader } from "@hcworkspace/ecui/shared/estimates/feature";
@@ -178,7 +179,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   private unsubscribe = new Subject<void>();
 
-  costLibraryItemsImportOptions: ImportOptions = new ImportOptions();
+  costLibraryItemsImportOptions: ImportOptions = new ImportOptions([FieldPath.nameof<Item>("code")]);
 
   private static filterByProp(
     item: { id: string }, // ItemVM aka Item
@@ -279,7 +280,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.unitRepository.reset();
     this.formulaRepository.reset();
 
-    this.costLibraryItemsImportOptions = new ImportOptions();
+    this.costLibraryItemsImportOptions = new ImportOptions([FieldPath.nameof<Item>("code")]);
     this.costLibraryItemsImportOptions.title = this.translation.translate(
       'costLibrary.importItems.importCostLibraryItems'
     );
@@ -451,9 +452,15 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     costTypes.forEach((ct) => {
       let importableFieldNames: string[];
       if (ct.costCategory === CostCategory.Material) {
-        importableFieldNames = Cost.importableFieldNamesForMaterial;
+        importableFieldNames = ItemFormCostRowColumns.genericColInfosCostLibMat.map(costItem => costItem.fieldName);
+      } else if (ct.costCategory === CostCategory.Labor) {
+        importableFieldNames = ItemFormCostRowColumns.genericColInfosCostLibLabor.map(costItem => costItem.fieldName);
+      } else if (ct.costCategory === CostCategory.Equipment) {
+        importableFieldNames = ItemFormCostRowColumns.genericColInfosCostLibLabor.map(costItem => costItem.fieldName);
+        // TODO: remove when we add Equipment Rate Tables
+        importableFieldNames.remove(FieldPath.nameof<Cost>("code"));
       } else {
-        importableFieldNames = Cost.importableFieldNames;
+        importableFieldNames = ItemFormCostRowColumns.genericColInfosCostLib.map(costItem => costItem.fieldName);
       }
 
       members = [];
@@ -685,26 +692,30 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   importItems(options: ImportOptions) {
     const isItemsImport = true;
 
-    if (!options || !options.file) return;
+    if (!options || !options.file) 
+      return;
 
-    const mappedFieldnames = [];
-    for (let ix = 0; ix < options.mappedFieldNames.length; ix++) {
-      const mf = options.mappedFieldNames[ix];
-      let ixdisplay = -1;
-      if (mf) {
-        ixdisplay = options.availableFieldDisplayNames.findIndex((fdn) => fdn === mf);
-      }
-
-      if (ixdisplay >= 0) {
-        mappedFieldnames.push(options.availableFieldNames[ixdisplay]);
-      } else {
-        mappedFieldnames.push(''); // to maintain column order - this means don't import this column
-      }
-    }
+      const empty = { fieldName: "", fieldDisplayName: "", dataType: DataType.String} as FieldInfoBase;
+      const mappedItems: FieldInfoBase[] = [];
+      const availableItems = options.availableItems as FieldInfoBase[];
+      for (let ix = 0; ix < options.mappedItems.length; ix++) {
+        const mf = options.mappedItems[ix] as FieldInfoBase;
+        let ixdisplay = -1;
+        if (mf) {
+          ixdisplay = availableItems.findIndex(fdn => fdn.fieldName === mf.fieldName);
+        }
+  
+        if (ixdisplay >= 0) {
+          mappedItems.push(availableItems[ixdisplay]);
+        } else {
+          mappedItems.push(empty); // to maintain column order - this means don't import this column
+        }
+      };
+  
 
     const formData: FormData = new FormData();
     formData.append('file', options.file, options.file.name);
-    formData.append('columns', mappedFieldnames.join('\t')); //tab separated list of field names. An empty column means don't import that column.
+    formData.append('columns', mappedItems.map(item => item.fieldName).join('\t')); //tab separated list of field names. An empty column means don't import that column.
     formData.append('hasHeaders', options.hasColumnHeadings.toString());
 
     this.busy = true;
@@ -1557,23 +1568,18 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     costItemDisplayCategories.forEach((dc, index) => {
       dc.members.forEach((mem) => {
         let match = fieldInfos.firstOrDefault((fi) => fi.fieldName == mem[dc.memberKeyProperty]);
-        if (match) orderedFieldInfos.push(match);
+        if (match) 
+          orderedFieldInfos.push(match);
       });
     });
 
-    const af = (this.costLibraryItemsImportOptions.availableFieldDisplayNames = []);
-    const afi = (this.costLibraryItemsImportOptions.availableFieldNames = []);
-
-    orderedFieldInfos.forEach((ofi) => {
-      af.push(ofi.fieldDisplayName);
-      afi.push(ofi.fieldName);  
-    });
+    this.costLibraryItemsImportOptions.availableItems = orderedFieldInfos;
   }
 
   showCostLibraryItemsImportModal() {
     // MEPTW-4557 Cleared the mapped field options
     this.loadImportFields();
-    this.costLibraryItemsImportOptions.mappedFieldNames = [];
+    this.costLibraryItemsImportOptions.mappedItems = [];
     this.costLibraryItemsImportModal.show();
   }
 

@@ -523,7 +523,7 @@ describe('MEPGridComponent', () => {
   });
 
   describe('Selection change', () => {
-    it('should emit when onSelectionChanged is called', () => {
+    it('should emit when onSelectionChanged is called and update isRowSelected', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       const component = fixture.componentInstance;
       component.gridOptions = <any>{
@@ -539,11 +539,13 @@ describe('MEPGridComponent', () => {
         selectedRowKeys: '12',
         selectedRowsData: [],
       };
+      component.isRowSelected = false;
 
       component.onSelectionChanged(row);
 
       fixture.detectChanges();
       expect(component.selectedRowEvent.emit).toHaveBeenCalledWith(row.selectedRowsData);
+      expect(component.isRowSelected).toBeTrue();
     });
 
     [
@@ -551,7 +553,7 @@ describe('MEPGridComponent', () => {
       { event: { selectedRowsData: [] } },
       { event: { selectedRowKeys: [], selectedRowsData: [] } },
     ].forEach((testCase) => {
-      it('should not emit when onSelectionChanged is called and event has no selected row data', () => {
+      it('should not emit when onSelectionChanged is called and event has no selected row data and update isRowSelected', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         const component = fixture.componentInstance;
         component.gridOptions = <any>{
@@ -562,11 +564,13 @@ describe('MEPGridComponent', () => {
         };
 
         spyOn(component.selectedRowEvent, 'emit');
+        component.isRowSelected = true;
 
         component.onSelectionChanged(<any>testCase.event);
 
         fixture.detectChanges();
         expect(component.selectedRowEvent.emit).not.toHaveBeenCalled();
+        expect(component.isRowSelected).toBeFalse();
       });
     });
   });
@@ -2090,7 +2094,26 @@ describe('MEPGridComponent', () => {
     });
 
     it('should show selected groupings in selection popup if column have allow grouping enabled', () => {
-      component.allGroups = [{ id: 'supplier', name: 'supplier' }];
+      component.gridOptions.columns = [
+        {
+          name: 'itemType',
+          caption: 'itemType',
+          allowGrouping: true,
+          visible: true,
+        },
+        {
+          name: 'supplier',
+          caption: 'supplier',
+          allowGrouping: true,
+          visible: true,
+        },
+        {
+          name: 'itemDescription',
+          caption: 'itemDescription',
+          visible: true,
+        },
+      ];
+
       component.dxGrid = <any>{
         instance: {
           on: jasmine.createSpy('on'),
@@ -2109,14 +2132,26 @@ describe('MEPGridComponent', () => {
               },
             ];
           },
+          option: jasmine.createSpy('option'),
+          repaint: jasmine.createSpy('repaint'),
+          element: jasmine.createSpy('element').and.returnValue({
+            querySelector: jasmine.createSpy('querySelector'),
+          }),
         },
       };
       spyOn(component.gridOptions.grouping, 'onGroupingSelectionChanged');
 
       component.gridOptions.toolbarOptions.showColumnGrouping = true;
+      component.gridOptions.toolbarOptions.visible = true;
+      component.gridOptions.toolbarOptions.items =  [{ template: '123456', location: 'after' }];
+
       component.ngAfterViewInit();
 
-      expect(component.gridOptions.grouping.onGroupingSelectionChanged).toHaveBeenCalledWith(['supplier']);
+      expect(component.gridOptions.grouping.onGroupingSelectionChanged).toHaveBeenCalledWith(['supplier', 'itemType']);
+      expect(component.allGroups).toEqual([
+        { id: 'itemType', name: 'itemType' },
+        { id: 'supplier', name: 'supplier' },
+      ]);
     });
   });
 

@@ -24,15 +24,15 @@ import {
   MODES,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
-  CanvasCallback,
-  CanvasCommand,
   CANVAS_CALLBACK_NAME,
   CANVAS_CALLBACK_TYPE,
   COMMAND,
+  CanvasCallback,
+  CanvasCommand,
   TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { combineLatest, Subject } from 'rxjs';
+import { Subject, combineLatest } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/clipboard/annotation.clipboard';
@@ -156,8 +156,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           if (this.detachedMode) {
             return;
           }
-          
-        this.canvasManager.resetAllAnnotationsSelectionBehavior();
+
+          this.canvasManager.resetAllAnnotationsSelectionBehavior();
         });
     });
   }

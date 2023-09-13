@@ -63,7 +63,7 @@ export const environment = {
   portalVersionUrl: 'https://constructionanalytics.trimble.com/version.json',
   notificationVersionUrl: 'https://analyticsnotificationservice.trimbleplatform.net/Service/Health',
   userVersionUrl: 'https://analyticsuserservice.trimbleplatform.net/Service/Health',
-  reportsVersionUrl: 'https://analyticsreportservice.trimbleplatform.net/Service/Health',
+  reportsVersionUrl: 'https://analyticsreportservice.trimbleplatform.net/connected/ping',
 
   //Profile Service Trns
   acceptedConsentTrn: 'trn:profiles:consents:eea6379d-c800-4959-8f4b-0972d0e5aab5',
@@ -119,7 +119,8 @@ export const environment = {
       rawContribution: 'fafc0d8d-ec5e-42e1-a9d3-a80619cdacbc',
       manufacturersGap: '8303ef0a-867b-411f-b388-9154cfe4b7c9',
       manufacturerSegmentation: '131e6558-77a0-4c24-be70-f698fac5a3d2',
-      qbr: 'dbd115d6-b100-4d31-8c9c-054a6ad19f60'
+      qbr: 'dbd115d6-b100-4d31-8c9c-054a6ad19f60',
+      sellerMap: 'a46d3c4d-ee21-43df-90d2-75d68175bfb0'
     }
   }
 };

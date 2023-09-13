@@ -1,5 +1,6 @@
 {
   "name": "csui",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/csui/src",
   "projectType": "application",
   "prefix": "mep",

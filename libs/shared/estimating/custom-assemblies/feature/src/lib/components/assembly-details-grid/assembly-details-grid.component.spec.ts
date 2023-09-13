@@ -386,37 +386,6 @@ describe('AssemblyDetailsGridComponent', () => {
   });
 
   describe('onSelectionChanged', () => {
-    it('should provide translated tooltip of delete button when row is selected', () => {
-      initComponent();
-      (assembliesFacade.assemblyItems$ as Subject<AssemblyItem[]>).next([
-        { id: '11', topazId: '1' },
-        { id: '11', topazId: '2' },
-      ] as AssemblyItem[]);
-      (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next([{ id: '1' }, { id: '2' }] as TopazItem[]);
-
-      const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
-      component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
-
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '11' }] } as any);
-
-      expect(translateSpy).toHaveBeenCalledWith('assemblies.assemblyDetailsGrid.deleteButtonTooltip');
-    });
-
-    it('should provide translated tooltip of delete button when NO row is selected', () => {
-      initComponent();
-      (assembliesFacade.assemblyItems$ as Subject<AssemblyItem[]>).next([{ id: '1' }, { id: '2' }] as AssemblyItem[]);
-      (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next([{ id: '1' }, { id: '2' }] as TopazItem[]);
-
-      const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
-
-      component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
-      component.gridOptions.onSelectionChanged({ selectedRowsData: undefined } as any);
-
-      expect(translateSpy).toHaveBeenCalledWith('assemblies.assemblyDetailsGrid.deleteButtonDisabledTooltip');
-    });
-
     it('should provide empty tooltip of delete button when NO rows in grid', () => {
       initComponent();
       (assembliesFacade.assemblyItems$ as Subject<AssemblyItem[]>).next([] as AssemblyItem[]);
@@ -432,7 +401,7 @@ describe('AssemblyDetailsGridComponent', () => {
       component.gridOptions.onSelectionChanged({ selectedRowsData: undefined } as any);
 
       expect(translateSpy).not.toHaveBeenCalled();
-      expect(result[0]).toEqual('');
+      expect(result[0]).toEqual(undefined);
     });
 
     it('should disabled delete button if NO row is selected', () => {

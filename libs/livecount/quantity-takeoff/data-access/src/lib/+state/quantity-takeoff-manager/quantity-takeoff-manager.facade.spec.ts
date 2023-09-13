@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject } from 'rxjs';
@@ -108,5 +108,48 @@ describe('QuantityTakeoffManagerFacade', () => {
 
       expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.itemDelete({itemId : "ItemId"}));
     });
+  });
+
+  describe('generateDefaultView', () => {
+    it('should dispatch generateDefaultView action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const gridState = { id: 'default', name: 'Default', gridConfig: { filterPanel: true } };
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.generateDefaultView(gridState);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.generateDefaultView({ gridState }));
+    });
+  });
+
+  describe('setSelectedView', () => {
+    it('should dispatch setSelectedView action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const view = { id: 'default', name: 'Default' };
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.setSelectedView(view);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.setSelectedView({ view }));
+    });
+  });
+
+  describe('loadView', () => {
+    it('should load view from state', fakeAsync(() => {
+      const gridState = { id: 'default', name: 'Default', gridConfig: { filterPanel: true } };
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(QuantityTakeoffManagerSelector.getGridState, gridState);
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+
+      subject.loadView().then(function (result) {
+        expect(result).toBe(gridState);
+        tick();
+      });
+    }));
   });
 });

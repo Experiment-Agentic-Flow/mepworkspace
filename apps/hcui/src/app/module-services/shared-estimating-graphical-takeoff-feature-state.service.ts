@@ -34,6 +34,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   currentDrawings$ = this.drawingsFacade.currentDrawings$;
   allLayers$ = this.layersFacade.layers$;
   allScales$ = this.drawingsFacade.allScales$;
+  canBranchLengthTakeoff$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_BranchLengthTakeoff));
   canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
     map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
   );
@@ -57,12 +58,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   enableLegend$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_DrawingLegend || environment.features.drawingLegend)
   );
-  enableLengthTool$ = this.licenseFacade.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_LengthAnnotation || environment.features.lengthTool)
-  );
-  enableManualCountTool$ = this.licenseFacade.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_ManualCountAnnotation || environment.features.manualCountTool)
-  );
   enableMergeSplitAnnotations$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_MergeSplitAnnotations || environment.features.mergeSplit)
   );
@@ -71,9 +66,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   );
   enableOrganizeDrawings$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_OrganizeDrawings || environment.features.organizeDrawings)
-  );
-  featureMeasurementSummary$ = this.licenseFacade.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_MeasurementSummary || environment.features.measurementSummary)
   );
   featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SaveOverlays));
   featureOverlaySettings$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_OverlaySettings));

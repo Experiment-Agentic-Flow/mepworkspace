@@ -35,18 +35,23 @@
       "itemDescription": "Artikelbeschreibung",
       "commodity": "Ware",
       "costCode": "Cost Code",
-      "estimatePrice": "Offertenpreis",
+      "estimatePrice": "Offertenpreis ($)",
       "uom": "Masseinheit",
       "supplier": "Lieferant",
-      "supplierPrice": "Lieferantenpreis",
+      "supplierPrice": "Lieferantenpreis ($)",
       "lastUpdated": "Zuletzt aktualisiert",
       "requiredQuantity": "Erforderliche Menge",
       "orderedQuantity": "Bestellte Menge",
       "outstandingQuantity": "Ausstehende Menge",
       "Order#": "Bestellnr.",
       "orderButton": {
-        "tooltip": "Um eine Bestellung zu erstellen, wählen Sie zuerst einen oder mehrere Artikel",
+        "tooltipForNoItemSelected": "Um eine Bestellung zu erstellen, wählen Sie zuerst einen oder mehrere Artikel",
+        "tooltipForNoSupplier": "To create an order, supplier pricing must be applied",
         "text": "Bestellung"
+      },
+      "quoteButton": {
+        "tooltipForNoItemSelected": "To create a quote, select an item(s) first",
+        "text": "Quote"
       },
       "pricing": {
         "getPrice": "Preise erhalten",
@@ -56,6 +61,7 @@
         "priceUpdateFailedMessage": "Preisaktualisierungen konnten nicht angewendet, bitte versuchen Sie es erneut",
         "userDefinedPriceTooltip": "Lieferantenpreis festgelegt durch Benutzer"
       },
+      "operationNotAllowed": "Operation not allowed for items not matched",
       "createOrdersFailure": "Bei der Erstellung der Bestellung(en) ist ein Fehler aufgetreten; bitte versuchen Sie es erneut.",
       "orderDialog": {
         "continue": "Fortfahren",
@@ -68,6 +74,12 @@
           "noSupplierSet": "Alle ausgewählten Artikel haben keinen Lieferanten. Eine Bestellung kann nicht erstellt werden.",
           "someSupplierNotSet": "Sie haben Artikel ausgewählt, die keinen Lieferanten haben. Diese werden nicht in die Bestellung aufgenommen."
         }
+      },
+      "warningDialog": {
+        "continue": "Continue",
+        "cancel": "Cancel",
+        "title": "Not Matched Items",
+        "message": "You've selected items that are not matched.  These will be excluded."
       },
       "grouping": {
         "noSupplier": "Kein Lieferant"
@@ -95,7 +107,10 @@
     "dragFileText": "Drag files or browse to upload.",
     "supportedFilesText": "Supported File Types: Microsoft Excel™ (.xlsx or .xls), Tab-delimited text (.txt or .tsv), Comma-separated values (.csv)",
     "createBom": "Create BOM",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "uploadError": "Error initiating file upload.",
+    "processError": "Error processing BOM file.",
+    "uploadComplete": "BOM created."
   },
   "myQuotesAndOrders": "My Quotes & Orders",
   "placeholder": {
@@ -115,5 +130,6 @@
   "createBomFailure": "The BOM {{bomName}} was not successfully created",
   "updateBomLineSuccess": "The bom line was successfully updated",
   "updateBomLineFailure": "Failed to update the bom line",
-  "loadBomLinesFailure": "Failed to load bom lines"
+  "loadBomLinesFailure": "Failed to load bom lines",
+  "notMatched": "Items not matched"
 }

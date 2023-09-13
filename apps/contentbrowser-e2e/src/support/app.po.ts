@@ -4,19 +4,18 @@
 
 import config from '../../playwright.config';
 import { Locator, Page } from '@playwright/test';
+import { AzureConfigProvider } from '../../../azure-config-provider/azure-config-provider'
 
 export class AppPage {
   readonly stringEmpty = '';
   readonly url: string;
-  readonly username: string;
-  readonly password: string;
+  readonly environment: string;
   page: Page;
   fetch = require('node-fetch');
 
-  constructor(url: string, username: string, password: string) {
+  constructor(environment: string, url: string) {
+    this.environment = environment;
     this.url = url;
-    this.username = username;
-    this.password = password;
   }
 
   set setPage(page: Page) {
@@ -57,8 +56,8 @@ export class AppPage {
 
   async getAccessToken() {
     const jsonContent = {
-      username: `${this.username}`,
-      password: `${this.password}`,
+      username: `${process.env.PlaywrightUsername}`,
+      password: `${process.env.PlaywrightPassword}`,
     };
 
     const result = await this.fetch(`${this.url}authentications/v3/Authentication/testing/`, {

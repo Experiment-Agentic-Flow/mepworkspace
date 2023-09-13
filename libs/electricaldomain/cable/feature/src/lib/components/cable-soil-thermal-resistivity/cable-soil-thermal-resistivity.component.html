@@ -1,12 +1,17 @@
-<div *ngIf="inGroundPropertiesOptions !== undefined">
-    <span *ngIf="inGroundPropertiesOptions.soilThermalResistivity !== undefined && inGroundPropertiesOptions.soilThermalResistivity.available">
+<div *ngIf="inGroundPropertiesOptions !== undefined &&
+    inGroundPropertiesOptions.soilThermalResistivity !== undefined &&
+    (inGroundPropertiesOptions.soilThermalResistivity.available || inGroundPropertiesOptions.soilThermalResistivitySelOptions.available) &&
+    inGroundPropertiesOptions.overrideCs !== undefined && inGroundPropertiesOptions.overrideCs.available && 
+    inGroundPropertiesOptions.shouldOverrideCs !== undefined && inGroundPropertiesOptions.shouldOverrideCs.available">
+    <br>
+    <span *ngIf="inGroundPropertiesOptions.soilThermalResistivity.available">
         <label>Soil Thermal Resistivity</label>
         &nbsp;
         <input type="number" step="0.1" [(ngModel)]="inGroundProperties!.soilThermalResistivity" name="SoilThermalResistivity" (change)="onUpdateSoilThermalResistivity(false)" 
         [ngStyle]="{'background-color': isValidSoilThermalResistivity ? 'white' : 'pink'}" />
         <label class="measurementUnit">K.m/W</label>
     </span>
-    <span *ngIf="inGroundPropertiesOptions.soilThermalResistivitySelOptions !== undefined && inGroundPropertiesOptions.soilThermalResistivitySelOptions.available">
+    <span *ngIf="inGroundPropertiesOptions.soilThermalResistivitySelOptions.available">
         <label>Soil Thermal Resistivity</label>
        &nbsp;
        <select [(ngModel)]="inGroundProperties!.soilThermalResistivity" name="OverrideCsSelection" (change)="onUpdateSoilThermalResistivity(true)">
@@ -16,7 +21,7 @@
        </select>
    </span>
     <!-- Override Cs-->
-    <span *ngIf="showOverrideCsSection()">
+    <span *ngIf="inGroundProperties!.shouldOverrideCs">
         &nbsp;&nbsp;&nbsp;&nbsp;
         <label>Cs</label>
         &nbsp;
@@ -25,13 +30,13 @@
     </span>
 
     <!-- Calculated Cs -->
-    <span *ngIf="inGroundPropertiesOptions.overrideCs !== undefined && inGroundPropertiesOptions.overrideCs.available && !inGroundProperties!.shouldOverrideCs">
+    <span *ngIf="!inGroundProperties!.shouldOverrideCs">
         &nbsp;&nbsp;&nbsp;&nbsp;
         <label>Cs</label>
         &nbsp;
         <input type="number" [(ngModel)]="uiCalculatedCs" name="CalculatedCs" [disabled]="true"/>
     </span>
-    <span *ngIf="inGroundPropertiesOptions.shouldOverrideCs !== undefined && inGroundPropertiesOptions.shouldOverrideCs.available">
+    <span>
         <input type="checkbox" [(ngModel)]="inGroundProperties!.shouldOverrideCs" id="ShouldOverrideCs" name="ShouldOverrideCs" (change)="onUpdateShouldOverrideCs()"
         class='override'/>
         <label for="ShouldOverrideCs">Override</label>
