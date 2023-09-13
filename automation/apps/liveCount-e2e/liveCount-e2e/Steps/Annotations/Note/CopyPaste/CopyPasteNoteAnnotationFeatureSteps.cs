@@ -72,7 +72,7 @@ namespace liveCount_e2e.Steps.Annotations.Note.CopyPaste
     public void WhenTheEstimatorCopyAndPastesTheNoteAnnotationOnDifferentDrawing()
     {
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "copy");
-      _waitHelper.PowerNap("large");
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
       _waitHelper.PowerNap("large");

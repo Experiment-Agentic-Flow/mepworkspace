@@ -71,13 +71,53 @@ export class MenuDefinition {
     };
   }
 
+  assemblies(): Menu {
+    return {
+      id: 'menuAssemblies',
+      text: this.translocoService.translate('leftNavigation.assemblyLibrary'),
+      link: '/assemblies',
+      icon: 'icon-submenu.svg',
+      items: [],
+    };
+  }
+
+  itemLibrary(): Menu {
+    return {
+      id: 'menuItemLibrary',
+      text: this.translocoService.translate('leftNavigation.itemLibrary'),
+      link: '/mycontent/item-library',
+      icon: 'icon-submenu.svg',
+      items: [],
+    };
+  }
+
+  favorites(): Menu {
+    return {
+      id: 'menuFavorites',
+      text: this.translocoService.translate('leftNavigation.favoriteLists'),
+      link: '/mycontent/favorites',
+      icon: 'icon-submenu.svg',
+      items: [],
+    };
+  }
+
+  newFavorites(): Menu {
+    return {
+      id: 'menuNewFavorites',
+      text: this.translocoService.translate('leftNavigation.favoriteLists'),
+      link: '/mycontent/favorite-lists',
+      icon: 'icon-submenu.svg',
+      items: [],
+    };
+  }
+
   myContent(): Menu {
     return {
       id: 'menuMycontent',
       text: this.translocoService.translate('leftNavigation.myContent'),
       link: '/mycontent',
       icon: 'icon-mycontent.svg',
-      items: [],
+      items: [this.itemLibrary(), this.favorites(), this.assemblies()],
       dataProductAttribute: 'myContentTab',
     };
   }
@@ -88,16 +128,6 @@ export class MenuDefinition {
       text: this.translocoService.translate('leftNavigation.myDistributors'),
       link: '/mydistributors',
       icon: 'icon-my-distributors.svg',
-      items: [],
-    };
-  }
-
-  sites(): Menu {
-    return {
-      id: 'menuSites',
-      text: this.translocoService.translate('leftNavigation.sites'),
-      link: '/sites',
-      icon: 'icon-sites.svg',
       items: [],
     };
   }

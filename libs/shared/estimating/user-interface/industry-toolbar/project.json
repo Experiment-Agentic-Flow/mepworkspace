@@ -1,0 +1,33 @@
+{
+  "name": "shared-estimating-user-interface-industry-toolbar",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/estimating/user-interface/industry-toolbar/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/user-interface/industry-toolbar/**/*.ts",
+          "libs/shared/estimating/user-interface/industry-toolbar/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/estimating/user-interface/industry-toolbar/src/test.ts",
+        "tsConfig": "libs/shared/estimating/user-interface/industry-toolbar/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/estimating/user-interface/industry-toolbar/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-user-interface-industry-toolbar"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:estimating", "type:ui"]
+}

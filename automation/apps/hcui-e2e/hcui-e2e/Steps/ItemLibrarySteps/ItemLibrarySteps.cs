@@ -21,7 +21,7 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
     private ItemsPage _itemsPage;
     private string _noItemFound = "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list.";
     private ItemLibrary _updatedItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[1];
-    private ItemLibrary naElecItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
+    private ItemLibrary naElecItem_CountBased = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
     private ItemLibrary naElecItem_lengthBased = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
     private ItemLibrary naElecItem_lengthBased02 = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[9];
     private ItemLibrary naElecItem02 = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[7];
@@ -44,7 +44,7 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
     [Given(@"the estimator creates a count based Item Library item")]
     public void GivenTheEstimatorCreatesACountBasedItemLibraryItem()
     {
-      WhenTheEstimatorCreatesAnItemInAnItemList();
+      WhenTheEstimatorCreatesACountBasedItemInAnItemList();
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
     }
 
@@ -64,7 +64,7 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
     [Given(@"the estimator creates multiple count based items")]
     public void GivenTheEstimatorCreatesMultipleCountBasedItems()
     {
-      _itemLibraryHelper.CreateMultipleItemLists(_itemLibrary.ItemListName, _itemLibrary02.ItemListName, naElecItem, naElecItem02);
+      _itemLibraryHelper.CreateMultipleItemLists(_itemLibrary.ItemListName, _itemLibrary02.ItemListName, naElecItem_CountBased, naElecItem02);
     }
 
     [Given(@"the estimator creates multiple length based items")]
@@ -151,7 +151,8 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
       _itemHelper.CreateItem(naElecItem_lengthBased, true);
     }
 
-    [When(@"the estimator creates a Length Based item in an item list")]
+    [Given(@"the estimator creates a length based item in an item list")]
+    [When(@"the estimator creates a length based item in an item list")]
     public void WhenTheEstimatorCreatesALengthBasedItemInAnItemList()
     {
       WhenTheEstimatorCreatesAnItemList();
@@ -161,7 +162,7 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
     [When(@"the estimator creates and take off an item without drawing")]
     public void WhenTheEstimatorCreatesAndTakeOffAnItemWithoutDrawing()
     {
-      WhenTheEstimatorCreatesAnItemInAnItemList();
+      WhenTheEstimatorCreatesACountBasedItemInAnItemList();
     }
 
     [When(@"the estimator creates an item in a folder")]
@@ -170,14 +171,15 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
       WhenTheEstimatorCreatesAFolder();
       _itemsPage.DoubleClickFolderDisplayed();
       _itemLibraryHelper.CreateItemListFromFolder(_itemLibrary.ItemListName);
-      _itemHelper.CreateItem(naElecItem);
+      _itemHelper.CreateItem(naElecItem_CountBased);
     }
 
-    [When(@"the estimator creates an item in an item list")]
-    public void WhenTheEstimatorCreatesAnItemInAnItemList()
+    [Given(@"the estimator creates a count based item in an item list")]
+    [When(@"the estimator creates a count based item in an item list")]
+    public void WhenTheEstimatorCreatesACountBasedItemInAnItemList()
     {
       WhenTheEstimatorCreatesAnItemList();
-      _itemHelper.CreateItem(naElecItem);
+      _itemHelper.CreateItem(naElecItem_CountBased);
     }
 
     [When(@"the estimator creates an item list")]

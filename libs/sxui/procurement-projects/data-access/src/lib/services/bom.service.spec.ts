@@ -16,6 +16,7 @@ import {
   Product,
   Supplier,
   WorkBreakDown,
+  JobContentsSource
  } from '@hcworkspace/sxui/procurement-projects/model';
 import { Paginated } from '@hcworkspace/sxui/orders/model';
 
@@ -154,16 +155,29 @@ describe('BomService', () => {
   });
 
   describe('file Upload', () => {
-    it('should call endpoint to get bom upload url', () => {
+    it('should call jobContent endpoint to get bom upload url', () => {
       const config: JobContentsConfig = TestBed.inject(JobContentsConfig);
       config.jobContentURI = 'https://cloud.dev.api.trimblecloud.com/estimation-mep/supplychain/v1';
 
       const bomService = TestBed.inject(BomService);
 
-      bomService.getBomFileUploadUri('Accubid').subscribe();
+      bomService.getBomFileUploadUri('Accubid', JobContentsSource.Estimation).subscribe();
 
       const httpTestingController = TestBed.inject(HttpTestingController);
       const req = httpTestingController.expectOne('https://cloud.dev.api.trimblecloud.com/estimation-mep/supplychain/v1/UploadRequest?application-name=Accubid');
+      expect(req.request.method).toEqual('GET');
+    });
+
+    it('should call modelItem endpoint to get bom upload url', () => {
+      const config: JobContentsConfig = TestBed.inject(JobContentsConfig);
+      config.modelItemURI = 'https://cloud.dev.api.trimblecloud.com/estimation-mep/supplychain/v1';
+
+      const bomService = TestBed.inject(BomService);
+
+      bomService.getBomFileUploadUri('Model', JobContentsSource.ModelItem).subscribe();
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const req = httpTestingController.expectOne('https://cloud.dev.api.trimblecloud.com/estimation-mep/supplychain/v1/UploadRequest?application-name=Model');
       expect(req.request.method).toEqual('GET');
     });
 
@@ -171,17 +185,18 @@ describe('BomService', () => {
       it('should call endpoint to upload bom', () => {
 
         const bomService = TestBed.inject(BomService);
-
-        bomService.uploadBomFile('url', {
-          applicationName: '',
-          userId: '',
-          sourceId: '',
-          customerId: '',
-          fileName: '',
-          batchStatus: '',
-          uploadedUtc: '',
-          contentType:'' }, new File([], testCase)).subscribe();
-
+  
+        bomService.uploadBomFile('url', { 
+          applicationName: '', 
+          userId: '', 
+          sourceId: '', 
+          customerId: '', 
+          fileName: '', 
+          batchStatus: '', 
+          uploadedUtc: '', 
+          contentType:'',
+          costCode: '' }, new File([], testCase)).subscribe();
+  
         const httpTestingController = TestBed.inject(HttpTestingController);
         const req = httpTestingController.expectOne('url');
         expect(req.request.method).toEqual('PUT');
@@ -196,7 +211,7 @@ describe('BomService', () => {
 
       const bomService = TestBed.inject(BomService);
 
-      bomService.createBomDefinition({createdByName: '', sourceId: '', applicationName: '', projectId: '', description: '', name: ''}).subscribe();
+      bomService.createBomDefinition({createdByName: '', sourceId: '', applicationName: '', projectId: '', description: '', name: '', costCode: ''}).subscribe();
 
       const httpTestingController = TestBed.inject(HttpTestingController);
       const req = httpTestingController.expectOne('http://contentprocurementmanager/v2/bomdefinitions');

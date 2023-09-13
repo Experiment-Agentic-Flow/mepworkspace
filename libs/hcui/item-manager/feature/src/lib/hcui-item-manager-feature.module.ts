@@ -1,5 +1,6 @@
 import { ModuleWithProviders, NgModule } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
@@ -31,7 +32,6 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { NoItemsComponent } from './components/no-items/no-items.component';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
-import { NavigationSidebarComponent } from './components/navigation-sidebar/navigation-sidebar.component';
 import { MyContentGuard } from './my-content.guard';
 import { CreateCustomItemComponent } from './components/create-custom-item/create-custom-item.component';
 import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -47,11 +47,12 @@ import { ItemListGridComponent } from './components/item-list-grid/item-list-gri
 import { ItemListQuantityIsCellTemplateComponent } from './components/item-list-grid/templates/item-list-quantity-is-cell-template.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { FavoriteItemsToolbarComponent } from './components/favorite-items-toolbar/favorite-items-toolbar.component';
-import { AngularSvgIconModule } from 'angular-svg-icon';
+import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { AddFavoriteItemsPanelComponent } from './components/add-favorite-items-panel/add-favorite-items-panel.component';
 import { ItemManagerFeatureConfig } from './config/item-manager-feature.config';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 
 export const itemManagerRoutes: Route[] = [
   {
@@ -60,6 +61,11 @@ export const itemManagerRoutes: Route[] = [
     component: ItemManagerComponent,
     children: [
       {
+        path: '',
+        redirectTo: 'item-library',
+        pathMatch: 'full',
+      },
+      {
         path: 'favorites/:id',
         pathMatch: 'full',
         component: FavoriteItemsComponent,
@@ -67,6 +73,7 @@ export const itemManagerRoutes: Route[] = [
         data: {
           breadcrumb: { skip: true },
           menuType: 'Home',
+          menuItemIds: ['menuFavorites', 'menuMycontent'],
         },
       },
       {
@@ -77,35 +84,40 @@ export const itemManagerRoutes: Route[] = [
           breadcrumb: { skip: true },
           itemSelected: 'false',
           menuType: 'Home',
-          menuItemIds: ['menuEstimateTakeoff'],
+          menuItemIds: ['menuFavorites', 'menuMycontent'],
         },
       },
       {
-        path: ':folderId',
+        path: 'item-library/folders/:folderId',
         pathMatch: 'full',
         component: ItemLibraryComponent,
         canActivate: [MyContentGuard, MepAuthenticateGuard],
         data: {
           breadcrumb: { skip: true },
           menuType: 'Home',
+          menuItemIds: ['menuItemLibrary', 'menuMycontent'],
         },
       },
       {
-        path: 'lists/:listId',
+        path: 'item-library/lists/:listId',
         pathMatch: 'full',
         component: ItemManagerListComponent,
         canActivate: [MyContentGuard, MepAuthenticateGuard],
         data: {
           breadcrumb: { skip: true },
           menuType: 'Home',
+          menuItemIds: ['menuItemLibrary', 'menuMycontent'],
         },
       },
       {
-        path: '',
+        path: 'item-library',
         component: ItemLibraryComponent,
+        canActivate: [MyContentGuard, MepAuthenticateGuard],
         data: {
           breadcrumb: { skip: true },
           itemSelected: 'false',
+          menuType: 'Home',
+          menuItemIds: ['menuItemLibrary', 'menuMycontent'],
         },
       },
     ],
@@ -145,7 +157,13 @@ export const itemManagerRoutes: Route[] = [
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
     SharedUserInterfaceMepSliderPanelModule,
-    AngularSvgIconModule.forRoot(),
+    AngularSvgIconModule.forRoot({
+      loader: {
+        provide: SvgLoader,
+        useClass: SvgCustomLoader,
+        deps: [HttpClient],
+      },
+    }),
     SharedUserInterfaceMepDialogModule,
     SharedUserInterfaceMepSpinnerModule,
   ],
@@ -172,7 +190,6 @@ export const itemManagerRoutes: Route[] = [
     ItemListGridComponent,
     NoItemsComponent,
     ItemListQuantityIsCellTemplateComponent,
-    NavigationSidebarComponent,
     FavoriteListModalComponent,
     FavoriteItemsComponent,
     FavoriteItemsToolbarComponent,

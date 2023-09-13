@@ -1,38 +1,36 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { CustomItemsTakeoffSearchFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import DataSource from 'devextreme/data/data_source';
-import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import cloneDeep from 'lodash/cloneDeep';
+import { Observable, Subject } from 'rxjs';
 
 @Component({
   selector: 'mep-custom-items-takeoff-search',
   templateUrl: './custom-items-takeoff-search.component.html',
   styleUrls: ['./custom-items-takeoff-search.component.scss'],
+  providers: [CustomItemsTakeoffSearchFacade]
 })
 export class CustomItemsTakeoffSearchComponent implements OnInit, OnDestroy {
-  itemsDataSource: DataSource;
   private unsubscribe$ = new Subject();
-  shouldDeselectRow = new BehaviorSubject(false);
   @Input() gridStoreKey = 'custom-item-grid';
   @Input() isAutoFittingsEnabled = false;
 
   isDisplayCreateCustomItemPanel$: Observable<boolean>;
   isDisplayTakeoffCustomItemPanel$: Observable<boolean>;
 
-  constructor(private customItemsTakeoffFacade: CustomItemsTakeoffFacade) {}
+  constructor(private customItemsTakeoffSearchFacade: CustomItemsTakeoffSearchFacade) {}
 
   ngOnInit(): void {
-    this.isDisplayTakeoffCustomItemPanel$ = this.customItemsTakeoffFacade.isDisplayTakeoffCustomItemPanel$;
-    this.isDisplayCreateCustomItemPanel$ = this.customItemsTakeoffFacade.isDisplayCreateCustomItemPanel$;
+    this.isDisplayTakeoffCustomItemPanel$ = this.customItemsTakeoffSearchFacade.isDisplayTakeoffCustomItemPanel$;
+    this.isDisplayCreateCustomItemPanel$ = this.customItemsTakeoffSearchFacade.isDisplayCreateCustomItemPanel$;
   }
 
   onTakeoffContentSelected(item: EstimateLineItem) {
-    this.customItemsTakeoffFacade.takeoffContentSelected(item);
+    this.customItemsTakeoffSearchFacade.takeoffContentSelected(item);
   }
 
   onCreateCustomItem() {
-    this.customItemsTakeoffFacade.createCustomItem();
+    this.customItemsTakeoffSearchFacade.createCustomItem();
   }
 
   onReplaceSelectedItem(item: EstimateLineItem) {
@@ -41,7 +39,7 @@ export class CustomItemsTakeoffSearchComponent implements OnInit, OnDestroy {
     if (Array.isArray(itemToReplace?.id) && itemToReplace.id.length) {
       itemToReplace.id = item.id[0];
     }
-    this.customItemsTakeoffFacade.initiateReplaceItem(itemToReplace);
+    this.customItemsTakeoffSearchFacade.initiateReplaceItem(itemToReplace);
   }
 
   ngOnDestroy(): void {

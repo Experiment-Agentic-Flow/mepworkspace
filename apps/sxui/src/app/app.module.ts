@@ -115,13 +115,17 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
 import { ManageContractorsStateService } from './module-services/manage-contractors-state.service';
 import { ContractorsManagerDataAccessConfig, SxuiManageContractorsDataAccessModule } from '@hcworkspace/sxui/manage-contractors/data-access';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { MatTabsModule } from '@angular/material/tabs';
+import { MatLegacyTabsModule as MatTabsModule } from '@angular/material/legacy-tabs';
 import { SxuiJobAnalysisFeatureModule } from '@hcworkspace/sxui/job-analysis/feature';
 import { SxuiJobAnalysisDataAccessModule } from '@hcworkspace/sxui/job-analysis/data-access';
 import { SxuiQuotesAndOrdersFeatureModule } from '@hcworkspace/sxui/quotes-and-orders/feature';
 import { SxuiPriceFileProcessingDataAccessModule } from '@hcworkspace/sxui/price-file-processing/data-access';
 import { contractorsManagerDataAccessConfig } from './module-configs/contractors-manager-data-access.config';
 import { SxuiSearchFeatureModule } from 'libs/sxui/search/feature/src/lib/sxui-search-feature.module';
+import { discoveryDataAccessConfig } from './module-configs/discovery-data-access.config';
+import {
+  SharedContentProviderTopazDiscoveryDataAccessModule
+} from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 
 @NgModule({
   declarations: [AppComponent],
@@ -221,7 +225,7 @@ import { SxuiSearchFeatureModule } from 'libs/sxui/search/feature/src/lib/sxui-s
     CommonModule,
     HttpClientModule,
     AppRoutingModule,
-    RouterModule.forRoot([], { relativeLinkResolution: 'legacy' }),
+    RouterModule.forRoot([], {}),
     StoreModule.forRoot(reducers, {
       metaReducers,
       runtimeChecks: {
@@ -256,6 +260,7 @@ import { SxuiSearchFeatureModule } from 'libs/sxui/search/feature/src/lib/sxui-s
     SharedContentDistributorPricingDataAccessModule.forRoot(distributorPricingDataAccessConfig),
     SxuiOrdersDataAccessModule.forRoot(ordersDataAccessConfig),
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
+    SharedContentProviderTopazDiscoveryDataAccessModule.forRoot(discoveryDataAccessConfig),
     SxuiManageContractorsFeatureModule,
     SxuiManageContractorsDataAccessModule.forRoot(contractorsManagerDataAccessConfig),
     SxuiJobAnalysisDataAccessModule,
@@ -264,7 +269,7 @@ import { SxuiSearchFeatureModule } from 'libs/sxui/search/feature/src/lib/sxui-s
     SxuiJobAnalysisFeatureModule,
     SxuiQuotesAndOrdersFeatureModule,
     SxuiSearchFeatureModule,
-    SxuiPriceFileProcessingDataAccessModule
+    SxuiPriceFileProcessingDataAccessModule,
   ],
 
   bootstrap: [AppComponent],

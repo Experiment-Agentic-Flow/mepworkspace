@@ -35,7 +35,6 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private Content naElecFavTradeItem = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[5];
     private ItemLibrary naElecItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
     private ItemLibrary naElecItem_lengthBased = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
-    
 
     public ItemLibrary_Take_off_Steps(
       AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper,
@@ -78,6 +77,18 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void GivenTheEstimatorTakeoffALengthBasedItemLibraryItemInFullscreenTakeoff()
     {
       _commonHelper.CommonStepsToTakeoffALengthBasedItemLibraryItemInFullscreen();
+    }
+
+    [Given(@"the estimator takeoff a Count based Item Library item in Graphical Takeoff")]
+    public void GivenTheEstimatorTakeoffACountBasedItemLibraryItemInGraphicalTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffACountBasedItemLibraryItemInGraphical();
+    }
+
+    [Given(@"the estimator takeoff a Length based Item Library item in Graphical Takeoff")]
+    public void GivenTheEstimatorTakeoffALengthBasedItemLibraryItemInGraphicalTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffALengthBasedItemLibraryItemInGraphical();
     }
 
     [Given(@"the estimator takeoff a length based Trade Service item from Favorites in Fullscreen Takeoff")]
@@ -182,6 +193,32 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _itemHelper.TakeoffItem(naElecItem_lengthBased, quantity);
       _contentSearchHelper.CommonStepsAfterTakeoffAssembly();
     }
+
+    [Given(@"the estimator takeoff multiple count based item library items")]
+    public void GivenTheEstimatorTakeoffMultipleCountBasedItemLibraryItems()
+    {
+      CommonStepsTillTakeOffWithoutDrawings();
+      for (int i = 0; i < 2; i++)
+      {
+        _contentSearchHelper.SearchForItemLibrary(naElecItem.Source);
+        _itemHelper.TakeoffItem(naElecItem, quantity);
+        _contentSearchHelper.CommonStepsAfterTakeoffAssembly();
+      }
+    }
+
+    [Given(@"the estimator takeoff multiple length based item library items")]
+    public void GivenTheEstimatorTakeoffMultipleLengthBasedItemLibraryItems()
+    {
+      CommonStepsTillTakeOffWithoutDrawings();
+      for (int i = 0; i < 2; i++)
+      {
+        _contentSearchHelper.SearchForItemLibrary(naElecItem_lengthBased.Source);
+        _itemHelper.TakeoffItem(naElecItem_lengthBased, quantity);
+        _contentSearchHelper.CommonStepsAfterTakeoffAssembly();
+      }
+    }
+
+
     #region private method #1
 
     private void Assertions(ItemLibrary item)

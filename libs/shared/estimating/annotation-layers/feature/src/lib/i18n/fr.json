@@ -27,9 +27,34 @@
   },
   "layerTemplates": {
     "templateName": "Nom du modèle",
+    "enterName": "Entrer le nom",
+    "nameRequired": "Le nom est requis",
+    "duplicateName": "Veuillez entrer un nom du modèle unique",
     "industry": "Secteur",
+    "industryRequired": "Le secteur est requis",
     "description": "Description",
+    "enterDescription": "Entrer la description",
     "search": "Rechercher",
-    "newTemplate": "Modèle Nouveau"
+    "newTemplate": "Nouveau modèle",
+    "newLayerTemplate": "Nouveau modèle de calque",
+    "mechanical": "CVS",
+    "electrical": "Électricité",
+    "hvac": "CVC",
+    "ict": "TIC",
+    "saveLayerTemplate": "Enregistrer le modèle",
+    "cancel": "Annuler",
+    "addLayer": "+ Ajouter un calque",
+    "layers": "Calques",
+    "layerName": "Nom du calque",
+    "defaultStyle": "Style par défaut",
+    "layer": "Calque",
+    "selectStyle": "Sélectionnez le style",
+    "removeLayer": "Supprimer le calque",
+    "unableToDeleteLayer": "Impossible de supprimer. Vous devez avoir au moins une couche.",
+    "editLayerTemplate": "Modifier le modèle de calque"
+  },
+  "layerTemplatesToolbar": {
+    "deleteButton": "Supprimer",
+    "editButton": "Modifier"
   }
 }

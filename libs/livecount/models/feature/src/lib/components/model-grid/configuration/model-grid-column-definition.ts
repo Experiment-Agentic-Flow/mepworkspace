@@ -1,9 +1,11 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import {
   createColumnOptions,
+  createRequiredRule,
   MEPColumnOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
+import { ThumbnailCellTemplateComponent } from '../template/thumbnail-cell-template/thumbnail-cell-template.component';
 
 @Injectable({
   providedIn: 'root',
@@ -11,9 +13,9 @@ import { TranslocoService } from '@ngneat/transloco';
 export class ModelGridColumnDefinition implements OnDestroy {
   isAlive = true;
   statusItems = [
-    { id: 0, value: this.translocoService.translate('modelsFeature.newModelsList.modelStatus.none') },
-    { id: 1, value: this.translocoService.translate('modelsFeature.newModelsList.modelStatus.inProgress') },
-    { id: 2, value: this.translocoService.translate('modelsFeature.newModelsList.modelStatus.complete') },
+    { id: "0", value: this.translocoService.translate('modelsFeature.newModelsList.modelStatus.none') },
+    { id: "1", value: this.translocoService.translate('modelsFeature.newModelsList.modelStatus.inProgress') },
+    { id: "2", value: this.translocoService.translate('modelsFeature.newModelsList.modelStatus.complete') },
   ];
 
   constructor(private translocoService: TranslocoService) {}
@@ -32,7 +34,10 @@ export class ModelGridColumnDefinition implements OnDestroy {
       dataField: 'thumbnailPath',
       cssClass: 'read-only-cell',
       width: '13%',
-      cellTemplate:'imageCell',
+      customCellTemplate: {
+        templateName: 'thumbnailTemplate',
+        component: ThumbnailCellTemplateComponent,
+      },
       allowSorting: false,
     });
   }
@@ -48,6 +53,12 @@ export class ModelGridColumnDefinition implements OnDestroy {
       allowEditing: true,
       allowSearch: true,
       width: '20%',
+      validationRules: [
+        createRequiredRule({
+          type: 'required',
+          message: this.translocoService.translate('modelsFeature.validations.modelNameRequiredMessage'),
+        }),
+      ],
     });
   }
 

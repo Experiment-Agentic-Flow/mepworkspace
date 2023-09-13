@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { ModuleWithProviders, NgModule } from '@angular/core';
-import { clearTakeoffFeatureState } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { clearTakeoffFeatureState } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { AssemblyTakeoffEffects } from './+state/assembly-takeoff.effects';

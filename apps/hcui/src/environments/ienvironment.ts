@@ -1,6 +1,5 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { Product } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { RegionIndustries} from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { Feature, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 // NOTE: Do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
@@ -16,7 +15,6 @@ export interface IEnvironment {
   readonly consumerKey: string;
   readonly productId: string;
   readonly aptrinsicKey: string;
-  readonly productSKUs: Array<Product>;
   readonly trimbleConnectEnvironment: string;
   readonly regionLocales: LocalesRecord;
   readonly features: IEnvironmentFeatures;
@@ -79,7 +77,6 @@ export interface IEnvironment {
   readonly organizerURI: string;
   readonly pricingUpdateURI: string;
   readonly scalesURI: string;
-  readonly sitesURI: string;
   readonly symbolPointsURI: string;
   readonly summaryV2_URI: string;
   readonly takeoffOrchestratorURI: string;
@@ -93,7 +90,7 @@ export interface IEnvironment {
   readonly trimbleEcom: string;
   readonly viewsURI: string;
   readonly wbsReferenceDataURI: string;
-  readonly workbenchRegionsIndustriesConfig: RegionsIndustriesConfig;
+  readonly workbenchRegionsIndustries: RegionIndustries[];
   readonly contentProcurementManagerURI: string;
   readonly mantaEmailServiceURI: string;
   readonly requestSupplierFromAddress: string;
@@ -108,8 +105,6 @@ interface IEnvironmentFeatures {
   drawingLegend: boolean;
   symbolPoints: boolean;
   layerTemplates: boolean;
-  manualCountTool: boolean;
-  lengthTool: boolean;
   autoCountTool: boolean;
   automateTakeoffTool: boolean;
   areaTool: boolean;
@@ -117,12 +112,12 @@ interface IEnvironmentFeatures {
   multiPageRuns: boolean;
   debugTools: boolean;
   craftTableAssemblyTakeoff: boolean;
-  measurementSummary: boolean;
   showBreadcrumbs: boolean;
   useLicenseV4: LicenseV4Using;
   organizeDrawings: boolean;
   isProjectAddressVisible: boolean;
   showDistributorStock: boolean;
+  showCurrencySymbol: boolean;
   showVendorCode: boolean;
 }
 
@@ -140,10 +135,9 @@ export class IEnvironmentTest implements IEnvironment {
   consumerKey = null;
   productId = null;
   aptrinsicKey = null;
-  productSKUs = null;
   trimbleConnectEnvironment = null;
   regionLocales = null;
-  workbenchRegionsIndustriesConfig = null;
+  workbenchRegionsIndustries = null;
   features = null;
 
   ampURI = null;
@@ -198,7 +192,6 @@ export class IEnvironmentTest implements IEnvironment {
   organizerURI = null;
   pricingUpdateURI = null;
   scalesURI = null;
-  sitesURI = null;
   symbolPointsURI = null;
   summaryV2_URI = null;
   takeoffOrchestratorURI = null;

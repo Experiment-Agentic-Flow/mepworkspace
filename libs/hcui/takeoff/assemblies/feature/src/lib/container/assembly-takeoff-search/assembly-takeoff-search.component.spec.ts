@@ -1,10 +1,9 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffSearchFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { ContentSearchComponent } from '@hcworkspace/shared/content/unified-search/feature';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/core/feature';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
@@ -17,31 +16,17 @@ describe('AssemblyTakeoffSearchComponent', () => {
       searchProviderConfigs$: EMPTY,
     });
     const assemblyTakeoffSearchFacade = MockService(AssemblyTakeoffSearchFacade);
-    const sharedTakeoffFacade = MockService(SharedTakeoffFacade, {
-      activeTakeoff$: of(<any>{
-        id: 'takeoff_123',
-        description: 'Test_description',
-      }),
-    });
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
         AssemblyTakeoffSearchComponent,
-        MockComponent(ContentSearchComponent),
+        MockComponent(TakeoffSearchComponent),
         MockComponent(AssemblyTakeoffPanelComponent),
       ],
       providers: [
         { provide: TakeoffAssembliesFeatureStateServiceInterface, useFactory: () => stateServiceStub },
-        { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        {
-          provide: TRANSLOCO_SCOPE,
-          useValue: {
-            scope: 'sharedTakeoffFeature',
-          },
-          multi: true,
-        },
       ],
     }).compileComponents();
     TestBed.overrideProvider(AssemblyTakeoffSearchFacade, { useFactory: () => assemblyTakeoffSearchFacade });
@@ -65,57 +50,41 @@ describe('AssemblyTakeoffSearchComponent', () => {
     });
   });
 
-  describe('Assembly search configuration', () => {
+  describe('Takeoff Search', () => {
     it('should add the content search configuration for each content provider', () => {
       const stateService: TakeoffAssembliesFeatureStateServiceInterface = TestBed.inject(
         TakeoffAssembliesFeatureStateServiceInterface
       );
-      stateService.searchProviderConfigs$ = of(<any>[{ id: '1', contentSearchConfig: { providerKey: 'Assemblies' } }]);
+      var providerSearchConfigs = [
+        { providerKey: 'assemblies1' },
+        { providerKey: 'assemblies2' },
+      ] as ContentSearchProviderConfig[];
+      stateService.searchProviderConfigs$ = of(providerSearchConfigs);
 
       const fixture = TestBed.createComponent(AssemblyTakeoffSearchComponent);
       fixture.detectChanges();
 
-      const contentSearchComponent = fixture.debugElement
-        .query(By.directive(ContentSearchComponent))
-        .injector.get(ContentSearchComponent);
+      const takeoffSearchComponent = fixture.debugElement
+        .query(By.directive(TakeoffSearchComponent))
+        .injector.get(TakeoffSearchComponent);
 
-      const provider = contentSearchComponent.options.providers[0] as any;
-      expect(provider.contentSearchConfig.providerKey).toEqual('Assemblies');
+      expect(takeoffSearchComponent.providerConfigs).toEqual(providerSearchConfigs);
     });
 
-    it('should configure the search add button text for takeoff', () => {
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'selectTranslate').and.returnValue(of('test'));
+    it('should call the facade with details of the item that was selected for takeoff', () => {
+      const searchFacade = TestBed.inject(AssemblyTakeoffSearchFacade);
+      spyOn(searchFacade, 'contentSelected');
 
       const fixture = TestBed.createComponent(AssemblyTakeoffSearchComponent);
+      fixture.detectChanges();
 
-      expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.text).toEqual('test');
-    });
-  });
+      const takeoffSearchComponent = fixture.debugElement
+        .query(By.directive(TakeoffSearchComponent))
+        .injector.get(TakeoffSearchComponent);
+      
+      takeoffSearchComponent.takeoffClicked.emit({ providerKey: 'provider', item: { id: 'item-id'}});
 
-  describe('onContentSearchReady', () => {
-    it('should call contentSelected when a search item is added', () => {
-      const assemblyTakeoffSearchFacade = TestBed.inject(AssemblyTakeoffSearchFacade);
-      spyOn(assemblyTakeoffSearchFacade, 'contentSelected');
-      const options = {
-        api: {
-          events: {
-            searchItemsAdded$: of({
-              providerKey: Catalog.Topaz,
-              data: [
-                {
-                  id: 'item-id',
-                },
-              ],
-            }),
-          },
-        },
-      };
-
-      const fixture = TestBed.createComponent(AssemblyTakeoffSearchComponent);
-      fixture.componentInstance.onContentSearchReady(<any>options);
-
-      expect(assemblyTakeoffSearchFacade.contentSelected).toHaveBeenCalledWith(Catalog.Topaz, 'item-id');
+      expect(searchFacade.contentSelected).toHaveBeenCalledWith('provider', 'item-id');
     });
   });
 });

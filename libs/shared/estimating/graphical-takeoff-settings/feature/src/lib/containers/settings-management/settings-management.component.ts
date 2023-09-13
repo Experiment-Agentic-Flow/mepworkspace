@@ -17,9 +17,7 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./settings-management.component.scss'],
 })
 export class SettingsManagementComponent implements OnInit, OnDestroy {
-  showuserSettings: boolean;
   alive = true;
-  isJobStyleLevelVisible = false;
   canvasSettings$: Observable<CanvasSettings>;
   canvasSettingsData: CanvasSettings;
   polarSettingsData: PolarSettings;
@@ -101,7 +99,6 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   setSelectedSettingLink() {
     let foundLink;
     if (history.state && this.settingsToolbarSections.length > 0) {
-      this.isJobStyleLevelVisible = history.state.isJobStyleLevelVisible;
       this.settingsToolbarSections.forEach((x) => {
         const link = x.links.find((link) => link.template === history.state.tabName);
         if (!!link) {

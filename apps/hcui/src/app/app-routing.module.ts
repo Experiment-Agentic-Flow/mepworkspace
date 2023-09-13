@@ -1,11 +1,6 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import {
-  EquipmentResolverService,
-  GeneralExpenseResolverService,
-  LaborResolverService,
-  SubResolverService,
-  closeoutRoutes,
   estimateCloseoutRoutes,
 } from '@hcworkspace/hcui/closeout/feature';
 import {
@@ -24,7 +19,6 @@ import {
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { contactsFeatureRoutes } from '@hcworkspace/shared-platform-mep-contacts-feature';
-import { sharedSitesFeatureRoutes } from '@hcworkspace/shared-platform-mep-sites-feature';
 import { AccessGuard, FeatureGuard } from '@hcworkspace/shared/application/guard/data-access';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
@@ -43,6 +37,7 @@ import {
   TakeoffOptionsComponent,
   drawingRoutes,
 } from '@hcworkspace/shared/estimating/drawings/feature';
+import { FavoriteListsContainerComponent } from '@hcworkspace/shared/estimating/favorite-lists/feature';
 import { uiCommonRoutes } from '@hcworkspace/shared/legacy/ui-common';
 import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 import {
@@ -266,6 +261,18 @@ const appRoutes: Routes = [
     },
   },
   {
+    path: 'mycontent/favorite-lists',
+    component: FavoriteListsContainerComponent,
+    pathMatch: 'full',
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    data: {
+      breadcrumb: { skip: true },
+      featureFlagGuard: { name: 'TruEst_DEV_FavouritesNewUX', redirectTo: 'mycontent', useDefaultRedirect: false },
+      menuType: menuType.home,
+      menuItemIds: ['menuNewFavorites', 'menuMycontent'],
+    },
+  },
+  {
     path: 'mydistributors',
     children: [...distributorsFeatureRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard, DistributorsGuard],
@@ -297,7 +304,7 @@ const appRoutes: Routes = [
       featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: 'mycontent', useDefaultRedirect: false },
       featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent', useDefaultRedirect: false },
       menuType: menuType.home,
-      menuItemIds: ['menuAssemblies'],
+      menuItemIds: ['menuAssemblies', 'menuMycontent'],
       assembliesGuard: { redirectTo: '' },
     },
     resolve: { AssembliesResolver },
@@ -319,7 +326,7 @@ const appRoutes: Routes = [
       featureFlagGuard: { name: 'TruEst_AccessCraftTable', redirectTo: 'mycontent', useDefaultRedirect: false },
       featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent', useDefaultRedirect: false },
       menuType: menuType.home,
-      menuItemIds: ['menuAssemblies'],
+      menuItemIds: ['menuAssemblies', 'menuMycontent'],
       assembliesGuard: { redirectTo: '' },
       assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES },
     },
@@ -410,23 +417,6 @@ const appRoutes: Routes = [
     },
   },
   {
-    path: 'closeout',
-    children: [...closeoutRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
-    resolve: {
-      equipments: EquipmentResolverService,
-      generalexpenses: GeneralExpenseResolverService,
-      labors: LaborResolverService,
-      subs: SubResolverService,
-    },
-    data: {
-      breadcrumb: { skip: true },
-      estimatesGuard: { redirectTo: 'estimates' },
-      menuType: menuType.estimates,
-      menuItemIds: ['menuCloseout'],
-    },
-  },
-  {
     path: 'estimate-closeout',
     children: estimateCloseoutRoutes(menuType),
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
@@ -471,17 +461,6 @@ const appRoutes: Routes = [
     },
   },
   {
-    path: 'sites',
-    children: [...sharedSitesFeatureRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard],
-    data: {
-      breadcrumb: { skip: true },
-      menuType: menuType.home,
-      menuItemIds: ['menuSites'],
-      shouldChangeExpanded: true,
-    },
-  },
-  {
     path: 'settings',
     loadChildren: () =>
       import('@hcworkspace/shared/estimating/graphical-takeoff-settings-feature').then(
@@ -521,7 +500,7 @@ const appRoutes: Routes = [
   providers: [RedirectGuard, EstimatesGuard],
   declarations: [RedirectGuard],
   imports: [
-    RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled', relativeLinkResolution: 'legacy' }),
+    RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' }),
   ],
   exports: [RouterModule],
 })

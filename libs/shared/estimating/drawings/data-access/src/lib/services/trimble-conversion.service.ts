@@ -52,10 +52,7 @@ export class TrimbleConversionService {
           fileName,
           outputFormat: 'svg;png',
           dpi: 150,
-          pageToConvert: null,
-          colorize: true,
           userId,
-          outputQueue: 1 /* MEP.Drawing */,
         };
         return this.httpClient.post(`${this.drawingsConfig.trimbleConversionURI}/convert/begin`, data);
       })

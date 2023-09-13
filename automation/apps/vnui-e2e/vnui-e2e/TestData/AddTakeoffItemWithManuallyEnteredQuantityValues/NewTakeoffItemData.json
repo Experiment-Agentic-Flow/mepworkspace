@@ -1,0 +1,11 @@
+{
+  "Description": "Sample Takeoff Item",
+  "ItemType": "Window",
+  "Quantities": {
+    "count": 10,
+    "width": 1,
+    "height": 2,
+    "perimeter": 6,
+    "elementSurfaceArea": 2
+  }
+}

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import * as SharedTakeoffAction from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action, Store } from '@ngrx/store';
@@ -73,7 +73,7 @@ describe('AssemblyTakeoffEffects', () => {
         const emits = [];
         effect.contentLoading$.subscribe((action) => emits.push(action));
 
-        expect(emits[0]).toEqual(SharedTakeoffAction.takeoffContentLoading(selectedContent));
+        expect(emits[0]).toEqual(CoreTakeoffAction.contentLoading(selectedContent));
       });
     });
   });
@@ -155,7 +155,7 @@ describe('AssemblyTakeoffEffects', () => {
         effect.loadContent$.subscribe((action) => emits.push(action));
 
         // Assert
-        expect(emits[0]).toEqual(SharedTakeoffAction.takeoffContentLoadingFailure({ error: mockError as any }));
+        expect(emits[0]).toEqual(CoreTakeoffAction.contentLoadingFailure({ error: mockError as any }));
       });
     });
   });
@@ -233,7 +233,7 @@ describe('AssemblyTakeoffEffects', () => {
       const effect = TestBed.inject(AssemblyTakeoffEffects);
 
       effect.loadAssemblyItemDetails$.subscribe((result) => {
-        expect(result).toEqual(SharedTakeoffAction.takeoffContentLoadingFailure({ error: mockError }));
+        expect(result).toEqual(CoreTakeoffAction.contentLoadingFailure({ error: mockError }));
       });
     });
   });
@@ -255,7 +255,7 @@ describe('AssemblyTakeoffEffects', () => {
       effect.takeoffDetails$.subscribe((action) => emits.push(action));
 
       expect(emits[0]).toEqual(
-        SharedTakeoffAction.takeoffDetailsLoaded({
+        CoreTakeoffAction.detailsLoaded({
           details: {
             catalog: 'test-catalog',
             itemId: 'item-id',
@@ -310,7 +310,7 @@ describe('AssemblyTakeoffEffects', () => {
   });
 
   describe('calculateAssemblyPriceLabor$', () => {
-    it('should call assemblyTakeoffService and dispatch SharedTakeoffActions.takeoffPriceAndLaborCalculated on success', () => {
+    it('should call assemblyTakeoffService and dispatch CoreTakeoffAction.takeoffPriceAndLaborCalculated on success', () => {
       const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
       spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').and.callThrough();
 
@@ -335,7 +335,7 @@ describe('AssemblyTakeoffEffects', () => {
 
         expect(effect.calculateAssemblyPriceLabor$).toBeObservable(
           cold(expected, {
-            a: SharedTakeoffAction.takeoffPriceAndLaborCalculated({
+            a: CoreTakeoffAction.priceAndLaborCalculated({
               price: 1,
               priceQuantity: 1,
               priceTotal: 11,
@@ -343,7 +343,7 @@ describe('AssemblyTakeoffEffects', () => {
               laborQuantity: 1,
               laborTotal: 22,
             }),
-            b: SharedTakeoffAction.takeoffPriceAndLaborCalculated({
+            b: CoreTakeoffAction.priceAndLaborCalculated({
               price: 1,
               priceQuantity: 1,
               priceTotal: 11,
@@ -359,7 +359,7 @@ describe('AssemblyTakeoffEffects', () => {
     });
 
     it(`should call assemblyTakeoffService
-    and dispatch SharedTakeoffActions.takeoffPriceAndLaborCalculated on success when an assembly item is deleted`, () => {
+    and dispatch CoreTakeoffAction.takeoffPriceAndLaborCalculated on success when an assembly item is deleted`, () => {
       const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
       spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').and.callThrough();
 
@@ -384,7 +384,7 @@ describe('AssemblyTakeoffEffects', () => {
 
         expect(effect.calculateAssemblyPriceLabor$).toBeObservable(
           cold(expected, {
-            a: SharedTakeoffAction.takeoffPriceAndLaborCalculated({
+            a: CoreTakeoffAction.priceAndLaborCalculated({
               price: 1,
               priceQuantity: 1,
               priceTotal: 11,
@@ -392,7 +392,7 @@ describe('AssemblyTakeoffEffects', () => {
               laborQuantity: 1,
               laborTotal: 22,
             }),
-            b: SharedTakeoffAction.takeoffPriceAndLaborCalculated({
+            b: CoreTakeoffAction.priceAndLaborCalculated({
               price: 1,
               priceQuantity: 1,
               priceTotal: 11,
@@ -411,7 +411,7 @@ describe('AssemblyTakeoffEffects', () => {
     });
 
     it(`should call assemblyTakeoffService
-    and dispatch SharedTakeoffActions.takeoffPriceAndLaborCalculated on success when an assembly item from favorites or library details are loaded`, () => {
+    and dispatch CoreTakeoffAction.takeoffPriceAndLaborCalculated on success when an assembly item from favorites or library details are loaded`, () => {
       const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
       spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').and.callThrough();
 
@@ -436,7 +436,7 @@ describe('AssemblyTakeoffEffects', () => {
 
         expect(effect.calculateAssemblyPriceLabor$).toBeObservable(
           cold(expected, {
-            a: SharedTakeoffAction.takeoffPriceAndLaborCalculated({
+            a: CoreTakeoffAction.priceAndLaborCalculated({
               price: 1,
               priceQuantity: 1,
               priceTotal: 11,
@@ -444,7 +444,7 @@ describe('AssemblyTakeoffEffects', () => {
               laborQuantity: 1,
               laborTotal: 22,
             }),
-            b: SharedTakeoffAction.takeoffPriceAndLaborCalculated({
+            b: CoreTakeoffAction.priceAndLaborCalculated({
               price: 1,
               priceQuantity: 1,
               priceTotal: 11,
@@ -463,7 +463,7 @@ describe('AssemblyTakeoffEffects', () => {
     });
 
     it(`should call assemblyTakeoffService
-    and dispatch SharedTakeoffActions.takeoffPriceAndLaborCalculated on success when an assembly item from custom items is added`, () => {
+    and dispatch CoreTakeoffAction.takeoffPriceAndLaborCalculated on success when an assembly item from custom items is added`, () => {
       const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
       spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').and.callThrough();
 
@@ -488,7 +488,7 @@ describe('AssemblyTakeoffEffects', () => {
 
         expect(effect.calculateAssemblyPriceLabor$).toBeObservable(
           cold(expected, {
-            a: SharedTakeoffAction.takeoffPriceAndLaborCalculated({
+            a: CoreTakeoffAction.priceAndLaborCalculated({
               price: 1,
               priceQuantity: 1,
               priceTotal: 11,
@@ -496,7 +496,7 @@ describe('AssemblyTakeoffEffects', () => {
               laborQuantity: 1,
               laborTotal: 22,
             }),
-            b: SharedTakeoffAction.takeoffPriceAndLaborCalculated({
+            b: CoreTakeoffAction.priceAndLaborCalculated({
               price: 1,
               priceQuantity: 1,
               priceTotal: 11,
@@ -515,7 +515,7 @@ describe('AssemblyTakeoffEffects', () => {
     });
 
     it(`should call assemblyTakeoffService
-    and dispatch SharedTakeoffActions.takeoffPriceAndLaborCalculatedFailure on failure`, () => {
+    and dispatch CoreTakeoffAction.takeoffPriceAndLaborCalculatedFailure on failure`, () => {
       const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
       spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').and.returnValue(throwError(''));
 
@@ -540,8 +540,8 @@ describe('AssemblyTakeoffEffects', () => {
 
         expect(effect.calculateAssemblyPriceLabor$).toBeObservable(
           cold(expected, {
-            a: SharedTakeoffAction.takeoffPriceAndLaborCalculatedFailure(),
-            b: SharedTakeoffAction.takeoffPriceAndLaborCalculatedFailure(),
+            a: CoreTakeoffAction.priceAndLaborCalculatedFailure(),
+            b: CoreTakeoffAction.priceAndLaborCalculatedFailure(),
           })
         );
       });
@@ -552,7 +552,7 @@ describe('AssemblyTakeoffEffects', () => {
       ]);
     });
 
-    it(`should  call assemblyTakeoffService and dispatch SharedTakeoffActions.takeoffPriceAndLaborCalculated on success when an assembly item's count is updated`, () => {
+    it(`should  call assemblyTakeoffService and dispatch CoreTakeoffAction.takeoffPriceAndLaborCalculated on success when an assembly item's count is updated`, () => {
       const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
       spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').and.callThrough();
 
@@ -577,7 +577,7 @@ describe('AssemblyTakeoffEffects', () => {
 
         expect(effect.calculateAssemblyPriceLabor$).toBeObservable(
           cold(expected, {
-            a: SharedTakeoffAction.takeoffPriceAndLaborCalculated({
+            a: CoreTakeoffAction.priceAndLaborCalculated({
               price: 1,
               priceQuantity: 1,
               priceTotal: 11,
@@ -585,7 +585,7 @@ describe('AssemblyTakeoffEffects', () => {
               laborQuantity: 1,
               laborTotal: 22,
             }),
-            b: SharedTakeoffAction.takeoffPriceAndLaborCalculated({
+            b: CoreTakeoffAction.priceAndLaborCalculated({
               price: 1,
               priceQuantity: 1,
               priceTotal: 11,
@@ -603,7 +603,7 @@ describe('AssemblyTakeoffEffects', () => {
       ]);
     });
 
-    it(`should  call assemblyTakeoffService and dispatch SharedTakeoffActions.takeoffPriceAndLaborCalculated on success when an assembly item's frequency is updated`, () => {
+    it(`should  call assemblyTakeoffService and dispatch CoreTakeoffAction.takeoffPriceAndLaborCalculated on success when an assembly item's frequency is updated`, () => {
       const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
       spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').and.callThrough();
 
@@ -628,7 +628,7 @@ describe('AssemblyTakeoffEffects', () => {
 
         expect(effect.calculateAssemblyPriceLabor$).toBeObservable(
           cold(expected, {
-            a: SharedTakeoffAction.takeoffPriceAndLaborCalculated({
+            a: CoreTakeoffAction.priceAndLaborCalculated({
               price: 1,
               priceQuantity: 1,
               priceTotal: 11,
@@ -636,7 +636,7 @@ describe('AssemblyTakeoffEffects', () => {
               laborQuantity: 1,
               laborTotal: 22,
             }),
-            b: SharedTakeoffAction.takeoffPriceAndLaborCalculated({
+            b: CoreTakeoffAction.priceAndLaborCalculated({
               price: 1,
               priceQuantity: 1,
               priceTotal: 11,
@@ -654,7 +654,7 @@ describe('AssemblyTakeoffEffects', () => {
       ]);
     });
 
-    it(`should  call assemblyTakeoffService and dispatch SharedTakeoffActions.takeoffPriceAndLaborCalculated on success when an assembly item's measureType is updated`, () => {
+    it(`should  call assemblyTakeoffService and dispatch CoreTakeoffAction.takeoffPriceAndLaborCalculated on success when an assembly item's measureType is updated`, () => {
       const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
       spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').and.callThrough();
 
@@ -685,7 +685,7 @@ describe('AssemblyTakeoffEffects', () => {
 
         expect(effect.calculateAssemblyPriceLabor$).toBeObservable(
           cold(expected, {
-            a: SharedTakeoffAction.takeoffPriceAndLaborCalculated({
+            a: CoreTakeoffAction.priceAndLaborCalculated({
               price: 1,
               priceQuantity: 1,
               priceTotal: 11,
@@ -693,7 +693,7 @@ describe('AssemblyTakeoffEffects', () => {
               laborQuantity: 1,
               laborTotal: 22,
             }),
-            b: SharedTakeoffAction.takeoffPriceAndLaborCalculated({
+            b: CoreTakeoffAction.priceAndLaborCalculated({
               price: 1,
               priceQuantity: 1,
               priceTotal: 11,
