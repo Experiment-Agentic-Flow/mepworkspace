@@ -19,6 +19,7 @@ import {
   JobContentsSource
  } from '@hcworkspace/sxui/procurement-projects/model';
 import { Paginated } from '@hcworkspace/sxui/orders/model';
+import {BomLineInterface} from "../../../../../search/feature/src/lib/containers/search/bom-line.interface";
 
 describe('BomService', () => {
   const getStore = (options: any) => {
@@ -272,10 +273,25 @@ describe('BomService', () => {
 
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(BomService);
+      const mapped = {
+        Description: 'itemDescription',
+        Catalog: 'Catalog',
+        ManufacturerName: 'ManufacturerName',
+        PriceQuantity: 123,
+        ProductType: 'ProductType',
+        Size: 'Size',
+        CrossReferences: [{
+          Source: 'Topaz',
+          Identifier: '123'
+        },{
+          Source: 'Topaz',
+          Identifier: '123'
+        }]
+      } as BomLineInterface;
 
       const results = [];
 
-      subject.addNewBomLine([{ test: 'test' }], bomId).subscribe((result) => results.push(result));
+      subject.addNewBomLine([mapped], bomId).subscribe((result) => results.push(result));
 
       const request = httpTestingController.expectOne(`http://contentprocurementmanager/v2/bomLines/${bomId}`);
       request.flush(true);

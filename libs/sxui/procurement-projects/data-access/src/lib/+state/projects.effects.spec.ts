@@ -30,6 +30,7 @@ import { BomConfig } from '../config/bomConfig';
 import { JobContentsConfig } from '../config/job-contents.config';
 import { HubConnectionBuilder, HubConnection, LogLevel } from '@microsoft/signalr';
 import { CreateBomSignalRReceiverService } from '../services/create-bom-signalr-receiver.service';
+import {BomLineInterface} from "../../../../../search/feature/src/lib/containers/search/bom-line.interface";
 
 describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -536,7 +537,23 @@ describe('ProjectsEffects', () => {
       });
     });
 
-    describe('updateBomComponents', () => {
+    describe('addNewBomLine', () => {
+      const mapped = {
+        Description: 'itemDescription',
+        Catalog: 'Catalog',
+        ManufacturerName: 'ManufacturerName',
+        PriceQuantity: 123,
+        ProductType: 'ProductType',
+        Size: 'Size',
+        CrossReferences: [{
+          Source: 'Topaz',
+          Identifier: '123'
+        },{
+          Source: 'Topaz',
+          Identifier: '123'
+        }]
+      } as BomLineInterface;
+
       it('should return an action when update bom components got success', () => {
         const service = TestBed.inject(BomService);
         const response = {
@@ -546,12 +563,12 @@ describe('ProjectsEffects', () => {
           type: HttpEventType.Response
         } as HttpResponse<Object>;
 
-        service.addNewBomLine = jasmine.createSpy('updateBomComponents').and.returnValue(of(response));
+        service.addNewBomLine = jasmine.createSpy('addNewBomLine').and.returnValue(of(response));
 
         let result;
-        effects.updateBomComponents$.subscribe((action) => (result = action));
+        effects.addNewBomLine$.subscribe((action) => (result = action));
 
-        actions$.next(SxuiProjectsActions.addNewBomLine({ bomId: 'id', value: [{ test: 'test' }] }));
+        actions$.next(SxuiProjectsActions.addNewBomLine({ bomId: 'id', value: [mapped] }));
 
         expect(service.addNewBomLine).toHaveBeenCalledTimes(1);
         expect(result).toEqual(SxuiProjectsActions.addNewBomLineSuccess());
@@ -567,12 +584,12 @@ describe('ProjectsEffects', () => {
           body: 'Error' as any
         } as HttpResponse<Object>;
 
-        service.addNewBomLine = jasmine.createSpy('updateBomComponents').and.returnValue(of(response));
+        service.addNewBomLine = jasmine.createSpy('addNewBomLine').and.returnValue(of(response));
 
         let result;
-        effects.updateBomComponents$.subscribe((action) => (result = action));
+        effects.addNewBomLine$.subscribe((action) => (result = action));
 
-        actions$.next(SxuiProjectsActions.addNewBomLine({ bomId: 'id', value: [{ test: 'test' }] }));
+        actions$.next(SxuiProjectsActions.addNewBomLine({ bomId: 'id', value: [mapped] }));
 
         expect(service.addNewBomLine).toHaveBeenCalledTimes(1);
         expect(result).toEqual(SxuiProjectsActions.addNewBomLineFailure({ errorMessage: 'Error' }));
@@ -581,12 +598,12 @@ describe('ProjectsEffects', () => {
       it('should dispatch updateBomComponentsFailure action when error is thrown from updateBomComponents() on the service ', () => {
         const service = TestBed.inject(BomService);
 
-        service.addNewBomLine = jasmine.createSpy('updateBomComponents').and.returnValue(throwError('error'));
+        service.addNewBomLine = jasmine.createSpy('addNewBomLine').and.returnValue(throwError('error'));
         spyOn<any>(console, 'error');
 
         let result;
-        effects.updateBomComponents$.subscribe((action) => (result = action));
-        actions$.next(SxuiProjectsActions.addNewBomLine({ bomId: 'id', value: [{ test: 'test' }] }));
+        effects.addNewBomLine$.subscribe((action) => (result = action));
+        actions$.next(SxuiProjectsActions.addNewBomLine({ bomId: 'id', value: [mapped] }));
 
         expect(service.addNewBomLine).toHaveBeenCalledTimes(1);
         expect(result).toEqual(SxuiProjectsActions.addNewBomLineFailure({ errorMessage: 'error' }));

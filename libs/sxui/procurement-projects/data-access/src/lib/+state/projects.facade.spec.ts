@@ -22,6 +22,7 @@ import { ProjectsPartialState } from './projects.reducer';
 import { projectsQuery } from './projects.selectors';
 import { MockService } from 'ng-mocks';
 import { provideMockActions } from '@ngrx/effects/testing';
+import {BomLineInterface} from "../../../../../search/feature/src/lib/containers/search/bom-line.interface";
 
 describe('ProjectsFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -315,9 +316,25 @@ describe('ProjectsFacade', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(SxuiProjectsFacade);
-      subject.addNewBomLine('bomId', [{ test: 'test' }]);
+      const mapped = {
+        Description: 'itemDescription',
+        Catalog: 'Catalog',
+        ManufacturerName: 'ManufacturerName',
+        PriceQuantity: 123,
+        ProductType: 'ProductType',
+        Size: 'Size',
+        CrossReferences: [{
+          Source: 'Topaz',
+          Identifier: '123'
+        },{
+          Source: 'Topaz',
+          Identifier: '123'
+        }]
+      } as BomLineInterface;
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.addNewBomLine({ bomId: 'bomId', value: [{ test: 'test' }]}));
+      subject.addNewBomLine('bomId', [mapped]);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.addNewBomLine({ bomId: 'bomId', value: [mapped]}));
     });
   });
 
@@ -486,11 +503,11 @@ describe('ProjectsFacade', () => {
     });
   });
 
-  describe('isUpdatedBomComponentsSuccess$', () => {
+  describe('isAddNewBomLineSuccess$', () => {
     it('should capture BOM components updated success action', () => {
       const subject = TestBed.inject(SxuiProjectsFacade);
       const emits = [];
-      subject.isUpdatedBomComponentsSuccess$.subscribe((success) => emits.push(success));
+      subject.isAddNewBomLineSuccess$.subscribe((success) => emits.push(success));
 
       actions$.next(SxuiProjectsActions.addNewBomLineSuccess());
 
@@ -498,11 +515,11 @@ describe('ProjectsFacade', () => {
     });
   });
 
-  describe('isUpdatedBomComponentsFailure$', () => {
+  describe('isAddNewBomLineFailure$', () => {
     it('should capture BOM components update failure action', () => {
       const subject = TestBed.inject(SxuiProjectsFacade);
       const emits = [];
-      subject.isUpdatedBomComponentsFailure$.subscribe((failure) => emits.push(failure));
+      subject.isAddNewBomLineFailure$.subscribe((failure) => emits.push(failure));
 
       actions$.next(SxuiProjectsActions.addNewBomLineFailure({ errorMessage: 'error' }));
 
