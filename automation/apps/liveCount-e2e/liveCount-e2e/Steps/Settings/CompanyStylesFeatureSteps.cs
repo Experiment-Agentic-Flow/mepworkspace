@@ -61,6 +61,7 @@ namespace liveCount_e2e.Steps.Settings
     [Then(@"the estimator validates job style imported from company")]
     public void ThenTheEstimatorValidatesJobStyleImportedFromCompany()
     {
+      _waitHelper.PowerNap("large");
       Assert.Equal(customStyleProperties.styleName, _settingsStylesPage.ReturnTextFirstRowInStylesList());
     }
 
@@ -74,7 +75,7 @@ namespace liveCount_e2e.Steps.Settings
     public void ThenTheEstimatorValidatesTheDuplicatedStyle()
     {
       _settingsStylesPage.ClearStylesListSearchField();
-      _waitHelper.PowerNap("medium");
+      _waitHelper.PowerNap("large");
       _settingsStylesPage.SendKeysStylesListSearchField(customStyleProperties.duplicateCompanyStyleName);
       _waitHelper.PowerNap("large");
       Assert.Equal(customStyleProperties.duplicateCompanyStyleName, _settingsStylesPage.ReturnTextFirstRowInStylesList());

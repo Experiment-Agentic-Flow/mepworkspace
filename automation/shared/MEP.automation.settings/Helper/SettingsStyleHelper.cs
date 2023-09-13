@@ -5,7 +5,6 @@ using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Security.Cryptography.X509Certificates;
 using TechTalk.SpecFlow;
 
 namespace MEP.automation.settings.Helper
@@ -67,7 +66,9 @@ namespace MEP.automation.settings.Helper
 
     public void DeleteAnyStyleByName(string styleName)
     {
+      _waitHelper.PowerNap("large");
       _settingsStylePage.SendKeysStylesListSearchField(styleName);
+      _waitHelper.PowerNap("large");
       _settingsStylePage.IsLcnCustomStyleVisible();
       _settingsStylePage.ClickCustomLcnStyle();
       _settingsStylePage.ClickDeleteStyleButton();
@@ -78,6 +79,7 @@ namespace MEP.automation.settings.Helper
     public void DeleteCustomJobAndCompanyStyle()
     {
       _settingsStylePage.ClickJobStylesLink();
+      _waitHelper.PowerNap("large");
       DeleteAnyStyleByName(customStyleProperties.styleName);
       _settingsStylePage.ClickCompanyStylesLink();
       DeleteCustomStyleIfOneExists();

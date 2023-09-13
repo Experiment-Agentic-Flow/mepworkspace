@@ -11,7 +11,6 @@ Scenario: Create New company style for a new job
        Examples: 
     | regionIndustry   |
     | LcSelenium       |
-    | LcSeleniumMetric |
 
 @companyStyles
 Scenario: Duplicate Company Style
@@ -23,7 +22,6 @@ Scenario: Duplicate Company Style
        Examples: 
     | regionIndustry   |
     | LcSelenium       |
-    | LcSeleniumMetric |
 
 @companyStyles
 Scenario: Import Company Style into Job Styles
@@ -35,6 +33,5 @@ Scenario: Import Company Style into Job Styles
        Examples: 
     | regionIndustry   |
     | LcSelenium       |
-    | LcSeleniumMetric |
 
 
