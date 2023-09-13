@@ -1,7 +1,9 @@
 import { TestBed } from '@angular/core/testing';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -12,6 +14,7 @@ describe('SharedLayerStateService', () => {
   let mepAuthenticateFacade: MepAuthenticateFacade;
   let licenseFacade: LicenseFacade;
   let stylesFacade: StylesFacade;
+  let estimatesFacade: HcuiEstimatesFacade;
 
   const JOB_STYLES_MOCK = [
     {
@@ -49,12 +52,16 @@ describe('SharedLayerStateService', () => {
     });
     spyOnAllFunctions(annotationsFacade);
 
-    mepAuthenticateFacade = MockService(MepAuthenticateFacade, {
-      userId$: EMPTY,
+    estimatesFacade = MockService(HcuiEstimatesFacade, {
+      selectedEstimate$: EMPTY,
     });
 
     licenseFacade = MockService(LicenseFacade, {
       featureFlagData$: EMPTY,
+    });
+
+    mepAuthenticateFacade = MockService(MepAuthenticateFacade, {
+      userId$: EMPTY,
     });
 
     stylesFacade = MockService(StylesFacade, {
@@ -66,6 +73,7 @@ describe('SharedLayerStateService', () => {
       providers: [
         SharedLayerStateService,
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
+        { provide: HcuiEstimatesFacade, useValue: estimatesFacade },
         { provide: LicenseFacade, useValue: licenseFacade },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacade },
         { provide: StylesFacade, useFactory: () => stylesFacade },
@@ -120,5 +128,21 @@ describe('SharedLayerStateService', () => {
     const subject = TestBed.inject(SharedLayerStateService);
     subject.userId$.subscribe((e) => emits.push(e));
     expect(emits[0]).toEqual('user-id');
+  });
+
+  it('should set selectedEstimate$ with then selectedEstimate$ from EstimatesFacade', () => {
+    const estimate: Estimate = {
+      id: 'id',
+      name: 'name',
+    } as Estimate;
+    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+    estimatesFacade.selectedEstimate$ = of(estimate);
+
+    const service = TestBed.inject(SharedLayerStateService);
+
+    const emit = [];
+    service.selectedEstimate$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(estimate);
   });
 });
