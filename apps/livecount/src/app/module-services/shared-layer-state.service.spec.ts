@@ -2,6 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
@@ -10,6 +12,7 @@ import { SharedLayerStateService } from './shared-layer-state.service';
 
 describe('SharedLayerStateService', () => {
   let annotationsFacade: AnnotationsFacade;
+  let estimatesFacade: EstimatesFacade;
   let mepAuthenticateFacade: MepAuthenticateFacade;
   let licenseFacade: LicenseFacade;
   let stylesFacade: StylesFacade;
@@ -50,6 +53,10 @@ describe('SharedLayerStateService', () => {
     });
     spyOnAllFunctions(annotationsFacade);
 
+    estimatesFacade = MockService(EstimatesFacade, {
+      selectedEstimate$: EMPTY,
+    });
+
     mepAuthenticateFacade = MockService(MepAuthenticateFacade, {
       userId$: EMPTY,
     });
@@ -67,6 +74,7 @@ describe('SharedLayerStateService', () => {
       providers: [
         SharedLayerStateService,
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
+        { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: LicenseFacade, useValue: licenseFacade },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacade },
         { provide: StylesFacade, useFactory: () => stylesFacade },
@@ -129,5 +137,21 @@ describe('SharedLayerStateService', () => {
         expect(subject.enableLayerTemplatesFeature$).toBeObservable(hot('a', { a: value }));
       })
     );
+  });
+
+  it('should set selectedEstimate$ with the selectedEstimate$ from EstimatesFacade', () => {
+    const estimate: Estimate = {
+      id: 'id',
+      name: 'name',
+    } as Estimate;
+    const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
+    estimatesFacadeStub.selectedEstimate$ = of(estimate);
+
+    const service = TestBed.inject(SharedLayerStateService);
+
+    const emit = [];
+    service.selectedEstimate$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(estimate);
   });
 });

@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { StateService } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -16,11 +17,12 @@ export class SharedLayerStateService extends StateService {
   enableLayerTemplatesFeature$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_LayerTemplates || environment.features.layerTemplates)
   );
-
+  selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
   selectedAnnotationLayerChanged = (layerId: string) => this.annotationsFacade.selectedAnnotationLayerChanged(layerId);
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
+    private estimatesFacade: EstimatesFacade,
     private licenseFacade: LicenseFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private stylesFacade: StylesFacade
