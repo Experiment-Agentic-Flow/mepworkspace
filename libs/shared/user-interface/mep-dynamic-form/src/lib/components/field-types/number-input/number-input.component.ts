@@ -11,36 +11,37 @@ export class CustomNumberInputFieldTypeComponent extends FieldType<FieldTypeConf
     return this.props.type || 'text';
   }
 
-  numberFormat: string;
+  defaultValue = 0;
+  numberFormat: any;
 
   ngOnInit() {
-    //Example: accessing methods on the forms controls
+    //Example: accessing methods on the forms controls provided in the props object
     //this.form.controls[this.props.linkedField].valueChanges
-    //'#,##0.##'
 
-    if (this.props.format.length > 0){
-      this.numberFormat = this.props.format;
-    }
-    else{
-      const hash = "#"
-      const decimalPlaces = this.props.decimalPoints > 0 ? "." + hash.repeat(this.props.decimalPoints) : "";
-      const defaultValue = !!this.props.defaultValue ? this.props.defaultValue : "";
-      const showCommas = !!this.props.showCommas ? this.props.defaultValue : "";
-  
-      this.numberFormat = 
-    }
-   
-
+    this.defaultValue = !!this.props.defaultValue ? this.props.defaultValue : 0;
+    this.numberFormat = this.props.numberFormat;
   }
 
   onInput(e){
     const inputElement = e.event.currentTarget;  
 
     //remove commas from value before determining its length
-    const inputValue = inputElement.value.replaceAll(',',''); 
+    const inputValue = inputElement.value; 
+    const valueWithoutCommas = inputValue?.split(",");
+    const numberOfCommas = !!valueWithoutCommas ? valueWithoutCommas.length - 1 : 0;
+    const maxLength = this.props.maxLength + numberOfCommas;
+    
+    if (inputValue.length > maxLength) {
+      const charactersToRemove = inputValue.length - maxLength;
 
-    if (inputValue.length > this.props.maxLength) {
-      inputElement.value = inputElement.value.slice(0, this.props.maxLength);  
+      let newValue = inputElement.value.slice(charactersToRemove); 
+
+      //remove first character if its a comma
+      if (newValue.indexOf(",") === 0){
+        newValue = newValue.substring(1);
+      }
+
+      inputElement.value = newValue;
     }  
   }
 }

@@ -21,8 +21,6 @@ export class MepDynamicFormComponent{
     },
   };
 
-
-
   //See the Readme file for more details on how the following json object is configured
   //This will be provided by an input or service in later stories
   fields: FormlyFieldConfig[] = [
@@ -35,10 +33,9 @@ export class MepDynamicFormComponent{
           props: {
             id: 'w1',
             label: 'W1',
-            isRequired: true,
             maxLength: 8,
-            defaultValue: 0,
-            decimalPoints: 2,
+            defaultValue: 20,
+            numberFormat: '#,###.##'            
           } as CustomNumberInput,
         },
         {
@@ -47,10 +44,13 @@ export class MepDynamicFormComponent{
           props: {
             id: 'h1',
             label: 'H1',
-            isRequired: true,
-            maxLength: 8,
-            size: 'small',
-          },
+            maxLength: 7,   
+            defaultValue: 100,
+            numberFormat: {
+              type: "fixedPoint",
+              precision: 3
+            } 
+          } as CustomNumberInput,
         },
       ],
     },
