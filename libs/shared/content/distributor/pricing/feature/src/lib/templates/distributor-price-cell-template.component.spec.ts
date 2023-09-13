@@ -80,4 +80,4 @@ describe('DistributorPriceCellTemplateComponent', () => {
       expect(distributorPrice).toEqual('');
     });
   });
-});
+})

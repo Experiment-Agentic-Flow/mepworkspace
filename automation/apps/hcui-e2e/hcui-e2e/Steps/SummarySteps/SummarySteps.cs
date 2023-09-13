@@ -62,6 +62,13 @@ namespace hcui_e2e.Steps.SummarySteps
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
     }
 
+    [Given(@"the estimator apply the notification of empty labor item")]
+    [When(@"the estimator apply the notification of empty labor item")]
+    public void GivenTheEstimatorApplyTheNotificationOfEmptyLaborItem()
+    {
+      _summaryHelper.ApplyEmptyLaborNotification();
+    }
+
     [Then(@"the correct number of filtered items is displayed in Summary grid")]
     public void ThenTheCorrectNumberOfFilteredItemsIsDisplayedInSummaryGrid()
     {
@@ -124,6 +131,13 @@ namespace hcui_e2e.Steps.SummarySteps
       _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("length based Custom Item", _lengthBasedCustomItem);
     }
 
+    [Then(@"the length based Custom item with empty labor is displayed in Summary grid")]
+    public void ThenTheLengthBasedCustomItemWithEmptyLaborIsDisplayedInSummaryGrid()
+    {
+      var _lengthBasedCustomItemWithEmptyLabor = new List<SummaryGridData>() { summaryDataList[20] };
+      _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("length based Custom Item", _lengthBasedCustomItemWithEmptyLabor);
+    }
+
     [Then(@"the length based Custom item with empty price is displayed in Summary grid")]
     public void ThenTheLengthBasedCustomItemWithEmptyPriceIsDisplayedInSummaryGrid()
     {
@@ -172,9 +186,9 @@ namespace hcui_e2e.Steps.SummarySteps
       _navigationMenuPage.ClickSummaryLink();
     }
 
-    [Given(@"the estimator view the notification of empty price item")]
-    [When(@"the estimator view the notification of empty price item")]
-    public void WhenTheEstimatorViewTheNotificationOfEmptyPriceItem()
+    [Given(@"the estimator apply the notification of empty price item")]
+    [When(@"the estimator apply the notification of empty price item")]
+    public void WhenTheEstimatorApplyTheNotificationOfEmptyPriceItem()
     {
       _summaryHelper.ApplyEmptyPriceNotification();
     }

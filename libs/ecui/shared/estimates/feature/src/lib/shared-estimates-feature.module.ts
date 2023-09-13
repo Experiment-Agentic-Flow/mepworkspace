@@ -130,7 +130,7 @@ export class TwineTranslocoMissingHandler implements TranslocoMissingHandler {
   ],
   // Commented out to fix errors of ng b Shared -c prod
   // SharedProjectsFeatureModule references estimatingRoutes directly, hence the latter doesn't need export
-  // But AddEstimateItemComponent is also used by CL lib's EditMemberComponent, hence further refactoring is required (possibly move it to shared lib)
+  // But AddEstimateItemComponent is also used by CL lib's EditAssemblyMemberComponent, hence further refactoring is required (possibly move it to shared lib)
   //exports: [estimatingRoutes, AddEstimateItemComponent]
   providers: [{ provide: TRANSLOCO_MISSING_HANDLER, useClass: TwineTranslocoMissingHandler }],
 })

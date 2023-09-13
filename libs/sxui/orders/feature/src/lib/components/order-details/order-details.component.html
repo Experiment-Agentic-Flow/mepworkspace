@@ -117,13 +117,15 @@
               <dx-select-box
                 id="supplierDropdown"
                 [inputAttr]="{id: 'inputSupplier'}"
-                name="supplier"
                 [dataSource] = "suppliers"
-                displayExpr="name"
+                [valueExpr]="'name'"
+                [displayExpr]="'name'"
                 [title] = "tooltipText"
                 [disabled]="!isDraft"
+                [searchEnabled]="true"
                 (onSelectionChanged)="updateTextOfTooltip($event)"
-                >
+                formControlName="supplier"
+              >
 
                 <div *dxTemplate="let data of 'item'">
                   <div class="supplier-item" title="{{data.name}}">{{data.name}}</div>
