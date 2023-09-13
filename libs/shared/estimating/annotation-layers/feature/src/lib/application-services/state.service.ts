@@ -3,7 +3,8 @@ import { Observable } from 'rxjs';
 
 export abstract class StateService {
   abstract selectedAnnotationLayerId$: Observable<string>;
-  abstract styles$: Observable<Style[]>;
+  abstract jobStyles$: Observable<Style[]>;
+  abstract companyStyles$: Observable<Style[]>;
   abstract userId$: Observable<string>;
   abstract selectedAnnotationLayerChanged(layerId: string);
 }

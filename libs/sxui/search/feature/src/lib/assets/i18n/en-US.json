@@ -1,0 +1,18 @@
+{
+  "search": {
+    "addButton": "Add"
+  },
+  "resultFilters": {
+    "componentName": "Size",
+    "manufacturerName": "Manufacturer",
+    "productType": "Item Type"
+  },
+  "columns": {
+    "catalogNumber": "Catalog Number",
+    "itemDescription": "Item Description",
+    "itemType": "Item Type",
+    "laborHours": "Labor (Hours)",
+    "manufacturerName": "Manufacturer",
+    "size": "Size"
+  }
+}

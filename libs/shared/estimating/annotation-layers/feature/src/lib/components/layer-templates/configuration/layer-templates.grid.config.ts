@@ -17,7 +17,6 @@ export class LayerTemplatesGridConfig {
     this.options.selection.mode = 'single';
     this.options.scrolling.showScrollbar = 'onHover';
     this.options.editing.mode = 'cell';
-    this.options.keyExpr = 'id';
     this.options.sorting.mode = 'multiple';
     this.options.toolbarOptions.visible = true;
   }
@@ -27,7 +26,7 @@ export class LayerTemplatesGridConfig {
   }
 
   private getGridColumns() {
-    const { name, industry, description } = this.columnDefinitions;
-    return [name, industry, description];
+    const { name, industries, description } = this.columnDefinitions;
+    return [name, industries, description];
   }
 }

@@ -1,5 +1,6 @@
 {
   "name": "shared-user-interface-directives",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/shared/user-interface/directives/src",
   "prefix": "mep",
@@ -20,7 +21,7 @@
         "tsConfig": "libs/shared/user-interface/directives/tsconfig.spec.json",
         "karmaConfig": "libs/shared/user-interface/directives/karma.conf.js"
       },
-      "outputs": ["testreports/shared-user-interface-directives"]
+      "outputs": ["{workspaceRoot}/testreports/shared-user-interface-directives"]
     }
   },
   "generators": {

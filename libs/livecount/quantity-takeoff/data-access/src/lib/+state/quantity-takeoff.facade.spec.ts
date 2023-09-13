@@ -132,7 +132,7 @@ describe('QuantityTakeoffFacade', () => {
 
   describe('updateQuantityTakeoffCount', () => {
     it('should dispatch the action to update quantity takeoff count', () => {
-      const quantity = { value: 1, annotationId: '1' };
+      const quantity = { quantityTakeoffId: '1', value: 1, annotationId: '1' };
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
@@ -145,7 +145,7 @@ describe('QuantityTakeoffFacade', () => {
 
   describe('updateQuantityTakeoffWidth', () => {
     it('should dispatch the action tp update quantity takeoff width', () => {
-      const quantity = { value: 2, annotationId: '2' };
+      const quantity = { quantityTakeoffId: '1', value: 2, annotationId: '2' };
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
@@ -158,7 +158,7 @@ describe('QuantityTakeoffFacade', () => {
 
   describe('updateQuantityTakeoffHeight', () => {
     it('should dispatch the action tp update quantity takeoff height', () => {
-      const quantity = { value: 3, annotationId: '3' };
+      const quantity = { quantityTakeoffId: '1', value: 3, annotationId: '3' };
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
@@ -171,7 +171,7 @@ describe('QuantityTakeoffFacade', () => {
 
   describe('updateQuantityTakeoffPerimeter', () => {
     it('should dispatch the action tp update quantity takeoff height', () => {
-      const quantity = { value: 4, annotationId: '4' };
+      const quantity = { quantityTakeoffId: '1', value: 4, annotationId: '4' };
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
@@ -184,7 +184,7 @@ describe('QuantityTakeoffFacade', () => {
 
   describe('updateQuantityTakeoffElementSurfaceArea', () => {
     it('should dispatch the action tp update quantity takeoff height', () => {
-      const quantity = { value: 5, annotationId: '5' };
+      const quantity = { quantityTakeoffId: '1', value: 5, annotationId: '5' };
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 

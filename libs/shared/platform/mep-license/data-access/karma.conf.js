@@ -1,27 +1,20 @@
 // Karma configuration file, see link for more information
 // https://karma-runner.github.io/1.0/config/configuration-file.html
 
-const { join } = require('path');
 const getBaseKarmaConfig = require('../../../../../karma.conf');
 
 module.exports = function (config) {
-  const baseConfig = getBaseKarmaConfig();
+  const baseConfig = getBaseKarmaConfig('shared/platform/mep-license/data-access');
   config.set({
     ...baseConfig,
-    junitReporter: {
-      ...baseConfig.junitReporter,
-      outputDir: '../../../../../testreports/shared-platform-mep-license-data-access',
-      outputFile: 'shared-platform-mep-license-data-access.xml',
-    },
     coverageReporter: {
       ...baseConfig.coverageReporter,
-      dir: join(__dirname, '../../../../../testreports/shared-platform-mep-license-data-access/coverage'),
       check: {
         global: {
-          statements: 95,
-          branches: 90,
-          functions: 95,
-          lines: 95,
+          statements: 98,
+          branches: 100,
+          functions: 97,
+          lines: 98,
         },
       },
     },

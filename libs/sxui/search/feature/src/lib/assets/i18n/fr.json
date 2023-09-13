@@ -1,0 +1,18 @@
+{
+  "search": {
+    "addButton": "Add"
+  },
+  "resultFilters": {
+    "componentName": "Dimension",
+    "manufacturerName": "Fabricant",
+    "productType": "Type d'article"
+  },
+  "columns": {
+    "catalogNumber": "Référence catalogue",
+    "itemDescription": "Description de l'article",
+    "itemType": "Type d'article",
+    "laborHours": "Main d'oeuvre (Heures)",
+    "manufacturer": "Fabricant",
+    "size": "Dimension"
+  }
+}

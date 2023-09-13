@@ -5,27 +5,27 @@ import {
   initialState,
 } from './hvac-standards.reducer';
 import * as hvacStandardsActions from './hvac-standards.actions';
-import { Dimension, Gauge, Material, PressureClass, Shape, Standard } from '@hcworkspace/shared/hvac/standards/model';
+import { Dimension, Gauge, Material, PressureClass, Shape, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 
 describe('HvacStandards Reducer', () => {
   const defaultGauges: Gauge[] = [
-    { 'gaugeId': 'gauge1Id', 'materialId': 'materialId', 'gaugeNumber': 'gaugeNumber1', 'cost': 1.00, 'weight': 1.00, },
-    { 'gaugeId': 'gauge2Id', 'materialId': 'materialId', 'gaugeNumber': 'gaugeNumber2', 'cost': 2.00, 'weight': 2.00, },
+    { 'id': 'gauge1Id', 'label': 16, 'cost': 1.00, 'weight': 1.00, },
+    { 'id': 'gauge2Id', "label": 18, 'cost': 2.00, 'weight': 2.00, },
   ];
 
-  const defaultStandards: Standard[] = [
-    { standardId: 'standardId1', name: 'Standard 1', pressureClasses: [{ name: 'pressureClass 1', pressureClassId: 'pressureClassId1' }] },
-    { standardId: 'standardId2', name: 'Standard 2', pressureClasses: [{ name: 'pressureClass 2', pressureClassId: 'pressureClassId2' }] },
+  const defaultStandards: UiStandard[] = [
+    { id: 'standardId1', name: 'Standard 1', pressureClasses: [{ name: 'pressureClass 1', id: 'pressureClassId1' }] },
+    { id: 'standardId2', name: 'Standard 2', pressureClasses: [{ name: 'pressureClass 2', id: 'pressureClassId2' }] },
   ];
 
   const defaultMaterials: Material[] = [
-    { materialId: 'materialId1', name: 'Material 1' },
-    { materialId: 'materialId2', name: 'Material 2' },
+    { id: 'materialId1', name: 'Material 1' },
+    { id: 'materialId2', name: 'Material 2' },
   ];
 
   const defaultDimensions: Dimension[] = [
-    { dimensionId: 'dimensionId1', dimension: 10, gauge: 16, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
-    { dimensionId: 'dimensionId2', dimension: 12, gauge: 16, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' }
+    { id: 'dimensionId1', longSideDimension: 10, gaugeLabel: 16, shape: Shape.Rectangular },
+    { id: 'dimensionId2', longSideDimension: 12, gaugeLabel: 16, shape: Shape.Rectangular }
   ];
 
   describe('createStandard', () => {
@@ -47,19 +47,19 @@ describe('HvacStandards Reducer', () => {
         isSpinnerVisible: true,
       };
 
-      const standard: Standard = { standardId: 'standardId3', name: 'Standard 3', pressureClasses: [{ name: 'pressureClass 3', pressureClassId: 'pressureClassId3' }] };
+      const standard: UiStandard = { id: 'standardId3', name: 'Standard 3', pressureClasses: [{ name: 'pressureClass 3', id: 'pressureClassId3' }] };
 
       const action = hvacStandardsActions.createStandardSuccess({ standard: standard });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
       // the state order is not necessarily preserved, so finding them by index won't work
       expect(result.standards.length).toEqual(3);
-      const newStandard = result.standards.find((m) => m.standardId == 'standardId3');
+      const newStandard = result.standards.find((m) => m.id == 'standardId3');
       expect(newStandard.name).toEqual('Standard 3');
-      expect(newStandard.pressureClasses[0]).toEqual({ name: 'pressureClass 3', pressureClassId: 'pressureClassId3' });
+      expect(newStandard.pressureClasses[0]).toEqual({ name: 'pressureClass 3', id: 'pressureClassId3' });
 
       // The new standard should be selected as well
-      expect(result.selectedStandardId).toEqual(standard.standardId);
+      expect(result.selectedStandardId).toEqual(standard.id);
       expect(result.isSpinnerVisible).toEqual(false);
     });
   });
@@ -94,14 +94,14 @@ describe('HvacStandards Reducer', () => {
         isSpinnerVisible: true,
       };
 
-      const material = { materialId: 'materialId1', name: 'Material 1 Edited' };
+      const material = { id: 'materialId1', name: 'Material 1 Edited' };
 
       const action = hvacStandardsActions.editMaterialSuccess({ payload: material });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
       // the state order is not necessarily preserved, so finding them by index won't work
-      expect(result.materials.find((m) => m.materialId == 'materialId1').name).toEqual('Material 1 Edited');
-      expect(result.materials.find((m) => m.materialId == 'materialId2').name).toEqual('Material 2');
+      expect(result.materials.find((m) => m.id == 'materialId1').name).toEqual('Material 1 Edited');
+      expect(result.materials.find((m) => m.id == 'materialId2').name).toEqual('Material 2');
       expect(result.materials.length).toEqual(2);
       expect(result.isSpinnerVisible).toEqual(false);
     });
@@ -142,18 +142,18 @@ describe('HvacStandards Reducer', () => {
         isSpinnerVisible: true,
       };
 
-      const standard: Standard = { standardId: 'standardId1', name: 'Standard 1 Edited', pressureClasses: [{ name: 'pressureClass 1 Edited', pressureClassId: 'pressureClassId' }] };
+      const standard: UiStandard = { id: 'standardId1', name: 'Standard 1 Edited', pressureClasses: [{ name: 'pressureClass 1 Edited', id: 'pressureClassId' }] };
 
       const action = hvacStandardsActions.editStandardSuccess({ payload: standard });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
       // the state order is not necessarily preserved, so finding them by index won't work
-      const standard1 = result.standards.find((m) => m.standardId == 'standardId1');
-      const standard2 = result.standards.find((m) => m.standardId == 'standardId2');
+      const standard1 = result.standards.find((m) => m.id == 'standardId1');
+      const standard2 = result.standards.find((m) => m.id == 'standardId2');
       expect(standard1.name).toEqual('Standard 1 Edited');
-      expect(standard1.pressureClasses[0]).toEqual({ name: 'pressureClass 1 Edited', pressureClassId: 'pressureClassId' });
+      expect(standard1.pressureClasses[0]).toEqual({ name: 'pressureClass 1 Edited', id: 'pressureClassId' });
       expect(standard2.name).toEqual('Standard 2');
-      expect(standard2.pressureClasses[0]).toEqual({ name: 'pressureClass 2', pressureClassId: 'pressureClassId2' });
+      expect(standard2.pressureClasses[0]).toEqual({ name: 'pressureClass 2', id: 'pressureClassId2' });
       expect(result.standards.length).toEqual(2);
       expect(result.isSpinnerVisible).toEqual(false);
     });
@@ -182,7 +182,7 @@ describe('HvacStandards Reducer', () => {
       const action = hvacStandardsActions.loadGaugesSuccess({ gauges: defaultGauges });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
-      expect(result.gauges[0].gaugeNumber).toEqual('gaugeNumber1');
+      expect(result.gauges[0].label).toEqual(16);
       expect(result.gauges).toEqual(defaultGauges);
       expect(result.isSpinnerVisible).toEqual(false);
     });
@@ -273,34 +273,34 @@ describe('HvacStandards Reducer', () => {
     it('should set isSpinnerVisible to true', () => {
       const previousState: HvacStandardsState = <any>{ isSpinnerVisible: false };
 
-      const action = hvacStandardsActions.loadStandard({ standardId: 'standardId' });
+      const action = hvacStandardsActions.loadPressureClasses({ standardId: 'standardId' });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
       expect(result.isSpinnerVisible).toEqual(true);
     });
   });
 
-  describe('loadStandardSuccess', () => {
-    it('should set standard and set isSpinnerVisible to false', () => {
+  describe('loadPressureClassesSuccess', () => {
+    it('should set replace the pressure classes for the standard and set isSpinnerVisible to false', () => {
       const previousState: HvacStandardsState = <any>{
         termsOfService: null,
         standards: defaultStandards,
         isSpinnerVisible: true,
       };
 
-      const standard: Standard = { standardId: 'standardId1', name: 'Standard 1 Loaded', pressureClasses: [{ name: 'pressureClass 1 Loaded', pressureClassId: 'pressureClassId1' }] };
+      const standard: UiStandard = { id: 'standardId1', name: 'Standard 1 Loaded', pressureClasses: [{ name: 'pressureClass 1 Loaded', id: 'pressureClassId1' }] };
 
-      const action = hvacStandardsActions.loadStandardSuccess({ standard: standard });
+      const action = hvacStandardsActions.loadPressureClassesSuccess({ standardId: standard.id, pressureClasses: standard.pressureClasses });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
       // the state order is not necessarily preserved, so finding them by index won't work
-      const standard1 = result.standards.find((m) => m.standardId == 'standardId1');
-      const standard2 = result.standards.find((m) => m.standardId == 'standardId2');
+      const standard1 = result.standards.find((m) => m.id == 'standardId1');
+      const standard2 = result.standards.find((m) => m.id == 'standardId2');
 
-      expect(standard1.name).toEqual('Standard 1 Loaded');
-      expect(standard1.pressureClasses[0]).toEqual({ name: 'pressureClass 1 Loaded', pressureClassId: 'pressureClassId1' });
+      expect(standard1.name).toEqual('Standard 1');
+      expect(standard1.pressureClasses[0]).toEqual({ name: 'pressureClass 1 Loaded', id: 'pressureClassId1' });
       expect(standard2.name).toEqual('Standard 2');
-      expect(standard2.pressureClasses[0]).toEqual({ name: 'pressureClass 2', pressureClassId: 'pressureClassId2' });
+      expect(standard2.pressureClasses[0]).toEqual({ name: 'pressureClass 2', id: 'pressureClassId2' });
       expect(result.standards.length).toEqual(2);
       expect(result.isSpinnerVisible).toEqual(false);
     });
@@ -310,7 +310,7 @@ describe('HvacStandards Reducer', () => {
     it('should set isSpinnerVisible to false', () => {
       const previousState: HvacStandardsState = <any>{ isSpinnerVisible: true };
 
-      const action = hvacStandardsActions.loadStandardFailure();
+      const action = hvacStandardsActions.loadPressureClassesFailure();
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
       expect(result.isSpinnerVisible).toEqual(false);
@@ -335,7 +335,7 @@ describe('HvacStandards Reducer', () => {
       const action = hvacStandardsActions.loadDimensionsSuccess({ dimensions: defaultDimensions });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
-      expect(result.dimensions[0].dimensionId).toEqual('dimensionId1');
+      expect(result.dimensions[0].id).toEqual('dimensionId1');
       expect(result.dimensions).toEqual(defaultDimensions);
       expect(result.isSpinnerVisible).toEqual(false);
     });
@@ -359,14 +359,14 @@ describe('HvacStandards Reducer', () => {
         dimensions: defaultDimensions,
       };
 
-      const dimension = { ...defaultDimensions[0], dimension: 1 };
+      const dimension = { ...defaultDimensions[0], longSideDimension: 1 };
 
       const action = hvacStandardsActions.editDimensionSuccess({ payload: dimension });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
       // the state order is not necessarily preserved, so finding them by index won't work
-      expect(result.dimensions.find((m) => m.dimensionId == 'dimensionId1').dimension).toEqual(1);
-      expect(result.dimensions.find((m) => m.dimensionId == 'dimensionId2').dimension).toEqual(12);
+      expect(result.dimensions.find((m) => m.id == 'dimensionId1').longSideDimension).toEqual(1);
+      expect(result.dimensions.find((m) => m.id == 'dimensionId2').longSideDimension).toEqual(12);
       expect(result.dimensions.length).toEqual(2);
     });
   });
@@ -403,10 +403,10 @@ describe('HvacStandards Reducer', () => {
     it('should set selectedMaterial and set isSpinnerVisible to true', () => {
       const previousState: HvacStandardsState = <any>{ isSpinnerVisible: false };
 
-      const action = hvacStandardsActions.setSelectedMaterial({ materialId: defaultMaterials[0].materialId });
+      const action = hvacStandardsActions.setSelectedMaterial({ materialId: defaultMaterials[0].id });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
-      expect(result.selectedMaterialId).toEqual(defaultMaterials[0].materialId);
+      expect(result.selectedMaterialId).toEqual(defaultMaterials[0].id);
       expect(result.isSpinnerVisible).toEqual(true);
     });
   });
@@ -415,10 +415,10 @@ describe('HvacStandards Reducer', () => {
     it('should set selectedStandard and set isSpinnerVisible to true if the action has a standardId', () => {
       const previousState: HvacStandardsState = <any>{ isSpinnerVisible: false };
 
-      const action = hvacStandardsActions.setSelectedStandard({ standardId: defaultStandards[0].standardId });
+      const action = hvacStandardsActions.setSelectedStandard({ standardId: defaultStandards[0].id });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
-      expect(result.selectedStandardId).toEqual(defaultStandards[0].standardId);
+      expect(result.selectedStandardId).toEqual(defaultStandards[0].id);
       expect(result.isSpinnerVisible).toEqual(true);
     });
 
@@ -438,7 +438,7 @@ describe('HvacStandards Reducer', () => {
         selectedPressureClassId: 'selectedPressureClassId'
       };
 
-      const action = hvacStandardsActions.setSelectedStandard({ standardId: defaultStandards[0].standardId });
+      const action = hvacStandardsActions.setSelectedStandard({ standardId: defaultStandards[0].id });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
       expect(result.selectedPressureClassId).toEqual(null);
@@ -472,7 +472,7 @@ describe('HvacStandards Reducer', () => {
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
       // the state order is not necessarily preserved, so finding them by index won't work
-      const standard2 = result.standards.find((m) => m.standardId == 'standardId2');
+      const standard2 = result.standards.find((m) => m.id == 'standardId2');
       expect(standard2.name).toEqual('Standard 2');
       expect(result.standards.length).toEqual(1);
     });
@@ -489,8 +489,8 @@ describe('HvacStandards Reducer', () => {
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
       // the state order is not necessarily preserved, so finding them by index won't work
-      const standard1 = result.standards.find((m) => m.standardId == 'standardId1');
-      const standard2 = result.standards.find((m) => m.standardId == 'standardId2');
+      const standard1 = result.standards.find((m) => m.id == 'standardId1');
+      const standard2 = result.standards.find((m) => m.id == 'standardId2');
       expect(standard1.name).toEqual('Standard 1');
       expect(standard2.name).toEqual('Standard 2');
       expect(result.standards.length).toEqual(2);
@@ -523,7 +523,7 @@ describe('HvacStandards Reducer', () => {
     it('should set selectedShopId and set isSpinnerVisible to false', () => {
       const previousState: HvacStandardsState = <any>{ isSpinnerVisible: true };
 
-      const action = hvacStandardsActions.shopSelectedSuccess({ selectedShopId: 'Shop 1' });
+      const action = hvacStandardsActions.shopSelectedSuccess({ selectedShopId: 'Shop 1', currency: "DummyCurrency" });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
       expect(result.selectedShopId).toEqual('Shop 1');
@@ -560,19 +560,19 @@ describe('HvacStandards Reducer', () => {
         isSpinnerVisible: true
       };
 
-      const pressureClass: PressureClass = { name: 'pressureClass 3', pressureClassId: 'pressureClassId3', standardId: 'standardId1' };
+      const pressureClass: PressureClass = { name: 'pressureClass 3', id: 'pressureClassId3', standardId: 'standardId1' };
 
       const action = hvacStandardsActions.createPressureClassSuccess({ payload: pressureClass });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
-      const standard1 = result.standards.find((m) => m.standardId == 'standardId1');
-      const standard2 = result.standards.find((m) => m.standardId == 'standardId2');
+      const standard1 = result.standards.find((m) => m.id == 'standardId1');
+      const standard2 = result.standards.find((m) => m.id == 'standardId2');
 
       expect(standard1.pressureClasses.length).toEqual(2);
       expect(standard2.pressureClasses.length).toEqual(1);
-      expect(standard1.pressureClasses[0]).toEqual({ name: 'pressureClass 1', pressureClassId: 'pressureClassId1' });
-      expect(standard1.pressureClasses[1]).toEqual({ name: 'pressureClass 3', pressureClassId: 'pressureClassId3' });
-      expect(standard2.pressureClasses[0]).toEqual({ name: 'pressureClass 2', pressureClassId: 'pressureClassId2' });
+      expect(standard1.pressureClasses[0]).toEqual({ name: 'pressureClass 1', id: 'pressureClassId1' });
+      expect(standard1.pressureClasses[1]).toEqual({ name: 'pressureClass 3', id: 'pressureClassId3' });
+      expect(standard2.pressureClasses[0]).toEqual({ name: 'pressureClass 2', id: 'pressureClassId2' });
 
       expect(result.isSpinnerVisible).toEqual(false);
     });
@@ -582,7 +582,7 @@ describe('HvacStandards Reducer', () => {
         standards: defaultStandards,
       };
 
-      const pressureClass: PressureClass = { name: 'pressureClass 3', pressureClassId: 'pressureClassId3', standardId: 'standardId1' };
+      const pressureClass: PressureClass = { name: 'pressureClass 3', id: 'pressureClassId3', standardId: 'standardId1' };
 
       const action = hvacStandardsActions.createPressureClassSuccess({ payload: pressureClass });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
@@ -596,7 +596,7 @@ describe('HvacStandards Reducer', () => {
         selectedStandardId: 'standardId1',
       };
 
-      const pressureClass: PressureClass = { name: 'pressureClass 3', pressureClassId: 'pressureClassId3', standardId: 'standardId1' };
+      const pressureClass: PressureClass = { name: 'pressureClass 3', id: 'pressureClassId3', standardId: 'standardId1' };
 
       const action = hvacStandardsActions.createPressureClassSuccess({ payload: pressureClass });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
@@ -627,12 +627,12 @@ describe('HvacStandards Reducer', () => {
       const action = hvacStandardsActions.deletePressureClassSuccess({ pressureClassId });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
-      const standard1 = result.standards.find((m) => m.standardId == 'standardId1');
-      const standard2 = result.standards.find((m) => m.standardId == 'standardId2');
+      const standard1 = result.standards.find((m) => m.id == 'standardId1');
+      const standard2 = result.standards.find((m) => m.id == 'standardId2');
 
       expect(standard1.pressureClasses.length).toEqual(0);
       expect(standard2.pressureClasses.length).toEqual(1);
-      expect(standard2.pressureClasses[0]).toEqual({ name: 'pressureClass 2', pressureClassId: 'pressureClassId2' });
+      expect(standard2.pressureClasses[0]).toEqual({ name: 'pressureClass 2', id: 'pressureClassId2' });
     });
   });
 
@@ -667,19 +667,19 @@ describe('HvacStandards Reducer', () => {
         isSpinnerVisible: true,
       };
 
-      const pressureClass: PressureClass = { name: 'pressureClass 1 edited', pressureClassId: 'pressureClassId1', standardId: 'standardId1' };
+      const pressureClass: PressureClass = { name: 'pressureClass 1 edited', id: 'pressureClassId1', standardId: 'standardId1' };
 
       const action = hvacStandardsActions.editPressureClassSuccess({ payload: pressureClass });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
-      const standard1 = result.standards.find((m) => m.standardId == 'standardId1');
-      const standard2 = result.standards.find((m) => m.standardId == 'standardId2');
+      const standard1 = result.standards.find((m) => m.id == 'standardId1');
+      const standard2 = result.standards.find((m) => m.id == 'standardId2');
 
       expect(standard1.pressureClasses.length).toEqual(1);
       expect(standard2.pressureClasses.length).toEqual(1);
 
-      expect(standard1.pressureClasses[0]).toEqual({ name: 'pressureClass 1 edited', pressureClassId: 'pressureClassId1' });
-      expect(standard2.pressureClasses[0]).toEqual({ name: 'pressureClass 2', pressureClassId: 'pressureClassId2' });
+      expect(standard1.pressureClasses[0]).toEqual({ name: 'pressureClass 1 edited', id: 'pressureClassId1' });
+      expect(standard2.pressureClasses[0]).toEqual({ name: 'pressureClass 2', id: 'pressureClassId2' });
 
       expect(result.isSpinnerVisible).toEqual(false);
     });
@@ -711,8 +711,8 @@ describe('HvacStandards Reducer', () => {
       const action = hvacStandardsActions.deleteDimensionSuccess({ dimensionId });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
-      expect(result.dimensions.find((m) => m.dimensionId == dimensionId)).toBeUndefined();
-      expect(result.dimensions.find((m) => m.dimensionId == 'dimensionId2').dimension).toEqual(12);
+      expect(result.dimensions.find((m) => m.id == dimensionId)).toBeUndefined();
+      expect(result.dimensions.find((m) => m.id == 'dimensionId2').longSideDimension).toEqual(12);
       expect(result.dimensions.length).toEqual(1);
     });
   });
@@ -749,18 +749,17 @@ describe('HvacStandards Reducer', () => {
       };
 
       const dimension: Dimension = {
-        dimension: 14,
-        dimensionId: 'dimensionId3',
-        pressureClassId: 'pressureClassId1',
-        gauge: 1,
+        longSideDimension: 14,
+        id: 'dimensionId3',
+        gaugeLabel: 1,
         shape: 'Rectangular'
       };
 
       const action = hvacStandardsActions.createDimensionSuccess({ payload: dimension });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
-      expect(result.dimensions.find((m) => m.dimensionId == 'dimensionId3')).toEqual(dimension);
-      expect(result.dimensions.find((m) => m.dimensionId == 'dimensionId2').dimension).toEqual(12);
+      expect(result.dimensions.find((m) => m.id == 'dimensionId3')).toEqual(dimension);
+      expect(result.dimensions.find((m) => m.id == 'dimensionId2').longSideDimension).toEqual(12);
       expect(result.dimensions.length).toEqual(3);
       expect(result.isSpinnerVisible).toEqual(false);
     });

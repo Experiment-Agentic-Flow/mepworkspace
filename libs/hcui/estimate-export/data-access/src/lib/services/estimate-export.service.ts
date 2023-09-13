@@ -9,8 +9,6 @@ import { Bom } from '../models/bom.model';
 import { saveAs } from 'file-saver';
 import { CloseoutState } from '@hcworkspace/hcui/closeout/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { PricedItem, PricedItemViewModel } from '@hcworkspace/hcui/summary/data-access';
-import { SummaryCalculationsService } from '@hcworkspace/shared/legacy/utils-common';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { StateService } from '../aplication-services/state.service';
 import { FinalPricingWorksheet } from './excel-worksheets/final-pricing/final-pricing-worksheet';
@@ -33,7 +31,6 @@ export class EstimateExportService {
     private httpClient: HttpClient,
     private translocoService: TranslocoService,
     private translocoLocaleService: TranslocoLocaleService,
-    private summaryCalculationsService: SummaryCalculationsService,
     private stateService: StateService,
     private oldEstimateExportService: OldEstimateExportService
   ) {
@@ -88,53 +85,7 @@ export class EstimateExportService {
     }
   }
 
-  private itemRollUp = (items: PricedItem[]) => {
-    const keys = ['fittingId', 'size'];
-    const modelMap: { [key: string]: PricedItemViewModel } = {};
-    items.forEach((item) => {
-      const mapKey = keys.reduce((key, rollUpKey) => (key += item[rollUpKey]), '');
-      modelMap[mapKey] = modelMap[mapKey] || new PricedItemViewModel();
-      modelMap[mapKey].addItem(item);
-    });
-    return Object.values(modelMap);
-  };
-
-  getBomListSummaryV1(pricedItems: PricedItem[]): Bom[] {
-    const pricedItemList: PricedItemViewModel[] = this.itemRollUp(pricedItems);
-    let bomList: Bom[];
-    bomList = pricedItemList.map((pricedItem) => {
-      const bom: Bom = {
-        itemType: pricedItem.itemType,
-        catalogNumber: pricedItem.catalogueNumber,
-        itemDescription: pricedItem.itemDescription,
-        size: pricedItem.size,
-        manufacturer: pricedItem.manufacturer,
-        supplier: pricedItem.vendor,
-        quantity: pricedItem.quantity,
-        price: pricedItem.price,
-        discountMultiplier: pricedItem.pricePerUnit != 0 ? pricedItem.discountMultiplier : null, //using "!=" because pricePerUnit is a string property
-        netPrice: pricedItem.netPrice,
-        priceQuantity: parseFloat(pricedItem.pricePerUnit),
-        laborQuantity: parseFloat(pricedItem.pricePerUnit),
-        labor: pricedItem.laborHours,
-        totalPrice: this.summaryCalculationsService.calculateTotalPrice(
-          pricedItem.quantity,
-          pricedItem.netPrice,
-          pricedItem.pricePerUnit
-        ),
-        totalLabor: this.summaryCalculationsService.calculateTotalLaborHours(
-          pricedItem.laborHours,
-          pricedItem.laborFactor,
-          pricedItem.quantity,
-          pricedItem.pricePerUnit
-        ),
-      };
-      return bom;
-    });
-    return bomList;
-  }
-
-  getBomListSummaryV2(estimateLineItems: EstimateLineItem[]): Bom[] {
+  getBomListSummary(estimateLineItems: EstimateLineItem[]): Bom[] {
     let bomList: Bom[];
     bomList = estimateLineItems.map((estimateLineItem) => {
       const bom: Bom = {

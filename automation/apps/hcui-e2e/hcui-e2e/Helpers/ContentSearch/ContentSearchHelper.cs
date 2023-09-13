@@ -66,7 +66,7 @@ namespace hcui_e2e.Helpers.Content
     {
       _waitHelper.WaitUntilUrlContains("audit-trail");
       _contentSearchPage.ClickFavoritesLink();
-      _waitHelper.WaitUntilUrlContains("estimate-takeoff/favorites");
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff/favorite/favorite-takeoff");
       _contentSearchPage.ClickFavoritesFirstItem();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }

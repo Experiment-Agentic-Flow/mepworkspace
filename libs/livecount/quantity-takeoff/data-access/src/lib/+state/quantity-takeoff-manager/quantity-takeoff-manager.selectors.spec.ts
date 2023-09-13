@@ -86,4 +86,40 @@ describe('Takeoff Labor Selectors', () => {
     });
   });
 
+  describe('getGridViews', () => {
+    it('should return grid views from state', () => {
+      const result = quantityTakeoffManagerQuery.getGridViews(storeState);
+
+      expect(result).toEqual(quantityTakeoffManagerState.gridViews);
+    });
+  });
+
+  describe('getSelectedView', () => {
+    it('should return selected view from state', () => {
+      const result = quantityTakeoffManagerQuery.getSelectedView(storeState);
+
+      expect(result).toEqual(quantityTakeoffManagerState.selectedView);
+    });
+  });
+
+  describe('getGridState', () => {
+    it('should return grid state from state', () => {
+      const view = { id: 'view-id', name: 'view-name' };
+      quantityTakeoffManagerState.gridViews = [view];
+      quantityTakeoffManagerState.selectedView = view;
+      const result = quantityTakeoffManagerQuery.getGridState(storeState);
+
+      expect(result).toEqual(view);
+    });
+  });
+
+  describe('getGridViewsHasDefaultView', () => {
+    it('should return true if grid views from state has default view', () => {
+      const view = { id: 'default', name: 'Default', gridConfig: { filterPanel: true } };
+      quantityTakeoffManagerState.gridViews = [view];
+      const result = quantityTakeoffManagerQuery.getGridViewsHasDefaultView(storeState);
+
+      expect(result).toBeTruthy;
+    });
+  });
 });
