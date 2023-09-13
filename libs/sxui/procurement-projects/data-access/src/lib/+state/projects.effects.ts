@@ -183,7 +183,7 @@ export class SxuiProjectsEffects extends ProjectsEffects {
     )
   );
 
-  updateBomComponents$ = createEffect(() =>
+  addNewBomLine$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SxuiProjectsActions.addNewBomLine),
       switchMap((action) => {
