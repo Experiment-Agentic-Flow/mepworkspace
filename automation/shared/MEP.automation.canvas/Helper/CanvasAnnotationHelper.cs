@@ -43,8 +43,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
     public void ClickAndDragMouseFromOneLocationToAnother(int[] xyCoords)
     {
       //Actions actions = new Actions(_webDriverManager.WebDriver);
-      _actions.MoveToElement(_graphicalTakeoffAnnotationPage.AnnotationCanvas(), xyCoords[0], xyCoords[1]).ClickAndHold()
-         .MoveToElement(_graphicalTakeoffAnnotationPage.AnnotationCanvas(), xyCoords[2], xyCoords[3]).Release().Perform();
+      _actions.MoveToElement(_graphicalTakeoffAnnotationPage.AnnotationCanvas(), xyCoords[0], xyCoords[1]).ClickAndHold().MoveToElement(_graphicalTakeoffAnnotationPage.AnnotationCanvas(), xyCoords[2], xyCoords[3]).Release().Perform();
     }
 
     public void MoveMouseToXYCoordRightClick(int xCoord, int yCoord)

@@ -2,6 +2,8 @@ import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-
 import { TranslocoService } from '@ngneat/transloco';
 import { Injectable } from '@angular/core';
 import { StateService } from '../../../application-services/state.service';
+import { AlternatesGroupingTemplateComponent } from '../templates/alternates-grouping-template.component';
+import { ItemDescriptionCellTemplateComponent } from '../../../templates/item-description-cell-template.component';
 
 @Injectable()
 export class PricingResultsGridColumnDefinition {
@@ -13,12 +15,30 @@ export class PricingResultsGridColumnDefinition {
     });
   }
 
+  get groupAlternate(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'groupAlternate',
+      visible: false,
+      allowGrouping: true,
+      groupIndex: 99,
+      sortOrder: 'desc',
+      customGroupCellTemplate: {
+        templateName: 'alternatesGroupTemplate',
+        component: AlternatesGroupingTemplateComponent,
+      }
+    });
+  }
   get itemDescription(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'itemDescription',
       caption: this.translocoService.translate('distributorPricing.priceResultsGrid.itemDescription'),
-      width: 300,
+      width: 400,
       allowFiltering: true,
+      cssClass: 'itemDescriptionColumn',
+      customCellTemplate: {
+        templateName: 'itemDescriptionTemplate',
+        component: ItemDescriptionCellTemplateComponent,
+      }
     });
   }
   get size(): MEPColumnOptions {
