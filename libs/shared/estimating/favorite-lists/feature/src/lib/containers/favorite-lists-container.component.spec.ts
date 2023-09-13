@@ -49,7 +49,7 @@ describe('FavoriteListsContainerComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set availableIndustries', () => {
+  it('should set availableIndustries and categories', () => {
     const expectedIndustries = [
       DiscriminatorIndustry.Electrical,
       DiscriminatorIndustry.Mechanical,
@@ -58,9 +58,14 @@ describe('FavoriteListsContainerComponent', () => {
     applicationSettings.selectedIndustries = expectedIndustries;
     stateService.applicationSettings$ = of(applicationSettings);
 
+    const favoriteListsFacade = TestBed.inject(FavoriteListsFacade);
+    favoriteListsFacade.activeIndustry$ = of(DiscriminatorIndustry.Electrical);
     initComponent();
 
     expect(component.availableIndustries).toEqual(expectedIndustries);
+
+    const expectedCategories = ['Favorites', 'Electrical'];
+    expect(component.categories).toEqual(expectedCategories);
   });
 
   it('should  update the activeIndustry with the selected industry', () => {
@@ -72,4 +77,3 @@ describe('FavoriteListsContainerComponent', () => {
     expect(favoriteListsFacade.industrySelected).toHaveBeenCalledWith('Electrical');
   });
 });
-

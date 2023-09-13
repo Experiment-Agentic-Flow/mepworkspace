@@ -72,7 +72,7 @@
     <div id="orderTotalQuantity" class="fx-layout-column">
       <label class="theme-input-label">{{ t('totalQuantity') }}</label>
       <label id="totalQuantityValue" class="order-total-value">{{
-        orderTotalQuantity$ | async
+        orderTotalQuantity$ | async | number: '1.2-2'
       }}</label>
     </div>
   </div>
