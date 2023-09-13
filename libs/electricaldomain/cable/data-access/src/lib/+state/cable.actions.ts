@@ -57,3 +57,6 @@ export const setOverrideCa = createAction('[Set Override Ca]', props<{overrideCa
 export const setShouldOverrideCa = createAction('[Set Should Override Ca]', props<{shouldOverrideCa: boolean}>());
 export const setReducedNeutral = createAction('[Set Reduced Neutral]', props<{reducedNeutral: ReducedNeutral}>());
 export const setReducedNeutralSizeId = createAction('[Set Reduced Neutral Size Id]', props<{reducedNeutralSizeId: number}>());
+export const setCompliesTo5226201Or5226204 = createAction('[Set CompliesTo5226201Or5226204]', props<{compliesTo5226201Or5226204: boolean}>());
+export const setCompliesTo5226202Or5226203 = createAction('[Set CompliesTo5226202Or5226203]', props<{compliesTo5226202Or5226203: boolean}>());
+export const setCompliesTo5226204 = createAction('[Set CompliesTo5226204]', props<{compliesTo5226204: boolean}>());

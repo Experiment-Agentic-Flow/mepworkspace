@@ -19,6 +19,7 @@ import { CableSizeAndRatingComponent } from './components/cable-size-and-rating/
 import { CableTemperatureComponent } from './components/cable-temperature/cable-temperature.component';
 import { CablePhaseComponent } from './components/cable-phase/cable-phase.component';
 import { CableNeutralConductorSizingComponent } from './components/cable-neutral-conductor-sizing/cable-neutral-conductor-sizing.component';
+import { CableComplianceRuleComponent } from './components/cable-compliance-rule/cable-compliance-rule.component';
 
 export const cableRoutes: Route[] = [
   {
@@ -51,6 +52,7 @@ export const cableRoutes: Route[] = [
     CableTemperatureComponent,
     CablePhaseComponent,
     CableNeutralConductorSizingComponent,
+    CableComplianceRuleComponent,
   ],
 
   exports: [CableComponent],
