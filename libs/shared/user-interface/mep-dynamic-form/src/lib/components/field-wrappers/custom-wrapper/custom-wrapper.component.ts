@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { FieldWrapper } from '@ngx-formly/core';
 
 @Component({
-  selector: 'formly-wrapper-panel',
+  selector: 'mep-dynamic-custom-wrapper',
   templateUrl: './custom-wrapper.component.html',
   styleUrls: ['./custom-wrapper.component.scss']
 })
