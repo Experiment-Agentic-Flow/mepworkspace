@@ -36,7 +36,7 @@ describe('AutomaticFittings Selectors', () => {
   it("getFittingsSolutions() should return the value of 'fittings solutions'", () => {
     const fittingsSolutions = <EstimateLineItem[]>[{ id: '1', itemDescription: 'desc1' }, { id: '2',  itemDescription: 'desc2' }];
 
-    const storeState = { automaticFittings: { fittingSolutions: fittingsSolutions } };
+    const storeState = { automaticFittings: { partialFittingSolutions: fittingsSolutions } };
     const result = automaticFittingsQuery.getFittingsSolutions(storeState);
 
     expect(result).toEqual(fittingsSolutions);
