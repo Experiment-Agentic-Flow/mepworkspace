@@ -44,17 +44,4 @@ describe('ManageViewComponent', () => {
     component.onSaveViewCanceled();
     expect(showCreateViewDialogSpy).toHaveBeenCalledWith(false);
   });
-
-  
-  it('should set overflow on onShowing()', () => {
-    const event = <any>{
-      component: {
-        _$content: [{ style: { overflow: 'disable' } }],
-      },
-    };
-
-    component.onShowing(event);
-    fixture.detectChanges();
-    expect(event.component._$content[0].style.overflow).toEqual('visible');
-  });
 });

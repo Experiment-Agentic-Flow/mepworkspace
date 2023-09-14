@@ -13,6 +13,7 @@ export abstract class StateService {
 
   abstract views$: Observable<View[]>;
   abstract selectedView$: Observable<View>;
+  abstract createdView$: Observable<View>;
   abstract isApplicationSettingsGroupExists$: Observable<boolean>;
 
   abstract createAnnotationGroup(payload: any);

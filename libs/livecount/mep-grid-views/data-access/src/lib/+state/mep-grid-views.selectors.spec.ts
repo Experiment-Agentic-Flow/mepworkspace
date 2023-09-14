@@ -1,7 +1,5 @@
-// BEGIN: ed8c6549bwf9
-import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { MepGridViewsPartialState, initialMepGridViewsState, MEP_GRID_VIEWS_FEATURE_KEY, ViewsState } from './mep-grid-views.reducer';
-import { isPopupVisible, getViews, getSelectedView, getSelectedViewGridConfig, getIsApplicationSettingsGroupExists } from './mep-grid-views.selectors';
+import { MepGridViewsPartialState, initialMepGridViewsState } from './mep-grid-views.reducer';
+import { isPopupVisible, getViews, getSelectedView, getSelectedViewGridConfig, getIsApplicationSettingsGroupExists, getCreatedView } from './mep-grid-views.selectors';
 
 describe('MepGridViews Selectors', () => {
   let state: MepGridViewsPartialState;
@@ -15,6 +13,7 @@ describe('MepGridViews Selectors', () => {
           { id: '2', name: 'View 2', gridConfig: { columns: [], filters: [] } },
         ],
         selectedView: { id: '1', name: 'View 1', gridConfig: { columns: [], filters: [] } },
+        createdView: { id: '1', name: 'View 1', gridConfig: { columns: [], filters: [] } },
         createViewPopupVisible: false,
         isApplicationSettingsGroupExists: true,
       }   
@@ -34,6 +33,11 @@ describe('MepGridViews Selectors', () => {
   it('should select getSelectedView', () => {
     const result = getSelectedView(state);
     expect(result).toEqual(state.mepGridViews.selectedView);
+  });
+  
+  it('should select getCreatedView', () => {
+    const result = getCreatedView(state);
+    expect(result).toEqual(state.mepGridViews.createdView);
   });
 
   it('should select getSelectedViewGridConfig', () => {

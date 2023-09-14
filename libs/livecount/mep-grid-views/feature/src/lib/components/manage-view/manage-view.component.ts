@@ -21,8 +21,4 @@ export class ManageViewComponent implements OnInit {
   onSaveViewCanceled() {
     this.mepGridViewsFacade.showCreateViewDialog(false);
   }
-
-  onShowing(e: any) {
-    e.component._$content[0].style.overflow = 'visible';
-  }
 }

@@ -46,9 +46,8 @@ describe('MepGridViewsFacade', () => {
     const facade = TestBed.inject(MepGridViewsFacade);
     const groupKey = 'testGroupKey';
     const view: View = { id: 'testId', name: 'testName', gridConfig: [] };
-    const showToast = true;
-    facade.saveMepGridView(groupKey, view, showToast);
-    expect(store.dispatch).toHaveBeenCalledWith(MepGridViewsActions.saveMepGridView({ groupKey, view, showToast }));
+    facade.saveMepGridView(groupKey, view);
+    expect(store.dispatch).toHaveBeenCalledWith(MepGridViewsActions.saveMepGridView({ groupKey, view }));
   });
 
   it('should dispatch getMepGridViewById action', () => {

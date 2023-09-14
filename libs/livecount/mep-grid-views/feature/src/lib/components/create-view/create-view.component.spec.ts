@@ -99,7 +99,7 @@ describe('CreateViewComponent', () => {
     const expectedView = { id: null, name: 'test', gridConfig: {} };
 
     component.onSaveView();
-    expect(saveMepGridViewSpy).toHaveBeenCalledWith(component.viewSettingsGroupKey, expectedView, true);
+    expect(saveMepGridViewSpy).toHaveBeenCalledWith(component.viewSettingsGroupKey, expectedView);
     expect(showCreateViewDialogSpy).toHaveBeenCalledWith(false);
     expect(setGridEditedSpy).toHaveBeenCalledWith(false);
   });

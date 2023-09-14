@@ -21,6 +21,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
     mepGridViewsFacadeStub = MockService(MepGridViewsFacade, {
       views$: EMPTY,
       selectedView$: EMPTY,
+      createdView$: EMPTY,
       isApplicationSettingsGroupExists$: EMPTY,
     });
     spyOnAllFunctions(mepGridViewsFacadeStub);

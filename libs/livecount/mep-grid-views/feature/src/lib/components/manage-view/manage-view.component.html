@@ -10,8 +10,7 @@
       [showCloseButton]="true"
       (onHiding)="onSaveViewCanceled()"
       [visible]="isPopupVisible$ | async"
-      (onShowing)="onShowing($event)"
-      [wrapperAttr]="{ class: 'graphical-takeoff-dialog' }"
+      [wrapperAttr]="{ class: 'create-view-dialog' }"
     >
       <mep-create-view [gridState]="gridState"></mep-create-view>
     </dx-popup>

@@ -80,6 +80,7 @@ describe('TakeoffItemGridComponent', () => {
     isApplicationSettingsGroupExists$: EMPTY,
     views$: EMPTY,
     selectedView$: EMPTY, 
+    createdView$: EMPTY,
 
     deleteAnnotationGroupByQuantityTakeoffId: (takeoffId: string) => {},
     setSelectedView(view: View) {},
@@ -809,6 +810,22 @@ describe('TakeoffItemGridComponent', () => {
     component.ngOnInit();
 
     expect(component.selectedView).toBe(view);
+  });
+
+  it('should assign created view from state service', () => {
+    createComponent();
+    const translocoService = TestBed.inject(TranslocoService);
+    const toastService = TestBed.inject(MepToastService);
+    const successSpy = spyOn(toastService, 'success');
+
+    const view: View = { id: 'view-id', name: 'view-name' };
+    stateService.createdView$ = of(view);
+
+    component.ngOnInit();
+
+    expect(successSpy).toHaveBeenCalledWith(
+      translocoService.translate('quantityTakeoffFeature.views.viewSavedSuccessfully')
+    );
   });
 
   it('On Cell click it should select the annotation that is linked',()=>{

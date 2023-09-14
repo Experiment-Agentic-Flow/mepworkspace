@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
-
 import * as MepGridViewsActions from './mep-grid-views.actions';
 import * as MepGridViewsSelectors from './mep-grid-views.selectors';
 import { MepGridViewsPartialState } from './mep-grid-views.reducer';
@@ -8,10 +7,13 @@ import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 
 @Injectable()
 export class MepGridViewsFacade {
-  isPopupVisible$ = this.store.pipe(select(MepGridViewsSelectors.isPopupVisible));
-  views$ = this.store.pipe(select(MepGridViewsSelectors.getViews));
-  selectedView$ = this.store.pipe(select(MepGridViewsSelectors.getSelectedView));
-  isApplicationSettingsGroupExists$ = this.store.pipe(select(MepGridViewsSelectors.getIsApplicationSettingsGroupExists));
+  isPopupVisible$ = this.store.select(MepGridViewsSelectors.isPopupVisible);
+  views$ = this.store.select(MepGridViewsSelectors.getViews);
+  selectedView$ = this.store.select(MepGridViewsSelectors.getSelectedView);
+  createdView$ = this.store.select(MepGridViewsSelectors.getCreatedView);
+  isApplicationSettingsGroupExists$ = this.store.select(MepGridViewsSelectors.getIsApplicationSettingsGroupExists);
+
+  constructor(private store: Store<MepGridViewsPartialState>) {}
 
   async loadSelectedViewGridConfig() {
     if (this.store) {
@@ -21,38 +23,35 @@ export class MepGridViewsFacade {
     }
   }
 
-  showCreateViewDialog(show: boolean){
+  showCreateViewDialog(show: boolean) {
     this.store.dispatch(MepGridViewsActions.showCreateViewDialog({ show }));
   }
 
-  getAllMepGridViews(groupKey: string){
+  getAllMepGridViews(groupKey: string) {
     this.store.dispatch(MepGridViewsActions.getAllMepGridViews({ groupKey }));
   }
 
-  saveMepGridView(groupKey: string, view: View, showToast?: boolean){
-    this.store.dispatch(MepGridViewsActions.saveMepGridView({ groupKey, view, showToast }));
+  saveMepGridView(groupKey: string, view: View) {
+    this.store.dispatch(MepGridViewsActions.saveMepGridView({ groupKey, view }));
   }
 
-  getMepGridViewById(groupKey: string, id: string){
+  getMepGridViewById(groupKey: string, id: string) {
     this.store.dispatch(MepGridViewsActions.getMepGridViewById({ groupKey, id }));
   }
 
-  updateMepGridView(groupKey: string, id: string, propertyPath: string, value: any){
+  updateMepGridView(groupKey: string, id: string, propertyPath: string, value: any) {
     this.store.dispatch(MepGridViewsActions.updateMepGridView({ groupKey, id, propertyPath, value }));
   }
 
-  deleteMepGridView(groupKey: string, id: string){
+  deleteMepGridView(groupKey: string, id: string) {
     this.store.dispatch(MepGridViewsActions.deleteMepGridView({ groupKey, id }));
   }
 
-  setSelectedView(view: View){
-    this.store.dispatch(MepGridViewsActions.setSelectedView({ view }));  
+  setSelectedView(view: View) {
+    this.store.dispatch(MepGridViewsActions.setSelectedView({ view }));
   }
 
-  checkApplicationSettingsGroupExists(groupKey: string){
-    this.store.dispatch(MepGridViewsActions.checkIsApplicationSettingsGroupExists({ groupKey }));  
+  checkApplicationSettingsGroupExists(groupKey: string) {
+    this.store.dispatch(MepGridViewsActions.checkIsApplicationSettingsGroupExists({ groupKey }));
   }
-
-  constructor(private store: Store<MepGridViewsPartialState>) {}
-    
 }

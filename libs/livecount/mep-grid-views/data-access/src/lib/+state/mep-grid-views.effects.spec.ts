@@ -5,8 +5,6 @@ import { Observable, of, throwError } from 'rxjs';
 
 import * as MepGridViewsActions from './mep-grid-views.actions';
 import { MepGridViewsEffects } from './mep-grid-views.effects';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@ngneat/transloco';
 import {
   ApplicationSettingsGroup,
   ApplicationSettingsGroupConfig,
@@ -25,13 +23,6 @@ describe('MepGridViewsEffects', () => {
   let actions$: Observable<any>;
   let effects: MepGridViewsEffects;
   let applicationSettingsGroupServiceStub: ApplicationSettingsGroupService;
-  let toastServiceStub = <any>{
-    success() {},
-  };
-
-  let translocoServiceStub = <any>{
-    translate() {},
-  };
 
   beforeEach(() => {
     applicationSettingsGroupServiceStub = MockService(ApplicationSettingsGroupService);
@@ -43,8 +34,6 @@ describe('MepGridViewsEffects', () => {
         provideMockStore(),
         { provide: ApplicationSettingsGroupConfig, useFactory: () => applicationSettingsGroupConfig },
         { provide: ApplicationSettingsGroupService, useFactory: () => applicationSettingsGroupServiceStub },
-        { provide: MepToastService, useFactory: () => toastServiceStub },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
       ],
     });
 
@@ -85,17 +74,14 @@ describe('MepGridViewsEffects', () => {
     const groupKey = 'testGroupKey';
     const view: View = { id: '1', name: 'test', gridConfig: {} };
     const settingsGroup: ApplicationSettingsGroup = { id: '1', settingName: 'test', value: { gridConfig: {} } };
-    const toastMessage = 'test message';
 
     describe('when saveApplicationSettingsGroup succeeds', () => {
       beforeEach(() => {
         spyOn(applicationSettingsGroupServiceStub, 'saveApplicationSettingsGroup').and.returnValue(of(settingsGroup));
-        spyOn(translocoServiceStub, 'translate').and.returnValue(toastMessage);
-        spyOn(toastServiceStub, 'success');
       });
 
       it('should return saveMepGridViewSuccess action', () => {
-        const action = MepGridViewsActions.saveMepGridView({ groupKey, view, showToast: true });
+        const action = MepGridViewsActions.saveMepGridView({ groupKey, view });
         const completion = MepGridViewsActions.saveMepGridViewSuccess({
           view: effects.settingsGroupToView(settingsGroup),
         });
@@ -105,30 +91,12 @@ describe('MepGridViewsEffects', () => {
 
         expect(effects.saveMepGridView$).toBeObservable(expected);
       });
-
-      it('should show toast message if showToast is true', () => {
-        const action = MepGridViewsActions.saveMepGridView({ groupKey, view, showToast: true });
-
-        actions$ = hot('-a-|', { a: action });
-        effects.saveMepGridView$.subscribe(() => {
-          expect(toastServiceStub.success).toHaveBeenCalledWith(toastMessage);
-        });
-      });
-
-      it('should not show toast message if showToast is false', () => {
-        const action = MepGridViewsActions.saveMepGridView({ groupKey, view, showToast: false });
-
-        actions$ = hot('-a-|', { a: action });
-        effects.saveMepGridView$.subscribe(() => {
-          expect(toastServiceStub.success).not.toHaveBeenCalled();
-        });
-      });
     });
 
     describe('when saveApplicationSettingsGroup fails', () => {
       it('should return saveMepGridViewFailure action', () => {
         const error = new Error('Error');
-        const action = MepGridViewsActions.saveMepGridView({ groupKey, view, showToast: true });
+        const action = MepGridViewsActions.saveMepGridView({ groupKey, view });
         const completion = MepGridViewsActions.saveMepGridViewFailure({ error });
         spyOn(applicationSettingsGroupServiceStub, 'saveApplicationSettingsGroup').and.returnValue(throwError(error));
         actions$ = hot('-a-|', { a: action });
@@ -138,6 +106,7 @@ describe('MepGridViewsEffects', () => {
       });
     });
   });
+
   describe('getMepGridViewById$', () => {
     it('should return getMepGridViewByIdSuccess action on success', () => {
       const id = '1';
@@ -169,6 +138,7 @@ describe('MepGridViewsEffects', () => {
       });
     });
   });
+
   describe('updateMepGridView$', () => {
     const groupKey = 'testGroupKey';
     const id = '1';
@@ -196,6 +166,7 @@ describe('MepGridViewsEffects', () => {
       expect(effects.updateMepGridView$).toBeObservable(expected);
     });
   });
+
   describe('deleteMepGridView$', () => {
     const groupKey = 'testGroupKey';
     const id = '1';
@@ -225,6 +196,7 @@ describe('MepGridViewsEffects', () => {
       expect(effects.deleteMepGridView$).toBeObservable(expected);
     });
   });
+  
   describe('checkIsApplicationSettingsGroupExists$', () => {
     it('should return checkIsApplicationSettingsGroupExistsSuccess action with true value on success', () => {
       const groupKey = 'testGroupKey';

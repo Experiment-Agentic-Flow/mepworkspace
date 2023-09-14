@@ -229,6 +229,16 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         this.selectedView = selectedView;
       });
 
+    this.stateService.createdView$
+    .pipe(
+      takeUntil(this.unsubscribe$),
+      filter((createdView) => !!createdView)
+    )
+    .subscribe((createdView) => {
+      const message = this.translocoService.translate('quantityTakeoffFeature.views.viewSavedSuccessfully', { viewName: createdView.name });
+      this.toastService.success(message);
+    });
+
     this.quantityTakeoffManagerFacade.isGridEdited$.pipe(takeUntil(this.unsubscribe$)).subscribe((isGridEdited) => {
       this.isGridEdited = isGridEdited;
     });
@@ -311,7 +321,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   currentGridState(gridState: any) {
-    if (this.selectedView.id === this.defaultView.id && Object.keys(this.selectedView.gridConfig).length === 0) {
+    if (this.selectedView?.id === this.defaultView.id && Object.keys(this.selectedView.gridConfig).length === 0) {
       this.stateService.updateMepGridView(this.selectedView.id, 'Value', { gridConfig: gridState });
     }
 
