@@ -2164,7 +2164,7 @@ describe('BomGridComponent', () => {
       fixture.detectChanges();
 
       buttons = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
-        (i) => i.id === 'bom-open-search-page'
+        (i) => i.id === 'bomOpenSearchPage'
       );
     });
 
