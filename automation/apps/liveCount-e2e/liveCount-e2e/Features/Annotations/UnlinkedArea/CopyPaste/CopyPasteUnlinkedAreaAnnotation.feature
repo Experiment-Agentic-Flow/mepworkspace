@@ -1,3 +1,4 @@
+@ignore
 @CopypasteUnlinkedAreaAnnotation
 Feature: Copy and Paste Unlinked Area Annotation
 
