@@ -15,33 +15,55 @@ export class CustomNumberInputFieldTypeComponent extends FieldType<FieldTypeConf
   numberFormat: any;
 
   ngOnInit() {
-    //Example: accessing methods on the forms controls provided in the props object
-    //this.form.controls[this.props.linkedField].valueChanges
-
     this.defaultValue = !!this.props.defaultValue ? this.props.defaultValue : 0;
     this.numberFormat = this.props.numberFormat;
   }
 
-  onInput(e){
-    const inputElement = e.event.currentTarget;  
+  onInput(e) {
+    const inputValue = e.event.currentTarget.value;
+    const maxLength = this.props.maxLength;
 
-    //remove commas from value before determining its length
-    const inputValue = inputElement.value; 
-    const valueWithoutCommas = inputValue?.split(",");
-    const numberOfCommas = !!valueWithoutCommas ? valueWithoutCommas.length - 1 : 0;
-    const maxLength = this.props.maxLength + numberOfCommas;
+    //Change string back to a number regardless of the locale
+    const thousandsSeparator = this.getNumberGroupSeparator(navigator.language);
+
+    const decimalSeparator = this.getDecimalSeparator(navigator.language);
+    const hasSeparators = inputValue.includes(thousandsSeparator);
     
-    if (inputValue.length > maxLength) {
-      const charactersToRemove = inputValue.length - maxLength;
+    //remove thousand separator for current locale and swap current locale decimal to a point before determining its length
+    const numberWithoutSeparators = inputValue.replaceAll(thousandsSeparator,'').replaceAll(decimalSeparator,".");
 
-      let newValue = inputElement.value.slice(charactersToRemove); 
+    if (numberWithoutSeparators.length > maxLength) {
+      const charactersToRemove = numberWithoutSeparators.length - maxLength;
+     
+      let newValue = numberWithoutSeparators.slice(charactersToRemove);
 
-      //remove first character if its a comma
-      if (newValue.indexOf(",") === 0){
-        newValue = newValue.substring(1);
+      //Only reformat if had separators in original number string
+      if (hasSeparators){
+        //convert to a number
+        const stringAsNumber = Number(newValue);
+
+        //Convert back to a string representation of the number for that locale
+        e.event.currentTarget.value = stringAsNumber.toLocaleString(navigator.language);
       }
+      else{
+        e.event.currentTarget.value = newValue;
+      }
+    }
+  }
 
-      inputElement.value = newValue;
-    }  
+  private getDecimalSeparator(locale) {
+    const numberWithDecimalSeparator = 1.1;
+    const numberFormatter = new Intl.NumberFormat(locale) as any;
+    return numberFormatter.formatToParts(numberWithDecimalSeparator)
+      .find(part => part.type === 'decimal')
+      .value;
+  }
+
+  private getNumberGroupSeparator(locale) {
+    const numberWithDecimalSeparator = 1000.1;
+    const numberFormatter = new Intl.NumberFormat(locale) as any;
+    return numberFormatter.formatToParts(numberWithDecimalSeparator)
+      .find(part => part.type === 'group')
+      .value;
   }
 }
