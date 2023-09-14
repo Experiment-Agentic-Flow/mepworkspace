@@ -107,6 +107,22 @@ describe('LicenseFacade', () => {
     });
   });
 
+  [true, false].forEach((value) => {
+    it('featureHvacDynamicForms$ should return TruEst_Hvac_Dynamic_Forms FF value', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.getFlagsData) {
+          return of(<FeatureToggleData>{ TruEst_Hvac_Dynamic_Forms: value });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+      const emits = [];
+      facade.featureHvacDynamicForms$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([value]);
+    });
+  });
+
   it('newCustomerSelection() should dispatch a newCustomerSelection action', () => {
     const facade = TestBed.inject(LicenseFacade);
     const store = TestBed.inject(Store);
@@ -174,21 +190,6 @@ describe('LicenseFacade', () => {
 
     const emits = [];
     facade.featureMCAALabor$.subscribe((data) => emits.push(data));
-
-    expect(emits).toEqual([true]);
-  });
-
-  it('featureContractManagement$ should return whether the current user has the TruEst_ContractManagement feature flag', () => {
-    const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === licenseQuery.getFlagsData) {
-        return of(<FeatureToggleData>{ TruEst_ContractManagement: true });
-      }
-    });
-    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-    const emits = [];
-    facade.featureContractManagement$.subscribe((data) => emits.push(data));
 
     expect(emits).toEqual([true]);
   });
@@ -444,21 +445,6 @@ describe('LicenseFacade', () => {
 
     const emits = [];
     facade.featureDevNodeSolver$.subscribe((data) => emits.push(data));
-
-    expect(emits).toEqual([true]);
-  });
-
-  it('featureMeasurementSummary$ should return whether the current user has the TruEst_LC_MeasurementSummary feature flag', () => {
-    const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === licenseQuery.getFlagsData) {
-        return of(<FeatureToggleData>{ TruEst_LC_MeasurementSummary: true });
-      }
-    });
-    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-    const emits = [];
-    facade.featureMeasurementSummary$.subscribe((data) => emits.push(data));
 
     expect(emits).toEqual([true]);
   });

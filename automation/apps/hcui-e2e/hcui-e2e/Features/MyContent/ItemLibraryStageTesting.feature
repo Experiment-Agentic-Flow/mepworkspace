@@ -85,7 +85,7 @@ Scenario: Item List persists after navigating away
 
 Scenario: Item persists after navigating away
 	Given the estimator for <regionIndustry> has logged in
-  When the estimator creates an item in an item list
+  When the estimator creates a count based item in an item list
   And navigates to another page and back to My Content > Item Library
   Then the item is displayed in the item list
   

@@ -1,9 +1,5 @@
 [
   {
-    "BOMName": "Create BOM",
-    "BOMDescription": "This is a test BOM",
-    "ManualSupplierName": "Trimble Dev Testing - Distributor 3",
-    "DigitalSupplierName": "Trimble Dev Testing - Distributor 4",
     "RequiredDate": "10/31/2026",
     "ContactEmail": "kathi_oke@trimble.com",
     "BillingCountry": "United States",
@@ -12,17 +8,11 @@
     "BillingCity": "Westminster",
     "BillingState": "Colorado",
     "BillingPostalCode": "80021",
-    "Folder": "TestData",
-    "FileName": "EasternOrder_SX2264.xlsx",
     "NewTotalCost": "$33,256.32",
     "NewTotalQuantity": "2345",
     "DeliveryMethod": "Delivery"
   },
   {
-    "BOMName": "Edit BOM",
-    "BOMDescription": "This is a test BOM",
-    "ManualSupplierName": "Trimble Dev Testing - Distributor 3",
-    "DigitalSupplierName": "Trimble Dev Testing - Distributor 4",
     "RequiredDate": "12/25/2028",
     "ContactEmail": "kathi_oke@trimble.com",
     "BillingCountry": "United States",
@@ -31,8 +21,6 @@
     "BillingCity": "Boulder",
     "BillingState": "Colorado",
     "BillingPostalCode": "80305",
-    "Folder": "TestData",
-    "FileName": "EasternOrder_SX2264.xlsx",
     "NewTotalCost": "$33,256.32",
     "NewTotalQuantity": "100",
     "DeliveryMethod": "Pickup"

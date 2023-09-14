@@ -110,7 +110,7 @@ import {
   StateService as TakeoffCustomItemsDataAccessStateServiceInterface,
 } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { StateService as TakeoffCustomItemsStateServiceInterface } from '@hcworkspace/hcui/takeoff/custom-items/feature';
-import { StateService as TakeoffHvacStateServiceInterface } from '@hcworkspace/hcui/takeoff/hvac/feature';
+import { TakeoffHvacFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/hvac/feature';
 import { LibraryTakeoffDataAccessStateService } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { HcuiTakeoffLibraryFeatureStateService } from '@hcworkspace/hcui/takeoff/library/feature';
 import { HvacTakeoffStateService } from './module-services/hvac-takeoff-state.service'
@@ -125,8 +125,6 @@ import {
 import { SharedContactsDataAccessModule } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import { SharedContactsFeatureModule } from '@hcworkspace/shared-platform-mep-contacts-feature';
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
-import { SharedSitesDataAccessModule } from '@hcworkspace/shared-platform-mep-sites-data-access';
-import { SharedSitesFeatureModule } from '@hcworkspace/shared-platform-mep-sites-feature';
 import { StateService as LicenseStateServiceInterface } from '@hcworkspace/shared/application/guard/data-access';
 import {
   SharedApplicationLoginOrchestrationDataAccessModule,
@@ -258,7 +256,6 @@ import { MenuConfigFactory } from './menu/menu-config-factory';
 import { annotationsConfig } from './module-configs/annotations.config';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { assembliesDataAccessConfig } from './module-configs/assemblies-data-access.config';
-import { assembliesFeatureConfig } from './module-configs/assemblies-feature.config';
 import { assembliesConfig } from './module-configs/assemblies.config';
 import { assemblyLibraryDataAccessConfig } from './module-configs/assembly-library-data-access.config';
 import { attachmentsConfig } from './module-configs/attachments.config';
@@ -293,7 +290,6 @@ import { projectsConfig } from './module-configs/projects.config';
 import { profilesConfig } from './module-configs/profiles.config';
 import { scalesConfig } from './module-configs/scales.config';
 import { sharedFeatureConfig } from './module-configs/shared-feature.config';
-import { sitesConfig } from './module-configs/sites.config';
 import { stylesConfig } from './module-configs/styles.config';
 import { summaryConfig } from './module-configs/summary-data-access.config';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
@@ -358,7 +354,7 @@ import { SharedStylesFeatureStateService } from './module-services/shared-styles
 import { SummaryFeatureStateService } from './module-services/summary-feature-state.service';
 import { TakeoffCustomItemsDataAccessStateService } from './module-services/takeoff-custom-items-data-access-state.service';
 import { TakeoffCustomItemsStateService } from './module-services/takeoff-custom-items-state.service';
-import { TakeoffHvacStateService } from './module-services/takeoff-hvac-state.service';
+import { TakeoffHvacFeatureStateService } from './module-services/takeoff-hvac-feature-state.service';
 import { TakeoffLibraryStateService } from './module-services/takeoff-library-state.service';
 import { TakeoffOrchestratorDataAccessStateService } from './module-services/takeoff-orchestrator-data-access-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
@@ -371,7 +367,11 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
 import { TakeoffFavoritesFeatureStateService } from './module-services/takeoff-favorites-state.service';
 import { SharedEstimatingAutoRenameDataAccessModule } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { autoRenameConfig } from './module-configs/auto-rename-data-access.config';
+import { SharedEstimatingFavoriteListsDataAccessModule } from '@hcworkspace/shared/estimating/favorite-lists/data-access';
 import { HvacTakeoffDataAccessStateService } from '@hcworkspace/hcui/takeoff/hvac/data-access';
+import { SharedEstimatingUtilitiesRegionsIndustriesModule } from '@hcworkspace/shared/estimating/utilities/regions-industries';
+import { StateService as FavoriteListsFeatureStateServiceInterface, SharedEstimatingFavoriteListsFeatureModule } from '@hcworkspace/shared/estimating/favorite-lists/feature';
+import { FavoriteListsFeatureStateService } from './module-services/favorite-lists-feature-state.service';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -388,7 +388,7 @@ import { HvacTakeoffDataAccessStateService } from '@hcworkspace/hcui/takeoff/hva
     },
     { provide: LuckinsStateServiceInterface, useExisting: LuckinsStateService },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
-    { provide: TakeoffHvacStateServiceInterface, useExisting: TakeoffHvacStateService },
+    { provide: TakeoffHvacFeatureStateServiceInterface, useExisting: TakeoffHvacFeatureStateService },
     { provide: TakeoffAssembliesFeatureStateServiceInterface, useExisting: TakeoffAssembliesFeatureStateService },
     { provide: AssemblyTakeoffDataAccessStateServiceInterface, useExisting: AssemblyTakeoffDataAccessStateService },
     { provide: HcuiTakeoffLibraryFeatureStateService, useExisting: TakeoffLibraryStateService },
@@ -534,6 +534,7 @@ import { HvacTakeoffDataAccessStateService } from '@hcworkspace/hcui/takeoff/hva
     { provide: TakeoffCustomItemsStateServiceInterface, useExisting: TakeoffCustomItemsStateService },
     { provide: BreadcrumbsStateServiceInterface, useExisting: BreadcrumbsApiStateService },
     { provide: AutoRenameFeatureStateServiceInterface, useExisting: AutoRenameFeatureStateService },
+    { provide: FavoriteListsFeatureStateServiceInterface, useExisting: FavoriteListsFeatureStateService },
   ],
   imports: [
     HcuiContentProviderLuckinsFeatureModule,
@@ -590,8 +591,6 @@ import { HvacTakeoffDataAccessStateService } from '@hcworkspace/hcui/takeoff/hva
     DragDropModule,
     SharedContactsFeatureModule,
     SharedContactsDataAccessModule.forRoot(contactsConfig),
-    SharedSitesFeatureModule,
-    SharedSitesDataAccessModule.forRoot(sitesConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     HcuiApplicationSettingsDataAccessModule,
     HcuiTakeoffEstimateDataAccessModule.forRoot(estimateTakeoffConfig),
@@ -636,7 +635,7 @@ import { HvacTakeoffDataAccessStateService } from '@hcworkspace/hcui/takeoff/hva
     }),
     HcuiTakeoffOrchestratorDataAccessModule.forRoot(takeoffOrchestratorConfig),
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
-    SharedAssembliesFeatureModule.forRoot(assembliesFeatureConfig),
+    SharedAssembliesFeatureModule,
     SharedAssembliesDataAccessModule.forRoot(assembliesConfig),
     CtuiContentProvidersFeatureModule,
     SharedEstimatingContentProviderTopazAssembliesFeatureModule,
@@ -645,6 +644,9 @@ import { HvacTakeoffDataAccessStateService } from '@hcworkspace/hcui/takeoff/hva
     HcuiTakeoffAssembliesDataAccessModule.forRoot(assemblyTakeoffConfig),
     SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule,
     SharedEstimatingAutoRenameDataAccessModule.forRoot(autoRenameConfig),
+    SharedEstimatingFavoriteListsDataAccessModule,
+    SharedEstimatingFavoriteListsFeatureModule,
+    SharedEstimatingUtilitiesRegionsIndustriesModule
   ],
   bootstrap: [AppComponent],
 })

@@ -20,7 +20,7 @@ import {
   UpdateItemDescription,
   UpdateProject,
 } from './projects.actions';
-import { ProjectsState, Entity, initialProjectsState, projectsReducer } from './projects.reducer';
+import { ProjectsState, Entity, initialProjectsState, projectsReducer, ECUI_PROJECTS_FEATURE_KEY } from './projects.reducer';
 import { ProjectService } from '../services/project.service';
 import { HttpClientModule } from '@angular/common/http';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -50,7 +50,7 @@ describe('ProjectsFacade', () => {
     beforeEach(() => {
       @NgModule({
         imports: [
-          StoreModule.forFeature('projects', projectsReducer, { initialState: initialProjectsState }),
+          StoreModule.forFeature(ECUI_PROJECTS_FEATURE_KEY, projectsReducer, { initialState: initialProjectsState }),
           EffectsModule.forFeature([ProjectsEffects]),
           HttpClientTestingModule,
         ],

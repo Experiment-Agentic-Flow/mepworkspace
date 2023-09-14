@@ -10,11 +10,16 @@ import { EMPTY, of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { StateService } from '../../application-services/state.service';
+import { Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 
 describe('ModelGridComponent', () => {
   let component: ModelGridComponent;
   let fixture: ComponentFixture<ModelGridComponent>;
   let modelsFacade: ModelsFacade;
+  const router: Router = <any>{
+    navigate() {},
+  };
   function createComponent() {
     fixture = TestBed.createComponent(ModelGridComponent);
     component = fixture.componentInstance;
@@ -63,10 +68,13 @@ describe('ModelGridComponent', () => {
       updateModel() {},
     });
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, RouterTestingModule],
       declarations: [ModelGridComponent, MockComponent(MEPGridComponent)],
-      providers: [{ provide: ModelsFacade, useFactory: () => modelsFacade }, 
-        { provide: StateService, useFactory: () => stateServiceStub },],
+      providers: [
+        { provide: ModelsFacade, useFactory: () => modelsFacade },
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: Router, useFactory: () => router },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ModelGridComponent);
@@ -131,6 +139,21 @@ describe('ModelGridComponent', () => {
       mepGrid.gridOptions.onSelectionChanged(mockEventData);
       expect(component.onRowSelectionChanged).toHaveBeenCalledWith(mockEventData);
     });
+    it('gridOptions.onCellClick() method should call its handler', () => {
+      createComponent();
+      spyOn(component, 'onCellClick');
+      fixture.detectChanges();
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid).toBeTruthy();
+      const mockEventData = <any>{
+        rowType: 'data',
+        key: 'test123',
+        column: { dataField: 'name' },
+        row: { data: {} },
+      };
+      mepGrid.gridOptions.onCellClick(mockEventData);
+      expect(component.onCellClick).toHaveBeenCalledWith(mockEventData);
+    });
   });
 
   describe('onHeaderCheckboxSelectionValueChanged', () => {
@@ -190,37 +213,102 @@ describe('ModelGridComponent', () => {
     });
   });
 
-  describe('onRowUpdating',()=>{
-    it('should update name on editing',()=>{
+  describe('onRowUpdating', () => {
+    it('should update name on editing', () => {
       createComponent();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       expect(mepGrid).toBeTruthy();
 
-      const facadeSpy = spyOn(modelsFacade, "updateModel");
+      const facadeSpy = spyOn(modelsFacade, 'updateModel');
 
-      let model : Model3D = { id: '1', name: "old Name", status: '1', createdDate: "", estimateId: "1", thumbnailPath: "", customerId: '1', projectId: '1'};
-      const mockEvent = <any>{ newData: {name: 'Edited Name'}, oldData: model};
+      let model: Model3D = {
+        id: '1',
+        name: 'old Name',
+        status: '1',
+        createdDate: '',
+        estimateId: '1',
+        thumbnailPath: '',
+        customerId: '1',
+        projectId: '1',
+      };
+      const mockEvent = <any>{ newData: { name: 'Edited Name' }, oldData: model };
       mepGrid.gridOptions.onRowUpdating(mockEvent);
 
-      let updatedModel = { id: '1', name: "Edited Name", status: '1', createdDate: "", estimateId: "1", thumbnailPath: "", customerId: '1', projectId: '1'};
+      let updatedModel = {
+        id: '1',
+        name: 'Edited Name',
+        status: '1',
+        createdDate: '',
+        estimateId: '1',
+        thumbnailPath: '',
+        customerId: '1',
+        projectId: '1',
+      };
       expect(facadeSpy).toHaveBeenCalledWith(updatedModel);
     });
 
-    it('should update status on editing',()=>{
+    it('should update status on editing', () => {
       createComponent();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       expect(mepGrid).toBeTruthy();
 
-      const facadeSpy = spyOn(modelsFacade, "updateModel");
+      const facadeSpy = spyOn(modelsFacade, 'updateModel');
 
-      let model : Model3D = { id: '1', name: "Name", status: '1', createdDate: "", estimateId: "1", thumbnailPath: "", customerId: '1', projectId: '1'};
-      const mockEvent = <any>{ newData: {status: '2'}, oldData: model};
+      let model: Model3D = {
+        id: '1',
+        name: 'Name',
+        status: '1',
+        createdDate: '',
+        estimateId: '1',
+        thumbnailPath: '',
+        customerId: '1',
+        projectId: '1',
+      };
+      const mockEvent = <any>{ newData: { status: '2' }, oldData: model };
       mepGrid.gridOptions.onRowUpdating(mockEvent);
 
-      let updatedModel = { id: '1', name: "Name", status: '2', createdDate: "", estimateId: "1", thumbnailPath: "", customerId: '1', projectId: '1'};
+      let updatedModel = {
+        id: '1',
+        name: 'Name',
+        status: '2',
+        createdDate: '',
+        estimateId: '1',
+        thumbnailPath: '',
+        customerId: '1',
+        projectId: '1',
+      };
       expect(facadeSpy).toHaveBeenCalledWith(updatedModel);
-    })
+    });
+  });
+
+  describe('onCellClick', () => {
+    it('should call onCellClick event when click on thumbnailPath dataField ', () => {
+      createComponent();
+      const spy = spyOn(router, 'navigate').and.stub();
+      const event = <any>{
+        rowType: 'data',
+        key: 'test123',
+        column: { dataField: 'thumbnailPath' },
+        row: { data: {} },
+      };
+      component.onCellClick(event);
+      expect(event.column.dataField).toBe('thumbnailPath');
+      expect(spy.calls.first().args[0]).toMatch('/quantity-takeoff/' + event.key);
+    });
+
+    it('should call onCellClick event when dataField is other than thumbnailPath', () => {
+      createComponent();
+
+      const event = <any>{
+        rowType: 'data',
+        key: 'test123',
+        column: { dataField: 'name' },
+        row: { data: {} },
+      };
+      component.onCellClick(event);
+      expect(event.column.dataField).toBe('name');
+    });
   });
 });

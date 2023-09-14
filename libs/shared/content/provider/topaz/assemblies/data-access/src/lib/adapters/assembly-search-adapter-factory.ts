@@ -9,9 +9,8 @@ import { AssemblySearchAdapter } from './assembly-search.adapter';
 export class AssemblySearchAdapterFactory {
   constructor(private assemblySearchService: AssemblySearchService, private toastService: MepToastService) {}
 
-  createAdapter(contentFilters: Array<AssemblyPropertyFilter>, categorySearchEnabled = true) {
+  createAdapter(contentFilters: Array<AssemblyPropertyFilter>) {
     const adapter = new AssemblySearchAdapter(this.assemblySearchService, this.toastService, contentFilters);
-    adapter.filterCategoriesSupported = categorySearchEnabled;
     return adapter;
   }
 }

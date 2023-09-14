@@ -1,25 +1,31 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { AutomaticFittingsState } from './automatic-fittings.reducer';
 
-export const getAutomaticFittingsState = createFeatureSelector<AutomaticFittingsState>('automaticFittings');
+export const automaticFittingsState = createFeatureSelector<AutomaticFittingsState>('automaticFittings');
 
 export const getNodeSolverResults = createSelector(
-  getAutomaticFittingsState,
+  automaticFittingsState,
   (state: AutomaticFittingsState) => state.nodeSolverResults
 );
 
-export const getNextConnector = createSelector(
-  getAutomaticFittingsState,
-  (state: AutomaticFittingsState) => state.nextConnector
+export const getConnectorToSolve = createSelector(
+  automaticFittingsState,
+  (state: AutomaticFittingsState) => state.connectorToSolve
 );
 
 export const getLineSegments = createSelector(
-  getAutomaticFittingsState,
+  automaticFittingsState,
   (state: AutomaticFittingsState) => state.lineSegments
+);
+
+export const getFittingsSolutions = createSelector(
+  automaticFittingsState,
+  (state: AutomaticFittingsState) => state.fittingSolutions
 );
 
 export const automaticFittingsQuery = {
   getNodeSolverResults,
-  getNextConnector,
-  getLineSegments
+  getConnectorToSolve,
+  getLineSegments,
+  getFittingsSolutions
 };
