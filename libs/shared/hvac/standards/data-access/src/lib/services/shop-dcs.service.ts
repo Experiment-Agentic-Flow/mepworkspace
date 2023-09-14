@@ -476,62 +476,40 @@ export class ShopDcsService {
     );
   }
 
-  importShopStandards(shopId: string, projectId: string, shopStandardsToImport: ShopStandard[], projectStandards: UiStandard[]): Observable<string[]> {
-    return this.getAllShopStandards(shopId).pipe(switchMap((shopStandards) => {
-      let postProjectsRequests = [];
-      let successfullyImportedStandards = 0;
-      let failedImportedStandards = 0;
+  importShopStandards(shopId: string, projectId: string, shopStandardsToImport: ShopStandard[],
+    projectStandards: UiStandard[], shopStandards: ShopStandard[]): Observable<any[]> {
+    let postProjectsRequests = [];
 
-      if(!projectId || !shopId ){
-        return of([]);
-      }
-
-      if (shopStandardsToImport && shopStandardsToImport.length > 0)
-        shopStandardsToImport.forEach(shopStandardToImport => {
-
-          if (!shopStandards.find(shopS => shopStandardToImport.id === shopS.id)) {
-            failedImportedStandards++;
-          } else {
-            successfullyImportedStandards++;
-            let shopStandardName = shopStandardToImport.name;
-            let index = 1;
-            if (projectStandards.find(projectStandard => projectStandard.name === shopStandardToImport.name)) {
-              while (projectStandards.find(projectStandard => projectStandard.name === `${shopStandardToImport.name} ${index}`)) {
-                index++;
-              }
-              shopStandardName += " " + index.toString();
-            }
-            let body: CreateStandardRequest = {
-              shopId: shopId,
-              name: shopStandardName,
-              projectId: projectId,
-              standardId: shopStandardToImport.id
-            }
-            postProjectsRequests.push(this.postProjectStandard(body));
-          }
-          this.showCorrectToastMessage(failedImportedStandards, successfullyImportedStandards);
-        });
-
-      if (postProjectsRequests && postProjectsRequests.length > 0) {
-        return forkJoin([...postProjectsRequests])
-      }
+    if (!projectId || !shopId) {
       return of([]);
-
-    }));
-  }
-
-
-  private showCorrectToastMessage(failedImportedStandards: number, successfullyImportedStandards: number) {
-    if (failedImportedStandards === 0) {
-      this.toastService.success(`${successfullyImportedStandards} standards successfully imported. 0 standards failed.`)
-      return;
     }
-    if (successfullyImportedStandards === 0) {
-      this.toastService.error(`0 standards successfully imported. ${failedImportedStandards} standards failed.`)
-      return;
-    }
-    this.toastService.warning(`${successfullyImportedStandards} standards successfully imported.  ${failedImportedStandards} standards failed.`)
 
+    if (shopStandardsToImport && shopStandardsToImport.length > 0)
+      shopStandardsToImport.forEach(shopStandardToImport => {
+
+        if (shopStandards.find(shopS => shopStandardToImport.id === shopS.id)) {
+          let shopStandardName = shopStandardToImport.name;
+          let index = 1;
+          if (projectStandards.find(projectStandard => projectStandard.name === shopStandardToImport.name)) {
+            while (projectStandards.find(projectStandard => projectStandard.name === `${shopStandardToImport.name} ${index}`)) {
+              index++;
+            }
+            shopStandardName += " " + index.toString();
+          }
+          let body: CreateStandardRequest = {
+            shopId: shopId,
+            name: shopStandardName,
+            projectId: projectId,
+            standardId: shopStandardToImport.id
+          }
+          postProjectsRequests.push(this.postProjectStandard(body));
+        }
+
+      });
+    if (postProjectsRequests && postProjectsRequests.length > 0) {
+      return forkJoin([...postProjectsRequests])
+    }
+    return of([]);
   }
 
   private extractItemsFromPages<T extends Material | Shop | Gauge | ShopStandard | PressureClass | Dimension>(pageResponses: PageResponse<T>[], duplicateValidation: (item1: T, item2: T) => boolean): T[] {

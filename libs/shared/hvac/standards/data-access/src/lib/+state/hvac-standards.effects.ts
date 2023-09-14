@@ -4,7 +4,7 @@ import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-acce
 import * as hvacStandardsActions from './hvac-standards.actions';
 import { ShopDcsService } from '../services/shop-dcs.service';
 import { map, switchMap, catchError, filter, withLatestFrom } from 'rxjs/operators';
-import { of } from 'rxjs';
+import { forkJoin, of } from 'rxjs';
 import { Router } from '@angular/router';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
@@ -21,6 +21,9 @@ export class HvacStandardsEffects {
     protected toastService: MepToastService,
     private standardFacade: HvacStandardsFacade
   ) { }
+
+  failedImportedStandards = 0;
+  successfullyImportedStandards = 0;
 
   createShop$ = createEffect(() =>
     this.actions$.pipe(
@@ -152,8 +155,13 @@ export class HvacStandardsEffects {
       ofType(hvacStandardsActions.importShopStandards),
       withLatestFrom(this.standardFacade.standards$),
       switchMap(([action, currentStandards]) => {
-        return this.shopDcsService.importShopStandards(action.shopId, action.projectId, action.shopStandardsToImport,currentStandards).pipe(
-          map((_) => {
+        return this.shopDcsService.getAllShopStandards(action.shopId).pipe(switchMap((shopStandards) =>
+          this.shopDcsService.importShopStandards(action.shopId, action.projectId, action.shopStandardsToImport, currentStandards, shopStandards)
+        )).pipe(
+          map((result) => {
+            let successfullyImportedStandards = result.length;
+            let failedImportedStandards = action.shopStandardsToImport.length - result.length;
+            this.showCorrectToastMessage(failedImportedStandards, successfullyImportedStandards);
             return hvacStandardsActions.loadStandards({ payload: { projectId: action.projectId, shopId: action.shopId } });
           }),
           catchError((error) => {
@@ -429,6 +437,18 @@ export class HvacStandardsEffects {
       });
       return hvacStandardsActions.loadStandardsSuccess({ standards });
     }
+  }
+
+  private showCorrectToastMessage(failedImportedStandards: number, successfullyImportedStandards: number) {
+    if (failedImportedStandards === 0) {
+      this.toastService.success(`${successfullyImportedStandards} standards successfully imported. 0 standards failed.`)
+      return;
+    }
+    if (successfullyImportedStandards === 0) {
+      this.toastService.error(`0 standards successfully imported. ${failedImportedStandards} standards failed.`)
+      return;
+    }
+    this.toastService.warning(`${successfullyImportedStandards} standards successfully imported.  ${failedImportedStandards} standards failed.`)
   }
 
   private showLoadStandardsError(error) {
