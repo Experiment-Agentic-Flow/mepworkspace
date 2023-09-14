@@ -32,7 +32,6 @@ describe('DrawingsRenameReviewPopupFacade', () => {
     });
   });
 
-
   describe('renameDrawingsSuccess$', () => {
     it('should subscribe to rename drawings success', () => {
       const subject = TestBed.inject(DrawingsRenameReviewPopupFacade);
@@ -117,7 +116,6 @@ describe('DrawingsRenameReviewPopupFacade', () => {
     });
   });
 
-
   describe('renameDrawingsSelected', () => {
     it('should dispatch the rename drawings selected action', () => {
       const storeMock = TestBed.inject(MockStore);
@@ -141,6 +139,34 @@ describe('DrawingsRenameReviewPopupFacade', () => {
               originalDrawingName: 'original-drawing-name-1',
             },
           ],
+        })
+      );
+    });
+  });
+
+  describe('drawingNameOverwritten', () => {
+    it('should dispatch the drawing name overwritten action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(DrawingsRenameReviewPopupFacade);
+      subject.drawingNameOverwritten(
+        {
+          extractedDrawingName: 'extracted-drawing-name-1',
+          id: 'id-1',
+          originalDrawingName: 'original-drawing-name-1',
+        },
+        'new-drawing-name'
+      );
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        AutoRenameActions.drawingNameOverwritten({
+          drawing: {
+            extractedDrawingName: 'extracted-drawing-name-1',
+            id: 'id-1',
+            originalDrawingName: 'original-drawing-name-1',
+          },
+          newDrawingName: 'new-drawing-name',
         })
       );
     });
