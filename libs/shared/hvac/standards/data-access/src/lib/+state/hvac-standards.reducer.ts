@@ -300,6 +300,10 @@ export const hvacStandardsReducer = createReducer(
   on(hvacStandardsActions.importShopStandards, (state, action) => ({
     ...state,
     isSpinnerVisible: true,
+  })),
+  on(hvacStandardsActions.importShopStandardsFailure, (state, action) => ({
+    ...state,
+    isSpinnerVisible: false,
   }))
 );
 

@@ -44,7 +44,7 @@ export class HvacStandardsFacade {
     this.store.dispatch(hvacStandardsActions.loadStandards({ payload: { shopId, projectId } }));
   }
   importStandards(shopId:string, projectId:string, shopStandards:ShopStandard[]) {
-    this.store.dispatch(hvacStandardsActions.importShopStandards({ shopId, projectId, shopStandards }));
+    this.store.dispatch(hvacStandardsActions.importShopStandards({ shopId, projectId, shopStandardsToImport: shopStandards }));
   }
 
   loadPressureClasses(standardId: string) {

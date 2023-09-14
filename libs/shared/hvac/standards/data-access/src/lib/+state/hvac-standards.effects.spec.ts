@@ -34,6 +34,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Guid } from 'guid-typescript';
+import { HvacStandardsFacade } from './hvac-standards.facade';
 
 @Component({ template: '' })
 class FakeComponent { }
@@ -62,7 +63,12 @@ describe('HvacStandardsEffects', () => {
       editPressureClass() { },
       deleteDimension() { },
       createDimension() { },
+      importShopStandards() { }
     };
+
+    const hvacFacade: HvacStandardsFacade = <any>{
+      //standards$:any;
+    }
     const routes: Routes = [{ path: 'apiError', component: FakeComponent }];
     const toastService: MepToastService = <any>{
       error() { },
@@ -78,10 +84,12 @@ describe('HvacStandardsEffects', () => {
       ],
       providers: [
         HvacStandardsEffects,
+        HvacStandardsFacade,
         { provide: HvacStandardsConfig, useValue: {} },
         { provide: ShopDcsService, useFactory: () => shopDcsService },
         { provide: MepToastService, useFactory: () => toastService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+
         provideMockActions(() => actions$),
       ],
     });
@@ -674,6 +682,69 @@ describe('HvacStandardsEffects', () => {
       expect(hvacStandardsEffects.loadStandards$).toBeObservable(
         hot('(a)', {
           a: hvacStandardsActions.loadStandardsFailure(),
+        })
+      );
+
+      expect(serviceSpy).toHaveBeenCalled();
+      expect(routerSpy).toHaveBeenCalledWith(['apiError']);
+      expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
+    });
+  });
+
+
+  describe('importShopStandards$', () => {
+    const shopId = 'Dummy shop id';
+    const projectId = 'Dummy project id';
+
+    const shopStandards: ShopStandard[] = [
+      {
+        id: 'standardId1',
+        name: 'Standard 1',
+      },
+      {
+        id: 'standardId2',
+        name: 'Standard 2',
+      },
+    ];
+
+    it('should return loadStandards', () => {
+      actions$ = hot('a', { a: hvacStandardsActions.importShopStandards({ shopId, projectId: projectId, shopStandardsToImport: shopStandards }) });
+
+      const shopDcsService = TestBed.inject(ShopDcsService);
+      const serviceSpy = spyOn(shopDcsService, 'importShopStandards').and.returnValue(of([]));
+      const facade = TestBed.inject(HvacStandardsFacade);
+      facade.standards$ = of([]);
+
+      const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
+
+      expect(hvacStandardsEffects.importShopStandards$).toBeObservable(
+        hot('a', {
+          a: hvacStandardsActions.loadStandards({
+            payload: {
+              projectId, shopId
+            }
+          })
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should redirect to /apiError when an error occurs on importStandards', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
+      const toastServiceStub = TestBed.inject(MepToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+      const facade = TestBed.inject(HvacStandardsFacade);
+      facade.standards$ = of([]);
+      actions$ = hot('a', { a: hvacStandardsActions.importShopStandards({ shopId, projectId, shopStandardsToImport: shopStandards }) });
+      const shopDcsService = TestBed.inject(ShopDcsService);
+      const serviceSpy = spyOn(shopDcsService, 'importShopStandards').and.returnValue(cold('#', {}, 'error!'));
+      const expectedError = { message: 'en.en.hvacStandards.standards.importStandardsError', error: 'error!' };
+      const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
+     
+      expect(hvacStandardsEffects.importShopStandards$).toBeObservable(
+        hot('(a)', {
+          a: hvacStandardsActions.importShopStandardsFailure(),
         })
       );
 
