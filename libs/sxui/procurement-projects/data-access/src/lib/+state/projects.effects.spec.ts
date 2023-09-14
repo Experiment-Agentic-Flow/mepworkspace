@@ -30,7 +30,7 @@ import { BomConfig } from '../config/bomConfig';
 import { JobContentsConfig } from '../config/job-contents.config';
 import { HubConnectionBuilder, HubConnection, LogLevel } from '@microsoft/signalr';
 import { CreateBomSignalRReceiverService } from '../services/create-bom-signalr-receiver.service';
-import {BomLineInterface} from "../../../../../search/feature/src/lib/containers/search/bom-line.interface";
+import { BomLineInterface } from "@hcworkspace/sxui/search/feature";
 
 describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<any>;

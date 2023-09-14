@@ -22,7 +22,7 @@ import { ProjectsPartialState } from './projects.reducer';
 import { projectsQuery } from './projects.selectors';
 import { MockService } from 'ng-mocks';
 import { provideMockActions } from '@ngrx/effects/testing';
-import {BomLineInterface} from "../../../../../search/feature/src/lib/containers/search/bom-line.interface";
+import {BomLineInterface} from "@hcworkspace/sxui/search/feature";
 
 describe('ProjectsFacade', () => {
   let actions$: ReplaySubject<any>;

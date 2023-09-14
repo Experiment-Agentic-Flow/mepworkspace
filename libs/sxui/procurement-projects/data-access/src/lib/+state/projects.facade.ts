@@ -7,7 +7,7 @@ import * as SxuiProjectsActions from './projects.actions';
 import * as fromProjects from './projects.reducer';
 import { projectsQuery } from './projects.selectors';
 import { Actions, ofType } from '@ngrx/effects';
-import {BomLineInterface} from "../../../../../search/feature/src/lib/containers/search/bom-line.interface";
+import { BomLineInterface } from "@hcworkspace/sxui/search/feature";
 
 @Injectable()
 export class SxuiProjectsFacade extends ProjectsFacade {

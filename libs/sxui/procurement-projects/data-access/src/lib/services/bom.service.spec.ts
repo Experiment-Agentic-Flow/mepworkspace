@@ -19,7 +19,7 @@ import {
   JobContentsSource
  } from '@hcworkspace/sxui/procurement-projects/model';
 import { Paginated } from '@hcworkspace/sxui/orders/model';
-import {BomLineInterface} from "../../../../../search/feature/src/lib/containers/search/bom-line.interface";
+import { BomLineInterface } from "@hcworkspace/sxui/search/feature";
 
 describe('BomService', () => {
   const getStore = (options: any) => {
