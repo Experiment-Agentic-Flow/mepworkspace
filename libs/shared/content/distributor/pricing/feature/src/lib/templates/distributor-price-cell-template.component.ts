@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { Column } from 'devextreme/ui/data_grid';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Component({
   template: `
@@ -10,47 +10,21 @@ import { Column } from 'devextreme/ui/data_grid';
       [style.backgroundColor]="'white'"
       class="distributor-cell"
       [ngClass]="getDistributorIsClickableAndSelected(cell.column.dataField, cell.data.distributors)"
+      mepCellNotification
+      [notificationOption]="showCellNotification(cell)"
     >
-      <div class="cell-container">
-        <div class="image-container">
-          <img
-            id="lowestPriceIcon"
-            *ngIf="displayLowestPriceIcon(cell)"
-            [attr.data-test-field] = "lowestPriceIcon"
-            src="assets/shared/images/lowest-price.svg"
-          />
-
-          <img
-            id="alternatePriceIcon"
-            *ngIf="displayAlternatePriceIcon(cell)"
-            [attr.data-test-field] = "alternatePriceIcon"
-            src="assets/shared/images/alternate-item.svg"
-          />
-        </div>
-
-          {{
-            getDistributorPrice(cell.column.dataField, cell.data.distributors)
-              | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-          }}
-      </div>
+      {{
+        getDistributorPrice(cell.column.dataField, cell.data.distributors)
+          | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+      }}
     </div>
   `,
-   styles: [`
-    .cell-container {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-  },
-
-  .image-container {
-    display: flex;
-    gap: 10px;
-  }
- `],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DistributorPriceCellTemplateComponent {
+export class DistributorPriceCellTemplateComponent extends BaseCellTemplateComponent {
+  @Input() extensionMethods: MEPExtensionMethods;
+  @Input() isGroupingApplied: boolean;
+
   getDistributorPrice(
     distributorId: string,
     distributors: {
@@ -71,17 +45,5 @@ export class DistributorPriceCellTemplateComponent {
     let classString = distributor?.isPriceExists ? 'clickable' : '';
     classString = distributor?.isSelected ? classString + ' selected' : classString;
     return classString;
-  }
-
-  displayLowestPriceIcon(cell: { data?: any; column?: Column }): boolean {
-    const distributor = cell.data.distributors.find((d) => d.distributorId === cell.column.dataField);
-
-    return distributor.isPriceExists && distributor.distributorTotalPrice === cell.data.lowestPrice;
-  }
-
-  displayAlternatePriceIcon(cell: { data?: any; column?: Column }): boolean {
-    const distributor = cell.data.distributors.find((d) => d.distributorId === cell.column.dataField);
-
-    return distributor.isPriceExists &&  cell.data.isAlternate;
   }
 }
