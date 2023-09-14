@@ -1,7 +1,7 @@
 import { BomLineResponse, BomModel, CreateBomDefinitionRequest, ErpProjectResponse, JobContentsSource } from '@hcworkspace/sxui/procurement-projects/model';
 import { MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { createAction, props } from '@ngrx/store';
-import {BomLineInterface} from "../../../../../search/feature/src/lib/containers/search/bom-line.interface";
+import { BomLineInterface } from "@hcworkspace/sxui/search/feature";
 
 export const loadProjectDistributors = createAction(
   '[Procurement Projects] Load Distributors',

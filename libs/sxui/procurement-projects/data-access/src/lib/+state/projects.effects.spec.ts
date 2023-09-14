@@ -537,7 +537,7 @@ describe('ProjectsEffects', () => {
       });
     });
 
-    describe('addNewBomLine', () => {
+    describe('addNewBomLines', () => {
       const mapped = {
         Description: 'itemDescription',
         Catalog: 'Catalog',

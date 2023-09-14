@@ -311,8 +311,8 @@ describe('ProjectsFacade', () => {
     });
   });
 
-  describe('updateBomComponents', () => {
-    it('should dispatch an action to updateBomComponents', () => {
+  describe('addNewBomLines', () => {
+    it('should dispatch an action to addNewBomLines', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(SxuiProjectsFacade);
