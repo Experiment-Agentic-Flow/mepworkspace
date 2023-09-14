@@ -477,35 +477,35 @@ export class ShopDcsService {
   }
 
   importShopStandards(shopId: string, projectId: string, shopStandardsToImport: ShopStandard[],
-    projectStandards: UiStandard[], shopStandards: ShopStandard[]): Observable<any[]> {
+    shopStandards: ShopStandard[], projectStandards: UiStandard[]): Observable<any[]> {
     let postProjectsRequests = [];
 
-    if (!projectId || !shopId) {
+    if (!shopStandardsToImport || shopStandardsToImport.length === 0) {
       return of([]);
     }
 
-    if (shopStandardsToImport && shopStandardsToImport.length > 0)
-      shopStandardsToImport.forEach(shopStandardToImport => {
 
-        if (shopStandards.find(shopS => shopStandardToImport.id === shopS.id)) {
-          let shopStandardName = shopStandardToImport.name;
-          let index = 1;
-          if (projectStandards.find(projectStandard => projectStandard.name === shopStandardToImport.name)) {
-            while (projectStandards.find(projectStandard => projectStandard.name === `${shopStandardToImport.name} ${index}`)) {
-              index++;
-            }
-            shopStandardName += " " + index.toString();
+    shopStandardsToImport.forEach(shopStandardToImport => {
+
+      if (shopStandards.find(shopS => shopStandardToImport.id === shopS.id)) {
+        let shopStandardName = shopStandardToImport.name;
+        let index = 1;
+        if (projectStandards.find(projectStandard => projectStandard.name === shopStandardToImport.name)) {
+          while (projectStandards.find(projectStandard => projectStandard.name === `${shopStandardToImport.name} ${index}`)) {
+            index++;
           }
-          let body: CreateStandardRequest = {
-            shopId: shopId,
-            name: shopStandardName,
-            projectId: projectId,
-            standardId: shopStandardToImport.id
-          }
-          postProjectsRequests.push(this.postProjectStandard(body));
+          shopStandardName += " " + index.toString();
         }
+        let body: CreateStandardRequest = {
+          shopId: shopId,
+          name: shopStandardName,
+          projectId: projectId,
+          standardId: shopStandardToImport.id
+        }
+        postProjectsRequests.push(this.postProjectStandard(body));
+      }
 
-      });
+    });
     if (postProjectsRequests && postProjectsRequests.length > 0) {
       return forkJoin([...postProjectsRequests])
     }

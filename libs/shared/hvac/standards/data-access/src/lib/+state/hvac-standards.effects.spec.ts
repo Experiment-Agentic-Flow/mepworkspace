@@ -66,12 +66,11 @@ describe('HvacStandardsEffects', () => {
       importShopStandards() { }
     };
 
-    const hvacFacade: HvacStandardsFacade = <any>{
-      //standards$:any;
-    }
     const routes: Routes = [{ path: 'apiError', component: FakeComponent }];
     const toastService: MepToastService = <any>{
       error() { },
+      success() { },
+      warning() { }
     };
 
     TestBed.configureTestingModule({
@@ -707,11 +706,82 @@ describe('HvacStandardsEffects', () => {
       },
     ];
 
-    it('should return loadStandards', () => {
-      actions$ = hot('a', { a: hvacStandardsActions.importShopStandards({ shopId, projectId: projectId, shopStandardsToImport: shopStandards }) });
+    [
+      {
+        shopId: shopId,
+        projectId: projectId,
+        shopStandardsToImport: shopStandards,
+        shopStandards: shopStandards,
+        shopStandardsImported: ["Dumy Standard 1", "Dumy Standard 2"],
+        errorCalled: 0,
+        warnningCalled: 0,
+        successCalled: 1,
+      },
+      {
+        shopId: shopId,
+        projectId: projectId,
+        shopStandardsToImport: shopStandards,
+        shopStandards: shopStandards,
+        shopStandardsImported: [],
+        errorCalled: 1,
+        warnningCalled: 0,
+        successCalled: 0,
+      },
+      {
+        shopId: shopId,
+        projectId: projectId,
+        shopStandardsToImport: shopStandards,
+        shopStandards: shopStandards,
+        shopStandardsImported: ["dummy standard id"],
+        errorCalled: 0,
+        warnningCalled: 1,
+        successCalled: 0,
+      },
+
+    ].forEach((testCase) => it('should return loadStandards', () => {
+      actions$ = hot('a', { a: hvacStandardsActions.importShopStandards({ shopId: testCase.shopId, projectId: testCase.projectId, shopStandardsToImport: shopStandards }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'importShopStandards').and.returnValue(of([]));
+      const toastServiceStub = TestBed.inject(MepToastService);
+      const toastSuccessSpy = spyOn(toastServiceStub, 'success');
+      const toastErrorSpy = spyOn(toastServiceStub, 'error');
+      const toastWarningSpy = spyOn(toastServiceStub, 'warning');
+      const serviceSpyImportStandards = spyOn(shopDcsService, 'importShopStandards').and.returnValue(of(testCase.shopStandardsImported));
+      const serviceSpyGetAllShopStandards = spyOn(shopDcsService, 'getAllShopStandards').and.returnValue(of(testCase.shopStandards));
+
+      const facade = TestBed.inject(HvacStandardsFacade);
+      facade.standards$ = of([]);
+
+      const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
+
+      expect(hvacStandardsEffects.importShopStandards$).toBeObservable(
+        hot('a', {
+          a: hvacStandardsActions.loadStandards({
+            payload: {
+              projectId, shopId: testCase.shopId
+            }
+          })
+        })
+      );
+      expect(serviceSpyImportStandards).toHaveBeenCalled();
+      expect(serviceSpyGetAllShopStandards).toHaveBeenCalled();
+      expect(toastSuccessSpy).toHaveBeenCalledTimes(testCase.successCalled);
+      expect(toastErrorSpy).toHaveBeenCalledTimes(testCase.errorCalled);
+      expect(toastWarningSpy).toHaveBeenCalledTimes(testCase.warnningCalled);
+    }));
+
+
+    it('empty shop standard list', () => {
+      actions$ = hot('a', { a: hvacStandardsActions.importShopStandards({ shopId, projectId, shopStandardsToImport: shopStandards }) });
+
+      const shopDcsService = TestBed.inject(ShopDcsService);
+      const toastServiceStub = TestBed.inject(MepToastService);
+      const toastSuccessSpy = spyOn(toastServiceStub, 'success');
+      const toastErrorSpy = spyOn(toastServiceStub, 'error');
+      const toastWarningSpy = spyOn(toastServiceStub, 'warning');
+      const serviceSpyImportStandards = spyOn(shopDcsService, 'importShopStandards');
+      const serviceSpyGetAllShopStandards = spyOn(shopDcsService, 'getAllShopStandards').and.returnValue(of([]));
+
       const facade = TestBed.inject(HvacStandardsFacade);
       facade.standards$ = of([]);
 
@@ -726,7 +796,11 @@ describe('HvacStandardsEffects', () => {
           })
         })
       );
-      expect(serviceSpy).toHaveBeenCalled();
+      expect(serviceSpyImportStandards).not.toHaveBeenCalled();
+      expect(serviceSpyGetAllShopStandards).toHaveBeenCalled();
+      expect(toastSuccessSpy).toHaveBeenCalledTimes(0);
+      expect(toastErrorSpy).toHaveBeenCalledTimes(1);
+      expect(toastWarningSpy).toHaveBeenCalledTimes(0);
     });
 
     it('should redirect to /apiError when an error occurs on importStandards', () => {
@@ -734,14 +808,16 @@ describe('HvacStandardsEffects', () => {
       const routerSpy = spyOn(router, 'navigate');
       const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
-      const facade = TestBed.inject(HvacStandardsFacade);
-      facade.standards$ = of([]);
       actions$ = hot('a', { a: hvacStandardsActions.importShopStandards({ shopId, projectId, shopStandardsToImport: shopStandards }) });
       const shopDcsService = TestBed.inject(ShopDcsService);
       const serviceSpy = spyOn(shopDcsService, 'importShopStandards').and.returnValue(cold('#', {}, 'error!'));
+      const serviceSpyGetAllShopStandards = spyOn(shopDcsService, 'getAllShopStandards').and.returnValue(of(shopStandards));
       const expectedError = { message: 'en.en.hvacStandards.standards.importStandardsError', error: 'error!' };
+      const facade = TestBed.inject(HvacStandardsFacade);
+      facade.standards$ = of([]);
+
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
-     
+
       expect(hvacStandardsEffects.importShopStandards$).toBeObservable(
         hot('(a)', {
           a: hvacStandardsActions.importShopStandardsFailure(),
@@ -749,9 +825,11 @@ describe('HvacStandardsEffects', () => {
       );
 
       expect(serviceSpy).toHaveBeenCalled();
+      expect(serviceSpyGetAllShopStandards).toHaveBeenCalled();
       expect(routerSpy).toHaveBeenCalledWith(['apiError']);
       expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
     });
+
   });
 
   describe('loadPressureClasses$', () => {

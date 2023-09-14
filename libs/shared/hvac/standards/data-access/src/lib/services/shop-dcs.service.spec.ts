@@ -2,7 +2,7 @@ import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ShopDcsService } from './shop-dcs.service';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { Material, UpdateMaterialRequest, ShopStandard, UpdateStandardRequest, CreateStandardRequest, Shape, Dimension, PressureClass, UpdateDimensionRequest, CreatePressureClassRequest, UpdatePressureClassRequest, CreateDimensionRequest, CreateShopRequest, PageResponse } from '@hcworkspace/shared/hvac/standards/model';
+import { Material, UpdateMaterialRequest, ShopStandard, UpdateStandardRequest, CreateStandardRequest, Shape, Dimension, PressureClass, UpdateDimensionRequest, CreatePressureClassRequest, UpdatePressureClassRequest, CreateDimensionRequest, CreateShopRequest, PageResponse, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 import { ShopDcsHelper } from './shop-dcs-helper.spec'
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
@@ -22,7 +22,7 @@ describe('ShopDcsService', () => {
     });
 
     config.shopDcsURI = 'https://ShopDcsTest';
-  
+
   });
 
   describe('getAllShops', () => {
@@ -286,28 +286,62 @@ describe('ShopDcsService', () => {
   });
 
   describe('importShopStandards', () => {
+
+    const shopStandards: ShopStandard[] = [
+      {
+        id: 'standardId1',
+        name: 'Standard 1',
+      },
+      // {
+      //   id: 'standardId2',
+      //   name: 'Standard 2',
+      // },
+    ];
+
+    const projectStandards: UiStandard[] = [
+      {
+        id: 'standardId1',
+        name: 'Standard 1',
+        pressureClasses: []
+      },
+      {
+        id: 'standardId2',
+        name: 'Standard 2',
+        pressureClasses: []
+      },
+    ];
+
     [
       {
-
         shopId: "Dummy Shop id",
         projectId: "Dummy Project id",
-        shopStandardsToImport: [],
-        projectStandardsToImport: [],
+        shopStandardsToImport: shopStandards,
+        currentProjectStandards: projectStandards,
         requestRoute: "/projectstandards",
         mockedResult: { "projectStandardId": "Dummy project standard id" },
         expectedId: "Dummy project standard id"
-      }
+      },
+      //TODO: revisit this 
+      // {
+      //   shopId: "Dummy Shop id",
+      //   projectId: "Dummy Project id",
+      //   shopStandardsToImport: [...shopStandards, shopStandards[0]],      
+      //   currentProjectStandards: projectStandards,
+      //   requestRoute: "/projectstandards",
+      //   mockedResult: { "projectStandardId": "Dummy project standard id" },
+      //   expectedId: "Dummy project standard id"
+      // }
     ].forEach((scenario) => {
       it('should create a new project standard', fakeAsync(() => {
         const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
         const service: ShopDcsService = TestBed.inject(ShopDcsService);
 
         const emissions = [];
-        service.importShopStandards(scenario.shopId, scenario.projectId, scenario.shopStandardsToImport, scenario.projectStandardsToImport).subscribe((e) => emissions.push(e));
+        service.importShopStandards(scenario.shopId, scenario.projectId, scenario.shopStandardsToImport, scenario.shopStandardsToImport, scenario.currentProjectStandards,).subscribe((e) => emissions.push(e));
 
         ShopDcsHelper.setHttpTestRequest(httpTestController, scenario.mockedResult, config.shopDcsURI + scenario.requestRoute, 'POST')
 
-        expect(emissions[0]).toEqual(scenario.expectedId);
+        expect(emissions[0]).toEqual([scenario.mockedResult.projectStandardId]);
       }));
     });
   });
