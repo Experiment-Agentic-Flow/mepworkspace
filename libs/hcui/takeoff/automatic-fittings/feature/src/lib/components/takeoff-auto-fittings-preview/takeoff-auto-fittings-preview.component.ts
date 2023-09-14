@@ -3,9 +3,11 @@ import { MEPGridOptions, createEditingOptions, createGridOptions } from '@hcwork
 import { TakeoffAutoFittingsGridColumnDefinition } from './configuration/takeoff-auto-fittings-preview-grid-column-definition';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { filter, takeUntil } from 'rxjs/operators';
-import { Subject } from 'rxjs';
-import ArrayStore from 'devextreme/data/array_store';
-import DataSource from 'devextreme/data/data_source';
+import { Subject, combineLatest } from 'rxjs';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 
 @Component({
   selector: 'mep-takeoff-auto-fittings-preview',
@@ -19,8 +21,11 @@ export class TakeoffAutoFittingsPreviewComponent implements OnInit, OnDestroy {
 
   constructor(
     private columnDefinitions: TakeoffAutoFittingsGridColumnDefinition,
-    private autoFittingsFacade: AutomaticFittingsFacade
-  ) {}
+    private autoFittingsFacade: AutomaticFittingsFacade,
+    private coreTakeoffFacade: CoreTakeoffFacade,
+    private libraryTakeoffFacade: LibraryTakeoffFacade,
+    private customItemsTakeofFacade: CustomItemsTakeoffFacade,
+  ) { }
   ngOnInit(): void {
     this.gridOptions = createGridOptions({
       columns: [this.columnDefinitions.description, this.columnDefinitions.size, this.columnDefinitions.quantity],
@@ -32,13 +37,27 @@ export class TakeoffAutoFittingsPreviewComponent implements OnInit, OnDestroy {
       }),
     });
 
-    this.autoFittingsFacade.fittingsSolutions$
+    combineLatest([
+      this.coreTakeoffFacade.activeTakeoff$,
+      this.libraryTakeoffFacade.selectedSize$,
+      this.customItemsTakeofFacade.contentSize$,
+      this.autoFittingsFacade.fittingsSolutions$
+    ])
       .pipe(
-        filter((solutions) => solutions !== null && solutions.length > 0),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((solutions) => {
-        this.gridOptions.dataSource = [...solutions];
+        filter(([activeTakeoff]) => activeTakeoff != null),
+        takeUntil(this.unsubscribe$))
+      .subscribe(([activeTakeoff, selectedSize, contentSize, solutions]) => {        
+        if (activeTakeoff.length) {
+          let itemDetail = <any>{
+            itemDescription: activeTakeoff.description,
+            sizeString: activeTakeoff.catalog == Catalog.Custom ? contentSize : selectedSize,
+            quantity: activeTakeoff.length
+          }
+          this.gridOptions.dataSource = [itemDetail, ...solutions];
+        }
+        else {
+          this.gridOptions.dataSource = [];
+        }
       });
   }
 
