@@ -119,8 +119,8 @@ describe('CanvasBackgroundManager', () => {
             expect(ActiveCanvas.setBackgroundImageAsync).not.toHaveBeenCalledWith(pdfImage, undefined);
           }));
 
-        it('should do nothing and return false for a subsequent request with an identical background source', fakeAsync(async () => {
-          canvasBackgroundManager.preferredRenderingMode$ = of('pdf');
+          it('should do nothing and return false for a subsequent request with an identical background source', fakeAsync(async () => {
+            canvasBackgroundManager.preferredRenderingMode$ = of('pdf');
 
             const loaded1 = await canvasBackgroundManager.loadBackground({
               pngPath: 'test-png-path',
@@ -149,9 +149,9 @@ describe('CanvasBackgroundManager', () => {
             expect(pdfLoader.loadPdfV1).not.toHaveBeenCalled();
           }));
 
-           it('should wait for render promises to complete with an identical background source', fakeAsync(async () => {
+          it('should wait for render promises to complete with an identical background source', fakeAsync(async () => {
             canvasBackgroundManager.preferredRenderingMode$ = of('pdf');
-            
+
             const backGroundSource = {
               pngPath: 'test-png-path',
               pdfPath: 'test-pdf-path',
@@ -170,7 +170,9 @@ describe('CanvasBackgroundManager', () => {
             let backgroundResolved = false;
             canvasBackgroundManager.loadBackground(backGroundSource).then(() => {
               backgroundResolved = true;
-             });
+            });
+
+            tick();
 
             expect(requestUtils.waitHonorMostRecent).toHaveBeenCalledWith('CanvasBackgroundManager.render.default');
             expect(backgroundResolved).toBe(false);
@@ -179,7 +181,7 @@ describe('CanvasBackgroundManager', () => {
             tick();
 
             expect(backgroundResolved).toBe(true);
-           }));
+          }));
 
           it('should return false if a subsequent request loaded a different source while PNG was rendering', fakeAsync(async () => {
             canvasBackgroundManager.preferredRenderingMode$ = of('pdf');
@@ -360,7 +362,7 @@ describe('CanvasBackgroundManager', () => {
 
             let setCoordsSpy = jasmine.createSpy('setCoordsSpy');
             (pdfLoader.loadPdfV2 as jasmine.Spy).and.callFake((path, dpi, targetViewport, pageNumber) => {
-              pdfImage = { name: `${path}_${dpi}_${pageNumber}`, setCoords: setCoordsSpy as any} as fabric.Image;
+              pdfImage = { name: `${path}_${dpi}_${pageNumber}`, setCoords: setCoordsSpy as any } as fabric.Image;
               return Promise.resolve(pdfImage);
             });
           });
