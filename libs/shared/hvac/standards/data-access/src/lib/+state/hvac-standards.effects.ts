@@ -4,7 +4,7 @@ import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-acce
 import * as hvacStandardsActions from './hvac-standards.actions';
 import { ShopDcsService } from '../services/shop-dcs.service';
 import { map, switchMap, catchError, filter, withLatestFrom } from 'rxjs/operators';
-import { forkJoin, of } from 'rxjs';
+import { EMPTY, forkJoin, of } from 'rxjs';
 import { Router } from '@angular/router';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
@@ -154,25 +154,30 @@ export class HvacStandardsEffects {
     this.actions$.pipe(
       ofType(hvacStandardsActions.importShopStandards),
       withLatestFrom(this.standardFacade.standards$),
-      switchMap(([action, currentStandards]) => {
-        return this.shopDcsService.getAllShopStandards(action.shopId).pipe(switchMap((shopStandards) =>
-          this.shopDcsService.importShopStandards(action.shopId, action.projectId, action.shopStandardsToImport, currentStandards, shopStandards)
-        )).pipe(
-          map((result) => {
-            let successfullyImportedStandards = result.length;
-            let failedImportedStandards = action.shopStandardsToImport.length - result.length;
-            this.showCorrectToastMessage(failedImportedStandards, successfullyImportedStandards);
-            return hvacStandardsActions.loadStandards({ payload: { projectId: action.projectId, shopId: action.shopId } });
-          }),
-          catchError((error) => {
-
-            //TODO:Error should be specified for importing  
-            const innerError = this.createErrorMessage('hvacStandards.standards.loadStandardsError', error);
-            this.showApiError(innerError);
-            return of(hvacStandardsActions.importShopStandardsFailure());
-          })
-        );
+      switchMap(([action, currentStandards]) => this.shopDcsService.getAllShopStandards(action.shopId).pipe(switchMap((shopStandards) => {
+        if (shopStandards.length === 0) {
+          return of([]);
+        }
+        return this.shopDcsService.importShopStandards(action.shopId, action.projectId, action.shopStandardsToImport, shopStandards, currentStandards)
       })
+      ).pipe(
+        map((result) => {
+          let successfullyImportedStandards = result.length;
+          let failedImportedStandards = action.shopStandardsToImport.length - result.length;
+          this.showImportToastMessage(failedImportedStandards, successfullyImportedStandards);
+          //TODO: if are not any project standards imported what should we do?
+          return hvacStandardsActions.loadStandards({ payload: { projectId: action.projectId, shopId: action.shopId } });
+
+        }),
+        catchError((error) => {
+
+          //TODO:Error should be specified for importing  
+          const innerError = this.createErrorMessage('hvacStandards.standards.importStandardsError', error);
+          this.showApiError(innerError);
+          return of(hvacStandardsActions.importShopStandardsFailure());
+        })
+      )
+      )
     )
   );
 
@@ -439,7 +444,7 @@ export class HvacStandardsEffects {
     }
   }
 
-  private showCorrectToastMessage(failedImportedStandards: number, successfullyImportedStandards: number) {
+  private showImportToastMessage(failedImportedStandards: number, successfullyImportedStandards: number) {
     if (failedImportedStandards === 0) {
       this.toastService.success(`${successfullyImportedStandards} standards successfully imported. 0 standards failed.`)
       return;
