@@ -359,7 +359,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       },
       {
         ...defaultCustomButtonToolbarItem,
-        id: 'bom-open-search-page',
+        id: 'bomOpenSearchPage',
         templateCssClass: 'theme-button-secondary',
         text: this.translocoService.translate(`${this.bomGridTranslationKey}.addNewButton.text`),
         itemClicked: () => {
