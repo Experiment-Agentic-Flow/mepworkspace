@@ -45,6 +45,7 @@ export class TakeoffLaborComponent implements OnInit, OnDestroy, Validator {
   private cellEditDataField = '';
   private readonly formControlName = 'takeoffLabor';
   private isLaborInvalid = false;
+  private isEditingGridItem = false;
 
   constructor(
     private takeoffLaborFacade: TakeoffLaborFacade,
@@ -102,7 +103,7 @@ export class TakeoffLaborComponent implements OnInit, OnDestroy, Validator {
     this.gridItemsUpdateMonitor.updateStatusItemsGrid$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((updateStatusItemsGrid) => {
-        if (updateStatusItemsGrid === UPDATE_STATUS.updateNeeded) {
+        if (this.isEditingGridItem && updateStatusItemsGrid === UPDATE_STATUS.updateNeeded) {
           this.gridItemsUpdateMonitor.updateMepGridItemData(this.mepGrid.dxGrid.instance);
         }
       });
@@ -122,6 +123,7 @@ export class TakeoffLaborComponent implements OnInit, OnDestroy, Validator {
 
   onEditingStart = (e) => {
     this.cellEditDataField = e.column.dataField;
+    this.isEditingGridItem = true;
   };
 
   onRowUpdating(e: any) {
@@ -145,6 +147,7 @@ export class TakeoffLaborComponent implements OnInit, OnDestroy, Validator {
   }
 
   onRowUpdated = () => {
+    this.isEditingGridItem = false;
     this.gridItemsUpdateMonitor.setUpdateStatusItemsGrid(UPDATE_STATUS.none);
   };
 

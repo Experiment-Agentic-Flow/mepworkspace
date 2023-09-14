@@ -60,8 +60,6 @@ describe('TakeoffLaborComponent', () => {
       .compileComponents();
   }));
 
-  beforeEach(() => {});
-
   it('should create', () => {
     const fixture = TestBed.createComponent(TakeoffLaborComponent);
     const component = fixture.componentInstance;
@@ -207,7 +205,25 @@ describe('TakeoffLaborComponent', () => {
       );
     });
 
-    it('should call updateMepGridItemData on UPDATE_STATUS.updateNeeded', () => {
+    it('should call updateMepGridItemData on UPDATE_STATUS.updateNeeded when in edit mode', () => {
+      gridItemsUpdateMonitor.updateStatusItemsGrid$ = of(UPDATE_STATUS.updateNeeded);
+      const fixture = TestBed.createComponent(TakeoffLaborComponent);
+      const component = fixture.componentInstance;
+      component.onEditingStart({ column: { dataField: '' } });
+      fixture.detectChanges();
+
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{
+          saveEditData: () => {},
+          hasEditData: () => false,
+        },
+      };
+      component.ngOnInit();
+
+      expect(gridItemsUpdateMonitor.updateMepGridItemData).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not call updateMepGridItemData on UPDATE_STATUS.updateNeeded when not in edit mode', () => {
       gridItemsUpdateMonitor.updateStatusItemsGrid$ = of(UPDATE_STATUS.updateNeeded);
       const fixture = TestBed.createComponent(TakeoffLaborComponent);
       const component = fixture.componentInstance;
@@ -221,7 +237,7 @@ describe('TakeoffLaborComponent', () => {
       };
       component.ngOnInit();
 
-      expect(gridItemsUpdateMonitor.updateMepGridItemData).toHaveBeenCalledTimes(1);
+      expect(gridItemsUpdateMonitor.updateMepGridItemData).not.toHaveBeenCalled();
     });
   });
 
