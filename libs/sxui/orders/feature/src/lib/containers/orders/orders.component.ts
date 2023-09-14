@@ -1,7 +1,7 @@
 import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, combineLatest, forkJoin, Observable, of, Subject } from 'rxjs';
-import { filter, takeUntil, map, take, withLatestFrom, switchMap } from 'rxjs/operators';
+import { BehaviorSubject, combineLatest, forkJoin, merge, Observable, of, Subject } from 'rxjs';
+import { filter, takeUntil, map, take, withLatestFrom, switchMap, mapTo } from 'rxjs/operators';
 import { Location } from '@angular/common';
 import cloneDeep from 'lodash/cloneDeep';
 
@@ -370,23 +370,28 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
           this.setupAcceptedOrderLinesList();
 
           this.acceptedOrderLines.subscribe((orderLines) => {
+            if (orderLines.length === 0) {
+              this.toastService.success(this.translocoService.translateObject('orders.applyChanges.applyChangesSuccess'), null, 1000);
+              this.router.navigate([`/bom/${this.order.bomId}`]);
+            }
+            else {
             orderLines.forEach((orderLine) =>{
-            this.ordersFacade.updateBomLine(
+              this.ordersFacade.updateBomLine(
                 orderLine.bomLineId,
                 'add',
                 '/supplierPrice',
                 orderLine.responsePricing.totalPrice.toString()
               );
             });
+           }
           });
 
-          this.ordersFacade.isUpdatedBomLineSuccess$.pipe(take(1),
-          takeUntil(this.unsubscribe$)).subscribe(() => {
-            this.toastService.success(this.translocoService.translateObject('orders.applyChanges.applyChangesSuccess'), null, 1000);
-            this.router.navigate([`/bom/${this.order.bomId}`]);
-          });
+          this.ordersFacade.isUpdatedBomLineSuccess$.subscribe(() => {
+                this.toastService.success(this.translocoService.translateObject('orders.applyChanges.applyChangesSuccess'), null, 1000);
+                this.router.navigate([`/bom/${this.order.bomId}`]);
+              });
 
-          this.ordersFacade.isUpdatedBomLineFailure$.pipe(take(1),
+          this.ordersFacade.isUpdatedBomLineFailure$.pipe(
           takeUntil(this.unsubscribe$)).subscribe((_) => {
             this.toastService.error(this.translocoService.translateObject('orders.applyChanges.applyChangesFailure'), null, 1000);
           });
