@@ -8,7 +8,7 @@ export const showCreateViewDialog = createAction(
 
 export const saveMepGridView = createAction(
   '[MepGridViews] Save Mep Grid View',
-  props<{ groupKey: string; view: View, showToast: boolean }>()
+  props<{ groupKey: string; view: View }>()
 );
 
 export const saveMepGridViewSuccess = createAction(

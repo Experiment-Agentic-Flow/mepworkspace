@@ -8,7 +8,7 @@ describe('Livecount Mep Grid Views feature transloco scope', () => {
 
   describe('Each language translation strings', () => {
     const manageView = ['saveNewView'];
-    const createView = ['name', 'enterName', 'nameRequired', 'saveView', 'cancel', 'saveMepGridViewSuccess'];
+    const createView = ['name', 'enterName', 'nameRequired', 'saveView', 'cancel'];
 
     ['en-US', 'en-GB'].forEach((value) =>
       it(`should check translation strings for (${value})`, async () => {

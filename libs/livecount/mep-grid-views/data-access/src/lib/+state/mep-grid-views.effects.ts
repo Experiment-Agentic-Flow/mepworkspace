@@ -8,15 +8,11 @@ import {
   ApplicationSettingsGroupService,
 } from '@hcworkspace/shared/platform/application-settings-group/data-access';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@ngneat/transloco';
 @Injectable()
 export class MepGridViewsEffects {
   constructor(
     private actions$: Actions,
     private applicationSettingsGroupService: ApplicationSettingsGroupService,
-    private toastService: MepToastService,
-    private translocoService: TranslocoService
   ) {}
 
   getAllMepGridViews$ = createEffect(() =>
@@ -44,12 +40,6 @@ export class MepGridViewsEffects {
           .saveApplicationSettingsGroup(action.groupKey, this.viewToSettingsGroup(action.view))
           .pipe(
             switchMap((data: any) => {
-              if (action.showToast) {
-                let message = this.translocoService.translate('mepGridViewsFeature.createView.saveMepGridViewSuccess', {
-                  viewName: action.view.name,
-                });
-                this.toastService.success(message);
-              }
               return of(MepGridViewsActions.saveMepGridViewSuccess({ view: this.settingsGroupToView(data) }));
             }),
             catchError((error) => {

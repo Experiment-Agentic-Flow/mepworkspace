@@ -66,9 +66,9 @@ export class CreateViewComponent implements OnInit {
       return;
     }
 
-    let view: View = { id: null, name: this.createViewForm.value.name, gridConfig: this.gridState };
+    const view: View = { id: null, name: this.createViewForm.value.name, gridConfig: this.gridState };
 
-    this.mepGridViewsFacade.saveMepGridView(this.viewSettingsGroupKey, view, true);
+    this.mepGridViewsFacade.saveMepGridView(this.viewSettingsGroupKey, view);
     this.mepGridViewsFacade.showCreateViewDialog(false);
     this.stateService.setGridEdited(false);
   }

@@ -9,6 +9,7 @@ export interface ViewsState {
   createViewPopupVisible: boolean;
   views: View[];
   selectedView: View;
+  createdView: View;
   isApplicationSettingsGroupExists: boolean;
 }
 
@@ -20,6 +21,7 @@ export const initialMepGridViewsState: ViewsState = {
   createViewPopupVisible: false,
   views: [],
   selectedView: null,
+  createdView: null,
   isApplicationSettingsGroupExists: undefined,
 };
 
@@ -37,6 +39,7 @@ const reducer = createReducer(
   on(MepGridViewsActions.saveMepGridViewSuccess, (state, action) => ({
     ...state,
     views: [...state.views, action.view],
+    createdView: action.view,
     selectedView: action.view,
   })),
   on(MepGridViewsActions.updateMepGridViewSuccess, (state, action) => {

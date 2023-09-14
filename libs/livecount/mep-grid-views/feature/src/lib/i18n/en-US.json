@@ -7,7 +7,6 @@
     "enterName": "Enter View Name",
     "nameRequired": "Name is required",
     "saveView": "Save View",
-    "cancel": "Cancel",
-    "saveMepGridViewSuccess": "Your view {{viewName}} has been saved."
+    "cancel": "Cancel"
   }
 }
