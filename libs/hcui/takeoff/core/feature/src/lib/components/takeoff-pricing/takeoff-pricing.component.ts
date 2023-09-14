@@ -2,7 +2,13 @@ import { getCurrencySymbol } from '@angular/common';
 import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, NG_VALIDATORS, ValidationErrors, Validator, ValidatorFn } from '@angular/forms';
 import { TakeoffPricingFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { MEPGridComponent, MEPGridOptions, MepGridItemsUpdateMonitor, UPDATE_STATUS, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  MEPGridComponent,
+  MEPGridOptions,
+  MepGridItemsUpdateMonitor,
+  UPDATE_STATUS,
+  createGridOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
@@ -39,6 +45,7 @@ export class TakeoffPricingComponent implements OnInit, OnDestroy, Validator {
   private cellEditDataField = '';
   private readonly formControlName = 'takeoffPricing';
   private isPricingInvalid = false;
+  private isEditingGridItem = false;
 
   constructor(
     private takeoffPricingFacade: TakeoffPricingFacade,
@@ -114,7 +121,7 @@ export class TakeoffPricingComponent implements OnInit, OnDestroy, Validator {
     this.gridItemsUpdateMonitor.updateStatusItemsGrid$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((updateStatusItemsGrid) => {
-        if (updateStatusItemsGrid === UPDATE_STATUS.updateNeeded) {
+        if (this.isEditingGridItem && updateStatusItemsGrid === UPDATE_STATUS.updateNeeded) {
           this.gridItemsUpdateMonitor.updateMepGridItemData(this.mepGrid.dxGrid.instance);
         }
       });
@@ -122,6 +129,7 @@ export class TakeoffPricingComponent implements OnInit, OnDestroy, Validator {
 
   onEditingStart = (e) => {
     this.cellEditDataField = e.column.dataField;
+    this.isEditingGridItem = true;
   };
 
   onRowUpdating(e: any): void {
@@ -145,6 +153,7 @@ export class TakeoffPricingComponent implements OnInit, OnDestroy, Validator {
   }
 
   onRowUpdated = () => {
+    this.isEditingGridItem = false;
     this.gridItemsUpdateMonitor.setUpdateStatusItemsGrid(UPDATE_STATUS.none);
   };
 

@@ -63,8 +63,6 @@ describe('TakeoffPricingComponent', () => {
       .compileComponents();
   }));
 
-  beforeEach(() => {});
-
   function initComponent() {
     fixture = TestBed.createComponent(TakeoffPricingComponent);
     component = fixture.componentInstance;
@@ -225,6 +223,7 @@ describe('TakeoffPricingComponent', () => {
     it('should call updateMepGridItemData on UPDATE_STATUS.updateNeeded', () => {
       gridItemsUpdateMonitor.updateStatusItemsGrid$ = of(UPDATE_STATUS.updateNeeded);
       initComponent();
+      component.onEditingStart({ column: { dataField: '' } });
 
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
@@ -235,6 +234,21 @@ describe('TakeoffPricingComponent', () => {
       component.ngOnInit();
 
       expect(gridItemsUpdateMonitor.updateMepGridItemData).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not call updateMepGridItemData on UPDATE_STATUS.updateNeeded when not in edit mode', () => {
+      gridItemsUpdateMonitor.updateStatusItemsGrid$ = of(UPDATE_STATUS.updateNeeded);
+      initComponent();
+
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{
+          saveEditData: () => {},
+          hasEditData: () => false,
+        },
+      };
+      component.ngOnInit();
+
+      expect(gridItemsUpdateMonitor.updateMepGridItemData).not.toHaveBeenCalled();
     });
   });
 
