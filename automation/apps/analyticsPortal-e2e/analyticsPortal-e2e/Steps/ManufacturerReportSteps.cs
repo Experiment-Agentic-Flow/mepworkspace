@@ -45,10 +45,9 @@ namespace analyticsPortal_e2e.Steps
     }
 
     [When(@"User opens (.*) report and views titles and report data")]
-    public void WhenUserOpensReportAndLoadsReportData(string reportName)
+    public void WhenUserOpensReportAndViewsTitlesAndReportData(string reportName)
     {
       int iFrameIndex = _caNavHelper.ReportsPageRefresh(reportName);       // Navigates to specified report on Reports page
-      _output.WriteLine(" >>>> iFrameIndex= " + iFrameIndex);
       _mfgReportsPage.SwitchToIframe(iFrameIndex);
 
       _scenarioContext.Add("ReportName", reportName);
