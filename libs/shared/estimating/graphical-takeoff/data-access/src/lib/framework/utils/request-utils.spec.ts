@@ -139,16 +139,23 @@ describe('RequestUtils', () => {
     });
 
     describe('waitHonorMostRecent()', () => {
-      it('should wait for anything currently in progress', function () {
+      it('should wait for anything currently in progress', fakeAsync(() => {
         const deferred1 = defer<void>();
         const func1 = createSpy(() => deferred1.promise);
 
-        requestUtils.honorMostRecent('test-tag', func1);        
-        const result1 = requestUtils.waitHonorMostRecent('test-tag');
+        requestUtils.honorMostRecent('test-tag', func1);
+        
+        let waitResolved = false;
+        requestUtils.waitHonorMostRecent('test-tag').then(() => {
+         waitResolved = true;
+        });
+        
+        expect(waitResolved).toBe(false);
+        deferred1.resolve();
+        tick();
 
-        expect(func1).toHaveBeenCalled();
-        expect(result1).toBeObservable;
-      });
+        expect(waitResolved).toBe(true);
+      }));
     });
   });
 });
