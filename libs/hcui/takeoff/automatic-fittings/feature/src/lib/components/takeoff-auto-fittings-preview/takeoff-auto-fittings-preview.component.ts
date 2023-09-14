@@ -29,16 +29,6 @@ export class TakeoffAutoFittingsPreviewComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService
   ) {}
   ngOnInit(): void {
-    this.gridOptions = createGridOptions({
-      columns: [this.columnDefinitions.description, this.columnDefinitions.size, this.columnDefinitions.quantity],
-      allowColumnResizing: true,
-      allowColumnReordering: false,
-      dataSource: [],
-      editing: createEditingOptions({
-        mode: 'cell',
-      }),
-    });
-
     this.setupGridOptions();
 
     combineLatest([
@@ -66,6 +56,16 @@ export class TakeoffAutoFittingsPreviewComponent implements OnInit, OnDestroy {
   }
 
   private setupGridOptions() {
+    this.gridOptions = createGridOptions({
+      columns: [this.columnDefinitions.description, this.columnDefinitions.size, this.columnDefinitions.quantity],
+      allowColumnResizing: true,
+      allowColumnReordering: false,
+      dataSource: [],
+      editing: createEditingOptions({
+        mode: 'cell',
+      }),
+    });
+
     this.gridOptions.noDataText = this.translocoService.translate(
       'takeoffAutomaticFittings.automaticFittingsGrid.noItems'
     );
