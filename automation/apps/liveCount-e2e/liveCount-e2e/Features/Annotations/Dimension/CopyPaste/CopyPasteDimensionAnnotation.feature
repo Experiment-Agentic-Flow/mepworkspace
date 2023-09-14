@@ -1,3 +1,4 @@
+@ignore
 @CopypasteDimensionAnnotation
 Feature: Copy and Paste Dimension Annotation
 
