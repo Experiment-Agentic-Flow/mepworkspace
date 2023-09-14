@@ -265,8 +265,8 @@ describe('BomService', () => {
     });
   });
 
-  describe('updateBomComponents', () => {
-    it('should update bom components', () => {
+  describe('addNewBomLines', () => {
+    it('should add new bom lines', () => {
       const config: BomConfig = TestBed.inject(BomConfig);
       const bomId = '1';
       config.contentProcurementManagerURI = 'http://contentprocurementmanager';
