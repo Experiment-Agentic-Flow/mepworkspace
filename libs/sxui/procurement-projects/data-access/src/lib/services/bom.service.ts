@@ -14,7 +14,7 @@ import { BomConfig } from '../config/bomConfig';
 import { JobContentsConfig } from '../config/job-contents.config';
 import { Observable } from 'rxjs';
 import { Paginated } from '@hcworkspace/sxui/orders/model';
-import {BomLineInterface} from "../../../../../search/feature/src/lib/containers/search/bom-line.interface";
+import { BomLineInterface } from "@hcworkspace/sxui/search/feature";
 
 @Injectable({
   providedIn: 'root',
