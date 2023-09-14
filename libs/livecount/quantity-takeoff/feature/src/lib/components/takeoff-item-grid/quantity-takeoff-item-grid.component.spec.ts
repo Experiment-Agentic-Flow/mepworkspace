@@ -16,11 +16,13 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { ColumnNames, TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffItemType, View } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '../../application-services/state.service';
 import { By } from '@angular/platform-browser';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-
+import { NgSelectModule } from '@ng-select/ng-select';
+import { RouterTestingModule } from '@angular/router/testing';
+import { Router, ActivatedRoute} from '@angular/router';
 describe('TakeoffItemGridComponent', () => {
   let component: TakeoffItemGridComponent;
   let fixture: ComponentFixture<TakeoffItemGridComponent>;
@@ -28,6 +30,14 @@ describe('TakeoffItemGridComponent', () => {
   let dataSource: DataSource;
   let quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade;
   let stateService: StateService;
+  const router: Router = <any>{
+    navigate() {},
+  };
+  const activatedRouteMock = {
+    paramMap: of({
+      get: () => { return 'modelId'},
+    }),
+  } as any;
 
   const takeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
     getUpdatedItemType$: EMPTY,
@@ -38,6 +48,10 @@ describe('TakeoffItemGridComponent', () => {
       estimateId: '1',
     }),
     isTakeoffManagerLoaded$: EMPTY,
+    isGridViewsHasDefaultView$: EMPTY,
+    isTakeoffItemDeleted$: EMPTY,
+    gridViews$: EMPTY,
+    selectedView$: EMPTY,
     resetIsTakeoffManagerLoaded: () => {},
     rowSelected: () => {
       return of(undefined);
@@ -45,6 +59,8 @@ describe('TakeoffItemGridComponent', () => {
     deleteQuantityTakeoffItem: () => {
       return of(undefined);
     },
+    generateDefaultView: () => {},
+    setSelectedView: () => {},
   });
 
   const columnDefinitionsStub = MockService(TakeoffItemGridColumnDefinition, {
@@ -71,16 +87,18 @@ describe('TakeoffItemGridComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [NgSelectModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot(),RouterTestingModule],
       declarations: [TakeoffItemGridComponent, MockComponent(MEPGridComponent)],
       providers: [
-        { provide: QuantityTakeoffManagerFacade, useFactor: () => takeoffManagerFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TakeoffItemGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: QuantityTakeoffService, useFactory: () => quantityTakeoffServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: QuantityTakeoffFacade, useFactory: () => quantityTakeoffFacadeStub },
+        { provide: QuantityTakeoffManagerFacade, useFactory: () => takeoffManagerFacade },
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
+        { provide: Router, useFactory: () => router },
+        { provide: ActivatedRoute, useValue: activatedRouteMock },
         provideMockStore(),
         provideMockActions(() => actions$),
       ],
@@ -177,7 +195,7 @@ describe('TakeoffItemGridComponent', () => {
             showColumnPicker: true,
           }),
           stateStoring: jasmine.objectContaining({
-            type: 'localStorage',
+            type: 'custom',
             enabled: true,
           }),
         })
@@ -200,6 +218,15 @@ describe('TakeoffItemGridComponent', () => {
           caption: 'Item Type',
         })
       );
+    });
+    it('should not set show3DViewer when modelId is not set in the route', () => {
+      createComponent();
+      activatedRouteMock.paramMap = of({
+        get: () => {},
+      });
+      fixture.detectChanges();
+      component.ngOnInit();
+      expect(component.show3DViewer).toBeFalse();
     });
   });
 
@@ -468,8 +495,11 @@ describe('TakeoffItemGridComponent', () => {
       fixture.detectChanges();
 
       let spy = spyOn(component.addTakeoff, 'emit');
+      let selectedTakeoffIdSpy = spyOn(component.selectedTakeoffId, 'emit');
+      
       component.gridOptions.toolbarOptions.items[2].itemClicked({});
       expect(spy).toHaveBeenCalled();
+      expect(selectedTakeoffIdSpy).toHaveBeenCalled();
     });
   });
 
@@ -480,12 +510,15 @@ describe('TakeoffItemGridComponent', () => {
     const resetIsTakeoffManagerLoadedSpy = spyOn(quantityTakeoffManagerFacade, 'resetIsTakeoffManagerLoaded');
     createComponent();
     fixture.detectChanges();
-
+    component.selectedView = {id: "default", name: "Default"};
+    component.views = [{ id: "default", name: "Default" }];
+    
     let setUpColumnsByRowsItemTypeSpy = spyOn(component, 'setUpColumnsByRowsItemType');
     component.ngOnInit();
     expect(setUpColumnsByRowsItemTypeSpy).toHaveBeenCalled();
     expect(resetIsTakeoffManagerLoadedSpy).toHaveBeenCalled();
     expect(component.hasAnnotation).toBeFalsy();
+    expect(component.isGridLoaded).toBeTruthy();
   });
 
   it('should select the row item when the store is updated', () => {
@@ -744,5 +777,193 @@ describe('TakeoffItemGridComponent', () => {
     component.on3DViewToggleClick({ value: true });
     expect(component.show3DViewer).toBeTrue();
     expect(spy).toHaveBeenCalled();
+
+    component.on3DViewToggleClick({ value: false });
+    expect(component.show3DViewer).toBeFalse();
+    expect(spy).toHaveBeenCalled();       
+  });
+
+  it('should select default view by default', () => {
+    const setSelectedViewSpy = spyOn(quantityTakeoffManagerFacade, 'setSelectedView');
+    createComponent();
+
+    expect(setSelectedViewSpy).toHaveBeenCalledWith(component.defaultView);
+  });
+
+  it('should set gridViewsHasDefaultView true if grid views has default view', () => {
+    createComponent();
+    quantityTakeoffManagerFacade.isGridViewsHasDefaultView$ = of(true);
+
+    component.ngOnInit();
+
+    expect(component.gridViewsHasDefaultView).toBeTruthy();
+  });
+
+  it('should set list of views from facade gridViews', () => {
+    createComponent();
+    const gridViews = [{ id: 'view-id', name: 'view-name', gridConfig: { columns: [] } }];
+    component.selectedView = { id: 'view-id', name: 'view-name'};
+    quantityTakeoffManagerFacade.gridViews$ = of(gridViews);
+
+    component.ngOnInit();
+
+    expect(component.views).toEqual([gridViews[0]]);
+  });
+
+  it('should assign selected view from facade', () => {
+    createComponent();
+    const view: View = { id: 'view-id', name: 'view-name' };
+    quantityTakeoffManagerFacade.selectedView$ = of(view);
+
+    component.ngOnInit();
+
+    expect(component.selectedView).toBe(view);
+  });
+
+  it('should generate default view if grid views does not have default view', () => {
+    createComponent();
+    const generateDefaultViewSpy = spyOn(quantityTakeoffManagerFacade, 'generateDefaultView');
+
+    component.gridViewsHasDefaultView = false;
+
+    const gridState = { columns: [] };
+    component.gridOptions.stateStoring.customSave(gridState);
+
+    expect(generateDefaultViewSpy).toHaveBeenCalledWith(gridState);
+  });
+
+  it('should NOT generate default view if grid views has default view', () => {
+    createComponent();
+    const generateDefaultViewSpy = spyOn(quantityTakeoffManagerFacade, 'generateDefaultView');
+
+    component.gridViewsHasDefaultView = true;
+    component.generateDefaultView({});
+
+    expect(generateDefaultViewSpy).not.toHaveBeenCalled();
+  });
+
+  it('On Cell click it should select the annotation that is linked',()=>{
+    createComponent();
+    let emitterSpy = spyOn(component.selectedTakeoffId, 'emit');
+
+    component.onCellClick({column: {name: "count"}, data: {count: {annotationId: '1234', quantityTakeoffId:'1'}}} as any);
+    expect(emitterSpy).toHaveBeenCalledWith('1');
+  });
+
+  it('On View Selection Change',()=>{
+    createComponent();
+    component.selectedView = undefined;
+    let view = {id: "default", name: "Default"} as View;
+
+    component.onViewSelectionChange(view);
+    expect(component.selectedView).toEqual(view);
+  });
+
+  describe("on Editing Grid ",()=>{
+    it("should not show edited tag on unwanted mouse and edit events",()=>{
+      createComponent();
+      fixture.detectChanges();
+
+      expect(component.isGridLoaded).toBeTruthy();
+      expect(component.isGridEdited).toBeFalsy();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      let optionChangedArgs = <any>{
+        fullName: 'hoveredElement',
+      };
+      mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
+      expect(component.isGridEdited).toBeFalsy();
+
+      optionChangedArgs = <any>{
+        fullName: 'paging.pageIndex',
+      };
+      mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
+      expect(component.isGridEdited).toBeFalsy();
+    });
+
+    it("should show edited tag on column width change",()=>{
+      createComponent();
+      fixture.detectChanges();
+
+      expect(component.isGridLoaded).toBeTruthy();
+      expect(component.isGridEdited).toBeFalsy();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      let optionChangedArgs = <any>{
+        fullName: 'columns[0].width',
+        value: 100,
+        previousValue :10
+      };
+      mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
+      expect(component.isGridEdited).toBeTruthy();
+    });
+
+    it("should show edited tag on column index change",()=>{
+      createComponent();
+      fixture.detectChanges();
+
+      expect(component.isGridLoaded).toBeTruthy();
+      expect(component.isGridEdited).toBeFalsy();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      let optionChangedArgs = <any>{
+        fullName: 'columns[0].visibleIndex',
+        value: 120,
+        previousValue :10
+      };
+      mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
+      expect(component.isGridEdited).toBeTruthy();
+    });
+
+    it("should show edited tag on sort order change",()=>{
+      createComponent();
+      fixture.detectChanges();
+
+      expect(component.isGridLoaded).toBeTruthy();
+      expect(component.isGridEdited).toBeFalsy();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      let optionChangedArgs = <any>{
+        fullName: 'columns[0].sortOrder',
+        value: 100,
+        previousValue :10
+      };
+      mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
+      expect(component.isGridEdited).toBeTruthy();
+    });
+
+    it("should show edited tag on group index change",()=>{
+      createComponent();
+      fixture.detectChanges();
+
+      expect(component.isGridLoaded).toBeTruthy();
+      expect(component.isGridEdited).toBeFalsy();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      let optionChangedArgs = <any>{
+        fullName: 'columns[0].groupIndex',
+        value: 100,
+        previousValue :10
+      };
+      mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
+      expect(component.isGridEdited).toBeTruthy();
+    });
+
+    it("should show not edited tag if there isn't any change",()=>{
+      createComponent();
+      fixture.detectChanges();
+
+      expect(component.isGridLoaded).toBeTruthy();
+      expect(component.isGridEdited).toBeFalsy();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      let optionChangedArgs = <any>{
+        fullName: 'columns[0].groupIndex',
+        value: null,
+        previousValue : null
+      };
+      mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
+      expect(component.isGridEdited).toBeFalsy();
+    });
   });
 });

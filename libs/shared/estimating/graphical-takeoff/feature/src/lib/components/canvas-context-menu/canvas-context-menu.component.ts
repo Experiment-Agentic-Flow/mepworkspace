@@ -1,4 +1,6 @@
 import { Component, Input, OnDestroy } from '@angular/core';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import {
   ActiveCanvasService,
   AnnotationAddPointProcessor,
@@ -10,8 +12,6 @@ import {
   CursorEventsProcessor,
   KeyboardEventsHandler,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
@@ -37,6 +37,7 @@ export class CanvasContextMenuComponent implements OnDestroy {
   private isMultiPageRunsEnabled = false;
   private canvasSettings: CanvasSettings;
   isIsometric = false;
+  private canBranchLengthTakeoff = false;
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
@@ -65,9 +66,16 @@ export class CanvasContextMenuComponent implements OnDestroy {
         this.isMultiPageRunsEnabled = enableMultiPageRuns;
         this.canvasSettings = canvasSettings;
       });
+
     this.stateService.selectedDrawing$.pipe(takeWhile(() => this.isAlive)).subscribe((activeDrawing) => {
       this.isIsometric = !!activeDrawing?.scaleId && activeDrawing.scale?.scaleType === ScaleType.NoScale;
     });
+
+    this.stateService.canBranchLengthTakeoff$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((canBranchLengthTakeoff) => {
+        this.canBranchLengthTakeoff = canBranchLengthTakeoff;
+      });
   }
 
   readonly items: ContextMenuItem[] = [];
@@ -98,7 +106,9 @@ export class CanvasContextMenuComponent implements OnDestroy {
   private addMenuItemsForAnnotations(contextInfo: ContextInfo) {
     if (this.contextProcessor.canAddToRun(contextInfo)) {
       const { selectedObject } = contextInfo;
-      const tool = this.toolsService.getAdditionTool(selectedObject);
+      const tool = this.canBranchLengthTakeoff
+        ? this.toolsService.getAdditionFromPointTool(selectedObject)
+        : this.toolsService.getAdditionTool(selectedObject);
       if (tool) {
         this.items.push({
           id: 'addToRunMenuItem',
@@ -133,7 +143,7 @@ export class CanvasContextMenuComponent implements OnDestroy {
         id: 'addPointMenuItem',
         text: this.translocoService.translate('canvas.contextMenu.addPoint'),
         callback: () => {
-          this.annotationAddPointProcessor.addPointToLine(
+          this.annotationAddPointProcessor.addPointToLineAndSave(
             contextInfo.group,
             contextInfo.selectedObject,
             contextInfo.canvasClickPoint

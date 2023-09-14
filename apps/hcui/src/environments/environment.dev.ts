@@ -1,10 +1,9 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { Product } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { IEnvironment } from './ienvironment';
+import { RegionIndustries } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 
 export const environment: IEnvironment = {
   applicationHome: 'projects',
@@ -27,8 +26,6 @@ export const environment: IEnvironment = {
     drawingLegend: false,
     symbolPoints: false,
     layerTemplates: false,
-    manualCountTool: false,
-    lengthTool: false,
     automateTakeoffTool: false,
     autoCountTool: false,
     areaTool: false,
@@ -36,14 +33,13 @@ export const environment: IEnvironment = {
     multiPageRuns: false,
     debugTools: false,
     craftTableAssemblyTakeoff: false,
-    measurementSummary: false,
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,
     isProjectAddressVisible: false,
     showDistributorStock: false,
     showCurrencySymbol: false,
-    showVendorCode: false
+    showVendorCode: false,
   },
   logRocketKey: 'nrtgow/estimationmepdev',
   termsCommonTag: 'MEP-COMMON',
@@ -83,7 +79,7 @@ export const environment: IEnvironment = {
   estimateLineItemURI: 'https://dev-services.trimbleplatform.ninja/estimatelineitem',
   estimateLineItemURIV2: 'https://dev-services.trimbleplatform.ninja/estimatelineitem/v2',
   extendedProjectsURI: 'https://dev-services.trimbleplatform.ninja/extendedprojects/project',
-  profilesURI:'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0/profiles',
+  profilesURI: 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0/profiles',
   favoriteURI: 'https://dev-services.trimbleplatform.ninja/inventories/favorite',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   ipServiceURI: 'https://api.ipify.org?format=json',
@@ -105,7 +101,6 @@ export const environment: IEnvironment = {
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   pricingUpdateURI: 'https://dev-services.trimbleplatform.ninja/priceupdates',
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
-  sitesURI: 'https://dev-services.trimbleplatform.ninja/sites/site',
   symbolPointsURI: 'https://dev-services.trimbleplatform.ninja/symbolpoint',
   summaryV2_URI: 'https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary',
   takeoffOrchestratorURI: 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/takeofforchestrator',
@@ -122,13 +117,11 @@ export const environment: IEnvironment = {
     'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja',
   viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
   wbsReferenceDataURI: 'https://dev-services.trimbleplatform.ninja/wbsreferencedata',
-  workbenchRegionsIndustriesConfig: <RegionsIndustriesConfig>{
-    regionsIndustries: [
-      { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
-      { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
-      { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
-    ],
-  },
+  workbenchRegionsIndustries: <RegionIndustries[]>[
+    { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
+    { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
+    { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
+  ],
   contentProcurementManagerURI: 'https://dev-services.trimbleplatform.ninja/contentprocurementmanager',
 
   mantaEmailServiceURI: 'https://dev-services.trimbleplatform.ninja/emails',

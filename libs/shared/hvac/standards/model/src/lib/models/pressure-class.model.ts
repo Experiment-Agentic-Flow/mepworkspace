@@ -1,5 +1,5 @@
 export interface PressureClass {
+  id: string;
   name: string;
-  pressureClassId: string;
-  standardId?: string;
+  standardId?: string; //TODO remove when add support is enabled
 }

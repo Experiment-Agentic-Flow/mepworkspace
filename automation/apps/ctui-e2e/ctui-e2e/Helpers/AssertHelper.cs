@@ -10,8 +10,8 @@ namespace ctui_e2e.Helpers
   public class AssertHelper
   {
     private AssembliesHelper _assembliesHelper;
-    private AssemblyBuilderHelper _assemblyBuilderHelper;
     private AssembliesPage _assembliesPage;
+    private AssemblyBuilderHelper _assemblyBuilderHelper;
     private Spinners _spinner;
 
     public AssertHelper(AssembliesHelper assembliesHelper, AssemblyBuilderHelper assemblyBuilderHelper, AssembliesPage assembliesPage, Spinners spinner)
@@ -22,14 +22,6 @@ namespace ctui_e2e.Helpers
       _spinner = spinner;
     }
 
-    public void AssertHelper_AssemblyBuilderPageOpened()
-    {
-      string URL = _assembliesHelper.GetUrl();
-      Assert.Equal(URL, ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/assembly-builder");
-      _assemblyBuilderHelper.CancelCreateAssembly();
-      _assembliesHelper.DeleteAllFolders();
-    }
-
     public void AssertHelper_AssembliesGrid(string assemblyName)
     {
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
@@ -37,25 +29,29 @@ namespace ctui_e2e.Helpers
       Assert.Equal(assemblyName, _assembliesPage.ReturnTextForAssemblyName());
     }
 
+    public void AssertHelper_AssemblyBuilderPageOpened()
+    {
+      string URL = _assembliesHelper.GetUrl();
+      Assert.Equal(URL, ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/assembly-builder");
+      _assemblyBuilderHelper.CancelCreateAssembly();
+    }
+
     public void AssertHelper_FolderNotAdded(string warningUniqueFolderName)
     {
       Assert.Equal(warningUniqueFolderName, _assembliesPage.ReturnWarningTextForAssemblyUniqueName());
       _assembliesPage.ClickCancelCreateFolder();
-      _assembliesHelper.DeleteAllFolders();
     }
 
     public void AssertHelper_FolderNotPresent(string folderName, int index)
     {
       _assembliesPage.WaitForCreateFolderDialogToBeInvisible();
       Assert.NotEqual(folderName, _assembliesPage.ReturnTextForFolderName(index));
-      _assembliesHelper.DeleteAllFolders();
     }
 
     public void AssertHelper_FolderPresent(string folderName, int index)
     {
       _assembliesPage.WaitForCreateFolderDialogToBeInvisible();
       Assert.Equal(folderName, _assembliesPage.ReturnTextForFolderName(index));
-      _assembliesHelper.DeleteAllFolders();
     }
 
     public void AssertHelper_MovedFolderPresent(string folderName, int index)
@@ -63,25 +59,21 @@ namespace ctui_e2e.Helpers
       _assembliesPage.WaitForCreateFolderDialogToBeInvisible();
       Assert.Equal(folderName, _assembliesPage.ReturnTextForFolderName(index));
       _assembliesHelper.CollapseFolder();
-      _assembliesHelper.DeleteAllFolders();
     }
 
     public void AssertHelper_NoAssemblyCardPresent(string noAssemblyMessage)
     {
       Assert.Equal(noAssemblyMessage, _assembliesPage.ReturnTextForNoAssemblyMessage());
-      _assembliesHelper.DeleteAllFolders();
     }
 
     public void AssertHelper_NoDataPresent(string noData)
     {
       Assert.Equal(noData, _assembliesPage.ReturnTextForNoDataMessage());
-      _assembliesHelper.DeleteAllFolders();
     }
 
-   public void AssertHelper_NoOfAssemblies(int noOfAssemblies)
+    public void AssertHelper_NoOfAssemblies(int noOfAssemblies)
     {
       Assert.Equal(noOfAssemblies, _assembliesPage.ReturnNumberOfAssemblies());
-      _assembliesHelper.DeleteAllFolders();
     }
   }
 }

@@ -1,10 +1,9 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { Product } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { IEnvironment } from './ienvironment';
+import { RegionIndustries } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 
 export const environment: IEnvironment = {
   applicationHome: 'projects',
@@ -26,8 +25,6 @@ export const environment: IEnvironment = {
     drawingLegend: false,
     symbolPoints: false,
     layerTemplates: false,
-    manualCountTool: false,
-    lengthTool: false,
     autoCountTool: false,
     automateTakeoffTool: false,
     areaTool: false,
@@ -35,7 +32,6 @@ export const environment: IEnvironment = {
     multiPageRuns: false,
     debugTools: false,
     craftTableAssemblyTakeoff: false,
-    measurementSummary: false,
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,
@@ -104,7 +100,6 @@ export const environment: IEnvironment = {
   organizerURI: 'https://org-api.us-east-1.connect.trimble.com/v1/',
   pricingUpdateURI: 'https://services.trimbleplatform.com/priceupdates',
   scalesURI: 'https://services.trimbleplatform.com/drawings/scales',
-  sitesURI: 'https://services.trimbleplatform.com/sites/site',
   symbolPointsURI: 'https://services.trimbleplatform.com/symbolpoint',
   summaryV2_URI: 'https://services.trimbleplatform.com/takeoffs/V2/summary',
   takeoffOrchestratorURI: 'https://services.trimbleplatform.com/takeofforchestrators/takeofforchestrator',
@@ -121,12 +116,10 @@ export const environment: IEnvironment = {
     'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Ftruest.trimble.com',
   viewsURI: 'https://services.trimbleplatform.com/drawings/view',
   wbsReferenceDataURI: 'https://services.trimbleplatform.com/wbsreferencedata',
-  workbenchRegionsIndustriesConfig: <RegionsIndustriesConfig>{
-    regionsIndustries: [
-      { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
-      { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
-    ],
-  },
+  workbenchRegionsIndustries: <RegionIndustries[]>[
+    { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
+    { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
+  ],
   contentProcurementManagerURI: 'https://services.trimbleplatform.com/contentprocurementmanager',
 
   mantaEmailServiceURI: 'https://services.trimbleplatform.com/emails',

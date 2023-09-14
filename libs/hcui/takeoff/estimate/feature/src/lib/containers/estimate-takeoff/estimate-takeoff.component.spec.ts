@@ -27,11 +27,7 @@ describe('EstimateTakeoffComponent', () => {
     const stateService = MockService(StateService, {
       hvacIndustryEnabled$: of(false),
       selectedEstimate$: of(<any>{ industry: undefined }),
-      isAssembliesTakeoffEnabled$: of(false),
-      featureDevRefactorTakeoff$: of(false),
-      featureDevRefactorAssemblyTakeoff$: of(false),
-      featureDevRefactorCustomTakeoff$: of(false),
-      featureRefactorFavoriteTakeoff$: of(false),
+      isAssembliesTakeoffEnabled$: of(false)
     });
 
     customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
@@ -61,53 +57,24 @@ describe('EstimateTakeoffComponent', () => {
   });
 
   describe('Custom item side panel', () => {
-    it('should navigate to /estimate-takeoff/custom-item on onTakeOffToolbarCustomItem call with featureDevRefactorCustomTakeoff false', () => {
-      const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigateByUrl');
-      const stateService = TestBed.inject(StateService);
-      stateService.featureDevRefactorCustomTakeoff$ = of(false);
-      component.onTakeoffToolbarCustomItem();
-
-      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/custom-item');
-    });
-
-    it('should navigate to /estimate-takeoff/custom-items/customtakeoff on onTakeoffToolbarSearch call with featureDevRefactorCustomTakeoff on', () => {
+    it('should navigate to /estimate-takeoff/custom-items/customtakeoff on onTakeoffToolbarSearch call', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigateByUrl');
 
       const stateService = TestBed.inject(StateService);
-      stateService.featureDevRefactorCustomTakeoff$ = of(true);
       component.onTakeoffToolbarCustomItem();
 
       expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/custom-items/customtakeoff');
     });
 
-    it('should navigate to /estimate-takeoff/search on onTakeoffToolbarSearch call with featureDevRefactorTakeoff off', () => {
-      const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigateByUrl');
-
-      component.onTakeoffToolbarSearch();
-
-      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/search');
-    });
-
-    it('should navigate to /estimate-takeoff/library/takeoff on onTakeoffToolbarSearch call with featureDevRefactorTakeoff on', () => {
+    it('should navigate to /estimate-takeoff/library/takeoff on onTakeoffToolbarSearch call', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigateByUrl');
 
       const stateService = TestBed.inject(StateService);
-      stateService.featureDevRefactorTakeoff$ = of(true);
       component.onTakeoffToolbarSearch();
 
       expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/library/library-takeoff');
-    });
-
-    it('should set isCustomItemPanelOpen to false on second onTakeOffToolbarCustomItem call', () => {
-      const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigateByUrl');
-      component.onTakeoffToolbarCustomItem();
-
-      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/custom-item');
     });
 
     it('should navigate to /estimate-takeoff/audit-trail on onTakeoffToolbarAuditTrail call', () => {
@@ -119,20 +86,10 @@ describe('EstimateTakeoffComponent', () => {
       expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/audit-trail');
     });
 
-    it('should navigate to /estimate-takeoff/favorites on onTakeOffToolbarFavoritesTakeoff call with refactor flag OFF', () => {
-      const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigateByUrl');
-
-      component.onTakeOffToolbarFavoritesTakeoff();
-
-      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/favorites');
-    });
-
-    it('should navigate to /estimate-takeoff/favorite/takeoff on onTakeOffToolbarFavoritesTakeoff call with refactor flag ON', () => {
+    it('should navigate to /estimate-takeoff/favorite/takeoff on onTakeOffToolbarFavoritesTakeoff call', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigateByUrl');
       const stateService = TestBed.inject(StateService);
-      stateService.featureRefactorFavoriteTakeoff$ = of(true);
 
       component.onTakeOffToolbarFavoritesTakeoff();
 
@@ -148,21 +105,12 @@ describe('EstimateTakeoffComponent', () => {
       expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/hvac/takeoff');
     });
 
-    it('should navigate to /estimate-takeoff/assemblies on onTakeoffToolbarAssembliesTakeoff call with featureDevRefactorAssemblyTakeoff off', () => {
-      const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigateByUrl');
 
-      component.onTakeoffToolbarAssembliesTakeoff();
-
-      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/assemblies');
-    });
-
-    it('should navigate to /estimate-takeoff/assembly/assemblytakeoff on onTakeoffToolbarAssembliesTakeoff callwith featureDevRefactorAssemblyTakeoff on', () => {
+    it('should navigate to /estimate-takeoff/assembly/assemblytakeoff on onTakeoffToolbarAssembliesTakeoff', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigateByUrl');
 
       const stateService = TestBed.inject(StateService);
-      stateService.featureDevRefactorAssemblyTakeoff$ = of(true);
       component.onTakeoffToolbarAssembliesTakeoff();
 
       expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/assembly/assemblytakeoff');
@@ -173,15 +121,10 @@ describe('EstimateTakeoffComponent', () => {
     [
       { page: 'Audit Trail', path: './audit-trail', toolbarOption: ToolbarOptions.AuditTrail },
       { page: 'Favorites', path: './favorites', toolbarOption: ToolbarOptions.Favorites },
-      { page: 'Old Library', path: './search', toolbarOption: ToolbarOptions.Search },
-      { page: 'Custom Items', path: './custom-item', toolbarOption: ToolbarOptions.CustomItem },
-      { page: 'Old Assemblies', path: './assemblies', toolbarOption: ToolbarOptions.Assemblies },
-
-      // Post-TruEst_DEV_RefactorTakeoff feature paths...
-      { page: 'New Assemblies', path: './assembly/takeoff', toolbarOption: ToolbarOptions.Assemblies },
+      { page: 'Assemblies', path: './assembly/takeoff', toolbarOption: ToolbarOptions.Assemblies },
       { page: 'New Ductwork', path: './hvac/takeoff', toolbarOption: ToolbarOptions.HVAC },
-      { page: 'New Library', path: './library/takeoff', toolbarOption: ToolbarOptions.Search },
-      { page: 'New Custom Items', path: './custom-items/takeoff', toolbarOption: ToolbarOptions.CustomItem },
+      { page: 'Library', path: './library/takeoff', toolbarOption: ToolbarOptions.Search },
+      { page: 'Custom Items', path: './custom-items/takeoff', toolbarOption: ToolbarOptions.CustomItem },
     ].forEach(({ page, path, toolbarOption }) => {
       it(`should set '${toolbarOption}' as active toolbar item on '${page}' page`, fakeAsync (() => {
         routerEvent$.next(new NavigationEnd(1, path, '/'));

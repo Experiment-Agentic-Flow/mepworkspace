@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { CanvasStyleMapper } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -15,9 +14,10 @@ import {
   KeyboardShortcuts,
   SegmentLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { CanvasStyleMapper } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { NEVER, Observable, combineLatest, of } from 'rxjs';
+import { Observable, combineLatest, of } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
@@ -35,6 +35,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   allLayers$ = this.layersFacade.layers$;
   allScales$ = this.drawingsFacade.allScales$;
   autoRenameDrawingEnabled$ = this.licenseFacade.featureDevAutoRenameDrawing$;
+  canBranchLengthTakeoff$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_BranchLengthTakeoff));
   canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
     map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
   );
@@ -58,24 +59,13 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   enableLegend$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_DrawingLegend || environment.features.drawingLegend)
   );
-  enableLengthTool$ = this.licenseFacade.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_LengthAnnotation || environment.features.lengthTool)
-  );
-  enableManualCountTool$ = this.licenseFacade.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_ManualCountAnnotation || environment.features.manualCountTool)
-  );
   enableMergeSplitAnnotations$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_MergeSplitAnnotations || environment.features.mergeSplit)
   );
   enableMultiPageRuns$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_MultiPageRuns || environment.features.multiPageRuns)
   );
-  enableOrganizeDrawings$ = this.licenseFacade.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_OrganizeDrawings || environment.features.organizeDrawings)
-  );
-  featureMeasurementSummary$ = this.licenseFacade.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_MeasurementSummary || environment.features.measurementSummary)
-  );
+  enableOrganizeDrawings$ = of(false);
   featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SaveOverlays));
   featureOverlaySettings$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_OverlaySettings));
   isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
@@ -86,7 +76,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   polarSettings$ = this.canvasSettings$.pipe(map((canvasSettings) => canvasSettings?.polarSettings));
   selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
   selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
-  selectedEstimate$ = this.estimatesFacade.seletedEstimate$;
+  selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
   selectedOrDefaultStyle$ = combineLatest([this.stylesFacade.activeStyle$, this.layersFacade.activeLayerId$]).pipe(
     map(([style, layerId]) => {
       const canvasStyle = this.canvasStyleMapper.mapToCanvasProperties(style);

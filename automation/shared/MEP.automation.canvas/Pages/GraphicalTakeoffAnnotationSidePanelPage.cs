@@ -111,7 +111,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
       ActionsHelper.Clear(_byAdderValueField);
       ActionsHelper.SendKeys(_byAdderValueField, verticalValue);
     }
-
     public void WaitForIncludeInCheckBoxToBeVisible() => ActionsHelper.IsElementVisible(_byIncludeInCheckBox);
 
     #endregion Methods

@@ -33,12 +33,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Features\TakeoffManager\EditTakeoffItem\" />
-    <Folder Include="Features\TakeoffManager\AddTakeoffItem\" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Compile Update="Steps\TakeoffManager\AddTakeoffItem\AddTakeoffItemWithoutDefiningQuantitiesStepDefinitions.cs">
+    <Compile Update="Steps\TakeoffManager\AddTakeoffItem\AddTakeoffItemWithManuallyEnteredQuantityValuesStepDefinitions.cs">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Compile>
     <Compile Update="Steps\TakeoffManager\DeleteTakeoffItem\DeleteTakeoffItemStepDefinitions.cs">
@@ -62,7 +57,7 @@
     <None Update="TestData\AddTakeoffItemWithQuantitiesLinkedToAnnotations\QuantityBasedXYCoordinatesData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\AddTakeoffItem\AddNewTakeoffItemData.json">
+    <None Update="TestData\AddTakeoffItemWithManuallyEnteredQuantityValues\NewTakeoffItemData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
   </ItemGroup>
