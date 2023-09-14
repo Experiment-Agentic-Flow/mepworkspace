@@ -1229,7 +1229,13 @@ describe('OrderItemsComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = of({ isDigital: true, status: { value: OrderStatusEnum.ChangesPending } } as OrderResponse);
       ordersFacade.orderLines$ = of({
-        items: [{ id: 'id-1', requestPricing: { quantity: 10, totalPrice: 10 } as Pricing, responsePricing: { quantity: 10, totalPrice: 0.5 } as Pricing }],
+        items: [
+          {
+            id: 'id-1', requestPricing: { quantity: 10, totalPrice: 10 } as Pricing,
+            responsePricing: { quantity: 10, totalPrice: 0.5 } as Pricing,
+            resolution: ResolutionEnum.NoAction
+          }
+        ],
       } as Paginated<OrderLineResponse>);
 
       const fixture = TestBed.createComponent(OrderItemsComponent);
@@ -1459,7 +1465,7 @@ describe('OrderItemsComponent', () => {
     it('should show total quantity of order', () => {
       const totalOrderQuantity = fixture.debugElement.query(By.css('#orderTotalQuantity .order-total-value'))
         .nativeElement as HTMLLabelElement;
-      expect(totalOrderQuantity.innerText).toEqual('30');
+      expect(totalOrderQuantity.innerText).toEqual('30.00');
     });
 
     it('should return zero if activeOrderLines have no items', () => {
@@ -1474,7 +1480,7 @@ describe('OrderItemsComponent', () => {
       const totalOrderQuantity = fixture.debugElement.query(By.css('#orderTotalQuantity .order-total-value'))
         .nativeElement as HTMLLabelElement;
 
-      expect(totalOrderQuantity.innerText).toEqual('0');
+      expect(totalOrderQuantity.innerText).toEqual('0.00');
     });
   });
 

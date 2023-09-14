@@ -12,7 +12,7 @@ export interface FavoriteListsPartialState {
 }
 
 export const initialState: FavoriteListsState = {
-  activeIndustry: null,
+  activeIndustry: null
 };
 
 const favoriteListsReducer = createReducer(

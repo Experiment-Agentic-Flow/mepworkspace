@@ -171,6 +171,45 @@ export class OrdersEffects {
     )
   );
 
+  updateOrderLines$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrdersActions.saveOrderLines),
+      withLatestFrom(this.ordersFacade.order$, this.ordersFacade.orderLines$),
+      switchMap(([action, order, orderLines]) => {
+        orderLines = {
+          items: orderLines.items.filter(item => action.orderLineIds.includes(item.id))
+        } as Paginated<OrderLineResponse>;
+
+        return this.orderService.updateOrderLine(order.id, orderLines).pipe(
+          map((updateOrderLineResponse) => {
+            if(updateOrderLineResponse.missingCount === 0) {
+              return OrdersActions.saveOrderLinesSuccess();
+            } else {
+              return OrdersActions.saveOrderLinesFailure();
+            }
+          }),
+          catchError(() => {
+            return of(OrdersActions.saveOrderLinesFailure());
+          })
+        )
+      })
+    )
+  );
+
+  setResolutionSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrdersActions.setOrderLinesResolution, OrdersActions.setOrderLineResolution),
+      mergeMap(action => {
+        switch (action.type) {
+          case OrdersActions.setOrderLinesResolution.type:
+            return [OrdersActions.saveOrderLines({ orderLineIds: action.linesIds })];
+          case OrdersActions.setOrderLineResolution.type:
+            return [OrdersActions.saveOrderLines({ orderLineIds: [action.lineId] })];
+          }
+      })
+    )
+  );
+
   sendOrder$ = createEffect(() =>
     this.actions$.pipe(
       ofType(OrdersActions.sendOrder),

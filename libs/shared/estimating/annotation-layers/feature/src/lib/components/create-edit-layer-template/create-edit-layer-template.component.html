@@ -54,7 +54,6 @@
     <div class="add-layers-container">
       <div class="add-layers-table" formArrayName="layers">
         <div class="add-layers-table-head">
-          <!-- TODO: vazut de ce nu-si impart coloanele pt head spatiul egal; pt row si-l imparte cum trebuie cu acelasi CSS -->
           <div class="layer-name-table-column">
             <label>{{ t('layerName') }}</label>
           </div>
@@ -90,7 +89,7 @@
               class="remove-layer-button ticons ticons-trash_outline"
               [disabled]="layers.controls.length < 2"
               (click)="removeLayerControl(i)"
-              [title]="layers.controls.length < 2 ? t('unableToDeleteLayer') : ''"
+              [title]="layers.controls.length < 2 ? t('unableToDeleteLayer') : t('removeLayer')"
             ></button>
           </div>
         </div>
