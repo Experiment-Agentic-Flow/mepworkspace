@@ -8,7 +8,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Xunit.Abstractions;
-//using Xunit.Sdk;
 
 namespace analyticsPortal_e2e.Helper
 {
@@ -34,9 +33,9 @@ namespace analyticsPortal_e2e.Helper
       ReportMatrix capturedData = new ReportMatrix                        //  populate ReportMatrix struct from text and data-values from report
       {
         allFilterTitles = _mfgReportsPage.GetAllFilterTitles(),
-        allSummaryStatTitles = _mfgReportsPage.GetAllSummaryStatisticsTitles(),   // 10 matches: (0)=DateRange selector, 1-6= Summ Stat headings, 7-10= Section headings
-        allSummaryStats = _mfgReportsPage.GetAllSummaryStatistictsFields(),       // 6 matches, for ItemSearch report
-        allGridEntireRow = _mfgReportsPage.GetAllGridDataEntireRow()              // 3 matches: Search by Company table, Search by Items table, Search by Location table
+        allSummaryStatTitles = _mfgReportsPage.GetAllSummaryStatisticsTitles(),   // 10 matches: (0)=DateRange, 1-6= Summ Stat titles, 7-10= Section headings
+        allSummaryStats = _mfgReportsPage.GetAllSummaryStatistictsFields(),       // 6 matches: for ItemSearch report
+        allGridEntireRow = _mfgReportsPage.GetAllGridDataEntireRow()              // 3 matches: Search by Company, Search by Items, Search by Location table
       };
 
       _output.WriteLine(" CapturedData:  GridFirstColFirstRow= " + getGridFirstColumnRow);

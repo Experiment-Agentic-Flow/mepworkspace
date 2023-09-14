@@ -5,7 +5,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using TechTalk.SpecFlow;
-using Xunit;
 using Xunit.Abstractions;
 
 namespace analyticsPortal_e2e.Steps
