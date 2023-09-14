@@ -3,13 +3,14 @@ import { Actions, act, createEffect, ofType } from '@ngrx/effects';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import * as hvacStandardsActions from './hvac-standards.actions';
 import { ShopDcsService } from '../services/shop-dcs.service';
-import { map, switchMap, catchError, filter } from 'rxjs/operators';
-import { EMPTY, of } from 'rxjs';
+import { map, switchMap, catchError, filter, withLatestFrom } from 'rxjs/operators';
+import { of } from 'rxjs';
 import { Router } from '@angular/router';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { CreateShopResponse, PressureClass, ProjectStandardResponse, Shop, ShopStandard, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 import { Guid } from 'guid-typescript';
+import { HvacStandardsFacade } from './hvac-standards.facade';
 @Injectable()
 export class HvacStandardsEffects {
   constructor(
@@ -17,7 +18,8 @@ export class HvacStandardsEffects {
     protected translocoService: TranslocoService,
     protected router: Router,
     protected shopDcsService: ShopDcsService,
-    protected toastService: MepToastService
+    protected toastService: MepToastService,
+    private standardFacade: HvacStandardsFacade
   ) { }
 
   createShop$ = createEffect(() =>
@@ -148,17 +150,18 @@ export class HvacStandardsEffects {
   importShopStandards$ = createEffect(() =>
     this.actions$.pipe(
       ofType(hvacStandardsActions.importShopStandards),
-      switchMap((action) => {
-        return this.shopDcsService.importStandards(action.shopId, action.projectId, action.shopStandards).pipe(
+      withLatestFrom(this.standardFacade.standards$),
+      switchMap(([action, currentStandards]) => {
+        return this.shopDcsService.importShopStandards(action.shopId, action.projectId, action.shopStandardsToImport,currentStandards).pipe(
           map((_) => {
             return hvacStandardsActions.loadStandards({ payload: { projectId: action.projectId, shopId: action.shopId } });
           }),
           catchError((error) => {
 
             //TODO:Error should be specified for importing  
-            const innerError = this.createErrorMessage('hvacStandards.materials.loadMaterialsError', error);
+            const innerError = this.createErrorMessage('hvacStandards.standards.loadStandardsError', error);
             this.showApiError(innerError);
-            return of(hvacStandardsActions.loadMaterialsFailure());
+            return of(hvacStandardsActions.importShopStandardsFailure());
           })
         );
       })
@@ -169,19 +172,18 @@ export class HvacStandardsEffects {
     this.actions$.pipe(
       ofType(hvacStandardsActions.loadStandards),
       switchMap((action) => {
-        if (action.payload && action.payload.projectId) {
+        if (action.payload.projectId) {
           return this.shopDcsService.getAllProjectStandards(action.payload.shopId, action.payload.projectId).pipe(
             map((projectStandards) => this.projectStandardsToUiStandards(projectStandards, action.payload.projectId)),
             catchError((error) => this.showLoadStandardsError(error))
           );
-          // check why in some situations action.payload is null 
-        } else if (action.payload && action.payload.shopId) {
-          return this.shopDcsService.getAllShopStandards(action.payload.shopId).pipe(
-            map((projectStandards) => this.shopStandardsToUiStandards(projectStandards)),
-            catchError((error) => this.showLoadStandardsError(error))
-          );
         }
-        return EMPTY;
+        // check why in some situations action.payload is null 
+        return this.shopDcsService.getAllShopStandards(action.payload.shopId).pipe(
+          map((projectStandards) => this.shopStandardsToUiStandards(projectStandards)),
+          catchError((error) => this.showLoadStandardsError(error))
+        );
+
       })
     )
   );

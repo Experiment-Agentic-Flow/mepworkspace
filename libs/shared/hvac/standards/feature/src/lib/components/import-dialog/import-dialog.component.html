@@ -13,12 +13,11 @@
             <div class="form">
               <dx-tree-view [dataSource]="importData.inputField.list$ |async" dataStructure="plain" keyExpr="id"
                 selectionMode="multiple" showCheckBoxesMode="normal" [selectNodesRecursive]="false" displayExpr="name"
-                [selectByClick]="true" (onContentReady)="onTreeViewReady($event)"
-                [hint]="'displayExpr'"
+                [selectByClick]="true" (onContentReady)="onTreeViewReady($event)" [hint]="'displayExpr'"
                 (onItemSelectionChanged)="onTreeViewSelectionChanged($event)" [height]="260"></dx-tree-view>
-             
-             <!-- TODO : Check what is needed  -->
-                <dx-tooltip [target]="target" [(visible)]="isVisible">
+
+              <!-- TODO : Check what is needed  -->
+              <dx-tooltip [target]="target" [(visible)]="isVisible">
                 <div *dxTemplate="let d = d of 'content'">
                   <span>{{tooltipContent}}</span>
                 </div>

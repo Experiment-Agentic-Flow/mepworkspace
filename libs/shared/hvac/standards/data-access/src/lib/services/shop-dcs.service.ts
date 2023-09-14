@@ -6,7 +6,7 @@ import {
   ShopStandard, UpdateStandardRequest, CreateStandardRequest, PressureClass,
   Dimension, Shape, UpdateDimensionRequest, CreatePressureClassRequest,
   UpdatePressureClassRequest, CreateDimensionRequest, PageResponse, CreateShopResponse,
-  ProjectStandardResponse, CreateProjectStandardResponse, CreateShopStandardResponse
+  ProjectStandardResponse, CreateProjectStandardResponse, CreateShopStandardResponse, UiStandard
 } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { delay, concatMap, map, mergeMap, switchMap } from 'rxjs/operators';
@@ -476,19 +476,23 @@ export class ShopDcsService {
     );
   }
 
-  importStandards(shopId, projectId, shopStandardsToImport: ShopStandard[]) {
-    return forkJoin([this.getAllProjectStandards(shopId, projectId), this.getAllShopStandards(shopId)]).pipe(switchMap(([projectStandards, shopStandards]) => {
-      let requests = [];
-      //  alert("here")
-      let numbersOfOk = 0;
-      let numbersOfWrong = 0;
+  importShopStandards(shopId: string, projectId: string, shopStandardsToImport: ShopStandard[], projectStandards: UiStandard[]): Observable<string[]> {
+    return this.getAllShopStandards(shopId).pipe(switchMap((shopStandards) => {
+      let postProjectsRequests = [];
+      let successfullyImportedStandards = 0;
+      let failedImportedStandards = 0;
+
+      if(!projectId || !shopId ){
+        return of([]);
+      }
+
       if (shopStandardsToImport && shopStandardsToImport.length > 0)
         shopStandardsToImport.forEach(shopStandardToImport => {
 
           if (!shopStandards.find(shopS => shopStandardToImport.id === shopS.id)) {
-            numbersOfWrong++;
+            failedImportedStandards++;
           } else {
-            numbersOfOk++;
+            successfullyImportedStandards++;
             let shopStandardName = shopStandardToImport.name;
             let index = 1;
             if (projectStandards.find(projectStandard => projectStandard.name === shopStandardToImport.name)) {
@@ -497,31 +501,37 @@ export class ShopDcsService {
               }
               shopStandardName += " " + index.toString();
             }
-            let body = {
+            let body: CreateStandardRequest = {
               shopId: shopId,
               name: shopStandardName,
               projectId: projectId,
               standardId: shopStandardToImport.id
             }
-            requests.push(this.postProjectStandard(body));
+            postProjectsRequests.push(this.postProjectStandard(body));
           }
-
-          if (numbersOfWrong === 0) {
-            this.toastService.success(`${numbersOfOk} standards successfully imported. 0 standards failed.`)
-          } else if (numbersOfOk === 0) {
-            this.toastService.error(`0 standards successfully imported. ${numbersOfWrong} standards failed.`)
-          } else {
-            this.toastService.warning(`${numbersOfOk} standards successfully imported.  ${numbersOfWrong} standards failed.`)
-          }
-
+          this.showCorrectToastMessage(failedImportedStandards, successfullyImportedStandards);
         });
 
-      if (requests && requests.length > 0) {
-        return forkJoin([...requests])
+      if (postProjectsRequests && postProjectsRequests.length > 0) {
+        return forkJoin([...postProjectsRequests])
       }
       return of([]);
 
     }));
+  }
+
+
+  private showCorrectToastMessage(failedImportedStandards: number, successfullyImportedStandards: number) {
+    if (failedImportedStandards === 0) {
+      this.toastService.success(`${successfullyImportedStandards} standards successfully imported. 0 standards failed.`)
+      return;
+    }
+    if (successfullyImportedStandards === 0) {
+      this.toastService.error(`0 standards successfully imported. ${failedImportedStandards} standards failed.`)
+      return;
+    }
+    this.toastService.warning(`${successfullyImportedStandards} standards successfully imported.  ${failedImportedStandards} standards failed.`)
+
   }
 
   private extractItemsFromPages<T extends Material | Shop | Gauge | ShopStandard | PressureClass | Dimension>(pageResponses: PageResponse<T>[], duplicateValidation: (item1: T, item2: T) => boolean): T[] {
@@ -543,11 +553,11 @@ export class ShopDcsService {
   }
 
 
-  private postProjectStandard(body: CreateStandardRequest): Observable<any> {
+  private postProjectStandard(body: CreateStandardRequest): Observable<string> {
     return this.httpClient.post<CreateProjectStandardResponse>(this.config.shopDcsURI + this.projectStandarsControllerName, body).pipe(map(response => response.projectStandardId));
   }
 
-  private postShopStandard(body: CreateStandardRequest): Observable<any> {
+  private postShopStandard(body: CreateStandardRequest): Observable<string> {
     return this.httpClient.post<CreateShopStandardResponse>(this.config.shopDcsURI + this.shopStandardsControllerName, body).pipe(map(response => response.shopStandardId));
   }
 

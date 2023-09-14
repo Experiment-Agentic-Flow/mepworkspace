@@ -4,17 +4,25 @@ import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { Material, UpdateMaterialRequest, ShopStandard, UpdateStandardRequest, CreateStandardRequest, Shape, Dimension, PressureClass, UpdateDimensionRequest, CreatePressureClassRequest, UpdatePressureClassRequest, CreateDimensionRequest, CreateShopRequest, PageResponse } from '@hcworkspace/shared/hvac/standards/model';
 import { ShopDcsHelper } from './shop-dcs-helper.spec'
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('ShopDcsService', () => {
   const config: HvacStandardsConfig = <any>{};
-
+  const toastService: MepToastService = <any>{
+    error() { },
+    warning() { },
+    success() { }
+  };
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [ShopDcsService, { provide: HvacStandardsConfig, useFactory: () => config }],
+      providers: [ShopDcsService, { provide: HvacStandardsConfig, useFactory: () => config },
+        { provide: MepToastService, useFactory: () => toastService },
+      ],
     });
 
     config.shopDcsURI = 'https://ShopDcsTest';
+  
   });
 
   describe('getAllShops', () => {
@@ -277,6 +285,33 @@ describe('ShopDcsService', () => {
     });
   });
 
+  describe('importShopStandards', () => {
+    [
+      {
+
+        shopId: "Dummy Shop id",
+        projectId: "Dummy Project id",
+        shopStandardsToImport: [],
+        projectStandardsToImport: [],
+        requestRoute: "/projectstandards",
+        mockedResult: { "projectStandardId": "Dummy project standard id" },
+        expectedId: "Dummy project standard id"
+      }
+    ].forEach((scenario) => {
+      it('should create a new project standard', fakeAsync(() => {
+        const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+        const service: ShopDcsService = TestBed.inject(ShopDcsService);
+
+        const emissions = [];
+        service.importShopStandards(scenario.shopId, scenario.projectId, scenario.shopStandardsToImport, scenario.projectStandardsToImport).subscribe((e) => emissions.push(e));
+
+        ShopDcsHelper.setHttpTestRequest(httpTestController, scenario.mockedResult, config.shopDcsURI + scenario.requestRoute, 'POST')
+
+        expect(emissions[0]).toEqual(scenario.expectedId);
+      }));
+    });
+  });
+
   describe('editMaterial', () => {
     it('should return an edited material', fakeAsync(() => {
       const service: ShopDcsService = TestBed.inject(ShopDcsService);
@@ -289,6 +324,7 @@ describe('ShopDcsService', () => {
 
       // account for the delay
       tick(1501);
+
 
       expect(emissions[0]).toEqual(expectedMaterial);
     }));
