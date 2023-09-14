@@ -332,9 +332,9 @@ describe('ProjectsFacade', () => {
         }]
       } as BomLineInterface;
 
-      subject.addNewBomLine('bomId', [mapped]);
+      subject.addNewBomLines('bomId', [mapped]);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.addNewBomLine({ bomId: 'bomId', value: [mapped]}));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.addNewBomLines({ bomId: 'bomId', value: [mapped]}));
     });
   });
 
@@ -503,27 +503,27 @@ describe('ProjectsFacade', () => {
     });
   });
 
-  describe('isAddNewBomLineSuccess$', () => {
-    it('should capture BOM components updated success action', () => {
+  describe('isAddNewBomLinesSuccess$', () => {
+    it('should capture add new bom lines success action', () => {
       const subject = TestBed.inject(SxuiProjectsFacade);
       const emits = [];
-      subject.isAddNewBomLineSuccess$.subscribe((success) => emits.push(success));
+      subject.isAddNewBomLinesSuccess$.subscribe((success) => emits.push(success));
 
-      actions$.next(SxuiProjectsActions.addNewBomLineSuccess());
+      actions$.next(SxuiProjectsActions.addNewBomLinesSuccess());
 
-      expect(emits[0]).toEqual(SxuiProjectsActions.addNewBomLineSuccess());
+      expect(emits[0]).toEqual(SxuiProjectsActions.addNewBomLinesSuccess());
     });
   });
 
-  describe('isAddNewBomLineFailure$', () => {
-    it('should capture BOM components update failure action', () => {
+  describe('isAddNewBomLinesFailure$', () => {
+    it('should capture add new bom lines failure action', () => {
       const subject = TestBed.inject(SxuiProjectsFacade);
       const emits = [];
-      subject.isAddNewBomLineFailure$.subscribe((failure) => emits.push(failure));
+      subject.isAddNewBomLinesFailure$.subscribe((failure) => emits.push(failure));
 
-      actions$.next(SxuiProjectsActions.addNewBomLineFailure({ errorMessage: 'error' }));
+      actions$.next(SxuiProjectsActions.addNewBomLinesFailure({ errorMessage: 'error' }));
 
-      expect(emits[0]).toEqual(SxuiProjectsActions.addNewBomLineFailure({ errorMessage: 'error' }));
+      expect(emits[0]).toEqual(SxuiProjectsActions.addNewBomLinesFailure({ errorMessage: 'error' }));
     });
   });
 });
