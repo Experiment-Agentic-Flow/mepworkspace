@@ -48,7 +48,7 @@ export class MepDynamicFormComponent{
             defaultValue: 100,
             numberFormat: {
               type: "fixedPoint",
-              precision: 3
+              precision: 2
             } 
           } as CustomNumberInput,
         },
