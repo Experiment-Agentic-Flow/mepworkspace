@@ -100,14 +100,14 @@ describe('Projects Actions', () => {
   });
 
   it('should return addNewBomLine action', () => {
-    expect(fromProjects.addNewBomLine.type).toBe('[Procurement Projects] Add New Bom Line');
+    expect(fromProjects.addNewBomLines.type).toBe('[Procurement Projects] Add New Bom Lines');
   });
 
   it('should return addNewBomLineSuccess action', () => {
-    expect(fromProjects.addNewBomLineSuccess.type).toBe('[Procurement Projects] Add New Bom Line Success');
+    expect(fromProjects.addNewBomLinesSuccess.type).toBe('[Procurement Projects] Add New Bom Lines Success');
   });
 
   it('should return addNewBomLineFailure action', () => {
-    expect(fromProjects.addNewBomLineFailure.type).toBe('[Procurement Projects] Add New Bom Line Failure');
+    expect(fromProjects.addNewBomLinesFailure.type).toBe('[Procurement Projects] Add New Bom Lines Failure');
   });
 });

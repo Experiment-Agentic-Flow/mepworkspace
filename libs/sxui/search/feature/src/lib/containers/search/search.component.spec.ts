@@ -16,8 +16,8 @@ import {
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { ContentSearchOptions } from "@hcworkspace/shared/content/unified-search/feature";
 import { BomLineInterface } from "./bom-line.interface";
-import {Router} from "@angular/router";
-import {MockService} from "ng-mocks";
+import { Router } from "@angular/router";
+import { MockService } from "ng-mocks";
 
 describe('SearchComponent', () => {
   let component: SearchComponent;
@@ -31,11 +31,11 @@ describe('SearchComponent', () => {
       })
     },
 
-    get isAddNewBomLineSuccess$() {
+    get isAddNewBomLinesSuccess$() {
       return of(true)
     },
 
-    addNewBomLine() {
+    addNewBomLines() {
       return of([])
     }
   }
@@ -141,9 +141,9 @@ describe('SearchComponent', () => {
     })
   })
 
-  it('should call addNewBomLine when a search item is added', () => {
+  it('should call addNewBomLines when a search item is added', () => {
     const fixture = TestBed.createComponent(SearchComponent);
-    const addNewBomLine = spyOn(fixture.componentInstance, 'addNewBomLine');
+    const addNewBomLines = spyOn(fixture.componentInstance, 'addNewBomLines');
 
     fixture.componentInstance.bomId = '123';
 
@@ -198,13 +198,13 @@ describe('SearchComponent', () => {
 
     addItemSubject.next(searchItemAdded);
 
-    expect(addNewBomLine).toHaveBeenCalledWith('123', [mapped]);
+    expect(addNewBomLines).toHaveBeenCalledWith('123', [mapped]);
   });
 
-  it('addNewBomLine should call facade.addNewBomLine()', () => {
+  it('addNewBomLines should call facade.addNewBomLines()', () => {
     const fixture = TestBed.createComponent(SearchComponent);
     const facadeService: SxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
-    const addNewBomLine = spyOn(facadeService, 'addNewBomLine')
+    const addNewBomLines = spyOn(facadeService, 'addNewBomLines')
     fixture.componentInstance.bomId = '123';
     const mapped = {
       Description: 'itemDescription',
@@ -222,8 +222,8 @@ describe('SearchComponent', () => {
       }]
     } as BomLineInterface
 
-    fixture.componentInstance.addNewBomLine('123', [mapped]);
+    fixture.componentInstance.addNewBomLines('123', [mapped]);
 
-    expect(addNewBomLine).toHaveBeenCalledWith('123', [mapped]);
+    expect(addNewBomLines).toHaveBeenCalledWith('123', [mapped]);
   });
 });

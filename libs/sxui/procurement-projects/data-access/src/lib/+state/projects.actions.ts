@@ -39,11 +39,11 @@ export const updateBomLineSuccess = createAction('[Procurement Projects] Update 
 
 export const updateBomLineFailure = createAction('[Procurement Projects] Update Bom Line Failure', props<{ errorMessage: any }>());
 
-export const addNewBomLine = createAction('[Procurement Projects] Add New Bom Line', props<{ bomId: string, value: BomLineInterface[] }>());
+export const addNewBomLines = createAction('[Procurement Projects] Add New Bom Lines', props<{ bomId: string, value: BomLineInterface[] }>());
 
-export const addNewBomLineSuccess = createAction('[Procurement Projects] Add New Bom Line Success');
+export const addNewBomLinesSuccess = createAction('[Procurement Projects] Add New Bom Lines Success');
 
-export const addNewBomLineFailure = createAction('[Procurement Projects] Add New Bom Line Failure', props<{ errorMessage: any }>());
+export const addNewBomLinesFailure = createAction('[Procurement Projects] Add New Bom Lines Failure', props<{ errorMessage: any }>());
 
 export const bomSelected = createAction('[Procurement Projects] Bom Selected', (bom: BomModel) => ({ bom }));
 

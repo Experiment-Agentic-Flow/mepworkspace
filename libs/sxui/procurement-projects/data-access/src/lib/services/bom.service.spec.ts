@@ -291,7 +291,7 @@ describe('BomService', () => {
 
       const results = [];
 
-      subject.addNewBomLine([mapped], bomId).subscribe((result) => results.push(result));
+      subject.addNewBomLines([mapped], bomId).subscribe((result) => results.push(result));
 
       const request = httpTestingController.expectOne(`http://contentprocurementmanager/v2/bomLines/${bomId}`);
       request.flush(true);

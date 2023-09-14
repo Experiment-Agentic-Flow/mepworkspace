@@ -103,7 +103,7 @@ export class BomService {
     );
   }
 
-  addNewBomLine(value: BomLineInterface[], id: string) {
+  addNewBomLines(value: BomLineInterface[], id: string) {
     return this.httpClient.post(`${this.config.contentProcurementManagerURI}/v2/bomLines/${id}`,
       value,
       { observe: 'response' }

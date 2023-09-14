@@ -563,15 +563,15 @@ describe('ProjectsEffects', () => {
           type: HttpEventType.Response
         } as HttpResponse<Object>;
 
-        service.addNewBomLine = jasmine.createSpy('addNewBomLine').and.returnValue(of(response));
+        service.addNewBomLines = jasmine.createSpy('addNewBomLine').and.returnValue(of(response));
 
         let result;
-        effects.addNewBomLine$.subscribe((action) => (result = action));
+        effects.addNewBomLines$.subscribe((action) => (result = action));
 
-        actions$.next(SxuiProjectsActions.addNewBomLine({ bomId: 'id', value: [mapped] }));
+        actions$.next(SxuiProjectsActions.addNewBomLines({ bomId: 'id', value: [mapped] }));
 
-        expect(service.addNewBomLine).toHaveBeenCalledTimes(1);
-        expect(result).toEqual(SxuiProjectsActions.addNewBomLineSuccess());
+        expect(service.addNewBomLines).toHaveBeenCalledTimes(1);
+        expect(result).toEqual(SxuiProjectsActions.addNewBomLinesSuccess());
       });
 
       it('should return an action when update bom components got failed', () => {
@@ -584,29 +584,29 @@ describe('ProjectsEffects', () => {
           body: 'Error' as any
         } as HttpResponse<Object>;
 
-        service.addNewBomLine = jasmine.createSpy('addNewBomLine').and.returnValue(of(response));
+        service.addNewBomLines = jasmine.createSpy('addNewBomLine').and.returnValue(of(response));
 
         let result;
-        effects.addNewBomLine$.subscribe((action) => (result = action));
+        effects.addNewBomLines$.subscribe((action) => (result = action));
 
-        actions$.next(SxuiProjectsActions.addNewBomLine({ bomId: 'id', value: [mapped] }));
+        actions$.next(SxuiProjectsActions.addNewBomLines({ bomId: 'id', value: [mapped] }));
 
-        expect(service.addNewBomLine).toHaveBeenCalledTimes(1);
-        expect(result).toEqual(SxuiProjectsActions.addNewBomLineFailure({ errorMessage: 'Error' }));
+        expect(service.addNewBomLines).toHaveBeenCalledTimes(1);
+        expect(result).toEqual(SxuiProjectsActions.addNewBomLinesFailure({ errorMessage: 'Error' }));
       });
 
       it('should dispatch updateBomComponentsFailure action when error is thrown from updateBomComponents() on the service ', () => {
         const service = TestBed.inject(BomService);
 
-        service.addNewBomLine = jasmine.createSpy('addNewBomLine').and.returnValue(throwError('error'));
+        service.addNewBomLines = jasmine.createSpy('addNewBomLine').and.returnValue(throwError('error'));
         spyOn<any>(console, 'error');
 
         let result;
-        effects.addNewBomLine$.subscribe((action) => (result = action));
-        actions$.next(SxuiProjectsActions.addNewBomLine({ bomId: 'id', value: [mapped] }));
+        effects.addNewBomLines$.subscribe((action) => (result = action));
+        actions$.next(SxuiProjectsActions.addNewBomLines({ bomId: 'id', value: [mapped] }));
 
-        expect(service.addNewBomLine).toHaveBeenCalledTimes(1);
-        expect(result).toEqual(SxuiProjectsActions.addNewBomLineFailure({ errorMessage: 'error' }));
+        expect(service.addNewBomLines).toHaveBeenCalledTimes(1);
+        expect(result).toEqual(SxuiProjectsActions.addNewBomLinesFailure({ errorMessage: 'error' }));
       });
     });
   });

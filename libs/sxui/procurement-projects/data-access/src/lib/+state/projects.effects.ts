@@ -183,20 +183,20 @@ export class SxuiProjectsEffects extends ProjectsEffects {
     )
   );
 
-  addNewBomLine$ = createEffect(() =>
+  addNewBomLines$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SxuiProjectsActions.addNewBomLine),
+      ofType(SxuiProjectsActions.addNewBomLines),
       switchMap((action) => {
-        return this.bomService.addNewBomLine(action.value, action.bomId).pipe(
+        return this.bomService.addNewBomLines(action.value, action.bomId).pipe(
           map((response) => {
             if(response.status === 201) {
-              return SxuiProjectsActions.addNewBomLineSuccess();
+              return SxuiProjectsActions.addNewBomLinesSuccess();
             }
 
-            return SxuiProjectsActions.addNewBomLineFailure({ errorMessage: response.body });
+            return SxuiProjectsActions.addNewBomLinesFailure({ errorMessage: response.body });
           }),
           catchError((error) => {
-            return of(SxuiProjectsActions.addNewBomLineFailure({ errorMessage: error }));
+            return of(SxuiProjectsActions.addNewBomLinesFailure({ errorMessage: error }));
           })
         )
       })
