@@ -192,7 +192,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         bomId: result.bomId,
         catalogNumber: this.findIdentifierBySource(result.references, SourceEnum.CatalogNumber),
         componentId: this.findIdentifierBySource(result.references, SourceEnum.ComponentId),
-        catalog: this.findIdentifierBySource(result.references, SourceEnum.Catalog),
+        catalog: result.catalog,
         description: result.product.description,
         id: result.id,
         lastUpdatedDate: result.lastUpdatedDate,
