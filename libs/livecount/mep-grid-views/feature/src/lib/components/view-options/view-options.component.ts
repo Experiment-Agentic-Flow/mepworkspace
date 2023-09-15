@@ -1,11 +1,11 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
-import { StateService } from '../../../../../../quantity-takeoff/feature/src/lib/application-services/state.service';
-import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
-import { MepDialogService, defaultDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
+import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-access';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-view-options',
@@ -14,7 +14,7 @@ import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 })
 export class ViewOptionsComponent implements OnInit, OnDestroy {
   optionsIds = { viewOptions: 'view-options', saveAs: 'save-as', discardChanges: "discard-changes",deleteView: 'delete-view' };
-  isEdited: boolean = true;
+  disableSaveAndDiscard: boolean = true;
   disableMenuItem: boolean = true;
   menuItemsShown = false;
   private unsubscribe$ = new Subject();
@@ -22,18 +22,18 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
 
   @Output() discardViewChanges = new EventEmitter();
 
-  constructor(private stateService: StateService, 
-    private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
+  constructor( private stateService: StateService,
+    private mepGridViewsFacade: MepGridViewsFacade,
     private dialogService: MepDialogService,
     private translocoService: TranslocoService,
     ) {}
 
   ngOnInit(): void {
-    this.quantityTakeoffManagerFacade.isGridEdited$.pipe(takeUntil(this.unsubscribe$)).subscribe((isGridEdited) => {
-      this.isEdited = isGridEdited;
+    this.stateService.isGridEdited$.pipe(takeUntil(this.unsubscribe$)).subscribe((isGridEdited) => {
+      this.disableSaveAndDiscard = !isGridEdited;
     });
 
-    this.stateService.selectedView$
+    this.mepGridViewsFacade.selectedView$
       .pipe(
         takeUntil(this.unsubscribe$),
         filter((selectedView) => !!selectedView)
@@ -49,7 +49,7 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
 
   onItemClick(event: any) {
     if (event.itemData.id === this.optionsIds.saveAs) {
-      this.stateService.showCreateViewDialog(true);
+      this.mepGridViewsFacade.showCreateViewDialog(true);
     }
     else if(event.itemData.id === this.optionsIds.discardChanges){
       this.showDiscardConfirmationPopup();
@@ -82,13 +82,10 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
 
     confirmDialog.afterClosed$.subscribe((confirmed) => {
       if (confirmed) {
-       this.discardViewChangesConfirmed();
+        this.stateService.setGridEdited(false);
+        this.discardViewChanges.emit();
       }
     });
   }
 
-  discardViewChangesConfirmed(){
-    this.quantityTakeoffManagerFacade.setGridEdited(false);
-    this.discardViewChanges.emit();
-  }
 }
