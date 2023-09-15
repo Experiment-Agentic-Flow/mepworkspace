@@ -5,23 +5,13 @@
 module.exports = {
   preset: 'jest-preset-angular',
   setupFilesAfterEnv: ['<rootDir>/src/test.ts'],
-  "moduleDirectories": [
+  moduleDirectories: [
     "node_modules"
   ],
-  globals: {
-    'ts-jest': {
-      tsconfig: '<rootDir>/tsconfig.spec.json',
-      stringifyContentPathRegex: '\\.html$',
-      astTransformers: [
-        "jest-preset-angular/build/InlineFilesTransformer",
-        "jest-preset-angular/build/StripStylesTransformer"
-      ],
-    },
-  },
   testMatch: ['**/+(*.)+(spec).+(ts)'],
   collectCoverage: true,
-  coverageReporters: ['html', 'lcovonly', 'clover', 'text-summary'],
-  coverageDirectory: '<rootDir>/testreports/sysque-electrical/coverage',
+  coverageReporters: ['html','lcovonly', 'clover', 'text-summary'],
+  coverageDirectory: '<rootDir>/../../testreports/sysque-electrical/coverage',
   coverageThreshold: {
     global: {
       branches: 80,
@@ -39,7 +29,7 @@ module.exports = {
       'jest-html-reporter',
       {
         pageTitle: 'Test Report',
-        outputPath: '<rootDir>/testreports/sysque-electrical/sysque-electrical.html',
+        outputPath: '<rootDir>/../../testreports/sysque-electrical/sysque-electrical.html',
         includeFailureMsg: true,
         includeSuiteFailure: true
       }
@@ -47,14 +37,14 @@ module.exports = {
     [
       'jest-junit',
       {
-        suiteName: 'jest tests',
-        outputDirectory: '<rootDir>/testreports/sysque-electrical',
-        outputName: 'sysque-electrical.xml',
-        uniqueOutputName: 'false',
-        classNameTemplate: '{classname}-{title}',
-        titleTemplate: '{classname}-{title}',
-        ancestorSeparator: ' > ',
-        usePathForSuiteName: 'true'
+          suiteName: 'jest tests',
+          outputDirectory: '<rootDir>/../../testreports/sysque-electrical',
+          outputName: 'sysque-electrical.xml',
+          uniqueOutputName: 'false',
+          classNameTemplate: '{classname}-{title}',
+          titleTemplate: '{classname}-{title}',
+          ancestorSeparator: ' › ',
+          usePathForSuiteName: 'true'
       }
     ]
   ]

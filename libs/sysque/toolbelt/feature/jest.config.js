@@ -21,7 +21,7 @@ module.exports = {
     testMatch: ['**/+(*.)+(spec).+(ts)'],
     collectCoverage: true,
     coverageReporters: ['html', 'lcovonly', 'clover', 'text-summary'],
-    coverageDirectory: '<rootDir>/testreports/sysque-toolbelt-feature/coverage',
+    coverageDirectory: '<rootDir>/../../testreports/sysque-toolbelt-feature/coverage',
     coverageThreshold: {
       global: {
         branches: 80,
@@ -39,23 +39,23 @@ module.exports = {
         'jest-html-reporter',
         {
           pageTitle: 'Test Report',
-          outputPath: '<rootDir>/testreports/sysque-toolbelt-feature/sysque-toolbelt-feature.html',
+          outputPath: '<rootDir>/../../testreports/sysque-toolbelt-feature/sysque-toolbelt-feature.html',
           includeFailureMsg: true,
           includeSuiteFailure: true
         }
       ],
       [
         'jest-junit',
-        {
+      {
           suiteName: 'jest tests',
-          outputDirectory: '<rootDir>/testreports/sysque-toolbelt-feature',
+          outputDirectory: '<rootDir>/../../testreports/sysque-toolbelt-feature',
           outputName: 'sysque-toolbelt-feature.xml',
           uniqueOutputName: 'false',
           classNameTemplate: '{classname}-{title}',
           titleTemplate: '{classname}-{title}',
-          ancestorSeparator: ' > ',
+          ancestorSeparator: ' › ',
           usePathForSuiteName: 'true'
-        }
+      }
       ]
     ]
   };

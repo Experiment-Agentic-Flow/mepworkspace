@@ -35,7 +35,7 @@
     "workspace-generator": "nx workspace-generator",
     "copyCreatorFiles": "cpy \"node_modules/@trimble-creator/assembly/dist/**\" \"node_modules/@trimble-creator\""
   },
-  "private": true, 
+  "private": true,
   "dependencies": {
     "@angular/animations": "16.2.2",
     "@angular/cdk": "16.2.1",
