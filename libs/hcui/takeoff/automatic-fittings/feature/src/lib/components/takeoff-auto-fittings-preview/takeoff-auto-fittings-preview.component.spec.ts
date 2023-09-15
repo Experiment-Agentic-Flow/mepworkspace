@@ -2,7 +2,7 @@ import { TakeoffAutoFittingsPreviewComponent } from './takeoff-auto-fittings-pre
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
 import { TakeoffAutoFittingsGridColumnDefinition } from './configuration/takeoff-auto-fittings-preview-grid-column-definition';
@@ -83,6 +83,21 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
       expect(component.gridOptions.allowColumnReordering).toEqual(false);
       expect(component.gridOptions.editing.mode).toEqual('cell');
       expect(component.gridOptions.dataSource).toBeTruthy();
+    });
+
+    it('should configure gridOptions', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.callFake((key) => {
+        if (key === 'takeoffAutomaticFittings.automaticFittingsGrid.noItems') {
+          return 'No fittings generated yet' as any;
+        }
+        return '' as any;
+      });
+      fixture = TestBed.createComponent(TakeoffAutoFittingsPreviewComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.gridOptions.noDataText).toEqual('No fittings generated yet');
     });
 
     it('should NOT populate the dataSource with items when activeTakeoff is null', () => {

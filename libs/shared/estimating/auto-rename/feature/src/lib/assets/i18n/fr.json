@@ -23,11 +23,16 @@
   "drawingsRenameReview": {
     "cancel": "Annuler",
     "grid": {
+      "pencilTooltip": "Modifier le nom proposé",
+      "saveEditTooltip": "Enregistrer Modifier",
+      "cancelEditTooltip": "Annuler Modifier",
+      "noValueValidationMessage": "Un nom doit être saisi",
+      "duplicateValueValidationMessage": "Nom en double, veuillez mettre à jour",
       "originalName": "Nom d'origine",
       "nameBasedOnSearch": "Nom basé sur la recherche",
       "nameNotDetected": "Nom non détecté"
     },
-    "instructionalText": "Examinez les résultats suivants pour votre recherche.",
+    "instructionalText": "Passez en revue les résultats suivants pour votre recherche de renommage de dessin. Vous pouvez modifier manuellement le nom de chaque dessin.",
     "renameDrawings": "Renommer les dessins",
     "renameDrawingsFailure": "Un problème est survenu lors de la tentative de renommer les dessins",
     "renameDrawingsSuccess": "Noms de dessin mis à jour avec succès",
