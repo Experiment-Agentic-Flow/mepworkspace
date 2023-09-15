@@ -61,7 +61,7 @@
     [showCloseButton]="true" [visible]="isImportDialogVisible$ | async" [wrapperAttr]="{ class: 'dx-edit-dialog' }">
     <div>
       <div *dxTemplate="let data of 'content'">
-        <mep-import-dialog [importData]="importDialogParameters"></mep-import-dialog>
+        <mep-import-dialog [importData]="importDialogParameters" [isDialogVisible$]="isImportDialogVisible$"></mep-import-dialog>
       </div>
     </div>
   </dx-popup>
