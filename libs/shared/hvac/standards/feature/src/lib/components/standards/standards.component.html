@@ -37,12 +37,10 @@
       <ng-template #noSelectedStandard>
         <div id="noItemsCardContainer">
           <div id="noItemsCard"
-            [ngClass]="noProjectStandards() ? 'height-no-project-standards' : 'height-select-standard'">
+            [ngClass]="getHelperGraphicHeight()">
             <div id="noItemsMessage">
-              <div id="noItemsTitle">{{noProjectStandards()?
-                t('projectStandard.title'): t('selectAStandard') }}</div>
-              <div id="noItemsBody">{{noProjectStandards()?
-                t('projectStandard.body'):t('noItemsBody') }}</div>
+              <div id="noItemsTitle">{{t(getHelperGraphicTitle()) }}</div>
+              <div id="noItemsBody">{{t(getHelperGraphicBody()) }}</div>
 
             </div>
             <button *ngIf="noProjectStandards()" id="importButton" type="button" class="btn btn-secondary"
@@ -61,7 +59,8 @@
     [showCloseButton]="true" [visible]="isImportDialogVisible$ | async" [wrapperAttr]="{ class: 'dx-edit-dialog' }">
     <div>
       <div *dxTemplate="let data of 'content'">
-        <mep-import-dialog [importData]="importDialogParameters" [isDialogVisible$]="isImportDialogVisible$"></mep-import-dialog>
+        <mep-import-dialog [importData]="importDialogParameters"
+          [isDialogVisible$]="isImportDialogVisible$"></mep-import-dialog>
       </div>
     </div>
   </dx-popup>

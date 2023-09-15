@@ -497,9 +497,45 @@ export class StandardsComponent implements OnInit, OnDestroy {
     }
   }
 
-  noProjectStandards() {
+  noProjectStandards(): boolean {
     return this.selectedProjectId && (!this.standardsDataSource || this.standardsDataSource.length <= 0);
   }
+
+  getHelperGraphicTitle(): string {
+    if (this.noProjectStandards()) {
+      return 'projectStandard.import.title';
+    }
+
+    if (this.selectedProjectId) {
+      return 'projectStandard.select.title'
+    }
+
+    return 'selectAStandard'
+  }
+
+  getHelperGraphicBody(): string {
+    if (this.noProjectStandards()) {
+      return 'projectStandard.import.body';
+    }
+
+    if (this.selectedProjectId) {
+      return 'projectStandard.select.body'
+    }
+    return 'noItemsBody'
+  }
+
+
+  getHelperGraphicHeight(): string {
+    if (this.noProjectStandards()) {
+      return 'height-no-project-standards';
+    }
+
+    if (this.selectedProjectId) {
+      return 'height-select-project-standard'
+    }
+    return 'height-select-standard'
+  }
+
   ngOnDestroy(): void {
     this.hvacStandardsFacade.setSelectedStandard(undefined);
     this.unsubscribe$.next();
