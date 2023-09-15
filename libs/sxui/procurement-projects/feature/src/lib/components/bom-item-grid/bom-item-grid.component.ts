@@ -15,7 +15,7 @@ import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interfa
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { BehaviorSubject, merge, Subject } from 'rxjs';
+import { BehaviorSubject, merge, of, Subject } from 'rxjs';
 import { map, mapTo, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
@@ -357,7 +357,21 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
           map((rows) => rows.filter((row) => !!row.supplierName?.trim() && !!row.supplierId).length === 0)
         ),
       },
+      {
+        ...defaultCustomButtonToolbarItem,
+        id: 'bomOpenSearchPage',
+        templateCssClass: 'theme-button-secondary',
+        text: this.translocoService.translate(`${this.bomGridTranslationKey}.addNewButton.text`),
+        itemClicked: () => {
+          this.openSearchPage();
+        },
+        disableItem$: of(false)
+      },
     ];
+  }
+
+  openSearchPage(): void {
+    this.router.navigate(['/search'])
   }
 
   private mapOrderItemsFromSelectedRows(itemsWithComponentId) {

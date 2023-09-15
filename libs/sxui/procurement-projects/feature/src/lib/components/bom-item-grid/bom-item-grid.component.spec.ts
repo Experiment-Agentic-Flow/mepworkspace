@@ -2152,6 +2152,39 @@ describe('BomGridComponent', () => {
     });
   });
 
+  describe('Add New Button', () => {
+    let fixture: ComponentFixture<BomItemGridComponent>;
+    let buttons;
+
+    beforeEach(() => {
+      fixture = TestBed.createComponent(BomItemGridComponent);
+      const component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
+
+      fixture.detectChanges();
+
+      buttons = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+        (i) => i.id === 'bomOpenSearchPage'
+      );
+    });
+
+    it('should call openSearchPage and redirect to it', () => {
+      const openSearchPage = spyOn(fixture.componentInstance, 'openSearchPage')
+      buttons.itemClicked({});
+
+      expect(openSearchPage).toHaveBeenCalled();
+    })
+
+    it('should call openSearchPage and redirect to search page', () => {
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
+      fixture.detectChanges();
+      fixture.componentInstance.openSearchPage();
+
+      expect(router.navigate).toHaveBeenCalledWith(['/search'])
+    })
+  });
+
   describe('getIsDigitalOrder', () => {
     it('should return true when supplierName is on database and isDigitalOrdersEnabled is true', () => {
       const fixture = TestBed.createComponent(BomItemGridComponent);
