@@ -7,22 +7,18 @@
           {{ importData.inputField.nameLabel }}
         </label>
         <dx-drop-down-box class="import-drop-down" [(value)]="treeBoxValue" valueExpr="id" displayExpr="name"
-          placeholder="Select a value..." [showClearButton]="true" [dataSource]="importData.inputField.list$ |async"
+          placeholder="Select a value..." [dataSource]="importData.inputField.list$ |async"
           (onValueChanged)="onDropDownBoxValueChanged($event)">
           <div *dxTemplate="let data of 'content'">
             <div class="form">
               <dx-tree-view [dataSource]="importData.inputField.list$ |async" dataStructure="plain" keyExpr="id"
                 selectionMode="multiple" showCheckBoxesMode="normal" [selectNodesRecursive]="false" displayExpr="name"
-                [selectByClick]="true" (onContentReady)="onTreeViewReady($event)" [hint]="'displayExpr'"
-                (onItemSelectionChanged)="onTreeViewSelectionChanged($event)" [height]="260"></dx-tree-view>
-
-              <!-- TODO : Check what is needed  -->
-              <dx-tooltip [target]="target" [(visible)]="isVisible">
-                <div *dxTemplate="let d = d of 'content'">
-                  <span>{{tooltipContent}}</span>
+                [selectByClick]="true" (onContentReady)="onTreeViewReady($event)"
+                (onItemSelectionChanged)="onTreeViewSelectionChanged($event)" [height]="260">
+                <div *dxTemplate="let row of 'item'" class="flat-template">
+                  <span [title]="row.name">{{ row.name }}</span>
                 </div>
-              </dx-tooltip>
-
+              </dx-tree-view>
             </div>
           </div>
         </dx-drop-down-box>
