@@ -135,7 +135,7 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
       Catalog.BuildingData,
       Catalog.Topaz
     ].forEach((testCaseCatalog) => {
-      it('dataSource should contain itemDetai.sizeString with selectedSize for content items', () => {
+      it('dataSource should contain itemDetail.sizeString with selectedSize for content items', () => {
         const coreTakeoffFacade: CoreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
         const activeTakeoff = <ActiveTakeoff>{ description: 'pipe description', length: 10, catalog: testCaseCatalog };
         coreTakeoffFacade.activeTakeoff$ = of(activeTakeoff);
@@ -164,11 +164,11 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
         fixture.detectChanges();
 
         expect(component.gridOptions.dataSource).toBeTruthy();
-        expect(component.gridOptions.dataSource).toEqual([expectedLengthItem, ...fittingSolutions]);
+        expect(component.gridOptions.dataSource).toEqual([...fittingSolutions, expectedLengthItem]);
       });
     });
 
-    it('dataSource should contain itemDetai.sizeString with contentSize for custom items', () => {
+    it('dataSource should contain itemDetail.sizeString with contentSize for custom items', () => {
       const coreTakeoffFacade: CoreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
       const activeTakeoff = <ActiveTakeoff>{ description: 'pipe description', length: 10, catalog: Catalog.Custom };
       coreTakeoffFacade.activeTakeoff$ = of(activeTakeoff);
@@ -197,7 +197,46 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
       fixture.detectChanges();
 
       expect(component.gridOptions.dataSource).toBeTruthy();
-      expect(component.gridOptions.dataSource).toEqual([expectedLengthItem, ...fittingSolutions]);
+      expect(component.gridOptions.dataSource).toEqual([...fittingSolutions, expectedLengthItem]);
+    });
+
+    it('dataSource should contain the solutions in reverse order and the parent item at the end', () => {
+      const coreTakeoffFacade: CoreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+      const activeTakeoff = <ActiveTakeoff>{ description: 'pipe description', length: 10, catalog: Catalog.TopazNaElectrical };
+      coreTakeoffFacade.activeTakeoff$ = of(activeTakeoff);
+
+      const libraryTakeoffFacade: LibraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
+      const expectedSelectedSize = '1/2'
+      libraryTakeoffFacade.selectedSize$ = of(expectedSelectedSize);
+
+      const customItemsTakeoffFacade: CustomItemsTakeoffFacade = TestBed.inject(CustomItemsTakeoffFacade);
+      customItemsTakeoffFacade.contentSize$ = of('2');
+
+      const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
+      const fittingSolutions = <EstimateLineItem[]>[
+        { id: '1', itemDescription: 'Bend 1' },
+        { id: '2', itemDescription: 'Bend 2' },
+        { id: '3', itemDescription: 'Bend 3' }
+      ];
+      automaticFittingsFacade.fittingsSolutions$ = of(fittingSolutions);
+
+      const expectedFittingSolutionsInDataSource = <EstimateLineItem[]>[
+        { id: '3', itemDescription: 'Bend 3' },
+        { id: '2', itemDescription: 'Bend 2' },
+        { id: '1', itemDescription: 'Bend 1' }
+      ];
+      const expectedLengthItem = <any>{
+        itemDescription: activeTakeoff.description,
+        sizeString: expectedSelectedSize,
+        quantity: activeTakeoff.length
+      }
+
+      fixture = TestBed.createComponent(TakeoffAutoFittingsPreviewComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.gridOptions.dataSource).toBeTruthy();
+      expect(component.gridOptions.dataSource).toEqual([...expectedFittingSolutionsInDataSource, expectedLengthItem]);
     });
   });
 
