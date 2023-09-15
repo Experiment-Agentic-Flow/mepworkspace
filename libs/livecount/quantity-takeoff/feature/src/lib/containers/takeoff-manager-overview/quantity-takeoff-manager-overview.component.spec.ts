@@ -123,4 +123,13 @@ describe('TakeoffManagerOverviewComponent', () => {
       expect(state).toEqual(gridState);
     });
   });
+  it('should set isGroupingApplied to true when event is true', () => {
+    component.onGroupingApplied(true);
+    expect(component.isGroupingApplied).toBe(true);
+  });
+
+  it('should set isGroupingApplied to false when event is false', () => {
+    component.onGroupingApplied(false);
+    expect(component.isGroupingApplied).toBe(false);
+  });
 });
