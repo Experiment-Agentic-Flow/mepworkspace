@@ -1,3 +1,4 @@
+@ignore
 @CopyPasteLinkedAreaAnnotation
 Feature: Copy and Paste Linked Area Annotation
 

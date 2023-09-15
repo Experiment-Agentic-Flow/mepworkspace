@@ -38,9 +38,9 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
   public errorMessage = '';
   public errorMessageSnowflake = `You are authorized for this report but your account setup is not complete.
   \n
-  To complete your account set-up and gain access to the Trimble Construction 1 Contractor reports, `+
+  To complete your account set-up and gain access to the Trimble Construction One Contractor reports, `+
   `please contact your dedicated account representative.`;
-  public errorMessageLicense = `It looks like you're trying to access the Trimble Construction 1 Contractor reports,`+
+  public errorMessageLicense = `It looks like you're trying to access the Trimble Construction One Contractor reports,`+
   ` but it seems you don't have the right license for this feature just yet.
 
   To access these reports, please get in touch with your dedicated account representative for more information regarding this product.`;
@@ -110,7 +110,7 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
     }
     switch(this.reportName.toLowerCase()){
       case('sysque'):
-        return 'Sysque';
+        return 'SysQue';
       case('fabshop'):
         return 'Fabshop';
       default:

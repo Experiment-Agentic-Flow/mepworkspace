@@ -74,13 +74,13 @@
           </div>
           <div class="layer-style-table-column">
             <dx-select-box
-              id="layer-style-selector"
               [dataSource]="companyStyles$ | async"
               formControlName="layerStyle"
               placeholder="{{ t('selectStyle') }}"
               displayExpr="name"
               valueExpr="id"
               [dropDownOptions]="{ maxHeight: 200 }"
+              [elementAttr]="{ class: 'layer-style-selector' }"
             >
             </dx-select-box>
           </div>
