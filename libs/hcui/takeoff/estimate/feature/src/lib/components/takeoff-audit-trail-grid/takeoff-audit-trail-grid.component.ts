@@ -19,11 +19,12 @@ import {
   defaultDeleteToolbarItem,
   MEPToolbarItem,
   defaultCustomButtonToolbarItem,
+  defaultEditToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 import * as $ from 'jquery';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
+import { BehaviorSubject, combineLatest, of, Subject } from 'rxjs';
 import { AssemblyType, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
@@ -71,6 +72,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private isSpinnerVisible = new BehaviorSubject<boolean>(false);
   isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
   unsubscribe$ = new Subject();
+  isEditAssemblyAfterTOEnabled = false;
 
   @Input() dataSource: DataSource;
   @Input() gridStoreKey = 'audit-trail-grid';
@@ -109,6 +111,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         component: this.mepGrid.dxGrid.instance,
       });
     };
+
+    this.stateService.featureEditAssemblyAfterTO$.pipe(take(1)).subscribe((enabled) => {
+      this.isEditAssemblyAfterTOEnabled = enabled;
+    });
   }
 
   private createGridOptions() {
@@ -167,6 +173,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   private prepareGridToolBar() {
     this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultEditToolbarItem,
+        id: 'editEstimate',
+        disableItem$: of(true),
+        itemClicked: (action: MEPToolbarItem) => { },
+        visible: this.isEditAssemblyAfterTOEnabled,
+      },
       {
         ...defaultCustomButtonToolbarItem,
         id: 'link',
