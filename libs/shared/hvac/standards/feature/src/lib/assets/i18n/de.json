@@ -60,7 +60,8 @@
       "name": "Select HVAC Standard",
       "title": "Import HVAC Standard",
       "tipLabel": "Tip:",
-      "tipText": "Only Standards added on a company level are available to import to a specific project."
+      "tipText": "Only Standards added on a company level are available to import to a specific project.",
+      "dropDonwPlaceholder": "Select standard"
     },
     "properties": {
       "generalProperties": "General Properties",

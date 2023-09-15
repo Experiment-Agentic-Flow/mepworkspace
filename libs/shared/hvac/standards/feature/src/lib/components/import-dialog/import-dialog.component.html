@@ -7,7 +7,7 @@
           {{ importData.inputField.nameLabel }}
         </label>
         <dx-drop-down-box class="import-drop-down" [(value)]="treeBoxValue" valueExpr="id" displayExpr="name"
-          placeholder="Select a value..." [dataSource]="importData.inputField.list$ |async"
+          [placeholder]="importData.inputField.dropDonwPlaceholder" [dataSource]="importData.inputField.list$ |async"
           (onValueChanged)="onDropDownBoxValueChanged($event)">
           <div *dxTemplate="let data of 'content'">
             <div class="form">

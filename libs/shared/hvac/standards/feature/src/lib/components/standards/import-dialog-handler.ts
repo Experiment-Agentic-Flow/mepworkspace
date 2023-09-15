@@ -51,6 +51,7 @@ export class ImportDialogHandler {
         nameLabel: this.translocoService.translate('hvacStandards.standards.importDialog.name'),
         tipLabel: this.translocoService.translate('hvacStandards.standards.importDialog.tipLabel'),
         tipText: this.translocoService.translate('hvacStandards.standards.importDialog.tipText'),
+        dropDonwPlaceholder: this.translocoService.translate('hvacStandards.standards.importDialog.dropDonwPlaceholder'),
         maxLength: 128,
         list$: of(shopStandards.sort(
           (shopS1, shopS2) => {
