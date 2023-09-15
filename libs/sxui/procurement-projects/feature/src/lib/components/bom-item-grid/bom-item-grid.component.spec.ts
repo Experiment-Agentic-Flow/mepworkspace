@@ -619,6 +619,22 @@ describe('BomGridComponent', () => {
         expected: { identifier: 'luckins-001', source: IdentifierSource.LUCKINS },
       },
       {
+        item: { componentId: 'luckins-001', bomId: '123', catalog: 'luckins', priceLaborUnitDisplayValue: '' },
+        expected: { identifier: 'luckins-001', source: IdentifierSource.LUCKINS },
+      },
+      {
+        item: { componentId: 'luckins-001', bomId: '123', catalog: 'LUCKINS', priceLaborUnitDisplayValue: '' },
+        expected: { identifier: 'luckins-001', source: IdentifierSource.LUCKINS },
+      },
+      {
+        item: { componentId: 'luckins-001', bomId: '123', catalog: 'LuCkInS', priceLaborUnitDisplayValue: '' },
+        expected: { identifier: 'luckins-001', source: IdentifierSource.LUCKINS },
+      },
+      {
+        item: { componentId: 'upcCode-001', bomId: '123', catalog: Catalog.UpcCode, priceLaborUnitDisplayValue: '' },
+        expected: { identifier: 'upcCode-001', source: IdentifierSource.UPCCODE },
+      },
+      {
         item: {
           componentId: 'topaz-001',
           bomId: '123',
