@@ -33,9 +33,9 @@ export class MepDynamicFormComponent{
           props: {
             id: 'w1',
             label: 'W1',
-            maxLength: 8,
-            defaultValue: 20,
-            numberFormat: '#,###.##'            
+            defaultValue: 10,
+            numberFormat: '#,###.##',
+            maxIntegerDigits: 5,            
           } as CustomNumberInput,
         },
         {
@@ -44,11 +44,11 @@ export class MepDynamicFormComponent{
           props: {
             id: 'h1',
             label: 'H1',
-            maxLength: 7,   
-            defaultValue: 100,
+            maxIntegerDigits: 4,        
+            defaultValue: 20,
             numberFormat: {
               type: "fixedPoint",
-              precision: 2
+              precision: 2 //Will always show 2 decimal places
             } 
           } as CustomNumberInput,
         },
