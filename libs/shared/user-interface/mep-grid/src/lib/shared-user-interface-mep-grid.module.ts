@@ -23,6 +23,7 @@ import { MEPColumnPickerComponent } from './components/column-picker/column-pick
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { GroupingSelectionComponent } from './components/grouping-selection/grouping-selection.component';
 import { GroupItemSelectorComponent } from './components/grouping-selection/group-item-selector/group-item-selector.component';
+import { MepGridItemsUpdateMonitor } from './services/mep-grid-items-update-monitor';
 
 @NgModule({
   imports: [
@@ -50,7 +51,7 @@ import { GroupItemSelectorComponent } from './components/grouping-selection/grou
     GroupingSelectionComponent,
     GroupItemSelectorComponent,
   ],
-  exports: [MEPGridComponent, MEPTemplateDirective, MEPCellNotificationDirective],
+  exports: [MEPGridComponent, MEPTemplateDirective, MEPCellNotificationDirective, MepGridItemsUpdateMonitor],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

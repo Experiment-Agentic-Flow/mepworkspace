@@ -56,5 +56,12 @@
   "layerTemplatesToolbar": {
     "deleteButton": "Supprimer",
     "editButton": "Modifier"
+  },
+  "importLayerTemplate": {
+    "importLayerTemplateTitle": "Importer un modèle de calque",
+    "description": "Choisissez un modèle de calque que vous souhaitez utiliser pour ce travail.",
+    "templates": "Modèles",
+    "cancel": "Annuler",
+    "import": "Importer"
   }
 }

@@ -8,6 +8,7 @@ import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-takeoff-auto-fittings-preview',
@@ -25,17 +26,10 @@ export class TakeoffAutoFittingsPreviewComponent implements OnInit, OnDestroy {
     private coreTakeoffFacade: CoreTakeoffFacade,
     private libraryTakeoffFacade: LibraryTakeoffFacade,
     private customItemsTakeofFacade: CustomItemsTakeoffFacade,
-  ) { }
+    private translocoService: TranslocoService
+  ) {}
   ngOnInit(): void {
-    this.gridOptions = createGridOptions({
-      columns: [this.columnDefinitions.description, this.columnDefinitions.size, this.columnDefinitions.quantity],
-      allowColumnResizing: true,
-      allowColumnReordering: false,
-      dataSource: [],
-      editing: createEditingOptions({
-        mode: 'cell',
-      }),
-    });
+    this.setupGridOptions();
 
     combineLatest([
       this.coreTakeoffFacade.activeTakeoff$,
@@ -46,7 +40,7 @@ export class TakeoffAutoFittingsPreviewComponent implements OnInit, OnDestroy {
       .pipe(
         filter(([activeTakeoff]) => activeTakeoff != null),
         takeUntil(this.unsubscribe$))
-      .subscribe(([activeTakeoff, selectedSize, contentSize, solutions]) => {        
+      .subscribe(([activeTakeoff, selectedSize, contentSize, solutions]) => {
         if (activeTakeoff.length) {
           let itemDetail = <any>{
             itemDescription: activeTakeoff.description,
@@ -59,6 +53,22 @@ export class TakeoffAutoFittingsPreviewComponent implements OnInit, OnDestroy {
           this.gridOptions.dataSource = [];
         }
       });
+  }
+
+  private setupGridOptions() {
+    this.gridOptions = createGridOptions({
+      columns: [this.columnDefinitions.description, this.columnDefinitions.size, this.columnDefinitions.quantity],
+      allowColumnResizing: true,
+      allowColumnReordering: false,
+      dataSource: [],
+      editing: createEditingOptions({
+        mode: 'cell',
+      }),
+    });
+
+    this.gridOptions.noDataText = this.translocoService.translate(
+      'takeoffAutomaticFittings.automaticFittingsGrid.noItems'
+    );
   }
 
   ngOnDestroy(): void {
