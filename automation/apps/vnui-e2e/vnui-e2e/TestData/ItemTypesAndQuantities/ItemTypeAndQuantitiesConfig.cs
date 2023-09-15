@@ -1,4 +1,4 @@
-namespace vnui_e2e.TestData.AddTakeoffItemWithQuantitiesLinkedToAnnotations
+namespace vnui_e2e.TestData.ItemTypesAndQuantities
 {
   public class ItemTypeAndQuantitiesConfig
   {

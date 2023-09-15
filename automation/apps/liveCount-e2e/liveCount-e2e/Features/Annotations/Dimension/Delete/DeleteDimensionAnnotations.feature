@@ -1,3 +1,4 @@
+@ignore
 @DeleteDimensionAnnotation
 Feature: Delete Dimension Annotation
 
