@@ -51,7 +51,7 @@ import { MepGridItemsUpdateMonitor } from './services/mep-grid-items-update-moni
     GroupingSelectionComponent,
     GroupItemSelectorComponent,
   ],
-  exports: [MEPGridComponent, MEPTemplateDirective, MEPCellNotificationDirective, MepGridItemsUpdateMonitor],
+  exports: [MEPGridComponent, MEPTemplateDirective, MEPCellNotificationDirective],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
