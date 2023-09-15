@@ -5,18 +5,21 @@ import { DxMenuModule, DxButtonModule } from 'devextreme-angular';
 import { MockService } from 'ng-mocks';
 import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { EMPTY, of } from 'rxjs';
+import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-access';
 import { StateService } from '../../application-services/state.service';
 
 describe('ViewOptionsComponent', () => {
   let component: ViewOptionsComponent;
   let fixture: ComponentFixture<ViewOptionsComponent>;
 
-  const quantityTakeoffManagerFacadeStub = MockService(QuantityTakeoffManagerFacade, {
+  const stateServiceStub = MockService(StateService, {
     isGridEdited$: EMPTY,
   });
-
-  const stateServiceStub = MockService(StateService, {
+  
+  const mepGridViewsFacadeStub = MockService(MepGridViewsFacade, {
+    views$: EMPTY,
     showCreateViewDialog: () => {},
+    saveMepGridView: () => {},
   });
 
   beforeEach(async () => {
@@ -25,8 +28,8 @@ describe('ViewOptionsComponent', () => {
       declarations: [ViewOptionsComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: QuantityTakeoffManagerFacade, useValue: quantityTakeoffManagerFacadeStub },
         { provide: StateService, useValue: stateServiceStub },
+        { provide: MepGridViewsFacade, useValue: mepGridViewsFacadeStub },
       ],
     }).compileComponents();
 
@@ -47,7 +50,7 @@ describe('ViewOptionsComponent', () => {
     expect(component.menuItemsShown).toBeFalse();
   });
   it('onItemClick', () => {
-    const stateService = TestBed.inject(StateService);
+    const stateService = TestBed.inject(MepGridViewsFacade);
     const showCreateViewDialogSpy = spyOn(stateService, 'showCreateViewDialog');
 
     component.onItemClick({ itemData: { id: component.optionsIds.saveAs } });
@@ -56,13 +59,13 @@ describe('ViewOptionsComponent', () => {
   });
 
   it("should set enable/disable save as flag accordingly on grid edit change",()=>{
-    const quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
-    quantityTakeoffManagerFacade.isGridEdited$ = of(true);
+    const stateServiceStub = TestBed.inject(StateService);
+    stateServiceStub.isGridEdited$ = of(true);
     component.ngOnInit();
-    expect(component.disableSaveAs).toBeFalsy();
+    expect(component.disableSaveAndDiscard).toBeFalsy();
 
-    quantityTakeoffManagerFacade.isGridEdited$ = of(false);
+    stateServiceStub.isGridEdited$ = of(false);
     component.ngOnInit();
-    expect(component.disableSaveAs).toBeTruthy();
+    expect(component.disableSaveAndDiscard).toBeTruthy();
   });
 });
