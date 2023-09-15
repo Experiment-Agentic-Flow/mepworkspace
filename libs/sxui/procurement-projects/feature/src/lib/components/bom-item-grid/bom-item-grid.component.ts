@@ -190,8 +190,9 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     results.forEach((result) => {
       let bomLine = {
         bomId: result.bomId,
-        catalogNumber: result.references.find((reference) => reference.source === SourceEnum.CatalogNumber)?.identifier,
-        componentId: result.references.find((reference) => reference.source === SourceEnum.ComponentId)?.identifier,
+        catalogNumber: this.findIdentifierBySource(result.references, SourceEnum.CatalogNumber),
+        componentId: this.findIdentifierBySource(result.references, SourceEnum.ComponentId),
+        catalog: this.findIdentifierBySource(result.references, SourceEnum.Catalog),
         description: result.product.description,
         id: result.id,
         lastUpdatedDate: result.lastUpdatedDate,
@@ -213,6 +214,10 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     });
 
     return bomLines;
+  }
+
+  private findIdentifierBySource(references, sourceEnum) {
+    return references.find(reference => reference.source.toLowerCase() === sourceEnum.toLowerCase())?.identifier;
   }
 
   private onRowUpdating = (event: any) => {
@@ -578,12 +583,15 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       source: undefined,
       componentInstanceId: item.id,
     };
-    switch (item.catalog) {
-      case Catalog.Luckins:
+    switch (item.catalog?.toLowerCase()) {
+      case Catalog.Luckins.toLowerCase():
         pricingItem.source = IdentifierSource.LUCKINS;
         break;
-      case Catalog.BuildingData:
+      case Catalog.BuildingData.toLowerCase():
         pricingItem.source = IdentifierSource.BUILDINGDATA;
+        break;
+      case Catalog.UpcCode.toLowerCase():
+        pricingItem.source = IdentifierSource.UPCCODE;
         break;
       default:
         pricingItem.source = IdentifierSource.TOPAZID;
