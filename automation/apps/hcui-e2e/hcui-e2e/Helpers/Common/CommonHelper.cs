@@ -238,11 +238,14 @@ namespace hcui_e2e.Helpers.Common
 
     public void CommonStepsToDrawInCanvasUsingCanvasToolCountIcon()
     {
-      int[] xyCoords = { 500, 373 };
+      //int[] xyCoords = { 500, 373, 600, 250 };
+      int[] xyCoords = { 500, 252 };
+      int[] clickAndDragMousexyCoords = { 500, 373, 600, 250 };
+      //int[] xyCoords = { 85, 85, 50, 85 };
       //int[] xyCoords = { 85, 85, 200, 200 };
       _linkAndUnlinkAnnotationPage.ClickCanvasToolCountIcon();
       _waitHelper.PowerNap("large");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(clickAndDragMousexyCoords);
       _waitHelper.PowerNap("large");
       CommonStepsToContextMenuCommit();
     }

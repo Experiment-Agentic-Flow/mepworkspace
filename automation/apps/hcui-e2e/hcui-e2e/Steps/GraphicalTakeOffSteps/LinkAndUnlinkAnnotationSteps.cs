@@ -31,10 +31,6 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     private CanvasDrawings canvasDrawing = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"))[0];
     private DrawingScale scale = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"))[0];
 
-    private int[] xyCoords = { 200, 200, 400, 400 };
-
-    private CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
-
     public LinkAndUnlinkAnnotationSteps(
        ContentSearchPage contentSearchPage,
       AuditTrailPage auditTrailPage,
@@ -56,7 +52,8 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     public void WhenTheEstimatorLinkTheAnnotationToTheCountOnlyAssembly()
     {
       //int[] xyCoords = { 85, 85, 200, 200 };
-      int[] xyCoords = { 500, 373 };
+      int[] clickAndDragMousexyCoords = { 500, 373, 600, 250 };
+      //int[] xyCoords = { 446, 104, 561, 164 };
       _auditTrailPage.ClickOnLineItem(0);
 
       //check the link item in the audit trail is enabled/not
@@ -66,11 +63,29 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
 
       _waitHelper.PowerNap("large");
 
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(clickAndDragMousexyCoords);
 
       _waitHelper.PowerNap("large");
 
-      //_canvasAnnotationHelper.MoveMouseToXYCoordsDoubleLeftClick(xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord);
+      // ********* Method 1  : MoveMouseToXYCoordsLeftClick ********************
+
+      //_waitHelper.PowerNap("large");
+
+      //_canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+
+      // ********* Method 2  :MoveMouseToXYCoordsDoubleLeftClick ********************
+
+      //_waitHelper.PowerNap("large");
+
+      //_waitHelper.PowerNap("large");
+
+      //_waitHelper.PowerNap("large");
+
+      //_canvasAnnotationHelper.MoveMouseToXYCoordsDoubleLeftClick(500, 132);
+
+      //_canvasAnnotationHelper.MoveMouseToXYCoordsDoubleLeftClick(500, 132);
+
+      //_waitHelper.PowerNap("large");
 
       _linkAndUnlinkAnnotationPage.VerifyLinkAnnotationFromCanvasIsPresent();
 
@@ -80,9 +95,9 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
 
       //verify green toast message in the audit trail grid
 
-      // _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
+      //_auditTrailPage.WaitForGreenToastMessageToBeInVisible();
 
-      //_auditTrailPage.VerifyGreenToastMessage("Successfully linked item to annotation");
+      _auditTrailPage.VerifyGreenToastMessage("Successfully linked item to annotation");
       //toast message is equal to
     }
 
@@ -245,6 +260,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     {
       // This below code will be reomved, written for generating the Then method
       Assert.Equal(1, 1);
+      _projectHelper.DeleteAllProjects();
     }
   }
 }
