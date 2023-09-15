@@ -33,7 +33,7 @@
 
       .add-layers-table-body {
         // add virtual scroll bar only when needed
-        max-height: 310px;
+        max-height: 330px;
         overflow-y: auto;
 
         &::-webkit-scrollbar {
