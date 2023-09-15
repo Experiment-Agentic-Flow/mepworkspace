@@ -802,14 +802,14 @@ describe('TakeoffItemGridComponent', () => {
     expect(component.views).toEqual([gridViews[0]]);
   });
 
-  it('should assign selected view from state service', () => {
+  it('should assign selected view from state service and set current grid state', () => {
     createComponent();
-    const view: View = { id: 'view-id', name: 'view-name' };
+    const view: View = { id: 'view-id', name: 'view-name', gridConfig: { columns: [] } };
     stateService.selectedView$ = of(view);
-
+    const setCurrentGridStateSpy = spyOn(quantityTakeoffManagerFacade, 'setCurrentGridState');
     component.ngOnInit();
-
     expect(component.selectedView).toBe(view);
+    expect(setCurrentGridStateSpy).toHaveBeenCalledWith(view.gridConfig);
   });
 
   it('should assign created view from state service', () => {

@@ -227,6 +227,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       )
       .subscribe((selectedView) => {
         this.selectedView = selectedView;
+        this.quantityTakeoffManagerFacade.setCurrentGridState(this.selectedView.gridConfig);
+        this.mepGrid.dxGrid?.instance.state(this.selectedView.gridConfig);
       });
 
     this.stateService.createdView$
@@ -239,6 +241,11 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       this.toastService.success(message);
     });
 
+    // this.quantityTakeoffManagerFacade.getCurrentGridState$
+    //   .pipe(takeUntil(this.unsubscribe$))
+    //   .subscribe((currentGridState) => {
+    //     // this.mepGrid.dxGrid?.instance.state(currentGridState);
+    //   });
     this.quantityTakeoffManagerFacade.isGridEdited$.pipe(takeUntil(this.unsubscribe$)).subscribe((isGridEdited) => {
       this.isGridEdited = isGridEdited;
     });
