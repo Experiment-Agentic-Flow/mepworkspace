@@ -35,9 +35,9 @@ describe('ProjectsGridConfig', () => {
 
   let userIdSubject: ReplaySubject<string> = new ReplaySubject(1);
 
-  const stateServiceStub = <any>{
+  const stateServiceStub = {
     userId$: userIdSubject.asObservable(),
-  };
+  } as StateService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
