@@ -839,7 +839,9 @@ describe('TakeoffItemGridComponent', () => {
   it('On View Selection Change',()=>{
     const takeoffManagerFacade: QuantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
     const setGridEditedSpy = spyOn(takeoffManagerFacade, 'setGridEdited');
+    const stateService: StateService = TestBed.inject(StateService);
     const setSelectedViewSpy = spyOn(stateService, "setSelectedView");
+    
     createComponent();
 
     let view = {id: "default", name: "Default"} as View;
