@@ -1,5 +1,6 @@
-import { Component, Input, ViewChild } from '@angular/core';
+import { Component, Input, OnInit, ViewChild } from '@angular/core';
 import { DxTreeViewComponent } from 'devextreme-angular';
+import { Observable } from 'rxjs';
 
 
 
@@ -8,9 +9,10 @@ import { DxTreeViewComponent } from 'devextreme-angular';
   templateUrl: './import-dialog.component.html',
   styleUrls: ['./import-dialog.component.scss'],
 })
-export class ImportDialogComponent {
+export class ImportDialogComponent implements OnInit {
   @ViewChild(DxTreeViewComponent, { static: false }) treeView;
   @Input() importData: any;
+  @Input() isDialogVisible$: Observable<boolean>;
 
   treeBoxValue: string[];
   tooltipContent: string;
@@ -19,6 +21,16 @@ export class ImportDialogComponent {
 
   constructor() {
     this.treeBoxValue = [];
+  }
+  ngOnInit(): void {
+    this.isDialogVisible$.subscribe((isDialogVisible) => {
+      if (isDialogVisible) {
+        if (this.treeView && this.treeView.instance) {
+          this.treeView.instance.unselectAll();
+          this.treeBoxValue = [];
+        }
+      }
+    })
   }
 
   onDropDownBoxValueChanged(e) {
@@ -55,6 +67,6 @@ export class ImportDialogComponent {
 
   onTreeViewSelectionChanged(e) {
     this.treeBoxValue = e.component.getSelectedNodeKeys();
-   
+
   }
 }
