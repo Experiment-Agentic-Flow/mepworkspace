@@ -12,7 +12,7 @@ using Xunit;
 namespace sxui_e2e.Steps.ProjectSteps
 {
   [Binding]
-  public sealed class ProjectsFeatureSteps
+  public sealed class ProjectsSteps
   {
     public string CreateProjectName = "CreateProject";
     public string DeleteProjectName = "DeleteProject";
@@ -26,7 +26,7 @@ namespace sxui_e2e.Steps.ProjectSteps
     private ProjectsPage _projectsPage;
     private Spinners _spinner;
 
-    public ProjectsFeatureSteps(ProjectDetailPage projectDetailPage, ProjectHelper projectHelper, ProjectsPage projectsPage, Spinners spinner)
+    public ProjectsSteps(ProjectDetailPage projectDetailPage, ProjectHelper projectHelper, ProjectsPage projectsPage, Spinners spinner)
     {
       _projectDetailPage = projectDetailPage;
       _projectHelper = projectHelper;
