@@ -21,7 +21,7 @@ export class CustomNumberInputFieldTypeComponent extends FieldType<FieldTypeConf
 
   onInput(e) {
     const inputValue = e.event.currentTarget.value;
-    const maxLength = this.props.maxLength;
+    const maxIntegerDigits = this.props.maxIntegerDigits > 0 ? this.props.maxIntegerDigits : 0;
 
     //Change string back to a number regardless of the locale
     const thousandsSeparator = this.getNumberGroupSeparator(navigator.language);
@@ -30,24 +30,26 @@ export class CustomNumberInputFieldTypeComponent extends FieldType<FieldTypeConf
     const hasSeparators = inputValue.includes(thousandsSeparator);
     
     //remove thousand separator for current locale and swap current locale decimal to a point before determining its length
-    const numberWithoutSeparators = inputValue.replaceAll(thousandsSeparator,'').replaceAll(decimalSeparator,".");
+    const numberWithoutSeparators = inputValue.replaceAll(thousandsSeparator,'');
 
-    if (numberWithoutSeparators.length > maxLength) {
-      const charactersToRemove = numberWithoutSeparators.length - maxLength;
-     
-      let newValue = numberWithoutSeparators.slice(charactersToRemove);
+    const wholeNumber = numberWithoutSeparators.split(decimalSeparator)[0];
+    let newWholeNumberValue = wholeNumber;
 
-      //Only reformat if had separators in original number string
-      if (hasSeparators){
-        //convert to a number
-        const stringAsNumber = Number(newValue);
-
-        //Convert back to a string representation of the number for that locale
-        e.event.currentTarget.value = stringAsNumber.toLocaleString(navigator.language);
-      }
-      else{
-        e.event.currentTarget.value = newValue;
-      }
+    //If the number is too long, remove the extra digits
+    if (maxIntegerDigits > 0 && wholeNumber.length > maxIntegerDigits){
+      const charactersToRemove = wholeNumber.length - maxIntegerDigits;
+      newWholeNumberValue = wholeNumber.slice(0, -charactersToRemove);
+    }
+   
+    //Add the thousand separator back in if it was there originally
+    newWholeNumberValue = hasSeparators ? new Intl.NumberFormat(navigator.language).format(newWholeNumberValue) : newWholeNumberValue;
+   
+    if (numberWithoutSeparators.includes(decimalSeparator)){
+      const numberAfterTheDecimal = numberWithoutSeparators.split(decimalSeparator)[1];
+      e.event.currentTarget.value = newWholeNumberValue + decimalSeparator + numberAfterTheDecimal;
+    }
+    else{
+      e.event.currentTarget.value = newWholeNumberValue;
     }
   }
 
