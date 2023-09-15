@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace vnui_e2e.TestData.AddTakeoffItemWithQuantitiesLinkedToAnnotations
+namespace vnui_e2e.TestData.ItemTypesAndQuantities
 {
   public class ItemTypes
   {
