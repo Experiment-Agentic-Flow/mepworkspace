@@ -7,7 +7,7 @@
       title="{{ t('saveNewView') }}"
       [dragEnabled]="false"
       [hideOnOutsideClick]="false"
-      [showCloseButton]="true"
+      [showCloseButton]="false"
       (onHiding)="onSaveViewCanceled()"
       [visible]="isPopupVisible$ | async"
       [wrapperAttr]="{ class: 'create-view-dialog' }"
