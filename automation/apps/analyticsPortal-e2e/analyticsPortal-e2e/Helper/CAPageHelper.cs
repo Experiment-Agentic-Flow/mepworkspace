@@ -70,7 +70,7 @@ namespace analyticsPortal_e2e.Helper
       }
 
       _waitHelper.PowerNap("large");
-      _webDriverManager.WebDriver.Close();                              //close browser tab, switch back to original tab
+      _webDriverManager.WebDriver.Close();                              // close browser tab, switch back to original tab
       _webDriverManager.WebDriver.SwitchTo().Window(browserTabs[0]);
 
       return hasExpectedText && hasExpectedPageCount; 
@@ -108,7 +108,7 @@ namespace analyticsPortal_e2e.Helper
 
       bool result = _tidPage.LicensePortalLogoClickableWait();
       _waitHelper.PowerNap("medium");
-      _webDriverManager.WebDriver.Close();                              //close browser tab, switch back to original tab
+      _webDriverManager.WebDriver.Close();                              // close browser tab, switch back to original tab
       _webDriverManager.WebDriver.SwitchTo().Window(browserTabs[0]);
 
       return result;
