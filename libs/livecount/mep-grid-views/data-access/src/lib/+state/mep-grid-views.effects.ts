@@ -10,10 +10,7 @@ import {
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 @Injectable()
 export class MepGridViewsEffects {
-  constructor(
-    private actions$: Actions,
-    private applicationSettingsGroupService: ApplicationSettingsGroupService,
-  ) {}
+  constructor(private actions$: Actions, private applicationSettingsGroupService: ApplicationSettingsGroupService) {}
 
   getAllMepGridViews$ = createEffect(() =>
     this.actions$.pipe(
@@ -122,6 +119,7 @@ export class MepGridViewsEffects {
       id: settingsGroup.id,
       name: settingsGroup.settingName,
       gridConfig: settingsGroup.value.gridConfig,
+      isGroupingApplied: settingsGroup.value.isGroupingApplied,
     };
   }
 
@@ -129,7 +127,7 @@ export class MepGridViewsEffects {
     return {
       id: view.id,
       settingName: view.name,
-      value: { gridConfig: view.gridConfig },
+      value: { gridConfig: view.gridConfig, isGroupingApplied: view.isGroupingApplied },
     };
   }
   //#endregion
