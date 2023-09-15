@@ -195,7 +195,8 @@ export class StandardsComponent implements OnInit, OnDestroy {
         visible: this.selectedProjectId ? true : false,
         id: 'importStandard',
         tooltipText: this.translocoService.translate('hvacStandards.standards.importTooltip'),
-        templateCssClass: 'theme-input-icon ticons ticons-file_download action-icon icon-small',
+        imageSrc: 'assets/images/import.svg',
+        templateCssClass: 'theme-input-icon action-icon',
         iconOnly: true,
         itemClicked: (action: MEPToolbarItem) => {
           this.importStandardsItem();
