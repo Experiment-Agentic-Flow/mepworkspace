@@ -15,7 +15,7 @@ import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interfa
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { BehaviorSubject, merge, Subject } from 'rxjs';
+import { BehaviorSubject, merge, of, Subject } from 'rxjs';
 import { map, mapTo, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
@@ -190,8 +190,9 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     results.forEach((result) => {
       let bomLine = {
         bomId: result.bomId,
-        catalogNumber: result.references.find((reference) => reference.source === SourceEnum.CatalogNumber)?.identifier,
-        componentId: result.references.find((reference) => reference.source === SourceEnum.ComponentId)?.identifier,
+        catalogNumber: this.findIdentifierBySource(result.references, SourceEnum.CatalogNumber),
+        componentId: this.findIdentifierBySource(result.references, SourceEnum.ComponentId),
+        catalog: this.findIdentifierBySource(result.references, SourceEnum.Catalog),
         description: result.product.description,
         id: result.id,
         lastUpdatedDate: result.lastUpdatedDate,
@@ -213,6 +214,10 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     });
 
     return bomLines;
+  }
+
+  private findIdentifierBySource(references, sourceEnum) {
+    return references.find(reference => reference.source.toLowerCase() === sourceEnum.toLowerCase())?.identifier;
   }
 
   private onRowUpdating = (event: any) => {
@@ -357,7 +362,21 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
           map((rows) => rows.filter((row) => !!row.supplierName?.trim() && !!row.supplierId).length === 0)
         ),
       },
+      {
+        ...defaultCustomButtonToolbarItem,
+        id: 'bomOpenSearchPage',
+        templateCssClass: 'theme-button-secondary',
+        text: this.translocoService.translate(`${this.bomGridTranslationKey}.addNewButton.text`),
+        itemClicked: () => {
+          this.openSearchPage();
+        },
+        disableItem$: of(false)
+      },
     ];
+  }
+
+  openSearchPage(): void {
+    this.router.navigate(['/search'])
   }
 
   private mapOrderItemsFromSelectedRows(itemsWithComponentId) {
@@ -564,12 +583,15 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       source: undefined,
       componentInstanceId: item.id,
     };
-    switch (item.catalog) {
-      case Catalog.Luckins:
+    switch (item.catalog?.toLowerCase()) {
+      case Catalog.Luckins.toLowerCase():
         pricingItem.source = IdentifierSource.LUCKINS;
         break;
-      case Catalog.BuildingData:
+      case Catalog.BuildingData.toLowerCase():
         pricingItem.source = IdentifierSource.BUILDINGDATA;
+        break;
+      case Catalog.UpcCode.toLowerCase():
+        pricingItem.source = IdentifierSource.UPCCODE;
         break;
       default:
         pricingItem.source = IdentifierSource.TOPAZID;
