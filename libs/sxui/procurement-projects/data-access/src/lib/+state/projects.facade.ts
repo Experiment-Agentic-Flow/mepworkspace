@@ -7,6 +7,7 @@ import * as SxuiProjectsActions from './projects.actions';
 import * as fromProjects from './projects.reducer';
 import { projectsQuery } from './projects.selectors';
 import { Actions, ofType } from '@ngrx/effects';
+import { BomLineInterface } from "@hcworkspace/sxui/search/feature";
 
 @Injectable()
 export class SxuiProjectsFacade extends ProjectsFacade {
@@ -31,6 +32,8 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   isLoadBomLinesFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadBomLinesFailure));
   isUpdatedBomLineSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.updateBomLineSuccess));
   isUpdatedBomLineFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.updateBomLineFailure));
+  isAddNewBomLinesSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.addNewBomLinesSuccess));
+  isAddNewBomLinesFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.addNewBomLinesFailure));
 
   loadProjectDistributors(distributors: MyDistributor[]) {
     this.store.dispatch(SxuiProjectsActions.loadProjectDistributors(distributors));
@@ -78,5 +81,9 @@ export class SxuiProjectsFacade extends ProjectsFacade {
 
   updateBomLine(bomLineId: string, operation: string, path: string, value: string) {
     this.store.dispatch(SxuiProjectsActions.updateBomLine({ bomLineId, operation, path, value }));
+  }
+
+  addNewBomLines(bomId: string, value: BomLineInterface[]) {
+    this.store.dispatch(SxuiProjectsActions.addNewBomLines({ bomId, value }));
   }
 }

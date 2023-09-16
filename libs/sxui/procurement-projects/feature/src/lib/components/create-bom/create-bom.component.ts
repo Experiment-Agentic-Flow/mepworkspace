@@ -71,7 +71,7 @@ export class CreateBomComponent implements OnInit, OnDestroy {
     private formBuilder: FormBuilder,
     private dialogRef: DialogRef,
     private toastService: MepToastService,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
     ) {
    }
 
@@ -99,6 +99,10 @@ export class CreateBomComponent implements OnInit, OnDestroy {
       });
 
     this.mepAuthFacade.userName$.pipe(take(1)).subscribe((result) => (this.userName = result));
+
+    this.projectsFacade.selectedProject$.subscribe((project) =>
+      this.assignToProjectControl.setValue(project.name)
+    );
   }
 
   setupBomForm(){
