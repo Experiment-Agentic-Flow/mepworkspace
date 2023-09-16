@@ -21,7 +21,11 @@ namespace sxui_e2e.Steps
     private ManageContractorsPage _manageContractorsPage;
     private MyQuoteOrderSummaryFields _myQuoteOrderSummaryFields;
     private MyQuotesOrdersPage _myQuotesOrdersPage;
+    private MySuppliersFields _mySuppliersFields;
+    private MySuppliersPage _mySuppliersPage;
     private NavigationPanel _navigationPanel;
+    private PriceFileProcessingFields _priceFileProcessingFields;
+    private PriceFileProcessingPage _priceFileProcessingPage;
     private ProjectHelper _projectHelper;
     private ProjectsPage _projectsPage;
     private ProjectsSummaryFields _projectsSummaryFields;
@@ -29,12 +33,15 @@ namespace sxui_e2e.Steps
     private QuotesOrdersPage _quotesOrdersPage;
     private SearchFields _searchFields;
     private SearchPage _searchPage;
+    private SettingsFields _settingsFields;
+    private SettingsPage _settingsPage;
     private Spinners _spinners;
     private int[] xyCoords = { 0, 0, 500, 0 };
 
     public NavigationSteps(MyQuotesOrdersPage myOrdersPage, NavigationPanel navigationPanel, JobAnalysisPage jobAnalysisPage,
                           ProjectHelper projectHelper, ManageContractorsPage manageContractorsPage, ProjectsPage projectsPage,
-                          SearchPage searchPage, Spinners spinners, QuotesOrdersPage quotesOrdersPage)
+                          SearchPage searchPage, Spinners spinners, QuotesOrdersPage quotesOrdersPage, PriceFileProcessingPage priceFileProcessingPage,
+                          MyQuotesOrdersPage myQuotesOrdersPage, MySuppliersPage mySuppliersPage, SettingsPage settingsPage)
     {
       _searchPage = searchPage;
       _navigationPanel = navigationPanel;
@@ -47,10 +54,17 @@ namespace sxui_e2e.Steps
       _projectsSummaryFields = JsonConvert.DeserializeObject<List<ProjectsSummaryFields>>(File.ReadAllText(@"TestData/ProjectsSummaryData.json"))[0];
       _myQuoteOrderSummaryFields = JsonConvert.DeserializeObject<List<MyQuoteOrderSummaryFields>>(File.ReadAllText(@"TestData/MyQuoteOrderSummaryData.json"))[0];
       _searchFields = JsonConvert.DeserializeObject<List<SearchFields>>(File.ReadAllText(@"TestData/SearchData.json"))[0];
+      _settingsFields = JsonConvert.DeserializeObject<List<SettingsFields>>(File.ReadAllText(@"TestData/SettingsData.json"))[0];
       _manageContractorsFields = JsonConvert.DeserializeObject<List<ManageContractorsFields>>(File.ReadAllText(@"TestData/ManageContractorsData.json"))[0];
       _jobAnalysisFields = JsonConvert.DeserializeObject<List<JobAnalysisFields>>(File.ReadAllText(@"TestData/JobAnalysisData.json"))[0];
       _quotesOrdersFields = JsonConvert.DeserializeObject<List<QuotesOrdersFields>>(File.ReadAllText(@"TestData/QuotesOrdersData.json"))[0];
+      _priceFileProcessingFields = JsonConvert.DeserializeObject<List<PriceFileProcessingFields>>(File.ReadAllText(@"TestData/PriceFileProcessingData.json"))[0];
+      _mySuppliersFields = JsonConvert.DeserializeObject<List<MySuppliersFields>>(File.ReadAllText(@"TestData/MySuppliersData.json"))[0];
       _quotesOrdersPage = quotesOrdersPage;
+      _priceFileProcessingPage = priceFileProcessingPage;
+      _myQuotesOrdersPage = myQuotesOrdersPage;
+      _mySuppliersPage = mySuppliersPage;
+      _settingsPage = settingsPage;
     }
 
     [Then(@"the Job Analysis page is displayed")]
@@ -107,6 +121,30 @@ namespace sxui_e2e.Steps
       Assert.Equal(_myQuoteOrderSummaryFields.StatusHeader, _myQuotesOrdersPage.ReturnStatusHeader());
     }
 
+    [Then(@"the My Suppliers page is displayed")]
+    public void ThenTheMySuppliersPageIsDisplayed()
+    {
+      Assert.Equal(_mySuppliersFields.StatusHeader, _mySuppliersPage.ReturnStatusHeader());
+      Assert.Equal(_mySuppliersFields.SupplierNameHeader, _mySuppliersPage.ReturnSupplierNameHeader());
+      Assert.Equal(_mySuppliersFields.SupplierAddressHeader, _mySuppliersPage.ReturnSupplierAddressHeader());
+      Assert.Equal(_mySuppliersFields.StatusChangeDateHeader, _mySuppliersPage.ReturnStatusChangeDateHeader());
+      Assert.Equal(_mySuppliersFields.ERPVendorCodeHeader, _mySuppliersPage.ReturnERPVendorCodeHeader());
+    }
+
+    [Then(@"the Price File Processing page is displayed")]
+    public void ThenThePriceFileProcessingPageIsDisplayed()
+    {
+      Assert.Equal(_priceFileProcessingFields.FileNameHeader, _priceFileProcessingPage.ReturnFileNameHeader());
+      Assert.Equal(_priceFileProcessingFields.TotalItemsHeader, _priceFileProcessingPage.ReturnTotalItemsHeader());
+      Assert.Equal(_priceFileProcessingFields.SourceHeader, _priceFileProcessingPage.ReturnSourceHeader());
+      Assert.Equal(_priceFileProcessingFields.ActionHeader, _priceFileProcessingPage.ReturnActionHeader());
+      Assert.Equal(_priceFileProcessingFields.ProcessedItemsHeader, _priceFileProcessingPage.ReturnProcessedItemsHeader());
+      Assert.Equal(_priceFileProcessingFields.ProcessedOnHeader, _priceFileProcessingPage.ReturnProcessedOnHeader());
+      Assert.Equal(_priceFileProcessingFields.BranchHeader, _priceFileProcessingPage.ReturnBranchHeader());
+      Assert.Equal(_priceFileProcessingFields.StatusHeader, _priceFileProcessingPage.ReturnStatusHeader());
+      Assert.Equal(_priceFileProcessingFields.PriceFileProcessingPageHeader, _priceFileProcessingPage.ReturnPriceFileProcessingPageHeader());
+    }
+
     [Then(@"the Projects Summary page is displayed")]
     public void ThenTheProjectsSummaryPageIsDisplayed()
     {
@@ -145,6 +183,15 @@ namespace sxui_e2e.Steps
       Assert.Equal(_searchFields.StartMessage, _searchPage.ReturnStartMessage());
     }
 
+    [Then(@"the Settings page is displayed")]
+    public void ThenTheSettingsPageIsDisplayed()
+    {
+      Assert.Equal(_settingsFields.NotificationSettingsHeaderTitle, _settingsPage.ReturnNotificationSettingsHeaderTitle());
+      Assert.Equal(_settingsFields.IntegrationSettingsTitle, _settingsPage.ReturnIntegrationSettingsTitle());
+      Assert.Equal(_settingsFields.NotificationSettingsTitle, _settingsPage.ReturnNotificationSettingsTitle());
+      Assert.Equal(_settingsFields.SettingsPageTitle, _settingsPage.ReturnSettingsPageTitle());
+    }
+
     [When(@"the user clicks the Job Analysis link")]
     public void WhenTheUserClicksTheJobAnalysisLink()
     {
@@ -169,6 +216,22 @@ namespace sxui_e2e.Steps
       _spinners.WaitForBigBlueSpinnerToBeInvisible();
     }
 
+    [When(@"the user clicks the My Suppliers link")]
+    public void WhenTheUserClicksTheMySuppliersLink()
+    {
+      _projectsPage.IsProjectsPageVisible();
+      _navigationPanel.ClickMySuppliersLink();
+      _spinners.WaitForBigBlueSpinnerToBeInvisible();
+    }
+
+    [When(@"the user clicks the Price File Processing link")]
+    public void WhenTheUserClicksThePriceFileProcessingLink()
+    {
+      _projectsPage.IsProjectsPageVisible();
+      _navigationPanel.ClickPriceFileProcessingLink();
+      _spinners.WaitForBigBlueSpinnerToBeInvisible();
+    }
+
     [When(@"the user clicks the Projects link")]
     public void WhenTheUserClicksTheProjectsLink()
     {
@@ -188,6 +251,14 @@ namespace sxui_e2e.Steps
     {
       _projectsPage.IsProjectsPageVisible();
       _navigationPanel.ClickSearchLink();
+    }
+
+    [When(@"the user clicks the Settings link")]
+    public void WhenTheUserClicksTheSettingsLink()
+    {
+      _projectsPage.IsProjectsPageVisible();
+      _navigationPanel.ClickSettingshLink();
+      _spinners.WaitForBigBlueSpinnerToBeInvisible();
     }
   }
 }

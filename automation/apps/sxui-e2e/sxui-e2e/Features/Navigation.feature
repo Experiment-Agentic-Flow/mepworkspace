@@ -61,3 +61,33 @@ Then the Quotes and Orders page is displayed
 Examples:
       | user           |
       | ProjectOwner   |
+
+ @Navigation
+Scenario: Navigate to Price File Processing
+Given the <user> has logged in
+When the user clicks the Price File Processing link
+Then the Price File Processing page is displayed
+
+Examples:
+      | user           |
+      | ProjectOwner   |
+
+@Navigation
+Scenario: Navigate to My Suppliers
+Given the <user> has logged in
+When the user clicks the My Suppliers link
+Then the My Suppliers page is displayed
+
+Examples:
+      | user           |
+      | ProjectOwner   |
+
+@Navigation
+Scenario: Navigate to Settings
+Given the <user> has logged in
+When the user clicks the Settings link
+Then the Settings page is displayed
+
+Examples:
+      | user           |
+      | ProjectOwner   |
