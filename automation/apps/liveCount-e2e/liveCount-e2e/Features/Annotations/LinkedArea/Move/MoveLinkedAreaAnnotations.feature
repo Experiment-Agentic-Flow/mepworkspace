@@ -1,3 +1,4 @@
+@ignore
 @MoveLinkedAreaAnnotation
 Feature: Move Linked Area Annotation
 

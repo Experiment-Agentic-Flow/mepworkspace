@@ -2,7 +2,7 @@ using MEP.automation.core;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
 
-namespace analyticsPortal_e2e.Pages
+namespace analyticsPortal_e2e.Pages.Reports
 {
   class ReportsPage : BasePageModel
   {
@@ -95,7 +95,7 @@ namespace analyticsPortal_e2e.Pages
         isLoadingDataModalClosed = false;
       }
 
-      combinedResult = (isDisplayed && isLoadingDataModalClosed);
+      combinedResult = isDisplayed && isLoadingDataModalClosed;
       return combinedResult;
     }
 
@@ -122,11 +122,10 @@ namespace analyticsPortal_e2e.Pages
         isLoadingDataModalClosed = false;
       }
 
-      combinedResult = (isDisplayed && isLoadingDataModalClosed);
+      combinedResult = isDisplayed && isLoadingDataModalClosed;
       return combinedResult;
     }
 
     #endregion
-
   }
 }

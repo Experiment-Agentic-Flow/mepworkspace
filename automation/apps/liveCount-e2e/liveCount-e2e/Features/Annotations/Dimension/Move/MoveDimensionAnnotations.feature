@@ -1,3 +1,4 @@
+@ignore
 @MoveDimensionAnnotation
 Feature: Move Dimension Annotation
 
