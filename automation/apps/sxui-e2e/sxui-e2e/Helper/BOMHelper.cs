@@ -31,11 +31,9 @@ namespace sxui_e2e.Helper
       _projectDetailPage.ClickBOMCard();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      var projectName = _bOMListPage.ReturnProjectName();
       _bOMListPage.ClickCreateNewBOMButton();
       _bOMListPage.WaitUntilCreateBOMPopUpVisible();
       _bOMListPage.EnterBOMName(bOMFields.Name);
-      _bOMListPage.EnterAssignToProject(projectName);
       _bOMListPage.EnterBOMFormat(bOMFields.Format);
       _bOMListPage.EnterCostCode(bOMFields.CostCode);
       _bOMListPage.EnterBOMDescription(bOMFields.Description);
