@@ -12,7 +12,7 @@ using Xunit;
 namespace sxui_e2e.Steps.ProjectSteps
 {
   [Binding]
-  public sealed class ProjectsFeatureSteps
+  public sealed class ProjectsSteps
   {
     private static List<ProjectFields> _projectFieldsDataAll;
     private Messages _message;
@@ -24,7 +24,7 @@ namespace sxui_e2e.Steps.ProjectSteps
     private ScenarioContext _scenarioContext;
     private Spinners _spinner;
 
-    public ProjectsFeatureSteps(ProjectDetailPage projectDetailPage, ProjectHelper projectHelper,
+    public ProjectsSteps(ProjectDetailPage projectDetailPage, ProjectHelper projectHelper,
                                 ProjectsPage projectsPage, ScenarioContext scenarioContext, Spinners spinner)
     {
       _projectDetailPage = projectDetailPage;
