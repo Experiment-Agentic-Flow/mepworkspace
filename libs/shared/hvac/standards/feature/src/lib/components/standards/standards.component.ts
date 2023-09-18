@@ -81,7 +81,6 @@ export class StandardsComponent implements OnInit, OnDestroy {
       this.hvacStandardsFacade.loadStandards(shopId, this.selectedProjectId);
     });
 
-    // TO_DO : should be removed 
     this.hvacStandardsFacade.selectedShopId$
       .pipe(take(1), mergeMap((shopID) => {
 
@@ -199,7 +198,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
         templateCssClass: 'theme-input-icon action-icon',
         iconOnly: true,
         itemClicked: (action: MEPToolbarItem) => {
-          this.importStandardsItem();
+          this.openImpportStandardDialog();
         },
       }),
       createToolbarItem({
@@ -241,9 +240,6 @@ export class StandardsComponent implements OnInit, OnDestroy {
     ] as MEPToolbarItem[];
   }
 
-  importStandardsItem() {
-    this.openImpportStandardDialog();
-  }
 
   deleteSelectedItem() {
     if (this.isPressureClassSelected$.value) {
@@ -497,8 +493,10 @@ export class StandardsComponent implements OnInit, OnDestroy {
     }
   }
 
+
+  // Graphic helper functions
   noProjectStandards(): boolean {
-    return this.selectedProjectId && (!this.standardsDataSource || this.standardsDataSource.length <= 0);
+    return (this.selectedProjectId && (!this.standardsDataSource || this.standardsDataSource.length === 0));
   }
 
   getHelperGraphicTitle(): string {

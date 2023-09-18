@@ -52,28 +52,30 @@ export class ImportDialogHandler {
         tipLabel: this.translocoService.translate('hvacStandards.standards.importDialog.tipLabel'),
         tipText: this.translocoService.translate('hvacStandards.standards.importDialog.tipText'),
         dropDonwPlaceholder: this.translocoService.translate('hvacStandards.standards.importDialog.dropDonwPlaceholder'),
-        maxLength: 128,
         list$: of(shopStandards.sort(
           (shopS1, shopS2) => {
             if (shopS1.name < shopS2.name) {
               return -1;
             }
             return 1;
-          })),
-        // check if are some errors 
+          }))
       }
     };
   }
 
-  importDialogCallback(data: any, templateValues: string[]): void {
+  importDialogCallback(data: any, shopStandardIdsToImport: string[]): void {
 
-    let shopStandards: ShopStandard[] = [];
-    templateValues.forEach(templateValue => {
-      let currentShopStandard = this.standardsDataSource.find(shop => shop.id === templateValue)
-      shopStandards.push(currentShopStandard);
-    })
+    let shopStandardsToImport: ShopStandard[] = [];
+    if (shopStandardIdsToImport && shopStandardIdsToImport.length > 0) {
+      shopStandardIdsToImport.forEach(shopStandardId => {
+        let currentShopStandard = this.standardsDataSource.find(shop => shop.id === shopStandardId)
+        if (currentShopStandard) {
+          shopStandardsToImport.push(currentShopStandard);
+        }
+      })
 
-    this.hvacStandardsFacade.importStandards(this.shopId, this.selectedProjectId, shopStandards);
+      this.hvacStandardsFacade.importStandards(this.shopId, this.selectedProjectId, shopStandardsToImport);
+    }
 
     this.dialogHide(data);
   }
@@ -83,20 +85,20 @@ export class ImportDialogHandler {
     this.isDialogVisible$.next(false);
   }
 
-  // TODO: Remove if this is not needed anymore
-  // Check why is not working anymore 
-  getShopStandards(): Observable<ShopStandard[]> {
-    return this.hvacStandardsFacade.selectedShopId$.pipe(mergeMap((shopID) => {
-      this.shopId = shopID;
-      return this.shopDcsService.getAllShopStandards(shopID).pipe(map((shopStandards => shopStandards.sort(
-        (shopS1, shopS2) => {
-          if (shopS1.name < shopS2.name) {
-            return -1;
-          }
-          return 1;
-        }
-      ))))
-    }));
-  }
+  // // TODO: Remove if this is not needed anymore
+  // // Check why is not working anymore 
+  // getShopStandards(): Observable<ShopStandard[]> {
+  //   return this.hvacStandardsFacade.selectedShopId$.pipe(mergeMap((shopID) => {
+  //     this.shopId = shopID;
+  //     return this.shopDcsService.getAllShopStandards(shopID).pipe(map((shopStandards => shopStandards.sort(
+  //       (shopS1, shopS2) => {
+  //         if (shopS1.name < shopS2.name) {
+  //           return -1;
+  //         }
+  //         return 1;
+  //       }
+  //     ))))
+  //   }));
+  // }
 
 }

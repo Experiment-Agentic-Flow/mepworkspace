@@ -483,8 +483,7 @@ export class ShopDcsService {
     if (!shopStandardsToImport || shopStandardsToImport.length === 0) {
       return of([]);
     }
-
-
+    
     shopStandardsToImport.forEach(shopStandardToImport => {
 
       if (shopStandards.find(shopS => shopStandardToImport.id === shopS.id)) {
