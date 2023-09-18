@@ -73,7 +73,9 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
   }
 
   ngOnInit(): void {
-    this.lockPremium = !this.stateService.currentUser.customerIsPremium;
+    // fae:
+    //this.lockPremium = !this.stateService.currentUser.customerIsPremium;
+    this.lockPremium = (this.stateService.currentUser.customerFeatureType === 'Basic');
     // populate tiles array
     this.createTiles();
   }

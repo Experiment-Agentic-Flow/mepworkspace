@@ -56,7 +56,9 @@ export class AlertsComponent implements OnInit, OnDestroy {
       this.router.navigateByUrl('/home');
       return;
     }
-    this.isPremium = this.stateService.currentUser.customerIsPremium;
+    this.isPremium = (this.stateService.currentUser.customerFeatureType === 'Premium');
+    // fae:
+    //this.isPremium = this.stateService.currentUser.customerIsPremium;
     if(this.isPremium){
       this.stateService.showModalProgress('Getting Alerts...');
       this.subscriptions.push(this.stateService.settingClaims.subscribe(
