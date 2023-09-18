@@ -2,7 +2,7 @@
 // https://karma-runner.github.io/1.0/config/configuration-file.html
 
 const { join } = require('path');
-const getBaseKarmaConfig = require('../../../karma.conf');
+const getBaseKarmaConfig = require('../../../../karma.conf');
 
 module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
@@ -10,12 +10,12 @@ module.exports = function(config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: join(__dirname, '../../../testreports/toolbelt'),
+      outputDir: join(__dirname, '../../../../testreports/sysque-toolbelt'),
       outputFile: 'toolbelt.xml'
     },
     coverageReporter: {
       ...baseConfig.coverageReporter,
-      dir: join(__dirname, '../../../testreports/toolbelt/coverage'),
+      dir: join(__dirname, '../../../../testreports/sysque-toolbelt/coverage'),
       check: {
         emitWarning: false,
         global: {
