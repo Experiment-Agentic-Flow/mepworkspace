@@ -46,6 +46,17 @@ describe('TakeoffOrchestratorDataAccessStateService', () => {
     expect(subject).toBeTruthy();
   });
 
+  it('should set "featureDevAutomaticFittingsPreview$" to value of "featureDevAutomaticFittingsPreview$" from the license facade', () => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureDevAutomaticFittingsPreview$ = of(true);
+
+    const emits = [];
+    const subject = TestBed.inject(TakeoffOrchestratorDataAccessStateService);
+    subject.featureDevAutomaticFittingsPreview$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual(true);
+  });
+
   it('should set "featureDevRefactorTakeoff$" to value of "featureDevRefactorTakeoff$" from the license facade', () => {
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureDevRefactorTakeoff$ = of(true);

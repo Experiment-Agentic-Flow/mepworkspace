@@ -1,17 +1,22 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
-using MEP.automation.core.Values;
 using OpenQA.Selenium;
 
 namespace vnui_e2e.Pages.TakeoffManager
 {
   public class TakeoffManagerTablePage : BasePageModel
   {
+    private Lazy<By> _byGridCellSelector;
+    private string _gridCellDataTestFieldAttributeValue;
     private WebDriverManager _webDriverManager;
-
     public TakeoffManagerTablePage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
       _webDriverManager = webDriverManager;
+
+      _byGridCellSelector = new Lazy<By>(() =>
+      {
+        return By.CssSelector($"div[data-test-field^='{_gridCellDataTestFieldAttributeValue}']");
+      });
     }
 
     #region By Elements
@@ -32,19 +37,42 @@ namespace vnui_e2e.Pages.TakeoffManager
 
     public void ClickDeleteButton() => ActionsHelper.Click(_byDeleteButton);
 
-    public void ClickTakeoffItemDescriptionCellByIndex(int index) => ActionsHelper.Click(_byItemDescriptionCell, index);
+    public void ClickGridCellByIndex(string gridCellDataTestFieldAttributeValue, int index)
+    {
+      _gridCellDataTestFieldAttributeValue = gridCellDataTestFieldAttributeValue;
+      By byGridCell = _byGridCellSelector.Value;
+      ActionsHelper.Click(byGridCell, index);
+    }
 
+    public void ClickTakeoffItemDescriptionCellByIndex(int index) => ActionsHelper.Click(_byItemDescriptionCell, index);
     public void EditTakeoffItemDescription(string description, int index)
     {
       ClickTakeoffItemDescriptionCellByIndex(index);
       _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(description);
     }
 
-    public decimal GetQuantityGridCellValueByIndex(string quantityCellName, int index)
+    public decimal GetGridCellValueByIndex(string gridCellDataTestFieldAttributeValue, int index)
     {
-      var quantityCell = By.CssSelector("div[data-test-field^='" + quantityCellName + "']");
-      string text = ActionsHelper.ReturnText(quantityCell, index);
+      _gridCellDataTestFieldAttributeValue = gridCellDataTestFieldAttributeValue;
+      By byGridCell = _byGridCellSelector.Value;
+      string text = ActionsHelper.ReturnText(byGridCell, index);
       return Math.Round(decimal.Parse(text), 2);
+    }
+
+    public bool IsTextInputGridCellEnabled(string textInputGridCellDataTestFieldAttributeValue, int index)
+    {
+      _gridCellDataTestFieldAttributeValue = textInputGridCellDataTestFieldAttributeValue;
+      By byTextInputCell = _byGridCellSelector.Value;
+      string className = ActionsHelper.ReturnAttributeValue(byTextInputCell, "class", index);
+
+      if (className.Contains("read-only-cell"))
+      {
+        return false;
+      }
+      else
+      {
+        return true;
+      }
     }
 
     public string ReturnItemDescriptionWhenthatTakeoffItemRowIsInEditMode() => ActionsHelper.ReturnAttributeValue(_byItemDescriptionCellWhenTakeoffItemRowIsInEditMode, "title");

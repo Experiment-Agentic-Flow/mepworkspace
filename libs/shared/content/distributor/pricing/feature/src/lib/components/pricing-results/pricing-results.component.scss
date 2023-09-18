@@ -44,6 +44,24 @@
   margin-top: 4px !important;
 }
 
+:host ::ng-deep .price-results-container td.itemDescriptionColumn {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+
+  .dx-template-wrapper.item-description-cell {
+    padding-left: 10px !important;
+    padding-right: 8px !important;
+  }
+
+  .item-description-cell.clickable:hover {
+    cursor: pointer;
+  }
+
+  .item-description-cell.selected {
+    border: 1px solid #009ad9 !important;
+  }
+}
+
 :host ::ng-deep .price-results-container td.distributorColumn {
   background-color: white;
   padding-left: 0 !important;
@@ -51,7 +69,7 @@
 
   .dx-template-wrapper.distributor-cell {
     background-color: white !important;
-    padding-left: 8px !important;
+    padding-left: 4px !important;
     padding-right: 8px !important;
   }
 
