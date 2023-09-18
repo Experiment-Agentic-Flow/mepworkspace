@@ -64,6 +64,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   noValidGuidForQueryParamId = false;
 
   @Output() copyEstimate = new EventEmitter<HcuiEstimateViewModel>();
+  @Output() duplicateEstimate = new EventEmitter<HcuiEstimateViewModel>();
 
   constructor(
     private gridConfig: EstimateGridConfig,
@@ -182,7 +183,11 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
               this.hideCopyEstimateButton$.next(true);
             }
           } else {
-            this.hideCopyEstimateButton$.next(true);
+            if (ffData.TruEst_DEV_DuplicateEstimate) {
+              this.hideCopyEstimateButton$.next(false);
+            } else {
+              this.hideCopyEstimateButton$.next(true);
+            }
           }
 
           this.hasEstimates = allEstimates.length !== 0 ? true : false;
@@ -209,7 +214,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   };
 
   // check that everything is in order for proceeding with the create-estimate request
-  validateAutoCreateEstimate(ffData: FeatureToggleData, estimateId: string, allEstimates: {id: string}[]) {
+  validateAutoCreateEstimate(ffData: FeatureToggleData, estimateId: string, allEstimates: { id: string }[]) {
     let allowAutoCreate = ffData.TruEst_OpenFromProjectSight;
 
     this.noValidGuidForQueryParamId = false;
@@ -221,7 +226,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         // current Acceptance Criteria is that the sender of data must specify a GUID, although no other code actually assumes or requires this
         this.autoCreateEstimateMode = false;
         this.noValidGuidForQueryParamId = true;
-      } else if (allEstimates.find(e => e.id === estimateId)) {
+      } else if (allEstimates.find((e) => e.id === estimateId)) {
         // the current design is that if the guid passed in matches an existing estimate, we do not do autoCreateEstimate
         this.autoCreateEstimateMode = false;
       } else if (!this.isValidGuid(estimateId)) {
@@ -263,11 +268,11 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         hideItem$: this.hideCopyEstimateButton$,
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
         id: 'copyEstimate',
-        tooltipText: 'Copy Job',
+        tooltipText$: this.duplicateTooltip(),
         templateCssClass: 'theme-input-icon ticons ticons-file_copy action-icon icon-small',
         iconOnly: true,
         itemClicked: (action: MEPToolbarItem) => {
-          this.copyEstimate.emit(this.selectedRows?.value[0]);
+          this.duplicateSelectedRow();
         },
       },
       {
@@ -333,6 +338,23 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         this.mepGrid?.dxGrid?.instance.deselectAll();
       }
     });
+  }
+
+  duplicateSelectedRow() {
+    this.copyEstimate.emit(this.selectedRows?.value[0]);
+  }
+
+  duplicateTooltip() {    
+    return this.applicationId === ApplicationType.LiveCount ? of('Copy Job'):
+      this.selectedRows
+        .asObservable()
+        .pipe(
+          map((rows) =>
+            rows.length > 0
+              ? this.translocoService.translate('mepEstimates.estimates.duplicateButtonTooltip')
+              : this.translocoService.translate('mepEstimates.estimates.disabledDuplicateButtonTooltip')
+          )
+        );    
   }
 
   onActionItemClicked(action: string) {
