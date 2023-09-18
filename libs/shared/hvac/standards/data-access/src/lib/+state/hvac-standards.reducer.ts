@@ -182,16 +182,13 @@ export const hvacStandardsReducer = createReducer(
   })),
   on(hvacStandardsActions.deleteStandard, (state) => ({
     ...state,
-    isSpinnerVisible: true
   })),
   on(hvacStandardsActions.deleteStandardSuccess, (state, action) => ({
     ...state,
-    isSpinnerVisible: false,
     standards: [...state.standards.filter((standard) => standard.id !== action.standardId)],
   })),
   on(hvacStandardsActions.deleteStandardFailure, (state) => ({
     ...state,
-    isSpinnerVisible: false,
     standards: [...state.standards],
   })),
   on(hvacStandardsActions.createShop, (state) => ({

@@ -225,7 +225,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
         this.selectedStandardItem = undefined;
         this.isEditDisabled$.next(true);
         this.isDeleteDisabled$.next(true);
-        this.standardsDataSource = [...this.standardsDataSource.filter(standard => standard.id !== standard.id)];
+        this.standardsDataSource = [...this.standardsDataSource.filter(dataStandard => dataStandard.id !== standard.id)];
         this.onBreadcrumbSelected(1);
       }
     });
