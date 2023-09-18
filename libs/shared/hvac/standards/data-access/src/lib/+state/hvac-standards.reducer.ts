@@ -105,6 +105,7 @@ export const hvacStandardsReducer = createReducer(
   })),
   on(hvacStandardsActions.loadStandards, (state) => ({
     ...state,
+    standards: [],
     isSpinnerVisible: true,
   })),
   on(hvacStandardsActions.loadStandardsSuccess, (state, action) => ({
@@ -173,20 +174,24 @@ export const hvacStandardsReducer = createReducer(
     ...state,
     selectedStandardId: action.standardId,
     selectedPressureClassId: null,
-    // don't show the spinner if the standardId is falsy, as this is indicative of something like a delete
-    isSpinnerVisible: !!action.standardId,
   })),
   on(hvacStandardsActions.setSelectedPressureClass, (state, action) => ({
     ...state,
     selectedPressureClassId: action.pressureClassId,
     selectedStandardId: null
   })),
+  on(hvacStandardsActions.deleteStandard, (state) => ({
+    ...state,
+    isSpinnerVisible: true
+  })),
   on(hvacStandardsActions.deleteStandardSuccess, (state, action) => ({
     ...state,
+    isSpinnerVisible: false,
     standards: [...state.standards.filter((standard) => standard.id !== action.standardId)],
   })),
   on(hvacStandardsActions.deleteStandardFailure, (state) => ({
     ...state,
+    isSpinnerVisible: false,
     standards: [...state.standards],
   })),
   on(hvacStandardsActions.createShop, (state) => ({
