@@ -1,6 +1,5 @@
 div.table {
     display: table;
-    margin-left: 80px;
 }
 
 div.row {
@@ -10,9 +9,10 @@ div.row {
 div.col1st {
     display: table-cell;
     padding-top: 15px;
+    padding-left: 80px;
 }
 
-div.col {
+div.col2nd {
     display: table-cell;
     padding-top: 15px;
     padding-left: 30px;
