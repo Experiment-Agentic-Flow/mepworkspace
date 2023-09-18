@@ -23,6 +23,7 @@ import { EmbedTokenViewModel } from '../models/embed-token-view-model';
 import { ReportViewModel } from '../models/report-view-model';
 import { UserViewModel } from '../models/user-view-model';
 import { CustomerService } from '../services/customer.service';
+import { CustomerFeatureType } from 'apps/analytics-portal/src/app/models/customer-feature-type';
 import { ErrorService } from '../services/error.service';
 import { InternalNotificationService } from '../services/internal-notification.service';
 import { LogService } from '../services/log.service';
@@ -181,7 +182,7 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
     ];
     // fae:
     //if(this.user.customerIsPremium){
-      if (this.user.customerFeatureType === 'Premium')
+      if (this.user.customerFeatureType === CustomerFeatureType.premium){
       this.reportTabs = this.reportTabs.concat(
       [
         {

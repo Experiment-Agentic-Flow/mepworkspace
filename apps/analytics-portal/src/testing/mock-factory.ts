@@ -38,7 +38,9 @@ export class MockFactory {
       customerCity: null,
       customerCountry: null,
       customerId: 290000,
-      customerIsPremium: true,
+      // fae:
+      //customerIsPremium: true,
+      customerFeatureType: '',
       customerPhone: null,
       customerPostalCode: null,
       customerPurchaseDate: '0001-01-01T00:00:00',
@@ -82,7 +84,9 @@ export class MockFactory {
       customerCity: null,
       customerCountry: null,
       customerId: 290005,
-      customerIsPremium: true,
+      // fae:
+      //customerIsPremium: true,
+      customerFeatureType: '',
       customerPhone: null,
       customerPostalCode: null,
       customerPurchaseDate: '0001-01-01T00:00:00',
@@ -126,7 +130,9 @@ export class MockFactory {
       customerCity: 'ADDISON',
       customerCountry: 'USA',
       customerId: 173430,
-      customerIsPremium: true,
+      // fae:
+      //customerIsPremium: true,
+      customerFeatureType: '',
       customerPhone: null,
       customerPostalCode: '60101',
       customerPurchaseDate: '0001-01-01T00:00:00',
@@ -170,7 +176,9 @@ export class MockFactory {
       customerCity: 'NULL',
       customerCountry: 'NULL',
       customerId: 162465,
-      customerIsPremium: true,
+      // fae:
+      // customerIsPremium: true,
+      customerFeatureType: '',
       customerPhone: null,
       customerPostalCode: 'NULL',
       customerPurchaseDate: '0001-01-01T00:00:00',
