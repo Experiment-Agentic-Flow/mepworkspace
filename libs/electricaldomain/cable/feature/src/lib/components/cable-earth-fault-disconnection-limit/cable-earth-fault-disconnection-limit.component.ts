@@ -1,16 +1,26 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewEncapsulation } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { CableEntity, EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, MaxDisconnectionTimeMode } from "../../../../../data-access/src/lib/+state/cable.models";
 import { CommonModule } from '@angular/common';
 import { CableFacade } from "../../../../../data-access/src/lib/+state/cable.facade";
 import { FormsModule } from '@angular/forms';
+import { MatIconModule } from '@angular/material/icon';
+import { MatLegacyTooltipModule as MatTooltipModule } from '@angular/material/legacy-tooltip';
+import { setMaxDisconnectionTimeMode, setDisconnectionTime } from "../../../../../data-access/src/lib/+state/cable.actions";
 
 @Component({
   selector: 'mep-cable-earth-fault-disconnection-limit',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [
+    CommonModule, 
+    FormsModule,
+    MatIconModule,
+    MatTooltipModule
+  ],
   templateUrl: './cable-earth-fault-disconnection-limit.component.html',
   styleUrls: ['./cable-earth-fault-disconnection-limit.component.scss'],
+  // This is needed in order to use the "custom-tooltip" from './cable-earth-fault-disconnection-limit.component.scss'
+  encapsulation: ViewEncapsulation.None
 })
 export class CableEarthFaultDisconnectionLimitComponent implements OnInit {
   constructor(private readonly cableFacade: CableFacade, private readonly store: Store<CableEntity>) {
@@ -43,15 +53,26 @@ export class CableEarthFaultDisconnectionLimitComponent implements OnInit {
 
   showEarthFaultDisconnectionLimit(): boolean {
     return this.earthFaultDisconnectionTimeOptions !== undefined &&
-      this.earthFaultDisconnectionTimeOptions.maxDisconnectionTimeMode.available &&
-      this.earthFaultDisconnectionTimeOptions.disconnectionTime.available;
+      this.earthFaultDisconnectionTimeOptions.maxDisconnectionTimeMode !== undefined && this.earthFaultDisconnectionTimeOptions.maxDisconnectionTimeMode.available &&
+      this.earthFaultDisconnectionTimeOptions.disconnectionTime !== undefined && this.earthFaultDisconnectionTimeOptions.disconnectionTime.available;
+  }
+
+  isAuto(): boolean {
+    return this.earthFaultDisconnectionTime!.maxDisconnectionTimeMode === MaxDisconnectionTimeMode.Auto;
   }
 
   onUpdateMaxDisconnectionTimeMode(): void {
     console.log("Entered the \"onUpdateMaxDisconnectionTimeMode\" function");
     //console.log("earthFaultDisconnectionTime!.maxDisconnectionTimeMode: " + this.earthFaultDisconnectionTime!.maxDisconnectionTimeMode);
 
-    // console.log("Called the \"setSizeIsAuto\" action");
-    // this.store.dispatch(setSizeIsAuto({ sizeIsAuto: this.size!.isAuto}));
+    //console.log("Called the \"setMaxDisconnectionTimeMode\" action");
+    this.store.dispatch(setMaxDisconnectionTimeMode({ maxDisconnectionTimeMode: this.earthFaultDisconnectionTime!.maxDisconnectionTimeMode}));
+  }
+
+  onUpdateDisconnectionTime(): void {
+    console.log("Entered the \"onUpdateDisconnectionTime\" function");
+
+    //console.log("Called the \"setDisconnectionTime\" action");
+    this.store.dispatch(setDisconnectionTime({ disconnectionTime: this.earthFaultDisconnectionTime!.disconnectionTime }));
   }
 }
