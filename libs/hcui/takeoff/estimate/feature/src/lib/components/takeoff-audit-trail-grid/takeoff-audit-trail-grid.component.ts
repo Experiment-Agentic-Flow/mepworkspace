@@ -112,9 +112,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       });
     };
 
-    this.stateService.featureEditAssemblyAfterTO$.pipe(take(1)).subscribe((enabled) => {
-      this.isEditAssemblyAfterTOEnabled = enabled;
-    });
+ 
   }
 
   private createGridOptions() {
@@ -175,7 +173,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultEditToolbarItem,
-        id: 'editEstimate',
+        id: 'editAssembly',
         disableItem$: of(true),
         itemClicked: (action: MEPToolbarItem) => { },
         visible: this.isEditAssemblyAfterTOEnabled,
@@ -336,6 +334,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     this.stateService.featureLinkUnlinkAnnotation$.pipe(take(1)).subscribe((enabled) => {
       this.isLinkUnlinkAnnotationEnabled = enabled;
+    });
+
+    this.stateService.featureEditAssemblyAfterTO$.pipe(take(1)).subscribe((enabled) => {
+      this.isEditAssemblyAfterTOEnabled = enabled;
     });
 
     this.stateService.userId$
