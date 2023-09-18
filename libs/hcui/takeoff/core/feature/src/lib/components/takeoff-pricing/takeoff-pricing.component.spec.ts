@@ -1,17 +1,22 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TakeoffPricingFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import {
+  MEPGridComponent,
+  MepGridItemsUpdateMonitor,
+  UPDATE_STATUS,
+} from '@hcworkspace/shared/user-interface/mep-grid';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { TakeoffPricingGridColumnDefinition } from './configuration/takeoff-pricing-grid-column-definition';
 import { TakeoffPricingComponent } from './takeoff-pricing.component';
 
 describe('TakeoffPricingComponent', () => {
   let component: TakeoffPricingComponent;
   let fixture: ComponentFixture<TakeoffPricingComponent>;
+  let gridItemsUpdateMonitor: MepGridItemsUpdateMonitor;
 
   const columnDefinitionsStub = {
     price: {},
@@ -31,6 +36,9 @@ describe('TakeoffPricingComponent', () => {
     const takeoffPricingFacade = MockService(TakeoffPricingFacade, {
       takeoffPricing$: takeoffPricingSubject.asObservable(),
     });
+    gridItemsUpdateMonitor = MockService(MepGridItemsUpdateMonitor);
+    spyOnAllFunctions(gridItemsUpdateMonitor);
+    gridItemsUpdateMonitor.updateStatusItemsGrid$ = of();
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), FormsModule, ReactiveFormsModule],
@@ -39,6 +47,7 @@ describe('TakeoffPricingComponent', () => {
         TakeoffPricingGridColumnDefinition,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TakeoffPricingFacade, useFactory: () => takeoffPricingFacade },
+        { provide: MepGridItemsUpdateMonitor, useValue: gridItemsUpdateMonitor },
       ],
     })
       .overrideComponent(TakeoffPricingComponent, {
@@ -47,14 +56,12 @@ describe('TakeoffPricingComponent', () => {
             {
               provide: TakeoffPricingFacade,
               useFactory: () => takeoffPricingFacade,
-            }
+            },
           ],
         },
       })
       .compileComponents();
   }));
-
-  beforeEach(() => {});
 
   function initComponent() {
     fixture = TestBed.createComponent(TakeoffPricingComponent);
@@ -212,6 +219,37 @@ describe('TakeoffPricingComponent', () => {
 
       expect(validatorSpy).toHaveBeenCalled();
     });
+
+    it('should call updateMepGridItemData on UPDATE_STATUS.updateNeeded', () => {
+      gridItemsUpdateMonitor.updateStatusItemsGrid$ = of(UPDATE_STATUS.updateNeeded);
+      initComponent();
+      component.onEditingStart({ column: { dataField: '' } });
+
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{
+          saveEditData: () => {},
+          hasEditData: () => false,
+        },
+      };
+      component.ngOnInit();
+
+      expect(gridItemsUpdateMonitor.updateMepGridItemData).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not call updateMepGridItemData on UPDATE_STATUS.updateNeeded when not in edit mode', () => {
+      gridItemsUpdateMonitor.updateStatusItemsGrid$ = of(UPDATE_STATUS.updateNeeded);
+      initComponent();
+
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{
+          saveEditData: () => {},
+          hasEditData: () => false,
+        },
+      };
+      component.ngOnInit();
+
+      expect(gridItemsUpdateMonitor.updateMepGridItemData).not.toHaveBeenCalled();
+    });
   });
 
   describe('validate', () => {
@@ -303,6 +341,16 @@ describe('TakeoffPricingComponent', () => {
       component.onRowUpdating(onRowUpdatingEvent);
 
       expect(takeoffPricingFacade.priceQuantityUpdated).toHaveBeenCalledWith(5);
+    });
+  });
+
+  describe('onRowUpdated', () => {
+    it('should set status on none', () => {
+      initComponent();
+
+      component.onRowUpdated();
+
+      expect(gridItemsUpdateMonitor.setUpdateStatusItemsGrid).toHaveBeenCalledOnceWith(UPDATE_STATUS.none);
     });
   });
 

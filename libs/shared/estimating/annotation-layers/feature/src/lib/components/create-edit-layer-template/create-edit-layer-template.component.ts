@@ -13,7 +13,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { StateService } from '../../application-services/state.service';
-import { scopeName } from '../../transloco.scope';
+import { layersFeatureScopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-create-edit-layer-template',
@@ -90,7 +90,7 @@ export class CreateEditLayerTemplateComponent implements OnInit {
     const industries = Object.keys(IndustryType).map((key) => {
       return {
         key: key,
-        value: this.transloco.translate(`${scopeName}.layerTemplates.${key.toLowerCase()}`),
+        value: this.transloco.translate(`${layersFeatureScopeName}.layerTemplates.${key.toLowerCase()}`),
       };
     });
 
@@ -116,6 +116,10 @@ export class CreateEditLayerTemplateComponent implements OnInit {
         layerStyle: new FormControl(undefined),
       })
     );
+
+    setTimeout(() => {
+      this.layersTableScrollDown();
+    }, 100);
   }
 
   removeLayerControl(index: number) {
@@ -136,7 +140,9 @@ export class CreateEditLayerTemplateComponent implements OnInit {
     if (!this.layerTemplate) {
       const createLayersNodes: LayerNodeToCreate[] = this.layerTemplateForm.value.layers.map((layer, index) => {
         const createLayer: LayerNodeToCreate = {
-          nodeName: layer.layerName || `${this.transloco.translate(`${scopeName}.layerTemplates.layer`)} ${index + 1}`,
+          nodeName:
+            layer.layerName ||
+            `${this.transloco.translate(`${layersFeatureScopeName}.layerTemplates.layer`)} ${index + 1}`,
           metadata: { styleReferenceId: layer.layerStyle },
         };
         return createLayer;
@@ -153,7 +159,9 @@ export class CreateEditLayerTemplateComponent implements OnInit {
     } else {
       const changedLayerNodes: LayerNodeChange[] = this.layerTemplateForm.value.layers.map((layer, index) => {
         const changedLayer: LayerNodeChange = {
-          nodeName: layer.layerName || `${this.transloco.translate(`${scopeName}.layerTemplates.layer`)} ${index + 1}`,
+          nodeName:
+            layer.layerName ||
+            `${this.transloco.translate(`${layersFeatureScopeName}.layerTemplates.layer`)} ${index + 1}`,
           metadata: { styleReferenceId: layer.layerStyle },
         };
 
@@ -196,5 +204,13 @@ export class CreateEditLayerTemplateComponent implements OnInit {
   }
   get layers() {
     return this.layerTemplateForm.get('layers') as FormArray;
+  }
+
+  private layersTableScrollDown() {
+    const bodyTable = document.getElementsByClassName('add-layers-table-body').item(0);
+
+    if (bodyTable) {
+      bodyTable.scrollTo(0, bodyTable.scrollHeight);
+    }
   }
 }

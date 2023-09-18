@@ -647,6 +647,50 @@ export class LayersEffects implements OnInitEffects {
     )
   );
 
+  importLayersFromLayerTemplate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LayersActions.importLayersFromLayerTemplate),
+      withLatestFrom(this.layersFacade.activeForestId$, this.layersFacade.activeTreeId$),
+      switchMap(([action, forestId, treeId]) => {
+        const layersToImport: LayerNode[] = action.layersToImport.map((layer) => {
+          return {
+            id: undefined,
+            forestId: forestId,
+            treeId,
+            nodeName: layer.name,
+            metadata: layer.metadata,
+          };
+        });
+
+        return this.organizerService.bulkUpdateNodes(layersToImport, forestId, treeId).pipe(
+          retryRequestWithIncrementalDelay(3, 300),
+          map((result) => {
+            if (result.response.ok) {
+              const layerNodes: LayerNode[] = this.mapNodesResponseIntoLayerNodes(result.data.nodes);
+
+              return LayersActions.importLayersFromLayerTemplateSuccess({ importedLayers: layerNodes });
+            } else {
+              const statusText = result.response.statusText;
+              this.logsFacade.saveLog(`${statusText} - ${result.response.status}`);
+              return LayersActions.importLayersFromLayerTemplateFailure({ error: statusText });
+            }
+          }),
+          catchError((error) => {
+            this.logsFacade.saveLog(`${error.message}`, 'error');
+            return of(LayersActions.importLayersFromLayerTemplateFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  importLayersFromLayerTemplateSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LayersActions.importLayersFromLayerTemplateSuccess),
+      map((_) => LayersActions.loadLayerNodes())
+    )
+  );
+
   private mapNodesResponseIntoLayerNodes(nodesResponse: NodeResponse[]): LayerNode[] {
     return nodesResponse.map((item) => {
       const layerNode: LayerNode = {
