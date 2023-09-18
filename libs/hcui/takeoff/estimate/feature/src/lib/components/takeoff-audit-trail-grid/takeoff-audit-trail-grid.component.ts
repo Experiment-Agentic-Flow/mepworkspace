@@ -174,7 +174,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       {
         ...defaultEditToolbarItem,
         id: 'editAssembly',
-        disableItem$: of(true),
+        disableItem$: of(true), //To be changed in a later story
         itemClicked: (action: MEPToolbarItem) => { },
         visible: this.isEditAssemblyAfterTOEnabled,
       },
