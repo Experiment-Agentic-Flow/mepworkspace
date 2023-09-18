@@ -47,7 +47,6 @@ export class LicenseFacade {
   );
   featureLinkUnlinkAnnotation$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LinkUnlinkAnnotation));
   featureDeleteTakeoffSaga$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Dev_DeleteTakeoff_Saga));
-  featureDevRefactorCustomTakeoff$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_RefactorCustomTakeoff));
   featureImproveFinalPricing$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ImproveFinalPricing));
   featureOverlaySettings$ = this.featureFlagData$.pipe(map((data) => data.TruEst_OverlaySettings));
   featureDevAutoRenameDrawing$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LC_DEV_RecogniseDrawingNameOCR));

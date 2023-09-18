@@ -73,7 +73,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isUnlinkedSuccessfully$: Observable<boolean>;
   isDeleteTakeoffSagaEnabled$: Observable<boolean>;
   isDeleteTakeoffSuccessfully$: Observable<boolean>;
-  featureDevRefactorCustomTakeoff$: Observable<boolean>;
   isLinkedSuccessfully$: Observable<boolean>;
   selectedAnnotationGroup$: Observable<AnnotationGroup>;
   unlinkErrorInformation$: Observable<{ errorMessage?: string }>;
@@ -189,7 +188,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.isUnlinkedSuccessfully$ = this.takeoffOrchestratorFacade.isUnlinkedSuccessfully$;
     this.isDeleteTakeoffSagaEnabled$ = this.licenseFacade.featureDeleteTakeoffSaga$;
     this.isDeleteTakeoffSuccessfully$ = this.takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$;
-    this.featureDevRefactorCustomTakeoff$ = this.licenseFacade.featureDevRefactorCustomTakeoff$;
     this.isLinkedSuccessfully$ = this.takeoffOrchestratorFacade.isLinkedSuccessfully$;
     this.selectedAnnotationGroup$ = this.annotationsFacade.selectedAnnotationGroup$;
     this.unlinkErrorInformation$ = this.takeoffOrchestratorFacade.unlinkErrorInformation$;
