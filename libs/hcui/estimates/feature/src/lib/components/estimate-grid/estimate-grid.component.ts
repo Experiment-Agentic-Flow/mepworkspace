@@ -247,6 +247,18 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     this.gridOptions.toolbarOptions.elementAttr = { id: 'estimateGridToolbar' };
     this.gridOptions.toolbarOptions.items = [
       {
+        ...defaultCustomButtonToolbarItem,
+        hideItem$: this.hideCopyEstimateButton$,
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
+        id: 'copyEstimate',
+        tooltipText$: this.duplicateTooltip(),
+        templateCssClass: 'theme-input-icon ticons ticons-file_copy action-icon icon-small',
+        iconOnly: true,
+        itemClicked: (action: MEPToolbarItem) => {
+          this.duplicateSelectedRow();
+        },
+      },
+      {
         ...defaultDeleteToolbarItem,
         id: 'deleteEstimate',
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
@@ -261,18 +273,6 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
         itemClicked: (action: MEPToolbarItem) => {
           this.editEstimate();
-        },
-      },
-      {
-        ...defaultCustomButtonToolbarItem,
-        hideItem$: this.hideCopyEstimateButton$,
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
-        id: 'copyEstimate',
-        tooltipText$: this.duplicateTooltip(),
-        templateCssClass: 'theme-input-icon ticons ticons-file_copy action-icon icon-small',
-        iconOnly: true,
-        itemClicked: (action: MEPToolbarItem) => {
-          this.duplicateSelectedRow();
         },
       },
       {
