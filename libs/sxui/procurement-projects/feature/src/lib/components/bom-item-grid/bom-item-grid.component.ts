@@ -84,7 +84,9 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     this.setupGridOptions();
     this.setupToolbarOptions();
 
-    this.loadAllBomLines(this.selectedBom.id);
+    this.loadAllBomLines(this.selectedBom.id).then(bomLines => {
+      this.gridOptions.dataSource = this.mapResponse(bomLines);
+    });
 
     this.projectsFacade.isLoadBomLinesSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
       this.isBusy = false;
@@ -100,7 +102,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     });
   }
 
-  async loadAllBomLines(bomId: string) {
+  async loadAllBomLines(bomId: string): Promise<BomLineResponse[]> {
     this.isBusy = true;
     let bomLines: BomLineResponse[] = [];
 
@@ -108,11 +110,12 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     bomLines = [...response.bomLines];
 
     for (let index = 2; index <= response.totalPages; index++) {
+      this.isBusy = true;
       const nextPageResponse = await this.loadBomLinesByBomId(bomId, index);
       bomLines = bomLines.concat(nextPageResponse.bomLines);
     }
 
-    this.gridOptions.dataSource = this.mapResponse(bomLines);
+    return bomLines;
   }
 
   async loadBomLinesByBomId(
