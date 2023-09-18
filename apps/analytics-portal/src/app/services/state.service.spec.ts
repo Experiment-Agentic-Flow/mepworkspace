@@ -4,6 +4,7 @@ import { RouterModule } from '@angular/router';
 import { OAuthModule } from 'angular-oauth2-oidc';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { CustomerRole } from '../models/customer-role';
+import { CustomerFeatureType } from '../models/customer-feature-type';
 import { UserViewModel } from '../models/user-view-model';
 import { SpinnerComponent } from '../shared/spinner/spinner.component';
 import { ModalService } from './modal.service';
@@ -351,7 +352,7 @@ describe('StateService', () => {
     user.customerId = 999;
     // fae:
     //user.customerIsPremium = false;
-    user.customerFeatureType = 'Basic';
+    user.customerFeatureType = CustomerFeatureType.basic;
     spyOn(service.customerService, 'getCustomerRoleFromString').and.returnValue(CustomerRole.manufacturer);
     service.setCurrentUser(user);
     const url = service.getDefaultRouterPath();
@@ -363,7 +364,7 @@ describe('StateService', () => {
     user.customerId = 999;
     // fae:
     //user.customerIsPremium = true;
-    user.customerFeatureType = 'Basic';
+    user.customerFeatureType = CustomerFeatureType.basic;
     spyOn(service.customerService, 'getCustomerRoleFromString').and.returnValue(CustomerRole.manufacturer);
     service.setCurrentUser(user);
     const url = service.getDefaultRouterPath();
