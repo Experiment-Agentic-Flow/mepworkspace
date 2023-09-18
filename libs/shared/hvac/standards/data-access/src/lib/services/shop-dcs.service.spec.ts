@@ -287,15 +287,17 @@ describe('ShopDcsService', () => {
 
   describe('importShopStandards', () => {
 
+    const shopId = "Dummy Shop id";
+    const projectId = "Dummy Project id";
+    const requestRoute = "/projectstandards";
+    const mockedResult = { "projectStandardId": "Dummy project standard id" };
+    const expectedId = "Dummy project standard id";
+
     const shopStandards: ShopStandard[] = [
       {
         id: 'standardId1',
         name: 'Standard 1',
-      },
-      // {
-      //   id: 'standardId2',
-      //   name: 'Standard 2',
-      // },
+      }
     ];
 
     const projectStandards: UiStandard[] = [
@@ -311,57 +313,84 @@ describe('ShopDcsService', () => {
       },
     ];
 
+    const projectStandardsDuplicates: UiStandard[] = [
+      {
+        id: 'standardId1',
+        name: 'Standard 1',
+        pressureClasses: []
+      },
+      {
+        id: 'standardId2',
+        name: 'Standard 1 1',
+        pressureClasses: []
+      },
+    ];
+
+    it('should create a new project standard', fakeAsync(() => {
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
+
+      const emissions = [];
+      service.importShopStandards(shopId, projectId, shopStandards, shopStandards, projectStandards).subscribe((e) => emissions.push(e));
+
+      ShopDcsHelper.setHttpTestRequest(httpTestController, mockedResult, config.shopDcsURI + requestRoute, 'POST')
+
+      expect(emissions[0]).toEqual([mockedResult.projectStandardId]);
+    }));
+
+    it('should create a new project standard - same name', fakeAsync(() => {
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const emissions = [];
+      service.importShopStandards(shopId, projectId, [projectStandards[0], projectStandards[0]], [projectStandards[0]], projectStandardsDuplicates).subscribe(
+        (e) => emissions.push(e));
+
+      const request = httpTestController.match({
+        url: config.shopDcsURI + requestRoute,
+        method: "POST",
+      });
+      request.forEach(req => req.flush(mockedResult));
+      expect(emissions[0].length).toEqual(2);
+    }));
+
     [
       {
-        shopId: "Dummy Shop id",
-        projectId: "Dummy Project id",
-        shopStandardsToImport: shopStandards,
-        currentProjectStandards: projectStandards,
-        requestRoute: "/projectstandards",
-        mockedResult: { "projectStandardId": "Dummy project standard id" },
-        expectedId: "Dummy project standard id"
+        shopStandardsToImport: [],
+        shopStandards: shopStandards
       },
-      //TODO: revisit this 
-      // {
-      //   shopId: "Dummy Shop id",
-      //   projectId: "Dummy Project id",
-      //   shopStandardsToImport: [...shopStandards, shopStandards[0]],      
-      //   currentProjectStandards: projectStandards,
-      //   requestRoute: "/projectstandards",
-      //   mockedResult: { "projectStandardId": "Dummy project standard id" },
-      //   expectedId: "Dummy project standard id"
-      // }
+      {
+        shopStandardsToImport: shopStandards,
+        shopStandards: []
+      }
     ].forEach((scenario) => {
-      it('should create a new project standard', fakeAsync(() => {
-        const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+      it('should create a new project standard - empty shopStandards', fakeAsync(() => {
         const service: ShopDcsService = TestBed.inject(ShopDcsService);
 
         const emissions = [];
-        service.importShopStandards(scenario.shopId, scenario.projectId, scenario.shopStandardsToImport, scenario.shopStandardsToImport, scenario.currentProjectStandards,).subscribe((e) => emissions.push(e));
+        service.importShopStandards(shopId, projectId, scenario.shopStandardsToImport, scenario.shopStandards, projectStandards,).subscribe((e) => emissions.push(e));
 
-        ShopDcsHelper.setHttpTestRequest(httpTestController, scenario.mockedResult, config.shopDcsURI + scenario.requestRoute, 'POST')
+        expect(emissions[0]).toEqual([]);
+      }));
 
-        expect(emissions[0]).toEqual([scenario.mockedResult.projectStandardId]);
+    });
+
+    describe('editMaterial', () => {
+      it('should return an edited material', fakeAsync(() => {
+        const service: ShopDcsService = TestBed.inject(ShopDcsService);
+        const materialId = 'z16'
+        const request: UpdateMaterialRequest = { name: 'New material name', };
+        const expectedMaterial: Material = { id: materialId, name: request.name }
+
+        const emissions = [];
+        service.editMaterial(materialId, request).subscribe((e) => emissions.push(e));
+
+        // account for the delay
+        tick(1501);
+
+
+        expect(emissions[0]).toEqual(expectedMaterial);
       }));
     });
-  });
-
-  describe('editMaterial', () => {
-    it('should return an edited material', fakeAsync(() => {
-      const service: ShopDcsService = TestBed.inject(ShopDcsService);
-      const materialId = 'z16'
-      const request: UpdateMaterialRequest = { name: 'New material name', };
-      const expectedMaterial: Material = { id: materialId, name: request.name }
-
-      const emissions = [];
-      service.editMaterial(materialId, request).subscribe((e) => emissions.push(e));
-
-      // account for the delay
-      tick(1501);
-
-
-      expect(emissions[0]).toEqual(expectedMaterial);
-    }));
   });
 
   describe('editDimension', () => {
