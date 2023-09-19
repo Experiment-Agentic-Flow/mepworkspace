@@ -110,8 +110,14 @@
 
 }
 
-::ng-deep .dx-treeview {
+#importTreeView {
+
   max-height: 260px;
+
+  ::ng-deep .dx-scrollable-container {
+    max-height: 260px;
+  }
+
 }
 
 ::ng-deep .dx-treeview .dx-item.dx-treeview-item {

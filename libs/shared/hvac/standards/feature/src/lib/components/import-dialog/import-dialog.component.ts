@@ -39,24 +39,8 @@ export class ImportDialogComponent implements OnInit {
     }
   }
 
-  onTreeViewReady(e) {
-    this.updateSelection(e.component);
-    let elements = e.component.element().querySelectorAll(".dx-treeview-item");
-
-    elements.forEach((el: any, index: number) => {
-      el.addEventListener("mouseenter", event=>this.setTreViewItemProperties(event, e, index) );
-    });
-  }
-
   onTreeViewSelectionChanged(e) {
     this.treeBoxValue = e.component.getSelectedNodeKeys();
-  }
-
-  
-  private setTreViewItemProperties(event, parentEvent, index) {
-    this.tooltipContent = parentEvent.component.getDataSource().items()[index].name;
-    this.target = event.target;
-    this.isVisible = true;
   }
 
   private updateSelection(treeViewInstance: any) {
