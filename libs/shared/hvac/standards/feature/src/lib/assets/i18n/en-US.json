@@ -31,7 +31,7 @@
     "importTooltip": "Import Company Standard",
     "projectStandard": {
       "import": {
-        "title": "No project standards have been added ",
+        "title": "No Project Standards have been added ",
         "body": "Import HVAC standards to customize or click on the  + icon to create your own project"
       },
       "select": {
@@ -53,7 +53,7 @@
     "importDialog": {
       "name": "Select HVAC Standard",
       "title": "Import HVAC Standard",
-      "tipLabel": "Tip:",
+      "tipLabel": "Tip: ",
       "tipText": "Only Standards added on a company level are available to import to a specific project.",
       "dropDonwPlaceholder": "Select standard"
     },
