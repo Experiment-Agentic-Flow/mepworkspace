@@ -1,0 +1,34 @@
+{
+  "name": "shared-content-list-management-data-access",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/content/list-management/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/content/list-management/data-access/**/*.ts",
+          "libs/shared/content/list-management/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/content/list-management/data-access/src/test.ts",
+        "tsConfig": "libs/shared/content/list-management/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/content/list-management/data-access/karma.conf.js",
+        "codeCoverageExclude": []
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-content-list-management-data-access"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:data-access"]
+}

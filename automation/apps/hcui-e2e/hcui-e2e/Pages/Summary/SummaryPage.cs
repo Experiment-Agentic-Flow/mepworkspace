@@ -27,6 +27,7 @@ namespace hcui_e2e.Pages.Summary
     private By _byLaborQuantity = By.CssSelector("[data-test-field='laborQuantity']");
     private By _byLaborTotal = By.CssSelector("[data-test-field='laborTotal']");
     private By _byManufacturer = By.CssSelector("[data-test-field='manufacturer']");
+    private By _byMissingLaborButton = By.Id("missingLaborViewBtn");
     private By _byMissingPriceButton = By.Id("missingPriceViewBtn");
     private By _byNetPrice = By.CssSelector("[data-test-field='netPrice']");
     private By _byNotificationIcon = By.Id("summary-notifications-toolbar-item");
@@ -55,6 +56,13 @@ namespace hcui_e2e.Pages.Summary
     public void ClickDiscountMultiplierTextbox(int index) => ActionsHelper.Click(_byDiscountMuliplier, index: index);
 
     public void ClickLaborTextbox(int index) => ActionsHelper.Click(_byLabor, index: index);
+
+    public void ClickMissingLaborButton()
+    {
+      _waitHelper.WaitUntilElementIsClickable(_byMissingLaborButton);
+      _waitHelper.WaitUntilElementIsVisible(_byMissingLaborButton);
+      ActionsHelper.Click(_byMissingLaborButton);
+    }
 
     public void ClickMissingPriceButton()
     {

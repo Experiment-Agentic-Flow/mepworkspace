@@ -7,8 +7,9 @@ import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-inter
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, combineLatest } from 'rxjs';
-import { takeWhile } from 'rxjs/operators';
+import { take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { layersFeatureScopeName } from '../../transloco.scope';
 import { ManageAnnotationLayersGridConfig } from './configuration/manage-annotation-layer.grid.config';
 
 @Component({
@@ -29,7 +30,8 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
   isLayerEdit$: Observable<boolean>;
   isBusy$: Observable<boolean>;
 
-  isPopupVisible$: Observable<boolean>;
+  isCreateOrEditLayerPopupVisible$: Observable<boolean>;
+  isImportLayerTemplatePopupVisible$: Observable<boolean>;
   styles: Array<Style> = [];
   gridOptions: MEPGridOptions;
   selectionChangedRaised = false;
@@ -69,16 +71,17 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.isPopupVisible$ = this.layersFacade.isPopupVisible$;
+    this.isCreateOrEditLayerPopupVisible$ = this.layersFacade.isCreateOrEditLayerPopupVisible$;
     this.isBusy$ = this.layersFacade.isBusy$;
     this.isLayerSaving$ = this.layersFacade.isLayerSaveInProgress$;
+    this.isImportLayerTemplatePopupVisible$ = this.layersFacade.isImportLayerTemplatePopupVisible$;
 
     this.toolbarItems = [
       {
         location: 'after',
         template: 'deleteAction',
         disableItem$: this.layersFacade.IsDisableDeleteOrEdit$,
-        tooltipText: this.translocoService.translate('layersFeature.manageLayer.deleteLayer'),
+        tooltipText: this.translocoService.translate(`${layersFeatureScopeName}.manageLayer.deleteLayer`),
       },
       {
         location: 'after',
@@ -89,9 +92,22 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
       {
         location: 'after',
         template: 'addAction',
-        tooltipText: this.translocoService.translate('layersFeature.manageLayer.createLayer'),
+        tooltipText: this.translocoService.translate(`${layersFeatureScopeName}.manageLayer.createLayer`),
       },
     ] as MEPToolbarItem[];
+
+    this.stateService.enableLayerTemplatesFeature$.pipe(take(1)).subscribe((enableLayerTemplatesFeature) => {
+      if (enableLayerTemplatesFeature) {
+        this.toolbarItems.splice(this.toolbarItems.length - 1, 0, {
+          location: 'after',
+          template: 'customAction',
+          tooltipText: this.translocoService.translate(
+            `${layersFeatureScopeName}.importLayerTemplate.importLayerTemplateTitle`
+          ),
+          templateCssClass: 'theme-input-icon ticons ticons-content_export action-icon',
+        } as MEPToolbarItem);
+      }
+    });
 
     //Wanted to refresh the grid on any changes in layers or styles
     combineLatest([this.layersFacade.activeLayers$, this.stateService.jobStyles$])
@@ -114,6 +130,10 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
       }
       case 'edit': {
         this.onEditLayer();
+        break;
+      }
+      case 'custom': {
+        this.layersFacade.toggleImportLayerTemplateDialog();
         break;
       }
       default: {
@@ -143,6 +163,11 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
   onCreateLayerCanceled() {
     this.layersFacade.toggleCreateLayerDialog(false);
   }
+
+  onImportLayerTemplateCanceled() {
+    this.layersFacade.toggleImportLayerTemplateDialog();
+  }
+
   onClose() {
     this.sliderClosed.emit();
   }

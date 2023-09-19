@@ -64,6 +64,10 @@ export class CoreTakeoffFacade {
     this.store.dispatch(CoreTakeoffAction.commitTakeoff());
   }
 
+  commitTakeoffFailure() {
+    this.store.dispatch(CoreTakeoffAction.takeoffCommitFailure());
+  }
+
   updateTakeoffCount(quantity: number) {
     this.store.dispatch(CoreTakeoffAction.updateTakeoffCount({ quantity }));
   }
