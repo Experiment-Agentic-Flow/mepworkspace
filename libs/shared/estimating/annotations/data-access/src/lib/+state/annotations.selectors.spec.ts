@@ -988,6 +988,38 @@ describe('Annotations Selectors', () => {
     });
   });
 
+  describe('getSelectedAnnotation', () => {
+    it('should return the selected annotation', () => {
+      state = {
+        [ANNOTATIONS_FEATURE_KEY]: {
+          ...state[ANNOTATIONS_FEATURE_KEY],
+          selectedAnnotationGroupId: 'selected-annotation-group-id',
+          selectedAnnotationIds: ['selected-annotation-id'],
+          annotationGroups: <AnnotationGroup[]>[
+            {
+              id: 'selected-annotation-group-id',
+              annotations: [
+                <Annotation>{
+                  id: 'selected-annotation-id',
+                  type: AnnotationType.circle,
+                  elevation: 12,
+                  groupType: AnnotationGroupType.lengthTakeoff,
+                },
+              ],
+            },
+          ],
+        },
+      };
+
+      expect(annotationsQuery.getSelectedAnnotation(state)).toEqual({
+        id: 'selected-annotation-id',
+        type: AnnotationType.circle,
+        elevation: 12,
+        groupType: AnnotationGroupType.lengthTakeoff,
+      } as Annotation);
+    });
+  });
+
   describe('getSelectedAnnotationsAdderElevation', () => {
     it('should return adder value if the selected annotation is having adder value', () => {
       state = {
