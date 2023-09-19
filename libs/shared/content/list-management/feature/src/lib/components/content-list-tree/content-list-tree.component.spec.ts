@@ -18,6 +18,7 @@ describe('ContentListTreeComponent', () => {
     spyOnAllFunctions(contentListsFacade);
     contentListsFacade.categories$ = new Subject<string[]>();
     contentListsFacade.contentLists$ = new Subject<ContentList[]>();
+    contentListsFacade.selectedContentList$ = new Subject<ContentList>();
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -72,6 +73,19 @@ describe('ContentListTreeComponent', () => {
       });
       expect(component.contentListTreeDataSource.store).toEqual(expectedContentListTreeDataSource.store);
     });
+
+    it('should set selectedContentList', () => {
+      const expectedContentList = {
+        id: '1234',
+        name: 'test1',
+      } as ContentList;
+
+      contentListsFacade.selectedContentList$ = of(expectedContentList);
+
+      initComponent();
+
+      expect(component.selectedContentList).toEqual(expectedContentList);
+    });
   });
 
   describe('ngOnChanges', () => {
@@ -91,6 +105,43 @@ describe('ContentListTreeComponent', () => {
       });
 
       expect(contentListsFacade.categoriesUpdated).toHaveBeenCalledWith(expectedCategories);
+    });
+  });
+
+  describe('onSelectionChanged', () => {
+    [
+      {
+        selectedContentList: { id: '1234' },
+        newContentList: [{ id: '123', name: 'test 1' } as ContentList],
+        shouldBeCalledTimes: 1,
+      },
+      {
+        selectedContentList: { id: '1234' },
+        newContentList: [{ id: '1234', name: 'test 1' } as ContentList],
+        shouldBeCalledTimes: 0,
+      },
+      {
+        selectedContentList: { id: '1234' },
+        newContentList: [{ name: 'test 1' } as ContentList, { name: 'Folder 2' } as ContentList],
+        shouldBeCalledTimes: 0,
+      },
+    ].forEach((testData) => {
+      it(`should ${
+        testData.shouldBeCalledTimes === 0 ? 'not ' : ''
+      }call contentListsFacade selectedContentListUpdated, depending if is only one row selected and the content list is currently the selected one`, () => {
+        initComponent();
+
+        component.selectedContentList = testData.selectedContentList as ContentList;
+
+        component.onSelectionChanged({
+          selectedRowsData: testData.newContentList,
+          selectedRowKeys: [],
+          component: { navigateToRow() {} },
+        } as any);
+        fixture.detectChanges();
+
+        expect(contentListsFacade.selectedContentListUpdated).toHaveBeenCalledTimes(testData.shouldBeCalledTimes);
+      });
     });
   });
 

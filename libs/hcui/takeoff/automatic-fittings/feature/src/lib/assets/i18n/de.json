@@ -12,6 +12,7 @@
     "takeoffDetails": "Takeoff Details",
     "description": "Description",
     "size": "Size",
-    "quantity": "Quantity"
+    "quantity": "Quantity",
+    "noItems": "No fittings generated yet"
   }
 }
