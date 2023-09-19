@@ -13,7 +13,7 @@ export class ProjectsGridColumnDefinition {
     caption: this.translocoService.translate('projects.name'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width: '50%',
+    width: '25%',
     allowSearch: true,
   });
 
@@ -24,7 +24,7 @@ export class ProjectsGridColumnDefinition {
     caption: this.translocoService.translate('projects.startDate'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width: '20%',
+    width: '10%',
   });
 
   endDate = createColumnOptions({
@@ -34,7 +34,7 @@ export class ProjectsGridColumnDefinition {
     caption: this.translocoService.translate('projects.endDate'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width: '20%',
+    width: '10%',
   });
 
   lastVisited = createColumnOptions({
@@ -44,7 +44,7 @@ export class ProjectsGridColumnDefinition {
     caption: this.translocoService.translate('projects.lastVisited'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width: '20%',
+    width: '10%',
   });
 
   createdOn = createColumnOptions({
@@ -62,7 +62,7 @@ export class ProjectsGridColumnDefinition {
     caption: this.translocoService.translate('projects.modificationDate'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width: '20%',
+    width: '10%',
   });
 
   modifiedBy = createColumnOptions({
@@ -70,7 +70,7 @@ export class ProjectsGridColumnDefinition {
     caption: this.translocoService.translate('projects.modifiedBy'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width: '30%',
+    width: '15%',
     allowSearch: true,
     //needed because of restrictions when allowSearch, calculateCellValue, remoteOperations true are used together
     calculateDisplayValue: this.modifyByDisplayValue.bind(this),
@@ -82,7 +82,7 @@ export class ProjectsGridColumnDefinition {
     caption: this.translocoService.translate('projects.projectOwnership'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width: '30%',
+    width: '15%',
     allowSearch: true,
     //needed because of restrictions when allowSearch, calculateCellValue, remoteOperations true are used together
     calculateDisplayValue: this.projectOwnershipDisplayValue.bind(this),

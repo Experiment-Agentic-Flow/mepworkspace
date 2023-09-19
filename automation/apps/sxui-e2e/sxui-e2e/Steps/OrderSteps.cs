@@ -21,7 +21,7 @@ namespace sxui_e2e.Steps
     private BOMFieldsData _bOMFieldsData;
     private PricingResultsFields _initalPricingResultsFields;
     private Messages _messages;
-    private MyOrdersPage _myOrdersPage;
+    private MyQuotesOrdersPage _myOrdersPage;
     private OrderDetailPage _orderDetailPage;
     private OrderHelper _orderHelper;
     private PickSuppliersPage _pickSuppliersPage;
@@ -32,7 +32,7 @@ namespace sxui_e2e.Steps
     private PricingResultsFields _pricingResultsAfterLowestPriceSelectionFields;
     private string expectedOrder;
 
-    public OrderSteps(MyOrdersPage myOrdersPage, OrderDetailPage orderDetailPage, OrderHelper orderHelper, PricingHelper pricingHelper,
+    public OrderSteps(MyQuotesOrdersPage myOrdersPage, OrderDetailPage orderDetailPage, OrderHelper orderHelper, PricingHelper pricingHelper,
                       BOMDetailPage bomdetailPage, PickSuppliersPage pickSuppliersPage, PricingAssertHelper pricingAssertHelper)
     {
       _myOrdersPage = myOrdersPage;

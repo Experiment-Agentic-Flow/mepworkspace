@@ -196,6 +196,11 @@ import {
 } from '@hcworkspace/livecount/connect-viewer/feature';
 import { ConnectViewerFeatureStateService } from './module-services/connect-viewer-feature-state.service';
 import { connectViewerConfig } from './module-configs/connect-viewer.config';
+import { LivecountMepGridViewsDataAccessModule } from '@hcworkspace/livecount/mep-grid-views/data-access';
+import { LivecountMepGridViewsFeatureModule, StateService as LivecountMepGridViewsFeatureStateServiceInterface } from '@hcworkspace/livecount/mep-grid-views/feature';
+import { MepGridViewsFeatureStateService } from './module-services/mep-grid-views-feature-state.service';
+import { SharedPlatformApplicationSettingsGroupDataAccessModule } from '@hcworkspace/shared/platform/application-settings-group/data-access';
+import { applicationSettingsGroupConfig } from './module-configs/application-settings-group-data-access.config';
 
 @NgModule({
   declarations: [AppComponent, SetJobComponent, ApierrorComponent],
@@ -271,7 +276,10 @@ import { connectViewerConfig } from './module-configs/connect-viewer.config';
     SharedUserInterfaceMepSpinnerModule,
     QuantityTakeoffDataAccessModule.forRoot(quantityTakeoffConfig),
     QuantityTakeoffFeatureModule,
-    ConnectViewerFeatureModule.forRoot(connectViewerConfig)
+    ConnectViewerFeatureModule.forRoot(connectViewerConfig),  
+    SharedPlatformApplicationSettingsGroupDataAccessModule.forRoot(applicationSettingsGroupConfig),
+    LivecountMepGridViewsDataAccessModule,
+    LivecountMepGridViewsFeatureModule,
   ],
   providers: [
     JobsGuard,
@@ -363,6 +371,7 @@ import { connectViewerConfig } from './module-configs/connect-viewer.config';
 	{ provide: QuantityTakeoffDataAccessStateServiceInterface, useExisting: QuantityTakeoffDataAccessStateService },
     { provide: QuantityTakeoffFeatureStateServiceInterface, useExisting: QuantityTakeoffFeatureStateService },
     { provide: ConnectViewerFeatureStateServiceInterface, useExisting: ConnectViewerFeatureStateService },
+    { provide: LivecountMepGridViewsFeatureStateServiceInterface, useExisting: MepGridViewsFeatureStateService },
   ],
   bootstrap: [AppComponent],
 })
