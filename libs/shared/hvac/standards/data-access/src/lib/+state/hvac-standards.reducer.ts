@@ -256,10 +256,10 @@ export const hvacStandardsReducer = createReducer(
         return {
           ...standard,
           pressureClasses: [...standard.pressureClasses.filter((pressureClass) => pressureClass.id !== action.payload.id),
-            {
-              id: action.payload.id,
-              name: action.payload.name
-            }]
+          {
+            id: action.payload.id,
+            name: action.payload.name
+          }]
         };
       }
       return standard;
@@ -301,10 +301,6 @@ export const hvacStandardsReducer = createReducer(
     isSpinnerVisible: true,
   })),
   on(hvacStandardsActions.importShopStandardsFailure, (state, action) => ({
-    ...state,
-    isSpinnerVisible: false,
-  })),
-  on(hvacStandardsActions.importShopStandardsSuccess, (state, action) => ({
     ...state,
     isSpinnerVisible: false,
   }))

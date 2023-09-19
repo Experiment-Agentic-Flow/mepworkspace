@@ -166,7 +166,7 @@ export class HvacStandardsEffects {
           let failedImportedStandards = action.shopStandardsToImport.length - result.length;
           this.showImportToastMessage(failedImportedStandards, successfullyImportedStandards);
           if (successfullyImportedStandards <= 0) {
-            return hvacStandardsActions.importShopStandardsSuccess();
+            return hvacStandardsActions.importShopStandardsFailure();
           }
           return hvacStandardsActions.loadStandards({ payload: { projectId: action.projectId, shopId: action.shopId } });
 
