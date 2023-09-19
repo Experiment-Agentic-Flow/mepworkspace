@@ -483,23 +483,25 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       const filterType = column.filterType;
       const filterValues = column.filterValues;
 
-      if (filterType && filterValues) {
-        if (filterType.toLowerCase() === 'exclude') {
+      if (filterValues) {
+        const displayValue = (value: any) => value !== null ? value.toString() : column.caption + ' (Blanks)';
+
+        if (filterType && filterType.toLowerCase() === 'exclude') {
           store.load({ group: column.dataField }).then((loadResult) => {
             if (Array.isArray(loadResult)) {
               var newFilterValues = loadResult
                 .map((group) => group.key)
-                .filter((value) => filterValues.indexOf(value) < 0);
+                .filter((value) => !filterValues.includes(value))
               result.set(
                 column.caption,
-                newFilterValues.map((value) => value.toString())
+                newFilterValues.map((value) => displayValue(value))
               );
             }
           });
         } else {
           result.set(
             column.caption,
-            filterValues.map((value) => value.toString())
+            filterValues.map((value) => displayValue(value))
           );
         }
       }
@@ -509,13 +511,17 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   clearFilter(columnName: string = null, columnValue: string = null): void {
-    if (columnName && columnValue) {
+    if (columnValue && columnValue.includes('(Blanks)')) {
+      columnValue = null;
+    }
+
+    if (columnName) {
       const column = this.dxGrid.instance.columnOption(columnName);
 
       const filterType = column.filterType;
 
       if (column.filterValues) {
-        if (filterType.toLowerCase() === 'exclude') {
+        if (filterType && filterType.toLowerCase() === 'exclude') {
           this.dxGrid.instance
             .getDataSource()
             .store()
