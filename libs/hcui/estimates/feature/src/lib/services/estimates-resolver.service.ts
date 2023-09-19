@@ -40,7 +40,10 @@ export class EstimatesResolverService  {
             mapTo(true)
           );
         } else {
-          this.estimatesFacade.loadAll();
+
+          const projectId = route.paramMap.get('projectId');
+
+          this.estimatesFacade.loadByProjectId(projectId);
           return this.actions$.pipe(
             ofType(EstimateActions.loadEstimatesSuccess),
             switchMapTo(this.estimatesFacade.loaded$),
