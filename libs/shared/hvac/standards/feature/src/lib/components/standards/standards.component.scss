@@ -76,10 +76,32 @@ $dimension_offset: 64px;
   width: 208px;
   height: 32px;
   border-radius: 2px;
-  padding: 6px, 16px, 6px, 32px;
-  background-color: #0D6AA8;
-  color: #FFFFFF;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  background-color: $col_blue;
+  padding: 6px;
+  color: $col_white;
   margin-top: 61px;
+
+  .span-import-image {
+    background-image: url('/assets/images/import-white.svg');
+    background-repeat: no-repeat;
+    background-size: contain;
+    padding: 0;
+    margin: 5px;
+    width: 16px;
+    height: 16px;
+  }
+
+  .span-import-text {
+    width: 160px;
+    height: 21px;
+    font-size: "Open Sans";
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 21px;
+  }
 }
 
 .height-no-project-standards {
@@ -94,22 +116,20 @@ $dimension_offset: 64px;
   height: 253px;
 }
 
-
 #noItemsMessage {
   padding-top: 80px;
-
+  margin-top: 8px;
+  margin-bottom: 8px;
 }
 
 #noItemsTitle {
-  width: 400px;
+  width: 368px;
   height: 14px;
-
   font-family: 'Open Sans';
   font-style: normal;
   font-weight: 600;
   font-size: 18px;
   line-height: 28px;
-
   text-align: center;
   letter-spacing: 0.0015em;
   color: $col_trimble_gray;
@@ -117,21 +137,34 @@ $dimension_offset: 64px;
 }
 
 #noItemsBody {
-  width: 400px;
+  width: 368px;
   height: 21px;
   padding-top: 22px;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
 
-  font-family: 'Open Sans';
-  font-style: normal;
-  font-weight: 400;
-  font-size: 14px;
-  line-height: 21px;
-  text-align: center;
-  letter-spacing: 0.0015em;
-  color: black;
+  .import-body-text {
+    font-family: 'Open Sans';
+    font-style: normal;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 21px;
+    text-align: center;
+    letter-spacing: 0.0015em;
+    color: black;
+  }
+
+  .span-import-image {
+    background-image: url('/assets/images/import.svg');
+    background-repeat: no-repeat;
+    background-size: contain;
+    width: 16px;
+    height: 16px;
+    margin-right: 5px;
+    margin-top: 5px;
+  }
 }
-
-
 
 .breadcrumb-container {
   padding: 10px 8px;
@@ -159,4 +192,8 @@ $dimension_offset: 64px;
   & ::ng-deep .breadcrumb-active {
     color: $col_trimble_gray;
   }
+}
+
+#importStandard {
+  color: $col_gray_13;
 }

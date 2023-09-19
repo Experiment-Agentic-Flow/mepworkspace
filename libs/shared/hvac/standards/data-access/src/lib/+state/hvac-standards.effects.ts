@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
-import { Actions, act, createEffect, ofType } from '@ngrx/effects';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import * as hvacStandardsActions from './hvac-standards.actions';
 import { ShopDcsService } from '../services/shop-dcs.service';
 import { map, switchMap, catchError, filter, withLatestFrom } from 'rxjs/operators';
-import { EMPTY, forkJoin, of } from 'rxjs';
+import { of } from 'rxjs';
 import { Router } from '@angular/router';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';

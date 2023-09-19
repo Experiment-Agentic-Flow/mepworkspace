@@ -36,17 +36,20 @@
 
       <ng-template #noSelectedStandard>
         <div id="noItemsCardContainer">
-          <div id="noItemsCard"
-            [ngClass]="getHelperGraphicHeight()">
+          <div id="noItemsCard" [ngClass]="getHelperGraphicHeight()">
             <div id="noItemsMessage">
               <div id="noItemsTitle">{{t(getHelperGraphicTitle()) }}</div>
-              <div id="noItemsBody">{{t(getHelperGraphicBody()) }}</div>
+              <div id="noItemsBody">
+                <span *ngIf="noProjectStandards()" class="span-import-image"></span>
+                <span class="import-body-text">{{t(getHelperGraphicBody()) }}</span>
+
+              </div>
 
             </div>
             <button *ngIf="noProjectStandards()" id="importButton" type="button" class="btn btn-secondary"
-              (click)="importStandardsItem()">
-              {{t('projectStandard.importButton')}}
-
+              (click)="openImpportStandardDialog()">
+              <span class="span-import-image"></span>
+              <span class="span-import-text">{{t('projectStandard.importButton')}}</span>
             </button>
           </div>
         </div>

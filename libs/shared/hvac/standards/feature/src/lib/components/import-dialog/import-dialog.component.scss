@@ -53,6 +53,20 @@
     &.theme-input-label.theme-input-required-asterisk.error {
       color: $col_red;
     }
+
+  }
+
+  & .dialog-tip {
+    color: $col_gray_8;
+    margin-bottom: 3px;
+    height: 16px;
+
+    font-weight: 400;
+    font-size: 10px;
+    line-height: 15px;
+    font-family: 'Open Sans';
+
+    letter-spacing: 0.005em;
   }
 
   & #dialogBody {
@@ -70,8 +84,34 @@
 
       & .import-drop-down {
 
-        width: inherit;
-        height: inherit;
+        width: 276px;
+        height: 32px;
+        margin-top: 8px;
+        margin-bottom: 8px;
+        border-radius: 2px;
+        border: 1 px solid $col_neutral_gray_0;
+        border-bottom: 1px solid $col_neutral_gray_6;
+
+        ::ng-deep .dx-placeholder {
+          color: $col_neutral_gray_2;
+          font-family: "Open Sans";
+          font-weight: 400px;
+          font-size: 12px;
+          line-height: 18px;
+
+          letter-spacing: 0.005em;
+        }
+
+        ::ng-deep .dx-texteditor-input {
+          color: $col_trimble_gray;
+          font-family: "Open Sans";
+          font-weight: 400px;
+          font-size: 12px;
+          line-height: 18px;
+
+          letter-spacing: 0.0025em;
+        }
+
       }
 
     }
@@ -117,6 +157,29 @@
   ::ng-deep .dx-scrollable-container {
     max-height: 260px;
   }
+
+}
+
+::ng-deep .dx-checkbox-checked {
+  & .dx-checkbox-icon {
+    background-color: $col_trimble_blue_mid;
+    color: $col_white;
+  }
+}
+
+::ng-deep .dx-checkbox {
+  width: 18px;
+  height: 18px;
+
+  & .dx-checkbox-container {
+    width: 18px;
+    height: 18px;
+
+    & .dx-checkbox-icon {
+      width: 16px;
+      height: 16px;
+    }
+  }
 }
 
 ::ng-deep .dx-item.dx-treeview-item {
@@ -132,6 +195,10 @@
       white-space: nowrap;
       display: block;
       width: inherit;
+      font-size: 12px;
+      font-family: "Open Sans";
+      line-height: 18px;
+      letter-spacing: 0.0025em;
     }
   }
 }
@@ -145,9 +212,12 @@
   padding: 0;
 }
 
-::ng-deep .dx-checkbox-checked {
-  & .dx-checkbox-icon {
-    background-color: $col_trimble_blue_mid;
-    color: $col_white;
-  }
+
+
+::ng-deep .dx-dropdowneditor.dx-dropdowneditor-active .dx-dropdowneditor-icon {
+  background-color: $col_white !important;
+}
+
+::ng-deep .dx-dropdowneditor.dx-state-hover:not(.dx-custom-button-hover) .dx-dropdowneditor-icon {
+  background-color: $col_white !important;
 }

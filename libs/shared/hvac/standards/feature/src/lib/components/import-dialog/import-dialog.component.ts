@@ -2,8 +2,6 @@ import { Component, Input, OnInit, ViewChild } from '@angular/core';
 import { DxTreeViewComponent } from 'devextreme-angular';
 import { Observable, of } from 'rxjs';
 
-
-
 @Component({
   selector: 'mep-import-dialog',
   templateUrl: './import-dialog.component.html',
@@ -50,7 +48,6 @@ export class ImportDialogComponent implements OnInit {
       treeViewInstance.unselectAll();
       return;
     }
-
     this.treeBoxValue.forEach(((value) => {
       treeViewInstance.selectItem(value);
     }));
