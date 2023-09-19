@@ -7,6 +7,9 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { DxTreeListModule } from 'devextreme-angular';
 import { SharedContentListManagementDataAccessModule } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentListComponent } from './containers/content-list.component';
+import { ContentListGridComponent } from './components/content-list/content-list-grid.component';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { AngularSplitModule } from 'angular-split';
 
 @NgModule({
   imports: [
@@ -15,8 +18,10 @@ import { ContentListComponent } from './containers/content-list.component';
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
     DxTreeListModule,
+    SharedUserInterfaceMepGridModule,
+    AngularSplitModule,
   ],
-  declarations: [ContentListTreeComponent, ContentListComponent],
+  declarations: [ContentListTreeComponent, ContentListComponent, ContentListGridComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -24,6 +29,6 @@ import { ContentListComponent } from './containers/content-list.component';
       multi: true,
     },
   ],
-  exports: [ContentListTreeComponent, ContentListComponent],
+  exports: [ContentListTreeComponent, ContentListComponent, ContentListGridComponent],
 })
 export class SharedContentListManagementFeatureModule {}

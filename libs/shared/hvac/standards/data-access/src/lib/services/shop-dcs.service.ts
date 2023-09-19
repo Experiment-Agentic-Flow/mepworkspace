@@ -6,7 +6,7 @@ import {
   ShopStandard, UpdateStandardRequest, CreateStandardRequest, PressureClass,
   Dimension, Shape, UpdateDimensionRequest, CreatePressureClassRequest,
   UpdatePressureClassRequest, CreateDimensionRequest, PageResponse, CreateShopResponse,
-  ProjectStandardResponse, CreateProjectStandardResponse, CreateShopStandardResponse
+  ProjectStandardResponse, CreateProjectStandardResponse, CreateShopStandardResponse, UiStandard
 } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { delay, concatMap, map, mergeMap } from 'rxjs/operators';
@@ -351,17 +351,11 @@ export class ShopDcsService {
     );
   }
 
-  deleteStandard(standardId: string): Observable<string> {
-    this.debugLogger('deleteStandard start', arguments);
-    //return this.httpClient.delete<Standard>(`${this.config.hvacShopDataURI}/standards/${standardId}`);
-
-    return of(standardId).pipe(
-      delay(1500),
-      concatMap(standard => {
-        this.debugLogger('Standard deleted:', standard);
-        return of(standard);
-      })
-    );
+  deleteStandard(standard: UiStandard): Observable<any> {
+    if(standard.projectId){
+      return this.deleteProjectStandard(standard.id);
+    }
+    return this.deleteShopStandard(standard.id);
   }
 
   editDimension(dimensionId: string, request: UpdateDimensionRequest): Observable<Dimension> {
@@ -471,6 +465,14 @@ export class ShopDcsService {
         return of(dimension);
       })
     );
+  }
+  
+  private deleteShopStandard(shopstandardId: string): Observable<any> {
+    return this.httpClient.delete<boolean>(this.config.shopDcsURI + this.shopStandardsControllerName + '/' + shopstandardId);
+  }
+
+  private deleteProjectStandard(projectStandardId: string): Observable<any> {
+    return this.httpClient.delete<boolean>(this.config.shopDcsURI + this.projectStandarsControllerName + '/' + projectStandardId);
   }
 
   private postProjectStandard(body: CreateStandardRequest): Observable<any> {

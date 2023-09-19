@@ -35,7 +35,7 @@ namespace analyticsPortal_e2e.Steps
       _scenarioContext = scenarioContext;
       _webDriverManager = webDriverManager;
       _waitHelper = new WaitHelper(_webDriverManager);
-      _modusNavHelper = new CANavHelper(_webDriverManager, output);
+      _modusNavHelper = new CANavHelper(_webDriverManager, scenarioContext, output);
       _modusPageHelper = new CAPageHelper(_webDriverManager, output);
       _helpPage = new HelpPage(_webDriverManager);
       _dataHelper = new DataHelper(output);
