@@ -1,12 +1,16 @@
 import { Action, ActionReducer, INIT, createReducer, on } from '@ngrx/store';
 import * as ContentListManagementActions from './content-list-management.actions';
-import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList, ListItem } from '@hcworkspace/shared/content/list-management/model';
 
 export const CONTENT_LIST_MANAGEMENT_FEATURE_KEY = 'contentListManagement';
 
 export interface ContentListManagementState {
   contentLists: ContentList[];
+  selectedContentList: ContentList;
+  contentListsLoaded?: boolean;
   categories: string[];
+  items: ListItem[];
+  itemsLoaded?: boolean;
 }
 
 export interface ContentListManagementPartialState {
@@ -15,7 +19,11 @@ export interface ContentListManagementPartialState {
 
 export const initialState: ContentListManagementState = {
   contentLists: [],
+  selectedContentList: undefined,
+  contentListsLoaded: false,
   categories: [],
+  items: [],
+  itemsLoaded: false,
 };
 
 const contentListManagementReducer = createReducer(
@@ -23,13 +31,32 @@ const contentListManagementReducer = createReducer(
   on(ContentListManagementActions.categoriesUpdated, (state, action) => ({
     ...state,
     categories: [...action.categories],
+    contentListsLoaded: false,
+    selectedContentList: undefined,
+    items: [],
+    itemsLoaded: false,
+  })),
+  on(ContentListManagementActions.selectedContentListUpdated, (state, action) => ({
+    ...state,
+    selectedContentList: action.selectedContentList,
+    itemsLoaded: false,
   })),
   on(ContentListManagementActions.loadContentListsSuccess, (state, action) => ({
     ...state,
     contentLists: [...action.loadedContentLists],
+    contentListsLoaded: true,
   })),
   on(ContentListManagementActions.loadContentListsFailure, (state) => ({
     ...state,
+  })),
+  on(ContentListManagementActions.loadItemsSuccess, (state, action) => ({
+    ...state,
+    items: action.loadedItems,
+    itemsLoaded: true,
+  })),
+  on(ContentListManagementActions.loadItemsFailure, (state) => ({
+    ...state,
+    items: [],
   }))
 );
 
