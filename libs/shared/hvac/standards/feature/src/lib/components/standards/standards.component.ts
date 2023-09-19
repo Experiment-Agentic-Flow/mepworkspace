@@ -57,7 +57,6 @@ export class StandardsComponent implements OnInit, OnDestroy {
   defaultBreadcrumbs: Breadcrumb[] = [];
   breadcrumbs: Breadcrumb[] = [];
   selectedProjectId: string;
-
   shopStandardDataSource: ShopStandard[];
 
   constructor(
@@ -69,7 +68,6 @@ export class StandardsComponent implements OnInit, OnDestroy {
   ) {
     this.manageDialogHandler = new ManageDialogHandler(hvacStandardsFacade, translocoService, this.isDialogVisible$);
     this.importDialogHandler = new ImportDialogHandler(shopDcsService, hvacStandardsFacade, translocoService, this.isImportDialogVisible$);
-
   }
 
   ngOnInit(): void {
@@ -208,7 +206,6 @@ export class StandardsComponent implements OnInit, OnDestroy {
         location: 'before',
         hideItem$: of(false),
         id: 'selectStandard',
-
       }),
       createToolbarItem({
         ...defaultDeleteToolbarItem,
@@ -239,7 +236,6 @@ export class StandardsComponent implements OnInit, OnDestroy {
       }),
     ] as MEPToolbarItem[];
   }
-
 
   deleteSelectedItem() {
     if (this.isPressureClassSelected$.value) {
@@ -493,7 +489,6 @@ export class StandardsComponent implements OnInit, OnDestroy {
     }
   }
 
-
   // Graphic helper functions
   noProjectStandards(): boolean {
     return (this.selectedProjectId && (!this.standardsDataSource || this.standardsDataSource.length === 0));
@@ -503,11 +498,9 @@ export class StandardsComponent implements OnInit, OnDestroy {
     if (this.noProjectStandards()) {
       return 'projectStandard.import.title';
     }
-
     if (this.selectedProjectId) {
       return 'projectStandard.select.title'
     }
-
     return 'selectAStandard'
   }
 
@@ -515,7 +508,6 @@ export class StandardsComponent implements OnInit, OnDestroy {
     if (this.noProjectStandards()) {
       return 'projectStandard.import.body';
     }
-
     if (this.selectedProjectId) {
       return 'projectStandard.select.body'
     }
@@ -527,7 +519,6 @@ export class StandardsComponent implements OnInit, OnDestroy {
     if (this.noProjectStandards()) {
       return 'height-no-project-standards';
     }
-
     if (this.selectedProjectId) {
       return 'height-select-project-standard'
     }

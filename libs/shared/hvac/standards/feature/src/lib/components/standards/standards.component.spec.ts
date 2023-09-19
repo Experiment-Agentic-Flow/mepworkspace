@@ -177,8 +177,6 @@ describe('StandardsComponent', () => {
         expect(hvacFacade.loadStandards).toHaveBeenCalledWith(testShopId, testProjectId)
       });
 
-
-
       it('should call getAllShopStandards', () => {
         const testShopId = 'shopId';
         const testProjectId = 'projectId';
@@ -1359,7 +1357,6 @@ describe('StandardsComponent', () => {
       });
     });
   });
-
 
   describe('ngOnDestroy', () => {
     it('should call hvacStandardsFacade.setSelectedStandard with undefined', () => {

@@ -165,13 +165,13 @@ export class HvacStandardsEffects {
           let successfullyImportedStandards = result.length;
           let failedImportedStandards = action.shopStandardsToImport.length - result.length;
           this.showImportToastMessage(failedImportedStandards, successfullyImportedStandards);
-          //TODO: if are not any project standards imported what should we do?
+          if (successfullyImportedStandards <= 0) {
+            return hvacStandardsActions.importShopStandardsSuccess();
+          }
           return hvacStandardsActions.loadStandards({ payload: { projectId: action.projectId, shopId: action.shopId } });
 
         }),
         catchError((error) => {
-
-          //TODO:Error should be specified for importing  
           const innerError = this.createErrorMessage('hvacStandards.standards.importStandardsError', error);
           this.showApiError(innerError);
           return of(hvacStandardsActions.importShopStandardsFailure());
@@ -190,13 +190,12 @@ export class HvacStandardsEffects {
             map((projectStandards) => this.projectStandardsToUiStandards(projectStandards, action.payload.projectId)),
             catchError((error) => this.showLoadStandardsError(error))
           );
+        } else {
+          return this.shopDcsService.getAllShopStandards(action.payload.shopId).pipe(
+            map((projectStandards) => this.shopStandardsToUiStandards(projectStandards)),
+            catchError((error) => this.showLoadStandardsError(error))
+          );
         }
-        // check why in some situations action.payload is null 
-        return this.shopDcsService.getAllShopStandards(action.payload.shopId).pipe(
-          map((projectStandards) => this.shopStandardsToUiStandards(projectStandards)),
-          catchError((error) => this.showLoadStandardsError(error))
-        );
-
       })
     )
   );
@@ -445,15 +444,19 @@ export class HvacStandardsEffects {
   }
 
   private showImportToastMessage(failedImportedStandards: number, successfullyImportedStandards: number) {
+
+    let successfullyMessage = this.translocoService.translateObject('hvacStandards.standards.importStandardsSuccessfully')
+    let failedMessage = this.translocoService.translateObject('hvacStandards.standards.importStandardsFailure')
+
     if (failedImportedStandards === 0) {
-      this.toastService.success(`${successfullyImportedStandards} standards successfully imported. 0 standards failed.`)
+      this.toastService.success(`${successfullyImportedStandards} ${successfullyMessage} 0 ${failedMessage}`)
       return;
     }
     if (successfullyImportedStandards === 0) {
-      this.toastService.error(`0 standards successfully imported. ${failedImportedStandards} standards failed.`)
+      this.toastService.error(`0 ${successfullyMessage} ${failedImportedStandards} ${failedMessage}`)
       return;
     }
-    this.toastService.warning(`${successfullyImportedStandards} standards successfully imported.  ${failedImportedStandards} standards failed.`)
+    this.toastService.warning(`${successfullyImportedStandards} ${successfullyMessage}  ${failedImportedStandards}  ${failedMessage}`)
   }
 
   private showLoadStandardsError(error) {

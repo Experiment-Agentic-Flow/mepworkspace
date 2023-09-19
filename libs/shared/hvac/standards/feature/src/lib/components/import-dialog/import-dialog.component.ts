@@ -56,6 +56,4 @@ export class ImportDialogComponent implements OnInit {
     }));
 
   }
-
-
 }

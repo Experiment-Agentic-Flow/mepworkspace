@@ -828,8 +828,7 @@ describe('HvacStandardsEffects', () => {
       expect(serviceSpyGetAllShopStandards).toHaveBeenCalled();
       expect(routerSpy).toHaveBeenCalledWith(['apiError']);
       expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
-    });
-
+    })
   });
 
   describe('loadPressureClasses$', () => {

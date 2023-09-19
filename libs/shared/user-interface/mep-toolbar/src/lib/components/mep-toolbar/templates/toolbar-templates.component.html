@@ -59,8 +59,6 @@
   ></ng-container>
 </div>
 
-
-
 <div *dxTemplate="let action of 'createAction'" id="createContainer" #createContainer>
   <button
     *ngIf="!(action.hideItem$ | async)"
