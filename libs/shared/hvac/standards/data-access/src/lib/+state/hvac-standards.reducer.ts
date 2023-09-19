@@ -180,9 +180,6 @@ export const hvacStandardsReducer = createReducer(
     selectedPressureClassId: action.pressureClassId,
     selectedStandardId: null
   })),
-  on(hvacStandardsActions.deleteStandard, (state) => ({
-    ...state,
-  })),
   on(hvacStandardsActions.deleteStandardSuccess, (state, action) => ({
     ...state,
     standards: [...state.standards.filter((standard) => standard.id !== action.standardId)],
