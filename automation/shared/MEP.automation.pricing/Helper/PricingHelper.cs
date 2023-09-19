@@ -43,6 +43,7 @@ namespace MEP.automation.pricing.Helper
       _pricingResultsPage.ClickApplySelectionsButton();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }
 
     public void GetPrices(string ordertype = "manual")
@@ -79,6 +80,7 @@ namespace MEP.automation.pricing.Helper
     {
       ApplyPickedSuppliers();
       _pricingResultsPage.WaitUntilItemDescriptionVisible();
+      _pricingResultsPage.ClickItemDescriptionSearch();
       _pricingResultsPage.ClickSelectLowestPriceButton();
       _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
