@@ -15,8 +15,8 @@ import { map, take } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-annotation-details-style-creator',
-  templateUrl: './mep-annotation-details-style-creator.component.html',
-  styleUrls: ['./mep-annotation-details-style-creator.component.scss'],
+  templateUrl: './annotation-details-style-creator.component.html',
+  styleUrls: ['./annotation-details-style-creator.component.scss'],
 })
 export class AnnotationDetailsStyleCreator {
   isStyleCreationModalVisible = false;
