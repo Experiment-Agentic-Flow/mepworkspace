@@ -42,8 +42,7 @@ namespace liveCount_e2e.Helper
     private JobsHelper _jobsHelper;
     private JobsPage _jobsPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-    private ScenarioContext _scenarioContext;
-    private string _scenarioRegionIndustry;
+    private readonly bool _isMetric;
     private SettingsStyleHelper _settingsStyleHelper;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
@@ -78,8 +77,7 @@ namespace liveCount_e2e.Helper
       _jobsPage = jobsPage;
       _jobsHelper = jobsHelper;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
-      _scenarioContext = scenarioContext;
-      _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+      _isMetric = scenarioContext.IsMetric();
       _settingsStyleHelper = settingsStyleHelper;
       _spinner = spinner;
       _waitHelper = waitHelper;
@@ -108,7 +106,7 @@ namespace liveCount_e2e.Helper
 
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
 
-      if (_scenarioRegionIndustry != "LcSeleniumImperial")
+      if (_isMetric)
       {
         scale = _metricScales.oneTo500;
         unitOfMeasure = "Metric (centimeters, meters)";
@@ -139,7 +137,7 @@ namespace liveCount_e2e.Helper
 
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
 
-      if (_scenarioRegionIndustry != "LcSeleniumImperial")
+      if (_isMetric)
       {
         scale = 13;
         unitOfMeasure = "Metric (centimeters, meters)";
