@@ -120,7 +120,7 @@
   },
   "takeoffItemBasicDetail": {
     "description": "Item Description",
-    "catalogNumber": "Catalogue Number",
+    "catalogNumber": "Catalog Number",
     "size": "Size"
   }
 }
