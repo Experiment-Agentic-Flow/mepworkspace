@@ -351,7 +351,7 @@ export class ShopDcsService {
     );
   }
 
-  deleteStandard(standard: UiStandard): Observable<string> {
+  deleteStandard(standard: UiStandard): Observable<any> {
     if(standard.projectId){
       return this.deleteProjectStandard(standard.id);
     }
@@ -471,8 +471,8 @@ export class ShopDcsService {
     return this.httpClient.delete<boolean>(this.config.shopDcsURI + this.shopStandardsControllerName + '/' + shopstandardId);
   }
 
-  private deleteProjectStandard(shopstandardId: string): Observable<any> {
-    return this.httpClient.delete<boolean>(this.config.shopDcsURI + this.projectStandarsControllerName + '/' + shopstandardId);
+  private deleteProjectStandard(projectStandardId: string): Observable<any> {
+    return this.httpClient.delete<boolean>(this.config.shopDcsURI + this.projectStandarsControllerName + '/' + projectStandardId);
   }
 
   private postProjectStandard(body: CreateStandardRequest): Observable<any> {
