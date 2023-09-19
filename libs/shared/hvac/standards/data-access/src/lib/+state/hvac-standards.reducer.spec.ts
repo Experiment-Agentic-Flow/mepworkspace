@@ -290,18 +290,7 @@ describe('HvacStandards Reducer', () => {
       expect(result.isSpinnerVisible).toEqual(false);
     });
   });
-
-  describe('importShopStandardsSuccess', () => {
-    it('should set isSpinnerVisible to false', () => {
-      const previousState: HvacStandardsState = <any>{ isSpinnerVisible: true };
-
-      const action = hvacStandardsActions.importShopStandardsSuccess();
-      const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
-
-      expect(result.isSpinnerVisible).toEqual(false);
-    });
-  });
-
+  
   describe('loadStandard', () => {
     it('should set isSpinnerVisible to true', () => {
       const previousState: HvacStandardsState = <any>{ isSpinnerVisible: false };

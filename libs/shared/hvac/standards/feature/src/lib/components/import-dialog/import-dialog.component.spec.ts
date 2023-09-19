@@ -9,28 +9,6 @@ describe('ImportStandardsPopoverComponent', () => {
   let fixture: ComponentFixture<ImportDialogComponent>;
   let spyOnUnselectAll: any;
 
-  let mockEventTreeViewReady = {
-    component: {
-      unselectAll() { },
-      getDataSource() {
-        return {
-          items() {
-            return [{ name: "dummyName" }]
-          }
-        }
-      },
-      element() {
-        return {
-          querySelectorAll(value) {
-            return [{
-              addEventListener(value: string, event: () => {}) { }
-            }]
-          }
-        }
-      }
-    }
-  };
-
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ImportDialogComponent],
