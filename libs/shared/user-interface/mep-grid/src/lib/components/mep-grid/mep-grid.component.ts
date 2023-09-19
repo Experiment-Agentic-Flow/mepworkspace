@@ -21,7 +21,7 @@ import { addOrRemoveReadOnlyCSS, MEPColumnOptions, rowSelectorColumn } from './o
 import { MEPTemplateDirective } from './templates/mep-template.directive';
 import { MEPGridOptions } from './options/grid-options';
 import * as $ from 'jquery';
-import dxDataGrid, { Column } from 'devextreme/ui/data_grid';
+import dxDataGrid, { CellPreparedEvent, Column } from 'devextreme/ui/data_grid';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, Observable, ReplaySubject, Subject } from 'rxjs';
 import { map, takeUntil, tap } from 'rxjs/operators';
@@ -86,6 +86,18 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
     this.performFilterRowTranslations();
   }
+
+
+  onCellPrepared(e: CellPreparedEvent) {
+    if (e.rowType == 'header' && this.gridOptions.showColumnHeaderTooltips && e.columnIndex < this.gridOptions?.columns?.length) {  
+      e.cellElement.addEventListener('mouseover', () => {
+        const headerTitle = e.cellElement.querySelector('.dx-datagrid-text-content');          
+        const column = this.gridOptions.columns[e.columnIndex];
+        let tooltip = column.columnHeaderTooltip ?? column.caption;
+        headerTitle.setAttribute("title", tooltip);
+      });
+  }  
+  }  
 
   ngAfterViewInit() {
     this.dxGrid.instance.on('cellClick', this.onCellClick);
