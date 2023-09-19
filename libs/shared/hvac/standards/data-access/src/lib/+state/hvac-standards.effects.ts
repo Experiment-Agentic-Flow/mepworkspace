@@ -222,9 +222,9 @@ export class HvacStandardsEffects {
     this.actions$.pipe(
       ofType(hvacStandardsActions.deleteStandard),
       switchMap((action) => {
-        return this.shopDcsService.deleteStandard(action.standardId).pipe(
+        return this.shopDcsService.deleteStandard(action.standard).pipe(
           map(() => {
-            return hvacStandardsActions.deleteStandardSuccess({ standardId: action.standardId });
+            return hvacStandardsActions.deleteStandardSuccess({ standardId: action.standard.id });
           }),
           catchError((error) => {
             const innerError = this.createErrorMessage('hvacStandards.standards.deleteStandardError', error);

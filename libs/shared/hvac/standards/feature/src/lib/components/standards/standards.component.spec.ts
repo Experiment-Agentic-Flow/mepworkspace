@@ -890,13 +890,14 @@ describe('StandardsComponent', () => {
   describe('deleteSelectedItem', () => {
     it('should call deleteStandard if isPressureClassSelected$ is falsy', () => {
       const id = 'id';
+      const standard = {id: id} as UiStandard;
       component.isPressureClassSelected$.next(false);
       component.selectedStandardItem = { id: id } as UiStandard;
       spyOn(component, 'deleteStandard');
 
       component.deleteSelectedItem();
 
-      expect(component.deleteStandard).toHaveBeenCalledWith(id);
+      expect(component.deleteStandard).toHaveBeenCalledWith(standard);
     });
 
     it('should call deletePressureClass if isPressureClassSelected$ is truthy', () => {
@@ -937,9 +938,10 @@ describe('StandardsComponent', () => {
 
   describe('deleteStandard', () => {
     const id = 'id';
+    const standard = { id: id} as UiStandard;
     let dialogService;
     beforeEach(() => {
-      component.selectedStandardItem = { id: id } as UiStandard;
+      component.selectedStandardItem = standard;
       component.standardsDataSource = [{ id: id }, { id: 'testId' }] as UiStandard[];
       component.onBreadcrumbSelected = spyOn(component, 'onBreadcrumbSelected');
       dialogService = TestBed.inject(MepDialogService);
@@ -956,15 +958,15 @@ describe('StandardsComponent', () => {
     it('should call hvacStandardsFacade.deleteStandard with the selected standard Id', () => {
       spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
 
-      component.deleteStandard(id);
+      component.deleteStandard(standard);
 
-      expect(hvacFacade.deleteStandard).toHaveBeenCalledWith(id);
+      expect(hvacFacade.deleteStandard).toHaveBeenCalledWith(standard);
     });
 
     it('should call set selectedStandardItem to undefined', () => {
       spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
 
-      component.deleteStandard(id);
+      component.deleteStandard(standard);
 
       expect(component.selectedStandardItem).toBeUndefined();
     });
@@ -973,7 +975,7 @@ describe('StandardsComponent', () => {
       spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
       component.isEditDisabled$.next(false);
 
-      component.deleteStandard(id);
+      component.deleteStandard(standard);
 
       expect(component.isEditDisabled$.value).toBeTrue();
     });
@@ -982,7 +984,7 @@ describe('StandardsComponent', () => {
       spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
       component.isDeleteDisabled$.next(false);
 
-      component.deleteStandard(id);
+      component.deleteStandard(standard);
 
       expect(component.isDeleteDisabled$.value).toBeTrue();
     });
@@ -992,7 +994,7 @@ describe('StandardsComponent', () => {
       component.isEditDisabled$.next(false);
       expect(component.standardsDataSource.length).toEqual(2);
 
-      component.deleteStandard(id);
+      component.deleteStandard(standard);
 
       expect(component.standardsDataSource.length).toEqual(1);
       expect(component.standardsDataSource.find(x => x.id == id)).toBeUndefined();
@@ -1005,7 +1007,7 @@ describe('StandardsComponent', () => {
 
       expect(component.expandedStandards.length).toEqual(2);
 
-      component.deleteStandard(id);
+      component.deleteStandard(standard);
 
       expect(component.expandedStandards.length).toEqual(1);
       expect(component.expandedStandards.find(x => x.id == id)).toBeUndefined();
@@ -1017,7 +1019,7 @@ describe('StandardsComponent', () => {
       const unselectSpy = spyOn(component.mepTree.treeView.instance, 'unselectItem');
       component.isEditDisabled$.next(false);
 
-      component.deleteStandard(id);
+      component.deleteStandard(standard);
 
       expect(collapseSpy).toHaveBeenCalledWith(id);
       expect(unselectSpy).toHaveBeenCalledWith(id);
@@ -1026,7 +1028,7 @@ describe('StandardsComponent', () => {
     it('should call onBreadcrumbSelected with 1', () => {
       spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
 
-      component.deleteStandard(id);
+      component.deleteStandard(standard);
 
       expect(component.onBreadcrumbSelected).toHaveBeenCalledWith(1);
     });
@@ -1035,7 +1037,7 @@ describe('StandardsComponent', () => {
       const dialogService = TestBed.inject(MepDialogService);
       spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
 
-      component.deleteStandard(id);
+      component.deleteStandard(standard);
 
       expect(hvacFacade.deleteStandard).not.toHaveBeenCalled();
     });

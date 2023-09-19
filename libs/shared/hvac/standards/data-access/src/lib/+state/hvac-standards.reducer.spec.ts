@@ -445,14 +445,13 @@ describe('HvacStandards Reducer', () => {
   });
 
   describe('setSelectedStandard', () => {
-    it('should set selectedStandard and set isSpinnerVisible to true if the action has a standardId', () => {
+    it('should set selectedStandard', () => {
       const previousState: HvacStandardsState = <any>{ isSpinnerVisible: false };
 
       const action = hvacStandardsActions.setSelectedStandard({ standardId: defaultStandards[0].id });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
       expect(result.selectedStandardId).toEqual(defaultStandards[0].id);
-      expect(result.isSpinnerVisible).toEqual(true);
     });
 
     it('should set selectedStandard and set isSpinnerVisible to false if the action does not have a standardId', () => {

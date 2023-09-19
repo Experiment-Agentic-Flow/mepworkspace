@@ -220,10 +220,11 @@ describe('HvacStandardsFacade', () => {
     mockStore.dispatch = jasmine.createSpy('dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
     const standardId = 'standardId';
+    const standard = { id: standardId} as UiStandard
 
-    subject.deleteStandard(standardId);
+    subject.deleteStandard(standard);
 
-    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.deleteStandard({ standardId }));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.deleteStandard({ standard }));
   });
 
   it('should dispatch an action to edit the materials', () => {
