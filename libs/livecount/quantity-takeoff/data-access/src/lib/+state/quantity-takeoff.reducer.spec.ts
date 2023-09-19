@@ -68,7 +68,7 @@ describe('TakeoffReducer', () => {
     populatedState.id = { value: 'id' } as any;
     populatedState.quantityTakeoffItemDetails = { itemDescription: 'description', itemType: 1, isItemDescriptionUniqueError: false };
     populatedState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: true };
-    populatedState.quantityTakeoffManager = { selectedRowTakeoffItem: undefined, updatedItemType: undefined, isTakeoffManagerLoaded: false , isTakeoffItemDeleted: undefined, gridViews: [], selectedView: undefined }
+    populatedState.quantityTakeoffManager = { selectedRowTakeoffItem: undefined, updatedItemType: undefined, isTakeoffManagerLoaded: false , isTakeoffItemDeleted: undefined, currentGridState: undefined, isGridEdited: false }
 
     return populatedState;
   };

@@ -116,6 +116,10 @@ export class CreateEditLayerTemplateComponent implements OnInit {
         layerStyle: new FormControl(undefined),
       })
     );
+
+    setTimeout(() => {
+      this.layersTableScrollDown();
+    }, 100);
   }
 
   removeLayerControl(index: number) {
@@ -200,5 +204,13 @@ export class CreateEditLayerTemplateComponent implements OnInit {
   }
   get layers() {
     return this.layerTemplateForm.get('layers') as FormArray;
+  }
+
+  private layersTableScrollDown() {
+    const bodyTable = document.getElementsByClassName('add-layers-table-body').item(0);
+
+    if (bodyTable) {
+      bodyTable.scrollTo(0, bodyTable.scrollHeight);
+    }
   }
 }
