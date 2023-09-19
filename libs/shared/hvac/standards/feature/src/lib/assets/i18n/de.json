@@ -24,6 +24,8 @@
     "createStandardError": "Failed to create standard.",
     "editStandardError": "Failed to edit standard.",
     "deleteStandardError": "Failed to delete standard.",
+    "importStandardsSuccessfully": "standards successfully imported.",
+    "importStandardsFailure": "standards failed.",
     "addStandard": "Add Standard",
     "addPressure": "Add Pressure",
     "addTooltip": "Add a new Standard or Pressure",

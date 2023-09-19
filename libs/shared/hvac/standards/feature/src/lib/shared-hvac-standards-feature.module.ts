@@ -23,8 +23,7 @@ import {
   DxLookupModule,
   DxTemplateModule,
   DxToolbarModule,
-  DxTreeViewModule,
-  DxTooltipModule
+  DxTreeViewModule
 } from 'devextreme-angular';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { WeightCellTemplateComponent } from './components/material-details/templates/weight-cell-template.component';
@@ -79,7 +78,6 @@ import { UnitConversionService } from './services/unit-conversion.service';
     DxToolbarModule,
     DxLookupModule,
     DxDropDownBoxModule,
-    DxTooltipModule,
     NgSelectModule,
     FormsModule,
     ReactiveFormsModule,
@@ -130,4 +128,4 @@ import { UnitConversionService } from './services/unit-conversion.service';
     UnitConversionService
   ],
 })
-export class SharedHvacStandardsFeatureModule {}
+export class SharedHvacStandardsFeatureModule { }

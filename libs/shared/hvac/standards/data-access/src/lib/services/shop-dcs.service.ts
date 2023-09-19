@@ -1,6 +1,6 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { EMPTY, Observable, forkJoin, of } from 'rxjs';
+import { Observable, forkJoin, of } from 'rxjs';
 import {
   Gauge, Material, UpdateMaterialRequest, Shop, CreateShopRequest,
   ShopStandard, UpdateStandardRequest, CreateStandardRequest, PressureClass,
@@ -9,7 +9,7 @@ import {
   ProjectStandardResponse, CreateProjectStandardResponse, CreateShopStandardResponse, UiStandard
 } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
-import { delay, concatMap, map, mergeMap, switchMap } from 'rxjs/operators';
+import { delay, concatMap, map, mergeMap } from 'rxjs/operators';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Injectable({ providedIn: 'root' })
@@ -26,7 +26,6 @@ export class ShopDcsService {
   constructor(
     @Inject(HvacStandardsConfig) private readonly config: HvacStandardsConfig,
     protected toastService: MepToastService,
-    //protected translocoService: TranslocoService,
     private readonly httpClient: HttpClient) {
   }
 
@@ -483,9 +482,8 @@ export class ShopDcsService {
     if (!shopStandardsToImport || shopStandardsToImport.length === 0) {
       return of([]);
     }
-    
-    shopStandardsToImport.forEach(shopStandardToImport => {
 
+    shopStandardsToImport.forEach(shopStandardToImport => {
       if (shopStandards.find(shopS => shopStandardToImport.id === shopS.id)) {
         let shopStandardName = shopStandardToImport.name;
         let index = 1;
@@ -495,6 +493,7 @@ export class ShopDcsService {
           }
           shopStandardName += " " + index.toString();
         }
+
         let body: CreateStandardRequest = {
           shopId: shopId,
           name: shopStandardName,
@@ -503,7 +502,6 @@ export class ShopDcsService {
         }
         postProjectsRequests.push(this.postProjectStandard(body));
       }
-
     });
     if (postProjectsRequests && postProjectsRequests.length > 0) {
       return forkJoin([...postProjectsRequests])
