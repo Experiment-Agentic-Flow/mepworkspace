@@ -1,0 +1,12 @@
+{
+  "manageView": {
+    "saveNewView": "Save New View"
+  },
+  "createView": {
+    "name": "View Name",
+    "enterName": "Enter View Name",
+    "nameRequired": "Name is required",
+    "saveView": "Save View",
+    "cancel": "Cancel"
+  }
+}
