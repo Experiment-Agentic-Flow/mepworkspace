@@ -26,11 +26,11 @@ export interface ViewCable {
   complianceRules?: ComplianceRule;
   deratingOverrides?: DeratingOverrides;
   cableThermalSettings?: CableThermalProperties;
-  earthFaultDisconnectionTime?: EarthFaultDisconnectionTime;
   inGroundProperties?: InGroundProperties;
   thermalInsulation?: CableThermalInsulation;
   size?: CableSize;
   cableNeutralSetting?: CableNeutral;
+  earthFaultDisconnectionTime?: EarthFaultDisconnectionTime;
 }
 
 export interface CableOptions {
@@ -46,6 +46,7 @@ export interface CableOptions {
   size?: CableSizeOptions;
   phase?: SelectionOptions<Phase>;
   cableNeutralSetting?: NeutralSizeConductorOptions;
+  earthFaultDisconnectionTime?: EarthFaultDisconnectionTimeOptions;
 }
 
 export interface CableType {
@@ -345,6 +346,14 @@ export interface NeutralSizeConductorOptions {
   reducedNeutral: SelectionOptions<ReducedNeutral>;
   reducedNeutralSizeId: SelectionOptions<number>;
   showReducedNeutralSizeSettings: boolean;
+}
+
+export interface EarthFaultDisconnectionTimeOptions {
+  maxDisconnectionTimeMode: SelectionOptions<MaxDisconnectionTimeMode>;
+  disconnectionTime: SelectionOptions<number>;
+  autoDisconnectionTime: number;
+  autoDisconnectionTimeString: string;
+  earthFaultDisconnectionLimitInfo: string;
 }
 
 // Class used for the [FromBody] request of the GetCalculatedCd service.

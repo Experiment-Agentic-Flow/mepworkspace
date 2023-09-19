@@ -619,6 +619,22 @@ describe('BomGridComponent', () => {
         expected: { identifier: 'luckins-001', source: IdentifierSource.LUCKINS },
       },
       {
+        item: { componentId: 'luckins-001', bomId: '123', catalog: 'luckins', priceLaborUnitDisplayValue: '' },
+        expected: { identifier: 'luckins-001', source: IdentifierSource.LUCKINS },
+      },
+      {
+        item: { componentId: 'luckins-001', bomId: '123', catalog: 'LUCKINS', priceLaborUnitDisplayValue: '' },
+        expected: { identifier: 'luckins-001', source: IdentifierSource.LUCKINS },
+      },
+      {
+        item: { componentId: 'luckins-001', bomId: '123', catalog: 'LuCkInS', priceLaborUnitDisplayValue: '' },
+        expected: { identifier: 'luckins-001', source: IdentifierSource.LUCKINS },
+      },
+      {
+        item: { componentId: 'upcCode-001', bomId: '123', catalog: Catalog.UpcCode, priceLaborUnitDisplayValue: '' },
+        expected: { identifier: 'upcCode-001', source: IdentifierSource.UPCCODE },
+      },
+      {
         item: {
           componentId: 'topaz-001',
           bomId: '123',
@@ -2150,6 +2166,39 @@ describe('BomGridComponent', () => {
         .injector.get(SpinnerDirective);
       expect(spinnerDirective.mepSpinner).toBeFalsy();
     });
+  });
+
+  describe('Add New Button', () => {
+    let fixture: ComponentFixture<BomItemGridComponent>;
+    let buttons;
+
+    beforeEach(() => {
+      fixture = TestBed.createComponent(BomItemGridComponent);
+      const component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
+
+      fixture.detectChanges();
+
+      buttons = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+        (i) => i.id === 'bomOpenSearchPage'
+      );
+    });
+
+    it('should call openSearchPage and redirect to it', () => {
+      const openSearchPage = spyOn(fixture.componentInstance, 'openSearchPage')
+      buttons.itemClicked({});
+
+      expect(openSearchPage).toHaveBeenCalled();
+    })
+
+    it('should call openSearchPage and redirect to search page', () => {
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
+      fixture.detectChanges();
+      fixture.componentInstance.openSearchPage();
+
+      expect(router.navigate).toHaveBeenCalledWith(['/search'])
+    })
   });
 
   describe('getIsDigitalOrder', () => {
