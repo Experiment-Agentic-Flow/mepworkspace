@@ -413,6 +413,30 @@ on(CableActions.setCompliesTo5226204, (state, {compliesTo5226204}) => ({...state
     }
   })),
   
+on(CableActions.setMaxDisconnectionTimeMode, (state, {maxDisconnectionTimeMode}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        earthFaultDisconnectionTime: 
+        {...state.cableEntity?.currentState?.earthFaultDisconnectionTime!, maxDisconnectionTimeMode: maxDisconnectionTimeMode
+        }
+      }
+    }
+  })),
+
+on(CableActions.setDisconnectionTime, (state, {disconnectionTime}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        earthFaultDisconnectionTime: 
+        {...state.cableEntity?.currentState?.earthFaultDisconnectionTime!, disconnectionTime: disconnectionTime
+        }
+      }
+    }
+  })),
+  
 );
 
 export function cableReducer(state: CableState | undefined, action: Action) {

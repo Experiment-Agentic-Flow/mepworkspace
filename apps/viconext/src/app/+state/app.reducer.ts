@@ -33,7 +33,7 @@ export class Storage implements Action {
 
 const keys = [
   MEP_AUTHENTICATE_FEATURE_KEY,
-  QUANTITY_TAKEOFF_FEATURE_KEY
+  QUANTITY_TAKEOFF_FEATURE_KEY,
 ];
 
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
