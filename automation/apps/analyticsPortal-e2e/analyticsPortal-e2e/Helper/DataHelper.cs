@@ -181,6 +181,29 @@ namespace analyticsPortal_e2e.Helper
       return result;
     }
 
+    public List<string> GetInternalUserReportsData(string reportName)
+    {
+      List<string> result;
+      var jsondata = File.ReadAllText(@"TestData/InternalUserReportsData.json");
+      ReportsDataRoot reportsdata = JsonConvert.DeserializeObject<ReportsDataRoot>(jsondata);
+
+      switch (reportName)
+      {
+        case "TCCSummary":
+          result = reportsdata.TrimbleConstructionContent.SummaryStatistics;
+          break;
+        case "TCCFilters":
+          result = reportsdata.TrimbleConstructionContent.Filters;
+          break;
+        default:
+          _output.WriteLine("~~~~ Invalid request for Reports data");
+          result = new List<string>();
+          break;
+      }
+      return result;
+    }
+
+
     public string ReadAlertsDataByKey(string testName, string settingRequested)
     {
       AlertsDataRoot adata = JsonConvert.DeserializeObject<AlertsDataRoot>(File.ReadAllText(@"TestData/AlertsData.json"));

@@ -3,10 +3,16 @@ import DataSource from 'devextreme/data/data_source';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, NG_VALIDATORS, ValidationErrors, Validator, ValidatorFn } from '@angular/forms';
 import { TakeoffLaborFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  MEPGridComponent,
+  MEPGridOptions,
+  MepGridItemsUpdateMonitor,
+  UPDATE_STATUS,
+  createGridOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 
 import { TakeoffLaborGridColumnDefinition } from './configuration/takeoff-labor-grid-column-definition';
@@ -26,6 +32,7 @@ import { TakeoffLaborGridColumnDefinition } from './configuration/takeoff-labor-
   ],
 })
 export class TakeoffLaborComponent implements OnInit, OnDestroy, Validator {
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() laborColumnCaption: string = null;
   @Input() showLaborQuantity = true;
   @Input() isEditable = false;
@@ -38,12 +45,14 @@ export class TakeoffLaborComponent implements OnInit, OnDestroy, Validator {
   private cellEditDataField = '';
   private readonly formControlName = 'takeoffLabor';
   private isLaborInvalid = false;
+  private isEditingGridItem = false;
 
   constructor(
     private takeoffLaborFacade: TakeoffLaborFacade,
     private columnDefinitions: TakeoffLaborGridColumnDefinition,
     private translocoService: TranslocoService,
-    private formBuilder: FormBuilder
+    private formBuilder: FormBuilder,
+    private gridItemsUpdateMonitor: MepGridItemsUpdateMonitor
   ) {
     this.validate = this.validate.bind(this);
   }
@@ -89,6 +98,15 @@ export class TakeoffLaborComponent implements OnInit, OnDestroy, Validator {
         { labor: takeoffLabor.labor, laborQuantity: takeoffLabor.laborQuantity, laborTotal: takeoffLabor.laborTotal },
       ];
     });
+
+    //when saving is done from a component, the labor items grid needs to be first updated
+    this.gridItemsUpdateMonitor.updateStatusItemsGrid$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((updateStatusItemsGrid) => {
+        if (this.isEditingGridItem && updateStatusItemsGrid === UPDATE_STATUS.updateNeeded) {
+          this.gridItemsUpdateMonitor.updateMepGridItemData(this.mepGrid.dxGrid.instance);
+        }
+      });
   }
 
   private setupGridOptions() {
@@ -97,6 +115,7 @@ export class TakeoffLaborComponent implements OnInit, OnDestroy, Validator {
     this.gridOptions.allowColumnReordering = false;
     this.gridOptions.allowColumnResizing = false;
     this.gridOptions.onRowUpdating = this.onRowUpdating.bind(this);
+    this.gridOptions.onRowUpdated = this.onRowUpdated.bind(this),
     this.gridOptions.onEditingStart = this.onEditingStart.bind(this);
     this.gridOptions.onRowValidating = this.onRowValidating.bind(this);
     this.gridOptions.onKeyDown = this.onKeyDown.bind(this);
@@ -104,6 +123,7 @@ export class TakeoffLaborComponent implements OnInit, OnDestroy, Validator {
 
   onEditingStart = (e) => {
     this.cellEditDataField = e.column.dataField;
+    this.isEditingGridItem = true;
   };
 
   onRowUpdating(e: any) {
@@ -125,6 +145,11 @@ export class TakeoffLaborComponent implements OnInit, OnDestroy, Validator {
         break;
     }
   }
+
+  onRowUpdated = () => {
+    this.isEditingGridItem = false;
+    this.gridItemsUpdateMonitor.setUpdateStatusItemsGrid(UPDATE_STATUS.none);
+  };
 
   onRowValidating(e) {
     this.isLaborInvalid = !e.isValid;
