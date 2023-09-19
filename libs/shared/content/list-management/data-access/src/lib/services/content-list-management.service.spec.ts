@@ -25,4 +25,26 @@ describe('ContentListManagementService', () => {
       });
     });
   });
+
+  describe('loadListItems', () => {
+    ['7', '72'].forEach((contentListId) => {
+      it('should get items for selected content list id', () => {
+        const contentListManagementService: ContentListManagementService = TestBed.inject(ContentListManagementService);
+
+        const result = [];
+        contentListManagementService.loadItems(contentListId).subscribe((res) => result.push(res));
+
+        expect(result[0].length).toEqual(1);
+      });
+    });
+
+    it('should get empty list for selected content list with no items', () => {
+      const contentListManagementService: ContentListManagementService = TestBed.inject(ContentListManagementService);
+
+      const result = [];
+      contentListManagementService.loadItems(undefined).subscribe((res) => result.push(res));
+
+      expect(result[0].length).toEqual(0);
+    });
+  });
 });
