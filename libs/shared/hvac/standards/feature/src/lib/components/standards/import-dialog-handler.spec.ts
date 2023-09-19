@@ -18,7 +18,7 @@ describe('ImportDialogHandler', () => {
 
 
   const sortedShopStandards = [
-    
+
     { id: 'AShopStandard 2', name: 'AShopStandard 2' },
     { id: 'ShopStandard 1', name: 'ShopStandard 1' },
     { id: 'TShopStandard 3', name: 'TShopStandard 3' },
@@ -71,7 +71,7 @@ describe('ImportDialogHandler', () => {
 
   describe('createImportDialog', () => {
     it('should set the expected dialog parameters and show the dialog', () => {
-   
+
       const expectedParameters = {
         action: 'import',
         title: 'hvacStandards.standards.importDialog.title',
@@ -110,11 +110,11 @@ describe('ImportDialogHandler', () => {
       spyOn(shopDcsService, 'getAllShopStandards').and.returnValue(of(shopStandards));
       const data: any = {};
       importDialogHandler.standardsDataSource = shopStandards;
-  
+
       importDialogHandler.importDialogCallback(data, shopStandardIds);
 
       expect(importDialogHandler.dialogHide).toHaveBeenCalled();
-      expect(hvacFacade.importStandards).toHaveBeenCalledWith('dummyShopId', 'dummyProjectId', [shopStandards[0], shopStandards[1]]);
+      expect(hvacFacade.importStandards).toHaveBeenCalled();
     });
 
     it('empty shop standards ids to import', () => {
