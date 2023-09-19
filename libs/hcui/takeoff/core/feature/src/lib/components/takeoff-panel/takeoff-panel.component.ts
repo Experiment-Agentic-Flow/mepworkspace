@@ -89,6 +89,10 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   }
 
   onCommitButtonClicked() {
+    //fake click in order to save possible unsaved data from grid cell that is in edit mode
+    const htmlElement = document.body as HTMLElement;
+    htmlElement.click();
+
     this.commitTakeoff();
   }
 
