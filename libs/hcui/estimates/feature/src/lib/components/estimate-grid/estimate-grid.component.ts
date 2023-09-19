@@ -64,7 +64,6 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   noValidGuidForQueryParamId = false;
 
   @Output() copyEstimate = new EventEmitter<HcuiEstimateViewModel>();
-  @Output() duplicateEstimate = new EventEmitter<HcuiEstimateViewModel>();
 
   constructor(
     private gridConfig: EstimateGridConfig,
@@ -251,11 +250,11 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         hideItem$: this.hideCopyEstimateButton$,
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
         id: 'copyEstimate',
-        tooltipText$: this.duplicateTooltip(),
+        tooltipText$: this.copyTooltip(),
         templateCssClass: 'theme-input-icon ticons ticons-file_copy action-icon icon-small',
         iconOnly: true,
         itemClicked: (action: MEPToolbarItem) => {
-          this.duplicateSelectedRow();
+          this.copySelectedRow();
         },
       },
       {
@@ -340,21 +339,20 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     });
   }
 
-  duplicateSelectedRow() {
+  copySelectedRow() {
     this.copyEstimate.emit(this.selectedRows?.value[0]);
   }
 
-  duplicateTooltip() {    
-    return this.applicationId === ApplicationType.LiveCount ? of('Copy Job'):
-      this.selectedRows
-        .asObservable()
-        .pipe(
-          map((rows) =>
-            rows.length > 0
-              ? this.translocoService.translate('mepEstimates.estimates.duplicateButtonTooltip')
-              : this.translocoService.translate('mepEstimates.estimates.disabledDuplicateButtonTooltip')
-          )
-        );    
+  copyTooltip() {    
+    return this.selectedRows
+              .asObservable()
+              .pipe(
+                map((rows) =>
+                  rows.length > 0
+                    ? this.translocoService.translate('mepEstimates.estimates.copyButtonTooltip')
+                    : this.translocoService.translate('mepEstimates.estimates.disabledCopyButtonTooltip')
+                )
+              );    
   }
 
   onActionItemClicked(action: string) {

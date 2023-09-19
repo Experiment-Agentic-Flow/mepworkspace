@@ -1007,7 +1007,7 @@ describe('EstimateGridComponent', () => {
       expect(component.hideCopyEstimateButton$.value).toEqual(true);
     });
 
-    it('should not hide the duplicate button when the application is not LiveCount and have TruEst_DEV_DuplicateEstimate FF', () => {
+    it('should display the copy button when TruEst_DEV_DuplicateEstimate is true and the application is not LiveCount', () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
       const stateService: StateService = TestBed.inject(StateService);
@@ -1021,7 +1021,7 @@ describe('EstimateGridComponent', () => {
       expect(component.hideCopyEstimateButton$.value).toEqual(false);
     });
 
-    it('should provide a translated tooltip of duplicate button while items selected', () => {
+    it('should provide a translated tooltip of copy button while items selected', () => {
       const fixture = TestBed.createComponent(EstimateGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
@@ -1034,10 +1034,10 @@ describe('EstimateGridComponent', () => {
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{}] });
       fixture.detectChanges();
 
-      expect(translateSpy).toHaveBeenCalledWith('mepEstimates.estimates.duplicateButtonTooltip');
+      expect(translateSpy).toHaveBeenCalledWith('mepEstimates.estimates.copyButtonTooltip');
     });
 
-    it('should provide a translated tooltip of duplicate button while no items selected', () => {
+    it('should provide a translated tooltip of copy button while no items selected', () => {
       const fixture = TestBed.createComponent(EstimateGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
@@ -1050,7 +1050,7 @@ describe('EstimateGridComponent', () => {
       component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: [] });
       fixture.detectChanges();
 
-      expect(translateSpy).toHaveBeenCalledWith('mepEstimates.estimates.disabledDuplicateButtonTooltip');
+      expect(translateSpy).toHaveBeenCalledWith('mepEstimates.estimates.disabledCopyButtonTooltip');
     });
 
     it('should emit copyEstimate when copy icon is clicked with the selected estimate', () => {
