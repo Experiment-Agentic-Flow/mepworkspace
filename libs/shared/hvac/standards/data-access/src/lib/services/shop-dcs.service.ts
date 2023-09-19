@@ -353,17 +353,11 @@ export class ShopDcsService {
     );
   }
 
-  deleteStandard(standardId: string): Observable<string> {
-    this.debugLogger('deleteStandard start', arguments);
-    //return this.httpClient.delete<Standard>(`${this.config.hvacShopDataURI}/standards/${standardId}`);
-
-    return of(standardId).pipe(
-      delay(1500),
-      concatMap(standard => {
-        this.debugLogger('Standard deleted:', standard);
-        return of(standard);
-      })
-    );
+  deleteStandard(standard: UiStandard): Observable<any> {
+    if(standard.projectId){
+      return this.deleteProjectStandard(standard.id);
+    }
+    return this.deleteShopStandard(standard.id);
   }
 
   editDimension(dimensionId: string, request: UpdateDimensionRequest): Observable<Dimension> {
@@ -473,6 +467,14 @@ export class ShopDcsService {
         return of(dimension);
       })
     );
+  }
+  
+  private deleteShopStandard(shopstandardId: string): Observable<any> {
+    return this.httpClient.delete<boolean>(this.config.shopDcsURI + this.shopStandardsControllerName + '/' + shopstandardId);
+  }
+
+  private deleteProjectStandard(projectStandardId: string): Observable<any> {
+    return this.httpClient.delete<boolean>(this.config.shopDcsURI + this.projectStandarsControllerName + '/' + projectStandardId);
   }
 
   importShopStandards(shopId: string, projectId: string, shopStandardsToImport: ShopStandard[],

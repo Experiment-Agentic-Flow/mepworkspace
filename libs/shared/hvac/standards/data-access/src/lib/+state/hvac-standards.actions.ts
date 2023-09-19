@@ -111,7 +111,7 @@ export const loadPressureClassesFailure = createAction(
 );
 export const deleteStandard = createAction(
   '[HvacStandards] Delete Standard',
-  props<{ standardId: string }>()
+  props<{ standard: UiStandard }>()
 );
 export const deleteStandardSuccess = createAction(
   '[HvacStandards] Delete Standard Success',
