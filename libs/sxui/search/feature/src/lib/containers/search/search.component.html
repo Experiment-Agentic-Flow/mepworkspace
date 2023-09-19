@@ -3,5 +3,6 @@
     id="searchItem"
     data-test="search"
     [options]="contentSearchOptions"
+    (searchReady)="onContentSearchReady($event)"
   ></mep-content-search>
 </div>

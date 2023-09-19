@@ -3,6 +3,7 @@ import { ContentListsFacade } from '@hcworkspace/shared/content/list-management/
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 
 @Component({
   selector: 'mep-content-list-tree',
@@ -14,6 +15,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
 
   contentListTreeDataSource: DataSource;
   noDataText = '';
+  selectedContentList: ContentList;
 
   constructor(private translocoService: TranslocoService, private contentListsFacade: ContentListsFacade) {}
 
@@ -28,10 +30,22 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
         }),
       });
     });
+
+    this.contentListsFacade.selectedContentList$.subscribe((selectedContentList) => {
+      this.selectedContentList = selectedContentList;
+    });
   }
 
   ngOnChanges(changes: SimpleChanges) {
     this.contentListsFacade.categoriesUpdated(changes.categories.currentValue);
+  }
+
+  onSelectionChanged(e) {
+    const selectedRowData: any[] = e.selectedRowsData;
+    if (selectedRowData.length === 1 && selectedRowData[0].id !== this.selectedContentList?.id) {
+      this.contentListsFacade.selectedContentListUpdated(selectedRowData[0]);
+      e.component.navigateToRow(e.selectedRowKeys[0]);
+    }
   }
 
   isRowSelected(currentRowKey: string, tree: any) {

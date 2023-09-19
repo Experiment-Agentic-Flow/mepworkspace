@@ -32,4 +32,23 @@ export class ContentListManagementEffects {
       )
     )
   );
+
+  selectedContentListUpdated$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContentListManagementActions.selectedContentListUpdated),
+      switchMap((action) =>
+        this.contentListManagementService.loadItems(action.selectedContentList.id).pipe(
+          map((items) => {
+            return ContentListManagementActions.loadItemsSuccess({
+              loadedItems: items,
+            });
+          }),
+          catchError((error) => {
+            this.toastService.error(error.message);
+            return of(ContentListManagementActions.loadItemsFailure({ error }));
+          })
+        )
+      )
+    )
+  );
 }
