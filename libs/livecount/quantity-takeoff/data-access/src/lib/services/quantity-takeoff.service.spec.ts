@@ -5,7 +5,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
 import { of } from 'rxjs';
-import { provideMockStore } from '@ngrx/store/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MockService } from 'ng-mocks';
 import CustomStore from 'devextreme/data/custom_store';
@@ -15,6 +15,7 @@ import { RequestOptions } from '../models/request-options';
 import * as $ from 'jquery';
 import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Guid } from 'guid-typescript';
+import { takeoffManagerLoadedSuccess } from '../+state/quantity-takeoff-manager/quantity-takeoff-manager.actions';
 
 describe('QuantityTakeoffService', () => {
   let service: QuantityTakeoffService;
@@ -74,7 +75,27 @@ describe('QuantityTakeoffService', () => {
     expect(() => quantityTakeoffService.getDataSourceConfiguration(requestOptions)).toThrow();
   });
 
-  it('getDataSourceConfiguration should check the value of the data source', () => {
+  it('getDataSourceConfiguration should check the value of the data source', async () => {
+    const getStore = (options: any) => {
+      const store = new CustomStore(options);
+      const deferred = $.Deferred();
+      const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then((value) =>
+        deferred.resolve(value)
+      );
+      store.load = (): any => {
+        return deferred.promise();
+      };
+      return store;
+    };
+
+    const options: AspNetData.Options = {
+      key: 'id',
+      onBeforeSend: (method: any, options: any) => {},
+      loadUrl: `quantityTakeoffURI`,
+      errorHandler: (error) => {},
+    };
+
+    spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
     const requestOptions: RequestOptions = {
       filterOptions: <FilterOptions>{
         catalog: 'Custom',
@@ -82,10 +103,17 @@ describe('QuantityTakeoffService', () => {
       },
     };
 
+    
     const result: any = service.getDataSourceConfiguration(requestOptions);
 
+    const store = TestBed.inject(MockStore);
+    store.dispatch = jasmine.createSpy('dispatch');
+    
     expect(result).toBeDefined();
     expect(result.key()).toEqual('id');
+
+    await result.load();
+    expect(store.dispatch).toHaveBeenCalledWith(takeoffManagerLoadedSuccess());
   });
 
   it('should append token on header before making request', () => {
