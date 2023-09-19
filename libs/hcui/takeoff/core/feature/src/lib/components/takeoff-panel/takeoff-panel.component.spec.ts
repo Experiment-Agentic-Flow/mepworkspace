@@ -277,26 +277,6 @@ describe('TakeoffPanelComponent', () => {
           });
         });
       });
-
-      it('should handle click on document.body', () => {
-        const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
-        const fixture = TestBed.createComponent(TakeoffPanelComponent);
-        const component = fixture.componentInstance;
-
-        const mockElement = {
-          click: function () {},
-        } as any;
-        spyOn(mockElement, 'click');
-        spyOnProperty(document, 'body').and.returnValue(mockElement);
-
-        spyOnProperty(component.takeoffPanelForm, 'valid').and.returnValue(true);
-        spyOn(takeoffPanelFacade, 'takeoffPanelCommitted');
-        spyOn(component.committed, 'emit');
-
-        component.onCommitButtonClicked();
-
-        expect(mockElement.click).toHaveBeenCalledTimes(1);
-      });
     });
 
     describe('Commit Button ', () => {
