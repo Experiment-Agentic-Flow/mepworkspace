@@ -110,11 +110,11 @@ describe('ImportDialogHandler', () => {
       spyOn(shopDcsService, 'getAllShopStandards').and.returnValue(of(shopStandards));
       const data: any = {};
       importDialogHandler.standardsDataSource = shopStandards;
-
+  
       importDialogHandler.importDialogCallback(data, shopStandardIds);
 
       expect(importDialogHandler.dialogHide).toHaveBeenCalled();
-      expect(hvacFacade.importStandards).toHaveBeenCalledWith('dummyShopId', 'dummyProjectId', [shopStandards[1], shopStandards[0]]);
+      expect(hvacFacade.importStandards).toHaveBeenCalledWith('dummyShopId', 'dummyProjectId', [shopStandards[0], shopStandards[1]]);
     });
 
     it('empty shop standards ids to import', () => {

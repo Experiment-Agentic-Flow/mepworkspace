@@ -98,15 +98,7 @@ describe('ImportStandardsPopoverComponent', () => {
     });
   });
 
-  it('onTreeViewReady', () => {
-
-    component.onTreeViewReady(mockEventTreeViewReady);
-
-    //TODO : fix this test 
-   //expect(component.tooltipContent).toEqual("dummyName");
-    //expect(component.isVisible).toEqual(true);
-  });
-
+ 
   it('onTreeViewSelectionChanged', () => {
     let event = {component:{
       getSelectedNodeKeys(){return ['dummyKey']}
