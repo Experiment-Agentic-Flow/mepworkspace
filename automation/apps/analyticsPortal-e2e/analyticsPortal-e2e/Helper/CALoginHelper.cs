@@ -1,4 +1,5 @@
 using analyticsPortal_e2e.Pages;
+using analyticsPortal_e2e.Pages.Reports;
 using MEP.automation.authentication.Helper;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
@@ -14,9 +15,7 @@ namespace analyticsPortal_e2e.Helper
     private readonly HomePage _homePage;
     private readonly ReportsPage _reportsPage;
     private readonly AlertsPage _alertsPage;
-    private readonly TidPage _tidPage;
     private ITestOutputHelper _output;
-    private readonly LoginHelper _loginHelper;
     private WaitHelper _waitHelper;
 
     public CALoginHelper(WebDriverManager webDriverManager, ITestOutputHelper output)
@@ -27,9 +26,7 @@ namespace analyticsPortal_e2e.Helper
       _homePage = new HomePage(_webDriverManager);
       _reportsPage = new ReportsPage(_webDriverManager);
       _alertsPage = new AlertsPage(_webDriverManager);
-      _tidPage = new TidPage(_webDriverManager);
       _output = output;
-      _loginHelper = new LoginHelper(_webDriverManager);
       _waitHelper = new WaitHelper(_webDriverManager);
     }
 

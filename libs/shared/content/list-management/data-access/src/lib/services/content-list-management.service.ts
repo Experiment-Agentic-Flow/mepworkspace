@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList, ListItem } from '@hcworkspace/shared/content/list-management/model';
 
 @Injectable()
 export class ContentListManagementService {
@@ -18,6 +18,10 @@ export class ContentListManagementService {
       contentLists = this.getMechanicalContentLists();
     }
     return of(contentLists);
+  }
+
+  loadItems(contentListId: string): Observable<ListItem[]> {
+    return of(this.getItems(contentListId));
   }
 
   private getMechanicalContentLists(): ContentList[] {
@@ -128,5 +132,10 @@ export class ContentListManagementService {
     ];
 
     return contentListsMocked;
+  }
+
+  private getItems(contentListId: string): ListItem[] {
+    const contentListItemsMocked: { [key: string]: ListItem[] } = { '7': [{ id: '123' }], '72': [{ id: '123' }] };
+    return contentListId ? contentListItemsMocked[contentListId] : [];
   }
 }
