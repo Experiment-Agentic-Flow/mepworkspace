@@ -11,7 +11,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { AnnotationDetailsStyleCreator } from './mep-annotation-details-style-creator.component';
+import { AnnotationDetailsStyleCreator } from './annotation-details-style-creator.component';
 import { By } from '@angular/platform-browser';
 import { DxPopupComponent, DxPopupModule } from 'devextreme-angular';
 import { TranslocoTestingModule } from '@ngneat/transloco';
