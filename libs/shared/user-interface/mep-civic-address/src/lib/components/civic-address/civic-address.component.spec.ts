@@ -391,6 +391,7 @@ describe('CivicAddress', () => {
       const component = fixture.componentInstance;
 
       component.civicAddress = mockAddress;
+      component.isDigital = false;
       component.isQuote = true;
 
       fixture.detectChanges();
