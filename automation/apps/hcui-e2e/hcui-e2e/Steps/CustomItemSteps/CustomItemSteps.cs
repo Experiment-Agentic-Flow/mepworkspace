@@ -33,6 +33,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
     private EstimateLineItemData _customCountItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
     private CustomItemHelper _customItemHelper;
     private CustomItemPage _customItemPage;
+    private EstimateLineItemData _customLengthItemEmtpyLabor = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[7];
     private EstimateLineItemData _customLengthItemEmtpyPrice = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[6];
     private EstimateLineItemData _editCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[2];
     private EstimateLineItemData _lengthBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[0];
@@ -75,6 +76,13 @@ namespace hcui_e2e.Steps.TakeoffSteps
     {
       _auditTrailPage.ClickCustomItemsLink();
       _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _customCountItem);
+    }
+
+    [Given(@"the estimator creates a custom item with empty labor")]
+    public void GivenTheEstimatorCreatesACustomItemWithEmptyLabor()
+    {
+      _auditTrailPage.ClickCustomItemsLink();
+      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _customLengthItemEmtpyLabor);
     }
 
     [Given(@"the estimator creates a custom item with empty price")]

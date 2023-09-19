@@ -1,25 +1,60 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { TakeoffHvacFeatureStateServiceInterface } from '../../application-services/state.service';
-import { takeUntil } from 'rxjs/operators';
-import { Observable, Subject } from 'rxjs';
-import { FormGroup } from '@angular/forms';
-import { FormlyFieldConfig, FormlyFormOptions } from '@ngx-formly/core';
-import { FormlyJsonschema } from '@ngx-formly/core/json-schema';
+import { filter, map, startWith } from 'rxjs/operators';
+import { Observable } from 'rxjs';
+import { FormArray, FormBuilder, FormControlStatus, FormGroup } from '@angular/forms';
 
 @Component({
   selector: 'mep-hvac-dimensions-tab',
   templateUrl: './hvac-dimensions-tab.component.html',
   styleUrls: ['./hvac-dimensions-tab.component.scss'],
 })
-export class HvacDimensionsTabComponent {
+export class HvacDimensionsTabComponent implements OnInit{
   @Input() isRequired = false;
   @Input() takeoffForm: FormGroup;
   
-  private unsubscribe = new Subject<void>();
+  dimensionsForm: FormGroup; 
+  hasErrors$: Observable<boolean>;
+  rows: FormArray;
+  errors$: Observable<string[]>;
 
   isDynamicFormsEnabled$: Observable<boolean>;
 
-  constructor(private stateService: TakeoffHvacFeatureStateServiceInterface ) { 
+  constructor(private stateService: TakeoffHvacFeatureStateServiceInterface, private formBuilder: FormBuilder ) { 
     this.isDynamicFormsEnabled$ = this.stateService.featureHvacDynamicForms$;
   }
+
+  ngOnInit(): void {
+    this.dimensionsForm = this.formBuilder.group({
+      row1: this.formBuilder.control(0),
+      row2: this.formBuilder.control(0),
+      row3: this.formBuilder.control(0),
+      row4: this.formBuilder.control(0),
+    });
+
+    this.takeoffForm.setControl('dimensions', this.dimensionsForm);
+
+    this.hasErrors$ = this.dimensionsForm.statusChanges.pipe(
+      startWith('INVALID' as FormControlStatus),
+      filter((status) => status !== 'PENDING'),
+      map((status) => status === 'INVALID')
+    );
+
+    this.errors$ = this.hasErrors$.pipe(map(_ => this.getErrors()));
+  }
+   
+  private getErrors() {
+    const errorList = []
+    Object.values(this.dimensionsForm.controls).forEach((control) => {
+      if (control){
+        if (control.errors){
+          Object.values(control.errors).forEach((error) => {
+            errorList.push(error);
+          });
+        }
+      }
+    });
+    return errorList;
+  }
+
 }

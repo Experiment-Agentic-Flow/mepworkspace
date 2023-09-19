@@ -2,20 +2,31 @@ import { TestBed } from '@angular/core/testing';
 import { EMPTY, of } from 'rxjs';
 import { MockService } from 'ng-mocks';
 
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { DrawingImage } from '@hcworkspace/shared/estimating/auto-rename/model';
 
-
 import { AutoRenameFeatureStateService } from './auto-rename-feature-state.service';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 
 describe('AutoRenameFeatureStateService', () => {
   beforeEach(() => {
     const drawingsFacadeStub = MockService(DrawingsFacade, {
       allDrawings$: EMPTY,
     });
+    const estimatesFacadeStub = MockService(EstimatesFacade, {
+      selectedEstimateId$: EMPTY,
+    });
+    const drawingsServiceStub = MockService(DrawingsService);
+    spyOnAllFunctions(drawingsServiceStub);
+
     TestBed.configureTestingModule({
-      providers: [AutoRenameFeatureStateService, { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub }],
+      providers: [
+        AutoRenameFeatureStateService,
+        { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: DrawingsService, useFactory: () => drawingsServiceStub },
+      ],
     });
   });
 
@@ -51,5 +62,13 @@ describe('AutoRenameFeatureStateService', () => {
         imageUrl: 'png-path-2',
       },
     ] as DrawingImage[]);
+  });
+
+  it('checkDrawingNameExistence should call drawingsService.drawingNameExists', () => {
+    const drawingsService = TestBed.inject(DrawingsService);
+    const subject = TestBed.inject(AutoRenameFeatureStateService);
+    subject.checkDrawingNameExistence('estimate-id', 'drawing-name');
+
+    expect(drawingsService.drawingNameExists).toHaveBeenCalledWith('estimate-id', 'drawing-name');
   });
 });

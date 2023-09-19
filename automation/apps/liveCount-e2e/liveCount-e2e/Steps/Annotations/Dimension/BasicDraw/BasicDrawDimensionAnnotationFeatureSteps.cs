@@ -48,8 +48,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private HeaderPage _headerPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-    private ScenarioContext _scenarioContext;
-    private string _scenarioRegionIndustry;
+    private bool _isMetric;
     private UserSettingsPage _userSettingsPage;
     private WaitHelper _waitHelper;
 
@@ -80,8 +79,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
       _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
       _headerPage = headerpage;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
-      _scenarioContext = scenarioContext;
-      _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+      _isMetric = scenarioContext.IsMetric();
       _userSettingsPage = userSettingsPage;
       _waitHelper = waitHelper;
       _dimensionDataAll = JsonConvert.DeserializeObject<List<DimensionData>>(File.ReadAllText(@"TestData/Dimension/DimensionData.json"));
@@ -110,7 +108,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
       _expectedDimensionLengthData = _imperialDimensionData;
       _expectedDimensionStyleData = _defaultDimensionStyleData;
 
-      if (_scenarioRegionIndustry != "LcSeleniumImperial")
+      if (_isMetric)
       {
         _expectedDimensionLengthData = _metricDimensionData;
         _expectedDimensionStyleData = _defaultDimensionStyleData;
@@ -150,7 +148,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
       _expectedDimensionLengthData = _imperialDimensionData;
       _expectedDimensionStyleData = _customDimensionStyleData;
 
-      if (_scenarioRegionIndustry != "LcSeleniumImperial")
+      if (_isMetric)
       {
         _expectedDimensionLengthData = _metricDimensionData;
         _expectedDimensionStyleData = _customDimensionStyleData;
@@ -192,7 +190,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
       _expectedDimensionLengthData = _imperialDimensionData;
       _expectedDimensionStyleData = _defaultDimensionStyleData;
 
-      if (_scenarioRegionIndustry != "LcSeleniumImperial")
+      if (_isMetric)
       {
         _expectedDimensionLengthData = _metricDimensionData;
         _expectedDimensionStyleData = _defaultDimensionStyleData;
