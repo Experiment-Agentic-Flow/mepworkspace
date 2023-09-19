@@ -49,6 +49,10 @@ export class EstimatesFacade {
     this.store.dispatch(EstimateActions.loadEstimates());
   }
 
+  loadByProjectId(projectId: string) {
+    this.store.dispatch(EstimateActions.loadEstimatesByProjectId({ projectId: projectId }));
+  }
+
   loadEstimate(id: string) {
     this.store.dispatch(EstimateActions.loadEstimate({ id }));
   }
