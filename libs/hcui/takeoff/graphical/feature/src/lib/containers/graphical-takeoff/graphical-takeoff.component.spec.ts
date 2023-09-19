@@ -422,7 +422,6 @@ describe('GraphicalTakeoffComponent', () => {
       it('should ignore annotation quantities until a positive value is receieved', () => {
         const quantitySubject = new BehaviorSubject<any>(undefined);
         const stateService = TestBed.inject(StateService);
-
         stateService.currentAnnotation$ = of({ id: 'annotation-group-A' } as any);
         stateService.currentAnnotationQuantities$ = quantitySubject.asObservable();
 
@@ -441,7 +440,6 @@ describe('GraphicalTakeoffComponent', () => {
         const quantitySubject = new BehaviorSubject<any>({ countedCount: 0 });
 
         const stateService = TestBed.inject(StateService);
-
         stateService.currentAnnotation$ = of({ id: 'annotation-group-A' } as any);
         stateService.currentAnnotationQuantities$ = quantitySubject.asObservable();
 
@@ -463,7 +461,6 @@ describe('GraphicalTakeoffComponent', () => {
         const quantitySubject = new BehaviorSubject<any>(undefined);
 
         const stateService = TestBed.inject(StateService);
-
         stateService.currentAnnotation$ = annotationsSubject.asObservable();
         stateService.currentAnnotationQuantities$ = quantitySubject.asObservable();
 
@@ -481,7 +478,6 @@ describe('GraphicalTakeoffComponent', () => {
         const quantitySubject = new BehaviorSubject<any>(undefined);
 
         const stateService = TestBed.inject(StateService);
-
         stateService.currentAnnotation$ = of({ id: 'annotation-group-A' } as any);
         stateService.currentAnnotationQuantities$ = quantitySubject.asObservable();
 
@@ -501,7 +497,6 @@ describe('GraphicalTakeoffComponent', () => {
         const quantitySubject = new BehaviorSubject<any>({ countedLength: 0 });
 
         const stateService = TestBed.inject(StateService);
-
         stateService.currentAnnotation$ = of({ id: 'annotation-group-A' } as any);
         stateService.currentAnnotationQuantities$ = quantitySubject.asObservable();
 
@@ -523,7 +518,6 @@ describe('GraphicalTakeoffComponent', () => {
         const quantitySubject = new BehaviorSubject<any>(undefined);
 
         const stateService = TestBed.inject(StateService);
-
         stateService.currentAnnotation$ = annotationsSubject.asObservable();
         stateService.currentAnnotationQuantities$ = quantitySubject.asObservable();
 
