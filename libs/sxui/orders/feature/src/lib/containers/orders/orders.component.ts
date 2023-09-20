@@ -16,12 +16,12 @@ import {
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { ActivatedRoute, Router } from '@angular/router';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
-import { featureScopeName } from '../../transloco.scope';
 import {
   OrderEmailRequestModel,
   OrderLineResponse,
   OrderResponse,
   OrderStatusEnum,
+  PhaseTypeEnum,
 } from '@hcworkspace/sxui/orders/model';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -57,18 +57,19 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   breadCrumbs: Breadcrumb[];
   ordersToolbarItems: MEPToolbarItem[];
   isBusy = true;
+  isQuote = false;
 
   hasUnsavedChanges$ = new BehaviorSubject<boolean>(false);
-  sendOrderButtonDisabledStatus$: Observable<any>;
-  isOrderEmailToSupplier$ = new BehaviorSubject<boolean>(false);
+  sendButtonDisabledStatus$: Observable<any>;
+  isEmailToSupplier$ = new BehaviorSubject<boolean>(false);
   isInvalid$ = new BehaviorSubject<boolean>(true);
   isEditingOrderLine$ = new BehaviorSubject<boolean>(false);
   saveOrder$ = new Subject<void>();
   sendOrder$ = new Subject<void>();
 
-  isChangePendingOrder = false;
-  isConfirmOrderEnabled$: Observable<boolean>;
-  confirmOrderButtonDisabledStatus$: Observable<any>;
+  isChangePending = false;
+  isConfirmEnabled$: Observable<boolean>;
+  confirmButtonDisabledStatus$: Observable<any>;
   isOrderSaved: boolean;
 
   constructor(
@@ -135,33 +136,31 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       }
     });
 
-    this.ordersFacade.order$
+    combineLatest([this.ordersFacade.order$, this.ordersTranslocoLoadService.isTranslationLoaded$])
       .pipe(
-        filter((order) => !!order),
+        filter(([order, _]) => !!order),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe((order) => {
+      .subscribe(([order, _]) => {
         this.order = cloneDeep(order);
         this.isBusy = false;
         this.hasUnsavedChanges$.next(false);
-        this.isOrderEmailToSupplier$.next(this.order.isEmailToSupplier);
-        this.checkOrderStatus(order);
+        this.isEmailToSupplier$.next(this.order.isEmailToSupplier);
+        this.checkStatus(order);
+        this.isQuote = this.order.phaseType === PhaseTypeEnum.Quote;
+        this.setupBreadCrumbs();
+        this.setupToolbar();
       });
 
     const hasZeroQuantityLines$ = this.ordersFacade.activeOrderLines$.pipe(
       map((lines) => lines.some((line) => line.requestPricing.quantity === 0))
     );
 
-    this.setupSaveOrderStream(hasZeroQuantityLines$);
-    this.setupSendOrderStream(hasZeroQuantityLines$);
-    this.checkConfirmOrderEnabled();
+    this.setupSaveStream(hasZeroQuantityLines$);
+    this.setupSendStream(hasZeroQuantityLines$);
+    this.checkConfirmEnabled();
     this.setupSendButtonDisabledStream();
-    this.setupConfirmOrderButtonDisabledStream();
-
-    this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
-      this.setupBreadCrumbs();
-      this.setupToolbar();
-    });
+    this.setupConfirmButtonDisabledStream();
   }
 
   navigateToPreviousPage() {
@@ -200,43 +199,50 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.isInvalid$.next(!e.isValid);
   }
 
-  calculateSendOrderButtonStatus(isEmailToSupplier: boolean, isDigitalOrder) {
+  calculateSendButtonStatus(isEmailToSupplier: boolean, isDigitalOrder) {
     if (!isEmailToSupplier && !isDigitalOrder) {
       return {
         isDisabled: true,
         tooltipText: this.translocoService.translate(
-          'orders.sendOrder.disabledButtonTooltipWithoutEmailOrderToSupplier'
+          `orders.${this.isQuote ? 'sendQuote' : 'sendOrder'}.disabledButtonTooltipWithoutEmailToSupplier`
         ),
       };
     } else {
       return {
         isDisabled: false,
-        tooltipText: this.translocoService.translate('orders.sendOrder.enabledButtonTooltip'),
+        tooltipText: this.translocoService.translate(
+          `orders.${this.isQuote ? 'sendQuote': 'sendOrder'}.enabledButtonTooltip`
+        ),
       };
     }
   }
 
-  calculateConfirmOrderButtonStatus(isDigitalOrder: boolean, isConfirmOrderEnabled: boolean) {
-    if (isDigitalOrder && this.isChangePendingOrder && isConfirmOrderEnabled) {
+  calculateConfirmButtonStatus(isDigitalOrder: boolean, isConfirmEnabled: boolean) {
+    if (isDigitalOrder && this.isChangePending && isConfirmEnabled) {
       return {
         isDisabled: true,
-        tooltipText: this.translocoService.translate('orders.sendOrder.disabledButtonTooltipConfirmOrder'),
+        tooltipText: this.translocoService.translate(
+          `orders.${this.isQuote ? 'sendQuote': 'sendOrder'}.disabledButtonTooltipConfirmOrder`
+        ),
       };
     } else {
       return {
         isDisabled: false,
-        tooltipText: this.translocoService.translate('orders.sendOrder.confirmOrderBtnLabel'),
+        tooltipText: this.translocoService.translate(
+          `orders.${this.isQuote ? 'sendQuote': 'sendOrder'}.confirmBtnLabel`
+        ),
       };
     }
   }
 
   canDeactivate() {
     if (this.hasUnsavedChanges$.getValue()) {
+      const unsavedChangesKey = this.isQuote ? 'orders.unsavedQuoteChangesWarningDialog' : 'orders.unsavedOrderChangesWarningDialog';
       const dialogOptions = createDialogOptions({
-        title: this.translocoService.translate(`${featureScopeName}.unsavedChangesWarningDialog.title`),
-        message: this.translocoService.translate(`${featureScopeName}.unsavedChangesWarningDialog.message`),
-        primaryButtonText: this.translocoService.translate(`${featureScopeName}.unsavedChangesWarningDialog.continue`),
-        secondaryButtonText: this.translocoService.translate(`${featureScopeName}.unsavedChangesWarningDialog.cancel`),
+        title: this.translocoService.translate(`${unsavedChangesKey}.title`),
+        message: this.translocoService.translate(`${unsavedChangesKey}.message`),
+        primaryButtonText: this.translocoService.translate(`${unsavedChangesKey}.continue`),
+        secondaryButtonText: this.translocoService.translate(`${unsavedChangesKey}.cancel`),
       });
 
       const result = this.dialogService.customDialog(dialogOptions);
@@ -248,13 +254,13 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   private setupBreadCrumbs() {
-    this.ordersFacade.ordersBreadcrumbs$
+      this.ordersFacade.ordersBreadcrumbs$
       .pipe(
         map((breadCrumbs) => [
           ...breadCrumbs,
           {
-            id: 'ordering',
-            name: this.translocoService.translateObject('orders.ordering'),
+            id: this.isQuote ? 'quoting': 'ordering',
+            name: this.translocoService.translateObject(`orders.${this.isQuote ? 'quoting': 'ordering'}`),
             path: null,
           },
         ])
@@ -292,7 +298,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       //},
       {
         ...defaultSecondaryButtonToolbarItem,
-        id: 'saveOrderButton',
+        id: 'saveButton',
         text: this.translocoService.translateObject('orders.save'),
         hideItem$: this.ordersFacade.order$.pipe(
           filter((order) => !!order),
@@ -317,9 +323,9 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       },
       {
         ...defaultCustomButtonToolbarItem,
-        id: 'sendOrderButton',
+        id: 'sendButton',
         templateCssClass: 'theme-button-primary',
-        text: this.translocoService.translateObject('orders.sendOrder.buttonLabel'),
+        text: this.translocoService.translateObject(`orders.${this.isQuote ? 'sendQuote': 'sendOrder'}.buttonLabel`),
         hideItem$: this.ordersFacade.order$.pipe(
           filter((order) => !!order),
           map(
@@ -330,8 +336,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
                 order.status.value === OrderStatusEnum.Submitted)
           )
         ),
-        disableItem$: this.sendOrderButtonDisabledStatus$.pipe(map((status) => status.isDisabled)),
-        tooltipText$: this.sendOrderButtonDisabledStatus$.pipe(map((status) => status.tooltipText)),
+        disableItem$: this.sendButtonDisabledStatus$.pipe(map((status) => status.isDisabled)),
+        tooltipText$: this.sendButtonDisabledStatus$.pipe(map((status) => status.tooltipText)),
         itemClicked: () => {
           this.orderDetailsComponent.submit();
           this.sendOrder$.next();
@@ -339,25 +345,25 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       },
       {
         ...defaultCustomButtonToolbarItem,
-        id: 'confirmOrderButton',
+        id: 'confirmButton',
         templateCssClass: 'theme-button-primary',
-        text: this.translocoService.translateObject('orders.sendOrder.confirmOrderBtnLabel'),
+        text: this.translocoService.translateObject(`orders.${this.isQuote ? 'sendQuote': 'sendOrder'}.confirmBtnLabel`),
         hideItem$: this.ordersFacade.order$.pipe(
           filter((order) => !!order),
           map((order) => !(order.isDigital && order.status.value === OrderStatusEnum.ChangesPending))
         ),
-        disableItem$: this.confirmOrderButtonDisabledStatus$.pipe(map((status) => status.isDisabled)),
-        tooltipText$: this.confirmOrderButtonDisabledStatus$.pipe(map((status) => status.tooltipText)),
+        disableItem$: this.confirmButtonDisabledStatus$.pipe(map((status) => status.isDisabled)),
+        tooltipText$: this.confirmButtonDisabledStatus$.pipe(map((status) => status.tooltipText)),
         itemClicked: () => {
           this.ordersFacade.confirmOrderSuccess();
-          this.toastService.success(this.translocoService.translateObject('orders.sendOrder.confirmOrderSuccess'));
+          this.toastService.success(this.translocoService.translateObject(`orders.${this.isQuote ? 'sendQuote': 'sendOrder'}.confirmSuccess`));
         },
       },
     ] as MEPToolbarItem[];
   }
 
   private showZeroQuantityItemsErrorDialog() {
-    const confirmationKey = 'orders.zeroQtyItemsDialog';
+    const confirmationKey = this.isQuote ? 'orders.zeroQtyItemsQuoteDialog' : 'orders.zeroQtyItemsOrderDialog';
     const dialogOptions = createDialogOptions({
       title: this.translocoService.translate(`${confirmationKey}.title`),
       message: this.translocoService.translate(`${confirmationKey}.message`),
@@ -367,12 +373,12 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   private confirmDeleteOrder() {
-    const deleteOrderConfirmationKey = 'orders.deleteOrderConfirmation';
+    const deleteConfirmationKey = this.isQuote ? 'orders.deleteQuoteConfirmation' : 'orders.deleteOrderConfirmation';
     const dialogOptions = createDialogOptions({
-      title: this.translocoService.translate(`${deleteOrderConfirmationKey}.title`),
-      message: this.translocoService.translate(`${deleteOrderConfirmationKey}.message`),
-      primaryButtonText: this.translocoService.translate(`${deleteOrderConfirmationKey}.continue`),
-      secondaryButtonText: this.translocoService.translate(`${deleteOrderConfirmationKey}.cancel`),
+      title: this.translocoService.translate(`${deleteConfirmationKey}.title`),
+      message: this.translocoService.translate(`${deleteConfirmationKey}.message`),
+      primaryButtonText: this.translocoService.translate(`${deleteConfirmationKey}.continue`),
+      secondaryButtonText: this.translocoService.translate(`${deleteConfirmationKey}.cancel`),
     });
 
     const result = this.dialogService.customDialog(dialogOptions);
@@ -401,12 +407,12 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   private confirmSendOrder() {
-    const sendOrderConfirmationKey = 'orders.sendConfirmation';
+    const sendConfirmationKey = this.isQuote ? 'orders.sendQuoteConfirmation' : 'orders.sendOrderConfirmation';
     const dialogOptions = createDialogOptions({
-      title: this.translocoService.translate(`${sendOrderConfirmationKey}.title`),
-      message: this.translocoService.translate(`${sendOrderConfirmationKey}.message`),
-      primaryButtonText: this.translocoService.translate(`${sendOrderConfirmationKey}.continue`),
-      secondaryButtonText: this.translocoService.translate(`${sendOrderConfirmationKey}.cancel`),
+      title: this.translocoService.translate(`${sendConfirmationKey}.title`),
+      message: this.translocoService.translate(`${sendConfirmationKey}.message`),
+      primaryButtonText: this.translocoService.translate(`${sendConfirmationKey}.continue`),
+      secondaryButtonText: this.translocoService.translate(`${sendConfirmationKey}.cancel`),
     });
 
     const result = this.dialogService.customDialog(dialogOptions);
@@ -440,7 +446,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
     this.ordersFacade.isDeleteOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = false;
-      this.toastService.success(this.translocoService.translateObject('orders.deleteOrderSuccess'));
+      this.toastService.success(this.translocoService.translateObject(`orders.${this.isQuote ? 'deleteQuoteSuccess': 'deleteOrderSuccess'}`))
       if (!!nextSelectionOrderId) {
         this.ordersFacade.orderSelected(nextSelectionOrderId);
       } else {
@@ -450,7 +456,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
     this.ordersFacade.isDeleteOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = false;
-      this.toastService.error(this.translocoService.translateObject('orders.deleteOrderFailure'));
+      this.toastService.error(this.translocoService.translateObject(`orders.${this.isQuote ? 'deleteQuoteFailure': 'deleteOrderFailure'}`))
     });
   }
 
@@ -459,7 +465,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     const language = this.translocoService.getActiveLang();
     const emailRequest: OrderEmailRequestModel = {
       htmlContent: this.orderTemplateService.generateTemplate(
-        this.translocoService.translate('orders.sendOrder.emailTemplate', {
+        this.translocoService.translate(`orders.${this.isQuote ? 'sendQuote': 'sendOrder'}.emailTemplate`, {
           contractorName: this.contractorName,
           contractorContactDetails: this.contractorContactDetails,
           projectName: this.order.projectName,
@@ -468,7 +474,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
           purchaseOrderId: this.order.number,
         })
       ),
-      subject: this.translocoService.translateObject('orders.sendOrder.emailSubject'),
+      subject: this.translocoService.translateObject(`orders.${this.isQuote ? 'sendQuote': 'sendOrder'}.emailSubject`),
       fromDetails: {
         fromAddress: this.ADDRESS,
         fromName: this.translocoService.translate('orders.sendOrder.emailFromName', {
@@ -484,12 +490,12 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.ordersFacade.isSendOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = false;
       this.hasUnsavedChanges$.next(false);
-      this.toastService.success(this.translocoService.translateObject('orders.sendOrder.sendOrderSuccess'));
+      this.toastService.success(this.translocoService.translateObject(`orders.${this.isQuote ? 'sendQuote': 'sendOrder'}.sendSuccess`));
     });
 
     this.ordersFacade.isSendOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = false;
-      this.toastService.error(this.translocoService.translateObject('orders.sendOrder.sendOrderFailure'));
+      this.toastService.error(this.translocoService.translateObject(`orders.${this.isQuote ? 'sendQuote': 'sendOrder'}.sendFailure`));
     });
   }
 
@@ -509,12 +515,12 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       this.isBusy = false;
       this.isOrderSaved = true;
       this.hasUnsavedChanges$.next(false);
-      this.toastService.success(this.translocoService.translateObject('orders.saveOrderSuccess'));
+      this.toastService.success(this.translocoService.translateObject(`orders.${this.isQuote ? 'saveQuoteSuccess': 'saveOrderSuccess'}`));
     });
 
     this.ordersFacade.isSaveOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = false;
-      this.toastService.error(this.translocoService.translateObject('orders.saveOrderFailure'));
+      this.toastService.error(this.translocoService.translateObject(`orders.${this.isQuote ? 'saveQuoteFailure': 'saveOrderFailure'}`));
     });
   }
 
@@ -527,7 +533,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     return merge(success$, error$).pipe(take(1));
   }
 
-  private setupSaveOrderStream(hasZeroQuantityLines$: Observable<boolean>) {
+  private setupSaveStream(hasZeroQuantityLines$: Observable<boolean>) {
     this.saveOrder$
       .pipe(
         withLatestFrom(this.isEditingOrderLine$.asObservable(), this.isInvalid$.asObservable()),
@@ -548,7 +554,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       });
   }
 
-  private setupSendOrderStream(hasZeroQuantityLines$: Observable<boolean>) {
+  private setupSendStream(hasZeroQuantityLines$: Observable<boolean>) {
     this.sendOrder$
       .pipe(
         withLatestFrom(this.isEditingOrderLine$.asObservable(), this.isInvalid$.asObservable()),
@@ -568,32 +574,32 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   private setupSendButtonDisabledStream() {
-    this.sendOrderButtonDisabledStatus$ = combineLatest([
+    this.sendButtonDisabledStatus$ = combineLatest([
       this.ordersFacade.order$.pipe(map((order) => order?.isDigital)),
-      this.isOrderEmailToSupplier$,
+      this.isEmailToSupplier$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      map(([isDigitalOrder, isEmailToSupplier]) =>
-        this.calculateSendOrderButtonStatus(isEmailToSupplier, isDigitalOrder)
+      map(([isDigital, isEmailToSupplier]) =>
+        this.calculateSendButtonStatus(isEmailToSupplier, isDigital)
       )
     );
   }
 
-  private setupConfirmOrderButtonDisabledStream() {
-    this.confirmOrderButtonDisabledStatus$ = combineLatest([
+  private setupConfirmButtonDisabledStream() {
+    this.confirmButtonDisabledStatus$ = combineLatest([
       this.ordersFacade.order$.pipe(map((order) => order?.isDigital)),
-      this.isConfirmOrderEnabled$,
+      this.isConfirmEnabled$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      map(([isDigitalOrder, isConfirmOrderEnabled]) =>
-        this.calculateConfirmOrderButtonStatus(isDigitalOrder, isConfirmOrderEnabled)
+      map(([isDigitalOrder, isConfirmEnabled]) =>
+        this.calculateConfirmButtonStatus(isDigitalOrder, isConfirmEnabled)
       )
     );
   }
 
-  private checkOrderStatus(order: OrderResponse) {
+  private checkStatus(order: OrderResponse) {
     this.isOrdered = order.status.value === OrderStatusEnum.Ordered;
-    this.isChangePendingOrder = order.status.value === OrderStatusEnum.ChangesPending;
+    this.isChangePending = order.status.value === OrderStatusEnum.ChangesPending;
   }
 
   onSyncOrderValidationChanged(event) {
@@ -606,8 +612,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.orderDetailsComponent.submitSyncRequest();
   }
 
-  checkConfirmOrderEnabled() {
-    this.isConfirmOrderEnabled$ = combineLatest([
+  checkConfirmEnabled() {
+    this.isConfirmEnabled$ = combineLatest([
       this.ordersFacade.orderLines$.pipe(
         map((orderLines) =>
           orderLines?.items?.some((orderLine) => this.isOrderLineWithChangesNeeded(orderLine) && !orderLine?.resolution)
