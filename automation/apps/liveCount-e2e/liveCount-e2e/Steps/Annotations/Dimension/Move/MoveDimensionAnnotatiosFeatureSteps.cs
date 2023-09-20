@@ -2,12 +2,10 @@ using liveCount_e2e.Helper;
 using liveCount_e2e.TestData.Dimension;
 using MEP.automation.graphicalTakeoff.Helper;
 using Newtonsoft.Json;
-using System.Collections;
+using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using TechTalk.SpecFlow;
-using Xunit;
 
 namespace liveCount_e2e.Steps.Annotations.Dimension.Move
 {
@@ -26,8 +24,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.Move
     private static DimensionData _customDimensionStyleData;
     private LC_AssertHelper _assertHelper;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
-    private ScenarioContext _scenarioContext;
-    private string _scenarioRegionIndustry;
+    private bool _isMetric;
 
     #endregion Private Variables
 
@@ -42,8 +39,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.Move
     {
       _assertHelper = assertHelper;
       _canvasAnnotationHelper = canvasAnnotationHelper;
-      _scenarioContext = scenarioContext;
-      _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+      _isMetric = scenarioContext.IsMetric();
       _dimensionDataAll = JsonConvert.DeserializeObject<List<DimensionData>>(File.ReadAllText(@"TestData/Dimension/DimensionData.json"));
       _imperialDimensionData = _dimensionDataAll[0];
       _metricDimensionData = _dimensionDataAll[1];
@@ -56,33 +52,30 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.Move
     [When(@"the estimator moves the dimension annotation to a new location by its (.*)")]
     public void WhenTheEstimatorMovesTheDimensionAnnotationToANewLocationByItsPoint(string point)
     {
-      int[] startXyCoords = { 90, 85, 150, 85 };
+      // click on empty space
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(new[] { 113, 143 });
 
-      int[] movedStartPoint = { 113, 143 };
-
-      int[] endXyCoords = { 90, 200, 150, 200 };
-
-      int[] movedEndPoint = { 113, 143 };
-
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(movedStartPoint);
-      
+      int[] movePoints;
+      int[] pointOnLineAfterMove;
       switch (point)
       {
         case "start":
-          _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(startXyCoords);
-          _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(startXyCoords);
-          _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(movedStartPoint);
+          movePoints = new[] { 90, 85, 150, 85 };
+          pointOnLineAfterMove = new[] { 129, 115 };
           break;
-
         case "end":
-          _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(endXyCoords);
-          _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(startXyCoords);
-          _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(movedEndPoint);
+          movePoints = new[] { 90, 200, 150, 200 };
+          pointOnLineAfterMove = new[] { 99, 111 };
           break;
         default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          break;
+          throw new Exception($"point ({point}) is not valid; expected \"start\" or \"end\"");
       }
+
+      _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(movePoints);
+
+      // click on line so that we see stroke width in the annotation panel
+      // (the point on the line should not be exactly in the middle, because there it will select the dimension text label)
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(pointOnLineAfterMove);
     }
 
     [Then(@"the estimator validates the dimension drawn and moved on default layer and style")]
@@ -91,13 +84,13 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.Move
       _expectedDimensionLengthData = _imperialDimensionData;
       _expectedDimensionStyleData = _defaultDimensionStyleData;
 
-      if (_scenarioRegionIndustry != "LcSeleniumImperial")
+      if (_isMetric)
       {
         _expectedDimensionLengthData = _metricDimensionData;
         _expectedDimensionStyleData = _defaultDimensionStyleData;
       }
 
-      _assertHelper.DimensionAssertHelper(_expectedDimensionStyleData, moveTotalLength: _expectedDimensionLengthData.moveTotalLength);
+      _assertHelper.DimensionAssertHelper(_expectedDimensionStyleData, _expectedDimensionLengthData.moveTotalLength);
     }
 
     [Then(@"the estimator validates the dimension drawn and moved on custom layer and style")]
@@ -106,13 +99,13 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.Move
       _expectedDimensionLengthData = _imperialDimensionData;
       _expectedDimensionStyleData = _customDimensionStyleData;
 
-      if (_scenarioRegionIndustry != "LcSeleniumImperial")
+      if (_isMetric)
       {
         _expectedDimensionLengthData = _metricDimensionData;
         _expectedDimensionStyleData = _customDimensionStyleData;
       }
 
-      _assertHelper.DimensionAssertHelper(_expectedDimensionStyleData, moveTotalLength: _expectedDimensionLengthData.moveTotalLength);
+      _assertHelper.DimensionAssertHelper(_expectedDimensionStyleData, _expectedDimensionLengthData.moveTotalLength);
     }
   }
 }
