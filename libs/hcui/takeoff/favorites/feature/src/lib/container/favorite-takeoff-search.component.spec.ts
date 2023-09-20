@@ -158,18 +158,17 @@ describe('FavoriteTakeoffComponent', () => {
     describe('Assemblies Favorite', () => {
       const testCases = [Catalog.Assemblies, Catalog.AssemblyLibrary];
       testCases.forEach((assemblyCatalog) => {
-        it(`should call takeoffAssemblyContent when the item selected originates from ${assemblyCatalog}`, fakeAsync(() => {
+        it(`should call takeoffAssemblyContent when the item selected originates from ${assemblyCatalog}`, () => {
           const assemblyTakeoffFacade = TestBed.inject(AssemblyTakeoffFacade);
           spyOn(assemblyTakeoffFacade, 'takeoffAssemblyContent');
           const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
 
           // Act
           fixture.componentInstance.onTakeoffClicked({ item: { source: assemblyCatalog, sourceId: 'item-id' } });
-          tick();
 
           // Assert
           expect(assemblyTakeoffFacade.takeoffAssemblyContent).toHaveBeenCalledWith(assemblyCatalog, 'item-id');
-        }));
+        });
 
         it(`should NOT call takeoffAssemblyContent when the item selected does not originate from ${assemblyCatalog}`, () => {
           const assemblyTakeoffFacade = TestBed.inject(AssemblyTakeoffFacade);
