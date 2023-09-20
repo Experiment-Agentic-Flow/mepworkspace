@@ -56,6 +56,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
         this.columnDefinitions.howOften,
         this.columnDefinitions.totalQuantity,
       ],
+      showColumnHeaderTooltips: true,
       dataSource: new DataSource({ store: this.itemArrayStore, reshapeOnPush: true }),
     });
 
