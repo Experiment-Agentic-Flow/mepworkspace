@@ -87,18 +87,6 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.performFilterRowTranslations();
   }
 
-
-  onCellPrepared(e: CellPreparedEvent) {
-    if (e.rowType == 'header' && this.gridOptions.showColumnHeaderTooltips && e.columnIndex < this.gridOptions?.columns?.length) {  
-      e.cellElement.addEventListener('mouseover', () => {
-        const headerTitle = e.cellElement.querySelector('.dx-datagrid-text-content');          
-        const column = this.gridOptions.columns[e.columnIndex];
-        let tooltip = column.columnHeaderTooltip ?? column.caption;
-        headerTitle.setAttribute("title", tooltip);
-      });
-  }  
-  }  
-
   ngAfterViewInit() {
     this.dxGrid.instance.on('cellClick', this.onCellClick);
 
@@ -113,6 +101,27 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.prepareToolbar();
     this.loadColumnGroupingState();
   }
+
+  // this code is based an an support example from the DevExtreme forum
+  onCellPrepared(event: CellPreparedEvent) {
+    if (event.rowType == 'header') {  
+      if (this.gridOptions.showColumnHeaderTooltips && event.columnIndex < this.gridOptions?.columns?.length) {
+        event.cellElement.addEventListener('mouseover', (mouseEvent: MouseEvent) => this.mouseOverCellHandler(event.cellElement, this.gridOptions.columns[event.columnIndex]));
+      }
+    }  
+  }  
+
+  mouseOverCellHandler(cellElement: HTMLElement, column: MEPColumnOptions) {
+    const headerElement = cellElement.querySelector('.dx-datagrid-text-content');          
+    this.setElementTooltipFromColumn(headerElement, column);
+  }
+
+  setElementTooltipFromColumn(element: Element, column: MEPColumnOptions) {
+    if (element && column) {
+      let tooltip = column.columnHeaderTooltip ?? column.caption;
+      element.setAttribute('title', tooltip);
+    }
+  }  
 
   onSelectionChanged(event: { selectedRowKeys: string[]; selectedRowsData: any[] }) {
     if (event?.selectedRowKeys?.length) {
