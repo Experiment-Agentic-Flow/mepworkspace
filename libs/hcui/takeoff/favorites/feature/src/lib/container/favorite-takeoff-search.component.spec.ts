@@ -1,4 +1,4 @@
-import { TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
@@ -195,7 +195,7 @@ describe('FavoriteTakeoffComponent', () => {
           expect(assemblyTakeoffPanel).toBeNull();
         });
 
-        it(`should show the assembly takeoff panel when the item selected originates from ${assemblyCatalog}`, fakeAsync(() => {
+        it(`should show the assembly takeoff panel when the item selected originates from ${assemblyCatalog}`, () => {
           const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
 
           // Act
@@ -204,10 +204,9 @@ describe('FavoriteTakeoffComponent', () => {
 
           // Assert
           const assemblyTakeoffPanel = fixture.debugElement.query(By.directive(AssemblyTakeoffPanelComponent));
-          tick();
 
           expect(assemblyTakeoffPanel).not.toBeNull();
-        }));
+        });
 
         it('should hide the assembly takeoff panel after takeoff has finished', () => {
           const takeoffFinishedSubject = new Subject<void>();
