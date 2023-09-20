@@ -24,7 +24,6 @@ export class LicenseFacade {
   featureMCAALabor$ = this.featureFlagData$.pipe(map((data) => data.TruEst_MCAA_Labor));
   isEUContent$ = this.featureFlagData$.pipe(map((data) => data.TruEst_UKLicense || data.TruEst_SwissLicense));
   flagsByGroupLoaded$ = this.store.select(licenseQuery.getFlagsByGroupLoaded);
-  featureContractManagement$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ContractManagement));
   featureServerSideCalculations$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ServerSideCalculations));
   featureDuplicateRowAuditTrail$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DuplicateRowAuditTrail));
   featureProFixedWBS$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ProFixedWBS));
@@ -41,7 +40,6 @@ export class LicenseFacade {
   featureImproveFavorites$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ImproveFavorites));
   featureHvacIndustry$ = this.featureFlagData$.pipe(map((data) => data.TruEst_HVAC));
   featureDevNodeSolver$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_NodeSolver));
-  featureMeasurementSummary$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LC_MeasurementSummary));
   featureDevBreadcrumbs$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_Breadcrumbs));
   featureDevRefactorTakeoff$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_RefactorTakeoff));
   featureDevRefactorAssemblyTakeoff$ = this.featureFlagData$.pipe(
@@ -58,6 +56,8 @@ export class LicenseFacade {
   featureDevAlternates$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_Alternates));
   featureDevAutomaticFittingsPreview$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_AutomaticFittingsPreview));
   featureHvacDynamicForms$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Hvac_Dynamic_Forms));
+  featureDevEditAssemblyAfterTO$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_EditAssemblyAfterTO));
+  featureDuplicateEstimate$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_DuplicateEstimate));
 
   constructor(private store: Store<fromLicense.LicensePartialState>) {}
 

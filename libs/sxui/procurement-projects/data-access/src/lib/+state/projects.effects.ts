@@ -182,4 +182,24 @@ export class SxuiProjectsEffects extends ProjectsEffects {
       })
     )
   );
+
+  addNewBomLines$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SxuiProjectsActions.addNewBomLines),
+      switchMap((action) => {
+        return this.bomService.addNewBomLines(action.value, action.bomId).pipe(
+          map((response) => {
+            if(response.status === 201) {
+              return SxuiProjectsActions.addNewBomLinesSuccess();
+            }
+
+            return SxuiProjectsActions.addNewBomLinesFailure({ errorMessage: response.body });
+          }),
+          catchError((error) => {
+            return of(SxuiProjectsActions.addNewBomLinesFailure({ errorMessage: error }));
+          })
+        )
+      })
+    )
+  );
 }

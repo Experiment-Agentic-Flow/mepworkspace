@@ -36,6 +36,7 @@ describe('OrderDetailsComponent', () => {
   let mockOrder: OrderResponse;
   let mockCustomOrder: OrderResponse;
   let mockSelectedProject: ProcurementProjectResponse;
+  let mockDistributors: MyDistributor[];
 
   const currentDate = new Date();
   const futureDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate() + 1);
@@ -138,6 +139,19 @@ describe('OrderDetailsComponent', () => {
       }
     } as ProcurementProjectResponse
 
+    mockDistributors = [
+      {
+        distributorId: 'id-1',
+        name: 'Distributor 1',
+        relationshipId: '1'
+      },
+      {
+        distributorId: 'id-2',
+        name: 'Distributor 2',
+        relationshipId: '2'
+      }
+    ] as MyDistributor[]
+
     const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
       isTranslationLoaded$: of(true),
     });
@@ -199,8 +213,10 @@ describe('OrderDetailsComponent', () => {
     const stateServiceStub = MockService(StateService, {
       isSendToERPEnabled$: EMPTY,
       selectedProject$: EMPTY,
+      approvedDistributors$: EMPTY,
       getProject: () => mockSelectedProject,
-      selectProject: () => { }
+      selectProject: () => { },
+      loadMyDistributors:() => {}
     });
 
     TestBed.configureTestingModule({
@@ -331,6 +347,7 @@ describe('OrderDetailsComponent', () => {
         erpJobCode: 'erpJobCode',
         glCode: 'glCode',
         vendorCode: 'vendorCode',
+        supplier: 'supplier-name-1'
       },
       jasmine.anything()
     );
@@ -438,6 +455,7 @@ describe('OrderDetailsComponent', () => {
         erpJobCode: 'erpJobCode',
         glCode: 'glCode',
         vendorCode: 'vendorCode',
+        supplier: 'Trimble Dev Testing - Distributor 4'
       },
       jasmine.anything()
     );
@@ -497,6 +515,7 @@ describe('OrderDetailsComponent', () => {
         erpJobCode: 'erpJobCode',
         glCode: 'glCode',
         vendorCode: 'vendorCode',
+        supplier: 'Trimble Dev Testing - Distributor 3'
       },
       jasmine.anything()
     );
@@ -863,6 +882,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: 'supplier',
       valid: true
     },
     {
@@ -873,6 +893,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: 'supplier',
       valid: false
     },
     {
@@ -883,6 +904,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: 'supplier',
       valid: true
     },
     {
@@ -893,6 +915,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: 'supplier',
       valid: false
     },
     {
@@ -903,6 +926,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: 'supplier',
       valid: false
     },
     {
@@ -913,6 +937,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: 'supplier',
       valid: true
     },
     {
@@ -923,6 +948,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: 'supplier',
       valid: false
     },
     {
@@ -933,6 +959,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: 'supplier',
       valid: true
     },
     {
@@ -943,6 +970,7 @@ describe('OrderDetailsComponent', () => {
       glCode: 'glCode-test',
       vendorCode: 'vendorCode-test',
       erpJobCode: 'erpJobCode-test',
+      supplier: 'supplier',
       valid: true
     },
     {
@@ -953,6 +981,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: 'supplier',
       valid: false
     },
     {
@@ -963,6 +992,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: null,
       valid: false
     },
     {
@@ -973,6 +1003,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: null,
       valid: true
     },
     {
@@ -983,6 +1014,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: null,
       valid: false
     },
     {
@@ -993,6 +1025,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: null,
       valid: true
     },
     {
@@ -1003,6 +1036,7 @@ describe('OrderDetailsComponent', () => {
       glCode: 'glCode-test',
       vendorCode: 'vendorCode-test',
       erpJobCode: 'erpJobCode-test',
+      supplier: null,
       valid: true
     },
     {
@@ -1013,6 +1047,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: null,
       valid: false
     },
     {
@@ -1023,6 +1058,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: null,
       valid: false
     },
     {
@@ -1033,6 +1069,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: null,
       valid: true
     },
     {
@@ -1043,6 +1080,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: null,
       valid: false
     },
     {
@@ -1053,6 +1091,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: null,
       valid: true
     },
     {
@@ -1063,6 +1102,7 @@ describe('OrderDetailsComponent', () => {
       glCode: 'glCode-test',
       vendorCode: 'vendorCode-test',
       erpJobCode: 'erpJobCode-test',
+      supplier: null,
       valid: true
     },
     {
@@ -1073,6 +1113,7 @@ describe('OrderDetailsComponent', () => {
       glCode: 'glCode-test',
       vendorCode: 'vendorCode-test',
       erpJobCode: 'erpJobCode-test',
+      supplier: null,
       valid: false
     },
     {
@@ -1083,6 +1124,7 @@ describe('OrderDetailsComponent', () => {
       glCode: 'glCode-test',
       vendorCode: 'vendorCode-test',
       erpJobCode: 'erpJobCode-test',
+      supplier: null,
       valid: false
     },
   ].forEach((data) =>
@@ -1210,7 +1252,8 @@ describe('OrderDetailsComponent', () => {
           internalNotes: expected.internalNotes,
           glCode: expected.erpSync.glCode,
           vendorCode: expected.erpSync.vendorCode,
-          erpJobCode: expectedProject.procurement.erpJobCode
+          erpJobCode: expectedProject.procurement.erpJobCode,
+          supplier: expected.supplierName
         },
         jasmine.anything()
       );
@@ -1244,6 +1287,16 @@ describe('OrderDetailsComponent', () => {
         { id: 'contact-1@email.com', email: 'contact-1@email.com' },
         { id: 'contact-2@email.com', email: 'contact-2@email.com' },
       ]);
+    });
+
+    it('supplierWasChanged should be set to true when a new supplier was selected', () => {
+      const statusChangeSpy = spyOn(component.detailsChanged, 'emit');
+
+      component.orderForm.markAsDirty();
+      component.supplierControl.setValue('new-supplier');
+
+      expect(statusChangeSpy).toHaveBeenCalled();
+      expect(component.supplierWasChanged).toEqual(true);
     });
   });
 
@@ -1599,11 +1652,17 @@ describe('OrderDetailsComponent', () => {
         describe('Emit Status >', () => {
           describe('Draft Order >', () => {
             it('should populate a dropdown list with all approved distributors', () => {
-              fixture = TestBed.createComponent(OrderDetailsComponent);
+              const fixture = TestBed.createComponent(OrderDetailsComponent);
+              const component = fixture.componentInstance;
+              const stateService = TestBed.inject(StateService);
+
+              spyOn(stateService, 'loadMyDistributors');
+              stateService.approvedDistributors$ = of(mockDistributors);
+
               fixture.detectChanges();
 
               const supplierList = component.suppliers;
-              expect(component.suppliers.length).toBe(2);
+              expect(supplierList.length).toBe(2);
               expect(supplierList[0].name).toBe("Distributor 1");
               expect(supplierList[1].name).toBe("Distributor 2");
 

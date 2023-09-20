@@ -1,0 +1,25 @@
+{
+  "name": "sysque-toolbelt-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/sysque/toolbelt/feature/src",
+  "prefix": "hcworkspace",
+  "tags": ["scope:sysque", "type:feature"],
+  "projectType": "library",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/sysque/toolbelt/feature/src/test.ts",
+        "tsConfig": "libs/sysque/toolbelt/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/sysque/toolbelt/feature/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/sysque-toolbelt-feature"]
+    }
+  },
+  "generators": {
+    "@nx/angular:component": {
+      "style": "scss"
+    }
+  }
+}
+

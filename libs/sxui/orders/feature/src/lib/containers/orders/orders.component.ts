@@ -9,7 +9,6 @@ import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import {
   defaultCustomHtmlToolbarItem,
-  defaultDeleteToolbarItem,
   defaultCustomButtonToolbarItem,
   MEPToolbarItem,
   defaultSecondaryButtonToolbarItem,
@@ -32,6 +31,8 @@ import { OrderTemplateService } from '../../services/order-template.service';
 import { OrderDetailsComponent } from '../../components/order-details/order-details.component';
 import { OrderItemsComponent } from '../../components/order-items/order-items.component';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { SxuiProjectsActions } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { Actions, ofType } from '@ngrx/effects';
 
 @Component({
   selector: 'mep-orders',
@@ -85,7 +86,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     private toastService: MepToastService,
     private dialogService: MepDialogService,
     private orderTemplateService: OrderTemplateService,
-    private navigationFacade: NavigationFacade
+    private navigationFacade: NavigationFacade,
+    private actions$: Actions
   ) {
     const breadCrumbs = this.router.getCurrentNavigation()?.extras?.state?.breadCrumbs;
 
@@ -393,7 +395,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
           this.ordersFacade.isUpdatedBomLineSuccess$.subscribe(() => {
             countUpdateBomLine++;
-            
+
             if(countUpdateBomLine === acceptedOrderLinesLength) {
               this.toastService.success(this.translocoService.translateObject('orders.applyChanges.applyChangesSuccess'), null, 1000);
               this.router.navigate([`/bom/${this.order.bomId}`]);
@@ -574,8 +576,16 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     });
   }
 
-  private saveOrder() {
+  async saveOrder() {
     this.isBusy = true;
+
+    if(this.orderDetailsComponent.supplierWasChanged) {
+      const isDigital = await this.hasErpRegistrations(this.order.supplierId).toPromise();
+      this.order.isDigital = isDigital;
+
+      this.ordersFacade.orderDetailsChanged(this.order);
+    }
+
     this.ordersFacade.saveOrder();
 
     this.ordersFacade.isSaveOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
@@ -589,6 +599,15 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       this.isBusy = false;
       this.toastService.error(this.translocoService.translateObject('orders.saveOrderFailure'));
     });
+  }
+
+  private hasErpRegistrations(supplierId: string) {
+    this.stateService.loadErpRegistrations(supplierId, 'PurchaseOrder');
+
+    const success$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadErpRegistrationsSuccess), mapTo(true));
+    const error$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadErpRegistrationsFailure), mapTo(false));
+
+    return merge(success$, error$).pipe(take(1));
   }
 
   private setupSaveOrderStream(hasZeroQuantityLines$: Observable<boolean>) {
