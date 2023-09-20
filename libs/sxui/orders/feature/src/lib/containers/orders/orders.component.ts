@@ -22,6 +22,7 @@ import {
   OrderLineResponse,
   OrderResponse,
   OrderStatusEnum,
+  PhaseTypeEnum,
   ResolutionEnum,
 } from '@hcworkspace/sxui/orders/model';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -69,8 +70,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   sendOrder$ = new Subject<void>();
 
   isChangePendingOrder = false;
-  isConfirmOrderEnabled$: Observable<boolean>;
-  isApplyChangesEnabled$: Observable<boolean>;
+  isChangesPendingButtonsEnabled$: Observable<boolean>;
   confirmOrderButtonDisabledStatus$: Observable<any>;
   isOrderSaved: boolean;
   acceptedOrderLines: Observable<OrderLineResponse[]>;
@@ -158,8 +158,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
     this.setupSaveOrderStream(hasZeroQuantityLines$);
     this.setupSendOrderStream(hasZeroQuantityLines$);
-    this.checkConfirmOrderEnabled();
-    this.checkApplyChangesEnabled();
+    this.checkChangesPendingButtonsEnabled();
     this.setupSendButtonDisabledStream();
     this.setupConfirmOrderButtonDisabledStream();
     this.setupApplyChangesButtonDisabledStream();
@@ -364,49 +363,14 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         text: this.translocoService.translateObject('orders.applyChanges.applyChangesBtnLabel'),
         hideItem$: this.ordersFacade.order$.pipe(
           filter((order) => !!order),
-          map((order) => !(order.isDigital && order.status.value === OrderStatusEnum.ChangesPending && order?.phaseType === "Quote"))
+          map((order) => !(order.isDigital && order.status.value === OrderStatusEnum.ChangesPending && order?.phaseType === PhaseTypeEnum.Quote))
         ),
         disableItem$: this.applyChangesButtonDisabledStatus$.pipe(map((status) => status.isDisabled)),
         tooltipText$: this.applyChangesButtonDisabledStatus$.pipe(map((status) => status.tooltipText)),
         itemClicked: () => {
           this.setupAcceptedOrderLinesList();
-
-          var countUpdateBomLine = 0;
-          var acceptedOrderLinesLength = 0;
-
-          this.acceptedOrderLines.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe((orderLines) => {
-            acceptedOrderLinesLength = orderLines.length;
-
-            if (orderLines.length === 0) {
-              this.toastService.success(this.translocoService.translateObject('orders.applyChanges.applyChangesSuccess'), null, 1000);
-              this.router.navigate([`/bom/${this.order.bomId}`]);
-            }
-            else {
-            orderLines.forEach((orderLine) =>{
-              this.ordersFacade.updateBomLine(
-                orderLine.bomLineId,
-                'add',
-                '/supplierPrice',
-                orderLine.responsePricing.totalPrice.toString()
-              );
-            });
-           }
-          });
-
-          this.ordersFacade.isUpdatedBomLineSuccess$.subscribe(() => {
-            countUpdateBomLine++;
-
-            if(countUpdateBomLine === acceptedOrderLinesLength) {
-              this.toastService.success(this.translocoService.translateObject('orders.applyChanges.applyChangesSuccess'), null, 1000);
-              this.router.navigate([`/bom/${this.order.bomId}`]);
-            }
-          });
-
-          this.ordersFacade.isUpdatedBomLineFailure$.pipe(
-            takeUntil(this.unsubscribe$)).subscribe((_) => {
-              this.toastService.error(this.translocoService.translateObject('orders.applyChanges.applyChangesFailure'), null, 1000);
-          });
-        },
+          this.applyChangesToBom();
+        }
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -425,6 +389,44 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         },
       },
     ] as MEPToolbarItem[];
+  }
+
+  private applyChangesToBom() {
+    var countUpdateBomLine = 0;
+    var acceptedOrderLinesLength = 0;
+
+    this.acceptedOrderLines.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe((orderLines) => {
+      acceptedOrderLinesLength = orderLines.length;
+
+      if (orderLines.length === 0) {
+        this.toastService.success(this.translocoService.translateObject('orders.applyChanges.applyChangesSuccess'), null, 1000);
+        this.router.navigate([`/bom/${this.order.bomId}`]);
+      }
+      else {
+      orderLines.forEach((orderLine) =>{
+        this.stateService.updateBomLine(
+          orderLine.bomLineId,
+          'add',
+          '/supplierPrice',
+          orderLine.responsePricing.totalPrice.toString()
+        );
+      });
+     }
+    });
+
+    this.ordersFacade.isUpdatedBomLineSuccess$.subscribe(() => {
+      countUpdateBomLine++;
+
+      if(countUpdateBomLine === acceptedOrderLinesLength) {
+        this.toastService.success(this.translocoService.translateObject('orders.applyChanges.applyChangesSuccess'), null, 1000);
+        this.router.navigate([`/bom/${this.order.bomId}`]);
+      }
+    });
+
+    this.ordersFacade.isUpdatedBomLineFailure$.pipe(
+      takeUntil(this.unsubscribe$)).subscribe((_) => {
+        this.toastService.error(this.translocoService.translateObject('orders.applyChanges.applyChangesFailure'), null, 1000);
+    });
   }
 
   private setupAcceptedOrderLinesList() {
@@ -674,7 +676,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         )
       )
       .pipe(map((isResolutionUnset) => isResolutionUnset)),
-      this.isApplyChangesEnabled$,
+      this.isChangesPendingButtonsEnabled$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
       map(([isDigitalOrder, isApplyChangesEnable]) =>
@@ -686,7 +688,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   private setupConfirmOrderButtonDisabledStream() {
     this.confirmOrderButtonDisabledStatus$ = combineLatest([
       this.ordersFacade.order$.pipe(map((order) => order?.isDigital)),
-      this.isConfirmOrderEnabled$,
+      this.isChangesPendingButtonsEnabled$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
       map(([isDigitalOrder, isConfirmOrderEnabled]) =>
@@ -710,21 +712,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.orderDetailsComponent.submitSyncRequest();
   }
 
-  checkConfirmOrderEnabled() {
-    this.isConfirmOrderEnabled$ = combineLatest([
-      this.ordersFacade.orderLines$.pipe(
-        map((orderLines) =>
-          orderLines?.items?.some((orderLine) => this.isOrderLineWithChangesNeeded(orderLine) && !orderLine?.resolution)
-        )
-      ),
-      this.ordersFacade.order$.pipe(
-        map((order) => order?.isDigital && order.status.value === OrderStatusEnum.ChangesPending)
-      ),
-    ]).pipe(map(([isResolutionUnset, isDigitalAndChangesPending]) => isResolutionUnset && isDigitalAndChangesPending));
-  }
-
-  checkApplyChangesEnabled() {
-    this.isApplyChangesEnabled$ = combineLatest([
+  checkChangesPendingButtonsEnabled() {
+    this.isChangesPendingButtonsEnabled$ = combineLatest([
       this.ordersFacade.orderLines$.pipe(
         map((orderLines) =>
           orderLines?.items?.some((orderLine) => this.isOrderLineWithChangesNeeded(orderLine) && !orderLine?.resolution)

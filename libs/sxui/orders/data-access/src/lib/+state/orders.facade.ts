@@ -118,8 +118,4 @@ export class OrdersFacade {
   loadProjectInfo(projectInfo: ProjectInfo) {
     this.store.dispatch(OrdersActions.loadProjectInfo(projectInfo));
   }
-
-  updateBomLine(bomLineId: string, operation: string, path: string, value: string) {
-    this.store.dispatch(SxuiProjectsActions.updateBomLine({ bomLineId, operation, path, value }));
-  }
 }
