@@ -77,7 +77,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   @Output() addTakeoff = new EventEmitter();
   @Output() on3DViewerToggleChange: EventEmitter<boolean> = new EventEmitter();
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
-  @Output() onGroupingApplied: EventEmitter<boolean> = new EventEmitter();
+  @Output() onGroupingApplied: EventEmitter<string[]> = new EventEmitter();
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -520,7 +520,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
   private onGroupingSelectionChanged(groupKeys: string[]) {
     this.isGroupingApplied = groupKeys.length > 0;
-    this.onGroupingApplied.emit(this.isGroupingApplied);
+    this.onGroupingApplied.emit(groupKeys);
   }
 
   deleteSelectedRow() {
@@ -533,8 +533,9 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   }
   updateGridState() {
     const gridState = this.selectedView.gridConfig;
-    this.isGroupingApplied = this.selectedView.isGroupingApplied;
+    this.isGroupingApplied = this.selectedView.groupInfo?.length > 0;
     this.quantityTakeoffManagerFacade.setCurrentGridState(gridState);
     this.mepGrid.dxGrid?.instance.state(gridState);
+    this.mepGrid.groupByColumns = this.selectedView.groupInfo ? this.selectedView.groupInfo : [];
   }
 }

@@ -13,7 +13,7 @@ import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 })
 export class CreateViewComponent implements OnInit {
   @Input() gridState: any;
-  @Input() isGroupingApplied: boolean;
+  @Input() groupInfo: string[];
 
   createViewForm: FormGroup;
   views: View[] = [];
@@ -71,7 +71,7 @@ export class CreateViewComponent implements OnInit {
       id: null,
       name: this.createViewForm.value.name,
       gridConfig: this.gridState,
-      isGroupingApplied: this.isGroupingApplied,
+      groupInfo: this.groupInfo,
     };
 
     this.mepGridViewsFacade.saveMepGridView(this.viewSettingsGroupKey, view);

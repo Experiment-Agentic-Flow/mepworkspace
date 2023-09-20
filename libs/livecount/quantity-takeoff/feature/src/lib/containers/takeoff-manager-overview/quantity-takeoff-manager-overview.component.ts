@@ -22,7 +22,7 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
   @Output() on3DViewerToggleChange: EventEmitter<boolean> = new EventEmitter();
   @Output() takeoffIdToSelect: EventEmitter<string> = new EventEmitter();
   currentGridState$: Observable<any>;
-  isGroupingApplied: boolean;
+  groupInfo: string[];
   constructor(
     private quantityTakeoffFacade: QuantityTakeoffFacade,
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
@@ -73,7 +73,7 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
   selectedTakeoffIdFromGrid(id: string) {
     this.takeoffIdToSelect.emit(id);
   }
-  onGroupingApplied(event: boolean) {
-    this.isGroupingApplied = event;
+  onGroupingApplied(event: string[]) {
+    this.groupInfo = event;
   }
 }
