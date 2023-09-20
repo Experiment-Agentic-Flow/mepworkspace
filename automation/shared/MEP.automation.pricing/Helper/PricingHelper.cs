@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.pricing.Pages;
@@ -16,8 +17,10 @@ namespace MEP.automation.pricing.Helper
     private PricingResultsPage _pricingResultsPage;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
+    private WebDriverManager _webDriverManager;
 
-    public PricingHelper(PickSuppliersPage pickSuppliersPage, PricingResultsPage pricingResultsPage, Spinners spinner, WaitHelper waitHelper)
+    public PricingHelper(PickSuppliersPage pickSuppliersPage, PricingResultsPage pricingResultsPage, Spinners spinner, WaitHelper waitHelper,
+                        WebDriverManager webDriverManager)
     {
       _pickSuppliersPage = pickSuppliersPage;
       _pricingResultsPage = pricingResultsPage;
@@ -25,6 +28,7 @@ namespace MEP.automation.pricing.Helper
       _waitHelper = waitHelper;
       _pricingDataAll = JsonConvert.DeserializeObject<List<PricingFields>>(File.ReadAllText(@"TestData/PricingData.json"));
       _pricingFields = _pricingDataAll[0];
+      _webDriverManager = webDriverManager;
     }
 
     public void ApplyPickedSuppliers()
@@ -44,6 +48,9 @@ namespace MEP.automation.pricing.Helper
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _waitHelper.PowerNap("large");
+      _webDriverManager.WebDriver.Navigate().Refresh();
+      _waitHelper.PowerNap("large");
     }
 
     public void GetPrices(string ordertype = "manual")
