@@ -19,6 +19,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byAdderValueField = By.Id("editAdderElevation");
     private By _byAnnotationStateBadge = By.ClassName("annotation-badge");
     private By _byAnnotationType = By.CssSelector(".annotation-type > span:first-child");
+    private By _byAnnotationContent = By.Id("annotation-content");
     private By _byAreaQuantity = By.CssSelector("#annotation-content div:nth-of-type(1) > .annotation-detail-value");
     private By _byFillColor = By.XPath("//div[contains(@class,'colors-container')]//div[contains(@class,'pick-color') and contains(.,'Fill')]//input");
     private By _byIncludeInCheckBox = By.CssSelector(".include-in-checkbox");
@@ -116,6 +117,12 @@ namespace MEP.automation.graphicalTakeoff.Pages
     }
 
     public void WaitForIncludeInCheckBoxToBeVisible() => ActionsHelper.IsElementVisible(_byIncludeInCheckBox);
+
+    /// <summary>
+    /// e.g. if given a "totalLengthWithUom" such as "10.00 ft", waits until the text "Total Length: 10.00 ft" is
+    /// present in the annotation side panel.
+    /// </summary>
+    public void WaitForTotalLengthText(string totalLengthWithUom) => WaitHelper.WaitUntilTextIsPresentInElementLocated(_byAnnotationContent, $"Total Length: {totalLengthWithUom}");
 
     #endregion Methods
   }

@@ -3,7 +3,7 @@ import { Actions } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import * as quantityTakeoffManagerQuery from './quantity-takeoff-manager.selectors';
-import { QuantityTakeoffItem, View } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 /**
  * Ngrx facade for the TakeoffManagerComponent
@@ -16,17 +16,8 @@ export class QuantityTakeoffManagerFacade {
   getUpdatedItemType$ = this.store.select(quantityTakeoffManagerQuery.getUpdatedItemType);
   isTakeoffItemDeleted$ = this.store.select(quantityTakeoffManagerQuery.getIsTakeoffItemDeleted);
 
-  gridViews$ = this.store.select(quantityTakeoffManagerQuery.getGridViews);
-  selectedView$ = this.store.select(quantityTakeoffManagerQuery.getSelectedView);
-  isGridViewsHasDefaultView$ = this.store.select(quantityTakeoffManagerQuery.getGridViewsHasDefaultView);
-
-  async loadView() {
-    if (this.store) {
-      return await this.store
-        .select(quantityTakeoffManagerQuery.getGridState)
-        .toPromise();
-    }
-  }
+  getCurrentGridState$ = this.store.select(quantityTakeoffManagerQuery.getCurrentGridState);
+  isGridEdited$ = this.store.select(quantityTakeoffManagerQuery.getIsGridEdited);
 
   constructor(private store: Store<any>, actions$: Actions) {}
 
@@ -50,11 +41,11 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.itemDelete({ itemId }));
   }
 
-  generateDefaultView(gridState: any) {
-    this.store.dispatch(quantityTakeoffManagerAction.generateDefaultView({ gridState }));
+  setCurrentGridState(gridState: any) {
+    this.store.dispatch(quantityTakeoffManagerAction.setCurrentGridState({ gridState }));
   }
 
-  setSelectedView(view: View) {
-    this.store.dispatch(quantityTakeoffManagerAction.setSelectedView({ view }));
+  setGridEdited(edited: boolean) {
+    this.store.dispatch(quantityTakeoffManagerAction.setGridEdited({ edited }));
   }
 }

@@ -9,6 +9,7 @@
   [showColumnHeaders]="false"
   [autoNavigateToFocusedRow]="true"
   focusedRowEnabled="true"
+  (onSelectionChanged)="onSelectionChanged($event)"
 >
   <dxo-selection mode="single"></dxo-selection>
   <dxi-column dataField="id" [visible]="false"></dxi-column>
