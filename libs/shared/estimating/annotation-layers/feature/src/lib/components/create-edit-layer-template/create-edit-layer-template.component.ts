@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, ElementRef, Input, OnInit, ViewChild } from '@angular/core';
 import { AbstractControl, FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import {
@@ -23,6 +23,8 @@ import { layersFeatureScopeName } from '../../transloco.scope';
 export class CreateEditLayerTemplateComponent implements OnInit {
   @Input() layerTemplate: LayerTemplate;
 
+  @ViewChild('layersTableBody') layersTableBody: ElementRef;
+
   layerTemplateForm: FormGroup<{
     name: FormControl<string>;
     industries: FormControl<string[]>;
@@ -33,6 +35,7 @@ export class CreateEditLayerTemplateComponent implements OnInit {
   }>;
   industriesDataSource: DataSource;
   submitted = false;
+  isDisplayedScrollbarToLayersTableBody = false;
   layerTemplates$ = this.layersFacade.layerTemplates$;
   companyStyles$ = this.stateService.companyStyles$;
 
@@ -117,13 +120,14 @@ export class CreateEditLayerTemplateComponent implements OnInit {
       })
     );
 
-    setTimeout(() => {
-      this.layersTableScrollDown();
-    }, 100);
+    this.layersTableScrollDown();
+    this.setScrollbarToLayersTableBody();
   }
 
   removeLayerControl(index: number) {
     this.layers.removeAt(index);
+
+    this.setScrollbarToLayersTableBody();
   }
 
   onClose() {
@@ -207,10 +211,15 @@ export class CreateEditLayerTemplateComponent implements OnInit {
   }
 
   private layersTableScrollDown() {
-    const bodyTable = document.getElementsByClassName('add-layers-table-body').item(0);
+    setTimeout(() => {
+      this.layersTableBody.nativeElement.scrollTo(0, this.layersTableBody.nativeElement.scrollHeight);
+    }, 1);
+  }
 
-    if (bodyTable) {
-      bodyTable.scrollTo(0, bodyTable.scrollHeight);
-    }
+  private setScrollbarToLayersTableBody() {
+    setTimeout(() => {
+      this.isDisplayedScrollbarToLayersTableBody =
+        this.layersTableBody.nativeElement.scrollHeight > this.layersTableBody.nativeElement.clientHeight;
+    }, 1);
   }
 }
