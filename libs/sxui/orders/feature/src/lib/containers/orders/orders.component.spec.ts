@@ -37,6 +37,7 @@ describe('OrdersComponent', () => {
   let fixture: ComponentFixture<OrdersComponent>;
   let location: SpyLocation;
   let mockOrderLineResponse: Paginated<OrderLineResponse>;
+  let mockOrderLinesResponse: Paginated<OrderLineResponse>;
   let isUpdatedBomLinesSuccessSubject: Subject<any>;
   let isUpdatedBomLinesFailureSubject: Subject<any>;
 
@@ -63,6 +64,55 @@ describe('OrdersComponent', () => {
             uomQuantity: 100,
             quantity: 10,
             totalPrice: 10,
+          },
+        },
+      ],
+      itemCount: 2,
+      totalItems: 2,
+      totalPages: 1,
+      pageNumber: 1,
+    } as Paginated<OrderLineResponse>;
+
+    mockOrderLinesResponse = {
+      items: [
+        {
+          id: 'id-1',
+          supplierQuantity: 5,
+          supplierPrice: 10,
+          resolution: null,
+          requestPricing: {
+            currency: 'USD',
+            unitPrice: 10,
+            uomQuantity: 10,
+            quantity: 10,
+            totalPrice: 10,
+          },
+          responsePricing: {
+            currency: 'USD',
+            unitPrice: 100,
+            uomQuantity: 100,
+            quantity: 10,
+            totalPrice: 10,
+          },
+        },
+        {
+          id: 'id-2',
+          supplierQuantity: 5,
+          supplierPrice: 10,          
+          resolution: null,
+          requestPricing: {
+            currency: 'USD',
+            unitPrice: 10,
+            uomQuantity: 10,
+            quantity: 10,
+            totalPrice: 10,
+          },
+          responsePricing: {
+            currency: 'USD',
+            unitPrice: 100,
+            uomQuantity: 100,
+            quantity: 10,
+            totalPrice: 11,
           },
         },
       ],
@@ -1331,7 +1381,7 @@ describe('OrdersComponent', () => {
         //});
       });
 
-      describe('Apply Chnages to Bom Button', () => {
+      describe('Apply Changes to Bom Button', () => {
         it('should not be visible when phase type order', () => {
           const ordersFacade = TestBed.inject(OrdersFacade);
           ordersFacade.order$ = of({
@@ -1342,11 +1392,11 @@ describe('OrdersComponent', () => {
           initComponent();
 
           let emit: boolean;
-          const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'applyChangesButton');
-          resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+          const applyChangesButton = component.ordersToolbarItems.find((x) => x.id === 'applyChangesButton');
+          applyChangesButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
 
           expect(emit).toBeTruthy();
-        });        
+        });
 
         it('should be enabled with tooltip when changes pending status', () => {
           const expectedStatus = {
@@ -1357,7 +1407,9 @@ describe('OrdersComponent', () => {
           const ordersFacade = TestBed.inject(OrdersFacade);
           ordersFacade.order$ = of({ isDigital: true, status: { value: OrderStatusEnum.ChangesPending } } as OrderResponse);
 
-          ordersFacade.orderLines$ = of(mockOrderLineResponse);
+          mockOrderLinesResponse.items[0].resolution = ResolutionEnum.Accepted;
+          mockOrderLinesResponse.items[1].resolution = ResolutionEnum.Accepted;
+          ordersFacade.orderLines$ = of(mockOrderLinesResponse);
 
           initComponent();
 
@@ -1365,19 +1417,18 @@ describe('OrdersComponent', () => {
           component.isChangePendingOrder = true;
           component.isApplyChangesEnabled$ = of(false);
 
-          const sendOrderButton = component.ordersToolbarItems.find((x) => x.id === 'applyChangesButton');
+          const applyChangesButton = component.ordersToolbarItems.find((x) => x.id === 'applyChangesButton');
 
           let actualDisabled;
           let actualTooltip;
-          sendOrderButton.disableItem$.subscribe((disabled) => (actualDisabled = disabled));
-          sendOrderButton.tooltipText$.subscribe((tooltipText) => (actualTooltip = tooltipText));
+          applyChangesButton.disableItem$.subscribe((disabled) => (actualDisabled = disabled));
+          applyChangesButton.tooltipText$.subscribe((tooltipText) => (actualTooltip = tooltipText));
 
           expect(actualDisabled).toEqual(expectedStatus.isDisabled);
           expect(actualTooltip).toEqual(expectedStatus.tooltipText);
         });
 
-
-        it('should be disabled with tooltip when no resolution', () => {
+        it('should be disabled with tooltip when no resolution is selected', () => {
           const expectedStatus = {
             isDisabled: true,
             tooltipText: 'en.orders.applyChanges.disabledButtonTooltipApplyChanges',
@@ -1385,9 +1436,8 @@ describe('OrdersComponent', () => {
 
           const ordersFacade = TestBed.inject(OrdersFacade);
           ordersFacade.order$ = of({ isDigital: true, status: { value: OrderStatusEnum.ChangesPending } } as OrderResponse);
-          mockOrderLineResponse.items[0].responsePricing.totalPrice = 11;
-          mockOrderLineResponse.items[0].resolution = null;
-          ordersFacade.orderLines$ = of(mockOrderLineResponse);
+          mockOrderLinesResponse.items[0].responsePricing.totalPrice = 11;
+          ordersFacade.orderLines$ = of(mockOrderLinesResponse);
 
           initComponent();
 
@@ -1395,47 +1445,47 @@ describe('OrdersComponent', () => {
           component.isChangePendingOrder = true;
           component.isApplyChangesEnabled$ = of(false);
 
-          const sendOrderButton = component.ordersToolbarItems.find((x) => x.id === 'applyChangesButton');
+          const applyChangesButton = component.ordersToolbarItems.find((x) => x.id === 'applyChangesButton');
 
           let actualDisabled;
           let actualTooltip;
-          sendOrderButton.disableItem$.subscribe((disabled) => (actualDisabled = disabled));
-          sendOrderButton.tooltipText$.subscribe((tooltipText) => (actualTooltip = tooltipText));
+          applyChangesButton.disableItem$.subscribe((disabled) => (actualDisabled = disabled));
+          applyChangesButton.tooltipText$.subscribe((tooltipText) => (actualTooltip = tooltipText));
 
           expect(actualDisabled).toEqual(expectedStatus.isDisabled);
           expect(actualTooltip).toEqual(expectedStatus.tooltipText);
         });
 
-        it('should be not visible apply changes to bom if the quote has changes pending status and is not digital', () => {
+        it('should be not visible if quote has changes pending status and is not digital', () => {
           const ordersFacade = TestBed.inject(OrdersFacade);
-          ordersFacade.order$ = of({ 
-            isDigital: false, 
-            status: { value: OrderStatusEnum.ChangesPending }, 
-            phaseType: PhaseTypeEnum.Quote 
+          ordersFacade.order$ = of({
+            isDigital: false,
+            status: { value: OrderStatusEnum.ChangesPending },
+            phaseType: PhaseTypeEnum.Quote
           } as OrderResponse );
 
           initComponent();
 
           let emit: boolean;
-          const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'applyChangesButton');
-          resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+          const applyChangesButton = component.ordersToolbarItems.find((x) => x.id === 'applyChangesButton');
+          applyChangesButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
 
           expect(emit).toBeTruthy();
         });
 
-        it('should be visible apply changes to bom if the quote has changes pending status and is digital', () => {
+        it('should be visible if quote has changes pending status and is digital', () => {
           const ordersFacade = TestBed.inject(OrdersFacade);
-          ordersFacade.order$ = of({ 
-            isDigital: true, 
-            status: { value: OrderStatusEnum.ChangesPending }, 
-            phaseType: PhaseTypeEnum.Quote 
+          ordersFacade.order$ = of({
+            isDigital: true,
+            status: { value: OrderStatusEnum.ChangesPending },
+            phaseType: PhaseTypeEnum.Quote
           } as OrderResponse );
 
           initComponent();
 
           let emit: boolean;
-          const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'applyChangesButton');
-          resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+          const applyChangesButton = component.ordersToolbarItems.find((x) => x.id === 'applyChangesButton');
+          applyChangesButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
 
           expect(emit).toBeFalsy();
         });
@@ -1446,21 +1496,49 @@ describe('OrdersComponent', () => {
         { order: { isDigital: true, status: { value: OrderStatusEnum.Submitted } } as OrderResponse },
         { order: { isDigital: true, status: { value: OrderStatusEnum.Declined } } as OrderResponse },
       ].forEach((testData) => {
-      it('should be not visible apply changes to bom if the order has status not changes pending and is digital', () => {
+      it('should be not visible if order has status not changes pending and is digital', () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.order$ = of(testData.order as OrderResponse);
 
         initComponent();
 
         let emit: boolean;
-        const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'applyChangesButton');
-        resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+        const applyChangesButton = component.ordersToolbarItems.find((x) => x.id === 'applyChangesButton');
+        applyChangesButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
 
         expect(emit).toBeTruthy();
       });
      });
 
-    it('should dispatch apply changes to bom success action if you click apply changes to bom button', () => {
+     it('should dispatch success action if you click button and no resolution is accepted', () => {
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.order$ = of({
+           id: '1',
+           bomId: '1',
+           isDigital: true,
+           status: { value: OrderStatusEnum.ChangesPending },
+          } as OrderResponse);
+          mockOrderLinesResponse.items[0].resolution = ResolutionEnum.Declined;
+          mockOrderLinesResponse.items[1].resolution = ResolutionEnum.Declined;
+          ordersFacade.orderLines$ = of(mockOrderLinesResponse);
+
+          const toastService = TestBed.inject(MepToastService);
+          toastService.success = jasmine.createSpy('success');
+
+          const router = TestBed.inject(Router);
+          spyOn(router, 'navigate');
+
+          mockTranslateObject('orders.applyChanges.applyChangesSuccess', 'Changes successfully applied');
+          initComponent();
+
+          const applyChangesButton = component.ordersToolbarItems.find((x) => x.id === 'applyChangesButton');
+          applyChangesButton.itemClicked({});
+
+          expect(toastService.success).toHaveBeenCalledWith('Changes successfully applied', null, 1000);
+          expect(router.navigate).toHaveBeenCalledWith([`/bom/1`]);
+      });
+
+      it('should dispatch success action if you click the button', () => {
           const ordersFacade = TestBed.inject(OrdersFacade);
           ordersFacade.order$ = of({
             id: '1',
@@ -1468,9 +1546,9 @@ describe('OrdersComponent', () => {
             isDigital: true,
             status: { value: OrderStatusEnum.ChangesPending },
           } as OrderResponse);
-          mockOrderLineResponse.items[0].resolution = ResolutionEnum.Accepted;
-          mockOrderLineResponse.items[0].responsePricing.totalPrice = 11;
-          ordersFacade.orderLines$ = of(mockOrderLineResponse);
+          mockOrderLinesResponse.items[0].resolution = ResolutionEnum.Accepted;
+          mockOrderLinesResponse.items[1].resolution = ResolutionEnum.Accepted;
+          ordersFacade.orderLines$ = of(mockOrderLinesResponse);
 
           const toastService = TestBed.inject(MepToastService);
           toastService.success = jasmine.createSpy('success');
@@ -1478,56 +1556,24 @@ describe('OrdersComponent', () => {
           const router = TestBed.inject(Router);
           spyOn(router, 'navigate');
           spyOn(ordersFacade, 'updateBomLine').and.returnValue();
-          
+
           mockTranslateObject('orders.applyChanges.applyChangesSuccess', 'Changes successfully applied');
           initComponent();
-          
-          const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'applyChangesButton');
-          resetStatusButton.itemClicked({});
+
+          const applyChangesButton = component.ordersToolbarItems.find((x) => x.id === 'applyChangesButton');
+          applyChangesButton.itemClicked({});
 
           isUpdatedBomLinesSuccessSubject.next(true);
           isUpdatedBomLinesFailureSubject.next(false);
 
           fixture.detectChanges();
-          
+
           expect(ordersFacade.updateBomLine).toHaveBeenCalled();
           expect(toastService.success).toHaveBeenCalledWith('Changes successfully applied', null, 1000);
           expect(router.navigate).toHaveBeenCalledWith([`/bom/1`]);
       });
 
-      it('should dispatch apply changes to bom success action if you click apply changes to bom button and no resolution is accepted', () => {
-        const ordersFacade = TestBed.inject(OrdersFacade);
-        ordersFacade.order$ = of({
-          id: '1',
-          bomId: '1',
-          isDigital: true,
-          status: { value: OrderStatusEnum.ChangesPending },
-        } as OrderResponse);
-        mockOrderLineResponse.items[0].resolution = ResolutionEnum.Declined;
-        ordersFacade.orderLines$ = of(mockOrderLineResponse);
-
-        const toastService = TestBed.inject(MepToastService);
-        toastService.success = jasmine.createSpy('success');
-
-        const router = TestBed.inject(Router);
-        spyOn(router, 'navigate');
-        
-        mockTranslateObject('orders.applyChanges.applyChangesSuccess', 'Changes successfully applied');
-        initComponent();
-        
-        const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'applyChangesButton');
-        resetStatusButton.itemClicked({});
-
-        // isUpdatedBomLinesSuccessSubject.next(true);
-        // isUpdatedBomLinesFailureSubject.next(false);
-
-        // fixture.detectChanges();
-        
-        expect(toastService.success).toHaveBeenCalledWith('Changes successfully applied', null, 1000);
-        expect(router.navigate).toHaveBeenCalledWith([`/bom/1`]);
-    });
-
-      it('should dispatch apply changes to bom failure action if you click apply changes to bom button', () => {
+      it('should dispatch failure action if you click button', () => {
           const ordersFacade = TestBed.inject(OrdersFacade);
           ordersFacade.order$ = of({
             id: '1',
@@ -1537,18 +1583,18 @@ describe('OrdersComponent', () => {
           } as OrderResponse);
           const toastService = TestBed.inject(MepToastService);
           toastService.error = jasmine.createSpy('error');
-          mockOrderLineResponse.items[0].resolution = ResolutionEnum.Accepted;
-          ordersFacade.orderLines$ = of(mockOrderLineResponse);
+          mockOrderLinesResponse.items[0].resolution = ResolutionEnum.Accepted;
+          mockOrderLinesResponse.items[1].resolution = ResolutionEnum.Accepted;
+          ordersFacade.orderLines$ = of(mockOrderLinesResponse);
 
           mockTranslateObject('orders.applyChanges.applyChangesFailure', 'Failed to apply pricing updates, please try again');
           initComponent();
-          
-          const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'applyChangesButton');
-          resetStatusButton.itemClicked({});
-          
-          isUpdatedBomLinesSuccessSubject.next(false);
+
+          const applyChangesButton = component.ordersToolbarItems.find((x) => x.id === 'applyChangesButton');
+          applyChangesButton.itemClicked({});
+
           isUpdatedBomLinesFailureSubject.next(true);
-          
+
           fixture.detectChanges();
 
           expect(toastService.error).toHaveBeenCalledWith('Failed to apply pricing updates, please try again', null, 1000);
@@ -2127,8 +2173,7 @@ describe('OrdersComponent', () => {
       it(`should return false when the order is ${testData.order.isDigital} and status is ${testData.order.status}`, () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.order$ = of(testData.order);
-        mockOrderLineResponse.items[0].responsePricing.totalPrice = 11;
-        ordersFacade.orderLines$ = of(mockOrderLineResponse);
+        ordersFacade.orderLines$ = of(mockOrderLinesResponse);
 
         const fixture = TestBed.createComponent(OrdersComponent);
         component = fixture.componentInstance;
