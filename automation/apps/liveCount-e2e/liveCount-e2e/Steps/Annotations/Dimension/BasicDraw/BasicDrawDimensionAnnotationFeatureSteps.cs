@@ -27,7 +27,6 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
     private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
     private static CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
     private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
-    private int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
 
     #endregion Data
 
@@ -115,7 +114,6 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
       }
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Dimension", "Click", xyCoords1);
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
 
     [When(@"the estimator uploads a multi page drawing and draws a dimension annotation on default layer with default style")]
@@ -158,7 +156,6 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
       _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Dimension", "Click", xyCoords1);
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
 
     [When(@"the estimator uploads a multiple page drawing and draws a dimension annotation on custom layer with custom style")]
@@ -171,7 +168,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
     [When(@"the estimator selects the dimension annotation")]
     public void WhenTheEstimatorSelectsTheDimensionAnnotation()
     {
-      int[] xyCoords = { 85, 100 };
+      int[] xyCoords = { 85, 115 };
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
 
@@ -213,7 +210,6 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
       _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Dimension", "Click", xyCoords1);
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
 
     [Then(@"the estimator validates the dimension annotation drawn with polar mode on default layer and style")]
