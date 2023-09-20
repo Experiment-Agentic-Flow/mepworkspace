@@ -82,16 +82,16 @@ $dimension_offset: 64px;
   background-color: $col_blue;
   padding: 6px;
   color: $col_white;
-  margin-top: 61px;
+  margin-top: 30px;
 
   .span-import-image {
     background-image: url('/assets/images/import-white.svg');
     background-repeat: no-repeat;
     background-size: contain;
     padding: 0;
-    margin: 5px;
-    width: 16px;
-    height: 16px;
+    margin: 4px;
+    width: 13px;
+    height: 13px;
   }
 
   .span-import-text {
@@ -138,7 +138,7 @@ $dimension_offset: 64px;
 
 #noItemsBody {
   width: 368px;
-  height: 21px;
+  height: 42px;
   padding-top: 22px;
   display: flex;
   flex-direction: row;
@@ -159,8 +159,8 @@ $dimension_offset: 64px;
     background-image: url('/assets/images/import.svg');
     background-repeat: no-repeat;
     background-size: contain;
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
     margin-right: 5px;
     margin-top: 5px;
   }

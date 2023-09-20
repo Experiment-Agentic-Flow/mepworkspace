@@ -330,18 +330,21 @@ describe('ShopDcsService', () => {
         pressureClasses: []
       },
     ];
+    [
+      projectStandards, []
+    ].forEach((projectStandardsInput) => {
+      it('should create a new project standard', fakeAsync(() => {
+        const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+        const service: ShopDcsService = TestBed.inject(ShopDcsService);
 
-    it('should create a new project standard', fakeAsync(() => {
-      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const service: ShopDcsService = TestBed.inject(ShopDcsService);
+        const emissions = [];
+        service.importShopStandards(shopId, projectId, shopStandards, shopStandards, projectStandardsInput).subscribe((e) => emissions.push(e));
 
-      const emissions = [];
-      service.importShopStandards(shopId, projectId, shopStandards, shopStandards, projectStandards).subscribe((e) => emissions.push(e));
+        ShopDcsHelper.setHttpTestRequest(httpTestController, mockedResult, config.shopDcsURI + requestRoute, 'POST')
 
-      ShopDcsHelper.setHttpTestRequest(httpTestController, mockedResult, config.shopDcsURI + requestRoute, 'POST')
-
-      expect(emissions[0]).toEqual([mockedResult.projectStandardId]);
-    }));
+        expect(emissions[0]).toEqual([mockedResult.projectStandardId]);
+      }))
+    });
 
     it('should create a new project standard - same name', fakeAsync(() => {
       const service: ShopDcsService = TestBed.inject(ShopDcsService);
