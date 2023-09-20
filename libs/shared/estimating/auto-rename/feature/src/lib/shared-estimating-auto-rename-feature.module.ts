@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DxPopupModule } from 'devextreme-angular';
+import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
@@ -15,15 +15,20 @@ import { AutoRenameDrawingsSelectionComponent } from './components/auto-rename-d
 import { DrawingsSelectionGridComponent } from './components/auto-rename-drawings-selection/drawings-selection-grid/drawings-selection-grid.component';
 import { DrawingsRenameReviewPopupComponent } from './components/drawings-rename-review-popup/drawings-rename-review-popup.component';
 import { DrawingsRenameReviewGridComponent } from './components/drawings-rename-review-popup/drawings-rename-review-grid/drawings-rename-review-grid.component';
-import { NameNotDetectedNotificationCellTemplate } from './components/drawings-rename-review-popup/drawings-rename-review-grid/templates/name-not-detected-notification-cell-template.component';
 import { AutoRenameDrawingsContainerComponent } from './containers/auto-rename-drawings-containter.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { AutoRenameResultCellTemplateComponent } from './components/drawings-rename-review-popup/drawings-rename-review-grid/templates/auto-rename-cell-template/auto-rename-result-cell-template.component';
+import { AutoRenameResultEditCellTemplateComponent } from './components/drawings-rename-review-popup/drawings-rename-review-grid/templates/auto-rename-edit-cell-template/auto-rename-result-edit-cell-template.component';
 
 @NgModule({
   imports: [
     CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
     DxPopupModule,
+    DxTooltipModule,
     SharedLegacyUiModule,
     SharedUserInterfaceMepSliderPanelModule,
     SharedUserInterfaceMepGridModule,
@@ -40,7 +45,8 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
     DrawingsRenameReviewPopupComponent,
     DrawingsRenameReviewGridComponent,
     DrawingsSelectionGridComponent,
-    NameNotDetectedNotificationCellTemplate
+    AutoRenameResultCellTemplateComponent,
+    AutoRenameResultEditCellTemplateComponent,
   ],
   exports: [AutoRenameDrawingsContainerComponent],
   providers: [
