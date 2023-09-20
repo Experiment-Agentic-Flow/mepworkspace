@@ -167,4 +167,74 @@ describe('OrderListGridComponent', () => {
       expect(component.isDataLoaded).toBe(true);
     });
   });
+
+  describe('clearFilter', () => {
+    it('should clear the filter when a matching filterId is found', async () => {
+      fixture = TestBed.createComponent(OrderListGridComponent);
+      component = fixture.componentInstance;
+
+      const appliedResultFilters = [
+        { id: 'filter1', filterKey: 'key1', filterText: 'text1' },
+        { id: 'filter2', filterKey: 'key2', filterText: 'text2' },
+      ];
+
+      const mepGridMock = jasmine.createSpyObj('mepGrid', ['clearFilter']);
+
+      component.appliedResultFilters = appliedResultFilters;
+      component.mepGrid = mepGridMock;
+
+      const filterId = 'filter1';
+      await component.clearFilter(filterId);
+
+      expect(mepGridMock.clearFilter).toHaveBeenCalledWith('key1', 'text1');
+    });
+
+    it('should clear all filters when no matching filterId is found', async () => {
+      fixture = TestBed.createComponent(OrderListGridComponent);
+      component = fixture.componentInstance;
+
+      const appliedResultFilters = [
+        { id: 'filter1', filterKey: 'key1', filterText: 'text1' },
+        { id: 'filter2', filterKey: 'key2', filterText: 'text2' },
+      ];
+
+      const mepGridMock = jasmine.createSpyObj('mepGrid', ['clearFilter']);
+
+      component.appliedResultFilters = appliedResultFilters;
+      component.mepGrid = mepGridMock;
+
+      const filterId = 'nonExistentFilter';
+      await component.clearFilter(filterId);
+
+      expect(mepGridMock.clearFilter).toHaveBeenCalledWith();
+    });
+  });
+
+  describe('filterChangedEvent', () => {
+    it('should set appliedResultFilters correctly', () => {
+      const filterMap = new Map<string, string[]>();
+      filterMap.set('key1', ['value1', 'value2']);
+      filterMap.set('key2', ['value3']);
+
+      const expectedFilters = [
+        { filterKey: 'key1', id: '0', filterText: 'value1' },
+        { filterKey: 'key1', id: '1', filterText: 'value2' },
+        { filterKey: 'key2', id: '2', filterText: 'value3' },
+      ];
+
+      component.filterChangedEvent(filterMap);
+
+      expect(component.appliedResultFilters).toEqual(expectedFilters);
+    });
+
+    it('should set appliedResultFilters correctly - empty array', () => {
+      const filterMap = new Map<string, string[]>();
+
+      const expectedFilters = [];
+
+      component.filterChangedEvent(filterMap);
+
+      expect(component.appliedResultFilters).toEqual(expectedFilters);
+    });
+  });
 });
