@@ -2,7 +2,10 @@ import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ShopDcsService } from './shop-dcs.service';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { Material, UpdateMaterialRequest, ShopStandard, UpdateStandardRequest, CreateStandardRequest, Shape, Dimension, PressureClass, UpdateDimensionRequest, CreatePressureClassRequest, UpdatePressureClassRequest, CreateDimensionRequest, CreateShopRequest, PageResponse } from '@hcworkspace/shared/hvac/standards/model';
+import { Material, UpdateMaterialRequest, UpdateStandardRequest, Shape,
+   Dimension, PressureClass, UpdateDimensionRequest, CreatePressureClassRequest,
+   UpdatePressureClassRequest, CreateDimensionRequest,
+   CreateShopRequest, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 import { ShopDcsHelper } from './shop-dcs-helper.spec'
 
 describe('ShopDcsService', () => {
@@ -352,23 +355,41 @@ describe('ShopDcsService', () => {
     }));
   });
 
-  // this really can't be tested without a backend
   describe('deleteStandard', () => {
-    it('should delete a standard', fakeAsync(() => {
-      const service: ShopDcsService = TestBed.inject(ShopDcsService);
-      // mock the results so that we can test what we get back
-      const standardId = 'Aluminum SMACNA';
-      const standard = { id: standardId } as ShopStandard
+    [
+      {
+        standard: {
+          id: "DummyId",
+          projectId: "Dummy Project id"
+        },
+        requestRoute: "/projectstandards/DummyId",
+        mockedResult: { status: 204},
+      },
+      {
+        standard: {
+          id: "DummyId",
+        },
+        requestRoute: "/shopstandards/DummyId",
+        mockedResult: {},
+      }
+    ].forEach((scenario) => {
+      it('should delete a standard', fakeAsync(() => {
+        const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+        const service: ShopDcsService = TestBed.inject(ShopDcsService);
+        // mock the results so that we can test what we get back
+        const standard =  scenario.standard as UiStandard
 
-      const emissions = [];
-      service.deleteStandard(standardId).subscribe((e) => emissions.push(e));
+        const emissions = [];
 
-      // account for the delay
-      tick(1501);
+        service.deleteStandard(standard).subscribe((e) => emissions.push(e));
 
-      expect(emissions[0]).toEqual(standardId);
-    }));
+        ShopDcsHelper.setHttpTestRequest(httpTestController, scenario.mockedResult, config.shopDcsURI + scenario.requestRoute, 'DELETE')
+
+        expect(emissions[0]).toEqual(scenario.mockedResult);
+      }));
+    });
   });
+  
 
   describe('deletePressureClass', () => {
     it('should delete a pressure class', fakeAsync(() => {

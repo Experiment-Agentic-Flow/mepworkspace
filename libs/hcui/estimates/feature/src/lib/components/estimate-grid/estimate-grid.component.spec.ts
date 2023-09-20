@@ -559,6 +559,43 @@ describe('EstimateGridComponent', () => {
 
       expect(expected).toEqual(false);
     });
+
+    it('should disable the edit button when no item was selected', () => {
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
+      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+
+      const fixture = TestBed.createComponent(EstimateGridComponent);
+      const component = fixture.componentInstance;
+      component.onSelectionChanged(of([]));
+      fixture.detectChanges();
+
+      let expected: boolean;
+      const editButton = component.gridOptions.toolbarOptions.items.find((i) => i.id === 'editEstimate');
+      editButton.disableItem$.subscribe((disabled) => (expected = disabled));
+      component.gridOptions.onSelectionChanged(<any>{});
+
+      expect(expected).toBeTruthy();
+    });
+
+    it('should enable the edit button when an item was selected', () => {
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
+      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+
+      const fixture = TestBed.createComponent(EstimateGridComponent);
+      const component = fixture.componentInstance;
+      component.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+
+      fixture.detectChanges();
+
+      let expected: boolean;
+      const editButton = component.gridOptions.toolbarOptions.items.find((i) => i.id === 'editEstimate');
+      editButton.disableItem$.subscribe((disabled) => (expected = disabled));
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
+
+      expect(expected).toBeFalsy();
+    });
   });
 
   describe('Projects', () => {
@@ -968,6 +1005,52 @@ describe('EstimateGridComponent', () => {
       testFixture.detectChanges();
 
       expect(component.hideCopyEstimateButton$.value).toEqual(true);
+    });
+
+    it('should display the copy button when TruEst_DEV_DuplicateEstimate is true and the application is not LiveCount', () => {
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.featureFlagData$ = of(<any>{ TruEst_DEV_DuplicateEstimate: true });
+      stateService.applicationId$ = of(ApplicationType.Mep);
+      const testFixture = TestBed.createComponent(EstimateGridComponent);
+
+      const component = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      expect(component.hideCopyEstimateButton$.value).toEqual(false);
+    });
+
+    it('should provide a translated tooltip of copy button while items selected', () => {
+      const fixture = TestBed.createComponent(EstimateGridComponent);
+      const component = fixture.componentInstance;
+      component.isAlive = true;
+      fixture.detectChanges();
+
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'copyEstimate');
+      item.tooltipText$.subscribe();
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{}] });
+      fixture.detectChanges();
+
+      expect(translateSpy).toHaveBeenCalledWith('mepEstimates.estimates.copyButtonTooltip');
+    });
+
+    it('should provide a translated tooltip of copy button while no items selected', () => {
+      const fixture = TestBed.createComponent(EstimateGridComponent);
+      const component = fixture.componentInstance;
+      component.isAlive = true;
+      fixture.detectChanges();
+
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'copyEstimate');
+      item.tooltipText$.subscribe();
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: [] });
+      fixture.detectChanges();
+
+      expect(translateSpy).toHaveBeenCalledWith('mepEstimates.estimates.disabledCopyButtonTooltip');
     });
 
     it('should emit copyEstimate when copy icon is clicked with the selected estimate', () => {
