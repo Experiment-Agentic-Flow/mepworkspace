@@ -168,7 +168,8 @@ describe('OrdersComponent', () => {
       selectedCustomer$: EMPTY,
       sessionToken$: EMPTY,
       selectedProject$: EMPTY,
-      loadErpRegistrations: () => {}
+      loadErpRegistrations: () => {},
+      updateBomLine: () => {},
     });
 
     const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
@@ -1303,7 +1304,7 @@ describe('OrdersComponent', () => {
             orderLinesSubject.next(validOrderLines);
             component.isInvalid$.next(false);
             component.isChangePendingOrder = true;
-            component.isConfirmOrderEnabled$ = of(true);
+            component.isChangesPendingButtonsEnabled$ = of(true);
             const result = component.calculateConfirmOrderButtonStatus(true, true);
 
             expect(result.isDisabled).toEqual(expectedStatus.isDisabled);
@@ -1330,7 +1331,7 @@ describe('OrdersComponent', () => {
             orderLinesSubject.next(validOrderLines);
             component.isInvalid$.next(false);
             component.isChangePendingOrder = true;
-            component.isConfirmOrderEnabled$ = of(false);
+            component.isChangesPendingButtonsEnabled$ = of(false);
 
             const sendOrderButton = component.ordersToolbarItems.find((x) => x.id === 'confirmOrderButton');
 
@@ -1470,7 +1471,7 @@ describe('OrdersComponent', () => {
 
           component.isInvalid$.next(false);
           component.isChangePendingOrder = true;
-          component.isApplyChangesEnabled$ = of(false);
+          component.isChangesPendingButtonsEnabled$ = of(false);
 
           const applyChangesButton = component.ordersToolbarItems.find((x) => x.id === 'applyChangesButton');
 
@@ -1498,7 +1499,7 @@ describe('OrdersComponent', () => {
 
           component.isInvalid$.next(false);
           component.isChangePendingOrder = true;
-          component.isApplyChangesEnabled$ = of(false);
+          component.isChangesPendingButtonsEnabled$ = of(false);
 
           const applyChangesButton = component.ordersToolbarItems.find((x) => x.id === 'applyChangesButton');
 
@@ -1610,7 +1611,8 @@ describe('OrdersComponent', () => {
 
           const router = TestBed.inject(Router);
           spyOn(router, 'navigate');
-          spyOn(ordersFacade, 'updateBomLine').and.returnValue();
+          const stateService = TestBed.inject(StateService);
+          spyOn(stateService, 'updateBomLine').and.callThrough();
 
           mockTranslateObject('orders.applyChanges.applyChangesSuccess', 'Changes successfully applied');
           initComponent();
@@ -1623,7 +1625,7 @@ describe('OrdersComponent', () => {
 
           fixture.detectChanges();
 
-          expect(ordersFacade.updateBomLine).toHaveBeenCalled();
+          expect(stateService.updateBomLine).toHaveBeenCalled();
           expect(toastService.success).toHaveBeenCalledWith('Changes successfully applied', null, 1000);
           expect(router.navigate).toHaveBeenCalledWith([`/bom/1`]);
       });
@@ -2165,8 +2167,8 @@ describe('OrdersComponent', () => {
         fixture.detectChanges();
 
         const emits = [];
-        component.isConfirmOrderEnabled$.subscribe((enabled) => emits.push(enabled));
-        component.checkConfirmOrderEnabled();
+        component.isChangesPendingButtonsEnabled$.subscribe((enabled) => emits.push(enabled));
+        component.checkChangesPendingButtonsEnabled();
 
         expect(emits).toEqual([false]);
       });
@@ -2182,8 +2184,8 @@ describe('OrdersComponent', () => {
       fixture.detectChanges();
 
       const emits = [];
-      component.isConfirmOrderEnabled$.subscribe((enabled) => emits.push(enabled));
-      component.checkConfirmOrderEnabled();
+      component.isChangesPendingButtonsEnabled$.subscribe((enabled) => emits.push(enabled));
+      component.checkChangesPendingButtonsEnabled();
 
       expect(emits).toEqual([false]);
     });
@@ -2206,8 +2208,8 @@ describe('OrdersComponent', () => {
       fixture.detectChanges();
 
       const emits = [];
-      component.isConfirmOrderEnabled$.subscribe((enabled) => emits.push(enabled));
-      component.checkConfirmOrderEnabled();
+      component.isChangesPendingButtonsEnabled$.subscribe((enabled) => emits.push(enabled));
+      component.checkChangesPendingButtonsEnabled();
 
       expect(emits).toEqual([true]);
     });
@@ -2235,8 +2237,8 @@ describe('OrdersComponent', () => {
         fixture.detectChanges();
 
         const emits = [];
-        component.isApplyChangesEnabled$.subscribe((enabled) => emits.push(enabled));
-        component.checkApplyChangesEnabled();
+        component.isChangesPendingButtonsEnabled$.subscribe((enabled) => emits.push(enabled));
+        component.checkChangesPendingButtonsEnabled();
 
         expect(emits).toEqual([false]);
       });
