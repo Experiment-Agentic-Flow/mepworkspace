@@ -223,5 +223,13 @@
     "noScale": "Kein Masstab",
     "drawingHasAnnotations": "Diese Zeichnung enthält Stücklisten-Anmerkungen",
     "detachedWindowTooltip": "In neuem Tab öffnen"
+  },
+  "saveNewStyle": {
+    "saveAsNewStyle": "[Save as New Style]",
+    "jobStyleName": "[Job Style Name]",
+    "enterName": "[Enter Name]",
+    "cancel": "[Cancel]",
+    "saveChanges": "[Save Changes]",
+    "pleaseEnterAUniqueStyleName": "[Please enter a unique style name]"
   }
 }
