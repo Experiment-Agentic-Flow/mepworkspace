@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import * as LayerActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import * as StyleActions from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { IndustryType } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { IndustryType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
@@ -63,9 +63,9 @@ describe('SharedGraphicalTakeoffEffects', () => {
         SharedGraphicalTakeoffEffects,
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: DrawingsFacade, useValue: drawingsFacade },
-        { provide: CanvasManager, useValue: canvasManager},
-        { provide: EstimatesFacade, useValue: estimatesFacade},
-        { provide: TranslocoService, useFactory: () => translocoService},
+        { provide: CanvasManager, useValue: canvasManager },
+        { provide: EstimatesFacade, useValue: estimatesFacade },
+        { provide: TranslocoService, useFactory: () => translocoService },
         { provide: MepToastService, useValue: toastService },
         provideMockActions(() => actions),
         provideMockStore(),
@@ -90,13 +90,22 @@ describe('SharedGraphicalTakeoffEffects', () => {
   describe('migrateCompanyStyles$', () => {
     it('should dispatch an action to migrate company styles when no job styles are present', () => {
       const JOB_ID = 'job-id';
-      actions = hot('-a-|', { a: StyleActions.loadJobStylesSuccess({ payload: [], jobId: JOB_ID, industry: DiscriminatorIndustry.Electrical }) });
+      actions = hot('-a-|', {
+        a: StyleActions.loadJobStylesSuccess({
+          payload: [],
+          jobId: JOB_ID,
+          industry: DiscriminatorIndustry.Electrical,
+        }),
+      });
 
       effects = TestBed.inject(SharedGraphicalTakeoffEffects);
 
       expect(effects.migrateCompanyStyles$).toBeObservable(
         hot('-a-|', {
-          a: SharedGraphicalTakeoffActions.migrateCompanyStyles({ jobId: JOB_ID, industry: DiscriminatorIndustry.Electrical }),
+          a: SharedGraphicalTakeoffActions.migrateCompanyStyles({
+            jobId: JOB_ID,
+            industry: DiscriminatorIndustry.Electrical,
+          }),
         })
       );
     });
@@ -108,7 +117,12 @@ describe('SharedGraphicalTakeoffEffects', () => {
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.selectedEstimate$ = of(<any>{ id: JOB_ID, industry: IndustryType.Electrical });
 
-      actions = hot('-a-|', { a: SharedGraphicalTakeoffActions.migrateCompanyStyles({ jobId: JOB_ID, industry: DiscriminatorIndustry.Electrical }) });
+      actions = hot('-a-|', {
+        a: SharedGraphicalTakeoffActions.migrateCompanyStyles({
+          jobId: JOB_ID,
+          industry: DiscriminatorIndustry.Electrical,
+        }),
+      });
 
       effects = TestBed.inject(SharedGraphicalTakeoffEffects);
 
@@ -425,5 +439,23 @@ describe('SharedGraphicalTakeoffEffects', () => {
         a: SharedGraphicalTakeoffActions.restoreAnnotationGroupInCanvas({ groupId: annotationGroupId }),
       })
     );
+  });
+
+  describe('selectedAnnotationJobStyleChanged$', () => {
+    it('should dispatch annotationJobStyleChanged action', () => {
+      const selectedStyleId = 'style-id';
+
+      actions = hot('a', {
+        a: StyleActions.createJobStyleSuccess({ style: { id: selectedStyleId } as Style }),
+      });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+
+      expect(effects.selectedAnnotationJobStyleChanged$).toBeObservable(
+        hot('a', {
+          a: AnnotationActions.annotationJobStyleChanged(selectedStyleId),
+        })
+      );
+    });
   });
 });

@@ -79,5 +79,11 @@
         margin: 0;
       }
     }
+
+    .style-saving-container {
+      display: flex;
+      justify-content: flex-end;
+      margin: 0 $spacing-03 $spacing-03 $spacing-03;
+    }
   }
 }
