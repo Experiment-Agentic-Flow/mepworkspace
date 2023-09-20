@@ -1,21 +1,21 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
-import { TranslocoService } from '@ngneat/transloco';
-import DataSource from 'devextreme/data/data_source';
-import { defaultAddToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import {
-  createGridOptions,
-  MEPGridOptions,
-  MEPGridComponent,
-  addOrRemoveReadOnlyCSS,
-} from '@hcworkspace/shared/user-interface/mep-grid';
-import { audit, auditTime, delayWhen, map, take, takeUntil, tap } from 'rxjs/operators';
-import { BehaviorSubject, Observable, ReplaySubject, Subject } from 'rxjs';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import ArrayStore from 'devextreme/data/array_store';
 import { AssemblyContentItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import {
+  MEPGridComponent,
+  MEPGridOptions,
+  addOrRemoveReadOnlyCSS,
+  createGridOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
+import { defaultAddToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { TranslocoService } from '@ngneat/transloco';
+import ArrayStore from 'devextreme/data/array_store';
+import DataSource from 'devextreme/data/data_source';
+import { BehaviorSubject, Observable, ReplaySubject, Subject } from 'rxjs';
+import { map, takeUntil } from 'rxjs/operators';
+import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 
 @Component({
   selector: 'mep-assembly-items',
