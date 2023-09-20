@@ -537,5 +537,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.quantityTakeoffManagerFacade.setCurrentGridState(gridState);
     this.mepGrid.dxGrid?.instance.state(gridState);
     this.mepGrid.groupByColumns = this.selectedView.groupInfo ? this.selectedView.groupInfo : [];
+    if (this.isGroupingApplied) this.onGroupingApplied.emit(undefined);
   }
 }

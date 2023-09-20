@@ -809,10 +809,13 @@ describe('TakeoffItemGridComponent', () => {
     const view: View = { id: 'view-id', name: 'view-name', gridConfig: { columns: [] }, groupInfo: groupInfo };
     stateService.selectedView$ = of(view);
     const setCurrentGridStateSpy = spyOn(quantityTakeoffManagerFacade, 'setCurrentGridState');
+    let spy = spyOn(component.onGroupingApplied, 'emit');
     component.ngOnInit();
     expect(component.selectedView).toBe(view);
     expect(setCurrentGridStateSpy).toHaveBeenCalledWith(view.gridConfig);
     expect(component.mepGrid.groupByColumns).toEqual(groupInfo);
+    expect(component.isGroupingApplied).toBeTrue();
+    expect(spy).toHaveBeenCalled();
   });
 
   it('should assign created view from state service', () => {
