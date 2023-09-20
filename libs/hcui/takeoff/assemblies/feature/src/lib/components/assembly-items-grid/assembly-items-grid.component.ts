@@ -29,7 +29,6 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
 
   gridOptions: MEPGridOptions;
   tooltipText$: Observable<string>;
-  gridReady$ = new ReplaySubject(1);
   unsubscribe$ = new Subject();
   itemArrayStore: ArrayStore;
   itemsLoaded = false;
@@ -74,7 +73,6 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
 
   private setupGridOptions() {
     
-    this.gridOptions.loadPanel = { enabled: false };
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.editing.refreshMode = 'repaint';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
