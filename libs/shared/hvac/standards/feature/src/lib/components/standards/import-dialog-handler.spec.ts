@@ -82,7 +82,7 @@ describe('ImportDialogHandler', () => {
           tipLabel: 'hvacStandards.standards.importDialog.tipLabel',
           tipText: 'hvacStandards.standards.importDialog.tipText',
           dropDonwPlaceholder: 'hvacStandards.standards.importDialog.dropDonwPlaceholder',
-          list$: of(sortedShopStandards)
+          shopStandardslist$: of(sortedShopStandards)
         }
       };
 
@@ -99,7 +99,7 @@ describe('ImportDialogHandler', () => {
       expect(actualParameters.inputField.dropDonwPlaceholder).toBe(expectedParameters.inputField.dropDonwPlaceholder);
 
       const expectedList = cold('(b|)', { b: shopStandards, });
-      expect(actualParameters.inputField.list$).toBeObservable(expectedList);
+      expect(actualParameters.inputField.shopStandardslist$).toBeObservable(expectedList);
     });
   });
 

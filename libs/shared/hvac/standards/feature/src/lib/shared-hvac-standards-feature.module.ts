@@ -1,6 +1,6 @@
 import { SharedUserInterfaceMepCardModule } from '@hcworkspace/shared/user-interface/mep-card';
 import { CommonModule, DatePipe } from '@angular/common';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -54,7 +54,6 @@ import { AdditionalProjectFieldsComponent } from './components/projects/addition
 import { EffectsModule } from '@ngrx/effects';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { ImportDialogComponent } from './components/import-dialog/import-dialog.component';
-import { BrowserModule } from '@angular/platform-browser';
 import { UnitConversionService } from './services/unit-conversion.service';
 
 @NgModule({
@@ -72,9 +71,7 @@ import { UnitConversionService } from './services/unit-conversion.service';
     SharedPlatformProjectsFeatureModule,
     DxPopupModule,
     DxTemplateModule,
-    BrowserModule,
     DxTreeViewModule,
-    HttpClientModule,
     DxToolbarModule,
     DxLookupModule,
     DxDropDownBoxModule,
