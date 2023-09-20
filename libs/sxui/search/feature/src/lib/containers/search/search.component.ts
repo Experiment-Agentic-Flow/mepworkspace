@@ -56,7 +56,7 @@ export class SearchComponent implements OnInit {
   onContentSearchReady(options: ContentSearchOptions) {
     options.api.events.searchItemsAdded$.subscribe((selected) => {
       const components = selected.data.map(this.mapModel)
-      console.log(selected.data, components)
+
       this.addNewBomLines(this.bomId, components)
     });
   }
