@@ -53,6 +53,6 @@ export class SharedContentPricingStateService extends StateService {
     this.isCurrencySymbolVisible$ = of(environmentFeatures.showCurrencySymbol);
 
 
-    this.isAlternatesVisible$ = featureFlagData$.pipe(map((data) => data.TruEst_DEV_Alternates));
+    this.isAlternatesVisible$ = featureFlagData$.pipe(map((data) => data.SX_DEV_Alternates));
   }
 }
