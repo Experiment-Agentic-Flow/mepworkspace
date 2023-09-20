@@ -22,7 +22,6 @@ import { ChangeDetectionStrategy, Component } from "@angular/core";
     </div>
 
     <mep-alternate-dialog
-      *ngIf="cell.data.isAlternate"
       [isDialogVisible]="cell.data.dialogVisible"
       [alternateItem]="cell.data">
     </mep-alternate-dialog>
