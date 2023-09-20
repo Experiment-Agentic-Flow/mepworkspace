@@ -9,7 +9,7 @@ import { Observable } from 'rxjs';
 })
 export class ManageViewComponent implements OnInit {
   @Input() gridState: any;
-  @Input() isGroupingApplied: boolean;
+  @Input() groupInfo: string[];
 
   isPopupVisible$: Observable<boolean>;
 

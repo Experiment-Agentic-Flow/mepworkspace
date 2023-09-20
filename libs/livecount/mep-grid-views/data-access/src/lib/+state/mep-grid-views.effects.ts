@@ -119,7 +119,7 @@ export class MepGridViewsEffects {
       id: settingsGroup.id,
       name: settingsGroup.settingName,
       gridConfig: settingsGroup.value.gridConfig,
-      isGroupingApplied: settingsGroup.value.isGroupingApplied,
+      groupInfo: settingsGroup.value.groupInfo,
     };
   }
 
@@ -127,7 +127,7 @@ export class MepGridViewsEffects {
     return {
       id: view.id,
       settingName: view.name,
-      value: { gridConfig: view.gridConfig, isGroupingApplied: view.isGroupingApplied },
+      value: { gridConfig: view.gridConfig, groupInfo: view.groupInfo },
     };
   }
   //#endregion
