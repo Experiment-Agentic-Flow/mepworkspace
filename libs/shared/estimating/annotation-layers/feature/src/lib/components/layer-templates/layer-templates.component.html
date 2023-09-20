@@ -4,16 +4,16 @@
 
 <dx-popup
   *ngIf="createEditLayerTemplateDialogOpenState$ | async"
-  [width]="450"
+  [width]="592"
   [height]="'auto'"
   [showTitle]="true"
   [title]="createEditPopupTitle"
   [dragEnabled]="false"
   [hideOnOutsideClick]="false"
   [showCloseButton]="true"
-  (onHiding)="onCreateStyleCanceled()"
+  (onHiding)="onCreateLayerTemplateCanceled()"
   [visible]="true"
-  [wrapperAttr]="{ class: 'style-dialog' }"
 >
-  <mep-create-edit-layer-template></mep-create-edit-layer-template>
+  <dxo-position at="center" my="center" [of]="'#centralContainer'" collision="fit"> </dxo-position>
+  <mep-create-edit-layer-template [layerTemplate]="selectedLayerTemplate"></mep-create-edit-layer-template>
 </dx-popup>

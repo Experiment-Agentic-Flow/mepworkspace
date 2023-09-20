@@ -1,6 +1,7 @@
 using liveCount_e2e.Pages.Header;
 using liveCount_e2e.Pages.Jobs;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
+using liveCount_e2e.TestData;
 using liveCount_e2e.TestData.Canvas;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
@@ -11,10 +12,9 @@ using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.settings.Helper;
 using Newtonsoft.Json;
-using System.Collections;
+using OpenQA.Selenium;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using TechTalk.SpecFlow;
 
 namespace liveCount_e2e.Helper
@@ -22,8 +22,9 @@ namespace liveCount_e2e.Helper
   public class CanvasSetupHelper
   {
     #region Data
-
+    private static List<CanvasDrawings> canvasDrawingsPages = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"));
     private static List<DrawingScale> scales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"));
+    private CanvasDrawings canvasDrawings = canvasDrawingsPages[0];
     private DrawingScale _imperialScales = scales[0];
     private DrawingScale _metricScales = scales[1];
 
@@ -40,8 +41,7 @@ namespace liveCount_e2e.Helper
     private JobsHelper _jobsHelper;
     private JobsPage _jobsPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-    private ScenarioContext _scenarioContext;
-    private string _scenarioRegionIndustry;
+    private readonly bool _isMetric;
     private SettingsStyleHelper _settingsStyleHelper;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
@@ -76,8 +76,7 @@ namespace liveCount_e2e.Helper
       _jobsPage = jobsPage;
       _jobsHelper = jobsHelper;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
-      _scenarioContext = scenarioContext;
-      _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+      _isMetric = scenarioContext.IsMetric();
       _settingsStyleHelper = settingsStyleHelper;
       _spinner = spinner;
       _waitHelper = waitHelper;
@@ -106,7 +105,7 @@ namespace liveCount_e2e.Helper
 
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
 
-      if (_scenarioRegionIndustry != "LcSeleniumImperial")
+      if (_isMetric)
       {
         scale = _metricScales.oneTo500;
         unitOfMeasure = "Metric (centimeters, meters)";
@@ -130,11 +129,53 @@ namespace liveCount_e2e.Helper
       LaunchCanvasSetActualSize();
     }
 
+    public void CreateJobUploadMultipleDrawings()
+    {
+      int scale = 14;
+      var unitOfMeasure = "Imperial (feet, inches)";
+
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+
+      if (_isMetric)
+      {
+        scale = 13;
+        unitOfMeasure = "Metric (centimeters, meters)";
+      }
+
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+
+      if (_jobsPage.IsFirstJobDisplayed())
+      {
+        _jobsHelper.DeleteAllJobs();
+      }
+
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _jobsHelper.CreateJob(unitOfMeasure);
+      _jobsPage.IsFirstJobDisplayed();
+      _jobsPage.ClickFirstJobDisplayed();
+      _jobsPage.DoubleClickFirstJobDisplayed();
+      _drawingsHelper.UploadDrawingsAndWaitToBeUploaded(new List<(string fileName, FileExtension fileExtension)> {
+        (canvasDrawings.multiPageDrawing1, FileExtension.Png),
+        (canvasDrawings.multiPageDrawing2, FileExtension.Png),
+        (canvasDrawings.multiPageDrawing3, FileExtension.Png),
+        (canvasDrawings.multiPageDrawing4, FileExtension.Png)
+      });
+      _drawingsHelper.SetSingleScaleMultipleDrawings(scale);
+      LaunchCanvasSetActualSize();
+    }
+
     public void LaunchCanvasSetActualSize()
     {
-      _drawingsPage.MoveToDrawingThumbnail(0);
-      _waitHelper.PowerNap();
-      _drawingsPage.ClickDrawingThumbnailByIndex(0);
+      try
+      {
+        _drawingsPage.ClickFirstDrawingThumbnail();
+      }
+      catch (StaleElementReferenceException)
+      {
+        // retry once if stale element (TODO: HON-23591)
+        _drawingsPage.ClickFirstDrawingThumbnail();
+      }
+
       _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _waitHelper.PowerNap();
       _canvasLeftHandNavigationToolbarPage.WaitUntilInvisibilityOfDisabledLeftHandToolBar();
@@ -153,9 +194,16 @@ namespace liveCount_e2e.Helper
 
     public void LaunchCanvasSetFitToWindow()
     {
-      _drawingsPage.MoveToDrawingThumbnail(0);
-      _waitHelper.PowerNap();
-      _drawingsPage.ClickDrawingThumbnailByIndex(0);
+      try
+      {
+        _drawingsPage.ClickFirstDrawingThumbnail();
+      }
+      catch (StaleElementReferenceException)
+      {
+        // retry once if stale element (TODO: HON-23591)
+        _drawingsPage.ClickFirstDrawingThumbnail();
+      }
+
       _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _waitHelper.PowerNap();
       _canvasLeftHandNavigationToolbarPage.WaitUntilInvisibilityOfDisabledLeftHandToolBar();

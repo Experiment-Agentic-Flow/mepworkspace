@@ -15,5 +15,6 @@ namespace analyticsPortal_e2e.TestData
   {
     public ReportsPageData ReportsPageTabs { get; set; }
     public ReportsPageData ItemSearchReport { get; set; }
+    public ReportsPageData TrimbleConstructionContent { get; set; }
   }
 }

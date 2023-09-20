@@ -272,6 +272,15 @@ on(CableActions.setConfiguration, (state, {configuration}) => ({...state,
     }
   })),
 
+on(CableActions.setPhase, (state, { phase }) => ({...state,
+  cableEntity:
+    {...state.cableEntity,
+      currentState:
+      {...state.cableEntity?.currentState, phase: phase
+      }
+    }
+  })),
+
 on(CableActions.setDistance, (state, {distance}) => ({...state, 
   cableEntity: 
     {...state.cableEntity,
@@ -332,6 +341,102 @@ on(CableActions.setSizeIsAuto, (state, {sizeIsAuto}) => ({...state,
     }
   })),
 
+on(CableActions.setReducedNeutral, (state, {reducedNeutral}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        cableNeutralSetting: 
+        {...state.cableEntity?.currentState?.cableNeutralSetting!, reducedNeutral: reducedNeutral
+        }
+      }
+    }
+  })),
+
+on(CableActions.setReducedNeutralSizeId, (state, {reducedNeutralSizeId}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        cableNeutralSetting: 
+        {...state.cableEntity?.currentState?.cableNeutralSetting!, reducedNeutralSizeId: reducedNeutralSizeId
+        }
+      }
+    }
+  })),
+
+on(CableActions.setCompliesTo5226201Or5226204, (state, {compliesTo5226201Or5226204}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        complianceRules: 
+        {...state.cableEntity?.currentState?.complianceRules!, 
+          concealedInCeilingsOrFloorsComplianceRule: 
+          {
+            ...state.cableEntity?.currentState?.complianceRules?.concealedInCeilingsOrFloorsComplianceRule!, compliesTo5226201Or5226204: compliesTo5226201Or5226204
+          }
+        }
+      }
+    }
+  })),
+
+on(CableActions.setCompliesTo5226202Or5226203, (state, {compliesTo5226202Or5226203}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        complianceRules: 
+        {...state.cableEntity?.currentState?.complianceRules!, 
+          concealedInWallsOrPartitionsComplianceRule: 
+          {
+            ...state.cableEntity?.currentState?.complianceRules?.concealedInWallsOrPartitionsComplianceRule!, compliesTo5226202Or5226203: compliesTo5226202Or5226203
+          }
+        }
+      }
+    }
+  })),
+
+on(CableActions.setCompliesTo5226204, (state, {compliesTo5226204}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        complianceRules: 
+        {...state.cableEntity?.currentState?.complianceRules!, 
+          concealedInWallsOrPartitionsComplianceRule: 
+          {
+            ...state.cableEntity?.currentState?.complianceRules?.concealedInWallsOrPartitionsComplianceRule!, compliesTo5226204: compliesTo5226204
+          }
+        }
+      }
+    }
+  })),
+  
+on(CableActions.setMaxDisconnectionTimeMode, (state, {maxDisconnectionTimeMode}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        earthFaultDisconnectionTime: 
+        {...state.cableEntity?.currentState?.earthFaultDisconnectionTime!, maxDisconnectionTimeMode: maxDisconnectionTimeMode
+        }
+      }
+    }
+  })),
+
+on(CableActions.setDisconnectionTime, (state, {disconnectionTime}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        earthFaultDisconnectionTime: 
+        {...state.cableEntity?.currentState?.earthFaultDisconnectionTime!, disconnectionTime: disconnectionTime
+        }
+      }
+    }
+  })),
+  
 );
 
 export function cableReducer(state: CableState | undefined, action: Action) {

@@ -10,6 +10,7 @@ export interface ModelsState {
   modelsLoadError?: any;
   psetLibraryCreated: boolean;
   psetDefinitionCreated: boolean;
+  selectedModelId?: string;
 }
 export const initialState: ModelsState = {
   modelsList: [],
@@ -17,6 +18,7 @@ export const initialState: ModelsState = {
   modelsLoadError: undefined,
   psetLibraryCreated: false,
   psetDefinitionCreated: false,
+  selectedModelId: undefined,
 };
 
 export const modelsReducer = createReducer<ModelsState>(
@@ -53,5 +55,13 @@ export const modelsReducer = createReducer<ModelsState>(
   on(ModelsActions.createDefinitionSuccess, (state, action) => ({
     ...state,
     psetDefinitionCreated: true,
+  })),
+  on(ModelsActions.selectedModel, (state, action) => ({
+    ...state,
+    selectedModelId: action.modelId,
+  })),
+  on(ModelsActions.clearSelectedModel, (state, action) => ({
+    ...state,
+    selectedModelId: undefined,
   }))
 );

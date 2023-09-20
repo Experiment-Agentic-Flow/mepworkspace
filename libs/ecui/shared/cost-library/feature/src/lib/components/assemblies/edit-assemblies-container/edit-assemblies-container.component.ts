@@ -61,7 +61,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
   //variablesColumnHeadersLogic: SortingColumnHeadersLogic<Variable>;
   attributeWbsTypeIds: string[] = [];
   showEditMemberPanel: boolean;
-  showEditvariablePanel: boolean;
+  showEditVariablePanel: boolean;
   noAssembliesSelected = true;
 
   public memberTypeTextMap: ValueToText[];
@@ -368,7 +368,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
   selectMember(member: AssemblyMember) {
     this.showEditMemberPanel = true;
     this.noAssembliesSelected = false;
-    this.showEditvariablePanel = false;
+    this.showEditVariablePanel = false;
     this.assemblyMember = member;
     this.selectedMemberRow = this.assemblyMember;
     this.selectedVariableRow = undefined;
@@ -380,7 +380,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
   }
 
   selectVariable(variable: Variable) {
-    this.showEditvariablePanel = true;
+    this.showEditVariablePanel = true;
     this.noAssembliesSelected = false;
     this.showEditMemberPanel = false;
     this.assemblyVariable = variable;
@@ -804,7 +804,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
     if (this.assemblyVariables.length === 0) {
       this.selectedVariableRow = undefined;
       this.assemblyVariable = undefined;
-      this.showEditvariablePanel = false;
+      this.showEditVariablePanel = false;
     } else {
       // set focus to the logical variable
       if (index >= this.assemblyVariables.length) 
@@ -921,7 +921,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
       if (this.selectedVariableRow) {
         this.selectedVariableRow = undefined;
         this.assemblyVariable = undefined;
-        this.showEditvariablePanel = false;
+        this.showEditVariablePanel = false;
         this.noAssembliesSelected = true;
       }
     }
@@ -1055,7 +1055,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
   }
   
   disableRightPanel() {
-    this.showEditvariablePanel = false;
+    this.showEditVariablePanel = false;
     this.showEditMemberPanel = false;
     this.noAssembliesSelected = true;
     this.selectedVariableRow = undefined;
