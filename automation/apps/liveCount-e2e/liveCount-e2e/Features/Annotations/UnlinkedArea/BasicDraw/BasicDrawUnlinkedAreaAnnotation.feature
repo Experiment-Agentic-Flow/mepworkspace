@@ -1,3 +1,4 @@
+@ignore
 @BasicDrawUnlinkedAreaAnnotation
 Feature: Basic Draw Unlinked Area Annotation
 

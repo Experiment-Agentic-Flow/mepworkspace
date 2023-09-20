@@ -15,7 +15,11 @@ export class MenuHomeConfig implements OnDestroy {
   menuTopItems: Menu[] = [];
   menuBottomItems: Menu[] = [];
 
-  constructor(private menuDefinition: MenuDefinition, private stateService: StateService, private searchStateService: SearchStateService) {
+  constructor(
+    private menuDefinition: MenuDefinition,
+    private stateService: StateService,
+    private searchStateService: SearchStateService
+  ) {
     this.getMenuItems();
     this.stateService.isDistributorPortalEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((enabled) => {
       const contractorManagement = this.menuDefinition.contractorManagement();
@@ -36,10 +40,10 @@ export class MenuHomeConfig implements OnDestroy {
     this.menuTopItems.push(this.menuDefinition.projects());
     this.menuTopItems.push(this.menuDefinition.myQuotesAndOrders());
     this.searchStateService.isSearchItemEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((isEnable) => {
-      if (isEnable) {
+      if (isEnable && this.menuDuplicateChecker(this.menuDefinition.search())) {
         this.menuTopItems.push(this.menuDefinition.search());
       }
-    })
+    });
     this.menuBottomItems.push(this.menuDefinition.myDistributors());
 
     const menuOptions: MenuOptions = {

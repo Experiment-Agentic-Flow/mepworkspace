@@ -2,6 +2,7 @@ using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
+using MEP.automation.graphicalTakeoff.Pages;
 using Newtonsoft.Json;
 using OpenQA.Selenium;
 using vnui_e2e.Models;
@@ -12,17 +13,17 @@ namespace vnui_e2e.Helper.TakeoffManager
 {
   public class TakeoffHelper
   {
+    public string TakeoffItemDescription = "VicoNext " + id;
+    private static Guid id = Guid.NewGuid();
     private ActionsHelper _actionsHelper;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
+    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private NewTakeoffItemSidePanelPage _newTakeoffItemSidePanelPage;
     private Spinners _spinners;
     private TakeoffItemConfig _takeoffItemConfig;
     private TakeoffManagerTablePage _takeoffManagerTablePage;
     private WebDriverManager _webDriverManager;
-
-    public string TakeoffItemDescription = "VicoNext " + id;
-    private static Guid id = Guid.NewGuid();
     private QuantityBasedXYCoordinatesData quantityBasedXYCoordinatesData = JsonConvert.DeserializeObject<QuantityBasedXYCoordinatesData>(File.ReadAllText(@"../../../TestData/AddTakeoffItemWithQuantitiesLinkedToAnnotations/QuantityBasedXYCoordinatesData.json"));
 
     public TakeoffHelper(
@@ -32,6 +33,7 @@ namespace vnui_e2e.Helper.TakeoffManager
       TakeoffItemConfig takeoffItemConfig,
       ActionsHelper actionsHelper,
       CanvasAnnotationHelper canvasAnnotationHelper,
+      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
       Spinners spinners)
     {
@@ -41,19 +43,29 @@ namespace vnui_e2e.Helper.TakeoffManager
       _takeoffItemConfig = takeoffItemConfig;
       _actionsHelper = actionsHelper;
       _canvasAnnotationHelper = canvasAnnotationHelper;
+      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _spinners = spinners;
     }
 
     #region
 
-    public void AddNewTakeoffItem(TakeoffItemDto takeoffItemDto)
+    public void AddNewTakeoffItemWithAQuantityFieldLinkedToAnnotationOnTheDrawing(string itemType, string quantityToBeLinked)
+    {
+      _takeoffManagerTablePage.ClickAddTakeoffButton();
+      _newTakeoffItemSidePanelPage.EnterTakeoffItemDescription(TakeoffItemDescription);
+      _newTakeoffItemSidePanelPage.SelectItemType(itemType);
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      LinkAQuantityOfTheNewTakeoffItemToAnnotationOnTheDrawing(quantityToBeLinked);
+      ClickAddTakeoffButtonOnTheSidePanel();
+    }
+
+    public void AddNewTakeoffItemWithManuallyEnteredQuantityValues(TakeoffItemDto takeoffItemDto)
     {
       _takeoffManagerTablePage.ClickAddTakeoffButton();
       EnterDetailsForTheNewTakeoffItem(takeoffItemDto);
       ClickAddTakeoffButtonOnTheSidePanel();
     }
-
     public void ClickAddTakeoffButtonOnTheSidePanel()
     {
       _newTakeoffItemSidePanelPage.ClickAddTakeoffButton();
@@ -95,7 +107,7 @@ namespace vnui_e2e.Helper.TakeoffManager
     }
 
     // The below function accepts a quantity field's name in camel case as its argument
-    public void LinkQuantityOfTheNewTakeoffItemToAnnotationOnTheDrawing(string quantityFieldName)
+    public void LinkAQuantityOfTheNewTakeoffItemToAnnotationOnTheDrawing(string quantityFieldName)
     {
       ClickIntoQuantityField(quantityFieldName);
 
@@ -115,7 +127,7 @@ namespace vnui_e2e.Helper.TakeoffManager
     {
       foreach (var quantity in quantitiesForTheGivenItemType)
       {
-        LinkQuantityOfTheNewTakeoffItemToAnnotationOnTheDrawing(quantity);
+        LinkAQuantityOfTheNewTakeoffItemToAnnotationOnTheDrawing(quantity);
       }
     }
 

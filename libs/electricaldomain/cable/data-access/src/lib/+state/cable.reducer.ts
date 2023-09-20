@@ -365,6 +365,78 @@ on(CableActions.setReducedNeutralSizeId, (state, {reducedNeutralSizeId}) => ({..
     }
   })),
 
+on(CableActions.setCompliesTo5226201Or5226204, (state, {compliesTo5226201Or5226204}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        complianceRules: 
+        {...state.cableEntity?.currentState?.complianceRules!, 
+          concealedInCeilingsOrFloorsComplianceRule: 
+          {
+            ...state.cableEntity?.currentState?.complianceRules?.concealedInCeilingsOrFloorsComplianceRule!, compliesTo5226201Or5226204: compliesTo5226201Or5226204
+          }
+        }
+      }
+    }
+  })),
+
+on(CableActions.setCompliesTo5226202Or5226203, (state, {compliesTo5226202Or5226203}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        complianceRules: 
+        {...state.cableEntity?.currentState?.complianceRules!, 
+          concealedInWallsOrPartitionsComplianceRule: 
+          {
+            ...state.cableEntity?.currentState?.complianceRules?.concealedInWallsOrPartitionsComplianceRule!, compliesTo5226202Or5226203: compliesTo5226202Or5226203
+          }
+        }
+      }
+    }
+  })),
+
+on(CableActions.setCompliesTo5226204, (state, {compliesTo5226204}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        complianceRules: 
+        {...state.cableEntity?.currentState?.complianceRules!, 
+          concealedInWallsOrPartitionsComplianceRule: 
+          {
+            ...state.cableEntity?.currentState?.complianceRules?.concealedInWallsOrPartitionsComplianceRule!, compliesTo5226204: compliesTo5226204
+          }
+        }
+      }
+    }
+  })),
+  
+on(CableActions.setMaxDisconnectionTimeMode, (state, {maxDisconnectionTimeMode}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        earthFaultDisconnectionTime: 
+        {...state.cableEntity?.currentState?.earthFaultDisconnectionTime!, maxDisconnectionTimeMode: maxDisconnectionTimeMode
+        }
+      }
+    }
+  })),
+
+on(CableActions.setDisconnectionTime, (state, {disconnectionTime}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        earthFaultDisconnectionTime: 
+        {...state.cableEntity?.currentState?.earthFaultDisconnectionTime!, disconnectionTime: disconnectionTime
+        }
+      }
+    }
+  })),
+  
 );
 
 export function cableReducer(state: CableState | undefined, action: Action) {

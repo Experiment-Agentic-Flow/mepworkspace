@@ -56,5 +56,12 @@
   "layerTemplatesToolbar": {
     "deleteButton": "[Delete]",
     "editButton": "[Edit]"
+  },
+  "importLayerTemplate": {
+    "importLayerTemplateTitle": "[Import Layer Template]",
+    "description": "[Choose a Layer template you wish to use for this job.]",
+    "templates": "[Templates]",
+    "cancel": "[Cancel]",
+    "import": "[Import]"
   }
 }

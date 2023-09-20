@@ -1,0 +1,43 @@
+@import 'trimbleThemes/theme.scss';
+
+button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  height: 24px;
+  width: 24px;
+  padding: 0px;
+  border-radius: 4px;
+  i {
+    font-size: 24px;
+  }
+
+  &:hover {
+    background-color: transparent;
+    border-color: transparent;
+  }
+}
+
+.theme-input-icon {
+  position: inherit;
+}
+
+.auto-rename-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rename-drawing-form {
+  margin: 10px 0 10px 0;
+  max-width: 200px;
+}
+
+#buttonSection {
+  display: flex;
+
+  #saveButton {
+    margin-right: 10px;
+  }
+}

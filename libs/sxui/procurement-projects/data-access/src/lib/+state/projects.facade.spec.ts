@@ -22,6 +22,7 @@ import { ProjectsPartialState } from './projects.reducer';
 import { projectsQuery } from './projects.selectors';
 import { MockService } from 'ng-mocks';
 import { provideMockActions } from '@ngrx/effects/testing';
+import {BomLineInterface} from "@hcworkspace/sxui/search/feature";
 
 describe('ProjectsFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -310,6 +311,33 @@ describe('ProjectsFacade', () => {
     });
   });
 
+  describe('addNewBomLines', () => {
+    it('should dispatch an action to addNewBomLines', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(SxuiProjectsFacade);
+      const mapped = {
+        Description: 'itemDescription',
+        Catalog: 'Catalog',
+        ManufacturerName: 'ManufacturerName',
+        PriceQuantity: 123,
+        ProductType: 'ProductType',
+        Size: 'Size',
+        CrossReferences: [{
+          Source: 'Topaz',
+          Identifier: '123'
+        },{
+          Source: 'Topaz',
+          Identifier: '123'
+        }]
+      } as BomLineInterface;
+
+      subject.addNewBomLines('bomId', [mapped]);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.addNewBomLines({ bomId: 'bomId', value: [mapped]}));
+    });
+  });
+
   describe('Selected BOM', () => {
     it('should dispatch an action that BOM was selected', () => {
       const storeMock = TestBed.inject(Store);
@@ -472,6 +500,30 @@ describe('ProjectsFacade', () => {
       actions$.next(SxuiProjectsActions.updateBomLineFailure({ errorMessage: 'error' }));
 
       expect(emits[0]).toEqual(SxuiProjectsActions.updateBomLineFailure({ errorMessage: 'error' }));
+    });
+  });
+
+  describe('isAddNewBomLinesSuccess$', () => {
+    it('should capture add new bom lines success action', () => {
+      const subject = TestBed.inject(SxuiProjectsFacade);
+      const emits = [];
+      subject.isAddNewBomLinesSuccess$.subscribe((success) => emits.push(success));
+
+      actions$.next(SxuiProjectsActions.addNewBomLinesSuccess());
+
+      expect(emits[0]).toEqual(SxuiProjectsActions.addNewBomLinesSuccess());
+    });
+  });
+
+  describe('isAddNewBomLinesFailure$', () => {
+    it('should capture add new bom lines failure action', () => {
+      const subject = TestBed.inject(SxuiProjectsFacade);
+      const emits = [];
+      subject.isAddNewBomLinesFailure$.subscribe((failure) => emits.push(failure));
+
+      actions$.next(SxuiProjectsActions.addNewBomLinesFailure({ errorMessage: 'error' }));
+
+      expect(emits[0]).toEqual(SxuiProjectsActions.addNewBomLinesFailure({ errorMessage: 'error' }));
     });
   });
 });
