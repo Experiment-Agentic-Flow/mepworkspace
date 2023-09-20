@@ -169,7 +169,7 @@ describe('ImportLayersFromLayerTemplateComponent', () => {
       component.onImportLayerTemplate();
 
       expect(layersFacade.importLayersFromLayerTemplate).toHaveBeenCalledWith([
-        { name: layer.nodeName, metadata: { styleReferenceId: 'default' } },
+        { name: layer.nodeName, metadata: null },
       ]);
       expect(layersFacade.toggleImportLayerTemplateDialog).toHaveBeenCalled();
     });
@@ -189,7 +189,7 @@ describe('ImportLayersFromLayerTemplateComponent', () => {
       component.onImportLayerTemplate();
 
       expect(layersFacade.importLayersFromLayerTemplate).toHaveBeenCalledWith([
-        { name: layer.nodeName, metadata: { styleReferenceId: 'default' } },
+        { name: layer.nodeName, metadata: null },
       ]);
       expect(layersFacade.toggleImportLayerTemplateDialog).toHaveBeenCalled();
     });
@@ -210,7 +210,7 @@ describe('ImportLayersFromLayerTemplateComponent', () => {
       component.onImportLayerTemplate();
 
       expect(layersFacade.importLayersFromLayerTemplate).toHaveBeenCalledWith([
-        { name: layer.nodeName, metadata: { styleReferenceId: 'default' } },
+        { name: layer.nodeName, metadata: null },
       ]);
       expect(layersFacade.toggleImportLayerTemplateDialog).toHaveBeenCalled();
     });
