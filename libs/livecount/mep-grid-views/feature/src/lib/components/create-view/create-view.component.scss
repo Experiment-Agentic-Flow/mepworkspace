@@ -1,0 +1,16 @@
+@import 'trimbleThemes/theme.scss';
+
+#new-view-container {
+  display: flex;
+  flex-direction: column;
+
+  #buttons-section {
+    margin-top: auto;
+    display: flex;
+    justify-content: flex-end;
+
+    button {
+      margin-left: 12px !important;
+    }
+  }
+}
