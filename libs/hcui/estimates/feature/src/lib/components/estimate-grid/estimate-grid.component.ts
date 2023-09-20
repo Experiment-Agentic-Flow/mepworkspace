@@ -51,6 +51,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
 
   @ViewChild(DxPopupComponent, { static: true }) estimatePopup: DxPopupComponent;
   isCreateEstimatePopUpVisible: boolean;
+  isDuplicateEstimatePopUpVisible: boolean;
   hasEstimates: boolean;
 
   autoCreateEstimateQueryParams: {
@@ -340,7 +341,17 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   }
 
   copySelectedRow() {
-    this.copyEstimate.emit(this.selectedRows?.value[0]);
+    if (this.applicationId === ApplicationType.LiveCount) {
+      this.copyEstimate.emit(this.selectedRows?.value[0]);
+    }
+    else {
+      this.selectedRows.next(this.mepGrid.dxGrid.instance.getSelectedRowsData());
+      this.selectedRows.asObservable().subscribe((row) => {
+        this.estimateViewModel = { ...row[0] };
+      });
+      
+      this.isDuplicateEstimatePopUpVisible = true;
+    }
   }
 
   copyTooltip() {    
@@ -374,6 +385,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     }
 
     this.isCreateEstimatePopUpVisible = false;
+    this.isDuplicateEstimatePopUpVisible = false;
   }
 
   ngOnDestroy() {
