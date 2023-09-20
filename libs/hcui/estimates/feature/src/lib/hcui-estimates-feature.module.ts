@@ -35,6 +35,7 @@ import { UserResolverService } from './services/user-resolver.service';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { DuplicateEstimateComponent } from './components/duplicate-estimate/duplicate-estimate.component';
 
 @NgModule({
   imports: [
@@ -67,8 +68,8 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
     SharedUserInterfaceMepDialogModule,
     SharedPlatformProjectsFeatureModule,
   ],
-  declarations: [EstimatesComponent, ManageEstimateComponent, EstimateGridComponent],
-  exports: [EstimatesComponent, ManageEstimateComponent, EstimateGridComponent],
+  declarations: [EstimatesComponent, ManageEstimateComponent, EstimateGridComponent, DuplicateEstimateComponent],
+  exports: [EstimatesComponent, ManageEstimateComponent, EstimateGridComponent, DuplicateEstimateComponent],
   providers: [EstimatesResolverService, UserResolverService, EstimatesProjectGuard],
 })
 export class HcuiEstimatesFeatureModule {
