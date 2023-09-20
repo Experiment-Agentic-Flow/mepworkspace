@@ -9,7 +9,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { ContentListManagementEffects } from './content-list-management.effects';
 import { ContentListManagementService } from '../services/content-list-management.service';
 import * as contentListManagementActions from './content-list-management.actions';
-import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList, ListItem } from '@hcworkspace/shared/content/list-management/model';
 
 describe('ContentListManagementEffects', () => {
   let actions$: Observable<any>;
@@ -78,6 +78,57 @@ describe('ContentListManagementEffects', () => {
 
       expect(subject.categoriesUpdated$).toBeObservable(
         hot('-a', { a: contentListManagementActions.loadContentListsFailure({ error: errorResponse }) })
+      );
+    });
+  });
+
+  describe('selectedContentListUpdated$', () => {
+    it('should dispatch an action to loadItemsSuccess after success retrieving items', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListManagementEffects);
+      const itemsResponse = [
+        {
+          id: '1234',
+        },
+      ] as ListItem[];
+
+      const contentListManagementServiceResponse = cold('a', { a: itemsResponse });
+      const serviceSpy = spyOn(serviceStub, 'loadItems').and.returnValue(contentListManagementServiceResponse);
+      actions$ = hot('-a', {
+        a: contentListManagementActions.selectedContentListUpdated({
+          selectedContentList: { id: '123', name: 'test', hasItems: true } as ContentList,
+        }),
+      });
+
+      expect(subject.selectedContentListUpdated$).toBeObservable(
+        hot('-a', {
+          a: contentListManagementActions.loadItemsSuccess({
+            loadedItems: itemsResponse,
+          }),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch an action to loadItemsFailure when there has been error retrieving items', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListManagementEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const itemsResponse = cold('#', {}, errorResponse);
+      spyOn(serviceStub, 'loadItems').and.returnValue(itemsResponse);
+      actions$ = hot('-a', {
+        a: contentListManagementActions.selectedContentListUpdated({
+          selectedContentList: { id: '123', name: 'test', hasItems: true } as ContentList,
+        }),
+      });
+
+      expect(subject.selectedContentListUpdated$).toBeObservable(
+        hot('-a', { a: contentListManagementActions.loadItemsFailure({ error: errorResponse }) })
       );
     });
   });

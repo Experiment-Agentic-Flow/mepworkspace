@@ -12,10 +12,9 @@ using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.settings.Helper;
 using Newtonsoft.Json;
-using System.Collections;
+using OpenQA.Selenium;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using TechTalk.SpecFlow;
 
 namespace liveCount_e2e.Helper
@@ -167,9 +166,16 @@ namespace liveCount_e2e.Helper
 
     public void LaunchCanvasSetActualSize()
     {
-      _drawingsPage.MoveToDrawingThumbnail(0);
-      _waitHelper.PowerNap();
-      _drawingsPage.ClickDrawingThumbnailByIndex(0);
+      try
+      {
+        _drawingsPage.ClickFirstDrawingThumbnail();
+      }
+      catch (StaleElementReferenceException)
+      {
+        // retry once if stale element (TODO: HON-23591)
+        _drawingsPage.ClickFirstDrawingThumbnail();
+      }
+
       _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _waitHelper.PowerNap();
       _canvasLeftHandNavigationToolbarPage.WaitUntilInvisibilityOfDisabledLeftHandToolBar();
@@ -188,9 +194,16 @@ namespace liveCount_e2e.Helper
 
     public void LaunchCanvasSetFitToWindow()
     {
-      _drawingsPage.MoveToDrawingThumbnail(0);
-      _waitHelper.PowerNap();
-      _drawingsPage.ClickDrawingThumbnailByIndex(0);
+      try
+      {
+        _drawingsPage.ClickFirstDrawingThumbnail();
+      }
+      catch (StaleElementReferenceException)
+      {
+        // retry once if stale element (TODO: HON-23591)
+        _drawingsPage.ClickFirstDrawingThumbnail();
+      }
+
       _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _waitHelper.PowerNap();
       _canvasLeftHandNavigationToolbarPage.WaitUntilInvisibilityOfDisabledLeftHandToolBar();

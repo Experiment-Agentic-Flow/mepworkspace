@@ -732,7 +732,8 @@ describe('HvacStandardsEffects', () => {
   describe('deleteStandard$', () => {
     it('should return deleteStandardSuccess action when it is called', () => {
       const standardId = 'standardId';
-      actions$ = hot('a', { a: hvacStandardsActions.deleteStandard({ standardId }) });
+      const standard = { id: standardId} as UiStandard;
+      actions$ = hot('a', { a: hvacStandardsActions.deleteStandard({ standard }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
       const serviceSpy = spyOn(shopDcsService, 'deleteStandard').and.returnValue(of(standardId));
@@ -749,8 +750,9 @@ describe('HvacStandardsEffects', () => {
       const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
       const standardId = 'standardId';
+      const standard = { id: standardId} as UiStandard;
 
-      actions$ = hot('a', { a: hvacStandardsActions.deleteStandard({ standardId }) });
+      actions$ = hot('a', { a: hvacStandardsActions.deleteStandard({ standard }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
       const serviceSpy = spyOn(shopDcsService, 'deleteStandard').and.returnValue(cold('#', {}, 'error!'));

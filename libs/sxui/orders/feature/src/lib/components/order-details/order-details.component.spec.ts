@@ -603,6 +603,17 @@ describe('OrderDetailsComponent', () => {
 
       expect(component.requiredByDateControl.updateValueAndValidity).toHaveBeenCalled();
     });
+
+    it('should validate supplier', () => {
+      spyOn(component.supplierControl, 'updateValueAndValidity');
+
+      const emailToSupplier = fixture.debugElement
+        .query(By.css('#emailOrderToSupplierCheckbox'))
+        .injector.get(DxCheckBoxComponent);
+      emailToSupplier.onValueChanged.emit({ value: false, 'component': null, 'element': null });
+
+      expect(component.supplierControl.updateValueAndValidity).toHaveBeenCalled();
+    });
   });
 
   describe('On status change', () => {
@@ -1471,7 +1482,7 @@ describe('OrderDetailsComponent', () => {
                     expect(Object.values(requiredDateLabel.classList)).toContain('theme-input-required-asterisk');
                   });
                 });
-
+                
 
                 it('should display contact-email field as required when the "email order" option has been checked', () => {
                   const orderSubject = new Subject<OrderResponse>();
@@ -1530,6 +1541,48 @@ describe('OrderDetailsComponent', () => {
                 })
               }
             );
+          });
+
+          describe('Quote >', () => {
+            ['contact-email', 'required-date', 'supplier'].forEach((field) => {
+              it(`should display ${field} as required when the "email quote" option has been checked and ${field} is empty`, () => {
+                const orderSubject = new Subject<OrderResponse>();
+                const ordersFacade = TestBed.inject(OrdersFacade);
+                ordersFacade.order$ = orderSubject.asObservable();
+                const fixture = TestBed.createComponent(OrderDetailsComponent);
+                fixture.detectChanges();
+        
+                orderSubject.next({...mockOrder, phaseType:PhaseTypeEnum.Quote, requiredByDate: null, isEmailToSupplier: true, contactEmails: [], supplierName: null});
+
+                spyOrderFormGetControl(fixture)
+                .withArgs('isEmailToSupplier')
+                .and.returnValue({ value: true } as any);
+                fixture.detectChanges();
+
+                const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-label='${field}']`))
+                  .nativeElement as HTMLLabelElement;
+                expect(Object.values(requiredDateLabel.classList)).toContain('theme-input-required-asterisk');
+              });
+
+              it(`should NOT display ${field} as required when the "email quote" option has been checked and ${field} is not empty`, () => {
+                const orderSubject = new Subject<OrderResponse>();
+                const ordersFacade = TestBed.inject(OrdersFacade);
+                ordersFacade.order$ = orderSubject.asObservable();
+                const fixture = TestBed.createComponent(OrderDetailsComponent);
+                fixture.detectChanges();
+
+                orderSubject.next({...mockOrder, phaseType:PhaseTypeEnum.Quote, requiredByDate: futureDate, isEmailToSupplier: true, contactEmails: ["testEmail"], supplierName: "supplierName"});
+
+                spyOrderFormGetControl(fixture)
+                .withArgs('isEmailToSupplier')
+                .and.returnValue({ value: true } as any);
+                fixture.detectChanges();
+
+                const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-label='${field}']`))
+                  .nativeElement as HTMLLabelElement;
+              expect(Object.values(requiredDateLabel.classList)).not.toContain('theme-input-required-asterisk');
+              });
+            });
           });
         });
 
@@ -1641,6 +1694,48 @@ describe('OrderDetailsComponent', () => {
 
               expect(requiredDateLabel).toBe(null);
               expect(component.isDeliveryValid).toBe(true);
+            });
+          });
+
+          ['supplier'].forEach((selector) => {
+            it('should show validation errors when submitted and supplier required field is empty', () => {
+              spyOrderFormGetControl(fixture)
+                .withArgs('isEmailToSupplier')
+                .and.returnValue({ value: true } as any);
+
+              // Act
+              component.isQuote = true;
+              component.orderForm.patchValue({
+                contactEmails: [],
+                requiredByDate: undefined,
+                supplier: ''
+              });
+              fixture.componentInstance.submit();
+              fixture.detectChanges();
+
+              // Assert
+              const supplierLabel = fixture.debugElement.query(By.css(`[data-test-error='${selector}']`));
+              expect(supplierLabel).not.toBe(null);
+              expect(Object.values(supplierLabel.nativeElement.classList)).toContain('theme-input-error-message');
+            });
+
+            it('should NOT show validation errors when submitted and supplier required field is populated', () => {
+              spyOrderFormGetControl(fixture)
+                .withArgs('isEmailToSupplier')
+                .and.returnValue({ value: true } as any);
+
+              // Act
+              component.isQuote = true;
+              component.orderForm.patchValue({
+                contactEmails: ['email'],
+                requiredByDate: futureDate,
+                supplier: "supplier"
+              });
+              fixture.detectChanges();
+
+              // Assert
+              const supplierLabel = fixture.debugElement.query(By.css(`[data-test-error='${selector}']`));
+              expect(supplierLabel).toBe(null);
             });
           });
         });
@@ -2145,7 +2240,8 @@ describe('OrderDetailsComponent', () => {
               // Act
               component.orderForm.patchValue({
                 contactEmails: undefined,
-                requiredByDate: undefined
+                requiredByDate: undefined,
+                supplier: undefined
               });
 
               component.submit();
@@ -2433,7 +2529,7 @@ describe('OrderDetailsComponent', () => {
   });
 
   describe('UpdateTextOfTooltip', () => {
-    it('should set the tooltipText to empty when no one supplier was selected', () => {
+    it('should set the tooltipText to empty when no supplier was selected', () => {
       const event = ({ selectedItem: { name: "" }});
       const fixture = TestBed.createComponent(OrderDetailsComponent);
       const component = fixture.componentInstance;
