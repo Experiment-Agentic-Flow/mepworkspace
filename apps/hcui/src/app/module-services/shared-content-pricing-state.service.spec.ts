@@ -94,7 +94,7 @@ describe('SharedContentPricingStateService', () => {
     [true, false].forEach((testcase) =>
       it(`should provide value (${testcase}) based on feature flag`, () => {
         const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacade.featureFlagData$ = of({ TruEst_DEV_Alternates: testcase } as FeatureToggleData);
+        licenseFacade.featureFlagData$ = of({ SX_DEV_Alternates: testcase } as FeatureToggleData);
         const subject = TestBed.inject(SharedContentPricingStateService);
 
         const emits = [];
