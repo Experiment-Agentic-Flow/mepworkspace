@@ -1,47 +1,47 @@
-export function stateSanitizer(state:any):any {
+export function stateSanitizer(state: any): any {
   return {
     ...state,
-    customer:{
+    customer: {
       ...state.customer,
-      list:undefined
+      list: undefined,
     },
     estimates: {
-    ...state.estimates,
-    estimateList:undefined
+      ...state.estimates,
+      estimateList: undefined,
     },
-    drawings:{
+    drawings: {
       ...state.drawings,
-      scales:undefined
+      scales: undefined,
     },
     workBreakdownStructures: {
       ...state.workBreakdownStructures,
-      customerTrees:undefined,
-      wbsReferenceDataList:undefined
+      customerTrees: undefined,
+      wbsReferenceDataList: undefined,
     },
     annotations: {
       ...state.annotations,
-      annotationGroups:undefined
+      annotationGroups: undefined,
     },
-    scales:{
+    scales: {
       ...state.scales,
-      scales:undefined
+      scales: undefined,
     },
     styles: {
       ...state.styles,
       companyStyles: undefined,
-      jobStyles: undefined
+      jobStyles: undefined,
     },
-    symbolPoints : {
-      ...state.symbolPoints ,
-      symbolPoints:undefined
+    symbolPoints: {
+      ...state.symbolPoints,
+      symbolPoints: undefined,
     },
-    projects:{
+    projects: {
       ...state.projects,
-      projects:undefined
+      projects: undefined,
     },
-    assemblies:{
+    assemblies: {
       ...state.assemblies,
-      folders:undefined
-    }
-  }
-  }
+      folders: undefined,
+    },
+  };
+}
