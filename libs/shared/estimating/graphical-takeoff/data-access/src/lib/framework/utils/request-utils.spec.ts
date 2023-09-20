@@ -138,6 +138,55 @@ describe('RequestUtils', () => {
       expect(result1).not.toBe(result2);
     });
   });
+
+  describe('waitHonorMostRecent()', () => {
+    it('should wait for anything currently in progress', fakeAsync(() => {
+      const deferred1 = defer<void>();
+      const func1 = createSpy(() => deferred1.promise);
+
+      requestUtils.honorMostRecent('test-tag', func1);
+
+      let waitResolved = false;
+      requestUtils.waitHonorMostRecent('test-tag').then(() => {
+        waitResolved = true;
+      });
+
+      expect(waitResolved).toBe(false);
+      deferred1.resolve();
+      tick();
+
+      expect(waitResolved).toBe(true);
+    }));
+    it('should resolve immediatly when a tag is not found', fakeAsync(() => {
+      let waitResolved = false;
+      requestUtils.waitHonorMostRecent('test-tag').then(() => {
+        waitResolved = true;
+      });
+
+      expect(waitResolved).toBe(false);
+      tick();
+
+      expect(waitResolved).toBe(true);
+    }));
+    it('should resolve immediatly when a tag is not in progress', fakeAsync(() => {
+      const deferred1 = defer<void>();
+      const func1 = createSpy(() => deferred1.promise);
+
+      requestUtils.honorMostRecent('test-tag', func1);
+      deferred1.resolve();
+      tick();
+
+      let waitResolved = false;
+      requestUtils.waitHonorMostRecent('test-tag').then(() => {
+        waitResolved = true;
+      });
+
+      expect(waitResolved).toBe(false);
+      tick();
+
+      expect(waitResolved).toBe(true);
+    }));
+  });
 });
 
 function createSpy(fake: any) {
