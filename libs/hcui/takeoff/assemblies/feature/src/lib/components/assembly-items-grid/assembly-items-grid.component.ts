@@ -10,8 +10,8 @@ import {
   MEPGridComponent,
   addOrRemoveReadOnlyCSS,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { map, takeUntil } from 'rxjs/operators';
-import { BehaviorSubject, Observable, Subject } from 'rxjs';
+import { audit, auditTime, delayWhen, map, take, takeUntil, tap } from 'rxjs/operators';
+import { BehaviorSubject, Observable, ReplaySubject, Subject } from 'rxjs';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import ArrayStore from 'devextreme/data/array_store';
 import { AssemblyContentItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
@@ -29,7 +29,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
 
   gridOptions: MEPGridOptions;
   tooltipText$: Observable<string>;
-
+  gridReady$ = new ReplaySubject(1);
   unsubscribe$ = new Subject();
   itemArrayStore: ArrayStore;
   itemsLoaded = false;
@@ -62,10 +62,9 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     this.configureDeleteTooltipText();
     this.setupGridOptions();
 
-    this.assemblyItemsFacade.assemblyItems$.pipe(takeUntil(this.unsubscribe$)).subscribe((items) => {
-      if (this.mepGrid?.dxGrid) {
-        this.mepGrid.dxGrid.dataSource = items;
-      }
+    this.assemblyItemsFacade.assemblyItems$.pipe(
+      takeUntil(this.unsubscribe$)).subscribe((items) => {
+        this.gridOptions.dataSource = items;
     });
 
     this.coreTakeoffFacade.measureReadOnly$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
@@ -74,6 +73,8 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   }
 
   private setupGridOptions() {
+    
+    this.gridOptions.loadPanel = { enabled: false };
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.editing.refreshMode = 'repaint';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
@@ -82,8 +83,8 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.repaintChangesOnly = true;
     this.gridOptions.allowColumnReordering = false;
     this.gridOptions.onSaving = this.onSaving.bind(this);
-    this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
+    this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.elementAttr = { id: 'assemblyItemsGridToolbar', class: 'mep-toolbar-compact' };
     this.gridOptions.toolbarOptions.items = [
       {

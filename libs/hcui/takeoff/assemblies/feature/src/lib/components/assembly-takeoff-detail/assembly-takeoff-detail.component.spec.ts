@@ -19,7 +19,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
   const assemblyCatalogSubject = new Subject<string>();
 
   beforeEach(waitForAsync(() => {
-    const coreTakeoffFacade = MockService(CoreTakeoffFacade, { takeoffStarted$: of({} as ActiveTakeoff) });
+    const coreTakeoffFacade = MockService(CoreTakeoffFacade, { activeTakeoff$: of({} as ActiveTakeoff) });
     const assemblyTakeoffDetailFacade = MockService(AssemblyTakeoffDetailFacade, {
       assemblyType$: assemblyTypeSubject,
       assemblyCatalog$: assemblyCatalogSubject,
@@ -74,15 +74,16 @@ describe('AssemblyTakeoffDetailComponent', () => {
   });
 
   describe('Description', () => {
-    it('should only populate description when takeoff is started', () => {
-      const startedSubject = new Subject<ActiveTakeoff>();
+    it('should only load description once for each new takeoff', () => {
+      const takeoffSubject = new Subject<ActiveTakeoff>();
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      coreTakeoffFacade.takeoffStarted$ = startedSubject.asObservable();
+      coreTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
       const fixture = setupFixture();
       const setValueSpy = spyOn(fixture.componentInstance.takeoffForm.controls.description, 'setValue');
 
-      startedSubject.next({ description: 'item-description A' } as ActiveTakeoff);
-      startedSubject.next({ description: 'item-description B' } as ActiveTakeoff);
+      takeoffSubject.next({ id: '1', description: 'item-description A' } as ActiveTakeoff);
+      takeoffSubject.next({ id: '1', description: 'item-description A', count: 100 } as ActiveTakeoff);
+      takeoffSubject.next({ id: '2', description: 'item-description B' } as ActiveTakeoff);
 
       expect(setValueSpy).toHaveBeenCalledTimes(2);
       expect(setValueSpy.calls.argsFor(0)).toEqual(['item-description A', { emitEvent: false }]);
