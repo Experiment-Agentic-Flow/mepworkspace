@@ -1537,7 +1537,7 @@ describe('OrdersComponent', () => {
           initComponent();
 
           component.isInvalid$.next(false);
-          component.isChangePendingOrder = true;
+          component.isChangePending = true;
           component.isChangesPendingButtonsEnabled$ = of(false);
 
           const applyChangesButton = component.ordersToolbarItems.find((x) => x.id === 'applyChangesButton');
@@ -1565,7 +1565,7 @@ describe('OrdersComponent', () => {
           initComponent();
 
           component.isInvalid$.next(false);
-          component.isChangePendingOrder = true;
+          component.isChangePending = true;
           component.isChangesPendingButtonsEnabled$ = of(false);
 
           const applyChangesButton = component.ordersToolbarItems.find((x) => x.id === 'applyChangesButton');
