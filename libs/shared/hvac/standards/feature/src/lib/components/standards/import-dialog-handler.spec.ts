@@ -114,7 +114,7 @@ describe('ImportDialogHandler', () => {
       importDialogHandler.importDialogCallback(data, shopStandardIds);
 
       expect(importDialogHandler.dialogHide).toHaveBeenCalled();
-      expect(hvacFacade.importStandards).toHaveBeenCalled();
+      expect(hvacFacade.importShopStandards).toHaveBeenCalled();
     });
 
     it('empty shop standards ids to import', () => {
@@ -127,7 +127,7 @@ describe('ImportDialogHandler', () => {
       importDialogHandler.importDialogCallback(data, shopStandardIds);
 
       expect(importDialogHandler.dialogHide).toHaveBeenCalled();
-      expect(hvacFacade.importStandards).not.toHaveBeenCalled();
+      expect(hvacFacade.importShopStandards).not.toHaveBeenCalled();
     });
   });
 
