@@ -520,7 +520,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
   private onGroupingSelectionChanged(groupKeys: string[]) {
     this.isGroupingApplied = groupKeys.length > 0;
-    this.onGroupingApplied.emit(groupKeys);
+    this.onGroupingApplied.emit(this.isGroupingApplied ? groupKeys : undefined);
   }
 
   deleteSelectedRow() {
@@ -537,6 +537,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.quantityTakeoffManagerFacade.setCurrentGridState(gridState);
     this.mepGrid.dxGrid?.instance.state(gridState);
     this.mepGrid.groupByColumns = this.selectedView.groupInfo ? this.selectedView.groupInfo : [];
-    if (this.isGroupingApplied) this.onGroupingApplied.emit(undefined);
+     this.onGroupingApplied.emit(this.selectedView.groupInfo);
   }
 }
