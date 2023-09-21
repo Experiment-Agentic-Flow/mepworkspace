@@ -134,6 +134,15 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
     )
   );
 
+  selectedAnnotationJobStyleChanged$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(StylesActions.createJobStyleSuccess),
+      map((action) => {
+        return AnnotationsActions.annotationJobStyleChanged(action.style.id)
+      })
+    )
+  );
+
   constructor(
     private readonly actions$: Actions,
     private store: Store<any>,
