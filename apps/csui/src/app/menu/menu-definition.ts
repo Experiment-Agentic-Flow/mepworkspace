@@ -13,7 +13,7 @@ export class MenuDefinition {
     return {
       id: 'menuCompanyHVAC',
       text: this.translocoService.translate('leftNavigation.companyHVAC'),
-      link: '/hvac',
+      link: '/home',
       icon: 'icon-company-hvac.svg',
       items: [
         {
