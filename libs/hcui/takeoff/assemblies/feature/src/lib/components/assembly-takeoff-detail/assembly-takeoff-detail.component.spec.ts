@@ -97,7 +97,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
       const fixture = setupFixture();
       const setValueSpy = spyOn(fixture.componentInstance.takeoffForm.controls.description, 'setValue');
 
-      takeoffSubject.next({ id: '1' } as ActiveTakeoff);
+      takeoffSubject.next(undefined);
       takeoffSubject.next({ id: '1', description: 'item-description A', count: 100 } as ActiveTakeoff);
 
       expect(setValueSpy).toHaveBeenCalledTimes(1);
