@@ -9,20 +9,12 @@ import {
   CreateShopRequest, UiStandard, CreateStandardRequest
 } from '@hcworkspace/shared/hvac/standards/model';
 import { ShopDcsHelper } from './shop-dcs-helper.spec'
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-
 describe('ShopDcsService', () => {
   const config: HvacStandardsConfig = <any>{};
-  const toastService: MepToastService = <any>{
-    error() { },
-    warning() { },
-    success() { }
-  };
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [ShopDcsService, { provide: HvacStandardsConfig, useFactory: () => config },
-        { provide: MepToastService, useFactory: () => toastService },
       ],
     });
 

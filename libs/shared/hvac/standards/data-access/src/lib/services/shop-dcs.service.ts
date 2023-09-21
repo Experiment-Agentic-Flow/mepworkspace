@@ -10,7 +10,6 @@ import {
 } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { delay, concatMap, map, mergeMap } from 'rxjs/operators';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Injectable({ providedIn: 'root' })
 export class ShopDcsService {
@@ -25,7 +24,6 @@ export class ShopDcsService {
 
   constructor(
     @Inject(HvacStandardsConfig) private readonly config: HvacStandardsConfig,
-    protected toastService: MepToastService,
     private readonly httpClient: HttpClient) {
   }
 
