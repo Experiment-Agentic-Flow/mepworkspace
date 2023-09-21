@@ -27,15 +27,6 @@ namespace vnui_e2e.Steps.QuantityTakeoff.DeleteTakeoffItem
       _takeoffHelper = takeoffHelper;
     }
 
-    [Given(@"the estimator has added a new Takeoff Item")]
-    public void GivenTheEstimatorHasAddedANewTakeoffItem()
-    {
-      if (_takeoffItemDataJson != null)
-      {
-        _takeoffHelper.AddNewTakeoffItem(_takeoffItemDataJson);
-      }
-    }
-
     [Then(@"the delete confirmation toast should be displayed")]
     public void ThenTheDeleteConfirmationToastShouldBeDisplayed()
     {
