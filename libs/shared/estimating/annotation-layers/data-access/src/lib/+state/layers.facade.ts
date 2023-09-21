@@ -1,5 +1,9 @@
 import { Injectable } from '@angular/core';
-import { LayerTemplateToCreate, LayerTemplateToUpdate } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import {
+  LayerTemplateToCreate,
+  LayerTemplateToUpdate,
+  LayerToImport,
+} from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { Store, select } from '@ngrx/store';
 import * as LayersActions from './layers.actions';
 import * as fromLayers from './layers.reducer';
@@ -11,7 +15,7 @@ export class LayersFacade {
   activeTreeId$ = this.store.pipe(select(layersQuery.getCurrentTreeId));
   activeLayers$ = this.store.pipe(select(layersQuery.getActiveLayers));
   layers$ = this.store.pipe(select(layersQuery.getAllSortedLayers));
-  isPopupVisible$ = this.store.select(layersQuery.isPopupVisible);
+  isCreateOrEditLayerPopupVisible$ = this.store.select(layersQuery.isCreateOrEditLayerPopupVisible);
   isManageLayersVisible$ = this.store.select(layersQuery.isManageLayersVisible);
   isLayerSaveInProgress$ = this.store.select(layersQuery.isLayerSaveInProgress);
   isBusy$ = this.store.select(layersQuery.isBusy);
@@ -22,6 +26,7 @@ export class LayersFacade {
   layerTemplates$ = this.store.select(layersQuery.getLayerTemplates);
   isSaveTemplateDialogOpen$ = this.store.select(layersQuery.getIsSaveTemplateDialogOpen);
   layerTemplatesForestId$ = this.store.select(layersQuery.getLayerTemplatesForestId);
+  isImportLayerTemplatePopupVisible$ = this.store.select(layersQuery.isImportLayerTemplatePopupVisible);
 
   constructor(private store: Store<fromLayers.LayersPartialState>) {}
 
@@ -82,5 +87,13 @@ export class LayersFacade {
 
   deleteLayerTemplate(layerTemplateId: string) {
     this.store.dispatch(LayersActions.deleteLayerTemplate({ layerTemplateId }));
+  }
+
+  toggleImportLayerTemplateDialog() {
+    this.store.dispatch(LayersActions.toggleImportLayerTemplateDialog());
+  }
+
+  importLayersFromLayerTemplate(layersToImport: LayerToImport[]) {
+    this.store.dispatch(LayersActions.importLayersFromLayerTemplate({ layersToImport }));
   }
 }

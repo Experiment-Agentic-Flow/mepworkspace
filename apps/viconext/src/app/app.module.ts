@@ -120,7 +120,11 @@ import { StateService as AutoRenameFeatureStateServiceInterface } from '@hcworks
 import { AutoRenameFeatureStateService } from './module-services/auto-rename-feature-state.service';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
-
+import { LivecountMepGridViewsDataAccessModule } from '@hcworkspace/livecount/mep-grid-views/data-access';
+import { LivecountMepGridViewsFeatureModule, StateService as LivecountMepGridViewsFeatureStateServiceInterface } from '@hcworkspace/livecount/mep-grid-views/feature';
+import { MepGridViewsFeatureStateService } from './module-services/mep-grid-views-feature-state.service';
+import { SharedPlatformApplicationSettingsGroupDataAccessModule } from '@hcworkspace/shared/platform/application-settings-group/data-access';
+import { applicationSettingsGroupConfig } from './module-configs/application-settings-group-data-access.config';
 @NgModule({
   declarations: [AppComponent],
   imports: [
@@ -176,7 +180,9 @@ import { mepLicenseConfig } from './module-configs/mep-license.config';
     SharedLegacyUiModule,
     SharedAutocountDataAccessModule.forRoot(patternConfig),
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
-  
+    SharedPlatformApplicationSettingsGroupDataAccessModule.forRoot(applicationSettingsGroupConfig),
+    LivecountMepGridViewsDataAccessModule,
+    LivecountMepGridViewsFeatureModule,
   ],
   providers: [
     {
@@ -230,6 +236,7 @@ import { mepLicenseConfig } from './module-configs/mep-license.config';
     { provide: QuantityTakeoffDataAccessStateServiceInterface, useExisting: QuantityTakeoffDataAccessStateService },
     { provide: QuantityTakeoffFeatureStateServiceInterface, useExisting: QuantityTakeoffFeatureStateService },
     { provide: AutoRenameFeatureStateServiceInterface, useExisting: AutoRenameFeatureStateService },
+    { provide: LivecountMepGridViewsFeatureStateServiceInterface, useExisting: MepGridViewsFeatureStateService },
   ],
   bootstrap: [AppComponent],
 })

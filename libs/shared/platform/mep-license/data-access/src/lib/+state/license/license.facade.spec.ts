@@ -666,16 +666,16 @@ describe('LicenseFacade', () => {
   });
 
   [true, false].forEach((value) => {
-    it('featureDevAlternates$ should return TruEst_DEV_Alternates FF value', () => {
+    it('featureDuplicateEstimate$ should return TruEst_DEV_DuplicateEstimate FF value', () => {
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === licenseQuery.getFlagsData) {
-          return of(<FeatureToggleData>{ TruEst_DEV_Alternates: value });
+          return of(<FeatureToggleData>{ TruEst_DEV_DuplicateEstimate: value });
         }
       });
       const facade: LicenseFacade = TestBed.inject(LicenseFacade);
 
       const emits = [];
-      facade.featureDevAlternates$.subscribe((data) => emits.push(data));
+      facade.featureDuplicateEstimate$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([value]);
     });

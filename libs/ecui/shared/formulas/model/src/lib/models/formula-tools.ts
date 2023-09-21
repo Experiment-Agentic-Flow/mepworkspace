@@ -36,14 +36,14 @@ export class FormulaTools {
         if (index >= 0) {
             const shortName = "$" + (index + 1);
             while (formulaDefinition.indexOf(shortName) >= 0)
-                formulaDefinition = formulaDefinition.replace(shortName, toName);
+                formulaDefinition = formulaDefinition.replaceAll(shortName, toName);
         }
 
         // if the 'toName' was already there, fix it up
         if ( ! deleting) {
             const shortName = "$" + (variableNames.length + 1);
             while (formulaDefinition.indexOf(shortName) >= 0)
-                formulaDefinition = formulaDefinition.replace(shortName, toName);
+                formulaDefinition = formulaDefinition.replaceAll(shortName, toName);
         }
 
         formulaDefinition = FormulaTools.replaceVariableShortNamesWithNames(formulaDefinition, variableNames);
@@ -68,7 +68,7 @@ export class FormulaTools {
                 if (index >= 0) {
                     const shortName = "$" + (index + 1);
                     while (output.indexOf(v) >= 0) {
-                        output = output.replace(v, shortName);
+                        output = output.replaceAll(v, shortName);
                     }
                 }
             }
@@ -86,7 +86,7 @@ export class FormulaTools {
                 const v = variableNames[ix-1];
                 const shortName = "$" + ix;
                 while (output.indexOf(shortName) >= 0) {
-                    output = output.replace(shortName, v);
+                    output = output.replaceAll(shortName, v);
                 }
             }
         }

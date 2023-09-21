@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { DistributorPricingDataAccessConfig } from '../config/distributor-pricing-data-access.config';
 import {
+  AcceptDistributorPriceRequest,
   PricingItem,
   PricingResultsRequestOptions,
   PublishItemsForDistributorPricingResponse,
@@ -34,11 +35,11 @@ export class DistributorPricingService {
     );
   }
 
-  publishDistributors(pricingRequestId: string, distributors: Distributor[], acceptMockAlternates = false): Observable<boolean> {
+  publishDistributors(pricingRequestId: string, distributors: Distributor[], includeAlternates = false): Observable<boolean> {
     const body = {
       pricingRequestId,
       distributors,
-      acceptMockAlternates
+      includeAlternates
     };
     return this.httpClient.post<boolean>(`${this.env.distributorPricingURI}/publishDistributors`, body);
   }
@@ -67,13 +68,12 @@ export class DistributorPricingService {
     return dataSource;
   }
 
-  acceptDistributorPrice(id: string, distributorId: string): Observable<boolean> {
-    const body = { id, distributorId };
-    return this.httpClient.post<boolean>(this.env.distributorPricingURI + '/AcceptDistributorPrice', body);
+  acceptDistributorPrice(request: AcceptDistributorPriceRequest): Observable<boolean> {
+    return this.httpClient.post<boolean>(this.env.distributorPricingURI + '/AcceptDistributorPrice', request);
   }
 
-  clearAcceptedDistributorPrice(id: string): Observable<boolean> {
-    const body = { id };
+  clearAcceptedDistributorPrice(id: string, isAlternate: boolean): Observable<boolean> {
+    const body = { id, isAlternate };
     return this.httpClient.post<boolean>(this.env.distributorPricingURI + '/ClearAcceptedDistributorPrice', body);
   }
 

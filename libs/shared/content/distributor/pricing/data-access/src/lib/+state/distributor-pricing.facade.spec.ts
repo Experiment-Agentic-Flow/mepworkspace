@@ -43,7 +43,7 @@ describe('DistributorPricingFacade', () => {
         expect(storeMock.dispatch).toHaveBeenCalledWith(
           DistributorPricingActions.publishDistributors({
             distributors: dummyDistributors,
-            acceptMockAlternates: value
+            includeAlternates: value
           })
         );
       });
@@ -165,4 +165,18 @@ describe('DistributorPricingFacade', () => {
       expect(emits[0]).toEqual(true);
     });
   });
-});
+
+  describe('displayAlternatesItems', () => {
+    [true, false].forEach((value) => {
+      it('should dispatch an action to display alternate for an item', () => {
+        const storeMock = TestBed.inject(Store);
+        storeMock.dispatch = jasmine.createSpy('dispatch');
+
+        const subject = TestBed.inject(DistributorPricingFacade);
+        subject.displayAlternatesItems(value);
+
+        expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorPricingActions.displayAlternatesItems({displayItems:value}));
+      });
+    });
+  });
+})

@@ -48,8 +48,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private HeaderPage _headerPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-    private ScenarioContext _scenarioContext;
-    private string _scenarioRegionIndustry;
+    private bool _isMetric;
     private UserSettingsPage _userSettingsPage;
     private WaitHelper _waitHelper;
 
@@ -80,8 +79,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
       _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
       _headerPage = headerpage;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
-      _scenarioContext = scenarioContext;
-      _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+      _isMetric = scenarioContext.IsMetric();
       _userSettingsPage = userSettingsPage;
       _waitHelper = waitHelper;
       _dimensionDataAll = JsonConvert.DeserializeObject<List<DimensionData>>(File.ReadAllText(@"TestData/Dimension/DimensionData.json"));
@@ -110,7 +108,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
       _expectedDimensionLengthData = _imperialDimensionData;
       _expectedDimensionStyleData = _defaultDimensionStyleData;
 
-      if (_scenarioRegionIndustry != "LcSeleniumImperial")
+      if (_isMetric)
       {
         _expectedDimensionLengthData = _metricDimensionData;
         _expectedDimensionStyleData = _defaultDimensionStyleData;
@@ -130,7 +128,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
     [Then(@"the estimator validates the dimension annotation drawn on default layer and style")]
     public void ThenTheEstimatorValidatesTheDimensionAnnotationDrawnOnDefaultLayerAndStyle()
     {
-      _assertHelper.DimensionAssertHelper(_expectedDimensionStyleData, defaultTotalLength: _expectedDimensionLengthData.defaultTotalLength);
+      _assertHelper.DimensionAssertHelper(_expectedDimensionStyleData, _expectedDimensionLengthData.defaultTotalLength);
     }
 
     [When(@"the estimator upload a single page drawing and draws a dimension annotation on custom layer with custom style")]
@@ -143,14 +141,14 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
     private void DrawCustomDimension()
     {
       int[] xyCoords1 = {
-        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy85CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord
+        85, 85,
+        85, 200
       };
 
       _expectedDimensionLengthData = _imperialDimensionData;
       _expectedDimensionStyleData = _customDimensionStyleData;
 
-      if (_scenarioRegionIndustry != "LcSeleniumImperial")
+      if (_isMetric)
       {
         _expectedDimensionLengthData = _metricDimensionData;
         _expectedDimensionStyleData = _customDimensionStyleData;
@@ -170,10 +168,17 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
       DrawCustomDimension();
     }
 
+    [When(@"the estimator selects the dimension annotation")]
+    public void WhenTheEstimatorSelectsTheDimensionAnnotation()
+    {
+      int[] xyCoords = { 85, 100 };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+    }
+
     [Then(@"the estimator validates the dimension annotation drawn on custom layer and style")]
     public void ThenTheEstimatorValidatesTheDimensionAnnotationDrawnOnCustomLayerAndStyle()
     {
-      _assertHelper.DimensionAssertHelper(_expectedDimensionStyleData, defaultTotalLength: _expectedDimensionLengthData.defaultTotalLength);
+      _assertHelper.DimensionAssertHelper(_expectedDimensionStyleData, _expectedDimensionLengthData.defaultTotalLength);
     }
 
     [When(@"the estimator upload a single page drawing, activates polar mode then draws a dimension annotation on default layer with default style")]
@@ -192,7 +197,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
       _expectedDimensionLengthData = _imperialDimensionData;
       _expectedDimensionStyleData = _defaultDimensionStyleData;
 
-      if (_scenarioRegionIndustry != "LcSeleniumImperial")
+      if (_isMetric)
       {
         _expectedDimensionLengthData = _metricDimensionData;
         _expectedDimensionStyleData = _defaultDimensionStyleData;
@@ -214,7 +219,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
     [Then(@"the estimator validates the dimension annotation drawn with polar mode on default layer and style")]
     public void ThenTheEstimatorValidatesTheDimensionAnnotationDrawnWithPolarModeOnDefaultLayerAndStyle()
     {
-      _assertHelper.DimensionAssertHelper(_expectedDimensionStyleData, polarModeTotalLength: _expectedDimensionLengthData.polarModeTotalLength);
+      _assertHelper.DimensionAssertHelper(_expectedDimensionStyleData, _expectedDimensionLengthData.polarModeTotalLength);
     }
 
     [When(@"the estimator selects the dimension annotation drawn with polar active")]
