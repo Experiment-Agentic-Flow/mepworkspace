@@ -5,7 +5,8 @@ import {
   DiscriminatorIndustry,
 } from '@hcworkspace/data-models/estimate-models';
 import {
-  AssembliesContentProvider,
+  AssembliesNAContentProvider,
+  AssembliesUKContentProvider,//hmmmmm
   AssemblyFavoritesContentProvider,
   WorkbenchAssembliesElectricalContentProvider,
   WorkbenchAssembliesMechanicalContentProvider,
@@ -67,7 +68,8 @@ export class ContentProviderFactory {
     private favoritesContentProvider: FavoritesContentProvider,
     private itemManagerFacade: ItemManagerFacade,
     private assemblyFavoritesContentProvider: AssemblyFavoritesContentProvider,
-    private assembliesProvider: AssembliesContentProvider,
+    private assembliesNAProvider: AssembliesNAContentProvider,
+    private assembliesUKProvider: AssembliesUKContentProvider,
     private workbenchAssembliesElectricalContentProvider: WorkbenchAssembliesElectricalContentProvider,
     private workbenchAssembliesElectricalContentProviderWithCategorySearch: WorkbenchAssembliesElectricalContentProviderWithCategorySearch,
     private workbenchAssembliesMechanicalContentProvider: WorkbenchAssembliesMechanicalContentProvider,
@@ -295,7 +297,12 @@ export class ContentProviderFactory {
       contentProviders.push(this.discoveryNAElectricalProvider);
 
       if (includeAssemblies) {
-        contentProviders.push(this.assembliesProvider);
+        if (isUKLicense){
+          contentProviders.push(this.assembliesUKProvider);
+        }
+        else{
+          contentProviders.push(this.assembliesNAProvider);
+        }
 
         if (isCraftTableAssembliesEnabled) {
           contentProviders.push(
@@ -330,7 +337,12 @@ export class ContentProviderFactory {
       estimateIndustry === DiscriminatorIndustry.Electrical &&
       (customerRegion === Discriminator.US || customerRegion === Discriminator.CA)
     ) {
-      contentProviders.push(this.assembliesProvider);
+      contentProviders.push(this.assembliesNAProvider);
+    }
+    if (
+      estimateIndustry === DiscriminatorIndustry.Electrical && customerRegion === Discriminator.UK
+    ) {
+      contentProviders.push(this.assembliesUKProvider);
     }
     if (
       isCraftTableAssembliesEnabled &&
