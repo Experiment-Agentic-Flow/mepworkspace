@@ -8,7 +8,7 @@ import { of } from 'rxjs';
 import { Router } from '@angular/router';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
-import { CreateShopResponse, PressureClass, ProjectStandardResponse, Shop, ShopStandard, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
+import { CreateShopResponse, CreateStandardRequest, PressureClass, ProjectStandardResponse, Shop, ShopStandard, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 import { Guid } from 'guid-typescript';
 import { HvacStandardsFacade } from './hvac-standards.facade';
 @Injectable()
@@ -158,7 +158,8 @@ export class HvacStandardsEffects {
         if (shopStandards.length === 0) {
           return of([]);
         }
-        return this.shopDcsService.importShopStandards(action.shopId, action.projectId, action.shopStandardsToImport, shopStandards, currentStandards)
+        let standardsRequests = this.createShopStandardsRequests(action.shopId, action.projectId, action.shopStandardsToImport, shopStandards, currentStandards)
+        return this.shopDcsService.importShopStandards(standardsRequests)
       })
       ).pipe(
         map((result) => {
@@ -392,6 +393,35 @@ export class HvacStandardsEffects {
       )
     )
   );
+
+  private createShopStandardsRequests(shopId: string, projectId: string, shopStandardsToImport: ShopStandard[],
+    shopStandards: ShopStandard[], currentProjectStandards: UiStandard[]): CreateStandardRequest[] {
+
+    let standardsRequests: CreateStandardRequest[] = [];
+
+    // Create the correct name if are duplicates project standards 
+    shopStandardsToImport.forEach(shopStandardToImport => {
+      if (shopStandards.find(shopS => shopStandardToImport.id === shopS.id)) {
+        let shopStandardName = shopStandardToImport.name;
+        let index = 1;
+        if (currentProjectStandards.find(projectStandard => projectStandard.name === shopStandardToImport.name)) {
+          while (currentProjectStandards.find(projectStandard => projectStandard.name === `${shopStandardToImport.name} ${index}`)) {
+            index++;
+          }
+          shopStandardName += " " + index.toString();
+        }
+
+        let standardRequest: CreateStandardRequest = {
+          shopId: shopId,
+          name: shopStandardName,
+          projectId: projectId,
+          standardId: shopStandardToImport.id
+        }
+        standardsRequests.push(standardRequest)
+      }
+    });
+    return standardsRequests;
+  }
 
   private createErrorMessage(key: string, error: any): { message: string; error: any } {
     const message = this.translocoService.translateObject(key);

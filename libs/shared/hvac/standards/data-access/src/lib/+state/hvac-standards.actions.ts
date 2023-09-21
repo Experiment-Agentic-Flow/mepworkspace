@@ -211,10 +211,10 @@ export const setSelectedProject = createAction(
 );
 
 export const importShopStandards = createAction(
-  '[HvacStandards] Import Shop Standard',
+  '[HvacStandards] Import Shop Standards',
   props<{ shopId: string, projectId: string, shopStandardsToImport: ShopStandard[] }>()
 );
 
 export const importShopStandardsFailure = createAction(
-  '[HvacStandards] Import Shop Standard  Failure'
+  '[HvacStandards] Import Shop Standards  Failure'
 );

@@ -46,8 +46,9 @@
               </div>
 
             </div>
-            <button *ngIf="noProjectStandards()" id="importButton" type="button" class="btn btn-secondary"
-              (click)="openImpportStandardDialog()">
+            <button *ngIf="noProjectStandards()"
+              [disabled]="!shopStandardDataSource || shopStandardDataSource.length === 0" id="importButton"
+              type="button" class="btn btn-secondary" (click)="openImpportStandardDialog()">
               <span class="span-import-image"></span>
               <span class="span-import-text">{{t('projectStandard.importButton')}}</span>
             </button>
