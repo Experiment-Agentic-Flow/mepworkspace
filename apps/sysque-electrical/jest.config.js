@@ -38,13 +38,11 @@ module.exports = {
       'jest-junit',
       {
           suiteName: 'jest tests',
-          outputDirectory: '<rootDir>/../../testreports/sysque-electrical',
+          outputDirectory: '<rootDir>/../testreports/sysque-electrical',
           outputName: 'sysque-electrical.xml',
           uniqueOutputName: 'false',
           classNameTemplate: '{classname}-{title}',
-          titleTemplate: '{classname}-{title}',
-          ancestorSeparator: ' › ',
-          usePathForSuiteName: 'true'
+          titleTemplate: '{classname}-{title}'
       }
     ]
   ]
