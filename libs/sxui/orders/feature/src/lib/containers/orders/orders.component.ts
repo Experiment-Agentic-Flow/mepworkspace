@@ -409,7 +409,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       acceptedOrderLinesLength = orderLines.length;
 
       if (orderLines.length === 0) {
-        this.toastService.success(this.translocoService.translateObject('orders.applyChanges.applyChangesSuccess'), null, 1000);
+        this.displayApplyChangesSuccessMessage();
         this.router.navigate([`/bom/${this.order.bomId}`]);
       }
       else {
@@ -428,7 +428,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       countUpdateBomLine++;
 
       if(countUpdateBomLine === acceptedOrderLinesLength) {
-        this.toastService.success(this.translocoService.translateObject('orders.applyChanges.applyChangesSuccess'), null, 1000);
+        this.displayApplyChangesSuccessMessage();
         this.router.navigate([`/bom/${this.order.bomId}`]);
       }
     });
@@ -437,6 +437,10 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       takeUntil(this.unsubscribe$)).subscribe((_) => {
         this.toastService.error(this.translocoService.translateObject('orders.applyChanges.applyChangesFailure'), null, 1000);
     });
+  }
+
+  private displayApplyChangesSuccessMessage() {
+    this.toastService.success(this.translocoService.translateObject('orders.applyChanges.applyChangesSuccess'), null, 1000);
   }
 
   private setupAcceptedOrderLinesList() {
