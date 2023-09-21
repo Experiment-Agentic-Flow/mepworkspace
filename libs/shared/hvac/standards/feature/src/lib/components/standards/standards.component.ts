@@ -134,6 +134,8 @@ export class StandardsComponent implements OnInit, OnDestroy {
               this.isEditDisabled$.next(false);
               this.isDeleteDisabled$.next(false);
             });
+          } else {
+            this.selectedStandardItem = undefined;
           }
 
           // used to check if the pressure class was edited

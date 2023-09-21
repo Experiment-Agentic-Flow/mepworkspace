@@ -35,7 +35,7 @@
       </div>
 
       <ng-template #noSelectedStandard>
-        <div id="noItemsCardContainer">
+        <div id="noItemsCardContainer" *ngIf="!isSpinnerVisible">
           <div id="noItemsCard" [ngClass]="getHelperGraphicHeight()">
             <div id="noItemsMessage">
               <div id="noItemsTitle">{{t(getHelperGraphicTitle()) }}</div>

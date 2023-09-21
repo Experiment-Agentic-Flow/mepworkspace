@@ -1,7 +1,5 @@
 @import 'trimbleThemes/theme.scss';
 
-
-
 // Not using :host here because it will "box" the style into this child dialog component
 ::ng-deep .dx-edit-dialog .dx-popup-normal {
   padding: 0;
@@ -209,8 +207,6 @@
 ::ng-deep .dx-popup-content {
   padding: 0;
 }
-
-
 
 ::ng-deep .dx-dropdowneditor.dx-dropdowneditor-active .dx-dropdowneditor-icon {
   background-color: $col_white !important;
