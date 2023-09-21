@@ -48,13 +48,11 @@ module.exports = {
         'jest-junit',
       {
           suiteName: 'jest tests',
-          outputDirectory: '<rootDir>../../../../testreports/sysque-toolbelt-feature',
+          outputDirectory: '<rootDir>../../testreports/sysque-toolbelt-feature',
           outputName: 'sysque-toolbelt-feature.xml',
           uniqueOutputName: 'false',
           classNameTemplate: '{classname}-{title}',
-          titleTemplate: '{classname}-{title}',
-          ancestorSeparator: ' › ',
-          usePathForSuiteName: 'true'
+          titleTemplate: '{classname}-{title}'
       }
       ]
     ]
