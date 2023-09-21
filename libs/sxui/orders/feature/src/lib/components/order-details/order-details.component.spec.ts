@@ -299,6 +299,7 @@ describe('OrderDetailsComponent', () => {
       billing: {
         address1: 'address-1'
       } as CivicAddress,
+      bomId: 'bom-id-1',
       bomName: 'bom-name-1',
       contactEmails: ['contact-email-1'],
       id: 'id-1',
@@ -418,6 +419,7 @@ describe('OrderDetailsComponent', () => {
         address1: 'address-1'
       } as CivicAddress,
       bomName: 'bom-name-1',
+      bomId: 'bom-id-1',
       contactEmails: ['contact-email-2'],
       id: 'id-1',
       internalNotes: 'internal-notes-2',
@@ -476,6 +478,7 @@ describe('OrderDetailsComponent', () => {
       billing: {
         address1: 'address-1'
       } as CivicAddress,
+      bomId: 'bom-id-1',
       bomName: 'bom-name-1',
       contactEmails: ['contact-email-3'],
       id: 'id-1',
@@ -527,6 +530,7 @@ describe('OrderDetailsComponent', () => {
     orderBehaviorSubject$.next({
       accountNumber: 'account-no-1',
       billing: mockBillingAddress,
+      bomId: 'bom-id-1',
       bomName: 'bom-name-1',
       contactEmails: ['contact-email-1'],
       erpSync: mockErp,

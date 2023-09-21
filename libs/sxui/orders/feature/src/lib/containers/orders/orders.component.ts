@@ -1,7 +1,7 @@
 import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, combineLatest, merge, Observable, of, Subject } from 'rxjs';
-import { filter, takeUntil, map, take, withLatestFrom, switchMap, mapTo } from 'rxjs/operators';
+import { BehaviorSubject, combineLatest, forkJoin, merge, Observable, of, Subject } from 'rxjs';
+import { filter, takeUntil, map, take, withLatestFrom, switchMap, mapTo, catchError } from 'rxjs/operators';
 import { Location } from '@angular/common';
 import cloneDeep from 'lodash/cloneDeep';
 
@@ -22,6 +22,7 @@ import {
   OrderResponse,
   OrderStatusEnum,
   PhaseTypeEnum,
+  ResolutionEnum,
 } from '@hcworkspace/sxui/orders/model';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -61,6 +62,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   hasUnsavedChanges$ = new BehaviorSubject<boolean>(false);
   sendButtonDisabledStatus$: Observable<any>;
+  applyChangesButtonDisabledStatus$: Observable<any>;
   isEmailToSupplier$ = new BehaviorSubject<boolean>(false);
   isInvalid$ = new BehaviorSubject<boolean>(true);
   isEditingOrderLine$ = new BehaviorSubject<boolean>(false);
@@ -68,9 +70,10 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   sendOrder$ = new Subject<void>();
 
   isChangePending = false;
-  isConfirmEnabled$: Observable<boolean>;
+  isChangesPendingButtonsEnabled$: Observable<boolean>;
   confirmButtonDisabledStatus$: Observable<any>;
   isOrderSaved: boolean;
+  acceptedOrderLines: Observable<OrderLineResponse[]>;
 
   constructor(
     private translocoService: TranslocoService,
@@ -158,9 +161,10 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
     this.setupSaveStream(hasZeroQuantityLines$);
     this.setupSendStream(hasZeroQuantityLines$);
-    this.checkConfirmEnabled();
+    this.checkChangesPendingButtonsEnabled();
     this.setupSendButtonDisabledStream();
     this.setupConfirmButtonDisabledStream();
+    this.setupApplyChangesButtonDisabledStream();
   }
 
   navigateToPreviousPage() {
@@ -231,6 +235,20 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         tooltipText: this.translocoService.translate(
           `orders.${this.isQuote ? 'sendQuote': 'sendOrder'}.confirmBtnLabel`
         ),
+      };
+    }
+  }
+
+  calculateApplyChangesStatus(isDigitalOrder: boolean, isApplyChangesEnable: boolean) {
+    if (isDigitalOrder && this.isChangePending && isApplyChangesEnable) {
+      return {
+        isDisabled: true,
+        tooltipText: this.translocoService.translate('orders.applyChanges.disabledButtonTooltipApplyChanges'),
+      };
+    } else {
+      return {
+        isDisabled: false,
+        tooltipText: this.translocoService.translate('orders.applyChanges.applyChangesBtnLabel'),
       };
     }
   }
@@ -345,6 +363,22 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       },
       {
         ...defaultCustomButtonToolbarItem,
+        id: 'applyChangesButton',
+        templateCssClass: 'theme-button-primary',
+        text: this.translocoService.translateObject('orders.applyChanges.applyChangesBtnLabel'),
+        hideItem$: this.ordersFacade.order$.pipe(
+          filter((order) => !!order),
+          map((order) => !(order.isDigital && order.status.value === OrderStatusEnum.ChangesPending && order?.phaseType === PhaseTypeEnum.Quote))
+        ),
+        disableItem$: this.applyChangesButtonDisabledStatus$.pipe(map((status) => status.isDisabled)),
+        tooltipText$: this.applyChangesButtonDisabledStatus$.pipe(map((status) => status.tooltipText)),
+        itemClicked: () => {
+          this.setupAcceptedOrderLinesList();
+          this.applyChangesToBom();
+        }
+      },
+      {
+        ...defaultCustomButtonToolbarItem,
         id: 'confirmButton',
         templateCssClass: 'theme-button-primary',
         text: this.translocoService.translateObject(`orders.${this.isQuote ? 'sendQuote': 'sendOrder'}.confirmBtnLabel`),
@@ -360,6 +394,60 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         },
       },
     ] as MEPToolbarItem[];
+  }
+
+  private applyChangesToBom() {
+    var countUpdateBomLine = 0;
+    var acceptedOrderLinesLength = 0;
+
+    this.acceptedOrderLines.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe((orderLines) => {
+      acceptedOrderLinesLength = orderLines.length;
+
+      if (orderLines.length === 0) {
+        this.displayApplyChangesSuccessMessage();
+        this.router.navigate([`/bom/${this.order.bomId}`]);
+      }
+      else {
+      orderLines.forEach((orderLine) =>{
+        this.stateService.updateBomLine(
+          orderLine.bomLineId,
+          'add',
+          '/supplierPrice',
+          orderLine.responsePricing.totalPrice.toString()
+        );
+      });
+     }
+    });
+
+    this.ordersFacade.isUpdatedBomLineSuccess$.subscribe(() => {
+      countUpdateBomLine++;
+
+      if(countUpdateBomLine === acceptedOrderLinesLength) {
+        this.displayApplyChangesSuccessMessage();
+        this.router.navigate([`/bom/${this.order.bomId}`]);
+      }
+    });
+
+    this.ordersFacade.isUpdatedBomLineFailure$.pipe(
+      takeUntil(this.unsubscribe$)).subscribe((_) => {
+        this.toastService.error(this.translocoService.translateObject('orders.applyChanges.applyChangesFailure'), null, 1000);
+    });
+  }
+
+  private displayApplyChangesSuccessMessage() {
+    this.toastService.success(this.translocoService.translateObject('orders.applyChanges.applyChangesSuccess'), null, 1000);
+  }
+
+  private setupAcceptedOrderLinesList() {
+    this.acceptedOrderLines = this.ordersFacade.orderLines$.pipe(
+      map((orderLines) =>
+        orderLines?.items?.filter((orderLine) =>
+          this.isOrderLineWithChangesNeeded(orderLine)
+          && orderLine?.resolution === ResolutionEnum.Accepted
+        )
+      ),
+      takeUntil(this.unsubscribe$)
+    );
   }
 
   private showZeroQuantityItemsErrorDialog() {
@@ -585,10 +673,31 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     );
   }
 
+  private setupApplyChangesButtonDisabledStream() {
+    this.applyChangesButtonDisabledStatus$ = combineLatest([
+      this.ordersFacade.order$.pipe(map((order) => order?.isDigital)),
+      this.ordersFacade.orderLines$.pipe(
+        map((orderLines) =>
+          orderLines?.items?.some((orderLine) =>
+          this.isOrderLineWithChangesNeeded(orderLine)
+          && orderLine?.resolution !== ResolutionEnum.Accepted
+          && orderLine?.resolution !== ResolutionEnum.Declined)
+        )
+      )
+      .pipe(map((isResolutionUnset) => isResolutionUnset)),
+      this.isChangesPendingButtonsEnabled$,
+    ]).pipe(
+      takeUntil(this.unsubscribe$),
+      map(([isDigitalOrder, isApplyChangesEnable]) =>
+        this.calculateApplyChangesStatus(isDigitalOrder, isApplyChangesEnable)
+      )
+    );
+  }
+
   private setupConfirmButtonDisabledStream() {
     this.confirmButtonDisabledStatus$ = combineLatest([
       this.ordersFacade.order$.pipe(map((order) => order?.isDigital)),
-      this.isConfirmEnabled$,
+      this.isChangesPendingButtonsEnabled$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
       map(([isDigitalOrder, isConfirmEnabled]) =>
@@ -612,8 +721,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.orderDetailsComponent.submitSyncRequest();
   }
 
-  checkConfirmEnabled() {
-    this.isConfirmEnabled$ = combineLatest([
+  checkChangesPendingButtonsEnabled() {
+    this.isChangesPendingButtonsEnabled$ = combineLatest([
       this.ordersFacade.orderLines$.pipe(
         map((orderLines) =>
           orderLines?.items?.some((orderLine) => this.isOrderLineWithChangesNeeded(orderLine) && !orderLine?.resolution)
