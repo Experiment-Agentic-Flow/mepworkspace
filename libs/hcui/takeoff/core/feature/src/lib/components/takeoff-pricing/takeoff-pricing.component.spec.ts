@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TakeoffPricingFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
@@ -12,14 +12,6 @@ import { TakeoffPricingComponent } from './takeoff-pricing.component';
 describe('TakeoffPricingComponent', () => {
   let component: TakeoffPricingComponent;
   let fixture: ComponentFixture<TakeoffPricingComponent>;
-
-  const columnDefinitionsStub = {
-    price: {},
-    priceQuantity: {
-      caption: '',
-    },
-    priceTotal: {},
-  };
 
   const takeoffPricingSubject = new BehaviorSubject({
     price: 38.79,
@@ -47,14 +39,12 @@ describe('TakeoffPricingComponent', () => {
             {
               provide: TakeoffPricingFacade,
               useFactory: () => takeoffPricingFacade,
-            }
+            },
           ],
         },
       })
       .compileComponents();
   }));
-
-  beforeEach(() => {});
 
   function initComponent() {
     fixture = TestBed.createComponent(TakeoffPricingComponent);

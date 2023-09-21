@@ -39,5 +39,6 @@
     "updatingPricingHeader": "Preisermittlung aktualisieren",
     "updatingPricingMessage": "Aktualisierung von Artikellieferant und Preis aus Ihrer Auswahl"
   },
-  "priceResults": "Preisfindungsergebnisse"
+  "priceResults": "Preisfindungsergebnisse",
+  "notAlternate": "Items without alternates"
 }

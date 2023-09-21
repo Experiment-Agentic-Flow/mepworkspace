@@ -21,7 +21,7 @@ import { addOrRemoveReadOnlyCSS, MEPColumnOptions, rowSelectorColumn } from './o
 import { MEPTemplateDirective } from './templates/mep-template.directive';
 import { MEPGridOptions } from './options/grid-options';
 import * as $ from 'jquery';
-import dxDataGrid, { Column } from 'devextreme/ui/data_grid';
+import dxDataGrid, { CellPreparedEvent, Column } from 'devextreme/ui/data_grid';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { map, takeUntil, tap } from 'rxjs/operators';
@@ -101,6 +101,27 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.prepareToolbar();
     this.loadColumnGroupingState();
   }
+
+  // this code is based an an support example from the DevExtreme forum
+  onCellPrepared(event: CellPreparedEvent) {
+    if (event.rowType == 'header') {  
+      if (this.gridOptions.showColumnHeaderTooltips && event.columnIndex < this.gridOptions?.columns?.length) {
+        event.cellElement.addEventListener('mouseover', (mouseEvent: MouseEvent) => this.mouseOverCellHandler(event.cellElement, this.gridOptions.columns[event.columnIndex]));
+      }
+    }  
+  }  
+
+  mouseOverCellHandler(cellElement: HTMLElement, column: MEPColumnOptions) {
+    const headerElement = cellElement.querySelector('.dx-datagrid-text-content');          
+    this.setElementTooltipFromColumn(headerElement, column);
+  }
+
+  setElementTooltipFromColumn(element: Element, column: MEPColumnOptions) {
+    if (element && column) {
+      let tooltip = column.columnHeaderTooltip ?? column.caption;
+      element.setAttribute('title', tooltip);
+    }
+  }  
 
   onSelectionChanged(event: { selectedRowKeys: string[]; selectedRowsData: any[] }) {
     if (event?.selectedRowKeys?.length) {

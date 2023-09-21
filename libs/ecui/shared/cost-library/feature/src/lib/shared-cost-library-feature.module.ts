@@ -13,7 +13,7 @@ import { ItemsContainerComponent } from './components/items/ItemsContainer/Items
 import { CostLibrarySettingsComponent } from './components/cost-libraries/cost-library-settings/cost-library-settings.component';
 import { EditAssembliesContainerComponent } from './components/assemblies/edit-assemblies-container/edit-assemblies-container.component';
 import { EditAssembliesHeaderComponent } from './components/assemblies/edit-assemblies-header/edit-assemblies-header.component';
-import { EditMemberComponent } from './components/assemblies/edit-member/edit-member.component';
+import { EditAssemblyMemberComponent } from './components/assemblies/edit-member/edit-member.component';
 import { EditVariableComponent } from './components/assemblies/edit-variable/edit-variable.component';
 import { SystemlevelTablesComponent } from './components/systemlevel-tables/systemlevel-tables.component';
 import { LibrariesComponent } from './containers/libraries/libraries.component';
@@ -28,6 +28,7 @@ import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authentic
 import { SharedApplicationNavigationFeatureModule } from '@hcworkspace/shared/application/navigation/feature';
 import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components';
 import { SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
+import { EcuiSharedTakeoffCalculatorFeatureModule } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 
 const authGuards: any[] = [MepAuthenticateGuard];
 
@@ -54,6 +55,7 @@ export const librariesRoutes: Route[] = [
     HttpClientModule,
     SharedWorkBreakdownStructuresFeatureModule,
     TranslocoLocaleModule.forRoot(),
+    EcuiSharedTakeoffCalculatorFeatureModule,    
     TwineSharedComponentsModule,
     SharedApplicationNavigationFeatureModule,
     SharedLabEqDbFeatureModule
@@ -69,7 +71,7 @@ export const librariesRoutes: Route[] = [
     CostLibrarySettingsComponent,
     EditAssembliesHeaderComponent,
     EditAssembliesContainerComponent,
-    EditMemberComponent,
+    EditAssemblyMemberComponent,
     EditVariableComponent,
     SystemlevelTablesComponent,
     AssembliesContainerComponent,

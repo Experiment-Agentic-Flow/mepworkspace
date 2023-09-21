@@ -1,7 +1,7 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { QuantityTakeoffModelModule } from './quantity-takeoff-model.module';
 
-describe('HcuiTakeoffSharedModelModule', () => {
+describe('QuantityTakeoffModelModule', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [QuantityTakeoffModelModule]

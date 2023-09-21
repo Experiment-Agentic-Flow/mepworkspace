@@ -10,11 +10,11 @@ import {
   AssemblyItem,
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
-import { cold, hot } from 'jasmine-marbles';
+import { cold, getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of, throwError } from 'rxjs';
 
@@ -64,7 +64,7 @@ describe('AssembliesEffects', () => {
         provideMockStore(),
         { provide: AssetManagerService, useValue: assetManagerService },
         { provide: AssembliesService, useFactory: () => MockService(AssembliesService) },
-        { provide: ToastService, useFactory: () => MockService(ToastService) },
+        { provide: MepToastService, useValue: MockService(MepToastService) },
         { provide: AssembliesConfig, useFactory: () => assembliesConfig },
         {
           provide: TRANSLOCO_CONFIG,
@@ -502,7 +502,7 @@ describe('AssembliesEffects', () => {
       const serviceStub = TestBed.inject(AssetManagerService);
       const serviceSpy = spyOn(serviceStub, 'saveAssembly').and.returnValue(of({ id: '1' } as Assembly));
 
-      const toastServiceStub = TestBed.inject(ToastService);
+      const toastServiceStub = TestBed.inject(MepToastService);
       const createToastSpy = spyOn(toastServiceStub, 'success');
 
       assembliesFacade.selectedFolder$ = of({ id: 'folderId' } as AssemblyFolder);
@@ -531,7 +531,7 @@ describe('AssembliesEffects', () => {
     it('should call saveAssembly in assetManagerService and dispatch saveAssemblyFailure action on error from server', () => {
       const serviceStub = TestBed.inject(AssetManagerService);
 
-      const toastServiceStub = TestBed.inject(ToastService);
+      const toastServiceStub = TestBed.inject(MepToastService);
       const createToastSpy = spyOn(toastServiceStub, 'error');
 
       assembliesFacade.selectedFolder$ = of({ id: 'folderId' } as AssemblyFolder);
@@ -598,7 +598,7 @@ describe('AssembliesEffects', () => {
     it('should dispatch deleteAssemblyItemSuccess on success of delete item', () => {
       const serviceStub = TestBed.inject(AssetManagerService);
       spyOn(serviceStub, 'deleteItem').and.returnValue(of(true));
-      const toastServiceStub = TestBed.inject(ToastService);
+      const toastServiceStub = TestBed.inject(MepToastService);
       const createToastSpy = spyOn(toastServiceStub, 'success');
 
       actions$ = hot('-a-|', { a: AssembliesActions.deleteAssemblyItem({ id: 'idToDelete' }) });
@@ -613,7 +613,7 @@ describe('AssembliesEffects', () => {
     it('should dispatch deleteAssemblyItemFailure on error', () => {
       const serviceStub = TestBed.inject(AssetManagerService);
       spyOn(serviceStub, 'deleteItem').and.returnValue(cold('#', {}, 'error'));
-      const toastServiceStub = TestBed.inject(ToastService);
+      const toastServiceStub = TestBed.inject(MepToastService);
       const createToastSpy = spyOn(toastServiceStub, 'error');
 
       actions$ = hot('-a-|', { a: AssembliesActions.deleteAssemblyItem({ id: 'idToDelete' }) });
@@ -984,7 +984,7 @@ describe('AssembliesEffects', () => {
       const serviceStub = TestBed.inject(AssembliesService);
       const serviceSpy = spyOn(serviceStub, 'moveAssembly').and.returnValue(of(200));
 
-      const toastServiceStub = TestBed.inject(ToastService);
+      const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = spyOn(toastServiceStub, 'success');
 
       const subject = TestBed.inject(AssembliesEffects);
@@ -1009,7 +1009,7 @@ describe('AssembliesEffects', () => {
       const serviceStub = TestBed.inject(AssembliesService);
       const serviceSpy = spyOn(serviceStub, 'moveAssembly').and.returnValue(cold('#', {}, 'error'));
 
-      const toastServiceStub = TestBed.inject(ToastService);
+      const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
       const subject = TestBed.inject(AssembliesEffects);
@@ -1036,7 +1036,7 @@ describe('AssembliesEffects', () => {
       } as AssemblyFolder;
       const serviceSpy = spyOn(serviceStub, 'moveFolder').and.returnValue(of(returnedFolder));
 
-      const toastServiceStub = TestBed.inject(ToastService);
+      const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = spyOn(toastServiceStub, 'success');
 
       const subject = TestBed.inject(AssembliesEffects);
@@ -1062,7 +1062,7 @@ describe('AssembliesEffects', () => {
       const serviceStub = TestBed.inject(AssembliesService);
       const serviceSpy = spyOn(serviceStub, 'moveFolder').and.returnValue(cold('#', {}, 'error'));
 
-      const toastServiceStub = TestBed.inject(ToastService);
+      const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
       const subject = TestBed.inject(AssembliesEffects);
 
@@ -1168,7 +1168,7 @@ describe('AssembliesEffects', () => {
     });
 
     it('should dispatch getRootFoldersFailure on error', () => {
-      const toastServiceStub = TestBed.inject(ToastService);
+      const toastServiceStub = TestBed.inject(MepToastService);
       const createToastSpy = spyOn(toastServiceStub, 'error');
 
       const assembliesService = TestBed.inject(AssembliesService);
@@ -1371,6 +1371,20 @@ describe('AssembliesEffects', () => {
       expect(subject.addExpandedFolderKey$).toBeObservable(
         hot('-a', { a: AssembliesActions.loadFoldersFailure({ error: errorResponse }) })
       );
+    });
+  });
+
+  describe('clearInMemoryDatabaseSuccess', () => {
+    it('should call reset', () => {
+      const serviceSpy = spyOn(assetManagerService, 'reset');
+
+      actions$ = hot('-a-|', { a: AssembliesActions.clearInMemoryDatabaseSuccess });
+
+      const effect = TestBed.inject(AssembliesEffects);
+      effect.clearInMemoryDatabaseSuccess$.subscribe();
+      getTestScheduler().flush();
+
+      expect(serviceSpy).toHaveBeenCalled();
     });
   });
 });

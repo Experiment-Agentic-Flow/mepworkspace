@@ -429,6 +429,7 @@
     "addVariable": "nl - Add Variable",
     "formula": "nl - Formula",
     "unit": "nl - Unit",
+    "testCalculation": "nl - Test Calculation",        
     "emptyCard": {
       "noVariable1": "nl - Add Variables",
       "noVariable2": "nl - Click the Add Variable button at the top right of this card to start adding to your formula."
@@ -854,6 +855,7 @@
     "unknown": "nl - Unknown"
   },
   "takeoffCalculator": {
+    "busyCalculatingTryAgain": "nl - Calculation is not complete, please try again.",    
     "calculating": "nl - Calculating...",
     "loading": "nl - Loading...",
     "definitionErrorLabel": "nl - Error",
@@ -939,10 +941,10 @@
     "numberOfPassesTitle": "nl - Number of Passes: [[value]]",
     "numberOfOutofSyncPassesTitle": "nl - Number of out-of-sync Passes: [[value]]",
     "currentPassTitle": "nl - Current Pass: [[value]]",
-    "addPassSnackbar": "nl - Created a Pass that added [[value]]",
-    "subtractPassSnackbar": "nl - Created a Pass that subtracted [[value]]",
-    "replacePassSnackbar": "nl - Replaced Pass [[value]]",
-    "removePassSnackbar": "nl - Removed Pass [[value]]",
+    "addPassSnackbar": "nl - Created a Pass that added {{value}}",
+    "subtractPassSnackbar": "nl - Created a Pass that subtracted {{value}}",
+    "replacePassSnackbar": "nl - Replaced Pass {{value}}",
+    "removePassSnackbar": "nl - Removed Pass {{value}}",
     "enteredValueLabel": "nl - Entered Value",
     "passReviewPrefix": "nl - Pass Review",
     "header": "nl - Passes - [[value]]"
@@ -986,7 +988,8 @@
 
   "estimates": {
     "estimate": {
-      "addItemsButton": "nl - Add",
+      "addItemsFromCostLibraryButton": "nl - Add Items from Cost Library",
+      "addItemsFromCostLibraryTooltip": "nl - Add Items or Assemblies from Cost Library to Estimate",        
       "manageTotalsPage": {
         "defaultNetCostsName": "nl - Net Costs",
         "defaultGrandTotalName": "nl - Grand Total",
@@ -1684,6 +1687,7 @@
       "spreadsheetRowCell.ClipboardPaste.Cell": "nl - Paste Cell",
       "spreadsheetRowCell.ClipboardPaste.Cells": "nl - Paste Cells",
       "spreadsheetRowCell.ClipboardPasteInsert": "nl - Paste Insert",
+      "spreadsheetRowCell.AddNew": "nl - Add New Item",
       "spreadsheetRowCell.Delete": "nl - Delete",
       "spreadsheetRowCell.Filldown": "nl - Fill Down",
       "spreadsheetRowCell.Refresh": "nl - Refresh",
@@ -1706,7 +1710,7 @@
     },
     "tooltips": {
       "spreadsheetRowCell.Delete": "nl - Delete selected cells or rows",
-      "estimate.AddEstimateItems": "nl - Add Items or Assemblies to Estimate",
+      "estimate.AddEstimateItems": "nl - Add Items or Assemblies from Cost Library to Estimate",
       "estimate.ManageTotalsPageItems": "nl - Manage Totals Page Items"
     },
     "placeholders": {

@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
-import { takeUntil, withLatestFrom, skip } from 'rxjs/operators';
+import { takeUntil, withLatestFrom } from 'rxjs/operators';
 import { UiStandard, ToolbarOptions } from '@hcworkspace/shared/hvac/standards/model';
 
 @Component({
@@ -21,20 +21,13 @@ export class StandardPropertiesComponent implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit(): void {
-    this.hvacStandardsFacade.selectedStandardId$
-      .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacStandardsFacade.selectedShopId$))
-      .subscribe(([selectedStandardId, shopId]) => {
-        if (selectedStandardId && shopId) {
-          //this.hvacStandardsFacade.loadPressureClasses(selectedStandardId); //TODO This causes duplicate calls to load the pressure classes, not sure why it was needed.
-          this.selectedStandardId = selectedStandardId;
-        }
-      });
 
-    this.hvacStandardsFacade.standards$
-      .pipe(takeUntil(this.unsubscribe$), skip(1))
-      .subscribe((standards) => {
-        if (standards) {
-          this.standard = standards.find(standard => standard.id === this.selectedStandardId);
+    combineLatest([this.hvacStandardsFacade.selectedStandardId$, this.hvacStandardsFacade.standards$])
+      .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacStandardsFacade.selectedShopId$))
+      .subscribe(([[selectedStandardId, standards], shopId]) => {
+        if (selectedStandardId && shopId && standards) {
+          this.selectedStandardId = selectedStandardId;
+          this.standard = standards.find(standard => standard.id === this.selectedStandardId);;
         }
       });
   }
