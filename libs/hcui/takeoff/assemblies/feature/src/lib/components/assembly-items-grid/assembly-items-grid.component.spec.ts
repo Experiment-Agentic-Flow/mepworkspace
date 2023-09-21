@@ -184,8 +184,7 @@ describe('AssemblyItemsGridComponent', () => {
       expect(assemblyItemsFacade.assemblyItemDeleted).not.toHaveBeenCalled();
     }));
 
-    it('should enable the delete icon if a row selected and more than one row in the grid', () => {
-      assemblyItemsSubject.next(<any>[{ id: '1' }, { id: '2' }]);
+    it('should enable the delete icon if a row has been selected and more than one row exists in the grid', () => {
       TestBed.inject(AssemblyTakeoffDetailFacade);
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       const component = fixture.componentInstance;
@@ -197,13 +196,12 @@ describe('AssemblyItemsGridComponent', () => {
           },
           columnOption: () => {},
         },
-        dataSource: [],
+        dataSource: [{ id: '1' }, { id: '2' }],
       };
 
       component.mepGrid.dxGrid = dxGridMock as any;
 
       component.ngOnInit();
-      assemblyItemsSubject.next(<any>[{ id: '1' }, { id: '2' }]);
 
       const emits = [];
       component.gridOptions.toolbarOptions.items[0].disableItem$
@@ -213,6 +211,7 @@ describe('AssemblyItemsGridComponent', () => {
 
       expect(emits[0]).toEqual(false);
     });
+
     it('should disable the delete icon if no row selected', () => {
       assemblyItemsSubject.next(<any>[{ id: '1' }, { id: '2' }]);
       TestBed.inject(AssemblyTakeoffDetailFacade);
@@ -375,20 +374,6 @@ describe('AssemblyItemsGridComponent', () => {
 
     fixture.detectChanges();
 
-    const dxGridMock = {
-      instance: {
-        getVisibleColumns: () => {
-          return [{ name: 'measureType' }];
-        },
-        columnOption: () => {},
-      },
-      dataSource: [],
-    };
-
-    component.mepGrid.dxGrid = dxGridMock as any;
-
-    component.ngOnInit();
-
     assemblyItemsSubject.next([
       {
         itemId: 'item1',
@@ -407,7 +392,7 @@ describe('AssemblyItemsGridComponent', () => {
       },
     ]);
 
-    expect(component.mepGrid.dxGrid.dataSource).toEqual([
+    expect(component.gridOptions.dataSource).toEqual([
       {
         itemId: 'item1',
         catalog: Catalog.Assemblies,
