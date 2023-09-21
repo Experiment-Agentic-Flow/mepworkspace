@@ -117,6 +117,7 @@ namespace hcui_e2e.Helpers.Summary
       _summaryPage.ClickDiscountMultiplierTextbox(0);
       _summaryPage.EnterDataInDiscountMultiplierTextbox(discountMultiplier, index);
       _waitHelper.PowerNap("large");
+      _waitHelper.PowerNap("large");
     }
 
     public void UpdateLabor(string labor, int index, bool scroll)
@@ -128,6 +129,7 @@ namespace hcui_e2e.Helpers.Summary
       _summaryPage.ClickLaborTextbox(0);
       _summaryPage.EnterDataInLaborTextbox(labor, index);
       _waitHelper.PowerNap("large");
+      _waitHelper.PowerNap("large");
     }
 
     public void UpdateNetPrice(string netPrice, int index, bool scroll)
@@ -138,6 +140,7 @@ namespace hcui_e2e.Helpers.Summary
       }
       _summaryPage.ClickNetPriceTextbox(0);
       _summaryPage.EnterDataInNetPriceTextbox(netPrice, index);
+      _waitHelper.PowerNap("large");
       _waitHelper.PowerNap("large");
     }
 
@@ -152,7 +155,7 @@ namespace hcui_e2e.Helpers.Summary
       }
       _projectHelper.DeleteAllProjects();
     }
-    
+
     public void VerifySummaryFooterPriceAndLabor(string totalLaborInFooter, string totalPriceInFooter, bool scroll)
     {
       _waitHelper.PowerNap("large");
@@ -165,6 +168,5 @@ namespace hcui_e2e.Helpers.Summary
       Assert.Equal(totalLaborInFooter, _summaryPage.ReturnTotalLaborInFooter());
       _projectHelper.DeleteAllProjects();
     }
-
   }
 }
