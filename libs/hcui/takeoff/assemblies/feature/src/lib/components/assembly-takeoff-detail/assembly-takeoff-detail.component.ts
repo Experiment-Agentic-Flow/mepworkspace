@@ -68,6 +68,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
 
     this.coreTakeoffFacade.activeTakeoff$
       .pipe(
+        filter(takeoff => !!takeoff.description),
         distinctUntilChanged((prev, curr) => prev.id === curr.id),
         map((takeoff) => takeoff.description),
         takeUntil(this.isDestroyed$)
