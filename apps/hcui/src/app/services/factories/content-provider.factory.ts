@@ -6,7 +6,7 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import {
   AssembliesNAContentProvider,
-  AssembliesUKContentProvider,//hmmmmm
+  AssembliesUKContentProvider,
   AssemblyFavoritesContentProvider,
   WorkbenchAssembliesElectricalContentProvider,
   WorkbenchAssembliesMechanicalContentProvider,
