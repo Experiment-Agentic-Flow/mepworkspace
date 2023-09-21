@@ -57,7 +57,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     pricingRequestId: undefined,
     authorizationToken: undefined,
   };
-  private unsubscribe = new Subject();
+  private unsubscribe = new Subject<void>();
   private rootRoutes: Breadcrumb[] = [];
 
   constructor(

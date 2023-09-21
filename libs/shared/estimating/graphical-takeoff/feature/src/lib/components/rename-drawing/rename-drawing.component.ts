@@ -13,7 +13,7 @@ import { StateService } from '../../application-services/state.service';
 })
 export class RenameDrawingComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('drawingName') drawingName: ElementRef;
-  readonly unsubscribe$ = new Subject();
+  readonly unsubscribe$ = new Subject<void>();
   renameDrawingForm: FormGroup;
   submitted = false;
   duplicateName = false;

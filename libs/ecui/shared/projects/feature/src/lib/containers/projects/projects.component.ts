@@ -42,7 +42,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
   menuItems: DropdownItem[] = [];
   columnHeadersLogic: SortingColumnHeadersLogic<ProjectDto>;
 
-  private ngUnSubscribe = new Subject();
+  private ngUnSubscribe = new Subject<void>();
   private userId: string;
   // Delete Project Stuffs
   private confirmWhat: MoreKeys;

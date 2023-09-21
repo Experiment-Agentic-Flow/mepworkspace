@@ -58,7 +58,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   @Output() clearOrderChanges = new EventEmitter();
 
   private mepGrid: MEPGridComponent;
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
 
   orderLines: OrderLineResponse[];
   syncDateTime: string;

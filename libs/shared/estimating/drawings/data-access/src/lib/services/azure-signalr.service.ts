@@ -79,7 +79,7 @@ export class AzureSignalRService {
   private getConnectionInfo(): Promise<SignalRConnectionInfo> {
     return this.httpClient
       .get<SignalRConnectionInfo>(this.drawingsConfig.azureSignalRConnectionInfoURI)
-      .toPromise<SignalRConnectionInfo>();
+      .toPromise();
   }
 
   private getSignalRHttpClient() {

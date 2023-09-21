@@ -13,7 +13,7 @@ import { SentNotificationMessage } from './models/notification-message';
   providedIn: 'root',
 })
 export class NotificationsSender implements OnDestroy {
-  private unsubscribe = new Subject();
+  private unsubscribe = new Subject<void>();
 
   constructor(
     private activeCanvasService: ActiveCanvasService,

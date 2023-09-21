@@ -147,7 +147,7 @@ describe('SearchComponent', () => {
 
     fixture.componentInstance.bomId = '123';
 
-    const addItemSubject = new Subject();
+    const addItemSubject = new Subject<any>();
     const options = new ContentSearchOptions();
     options.api = <any>{
       events: {

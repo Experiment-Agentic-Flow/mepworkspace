@@ -19,7 +19,7 @@ import { AssemblyPriceLaborGridConfig } from './configuration/assembly-price-lab
 export class AssemblyPriceLaborGridComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   selectedAssemblyId: string;
-  unsubscribe$ = new Subject();
+  unsubscribe$ = new Subject<void>();
 
   constructor(
     private gridConfig: AssemblyPriceLaborGridConfig,

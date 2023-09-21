@@ -31,7 +31,7 @@ export class TakeoffLaborComponent implements OnInit, OnDestroy, Validator {
   @Input() takeoffForm: FormGroup;
 
   gridOptions: MEPGridOptions;
-  unsubscribe$ = new Subject();
+  unsubscribe$ = new Subject<void>();
 
   private laborArrayStore: ArrayStore;
   private cellEditDataField = '';

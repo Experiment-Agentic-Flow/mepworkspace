@@ -41,7 +41,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
   copyAllAnnotationsEnabled = false;
 
   currentMatrix: TransformMatrix = null;
-  unsubscribe$ = new Subject();
+  unsubscribe$ = new Subject<void>();
   transformationIsOnlyXandY = false;
   isNextBtnDisabled = true;
   saveOverlaysEnabled = false;

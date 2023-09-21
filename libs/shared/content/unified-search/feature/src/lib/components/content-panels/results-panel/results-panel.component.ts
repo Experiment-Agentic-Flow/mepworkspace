@@ -134,7 +134,7 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
   }
 
   componentBeforeInit() {
-    this.componentSubscriptionActive = new Subject();
+    this.componentSubscriptionActive = new Subject<void>();
   }
 
   ngOnDestroy() {

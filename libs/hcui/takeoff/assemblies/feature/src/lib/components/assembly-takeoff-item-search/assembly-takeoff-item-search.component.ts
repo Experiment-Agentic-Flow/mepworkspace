@@ -20,7 +20,7 @@ export class AssemblyTakeoffItemSearchComponent implements OnInit, OnDestroy {
   isAlive = true;
   FAVORITES_PROVIDER_KEY = 'favorites';
   isSpinnerVisible = false;
-  unsubscribe$ = new Subject();
+  unsubscribe$ = new Subject<void>();
 
   @Output() closeAssemblyItemSearch = new EventEmitter();
 

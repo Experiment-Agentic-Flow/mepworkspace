@@ -30,7 +30,7 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
 
   @Output() committed = new EventEmitter<void>();
 
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
 
   get detailsTemplate() {
     return this.mepTemplateDirectives?.find((x) => x.templateName === 'details');

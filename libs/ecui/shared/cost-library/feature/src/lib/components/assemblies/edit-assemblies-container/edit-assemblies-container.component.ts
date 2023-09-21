@@ -91,7 +91,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
   formulaDefinitionHasError = false;
   private translationLanguageChanged: TranslationLanguageChanged;
   private variableUtilities: VariableUtilities;
-  private ngUnSubscribe = new Subject();
+  private ngUnSubscribe = new Subject<void>();
   private _flatWbsTypes: WbsHierarchy[] = [];
   private _hierWbsTypes: WbsHierarchy[] = [];
 
@@ -287,6 +287,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.translationLanguageChanged.destroy();
+    this.ngUnSubscribe.next();
   }
 
   ngOnInit() {

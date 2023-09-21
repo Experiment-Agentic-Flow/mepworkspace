@@ -29,7 +29,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
 
   gridOptions: MEPGridOptions;
   tooltipText$: Observable<string>;
-  unsubscribe$ = new Subject();
+  unsubscribe$ = new Subject<void>();
   itemArrayStore: ArrayStore;
   itemsLoaded = false;
   private selectedRow = new BehaviorSubject<AssemblyContentItem>(undefined);

@@ -17,7 +17,7 @@ import { RequestDistributor } from '../../models/request-distributor';
   styleUrls: ['./request-distributor.component.scss'],
 })
 export class RequestDistributorComponent implements OnInit, OnDestroy {
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
   requestDistributor: RequestDistributor = new RequestDistributor();
   formGroup: FormGroup;
   companyName = '';

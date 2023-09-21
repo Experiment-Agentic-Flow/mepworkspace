@@ -51,7 +51,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
 
   gridOptions: MEPGridOptions;
   selectedRows$ = new BehaviorSubject<any[]>([]);
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
   isBusy = false;
   isGridLoadPanelDisabled = true;
   private orderDialogContent: 'noSupplierSet' | 'someSupplierNotSet' = 'someSupplierNotSet';

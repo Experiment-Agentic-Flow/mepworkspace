@@ -11,7 +11,7 @@ import { Subject, combineLatest } from 'rxjs';
 @Injectable()
 export class SummaryGridSwissConfig implements OnDestroy{
   options: MEPGridOptions;
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
 
   constructor(private columnDefinitions: SummaryGridColumnDefinition, private stateService: StateService) {
     this.options = createGridOptions({

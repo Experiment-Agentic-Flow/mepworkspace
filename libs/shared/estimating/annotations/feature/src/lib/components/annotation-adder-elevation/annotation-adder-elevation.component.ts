@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { TranslocoService } from '@ngneat/transloco';
@@ -11,13 +11,13 @@ import { StateService } from '../../application-services/state.service';
   templateUrl: './annotation-adder-elevation.component.html',
   styleUrls: ['./annotation-adder-elevation.component.scss'],
 })
-export class AnnotationAdderElevationComponent implements AfterViewInit {
+export class AnnotationAdderElevationComponent implements AfterViewInit, OnDestroy {
   updateAdderElevationForm: FormGroup;
   showAdderElevationForm = false;
   adderElevationMode = '';
   selectedAnnotationAdderElevationString: string;
   hasDifferentAddersOrElevations = false;
-  unsubscribe = new Subject();
+  unsubscribe = new Subject<void>();
 
   @ViewChild('editAdderElevation') public editAdderElevation: ElementRef;
   @ViewChild('adderLabel') public adderLabel;
@@ -40,7 +40,7 @@ export class AnnotationAdderElevationComponent implements AfterViewInit {
     });
   }
 
-  public ngAfterViewInit() {
+  ngAfterViewInit() {
     this.annotationsFacade.selectedAnnotationsAdderElevation$
       .pipe(takeUntil(this.unsubscribe), distinctUntilChanged())
       .subscribe((selectedAddersOrElevations) => {
@@ -98,6 +98,10 @@ export class AnnotationAdderElevationComponent implements AfterViewInit {
           );
         }
       });
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe.next();
   }
 
   get adderElevationLabel(): string {

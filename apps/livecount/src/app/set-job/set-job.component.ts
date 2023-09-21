@@ -14,7 +14,7 @@ import { ROUTE_PATHS } from '../app.constants';
   styleUrls: ['./set-job.component.scss'],
 })
 export class SetJobComponent implements OnInit, OnDestroy {
-  private readonly unsubscribe = new Subject();
+  private readonly unsubscribe = new Subject<void>();
 
   constructor(
     private activatedRoute: ActivatedRoute,

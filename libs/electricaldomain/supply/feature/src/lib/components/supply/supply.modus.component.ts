@@ -48,7 +48,6 @@ export class SupplyComponentModus implements OnInit {
   supplies: SupplyEntity[];
   selectedSupply: SupplyEntity | undefined;
   acquiredSupply: SupplyEntity | undefined;
-  private ngUnSubscribe = new Subject();
   public supplyId: string;
   public projectId: string;
 

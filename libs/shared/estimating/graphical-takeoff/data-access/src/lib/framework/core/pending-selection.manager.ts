@@ -7,11 +7,7 @@ import { Subject } from 'rxjs';
 export default class PendingSelectionManager {
   private initialSelection;
 
-  annotationsSelected$: Subject<{ firstItemSelected: any; secondItemSelected: any }>;
-
-  constructor() {
-    this.annotationsSelected$ = new Subject();
-  }
+  annotationsSelected$ = new Subject<{ firstItemSelected: any; secondItemSelected: any }>();
 
   startSelection(initialItem) {
     this.initialSelection = initialItem;

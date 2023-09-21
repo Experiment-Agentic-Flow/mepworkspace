@@ -12,7 +12,7 @@ import AnnotationOutlineBuilder from './annotation-outline.builder';
   providedIn: 'root',
 })
 export default class AnnotationOutlineManager implements OnDestroy {
-  readonly unsubscribe$ = new Subject();
+  readonly unsubscribe$ = new Subject<void>();
   private outlines: AnnotationOutline[] = [];
   private showOutline = false;
 

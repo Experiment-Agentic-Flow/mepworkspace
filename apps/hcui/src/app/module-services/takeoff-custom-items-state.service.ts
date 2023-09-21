@@ -14,7 +14,7 @@ export class TakeoffCustomItemsStateService extends StateService implements OnDe
   contentViewType$: Observable<ContentViewType>;
   userId$: Observable<string>;
   selectedEstimateId$: Observable<string>;
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
 
   constructor(
     private estimatesFacade: HcuiEstimatesFacade,

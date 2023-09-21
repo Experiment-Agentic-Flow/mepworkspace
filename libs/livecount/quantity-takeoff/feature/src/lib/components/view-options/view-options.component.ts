@@ -14,7 +14,7 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
   disableSaveAs: boolean = true;
   disableMenuItem: boolean = true;
   menuItemsShown = false;
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
 
   constructor(private stateService: StateService, private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade) {}
 

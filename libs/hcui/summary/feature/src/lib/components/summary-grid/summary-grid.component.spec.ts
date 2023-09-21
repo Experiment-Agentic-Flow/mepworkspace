@@ -62,10 +62,10 @@ describe('SummaryGridComponent', () => {
 
   beforeEach(waitForAsync(() => {
     const notificationServiceStub = {
-      priceUpdateNotification$: new Subject().asObservable(),
-      missingPriceNotification$: new Subject().asObservable(),
-      missingLaborNotification$: new Subject().asObservable(),
-      notifications$: new Subject().asObservable(),
+      priceUpdateNotification$: new Subject<any>().asObservable(),
+      missingPriceNotification$: new Subject<any>().asObservable(),
+      missingLaborNotification$: new Subject<any>().asObservable(),
+      notifications$: new Subject<any>().asObservable(),
     };
 
     const stateServiceStub = MockService(StateService, {

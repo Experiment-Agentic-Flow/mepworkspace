@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { CanvasCallback, CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { DeletePreventedCallbackData } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -41,8 +41,8 @@ export interface DataHandlerOptions {
 @Injectable({
   providedIn: 'root',
 })
-export class CanvasCallbackHandler {
-  readonly unsubscribe = new Subject();
+export class CanvasCallbackHandler implements OnDestroy {
+  readonly unsubscribe = new Subject<void>();
   private subJobId: string;
   private selectedEstimateId: string;
   private annotationGroups: AnnotationGroup[];
@@ -66,6 +66,10 @@ export class CanvasCallbackHandler {
           ? annotationGroups.filter((annotationGroup) => annotationGroup.subJobId === this.subJobId)
           : annotationGroups;
       });
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe.next();
   }
 
   handleNotifyCallback(event: CanvasCallback, notifyHandlerOptions: NotifyHandlerOptions) {

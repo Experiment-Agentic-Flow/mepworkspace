@@ -52,7 +52,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   @ViewChild('annotationCanvas') annotationCanvasElement: ElementRef;
   @ViewChild('logrocketCanvasImage') logRocketImageElement: ElementRef;
 
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
 
   foregroundCanvasVisible: boolean;
   private canvasMaxZoomLevel: number;

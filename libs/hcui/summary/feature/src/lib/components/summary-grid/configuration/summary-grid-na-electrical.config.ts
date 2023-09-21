@@ -11,7 +11,7 @@ import { filter, take, takeUntil } from 'rxjs/operators';
 @Injectable()
 export class SummaryGridNaElectricalConfig  implements OnDestroy{
   options: MEPGridOptions;
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
 
   constructor(private columnDefinitions: SummaryGridColumnDefinition, private stateService: StateService) {
     this.options = createGridOptions({
