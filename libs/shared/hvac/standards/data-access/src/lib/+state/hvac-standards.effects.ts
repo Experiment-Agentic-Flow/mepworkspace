@@ -264,8 +264,13 @@ export class HvacStandardsEffects {
       ofType(hvacStandardsActions.createPressureClass),
       switchMap((action) =>
         this.shopDcsService.createPressureClass(action.request).pipe(
-          map((pressureClass) => {
-            return hvacStandardsActions.createPressureClassSuccess({ payload: pressureClass });
+          map((pressureClassId) => {
+            const newPressureClass: PressureClass = {
+              id: pressureClassId,
+              name: action.request.name,
+              standardId: action.request.standardId,
+            };
+            return hvacStandardsActions.createPressureClassSuccess({ payload: newPressureClass });
           }),
           catchError((error) => {
             const innerError = this.createErrorMessage(
