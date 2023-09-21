@@ -9,6 +9,7 @@ namespace vnui_e2e.Pages.TakeoffManager
     private Lazy<By> _byGridCellSelector;
     private string _gridCellDataTestFieldAttributeValue;
     private WebDriverManager _webDriverManager;
+
     public TakeoffManagerTablePage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
       _webDriverManager = webDriverManager;
@@ -27,6 +28,7 @@ namespace vnui_e2e.Pages.TakeoffManager
     private By _byItemDescriptionCellWhenTakeoffItemRowIsInEditMode = By.CssSelector("td[class='item-description-class dx-datagrid-validator dx-validator dx-visibility-change-handler'] div[data-test-field='itemDescription']");
     private By _byItemGrabber = By.CssSelector("tr[class='dx-row dx-data-row dx-column-lines'] td[tabindex='0']");
     private By _byItemTypeSelected = By.CssSelector("table[style='table-layout: fixed;'] tbody tr td[class='item-type-class dx-hidden-cell'] div");
+    private By _byItemTypeTextInputCell = By.CssSelector("table[style='table-layout: fixed;'] tbody tr td[class='item-type-class dx-editor-cell dx-hidden-cell'] div dx-select-box div div div input");
     private By _byToastMessage = By.CssSelector("[class= \"dx-toast-message\"]");
 
     #endregion By Elements
@@ -45,6 +47,7 @@ namespace vnui_e2e.Pages.TakeoffManager
     }
 
     public void ClickTakeoffItemDescriptionCellByIndex(int index) => ActionsHelper.Click(_byItemDescriptionCell, index);
+
     public void EditTakeoffItemDescription(string description, int index)
     {
       ClickTakeoffItemDescriptionCellByIndex(index);
@@ -57,6 +60,18 @@ namespace vnui_e2e.Pages.TakeoffManager
       By byGridCell = _byGridCellSelector.Value;
       string text = ActionsHelper.ReturnText(byGridCell, index);
       return Math.Round(decimal.Parse(text), 2);
+    }
+
+    public bool IsActiveItemTypeCellEnabled()
+    {
+      // We cannot use our ActionsHelper.IsElementEnabled() method here
+      // because that method waits until the element is clickable
+      // which results in a timeout exception as the element is not clickable
+      // so we need to use the native Selenium IsEnabled() method here.
+      // For more details, please see the comment section of HON-23572.
+
+      var element = _webDriverManager.WebDriver.FindElement(_byItemTypeTextInputCell);
+      return element.Enabled;
     }
 
     public bool IsTextInputGridCellEnabled(string textInputGridCellDataTestFieldAttributeValue, int index)
