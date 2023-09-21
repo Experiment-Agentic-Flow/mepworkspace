@@ -28,8 +28,9 @@ const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
+  { path: '', redirectTo: 'hvac', pathMatch: 'full' },
   {
-    path: '',
+    path: 'hvac',
     component: ShellComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     data: {
