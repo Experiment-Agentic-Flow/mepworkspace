@@ -1072,10 +1072,13 @@ describe('MEPGridComponent', () => {
         filterRow: {},
       };
 
+      spyOn(fixture.componentInstance, 'getFilterValues');
+
       fixture.detectChanges();
+
       fixture.componentInstance.gridOptions.dataSource = [];
       fixture.componentInstance.dxGrid.onOptionChanged.emit(<any>{
-        fullName: 'Other change event',
+        fullName: 'Other than datasource change',
         value: fixture.componentInstance.gridOptions.dataSource,
       });
 
@@ -1276,7 +1279,11 @@ describe('MEPGridComponent', () => {
           toolbarOptions: { showColumnGrouping: false },
           filterRow: {},
         };
+
+        spyOn(fixture.componentInstance, 'getFilterValues');
+
         fixture.detectChanges();
+
         fixture.componentInstance.gridOptions.dataSource = [];
         fixture.componentInstance.dxGrid.onOptionChanged.emit(<any>{
           fullName: 'dataSource',
@@ -1305,6 +1312,9 @@ describe('MEPGridComponent', () => {
           toolbarOptions: { showColumnGrouping: false },
           filterRow: {},
         };
+        
+        spyOn(fixture.componentInstance, 'getFilterValues');
+
         fixture.detectChanges();
         fixture.componentInstance.gridOptions.dataSource = [];
         fixture.componentInstance.dxGrid.onOptionChanged.emit(<any>{
