@@ -4,7 +4,7 @@ import { MockService } from 'ng-mocks';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { BehaviorSubject, of } from 'rxjs';
 import { scopeName } from '../../transloco.scope';
-import { AssembliesContentProvider } from './assemblies-content-provider';
+import { AssembliesUKContentProvider } from './assemblies-uk-content-provider';
 import {
   AssemblySearchAdapter,
   AssemblySearchAdapterFactory,
