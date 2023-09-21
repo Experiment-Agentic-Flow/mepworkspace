@@ -319,20 +319,20 @@ describe('ShopDcsService', () => {
 
   describe('createPressureClass', () => {
     it('should create a new pressure class', fakeAsync(() => {
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
       const service: ShopDcsService = TestBed.inject(ShopDcsService);
       const pressureClassId = '0';
       const standardId = 'zs16';
       const name = 'pressureClass';
       const request: CreatePressureClassRequest = { standardId, name };
       const expectedPressureClass: PressureClass = { standardId, id: pressureClassId, name };
-
       const emissions = [];
+
+      ShopDcsHelper.setHttpTestRequest(httpTestController, scenario.mockedResult, config.shopDcsURI + scenario.requestRoute, 'POST')
+
       service.createPressureClass(request).subscribe((e) => emissions.push(e));
 
-      // account for the delay
-      tick(1501);
-
-      expect(emissions[0].name).toEqual(expectedPressureClass.name);
+      expect(emissions[0]).toEqual(expectedPressureClass.id);
     }));
   });
 
