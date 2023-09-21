@@ -24,7 +24,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
   @Output() showOverlayClicked = new EventEmitter<{ show: boolean; overlayId: string }>();
   @Output() currentOverlayChange = new EventEmitter<DrawingOverlay>();
 
-  private readonly unsubscribe = new Subject();
+  private readonly unsubscribe = new Subject<void>();
 
   currentOverlay: DrawingOverlay = null;
   overlaysForDrawing$: Observable<DrawingOverlay[]>;

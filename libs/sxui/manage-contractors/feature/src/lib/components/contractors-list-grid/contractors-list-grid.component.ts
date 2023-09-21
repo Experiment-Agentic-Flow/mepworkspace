@@ -33,7 +33,7 @@ export class ContractorsListGridComponent implements OnInit, OnDestroy, AfterCon
   isUploadPopupVisible$: Observable<boolean>;
   isEditPopupVisible$: Observable<boolean>;
 
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
 
   constructor(
     private manageContractorsFacade: ManageContractorsFacade,

@@ -14,7 +14,7 @@ import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributo
 })
 export class DistributorPricingComponent implements OnInit, OnDestroy {
   private urlChange = new BehaviorSubject<string>('');
-  private unsubscribe = new Subject();
+  private unsubscribe = new Subject<void>();
   private startingBreadcrumb: Breadcrumb[] = [];
   private hasAppliedPrices = false;
   breadcrumbList$ = this.urlChange.pipe(map((url) => this.setupBreadCrumb(url)));

@@ -40,7 +40,7 @@ import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilitie
   providedIn: 'root',
 })
 export class ContentProviderFactory {
-  readonly unsubscribe$ = new Subject();
+  readonly unsubscribe$ = new Subject<void>();
 
   contentProviders$: Observable<ContentProvider[]>;
   favoritesContentProviders$: Observable<ContentProvider[]>;

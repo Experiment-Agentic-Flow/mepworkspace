@@ -21,7 +21,7 @@ export class PricingStatusComponent implements OnInit, OnDestroy {
 
   private readonly pricingStatuses;
   private isVisibleSubject = new BehaviorSubject(false);
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
 
   constructor(
     private pricingStatusService: PricingStatusService,

@@ -23,7 +23,7 @@ export class AnnotationFlyoutComponent implements OnDestroy {
   showFlyout$: Observable<boolean>;
   canDisplayFlyoutForCurrentRunGroupType = false;
 
-  private readonly unsubscribe$ = new Subject();
+  private readonly unsubscribe$ = new Subject<void>();
 
   constructor(
     private annotationsFacade: AnnotationsFacade,

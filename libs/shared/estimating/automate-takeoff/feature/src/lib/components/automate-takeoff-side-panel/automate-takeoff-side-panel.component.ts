@@ -28,7 +28,7 @@ export class AutomateTakeoffSidePanelComponent implements OnInit, OnDestroy {
   resultItems: { [path: string]: QuickcountResultItem[] };
   types: string[];
 
-  private readonly unsubscribe = new Subject();
+  private readonly unsubscribe = new Subject<void>();
 
   constructor(private quickcountFacade: QuickcountFacade, private stateService: StateService) {
     this.processId$ = this.quickcountFacade.activeDrawingProcessId$;

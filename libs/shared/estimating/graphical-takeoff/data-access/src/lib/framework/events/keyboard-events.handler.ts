@@ -10,7 +10,7 @@ import { KeyboardEventsProcessor } from './keyboard-events.processor';
 export class KeyboardEventsHandler {
   /** If true keyboard events should be fired forward to the canvas. */
   private listeningToKeyboardEvents = false;
-  private unsubscribe: Subject<unknown>;
+  private unsubscribe: Subject<void>;
 
   constructor(private processor: KeyboardEventsProcessor) {}
 

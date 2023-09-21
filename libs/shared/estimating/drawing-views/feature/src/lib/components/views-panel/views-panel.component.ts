@@ -18,7 +18,7 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
   @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
   @ViewChild('viewsListSection') viewsListSection;
 
-  unsubscribe = new Subject();
+  unsubscribe = new Subject<void>();
   saveViewForm: FormGroup;
   allViews: View[] = [];
   filteredViews: View[];

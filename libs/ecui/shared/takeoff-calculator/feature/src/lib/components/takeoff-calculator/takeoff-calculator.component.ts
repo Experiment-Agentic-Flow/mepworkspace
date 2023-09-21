@@ -331,7 +331,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   public quantityResultLabel: string;
 
   private translationLanguageChanged: TranslationLanguageChanged;
-  private unsubscribe = new Subject();
+  private unsubscribe = new Subject<void>();
   private formulaCalculationCompleteSubscription: Subscription;
 
   // not sure why we need this, but it probably should be translated

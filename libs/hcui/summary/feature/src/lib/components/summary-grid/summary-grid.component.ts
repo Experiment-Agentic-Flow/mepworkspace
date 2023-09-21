@@ -138,7 +138,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
   private estimate: Estimate;
   private applicationId = 'mep'; // Need to inject this as a token
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
   private priceUpdateItems: { [key: string]: boolean } = {};
   private updatePropertyName = '';
   private isColumnFilterActive = false;

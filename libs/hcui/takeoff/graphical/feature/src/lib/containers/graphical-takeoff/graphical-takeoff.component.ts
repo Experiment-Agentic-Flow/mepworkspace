@@ -91,11 +91,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   userId: string;
   username: string;
   featureDevBreadcrumbs: boolean;
-  unsubscribe$ = new Subject();
+  unsubscribe$ = new Subject<void>();
   isDeleteTakeoffSagaEnabled = false;
   selectedLineItemId: string;
   selectedAnnotationGroup: AnnotationGroup = null;
-  unsubscribeAutomaticFittings$ = new Subject();
+  unsubscribeAutomaticFittings$ = new Subject<void>();
   automaticFittingsEnabled = false;
   //measure type used for AF code
   measureTypeChanged$ = new BehaviorSubject<{ measureType: ItemMeasureType }>(undefined);

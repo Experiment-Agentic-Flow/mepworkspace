@@ -23,7 +23,7 @@ import { CanvasManager } from '../framework/canvas-manager';
 
 @Injectable()
 export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
-  private readonly unsubscribe$ = new Subject();
+  private readonly unsubscribe$ = new Subject<void>();
 
   /** @deprecated generated code //TODO: replace or remove */
   init$ = createEffect(() =>

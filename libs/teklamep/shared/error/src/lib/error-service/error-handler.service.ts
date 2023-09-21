@@ -17,7 +17,7 @@ import * as util from '@hcworkspace/teklamep/shared/utils/error-config';
 @Injectable()
 export class ErrorHandlerService implements ErrorHandler {
   keyError = new BehaviorSubject(null);
-  resetBehaviourSubject = new Subject();
+  resetBehaviourSubject = new Subject<void>();
   keyWarning = new BehaviorSubject<{
     warning: { name: string; type: string };
     close: boolean;

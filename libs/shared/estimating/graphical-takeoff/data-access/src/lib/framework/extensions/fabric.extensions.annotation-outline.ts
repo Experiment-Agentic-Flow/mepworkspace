@@ -17,7 +17,7 @@ export class FabricExtensionsAnnotationOutline implements OnDestroy {
     strokeWidth: 3,
     selectable: false,
   };
-  readonly unsubscribe$ = new Subject();
+  readonly unsubscribe$ = new Subject<void>();
 
   constructor(stateService: StateService) {
     stateService.canvasSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((setting) => {

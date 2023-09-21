@@ -70,7 +70,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   isDeleteTakeoffSagaEnabled: boolean = false;
   private isSpinnerVisible = new BehaviorSubject<boolean>(false);
   isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
-  unsubscribe$ = new Subject();
+  unsubscribe$ = new Subject<void>();
 
   @Input() dataSource: DataSource;
   @Input() gridStoreKey = 'audit-trail-grid';

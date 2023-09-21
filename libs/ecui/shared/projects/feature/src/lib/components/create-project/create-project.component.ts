@@ -73,7 +73,7 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
 
   locationEscapeKeyReverts = true;
 
-  private ngUnSubscribe = new Subject();
+  private ngUnSubscribe = new Subject<void>();
   durationLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.Integer);
 
   // Creation steps from 1 to 2

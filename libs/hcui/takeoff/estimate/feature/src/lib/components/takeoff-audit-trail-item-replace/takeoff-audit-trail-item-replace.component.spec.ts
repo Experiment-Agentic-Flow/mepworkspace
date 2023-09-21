@@ -69,7 +69,7 @@ describe('TakeoffReplaceItemComponent', () => {
     });
 
     customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
-    customItemsTakeoffFacade.replaceItem$ = new Subject();
+    customItemsTakeoffFacade.replaceItem$ = new Subject<any>();
 
     const estimateLineItemServiceStub: EstimateLineItemService = <any>{
       getDataSourceConfiguration() {},
@@ -399,7 +399,7 @@ describe('TakeoffReplaceItemComponent', () => {
 
       const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
       fixture.componentInstance.isOpen = true;
-      const selectedItemSubject = new Subject();
+      const selectedItemSubject = new Subject<any>();
       const searchOptions = <any>{
         api: {
           events: {
@@ -424,7 +424,7 @@ describe('TakeoffReplaceItemComponent', () => {
       estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
 
       const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
-      const selectedItemSubject = new Subject();
+      const selectedItemSubject = new Subject<any>();
       const searchOptions = <any>{
         api: {
           events: {
@@ -444,7 +444,7 @@ describe('TakeoffReplaceItemComponent', () => {
     it('should set to true the showMepBusyForSelection subject when a search result item is defined', () => {
       const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
       const component = fixture.componentInstance;
-      const selectedItemSubject = new Subject();
+      const selectedItemSubject = new Subject<any>();
       const searchOptions = <any>{
         api: {
           events: {
@@ -489,7 +489,7 @@ describe('TakeoffReplaceItemComponent', () => {
 
         const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
         const component = fixture.componentInstance;
-        const selectedItemSubject = new Subject();
+        const selectedItemSubject = new Subject<any>();
         const searchOptions = <any>{
           api: {
             events: {
@@ -535,7 +535,7 @@ describe('TakeoffReplaceItemComponent', () => {
 
       const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
       const component = fixture.componentInstance;
-      const selectedItemSubject = new Subject();
+      const selectedItemSubject = new Subject<any>();
       const searchOptions = <any>{
         api: {
           events: {
@@ -567,7 +567,7 @@ describe('TakeoffReplaceItemComponent', () => {
 
       const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
       const component = fixture.componentInstance;
-      const selectedItemSubject = new Subject();
+      const selectedItemSubject = new Subject<any>();
       const searchOptions = <any>{
         api: {
           events: {

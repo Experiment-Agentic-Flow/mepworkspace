@@ -10,7 +10,7 @@ import { StateService } from '../../application-services/state.service';
   providers: [CreateCustomItemPanelFacade],
 })
 export class CreateCustomItemPanelComponent implements OnInit, OnDestroy {
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
   @Input() isAutoFittingsEnabled = false;
 
   currency$: Observable<string>;

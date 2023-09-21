@@ -48,7 +48,7 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
       selected: true,
     },
   ];
-  readonly unsubscribe = new Subject();
+  readonly unsubscribe = new Subject<void>();
   displayCanvasToolbar = false;
   isScaleNotSetOrIso = true;
 

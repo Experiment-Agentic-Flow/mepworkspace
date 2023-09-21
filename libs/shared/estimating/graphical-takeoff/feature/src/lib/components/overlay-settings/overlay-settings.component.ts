@@ -60,7 +60,7 @@ export class OverlaySettingsComponent implements OnChanges, OnDestroy {
     '#f0f',
   ];
 
-  unsubscribe$ = new Subject();
+  unsubscribe$ = new Subject<void>();
 
   constructor(
     private canvasManager: CanvasManager,

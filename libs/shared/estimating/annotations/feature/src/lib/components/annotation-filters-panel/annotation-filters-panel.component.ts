@@ -13,7 +13,7 @@ import { AnnotationFiltersService } from '../../services/annotation-filters.serv
 export class AnnotationFiltersPanelComponent implements OnInit, OnDestroy {
   filterState: AnnotationFilterState;
   isEstimatingFilteringToggled: boolean;
-  readonly unsubscribe = new Subject();
+  readonly unsubscribe = new Subject<void>();
 
   constructor(
     private annotationFiltersService: AnnotationFiltersService,

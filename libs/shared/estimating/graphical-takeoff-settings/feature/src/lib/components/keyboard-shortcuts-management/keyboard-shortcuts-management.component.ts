@@ -16,7 +16,7 @@ export class KeyboardShortcutsManagementComponent {
   keyboardShortcuts: KeyboardShortcuts;
   previousShortcuts: KeyboardShortcuts;
   defaultKeyboardShortcuts: KeyboardShortcuts;
-  private unsubscribe = new Subject();
+  private unsubscribe = new Subject<void>();
 
   @Output() saveKeyboardShortcuts: EventEmitter<any> = new EventEmitter<KeyboardShortcuts>();
 

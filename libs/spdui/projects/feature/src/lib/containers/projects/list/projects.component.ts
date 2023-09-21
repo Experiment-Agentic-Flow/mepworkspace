@@ -22,7 +22,6 @@ export class ProjectsComponent implements OnInit {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Output() editClickEvent = new EventEmitter();
 
-  unsubscribe = new Subject();
   toolbarItemDisabled$ = new BehaviorSubject(true);
   selectTooltipText$ = new BehaviorSubject('');
   editTooltipText$ = new BehaviorSubject('');

@@ -30,7 +30,7 @@ export class CanvasNavigationToolbarComponent implements OnInit, OnDestroy {
   viewsActive = false;
   drawingsActive = false;
 
-  private readonly unsubscribe$ = new Subject();
+  private readonly unsubscribe$ = new Subject<void>();
 
   constructor(
     private activeCanvasService: ActiveCanvasService,

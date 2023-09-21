@@ -11,7 +11,7 @@ export abstract class GraphicalTakeoffToolbar {
   shortcutTools: CanvasCommand[];
   drawingTools: CanvasCommand[];
 
-  readonly unsubscribe$ = new Subject();
+  readonly unsubscribe$ = new Subject<void>();
 
   constructor(
     protected activeCanvasService: ActiveCanvasService,

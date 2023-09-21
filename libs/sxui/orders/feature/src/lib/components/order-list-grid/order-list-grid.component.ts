@@ -22,7 +22,7 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
 
   @Input() orderSummaries: OrderSummaryResponse[];
   @Input() isProjectNameVisible = true;
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
   gridOptions: MEPGridOptions = defaultMEPGridOptions;
 
   isDataLoaded = false;

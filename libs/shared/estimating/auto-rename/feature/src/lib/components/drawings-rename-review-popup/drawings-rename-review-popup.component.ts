@@ -21,7 +21,7 @@ export class DrawingsRenameReviewPopupComponent implements OnInit, OnDestroy {
   selectedRenameDrawings$: Observable<Array<DrawingRename>>;
   renameDrawings: Array<DrawingRename>;
 
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
 
   constructor(
     private drawingsRenameReviewPopupFacade: DrawingsRenameReviewPopupFacade,

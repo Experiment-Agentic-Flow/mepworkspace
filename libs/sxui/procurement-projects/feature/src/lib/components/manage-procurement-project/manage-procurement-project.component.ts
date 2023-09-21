@@ -14,7 +14,7 @@ import { ErpProjectResponse } from '@hcworkspace/sxui/procurement-projects/model
 export class ManageProcurementProjectComponent implements OnInit, OnDestroy {
   @Input() loadErpProjectsEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
 
-  private unsubscribe = new Subject();
+  private unsubscribe = new Subject<void>();
 
   projectForm: FormGroup;
   erpProjects: ErpProjectResponse[] = [];

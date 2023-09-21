@@ -17,7 +17,7 @@ import { TranslocoService } from '@ngneat/transloco';
 export class CreateBomComponent implements OnInit, OnDestroy {
 
   readonly translationBaseSelector = 'procurementProjects';
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
 
   showSpinner = false;
   textVisible = true;

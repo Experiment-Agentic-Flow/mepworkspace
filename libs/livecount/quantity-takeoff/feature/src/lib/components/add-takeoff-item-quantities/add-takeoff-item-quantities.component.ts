@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, QueryList, ViewChildren } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, QueryList, ViewChildren } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import {
   QuantityTakeoffItemDetailsFacade,
@@ -17,7 +17,7 @@ import { Guid } from 'guid-typescript';
   templateUrl: './add-takeoff-item-quantities.component.html',
   styleUrls: ['./add-takeoff-item-quantities.component.scss'],
 })
-export class AddTakeoffItemQuantitiesComponent implements OnInit {
+export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
   @ViewChildren(DxNumberBoxComponent) dxNumberBoxComponents: QueryList<DxNumberBoxComponent>;
 
   @Input() takeoffItemForm: FormGroup;
@@ -39,7 +39,7 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
   currentAnnotationId: string = null;
   currentQuantityTakeoffId: string = null;
   hasAnnotation = false;
-  private unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject<void>();
 
   constructor(
     private formBuilder: FormBuilder,
@@ -144,6 +144,10 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
         this.setQuantityFieldAsReadOnly(quantityName, false);
         this.takeoffQuantitiesForm.controls[quantityName].setValue(null);
       })
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 
   public get count() {

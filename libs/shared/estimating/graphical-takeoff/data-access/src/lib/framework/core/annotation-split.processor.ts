@@ -23,7 +23,7 @@ export class AnnotationSplitProcessor implements OnDestroy {
   subscription: Subscription;
   temporaryPoint;
 
-  unsubscribe = new Subject();
+  unsubscribe = new Subject<void>();
 
   constructor(
     private dataSerializer: DataSerializer,

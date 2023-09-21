@@ -14,7 +14,7 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
   providedIn: 'root',
 })
 export class LinkedViewService implements OnDestroy {
-  readonly unsubscribe = new Subject();
+  readonly unsubscribe = new Subject<void>();
   temporaryLinks: { linkedViewAnnotationGroup: AnnotationGroup; viewport: TransformMatrix }[] = [];
   currentStep: LinkedViewStep = LinkedViewStep.notStarted;
 

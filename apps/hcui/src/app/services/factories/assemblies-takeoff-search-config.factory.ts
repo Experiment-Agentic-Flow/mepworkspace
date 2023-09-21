@@ -15,7 +15,7 @@ import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilitie
 
 @Injectable({ providedIn: 'root' })
 export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
-  readonly unsubscribe$ = new Subject();
+  readonly unsubscribe$ = new Subject<void>();
 
   assembliesContentSearchProvidersConfigs$: Observable<ContentSearchProviderConfig[]>;
 
