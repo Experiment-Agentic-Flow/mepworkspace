@@ -52,6 +52,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   @ViewChild(DxPopupComponent, { static: true }) estimatePopup: DxPopupComponent;
   isCreateEstimatePopUpVisible: boolean;
   isDuplicateEstimatePopUpVisible: boolean;
+  isDuplicateEstimateFeatureEnabled = false;
   hasEstimates: boolean;
 
   autoCreateEstimateQueryParams: {
@@ -147,6 +148,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
       )
       .subscribe(([allEstimates, loaded, projectId, ffData, hasProjectsFeatureOnLC]) => {
         this.projectId = projectId;
+        this.isDuplicateEstimateFeatureEnabled = ffData.TruEst_DEV_DuplicateEstimate;
 
         if (this.autoCreateEstimateMode) {
           this.validateAutoCreateEstimate(ffData, this.autoCreateEstimateQueryParams.estimateId, allEstimates);

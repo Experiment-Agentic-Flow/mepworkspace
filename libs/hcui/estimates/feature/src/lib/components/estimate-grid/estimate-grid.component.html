@@ -11,7 +11,7 @@
       ></mep-manage-estimate>
     </div>
 
-    <div id="duplicateEstimateControl">
+    <div *ngIf="isDuplicateEstimateFeatureEnabled" id="duplicateEstimateControl">
       <mep-duplicate-estimate
         (close)="onClosePopup()"
         [isPopUpVisible]="isDuplicateEstimatePopUpVisible"

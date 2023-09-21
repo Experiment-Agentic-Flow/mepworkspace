@@ -18,4 +18,17 @@ describe('DuplicateEstimateComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should set isPopUpVisibleon false and emit false when closePopUp() is called', () => {
+    const fixture = TestBed.createComponent(DuplicateEstimateComponent);
+    const component = fixture.componentInstance;
+    component.isPopUpVisible = true;
+    fixture.detectChanges();
+    spyOn(component.close, 'emit');
+
+    component.closePopUp();
+
+    expect(component.close.emit).toHaveBeenCalledWith(false);
+    expect(component.isPopUpVisible).toBeFalse();
+  });
 });
