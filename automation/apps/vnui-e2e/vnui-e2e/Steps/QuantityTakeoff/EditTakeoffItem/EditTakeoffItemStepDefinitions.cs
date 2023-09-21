@@ -26,6 +26,7 @@ namespace vnui_e2e.Steps.QuantityTakeoff.EditTakeoffItem
     private DescriptionAndItemTypeDataTestFieldNames descriptionAndItemTypeDataTestFieldNames = JsonConvert.DeserializeObject<DescriptionAndItemTypeDataTestFieldNames>(File.ReadAllText(@"../../../TestData/DescriptionAndTypeDataTestFieldNames/DescriptionAndItemTypeDataTestFieldNames.json"));
     private Quantities quantities = JsonConvert.DeserializeObject<Quantities>(File.ReadAllText(@"../../../TestData/ItemTypesAndQuantities/Quantities.json"));
     private string TakeoffItemDescription = "VicoNext " + id;
+
     public EditTakeoffItemStepDefinitions(ActionsHelper actionsHelper, WebDriverManager webDriverManager, TakeoffManagerTablePage takeoffManagerTablePage, NewTakeoffItemSidePanelPage newTakeoffItemSidePanelPage, TakeoffItemDto takeoffItemDataProvided, Spinners spinners)
     {
       _actionsHelper = actionsHelper;
@@ -79,7 +80,15 @@ namespace vnui_e2e.Steps.QuantityTakeoff.EditTakeoffItem
     [Then(@"the estimator shouldn't be able to change the Item Type in the Takeoff Manager Table")]
     public void ThenTheEstimatorShouldntBeAbleToChangeTheItemTypeInTheTakeoffManagerTable()
     {
-      Assert.False(_takeoffManagerTablePage.IsTextInputGridCellEnabled(descriptionAndItemTypeDataTestFieldNames.ItemType, 0));
+      // The text input is not visible in the DOM when the cell is not in edit mode,
+      // so we need to put the cell in edit mode first, only then we can check if the text input is enabled or not.
+      // We can do this by clicking on the cell.
+      // But unfortunately, the cell is not clickable when the cell is not in edit mode.
+      // So we need to click the Item Description cell first and then shift the focus to the next cell using the Tab key.
+
+      _takeoffManagerTablePage.ClickTakeoffItemDescriptionCellByIndex(0);
+      _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(Keys.Tab);
+      Assert.False(_takeoffManagerTablePage.IsActiveItemTypeCellEnabled());
     }
 
     [Then(@"the updated description should be displayed in the takeoff manager")]
@@ -87,6 +96,7 @@ namespace vnui_e2e.Steps.QuantityTakeoff.EditTakeoffItem
     {
       Assert.Equal(_takeoffItemDataProvided.Description, _takeoffManagerTablePage.ReturnItemDescriptionWhenthatTakeoffItemRowIsInEditMode());
     }
+
     [When(@"presses the tab key")]
     public void WhenPressesTheTabKey()
     {
