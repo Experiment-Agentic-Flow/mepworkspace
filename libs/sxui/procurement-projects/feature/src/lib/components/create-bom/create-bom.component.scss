@@ -142,7 +142,7 @@ div{
 }
 
 .bom-container {
-  padding: 0px 3px 3px 3px;
+  padding: 3px 3px 3px 3px;
   position: relative;
 }
 
@@ -150,12 +150,30 @@ div{
   .bom-container {
     zoom: 80%
   }
+
+  hr {
+    width: 684px
+  }
+
+  #dropzone {
+    height: 295px;
+  }
+
+  .bom-description-input {
+   height: 120px;
+  }
+
 }
 
 @media screen and (max-width: 1400px) {
   .bom-container {
     zoom: 70%
   }
+
+  hr {
+    width: 782px
+  }
+
 }
 
 .mep-spinner-background {
