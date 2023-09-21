@@ -694,7 +694,6 @@ describe('HvacStandardsEffects', () => {
   describe('importShopStandards$', () => {
     const shopId = 'Dummy shop id';
     const projectId = 'Dummy project id';
-
     const shopStandards: ShopStandard[] = [
       {
         id: 'standardId1',
@@ -705,6 +704,19 @@ describe('HvacStandardsEffects', () => {
         name: 'Standard 2',
       },
     ];
+    const projectStandards: UiStandard[] = [
+      {
+        id: 'standardId1',
+        name: 'Standard 1',
+        pressureClasses: []
+      },
+      {
+        id: 'standardId2',
+        name: 'Standard 2',
+        pressureClasses: []
+      },
+    ];
+    const projectStandard2: UiStandard = { name: projectStandards[0].name + ' 1', id: projectStandards[0].id, pressureClasses: [] };
 
     [
       {
@@ -713,6 +725,7 @@ describe('HvacStandardsEffects', () => {
         shopStandardsToImport: shopStandards,
         shopStandards: shopStandards,
         shopStandardsImported: ["Dumy Standard 1", "Dumy Standard 2"],
+        projectStandards: projectStandards,
         errorCalled: 0,
         warnningCalled: 0,
         successCalled: 1,
@@ -722,7 +735,19 @@ describe('HvacStandardsEffects', () => {
         projectId: projectId,
         shopStandardsToImport: shopStandards,
         shopStandards: shopStandards,
+        shopStandardsImported: ["Dumy Standard 1", "Dumy Standard 2"],
+        projectStandards: [...projectStandards, projectStandard2],
+        errorCalled: 0,
+        warnningCalled: 0,
+        successCalled: 1
+      },
+      {
+        shopId: shopId,
+        projectId: projectId,
+        shopStandardsToImport: shopStandards,
+        shopStandards: shopStandards,
         shopStandardsImported: ["dummy standard id"],
+        projectStandards: projectStandards,
         errorCalled: 0,
         warnningCalled: 1,
         successCalled: 0,
@@ -740,7 +765,7 @@ describe('HvacStandardsEffects', () => {
       const serviceSpyGetAllShopStandards = spyOn(shopDcsService, 'getAllShopStandards').and.returnValue(of(testCase.shopStandards));
 
       const facade = TestBed.inject(HvacStandardsFacade);
-      facade.standards$ = of([]);
+      facade.standards$ = of(testCase.projectStandards);
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
@@ -778,7 +803,7 @@ describe('HvacStandardsEffects', () => {
         const shopDcsService = TestBed.inject(ShopDcsService);
         const toastServiceStub = TestBed.inject(MepToastService);
         const toastErrorSpy = spyOn(toastServiceStub, 'error');
-        const serviceSpyImportStandards = spyOn(shopDcsService, 'importShopStandards').and.returnValue(of(testCase.shopStandardsToImport));
+        const serviceSpyImportStandards = spyOn(shopDcsService, 'importShopStandards').and.returnValue(of(testCase.shopStandardsToImport.map(shopS => shopS.id)));
         const serviceSpyGetAllShopStandards = spyOn(shopDcsService, 'getAllShopStandards').and.returnValue(of(testCase.shopStandards));
 
         const facade = TestBed.inject(HvacStandardsFacade);

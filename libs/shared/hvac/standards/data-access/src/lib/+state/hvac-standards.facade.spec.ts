@@ -180,7 +180,7 @@ describe('HvacStandardsFacade', () => {
     const shopId = 'shopId';
     const projectId = 'projectId';
     const shopStandards = [];
-    subject.importStandards(shopId, projectId, shopStandards);
+    subject.importShopStandards(shopId, projectId, shopStandards);
 
     expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.importShopStandards({ shopId, projectId, shopStandardsToImport: shopStandards }));
   });

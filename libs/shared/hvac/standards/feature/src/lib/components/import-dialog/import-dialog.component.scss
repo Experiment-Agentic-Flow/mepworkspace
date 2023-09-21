@@ -5,8 +5,8 @@
 // Not using :host here because it will "box" the style into this child dialog component
 ::ng-deep .dx-edit-dialog .dx-popup-normal {
   padding: 0;
-  width: 308px;
-  max-width: 308px;
+  width: 358px;
+  max-width: 358px;
 
   & .dx-popup-content {
     padding: $spacing-03; // 16px
@@ -41,7 +41,6 @@
 
   & .dialog-label {
     color: $col_gray_8;
-    margin-bottom: 3px;
     height: 16px;
 
     font-weight: 600;
@@ -59,6 +58,7 @@
   & .dialog-tip {
     color: $col_gray_8;
     margin-bottom: 3px;
+    margin-top: 3px;
     height: 16px;
 
     font-weight: 400;
@@ -83,10 +83,8 @@
       }
 
       & .import-drop-down {
-
-        width: 276px;
+        width: 328px;
         height: 32px;
-        margin-top: 8px;
         margin-bottom: 8px;
         border-radius: 2px;
         border: 1 px solid $col_neutral_gray_0;

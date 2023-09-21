@@ -69,7 +69,7 @@ export class ImportDialogHandler {
           shopStandardsToImport.push(currentShopStandard);
         }
       })
-      this.hvacStandardsFacade.importStandards(this.shopId, this.selectedProjectId, shopStandardsToImport);
+      this.hvacStandardsFacade.importShopStandards(this.shopId, this.selectedProjectId, shopStandardsToImport);
     }
     this.dialogHide(data);
   }
