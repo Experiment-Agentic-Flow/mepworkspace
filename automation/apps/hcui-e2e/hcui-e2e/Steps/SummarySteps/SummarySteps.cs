@@ -36,12 +36,13 @@ namespace hcui_e2e.Steps.SummarySteps
     private WaitHelper _waitHelper;
 
     private List<SummaryGridData> summaryDataList = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"));
-    private SummaryGridData EditNetPrice = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[20];
-    private SummaryGridData EditDiscountMultiplier = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[21];
-    private SummaryGridData EditLabor = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[22];
+    private SummaryGridData EditNetPrice = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[21];
+    private SummaryGridData EditDiscountMultiplier = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[22];
+    private SummaryGridData EditLabor = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[23];
 
     private string _scenarioRegionIndustry;
     private int[] xyCoords = { 0, 0, 500, 0 };
+
     public SummarySteps(AssertHelper assertHelper, AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper, CommonHelper commonHelper, CustomItemHelper customItemHelper,
       NavigationMenuPage navigationMenuPage, ProjectHelper projectHelper, ScenarioContext scenarioContext, SummaryHelper summaryHelper,
       SummaryPage summaryPage, WaitHelper waitHelper)
@@ -198,7 +199,6 @@ namespace hcui_e2e.Steps.SummarySteps
     {
       _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen();
       _navigationMenuPage.ClickSummaryLink();
-
     }
 
     [When(@"the estimator edits net price for the content search item")]
