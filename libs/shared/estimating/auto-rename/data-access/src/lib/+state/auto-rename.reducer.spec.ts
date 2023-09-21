@@ -2,7 +2,12 @@ import { Action } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
 
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
-import { AutoRenameResult, DrawingImage, DrawingRename, SnapshotMode } from '@hcworkspace/shared/estimating/auto-rename/model';
+import {
+  AutoRenameResult,
+  DrawingImage,
+  DrawingRename,
+  SnapshotMode,
+} from '@hcworkspace/shared/estimating/auto-rename/model';
 
 import * as AutoRenameActions from './auto-rename.actions';
 import { AutoRenameState, initialAutoRenameState, autoRenameReducer, clearFeatureState } from './auto-rename.reducer';
@@ -269,10 +274,7 @@ describe('AutoRename Reducer', () => {
     });
 
     it('should assign rename drawings when image text extraction is succeed', () => {
-      const result = autoRenameReducer(
-        clonedState,
-        AutoRenameActions.imageTextExtractionSuccess({ autoRenameResult })
-      );
+      const result = autoRenameReducer(clonedState, AutoRenameActions.imageTextExtractionSuccess({ autoRenameResult }));
 
       expect(result.renameDrawings).toEqual([
         {
@@ -299,10 +301,7 @@ describe('AutoRename Reducer', () => {
     });
 
     it('should show valid extracted drawing(s) as selected', () => {
-      const result = autoRenameReducer(
-        clonedState,
-        AutoRenameActions.imageTextExtractionSuccess({ autoRenameResult })
-      );
+      const result = autoRenameReducer(clonedState, AutoRenameActions.imageTextExtractionSuccess({ autoRenameResult }));
 
       expect(result.selectedRenameDrawings).toEqual([
         {
@@ -332,6 +331,100 @@ describe('AutoRename Reducer', () => {
       );
 
       expect(result.isImageTextExtractionInProgress).toBeFalsy();
+    });
+  });
+
+  describe('drawingNameOverwritten', () => {
+    it('should update rename drawings when drawing name is overwritten', () => {
+      const result = autoRenameReducer(
+        {
+          ...state,
+          renameDrawings: [
+            {
+              id: 'id-1',
+              originalDrawingName: 'original-drawing-name-1',
+              extractedDrawingName: 'extracted-drawing-name-1',
+            },
+            {
+              id: 'id-2',
+              originalDrawingName: 'original-drawing-name-2',
+              extractedDrawingName: 'extracted-drawing-name-2',
+            },
+          ],
+          selectedRenameDrawings: [
+            {
+              id: 'id-1',
+              originalDrawingName: 'original-drawing-name-1',
+              extractedDrawingName: 'extracted-drawing-name-1',
+            },
+            {
+              id: 'id-2',
+              originalDrawingName: 'original-drawing-name-2',
+              extractedDrawingName: 'extracted-drawing-name-2',
+            },
+          ],
+        },
+        AutoRenameActions.drawingNameOverwritten({ drawing: { id: 'id-1' } as DrawingRename, newDrawingName: 'name' })
+      );
+
+      expect(result.renameDrawings).toEqual([
+        {
+          id: 'id-1',
+          originalDrawingName: 'original-drawing-name-1',
+          extractedDrawingName: 'name',
+        },
+        {
+          id: 'id-2',
+          originalDrawingName: 'original-drawing-name-2',
+          extractedDrawingName: 'extracted-drawing-name-2',
+        },
+      ]);
+    });
+
+    it('should update selected rename drawings when drawing name is overwritten', () => {
+      const result = autoRenameReducer(
+        {
+          ...state,
+          renameDrawings: [
+            {
+              id: 'id-1',
+              originalDrawingName: 'original-drawing-name-1',
+              extractedDrawingName: 'extracted-drawing-name-1',
+            },
+            {
+              id: 'id-2',
+              originalDrawingName: 'original-drawing-name-2',
+              extractedDrawingName: 'extracted-drawing-name-2',
+            },
+          ],
+          selectedRenameDrawings: [
+            {
+              id: 'id-1',
+              originalDrawingName: 'original-drawing-name-1',
+              extractedDrawingName: 'extracted-drawing-name-1',
+            },
+            {
+              id: 'id-2',
+              originalDrawingName: 'original-drawing-name-2',
+              extractedDrawingName: 'extracted-drawing-name-2',
+            },
+          ],
+        },
+        AutoRenameActions.drawingNameOverwritten({ drawing: { id: 'id-1' } as DrawingRename, newDrawingName: 'name' })
+      );
+
+      expect(result.selectedRenameDrawings).toEqual([
+        {
+          id: 'id-1',
+          originalDrawingName: 'original-drawing-name-1',
+          extractedDrawingName: 'name',
+        },
+        {
+          id: 'id-2',
+          originalDrawingName: 'original-drawing-name-2',
+          extractedDrawingName: 'extracted-drawing-name-2',
+        },
+      ]);
     });
   });
 

@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormArray, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode, LayerTemplate } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -37,10 +37,10 @@ describe('CreateEditLayerTemplateComponent', () => {
       ],
       declarations: [CreateEditLayerTemplateComponent, UniqueItemNameDirective],
       providers: [
-        { provide: TranslocoService },
         { provide: LayersFacade, useValue: layersFacade },
-        { provide: StateService, useValue: stateService },
+        { provide: TranslocoService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useValue: stateService },
       ],
     }).compileComponents();
   });
@@ -350,5 +350,29 @@ describe('CreateEditLayerTemplateComponent', () => {
       expect(component.layers.controls.length).toEqual(2);
       expect(component.layers.controls.find((control) => control.value.layerName === 'layerName1')).toEqual(undefined);
     });
+  });
+
+  describe('addLayerControl', () => {
+    it('should add layer control', () => {
+      createComponent().addLayerControl();
+
+      expect(component.layers.controls.length).toEqual(2);
+    });
+
+    it('should scroll down layers table', fakeAsync(() => {
+      createComponent();
+
+      const scrollToSpy = spyOn(component.layersTableBody.nativeElement, 'scrollTo');
+
+      tick(1);
+
+      scrollToSpy.calls.reset();
+
+      component.addLayerControl();
+
+      tick(1);
+
+      expect(scrollToSpy).toHaveBeenCalledOnceWith(0, component.layersTableBody.nativeElement.scrollHeight);
+    }));
   });
 });

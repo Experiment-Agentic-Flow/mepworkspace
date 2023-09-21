@@ -62,13 +62,13 @@ export class StandardsComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.hvacStandardsFacade.setSelectedStandard(undefined);
+
     this.selectedProjectId = this.route.snapshot.paramMap.get('projectId');
     this.hvacStandardsFacade.setSelectedProject(this.selectedProjectId);
 
     this.hvacStandardsFacade.selectedShopId$.pipe(take(1)).subscribe((shopId) => {
       this.hvacStandardsFacade.loadStandards(shopId, this.selectedProjectId);
     });
-
 
     this.hvacStandardsFacade.standards$
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacStandardsFacade.selectedStandardId$))
@@ -207,25 +207,25 @@ export class StandardsComponent implements OnInit, OnDestroy {
       this.deletePressureClass(this.selectedPressureClassItem.id);
     }
     else {
-      this.deleteStandard(this.selectedStandardItem.id);
+      this.deleteStandard(this.selectedStandardItem);
     }
   }
 
-  deleteStandard(standardId): void {
+  deleteStandard(standard: UiStandard): void {
     const deleteDialog = this.dialogService.deleteConfirmation();
 
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {
         // reset the state of the standard to be deleted in case of failure
-        this.mepTree.treeView.instance.collapseItem(standardId);
-        this.mepTree.treeView.instance.unselectItem(standardId);
+        this.mepTree.treeView.instance.collapseItem(standard.id);
+        this.mepTree.treeView.instance.unselectItem(standard.id);
 
-        this.expandedStandards = this.expandedStandards.filter(expandedStandardId => expandedStandardId !== standardId);
-        this.hvacStandardsFacade.deleteStandard(standardId);
+        this.expandedStandards = this.expandedStandards.filter(expandedStandardId => expandedStandardId !== standard.id);
+        this.hvacStandardsFacade.deleteStandard(standard);
         this.selectedStandardItem = undefined;
         this.isEditDisabled$.next(true);
         this.isDeleteDisabled$.next(true);
-        this.standardsDataSource = [...this.standardsDataSource.filter(standard => standard.id !== standardId)];
+        this.standardsDataSource = [...this.standardsDataSource.filter(dataStandard => dataStandard.id !== standard.id)];
         this.onBreadcrumbSelected(1);
       }
     });
