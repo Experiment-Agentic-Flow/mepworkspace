@@ -1,8 +1,7 @@
-import { UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { HvacStandardsFacade, ShopDcsService, importShopStandards } from '@hcworkspace/shared/hvac/standards/data-access';
+import { HvacStandardsFacade, ShopDcsService } from '@hcworkspace/shared/hvac/standards/data-access';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, Observable, of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { ImportDialogHandler } from './import-dialog-handler';
 import { cold } from 'jasmine-marbles';
 import { waitForAsync } from '@angular/core/testing';
@@ -15,7 +14,6 @@ describe('ImportDialogHandler', () => {
     { id: 'AShopStandard 2', name: 'AShopStandard 2' },
     { id: 'TShopStandard 3', name: 'TShopStandard 3' },
   ];
-
 
   const sortedShopStandards = [
 

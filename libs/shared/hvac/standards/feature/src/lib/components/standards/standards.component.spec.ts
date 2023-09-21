@@ -301,7 +301,8 @@ describe('StandardsComponent', () => {
 
         component.ngOnInit();
 
-        expect(setSpy).toHaveBeenCalledWith(pressureClassId, true);
+        expect(setSpy).toHaveBeenCalledWith(pressureClassId, true);        
+        expect(component.selectedStandardItem).toBe(undefined);
       });
 
       it(`should not call setSelectedPressureClass if selectedPressureClassItem is truthy and selectedPressureClassItem matches the standard's pressure class`, () => {

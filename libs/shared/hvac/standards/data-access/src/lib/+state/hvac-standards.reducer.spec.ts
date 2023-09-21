@@ -277,6 +277,7 @@ describe('HvacStandards Reducer', () => {
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
       expect(result.isSpinnerVisible).toEqual(true);
+      expect(result.selectedStandardId).toEqual(null);
     });
   });
 

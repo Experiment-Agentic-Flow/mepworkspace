@@ -49,13 +49,7 @@ export class ImportDialogHandler {
         tipLabel: this.translocoService.translate('hvacStandards.standards.importDialog.tipLabel'),
         tipText: this.translocoService.translate('hvacStandards.standards.importDialog.tipText'),
         dropDonwPlaceholder: this.translocoService.translate('hvacStandards.standards.importDialog.dropDonwPlaceholder'),
-        shopStandardslist$: of(shopStandards.sort(
-          (shopS1, shopS2) => {
-            if (shopS1.name < shopS2.name) {
-              return -1;
-            }
-            return 1;
-          }))
+        shopStandardslist$: of(shopStandards.sort((a, b) => a.name.localeCompare(b.name)))
       }
     };
   }
