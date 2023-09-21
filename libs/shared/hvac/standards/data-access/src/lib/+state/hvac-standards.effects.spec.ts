@@ -251,12 +251,12 @@ describe('HvacStandardsEffects', () => {
 
   describe('createPressureClass$ effect', () => {
     const request: CreatePressureClassRequest = { standardId: 'standardId', name: 'Pressure Class Name 1' };
-    const pressureClass: PressureClass = { id: 'pressureClassId1', name: 'Pressure Class Name 1' };
+    const pressureClass: PressureClass = { id: 'pressureClassId1', name: 'Pressure Class Name 1', standardId: request.standardId };
     it('should return createPressureClassSuccess with the created pressure class on success', () => {
       actions$ = hot('a', { a: hvacStandardsActions.createPressureClass({ request }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'createPressureClass').and.returnValue(of(pressureClass));
+      const serviceSpy = spyOn(shopDcsService, 'createPressureClass').and.returnValue(of(pressureClass.id));
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
