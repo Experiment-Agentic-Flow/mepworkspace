@@ -62,7 +62,7 @@
           </div>
           <div class="remove-layer-table-column"></div>
         </div>
-        <div class="add-layers-table-body">
+        <div #layersTableBody class="add-layers-table-body">
           <div class="add-layers-table-row" *ngFor="let layer of layers.controls; let i = index" [formGroupName]="i">
             <div class="layer-name-table-column">
               <input
@@ -85,7 +85,10 @@
               >
               </dx-select-box>
             </div>
-            <div class="remove-layer-table-column">
+            <div
+              class="remove-layer-table-column"
+              [ngClass]="{ 'remove-layer-table-column-scrollbar': isDisplayedScrollbarToLayersTableBody }"
+            >
               <button
                 class="remove-layer-button ticons ticons-trash_outline"
                 [disabled]="layers.controls.length < 2"
