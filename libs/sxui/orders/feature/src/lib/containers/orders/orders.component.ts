@@ -165,11 +165,6 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.setupSendButtonDisabledStream();
     this.setupConfirmButtonDisabledStream();
     this.setupApplyChangesButtonDisabledStream();
-
-    this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
-      this.setupBreadCrumbs();
-      this.setupToolbar();
-    });
   }
 
   navigateToPreviousPage() {
