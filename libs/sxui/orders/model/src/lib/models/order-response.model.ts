@@ -7,6 +7,7 @@ export class OrderResponse {
   id: string;
   accountNumber: string;
   billing: CivicAddress;
+  bomId: string;
   bomName: string;
   contactEmails: string[];
   internalNotes: string;
