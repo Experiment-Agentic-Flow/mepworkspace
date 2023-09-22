@@ -65,7 +65,7 @@ describe('LoginOrchestrationEffects', () => {
       actions$ = hot('a', { a: LicenseActions.sameCustomerSelection() });
 
       expect(subject.sameCustomerSelection$).toBeObservable(actions$ as TestObservable);
-      expect(routerSpy).toHaveBeenCalledWith(['']);
+      expect(routerSpy).toHaveBeenCalledWith(['/home']);
     });
   });
 
@@ -165,7 +165,7 @@ describe('LoginOrchestrationEffects', () => {
         b: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
       })
     );
-    expect(routerSpy).toHaveBeenCalledWith(['']);
+    expect(routerSpy).toHaveBeenCalledWith(['/home']);
   });
 
   it('should dispatch loadInitialFeatureFlags on SessionAcquired action', () => {
