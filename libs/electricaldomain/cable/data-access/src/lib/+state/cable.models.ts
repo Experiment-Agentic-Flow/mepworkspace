@@ -31,6 +31,7 @@ export interface ViewCable {
   size?: CableSize;
   cableNeutralSetting?: CableNeutral;
   earthFaultDisconnectionTime?: EarthFaultDisconnectionTime;
+  parallelCablesSettings?: ParallelCablesSettings;
 }
 
 export interface CableOptions {
@@ -47,6 +48,7 @@ export interface CableOptions {
   phase?: SelectionOptions<Phase>;
   cableNeutralSetting?: NeutralSizeConductorOptions;
   earthFaultDisconnectionTime?: EarthFaultDisconnectionTimeOptions;
+  parallelCablesSettings?: ParallelCablesSettingsOptions;
 }
 
 export interface CableType {
@@ -239,6 +241,11 @@ export enum ReducedNeutral {
   Manual
 }
 
+export interface ParallelCablesSettings {
+  noInParallel: number;
+  isSpacedMoreThanTwo: boolean;
+}
+
 export interface CableTypeOptions {
   id: CableTypeSelectionOptions;
 }
@@ -354,6 +361,11 @@ export interface EarthFaultDisconnectionTimeOptions {
   autoDisconnectionTime: number;
   autoDisconnectionTimeString: string;
   earthFaultDisconnectionLimitInfo: string;
+}
+
+export interface ParallelCablesSettingsOptions {
+  noInParallel: NumberOptions;
+  isSpacedMoreThanTwo: BooleanOptions;
 }
 
 // Class used for the [FromBody] request of the GetCalculatedCd service.
