@@ -135,6 +135,7 @@
     "loadGaugesError": "Failed to load gauges.",
     "loadMaterialsError": "Failed to load materials.",
     "editMaterialError": "Failed to edit material.",
+    "editGaugeError": "Failed to edit gauge.",
     "editMaterialTooltip": "Edit Material",
     "manageMaterialDialog": {
       "editMaterial": "Edit Material",
