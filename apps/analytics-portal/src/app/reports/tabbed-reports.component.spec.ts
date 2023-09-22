@@ -214,8 +214,6 @@ describe('ReportsTabbedComponent', () => {
       role: CustomerRole.manufacturer
     });
 
-    // fae:
-    //component.user.customerIsPremium = false;
     component.user.customerFeatureType = CustomerFeatureType.basic;
     component.createTabs();
     component.routeChange('quotes');

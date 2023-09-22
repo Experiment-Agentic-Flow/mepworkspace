@@ -147,11 +147,11 @@ export class ReportsService {
   }
 
   public getCommodities(pageNumber = 1, pageSize = 100, filter = ''): Observable<Paginated<string>> {
-    const paramsObj = { pageNumber: pageNumber.toString(), pageSize: pageSize.toString() };
+    const paramsObj = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };
     const searchParams = new URLSearchParams(paramsObj);
 
-    let url = `${environment.reportServiceUrl}Forecast/Commodities?${searchParams.toString()}`;
-    if (filter != null && filter !== '') {
+    var url = `${environment.reportServiceUrl}Forecast/Commodities?${searchParams.toString()}`;
+    if (filter != null && filter != '') {
       url += '&FilterText=' + filter;
     }
 

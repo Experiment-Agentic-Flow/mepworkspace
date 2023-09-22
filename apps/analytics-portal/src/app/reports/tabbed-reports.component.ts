@@ -180,8 +180,7 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
         tooltip: 'Check the quality of your content data and its performance in searches', dormant: null
       }
     ];
-    // fae:
-    //if(this.user.customerIsPremium){
+
       if (this.user.customerFeatureType === CustomerFeatureType.premium){
       this.reportTabs = this.reportTabs.concat(
       [

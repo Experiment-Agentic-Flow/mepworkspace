@@ -350,8 +350,7 @@ describe('StateService', () => {
   it('should return the reports route if a manufacturer user is non-premium', () => {
     const user = new UserViewModel();
     user.customerId = 999;
-    // fae:
-    //user.customerIsPremium = false;
+
     user.customerFeatureType = CustomerFeatureType.basic;
     spyOn(service.customerService, 'getCustomerRoleFromString').and.returnValue(CustomerRole.manufacturer);
     service.setCurrentUser(user);
@@ -362,8 +361,7 @@ describe('StateService', () => {
   it('should return the home route if a manufacturer user is premium', () => {
     const user = new UserViewModel();
     user.customerId = 999;
-    // fae:
-    //user.customerIsPremium = true;
+
     user.customerFeatureType = CustomerFeatureType.basic;
     spyOn(service.customerService, 'getCustomerRoleFromString').and.returnValue(CustomerRole.manufacturer);
     service.setCurrentUser(user);

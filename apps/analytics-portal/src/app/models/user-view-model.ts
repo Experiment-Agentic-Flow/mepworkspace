@@ -25,8 +25,6 @@ export class UserViewModel {
   public customerCountry = '';
   public customerCTidv1 = '';
   public customerId: number;
-  // fae:
-  //public customerIsPremium: boolean;
   public customerFeatureType = '';
   public customerPhone = '';
   public customerPostalCode = '';
