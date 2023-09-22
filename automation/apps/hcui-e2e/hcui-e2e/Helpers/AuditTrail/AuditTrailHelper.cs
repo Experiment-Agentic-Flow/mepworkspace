@@ -1,13 +1,10 @@
-using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
-using System;
 using System.Collections;
-using System.Collections.Generic;
 using System.Linq;
 using TechTalk.SpecFlow;
 
@@ -23,18 +20,17 @@ namespace hcui_e2e.Helpers.AuditTrail
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
-    private int index;
 
-    public AuditTrailHelper(AuditTrailPage auditTrailPage, ContentSearchPage contentSearchPage, Spinners spinner,WaitHelper waitHelper,AssertHelper.AssertHelper assertHelper,ScenarioContext scenarioContext )
+    public AuditTrailHelper(AuditTrailPage auditTrailPage, ContentSearchPage contentSearchPage, Spinners spinner, WaitHelper waitHelper, AssertHelper.AssertHelper assertHelper, ScenarioContext scenarioContext, ProjectHelper projectHelper)
     {
       _auditTrailPage = auditTrailPage;
       _contentSearchPage = contentSearchPage;
       _spinner = spinner;
       _waitHelper = waitHelper;
       _assertHelper = assertHelper;
-      _scenarioContext = scenarioContext; 
+      _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
-     
+      _projectHelper = projectHelper;
     }
 
     public void DeleteItemFromAuditTrail(int index)
@@ -102,9 +98,9 @@ namespace hcui_e2e.Helpers.AuditTrail
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
-    public void CommonStepsToVerifyTheScaleChangeInAuditTrailGrid(string contentType,EstimateLineItemData estimateLineItemDataList)
+    public void CommonStepsToVerifyTheScaleChangeInAuditTrailGrid(string contentType, EstimateLineItemData estimateLineItemDataList)
     {
-      switch(contentType)
+      switch (contentType)
       {
         case "count based Custom Item":
           VerifyRowInTheAuditTrailGrid(estimateLineItemDataList);
@@ -119,22 +115,6 @@ namespace hcui_e2e.Helpers.AuditTrail
           break;
 
         case "length based Trade Service Item":
-          VerifyRowInTheAuditTrailGrid(estimateLineItemDataList);
-          break;
-
-        case "count based Item Library Item":
-          VerifyRowInTheAuditTrailGrid(estimateLineItemDataList);
-          break;
-
-        case "length based Item Library Item":
-          VerifyRowInTheAuditTrailGrid(estimateLineItemDataList);
-          break;
-
-        case "count based Favorites Item":
-          VerifyRowInTheAuditTrailGrid(estimateLineItemDataList);
-          break;
-
-        case "length based Favorites Item":
           VerifyRowInTheAuditTrailGrid(estimateLineItemDataList);
           break;
 
@@ -154,10 +134,11 @@ namespace hcui_e2e.Helpers.AuditTrail
 
     public void VerifyRowInTheAuditTrailGrid(EstimateLineItemData estimateLineItemDataList)
     {
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _waitHelper.PowerNap("large");
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, estimateLineItemDataList,index);
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, estimateLineItemDataList, 0);
       _projectHelper.DeleteAllProjects();
     }
   }
-} 
+}
