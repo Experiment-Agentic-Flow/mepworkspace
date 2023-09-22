@@ -30,6 +30,7 @@ namespace sxui_e2e.Pages
     private By _byScrollbar = By.CssSelector("[class='dx-scrollable-scroll-content']");
     private By _bySupplierName = By.CssSelector("[data-test-field='supplierName']");
     private By _bySupplierPrice = By.CssSelector("[data-test-field='supplierPrice']");
+    private By _byStatusBackground = By.CssSelector(".status-background");
 
     #endregion By Locators
 
@@ -70,6 +71,8 @@ namespace sxui_e2e.Pages
     public void WaitUntilBOMGroupingVisible() => WaitHelper.WaitUntilElementIsVisible(_byBOMComponentIdGouping);
 
     public void WaitUntilButtonDisabledInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byButtonDisabled);
+
+    public void WaitUntilStatusBackgroundInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byStatusBackground);
 
     public void WaitUntilCheckBoxVisible() => WaitHelper.WaitUntilElementIsVisible(_byCheckbox);
 

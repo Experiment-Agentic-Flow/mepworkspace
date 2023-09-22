@@ -131,6 +131,7 @@ namespace sxui_e2e.Helper
 
     public void FillOutOrder(string ordertype)
     {
+      _bOMDetailPage.WaitUntilStatusBackgroundInvisible();
       _bOMDetailPage.WaitUntilBOMGroupingVisible();
       _bOMDetailPage.ClickCheckbox();
       _bOMDetailPage.ClickOrderButton();
