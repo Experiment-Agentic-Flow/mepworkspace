@@ -257,7 +257,7 @@ describe('HvacStandardsEffects', () => {
 
   describe('createPressureClass$ effect', () => {
     const request: CreatePressureClassRequest = { standardId: 'standardId', name: 'Pressure Class Name 1' };
-    const pressureClass: PressureClass = { id: 'pressureClassId1', name: 'Pressure Class Name 1', standardId: request.standardId };
+    const pressureClass: PressureClass = { id: 'pressureClassId1', name: 'Pressure Class Name 1' };
     it('should return createPressureClassSuccess with the created pressure class on success', () => {
       actions$ = hot('a', { a: hvacStandardsActions.createPressureClass({ request }) });
 
@@ -268,7 +268,7 @@ describe('HvacStandardsEffects', () => {
 
       expect(hvacStandardsEffects.createPressureClass$).toBeObservable(
         hot('a', {
-          a: hvacStandardsActions.createPressureClassSuccess({ payload: pressureClass }),
+          a: hvacStandardsActions.createPressureClassSuccess({ pressureClass: pressureClass, standardId: request.standardId })
         })
       );
       expect(serviceSpy).toHaveBeenCalled();

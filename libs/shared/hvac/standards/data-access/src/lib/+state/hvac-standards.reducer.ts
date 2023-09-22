@@ -213,15 +213,15 @@ export const hvacStandardsReducer = createReducer(
   on(hvacStandardsActions.createPressureClassSuccess, (state, action) => ({
     ...state,
     standards: state.standards.map((standard) => {
-      if (standard.id === action.payload.standardId) {
+      if (standard.id === action.standardId) {
         return {
           ...standard,
-          pressureClasses: [...standard.pressureClasses, { name: action.payload.name, id: action.payload.id }],
+          pressureClasses: [...standard.pressureClasses, { name: action.pressureClass.name, id: action.pressureClass.id }],
         };
       }
       return standard;
     }),
-    selectedPressureClassId: action.payload.id,
+    selectedPressureClassId: action.pressureClass.id,
     selectedStandardId: null,
     isSpinnerVisible: false,
   })),
