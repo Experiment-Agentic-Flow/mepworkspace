@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
@@ -7,9 +8,8 @@ import { switchMap, take } from 'rxjs/operators';
 import * as CoreTakeoffAction from './core-takeoff.actions';
 import * as TakeoffQuery from './core-takeoff.selectors';
 import * as TakeoffMeasureAction from './takeoff-measure/takeoff-measure.actions';
-import * as TakeoffPanelAction from './takeoff-panel/takeoff-panel.actions';
 import * as TakeoffMeasureQuery from './takeoff-measure/takeoff-measure.selectors';
-import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
+import * as TakeoffPanelAction from './takeoff-panel/takeoff-panel.actions';
 
 /**
  * Ngrx facade provides access to core takeoff feature state
@@ -42,11 +42,7 @@ export class CoreTakeoffFacade {
     );
 
     this.takeoffFinished$ = this.actions$.pipe(
-      ofType(
-        TakeoffPanelAction.panelCancelled,
-        TakeoffPanelAction.panelClosed,
-        CoreTakeoffAction.takeoffCommitSuccess
-      )
+      ofType(TakeoffPanelAction.panelCancelled, TakeoffPanelAction.panelClosed, CoreTakeoffAction.takeoffCommitSuccess)
     );
 
     this.takeoffSuccess$ = this.actions$.pipe(ofType(CoreTakeoffAction.takeoffCommitSuccess));

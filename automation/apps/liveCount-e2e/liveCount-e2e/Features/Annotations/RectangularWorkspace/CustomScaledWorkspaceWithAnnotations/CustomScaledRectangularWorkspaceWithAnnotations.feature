@@ -8,7 +8,7 @@ Scenario: Draw a dimension annotation in custom scaled rectangular workspace
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws a rectangular workspace with default name and custom <unitOfMeasure >scale on custom layer with custom style
   And the draws a dimension annotation in the custom scaled rectangular workspace
-  Then the estimator validates the dimension annotation contained within the custom scaled rectangular workspace via the Annotation Properties Side Panel for <unitOfMeasure>
+  Then the estimator validates the dimension annotation contained within the custom scaled rectangular workspace via the Annotation Properties Side Panel for "<unitOfMeasure>"
   And the estimator deletes the custom style
 
   Examples: 
@@ -23,7 +23,7 @@ Scenario: Draw a dimension annotation in calibrated scale rectangular workspace
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws a rectangular workspace with default name and calibrated scale on default layer with default style
   And the draws a dimension annotation in the calibrated rectangular workspace
-  Then the estimator validates the dimension annotation contained within the calibrated rectangular workspace via the Annotation Properties Side Panel for <unitOfMeasure>
+  Then the estimator validates the dimension annotation contained within the calibrated rectangular workspace via the Annotation Properties Side Panel for "<unitOfMeasure>"
 
   Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -96,7 +96,7 @@ Scenario: Apply custom scale to an existing rectangular workspace which contains
   When the estimator draws a rectangular workspace with default name and scale on default layer with default style
   And the estimator draws a dimension annotation within the placed rectangular workspace
   And the estimator selects the existing rectangular workspace and applies a custom <unitOfMeasure> scale
-  Then the estimator selects and validates the existing dimension annotation properties after custom <unitOfMeasure> scale applied
+  Then the estimator selects and validates the existing dimension annotation properties after custom "<unitOfMeasure>" scale applied
 
   Examples: 
     | regionIndustry | unitOfMeasure                | 

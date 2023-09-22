@@ -74,10 +74,10 @@ this.actions$.pipe(
 )
 );
 
-callCableActionsGetCableOptions$ = createEffect(() =>
+callCableActionsGetCableOptionsWithCurrentState$ = createEffect(() =>
 this.actions$.pipe(
   ofType(CableActions.setCableType, CableActions.setInstallationMethod, CableActions.setConfiguration, CableActions.setSizeIsAuto, 
-    CableActions.setReducedNeutral),
+    CableActions.setReducedNeutral, CableActions.setNoInParallel),
   withLatestFrom(this.cableFacade$.fetchedProjectId$),
   withLatestFrom(this.cableFacade$.fetchedCableId$),
   withLatestFrom(this.cableFacade$.fetchedCable$),
@@ -274,28 +274,21 @@ this.actions$.pipe(
         ([[action, cable], options]) => {
           let request: any;
           let requestObersvable;
-          if (options?.isInGround) {
-            requestObersvable = this.cableService$.getCalculatedCtg.bind(this.cableService$);
-            request =
-            {
-              groundTemperature: cable?.cableThermalSettings?.temperature as number,
-              cablePhase: cable?.phase,
-              //TODO add real RegulatoryAuthority
-              regulatoryAuthority: RegulatoryAuthority.UKAMD2,
-              installationMethodId: cable?.installationMethod?.id,
-              cableTypeId: cable?.cableType?.id as number,
-            }
+          
+          request =
+          {
+            //TODO add real RegulatoryAuthority
+            regulatoryAuthority: RegulatoryAuthority.UKAMD2,
+            cableTypeId: cable?.cableType?.id as number,
+            cablePhase: cable?.phase,
+            installationMethodId: cable?.installationMethod?.id,
+            temperature: cable?.cableThermalSettings?.temperature as number,
           }
-          else {
-            requestObersvable = this.cableService$.getCalculatedCa.bind(this.cableService$);
-            request =
-            {
-              airTemperature: cable?.cableThermalSettings?.temperature as number,
-              //TODO add real RegulatoryAuthority
-              regulatoryAuthority: RegulatoryAuthority.UKAMD2,
-              cableTypeId: cable?.cableType?.id as number,
-            }
-          }
+
+          requestObersvable = options?.isInGround
+            ? this.cableService$.getCalculatedCtg.bind(this.cableService$)
+            : this.cableService$.getCalculatedCa.bind(this.cableService$);
+          
           return requestObersvable(request).pipe(
             map(
               (response: number | undefined) => {
