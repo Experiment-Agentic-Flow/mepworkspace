@@ -14,6 +14,7 @@ export * from './lib/models/create-standard-request.model';
 export * from './lib/models/create-project-standard-response.model';
 export * from './lib/models/create-shop-standard-response.model';
 export * from './lib/models/create-pressure-class-request.model';
+export * from './lib/models/create-pressure-class-response.model';
 export * from './lib/models/create-dimension-request.model';
 export * from './lib/models/update-material-request.model';
 export * from './lib/models/update-standard-request.model';

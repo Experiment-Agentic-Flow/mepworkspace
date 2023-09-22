@@ -74,10 +74,10 @@ this.actions$.pipe(
 )
 );
 
-callCableActionsGetCableOptions$ = createEffect(() =>
+callCableActionsGetCableOptionsWithCurrentState$ = createEffect(() =>
 this.actions$.pipe(
   ofType(CableActions.setCableType, CableActions.setInstallationMethod, CableActions.setConfiguration, CableActions.setSizeIsAuto, 
-    CableActions.setReducedNeutral),
+    CableActions.setReducedNeutral, CableActions.setNoInParallel),
   withLatestFrom(this.cableFacade$.fetchedProjectId$),
   withLatestFrom(this.cableFacade$.fetchedCableId$),
   withLatestFrom(this.cableFacade$.fetchedCable$),
