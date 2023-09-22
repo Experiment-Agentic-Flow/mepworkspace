@@ -526,13 +526,11 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   deleteSelectedRow() {
     this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(this.selectedRow.id);
   }
-  
   on3DViewToggleClick($event) {
     this.show3DViewer = $event.value;
     this.on3DViewerToggleChange.emit(this.show3DViewer);
     if (!this.show3DViewer) this.router.navigate(['/quantity-takeoff']);
   }
-
   updateGridState() {
     const gridState = this.selectedView.gridConfig;
     this.isGroupingApplied = this.selectedView.groupInfo?.length > 0;
