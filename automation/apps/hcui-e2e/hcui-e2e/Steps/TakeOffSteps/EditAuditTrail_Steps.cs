@@ -1,19 +1,19 @@
 using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.AuditTrail;
+using hcui_e2e.Helpers.Common;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.ContentSearch;
+using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
-using System.Collections.Generic;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using TechTalk.SpecFlow;
 using Xunit;
-using hcui_e2e.TestData;
-using hcui_e2e.Helpers.Common;
 
 namespace hcui_e2e.Steps.TakeOffSteps
 {
@@ -32,7 +32,6 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private EstimateLineItemData _editLengthItem_2 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[3];
     private EstimateLineItemData _editLengthItem_3 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[5];
     private List<EstimateLineItemData> auditTrailDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"));
-    private EstimateLineItemData editCountItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[0];
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
     private Spinners _spinner;
@@ -46,7 +45,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public EditAuditTrail_Steps(AssertHelper assertHelper, AuditTrailHelper auditTrailHelper,
       AuditTrailPage auditTrailPage, ContentSearchPage contentSearchPage,
       ProjectHelper projectHelper, ScenarioContext scenarioContext, Spinners spinners,
-      WaitHelper waitHelper,CommonHelper commonHelper)
+      WaitHelper waitHelper, CommonHelper commonHelper)
     {
       _assertHelper = assertHelper;
       _auditTrailHelper = auditTrailHelper;
@@ -159,52 +158,52 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _commonHelper.CommonStepsToChangeTheCanvasScaleInGraphicalTakeoff();
     }
 
-    [Then(@"the count based Custom item is displayed in audit trail")]
-    public void ThenTheCountBasedCustomItemIsDisplayedInAuditTrail()
+    [Then(@"the updated count based Custom item is displayed in audit trail")]
+    public void ThenTheUpdatedCountBasedCustomItemIsDisplayedInAuditTrail()
     {
-      var _countBasedCustomItem = auditTrailDataList[1];
+      var _countBasedCustomItem = auditTrailDataList[7];
       _auditTrailHelper.CommonStepsToVerifyTheScaleChangeInAuditTrailGrid("count based Custom Item", _countBasedCustomItem);
     }
 
-    [Then(@"the length based Custom item is displayed in audit trail")]
-    public void ThenTheLengthBasedCustomItemIsDisplayedInAuditTrail()
+    [Then(@"the updated length based Custom item is displayed in audit trail")]
+    public void ThenTheUpdatedLengthBasedCustomItemIsDisplayedInAuditTrail()
     {
-      var _lengthBasedCustomItem = auditTrailDataList[1];
+      var _lengthBasedCustomItem = auditTrailDataList[8];
       _auditTrailHelper.CommonStepsToVerifyTheScaleChangeInAuditTrailGrid("length based Custom Item", _lengthBasedCustomItem);
     }
 
-    [Then(@"the count based Trade Service item is displayed in audit trail")]
-    public void ThenTheCountBasedTradeServiceItemIsDisplayedInAuditTrail()
+    [Then(@"the updated count based Trade Service item is displayed in audit trail")]
+    public void ThenTheUpdatedCountBasedTradeServiceItemIsDisplayedInAuditTrail()
     {
-      var _countBasedTradeServiceItem = auditTrailDataList[1];
+      var _countBasedTradeServiceItem = auditTrailDataList[9];
       _auditTrailHelper.CommonStepsToVerifyTheScaleChangeInAuditTrailGrid("count based Trade Service Item", _countBasedTradeServiceItem);
     }
 
-    [Then(@"the length based Trade Service item is displayed in audit trail")]
-    public void ThenTheLengthBasedTradeServiceItemIsDisplayedInAuditTrail()
+    [Then(@"the updated length based Trade Service item is displayed in audit trail")]
+    public void ThenTheUpdatedLengthBasedTradeServiceItemIsDisplayedInAuditTrail()
     {
-      var _lengthBasedTradeServiceItem = auditTrailDataList[1];
+      var _lengthBasedTradeServiceItem = auditTrailDataList[10];
       _auditTrailHelper.CommonStepsToVerifyTheScaleChangeInAuditTrailGrid("length based Trade Service Item", _lengthBasedTradeServiceItem);
     }
 
-    [Then(@"the count only Assembly item is displayed in audit trail")]
-    public void ThenTheCountOnlyAssemblyItemIsDisplayedInAuditTrail()
+    [Then(@"the updated count only Assembly item is displayed in audit trail")]
+    public void ThenTheUpdatedCountOnlyAssemblyItemIsDisplayedInAuditTrail()
     {
-      var _countOnlyAssemblyItem = auditTrailDataList[1];
+      var _countOnlyAssemblyItem = auditTrailDataList[11];
       _auditTrailHelper.CommonStepsToVerifyTheScaleChangeInAuditTrailGrid("length based Custom Item", _countOnlyAssemblyItem);
     }
 
-    [Then(@"the length only Assembly item is displayed in audit trail")]
-    public void ThenTheLengthOnlyAssemblyItemIsDisplayedInAuditTrail()
+    [Then(@"the updated length only Assembly item is displayed in audit trail")]
+    public void ThenTheUpdatedLengthOnlyAssemblyItemIsDisplayedInAuditTrail()
     {
-      var _lengthOnlyAssemblyItem = auditTrailDataList[1];
+      var _lengthOnlyAssemblyItem = auditTrailDataList[12];
       _auditTrailHelper.CommonStepsToVerifyTheScaleChangeInAuditTrailGrid("length based Custom Item", _lengthOnlyAssemblyItem);
     }
 
-    [Then(@"the length and count only Assembly item is displayed in audit trail")]
-    public void ThenTheLengthAndCountAssemblyItemIsDisplayedInAuditTrail()
+    [Then(@"the updated length and count only Assembly item is displayed in audit trail")]
+    public void ThenTheUpdatedLengthAndCountAssemblyItemIsDisplayedInAuditTrail()
     {
-      var _lengthAndCountAssemblyItem = auditTrailDataList[1];
+      var _lengthAndCountAssemblyItem = auditTrailDataList[13];
       _auditTrailHelper.CommonStepsToVerifyTheScaleChangeInAuditTrailGrid("length based Custom Item", _lengthAndCountAssemblyItem);
     }
 

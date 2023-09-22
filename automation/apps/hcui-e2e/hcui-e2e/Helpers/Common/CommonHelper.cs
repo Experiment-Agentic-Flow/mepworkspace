@@ -365,9 +365,8 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsToChangeTheCanvasScaleInGraphicalTakeoff()
     {
       _auditTrailPage.ClickAuditTrailLink();
-      _waitHelper.PowerNap("medium");
+      _waitHelper.PowerNap("large");
       _hcuiDrawingHelper.ClickCanvasScaleDropdownSelectScale(0, scale.oneSixteenthToOne);
-     
     }
   }
 }
