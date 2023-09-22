@@ -22,7 +22,12 @@
   </div>
 
   <div id="modalBody">
-    {{ ref?.data?.message }}
+    <div id="modalIcon">
+      <img *ngIf="ref?.data?.icon" [src]="ref?.data?.icon" /> 
+    </div>
+    <div id="modalMessage">
+      {{ ref?.data?.message }}
+    </div>
   </div>
 
   <div id="modalFooter">
