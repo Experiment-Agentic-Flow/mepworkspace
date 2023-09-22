@@ -41,7 +41,7 @@ namespace analyticsPortal_e2e.Steps
     {
       _webDriverManager = webDriverManager;
       _alertsPage = new AlertsPage(_webDriverManager);
-      _modusNavHelper = new CANavHelper(_webDriverManager, output);
+      _modusNavHelper = new CANavHelper(_webDriverManager, scenarioContext, output);
       _alertsHelper = new AlertsHelper(_webDriverManager, output);
       _output = output;
       _waitHelper = new WaitHelper(_webDriverManager);

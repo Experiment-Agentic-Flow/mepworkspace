@@ -28,7 +28,7 @@ export class FavoriteTakeoffSearchComponent implements OnInit, OnDestroy {
     private assemblyTakeoffFacade: AssemblyTakeoffFacade,
     private stateService: TakeoffFavoritesFeatureStateServiceInterface,
     private translocoService: TranslocoService,
-    private toastService: MepToastService,
+    private toastService: MepToastService
   ) {}
 
   ngOnInit() {
@@ -37,7 +37,7 @@ export class FavoriteTakeoffSearchComponent implements OnInit, OnDestroy {
     this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntil(this.destroyed$)).subscribe(() => {
       this.showAssemblyPanel = false;
       this.showLibraryItemPanel = false;
-    })
+    });
   }
 
   ngOnDestroy() {

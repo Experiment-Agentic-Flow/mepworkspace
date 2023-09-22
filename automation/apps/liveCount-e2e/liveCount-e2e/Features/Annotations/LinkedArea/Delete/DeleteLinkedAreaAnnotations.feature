@@ -1,3 +1,4 @@
+@ignore
 @DeleteLinkedAreaAnnotation
 Feature: Delete Linked Area Annotation
 

@@ -20,7 +20,7 @@ export const getLineSegments = createSelector(
 
 export const getFittingsSolutions = createSelector(
   automaticFittingsState,
-  (state: AutomaticFittingsState) => state.fittingSolutions
+  (state: AutomaticFittingsState) => state.partialFittingSolutions
 );
 
 export const automaticFittingsQuery = {

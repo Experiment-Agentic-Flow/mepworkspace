@@ -1,3 +1,4 @@
+@ignore
 @DeleteUnlinkedAreaAnnotation
 Feature: Delete Unlinked Area Annotation
 

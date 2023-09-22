@@ -2,19 +2,23 @@ import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ShopDcsService } from './shop-dcs.service';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { Material, UpdateMaterialRequest, ShopStandard, UpdateStandardRequest, CreateStandardRequest, Shape, Dimension, PressureClass, UpdateDimensionRequest, CreatePressureClassRequest, UpdatePressureClassRequest, CreateDimensionRequest, CreateShopRequest, PageResponse } from '@hcworkspace/shared/hvac/standards/model';
+import {
+  Material, UpdateMaterialRequest, UpdateStandardRequest, Shape,
+  Dimension, UpdateDimensionRequest, UpdatePressureClassRequest, CreateDimensionRequest,
+  CreateShopRequest, UiStandard, CreateStandardRequest
+} from '@hcworkspace/shared/hvac/standards/model';
 import { ShopDcsHelper } from './shop-dcs-helper.spec'
-
 describe('ShopDcsService', () => {
   const config: HvacStandardsConfig = <any>{};
-
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [ShopDcsService, { provide: HvacStandardsConfig, useFactory: () => config }],
+      providers: [ShopDcsService, { provide: HvacStandardsConfig, useFactory: () => config },
+      ],
     });
 
     config.shopDcsURI = 'https://ShopDcsTest';
+
   });
 
   describe('getAllShops', () => {
@@ -277,6 +281,61 @@ describe('ShopDcsService', () => {
     });
   });
 
+  describe('importShopStandards', () => {
+
+    const requestRoute = "/projectstandards";
+    const mockedResult = { "projectStandardId": "Dummy project standard id" };
+    const standardRequests: CreateStandardRequest[] = [
+      {
+        shopId: "Dummy shop",
+        projectId: "Dummy project",
+        name: "Dummy standard"
+      }
+    ];
+
+    it('should create a new project standard', fakeAsync(() => {
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
+
+      const emissions = [];
+      service.importShopStandards(standardRequests).subscribe((e) => emissions.push(e));
+
+      ShopDcsHelper.setHttpTestRequest(httpTestController, mockedResult, config.shopDcsURI + requestRoute, 'POST')
+
+      expect(emissions[0]).toEqual([mockedResult.projectStandardId]);
+    }))
+
+    it('should create a new project standard and one failed', fakeAsync(() => {
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
+
+      const emissions = [];
+      service.importShopStandards([standardRequests[0], standardRequests[0]]).subscribe((e) => emissions.push(e));
+
+      const request = httpTestController.match({
+        url: config.shopDcsURI + requestRoute,
+        method: 'POST',
+      });
+
+      request[0].flush(mockedResult);
+
+      const error = new ProgressEvent('ERROR');
+      request[1].error(error, { status: 404, statusText: 'Not found' });
+
+      expect(emissions[0]).toEqual([mockedResult.projectStandardId, null]);
+    }))
+
+    it('should create a new project standard - empty shopStandards', fakeAsync(() => {
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
+
+      const emissions = [];
+      service.importShopStandards([]).subscribe((e) => emissions.push(e));
+
+      expect(emissions[0]).toEqual([]);
+    }));
+
+  });
+
   describe('editMaterial', () => {
     it('should return an edited material', fakeAsync(() => {
       const service: ShopDcsService = TestBed.inject(ShopDcsService);
@@ -315,23 +374,31 @@ describe('ShopDcsService', () => {
   });
 
   describe('createPressureClass', () => {
-    it('should create a new pressure class', fakeAsync(() => {
-      const service: ShopDcsService = TestBed.inject(ShopDcsService);
-      const pressureClassId = '0';
-      const standardId = 'zs16';
-      const name = 'pressureClass';
-      const request: CreatePressureClassRequest = { standardId, name };
-      const expectedPressureClass: PressureClass = { standardId, id: pressureClassId, name };
+    [
+      {
+        createPressureClassRequest: {
+          name: "New Dummy Pressure Class",
+          standardId: "Dummy Standard Id",
+        },
+        requestRoute: "/pressureclasses",
+        mockedResult: { "pressureClassId": "DummyPressureClassId" },
+        expectedId: "DummyPressureClassId"
+      }     
+    ].forEach((scenario) => {
+      it('should create a new pressure class', fakeAsync(() => {
+        const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+        const service: ShopDcsService = TestBed.inject(ShopDcsService);
 
-      const emissions = [];
-      service.createPressureClass(request).subscribe((e) => emissions.push(e));
+        const emissions = [];
+        service.createPressureClass(scenario.createPressureClassRequest).subscribe((e) => emissions.push(e));
 
-      // account for the delay
-      tick(1501);
+        ShopDcsHelper.setHttpTestRequest(httpTestController, scenario.mockedResult, config.shopDcsURI + scenario.requestRoute, 'POST')
 
-      expect(emissions[0].name).toEqual(expectedPressureClass.name);
-    }));
+        expect(emissions[0]).toEqual(scenario.expectedId);
+      }));
+    });
   });
+
 
   describe('editStandard', () => {
     it('should return an edited standard', fakeAsync(() => {
@@ -352,22 +419,39 @@ describe('ShopDcsService', () => {
     }));
   });
 
-  // this really can't be tested without a backend
   describe('deleteStandard', () => {
-    it('should delete a standard', fakeAsync(() => {
-      const service: ShopDcsService = TestBed.inject(ShopDcsService);
-      // mock the results so that we can test what we get back
-      const standardId = 'Aluminum SMACNA';
-      const standard = { id: standardId } as ShopStandard
+    [
+      {
+        standard: {
+          id: "DummyId",
+          projectId: "Dummy Project id"
+        },
+        requestRoute: "/projectstandards/DummyId",
+        mockedResult: { status: 204 },
+      },
+      {
+        standard: {
+          id: "DummyId",
+        },
+        requestRoute: "/shopstandards/DummyId",
+        mockedResult: {},
+      }
+    ].forEach((scenario) => {
+      it('should delete a standard', fakeAsync(() => {
+        const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+        const service: ShopDcsService = TestBed.inject(ShopDcsService);
+        // mock the results so that we can test what we get back
+        const standard = scenario.standard as UiStandard
 
-      const emissions = [];
-      service.deleteStandard(standardId).subscribe((e) => emissions.push(e));
+        const emissions = [];
 
-      // account for the delay
-      tick(1501);
+        service.deleteStandard(standard).subscribe((e) => emissions.push(e));
 
-      expect(emissions[0]).toEqual(standardId);
-    }));
+        ShopDcsHelper.setHttpTestRequest(httpTestController, scenario.mockedResult, config.shopDcsURI + scenario.requestRoute, 'DELETE')
+
+        expect(emissions[0]).toEqual(scenario.mockedResult);
+      }));
+    });
   });
 
   describe('deletePressureClass', () => {

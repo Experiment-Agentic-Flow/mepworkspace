@@ -4,8 +4,8 @@ import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate
 import { AssemblyTakeoffDetailFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ContentCatalog } from '@hcworkspace/hcui/takeoff/core/model';
-import { of, Subject } from 'rxjs';
-import { filter, map, takeUntil } from 'rxjs/operators';
+import { Subject, of } from 'rxjs';
+import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 
 @Component({
@@ -66,8 +66,10 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.coreTakeoffFacade.takeoffStarted$
+    this.coreTakeoffFacade.activeTakeoff$
       .pipe(
+        filter(takeoff => !!takeoff?.description),
+        distinctUntilChanged((prev, curr) => prev.id === curr.id),
         map((takeoff) => takeoff.description),
         takeUntil(this.isDestroyed$)
       )
