@@ -289,10 +289,10 @@ export class HvacStandardsEffects {
           map((pressureClassId) => {
             const newPressureClass: PressureClass = {
               id: pressureClassId,
-              name: action.request.name,
-              standardId: action.request.standardId,
+              name: action.request.name
             };
-            return hvacStandardsActions.createPressureClassSuccess({ payload: newPressureClass });
+            return hvacStandardsActions.createPressureClassSuccess(
+              { pressureClass: newPressureClass, standardId: action.request.standardId });
           }),
           catchError((error) => {
             const innerError = this.createErrorMessage(

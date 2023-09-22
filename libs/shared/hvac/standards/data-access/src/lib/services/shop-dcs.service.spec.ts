@@ -4,8 +4,7 @@ import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import {
   Material, UpdateMaterialRequest, UpdateStandardRequest, Shape,
-  Dimension, PressureClass, UpdateDimensionRequest, CreatePressureClassRequest,
-  UpdatePressureClassRequest, CreateDimensionRequest,
+  Dimension, UpdateDimensionRequest, UpdatePressureClassRequest, CreateDimensionRequest,
   CreateShopRequest, UiStandard, CreateStandardRequest
 } from '@hcworkspace/shared/hvac/standards/model';
 import { ShopDcsHelper } from './shop-dcs-helper.spec'
