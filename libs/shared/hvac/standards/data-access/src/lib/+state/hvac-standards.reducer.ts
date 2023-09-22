@@ -256,10 +256,10 @@ export const hvacStandardsReducer = createReducer(
         return {
           ...standard,
           pressureClasses: [...standard.pressureClasses.filter((pressureClass) => pressureClass.id !== action.payload.id),
-            {
-              id: action.payload.id,
-              name: action.payload.name
-            }]
+          {
+            id: action.payload.id,
+            name: action.payload.name
+          }]
         };
       }
       return standard;
@@ -296,6 +296,15 @@ export const hvacStandardsReducer = createReducer(
     ...state,
     selectedProjectId: action.projectId,
   })),
+  on(hvacStandardsActions.importShopStandards, (state, action) => ({
+    ...state,
+    selectedStandardId: null,
+    isSpinnerVisible: true,
+  })),
+  on(hvacStandardsActions.importShopStandardsFailure, (state, action) => ({
+    ...state,
+    isSpinnerVisible: false,
+  }))
 );
 
 export function reducer(state: HvacStandardsState | undefined, action: Action) {

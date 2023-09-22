@@ -269,6 +269,29 @@ describe('HvacStandards Reducer', () => {
     });
   });
 
+  describe('importShopStandards', () => {
+    it('should set isSpinnerVisible to true', () => {
+      const previousState: HvacStandardsState = <any>{ isSpinnerVisible: false };
+
+      const action = hvacStandardsActions.importShopStandards({} as any);
+      const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
+
+      expect(result.isSpinnerVisible).toEqual(true);
+      expect(result.selectedStandardId).toEqual(null);
+    });
+  });
+
+  describe('importShopStandardsFailure', () => {
+    it('should set isSpinnerVisible to false', () => {
+      const previousState: HvacStandardsState = <any>{ isSpinnerVisible: true };
+
+      const action = hvacStandardsActions.importShopStandardsFailure();
+      const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
+
+      expect(result.isSpinnerVisible).toEqual(false);
+    });
+  });
+  
   describe('loadStandard', () => {
     it('should set isSpinnerVisible to true', () => {
       const previousState: HvacStandardsState = <any>{ isSpinnerVisible: false };

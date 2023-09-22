@@ -9,7 +9,7 @@ import {
   ProjectStandardResponse, CreateProjectStandardResponse, CreateShopStandardResponse, UiStandard
 } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
-import { delay, concatMap, map, mergeMap } from 'rxjs/operators';
+import { delay, concatMap, map, mergeMap, catchError } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class ShopDcsService {
@@ -352,7 +352,7 @@ export class ShopDcsService {
   }
 
   deleteStandard(standard: UiStandard): Observable<any> {
-    if(standard.projectId){
+    if (standard.projectId) {
       return this.deleteProjectStandard(standard.id);
     }
     return this.deleteShopStandard(standard.id);
@@ -466,7 +466,7 @@ export class ShopDcsService {
       })
     );
   }
-  
+
   private deleteShopStandard(shopstandardId: string): Observable<any> {
     return this.httpClient.delete<boolean>(this.config.shopDcsURI + this.shopStandardsControllerName + '/' + shopstandardId);
   }
@@ -475,12 +475,19 @@ export class ShopDcsService {
     return this.httpClient.delete<boolean>(this.config.shopDcsURI + this.projectStandarsControllerName + '/' + projectStandardId);
   }
 
-  private postProjectStandard(body: CreateStandardRequest): Observable<any> {
-    return this.httpClient.post<CreateProjectStandardResponse>(this.config.shopDcsURI + this.projectStandarsControllerName, body).pipe(map(response => response.projectStandardId));
-  }
+  importShopStandards(shopStandardsRequest: CreateStandardRequest[]): Observable<string[]> {
+    let postProjectsRequests: Observable<string>[] = [];
+    shopStandardsRequest.forEach(shopStandardRequest => {
+      postProjectsRequests.push(this.postProjectStandard(shopStandardRequest));
+    });
 
-  private postShopStandard(body: CreateStandardRequest): Observable<any> {
-    return this.httpClient.post<CreateShopStandardResponse>(this.config.shopDcsURI + this.shopStandardsControllerName, body).pipe(map(response => response.shopStandardId));
+    if (postProjectsRequests && postProjectsRequests.length > 0) {
+      return forkJoin([...postProjectsRequests].map(obs => obs.pipe(catchError(_ => {
+        return of(null);
+      })
+      )));
+    }
+    return of([]);
   }
 
   private extractItemsFromPages<T extends Material | Shop | Gauge | ShopStandard | PressureClass | Dimension>(pageResponses: PageResponse<T>[], duplicateValidation: (item1: T, item2: T) => boolean): T[] {
@@ -499,6 +506,14 @@ export class ShopDcsService {
       }
     });
     return itemsList;
+  }
+
+  private postProjectStandard(body: CreateStandardRequest): Observable<string> {
+    return this.httpClient.post<CreateProjectStandardResponse>(this.config.shopDcsURI + this.projectStandarsControllerName, body).pipe(map(response => response.projectStandardId));
+  }
+
+  private postShopStandard(body: CreateStandardRequest): Observable<string> {
+    return this.httpClient.post<CreateShopStandardResponse>(this.config.shopDcsURI + this.shopStandardsControllerName, body).pipe(map(response => response.shopStandardId));
   }
 
   private getGauges(materialId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<Gauge>> {
