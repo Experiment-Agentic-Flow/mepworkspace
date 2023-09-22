@@ -58,8 +58,6 @@ export class AlertsComponent implements OnInit, OnDestroy {
       return;
     }
     this.isPremium = (this.stateService.currentUser.customerFeatureType === CustomerFeatureType.premium);
-    // fae:
-    //this.isPremium = this.stateService.currentUser.customerIsPremium;
     if(this.isPremium){
       this.stateService.showModalProgress('Getting Alerts...');
       this.subscriptions.push(this.stateService.settingClaims.subscribe(

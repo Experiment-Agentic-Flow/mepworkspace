@@ -364,8 +364,6 @@ public setSettingClaims(settingClaims: boolean) {
 
   public getDefaultRouterPath(): string {
     const role = this.customerService.getCustomerRoleFromString(this.currentUser.customerRole);
-    // fae:
-    //return role === CustomerRole.manufacturer && this.currentUser.customerIsPremium ? '/home' : environment.defaultRouterPath;
     const isPremium = (this.currentUser.customerFeatureType === CustomerFeatureType.premium);
     return role === CustomerRole.manufacturer && isPremium ? '/home' : environment.defaultRouterPath;
   }
