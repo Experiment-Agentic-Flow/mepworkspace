@@ -262,13 +262,13 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.createPressureClass({ request }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'createPressureClass').and.returnValue(of(pressureClass));
+      const serviceSpy = spyOn(shopDcsService, 'createPressureClass').and.returnValue(of(pressureClass.id));
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
       expect(hvacStandardsEffects.createPressureClass$).toBeObservable(
         hot('a', {
-          a: hvacStandardsActions.createPressureClassSuccess({ payload: pressureClass }),
+          a: hvacStandardsActions.createPressureClassSuccess({ pressureClass: pressureClass, standardId: request.standardId })
         })
       );
       expect(serviceSpy).toHaveBeenCalled();

@@ -153,7 +153,7 @@ export const createPressureClass = createAction(
 );
 export const createPressureClassSuccess = createAction(
   '[HvacStandards] Create Pressure Success',
-  props<{ payload: PressureClass }>()
+  props<{ pressureClass: PressureClass, standardId: string }>()
 );
 export const createPressureClassFailure = createAction(
   '[HvacStandards] Create Pressure Failure',
