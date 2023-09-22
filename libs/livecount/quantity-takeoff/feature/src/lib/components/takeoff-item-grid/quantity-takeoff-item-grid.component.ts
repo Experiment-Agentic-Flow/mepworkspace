@@ -77,6 +77,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   @Output() addTakeoff = new EventEmitter();
   @Output() on3DViewerToggleChange: EventEmitter<boolean> = new EventEmitter();
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
+  @Output() onGroupingApplied: EventEmitter<string[]> = new EventEmitter();
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -227,18 +228,20 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       )
       .subscribe((selectedView) => {
         this.selectedView = selectedView;
+        this.updateGridState();
       });
 
     this.stateService.createdView$
-    .pipe(
-      takeUntil(this.unsubscribe$),
-      filter((createdView) => !!createdView)
-    )
-    .subscribe((createdView) => {
-      const message = this.translocoService.translate('quantityTakeoffFeature.views.viewSavedSuccessfully', { viewName: createdView.name });
-      this.toastService.success(message);
-    });
-
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((createdView) => !!createdView)
+      )
+      .subscribe((createdView) => {
+        const message = this.translocoService.translate('quantityTakeoffFeature.views.viewSavedSuccessfully', {
+          viewName: createdView.name,
+        });
+        this.toastService.success(message);
+      });
     this.quantityTakeoffManagerFacade.isGridEdited$.pipe(takeUntil(this.unsubscribe$)).subscribe((isGridEdited) => {
       this.isGridEdited = isGridEdited;
     });
@@ -517,6 +520,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
   private onGroupingSelectionChanged(groupKeys: string[]) {
     this.isGroupingApplied = groupKeys.length > 0;
+    this.onGroupingApplied.emit(this.isGroupingApplied ? groupKeys : undefined);
   }
 
   deleteSelectedRow() {
@@ -526,5 +530,13 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.show3DViewer = $event.value;
     this.on3DViewerToggleChange.emit(this.show3DViewer);
     if (!this.show3DViewer) this.router.navigate(['/quantity-takeoff']);
+  }
+  updateGridState() {
+    const gridState = this.selectedView.gridConfig;
+    this.isGroupingApplied = this.selectedView.groupInfo?.length > 0;
+    this.quantityTakeoffManagerFacade.setCurrentGridState(gridState);
+    this.mepGrid.dxGrid?.instance.state(gridState);
+    this.mepGrid.groupByColumns = this.selectedView.groupInfo ? [...this.selectedView.groupInfo] : [];
+     this.onGroupingApplied.emit(this.selectedView.groupInfo);
   }
 }
