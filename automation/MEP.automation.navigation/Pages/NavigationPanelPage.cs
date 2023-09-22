@@ -12,6 +12,7 @@ namespace MEP.automation.navigation.Pages
 
     #region By Locators
 
+    private By _byJobAnalysisLink = By.Id("menujobAnalysis");
     private By _byManageContractorsLink = By.Id("menuContractorManagement");
     private By _byMyQuotesOrdersLink = By.Id("menuMyQuotesAndOrders");
     private By _byMySuppliersLink = By.Id("menuMyDistributors");
@@ -19,13 +20,12 @@ namespace MEP.automation.navigation.Pages
     private By _byQuotesOrdersLink = By.Id("menuQuotesAndOrders");
     private By _bySearchLink = By.Id("menuSearch");
     private By _bySettingsLink = By.Id("menuSettings");
-    private By _JobAnalysisLink = By.Id("menujobAnalysis");
 
     #endregion By Locators
 
     #region Methods
 
-    public void ClickJobAnalysisLink() => ActionsHelper.Click(_JobAnalysisLink);
+    public void ClickJobAnalysisLink() => ActionsHelper.Click(_byJobAnalysisLink);
 
     public void ClickManageContractorsLink() => ActionsHelper.Click(_byManageContractorsLink);
 
