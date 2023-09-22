@@ -34,12 +34,12 @@ namespace hcui_e2e.Helpers.Common
     private CanvasCoordinates canvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
     private CanvasDrawings canvasDrawing = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"))[0];
     private CanvasSetupHelper _canvasSetupHelper;
-    private Content.Content _countBasedAssembly = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
+    private EstimateLineItemData _countBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
     private EstimateLineItemData _countBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
-    private Content.Content _countBasedTradeServiceContent = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[1];
-    private Content.Content _lengthAndCountBasedAssembly = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[8];
-    private Content.Content _lengthBasedAssembly = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[7];
-    private Content.Content _lengthBasedTradeService = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
+    private EstimateLineItemData _countBasedTradeServiceContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[1];
+    private EstimateLineItemData _lengthAndCountBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[8];
+    private EstimateLineItemData _lengthBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[7];
+    private EstimateLineItemData _lengthBasedTradeService = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
     private ContentSearchHelper _contentSearchHelper;
     private CustomItemHelper.CustomItemHelper _customItemHelper;
     private EstimateLineItemData _lengthBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[0];

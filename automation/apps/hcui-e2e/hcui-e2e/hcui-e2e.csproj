@@ -162,9 +162,6 @@
     <Compile Update="TestData\Summary\SummaryGridColumns.cs">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Compile>
-    <Compile Update="TestData\Summary\SummaryGridData.cs">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Compile>
   </ItemGroup>
 
   <ItemGroup>

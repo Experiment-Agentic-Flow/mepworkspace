@@ -65,7 +65,7 @@ namespace hcui_e2e.Helpers.SearchReplace
       SelectCustomItem(lineItemRowIndex);
       ClickOnReplaceItemButton();
     }
-    public void SearchReplaceWithTradeServiceItemInAuditTrail(int itemToReplaceindex,Content.Content item, bool shouldReplaceMultipleInstance = false)
+    public void SearchReplaceWithTradeServiceItemInAuditTrail(int itemToReplaceindex, EstimateLineItemData item, bool shouldReplaceMultipleInstance = false)
     {
       NavigateToAuditTrailAndSelectAnItemToReplace(itemToReplaceindex);
       CheckSingleOrMultipleInstance(shouldReplaceMultipleInstance);
@@ -92,7 +92,7 @@ namespace hcui_e2e.Helpers.SearchReplace
       _searchAndReplacePage.WaitForCatalogNumberHeaderToBeVisible();
       _searchAndReplacePage.ClickOnLineItem(lineItemRowindex);
     }
-    public void SearchAndSelectTradeServiceItem(Content.Content item)
+    public void SearchAndSelectTradeServiceItem(EstimateLineItemData item)
     {
       FirstCommonStepsBeforeReplace(item.Source);
       _searchAndReplacePage.EnterDataInContentSourceSearchTextbox(item.CatalogNumber);
