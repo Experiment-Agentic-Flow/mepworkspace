@@ -350,7 +350,6 @@ describe('ShopDcsService', () => {
       // account for the delay
       tick(1501);
 
-
       expect(emissions[0]).toEqual(expectedMaterial);
     }));
   });
@@ -447,7 +446,6 @@ describe('ShopDcsService', () => {
       }));
     });
   });
-
 
   describe('deletePressureClass', () => {
     it('should delete a pressure class', fakeAsync(() => {

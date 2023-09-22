@@ -476,15 +476,13 @@ export class ShopDcsService {
   }
 
   importShopStandards(shopStandardsRequest: CreateStandardRequest[]): Observable<string[]> {
-
     let postProjectsRequests: Observable<string>[] = [];
     shopStandardsRequest.forEach(shopStandardRequest => {
-
       postProjectsRequests.push(this.postProjectStandard(shopStandardRequest));
-    }
-    );
+    });
+
     if (postProjectsRequests && postProjectsRequests.length > 0) {
-      return forkJoin([...postProjectsRequests].map(obs => obs.pipe(catchError(error => {
+      return forkJoin([...postProjectsRequests].map(obs => obs.pipe(catchError(_ => {
         return of(null);
       })
       )));
@@ -509,7 +507,6 @@ export class ShopDcsService {
     });
     return itemsList;
   }
-
 
   private postProjectStandard(body: CreateStandardRequest): Observable<string> {
     return this.httpClient.post<CreateProjectStandardResponse>(this.config.shopDcsURI + this.projectStandarsControllerName, body).pipe(map(response => response.projectStandardId));
