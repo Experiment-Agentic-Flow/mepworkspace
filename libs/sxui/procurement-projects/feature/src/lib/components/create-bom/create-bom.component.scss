@@ -48,7 +48,7 @@ label {
 }
 
 .bom-description-input{
-  height: 150px;
+  height: 125px;
   box-sizing: border-box;
   flex-direction: row;
   align-items: flex-start;
@@ -67,7 +67,7 @@ label {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  height: 320px;
+  height: 265px;
 
   border: 2px dashed #6a6e79;
   top: 20px;
@@ -137,6 +137,68 @@ div{
 .bom-container {
   padding: 0px 3px 3px 3px;
   position: relative;
+  height: auto;
+  width: auto;
+}
+
+.bom-container {
+  padding: 3px 3px 3px 3px;
+  position: relative;
+}
+
+@media screen and (max-width: 1745px) {
+  .bom-container {
+    zoom: 80%
+  }
+
+  hr {
+    width: 684px
+  }
+
+  #dropzone {
+    height: 260px;
+  }
+
+  .bom-description-input {
+   height: 120px;
+  }
+
+}
+
+@media screen and (max-width: 1400px) {
+  .bom-container {
+    zoom: 70%
+  }
+
+  hr {
+    width: 782px
+  }
+
+  #dropzone {
+    height: 190px;
+  }
+
+  .bom-description-input {
+    height: 90px;
+  }
+}
+
+@media screen and (max-width: 1024px) {
+  .bom-container {
+    zoom: 65%
+  }
+
+  hr {
+    width: 782px
+  }
+
+  #dropzone {
+    height: 170px;
+  }
+
+  .bom-description-input {
+    height: 70px;
+  }
 }
 
 .mep-spinner-background {
