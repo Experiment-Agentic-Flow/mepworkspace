@@ -360,30 +360,19 @@ describe('CreateEditLayerTemplateComponent', () => {
     });
 
     it('should scroll down layers table', fakeAsync(() => {
-      const bodyTable: HTMLElement = document.createElement('div');
-      const scrollToSpy = spyOn(bodyTable, 'scrollTo');
-
-      const htmlCollection: HTMLCollectionOf<Element> = {
-        item: (index: number) => {},
-      } as HTMLCollectionOf<Element>;
-      const htmlCollectionItemSpy = spyOn(htmlCollection, 'item').and.returnValue(bodyTable);
-      const getElementsByClassNameSpy = spyOn(document, 'getElementsByClassName').and.returnValue(htmlCollection);
-
       createComponent();
 
-      tick(100);
+      const scrollToSpy = spyOn(component.layersTableBody.nativeElement, 'scrollTo');
 
-      getElementsByClassNameSpy.calls.reset();
-      htmlCollectionItemSpy.calls.reset();
+      tick(1);
+
       scrollToSpy.calls.reset();
 
       component.addLayerControl();
 
-      tick(100);
+      tick(1);
 
-      expect(getElementsByClassNameSpy).toHaveBeenCalledOnceWith('add-layers-table-body');
-      expect(htmlCollectionItemSpy).toHaveBeenCalledOnceWith(0);
-      expect(scrollToSpy).toHaveBeenCalledOnceWith(0, bodyTable.scrollHeight);
+      expect(scrollToSpy).toHaveBeenCalledOnceWith(0, component.layersTableBody.nativeElement.scrollHeight);
     }));
   });
 });

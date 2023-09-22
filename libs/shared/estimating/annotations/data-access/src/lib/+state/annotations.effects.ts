@@ -507,6 +507,10 @@ export class AnnotationsEffects {
       ofType(AnnotationActions.annotationJobStyleChanged),
       withLatestFrom(this.stylesFacade.jobStyles$, this.annotationsFacade.selectedAnnotationGroup$),
       concatMap(([action, styles, selectedAnnotation]) => {
+        if (!selectedAnnotation) {
+          return EMPTY;
+        }
+
         const selectedStyle = styles.find((s) => s.id === action.selectedStyleId);
         const {
           lineColor: baseStroke,

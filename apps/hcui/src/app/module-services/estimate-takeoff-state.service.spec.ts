@@ -63,9 +63,6 @@ describe('EstimateTakeoffStateService', () => {
     get featureDeleteTakeoffSaga$() {
       return EMPTY;
     },
-    get featureDevRefactorCustomTakeoff$() {
-      return EMPTY;
-    },
   };
   const estimatesFacadeStub = <any>{
     get selectedEstimateRegion$() {
@@ -970,19 +967,6 @@ describe('EstimateTakeoffStateService', () => {
     service.startDeleteTakeoff(deleteInformation);
 
     expect(takeoffOrchestratorFacade.startDeleteTakeoff).toHaveBeenCalledWith(deleteInformation);
-  });
-
-  [true, false].forEach((testcase) => {
-    it('should set featureDevRefactorCustomTakeoff$', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureDevRefactorCustomTakeoff$').and.returnValue(of(testcase));
-      const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-      const emit = [];
-      subject.featureDevRefactorCustomTakeoff$.subscribe((result) => emit.push(result));
-
-      expect(emit[0]).toEqual(testcase);
-    });
   });
 
   [true, false].forEach((testcase) => {
