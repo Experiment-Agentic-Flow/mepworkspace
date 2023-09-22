@@ -306,6 +306,26 @@ describe('ShopDcsService', () => {
       expect(emissions[0]).toEqual([mockedResult.projectStandardId]);
     }))
 
+    it('should create a new project standard and one failed', fakeAsync(() => {
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
+
+      const emissions = [];
+      service.importShopStandards([standardRequests[0], standardRequests[0]]).subscribe((e) => emissions.push(e));
+
+      const request = httpTestController.match({
+        url: config.shopDcsURI + requestRoute,
+        method: 'POST',
+      });
+
+      request[0].flush(mockedResult);
+
+      const error = new ProgressEvent('ERROR');
+      request[1].error(error, { status: 404, statusText: 'Not found' });
+
+      expect(emissions[0]).toEqual([mockedResult.projectStandardId, null]);
+    }))
+
     it('should create a new project standard - empty shopStandards', fakeAsync(() => {
       const service: ShopDcsService = TestBed.inject(ShopDcsService);
 

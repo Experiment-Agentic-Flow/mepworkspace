@@ -301,7 +301,7 @@ describe('StandardsComponent', () => {
 
         component.ngOnInit();
 
-        expect(setSpy).toHaveBeenCalledWith(pressureClassId, true);        
+        expect(setSpy).toHaveBeenCalledWith(pressureClassId, true);
         expect(component.selectedStandardItem).toBe(undefined);
       });
 
@@ -891,7 +891,7 @@ describe('StandardsComponent', () => {
   describe('deleteSelectedItem', () => {
     it('should call deleteStandard if isPressureClassSelected$ is falsy', () => {
       const id = 'id';
-      const standard = {id: id} as UiStandard;
+      const standard = { id: id } as UiStandard;
       component.isPressureClassSelected$.next(false);
       component.selectedStandardItem = { id: id } as UiStandard;
       spyOn(component, 'deleteStandard');
@@ -939,7 +939,7 @@ describe('StandardsComponent', () => {
 
   describe('deleteStandard', () => {
     const id = 'id';
-    const standard = { id: id} as UiStandard;
+    const standard = { id: id } as UiStandard;
     let dialogService;
     beforeEach(() => {
       component.selectedStandardItem = standard;

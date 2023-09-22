@@ -3,14 +3,13 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import * as hvacStandardsActions from './hvac-standards.actions';
 import { ShopDcsService } from '../services/shop-dcs.service';
-import { map, switchMap, catchError, filter, withLatestFrom } from 'rxjs/operators';
+import { map, switchMap, catchError, filter } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { Router } from '@angular/router';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
-import { CreateShopResponse, CreateStandardRequest, PressureClass, ProjectStandardResponse, Shop, ShopStandard, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
+import { CreateShopResponse, PressureClass, ProjectStandardResponse, Shop, ShopStandard, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 import { Guid } from 'guid-typescript';
-import { HvacStandardsFacade } from './hvac-standards.facade';
 @Injectable()
 export class HvacStandardsEffects {
   constructor(
@@ -19,7 +18,6 @@ export class HvacStandardsEffects {
     protected router: Router,
     protected shopDcsService: ShopDcsService,
     protected toastService: MepToastService,
-    private standardFacade: HvacStandardsFacade
   ) { }
 
   failedImportedStandards = 0;
@@ -153,34 +151,22 @@ export class HvacStandardsEffects {
   importShopStandards$ = createEffect(() =>
     this.actions$.pipe(
       ofType(hvacStandardsActions.importShopStandards),
-      withLatestFrom(this.standardFacade.standards$),
-      switchMap(([action, currentStandards]) => this.shopDcsService.getAllShopStandards(action.shopId).pipe(switchMap((shopStandards) => {
-        if (shopStandards.length === 0) {
-          return of([]);
-        }
-        let standardsRequests = this.createShopStandardsRequests(action.shopId, action.projectId, action.shopStandardsToImport, shopStandards, currentStandards)
-        return this.shopDcsService.importShopStandards(standardsRequests)
-      })
-      ).pipe(
-        map((result) => {
-          let successfullyImportedStandards = result.length;
-          let failedImportedStandards = action.shopStandardsToImport.length - result.length;
-          this.showImportToastMessage(failedImportedStandards, successfullyImportedStandards);
-          if (successfullyImportedStandards <= 0) {
-            return hvacStandardsActions.importShopStandardsFailure();
+      switchMap((action) => {
+        return this.shopDcsService.importShopStandards(action.shopStandardsToImport).pipe(map(importedResults => {
+          let successImportedStandards = importedResults.filter(result => result !== null).length;
+          this.showImportToastMessage(importedResults.length - successImportedStandards, successImportedStandards);
+          if (successImportedStandards > 0) {
+            return hvacStandardsActions.loadStandards({ payload: { projectId: action.projectId, shopId: action.shopId } });
           }
-          return hvacStandardsActions.loadStandards({ payload: { projectId: action.projectId, shopId: action.shopId } });
-
+          return hvacStandardsActions.importShopStandardsFailure();
         }),
-        catchError((error) => {
-          const innerError = this.createErrorMessage('hvacStandards.standards.importStandardsError', error);
-          this.showApiError(innerError);
-          return of(hvacStandardsActions.importShopStandardsFailure());
-        })
-      )
-      )
-    )
-  );
+          catchError((error) => {
+            const innerError = this.createErrorMessage('hvacStandards.standards.importStandardsError', error);
+            this.showErrorNotification(innerError);
+            return of(hvacStandardsActions.importShopStandardsFailure());
+          }
+          ))
+      })));
 
   loadStandards$ = createEffect(() =>
     this.actions$.pipe(
@@ -393,35 +379,6 @@ export class HvacStandardsEffects {
       )
     )
   );
-
-  private createShopStandardsRequests(shopId: string, projectId: string, shopStandardsToImport: ShopStandard[],
-    shopStandards: ShopStandard[], currentProjectStandards: UiStandard[]): CreateStandardRequest[] {
-
-    let standardsRequests: CreateStandardRequest[] = [];
-
-    // Create the correct name if are duplicates project standards 
-    shopStandardsToImport.forEach(shopStandardToImport => {
-      if (shopStandards.find(shopS => shopStandardToImport.id === shopS.id)) {
-        let shopStandardName = shopStandardToImport.name;
-        let index = 1;
-        if (currentProjectStandards.find(projectStandard => projectStandard.name === shopStandardToImport.name)) {
-          while (currentProjectStandards.find(projectStandard => projectStandard.name === `${shopStandardToImport.name} ${index}`)) {
-            index++;
-          }
-          shopStandardName += " " + index.toString();
-        }
-
-        let standardRequest: CreateStandardRequest = {
-          shopId: shopId,
-          name: shopStandardName,
-          projectId: projectId,
-          standardId: shopStandardToImport.id
-        }
-        standardsRequests.push(standardRequest)
-      }
-    });
-    return standardsRequests;
-  }
 
   private createErrorMessage(key: string, error: any): { message: string; error: any } {
     const message = this.translocoService.translateObject(key);
