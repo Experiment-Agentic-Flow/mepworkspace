@@ -9,8 +9,7 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/sysque/toolbelt/feature/jest.config.js",
-        "passWithNoTests": true
+        "jestConfig": "libs/sysque/toolbelt/feature/jest.config.js"
       },
       "configurations": {
         "ci": {

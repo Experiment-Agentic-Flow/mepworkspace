@@ -1,5 +1,5 @@
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
-  productionKey: true,
+  production: true,
 };
