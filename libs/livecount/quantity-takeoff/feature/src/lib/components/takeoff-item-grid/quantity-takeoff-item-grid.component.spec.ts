@@ -399,7 +399,8 @@ describe('TakeoffItemGridComponent', () => {
         refresh: jasmine.createSpy('refresh'),
       },
     };
-
+    
+    component.isGroupingApplied = false;
     component.setUpColumnsByRowsItemType();
 
     expect(spy).toHaveBeenCalled();
