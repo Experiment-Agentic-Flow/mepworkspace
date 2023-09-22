@@ -22,7 +22,7 @@ import { By } from '@angular/platform-browser';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { RouterTestingModule } from '@angular/router/testing';
-import { Router, ActivatedRoute} from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 describe('TakeoffItemGridComponent', () => {
   let component: TakeoffItemGridComponent;
@@ -36,7 +36,9 @@ describe('TakeoffItemGridComponent', () => {
   };
   const activatedRouteMock = {
     paramMap: of({
-      get: () => { return 'modelId'},
+      get: () => {
+        return 'modelId';
+      },
     }),
   } as any;
 
@@ -79,7 +81,7 @@ describe('TakeoffItemGridComponent', () => {
     isAnnotationGroupDeletionFailed$: EMPTY,
     isApplicationSettingsGroupExists$: EMPTY,
     views$: EMPTY,
-    selectedView$: EMPTY, 
+    selectedView$: EMPTY,
     createdView$: EMPTY,
 
     deleteAnnotationGroupByQuantityTakeoffId: (takeoffId: string) => {},
@@ -88,7 +90,7 @@ describe('TakeoffItemGridComponent', () => {
     saveMepGridView: () => {},
     updateMepGridView: (viewSettingsGroupKey: string, view: any) => {},
     loadSelectedViewGridConfig: () => {},
-  })
+  });
 
   const quantityTakeoffFacadeStub = MockService(QuantityTakeoffFacade, {
     quantityTakeoffCommitted$: EMPTY,
@@ -96,7 +98,7 @@ describe('TakeoffItemGridComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [NgSelectModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot(),RouterTestingModule],
+      imports: [NgSelectModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot(), RouterTestingModule],
       declarations: [TakeoffItemGridComponent, MockComponent(MEPGridComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -505,7 +507,7 @@ describe('TakeoffItemGridComponent', () => {
 
       let spy = spyOn(component.addTakeoff, 'emit');
       let selectedTakeoffIdSpy = spyOn(component.selectedTakeoffId, 'emit');
-      
+
       component.gridOptions.toolbarOptions.items[2].itemClicked({});
       expect(spy).toHaveBeenCalled();
       expect(selectedTakeoffIdSpy).toHaveBeenCalled();
@@ -519,9 +521,9 @@ describe('TakeoffItemGridComponent', () => {
     const resetIsTakeoffManagerLoadedSpy = spyOn(quantityTakeoffManagerFacade, 'resetIsTakeoffManagerLoaded');
     createComponent();
     fixture.detectChanges();
-    component.selectedView = {id: "default", name: "Default"};
-    component.views = [{ id: "default", name: "Default" }];
-    
+    component.selectedView = { id: 'default', name: 'Default' };
+    component.views = [{ id: 'default', name: 'Default' }];
+
     let setUpColumnsByRowsItemTypeSpy = spyOn(component, 'setUpColumnsByRowsItemType');
     component.ngOnInit();
     expect(setUpColumnsByRowsItemTypeSpy).toHaveBeenCalled();
@@ -663,19 +665,20 @@ describe('TakeoffItemGridComponent', () => {
   it('should update the group applied flag on onGroupingSelectionChanged', () => {
     createComponent();
     component.isGroupingApplied = false;
-
+    let spy = spyOn(component.onGroupingApplied, 'emit');
     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
     mepGrid.gridOptions.grouping.onGroupingSelectionChanged(['itemType']);
     expect(component.isGroupingApplied).toBeTruthy();
+    expect(spy).toHaveBeenCalledWith(['itemType']);
+    
   });
-  
 
   it('should delete annotation group when deleted takeoff item has annotation', () => {
     createComponent();
     stateService.selectedEstimateId$ = of(null);
     const deleteAnnotationGroupSpy = spyOn(stateService, 'deleteAnnotationGroupByQuantityTakeoffId');
 
-    const row = { id: '1', itemDescription: 'Test 1', itemType: 'window', count: { value: 1, annotationId: '1234'}};
+    const row = { id: '1', itemDescription: 'Test 1', itemType: 'window', count: { value: 1, annotationId: '1234' } };
     quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
     quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(true);
 
@@ -702,7 +705,7 @@ describe('TakeoffItemGridComponent', () => {
     stateService.selectedEstimateId$ = of(null);
     const deleteAnnotationGroupSpy = spyOn(stateService, 'deleteAnnotationGroupByQuantityTakeoffId');
 
-    const row = { id: '1', itemDescription: 'Test 1', itemType: 'window', count: { value: 1, annotationId: '1234'}};
+    const row = { id: '1', itemDescription: 'Test 1', itemType: 'window', count: { value: 1, annotationId: '1234' } };
     quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[]);
     quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(true);
 
@@ -719,7 +722,7 @@ describe('TakeoffItemGridComponent', () => {
     expect(component.hasAnnotation).toBeFalsy();
     expect(deleteAnnotationGroupSpy).not.toHaveBeenCalled();
     expect(successSpy).toHaveBeenCalledWith(
-      translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteSuccessful'),
+      translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteSuccessful')
     );
   });
 
@@ -731,7 +734,7 @@ describe('TakeoffItemGridComponent', () => {
 
     stateService.selectedEstimateId$ = of(null);
 
-    const row = { id: '1', itemDescription: 'Test 1', itemType: 'window', count: { value: 1, annotationId: '1234'}};
+    const row = { id: '1', itemDescription: 'Test 1', itemType: 'window', count: { value: 1, annotationId: '1234' } };
     quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
     quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(true);
 
@@ -747,7 +750,7 @@ describe('TakeoffItemGridComponent', () => {
     component.ngOnInit();
 
     expect(successSpy).toHaveBeenCalledWith(
-      translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteSuccessful'),
+      translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteSuccessful')
     );
   });
 
@@ -758,8 +761,8 @@ describe('TakeoffItemGridComponent', () => {
     const errorSpy = spyOn(toastService, 'error');
 
     stateService.selectedEstimateId$ = of(null);
-    
-    const row = { id: '1', itemDescription: 'Test 1', itemType: 'window', count: { value: 1, annotationId: '1234'}};
+
+    const row = { id: '1', itemDescription: 'Test 1', itemType: 'window', count: { value: 1, annotationId: '1234' } };
     quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
     quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(true);
 
@@ -775,10 +778,10 @@ describe('TakeoffItemGridComponent', () => {
     component.ngOnInit();
 
     expect(errorSpy).toHaveBeenCalledWith(
-      translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteFailed'),
+      translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteFailed')
     );
   });
-  
+
   it('should set show3D on toggle', () => {
     createComponent();
     component.show3DViewer = false;
@@ -789,7 +792,7 @@ describe('TakeoffItemGridComponent', () => {
 
     component.on3DViewToggleClick({ value: false });
     expect(component.show3DViewer).toBeFalse();
-    expect(spy).toHaveBeenCalled();       
+    expect(spy).toHaveBeenCalled();
   });
 
   it('should return list of views from state service', () => {
@@ -802,14 +805,19 @@ describe('TakeoffItemGridComponent', () => {
     expect(component.views).toEqual([gridViews[0]]);
   });
 
-  it('should assign selected view from state service', () => {
+  it('should assign selected view from state service and set current grid state', () => {
     createComponent();
-    const view: View = { id: 'view-id', name: 'view-name' };
+    const groupInfo = ['itemType'];
+    const view: View = { id: 'view-id', name: 'view-name', gridConfig: { columns: [] }, groupInfo: groupInfo };
     stateService.selectedView$ = of(view);
-
+    const setCurrentGridStateSpy = spyOn(quantityTakeoffManagerFacade, 'setCurrentGridState');
+    let spy = spyOn(component.onGroupingApplied, 'emit');
     component.ngOnInit();
-
     expect(component.selectedView).toBe(view);
+    expect(setCurrentGridStateSpy).toHaveBeenCalledWith(view.gridConfig);
+    expect(component.mepGrid.groupByColumns).toEqual(groupInfo);
+    expect(component.isGroupingApplied).toBeTrue();
+    expect(spy).toHaveBeenCalledWith(groupInfo);
   });
 
   it('should assign created view from state service', () => {
@@ -828,49 +836,52 @@ describe('TakeoffItemGridComponent', () => {
     );
   });
 
-  it('On Cell click it should select the annotation that is linked',()=>{
+  it('On Cell click it should select the annotation that is linked', () => {
     createComponent();
     let emitterSpy = spyOn(component.selectedTakeoffId, 'emit');
 
-    component.onCellClick({column: {name: "count"}, data: {count: {annotationId: '1234', quantityTakeoffId:'1'}}} as any);
+    component.onCellClick({
+      column: { name: 'count' },
+      data: { count: { annotationId: '1234', quantityTakeoffId: '1' } },
+    } as any);
     expect(emitterSpy).toHaveBeenCalledWith('1');
   });
 
-  it('On View Selection Change',()=>{
+  it('On View Selection Change', () => {
     const takeoffManagerFacade: QuantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
     const setGridEditedSpy = spyOn(takeoffManagerFacade, 'setGridEdited');
     const stateService: StateService = TestBed.inject(StateService);
-    const setSelectedViewSpy = spyOn(stateService, "setSelectedView");
-    
+    const setSelectedViewSpy = spyOn(stateService, 'setSelectedView');
+
     createComponent();
 
-    let view = {id: "default", name: "Default"} as View;
+    let view = { id: 'default', name: 'Default' } as View;
     component.onViewSelectionChange(view);
 
     expect(setSelectedViewSpy).toHaveBeenCalledWith(view);
     expect(setGridEditedSpy).toHaveBeenCalledWith(false);
   });
 
-  it("should get Application Settings Group if exists",()=>{
+  it('should get Application Settings Group if exists', () => {
     createComponent();
     stateService.isApplicationSettingsGroupExists$ = of(true);
-    let getAllMepGridViewsSpy = spyOn(stateService, "getAllMepGridViews");
+    let getAllMepGridViewsSpy = spyOn(stateService, 'getAllMepGridViews');
 
     component.ngOnInit();
     expect(getAllMepGridViewsSpy).toHaveBeenCalled();
   });
 
-  it("should save mep grid views if there is no app setting views",()=>{
+  it('should save mep grid views if there is no app setting views', () => {
     createComponent();
     stateService.isApplicationSettingsGroupExists$ = of(false);
-    component.defaultView = {id: "default", name: "Default"} as View;
-    let saveMepGridViewSpy = spyOn(stateService, "saveMepGridView");
+    component.defaultView = { id: 'default', name: 'Default' } as View;
+    let saveMepGridViewSpy = spyOn(stateService, 'saveMepGridView');
 
     component.ngOnInit();
     expect(saveMepGridViewSpy).toHaveBeenCalled();
   });
 
-  it("should set isGridEdited flag accordingly on facade flag change",()=>{
+  it('should set isGridEdited flag accordingly on facade flag change', () => {
     createComponent();
     fixture.detectChanges();
 
@@ -883,28 +894,28 @@ describe('TakeoffItemGridComponent', () => {
     expect(component.isGridEdited).toBeFalsy();
   });
 
-  it("should set the current grid state on custom view save",()=>{
+  it('should set the current grid state on custom view save', () => {
     createComponent();
     fixture.detectChanges();
 
     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-    let updateMepGridViewServiceSpy = spyOn(stateService, "updateMepGridView");
+    let updateMepGridViewServiceSpy = spyOn(stateService, 'updateMepGridView');
 
     const view: View = { id: 'view-id', name: 'view-name' };
     component.defaultView = view;
-    component.selectedView = { id: 'view-id', name: 'view-name', gridConfig: { } };
+    component.selectedView = { id: 'view-id', name: 'view-name', gridConfig: {} };
 
     const takeoffManagerFacade: QuantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
     const setCurrentGridStateSpy = spyOn(takeoffManagerFacade, 'setCurrentGridState');
-    const gridState = {columns: [], filterValue: null, pageIndex: 0, pageSize: 100, searchText: "" } as any;
+    const gridState = { columns: [], filterValue: null, pageIndex: 0, pageSize: 100, searchText: '' } as any;
 
     mepGrid.gridOptions.stateStoring.customSave(gridState);
     expect(updateMepGridViewServiceSpy).toHaveBeenCalledWith(view.id, 'Value', { gridConfig: gridState });
     expect(setCurrentGridStateSpy).toHaveBeenCalledWith(gridState);
   });
 
-  describe("on Editing Grid ",()=>{
-    it("should not show edited tag on unwanted mouse and edit events",()=>{
+  describe('on Editing Grid ', () => {
+    it('should not show edited tag on unwanted mouse and edit events', () => {
       createComponent();
       fixture.detectChanges();
 
@@ -925,7 +936,7 @@ describe('TakeoffItemGridComponent', () => {
       expect(component.isGridEdited).toBeFalsy();
     });
 
-    it("should show edited tag on column width change",()=>{
+    it('should show edited tag on column width change', () => {
       createComponent();
       fixture.detectChanges();
 
@@ -936,13 +947,13 @@ describe('TakeoffItemGridComponent', () => {
       let optionChangedArgs = <any>{
         fullName: 'columns[0].width',
         value: 100,
-        previousValue :10
+        previousValue: 10,
       };
       mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
       expect(component.isGridEdited).toBeTruthy();
     });
 
-    it("should show edited tag on column index change",()=>{
+    it('should show edited tag on column index change', () => {
       createComponent();
       fixture.detectChanges();
 
@@ -953,13 +964,13 @@ describe('TakeoffItemGridComponent', () => {
       let optionChangedArgs = <any>{
         fullName: 'columns[0].visibleIndex',
         value: 120,
-        previousValue :10
+        previousValue: 10,
       };
       mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
       expect(component.isGridEdited).toBeTruthy();
     });
 
-    it("should show edited tag on sort order change",()=>{
+    it('should show edited tag on sort order change', () => {
       createComponent();
       fixture.detectChanges();
 
@@ -970,13 +981,13 @@ describe('TakeoffItemGridComponent', () => {
       let optionChangedArgs = <any>{
         fullName: 'columns[0].sortOrder',
         value: 100,
-        previousValue :10
+        previousValue: 10,
       };
       mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
       expect(component.isGridEdited).toBeTruthy();
     });
 
-    it("should show edited tag on group index change",()=>{
+    it('should show edited tag on group index change', () => {
       createComponent();
       fixture.detectChanges();
 
@@ -987,13 +998,13 @@ describe('TakeoffItemGridComponent', () => {
       let optionChangedArgs = <any>{
         fullName: 'columns[0].groupIndex',
         value: 100,
-        previousValue :10
+        previousValue: 10,
       };
       mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
       expect(component.isGridEdited).toBeTruthy();
     });
 
-    it("should show not edited tag if there isn't any change",()=>{
+    it("should show not edited tag if there isn't any change", () => {
       createComponent();
       fixture.detectChanges();
 
@@ -1004,7 +1015,7 @@ describe('TakeoffItemGridComponent', () => {
       let optionChangedArgs = <any>{
         fullName: 'columns[0].groupIndex',
         value: null,
-        previousValue : null
+        previousValue: null,
       };
       mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
       expect(component.isGridEdited).toBeFalsy();

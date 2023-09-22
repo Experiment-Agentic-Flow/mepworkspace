@@ -72,7 +72,7 @@ describe('ExportProcessor', () => {
         }) as any,
         setOptions: jasmine.createSpy('backgroundImage.setOptions') as any,
         filters: [] as any,
-        applyFilters: () => { },
+        applyFilters: () => {},
       } as fabric.Image;
       const canvas = {
         add: jasmine.createSpy('canvas.add'),
@@ -162,7 +162,7 @@ describe('ExportProcessor', () => {
         }) as any,
         setOptions: jasmine.createSpy('backgroundImage.setOptions') as any,
         filters: [] as any,
-        applyFilters: () => { },
+        applyFilters: () => {},
       } as fabric.Image;
       const canvas = {
         add: jasmine.createSpy('canvas.add'),
@@ -230,7 +230,7 @@ describe('ExportProcessor', () => {
       expect(canvas.setWidth).toHaveBeenCalledWith(640);
       expect(canvas.setHeight).toHaveBeenCalledWith(480);
 
-      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledOnceWith(backgroundImage, undefined, 270, 1.0);
+      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledOnceWith(backgroundImage, undefined, 270, undefined);
       expect((fabric.util as any).applyTransformToObject).not.toHaveBeenCalled();
 
       expect(annotationObjectLoader.load).toHaveBeenCalledWith(annotationGroups, { canvas, clearCanvas: false });
@@ -259,7 +259,7 @@ describe('ExportProcessor', () => {
 
         setOptions: jasmine.createSpy('backgroundImage.setOptions') as any,
         filters: [] as any,
-        applyFilters: () => { },
+        applyFilters: () => {},
         scaleX: 1,
         scaleY: 1,
       } as fabric.Image;
@@ -332,7 +332,7 @@ describe('ExportProcessor', () => {
         backgroundImage,
         { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
         undefined,
-        1.0
+        undefined
       );
       expect(annotationObjectLoader.load).toHaveBeenCalledWith(annotationGroups, { canvas, clearCanvas: false });
       expect(canvasManager.setDrawingScale).toHaveBeenCalledWith({ id: 'test-drawing-scale-id' });
@@ -359,10 +359,10 @@ describe('ExportProcessor', () => {
         }) as any,
         setOptions: jasmine.createSpy('backgroundImage.setOptions') as any,
         filters: [] as any,
-        applyFilters: () => { },
+        applyFilters: () => {},
       } as fabric.Image;
       const canvas = {
-        add: () => { },
+        add: () => {},
         setWidth: jasmine.createSpy('canvas.setWidth').and.callFake(function (width) {
           this.width = width;
         }),
@@ -464,7 +464,7 @@ describe('ExportProcessor', () => {
         }) as any,
         setOptions: jasmine.createSpy('backgroundImage.setOptions') as any,
         filters: [] as any,
-        applyFilters: () => { },
+        applyFilters: () => {},
       } as fabric.Image;
 
       overlayImage = {
@@ -478,7 +478,7 @@ describe('ExportProcessor', () => {
         }) as any,
         setOptions: jasmine.createSpy('overlayImage.setOptions') as any,
         filters: [] as any,
-        applyFilters: () => { },
+        applyFilters: () => {},
       } as fabric.Image;
 
       canvas = {
@@ -538,7 +538,7 @@ describe('ExportProcessor', () => {
         revisedDrawingId: 'revised-id',
         revisedDrawingPath: 'revised-drawing-path',
         revisedDrawingColor: 'blue',
-        revisedDrawingTransparency: 50
+        revisedDrawingTransparency: 50,
       };
 
       let expectedOpacity = 0.5;
@@ -555,11 +555,21 @@ describe('ExportProcessor', () => {
 
       expect(canvas.setWidth).toHaveBeenCalledWith(640);
       expect(canvas.setHeight).toHaveBeenCalledWith(840);
-      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(overlayImage, mockOverlay.revisedDrawingMatrix, 0, expectedOpacity);
+      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(
+        overlayImage,
+        mockOverlay.revisedDrawingMatrix,
+        0,
+        expectedOpacity
+      );
       expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(overlayImage, mockOverlay.revisedDrawingColor);
       expect(ActiveCanvas.removeWhiteFromImage).toHaveBeenCalledWith(overlayImage);
 
-      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(backgroundImage, mockOverlay.initialDrawingMatrix, 0, expectedOpacity);
+      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(
+        backgroundImage,
+        mockOverlay.initialDrawingMatrix,
+        0,
+        expectedOpacity
+      );
       expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, mockOverlay.initialDrawingColor);
       expect(ActiveCanvas.setCanvasTextureSize).toHaveBeenCalledWith([backgroundImage, overlayImage]);
     });
@@ -582,7 +592,6 @@ describe('ExportProcessor', () => {
         return;
       });
 
-
       const mockOverlay = <DrawingOverlay>{
         id: 'overlay-id',
         name: 'overlay-name',
@@ -594,7 +603,7 @@ describe('ExportProcessor', () => {
         revisedDrawingId: 'revised-id',
         revisedDrawingPath: 'revised-drawing-path',
         revisedDrawingColor: 'blue',
-        revisedDrawingTransparency: 50
+        revisedDrawingTransparency: 50,
       };
 
       spyOn(ActiveCanvas, 'applyColorToImage');
@@ -634,7 +643,7 @@ describe('ExportProcessor', () => {
         revisedDrawingId: 'revised-id',
         revisedDrawingPath: 'revised-drawing-path',
         revisedDrawingColor: 'blue',
-        revisedDrawingTransparency: 50
+        revisedDrawingTransparency: 50,
       };
 
       let expectedInitialDrawingOpacity = 1;
@@ -646,9 +655,18 @@ describe('ExportProcessor', () => {
       const result = await exportProcessor.createCanvasForOverlayExport(mockOverlay);
 
       // ASSERT
-      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(overlayImage, mockOverlay.revisedDrawingMatrix, 0, expectedRevisedDrawingOpacity);
-      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(backgroundImage, mockOverlay.initialDrawingMatrix, 0, expectedInitialDrawingOpacity);
-
+      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(
+        overlayImage,
+        mockOverlay.revisedDrawingMatrix,
+        0,
+        expectedRevisedDrawingOpacity
+      );
+      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(
+        backgroundImage,
+        mockOverlay.initialDrawingMatrix,
+        0,
+        expectedInitialDrawingOpacity
+      );
     });
 
     it('should set the transparency to the default overlay opacity if transparency for overlay image is undefined', async () => {
@@ -679,7 +697,7 @@ describe('ExportProcessor', () => {
         revisedDrawingId: 'revised-id',
         revisedDrawingPath: 'revised-drawing-path',
         revisedDrawingColor: 'blue',
-        revisedDrawingTransparency: undefined
+        revisedDrawingTransparency: undefined,
       };
 
       let expectedRevisedDrawingOpacity = 0.65;
@@ -690,7 +708,12 @@ describe('ExportProcessor', () => {
       const result = await exportProcessor.createCanvasForOverlayExport(mockOverlay);
 
       // ASSERT
-      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(overlayImage, mockOverlay.revisedDrawingMatrix, 0, expectedRevisedDrawingOpacity);
+      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(
+        overlayImage,
+        mockOverlay.revisedDrawingMatrix,
+        0,
+        expectedRevisedDrawingOpacity
+      );
     });
 
     it('should set the transparency to the default active drawing opacity if transparency for active drawing image is undefined', async () => {
@@ -721,7 +744,7 @@ describe('ExportProcessor', () => {
         revisedDrawingId: 'revised-id',
         revisedDrawingPath: 'revised-drawing-path',
         revisedDrawingColor: 'blue',
-        revisedDrawingTransparency: 50
+        revisedDrawingTransparency: 50,
       };
 
       let expectedInitialDrawingOpacity = 1;
@@ -732,7 +755,12 @@ describe('ExportProcessor', () => {
       const result = await exportProcessor.createCanvasForOverlayExport(mockOverlay);
 
       // ASSERT
-      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(backgroundImage, mockOverlay.initialDrawingMatrix, 0, expectedInitialDrawingOpacity);
+      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(
+        backgroundImage,
+        mockOverlay.initialDrawingMatrix,
+        0,
+        expectedInitialDrawingOpacity
+      );
     });
   });
 });

@@ -251,14 +251,14 @@ export const environment: IEnvironment = {
   },
   get takeoffOrchestratorURI() {
     return 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/takeofforchestrator';
-    //return 'http://localhost:57947/takeofforchestrators/takeofforchestrator';
+    //return 'https://localhost:57947/takeofforchestrators/takeofforchestrator';
   },
   get takeoffSagaHubConfig() {
     return {
       hubName: 'TakeoffHub',
       url: 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/takeoffhub',
     };
-    //return { hubName: 'TakeoffHub', url: 'http://localhost:57947/takeofforchestrators/takeoffhub' };
+    //return { hubName: 'TakeoffHub', url: 'https://localhost:57947/takeofforchestrators/takeoffhub' };
   },
   get termsURI() {
     return 'https://dev-services.trimbleplatform.ninja/termsofservices';

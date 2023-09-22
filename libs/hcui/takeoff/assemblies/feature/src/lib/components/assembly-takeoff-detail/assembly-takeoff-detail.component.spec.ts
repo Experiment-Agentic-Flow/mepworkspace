@@ -90,6 +90,20 @@ describe('AssemblyTakeoffDetailComponent', () => {
       expect(setValueSpy.calls.argsFor(1)).toEqual(['item-description B', { emitEvent: false }]);
     });
 
+    it('should only load description which is not empty', () => {
+      const takeoffSubject = new Subject<ActiveTakeoff>();
+      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+      coreTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
+      const fixture = setupFixture();
+      const setValueSpy = spyOn(fixture.componentInstance.takeoffForm.controls.description, 'setValue');
+
+      takeoffSubject.next(undefined);
+      takeoffSubject.next({ id: '1', description: 'item-description A', count: 100 } as ActiveTakeoff);
+
+      expect(setValueSpy).toHaveBeenCalledTimes(1);
+      expect(setValueSpy.calls.argsFor(0)).toEqual(['item-description A', { emitEvent: false }]);
+    });
+
     it('should configure the description to be multiline', () => {
       const fixture = setupFixture();
 
