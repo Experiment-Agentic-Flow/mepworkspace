@@ -48,14 +48,12 @@ namespace MEP.automation.pricing.Helper
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _waitHelper.PowerNap("large");
-      _webDriverManager.WebDriver.Navigate().Refresh();
-      _waitHelper.PowerNap("large");
     }
 
     public void GetPrices(string ordertype = "manual")
     {
       PickSuppliers(ordertype);
+      _pickSuppliersPage.ClickAlternatesSwitch();
       SelectLowestPrice();
       ApplyPriceSelections();
     }
