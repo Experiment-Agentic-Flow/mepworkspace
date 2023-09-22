@@ -1,4 +1,4 @@
-import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createColumnOptions, createRangeRule, createRequiredRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { Injectable, OnDestroy } from '@angular/core';
 import { WeightCellTemplateComponent } from '../templates/weight-cell-template.component';
@@ -16,7 +16,7 @@ export class GaugesGridColumnDefinition implements OnDestroy {
   private readonly unsubscribe$ = new Subject();
 
   constructor(
-    private translocoService: TranslocoService, 
+    private translocoService: TranslocoService,
     private readonly stateService: StateService,
     private readonly unitConversionService: UnitConversionService) {
     this.stateService.region$.pipe(takeUntil(this.unsubscribe$)).subscribe(region => {
@@ -50,6 +50,13 @@ export class GaugesGridColumnDefinition implements OnDestroy {
         templateName: 'weightTemplate',
         component: WeightCellTemplateComponent
       },
+      validationRules: [
+        createRangeRule({
+          min: 0.0,
+          max: 999999.99999,
+          message: this.translocoService.translate('summary.discountMultiplierGreater'),
+        })
+      ],
     })
   }
 
@@ -59,6 +66,7 @@ export class GaugesGridColumnDefinition implements OnDestroy {
       allowResizing: true,
       allowReordering: false,
       allowEditing: true,
+      
       caption: this.getFlatSheetPriceCaption(),
       dataField: 'cost',
       name: 'cost',
@@ -67,6 +75,13 @@ export class GaugesGridColumnDefinition implements OnDestroy {
         templateName: 'flatSheetPriceTemplate',
         component: FlatSheetPriceCellTemplateComponent
       },
+      validationRules: [
+        createRangeRule({
+          min: 0.0,
+          max: 999999.99999,
+          message: this.translocoService.translate('summary.discountMultiplierGreater'),
+        })
+      ],
     })
   }
 

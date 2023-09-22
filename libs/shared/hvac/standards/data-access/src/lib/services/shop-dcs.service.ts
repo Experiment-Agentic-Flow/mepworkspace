@@ -6,7 +6,7 @@ import {
   ShopStandard, UpdateStandardRequest, CreateStandardRequest, PressureClass,
   Dimension, Shape, UpdateDimensionRequest, CreatePressureClassRequest,
   UpdatePressureClassRequest, CreateDimensionRequest, PageResponse, CreateShopResponse,
-  ProjectStandardResponse, CreateProjectStandardResponse, CreateShopStandardResponse, UiStandard
+  ProjectStandardResponse, CreateProjectStandardResponse, CreateShopStandardResponse, UiStandard, UpdateGaugeRequest
 } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { delay, concatMap, map, mergeMap } from 'rxjs/operators';
@@ -403,6 +403,10 @@ export class ShopDcsService {
         return of(pressureClass);
       })
     );
+  }
+
+  editGauge(gaugeId: string, request: UpdateGaugeRequest): Observable<Gauge> {
+    return this.httpClient.put<Gauge>(`${this.config.shopDcsURI}${this.gaugesControllerName}/${gaugeId}`, request);
   }
 
   deletePressureClass(pressureClassId: string): Observable<string> {

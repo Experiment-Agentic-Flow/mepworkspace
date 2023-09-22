@@ -5,6 +5,7 @@ import { GaugesGridColumnDefinition } from './configuration/gauges-grid-column-d
 import { GaugesGridConfig } from './configuration/gauges-grid-config';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { takeUntil, withLatestFrom } from 'rxjs/operators';
+import { Gauge, UpdateGaugeRequest } from '@hcworkspace/shared/hvac/standards/model';
 
 @Component({
   selector: 'hvac-standards-material-details',
@@ -16,6 +17,7 @@ export class MaterialDetailsComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject();
   gridOptions: MEPGridOptions;
   isGaugesGridVisible$ = new BehaviorSubject(false);
+  gauges: Gauge[];
 
   constructor(
     readonly hvacStandardsFacade: HvacStandardsFacade,
@@ -38,14 +40,32 @@ export class MaterialDetailsComponent implements OnInit, OnDestroy {
         if (selectedMaterialId && gauges) {
           if (gauges?.length > 0) {
 
+
             this.gridOptions.dataSource = gauges.sort((a, b) =>
               a.label > b.label ? -1 : 1
             );
-
+            this.gauges = gauges.sort((a, b) =>
+              a.label > b.label ? -1 : 1
+            );
             this.isGaugesGridVisible$.next(true);
           }
         }
       });
+  }
+
+  onSaved(event): void {
+    const data = event?.changes?.[0]?.data;
+    if (data) {
+      const gauge = this.gauges.find(gauge => gauge.id === data.id);
+
+      const updateGaugeRequest: UpdateGaugeRequest = {
+        cost: data.cost,
+        label: data.label,
+        weight: data.weight
+      };
+
+      this.hvacStandardsFacade.editGauge(gauge.id, updateGaugeRequest);
+    }
   }
 
   private setupGridOptions(): void {
@@ -61,6 +81,8 @@ export class MaterialDetailsComponent implements OnInit, OnDestroy {
     this.gridOptions.hoverStateEnabled = false;
     this.gridOptions.showColumnLines = true;
     this.gridOptions.showRowLines = true;
+    this.gridOptions.keyExpr = 'id';
+    this.gridOptions.onSaved = (event) => this.onSaved(event);
   }
 
   private clearGaugesDataSource() {
