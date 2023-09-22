@@ -9,7 +9,7 @@ import {
   ProjectStandardResponse, CreateProjectStandardResponse, CreateShopStandardResponse, UiStandard
 } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
-import { delay, concatMap, map, mergeMap } from 'rxjs/operators';
+import { delay, concatMap, map, mergeMap, catchError } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class ShopDcsService {
@@ -484,7 +484,10 @@ export class ShopDcsService {
     }
     );
     if (postProjectsRequests && postProjectsRequests.length > 0) {
-      return forkJoin([...postProjectsRequests])
+      return forkJoin([...postProjectsRequests].map(obs => obs.pipe(catchError(error => {
+        return of(null);
+      })
+      )));
     }
     return of([]);
   }

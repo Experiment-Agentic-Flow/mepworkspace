@@ -1,18 +1,17 @@
-import { HvacStandardsFacade, ShopDcsService } from '@hcworkspace/shared/hvac/standards/data-access';
-import { ShopStandard } from '@hcworkspace/shared/hvac/standards/model';
+import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
+import { CreateStandardRequest, ShopStandard, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 import { Subject, BehaviorSubject, of } from 'rxjs';
-import { mergeMap, take } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 
 export class ImportDialogHandler {
-  standardsDataSource: ShopStandard[];
   shopId: string;
   selectedProjectId: string;
+  projectStandars: UiStandard[]
+  standardsDataSource: ShopStandard[];
 
   readonly unsubscribe$ = new Subject();
 
   constructor(
-    protected shopDcsService: ShopDcsService,
     readonly hvacStandardsFacade: HvacStandardsFacade,
     private readonly translocoService: TranslocoService,
     readonly isDialogVisible$: BehaviorSubject<boolean>,
@@ -20,22 +19,21 @@ export class ImportDialogHandler {
 
     // take the standards from facade
     this.hvacStandardsFacade.selectedShopId$
-      .pipe(take(1), mergeMap((shopID) => {
-
+      .subscribe((shopID) => {
         this.shopId = shopID;
-        return this.shopDcsService.getAllShopStandards(shopID);
-      }))
-      .subscribe((standards) => {
-        this.standardsDataSource = standards;
       });
 
     this.hvacStandardsFacade.selectedProjectId$.subscribe((projectId) => {
       this.selectedProjectId = projectId;
+    })
 
+    this.hvacStandardsFacade.standards$.subscribe((projectStandards) => {
+      this.projectStandars = projectStandards;
     })
   }
 
   createImportDialog(shopStandards: ShopStandard[]): any {
+    this.standardsDataSource = shopStandards;
     return {
       action: 'import',
       title: this.translocoService.translate('hvacStandards.standards.importDialog.title'),
@@ -54,18 +52,40 @@ export class ImportDialogHandler {
     };
   }
 
-  importDialogCallback(data: any, shopStandardIdsToImport: string[]): void {
-    let shopStandardsToImport: ShopStandard[] = [];
-    if (shopStandardIdsToImport && shopStandardIdsToImport.length > 0) {
-      shopStandardIdsToImport.forEach(shopStandardId => {
-        let currentShopStandard = this.standardsDataSource.find(shop => shop.id === shopStandardId)
-        if (currentShopStandard) {
-          shopStandardsToImport.push(currentShopStandard);
-        }
-      })
-      this.hvacStandardsFacade.importShopStandards(this.shopId, this.selectedProjectId, shopStandardsToImport);
+  importDialogCallback(data: any, shopStandardsToImport: string[]): void {
+    if (shopStandardsToImport && shopStandardsToImport.length > 0) {
+      let standardRequests = this.createShopStandardsRequests(shopStandardsToImport);
+      this.hvacStandardsFacade.importShopStandards(this.shopId, this.selectedProjectId, standardRequests);
     }
     this.dialogHide(data);
+  }
+
+  private createShopStandardsRequests(shopStandardsIdsToImport: string[]): CreateStandardRequest[] {
+    let standardsRequests: CreateStandardRequest[] = [];
+
+    // Create the correct name if are duplicates project standards 
+    shopStandardsIdsToImport.forEach(shopStandardIdToImport => {
+      let shopStandardToImport = this.standardsDataSource.find(shopS => shopStandardIdToImport === shopS.id);
+      if (shopStandardToImport) {
+        let shopStandardName = shopStandardToImport.name;
+        let index = 1;
+        if (this.projectStandars.find(projectStandard => projectStandard.name === shopStandardToImport.name)) {
+          while (this.projectStandars.find(projectStandard => projectStandard.name === `${shopStandardToImport.name} ${index}`)) {
+            index++;
+          }
+          shopStandardName += " " + index.toString();
+        }
+
+        let standardRequest: CreateStandardRequest = {
+          shopId: this.shopId,
+          name: shopStandardName,
+          projectId: this.selectedProjectId,
+          standardId: shopStandardToImport.id
+        }
+        standardsRequests.push(standardRequest)
+      }
+    });
+    return standardsRequests;
   }
 
   dialogHide(data: any): void {

@@ -1,29 +1,53 @@
 import { TranslocoService } from '@ngneat/transloco';
-import { HvacStandardsFacade, ShopDcsService } from '@hcworkspace/shared/hvac/standards/data-access';
+import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { ImportDialogHandler } from './import-dialog-handler';
 import { cold } from 'jasmine-marbles';
 import { waitForAsync } from '@angular/core/testing';
+import { UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 
 describe('ImportDialogHandler', () => {
   let hvacFacade: HvacStandardsFacade;
 
+  const dummyShopId = 'dummyShopId';
+  const dummyProjectId = 'dummyProjectId';
+
   const shopStandards = [
     { id: 'ShopStandard 1', name: 'ShopStandard 1' },
     { id: 'AShopStandard 2', name: 'AShopStandard 2' },
-    { id: 'TShopStandard 3', name: 'TShopStandard 3' },
   ];
 
   const sortedShopStandards = [
-
     { id: 'AShopStandard 2', name: 'AShopStandard 2' },
     { id: 'ShopStandard 1', name: 'ShopStandard 1' },
-    { id: 'TShopStandard 3', name: 'TShopStandard 3' },
   ];
-  const shopDcsService: ShopDcsService = <any>{
-    getAllShopStandards() { return of(shopStandards) },
-  };
+
+  const shopStandardsDuplicateNames = [
+    { id: 'ShopStandard 1', name: 'Standard 1' },
+    { id: 'AShopStandard 2', name: 'Standard 1 1' },
+  ];
+
+  const standardRequests = [
+    { shopId: dummyShopId, name: 'ShopStandard 1', projectId: dummyProjectId, standardId: 'ShopStandard 1' },
+    { shopId: dummyShopId, name: 'AShopStandard 2', projectId: dummyProjectId, standardId: 'AShopStandard 2' }];
+
+  const standardDuplicatesRequests = [
+    { shopId: dummyShopId, name: 'Standard 1 2', projectId: dummyProjectId, standardId: 'ShopStandard 1' },
+    { shopId: dummyShopId, name: 'Standard 1 1 1', projectId: dummyProjectId, standardId: 'AShopStandard 2' }]
+
+  const projectStandardsDuplicates: UiStandard[] = [
+    {
+      id: 'standardId1',
+      name: 'Standard 1',
+      pressureClasses: []
+    },
+    {
+      id: 'standardId2',
+      name: 'Standard 1 1',
+      pressureClasses: []
+    },
+  ];
 
   const translocoServiceStub: TranslocoService = <any>{
     translate(key: any) { return key },
@@ -37,19 +61,15 @@ describe('ImportDialogHandler', () => {
   const isDialogVisible$ = new BehaviorSubject(false);
   let importDialogHandler: ImportDialogHandler;
 
-  const defaultStandards = [
-    { id: 'UiStandard 1', name: 'UiStandard 1' },
-    { id: 'UiStandard 2', name: 'UiStandard 2' },
-  ];
-
   beforeEach(waitForAsync(() => {
     hvacFacade = MockService(HvacStandardsFacade);
     spyOnAllFunctions(hvacFacade);
 
-    hvacFacade.selectedShopId$ = of("dummyShopId");
-    hvacFacade.selectedProjectId$ = of("dummyProjectId");
+    hvacFacade.selectedShopId$ = of(dummyShopId);
+    hvacFacade.selectedProjectId$ = of(dummyProjectId);
+    hvacFacade.standards$ = of(projectStandardsDuplicates);
 
-    importDialogHandler = new ImportDialogHandler(shopDcsService, hvacFacade, translocoServiceStub, isDialogVisible$);
+    importDialogHandler = new ImportDialogHandler(hvacFacade, translocoServiceStub, isDialogVisible$);
   }));
 
   it('should create', () => {
@@ -58,12 +78,9 @@ describe('ImportDialogHandler', () => {
 
   describe('constructor', () => {
     it('should initialize the data source arrays with the values obtained from the hvacfacade', () => {
-
-      hvacFacade.selectedShopId$ = of("dummyShopId");
-      importDialogHandler = new ImportDialogHandler(shopDcsService, hvacFacade, translocoServiceStub, isDialogVisible$);
+      importDialogHandler = new ImportDialogHandler(hvacFacade, translocoServiceStub, isDialogVisible$);
 
       expect(importDialogHandler).toBeTruthy();
-      expect(importDialogHandler.standardsDataSource.length).toBe(3);
     });
   });
 
@@ -84,7 +101,7 @@ describe('ImportDialogHandler', () => {
         }
       };
 
-      importDialogHandler.selectedProjectId = 'dummyProjectId';
+      importDialogHandler.selectedProjectId = dummyProjectId;
       const actualParameters = importDialogHandler.createImportDialog(shopStandards);
 
       expect(actualParameters.action).toBe(expectedParameters.action);
@@ -102,25 +119,28 @@ describe('ImportDialogHandler', () => {
   });
 
   describe('importDialogCallback', () => {
-    it('should prepare data and call import shop standard from facade', () => {
-      const shopStandardIds = ['ShopStandard 1', 'AShopStandard 2', 'UiStandard 3']
-      spyOn(importDialogHandler, "dialogHide");
-      spyOn(shopDcsService, 'getAllShopStandards').and.returnValue(of(shopStandards));
-      const data: any = {};
-      importDialogHandler.standardsDataSource = shopStandards;
 
-      importDialogHandler.importDialogCallback(data, shopStandardIds);
+    [{ shopStandards, requests: standardRequests }, { shopStandards: shopStandardsDuplicateNames, requests: standardDuplicatesRequests }].forEach(testCase => {
+      it('should prepare data and call import shop standard from facade', () => {
+        const shopStandardIds = ['ShopStandard 1', 'AShopStandard 2', 'UiStandard 3']
+        spyOn(importDialogHandler, "dialogHide");
+        const data: any = {};
+        importDialogHandler.standardsDataSource = testCase.shopStandards;
+        importDialogHandler.projectStandars = projectStandardsDuplicates;
 
-      expect(importDialogHandler.dialogHide).toHaveBeenCalled();
-      expect(hvacFacade.importShopStandards).toHaveBeenCalled();
+        importDialogHandler.importDialogCallback(data, shopStandardIds);
+
+        expect(importDialogHandler.dialogHide).toHaveBeenCalled();
+        expect(hvacFacade.importShopStandards).toHaveBeenCalledWith(dummyShopId, dummyProjectId, testCase.requests);
+      });
     });
 
     it('empty shop standards ids to import', () => {
       const shopStandardIds = []
       spyOn(importDialogHandler, "dialogHide");
-      spyOn(shopDcsService, 'getAllShopStandards').and.returnValue(of(shopStandards));
       const data: any = {};
       importDialogHandler.standardsDataSource = shopStandards;
+      importDialogHandler.projectStandars = projectStandardsDuplicates;
 
       importDialogHandler.importDialogCallback(data, shopStandardIds);
 

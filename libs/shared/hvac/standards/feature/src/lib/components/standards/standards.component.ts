@@ -67,7 +67,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute
   ) {
     this.manageDialogHandler = new ManageDialogHandler(hvacStandardsFacade, translocoService, this.isDialogVisible$);
-    this.importDialogHandler = new ImportDialogHandler(shopDcsService, hvacStandardsFacade, translocoService, this.isImportDialogVisible$);
+    this.importDialogHandler = new ImportDialogHandler(hvacStandardsFacade, translocoService, this.isImportDialogVisible$);
   }
 
   ngOnInit(): void {
