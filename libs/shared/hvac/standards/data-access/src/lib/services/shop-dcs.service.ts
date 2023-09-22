@@ -6,7 +6,7 @@ import {
   ShopStandard, UpdateStandardRequest, CreateStandardRequest, PressureClass,
   Dimension, Shape, UpdateDimensionRequest, CreatePressureClassRequest,
   UpdatePressureClassRequest, CreateDimensionRequest, PageResponse, CreateShopResponse,
-  ProjectStandardResponse, CreateProjectStandardResponse, CreateShopStandardResponse, UiStandard
+  ProjectStandardResponse, CreateProjectStandardResponse, CreateShopStandardResponse, UiStandard, CreatePressureClassResponse
 } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { delay, concatMap, map, mergeMap, catchError } from 'rxjs/operators';
@@ -378,31 +378,8 @@ export class ShopDcsService {
     );
   }
 
-  createPressureClass(request: CreatePressureClassRequest): Observable<PressureClass> {
-    this.debugLogger('createPressureClass start', arguments);
-    //return this.httpClient.post<PressureClass>(`${this.config.hvacShopDataURI}/pressureClasses`, request);
-
-    const newPressureClass: PressureClass = {
-      ...request,
-      id: `New Pressure Class ${Math.floor((Math.random() * 1000) + 1)}`,
-    };
-
-    //Disable until the pressure class endpoint integration will be done
-    // this.shopStandards.find(standard => standard.id === request.standardId).pressureClasses.push(
-    //   // we need to remove the standardId because the tree breaks if there are duplicate ids
-    //   {
-    //     pressureClassId: newPressureClass.pressureClassId,
-    //     name: newPressureClass.name,
-    //   }
-    // );
-
-    return of(newPressureClass).pipe(
-      delay(1500),
-      concatMap(pressureClass => {
-        this.debugLogger('PressureClass added:', newPressureClass);
-        return of(pressureClass);
-      })
-    );
+  createPressureClass(request: CreatePressureClassRequest): Observable<string> {
+    return this.postPressureClass(request);
   }
 
   deletePressureClass(pressureClassId: string): Observable<string> {
@@ -488,6 +465,10 @@ export class ShopDcsService {
       )));
     }
     return of([]);
+  }
+
+  private postPressureClass(body: CreatePressureClassRequest): Observable<any> {
+    return this.httpClient.post<CreatePressureClassResponse>(this.config.shopDcsURI + this.pressureClassesControllerName, body).pipe(map(response => response.pressureClassId));
   }
 
   private extractItemsFromPages<T extends Material | Shop | Gauge | ShopStandard | PressureClass | Dimension>(pageResponses: PageResponse<T>[], duplicateValidation: (item1: T, item2: T) => boolean): T[] {
