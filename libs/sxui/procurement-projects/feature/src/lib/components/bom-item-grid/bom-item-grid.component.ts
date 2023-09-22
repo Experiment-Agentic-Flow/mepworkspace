@@ -86,7 +86,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
 
     this.loadAllBomLines(this.selectedBom.id).then(bomLines => {
       this.gridOptions.dataSource = this.mapResponse(bomLines);
-          });
+    });
 
     this.projectsFacade.isLoadBomLinesSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
       this.isBusy = false;
