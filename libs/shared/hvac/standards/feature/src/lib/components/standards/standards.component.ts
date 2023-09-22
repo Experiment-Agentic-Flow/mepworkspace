@@ -300,7 +300,6 @@ export class StandardsComponent implements OnInit, OnDestroy {
     }
   }
 
-
   openImpportStandardDialog(): void {
     this.importDialogParameters = this.importDialogHandler.createImportDialog(this.shopStandardDataSource);
     this.isImportDialogVisible$.next(true);
@@ -515,7 +514,6 @@ export class StandardsComponent implements OnInit, OnDestroy {
     }
     return 'noItemsBody'
   }
-
 
   getHelperGraphicHeight(): string {
     if (this.noProjectStandards()) {

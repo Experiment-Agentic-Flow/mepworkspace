@@ -88,7 +88,6 @@ describe('HvacStandardsEffects', () => {
         { provide: ShopDcsService, useFactory: () => shopDcsService },
         { provide: MepToastService, useFactory: () => toastService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-
         provideMockActions(() => actions$),
       ],
     });
@@ -689,7 +688,6 @@ describe('HvacStandardsEffects', () => {
       expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
     });
   });
-
 
   describe('importShopStandards$', () => {
     const shopId = 'Dummy shop id';

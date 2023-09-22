@@ -33,12 +33,10 @@ describe('ImportStandardsPopoverComponent', () => {
     expect(component).toBeTruthy();
     expect(spyOnUnselectAll).toHaveBeenCalled();
     expect(component.treeBoxValue).toEqual([]);
-
   });
 
   describe('onDropDownBoxValueChanged', () => {
     it('tree view null', () => {
-
       component.treeView = null;
 
       component.onDropDownBoxValueChanged(null);
@@ -75,20 +73,18 @@ describe('ImportStandardsPopoverComponent', () => {
     });
   });
 
- 
+
   it('onTreeViewSelectionChanged', () => {
-    let event = {component:{
-      getSelectedNodeKeys(){return ['dummyKey']}
-    }}
+    let event = {
+      component: {
+        getSelectedNodeKeys() { return ['dummyKey'] }
+      }
+    }
 
     component.onTreeViewSelectionChanged(event);
 
     expect(component.treeBoxValue.length).toEqual(1);
     expect(component.treeBoxValue[0]).toEqual("dummyKey");
-
-    //TODO : fix this test 
-   //expect(component.tooltipContent).toEqual("dummyName");
-    //expect(component.isVisible).toEqual(true);
   });
 
 });
