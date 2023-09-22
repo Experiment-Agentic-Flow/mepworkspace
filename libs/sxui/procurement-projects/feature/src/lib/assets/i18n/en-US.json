@@ -65,6 +65,16 @@
         "priceUpdateFailedMessage": "Failed to apply pricing updates, please try again",
         "userDefinedPriceTooltip": "Supplier Price set by user"
       },
+      "deleteItemButton": {
+        "tooltipForNoItemSelected": "To delete an item, select it first",
+        "text": "Click to delete an Item(s)"
+      },
+      "deleteItemDialog": {
+        "continue": "Continue",
+        "cancel": "Cancel",
+        "title": "Delete Item(s)",
+        "message": "Are you sure you want to delete the items(s)?"
+      },
       "operationNotAllowed": "Operation not allowed for items not matched",
       "createOrdersFailure": "An error occurred creating the order(s), please try again",
       "orderDialog": {

@@ -86,7 +86,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
 
     this.loadAllBomLines(this.selectedBom.id).then(bomLines => {
       this.gridOptions.dataSource = this.mapResponse(bomLines);
-    });
+          });
 
     this.projectsFacade.isLoadBomLinesSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
       this.isBusy = false;
@@ -254,6 +254,38 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   private setupToolbarOptions() {
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultCustomButtonToolbarItem,
+        id: 'bom-delete-item',
+        text: this.translocoService.translate(`${this.bomGridTranslationKey}.deleteItemButton.text`),
+        imageSrc: 'assets/shared/images/delete-item.svg',
+        itemClicked: () => {
+          const title = this.translocoService.translate(`${this.bomGridTranslationKey}.deleteItemDialog.title`);
+          const message = this.translocoService.translate(`${this.bomGridTranslationKey}.deleteItemDialog.message`);
+          const icon = `assets/shared/images/delete-item-white.svg`;
+          const result = this.dispalyDialog(title, message, icon);
+          result.afterClosed$.subscribe((result: boolean) => {
+            if (result) {
+            }
+          });
+        },
+        tooltipText$: this.selectedRows$
+          .asObservable()
+          .pipe(
+            map((rows) =>
+              this.translocoService.translate(
+                rows.filter((item) => !this.isEmpty(item.componentId)).length > 0
+                  ? `${this.bomGridTranslationKey}.deleteItemButton.text`
+                  : rows.length === 0
+                  ? `${this.bomGridTranslationKey}.deleteItemButton.tooltipForNoItemSelected`
+                  : `${this.bomGridTranslationKey}.operationNotAllowed`
+              )
+            )
+          ),
+        disableItem$: this.selectedRows$.pipe(
+          map((rows) => rows.filter((item) => !this.isEmpty(item.componentId)).length === 0)
+        ),
+      },
       {
         ...defaultCustomButtonToolbarItem,
         id: 'bom-get-supplier-prices',
@@ -563,10 +595,11 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     });
   }
 
-  private dispalyDialog(title: string, message: string) {
+  private dispalyDialog(title: string, message: string, icon?: string) {
     const dialogOptions = createDialogOptions({
       title: title,
       message: message,
+      icon: icon,
       primaryButtonText: this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.continue`),
       secondaryButtonText: this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.cancel`),
       dialogWidth: '307px',
