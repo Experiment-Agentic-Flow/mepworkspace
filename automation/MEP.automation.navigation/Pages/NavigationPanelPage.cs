@@ -2,11 +2,11 @@ using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
 
-namespace sxui_e2e.Pages
+namespace MEP.automation.navigation.Pages
 {
-  public class NavigationPanel : BasePageModel
+  public class NavigationPanelPage : BasePageModel
   {
-    public NavigationPanel(WebDriverManager WebDriverManager) : base(WebDriverManager)
+    public NavigationPanelPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
     }
 
