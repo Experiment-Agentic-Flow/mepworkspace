@@ -1843,8 +1843,8 @@ describe('AnnotationEffects', () => {
     });
   });
 
-  describe('annotationStyleChanged', () => {
-    it('annotationJobStyleChanged$ should dispatch updateAnnotationProperties', () => {
+  describe('annotationStyleChanged$', () => {
+    it('should dispatch updateAnnotationProperties', () => {
       const annotationFacade = TestBed.inject(AnnotationsFacade);
       const stylesFacade = TestBed.inject(StylesFacade);
       const mockStyle = {
@@ -1884,6 +1884,32 @@ describe('AnnotationEffects', () => {
       expect(annotationsEffects.annotationJobStyleChanged$).toBeObservable(
         hot('a', { a: AnnotationsActions.updateAnnotationProperties(expectedPropertiesToUpdate) })
       );
+    });
+
+    it('should do nothing if no annotation group was selected', () => {
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      const stylesFacade = TestBed.inject(StylesFacade);
+      const mockStyle = {
+        id: 'style1',
+        fillColor: 'test-fill-color',
+        lineColor: 'test-line-color',
+        linePattern: 0,
+        opacity: 0.5,
+        pointColor: 'test-point-color',
+        pointSize: 7,
+        pointStyle: 'test-point-style',
+        pointText: 'this is point text',
+        strokeWidth: 3,
+        symbolPointId: 'test-symbol-point-id',
+        transparency: 50,
+      } as Style;
+      stylesFacade.jobStyles$ = of([mockStyle]);
+      annotationFacade.selectedAnnotationGroup$ = of(undefined);
+
+      actions$ = hot('a', { a: AnnotationsActions.annotationJobStyleChanged('style1') });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.annotationJobStyleChanged$).toBeObservable(hot('-', {}));
     });
   });
 
