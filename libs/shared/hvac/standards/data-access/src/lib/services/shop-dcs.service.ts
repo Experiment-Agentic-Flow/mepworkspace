@@ -39,22 +39,7 @@ export class ShopDcsService {
   }
 
   editMaterial(materialId: string, request: UpdateMaterialRequest): Observable<Material> {
-    this.debugLogger('editMaterial start', arguments);
-    //return this.httpClient.put<Material>(`${this.config.hvacShopDataURI}/materials/${materialId}`, request);
-
-    // temporary fix until the update request will be implemented 
-    const material: Material = {
-      id: materialId,
-      name: request.name
-    };
-
-    return of(material).pipe(
-      delay(1500),
-      concatMap(material => {
-        this.debugLogger('Material edited:', material);
-        return of(material);
-      })
-    );
+    return this.httpClient.put<Material>(`${this.config.shopDcsURI}/materials/${materialId}`, request);
   }
 
   editStandard(standardId: string, request: UpdateStandardRequest): Observable<ShopStandard> {

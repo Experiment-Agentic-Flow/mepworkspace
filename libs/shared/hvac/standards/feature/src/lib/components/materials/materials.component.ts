@@ -150,7 +150,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
   }
 
   editMaterial(materialName: string): void {
-    const materialReplaceRequest = { name: materialName } as UpdateMaterialRequest;
+    const materialReplaceRequest : UpdateMaterialRequest = { name: materialName };
     this.hvacStandardsFacade.editMaterial(this.selectedMaterialItem.id, materialReplaceRequest);
   }
 

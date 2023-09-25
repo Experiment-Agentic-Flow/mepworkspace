@@ -59,7 +59,7 @@ describe('ShopDcsService', () => {
       ShopDcsHelper.getAllItemsNoPagesScenario
     ].forEach((scenario) => {
       it(`get All Materials - ${scenario.testDescription}`, async () => {
-        const dummyShopId = "DummyShopId";
+        const dummyShopId = 'DummyShopId';
         const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
         const service: ShopDcsService = TestBed.inject(ShopDcsService);
         let emission = undefined;
@@ -88,7 +88,7 @@ describe('ShopDcsService', () => {
       ShopDcsHelper.getAllItemsNoPagesScenario
     ].forEach((scenario) => {
       it(`get All Shop Standards - ${scenario.testDescription}`, async () => {
-        const dummyShopId = "DummyShopId";
+        const dummyShopId = 'DummyShopId';
         const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
         const service: ShopDcsService = TestBed.inject(ShopDcsService);
         let emission = undefined;
@@ -118,8 +118,8 @@ describe('ShopDcsService', () => {
       ShopDcsHelper.getAllItemsNoPagesScenario
     ].forEach((scenario) => {
       it(`get All Project Standards - ${scenario.testDescription}`, async () => {
-        const dummyShopId = "DummyShopId";
-        const dummyProjectId = "DummyProjectId";
+        const dummyShopId = 'DummyShopId';
+        const dummyProjectId = 'DummyProjectId';
         const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
         const service: ShopDcsService = TestBed.inject(ShopDcsService);
         let emission = undefined;
@@ -148,7 +148,7 @@ describe('ShopDcsService', () => {
       ShopDcsHelper.getAllItemsNoPagesScenario
     ].forEach((scenario) => {
       it(`get All Pressure Classes - ${scenario.testDescription}`, async () => {
-        const dummStandardId = "DummyStandardId";
+        const dummStandardId = 'DummyStandardId';
         const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
         const service: ShopDcsService = TestBed.inject(ShopDcsService);
         let emission = undefined;
@@ -178,7 +178,7 @@ describe('ShopDcsService', () => {
       ShopDcsHelper.getAllItemsNoPagesScenario
     ].forEach((scenario) => {
       it(`${scenario.testDescription}`, async () => {
-        const pressureClassId = "DummyPressureClassId";
+        const pressureClassId = 'DummyPressureClassId';
         const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
         const service: ShopDcsService = TestBed.inject(ShopDcsService);
         let emission = undefined;
@@ -207,7 +207,7 @@ describe('ShopDcsService', () => {
       ShopDcsHelper.getAllItemsNoPagesScenario
     ].forEach((scenario) => {
       it(`get All gauges - ${scenario.testDescription}`, async () => {
-        const materialId = "DummyMaterialId";
+        const materialId = 'DummyMaterialId';
         const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
         const service: ShopDcsService = TestBed.inject(ShopDcsService);
         let emission = undefined;
@@ -234,7 +234,7 @@ describe('ShopDcsService', () => {
 
       const shopCreateRequest: CreateShopRequest = {
         name: 'My first shop',
-        currency: "USD",
+        currency: 'USD',
       };
 
       service.createShop(shopCreateRequest).subscribe((e) => emissions.push(e));
@@ -249,22 +249,22 @@ describe('ShopDcsService', () => {
     [
       {
         createStandardRequest: {
-          name: "New Dummy Standard",
-          shopId: "Dummy Shop id",
-          projectId: "Dummy Project id"
+          name: 'New Dummy Standard',
+          shopId: 'Dummy Shop id',
+          projectId: 'Dummy Project id'
         },
-        requestRoute: "/projectstandards",
-        mockedResult: { "projectStandardId": "Dummy project standard id" },
-        expectedId: "Dummy project standard id"
+        requestRoute: '/projectstandards',
+        mockedResult: { 'projectStandardId': 'Dummy project standard id' },
+        expectedId: 'Dummy project standard id'
       },
       {
         createStandardRequest: {
-          name: "New Dummy Standard",
-          shopId: "Dummy Shop id"
+          name: 'New Dummy Standard',
+          shopId: 'Dummy Shop id'
         },
-        requestRoute: "/shopstandards",
-        mockedResult: { "shopStandardId": "Dummy shop standard id" },
-        expectedId: "Dummy shop standard id"
+        requestRoute: '/shopstandards',
+        mockedResult: { 'shopStandardId': 'Dummy shop standard id' },
+        expectedId: 'Dummy shop standard id'
       }
     ].forEach((scenario) => {
       it('should create a new project standard', fakeAsync(() => {
@@ -283,13 +283,13 @@ describe('ShopDcsService', () => {
 
   describe('importShopStandards', () => {
 
-    const requestRoute = "/projectstandards";
-    const mockedResult = { "projectStandardId": "Dummy project standard id" };
+    const requestRoute = '/projectstandards';
+    const mockedResult = { 'projectStandardId': 'Dummy project standard id' };
     const standardRequests: CreateStandardRequest[] = [
       {
-        shopId: "Dummy shop",
-        projectId: "Dummy project",
-        name: "Dummy standard"
+        shopId: 'Dummy shop',
+        projectId: 'Dummy project',
+        name: 'Dummy standard'
       }
     ];
 
@@ -300,7 +300,7 @@ describe('ShopDcsService', () => {
       const emissions = [];
       service.importShopStandards(standardRequests).subscribe((e) => emissions.push(e));
 
-      ShopDcsHelper.setHttpTestRequest(httpTestController, mockedResult, config.shopDcsURI + requestRoute, 'POST')
+      ShopDcsHelper.setHttpTestRequest(httpTestController, mockedResult, config.shopDcsURI + requestRoute, 'POST');
 
       expect(emissions[0]).toEqual([mockedResult.projectStandardId]);
     }))
@@ -338,18 +338,22 @@ describe('ShopDcsService', () => {
 
   describe('editMaterial', () => {
     it('should return an edited material', fakeAsync(() => {
-      const service: ShopDcsService = TestBed.inject(ShopDcsService);
-      const materialId = 'z16'
+      const materialId = 'z16';
       const request: UpdateMaterialRequest = { name: 'New material name', };
-      const expectedMaterial: Material = { id: materialId, name: request.name }
+
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const requestRoute = `/materials/${materialId}`;
+      const mockedResult = { id: materialId, name: request.name };
+
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
 
       const emissions = [];
       service.editMaterial(materialId, request).subscribe((e) => emissions.push(e));
 
-      // account for the delay
-      tick(1501);
+      ShopDcsHelper.setHttpTestRequest(httpTestController, mockedResult, config.shopDcsURI + requestRoute, 'PUT');
 
-      expect(emissions[0]).toEqual(expectedMaterial);
+      expect(emissions[0]).toEqual(mockedResult);
     }));
   });
 
@@ -377,12 +381,12 @@ describe('ShopDcsService', () => {
     [
       {
         createPressureClassRequest: {
-          name: "New Dummy Pressure Class",
-          standardId: "Dummy Standard Id",
+          name: 'New Dummy Pressure Class',
+          standardId: 'Dummy Standard Id',
         },
-        requestRoute: "/pressureclasses",
-        mockedResult: { "pressureClassId": "DummyPressureClassId" },
-        expectedId: "DummyPressureClassId"
+        requestRoute: '/pressureclasses',
+        mockedResult: { 'pressureClassId': 'DummyPressureClassId' },
+        expectedId: 'DummyPressureClassId'
       }     
     ].forEach((scenario) => {
       it('should create a new pressure class', fakeAsync(() => {
@@ -423,17 +427,17 @@ describe('ShopDcsService', () => {
     [
       {
         standard: {
-          id: "DummyId",
-          projectId: "Dummy Project id"
+          id: 'DummyId',
+          projectId: 'Dummy Project id'
         },
-        requestRoute: "/projectstandards/DummyId",
+        requestRoute: '/projectstandards/DummyId',
         mockedResult: { status: 204 },
       },
       {
         standard: {
-          id: "DummyId",
+          id: 'DummyId',
         },
-        requestRoute: "/shopstandards/DummyId",
+        requestRoute: '/shopstandards/DummyId',
         mockedResult: {},
       }
     ].forEach((scenario) => {
