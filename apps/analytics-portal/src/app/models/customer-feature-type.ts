@@ -18,6 +18,6 @@
 
 export enum CustomerFeatureType {
   basic = 'BASIC',
-  advertizer = 'ADVERTIZER',
+  advertiser = 'ADVERTISER',
   premium = 'PREMIUM'
 }

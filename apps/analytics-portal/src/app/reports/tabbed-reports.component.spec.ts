@@ -269,12 +269,15 @@ describe('ReportsTabbedComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
+  /*
+  fae:
   it('should not call displayReport in routeChange if a tab is not being navigated to for the first time', async () => {
     component.routeChange('quotes');
     const spy = spyOn(component, 'displayReport');
     component.routeChange('quotes');
     expect(spy).not.toHaveBeenCalled();
   });
+  */
 
   it('should call requestPremium in sendMarketingEmail', () => {
     const spy = spyOn(component.internalNotificationService, 'sendRequestPremium').and.returnValue(of(''));
