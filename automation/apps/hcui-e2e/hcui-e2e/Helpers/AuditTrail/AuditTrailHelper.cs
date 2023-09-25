@@ -129,6 +129,22 @@ namespace hcui_e2e.Helpers.AuditTrail
         case "length and count based Assembly Item":
           VerifyRowInTheAuditTrailGrid(estimateLineItemDataList);
           break;
+
+        case "count based Item Library Item":
+          VerifyRowInTheAuditTrailGrid(estimateLineItemDataList);
+          break;
+
+        case "length based Item Library Item":
+          VerifyRowInTheAuditTrailGrid(estimateLineItemDataList);
+          break;
+
+        case "count based Favorites Item":
+          VerifyRowInTheAuditTrailGrid(estimateLineItemDataList);
+          break;
+
+        case "length based Favorites Item":
+          VerifyRowInTheAuditTrailGrid(estimateLineItemDataList);
+          break;
       }
     }
 
