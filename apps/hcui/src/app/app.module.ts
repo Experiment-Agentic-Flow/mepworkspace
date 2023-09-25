@@ -374,6 +374,7 @@ import { StateService as FavoriteListsFeatureStateServiceInterface, SharedEstima
 import { FavoriteListsFeatureStateService } from './module-services/favorite-lists-feature-state.service';
 import { SharedContentListManagementDataAccessModule } from '@hcworkspace/shared/content/list-management/data-access';
 import { listManagementConfig } from './module-configs/list-management-data-access.config';
+import { stateSanitizer } from './stateSanitizer';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -586,7 +587,7 @@ import { listManagementConfig } from './module-configs/list-management-data-acce
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
     StoreRouterConnectingModule.forRoot(),
     EstimateModelsModule,
-    !env.environment.production ? StoreDevtoolsModule.instrument() : [],
+    !env.environment.production ? StoreDevtoolsModule.instrument({ stateSanitizer: stateSanitizer }) : [],
     AppRoutingModule,
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),

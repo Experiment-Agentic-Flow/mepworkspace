@@ -2,7 +2,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SearchComponent } from './search.component';
 import { StateService } from '../../application-services/state.service';
-import { of } from 'rxjs';
+import {of, Subject} from 'rxjs';
 import {
   TranslocoTestingModule,
   TRANSLOCO_CONFIG,
@@ -13,10 +13,32 @@ import {
   featureScopeLoader,
   featureScopeName
 } from '../../../../../../../hcui/takeoff/assemblies/ui/src/lib/transloco.scope';
+import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { ContentSearchOptions } from "@hcworkspace/shared/content/unified-search/feature";
+import { BomLineInterface } from "./bom-line.interface";
+import { Router } from "@angular/router";
+import { MockService } from "ng-mocks";
 
 describe('SearchComponent', () => {
   let component: SearchComponent;
   let fixture: ComponentFixture<SearchComponent>;
+  const routerStub = MockService(Router);
+
+  const facadeStub = {
+    get selectedBom$() {
+      return of({
+        id: '123'
+      })
+    },
+
+    get isAddNewBomLinesSuccess$() {
+      return of(true)
+    },
+
+    addNewBomLines() {
+      return of([])
+    }
+  }
 
   const stateServiceStub = {
     get isSearchItemEnabled$() {
@@ -29,11 +51,14 @@ describe('SearchComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), ],
       declarations: [ SearchComponent ],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: SxuiProjectsFacade, useFactory: () => facadeStub },
+        { provide: Router, useFactory: () => routerStub },
+
         {
           provide: TRANSLOCO_SCOPE,
           useValue: {
@@ -83,5 +108,122 @@ describe('SearchComponent', () => {
       { id: '1', contentSearchConfig: { providerKey: 'first' } },
       { id: '2', contentSearchConfig: { providerKey: 'second' } },
     ]);
+  });
+
+  it('should correctly map property', () => {
+    const fixture = TestBed.createComponent(SearchComponent);
+
+    const item = {
+      itemDescription: 'itemDescription',
+      catalogNumber: 'Catalog',
+      manufacturerName: 'ManufacturerName',
+      priceQuantity: 123,
+      itemType: 'ProductType',
+      size: 'Size',
+    }
+
+    fixture.componentInstance.bomId = '123'
+
+    expect(fixture.componentInstance.mapModel(item)).toEqual({
+      Description: item.itemDescription,
+      Catalog: item.catalogNumber,
+      ManufacturerName: item.manufacturerName,
+      PriceQuantity: item.priceQuantity,
+      ProductType: item.itemType,
+      Size: item.size,
+      CrossReferences: [{
+        Source: 'CatalogNumber',
+        Identifier: 'Catalog'
+      },{
+        Source: 'Topaz',
+        Identifier: '123'
+      }]
+    })
+  })
+
+  it('should call addNewBomLines when a search item is added', () => {
+    const fixture = TestBed.createComponent(SearchComponent);
+    const addNewBomLines = spyOn(fixture.componentInstance, 'addNewBomLines');
+
+    fixture.componentInstance.bomId = '123';
+
+    const addItemSubject = new Subject();
+    const options = new ContentSearchOptions();
+    options.api = <any>{
+      events: {
+        searchItemsAdded$: addItemSubject.asObservable(),
+      },
+    };
+
+    const searchItemAdded = {
+      providerKey: '',
+      data: [
+        {
+          itemDescription: 'itemDescription',
+          catalogNumber: 'Catalog',
+          manufacturerName: 'ManufacturerName',
+          priceQuantity: 123,
+          itemType: 'ProductType',
+          size: 'Size',
+        },
+      ],
+    };
+
+    const item = {
+      itemDescription: 'itemDescription',
+      catalogNumber: 'Catalog',
+      manufacturerName: 'ManufacturerName',
+      priceQuantity: 123,
+      itemType: 'ProductType',
+      size: 'Size',
+    }
+
+    const mapped = {
+      Description: item.itemDescription,
+      Catalog: item.catalogNumber,
+      ManufacturerName: item.manufacturerName,
+      PriceQuantity: item.priceQuantity,
+      ProductType: item.itemType,
+      Size: item.size,
+      CrossReferences: [{
+        Source: 'CatalogNumber',
+        Identifier: 'Catalog'
+      },{
+        Source: 'Topaz',
+        Identifier: '123'
+      }]
+    } as BomLineInterface
+
+    fixture.componentInstance.onContentSearchReady(options);
+
+    addItemSubject.next(searchItemAdded);
+
+    expect(addNewBomLines).toHaveBeenCalledWith('123', [mapped]);
+  });
+
+  it('addNewBomLines should call facade.addNewBomLines()', () => {
+    const fixture = TestBed.createComponent(SearchComponent);
+    const facadeService: SxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
+    const addNewBomLines = spyOn(facadeService, 'addNewBomLines')
+    fixture.componentInstance.bomId = '123';
+    const mapped = {
+      Description: 'itemDescription',
+      Catalog: 'Catalog',
+      ManufacturerName: 'ManufacturerName',
+      PriceQuantity: 123,
+      ProductType: 'ProductType',
+      Size: 'Size',
+      CrossReferences: [{
+        Source: 'Catalog',
+        Identifier: '123'
+      },{
+        Source: 'Topaz',
+        Identifier: '123'
+      }]
+    } as BomLineInterface
+
+    fixture.componentInstance.addNewBomLines('123', [mapped]);
+
+    expect(addNewBomLines).toHaveBeenCalledWith('123', [mapped]);
   });
 });

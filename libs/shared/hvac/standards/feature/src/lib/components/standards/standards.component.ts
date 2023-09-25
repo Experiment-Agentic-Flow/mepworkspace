@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
-import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
-import { PressureClass, Shape, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
+import { HvacStandardsFacade, ShopDcsService } from '@hcworkspace/shared/hvac/standards/data-access';
+import { PressureClass, Shape, ShopStandard, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   createToolbarItem,
@@ -9,9 +9,10 @@ import {
   defaultEditToolbarItem,
   defaultAddToolbarItem,
   MEPToolbarItem,
+  defaultCustomButtonToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { of, Subject, BehaviorSubject, Observable, combineLatest } from 'rxjs';
-import { delay, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { delay, map, mergeMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { MepTreeComponent } from '@hcworkspace/shared/user-interface/mep-tree';
@@ -20,6 +21,7 @@ import { ManageDialogHandler } from './manage-dialog-handler';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { PressureClassesComponent } from '../pressure-classes/pressure-classes.component';
 import { ActivatedRoute } from '@angular/router';
+import { ImportDialogHandler } from './import-dialog-handler';
 
 @Component({
   selector: 'mep-hvac-standards',
@@ -28,6 +30,7 @@ import { ActivatedRoute } from '@angular/router';
 })
 export class StandardsComponent implements OnInit, OnDestroy {
   @ViewChild('manageDialog') dialog: DxPopupComponent;
+  @ViewChild('importDialog') importDialog: DxPopupComponent;
   @ViewChild('mepTree') mepTree: MepTreeComponent;
   @ViewChild('selectStandard', { static: true }) selectStandard: TemplateRef<any>;
   @ViewChild('pressureClasses') pressureClasses: PressureClassesComponent;
@@ -35,6 +38,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject();
   standardsDataSource: UiStandard[];
   dialogParameters = undefined;
+  importDialogParameters = undefined;
   toolbarItems = [];
   isSpinnerVisible = false;
   selectedStandardItem: UiStandard = undefined;
@@ -42,33 +46,51 @@ export class StandardsComponent implements OnInit, OnDestroy {
   treeView: dxTreeView;
   expandedStandards = [];
   isEditDisabled$ = new BehaviorSubject(true);
+  isImportDisabled$ = new BehaviorSubject(true);
   isDeleteDisabled$ = new BehaviorSubject(true);
   isPressureClassSelected$ = new BehaviorSubject(false);
   isDialogVisible$ = new BehaviorSubject(false);
+  isImportDialogVisible$ = new BehaviorSubject(false);
   manageDialogHandler: ManageDialogHandler;
+  importDialogHandler: ImportDialogHandler;
   isAddTreeItemPopoverVisible = false;
   defaultBreadcrumbs: Breadcrumb[] = [];
   breadcrumbs: Breadcrumb[] = [];
   selectedProjectId: string;
+  shopStandardDataSource: ShopStandard[];
 
   constructor(
+    private readonly shopDcsService: ShopDcsService,
     readonly hvacStandardsFacade: HvacStandardsFacade,
     private readonly translocoService: TranslocoService,
     private dialogService: MepDialogService,
     private route: ActivatedRoute
   ) {
     this.manageDialogHandler = new ManageDialogHandler(hvacStandardsFacade, translocoService, this.isDialogVisible$);
+    this.importDialogHandler = new ImportDialogHandler(hvacStandardsFacade, translocoService, this.isImportDialogVisible$);
   }
 
   ngOnInit(): void {
     this.hvacStandardsFacade.setSelectedStandard(undefined);
+
     this.selectedProjectId = this.route.snapshot.paramMap.get('projectId');
     this.hvacStandardsFacade.setSelectedProject(this.selectedProjectId);
 
     this.hvacStandardsFacade.selectedShopId$.pipe(take(1)).subscribe((shopId) => {
       this.hvacStandardsFacade.loadStandards(shopId, this.selectedProjectId);
     });
+    this.hvacStandardsFacade.selectedShopId$
+      .pipe(take(1), mergeMap((shopID) => {
 
+        return this.shopDcsService.getAllShopStandards(shopID);
+      }))
+      .subscribe((standards) => {
+        this.shopStandardDataSource = standards;
+        if (this.shopStandardDataSource && this.shopStandardDataSource.length > 0) {
+
+          this.isImportDisabled$.next(false);
+        }
+      });
 
     this.hvacStandardsFacade.standards$
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacStandardsFacade.selectedStandardId$))
@@ -112,6 +134,8 @@ export class StandardsComponent implements OnInit, OnDestroy {
               this.isEditDisabled$.next(false);
               this.isDeleteDisabled$.next(false);
             });
+          } else {
+            this.selectedStandardItem = undefined;
           }
 
           // used to check if the pressure class was edited
@@ -165,6 +189,19 @@ export class StandardsComponent implements OnInit, OnDestroy {
   setToolbarItems(): void {
     this.toolbarItems = [
       createToolbarItem({
+        ...defaultCustomButtonToolbarItem,
+        disableItem$: this.isImportDisabled$,
+        visible: this.selectedProjectId ? true : false,
+        id: 'importStandard',
+        tooltipText: this.translocoService.translate('hvacStandards.standards.importTooltip'),
+        imageSrc: 'assets/images/import.svg',
+        templateCssClass: 'theme-input-icon action-icon',
+        iconOnly: true,
+        itemClicked: (action: MEPToolbarItem) => {
+          this.openImpportStandardDialog();
+        },
+      }),
+      createToolbarItem({
         ...defaultCustomHtmlToolbarItem,
         htmlTemplateRef: this.selectStandard,
         disableItem$: of(false),
@@ -207,25 +244,25 @@ export class StandardsComponent implements OnInit, OnDestroy {
       this.deletePressureClass(this.selectedPressureClassItem.id);
     }
     else {
-      this.deleteStandard(this.selectedStandardItem.id);
+      this.deleteStandard(this.selectedStandardItem);
     }
   }
 
-  deleteStandard(standardId): void {
+  deleteStandard(standard: UiStandard): void {
     const deleteDialog = this.dialogService.deleteConfirmation();
 
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {
         // reset the state of the standard to be deleted in case of failure
-        this.mepTree.treeView.instance.collapseItem(standardId);
-        this.mepTree.treeView.instance.unselectItem(standardId);
+        this.mepTree.treeView.instance.collapseItem(standard.id);
+        this.mepTree.treeView.instance.unselectItem(standard.id);
 
-        this.expandedStandards = this.expandedStandards.filter(expandedStandardId => expandedStandardId !== standardId);
-        this.hvacStandardsFacade.deleteStandard(standardId);
+        this.expandedStandards = this.expandedStandards.filter(expandedStandardId => expandedStandardId !== standard.id);
+        this.hvacStandardsFacade.deleteStandard(standard);
         this.selectedStandardItem = undefined;
         this.isEditDisabled$.next(true);
         this.isDeleteDisabled$.next(true);
-        this.standardsDataSource = [...this.standardsDataSource.filter(standard => standard.id !== standardId)];
+        this.standardsDataSource = [...this.standardsDataSource.filter(dataStandard => dataStandard.id !== standard.id)];
         this.onBreadcrumbSelected(1);
       }
     });
@@ -261,6 +298,12 @@ export class StandardsComponent implements OnInit, OnDestroy {
     else {
       this.openEditStandardDialog();
     }
+  }
+
+  openImpportStandardDialog(): void {
+    this.importDialogParameters = this.importDialogHandler.createImportDialog(this.shopStandardDataSource);
+    this.isImportDialogVisible$.next(true);
+    this.importDialog.instance.show();
   }
 
   openEditPressureClassDialog(): void {
@@ -351,7 +394,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
       // Same item selected, nothing to do
       return;
     }
-    
+
     this.mepTree.treeView.instance.expandItem(standardId);
     this.hvacStandardsFacade.loadPressureClasses(standardId);
     this.hvacStandardsFacade.setSelectedStandard(standardId);
@@ -445,6 +488,41 @@ export class StandardsComponent implements OnInit, OnDestroy {
       default:
         return;
     }
+  }
+
+  // Graphic helper functions
+  noProjectStandards(): boolean {
+    return (this.selectedProjectId && (!this.standardsDataSource || this.standardsDataSource.length === 0));
+  }
+
+  getHelperGraphicTitle(): string {
+    if (this.noProjectStandards()) {
+      return 'projectStandard.import.title';
+    }
+    if (this.selectedProjectId) {
+      return 'projectStandard.select.title'
+    }
+    return 'selectAStandard'
+  }
+
+  getHelperGraphicBody(): string {
+    if (this.noProjectStandards()) {
+      return 'projectStandard.import.body';
+    }
+    if (this.selectedProjectId) {
+      return 'projectStandard.select.body'
+    }
+    return 'noItemsBody'
+  }
+
+  getHelperGraphicHeight(): string {
+    if (this.noProjectStandards()) {
+      return 'height-no-project-standards';
+    }
+    if (this.selectedProjectId) {
+      return 'height-select-project-standard'
+    }
+    return 'height-select-standard'
   }
 
   ngOnDestroy(): void {

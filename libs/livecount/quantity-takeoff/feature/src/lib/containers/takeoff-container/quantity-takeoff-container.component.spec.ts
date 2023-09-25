@@ -123,17 +123,27 @@ describe('TakeoffContainerComponent', () => {
 
   it('should collapse bottom panel on side panel open', () => {
     createComponent();
-
+    const event = { element: { nativeElement: { id: "split area" } }};
+    component.splitArea = <any>[event];
+    component.splitComponent = {unit: 'percent'} as any;
+    
     component.onPanelOpenStateChange(true);
     expect(component.isSplitDisabled).toBeTrue();
     expect(component.isBottomPanelOpen).toBeFalse();
+    expect(component.splitComponent.unit).toEqual('pixel');
+    expect(component.bottomPanelSplitSize).toEqual(46);
   });
 
   it('should expand bottom panel on side panel close', () => {
     createComponent();
+    const event = { element: { nativeElement: { id: "split area" } }};
+    component.splitArea = <any>[event];
+    component.splitComponent = {unit: 'pixel'} as any;
+
     component.onPanelOpenStateChange(false);
     expect(component.isSplitDisabled).toBeFalse();
     expect(component.isBottomPanelOpen).toBeTrue();
+    expect(component.splitComponent.unit).toEqual('percent');
   });
 
   describe('onCanvasCallback', () => {

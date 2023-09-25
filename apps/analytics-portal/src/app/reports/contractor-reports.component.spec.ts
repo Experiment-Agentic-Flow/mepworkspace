@@ -180,7 +180,7 @@ describe('ContractorReportsComponent', () => {
 
   it('should return Sysque from reportfriendlyname if the reportname is fabshop', () => {
     component.reportName = 'SYSQUE';
-    expect(component.reportFriendlyName).toEqual('Sysque');
+    expect(component.reportFriendlyName).toEqual('SysQue');
   });
 
   it('should show an error from reportfriendlyname if the reportname is unrecognized', () => {
