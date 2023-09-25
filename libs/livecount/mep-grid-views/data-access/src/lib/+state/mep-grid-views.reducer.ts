@@ -10,6 +10,7 @@ export interface ViewsState {
   views: View[];
   selectedView: View;
   createdView: View;
+  gridViewUpdated: boolean;
   isApplicationSettingsGroupExists: boolean;
 }
 
@@ -22,6 +23,7 @@ export const initialMepGridViewsState: ViewsState = {
   views: [],
   selectedView: null,
   createdView: null,
+  gridViewUpdated: false,
   isApplicationSettingsGroupExists: undefined,
 };
 
@@ -42,6 +44,10 @@ const reducer = createReducer(
     createdView: action.view,
     selectedView: action.view,
   })),
+  on(MepGridViewsActions.updateMepGridView, (state, action) => ({
+      ...state,
+      gridViewUpdated: false
+  })),
   on(MepGridViewsActions.updateMepGridViewSuccess, (state, action) => {
     const views: View[] = cloneDeep(state.views);
     let indexToUpdate = views.findIndex(view => view.id === action.view.id);
@@ -51,6 +57,7 @@ const reducer = createReducer(
       ...state,
       views,
       selectedView: action.view,
+      gridViewUpdated: true
     }
   }),
   on(MepGridViewsActions.setSelectedView, (state, action) => ({

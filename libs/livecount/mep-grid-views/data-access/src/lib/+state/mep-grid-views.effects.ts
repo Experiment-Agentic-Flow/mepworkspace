@@ -115,11 +115,13 @@ export class MepGridViewsEffects {
 
   //#region Helper Methods
   settingsGroupToView(settingsGroup: ApplicationSettingsGroup): View {
+    console.log("settingsGroupToView", settingsGroup);
     return {
       id: settingsGroup.id,
       name: settingsGroup.settingName,
       gridConfig: settingsGroup.value.gridConfig,
       groupInfo: settingsGroup.value.groupInfo,
+      isDefaultView: settingsGroup.value.isDefaultView
     };
   }
 
