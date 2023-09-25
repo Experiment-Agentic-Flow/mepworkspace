@@ -1,7 +1,6 @@
 import * as ContentListManagementActions from './content-list-management.actions';
 import { ContentListManagementState, clearFeatureState, reducer } from './content-list-management.reducer';
 import cloneDeep from 'lodash/cloneDeep';
-import { HttpErrorResponse } from '@angular/common/http';
 import { ContentList, ListItem } from '@hcworkspace/shared/content/list-management/model';
 
 describe('ContentListManagement Reducer', () => {
@@ -34,10 +33,10 @@ describe('ContentListManagement Reducer', () => {
 
   describe('selectedContentListUpdated', () => {
     it('should set selectedContentList with received value from action', () => {
-      initialState.selectedContentList = { id: '1234', name: 'test1' } as ContentList;
+      initialState.selectedContentList = { id: '1234', description: 'test1' } as ContentList;
       const state = Object.freeze({ ...initialState });
 
-      const expectedContentList = { id: '2345', name: 'test2' } as ContentList;
+      const expectedContentList = { id: '2345', description: 'test2' } as ContentList;
       const newState = reducer(
         state,
         ContentListManagementActions.selectedContentListUpdated({ selectedContentList: expectedContentList })
@@ -50,23 +49,23 @@ describe('ContentListManagement Reducer', () => {
     });
   });
 
-  describe('loadContentListsSuccess', () => {
+  describe('loadRootContentListsSuccess', () => {
     it('should set contentLists with received value from action', () => {
       const contentListsResponse = [
         {
           id: '1234',
-          name: 'test1',
+          description: 'test1',
         },
         {
           id: '2345',
-          name: 'test2',
+          description: 'test2',
         },
       ] as ContentList[];
       const state = Object.freeze({ ...initialState });
 
       const newState = reducer(
         state,
-        ContentListManagementActions.loadContentListsSuccess({
+        ContentListManagementActions.loadRootContentListsSuccess({
           loadedContentLists: contentListsResponse,
         })
       );
@@ -78,22 +77,34 @@ describe('ContentListManagement Reducer', () => {
     });
   });
 
-  describe('loadContentListsFailure', () => {
-    it('should not set contentLists', () => {
-      const errorResponse = new HttpErrorResponse({
-        error: '404 error',
-        status: 404,
-        statusText: 'Not Found',
+  describe('loadContentSubListsSuccess', () => {
+    it('should add contentLists to existing contentLists', () => {
+      const contentListsResponse = [
+        {
+          id: '1234',
+          description: 'test1',
+        },
+        {
+          id: '2345',
+          description: 'test2',
+        },
+      ] as ContentList[];
+      const state = Object.freeze({
+        ...initialState,
+        contentLists: [{ id: '3456', description: 'test3' }] as ContentList[],
       });
-      const state = Object.freeze({ ...initialState });
 
       const newState = reducer(
         state,
-        ContentListManagementActions.loadContentListsFailure({
-          error: errorResponse,
+        ContentListManagementActions.loadContentSubListsSuccess({
+          loadedContentLists: contentListsResponse,
         })
       );
-      expect(newState).toEqual(initialState);
+      expect(newState).toEqual({
+        ...state,
+        contentLists: [...state.contentLists, ...contentListsResponse],
+        contentListsLoaded: true,
+      });
     });
   });
 
@@ -120,22 +131,49 @@ describe('ContentListManagement Reducer', () => {
     });
   });
 
-  describe('loadItemsFailure', () => {
-    it('should not set items', () => {
-      const errorResponse = new HttpErrorResponse({
-        error: '404 error',
-        status: 404,
-        statusText: 'Not Found',
-      });
+  describe('contentListAddedSuccess', () => {
+    it('should add contentList to contentLists', () => {
+      const contentList = {
+        id: '1234',
+        description: 'test1',
+      } as ContentList;
       const state = Object.freeze({ ...initialState });
 
       const newState = reducer(
         state,
-        ContentListManagementActions.loadItemsFailure({
-          error: errorResponse,
+        ContentListManagementActions.contentListAddedSuccess({
+          contentList: contentList,
         })
       );
-      expect(newState).toEqual(initialState);
+      expect(newState).toEqual({
+        ...state,
+        contentLists: [contentList],
+      });
+    });
+
+    it('should set hasChildren to true for parent contentList', () => {
+      const contentList = {
+        id: '1234',
+        description: 'test1',
+        parentId: '2345',
+      } as ContentList;
+      const parentContentList = {
+        id: '2345',
+        description: 'test2',
+        hasChildren: false,
+      } as ContentList;
+      const state = Object.freeze({ ...initialState, contentLists: [parentContentList] });
+
+      const newState = reducer(
+        state,
+        ContentListManagementActions.contentListAddedSuccess({
+          contentList: contentList,
+        })
+      );
+      expect(newState).toEqual({
+        ...state,
+        contentLists: [{ ...parentContentList, hasChildren: true }, contentList],
+      });
     });
   });
 
