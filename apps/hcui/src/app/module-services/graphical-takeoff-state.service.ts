@@ -41,7 +41,6 @@ export class GraphicalTakeoffStateService extends StateService {
   userName$: Observable<string>;
   hvacIndustryEnabled$: Observable<boolean>;
   featureDevBreadcrumbs$: Observable<boolean>;
-  featureDevRefactorTakeoff$: Observable<boolean>;
   featureDevRefactorAssemblyTakeoff$: Observable<boolean>;
   companySettings$: Observable<CompanySettings>;
   isDeleteTakeoffSagaEnabled$: Observable<boolean>;
@@ -108,7 +107,6 @@ export class GraphicalTakeoffStateService extends StateService {
 
     this.featureRefactorFavoriteTakeoff$ = featureFlagData$.pipe(map((data) => data.TruEst_RefactorFavoriteTakeoff));
 
-    this.featureDevRefactorTakeoff$ = this.licenseFacade.featureDevRefactorTakeoff$;
     this.featureDevRefactorAssemblyTakeoff$ = this.licenseFacade.featureDevRefactorAssemblyTakeoff$;
     this.isDeleteTakeoffSagaEnabled$ = this.licenseFacade.featureDeleteTakeoffSaga$;
 

@@ -42,9 +42,6 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
       get featureAutomaticFittings$() {
         return EMPTY;
       },
-      get featureDevRefactorTakeoff$() {
-        return EMPTY;
-      },
       get featureLinkUnlinkAnnotation$() {
         return EMPTY;
       },
@@ -193,7 +190,6 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
     it('should dispatch createLineItemsAnnotations action with the automatic fittings lineItems and the annotationGroup', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       spyOnProperty(licenseFacade, 'featureAutomaticFittings$').and.returnValue(of(true));
-      spyOnProperty(licenseFacade, 'featureDevRefactorTakeoff$').and.returnValue(of(false));
 
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const currentAnnotationGroup = {
