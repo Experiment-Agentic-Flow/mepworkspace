@@ -34,21 +34,4 @@ Scenario: Link a count only Assembly Item with count Annotation
 
 
 
-   ################### implement [ Temp plan] ###########################
-
-  # graphical take off
-  # unlink and then link
-
-#  Scenario: Link a count only Assembly Item 
-#  Given the estimator for <regionIndustry> has logged in
-#  And the estimator takeoff a Count only Assembly item in Graphical Takeoff
-#  # when line item is selected and press unlink
-# Then verify the Link icon next to the quantity measure
-#  And Unlink the annotation
-#  And link again and select annotation to link from canvas
-#  And verify the Link icon next to the quantity measure again
-#
-#  Examples:
-#  | regionIndustry |
-  #| USElec         |
   
