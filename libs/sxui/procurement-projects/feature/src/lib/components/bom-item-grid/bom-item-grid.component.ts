@@ -177,6 +177,11 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
           'procurementProjects.projectDetails.bomGrid.pricing.priceUpdateSuccessMessage'
         )}`
       );
+
+      this.loadAllBomLines(this.selectedBom.id).then(bomLines => {
+        this.gridOptions.dataSource = this.mapResponse(bomLines);
+      });
+
       this.reloadGridData();
     } else {
       this.toastService.error(

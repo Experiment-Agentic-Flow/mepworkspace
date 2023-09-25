@@ -10,7 +10,6 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { CreateShopResponse, PressureClass, ProjectStandardResponse, Shop, ShopStandard, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 import { Guid } from 'guid-typescript';
-
 @Injectable()
 export class HvacStandardsEffects {
   constructor(
@@ -18,8 +17,11 @@ export class HvacStandardsEffects {
     protected translocoService: TranslocoService,
     protected router: Router,
     protected shopDcsService: ShopDcsService,
-    protected toastService: MepToastService
+    protected toastService: MepToastService,
   ) { }
+
+  failedImportedStandards = 0;
+  successfullyImportedStandards = 0;
 
   createShop$ = createEffect(() =>
     this.actions$.pipe(
@@ -146,6 +148,26 @@ export class HvacStandardsEffects {
     )
   );
 
+  importShopStandards$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(hvacStandardsActions.importShopStandards),
+      switchMap((action) => {
+        return this.shopDcsService.importShopStandards(action.shopStandardsToImport).pipe(map(importedResults => {
+          let successImportedStandards = importedResults.filter(result => result !== null).length;
+          this.showImportToastMessage(importedResults.length - successImportedStandards, successImportedStandards);
+          if (successImportedStandards > 0) {
+            return hvacStandardsActions.loadStandards({ payload: { projectId: action.projectId, shopId: action.shopId } });
+          }
+          return hvacStandardsActions.importShopStandardsFailure();
+        }),
+          catchError((error) => {
+            const innerError = this.createErrorMessage('hvacStandards.standards.importStandardsError', error);
+            this.showErrorNotification(innerError);
+            return of(hvacStandardsActions.importShopStandardsFailure());
+          }
+          ))
+      })));
+
   loadStandards$ = createEffect(() =>
     this.actions$.pipe(
       ofType(hvacStandardsActions.loadStandards),
@@ -264,8 +286,13 @@ export class HvacStandardsEffects {
       ofType(hvacStandardsActions.createPressureClass),
       switchMap((action) =>
         this.shopDcsService.createPressureClass(action.request).pipe(
-          map((pressureClass) => {
-            return hvacStandardsActions.createPressureClassSuccess({ payload: pressureClass });
+          map((pressureClassId) => {
+            const newPressureClass: PressureClass = {
+              id: pressureClassId,
+              name: action.request.name
+            };
+            return hvacStandardsActions.createPressureClassSuccess(
+              { pressureClass: newPressureClass, standardId: action.request.standardId });
           }),
           catchError((error) => {
             const innerError = this.createErrorMessage(
@@ -406,6 +433,22 @@ export class HvacStandardsEffects {
       });
       return hvacStandardsActions.loadStandardsSuccess({ standards });
     }
+  }
+
+  private showImportToastMessage(failedImportedStandards: number, successfullyImportedStandards: number) {
+
+    let successfullyMessage = this.translocoService.translateObject('hvacStandards.standards.importStandardsSuccessfully')
+    let failedMessage = this.translocoService.translateObject('hvacStandards.standards.importStandardsFailure')
+
+    if (failedImportedStandards === 0) {
+      this.toastService.success(`${successfullyImportedStandards} ${successfullyMessage} 0 ${failedMessage}`)
+      return;
+    }
+    if (successfullyImportedStandards === 0) {
+      this.toastService.error(`0 ${successfullyMessage} ${failedImportedStandards} ${failedMessage}`)
+      return;
+    }
+    this.toastService.warning(`${successfullyImportedStandards} ${successfullyMessage}  ${failedImportedStandards}  ${failedMessage}`)
   }
 
   private showLoadStandardsError(error) {
