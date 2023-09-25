@@ -10,15 +10,14 @@ export class FileManagementContainerComponent {
   @Input() filesOrFolders: ConnectFileOrFolderItem[];
   @Input() selectedFileIds: string[];
   @Input() rootFolderId: string;
-
   @Output() onFolderIdActivated = new EventEmitter<string>();
   @Output() onFolderSelected = new EventEmitter<ConnectFileOrFolderItem>();
 
+  @Input() fileName: string;
   @Input() allActiveFilesSelected: boolean;
   @Input() projectIsEmpty: boolean;
   @Input() activeFiles: ConnectFileOrFolderItem[];
   @Input() documentManagerRouteLink: string;
-
   @Output() toggleActiveFilesSelection = new EventEmitter<void>();
   @Output() onFileSelectionChanged = new EventEmitter<ConnectFileOrFolderItem>();
 

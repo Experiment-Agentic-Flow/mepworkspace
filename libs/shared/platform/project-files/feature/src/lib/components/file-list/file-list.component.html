@@ -6,7 +6,7 @@
       [checked]="allActiveFilesSelected"
       (change)="toggleAllActiveFilesSelection()"
     />
-    {{ t('newFileList.fileName') }}
+    {{ fileName }}
   </label>
   <div id="file-view-container">
     <dx-scroll-view *ngIf="!projectIsEmpty">

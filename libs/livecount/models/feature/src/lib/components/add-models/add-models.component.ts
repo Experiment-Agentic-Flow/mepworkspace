@@ -3,7 +3,6 @@ import { StateService } from '../../application-services/state.service';
 import { BehaviorSubject, combineLatest } from 'rxjs';
 import { filter, map, take, withLatestFrom } from 'rxjs/operators';
 import { ConnectFileOrFolderItem, FILE_TYPE, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ModelsFacade, ModelsService } from '@hcworkspace/livecount/models/data-access';
 import { MODEL_3D_ACCEPTED_FILE_EXTENSIONS, Model3D } from '@hcworkspace/livecount/models/model';
@@ -12,6 +11,9 @@ import {
   excludeFilesAndEmptyFoldersAndSortByName,
   mapToConnectFileOrFolderItems,
 } from '@hcworkspace/shared/platform/project-files/util';
+import { TranslocoService } from '@ngneat/transloco';
+import { featureScopeName } from '../../transloco.scope';
+
 @Component({
   selector: 'mep-add-models',
   templateUrl: './add-models.component.html',
@@ -39,6 +41,7 @@ export class AddModelsComponent {
     uploadSuccessIcon: boolean;
   }[] = [];
   rootFolderId: string;
+  fileName: string;
 
   readonly modelsFilesOrFolders$ = combineLatest([
     this.stateService.filesAndFolders$,
@@ -98,10 +101,12 @@ export class AddModelsComponent {
 
   constructor(
     private readonly stateService: StateService,
-    private readonly drawingsFacade: DrawingsFacade,
     private readonly modelsFacade: ModelsFacade,
-    private readonly modelsService: ModelsService
+    private readonly modelsService: ModelsService,
+    private translocoService: TranslocoService,
   ) {
+    this.fileName = this.translocoService.translate(`${featureScopeName}.newModelList.modelName`);
+
     this.stateService.customerId$.pipe(take(1)).subscribe((customerId) => {
       this.selectedCustomerId = customerId;
     });

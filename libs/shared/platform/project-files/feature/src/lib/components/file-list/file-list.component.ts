@@ -7,6 +7,7 @@ import { ConnectFileOrFolderItem } from '@hcworkspace/shared/estimating/drawings
   styleUrls: ['./file-list.component.scss'],
 })
 export class FileListComponent {
+  @Input() fileName: string;
   @Input() allActiveFilesSelected: boolean;
   @Input() projectIsEmpty: boolean;
   @Input() activeFiles: ConnectFileOrFolderItem[];
