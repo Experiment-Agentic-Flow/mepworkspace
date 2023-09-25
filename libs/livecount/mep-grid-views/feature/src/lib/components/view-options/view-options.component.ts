@@ -32,7 +32,6 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.stateService.isGridEdited$.pipe(takeUntil(this.unsubscribe$)).subscribe((isGridEdited) => {
       this.disableSaveAndDiscard = !isGridEdited;
-      console.log("is grid edited", this.disableSaveAndDiscard && !this.currentView?.isDefaultView)
     });
 
     this.mepGridViewsFacade.selectedView$

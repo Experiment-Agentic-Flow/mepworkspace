@@ -211,7 +211,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         if (exists) {
           this.stateService.getAllMepGridViews();
         } else {
-          console.log("save default", this.defaultView);
           this.stateService.saveMepGridView(this.defaultView);
         }
       });
@@ -344,8 +343,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     if (this.selectedView?.id === this.defaultView.id && Object.keys(this.selectedView.gridConfig).length === 0) {
       this.stateService.updateMepGridView(this.selectedView.id, 'Value', { gridConfig: gridState, isDefaultView: true });
     }
-    console.log("current grid state", this.defaultView, gridState);
-
     this.currentGridStateInfo = gridState;
     this.quantityTakeoffManagerFacade.setCurrentGridState(gridState);
   }
