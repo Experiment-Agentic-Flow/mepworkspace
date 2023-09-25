@@ -251,15 +251,14 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
 
     combineLatest([
-      this.stateService.featureLinkUnlinkAnnotation$,
       this.stateService.isLinkedSuccessfully$,
       this.stateService.linkErrorInformation$,
     ])
       .pipe(
         takeUntil(this.unsubscribe$),
         filter(
-          ([featureLinkUnlinkAnnotation, isLinkedSuccessfully, linkErrorInformation]) =>
-            featureLinkUnlinkAnnotation && (isLinkedSuccessfully || linkErrorInformation != null)
+          ([isLinkedSuccessfully, linkErrorInformation]) =>
+            isLinkedSuccessfully || linkErrorInformation != null
         )
       )
       .subscribe(() => {
@@ -553,7 +552,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data: any }) {
     switch (e.name) {
       case CANVAS_CALLBACK_NAME.endRunCallBack:
-          this.coreTakeoffFacade.commitTakeoff();
+        this.coreTakeoffFacade.commitTakeoff();
         break;
       case CANVAS_CALLBACK_NAME.cancelRunCallBack:
         // Checking for if the user has:
