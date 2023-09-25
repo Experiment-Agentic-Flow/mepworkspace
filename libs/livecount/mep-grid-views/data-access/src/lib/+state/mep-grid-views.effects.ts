@@ -115,7 +115,6 @@ export class MepGridViewsEffects {
 
   //#region Helper Methods
   settingsGroupToView(settingsGroup: ApplicationSettingsGroup): View {
-    console.log("settingsGroupToView", settingsGroup);
     return {
       id: settingsGroup.id,
       name: settingsGroup.settingName,

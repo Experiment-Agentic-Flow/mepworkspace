@@ -40,7 +40,8 @@ describe('QuantityTakeoffFeatureStateService', () => {
       views$: EMPTY,
       selectedView$: EMPTY,
       createdView$: EMPTY,
-      isApplicationSettingsGroupExists$: EMPTY
+      isApplicationSettingsGroupExists$: EMPTY,
+      isGridViewUpdated$: EMPTY,
     });
     spyOnAllFunctions(mepGridViewsFacadeStub);
 
