@@ -408,7 +408,6 @@ namespace hcui_e2e.Helpers.Content
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _contentSearchPage.ClickAuditTrailLink();
-      // _waitHelper.WaitUntilUrlContains("audit-trail");//to be undo
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
@@ -416,7 +415,6 @@ namespace hcui_e2e.Helpers.Content
     {
       _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      //_addAssemblyPage.WaitforAssemblyDescriptionToBeVisible();
 
       if (takeoffAssembly == false)
       {
