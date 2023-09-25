@@ -22,16 +22,18 @@ namespace liveCount_e2e.Helper
   public class CanvasSetupHelper
   {
     #region Data
+
     private static List<CanvasDrawings> canvasDrawingsPages = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"));
     private static List<DrawingScale> scales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"));
-    private CanvasDrawings canvasDrawings = canvasDrawingsPages[0];
     private DrawingScale _imperialScales = scales[0];
     private DrawingScale _metricScales = scales[1];
+    private CanvasDrawings canvasDrawings = canvasDrawingsPages[0];
 
     #endregion Data
 
     #region Private Variables
 
+    private readonly bool _isMetric;
     private CanvasLayerHelper _canvasLayerHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasScaleDropdownPage _canvasScaleDropdownPage;
@@ -41,7 +43,6 @@ namespace liveCount_e2e.Helper
     private JobsHelper _jobsHelper;
     private JobsPage _jobsPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-    private readonly bool _isMetric;
     private SettingsStyleHelper _settingsStyleHelper;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
@@ -164,6 +165,15 @@ namespace liveCount_e2e.Helper
       LaunchCanvasSetActualSize();
     }
 
+    public void GoToDrawingsAndClickTakeoffLink()
+    {
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
+      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
+      _waitHelper.PowerNap("large");
+      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
+    }
+
     public void LaunchCanvasSetActualSize()
     {
       try
@@ -182,14 +192,6 @@ namespace liveCount_e2e.Helper
       _spinner.WaitForBigBlueSpinnerToBeVisible();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-    }
-
-    public void GoToDrawingsAndClickTakeoffLink()
-    {
-      _leftHandNavigationPanelPage.ClickDrawingsLink();
-      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
     }
 
     public void LaunchCanvasSetFitToWindow()
