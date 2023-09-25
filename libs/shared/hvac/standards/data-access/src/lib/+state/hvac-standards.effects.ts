@@ -88,15 +88,15 @@ export class HvacStandardsEffects {
       ofType(hvacStandardsActions.editStandard),
       switchMap((action) => {
         let replaceStandardRequest: ReplaceStandardRequest = {
-          name: action.payload.request.name
+          name: action.payload.updateStandardModel.name
         }
-        return this.shopDcsService.editStandard(action.payload.standardId, action.payload.request.projectId, replaceStandardRequest).pipe(
+        return this.shopDcsService.editStandard(action.payload.standardId, action.payload.updateStandardModel.projectId, replaceStandardRequest).pipe(
           map((replaceStandardResponse: ReplaceStandardResponse) => {
             var uiStandard: UiStandard = {
               id: replaceStandardResponse.id,
               name: replaceStandardResponse.name,
-              projectId: action.payload.request.projectId,
-              pressureClasses: action.payload.request.pressureClasses,
+              projectId: action.payload.updateStandardModel.projectId,
+              pressureClasses: action.payload.updateStandardModel.pressureClasses,
             };
             return hvacStandardsActions.editStandardSuccess({ payload: uiStandard });
           }),

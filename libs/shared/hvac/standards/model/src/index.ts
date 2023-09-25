@@ -21,6 +21,6 @@ export * from './lib/models/replace-standard-request.model';
 export * from './lib/models/replace-standard-response.model';
 export * from './lib/models/update-dimension-request.model';
 export * from './lib/models/update-pressure-class-request.model';
-export * from './lib/models/update-standard-request.model';
+export * from './lib/models/update-standard.model';
 export * from './lib/models/toolbar-options.enum';
 export * from './lib/models/shape.enum';
