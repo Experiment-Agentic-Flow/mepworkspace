@@ -5,7 +5,10 @@ import { HvacStandardsFacade } from '../..';
 import * as hvacStandardsActions from './hvac-standards.actions';
 import { hvacStandardsQuery } from './hvac-standards.selectors';
 import { of, EMPTY } from 'rxjs';
-import { CreateDimensionRequest, CreateShopRequest, CreateStandardRequest, Dimension, Gauge, Material, Shape, UiStandard, UpdateDimensionRequest, ReplacePressureClassRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { CreateDimensionRequest, CreateShopRequest, CreateStandardRequest,
+  Dimension, Gauge, Material, Shape, UiStandard, UpdateDimensionRequest,
+  ReplacePressureClassRequest, UpdateStandardRequest } 
+  from '@hcworkspace/shared/hvac/standards/model';
 
 describe('HvacStandardsFacade', () => {
   const gauges: Gauge[] = [
@@ -256,11 +259,15 @@ describe('HvacStandardsFacade', () => {
     mockStore.dispatch = jasmine.createSpy('dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
     const standardId = 'standardId';
-    const request: UpdateStandardRequest = { name: 'Standard name', pressureClasses: [{ name: 'pressureClass1', id: 'pressureClassId' }] };
+    const updateStandardModel: UpdateStandard = { 
+      name: 'Standard name', 
+      projectId: 'Dummy project id',
+      pressureClasses: [{ name: 'pressureClass1', id: 'pressureClassId' }] 
+    };
 
-    subject.editStandard(standardId, request);
+    subject.editStandard(standardId, updateStandardModel);
 
-    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.editStandard({ payload: { standardId, request } }));
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.editStandard({ payload: { standardId, updateStandardModel }}));
   });
 
   it('should return the materials', () => {

@@ -8,7 +8,8 @@ import { of } from 'rxjs';
 import { Router } from '@angular/router';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
-import { CreateShopResponse, PressureClass, ProjectStandardResponse, Shop, ShopStandard, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
+import { CreateShopResponse, PressureClass, ProjectStandardResponse, ReplaceStandardResponse, Shop, 
+  ShopStandard, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 import { Guid } from 'guid-typescript';
 @Injectable()
 export class HvacStandardsEffects {
@@ -87,22 +88,25 @@ export class HvacStandardsEffects {
     this.actions$.pipe(
       ofType(hvacStandardsActions.editStandard),
       switchMap((action) =>
-        this.shopDcsService.editStandard(action.payload.standardId, action.payload.request).pipe(
-          map((standard: ShopStandard) => {
-            var uiStandard: UiStandard = {
-              id: standard.id,
-              name: standard.name,
-              pressureClasses: action.payload.request.pressureClasses
-            };
-            return hvacStandardsActions.editStandardSuccess({ payload: uiStandard });
-          }),
-          catchError((error) => {
-            const innerError = this.createErrorMessage('hvacStandards.standards.editStandardError', error);
-            this.showErrorNotification(innerError);
-            return of(hvacStandardsActions.editStandardFailure({ payload: innerError }));
+        this.shopDcsService.editStandard(action.payload.standardId,
+          action.payload.updateStandardModel.projectId, 
+          { name: action.payload.updateStandardModel.name }).pipe(
+            map((replaceStandardResponse: ReplaceStandardResponse) => {
+              var uiStandard: UiStandard = {
+                id: replaceStandardResponse.id,
+                name: replaceStandardResponse.name,
+                projectId: action.payload.updateStandardModel.projectId,
+                pressureClasses: action.payload.updateStandardModel.pressureClasses,
+              };
+              return hvacStandardsActions.editStandardSuccess({ payload: uiStandard });
+            }),
+            catchError((error) => {
+              const innerError = this.createErrorMessage('hvacStandards.standards.editStandardError', error);
+              this.showErrorNotification(innerError);
+              return of(hvacStandardsActions.editStandardFailure({ payload: innerError }));
           })
-        )
-      )
+        ) 
+      )      
     )
   );
 
