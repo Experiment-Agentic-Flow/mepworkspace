@@ -178,11 +178,15 @@ export class ManageDialogHandler {
 
   editStandard(standardName: string): void {
     const standard = this.standardsDataSource.find(s => s.id == this.selectedStandardItem.id);
-    const standardReplaceRequest: UpdateStandardRequest = {
-      pressureClasses: standard.pressureClasses,
-      name: standardName
-    };
-    this.hvacStandardsFacade.editStandard(this.selectedStandardItem.id, standardReplaceRequest);
+    this.hvacStandardsFacade.selectedProjectId$.pipe(take(1)).subscribe((selectedProjectId) => {
+      const updateStandardRequest: UpdateStandardRequest = {
+        pressureClasses: standard.pressureClasses,
+        name: standardName,
+        projectId: selectedProjectId
+      };
+      this.hvacStandardsFacade.editStandard(this.selectedStandardItem.id, updateStandardRequest);
+    });
+
   }
 
   editPressure(pressureName: string): void {
