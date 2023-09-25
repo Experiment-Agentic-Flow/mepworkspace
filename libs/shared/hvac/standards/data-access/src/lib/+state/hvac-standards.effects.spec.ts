@@ -18,7 +18,7 @@ import {
   ShopStandard,
   UiStandard,
   UpdateDimensionRequest,
-  UpdatePressureClassRequest,
+  ReplacePressureClassRequest,
   UpdateStandardRequest,
   CreateShopRequest,
   CreateShopResponse,
@@ -956,7 +956,7 @@ describe('HvacStandardsEffects', () => {
   describe('editPressureClass$', () => {
     const pressureClassId = 'pressureClassId1';
     const pressureClass: PressureClass = { id: 'pressureClassId1', name: 'pressureClass1' };
-    const request: UpdatePressureClassRequest = { name: 'pressureClass2' };
+    const request: ReplacePressureClassRequest = { name: 'pressureClass2' };
     it('should return editPressureClassSuccess with the edited pressureClass on success', () => {
       actions$ = hot('a', { a: hvacStandardsActions.editPressureClass({ payload: { pressureClassId, request } }) });
 
