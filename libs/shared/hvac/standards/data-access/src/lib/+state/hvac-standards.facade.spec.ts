@@ -7,7 +7,7 @@ import { hvacStandardsQuery } from './hvac-standards.selectors';
 import { of, EMPTY } from 'rxjs';
 import { CreateDimensionRequest, CreateShopRequest, CreateStandardRequest,
   Dimension, Gauge, Material, Shape, UiStandard, UpdateDimensionRequest,
-  ReplacePressureClassRequest, UpdateStandardRequest } 
+  ReplacePressureClassRequest, UpdateStandard } 
   from '@hcworkspace/shared/hvac/standards/model';
 
 describe('HvacStandardsFacade', () => {

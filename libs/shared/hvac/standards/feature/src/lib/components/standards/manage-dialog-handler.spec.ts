@@ -1,5 +1,5 @@
 import { CreateStandardRequest, PressureClass, UiStandard,
-  ReplacePressureClassRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
+  ReplacePressureClassRequest, UpdateStandard } from '@hcworkspace/shared/hvac/standards/model';
 import { waitForAsync } from '@angular/core/testing';
 import { TranslocoService } from '@ngneat/transloco';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
