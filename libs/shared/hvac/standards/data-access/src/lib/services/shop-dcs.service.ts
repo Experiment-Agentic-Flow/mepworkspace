@@ -2,7 +2,7 @@ import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, forkJoin, of } from 'rxjs';
 import {
-  Gauge, Material, UpdateMaterialRequest, Shop, CreateShopRequest,
+  Gauge, Material, ReplaceMaterialRequest, Shop, CreateShopRequest,
   ShopStandard, UpdateStandardRequest, CreateStandardRequest, PressureClass,
   Dimension, Shape, UpdateDimensionRequest, CreatePressureClassRequest,
   UpdatePressureClassRequest, CreateDimensionRequest, PageResponse, CreateShopResponse,
@@ -38,8 +38,8 @@ export class ShopDcsService {
     return this.postShopStandard(createRequest);
   }
 
-  editMaterial(materialId: string, request: UpdateMaterialRequest): Observable<Material> {
-    return this.httpClient.put<Material>(`${this.config.shopDcsURI}/materials/${materialId}`, request);
+  editMaterial(materialId: string, request: ReplaceMaterialRequest): Observable<Material> {
+    return this.httpClient.put<Material>(`${this.config.shopDcsURI}/${this.materialsControllerName}/${materialId}`, request);
   }
 
   editStandard(standardId: string, request: UpdateStandardRequest): Observable<ShopStandard> {

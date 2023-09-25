@@ -3,7 +3,7 @@ import { ShopDcsService } from './shop-dcs.service';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import {
-  Material, UpdateMaterialRequest, UpdateStandardRequest, Shape,
+  ReplaceMaterialRequest, UpdateStandardRequest, Shape,
   Dimension, UpdateDimensionRequest, UpdatePressureClassRequest, CreateDimensionRequest,
   CreateShopRequest, UiStandard, CreateStandardRequest
 } from '@hcworkspace/shared/hvac/standards/model';
@@ -339,7 +339,7 @@ describe('ShopDcsService', () => {
   describe('editMaterial', () => {
     it('should return an edited material', fakeAsync(() => {
       const materialId = 'z16';
-      const request: UpdateMaterialRequest = { name: 'New material name', };
+      const request: ReplaceMaterialRequest = { name: 'New material name', };
 
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
 
