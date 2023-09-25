@@ -21,7 +21,7 @@ Scenario: Estimator changes the scale for a Length based Trade Service item
 		  | regionIndustry |
 		  | USElec         |
 
-Scenario: Estimator changes the scale for a Count based custom item 
+Scenario: Estimator changes the scale for a Count based Custom item 
 	  Given the estimator for <regionIndustry> has logged in
     And the estimator takeoff a Count based Custom item in Graphical Takeoff
     When the estimator selects scale as OneSixteenthToOne
@@ -70,6 +70,43 @@ Scenario: Estimator changes the scale for a Length and Count based Assembly item
       Examples:
 		  | regionIndustry |
 		  | USElec         |
+
+Scenario: Estimator changes the scale for a Count based Item Library item
+	  Given the estimator for <regionIndustry> has logged in
+    And the estimator takeoff a Count based Item Library item in Graphical Takeoff
+    When the estimator selects scale as OneSixteenthToOne
+    Then the updated count based Item Library is displayed audit trail
+      Examples:
+		  | regionIndustry |
+		  | USElec         |
+
+Scenario: Estimator changes the scale for a Length based Item Library item
+	  Given the estimator for <regionIndustry> has logged in
+    And the estimator takeoff a Length based Item Library item in Graphical Takeoff
+    When the estimator selects scale as OneSixteenthToOne
+    Then the updated length based Item Library is displayed audit trail
+      Examples:
+		  | regionIndustry |
+		  | USElec         |
+   
+Scenario: Estimator changes the scale for a Count based Trade Service favourites item 
+	  Given the estimator for <regionIndustry> has logged in
+    And the estimator takeoff a Count based Trade Service item from Favorites in Graphical Takeoff
+    When the estimator selects scale as OneSixteenthToOne
+    Then the updated count based Trade Service item from Favorites is displayed in audit trail
+      Examples:
+		  | regionIndustry |
+		  | USElec         |
+
+Scenario: Estimator changes the scale for a Length based Trade Service favourites item 
+	  Given the estimator for <regionIndustry> has logged in
+    And the estimator takeoff a Length based Trade Service item from Favorites in Graphical Takeoff
+    When the estimator selects scale as OneSixteenthToOne
+    Then the updated length based Trade Service item from Favorites is displayed in audit trail
+      Examples:
+		  | regionIndustry |
+		  | USElec         |
+
 
 
 
