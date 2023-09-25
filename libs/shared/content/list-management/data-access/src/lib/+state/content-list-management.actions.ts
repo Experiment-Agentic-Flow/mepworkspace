@@ -11,24 +11,42 @@ export const selectedContentListUpdated = createAction(
   props<{ selectedContentList: ContentList }>()
 );
 
-export const loadContentListsSuccess = createAction(
-  '[Content List Management] Load Content Lists Success',
+export const loadRootContentListsSuccess = createAction(
+  '[Content List Management] Load Root Content Lists Success',
   props<{ loadedContentLists: ContentList[] }>()
 );
 
-export const loadContentListsFailure = createAction(
-  '[Content List Management] Load Content Lists Failure',
-  props<{ error: any }>()
+export const loadRootContentListsFailure = createAction('[Content List Management] Load Root Content Lists Failure');
+
+export const loadContentSubLists = createAction(
+  '[Content List Management] Load Content SubLists',
+  props<{ categories: string[]; parentId: string }>()
 );
+
+export const loadContentSubListsSuccess = createAction(
+  '[Content List Management] Load Content SubLists Success',
+  props<{ loadedContentLists: ContentList[] }>()
+);
+
+export const loadContentSubListsFailure = createAction('[Content List Management] Load Content SubLists Failure');
+
+export const contentListAdded = createAction(
+  '[Content List Management] Add Content List',
+  props<{ categories: string[]; contentList: ContentList }>()
+);
+
+export const contentListAddedSuccess = createAction(
+  '[Content List Management] Add Content List Success',
+  props<{ contentList: ContentList }>()
+);
+
+export const contentListAddedFailure = createAction('[Content List Management] Add Content List Failure');
 
 export const loadItemsSuccess = createAction(
   '[Content List Management] Load Items Success',
   props<{ loadedItems: ListItem[] }>()
 );
 
-export const loadItemsFailure = createAction(
-  '[Content List Management] Load Items Failure',
-  props<{ error: any }>()
-);
+export const loadItemsFailure = createAction('[Content List Management] Load Items Failure');
 
 export const clearState = createAction('[Content List Management] Clear state');

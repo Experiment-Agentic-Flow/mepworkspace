@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { ContentListGridComponent } from './content-list-grid.component';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { ContentListsFacade } from '@hcworkspace/shared/content/list-management/data-access';
@@ -20,9 +20,13 @@ describe('ContentListGridComponent', () => {
     contentListsFacade.itemsLoaded$ = EMPTY;
 
     await TestBed.configureTestingModule({
-      imports: [],
+      imports: [TranslocoTestingModule],
       declarations: [ContentListGridComponent, MockComponent(MEPGridComponent)],
       providers: [
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: { missingHandler: { logMissingKey: false } },
+        },
         {
           provide: ContentListsFacade,
           useValue: contentListsFacade,
@@ -47,7 +51,7 @@ describe('ContentListGridComponent', () => {
     it('should set selectedContentListId', () => {
       const expectedContentList = {
         id: '1234',
-        name: 'test1',
+        description: 'test1',
       } as ContentList;
 
       contentListsFacade.selectedContentList$ = of(expectedContentList);
