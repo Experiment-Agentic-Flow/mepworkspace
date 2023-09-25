@@ -13,6 +13,7 @@ import {
   PSetRequest,
 } from 'trimble-connect-sdk';
 import * as TC from 'trimble-connect-sdk';
+import { switchMap } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -123,5 +124,18 @@ export class ModelsService {
       customerId: model3D.customerId
     };
     return modelToAdd;
+  }
+
+  downloadConnectFile(fileId: string): Promise<Blob> {
+    return this.httpClient
+      .get<{ id: string; versionId: string; url: string }>(
+        `${this.models3DConfig.connectURI}/files/fs/${fileId}/downloadurl`
+      )
+      .pipe(
+        switchMap((file) => {
+          return fetch(file.url).then((response) => response.blob());
+        })
+      )
+      .toPromise();
   }
 }

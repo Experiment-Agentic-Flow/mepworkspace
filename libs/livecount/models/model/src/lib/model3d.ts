@@ -14,3 +14,5 @@ export enum StatusType {
   InProgress,
   Complete,
 }
+
+export const MODEL_3D_ACCEPTED_FILE_EXTENSIONS = ['ifc', 'skp', 'rvt', 'tekla'];

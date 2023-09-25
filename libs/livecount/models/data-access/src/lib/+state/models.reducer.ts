@@ -56,6 +56,10 @@ export const modelsReducer = createReducer<ModelsState>(
     ...state,
     psetDefinitionCreated: true,
   })),
+  on(ModelsActions.addModelSuccess, (state, action) => ({
+    ...state,
+    modelsList: [...state.modelsList, action.model],
+  })),
   on(ModelsActions.selectedModel, (state, action) => ({
     ...state,
     selectedModelId: action.modelId,
