@@ -263,9 +263,11 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
           const title = this.translocoService.translate(`${this.bomGridTranslationKey}.deleteItemDialog.title`);
           const message = this.translocoService.translate(`${this.bomGridTranslationKey}.deleteItemDialog.message`);
           const icon = `assets/shared/images/delete-item-white.svg`;
-          const result = this.dispalyDialog(title, message, icon);
+          const primaryButtonText = this.translocoService.translate(`${this.bomGridTranslationKey}.deleteItemDialog.delete`);
+          const result = this.dispalyDialog(title, message, icon, primaryButtonText);
           result.afterClosed$.subscribe((result: boolean) => {
             if (result) {
+              this.deleteSelectedBomLines();
             }
           });
         },
@@ -283,7 +285,9 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
             )
           ),
         disableItem$: this.selectedRows$.pipe(
-          map((rows) => rows.filter((item) => !this.isEmpty(item.componentId)).length === 0)
+          map((rows) => rows.filter((row) => 
+            !this.isEmpty(row.componentId)).length === 0 
+            || rows.find(row => row.orders?.length))
         ),
       },
       {
@@ -410,6 +414,15 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     ];
   }
 
+  private deleteSelectedBomLines(): void {
+    this.selectedRows$.pipe(
+      map((rows) => rows.map(row => this.projectsFacade.deleteBomLine(row.id))),
+      takeUntil(this.unsubscribe$)
+    ).subscribe(() => {
+      this.reloadGridData();
+    });
+  }
+  
   openSearchPage(): void {
     this.router.navigate(['/search'])
   }
@@ -595,12 +608,12 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     });
   }
 
-  private dispalyDialog(title: string, message: string, icon?: string) {
+  private dispalyDialog(title: string, message: string, icon?: string, primaryButtonText?: string) {
     const dialogOptions = createDialogOptions({
       title: title,
       message: message,
       icon: icon,
-      primaryButtonText: this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.continue`),
+      primaryButtonText: primaryButtonText ? primaryButtonText : this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.continue`),
       secondaryButtonText: this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.cancel`),
       dialogWidth: '307px',
     });

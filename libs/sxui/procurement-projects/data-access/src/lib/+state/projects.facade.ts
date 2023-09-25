@@ -86,4 +86,9 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   addNewBomLines(bomId: string, value: BomLineInterface[]) {
     this.store.dispatch(SxuiProjectsActions.addNewBomLines({ bomId, value }));
   }
+  
+  deleteBomLine(bomLineId: string) {
+    this.store.dispatch(SxuiProjectsActions.deleteBomLine({ bomLineId }));
+  }
+
 }

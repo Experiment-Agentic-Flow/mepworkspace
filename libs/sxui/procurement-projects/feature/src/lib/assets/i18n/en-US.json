@@ -70,7 +70,7 @@
         "text": "Click to delete an Item(s)"
       },
       "deleteItemDialog": {
-        "continue": "Continue",
+        "delete": "Delete",
         "cancel": "Cancel",
         "title": "Delete Item(s)",
         "message": "Are you sure you want to delete the items(s)?"

@@ -64,6 +64,16 @@
         "priceUpdateFailedMessage": "Preisaktualisierungen konnten nicht angewendet, bitte versuchen Sie es erneut",
         "userDefinedPriceTooltip": "Lieferantenpreis festgelegt durch Benutzer"
       },
+      "deleteItemButton": {
+        "tooltipForNoItemSelected": "To delete an item, select it first",
+        "text": "Click to delete an Item(s)"
+      },
+      "deleteItemDialog": {
+        "delete": "Delete",
+        "cancel": "Cancel",
+        "title": "Delete Item(s)",
+        "message": "Are you sure you want to delete the items(s)?"
+      },
       "operationNotAllowed": "Operation not allowed for items not matched",
       "createOrdersFailure": "Bei der Erstellung der Bestellung(en) ist ein Fehler aufgetreten; bitte versuchen Sie es erneut.",
       "orderDialog": {
