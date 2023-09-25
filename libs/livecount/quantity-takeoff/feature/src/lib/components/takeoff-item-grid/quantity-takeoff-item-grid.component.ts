@@ -253,7 +253,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       )
       .subscribe((updated) => {
         const message = this.translocoService.translate('quantityTakeoffFeature.views.viewUpdatedSuccessfully', {
-          viewName: this.selectedView.name,
+          viewName: this.selectedView?.name,
         });
         this.toastService.success(message);
       });
