@@ -362,7 +362,7 @@ describe('StateService', () => {
     const user = new UserViewModel();
     user.customerId = 999;
 
-    user.customerFeatureType = CustomerFeatureType.basic;
+    user.customerFeatureType = CustomerFeatureType.premium;
     spyOn(service.customerService, 'getCustomerRoleFromString').and.returnValue(CustomerRole.manufacturer);
     service.setCurrentUser(user);
     const url = service.getDefaultRouterPath();
