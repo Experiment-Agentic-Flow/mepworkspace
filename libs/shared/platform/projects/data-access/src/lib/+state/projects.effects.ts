@@ -2,16 +2,17 @@ import { Injectable } from '@angular/core';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { ProjectResponse, UserDetailsResponse } from '@hcworkspace/shared/platform/projects/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { forkJoin, Observable, of } from 'rxjs';
+import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
+import { Action } from '@ngrx/store';
+import { Observable, forkJoin, of } from 'rxjs';
 import { catchError, concatMap, filter, map, switchMap, take } from 'rxjs/operators';
+import { ProfilesService } from '../services/profiles.service';
 import { ProjectsService } from '../services/projects.service';
 import * as ProjectsActions from './projects.actions';
 import { ProjectsFacade } from './projects.facade';
-import { ProfilesService } from '../services/profiles.service';
 
 @Injectable()
-export class ProjectsEffects {
+export class ProjectsEffects implements OnInitEffects{
   constructor(
     protected actions$: Actions<ProjectsActions.ProjectsActionsUnion>,
     protected toastService: ToastService,
@@ -20,6 +21,10 @@ export class ProjectsEffects {
     protected profilesService: ProfilesService,
     protected projectsFacade: ProjectsFacade
   ) {}
+
+  ngrxOnInitEffects(): Action {
+    return { type: ProjectsActions.projectsEffectsInit.type };
+  }
 
   loadProjects$ = createEffect(() =>
     this.actions$.pipe(
