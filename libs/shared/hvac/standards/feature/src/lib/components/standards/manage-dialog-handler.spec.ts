@@ -355,18 +355,24 @@ describe('ManageDialogHandler', () => {
 
 
   describe('editStandard', () => {
-    it('should call editStandard on the facade with the standardId and a standardReplaceRequest', () => {
+    [
+      { projectId: 'Dummy projectId' },
+      { projectId: null },
+    ].forEach((testCase) =>
+    it('should call editStandard on the facade with the standardId and a UpdateStandardRequest', () => {
       const standardId = 'standardId';
       const standardName = 'standardName';
       const pressureClasses = [{ name: 'pressureClass', id: 'pressureClassId' }];
-      const request: UpdateStandardRequest = { name: standardName, pressureClasses: pressureClasses };
+      const request: UpdateStandardRequest = { name: standardName, projectId: testCase.projectId, pressureClasses: pressureClasses };
+      hvacFacade.selectedProjectId$ = of(testCase.projectId);
+
       manageDialogHandler.selectedStandardItem = { id: standardId } as UiStandard;
       manageDialogHandler.standardsDataSource = [{ id: standardId, name: standardName, pressureClasses: pressureClasses }];
 
       manageDialogHandler.editStandard(standardName);
 
       expect(hvacFacade.editStandard).toHaveBeenCalledWith(standardId, request);
-    });
+    }));
   });
 
   describe('editPressure', () => {

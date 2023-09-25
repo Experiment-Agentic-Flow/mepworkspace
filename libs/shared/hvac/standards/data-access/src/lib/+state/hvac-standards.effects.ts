@@ -8,7 +8,7 @@ import { of } from 'rxjs';
 import { Router } from '@angular/router';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
-import { CreateShopResponse, PressureClass, ProjectStandardResponse, Shop, ShopStandard, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
+import { CreateShopResponse, PressureClass, ProjectStandardResponse, ReplaceStandardResponse, Shop, ReplaceStandardRequest, ShopStandard, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 import { Guid } from 'guid-typescript';
 @Injectable()
 export class HvacStandardsEffects {
@@ -86,13 +86,17 @@ export class HvacStandardsEffects {
   editStandard$ = createEffect(() =>
     this.actions$.pipe(
       ofType(hvacStandardsActions.editStandard),
-      switchMap((action) =>
-        this.shopDcsService.editStandard(action.payload.standardId, action.payload.request).pipe(
-          map((standard: ShopStandard) => {
+      switchMap((action) => {
+        let replaceStandardRequest: ReplaceStandardRequest = {
+          name: action.payload.request.name
+        }
+        return this.shopDcsService.editStandard(action.payload.standardId, action.payload.request.projectId, replaceStandardRequest).pipe(
+          map((replaceStandardResponse: ReplaceStandardResponse) => {
             var uiStandard: UiStandard = {
-              id: standard.id,
-              name: standard.name,
-              pressureClasses: action.payload.request.pressureClasses
+              id: replaceStandardResponse.id,
+              name: replaceStandardResponse.name,
+              projectId: action.payload.request.projectId,
+              pressureClasses: action.payload.request.pressureClasses,
             };
             return hvacStandardsActions.editStandardSuccess({ payload: uiStandard });
           }),
@@ -101,8 +105,8 @@ export class HvacStandardsEffects {
             this.showErrorNotification(innerError);
             return of(hvacStandardsActions.editStandardFailure({ payload: innerError }));
           })
-        )
-      )
+        ) 
+      })      
     )
   );
 

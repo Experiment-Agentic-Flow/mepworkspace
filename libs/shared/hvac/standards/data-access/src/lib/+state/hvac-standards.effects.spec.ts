@@ -304,11 +304,13 @@ describe('HvacStandardsEffects', () => {
     const standardId = 'standardId';
     const request: UpdateStandardRequest = {
       name: 'Standard Name 1',
+      projectId: 'Dummy project id',
       pressureClasses: [{ name: 'pressureClass1', id: 'pressureClassId' }],
     };
     const standard: UiStandard = {
       id: standardId,
       name: request.name,
+      projectId: request.projectId,
       pressureClasses: request.pressureClasses,
     };
     it('should return editStandardSuccess with the edited standard on success', () => {
