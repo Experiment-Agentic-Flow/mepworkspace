@@ -1,10 +1,12 @@
 import { Component, EventEmitter, OnDestroy, Output } from '@angular/core';
 import {
   DrawingsFacade,
-  DrawingsService,
-  filterAndSortFoldersWithoutDrawings,
-  mapToConnectFileOrFolderItems,
+  DrawingsService
 } from '@hcworkspace/shared/estimating/drawings/data-access';
+import {
+  excludeFilesAndEmptyFoldersAndSortByName,
+  mapToConnectFileOrFolderItems,
+} from '@hcworkspace/shared/platform/project-files/util';
 import {
   ACCEPTED_FILE_EXTENSIONS,
   ConnectFileOrFolderItem,
@@ -14,6 +16,8 @@ import {
 import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { TranslocoService } from '@ngneat/transloco';
+import { scopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-add-drawings',
@@ -41,6 +45,7 @@ export class AddDrawingsComponent implements OnDestroy {
     uploadSuccessIcon: boolean;
   }[] = [];
   rootFolderId: string;
+  fileName: string;
 
   readonly drawingsFilesOrFolders$ = combineLatest([
     this.stateService.filesAndFolders$,
@@ -69,7 +74,7 @@ export class AddDrawingsComponent implements OnDestroy {
         }
       });
 
-      return filterAndSortFoldersWithoutDrawings(itemsFilteredByExtension);
+      return excludeFilesAndEmptyFoldersAndSortByName(itemsFilteredByExtension);
     })
   );
 
@@ -105,8 +110,11 @@ export class AddDrawingsComponent implements OnDestroy {
   constructor(
     private readonly drawingsFacade: DrawingsFacade,
     private readonly drawingsService: DrawingsService,
-    private readonly stateService: StateService
+    private readonly stateService: StateService,
+    private translocoService: TranslocoService,
   ) {
+    this.fileName = this.translocoService.translate(`${scopeName}.newDrawingList.drawingName`);
+
     this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateName = selectedEstimate.name;
       this.selectedEstimateId = selectedEstimate.id;
