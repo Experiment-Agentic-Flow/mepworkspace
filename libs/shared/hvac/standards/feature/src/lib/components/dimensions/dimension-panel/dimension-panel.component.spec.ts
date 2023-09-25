@@ -193,13 +193,13 @@ describe('DimensionPanelComponent', () => {
     });
   });
 
-  describe('onDimensionKeypress', () => {
+  describe('onKeypressValidator', () => {
     it('should not call event.preventDefault if key is a number', () => {
       const event: KeyboardEvent = new KeyboardEvent('keypress', {
         key: '1',
       });
       spyOn(event, 'preventDefault');
-      component.onDimensionKeypress(event);
+      component.onKeypressValidator(event);
       expect(event.preventDefault).not.toHaveBeenCalled();
     });
 
@@ -208,7 +208,7 @@ describe('DimensionPanelComponent', () => {
         key: 'Backspace',
       });
       spyOn(event, 'preventDefault');
-      component.onDimensionKeypress(event);
+      component.onKeypressValidator(event);
       expect(event.preventDefault).not.toHaveBeenCalled();
     });
 
@@ -217,7 +217,7 @@ describe('DimensionPanelComponent', () => {
         key: 'a',
       });
       spyOn(event, 'preventDefault');
-      component.onDimensionKeypress(event);
+      component.onKeypressValidator(event);
       expect(event.preventDefault).toHaveBeenCalled();
     });
   });
