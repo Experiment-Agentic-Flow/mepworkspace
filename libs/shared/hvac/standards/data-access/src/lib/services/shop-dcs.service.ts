@@ -7,7 +7,7 @@ import {
   Dimension, Shape, UpdateDimensionRequest, CreatePressureClassRequest,
   ReplacePressureClassRequest, CreateDimensionRequest, PageResponse, CreateShopResponse,
   ProjectStandardResponse, CreateProjectStandardResponse, CreateShopStandardResponse,
-  UiStandard, CreatePressureClassResponse
+  UiStandard, CreatePressureClassResponse, ReplaceStandardResponse
 } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { delay, concatMap, map, mergeMap, catchError } from 'rxjs/operators';

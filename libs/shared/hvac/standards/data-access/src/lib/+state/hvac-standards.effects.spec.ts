@@ -19,7 +19,7 @@ import {
   UiStandard,
   UpdateDimensionRequest,
   ReplacePressureClassRequest,
-  UpdateStandardRequest,
+  UpdateStandard,
   CreateShopRequest,
   CreateShopResponse,
   ProjectStandardResponse,
