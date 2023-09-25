@@ -3,7 +3,7 @@ import { ShopDcsService } from './shop-dcs.service';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import {
-  ReplaceMaterialRequest, UpdateStandardRequest, Shape,
+  ReplaceMaterialRequest, ReplaceStandardRequest, Shape,
   Dimension, UpdateDimensionRequest, UpdatePressureClassRequest, CreateDimensionRequest,
   CreateShopRequest, UiStandard, CreateStandardRequest
 } from '@hcworkspace/shared/hvac/standards/model';
@@ -405,22 +405,37 @@ describe('ShopDcsService', () => {
 
 
   describe('editStandard', () => {
-    it('should return an edited standard', fakeAsync(() => {
+    const standardId = 's1';
+    const request: ReplaceStandardRequest = { name: 'New standard name', };
+    const mockedResult = { id: standardId, name: request.name };
+
+    it('should return an edited shop standard', fakeAsync(() => {
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
       const service: ShopDcsService = TestBed.inject(ShopDcsService);
-      const name = 'New standard name';
-      const standardId = 'zs46';
-      const pressureClasses = [{ name: '2" W.G. (Mock)', id: 'pressureClassId' }];
-      const request: UpdateStandardRequest = { name: name, pressureClasses: pressureClasses };
-      const editedStandard = { name: name, id: standardId };
+
+      const requestRoute = `/shopstandards/${standardId}`;
+
       const emissions = [];
+      service.editStandard(standardId, null, request).subscribe((e) => emissions.push(e));
 
-      service.editStandard(standardId, request).subscribe((e) => emissions.push(e));
+      ShopDcsHelper.setHttpTestRequest(httpTestController, mockedResult, config.shopDcsURI + requestRoute, 'PUT');
 
-      // account for the delay
-      tick(1501);
-
-      expect(emissions[0]).toEqual(editedStandard);
+      expect(emissions[0]).toEqual(mockedResult);
     }));
+
+    it('should return an edited project standard', fakeAsync(() => {
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
+
+      const requestRoute = `/projectstandards/${standardId}`;
+
+      const emissions = [];
+      service.editStandard(standardId, 'Dummy project id', request).subscribe((e) => emissions.push(e));
+
+      ShopDcsHelper.setHttpTestRequest(httpTestController, mockedResult, config.shopDcsURI + requestRoute, 'PUT');
+
+      expect(emissions[0]).toEqual(mockedResult);
+    }))
   });
 
   describe('deleteStandard', () => {
