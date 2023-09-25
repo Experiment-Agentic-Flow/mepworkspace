@@ -2,8 +2,6 @@ Feature: Link and Unlink Annotation
 
 Tests to verify Link and Unlink Annotation
 
-############################################################ HON-22870 - Implementation ######################
-
 Scenario: Link a count only Assembly Item with count Annotation
   Given the estimator for <regionIndustry> has logged in
   And the estimator takeoff a Count only Assembly item in Graphical Takeoff without Annotations
@@ -14,24 +12,11 @@ Scenario: Link a count only Assembly Item with count Annotation
   | regionIndustry |
   | USElec         |
 
+
+  
+
  
 
-
-############################################################ spike [ do not execute ]  ######################
-
-
-#Scenario: Link and Unlink annotation for a count based Assembly
-#  Given the estimator for <regionIndustry> has logged in
-#  And the estimator creates a project, estimate and uploads a drawing
-#  When the estimator takeoff a count based assembly
-#  Then verify the Link icon next to the quantity measure
-#  And Unlink the annotation
-#  And link again and select annotation to link from canvas
-#  And verify the Link icon next to the quantity measure again
-#  
-#Examples:
-#  | regionIndustry |
-#  | USElec         |
 
 
 
