@@ -84,9 +84,6 @@ describe('GraphicalTakeoffStateService', () => {
       get featureDeleteTakeoffSaga$() {
         return EMPTY;
       },
-      get featureDevRefactorCustomTakeoff$() {
-        return EMPTY;
-      },
       featureDevAutomaticFittingsPreview$: of(),
     };
 
