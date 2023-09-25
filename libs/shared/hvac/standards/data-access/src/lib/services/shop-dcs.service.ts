@@ -39,7 +39,7 @@ export class ShopDcsService {
   }
 
   editMaterial(materialId: string, request: ReplaceMaterialRequest): Observable<Material> {
-    return this.httpClient.put<Material>(`${this.config.shopDcsURI}/${this.materialsControllerName}/${materialId}`, request);
+    return this.httpClient.put<Material>(this.config.shopDcsURI + `${this.materialsControllerName}/${materialId}`, request);
   }
 
   editStandard(standardId: string, request: UpdateStandardRequest): Observable<ShopStandard> {
