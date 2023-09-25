@@ -32,7 +32,7 @@
             class="theme-input"
             formControlName="dimension"
             [placeholder]="p('dimension.placeholder.' + shape.toLowerCase())"
-            (keypress)="onDimensionKeypress($event)"
+            (keypress)="onKeypressValidator($event)"
             (input)="onDimensionChanged()"
           />
         </div>
