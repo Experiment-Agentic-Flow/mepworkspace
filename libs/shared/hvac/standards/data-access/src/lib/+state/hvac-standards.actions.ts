@@ -1,5 +1,5 @@
 import {
-  Gauge, Material, ReplaceMaterialRequest, UiStandard, UpdateStandardRequest,
+  Gauge, Material, ReplaceMaterialRequest, UiStandard, UpdateStandard,
   CreateStandardRequest, Dimension, UpdateDimensionRequest, CreatePressureClassRequest,
   PressureClass, UpdatePressureClassRequest, CreateDimensionRequest, CreateShopRequest
 } from '@hcworkspace/shared/hvac/standards/model';
@@ -35,7 +35,7 @@ export const editMaterialFailure = createAction(
 );
 export const editStandard = createAction(
   '[HvacStandards] Edit Standard',
-  props<{ payload: { standardId: string, request: UpdateStandardRequest } }>()
+  props<{ payload: { standardId: string, updateStandardModel: UpdateStandard } }>()
 );
 export const editStandardSuccess = createAction(
   '[HvacStandards] Edit Standard Success',

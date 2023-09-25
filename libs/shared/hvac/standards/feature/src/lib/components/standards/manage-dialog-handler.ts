@@ -1,5 +1,5 @@
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
-import { CreatePressureClassRequest, CreateStandardRequest, PressureClass, UiStandard, UpdatePressureClassRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { CreatePressureClassRequest, CreateStandardRequest, PressureClass, UiStandard, UpdatePressureClassRequest, UpdateStandard } from '@hcworkspace/shared/hvac/standards/model';
 import { Subject, BehaviorSubject, Observable } from 'rxjs';
 import { map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
@@ -179,12 +179,12 @@ export class ManageDialogHandler {
   editStandard(standardName: string): void {
     const standard = this.standardsDataSource.find(s => s.id == this.selectedStandardItem.id);
     this.hvacStandardsFacade.selectedProjectId$.pipe(take(1)).subscribe((selectedProjectId) => {
-      const updateStandardRequest: UpdateStandardRequest = {
+      const updateStandardModel: UpdateStandard = {
         pressureClasses: standard.pressureClasses,
         name: standardName,
         projectId: selectedProjectId
       };
-      this.hvacStandardsFacade.editStandard(this.selectedStandardItem.id, updateStandardRequest);
+      this.hvacStandardsFacade.editStandard(this.selectedStandardItem.id, updateStandardModel);
     });
 
   }
