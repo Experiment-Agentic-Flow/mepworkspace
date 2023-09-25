@@ -32,11 +32,10 @@ export abstract class StateService {
   abstract selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   abstract isAssembliesTakeoffEnabled$: Observable<boolean>;
   abstract currentAnnotation$: Observable<AnnotationGroup>;
-  
+
   abstract hvacIndustryEnabled$: Observable<boolean>;
   abstract selectedProject$: Observable<ProjectResponse>;
   abstract featureDevBreadcrumbs$: Observable<boolean>;
-  abstract featureLinkUnlinkAnnotation$: Observable<boolean>;
   abstract featureLineItemAttachments$: Observable<boolean>;
   abstract featureTopazDiscoveryUK$: Observable<boolean>;
   abstract isUnlinkedSuccessfully$: Observable<boolean>;

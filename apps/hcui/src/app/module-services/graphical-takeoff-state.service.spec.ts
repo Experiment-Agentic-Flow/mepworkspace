@@ -87,9 +87,6 @@ describe('GraphicalTakeoffStateService', () => {
       get featureDevRefactorCustomTakeoff$() {
         return EMPTY;
       },
-      get featureLinkUnlinkAnnotation$() {
-        return of(false);
-      },
       featureDevAutomaticFittingsPreview$: of(),
     };
 
@@ -632,20 +629,6 @@ describe('GraphicalTakeoffStateService', () => {
 
       const emit = [];
       subject.isLinkedSuccessfully$.subscribe((result) => emit.push(result));
-
-      expect(emit[0]).toEqual(testcase);
-    });
-  });
-
-  [true, false].forEach((testcase) => {
-    it('should set featureLinkUnlinkAnnotation$', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureLinkUnlinkAnnotation$').and.returnValue(of(testcase));
-
-      const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-
-      const emit = [];
-      subject.featureLinkUnlinkAnnotation$.subscribe((result) => emit.push(result));
 
       expect(emit[0]).toEqual(testcase);
     });

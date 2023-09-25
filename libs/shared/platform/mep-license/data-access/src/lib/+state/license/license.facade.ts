@@ -45,7 +45,6 @@ export class LicenseFacade {
   featureDevRefactorAssemblyTakeoff$ = this.featureFlagData$.pipe(
     map((data) => data.TruEst_DEV_RefactorAssemblyTakeoff)
   );
-  featureLinkUnlinkAnnotation$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LinkUnlinkAnnotation));
   featureDeleteTakeoffSaga$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Dev_DeleteTakeoff_Saga));
   featureDevRefactorCustomTakeoff$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_RefactorCustomTakeoff));
   featureImproveFinalPricing$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ImproveFinalPricing));
