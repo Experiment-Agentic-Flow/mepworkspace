@@ -71,8 +71,6 @@ describe('AlertsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  /*
-  fae:
   it('should call getAlerts and init alerts on init', fakeAsync(() => {
     component.stateService.currentUser.customerRole = CustomerRole.manufacturer;
     const response = new ResponseModel<GetAlertViewModel[]>();
@@ -99,7 +97,6 @@ describe('AlertsComponent', () => {
       emailSharing: undefined
     }]);
   }));
-  */
 
   it('should unsubscribe from all subscriptions when calling ngOnDestroy', () => {
     component.subscriptions.push(of('test').subscribe(() => {
@@ -151,8 +148,6 @@ describe('AlertsComponent', () => {
     expect(navigateByUrlSpy).not.toHaveBeenCalled();
   });
 
-  /*
-  fae:
   it('should set alerts to an empty array if the response to getAlerts is null', () => {
     component.stateService.currentUser.customerRole = CustomerRole.manufacturer;
     const getAlertsSpy = spyOn(component.alertsService, 'getAlerts').and.returnValue(of(null));
@@ -161,7 +156,6 @@ describe('AlertsComponent', () => {
 
     expect(setAlertsSpy).toHaveBeenCalledWith([]);
   });
-  */
 
   it('should not display alerts objects when customer is not premium', () => {
     component.stateService.currentUser.customerFeatureType = CustomerFeatureType.premium;
