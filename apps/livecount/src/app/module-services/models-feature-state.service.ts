@@ -19,7 +19,6 @@ export class ModelsFeatureStateService extends StateService {
   selectedProjectId$: Observable<string> = this.projectsFacade.selectedProjectId$;
   customerId$: Observable<string> = this.customerFacade.selectedCustomerId$;
   userId$: Observable<string> = this.mepAuthenticateFacade.userId$;
-
   selectedProject$: Observable<ProjectResponse> = this.projectsFacade.selectedProject$;
   filesAndFolders$: Observable<FSObject[]> = this.projectsFacade.filesAndFolders$;
   selectedEstimate$: Observable<Estimate> = this.estimatesFacade.selectedEstimate$;

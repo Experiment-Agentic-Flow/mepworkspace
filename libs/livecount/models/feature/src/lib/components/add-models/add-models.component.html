@@ -29,6 +29,7 @@
         [rootFolderId]="rootFolderId"
         (onFolderIdActivated)="activateFolder($event)"
         (onFolderSelected)="onFolderSelectionChanged($event)"
+        [fileName]="fileName"
         [activeFiles]="activeFiles$ | async"
         [allActiveFilesSelected]="allActiveFilesSelected$ | async"
         [projectIsEmpty]="projectIsEmpty$ | async"
