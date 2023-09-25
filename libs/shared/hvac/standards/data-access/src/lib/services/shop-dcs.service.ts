@@ -5,7 +5,7 @@ import {
   Gauge, Material, ReplaceMaterialRequest, Shop, CreateShopRequest,
   ShopStandard, UpdateStandardRequest, CreateStandardRequest, PressureClass,
   Dimension, Shape, UpdateDimensionRequest, CreatePressureClassRequest,
-  UpdatePressureClassRequest, CreateDimensionRequest, PageResponse, CreateShopResponse,
+  ReplacePressureClassRequest, CreateDimensionRequest, PageResponse, CreateShopResponse,
   ProjectStandardResponse, CreateProjectStandardResponse, CreateShopStandardResponse, UiStandard, CreatePressureClassResponse
 } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
@@ -380,22 +380,8 @@ export class ShopDcsService {
     );
   }
 
-  editPressureClass(pressureClassId: string, request: UpdatePressureClassRequest): Observable<PressureClass> {
-    this.debugLogger('editPressureClass start', arguments);
-    //return this.httpClient.put<PressureClass>(`${this.config.hvacShopDataURI}/pressureClasses/${pressureClassId}`, request);
-
-    const pressureClass: PressureClass = {
-      id: pressureClassId,
-      name: request.name,
-    }
-
-    return of(pressureClass).pipe(
-      delay(1500),
-      concatMap(pressureClass => {
-        this.debugLogger('PressureClass edited:', pressureClass);
-        return of(pressureClass);
-      })
-    );
+  editPressureClass(pressureClassId: string, request: ReplacePressureClassRequest): Observable<PressureClass> {
+    return this.httpClient.put<PressureClass>(this.config.shopDcsURI + this.pressureClassesControllerName + '/' + pressureClassId, request);
   }
 
   deleteDimension(dimensionId: string): Observable<string> {

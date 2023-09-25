@@ -4,7 +4,7 @@ import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import {
   ReplaceMaterialRequest, UpdateStandardRequest, Shape,
-  Dimension, UpdateDimensionRequest, UpdatePressureClassRequest, CreateDimensionRequest,
+  Dimension, UpdateDimensionRequest, ReplacePressureClassRequest, CreateDimensionRequest,
   CreateShopRequest, UiStandard, CreateStandardRequest
 } from '@hcworkspace/shared/hvac/standards/model';
 import { ShopDcsHelper } from './shop-dcs-helper.spec'
@@ -479,7 +479,7 @@ describe('ShopDcsService', () => {
       const service: ShopDcsService = TestBed.inject(ShopDcsService);
       const name = 'New pressure class name';
       const id = '5dc38b4b-964b-4f3d-9ad3-7afb8ad3cd03';
-      const request: UpdatePressureClassRequest = { name };
+      const request: ReplacePressureClassRequest = { name };
       const editedPressureClass = { name, id };
       const emissions = [];
 
