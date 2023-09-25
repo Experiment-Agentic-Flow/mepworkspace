@@ -184,7 +184,7 @@ export class IEnvironmentTest implements IEnvironment {
   lmpURI = null;
   loggerURI = null;
   logoutUrl = null;
-  listManagementURI: string;
+  listManagementURI = null;
   luckinsURI = null;
   luckinsURIv2 = null;
   measurementReportURI = null;
