@@ -34,7 +34,6 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
       featureHvacIndustry$: of(false),
       featureTopazDiscoveryUK$: of(false),
       featureDevTopazDiscoveryNAMech$: of(false),
-      featureDevRefactorTakeoff$: of(false),
       featureFlagData$: of({ TruEst_AssembliesDrilldowns: false }),
       license$: of(),
       featureDevWorkbenchDrilldowns$: of(false),
