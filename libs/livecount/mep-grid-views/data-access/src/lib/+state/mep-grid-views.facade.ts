@@ -11,6 +11,7 @@ export class MepGridViewsFacade {
   views$ = this.store.select(MepGridViewsSelectors.getViews);
   selectedView$ = this.store.select(MepGridViewsSelectors.getSelectedView);
   createdView$ = this.store.select(MepGridViewsSelectors.getCreatedView);
+  isGridViewUpdated$ = this.store.select(MepGridViewsSelectors.isGridViewUpdated);
   isApplicationSettingsGroupExists$ = this.store.select(MepGridViewsSelectors.getIsApplicationSettingsGroupExists);
 
   constructor(private store: Store<MepGridViewsPartialState>) {}

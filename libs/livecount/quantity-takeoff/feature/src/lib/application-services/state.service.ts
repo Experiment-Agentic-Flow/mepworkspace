@@ -14,6 +14,7 @@ export abstract class StateService {
   abstract views$: Observable<View[]>;
   abstract selectedView$: Observable<View>;
   abstract createdView$: Observable<View>;
+  abstract isGridViewUpdated$: Observable<boolean>;
   abstract isApplicationSettingsGroupExists$: Observable<boolean>;
 
   abstract createAnnotationGroup(payload: any);
