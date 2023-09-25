@@ -60,9 +60,6 @@ describe('EstimateTakeoffStateService', () => {
     get featureDeleteTakeoffSaga$() {
       return EMPTY;
     },
-    get featureDevRefactorCustomTakeoff$() {
-      return EMPTY;
-    },
   };
   const estimatesFacadeStub = <any>{
     get selectedEstimateRegion$() {
@@ -424,6 +421,19 @@ describe('EstimateTakeoffStateService', () => {
     expect(emit[0]).toEqual(true);
   });
 
+  [true, false].forEach((testcase) => {
+    it('should set featureEditAssemblyAfterTO$', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureFlagData$ = of({ TruEst_DEV_EditAssemblyAfterTO: testcase } as FeatureToggleData);
+
+      const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+      const emit = [];
+      subject.featureEditAssemblyAfterTO$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
+  });
   it('should return featureHvacIndustry$ from LicenseFacade', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureHvacIndustry$ = of(true);
@@ -953,19 +963,6 @@ describe('EstimateTakeoffStateService', () => {
     service.startDeleteTakeoff(deleteInformation);
 
     expect(takeoffOrchestratorFacade.startDeleteTakeoff).toHaveBeenCalledWith(deleteInformation);
-  });
-
-  [true, false].forEach((testcase) => {
-    it('should set featureDevRefactorCustomTakeoff$', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureDevRefactorCustomTakeoff$').and.returnValue(of(testcase));
-      const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-      const emit = [];
-      subject.featureDevRefactorCustomTakeoff$.subscribe((result) => emit.push(result));
-
-      expect(emit[0]).toEqual(testcase);
-    });
   });
 
   [true, false].forEach((testcase) => {

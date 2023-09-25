@@ -10,6 +10,7 @@ import { MEP_GRID_VIEWS_FEATURE_KEY } from '@hcworkspace/livecount/mep-grid-view
 @Injectable({ providedIn: 'root' })
 export class MepGridViewsFeatureStateService extends StateService {
   viewSettingsGroupKey$: Observable<string>;
+  isGridEdited$: Observable<boolean>;
 
   constructor(
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
@@ -23,6 +24,7 @@ export class MepGridViewsFeatureStateService extends StateService {
         return `${environment.applicationId}.${userId}.${MEP_GRID_VIEWS_FEATURE_KEY}`;
       })
     );
+    this.isGridEdited$ = this.quantityTakeoffManagerFacade.isGridEdited$;
   }
 
   setGridEdited(isGridEdited: boolean) {

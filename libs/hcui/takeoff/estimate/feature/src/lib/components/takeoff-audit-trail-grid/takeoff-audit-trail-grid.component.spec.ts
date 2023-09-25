@@ -86,6 +86,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       getWorkBreakdownTreeIdColors() {
         return of([]);
       },
+      get featureEditAssemblyAfterTO$() {
+        return of(false);
+      },
       get isUnlinkedSuccessfully$() {
         return of(false);
       },
@@ -555,6 +558,58 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(createToastSpy).toHaveBeenCalledTimes(1);
     });
   });
+
+  describe('attachments audit trail item button', () => {
+    it('should be visible while isEditAssemblyAfterTOEnabled is true', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.isAlive = true;
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'featureEditAssemblyAfterTO$').and.returnValue(of(true));
+      fixture.detectChanges();
+
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'editAssembly');
+      const isVisible = item.visible;
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: [] });
+      fixture.detectChanges();
+
+      expect(isVisible).toBeTruthy();
+    });
+
+    it('should NOT be visible while isEditAssemblyAfterTOEnabled is false', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.isAlive = true;
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [
+            <any>{ sizes: '1', quantity: 10 },
+            <any>{ sizes: '1', quantity: 20 },
+            <any>{ sizes: '2', quantity: 10 },
+          ],
+        },
+      });
+      fixture.detectChanges();
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{
+          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '123456' }]),
+        },
+      };
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'featureEditAssemblyAfterTO$').and.returnValue(of(false));
+      fixture.detectChanges();
+
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'editAssembly');
+      const isVisible = item.visible;
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: [] });
+      fixture.detectChanges();
+
+      expect(isVisible).toBeFalsy();
+    });
+  });
+
 
   describe('Window Resize', () => {
     it('should prepare no data text on window resize', fakeAsync(() => {
@@ -1548,6 +1603,19 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       expect(selectedItemIdSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set isEditAssemblyAfterTOEnabled with featureEditAssemblyAfterTO value', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'featureEditAssemblyAfterTO$').and.returnValue(of(testcase));
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.isEditAssemblyAfterTOEnabled).toEqual(testcase);
     });
   });
 
