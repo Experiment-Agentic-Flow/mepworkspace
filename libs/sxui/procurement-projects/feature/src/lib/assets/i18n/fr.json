@@ -64,6 +64,16 @@
         "priceUpdateFailedMessage": "Erreur lors de l'application des mises à jour de prix. Veuillez réessayer",
         "userDefinedPriceTooltip": "Prix du fournisseur défini par l'utilisateur"
       },
+      "deleteItemButton": {
+        "tooltipForNoItemSelected": "To delete an item, select it first",
+        "text": "Click to delete an Item(s)"
+      },
+      "deleteItemDialog": {
+        "delete": "Delete",
+        "cancel": "Cancel",
+        "title": "Delete Item(s)",
+        "message": "Are you sure you want to delete the items(s)?"
+      },
       "operationNotAllowed": "Operation not allowed for items not matched",
       "createOrdersFailure": "Une erreur s'est produite lors de la création de la ou des commandes, veuillez réessayer",
       "orderDialog": {
