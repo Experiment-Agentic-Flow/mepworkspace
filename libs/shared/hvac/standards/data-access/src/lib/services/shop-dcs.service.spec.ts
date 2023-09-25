@@ -5,7 +5,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import {
   ReplaceMaterialRequest, UpdateStandardRequest, Shape,
   Dimension, UpdateDimensionRequest, ReplacePressureClassRequest, CreateDimensionRequest,
-  CreateShopRequest, UiStandard, CreateStandardRequest
+  CreateShopRequest, UiStandard, CreateStandardRequest, PressureClass
 } from '@hcworkspace/shared/hvac/standards/model';
 import { ShopDcsHelper } from './shop-dcs-helper.spec'
 describe('ShopDcsService', () => {
@@ -476,17 +476,20 @@ describe('ShopDcsService', () => {
 
   describe('editPressureClass', () => {
     it('should return an edited pressure class', fakeAsync(() => {
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
       const service: ShopDcsService = TestBed.inject(ShopDcsService);
+
       const name = 'New pressure class name';
       const id = '5dc38b4b-964b-4f3d-9ad3-7afb8ad3cd03';
+      const requestRoute = `/pressureclasses/${id}`;
+      const mockedResult = { id: id, name: name };
       const request: ReplacePressureClassRequest = { name };
-      const editedPressureClass = { name, id };
+      const editedPressureClass = { name, id } as PressureClass;
+
       const emissions = [];
 
       service.editPressureClass(id, request).subscribe((e) => emissions.push(e));
-
-      // account for the delay
-      tick(1501);
+      ShopDcsHelper.setHttpTestRequest(httpTestController, mockedResult, config.shopDcsURI + requestRoute, 'PUT');
 
       expect(emissions[0]).toEqual(editedPressureClass);
     }));

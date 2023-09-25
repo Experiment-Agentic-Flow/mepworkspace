@@ -1,4 +1,4 @@
-import { CreateStandardRequest, PressureClass, UiStandard, UpdatePressureClassRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { CreateStandardRequest, PressureClass, UiStandard, ReplacePressureClassRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { waitForAsync } from '@angular/core/testing';
 import { TranslocoService } from '@ngneat/transloco';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
@@ -375,7 +375,7 @@ describe('ManageDialogHandler', () => {
       const pressureClassId = 'pressureClassId';
       const standardId = 'standardId';
       const standardName = 'standardName';
-      const request: UpdatePressureClassRequest = { name: pressureClassName };
+      const request: ReplacePressureClassRequest = { name: pressureClassName };
       manageDialogHandler.standardsDataSource = [{ id: standardId, name: standardName, pressureClasses: [{ id: pressureClassId, name: pressureClassName }] }] as UiStandard[];
       manageDialogHandler.selectedPressureClassItem = { id: pressureClassId } as PressureClass;
 
