@@ -1,3 +1,3 @@
-export interface UpdateMaterialRequest {
+export interface ReplaceMaterialRequest {
   name: string;
 }
