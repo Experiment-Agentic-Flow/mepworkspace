@@ -157,9 +157,10 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
       featureFlagData$,
       this.applicationSettingsFacade.applicationSettings$,
       this.licenseFacade.isNALicenseFlag$,
+      this.licenseFacade.isUkLicenseFlag$,
     ]).pipe(
       takeWhile(() => this.alive),
-      map(([isRootFoldersLoaded, estimateIndustry, featureData, applicationSettings, isNALicense]) => {
+      map(([isRootFoldersLoaded, estimateIndustry, featureData, applicationSettings, isNALicense, isUkLicense]) => {
         if (featureData.TruEst_CraftTableAssemblyTakeoff && isRootFoldersLoaded) {
           return this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
             environment.workbenchRegionsIndustries,
@@ -167,9 +168,9 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
             [estimateIndustry]
           );
         }
-        return isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical;
+        return (isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical)||isUkLicense;
       })
-    );
+    );  
 
     this.featureRefactorFavoriteTakeoff$ = featureFlagData$.pipe(map(flags => flags.TruEst_RefactorFavoriteTakeoff));
 
