@@ -72,4 +72,35 @@ export class UnitConversionService {
     return Number.isNaN(convertedValue) ? value : this.translocoLocaleService.localizeNumber(convertedValue, 'decimal',
         this.translocoLocaleService.getLocale(), { maximumFractionDigits: precision, minimumFractionDigits: precision });
   };
+
+
+  
+  /// This assumes the value is in the metric system in the default unit
+  /// The default units are:
+  /// Length - meter
+  /// MassPerArea - kg/sqm
+  /// UnitlessPerMass - 1/kg
+  public convertToSave(value: any, measurementType: MeasurementType): string | number {
+    let convertedValue = 0;
+    let precision = 0;
+
+    switch (measurementType) {
+      
+      case MeasurementType.MassPerArea: {
+        // We support showing it only in kg/sqm or lb/sqft
+        convertedValue = this.isMetric ? Number(value) : Number(value) * 1/UnitConversionService.kgPerSqMeterToLbPerSqFootFactor;
+        precision = 5;
+        break; 
+      }
+      case MeasurementType.UnitlessPerMass: {
+        // We support showing it only in 1/kg or 1/lb
+        convertedValue = this.isMetric ? Number(value) : Number(value) * UnitConversionService.kgtoLbFactor;
+        precision = 5;
+        break; 
+      } 
+    }
+
+    return Number.isNaN(convertedValue) ? value : this.translocoLocaleService.localizeNumber(convertedValue, 'decimal',
+        this.translocoLocaleService.getLocale(), { maximumFractionDigits: precision, minimumFractionDigits: precision });
+  };
 };

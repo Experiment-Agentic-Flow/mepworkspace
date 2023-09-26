@@ -1,6 +1,6 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { GaugesGridColumnDefinition } from './configuration/gauges-grid-column-definition';
 import { GaugesGridConfig } from './configuration/gauges-grid-config';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
@@ -70,20 +70,32 @@ export class MaterialDetailsComponent implements OnInit, OnDestroy {
 
   private setupGridOptions(): void {
     this.gridOptions = this.gridConfig.getGridOptions();
-
     this.gridOptions['editing'].mode = 'cell';
+    this.gridOptions['editing'].allowUpdating = true;
+    this.gridOptions['editing'].allowAdding = true;
+    this.gridOptions.onFocusedCellChanging = event => this.updateValueToSave(event)
     this.gridOptions.wordWrapEnabled = true;
     this.gridOptions.height = '100%';
     this.gridOptions.width = '100%';
     this.gridOptions['scrolling'].showScrollbar = 'onHover';
     this.gridOptions.dataSource = null;
     this.gridOptions.showBorders = false;
+    this.gridOptions.repaintChangesOnly = true;
     this.gridOptions.hoverStateEnabled = false;
     this.gridOptions.showColumnLines = true;
     this.gridOptions.showRowLines = true;
     this.gridOptions.keyExpr = 'id';
     this.gridOptions.onSaved = (event) => this.onSaved(event);
   }
+
+
+  public updateValueToSave(event,) {
+    //  alert('Please');
+    const stringParts = String(event.event.target.value).split('.');
+    stringParts[0] = stringParts[0].replace(/\,+/g, '').slice(0, 6);
+    event.event.target.value = stringParts.join('.');
+    // event.event.target.value = this.unitConversionService.convertToSave(event.event.target.value, measurementType);
+  };
 
   private clearGaugesDataSource() {
     this.isGaugesGridVisible$.next(false);
