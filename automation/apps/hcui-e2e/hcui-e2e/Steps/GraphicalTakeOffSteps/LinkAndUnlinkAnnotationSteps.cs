@@ -1,11 +1,11 @@
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Pages.AuditTrail;
+using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.GraphicalTakeOff;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.project.Helper;
-using Microsoft.Identity.Client;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
@@ -19,16 +19,20 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
   {
     private AuditTrailPage _auditTrailPage;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
-    private int index = 1;
-    private int lineItemRowindex = 0;
+    private ContentSearchPage _contentSearchPage;
     private LinkAndUnlinkAnnotationPage _linkAndUnlinkAnnotationPage;
     private ProjectHelper _projectHelper;
     private Spinners _spinner;
-    private ToastMessage greenToastMessage = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"))[0];
     private WaitHelper _waitHelper;
+
+    private int index = 1;
+    private int lineItemRowindex = 0;
+    private ToastMessage greenToastMessage_linkedItem = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"))[0];
+    private ToastMessage greenToastMessage_unlinkedItem = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"))[1];
 
     public LinkAndUnlinkAnnotationSteps(
       AuditTrailPage auditTrailPage,
+      ContentSearchPage contentSearchPage,
       ProjectHelper projectHelper,
       Spinners spinners, CanvasAnnotationHelper canvasAnnotationHelper,
       WaitHelper waitHelper, LinkAndUnlinkAnnotationPage linkAndUnlinkAnnotationPage
@@ -36,6 +40,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     {
       _auditTrailPage = auditTrailPage;
       _canvasAnnotationHelper = canvasAnnotationHelper;
+      _contentSearchPage = contentSearchPage;
       _linkAndUnlinkAnnotationPage = linkAndUnlinkAnnotationPage;
       _projectHelper = projectHelper;
       _spinner = spinners;
@@ -54,7 +59,19 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       CommonStepsToVerifyALinkedItem();
     }
 
-    #region Private Method
+    [When(@"the estimator unlink the annotation")]
+    public void WhenTheEstimatorUnlinkTheAnnotation()
+    {
+      CommonStepsToUnlinkAnnotation();
+    }
+
+    [Then(@"the item is unlinked to the annotation")]
+    public void ThenTheItemIsUnlinkedToTheAnnotation()
+    {
+      CommonStepsToVerifyAnUnlinkedItem();
+    }
+
+    #region Private Methods
 
     private void CommonStepsToLinkAnnotation()
     {
@@ -81,13 +98,11 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
 
     private void CommonStepsToVerifyALinkedItem()
     {
+      _auditTrailPage.VerifyGreenToastMessage(greenToastMessage_linkedItem.Message);
+
       _linkAndUnlinkAnnotationPage.VerifyLinkAnnotationIsPresent();
 
-      _auditTrailPage.VerifyGreenToastMessage(greenToastMessage.Message);
-
       _linkAndUnlinkAnnotationPage.VerifyGreenLinkedBadgIsPresent();
-
-      _waitHelper.PowerNap("large");
 
       string[] annotationCountList = _linkAndUnlinkAnnotationPage.ReturnTextFromTotalCount(index).Split(" of ");
 
@@ -98,6 +113,44 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _projectHelper.DeleteAllProjects();
     }
 
-    #endregion Private Method
+    private void CommonStepsToUnlinkAnnotation()
+    {
+      _spinner.WaitForBigBlueSpinnerToBeVisible();
+
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+
+      _contentSearchPage.ClickAuditTrailLink();
+
+      _auditTrailPage.WaitForItemDescriptionToBeVisible();
+
+      _auditTrailPage.ClickOnLineItem(0);
+
+      _linkAndUnlinkAnnotationPage.ClickUnlinkAnnotation();
+
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+    }
+
+    private void CommonStepsToVerifyAnUnlinkedItem()
+    {
+      _auditTrailPage.VerifyGreenToastMessage(greenToastMessage_unlinkedItem.Message);
+
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+
+      _linkAndUnlinkAnnotationPage.VerifyLinkAnnotationIsNotPresent();
+
+      _linkAndUnlinkAnnotationPage.VerifyRedUnlinkedBadgIsPresent();
+
+      string[] annotationCountList = _linkAndUnlinkAnnotationPage.ReturnTextFromTotalCount(index).Split(" of ");
+
+      foreach (string annotationCount in annotationCountList)
+
+        Assert.Equal(_auditTrailPage.ReturnTextForCount(lineItemRowindex).Trim('0', '.'), annotationCount);
+
+      _projectHelper.DeleteAllProjects();
+    }
+
+    #endregion Private Methods
   }
 }
