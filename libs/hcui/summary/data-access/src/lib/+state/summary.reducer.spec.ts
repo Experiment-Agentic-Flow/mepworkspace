@@ -15,6 +15,7 @@ import {
 } from './summary.actions';
 import { SummaryState, summaryReducer, initialState } from './summary.reducer';
 import { SummaryNotification } from '../models/summary-notification-model';
+import { ROUTER_NAVIGATED } from '@ngrx/router-store';
 
 describe('Summary Reducer', () => {
   describe('valid summary notification actions', () => {
@@ -332,7 +333,7 @@ describe('Summary Reducer', () => {
     });
   });
 
-  describe("ClearNotificationsFilter", () => {
+  describe('ClearNotificationsFilter', () => {
     it('should clear filtered price update items', () => {
       const previousState = <any>{
         filterPricingUpdateItems: true,
@@ -360,5 +361,57 @@ describe('Summary Reducer', () => {
 
       expect(result.filterMissingLaborItems).toBeFalsy();
     });
-  })
+  });
+
+  describe('ROUTER_NAVIGATED', () => {
+    it('should clear filtered price update items when router is navigated', () => {
+      const previousState = <any>{
+        filterPricingUpdateItems: true,
+      };
+      const action: any = { type: ROUTER_NAVIGATED, payload: undefined };
+      const result = summaryReducer(previousState, action);
+
+      expect(result.filterPricingUpdateItems).toBeFalsy();
+    });
+
+    it('should clear filtered missing price items when router is navigated', () => {
+      const previousState = <any>{
+        filterMissingPriceItems: true,
+      };
+      const action: any = { type: ROUTER_NAVIGATED, payload: undefined };
+      const result = summaryReducer(previousState, action);
+
+      expect(result.filterMissingPriceItems).toBeFalsy();
+    });
+
+    it('should clear filtered missing labor items', () => {
+      const previousState = <any>{
+        filterMissingLaborItems: true,
+      };
+      const action: any = { type: ROUTER_NAVIGATED, payload: undefined };
+      const result = summaryReducer(previousState, action);
+
+      expect(result.filterMissingLaborItems).toBeFalsy();
+    });
+
+    it('should reset notifications loaded to false when router is navigated', () => {
+      const previousState = <any>{
+        summaryNotificationLoaded: true,
+      };
+      const action: any = { type: ROUTER_NAVIGATED, payload: undefined };
+      const result = summaryReducer(previousState, action);
+
+      expect(result.summaryNotificationLoaded).toBeFalsy();
+    });
+
+    it('should reset grid loaded to false when router is navigated', () => {
+      const previousState = <any>{
+        summaryGridLoaded: true,
+      };
+      const action: any = { type: ROUTER_NAVIGATED, payload: undefined };
+      const result = summaryReducer(previousState, action);
+
+      expect(result.summaryGridLoaded).toBeFalsy();
+    });
+  });
 });
