@@ -494,7 +494,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       if(orderLines.length > 0) {
         const title = this.translocoService.translate('orders.convertToOrderDialog.title');
         const message = this.translocoService.translate('orders.convertToOrderDialog.message');
-        const result = this.dispalyDialog(title, message);
+        const result = this.displayDialog(title, message);
 
         result.afterClosed$.subscribe((result: boolean) => {
           if(result) {
@@ -507,7 +507,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     });
   }
 
-  private dispalyDialog(title: string, message: string) {
+  private displayDialog(title: string, message: string) {
     const dialogOptions = createDialogOptions({
       title: title,
       message: message,
