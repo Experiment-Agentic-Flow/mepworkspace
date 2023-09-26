@@ -25,7 +25,7 @@
   "save": "Enregistrer",
   "applyChanges": {
     "applyChangesBtnLabel": "Apply Changes to BOM",
-    "disabledButtonTooltipApplyChanges": "All changes from supplier require a resolution before pricing apply",
+    "disabledButtonTooltipApplyChanges": "Resolution Required to Apply Changes",
     "applyChangesSuccess": "Changes successfully applied",
     "applyChangesFailure": "Failed to apply pricing updates, please try again"
   },
