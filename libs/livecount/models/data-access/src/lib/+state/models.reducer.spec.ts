@@ -77,5 +77,14 @@ describe('Models Reducer', () => {
       const result: ModelsState = modelsReducer(<any>state, action);
       expect(result.selectedModelId).toBe(undefined);
     });
+
+    it('should set modelsList', () => {
+      const state = { modelsList: [] };
+      const model = <any>[ { id: '123', name: 'model' } ]
+      const action = ModelsActions.addModelSuccess({ model });
+      const result: ModelsState = modelsReducer(<any>state, action);
+
+      expect(result.modelsList.length).toBe(1);
+    });
   });
 });

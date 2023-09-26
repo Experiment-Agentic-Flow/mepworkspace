@@ -1,17 +1,18 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 
 import { ModelGridComponent } from './model-grid.component';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent, MockService } from 'ng-mocks';
-import { ModelGridConfig } from './configuration/model-grid.config';
 import { EMPTY, of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { StateService } from '../../application-services/state.service';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
+import { DxPopupComponent } from 'devextreme-angular';
+import { AddModelsComponent } from '../add-models/add-models.component';
 
 describe('ModelGridComponent', () => {
   let component: ModelGridComponent;
@@ -69,7 +70,12 @@ describe('ModelGridComponent', () => {
     });
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, RouterTestingModule],
-      declarations: [ModelGridComponent, MockComponent(MEPGridComponent)],
+      declarations: [
+        ModelGridComponent,
+        MockComponent(MEPGridComponent),
+        MockComponent(DxPopupComponent),
+        MockComponent(AddModelsComponent),
+      ],
       providers: [
         { provide: ModelsFacade, useFactory: () => modelsFacade },
         { provide: StateService, useFactory: () => stateServiceStub },
@@ -100,17 +106,17 @@ describe('ModelGridComponent', () => {
         }),
         scrolling: jasmine.objectContaining({
           mode: 'infinite',
-          showScrollbar: 'onHover'
+          showScrollbar: 'onHover',
         }),
         sorting: jasmine.objectContaining({
-          mode: 'multiple'
+          mode: 'multiple',
         }),
         selection: jasmine.objectContaining({
           mode: 'multiple',
           selectAllMode: 'allPages',
           showRowSelector: true,
-          showCheckBoxesMode: 'always'
-        })
+          showCheckBoxesMode: 'always',
+        }),
       })
     );
   });
@@ -310,5 +316,29 @@ describe('ModelGridComponent', () => {
       component.onCellClick(event);
       expect(event.column.dataField).toBe('name');
     });
+  });
+
+  describe('ngAfterViewInit', () => {
+    it('should get the upload button element', fakeAsync(() => {
+      const btn = document.createElement('button');
+      btn.id = 'new-model-list-upload-button';
+      document.body.appendChild(btn);
+
+      createComponent();
+      expect(component.uploadButtonElement).not.toBeDefined();
+
+      tick();
+      expect(component.uploadButtonElement).toBe(btn);
+    }));
+  });
+
+  it('should trigger the Add Models modal when click button', () => {
+    createComponent();
+
+    const addModelsButton = component.gridOptions.toolbarOptions.items.find((i) => i.id === 'add-models-button');
+    component.isAddModelsModalVisible = false;
+    addModelsButton.itemClicked(undefined);
+
+    expect(component.isAddModelsModalVisible).toEqual(true);
   });
 });

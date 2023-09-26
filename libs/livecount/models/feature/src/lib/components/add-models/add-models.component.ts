@@ -215,7 +215,7 @@ export class AddModelsComponent {
     }
   }
 
-  addMoreDrawings() {
+  addMoreModels() {
     this.uploadInProgress = false;
     this.uploadMoreEnabled = false;
     this.filesToUpload = [];
