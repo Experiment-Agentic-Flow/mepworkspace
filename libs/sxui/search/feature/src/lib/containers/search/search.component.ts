@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
 import { take, takeUntil } from 'rxjs/operators';
@@ -7,17 +7,20 @@ import { StateService } from '../../application-services/state.service';
 import { featureScopeName } from '../../transloco.scope';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { Router } from '@angular/router';
-import { BomLineInterface } from "./bom-line.interface";
+import { BomLineInterface } from './bom-line.interface';
 
 @Component({
   selector: 'mep-search',
   templateUrl: './search.component.html',
-  styleUrls: ['./search.component.scss']
+  styleUrls: ['./search.component.scss'],
 })
-export class SearchComponent implements OnInit {
+export class SearchComponent implements OnInit, OnDestroy {
   contentSearchOptions = new ContentSearchOptions();
   unsubscribe$ = new Subject();
   bomId: string;
+  isAddBomLinesPopupVisible = false;
+  selectedBomLines: BomLineInterface[] = [];
+  searchOpenedFromBomPage: boolean;
 
   private translationScope: ProviderScope | undefined;
 
@@ -35,29 +38,44 @@ export class SearchComponent implements OnInit {
     this.contentSearchOptions.search.hideProviderDropdown = true;
     this.contentSearchOptions.searchResults.enableMultiSelect = true;
 
-    this.translocoService.selectTranslate('search.addButton', {}, this.translationScope)
-      .pipe(take(1)).subscribe((translation) => {
-        this.contentSearchOptions.actions.addSearchItem.text = translation
-    })
+    this.translocoService
+      .selectTranslate('search.addButton', {}, this.translationScope)
+      .pipe(take(1))
+      .subscribe((translation) => {
+        this.contentSearchOptions.actions.addSearchItem.text = translation;
+      });
 
     this.stateService.searchProviderConfigs$.pipe(takeUntil(this.unsubscribe$)).subscribe((providers) => {
       this.contentSearchOptions.providers = providers;
     });
 
-    this.projectFacade.selectedBom$.subscribe(bom => {
-      this.bomId = bom.id
-    })
+    this.projectFacade.selectedBom$.subscribe((bom) => {
+      this.bomId = bom.id;
+    });
 
-    this.projectFacade.isAddNewBomLinesSuccess$.subscribe(isUpdateSuccess => {
-      this.router.navigate([`/bom/${this.bomId}`])
-    })
+    this.projectFacade.isAddNewBomLinesSuccess$.subscribe((isUpdateSuccess) => {
+      this.router.navigate([`/bom/${this.bomId}`]);
+    });
+
+    this.projectFacade.searchOpenedFromBomPage$.pipe(takeUntil(this.unsubscribe$)).subscribe((opened) => {
+      this.searchOpenedFromBomPage = opened;
+      console.log(opened);
+    });
+  }
+
+  ngOnDestroy() {
+    this.projectFacade.openSearchPageFromBomItem(false);
   }
 
   onContentSearchReady(options: ContentSearchOptions) {
     options.api.events.searchItemsAdded$.subscribe((selected) => {
-      const components = selected.data.map(this.mapModel)
+      this.selectedBomLines = selected.data.map(this.mapModel);
 
-      this.addNewBomLines(this.bomId, components)
+      if (this.searchOpenedFromBomPage) {
+        this.addNewBomLines(this.bomId, this.selectedBomLines);
+      } else {
+        this.openAddItemsPopup();
+      }
     });
   }
 
@@ -69,17 +87,32 @@ export class SearchComponent implements OnInit {
       PriceQuantity: item.priceQuantity,
       ProductType: item.itemType,
       Size: item.size,
-      CrossReferences: [{
-        Source: 'Topaz',
-        Identifier: this.bomId
-      },{
-        Source: 'Topaz',
-        Identifier: this.bomId
-      }]
-    }
+      CrossReferences: [
+        {
+          Source: 'Topaz',
+          Identifier: this.bomId,
+        },
+        {
+          Source: 'Topaz',
+          Identifier: this.bomId,
+        },
+      ],
+    };
+  };
+
+  addNewBomLinesFromPopup(bomId: string): void {
+    this.addNewBomLines(bomId, this.selectedBomLines);
   }
 
   addNewBomLines(bomId: string, value: BomLineInterface[]) {
-    this.projectFacade.addNewBomLines(bomId, value)
+    this.projectFacade.addNewBomLines(bomId, value);
+  }
+
+  openAddItemsPopup(): void {
+    this.isAddBomLinesPopupVisible = true;
+  }
+
+  closeAddItemsPopup(): void {
+    this.isAddBomLinesPopupVisible = false;
   }
 }
