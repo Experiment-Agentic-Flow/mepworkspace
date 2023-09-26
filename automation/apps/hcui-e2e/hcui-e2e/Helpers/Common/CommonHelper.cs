@@ -5,6 +5,7 @@ using hcui_e2e.Helpers.ItemLibrary;
 using hcui_e2e.Helpers.Takeoff;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.Estimates;
+using hcui_e2e.Pages.GraphicalTakeOff;
 using hcui_e2e.Pages.TakeoffOptions;
 using hcui_e2e.TestData;
 using liveCount_e2e.Helper;
@@ -66,6 +67,7 @@ namespace hcui_e2e.Helpers.Common
     private string quantity = "  10  ";
     private TakeoffOptionsPage _takeoffOptionsPage;
     private WaitHelper _waitHelper;
+    private LinkAndUnlinkAnnotationPage _linkAndUnlinkAnnotationPage;
     public string createEstimateName = "CreateEstimateName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     public string estimateId = "estimateId" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
 
@@ -73,6 +75,7 @@ namespace hcui_e2e.Helpers.Common
       CanvasSetupHelper canvasSetupHelper, CustomItemHelper.CustomItemHelper customItemHelper,
       ContentSearchHelper contentSearchHelper, DrawingHelper.DrawingHelper hcuiDrawingHelper,
       DrawingsHelper lcuiDrawingsHelper,
+      LinkAndUnlinkAnnotationPage linkAndUnlinkAnnotationPage,
       EstimateHelper estimateHelper, EstimatesPage estimatesPage,
       GraphicalTakeOffHelper.GraphicalTakeOffHelper graphicalTakeOffHelper,
       ItemHelper itemHelper, FavoritesListsHelper favoritesListsHelper, ScenarioContext scenarioContext,
@@ -99,6 +102,7 @@ namespace hcui_e2e.Helpers.Common
       _spinner = spinners;
       _takeoffOptionsPage = takeoffOptionsPage;
       _waitHelper = waitHelper;
+      _linkAndUnlinkAnnotationPage = linkAndUnlinkAnnotationPage;
     }
 
     public void CommonStepsTillTakeOffWithDrawings()
@@ -225,6 +229,17 @@ namespace hcui_e2e.Helpers.Common
 
     public void CommonStepsToDrawInCanvasAndContextMenuCommit()
     {
+      int[] xyCoords = { 500, 373 };
+      _waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _waitHelper.PowerNap("large");
+      CommonStepsToContextMenuCommit();
+    }
+
+    public void CommonStepsToDrawInCanvasUsingCanvasToolCountIcon()
+    {
+      int[] xyCoords = { 500, 373, 600, 250 };
+      _linkAndUnlinkAnnotationPage.ClickCanvasToolCountIcon();
       _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
       _waitHelper.PowerNap("large");
@@ -246,6 +261,18 @@ namespace hcui_e2e.Helpers.Common
       _contentSearchHelper.SearchForAssemblyInGraphicalTakeOff(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
       _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
       CommonStepsToDrawInCanvasAndContextMenuCommit();
+    }
+
+    public void CommonStepsToTakeoffACountOnlyAssemblyItemInGraphicalWithoutAnnotations()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _contentSearchHelper.SearchForAssemblyInGraphicalTakeOff(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
+      _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+      _contentSearchHelper.CommonStepsForTakeoffAssembly(_countBasedAssembly, quantity, true);
+      _contentSearchHelper.CommonStepsAfterTakeoffAssembly();
+      CommonStepsToDrawInCanvasUsingCanvasToolCountIcon();
     }
 
     public void CommonStepsToTakeoffALengthOnlyAssemblyItemInGraphical()
