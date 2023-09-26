@@ -120,6 +120,7 @@ describe('SearchComponent', () => {
       priceQuantity: 123,
       itemType: 'ProductType',
       size: 'Size',
+      id: '123'
     }
 
     fixture.componentInstance.bomId = '123'
@@ -165,6 +166,7 @@ describe('SearchComponent', () => {
           priceQuantity: 123,
           itemType: 'ProductType',
           size: 'Size',
+          id: '123'
         },
       ],
     };
@@ -176,6 +178,7 @@ describe('SearchComponent', () => {
       priceQuantity: 123,
       itemType: 'ProductType',
       size: 'Size',
+      id: '123'
     }
 
     const mapped = {
