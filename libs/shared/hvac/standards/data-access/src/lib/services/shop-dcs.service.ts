@@ -44,7 +44,7 @@ export class ShopDcsService {
   }
 
   editStandard(standardId: string, projectId: string, replaceRequest: ReplaceStandardRequest): Observable<ReplaceStandardResponse> {
-    if (projectId) {      
+    if (projectId) {
       return this.httpClient.put<ReplaceStandardResponse>(this.config.shopDcsURI + `${this.projectStandardsControllerName}/${standardId}`, replaceRequest);
     }
 
@@ -352,6 +352,11 @@ export class ShopDcsService {
         return of(dimension);
       })
     );
+  }
+
+  editGauge(gaugeId: string, request: UpdateGaugeRequest): Observable<Gauge> {
+    return this.httpClient.put<Gauge>(this.config.shopDcsURI + this.gaugesControllerName +
+      `/${gaugeId}`, request);
   }
 
   createPressureClass(request: CreatePressureClassRequest): Observable<string> {
