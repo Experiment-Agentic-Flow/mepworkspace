@@ -145,9 +145,7 @@ export class TakeoffWorkflowsOrchestrationEffects {
   unlinkAnnotation$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.unlinkLineItemAnnotationSuccess),
-      withLatestFrom(this.licenseFacade.featureLinkUnlinkAnnotation$),
-      filter(([_, isLinkUnlinkAnnotationEnabled]) => isLinkUnlinkAnnotationEnabled),
-      map(([action, _]) => {
+      map((action) => {
         return AnnotationsActions.unlinkAnnotationSuccess({
           unlinkTakeoffIds: [{ takeoffId: action.unlinkInformation.estimateLineItemId }],
         });
@@ -158,8 +156,6 @@ export class TakeoffWorkflowsOrchestrationEffects {
   unlinkLineItemAnnotationCompleted$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationsActions.unlinkAnnotationSuccess),
-      withLatestFrom(this.licenseFacade.featureLinkUnlinkAnnotation$),
-      filter(([_, isLinkUnlinkAnnotationEnabled]) => isLinkUnlinkAnnotationEnabled),
       map(() => {
         return TakeoffOrchestratorActions.unlinkLineItemAnnotationCompleted();
       })
@@ -169,9 +165,7 @@ export class TakeoffWorkflowsOrchestrationEffects {
   linkAnnotation$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.linkLineItemAnnotationSuccess),
-      withLatestFrom(this.licenseFacade.featureLinkUnlinkAnnotation$),
-      filter(([_, isLinkUnlinkAnnotationEnabled]) => isLinkUnlinkAnnotationEnabled),
-      map(([action, _]) => {
+      map((action) => {
         return AnnotationsActions.linkAnnotationSuccess(
           action.linkInformation.estimateLineItemId,
           action.linkInformation.annotationGroupId
@@ -183,8 +177,6 @@ export class TakeoffWorkflowsOrchestrationEffects {
   linkLineItemAnnotationCompleted$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationsActions.linkAnnotationSuccess),
-      withLatestFrom(this.licenseFacade.featureLinkUnlinkAnnotation$),
-      filter(([_, isLinkUnlinkAnnotationEnabled]) => isLinkUnlinkAnnotationEnabled),
       map(() => {
         return TakeoffOrchestratorActions.linkLineItemAnnotationCompleted();
       })

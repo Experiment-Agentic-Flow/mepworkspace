@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
@@ -28,6 +28,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\MEP.automation.navigation\MEP.automation.navigation.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.authentication\MEP.automation.authentication.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.core\MEP.automation.core.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.pricing\MEP.automation.pricing.csproj" />

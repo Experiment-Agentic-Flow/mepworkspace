@@ -18,7 +18,7 @@ import {
   ShopStandard,
   UiStandard,
   UpdateDimensionRequest,
-  UpdatePressureClassRequest,
+  ReplacePressureClassRequest,
   UpdateStandard,
   CreateShopRequest,
   CreateShopResponse,
@@ -958,7 +958,7 @@ describe('HvacStandardsEffects', () => {
   describe('editPressureClass$', () => {
     const pressureClassId = 'pressureClassId1';
     const pressureClass: PressureClass = { id: 'pressureClassId1', name: 'pressureClass1' };
-    const request: UpdatePressureClassRequest = { name: 'pressureClass2' };
+    const request: ReplacePressureClassRequest = { name: 'pressureClass2' };
     it('should return editPressureClassSuccess with the edited pressureClass on success', () => {
       actions$ = hot('a', { a: hvacStandardsActions.editPressureClass({ payload: { pressureClassId, request } }) });
 
@@ -1056,7 +1056,7 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.createDimension({ request }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'createDimension').and.returnValue(of(dimension));
+      const serviceSpy = spyOn(shopDcsService, 'createDimension').and.returnValue(of('dimensionId1'));
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 

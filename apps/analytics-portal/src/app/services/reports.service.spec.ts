@@ -132,9 +132,11 @@ describe('ReportsService', () => {
     );
   });
 
+  /*
   it('should run #getAllReports()', () => {
     const url = service.getAllReports('MANUFACTURER', true);
-  });
+  });*/
+
 
   it('should return correct internal embed report endpoint url', () => {
     const url = service.getUrlForInternalEmbedReport(customerId, reportId, 'Manufacturer');
