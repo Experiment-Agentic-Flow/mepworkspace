@@ -7,7 +7,7 @@ import {
   Dimension, Shape, UpdateDimensionRequest, CreatePressureClassRequest,
   ReplacePressureClassRequest, CreateDimensionRequest, PageResponse, CreateShopResponse,
   ProjectStandardResponse, CreateProjectStandardResponse, CreateShopStandardResponse,
-  UiStandard, CreatePressureClassResponse, ReplaceStandardResponse
+  UiStandard, CreatePressureClassResponse, ReplaceStandardResponse, CreateDimensionResponse
 } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { delay, concatMap, map, mergeMap, catchError } from 'rxjs/operators';
@@ -353,7 +353,7 @@ export class ShopDcsService {
   }
 
   createPressureClass(request: CreatePressureClassRequest): Observable<string> {
-    return this.postPressureClass(request);
+    return this.httpClient.post<CreatePressureClassResponse>(this.config.shopDcsURI + this.pressureClassesControllerName, request).pipe(map(response => response.pressureClassId));
   }
 
   deletePressureClass(pressureClassId: string): Observable<any> {
@@ -368,28 +368,8 @@ export class ShopDcsService {
     return this.httpClient.delete<boolean>(this.config.shopDcsURI + this.dimensionsControllerName + '/' + dimensionId);
   }
 
-  createDimension(request: CreateDimensionRequest): Observable<Dimension> {
-    //return this.httpClient.post<Dimension>(`${this.config.hvacShopDataURI}/dimensions`, request);
-
-    const newDimension: Dimension = {
-      ...request,
-      id: `New Dimension ${Math.floor((Math.random() * 1000) + 1)}`,
-    };
-
-    return of(newDimension).pipe(
-      delay(1500),
-      concatMap(dimension => {
-        return of(dimension);
-      })
-    );
-  }
-
-  private deleteShopStandard(shopstandardId: string): Observable<any> {
-    return this.httpClient.delete<boolean>(this.config.shopDcsURI + this.shopStandardsControllerName + '/' + shopstandardId);
-  }
-
-  private deleteProjectStandard(projectStandardId: string): Observable<any> {
-    return this.httpClient.delete<boolean>(this.config.shopDcsURI + this.projectStandardsControllerName + '/' + projectStandardId);
+  createDimension(request: CreateDimensionRequest): Observable<string> {
+    return this.httpClient.post<CreateDimensionResponse>(this.config.shopDcsURI + this.dimensionsControllerName, request).pipe(map(response => response.dimensionId));
   }
 
   importShopStandards(shopStandardsRequest: CreateStandardRequest[]): Observable<string[]> {
@@ -407,8 +387,12 @@ export class ShopDcsService {
     return of([]);
   }
 
-  private postPressureClass(body: CreatePressureClassRequest): Observable<any> {
-    return this.httpClient.post<CreatePressureClassResponse>(this.config.shopDcsURI + this.pressureClassesControllerName, body).pipe(map(response => response.pressureClassId));
+  private deleteShopStandard(shopstandardId: string): Observable<any> {
+    return this.httpClient.delete<boolean>(this.config.shopDcsURI + this.shopStandardsControllerName + '/' + shopstandardId);
+  }
+
+  private deleteProjectStandard(projectStandardId: string): Observable<any> {
+    return this.httpClient.delete<boolean>(this.config.shopDcsURI + this.projectStandardsControllerName + '/' + projectStandardId);
   }
 
   private extractItemsFromPages<T extends Material | Shop | Gauge | ShopStandard | PressureClass | Dimension>(pageResponses: PageResponse<T>[], duplicateValidation: (item1: T, item2: T) => boolean): T[] {
