@@ -475,17 +475,22 @@ describe('ShopDcsService', () => {
 
   describe('deletePressureClass', () => {
     it('should delete a pressure class', fakeAsync(() => {
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
       const service: ShopDcsService = TestBed.inject(ShopDcsService);
+
       // mock the results so that we can test what we get back
       const pressureClassId = 'f3b13b31-f62d-4d49-aaed-798db09e259c';
+            
+      const requestRoute = `/pressureclasses/${pressureClassId}`;
+      const mockedResult = { status: 204 };
 
       const emissions = [];
+
       service.deletePressureClass(pressureClassId).subscribe((e) => emissions.push(e));
 
-      // account for the delay
-      tick(1501);
+      ShopDcsHelper.setHttpTestRequest(httpTestController, mockedResult, config.shopDcsURI + requestRoute, 'DELETE');
 
-      expect(emissions[0]).toEqual(pressureClassId);
+      expect(emissions[0]).toEqual(mockedResult);
     }));
   });
 
@@ -512,15 +517,22 @@ describe('ShopDcsService', () => {
 
   describe('deleteDimension', () => {
     it('should delete a dimension', fakeAsync(() => {
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
       const service: ShopDcsService = TestBed.inject(ShopDcsService);
-      const dimensionId = '0';
+
+      // mock the results so that we can test what we get back
+      const dimensionId = 'f3b13b31-f62d-4d49-aaed-798db09e259c';
+            
+      const requestRoute = `/dimensions/${dimensionId}`;
+      const mockedResult = { status: 204 };
+
       const emissions = [];
+
       service.deleteDimension(dimensionId).subscribe((e) => emissions.push(e));
 
-      // account for the delay
-      tick(1501);
+      ShopDcsHelper.setHttpTestRequest(httpTestController, mockedResult, config.shopDcsURI + requestRoute, 'DELETE');
 
-      expect(emissions[0]).toEqual(dimensionId);
+      expect(emissions[0]).toEqual(mockedResult);
     }));
   });
 
