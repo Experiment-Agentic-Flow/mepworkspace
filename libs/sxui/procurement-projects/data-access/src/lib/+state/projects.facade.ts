@@ -26,6 +26,7 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   bomLines$ = this.store.select(projectsQuery.getBomLines);
   selectedBom$ = this.store.select(projectsQuery.getSelectedBom);
   erpProjects$ = this.store.select(projectsQuery.getErpProjects);
+  getDeletedBomLines$ = this.store.select(projectsQuery.getDeletedBomLines);
 
   isCreatedBomDefinitionFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.createBomDefinitionFailed));
   isLoadBomLinesSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadBomLinesSuccess));
@@ -87,8 +88,8 @@ export class SxuiProjectsFacade extends ProjectsFacade {
     this.store.dispatch(SxuiProjectsActions.addNewBomLines({ bomId, value }));
   }
   
-  deleteBomLine(bomLineId: string) {
-    this.store.dispatch(SxuiProjectsActions.deleteBomLine({ bomLineId }));
+  deleteBomLines(bomLineIds: string[]) {
+    this.store.dispatch(SxuiProjectsActions.deleteBomLines({ bomLineIds }));
   }
 
 }
