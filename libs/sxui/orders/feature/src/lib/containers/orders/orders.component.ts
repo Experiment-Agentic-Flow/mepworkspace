@@ -682,7 +682,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     const number = this.order.number;
     this.isBusy = true;
 
-    if(this.orderDetailsComponent.supplierWasChanged) {
+    if(this.orderDetailsComponent.supplierWasChanged && !isConvertedToOrder) {
       const isDigital = await this.hasErpRegistrations(this.order.supplierId).toPromise();
       this.order.isDigital = isDigital;
 
