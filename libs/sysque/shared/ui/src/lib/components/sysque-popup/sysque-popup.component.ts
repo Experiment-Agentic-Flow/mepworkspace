@@ -2,8 +2,7 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 
 @Component({
   selector: 'sysque-popup',
-  templateUrl: './sysque-popup.component.html',
-  styleUrls: ['./sysque-popup.component.css']
+  templateUrl: './sysque-popup.component.html'
 })
 export class SysQuePopupComponent {
   @Input() visible: boolean;
