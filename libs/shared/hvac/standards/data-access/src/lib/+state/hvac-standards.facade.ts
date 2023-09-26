@@ -5,7 +5,7 @@ import * as hvacStandardsActions from './hvac-standards.actions';
 import { hvacStandardsQuery } from './hvac-standards.selectors';
 import { CreateDimensionRequest, CreatePressureClassRequest, CreateShopRequest,
    CreateStandardRequest, Gauge, UiStandard, UpdateDimensionRequest,
-   ReplaceMaterialRequest, ReplacePressureClassRequest, UpdateStandard }
+   ReplaceMaterialRequest, ReplacePressureClassRequest, UpdateStandard, UpdateGaugeRequest }
    from '@hcworkspace/shared/hvac/standards/model';
 
 @Injectable({ providedIn: 'root' })
