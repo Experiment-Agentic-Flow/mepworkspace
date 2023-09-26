@@ -13,6 +13,15 @@ Scenario: Link a count only Assembly Item with count Annotation
   | USElec         |
 
 
+Scenario: Unlink a count only Assembly Item 
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator takeoff a Count only Assembly item in Graphical Takeoff
+  When the estimator unlink the annotation to the Count only Assembly
+  Then the Count only Assembly is unlinked to the annotation
+  
+  Examples:
+  | regionIndustry |
+  | USElec         |
   
 
  
