@@ -25,7 +25,7 @@
   "save": "Enregistrer",
   "applyChanges": {
     "applyChangesBtnLabel": "Apply Changes to BOM",
-    "disabledButtonTooltipApplyChanges": "All changes from supplier require a resolution before pricing apply",
+    "disabledButtonTooltipApplyChanges": "Resolution Required to Apply Changes",
     "applyChangesSuccess": "Changes successfully applied",
     "applyChangesFailure": "Failed to apply pricing updates, please try again"
   },
@@ -233,5 +233,18 @@
   "sameAddress": "Same address as billing",
   "orderDetailsTab": "Order Details",
   "quoteDetailsTab": "Quote Details",
-  "deliveryDetailsTab": "Delivery Details"
+  "deliveryDetailsTab": "Delivery Details",
+  "convertToOrder": {
+    "buttonLabel": "Convert Quote to Order",
+    "noResolutionTooltip": "All changes must be resolved to convert to order",
+    "allDeclinedTooltip": "All resolutions are declined, please accept one or more resolutions"
+  },
+  "convertToOrderDialog": {
+    "continue": "Continue",
+    "cancel": "Cancel",
+    "title": "Convert to Order",
+    "message": "Items with a resolution of declined will be removed from the order"
+  },
+  "convertToOrderSuccess": "The quote {{number}} was successfully converted to order",
+  "convertToOrderFailure": "The quote {{number}} was not successfully converted to order"
 }
