@@ -74,7 +74,7 @@ export class SearchComponent implements OnInit {
         Identifier: item.catalogNumber
       },{
         Source: 'Topaz',
-        Identifier: this.bomId
+        Identifier: item.id
       }]
     }
   }
