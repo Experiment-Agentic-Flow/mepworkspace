@@ -6,7 +6,7 @@ import { FileListComponent } from './components/file-list/file-list.component';
 import { DxFileUploaderModule, DxPopupModule, DxScrollViewModule, DxTreeViewModule } from 'devextreme-angular';
 import { FoldersTreeViewComponent } from './components/folders-tree-view/folders-tree-view.component';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { featureScopeName, featureScopeLoader } from './transloco.scope';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
 
 @NgModule({
@@ -22,21 +22,16 @@ import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/use
   ],
   declarations: [FileManagementContainerComponent, FileListComponent, FoldersTreeViewComponent],
   exports: [FileManagementContainerComponent],
+
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: {
+        scope: featureScopeName,
+        loader: featureScopeLoader,
+      },
+      multi: true,
+    },
+  ],
 })
-export class SharedPlatformProjectFilesFeatureModule {
-  static overrideTranslations(translations: any): ModuleWithProviders<SharedPlatformProjectFilesFeatureModule> {
-    return {
-      ngModule: SharedPlatformProjectFilesFeatureModule,
-      providers: [
-        {
-          provide: TRANSLOCO_SCOPE,
-          useValue: {
-            scope: featureScopeName,
-            loader: featureScopeLoader(translations),
-          },
-          multi: true,
-        },
-      ],
-    };
-  }
-}
+export class SharedPlatformProjectFilesFeatureModule {}

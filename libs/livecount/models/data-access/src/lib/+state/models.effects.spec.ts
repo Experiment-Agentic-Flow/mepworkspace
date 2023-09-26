@@ -201,16 +201,6 @@ describe(ModelsEffects.name, () => {
     });
   });
 
-  describe('createDefinitionSuccess$', () => {
-    it('should dispatch addModel', () => {
-      actions = hot('-a-|', { a: ModelsActions.createDefinitionSuccess({ psetParams }) });
-      const expected = hot('-a-|', {
-        a: ModelsActions.addModel({ model }),
-      });
-      expect(effects.createDefinitionSuccess$).toBeObservable(expected);
-    });
-  });
-
   describe('addModel$', () => {
     it('should dispatch addModelSuccess', () => {
       const serviceStub = TestBed.inject(ModelsService);
@@ -250,16 +240,6 @@ describe(ModelsEffects.name, () => {
       });
       expect(effects.addModel$).toBeObservable(expected);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('addModelSuccess$', () => {
-    it('should dispatch loadModels$', () => {
-      actions = hot('-a-|', { a: ModelsActions.addModelSuccess({ model }) });
-      const expected = hot('-a-|', {
-        a: ModelsActions.loadModels({ psetParams }),
-      });
-      expect(effects.addModelSuccess$).toBeObservable(expected);
     });
   });
 

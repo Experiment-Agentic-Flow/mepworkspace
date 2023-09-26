@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { StateService } from '@hcworkspace/livecount/models/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { map } from 'rxjs/operators';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ROUTE_PATHS } from '../app.constants';
