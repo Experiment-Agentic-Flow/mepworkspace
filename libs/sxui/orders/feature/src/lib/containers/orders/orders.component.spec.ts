@@ -1566,8 +1566,6 @@ describe('OrdersComponent', () => {
           it('should not be visible when phase type order', () => {
             mockOrder.phaseType = PhaseTypeEnum.Order;
             ordersFacade.order$ = of(mockOrder);
-            initComponent();
-            component['setupToolbar']();
 
             let emit: boolean;
             convertToOrderButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
@@ -1578,8 +1576,6 @@ describe('OrdersComponent', () => {
           it('should not be visible when order is not digital', () => {
             mockOrder.isDigital = false;
             ordersFacade.order$ = of(mockOrder);
-            initComponent();
-            component['setupToolbar']();
 
             let emit: boolean;
             convertToOrderButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
@@ -1597,8 +1593,6 @@ describe('OrdersComponent', () => {
             it('should not be visible when status of order is not changes pending', () => {
               mockOrder.status = { value: status };
               ordersFacade.order$ = of(mockOrder);
-              initComponent();
-              component['setupToolbar']();
 
               let emit: boolean;
               convertToOrderButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
@@ -1631,9 +1625,6 @@ describe('OrdersComponent', () => {
               tooltipText: 'en.orders.convertToOrder.buttonLabel',
             };
 
-            initComponent();
-            component['setupToolbar']();
-
             let actualDisabled;
             let actualTooltip;
             convertToOrderButton.disableItem$.subscribe((disabled) => (actualDisabled = disabled));
@@ -1653,9 +1644,6 @@ describe('OrdersComponent', () => {
             mockOrderLinesResponse.items[1].resolution = ResolutionEnum.Declined;
             ordersFacade.orderLines$ = of(mockOrderLinesResponse);
 
-            initComponent();
-            component['setupToolbar']();
-
             let actualDisabled;
             let actualTooltip;
             convertToOrderButton.disableItem$.subscribe((disabled) => (actualDisabled = disabled));
@@ -1674,9 +1662,6 @@ describe('OrdersComponent', () => {
             mockOrderLinesResponse.items[0].resolution = ResolutionEnum.NoAction;
             mockOrderLinesResponse.items[1].resolution = ResolutionEnum.NoAction;
             ordersFacade.orderLines$ = of(mockOrderLinesResponse);
-
-            initComponent();
-            component['setupToolbar']();
 
             let actualDisabled;
             let actualTooltip;
