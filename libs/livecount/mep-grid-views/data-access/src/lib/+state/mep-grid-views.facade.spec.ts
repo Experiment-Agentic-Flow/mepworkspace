@@ -93,4 +93,10 @@ describe('MepGridViewsFacade', () => {
       MepGridViewsActions.checkIsApplicationSettingsGroupExists({ groupKey })
     );
   });
+
+  it('should dispatch setIsGridUpdatedFlag action', () => {
+    const facade = TestBed.inject(MepGridViewsFacade);
+    facade.setIsGridUpdatedFlag(true);
+    expect(store.dispatch).toHaveBeenCalledWith(MepGridViewsActions.setIsGridUpdatedFlag({ isUpdated: true }));
+  });
 });

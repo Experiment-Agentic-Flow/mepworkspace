@@ -91,6 +91,7 @@ describe('TakeoffItemGridComponent', () => {
     saveMepGridView: () => {},
     updateMepGridView: (viewSettingsGroupKey: string, view: any) => {},
     loadSelectedViewGridConfig: () => {},
+    setIsGridUpdatedFlag: () => {}
   });
 
   const quantityTakeoffFacadeStub = MockService(QuantityTakeoffFacade, {
@@ -844,14 +845,16 @@ describe('TakeoffItemGridComponent', () => {
     const toastService = TestBed.inject(MepToastService);
     const successSpy = spyOn(toastService, 'success');
 
-   component.selectedView = { id: 'view-id', name: 'view-name' };
+    component.selectedView = { id: 'view-id', name: 'view-name' };
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.isGridViewUpdated$ = of(true);
-
+    const setIsGridUpdatedFlagSpy = spyOn(stateService, 'setIsGridUpdatedFlag');
     component.ngOnInit();
 
     expect(successSpy).toHaveBeenCalledWith(
       translocoService.translate('quantityTakeoffFeature.views.viewUpdatedSuccessfully')
     );
+    expect(setIsGridUpdatedFlagSpy).toHaveBeenCalledWith(false);
   });
 
   it('On Cell click it should select the annotation that is linked', () => {

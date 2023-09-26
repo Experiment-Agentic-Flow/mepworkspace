@@ -2,6 +2,7 @@ import { createReducer, on, Action } from '@ngrx/store';
 import * as MepGridViewsActions from './mep-grid-views.actions';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 import cloneDeep from 'lodash/cloneDeep';
+import { isGridViewUpdated } from './mep-grid-views.selectors';
 
 export const MEP_GRID_VIEWS_FEATURE_KEY = 'mepGridViews';
 
@@ -32,6 +33,10 @@ const reducer = createReducer(
   on(MepGridViewsActions.showCreateViewDialog, (state, action) => ({
     ...state,
     createViewPopupVisible: action.show,
+  })),
+  on(MepGridViewsActions.getAllMepGridViews, (state, action) => ({
+    ...state,
+    gridViewUpdated: false
   })),
   on(MepGridViewsActions.getAllMepGridViewsSuccess, (state, action) => ({
     ...state,
@@ -72,6 +77,10 @@ const reducer = createReducer(
     ...state,
     isApplicationSettingsGroupExists: action.isExists,
   })),
+  on(MepGridViewsActions.setIsGridUpdatedFlag, (state, action) =>({
+    ...state,
+    gridViewUpdated: action.isUpdated
+  }))
 );
 
 export function mepGridViewsReducer(state: ViewsState | undefined, action: Action) {
