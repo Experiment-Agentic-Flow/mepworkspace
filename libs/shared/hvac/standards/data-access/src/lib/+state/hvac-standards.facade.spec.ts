@@ -5,8 +5,10 @@ import { HvacStandardsFacade } from '../..';
 import * as hvacStandardsActions from './hvac-standards.actions';
 import { hvacStandardsQuery } from './hvac-standards.selectors';
 import { of, EMPTY } from 'rxjs';
-import { CreateDimensionRequest, CreateShopRequest, Dimension, Gauge, Material, 
-  Shape, UiStandard, UpdateDimensionRequest, UpdatePressureClassRequest, UpdateStandard } from '@hcworkspace/shared/hvac/standards/model';
+import { CreateDimensionRequest, CreateShopRequest, CreateStandardRequest,
+  Dimension, Gauge, Material, Shape, UiStandard, UpdateDimensionRequest,
+  ReplacePressureClassRequest, UpdateStandard } 
+  from '@hcworkspace/shared/hvac/standards/model';
 
 describe('HvacStandardsFacade', () => {
   const gauges: Gauge[] = [
@@ -394,7 +396,7 @@ describe('HvacStandardsFacade', () => {
     mockStore.dispatch = jasmine.createSpy('dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
     const pressureClassId = 'pressureClassId';
-    const request: UpdatePressureClassRequest = { name: 'pressureClass' };
+    const request: ReplacePressureClassRequest = { name: 'pressureClass' };
 
     subject.editPressureClass(pressureClassId, request);
 

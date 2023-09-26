@@ -1,3 +1,3 @@
-export interface UpdatePressureClassRequest {
+export interface ReplacePressureClassRequest {
   name: string;
 }

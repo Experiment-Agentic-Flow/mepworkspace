@@ -1,4 +1,9 @@
-import { AddressResponse, ProjectResponse, ProjectStatus, UserDetailsResponse } from '@hcworkspace/shared/platform/projects/model';
+import {
+  AddressResponse,
+  ProjectResponse,
+  ProjectStatus,
+  UserDetailsResponse,
+} from '@hcworkspace/shared/platform/projects/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import { FSObject } from 'trimble-connect-sdk';
 
@@ -29,11 +34,24 @@ export const initialState: ProjectsState = {
   connectLicenseId: '',
   selectedProjectUsers: undefined,
   filesAndFolders: [],
-  address: undefined
+  address: undefined,
 };
 
 export const reducer = createReducer(
   initialState,
+  on(ProjectsActions.projectsEffectsInit, (state) => {
+    state = { ...state };
+
+    // restore initial values for keys that are not already in state
+    // (otherwise state restored from local storage may not contain those properties leading to runtime errors)
+    Object.keys(initialState).forEach((key) => {
+      if (!(key in state)) {
+        state[key] = initialState[key];
+      }
+    });
+
+    return state;
+  }),
   on(ProjectsActions.loadProjectsSuccess, (state, action) => ({
     ...state,
     projects: action.projects ?? [],
@@ -115,7 +133,7 @@ export const reducer = createReducer(
   })),
   on(ProjectsActions.loadAddressSuccess, (state, { addressResponse }) => ({
     ...state,
-    address: addressResponse
+    address: addressResponse,
   })),
   on(ProjectsActions.loadAddressFailure, (state) => ({ ...state, address: undefined })),
   on(ProjectsActions.deleteAddressSuccess, (state) => ({
