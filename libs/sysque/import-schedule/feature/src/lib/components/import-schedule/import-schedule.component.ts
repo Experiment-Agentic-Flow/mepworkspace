@@ -16,8 +16,7 @@ export class ImportScheduleComponent implements OnInit {
   @Input() showCloseButton: boolean;
   @Output() onHiding = new EventEmitter<void>();
   selectedFileName: string;
-  selectedFile: string;
-  userInput: string = '';
+  scheduleName: string = '';
   isImportButtonDisabled: boolean = true;
   warningMessage: string;
   alertHeight = 350;
@@ -60,7 +59,7 @@ export class ImportScheduleComponent implements OnInit {
   }
 
   validateImportButton() {
-    this.isImportButtonDisabled = !this.selectedFileName || !/^[a-zA-Z]/.test(this.userInput);
+    this.isImportButtonDisabled = !this.selectedFileName || !/^[a-zA-Z]/.test(this.scheduleName);
   }
 
   showAlert() {
@@ -75,6 +74,6 @@ export class ImportScheduleComponent implements OnInit {
 
   importSchedule(){
     console.log('importSchedule');
-    const requestResponse = this.messageHandler.sendRequest('OnImportScheduleCommand', [this.selectedFileName, this.userInput]);
+    // const requestResponse = this.messageHandler.sendRequest('OnImportScheduleCommand', [this.selectedFileName, this.scheduleName]);
   }
 }
