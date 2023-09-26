@@ -378,31 +378,26 @@ describe('ShopDcsService', () => {
   });
 
   describe('createPressureClass', () => {
-    [
-      {
-        createPressureClassRequest: {
-          name: 'New Dummy Pressure Class',
-          standardId: 'Dummy Standard Id',
-        },
-        requestRoute: '/pressureclasses',
-        mockedResult: { 'pressureClassId': 'DummyPressureClassId' },
-        expectedId: 'DummyPressureClassId'
-      }     
-    ].forEach((scenario) => {
-      it('should create a new pressure class', fakeAsync(() => {
-        const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
-        const service: ShopDcsService = TestBed.inject(ShopDcsService);
 
-        const emissions = [];
-        service.createPressureClass(scenario.createPressureClassRequest).subscribe((e) => emissions.push(e));
+    const createPressureClassRequest = {
+      name: 'New Dummy Pressure Class',
+      standardId: 'Dummy Standard Id'
+    };
+    const mockedResult = { 'pressureClassId': 'DummyPressureClassId' };
 
-        ShopDcsHelper.setHttpTestRequest(httpTestController, scenario.mockedResult, config.shopDcsURI + scenario.requestRoute, 'POST')
+    it('should create a new pressure class', fakeAsync(() => {
 
-        expect(emissions[0]).toEqual(scenario.expectedId);
-      }));
-    });
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
+
+      const emissions = [];
+      service.createPressureClass(createPressureClassRequest).subscribe((e) => emissions.push(e));
+
+      ShopDcsHelper.setHttpTestRequest(httpTestController, mockedResult, config.shopDcsURI + '/pressureclasses', 'POST')
+
+      expect(emissions[0]).toEqual(mockedResult.pressureClassId);
+    }));
   });
-
 
   describe('editStandard', () => {
     const standardId = 's1';
@@ -539,23 +534,21 @@ describe('ShopDcsService', () => {
   describe('createDimension', () => {
     it('should create a new dimension', fakeAsync(() => {
       const service: ShopDcsService = TestBed.inject(ShopDcsService);
-      const id = '0';
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const dimensionId = 'dimensionId';
       const shape = Shape.Rectangular;
-      const pressureClassId = '9d1b2222-79f3-42a9-ae2f-7b5ce0654705';
+      const pressureClassId = 'PressureClassId';
       const gaugeLabel = 16;
       const longSideDimension = 12;
 
       const request: CreateDimensionRequest = { shape, pressureClassId, gaugeLabel, longSideDimension };
-
-      const expectedDimension: Dimension = { shape, gaugeLabel, longSideDimension, id };
+      const response = {dimensionId: dimensionId};
 
       const emissions = [];
       service.createDimension(request).subscribe((e) => emissions.push(e));
-
-      // account for the delay
-      tick(1501);
-
-      expect(emissions[0].longSideDimension).toEqual(expectedDimension.longSideDimension);
+      ShopDcsHelper.setHttpTestRequest(httpTestController, response, config.shopDcsURI + '/dimensions', 'POST')
+      
+      expect(emissions[0]).toEqual(dimensionId);
     }));
   });
 });
