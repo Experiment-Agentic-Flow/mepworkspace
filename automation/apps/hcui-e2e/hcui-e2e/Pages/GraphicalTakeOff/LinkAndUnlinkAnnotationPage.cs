@@ -13,6 +13,8 @@ namespace hcui_e2e.Pages.GraphicalTakeOff
     #region By Locator
 
     private By _byCanvasToolCountIcon = By.Id("canvasToolManualCount");
+    private By _byUnlinkItemFromAnnotationIcon = By.Id("unlink");
+    private By _byRedUnlinkedBadge = By.CssSelector(".annotation-badge.unlinked-item");
     private By _byGreenLinkedBadge = By.CssSelector(".annotation-badge.linked-item");
     private By _byLinkAnnotationFromCanvas = By.Id("snackbarOkButton");
     private By _byLinkAnnotationIcon = By.Id("annotationIcon");
@@ -36,6 +38,12 @@ namespace hcui_e2e.Pages.GraphicalTakeOff
     public void IsLinkItemFromAnnotationIconEnabled() => ActionsHelper.IsElementEnabled(_byLinkItemFromAnnotationIcon);
 
     public void VerifyGreenLinkedBadgIsPresent() => WaitHelper.WaitUntilElementIsVisible(_byGreenLinkedBadge);
+
+    public void ClickUnlinkAnnotation() => ActionsHelper.Click(_byUnlinkItemFromAnnotationIcon);
+
+    public void VerifyLinkAnnotationIsNotPresent() => WaitHelper.WaitUntilElementIsInvisible(_byLinkAnnotationIcon);
+
+    public void VerifyRedUnlinkedBadgIsPresent() => WaitHelper.WaitUntilElementIsVisible(_byRedUnlinkedBadge);
 
     public void VerifyLinkAnnotationIsPresent() => WaitHelper.WaitUntilElementIsVisible(_byLinkAnnotationIcon);
 
