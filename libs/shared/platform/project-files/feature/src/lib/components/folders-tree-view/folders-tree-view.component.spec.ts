@@ -1,16 +1,16 @@
 import { SimpleChange } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConnectFileOrFolderItem, FILE_TYPE, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
-import { DxTreeViewModule } from 'devextreme-angular';
+import { DxTemplateDirective, DxTreeViewModule } from 'devextreme-angular';
 import { FoldersTreeViewComponent } from './folders-tree-view.component';
 
-describe('TreeViewFoldersComponent', () => {
+describe('FoldersTreeViewComponent', () => {
   let component: FoldersTreeViewComponent;
   let fixture: ComponentFixture<FoldersTreeViewComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [FoldersTreeViewComponent],
+      declarations: [FoldersTreeViewComponent, DxTemplateDirective],
       imports: [DxTreeViewModule],
       providers: [],
     });
@@ -26,7 +26,7 @@ describe('TreeViewFoldersComponent', () => {
     it('should refresh the tree selection when changes occur in folder or file', () => {
       createComponent();
 
-      component.drawingsFilesOrFolders = [
+      component.filesOrFolders = [
         { id: 'Folder_1_Id', name: 'Folder_1', parentId: undefined, type: FOLDER_TYPE, selected: false },
         { id: 'File_1_Id', name: 'File_1.pdf', parentId: 'Folder_1_Id', type: FILE_TYPE, selected: false },
         { id: 'File_2_Id', name: 'File_2.pdf', parentId: 'Folder_1_Id', type: FILE_TYPE, selected: false },
@@ -53,7 +53,7 @@ describe('TreeViewFoldersComponent', () => {
     it('should not select the file if already selected and not deselect the file if already deselected', () => {
       createComponent();
 
-      component.drawingsFilesOrFolders = [
+      component.filesOrFolders = [
         { id: 'Folder_1_Id', name: 'Folder_1', parentId: undefined, type: FOLDER_TYPE, selected: false },
         { id: 'File_1_Id', name: 'File_1.pdf', parentId: 'Folder_1_Id', type: FILE_TYPE, selected: false },
         { id: 'File_2_Id', name: 'File_2.pdf', parentId: 'Folder_1_Id', type: FILE_TYPE, selected: true },
@@ -80,7 +80,7 @@ describe('TreeViewFoldersComponent', () => {
     it('should do nothing if tree is not initialized', () => {
       createComponent();
 
-      component.drawingsFilesOrFolders = [
+      component.filesOrFolders = [
         { id: 'Folder_1_Id', name: 'Folder_1', parentId: undefined, type: FOLDER_TYPE, selected: false },
         { id: 'File_1_Id', name: 'File_1.pdf', parentId: 'Folder_1_Id', type: FILE_TYPE, selected: false },
         { id: 'File_2_Id', name: 'File_2.pdf', parentId: 'Folder_1_Id', type: FILE_TYPE, selected: false },
