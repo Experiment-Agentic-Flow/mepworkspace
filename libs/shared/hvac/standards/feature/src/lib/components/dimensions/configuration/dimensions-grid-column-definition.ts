@@ -25,7 +25,7 @@ export class DimensionsGridColumnDefinition {
       caption: this.getGaugeCaption(),
       dataField: 'gauges',
       name: 'gauge',
-      dataType: 'string',
+      dataType: 'number',
       calculateCellValue: (rowData) => rowData.gaugeLabel,
       showEditorAlways: true,
       lookup: { allowClearing: false },
@@ -75,7 +75,7 @@ export class DimensionsGridColumnDefinition {
       max: 1000,
       min: 1,
       showSpinButtons: false,
-      onKeyDown: (event) => this.dimensionKeyDown(event),
+      onKeyDown: (event) => this.keyDownValidator(event),
       onEditorPreparing: (event) => this.dimensionEditorPreparing(event),
       onInitialized: (event) => this.updateInitialValue(event, MeasurementType.Length)
     };
@@ -87,6 +87,7 @@ export class DimensionsGridColumnDefinition {
       showDataBeforeSearch: true,
       searchTimeout: 0,
       placeholder: '',
+      onKeyDown: (event) => this.keyDownValidator(event),
     };
   }
 
@@ -96,7 +97,7 @@ export class DimensionsGridColumnDefinition {
     event.component.option("value", convertedValue);
   }
 
-  dimensionKeyDown(event) {
+  keyDownValidator(event) {
     // if the 'key' value is longer than 1 character, it is a system key descriptor and should be fine
     if (event.event.key.length > 1) {
       return;
