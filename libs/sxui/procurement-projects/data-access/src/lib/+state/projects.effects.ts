@@ -2,8 +2,8 @@ import { Injectable } from '@angular/core';
 import { ProjectsActions, ProjectsEffects, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
-import { Actions, act, createEffect, ofType } from '@ngrx/effects';
-import { Observable, of } from 'rxjs';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { Observable, forkJoin, of } from 'rxjs';
 import { catchError, map, mergeMap, switchMap, concatMap } from 'rxjs/operators';
 import { BomService } from '../services/bom.service';
 import * as SxuiProjectsActions from './projects.actions';
@@ -202,17 +202,19 @@ export class SxuiProjectsEffects extends ProjectsEffects {
       })
     )
   );
-
-  deleteBomLine$ = createEffect(() =>
+  
+  deleteBomLines$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SxuiProjectsActions.deleteBomLine),
+      ofType(SxuiProjectsActions.deleteBomLines),
       concatMap((action) => {
-        return this.bomService.deleteBomLine(action.bomLineId).pipe(
-          map(() => SxuiProjectsActions.deleteBomLineSuccess()),
+        const requests = [];
+        action.bomLineIds.forEach(id => requests.push(this.bomService.deleteBomLine(id)));
+        return forkJoin(requests).pipe(
+          map(() => SxuiProjectsActions.setDeletedBomLines({ bomLineIds: action.bomLineIds })),
           catchError((error) => {
-            return of(SxuiProjectsActions.deleteBomLineFailure({ errorMessage: error }));
+            return of(SxuiProjectsActions.deleteBomLinesFailure({ errorMessage: error }));
           })
-        )
+        );
       })
     )
   );

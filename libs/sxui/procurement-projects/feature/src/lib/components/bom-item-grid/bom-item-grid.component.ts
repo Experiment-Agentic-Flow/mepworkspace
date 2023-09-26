@@ -16,7 +16,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { BehaviorSubject, merge, of, Subject } from 'rxjs';
-import { map, mapTo, take, takeUntil } from 'rxjs/operators';
+import { first, map, mapTo, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
 import { BomItemGridConfig } from './configuration/bom-item-grid.config';
@@ -87,6 +87,18 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     this.loadAllBomLines(this.selectedBom.id).then(bomLines => {
       this.gridOptions.dataSource = this.mapResponse(bomLines);
     });
+
+    this.projectsFacade.getDeletedBomLines$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((deletedBomLines: string[]) => {
+        if (deletedBomLines?.length) {
+          const dataSource = Object.assign([], this.gridOptions.dataSource);
+          deletedBomLines.forEach((lineId: string) => {
+            dataSource.splice(dataSource.findIndex((item) => item.id === lineId), 1);
+          });
+          this.gridOptions.dataSource = dataSource;
+        }
+      });
 
     this.projectsFacade.isLoadBomLinesSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
       this.isBusy = false;
@@ -265,11 +277,11 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
           const icon = `assets/shared/images/delete-item-white.svg`;
           const primaryButtonText = this.translocoService.translate(`${this.bomGridTranslationKey}.deleteItemDialog.delete`);
           const result = this.dispalyDialog(title, message, icon, primaryButtonText);
-          result.afterClosed$.subscribe((result: boolean) => {
-            if (result) {
-              this.deleteSelectedBomLines();
-            }
-          });
+          result.afterClosed$.pipe(
+            first(),
+            map((result) => result && this.deleteSelectedBomLines()),
+            takeUntil(this.unsubscribe$)
+          ).subscribe();
         },
         tooltipText$: this.selectedRows$
           .asObservable()
@@ -415,14 +427,8 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   }
 
   private deleteSelectedBomLines(): void {
-    this.selectedRows$.pipe(
-      map((rows) => rows.map(row => this.projectsFacade.deleteBomLine(row.id))),
-      takeUntil(this.unsubscribe$)
-    ).subscribe(() => {
-      this.loadAllBomLines(this.selectedBom.id).then(bomLines => {
-        this.gridOptions.dataSource = this.mapResponse(bomLines);
-      });
-    });
+    const bomLineIds = this.selectedRows$.getValue().map(row => row.id);
+    this.projectsFacade.deleteBomLines(bomLineIds);
   }
   
   openSearchPage(): void {
