@@ -14,5 +14,14 @@
     "laborHours": "Labor (Hours)",
     "manufacturerName": "Manufacturer",
     "size": "Size"
+  },
+  "addItemsToBomDialog": {
+    "addItemsToBom": "Add Items to BOM",
+    "cancel": "Cancel",
+    "add": "Add",
+    "projectsListLabel": "Projects",
+    "bomListLabel": "BOM",
+    "select": "Select...",
+    "addNewBomLabel":"Add New BOM"
   }
 }
