@@ -1,6 +1,6 @@
-import { createColumnOptions, createRangeRule, createRequiredRule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, createAsyncRule, createColumnOptions, createCustomRule, createRangeRule, createRequiredRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { Injectable, OnDestroy } from '@angular/core';
+import { Injectable, OnDestroy, ViewChild } from '@angular/core';
 import { WeightCellTemplateComponent } from '../templates/weight-cell-template.component';
 import { featureScopeName } from '../../../transloco.scope';
 import { FlatSheetPriceCellTemplateComponent } from '../templates/flat-sheet-price-cell-template.component';
@@ -14,6 +14,7 @@ import { MeasurementType, UnitConversionService } from '../../../services/unit-c
 export class GaugesGridColumnDefinition implements OnDestroy {
   private currency: string;
   private readonly unsubscribe$ = new Subject();
+  gridComponent: MEPGridComponent;
 
   constructor(
     private translocoService: TranslocoService,
@@ -45,18 +46,17 @@ export class GaugesGridColumnDefinition implements OnDestroy {
       caption: this.getWeightsCaption(),
       dataField: 'weight',
       name: 'weight',
+      validationRules: [
+        createRangeRule({
+          max: 999999.99999,
+          message: this.translocoService.translate(`${featureScopeName}.materials.validationErrors.weight.metricMax`),
+        })
+      ],
       editorOptions: this.getEditorOptions(MeasurementType.MassPerArea),
       customCellTemplate: {
         templateName: 'weightTemplate',
         component: WeightCellTemplateComponent
       },
-      validationRules: [
-        createRangeRule({
-          min: 0.0,
-          max: 999999.99999,
-          message: this.translocoService.translate('summary.discountMultiplierGreater'),
-        })
-      ],
     })
   }
 
@@ -66,7 +66,7 @@ export class GaugesGridColumnDefinition implements OnDestroy {
       allowResizing: true,
       allowReordering: false,
       allowEditing: true,
-      
+
       caption: this.getFlatSheetPriceCaption(),
       dataField: 'cost',
       name: 'cost',
@@ -79,7 +79,7 @@ export class GaugesGridColumnDefinition implements OnDestroy {
         createRangeRule({
           min: 0.0,
           max: 999999.99999,
-          message: this.translocoService.translate('summary.discountMultiplierGreater'),
+          message: this.translocoService.translate(`${featureScopeName}.materials.validationErrors.flatSheetPrice.metricMax`),
         })
       ],
     })
@@ -109,10 +109,8 @@ export class GaugesGridColumnDefinition implements OnDestroy {
       format: '#,##0.####',
       mode: 'number',
       precision: 5,
-      min: 0,
-      max: 999999.9999,
       pattern: '[^-]+',
-      onChange: this.truncateValue,
+      onFocusedCellChanging: this.truncateValue,
       onInitialized: (event) => this.updateInitialValue(event, measurementType)
     };
   }
@@ -121,6 +119,13 @@ export class GaugesGridColumnDefinition implements OnDestroy {
     const stringParts = String(event.event.target.value).split('.');
     stringParts[0] = stringParts[0].replace(/\,+/g, '').slice(0, 6);
     event.event.target.value = stringParts.join('.');
+  };
+
+  //TODO: remove if is not needed 
+  public updateValueToSave(event, measurementType: MeasurementType) {
+    alert('Please');
+    this.truncateValue(event);
+    event.event.target.value = this.unitConversionService.convertToSave(event.event.target.value, measurementType);
   };
 
   public updateInitialValue(event, measurementType: MeasurementType) {
