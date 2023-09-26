@@ -7,20 +7,20 @@ namespace MEP.automation.graphicalTakeoff.Helper
 {
   public class DrawingRenameHelper
   {
+    private CanvasAnnotationHelper _canvasAnnotationHelper;
     private DrawingsPage _drawingsPage;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private WaitHelper _waitHelper;
-    private WebDriverManager _webDriverManager;
-
-    public DrawingRenameHelper(WebDriverManager WebDriverManager)
+   
+    public DrawingRenameHelper(WebDriverManager webDriverManager)
     {
-      _webDriverManager = WebDriverManager;
-      _drawingsPage = new DrawingsPage(_webDriverManager);
-      _graphicalTakeoffAnnotationPage = new GraphicalTakeoffAnnotationPage(_webDriverManager);
-      _waitHelper = new WaitHelper(_webDriverManager);
+      _canvasAnnotationHelper = new CanvasAnnotationHelper(webDriverManager);
+      _drawingsPage = new DrawingsPage(webDriverManager);
+      _graphicalTakeoffAnnotationPage = new GraphicalTakeoffAnnotationPage(webDriverManager);
+      _waitHelper = new WaitHelper(webDriverManager);
     }
 
-    public void RenameActiveDrawingCanvas(string updatedDrawingName)
+    public void ManualRenameActiveDrawingCanvas(string updatedDrawingName)
     {
       _graphicalTakeoffAnnotationPage.ClickDrawingRenameButtonCanvas();
       _graphicalTakeoffAnnotationPage.ClickManualDrawingRenameMenuItem();
@@ -28,6 +28,21 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _graphicalTakeoffAnnotationPage.SendKeysDrawingRenameTextField(updatedDrawingName);
       _graphicalTakeoffAnnotationPage.ClickDrawingRenameCommitButtonCanvas();
       _waitHelper.PowerNap("large");
+    }
+
+    public void AutoRenameActiveDrawingCanvas(int[] xyCoordsDrawingName, int[] xyCoordsSheetNumber)
+    {
+
+      _graphicalTakeoffAnnotationPage.ClickDrawingRenameButtonCanvas();
+      _graphicalTakeoffAnnotationPage.ClickAutoDrawingRenameMenuItem();
+      _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoordsDrawingName);
+      _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoordsSheetNumber);
+      _graphicalTakeoffAnnotationPage.ClickContinueAutoRenameSidePanelButton();
+      _graphicalTakeoffAnnotationPage.ClickSelectAllDrawingsCheckBoxModalAutoRename();
+      _graphicalTakeoffAnnotationPage.ClickContinueAutoRenameModalButton();
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationPage.ClickRenameDrawingButton();
+      
     }
 
     public void RenameDrawingOnDrawingsPage(string updatedDrawingName)

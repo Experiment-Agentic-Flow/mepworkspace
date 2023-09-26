@@ -52,7 +52,7 @@ namespace liveCount_e2e.Steps.DrawingRename.Canvas
     public void WhenTheEstimatorRenamesTheActiveDrawingOnCanvas()
     {
       _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _drawingRenameHelper.RenameActiveDrawingCanvas(drawingRenameCommon.renamedDrawing);
+      _drawingRenameHelper.ManualRenameActiveDrawingCanvas(drawingRenameCommon.renamedDrawing);
     }
 
     [Then(@"the estimator validates the drawing name in dropdown")]
@@ -80,8 +80,23 @@ namespace liveCount_e2e.Steps.DrawingRename.Canvas
       Assert.Equal(ExpectedDrawingNames, _drawingsHelper.ReturnTextActualDrawingNames());
     }
 
+    [When(@"the estimator create job and uploads a multi page drawing")]
+    public void WhenTheEstimatorCreateJobAndUploadsAMultiPageDrawing()
+    {
+      _canvasSetupHelper.CreateJobUploadMultipleDrawings();
+    }
 
+    [When(@"the estimator auto renames the active drawing on canvas")]
+    public void WhenTheEstimatorAutoRenamesTheActiveDrawingOnCanvas()
+    {
+      int[] xyCoordsDrawingName = { 514, 60, 1141, 179 };
 
+      int[] xyCoordsSheetNumber = { 62, 59, 149, 134 };
 
+      _canvasLeftHandNavigationToolbarPage.ClickLeftDrawingRotationButton();
+      _canvasLeftHandNavigationToolbarPage.ClickLeftDrawingRotationButton();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _drawingRenameHelper.AutoRenameActiveDrawingCanvas(xyCoordsDrawingName, xyCoordsSheetNumber);
+    }
   }
 }

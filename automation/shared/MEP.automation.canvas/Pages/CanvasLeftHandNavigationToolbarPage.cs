@@ -22,6 +22,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byDrawingHasAnnotationsIcon = By.CssSelector("[src='assets/images/has_annotations.svg']");
     private By _byDuplicatedNamedViewWarning = By.CssSelector("[class=\"theme-input-error-message\"]");
     private By _byFitToWindowButton = By.Id("canvasToolFitToWindow");
+    private By _byLeftDrawingRotationButton = By.Id("btnRotateLeft");
     private By _byLeftHandDrawingsList = By.Id("drawing-list-panel");
     private By _byNamedViewsButton = By.Id("views");
     private By _byNamedViewsCloseButton = By.Id("closePanel");
@@ -42,6 +43,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickNamedViewsCloseButton() => ActionsHelper.Click(_byNamedViewsCloseButton);
     public void ClickNamedViewsSaveButton() => ActionsHelper.Click(_byNamedViewsSaveButton);
     public void ClickNamedViewsTextField() => ActionsHelper.Click(_byNamedViewsTextField);
+    public void ClickLeftDrawingRotationButton() => ActionsHelper.Click(_byLeftDrawingRotationButton);
     public void ClickSavedNamedViewText(int index) => ActionsHelper.Click(_bySavedNamedViewText, index: index);
     public void ClickSecondaryDrawingWindowButton(int index) => ActionsHelper.Click(_bySecondaryDrawingWindowButton, index: index);
     public bool IsVisibleDrawingHasAnnotationsIcon() => ActionsHelper.IsElementVisible(_byDrawingHasAnnotationsIcon);
