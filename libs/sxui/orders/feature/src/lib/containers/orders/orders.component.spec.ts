@@ -12,9 +12,9 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { OrderDetailsComponent } from '../../components/order-details/order-details.component';
 import { OrdersComponent } from './orders.component';
-import { defaultCustomButtonToolbarItem, MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { defaultCustomButtonToolbarItem, MepToolbarComponent, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { OrderLineResponse, OrderResponse, OrderStatusEnum, Paginated, PhaseTypeEnum, ResolutionEnum } from '@hcworkspace/sxui/orders/model';
+import { CivicAddress, ErpSync, OrderLineResponse, OrderResponse, OrderStatusEnum, Paginated, PhaseTypeEnum, Pricing, ProgressStatusEnum, ResolutionEnum } from '@hcworkspace/sxui/orders/model';
 import { OrderSelectionComponent } from '../../components/order-selection/order-selection.component';
 import { OrderItemsComponent } from '../../components/order-items/order-items.component';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
@@ -42,12 +42,55 @@ describe('OrdersComponent', () => {
   let mockOrderLinesResponse: Paginated<OrderLineResponse>;
   let isUpdatedBomLinesSuccessSubject: Subject<any>;
   let isUpdatedBomLinesFailureSubject: Subject<any>;
+  let mockOrder: OrderResponse;
+  let mockAddress: CivicAddress;
+  let mockErp: ErpSync;
 
   beforeEach(waitForAsync(() => {
     actions$ = new Subject();
 
     isUpdatedBomLinesSuccessSubject = new Subject();
     isUpdatedBomLinesFailureSubject = new Subject();
+
+    mockAddress = {
+      address1: 'address-1',
+      address2: 'address-2',
+      stateProvince: 'state',
+      city: 'city',
+      postalCode: 'postalCode',
+      country: 'country',
+    } as CivicAddress;
+
+    mockErp = {
+      status: { value: ProgressStatusEnum.Completed },
+      vendorCode: 'vendorCode',
+      glCode: 'glCode',
+      erpJobCode: 'erpJobCode',
+      syncDateTime: new Date('2023-03-20T06:29:18.247Z'),
+    } as ErpSync;
+
+    mockOrder = {
+      accountNumber: 'account-no-1',
+      billing: mockAddress,
+      bomName: 'bom-name-1',
+      contactEmails: ['contact-email-1'],
+      erpSync: mockErp,
+      id: 'id-1',
+      internalNotes: 'internal-notes-1',
+      isDigital: true,
+      isEmailToSupplier: false,
+      projectName: 'project-name-1',
+      projectId: 'project-id-1',
+      number: 'purchase-order-no-1',
+      requiredByDate: new Date(),
+      delivery: mockAddress,
+      status: { value: OrderStatusEnum.ChangesPending },
+      supplierId: 'supplier-id',
+      supplierName: 'supplier-name-1',
+      totalCost: 1000,
+      totalQuantity: 10,
+      lastModified: new Date(),
+    } as OrderResponse;
 
     mockOrderLineResponse = {
       items: [
@@ -68,7 +111,7 @@ describe('OrdersComponent', () => {
             uomQuantity: 100,
             quantity: 10,
             totalPrice: 10,
-          },
+          }
         },
       ],
       itemCount: 2,
@@ -83,7 +126,6 @@ describe('OrdersComponent', () => {
           id: 'id-1',
           supplierQuantity: 5,
           supplierPrice: 10,
-          resolution: null,
           requestPricing: {
             currency: 'USD',
             unitPrice: 10,
@@ -98,12 +140,12 @@ describe('OrdersComponent', () => {
             quantity: 10,
             totalPrice: 10,
           },
+          resolution: ResolutionEnum.Accepted
         },
         {
           id: 'id-2',
           supplierQuantity: 5,
           supplierPrice: 10,
-          resolution: null,
           requestPricing: {
             currency: 'USD',
             unitPrice: 10,
@@ -118,6 +160,7 @@ describe('OrdersComponent', () => {
             quantity: 10,
             totalPrice: 11,
           },
+          resolution: ResolutionEnum.Declined
         },
       ],
       itemCount: 2,
@@ -156,6 +199,8 @@ describe('OrdersComponent', () => {
       isUpdatedBomLineFailure$: EMPTY,
       orderSelected: () => {},
       deleteOrder: () => {},
+      deleteOrderLine: () => {},
+      orderDetailsChanged: () => {},
       saveOrder: () => {},
       sendOrder: () => {},
       loadOrdersByOrderIds: () => {},
@@ -1027,6 +1072,26 @@ describe('OrdersComponent', () => {
         });
       });
 
+      it('should configure a default custom toolbar for convertToOrder button', () => {
+        const expected = {
+          ...defaultCustomButtonToolbarItem,
+          id: 'convertToOrderButton',
+          text: 'Convert Quote to Order',
+          templateCssClass: 'theme-button-primary',
+        };
+
+        mockTranslateObject('en.orders.convertToOrder.buttonLabel', 'Convert Quote to Order');
+
+        initComponent();
+        component['setupToolbar']();
+        const convertButton = component.ordersToolbarItems.find((x) => x.id === 'convertToOrderButton');
+
+        expect(convertButton).toBeDefined();
+        expect(convertButton.id).toEqual(expected.id);
+        expect(convertButton.text).toEqual(expected.text);
+        expect(convertButton.templateCssClass).toEqual(expected.templateCssClass);
+      });
+
       it('should show spinner when clicked and send is in-progress', () => {
         const orderLinesSubject = new ReplaySubject<OrderLineResponse[]>(1);
         const validOrderLines = <any>[{ requestPricing: { quantity: 10 } }];
@@ -1447,7 +1512,234 @@ describe('OrdersComponent', () => {
               expect(toastService.success).toHaveBeenCalledWith(`Confrim ${phaseType} Success`);
             });
           });
+        });
 
+        describe('Convert Quote to Order', () => {
+          let dialogConfirmation: Subject<boolean>;
+          let dialogService: MepDialogService;
+          let ordersFacade: OrdersFacade;
+          let toastService: MepToastService;
+          let isDeleteOrderLineSuccess: Subject<any>;
+          let isDeleteOrderLineFailure: Subject<any>;
+          let isSaveOrderSuccess: Subject<any>;
+          let isSaveOrderFailure: Subject<any>;
+          let convertToOrderButton: MEPToolbarItem;
+          let translocoService: TranslocoService;
+
+          beforeEach(() => {
+            translocoService = TestBed.inject(TranslocoService);
+            spyOn(translocoService, 'translateObject');
+
+            isDeleteOrderLineSuccess = new Subject();
+            isDeleteOrderLineFailure = new Subject();
+            isSaveOrderSuccess = new Subject();
+            isSaveOrderFailure = new Subject();
+
+            toastService = TestBed.inject(MepToastService);
+            spyOn(toastService, 'error');
+            spyOn(toastService, 'success');
+
+            ordersFacade = TestBed.inject(OrdersFacade);
+            spyOn(ordersFacade, 'deleteOrderLine');
+            spyOn(ordersFacade, 'saveOrder');
+            spyOn(ordersFacade, 'orderDetailsChanged');
+
+            ordersFacade.isDeleteOrderLineSuccess$ = isDeleteOrderLineSuccess.asObservable();
+            ordersFacade.isDeleteOrderLineFailure$ = isDeleteOrderLineFailure.asObservable();
+            ordersFacade.isSaveOrderSuccess$ = isSaveOrderSuccess.asObservable();
+            ordersFacade.isSaveOrderFailure$ = isSaveOrderFailure.asObservable();
+
+            dialogConfirmation = new Subject<boolean>();
+            dialogService = TestBed.inject(MepDialogService);
+              spyOn(dialogService, 'customDialog').and.returnValue({
+              afterClosed$: dialogConfirmation.asObservable(),
+            });
+
+            ordersFacade.order$ = of(mockOrder);
+            ordersFacade.orderLines$ = of(mockOrderLinesResponse);
+
+            initComponent();
+            component['setupToolbar']();
+            convertToOrderButton = component.ordersToolbarItems.find((x) => x.id === 'convertToOrderButton');
+          });
+
+          it('should not be visible when phase type order', () => {
+            mockOrder.phaseType = PhaseTypeEnum.Order;
+            ordersFacade.order$ = of(mockOrder);
+            initComponent();
+            component['setupToolbar']();
+
+            let emit: boolean;
+            convertToOrderButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+
+            expect(emit).toBeTruthy();
+          });
+
+          it('should not be visible when order is not digital', () => {
+            mockOrder.isDigital = false;
+            ordersFacade.order$ = of(mockOrder);
+            initComponent();
+            component['setupToolbar']();
+
+            let emit: boolean;
+            convertToOrderButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+
+            expect(emit).toBeTruthy();
+          });
+
+          [
+            OrderStatusEnum.Declined,
+            OrderStatusEnum.Draft,
+            OrderStatusEnum.Ordered,
+            OrderStatusEnum.Resubmitted,
+            OrderStatusEnum.Submitted
+          ].forEach((status) => {
+            it('should not be visible when status of order is not changes pending', () => {
+              mockOrder.status = { value: status };
+              ordersFacade.order$ = of(mockOrder);
+              initComponent();
+              component['setupToolbar']();
+
+              let emit: boolean;
+              convertToOrderButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+
+              expect(emit).toBeTruthy();
+            });
+          });
+
+          it('should display confirmation dialog', () => {
+            const translationKey = 'en.orders.convertToOrderDialog';
+
+            dialogConfirmation.next(true);
+            convertToOrderButton.itemClicked({});
+
+            expect(dialogService.customDialog).toHaveBeenCalledWith({
+              title: translationKey + '.title',
+              message: translationKey + '.message',
+              primaryButtonText: translationKey + '.continue',
+              secondaryButtonText: translationKey + '.cancel',
+              isCloseDisabled: defaultDialogOptions.isCloseDisabled,
+              dialogHeight: defaultDialogOptions.dialogHeight,
+              dialogMinHeight: defaultDialogOptions.dialogMinHeight,
+              dialogWidth: '307px',
+            } as MEPDialogOptions);
+          });
+
+          it('should be enabled with tooltip when for all items were setup a resolution', () => {
+            const expectedStatus = {
+              isDisabled: false,
+              tooltipText: 'en.orders.convertToOrder.buttonLabel',
+            };
+
+            initComponent();
+            component['setupToolbar']();
+
+            let actualDisabled;
+            let actualTooltip;
+            convertToOrderButton.disableItem$.subscribe((disabled) => (actualDisabled = disabled));
+            convertToOrderButton.tooltipText$.subscribe((tooltipText) => (actualTooltip = tooltipText));
+
+            expect(actualDisabled).toEqual(expectedStatus.isDisabled);
+            expect(actualTooltip).toEqual(expectedStatus.tooltipText);
+          });
+
+          it('should be disabled with tooltip when all items has the declined resolutions', () => {
+            const expectedStatus = {
+              isDisabled: true,
+              tooltipText: 'en.orders.convertToOrder.allDeclinedTooltip',
+            };
+
+            mockOrderLinesResponse.items[0].resolution = ResolutionEnum.Declined;
+            mockOrderLinesResponse.items[1].resolution = ResolutionEnum.Declined;
+            ordersFacade.orderLines$ = of(mockOrderLinesResponse);
+
+            initComponent();
+            component['setupToolbar']();
+
+            let actualDisabled;
+            let actualTooltip;
+            convertToOrderButton.disableItem$.subscribe((disabled) => (actualDisabled = disabled));
+            convertToOrderButton.tooltipText$.subscribe((tooltipText) => (actualTooltip = tooltipText));
+
+            expect(actualDisabled).toEqual(expectedStatus.isDisabled);
+            expect(actualTooltip).toEqual(expectedStatus.tooltipText);
+          });
+
+          it('should be disabled with tooltip when all items has the noAction resolutions', () => {
+            const expectedStatus = {
+              isDisabled: true,
+              tooltipText: 'en.orders.convertToOrder.noResolutionTooltip',
+            };
+
+            mockOrderLinesResponse.items[0].resolution = ResolutionEnum.NoAction;
+            mockOrderLinesResponse.items[1].resolution = ResolutionEnum.NoAction;
+            ordersFacade.orderLines$ = of(mockOrderLinesResponse);
+
+            initComponent();
+            component['setupToolbar']();
+
+            let actualDisabled;
+            let actualTooltip;
+            convertToOrderButton.disableItem$.subscribe((disabled) => (actualDisabled = disabled));
+            convertToOrderButton.tooltipText$.subscribe((tooltipText) => (actualTooltip = tooltipText));
+
+            expect(actualDisabled).toEqual(expectedStatus.isDisabled);
+            expect(actualTooltip).toEqual(expectedStatus.tooltipText);
+          });
+
+          it('should disaply an error message when the orderLine was not successfully deleted', () => {
+            mockTranslateObject('orders.orderItems.deleteQuoteFailure', 'Failed to delete the order line');
+
+            convertToOrderButton.itemClicked({});
+
+            dialogConfirmation.next(true);
+            isDeleteOrderLineFailure.next(true);
+
+            expect(ordersFacade.deleteOrderLine).toHaveBeenCalled();
+            expect(toastService.error).toHaveBeenCalledWith('Failed to delete the order line');
+          });
+
+          it('should convert the quote to order and to delete items which have declined resolution', () => {
+            convertToOrderButton.itemClicked({});
+
+            dialogConfirmation.next(true);
+            isDeleteOrderLineSuccess.next(true);
+            isSaveOrderSuccess.next(true);
+
+            expect(ordersFacade.deleteOrderLine).toHaveBeenCalled();
+            expect(ordersFacade.saveOrder).toHaveBeenCalled();
+            expect(toastService.success).toHaveBeenCalled();
+          });
+
+          it('should convert the quote to order and to don`t delete any items', () => {
+            mockOrderLinesResponse.items[0].resolution = ResolutionEnum.NoAction;
+            mockOrderLinesResponse.items[1].resolution = ResolutionEnum.NoAction;
+
+            ordersFacade.orderLines$ = of(mockOrderLinesResponse);
+            convertToOrderButton.itemClicked({});
+
+            dialogConfirmation.next(true);
+            isSaveOrderSuccess.next(true);
+
+            expect(ordersFacade.deleteOrderLine).not.toHaveBeenCalled();
+            expect(ordersFacade.saveOrder).toHaveBeenCalled();
+            expect(toastService.success).toHaveBeenCalled();
+          });
+
+          it('should not convert the quote to order when update operation failed', () => {
+            mockOrderLinesResponse.items[0].resolution = ResolutionEnum.NoAction;
+            mockOrderLinesResponse.items[1].resolution = ResolutionEnum.NoAction;
+
+            ordersFacade.orderLines$ = of(mockOrderLinesResponse);
+            convertToOrderButton.itemClicked({});
+
+            dialogConfirmation.next(true);
+            isSaveOrderFailure.next(true);
+
+            expect(ordersFacade.deleteOrderLine).not.toHaveBeenCalled();
+            expect(ordersFacade.saveOrder).toHaveBeenCalled();
+            expect(toastService.error).toHaveBeenCalled();
+          });
         });
 
         //describe('Refresh Status', () => {
@@ -1816,7 +2108,15 @@ describe('OrdersComponent', () => {
 
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = of({ isDigital: true, status: { value: OrderStatusEnum.ChangesPending } } as OrderResponse);
-      mockOrderLinesResponse.items[0].responsePricing.totalPrice = 11;
+      mockOrderLinesResponse.items[1].resolution = ResolutionEnum.NoAction;
+      mockOrderLinesResponse.items[0] = {
+        ...mockOrderLinesResponse.items[0],
+        resolution: ResolutionEnum.NoAction,
+        responsePricing: {
+            ...mockOrderLinesResponse.items[0].responsePricing,
+            totalPrice: 11
+        }
+      };
       ordersFacade.orderLines$ = of(mockOrderLinesResponse);
 
       initComponent();
