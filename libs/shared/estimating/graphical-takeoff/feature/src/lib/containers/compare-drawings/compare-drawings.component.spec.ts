@@ -801,6 +801,19 @@ describe('CompareDrawingsComponent', () => {
 
       expect(annotationsFacade.manuallyAlignDrawings).toHaveBeenCalledWith(result);
     });
+
+    it('should call canvasManager.endRun after manuallyAlignDrawing', () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      spyOn(annotationsFacade, 'manuallyAlignDrawings');
+      spyOn(canvasManager, 'endRun');
+
+      component.manualAlignStep1Annotations = [<any>{ left: 10, top: 5 }, <any>{ left: 500, top: 200 }];
+      component.manualAlignStep2Annotations = [<any>{ left: 56, top: 25 }, <any>{ left: 700, top: 600 }];
+
+      component.onManualAlignmentComplete();
+
+      expect(annotationsFacade.manuallyAlignDrawings).toHaveBeenCalledBefore(canvasManager.endRun);
+    });
   });
 
   describe('onCopyAllAnnotations()', () => {
