@@ -78,30 +78,30 @@ export class SearchComponent implements OnInit, OnDestroy {
     });
   }
 
-    mapModel = (item): BomLineInterface => {
-        return {
-            Description: item.itemDescription,
-            Catalog: item.catalogNumber,
-            ManufacturerName: item.manufacturerName,
-            PriceQuantity: item.priceQuantity,
-            ProductType: item.itemType,
-            Size: item.size,
-            CrossReferences: [
-                {
-                    Source: 'Topaz',
-                    Identifier: this.bomId,
-                },
-                {
-                    Source: 'Topaz',
-                    Identifier: this.bomId,
-                },
-            ],
-        };
+  mapModel = (item): BomLineInterface => {
+    return {
+      Description: item.itemDescription,
+      Catalog: item.catalogNumber,
+      ManufacturerName: item.manufacturerName,
+      PriceQuantity: item.priceQuantity,
+      ProductType: item.itemType,
+      Size: item.size,
+      CrossReferences: [
+        {
+          Source: 'CatalogNumber',
+          Identifier: item.catalogNumber,
+        },
+        {
+          Source: 'Topaz',
+          Identifier: this.bomId,
+        },
+      ],
     };
+  };
 
   addNewBomLinesFromPopup(bomId: string): void {
     this.addNewBomLines(bomId, this.selectedBomLines);
-    }
+  }
 
   addNewBomLines(bomId: string, value: BomLineInterface[]) {
     this.projectFacade.addNewBomLines(bomId, value);
