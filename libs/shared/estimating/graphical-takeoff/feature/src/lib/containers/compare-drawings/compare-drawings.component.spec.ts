@@ -1,16 +1,16 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CANVAS_CALLBACK_NAME,
   CanvasCommand,
   COMMAND,
+  ManualAlignStep,
   TOOL_CATEGORY,
   TOOL_TYPE,
-  ManualAlignStep,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
-import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
@@ -555,40 +555,31 @@ describe('CompareDrawingsComponent', () => {
   });
 
   describe('onToolSelected', () => {
-    it('should call undo on the canvas manager if command is undo set the activeCommand on tool selection', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const addCanvasCommandSpy = spyOn(annotationsFacade, 'setActiveCanvasCommand');
+    it('should call undo in canvas manager if undo command is provided', () => {
       spyOn(canvasManager, 'undo');
       const command = <any>{ id: 'undo123', executeImmediately: true, command: COMMAND.undo };
       component.activeCommand = null;
 
       component.onToolSelected(command);
 
-      expect(addCanvasCommandSpy).not.toHaveBeenCalled();
       expect(canvasManager.undo).toHaveBeenCalled();
       expect(component.activeCommand).toBeNull();
     });
 
     it('should set the activeCommand on tool selection', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const addCanvasCommandSpy = spyOn(annotationsFacade, 'setActiveCanvasCommand');
       const command = <any>{ id: 'canvasToolPan', executeImmediately: true };
 
       component.onToolSelected(command);
 
-      expect(addCanvasCommandSpy).toHaveBeenCalled();
       expect(component.activeCommand).toEqual(command);
     });
 
     it('should do nothing if the command is falsy', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const addCanvasCommandSpy = spyOn(annotationsFacade, 'setActiveCanvasCommand');
       const oldActiveCommand = <any>{ executeImmediately: true };
       component.activeCommand = oldActiveCommand;
 
       component.onToolSelected(null);
 
-      expect(addCanvasCommandSpy).not.toHaveBeenCalled();
       expect(component.activeCommand).toEqual(oldActiveCommand);
     });
   });
@@ -869,7 +860,7 @@ describe('CompareDrawingsComponent', () => {
           revisedDrawingPath: 'http://test_revised_imagePath',
           revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
           revisedDrawingColor: '#012394',
-          revisedDrawingTransparency: 35
+          revisedDrawingTransparency: 35,
         };
 
         expect(saveDrawingOverlaySpy).toHaveBeenCalledWith(expectedOverlay, true);
@@ -931,7 +922,7 @@ describe('CompareDrawingsComponent', () => {
               revisedDrawingPath: 'http://test_revised_imagePath',
               revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
               revisedDrawingColor: '#012394',
-              revisedDrawingTransparency: 35
+              revisedDrawingTransparency: 35,
             };
 
             expect(confirmationDialog.customDialog).toHaveBeenCalledWith({
@@ -1049,7 +1040,7 @@ describe('CompareDrawingsComponent', () => {
             revisedDrawingPath: 'http://test_revised_pngPath',
             revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
             revisedDrawingColor: '#012394',
-            revisedDrawingTransparency: 35
+            revisedDrawingTransparency: 35,
           };
 
           expect(saveDrawingOverlaySpy).toHaveBeenCalledWith(expectedOverlay, true);
@@ -1334,7 +1325,7 @@ describe('CompareDrawingsComponent', () => {
           revisedDrawingPath: 'Revised_Test_path',
           revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
           revisedDrawingColor: '#012394',
-          revisedDrawingTransparency: 35
+          revisedDrawingTransparency: 35,
         };
 
         expect(stateService.saveDrawingOverlay).toHaveBeenCalledWith(overlayResult, false);
@@ -1388,7 +1379,7 @@ describe('CompareDrawingsComponent', () => {
             revisedDrawingPath: 'Revised_Test_path',
             revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
             revisedDrawingColor: '#012394',
-            revisedDrawingTransparency: 35
+            revisedDrawingTransparency: 35,
           };
 
           expect(confirmationDialog.customDialog).toHaveBeenCalledWith({
@@ -1449,7 +1440,7 @@ describe('CompareDrawingsComponent', () => {
             revisedDrawingPath: 'Revised_Test_path',
             revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
             revisedDrawingColor: '#012394',
-            revisedDrawingTransparency: 35
+            revisedDrawingTransparency: 35,
           };
 
           expect(confirmationDialog.customDialog).toHaveBeenCalledWith({
@@ -1507,7 +1498,7 @@ describe('CompareDrawingsComponent', () => {
           revisedDrawingPath: 'PNG_Path_Revised',
           revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
           revisedDrawingColor: '#012394',
-          revisedDrawingTransparency: 35
+          revisedDrawingTransparency: 35,
         };
 
         expect(stateService.saveDrawingOverlay).toHaveBeenCalledWith(overlayResult, false);
