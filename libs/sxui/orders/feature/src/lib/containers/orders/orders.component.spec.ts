@@ -861,7 +861,7 @@ describe('OrdersComponent', () => {
           saveSuccessSubject.next(true);
           fixture.detectChanges();
 
-          expect(toastService.success).toHaveBeenCalledWith(`Save ${phaseType} Success`);
+          expect(toastService.success).toHaveBeenCalledWith(`Save ${phaseType} Success`, null, 1000);
         });
       });
 
@@ -999,7 +999,7 @@ describe('OrdersComponent', () => {
           saveFailureSubject.next(true);
           fixture.detectChanges();
 
-          expect(toastService.error).toHaveBeenCalledWith(`Save ${phaseType} Failure`);
+          expect(toastService.error).toHaveBeenCalledWith(`Save ${phaseType} Failure`, null, 1000);
         });
       });
     });
