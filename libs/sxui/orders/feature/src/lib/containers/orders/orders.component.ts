@@ -72,8 +72,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   isChangePending = false;
   isChangesPendingButtonsEnabled$: Observable<boolean>;
   confirmButtonDisabledStatus$: Observable<any>;
+  convertButtonDisabledStatus$: Observable<any>;
   isOrderSaved: boolean;
-  acceptedOrderLines: Observable<OrderLineResponse[]>;
 
   constructor(
     private translocoService: TranslocoService,
@@ -164,6 +164,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.checkChangesPendingButtonsEnabled();
     this.setupSendButtonDisabledStream();
     this.setupConfirmButtonDisabledStream();
+    this.setupConvertButtonDisabledStream();
     this.setupApplyChangesButtonDisabledStream();
   }
 
@@ -238,6 +239,28 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       };
     }
   }
+
+  calculateConvertButtonStatus(isDigitalOrder: boolean, noActionResolutions: boolean, declinedResolutions: boolean) {
+    switch (true) {
+      case (isDigitalOrder && noActionResolutions):
+        return {
+          isDisabled: true,
+          tooltipText: this.translocoService.translate('orders.convertToOrder.noResolutionTooltip'),
+        };
+
+      case declinedResolutions:
+        return {
+          isDisabled: true,
+          tooltipText: this.translocoService.translate('orders.convertToOrder.allDeclinedTooltip'),
+        };
+
+      default:
+        return {
+          isDisabled: false,
+          tooltipText: this.translocoService.translate('orders.convertToOrder.buttonLabel'),
+        };
+    }
+}
 
   calculateApplyChangesStatus(isDigitalOrder: boolean, isApplyChangesEnable: boolean) {
     if (isDigitalOrder && this.isChangePending && isApplyChangesEnable) {
@@ -373,8 +396,24 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         disableItem$: this.applyChangesButtonDisabledStatus$.pipe(map((status) => status.isDisabled)),
         tooltipText$: this.applyChangesButtonDisabledStatus$.pipe(map((status) => status.tooltipText)),
         itemClicked: () => {
-          this.setupAcceptedOrderLinesList();
-          this.applyChangesToBom();
+          const acceptedOrderLines = this.getOrderLinesByResolutionList(ResolutionEnum.Accepted);
+          this.applyChangesToBom(acceptedOrderLines);
+        }
+      },
+      {
+        ...defaultCustomButtonToolbarItem,
+        id: 'convertToOrderButton',
+        templateCssClass: 'theme-button-primary',
+        text: this.translocoService.translateObject('orders.convertToOrder.buttonLabel'),
+        hideItem$: this.ordersFacade.order$.pipe(
+          filter((order) => !!order),
+          map((order) => !(order.isDigital && order.status.value === OrderStatusEnum.ChangesPending && order?.phaseType === PhaseTypeEnum.Quote))
+        ),
+        disableItem$: this.convertButtonDisabledStatus$.pipe(map((status) => status?.isDisabled)),
+        tooltipText$: this.convertButtonDisabledStatus$.pipe(map((status) => status?.tooltipText)),
+        itemClicked: () => {
+          const declinedOrderLines = this.getOrderLinesByResolutionList(ResolutionEnum.Declined);
+          this.convertQuoteToOrder(declinedOrderLines);
         }
       },
       {
@@ -396,11 +435,11 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     ] as MEPToolbarItem[];
   }
 
-  private applyChangesToBom() {
+  private applyChangesToBom(acceptedOrderLines) {
     var countUpdateBomLine = 0;
     var acceptedOrderLinesLength = 0;
 
-    this.acceptedOrderLines.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe((orderLines) => {
+    acceptedOrderLines.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe((orderLines) => {
       acceptedOrderLinesLength = orderLines.length;
 
       if (orderLines.length === 0) {
@@ -438,16 +477,68 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.toastService.success(this.translocoService.translateObject('orders.applyChanges.applyChangesSuccess'), null, 1000);
   }
 
-  private setupAcceptedOrderLinesList() {
-    this.acceptedOrderLines = this.ordersFacade.orderLines$.pipe(
+  private getOrderLinesByResolutionList(resolution: string) {
+    return this.ordersFacade.orderLines$.pipe(
       map((orderLines) =>
         orderLines?.items?.filter((orderLine) =>
           this.isOrderLineWithChangesNeeded(orderLine)
-          && orderLine?.resolution === ResolutionEnum.Accepted
+          && orderLine?.resolution === resolution
         )
       ),
       takeUntil(this.unsubscribe$)
     );
+  }
+
+  private convertQuoteToOrder(declinedOrderLines) {
+    declinedOrderLines.pipe(take(1)).subscribe((orderLines) => {
+      if(orderLines.length > 0) {
+        const title = this.translocoService.translate('orders.convertToOrderDialog.title');
+        const message = this.translocoService.translate('orders.convertToOrderDialog.message');
+        const result = this.dispalyDialog(title, message);
+
+        result.afterClosed$.subscribe((result: boolean) => {
+          if(result) {
+            this.deleteDeclinedOrderLines(orderLines);
+          }
+        });
+      } else {
+        this.updatePhaseTypeToOrder();
+      }
+    });
+  }
+
+  private dispalyDialog(title: string, message: string) {
+    const dialogOptions = createDialogOptions({
+      title: title,
+      message: message,
+      primaryButtonText: this.translocoService.translate('orders.convertToOrderDialog.continue'),
+      secondaryButtonText: this.translocoService.translate('orders.convertToOrderDialog.cancel'),
+      dialogWidth: '307px',
+    });
+
+    return this.dialogService.customDialog(dialogOptions);
+  }
+
+  private deleteDeclinedOrderLines(orderLines: OrderLineResponse[]) {
+    orderLines.forEach((orderLine) => {
+      this.ordersFacade.deleteOrderLine(orderLine.id);
+    });
+
+    this.ordersFacade.isDeleteOrderLineSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
+      this.updatePhaseTypeToOrder();
+    });
+
+    this.ordersFacade.isDeleteOrderLineFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
+      this.toastService.error(this.translocoService.translateObject('orders.orderItems.deleteQuoteFailure'));
+    });
+  }
+
+  private updatePhaseTypeToOrder() {
+    this.order.phaseType = PhaseTypeEnum.Order;
+    this.order.status = { value: OrderStatusEnum.Draft };
+    this.ordersFacade.orderDetailsChanged(this.order);
+
+    this.saveOrder(true);
   }
 
   private showZeroQuantityItemsErrorDialog() {
@@ -587,7 +678,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     });
   }
 
-  async saveOrder() {
+  async saveOrder(isConvertedToOrder = false) {
+    const number = this.order.number;
     this.isBusy = true;
 
     if(this.orderDetailsComponent.supplierWasChanged) {
@@ -603,12 +695,20 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       this.isBusy = false;
       this.isOrderSaved = true;
       this.hasUnsavedChanges$.next(false);
-      this.toastService.success(this.translocoService.translateObject(`orders.${this.isQuote ? 'saveQuoteSuccess': 'saveOrderSuccess'}`));
+      if(isConvertedToOrder) {
+        this.toastService.success(this.translocoService.translateObject('orders.convertToOrderSuccess', { number }), null, 1000);
+      } else {
+        this.toastService.success(this.translocoService.translateObject(`orders.${this.isQuote ? 'saveQuoteSuccess': 'saveOrderSuccess'}`), null, 1000);
+      }
     });
 
     this.ordersFacade.isSaveOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = false;
-      this.toastService.error(this.translocoService.translateObject(`orders.${this.isQuote ? 'saveQuoteFailure': 'saveOrderFailure'}`));
+      if(isConvertedToOrder) {
+        this.toastService.error(this.translocoService.translateObject('orders.convertToOrderFailure', { number }), null, 1000);
+      } else {
+        this.toastService.error(this.translocoService.translateObject(`orders.${this.isQuote ? 'saveQuoteFailure': 'saveOrderFailure'}`), null, 1000);
+      }
     });
   }
 
@@ -702,6 +802,33 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       takeUntil(this.unsubscribe$),
       map(([isDigitalOrder, isConfirmEnabled]) =>
         this.calculateConfirmButtonStatus(isDigitalOrder, isConfirmEnabled)
+      )
+    );
+  }
+
+  private setupConvertButtonDisabledStream() {
+    const isDigitalOrder$ = this.ordersFacade.order$.pipe(
+      map((order) => order?.isDigital)
+    );
+
+    const noActionResolutions$ = this.ordersFacade.orderLines$.pipe(
+      map((orderLines) =>
+        orderLines?.items?.some((orderLine) =>
+          this.isOrderLineWithChangesNeeded(orderLine) && orderLine?.resolution === ResolutionEnum.NoAction
+        )
+      )
+    );
+
+    const allAreDeclined$ = this.ordersFacade.orderLines$.pipe(
+      map((orderLines) =>
+        orderLines?.items?.every((orderLine) => orderLine?.resolution === ResolutionEnum.Declined)
+      )
+    );
+
+    this.convertButtonDisabledStatus$ = combineLatest([isDigitalOrder$, noActionResolutions$, allAreDeclined$]).pipe(
+      takeUntil(this.unsubscribe$),
+      map(([isDigitalOrder, noActionResolutions, declinedResolutions]) =>
+        this.calculateConvertButtonStatus(isDigitalOrder, noActionResolutions, declinedResolutions)
       )
     );
   }
