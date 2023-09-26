@@ -87,6 +87,9 @@
     <None Update="TestData\EditAuditTrail.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\GraphicalTakeOff\UpdateAuditTrail.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="TestData\GraphicalTakeOff\CustomItem.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
