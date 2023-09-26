@@ -1055,6 +1055,7 @@ describe('TakeoffItemGridComponent', () => {
     let updateMepGridViewServiceSpy = spyOn(stateService, 'updateMepGridView');
     const takeoffManagerFacade: QuantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
     const setGridEditedSpy = spyOn(takeoffManagerFacade, 'setGridEdited');
+    component.groupKeys = [ 'itemType' ];
 
     component.saveCurrentGridState();
     expect(updateMepGridViewServiceSpy).toHaveBeenCalledWith(component.selectedView.id, 'Value', { gridConfig: { columns: [] }, groupInfo:  [ 'itemType' ]  });
