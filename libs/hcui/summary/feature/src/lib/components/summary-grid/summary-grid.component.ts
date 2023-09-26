@@ -288,7 +288,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
           this.customizeExcelCell(options);
         },
         selectedRowsOnly: areSelectedRows,
-        autoFilterEnabled: true,
       })
       .then(() => {
         worksheet.spliceRows(1, 0, [this.translocoService.translate('summary.grid.laborUnfactored')]);
