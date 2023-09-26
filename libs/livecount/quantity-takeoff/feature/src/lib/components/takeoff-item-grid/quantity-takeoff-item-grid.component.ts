@@ -256,7 +256,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
           viewName: this.selectedView?.name,
         });
         this.toastService.success(message);
-        this.stateService.setIsGridUpdatedFlag(false);
+        this.stateService.setIsGridUpdated(false);
       });
 
     this.quantityTakeoffManagerFacade.isGridEdited$.pipe(takeUntil(this.unsubscribe$)).subscribe((isGridEdited) => {

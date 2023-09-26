@@ -94,9 +94,9 @@ describe('MepGridViewsFacade', () => {
     );
   });
 
-  it('should dispatch setIsGridUpdatedFlag action', () => {
+  it('should dispatch setIsGridUpdated action', () => {
     const facade = TestBed.inject(MepGridViewsFacade);
-    facade.setIsGridUpdatedFlag(true);
-    expect(store.dispatch).toHaveBeenCalledWith(MepGridViewsActions.setIsGridUpdatedFlag({ isUpdated: true }));
+    facade.setIsGridUpdated(true);
+    expect(store.dispatch).toHaveBeenCalledWith(MepGridViewsActions.setIsGridUpdated({ isUpdated: true }));
   });
 });

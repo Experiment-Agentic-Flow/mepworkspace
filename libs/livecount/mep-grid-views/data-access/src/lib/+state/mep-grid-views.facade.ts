@@ -56,7 +56,7 @@ export class MepGridViewsFacade {
     this.store.dispatch(MepGridViewsActions.checkIsApplicationSettingsGroupExists({ groupKey }));
   }
 
-  setIsGridUpdatedFlag(isUpdated: boolean){
-    this.store.dispatch(MepGridViewsActions.setIsGridUpdatedFlag({ isUpdated }));
+  setIsGridUpdated(isUpdated: boolean){
+    this.store.dispatch(MepGridViewsActions.setIsGridUpdated({ isUpdated }));
   }
 }

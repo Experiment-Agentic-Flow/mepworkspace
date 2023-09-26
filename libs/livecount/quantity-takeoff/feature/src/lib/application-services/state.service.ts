@@ -30,5 +30,5 @@ export abstract class StateService {
   abstract updateMepGridView(id: string, propertyPath: string, value: any);
   abstract setSelectedView(view: View);
   abstract checkApplicationSettingsGroupExists();
-  abstract setIsGridUpdatedFlag(isUpdated: boolean);
+  abstract setIsGridUpdated(isUpdated: boolean);
 }
