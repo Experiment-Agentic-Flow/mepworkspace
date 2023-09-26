@@ -8,13 +8,15 @@
       (onFolderSelected)="onFolderSelectionChanged($event)"
     ></mep-tree-view-folders>
   </div>
-  <mep-file-list
-    [fileName]="fileName"
-    [activeFiles]="activeFiles"
-    [allActiveFilesSelected]="allActiveFilesSelected"
-    [projectIsEmpty]="projectIsEmpty"
-    [documentManagerRouteLink]="documentManagerRouteLink"
-    (toggleActiveFilesSelection)="toggleAllActiveFilesSelection()"
-    (onFileSelectionChanged)="fileSelectionChanged($event)"
-  ></mep-file-list>
+  <div id="file-list-container">
+    <mep-file-list
+      [fileName]="fileName"
+      [activeFiles]="activeFiles"
+      [allActiveFilesSelected]="allActiveFilesSelected"
+      [projectIsEmpty]="projectIsEmpty"
+      [documentManagerRouteLink]="documentManagerRouteLink"
+      (toggleActiveFilesSelection)="toggleAllActiveFilesSelection()"
+      (onFileSelectionChanged)="fileSelectionChanged($event)"
+    ></mep-file-list>
+  </div>
 </div>
