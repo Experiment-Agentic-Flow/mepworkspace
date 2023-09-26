@@ -2,14 +2,15 @@ import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, forkJoin, of } from 'rxjs';
 import {
-  Gauge, Material, UpdateMaterialRequest, Shop, CreateShopRequest,
-  ShopStandard, UpdateStandardRequest, CreateStandardRequest, PressureClass,
+  Gauge, Material, ReplaceMaterialRequest, Shop, CreateShopRequest,
+  ShopStandard, ReplaceStandardRequest, CreateStandardRequest, PressureClass,
   Dimension, Shape, UpdateDimensionRequest, CreatePressureClassRequest,
-  UpdatePressureClassRequest, CreateDimensionRequest, PageResponse, CreateShopResponse,
-  ProjectStandardResponse, CreateProjectStandardResponse, CreateShopStandardResponse, UiStandard, UpdateGaugeRequest
+  ReplacePressureClassRequest, CreateDimensionRequest, PageResponse, CreateShopResponse,
+  ProjectStandardResponse, CreateProjectStandardResponse, CreateShopStandardResponse,
+  UiStandard, CreatePressureClassResponse, ReplaceStandardResponse, UpdateGaugeRequest
 } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
-import { delay, concatMap, map, mergeMap } from 'rxjs/operators';
+import { delay, concatMap, map, mergeMap, catchError } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class ShopDcsService {
@@ -20,7 +21,7 @@ export class ShopDcsService {
   private readonly gaugesControllerName = '/gauges';
   private readonly materialsControllerName = '/materials';
   private readonly shopStandardsControllerName = '/shopstandards';
-  private readonly projectStandarsControllerName = '/projectstandards';
+  private readonly projectStandardsControllerName = '/projectstandards';
 
   constructor(
     @Inject(HvacStandardsConfig) private readonly config: HvacStandardsConfig,
@@ -38,41 +39,16 @@ export class ShopDcsService {
     return this.postShopStandard(createRequest);
   }
 
-  editMaterial(materialId: string, request: UpdateMaterialRequest): Observable<Material> {
-    this.debugLogger('editMaterial start', arguments);
-    //return this.httpClient.put<Material>(`${this.config.hvacShopDataURI}/materials/${materialId}`, request);
-
-    // temporary fix until the update request will be implemented 
-    const material: Material = {
-      id: materialId,
-      name: request.name
-    };
-
-    return of(material).pipe(
-      delay(1500),
-      concatMap(material => {
-        this.debugLogger('Material edited:', material);
-        return of(material);
-      })
-    );
+  editMaterial(materialId: string, request: ReplaceMaterialRequest): Observable<Material> {
+    return this.httpClient.put<Material>(this.config.shopDcsURI + `${this.materialsControllerName}/${materialId}`, request);
   }
 
-  editStandard(standardId: string, request: UpdateStandardRequest): Observable<ShopStandard> {
-    this.debugLogger('editStandard start', arguments);
-    //return this.httpClient.put<Standard>(`${this.config.hvacShopDataURI}/standards/${standardId}`, request);
-
-    const standard: ShopStandard = {
-      id: standardId,
-      name: request.name,
+  editStandard(standardId: string, projectId: string, replaceRequest: ReplaceStandardRequest): Observable<ReplaceStandardResponse> {
+    if (projectId) {      
+      return this.httpClient.put<ReplaceStandardResponse>(this.config.shopDcsURI + `${this.projectStandardsControllerName}/${standardId}`, replaceRequest);
     }
 
-    return of(standard).pipe(
-      delay(1500),
-      concatMap(standard => {
-        this.debugLogger('Standard edited:', standard);
-        return of(standard);
-      })
-    );
+    return this.httpClient.put<ReplaceStandardResponse>(this.config.shopDcsURI + `${this.shopStandardsControllerName}/${standardId}`, replaceRequest);
   }
 
   getAllMaterials(shopId: string): Observable<Material[]> {
@@ -352,7 +328,7 @@ export class ShopDcsService {
   }
 
   deleteStandard(standard: UiStandard): Observable<any> {
-    if(standard.projectId){
+    if (standard.projectId) {
       return this.deleteProjectStandard(standard.id);
     }
     return this.deleteShopStandard(standard.id);
@@ -378,35 +354,8 @@ export class ShopDcsService {
     );
   }
 
-  createPressureClass(request: CreatePressureClassRequest): Observable<PressureClass> {
-    this.debugLogger('createPressureClass start', arguments);
-    //return this.httpClient.post<PressureClass>(`${this.config.hvacShopDataURI}/pressureClasses`, request);
-
-    const newPressureClass: PressureClass = {
-      ...request,
-      id: `New Pressure Class ${Math.floor((Math.random() * 1000) + 1)}`,
-    };
-
-    //Disable until the pressure class endpoint integration will be done
-    // this.shopStandards.find(standard => standard.id === request.standardId).pressureClasses.push(
-    //   // we need to remove the standardId because the tree breaks if there are duplicate ids
-    //   {
-    //     pressureClassId: newPressureClass.pressureClassId,
-    //     name: newPressureClass.name,
-    //   }
-    // );
-
-    return of(newPressureClass).pipe(
-      delay(1500),
-      concatMap(pressureClass => {
-        this.debugLogger('PressureClass added:', newPressureClass);
-        return of(pressureClass);
-      })
-    );
-  }
-
-  editGauge(gaugeId: string, request: UpdateGaugeRequest): Observable<Gauge> {
-    return this.httpClient.put<Gauge>(`${this.config.shopDcsURI}${this.gaugesControllerName}/${gaugeId}`, request);
+  createPressureClass(request: CreatePressureClassRequest): Observable<string> {
+    return this.postPressureClass(request);
   }
 
   deletePressureClass(pressureClassId: string): Observable<string> {
@@ -422,22 +371,8 @@ export class ShopDcsService {
     );
   }
 
-  editPressureClass(pressureClassId: string, request: UpdatePressureClassRequest): Observable<PressureClass> {
-    this.debugLogger('editPressureClass start', arguments);
-    //return this.httpClient.put<PressureClass>(`${this.config.hvacShopDataURI}/pressureClasses/${pressureClassId}`, request);
-
-    const pressureClass: PressureClass = {
-      id: pressureClassId,
-      name: request.name,
-    }
-
-    return of(pressureClass).pipe(
-      delay(1500),
-      concatMap(pressureClass => {
-        this.debugLogger('PressureClass edited:', pressureClass);
-        return of(pressureClass);
-      })
-    );
+  editPressureClass(pressureClassId: string, request: ReplacePressureClassRequest): Observable<PressureClass> {
+    return this.httpClient.put<PressureClass>(this.config.shopDcsURI + this.pressureClassesControllerName + '/' + pressureClassId, request);
   }
 
   deleteDimension(dimensionId: string): Observable<string> {
@@ -470,21 +405,32 @@ export class ShopDcsService {
       })
     );
   }
-  
+
   private deleteShopStandard(shopstandardId: string): Observable<any> {
     return this.httpClient.delete<boolean>(this.config.shopDcsURI + this.shopStandardsControllerName + '/' + shopstandardId);
   }
 
   private deleteProjectStandard(projectStandardId: string): Observable<any> {
-    return this.httpClient.delete<boolean>(this.config.shopDcsURI + this.projectStandarsControllerName + '/' + projectStandardId);
+    return this.httpClient.delete<boolean>(this.config.shopDcsURI + this.projectStandardsControllerName + '/' + projectStandardId);
   }
 
-  private postProjectStandard(body: CreateStandardRequest): Observable<any> {
-    return this.httpClient.post<CreateProjectStandardResponse>(this.config.shopDcsURI + this.projectStandarsControllerName, body).pipe(map(response => response.projectStandardId));
+  importShopStandards(shopStandardsRequest: CreateStandardRequest[]): Observable<string[]> {
+    let postProjectsRequests: Observable<string>[] = [];
+    shopStandardsRequest.forEach(shopStandardRequest => {
+      postProjectsRequests.push(this.postProjectStandard(shopStandardRequest));
+    });
+
+    if (postProjectsRequests && postProjectsRequests.length > 0) {
+      return forkJoin([...postProjectsRequests].map(obs => obs.pipe(catchError(_ => {
+        return of(null);
+      })
+      )));
+    }
+    return of([]);
   }
 
-  private postShopStandard(body: CreateStandardRequest): Observable<any> {
-    return this.httpClient.post<CreateShopStandardResponse>(this.config.shopDcsURI + this.shopStandardsControllerName, body).pipe(map(response => response.shopStandardId));
+  private postPressureClass(body: CreatePressureClassRequest): Observable<any> {
+    return this.httpClient.post<CreatePressureClassResponse>(this.config.shopDcsURI + this.pressureClassesControllerName, body).pipe(map(response => response.pressureClassId));
   }
 
   private extractItemsFromPages<T extends Material | Shop | Gauge | ShopStandard | PressureClass | Dimension>(pageResponses: PageResponse<T>[], duplicateValidation: (item1: T, item2: T) => boolean): T[] {
@@ -505,6 +451,14 @@ export class ShopDcsService {
     return itemsList;
   }
 
+  private postProjectStandard(body: CreateStandardRequest): Observable<string> {
+    return this.httpClient.post<CreateProjectStandardResponse>(this.config.shopDcsURI + this.projectStandardsControllerName, body).pipe(map(response => response.projectStandardId));
+  }
+
+  private postShopStandard(body: CreateStandardRequest): Observable<string> {
+    return this.httpClient.post<CreateShopStandardResponse>(this.config.shopDcsURI + this.shopStandardsControllerName, body).pipe(map(response => response.shopStandardId));
+  }
+
   private getGauges(materialId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<Gauge>> {
     return this.httpClient.get<PageResponse<Gauge>>(this.config.shopDcsURI + `${this.gaugesControllerName}?materialId=${materialId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
@@ -514,7 +468,7 @@ export class ShopDcsService {
   }
 
   private getProjectStandards(shopId: string, projectId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<ShopStandard>> {
-    return this.httpClient.get<PageResponse<ShopStandard>>(this.config.shopDcsURI + `${this.projectStandarsControllerName}?shopId=${shopId}&projectId=${projectId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
+    return this.httpClient.get<PageResponse<ShopStandard>>(this.config.shopDcsURI + `${this.projectStandardsControllerName}?shopId=${shopId}&projectId=${projectId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
   }
 
   private getPressureClasses(standardId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<ShopStandard>> {

@@ -73,14 +73,14 @@ describe('DimensionsGridColumnDefinition', () => {
       expect(definitions.updateInitialValue).toHaveBeenCalledTimes(1);
     });
 
-    it('should call dimensionKeyDown when onKeyDown is triggered', () => {
+    it('should call keyDownValidator when onKeyDown is triggered', () => {
       const event = {};
-      spyOn(definitions, 'dimensionKeyDown');
+      spyOn(definitions, 'keyDownValidator');
 
       const options = definitions.getDimensionEditorOptions();
       options.onKeyDown(event);
 
-      expect(definitions.dimensionKeyDown).toHaveBeenCalledWith(event);
+      expect(definitions.keyDownValidator).toHaveBeenCalledWith(event);
     });
 
     it('should call dimensionEditorPreparing when onEditorPreparing is triggered', () => {
@@ -102,12 +102,23 @@ describe('DimensionsGridColumnDefinition', () => {
         inputAttr: { class: 'right-align' },
         showDataBeforeSearch: true,
         searchTimeout: 0,
-        placeholder: ''
+        placeholder: '',
+        onKeyDown: jasmine.any(Function)
       });
+    });
+
+    it('should call keyDownValidator when onKeyDown is triggered', () => {
+      const event = {};
+      spyOn(definitions, 'keyDownValidator');
+
+      const options = definitions.getLookupEditorOptions();
+      options.onKeyDown(event);
+
+      expect(definitions.keyDownValidator).toHaveBeenCalledWith(event);
     });
   });
 
-  describe('dimensionKeyDown', () => {
+  describe('keyDownValidator', () => {
     it('should prevent keypress propagation for non-numeric keys', () => {
       const event = {
         event: {
@@ -115,7 +126,7 @@ describe('DimensionsGridColumnDefinition', () => {
           preventDefault: jasmine.createSpy('preventDefault')
         }
       };
-      definitions.dimensionKeyDown(event);
+      definitions.keyDownValidator(event);
       expect(event.event.preventDefault).toHaveBeenCalled();
     });
 
@@ -126,7 +137,7 @@ describe('DimensionsGridColumnDefinition', () => {
           preventDefault: jasmine.createSpy('preventDefault')
         }
       };
-      definitions.dimensionKeyDown(event);
+      definitions.keyDownValidator(event);
       expect(event.event.preventDefault).not.toHaveBeenCalled();
     });
 
@@ -137,7 +148,7 @@ describe('DimensionsGridColumnDefinition', () => {
           preventDefault: jasmine.createSpy('preventDefault')
         }
       };
-      definitions.dimensionKeyDown(event);
+      definitions.keyDownValidator(event);
       expect(event.event.preventDefault).not.toHaveBeenCalled();
     });
   });

@@ -361,5 +361,12 @@ namespace hcui_e2e.Helpers.Common
       _contentSearchHelper.TakeOffMyContentInGraphicalTakeOff();
       CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
+
+    public void CommonStepsToChangeTheCanvasScaleInGraphicalTakeoff()
+    {
+      _auditTrailPage.ClickAuditTrailLink();
+      _waitHelper.PowerNap("large");
+      _hcuiDrawingHelper.ClickCanvasScaleDropdownSelectScale(0, scale.oneSixteenthToOne);
+    }
   }
 }
