@@ -5,6 +5,7 @@ using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.project.Helper;
+using Microsoft.Identity.Client;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
@@ -41,8 +42,21 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _waitHelper = waitHelper;
     }
 
-    [When(@"the estimator link the annotation to the Count only Assembly")]
+    [When(@"the estimator link the annotation")]
     public void WhenTheEstimatorLinkTheAnnotationToTheCountOnlyAssembly()
+    {
+      CommonStepsToLinkAnnotation();
+    }
+
+    [Then(@"the item is linked to the annotation")]
+    public void ThenTheCountOnlyAssemblyIsLinkedToTheAnnotation()
+    {
+      CommonStepsToVerifyALinkedItem();
+    }
+
+    #region Private Method
+
+    private void CommonStepsToLinkAnnotation()
     {
       int[] xyCoords = { 500, 373, 600, 250 };
 
@@ -65,8 +79,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }
 
-    [Then(@"the Count only Assembly is linked to the annotation")]
-    public void ThenTheCountOnlyAssemblyIsLinkedToTheAnnotation()
+    private void CommonStepsToVerifyALinkedItem()
     {
       _linkAndUnlinkAnnotationPage.VerifyLinkAnnotationIsPresent();
 
@@ -84,5 +97,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
 
       _projectHelper.DeleteAllProjects();
     }
+
+    #endregion Private Method
   }
 }
