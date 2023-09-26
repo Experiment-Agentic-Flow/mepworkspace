@@ -3,15 +3,14 @@ import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/
 import { ConnectFileOrFolderItem, FILE_TYPE, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { MepInfographicCompactComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent, DxScrollViewComponent } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { FSObject } from 'trimble-connect-sdk';
 import { StateService } from '../../application-services/state.service';
-import { FoldersTreeViewComponent } from '../folders-tree-view/folders-tree-view.component';
+import { FileManagementContainerComponent } from '@hcworkspace/shared/platform/project-files/feature';
 import { AddDrawingsComponent } from './add-drawings.component';
 
 describe('AddDrawingsComponent', () => {
@@ -43,15 +42,29 @@ describe('AddDrawingsComponent', () => {
     });
     spyOnAllFunctions(stateService);
 
+    const translocoServiceStub: TranslocoService = <any>{
+      translate(value: any) {
+        return value;
+      },
+      getActiveLang() {
+        return '';
+      },
+      config: {
+        availableLangs: ['ro-ro'],
+        defaultLang: 'ro-ro',
+        reRenderOnLangChange: false,
+      },
+      langChanges$: of(),
+    }
+
     spyOn(console, 'log');
 
     await TestBed.configureTestingModule({
       declarations: [
         AddDrawingsComponent,
-        MockComponent(FoldersTreeViewComponent),
+        MockComponent(FileManagementContainerComponent),
         MockComponent(DxPopupComponent),
         MockComponent(DxScrollViewComponent),
-        MockComponent(MepInfographicCompactComponent),
       ],
       imports: [TranslocoTestingModule],
       providers: [
@@ -59,6 +72,7 @@ describe('AddDrawingsComponent', () => {
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: DrawingsService, useValue: drawingsService },
         { provide: StateService, useValue: stateService },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
       ],
     }).compileComponents();
   });
@@ -864,6 +878,14 @@ describe('AddDrawingsComponent', () => {
 
         expect(component.isDropZoneActive).toEqual(dropZoneValue);
       });
+    });
+  });
+
+  describe('constructor', () => {
+    it('should set file name with translation string of drawing name', () => {
+      createComponent();
+
+      expect(component.fileName).toBe('drawingsFeature.newDrawingList.drawingName');
     });
   });
 });

@@ -1,6 +1,6 @@
 import { Store } from '@ngrx/store';
 import { ModelsService } from './models.service';
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { ListPSetsResponse } from 'trimble-connect-sdk';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { Models3DConfig } from '../config/models.config';
@@ -77,5 +77,38 @@ describe('ModelsService', () => {
       );
       expect(request.request.method).toEqual('PATCH');
     });
+  });
+
+  describe('downloadConnectFile()', () => {
+    it('should download file from Trimble Connect', fakeAsync(() => {
+      const blob: Blob = {} as Blob;
+      const okResponse = new Response(JSON.stringify({}), { status: 200, statusText: 'OK' });
+      spyOn(okResponse, 'blob').and.returnValue(Promise.resolve(blob));
+      spyOn(window, 'fetch').and.resolveTo(okResponse);
+
+      const fileId = 'file-Id';
+      const mockFile = {
+        id: fileId,
+        version: '1.0',
+        url: 'file-download-url',
+      };
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ModelsService = TestBed.inject(ModelsService);
+
+      subject.downloadConnectFile(fileId);
+
+      const req = httpTestingController.expectOne(`${models3DConfig.connectURI}/files/fs/${fileId}/downloadurl`);
+
+      expect(req.request.method).toBe('GET');
+      expect(req.request.url).toEqual(`${models3DConfig.connectURI}/files/fs/${fileId}/downloadurl`);
+
+      req.flush(mockFile);
+
+      tick();
+
+      expect(window.fetch).toHaveBeenCalledOnceWith('file-download-url');
+      expect(okResponse.blob).toHaveBeenCalled();
+    }));
   });
 });
