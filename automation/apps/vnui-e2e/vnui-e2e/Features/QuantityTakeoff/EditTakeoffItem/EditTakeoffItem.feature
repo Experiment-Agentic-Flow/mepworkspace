@@ -11,7 +11,6 @@ Scenario: Update Description of a Takeoff Item in the Takeoff Manager Table
     | estimator  |
     | VnQAPoovin |
 
-@ignore
 Scenario: When at least one of the Quantities in a Takeoff Item is linked to an annotation, the estimator shouldn't be able to change the Item Type in the Takeoff Manager Table.
   Given the estimator is on the quantity takeoff page
   And the New Takeoff Item side panel is opened

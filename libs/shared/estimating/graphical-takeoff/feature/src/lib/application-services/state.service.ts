@@ -36,7 +36,6 @@ export abstract class StateService {
   abstract enableMergeSplitAnnotations$: Observable<boolean>;
   abstract enableMultiPageRuns$: Observable<boolean>;
   abstract enableOrganizeDrawings$: Observable<boolean>;
-  abstract featureLinkUnlinkAnnotation$: Observable<boolean>;
   abstract featureOverlaySettings$: Observable<boolean>;
   abstract featureSaveOverlays$: Observable<boolean>;
   abstract isCountedUpdated$: Observable<boolean>;
