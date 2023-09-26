@@ -218,4 +218,12 @@ describe('QuantityTakeoffFeatureStateService', () => {
 
     expect(mepGridViewsFacadeStub.checkApplicationSettingsGroupExists).toHaveBeenCalledWith(viewSettingsGroupKey);
   });
+
+  it('should set Is Grid Updated Flag', () => {
+    const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
+
+    service.setIsGridUpdatedFlag(true);
+
+    expect(mepGridViewsFacadeStub.setIsGridUpdatedFlag).toHaveBeenCalledWith(true);
+  });
 });
