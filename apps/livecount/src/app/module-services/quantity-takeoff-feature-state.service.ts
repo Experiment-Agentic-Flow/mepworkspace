@@ -35,7 +35,7 @@ export class QuantityTakeoffFeatureStateService extends StateService {
 
   showCreateViewDialog = (show: boolean) => this.mepGridViewsFacade.showCreateViewDialog(show);
   loadSelectedViewGridConfig = this.mepGridViewsFacade.loadSelectedViewGridConfig;
-  setIsGridUpdatedFlag = (isUpdated: boolean) => this.mepGridViewsFacade.setIsGridUpdatedFlag(isUpdated);
+  setIsGridUpdated = (isUpdated: boolean) => this.mepGridViewsFacade.setIsGridUpdated(isUpdated);
 
   constructor(
     private annotationsFacade: AnnotationsFacade,

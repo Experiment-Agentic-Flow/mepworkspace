@@ -277,8 +277,8 @@ describe('QuantityTakeoffFeatureStateService', () => {
   it('should set Is Grid Updated Flag', () => {
     const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
 
-    service.setIsGridUpdatedFlag(true);
+    service.setIsGridUpdated(true);
 
-    expect(mepGridViewsFacadeStub.setIsGridUpdatedFlag).toHaveBeenCalledWith(true);
+    expect(mepGridViewsFacadeStub.setIsGridUpdated).toHaveBeenCalledWith(true);
   });
 });

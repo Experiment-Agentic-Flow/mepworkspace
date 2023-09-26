@@ -78,7 +78,7 @@ describe('mepGridViewsReducer', () => {
   });
 
   it('should set IsGridUpdatedFlag', () => {
-    const action = MepGridViewsActions.setIsGridUpdatedFlag({ isUpdated: true });
+    const action = MepGridViewsActions.setIsGridUpdated({ isUpdated: true });
     const state = mepGridViewsReducer({ ...initialMepGridViewsState, views }, action);
 
     expect(state.gridViewUpdated).toEqual(true);

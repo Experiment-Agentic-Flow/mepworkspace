@@ -77,7 +77,7 @@ const reducer = createReducer(
     ...state,
     isApplicationSettingsGroupExists: action.isExists,
   })),
-  on(MepGridViewsActions.setIsGridUpdatedFlag, (state, action) =>({
+  on(MepGridViewsActions.setIsGridUpdated, (state, action) =>({
     ...state,
     gridViewUpdated: action.isUpdated
   }))
