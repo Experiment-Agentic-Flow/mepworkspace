@@ -419,7 +419,9 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       map((rows) => rows.map(row => this.projectsFacade.deleteBomLine(row.id))),
       takeUntil(this.unsubscribe$)
     ).subscribe(() => {
-      this.reloadGridData();
+      this.loadAllBomLines(this.selectedBom.id).then(bomLines => {
+        this.gridOptions.dataSource = this.mapResponse(bomLines);
+      });
     });
   }
   
