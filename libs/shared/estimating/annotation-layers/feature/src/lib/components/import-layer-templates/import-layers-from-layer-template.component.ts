@@ -85,9 +85,7 @@ export class ImportLayersFromLayerTemplateComponent implements OnDestroy {
         const layersToImport: LayerToImport[] = layersNotOnJob.map((layer) => {
           return {
             name: layer.nodeName,
-            metadata: this.getMetadataWithStyleIdFromJobStyles(jobStyles, layer.metadata) ?? {
-              styleReferenceId: 'default',
-            },
+            metadata: this.getMetadataWithStyleIdFromJobStyles(jobStyles, layer.metadata),
           };
         });
 

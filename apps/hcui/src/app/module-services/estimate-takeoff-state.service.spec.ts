@@ -54,16 +54,10 @@ describe('EstimateTakeoffStateService', () => {
       return of(false);
     },
     featureFlagData$: EMPTY,
-    get featureLinkUnlinkAnnotation$() {
-      return of(false);
-    },
     get featureTopazDiscoveryUK$() {
       return of(false);
     },
     get featureDeleteTakeoffSaga$() {
-      return EMPTY;
-    },
-    get featureDevRefactorCustomTakeoff$() {
       return EMPTY;
     },
   };
@@ -427,6 +421,19 @@ describe('EstimateTakeoffStateService', () => {
     expect(emit[0]).toEqual(true);
   });
 
+  [true, false].forEach((testcase) => {
+    it('should set featureEditAssemblyAfterTO$', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureFlagData$ = of({ TruEst_DEV_EditAssemblyAfterTO: testcase } as FeatureToggleData);
+
+      const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+      const emit = [];
+      subject.featureEditAssemblyAfterTO$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
+  });
   it('should return featureHvacIndustry$ from LicenseFacade', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureHvacIndustry$ = of(true);
@@ -876,20 +883,6 @@ describe('EstimateTakeoffStateService', () => {
   });
 
   [true, false].forEach((testcase) => {
-    it('should set featureLinkUnlinkAnnotation$', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureLinkUnlinkAnnotation$').and.returnValue(of(testcase));
-
-      const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-      const emit = [];
-      subject.featureLinkUnlinkAnnotation$.subscribe((result) => emit.push(result));
-
-      expect(emit[0]).toEqual(testcase);
-    });
-  });
-
-  [true, false].forEach((testcase) => {
     it('should set featureTopazDiscoveryUK$', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       spyOnProperty(licenseFacade, 'featureTopazDiscoveryUK$').and.returnValue(of(testcase));
@@ -970,19 +963,6 @@ describe('EstimateTakeoffStateService', () => {
     service.startDeleteTakeoff(deleteInformation);
 
     expect(takeoffOrchestratorFacade.startDeleteTakeoff).toHaveBeenCalledWith(deleteInformation);
-  });
-
-  [true, false].forEach((testcase) => {
-    it('should set featureDevRefactorCustomTakeoff$', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureDevRefactorCustomTakeoff$').and.returnValue(of(testcase));
-      const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-      const emit = [];
-      subject.featureDevRefactorCustomTakeoff$.subscribe((result) => emit.push(result));
-
-      expect(emit[0]).toEqual(testcase);
-    });
   });
 
   [true, false].forEach((testcase) => {

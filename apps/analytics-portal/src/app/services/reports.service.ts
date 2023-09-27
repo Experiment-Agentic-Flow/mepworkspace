@@ -71,13 +71,14 @@ export class ReportsService {
       .pipe(catchError(ErrorService.handleHttpErrorResponse));
   }
 
+  /*
   public getAllReports(currentRole: string, isPremium: boolean) {
     const reportsUrl = environment.reportServiceUrl + 'Reports/Roles/' + currentRole + '/AllReports?Premium=' + isPremium;
     return this.http
       .get<ReportViewModel[]>(reportsUrl)
       .pipe(catchError(ErrorService.handleHttpErrorResponse));
   }
-
+*/
   public getUrlForEmbedReport(reportId: string): string {
     return `${environment.reportServiceUrl}Reports/Customers/${reportId}`;
   }
