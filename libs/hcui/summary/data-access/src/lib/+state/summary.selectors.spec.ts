@@ -1,27 +1,12 @@
 import { SummaryState, SUMMARY_FEATURE_KEY } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
-import { PriceUpdateStatus } from '../models/price-update-status.enum';
 
 describe('Summary Selectors', () => {
-  const ERROR_MSG = 'No Error Available';
-  const getPricedItemById = (it) => it['id'];
-
   let storeState: { [SUMMARY_FEATURE_KEY]: SummaryState };
 
   beforeEach(() => {
-    const createPricedItem = (id: string, name = '') => ({
-      id,
-      name: name || `name-${id}`,
-    });
     storeState = {
       summary: {
-        summary: <any>{
-          pricedItems: [createPricedItem('item-1'), createPricedItem('item-2'), createPricedItem('item-3')],
-        },
-        selectedPricedItemIds: ['item-1', 'item-3'],
-        error: ERROR_MSG,
-        summaryLoaded: true,
-        priceUpdateStatus: PriceUpdateStatus.Undefined,
         summaryNotificationLoaded: true,
         summaryNotification: <any>{ missingLaborCount: 0, missingNetPriceCount: 0 },
         priceUpdateEstimateLineItems: [],
@@ -37,91 +22,10 @@ describe('Summary Selectors', () => {
   });
 
   describe('Summary Selectors', () => {
-    it('getPricedItems() should return the list of priced items', () => {
-      const results = summaryQuery.getPricedItems(storeState);
-      const selId = getPricedItemById(results[1]);
-
-      expect(results.length).toBe(3);
-      expect(selId).toBe('item-2');
-    });
-
-    it('getPricedItems() should return an empty array if summary is not loaded', () => {
-      const results = summaryQuery.getPricedItems(<any>{
-        [SUMMARY_FEATURE_KEY]: {
-          summaryLoaded: false,
-        },
-      });
-
-      expect(results).toEqual([]);
-    });
-
-    it('getSelectedPricedItemIds() should return the ids of all selected priced items', () => {
-      const results = summaryQuery.getSelectedPricedItemIds(storeState);
-
-      expect(results).toEqual(storeState.summary.selectedPricedItemIds);
-    });
-
-    it('getSelectedPricedItems() should return the ids of all selected priced items', () => {
-      const results = summaryQuery.getSelectedPricedItems(storeState);
-
-      expect(results).not.toEqual(null);
-    });
-
-    it('getVendors() should return the list of vendors when loaded', () => {
-      storeState.summary.summary.pricedItems[0].vendor = 'vendor-1';
-      storeState.summary.summary.pricedItems[1].vendor = 'vendor-2';
-      const results = summaryQuery.getVendors(storeState);
-
-      expect(results[0].vendor).toEqual('vendor-1');
-      expect(results[1].vendor).toEqual('vendor-2');
-      expect(results[2].vendor).toEqual(undefined);
-    });
-
-    it('getVendors() should return empty list when not loaded', () => {
-      storeState.summary.summary.pricedItems[0].vendor = 'vendor-1';
-      storeState.summary.summary.pricedItems[1].vendor = 'vendor-2';
-      storeState.summary.summaryLoaded = false;
-      const results = summaryQuery.getVendors(storeState);
-
-      expect(results).toEqual([]);
-    });
-
-    it('getVendors() should return empty list when there is no summary in state', () => {
-      delete storeState.summary.summary;
-      const results = summaryQuery.getVendors(storeState);
-
-      expect(results).toEqual([]);
-    });
-
-    it('getVendors() should return empty list when there are no priced items', () => {
-      delete storeState.summary.summary.pricedItems;
-      const results = summaryQuery.getVendors(storeState);
-
-      expect(results).toEqual([]);
-    });
-
-    it("getSummaryLoaded() should return the current 'loaded' status", () => {
-      const result = summaryQuery.getSummaryLoaded(storeState);
-
-      expect(result).toBe(true);
-    });
-
-    it("getError() should return the current 'error' storeState", () => {
-      const result = summaryQuery.getError(storeState);
-
-      expect(result).toBe(ERROR_MSG);
-    });
-
-    it('getSummary should return the summary object', () => {
-      const result = summaryQuery.getSummary(storeState);
-
-      expect(result).toBe(storeState[SUMMARY_FEATURE_KEY].summary);
-    });
-
     it('getSummaryGridLoaded should return the summary grid loaded state', () => {
       const result = summaryQuery.getSummaryGridLoaded(storeState);
 
-      expect(result).toBe(storeState[SUMMARY_FEATURE_KEY].summaryGridLoaded);
+      expect(result).toEqual(storeState[SUMMARY_FEATURE_KEY].summaryGridLoaded);
     });
   });
 
@@ -129,13 +33,24 @@ describe('Summary Selectors', () => {
     it('getSummaryNotifications should return the summary notification object', () => {
       const result = summaryQuery.getSummaryNotifications(storeState);
 
-      expect(result).toBe(storeState[SUMMARY_FEATURE_KEY].summaryNotification);
+      expect(result).toEqual(storeState[SUMMARY_FEATURE_KEY].summaryNotification);
+    });
+
+    it('getSummaryNotifications should return the empty notification object if notifications not loaded', () => {
+      const state = {
+        summary: {
+          summaryNotificationLoaded: false,
+        },
+      };
+      const result = summaryQuery.getSummaryNotifications(state);
+
+      expect(result).toEqual({ missingLaborCount: 0, missingNetPriceCount: 0 });
     });
 
     it("getSummaryNotificationLoaded() should return the current 'loaded' status", () => {
       const result = summaryQuery.getSummaryNotificationLoaded(storeState);
 
-      expect(result).toBe(true);
+      expect(result).toEqual(true);
     });
   });
 
@@ -183,6 +98,49 @@ describe('Summary Selectors', () => {
           sizeString: '1',
         },
       ]);
+    });
+
+    it('should get empty price update estimate line items if priceUpdateEstimateLineItemsLoaded is false', () => {
+      const state = {
+        summary: {
+          priceUpdateEstimateLineItemsLoaded: false,
+        },
+      };
+
+      const result = summaryQuery.getPriceUpdateEstimateLineItems(state);
+      expect(result).toEqual([]);
+    });
+  });
+
+  describe('getPriceUpdateEstimateLineItemsIsCompleted', () => {
+    it("should return price update estimate line items are completed", () => {
+      const result = summaryQuery.getPriceUpdateEstimateLineItemsIsCompleted(storeState);
+
+      expect(result).toEqual(false);
+    });
+  });
+
+  describe('getArePricingUpdateItemsFiltered', () => {
+    it("should return pricing update items are filtered", () => {
+      const result = summaryQuery.getArePricingUpdateItemsFiltered(storeState);
+
+      expect(result).toEqual(false);
+    });
+  });
+
+  describe('getAreMissingPriceItemsFiltered', () => {
+    it("should return missing price items are filtered", () => {
+      const result = summaryQuery.getAreMissingPriceItemsFiltered(storeState);
+
+      expect(result).toEqual(false);
+    });
+  });
+
+  describe('getAreMissingLaborItemsFiltered', () => {
+    it("should return missing labor items are filtered", () => {
+      const result = summaryQuery.getAreMissingLaborItemsFiltered(storeState);
+
+      expect(result).toEqual(false);
     });
   });
 });

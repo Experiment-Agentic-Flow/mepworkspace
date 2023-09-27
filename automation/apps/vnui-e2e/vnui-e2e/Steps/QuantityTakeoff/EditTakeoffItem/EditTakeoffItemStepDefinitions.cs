@@ -80,14 +80,7 @@ namespace vnui_e2e.Steps.QuantityTakeoff.EditTakeoffItem
     [Then(@"the estimator shouldn't be able to change the Item Type in the Takeoff Manager Table")]
     public void ThenTheEstimatorShouldntBeAbleToChangeTheItemTypeInTheTakeoffManagerTable()
     {
-      // The text input is not visible in the DOM when the cell is not in edit mode,
-      // so we need to put the cell in edit mode first, only then we can check if the text input is enabled or not.
-      // We can do this by clicking on the cell.
-      // But unfortunately, the cell is not clickable when the cell is not in edit mode.
-      // So we need to click the Item Description cell first and then shift the focus to the next cell using the Tab key.
-
-      _takeoffManagerTablePage.ClickTakeoffItemDescriptionCellByIndex(0);
-      _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(Keys.Tab);
+      _takeoffManagerTablePage.ClickItemTypeDropDownCellByIndex(0);
       Assert.False(_takeoffManagerTablePage.IsActiveItemTypeCellEnabled());
     }
 

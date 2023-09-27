@@ -711,9 +711,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         pricingItem.source = IdentifierSource.CATALOGNUMBER;
         pricingItem.identifier = item.catalogNumber;
         break;
-      case Catalog.Luckins:
-        pricingItem.source = IdentifierSource.LUCKINS;
-        break;
       case Catalog.BuildingData:
         pricingItem.source = IdentifierSource.BUILDINGDATA;
         break;
