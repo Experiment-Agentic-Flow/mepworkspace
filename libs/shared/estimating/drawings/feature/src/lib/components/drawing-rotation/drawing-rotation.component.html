@@ -1,6 +1,6 @@
 <div
   class="button-holder canvas-toolbar-controls"
-  [ngClass]="canRotate ? '' : 'toolbar-disabled'"
+  [ngClass]="{ 'toolbar-disabled': !canRotate }"
   [class.vertical]="stackVertical"
   *transloco="let t; read: 'drawingsFeature.takeoff'"
 >
