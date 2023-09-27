@@ -23,7 +23,7 @@ describe('GaugesGridColumnDefinition', () => {
           }
         },
         {
-          provide: UnitConversionService, 
+          provide: UnitConversionService,
           useFactory: () => unitConversionServiceStub,
         }
       ],
@@ -67,6 +67,18 @@ describe('GaugesGridColumnDefinition', () => {
         definitions.weight.editorOptions.onInitialized();
 
         expect(definitions.updateInitialValue).toHaveBeenCalledTimes(1);
+      });
+      
+      it('should call keyDownValidator when onKeyDown is triggered', () => {
+        const event = {};
+        
+        const definitions = TestBed.inject(GaugesGridColumnDefinition);
+        spyOn(definitions, 'keyDownValidator');
+  
+        const options = definitions.weight.editorOptions;
+        options.onKeyDown(event);
+  
+        expect(definitions.keyDownValidator).toHaveBeenCalledWith(event);
       });
 
     });
@@ -181,6 +193,47 @@ describe('GaugesGridColumnDefinition', () => {
 
       expect(event.component.option).toHaveBeenCalledWith('value')
       expect(event.component.option).toHaveBeenCalledWith('value', expectedValue)
+    });
+  });
+
+  describe('keyDownValidator', () => {
+    let definitions;
+
+    beforeEach(() => {
+      definitions = TestBed.inject(GaugesGridColumnDefinition);
+
+    });
+    it('should prevent keypress propagation for non-numeric keys', () => {
+      const event = {
+        event: {
+          key: 'a',
+          preventDefault: jasmine.createSpy('preventDefault')
+        }
+      };
+      definitions.keyDownValidator(event);
+      expect(event.event.preventDefault).toHaveBeenCalled();
+    });
+
+    it('should not prevent keypress propagation for numeric keys', () => {
+      const event = {
+        event: {
+          key: '1',
+          preventDefault: jasmine.createSpy('preventDefault')
+        }
+      };
+      definitions.keyDownValidator(event);
+      expect(event.event.preventDefault).not.toHaveBeenCalled();
+    });
+
+    it('should not prevent keypress propagation for system keys', () => {
+      const event = {
+        event: {
+          key: 'Enter',
+          preventDefault: jasmine.createSpy('preventDefault')
+        }
+      };
+      definitions.keyDownValidator(event);
+      expect(event.event.preventDefault).not.toHaveBeenCalled();
     });
   });
 });

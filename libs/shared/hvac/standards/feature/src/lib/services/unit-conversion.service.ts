@@ -2,8 +2,7 @@ import { Injectable } from '@angular/core';
 import { StateService } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 
-export enum MeasurementType
-{
+export enum MeasurementType {
   Length,
   MassPerArea,
   UnitlessPerMass
@@ -14,16 +13,20 @@ export enum MeasurementType
 })
 export class UnitConversionService {
   public isMetric = true;
+  public static readonly maxMetricWeightValue = 999999.99999;
+  public static readonly maxImperialWeightValue = 204816.36027;
+  public static readonly maxMetricFlatSheetPriceValue = 999999.9999;
+  public static readonly maxImperialFlatSheetPriceValue = 453592.3700;
 
   private static readonly metricScaleUnit = 'MetricScale';
   private static readonly inchToMeter = 0.0254;
   private static readonly meterToInch = 1 / UnitConversionService.inchToMeter;
   private static readonly meterToMilimeter = 1000;
 
-      // used to transform the weight from kg per square meter to pounds per feet 
-    // this factor was caculated based on formula kgPerSqMeterToLbPerSqFoot = kgToLb / m2ft * m2ft with following values 
-    // 1 kg = 2.2046226218 lbs from  https://www.unitconverters.net/weight-and-mass/kg-to-lbs.htm
-    // 1 meter = 3.280839895 ft from https://www.unitconverters.net/length/meters-to-feet.htm
+  // used to transform the weight from kg per square meter to pounds per feet 
+  // this factor was caculated based on formula kgPerSqMeterToLbPerSqFoot = kgToLb / m2ft * m2ft with following values 
+  // 1 kg = 2.2046226218 lbs from  https://www.unitconverters.net/weight-and-mass/kg-to-lbs.htm
+  // 1 meter = 3.280839895 ft from https://www.unitconverters.net/length/meters-to-feet.htm
   private static readonly kgPerSqMeterToLbPerSqFootFactor = 0.2048161436196288;
 
   // used to transform value for flat sheet price from value per Kg to the value per lb 
@@ -33,7 +36,6 @@ export class UnitConversionService {
   constructor(
     private readonly translocoLocaleService: TranslocoLocaleService,
     private readonly stateService: StateService) {
-   
     this.stateService.userSettings$.subscribe((userSettings) => {
       this.isMetric = userSettings['measurementUnit'] === UnitConversionService.metricScaleUnit;
     });
@@ -53,54 +55,43 @@ export class UnitConversionService {
         // We support showing it only in milimeters or inches
         convertedValue = this.isMetric ? Number(value) * UnitConversionService.meterToMilimeter : Number(value) * UnitConversionService.meterToInch;
         precision = 0;
-        break; 
+        break;
       }
       case MeasurementType.MassPerArea: {
         // We support showing it only in kg/sqm or lb/sqft
         convertedValue = this.isMetric ? Number(value) : Number(value) * UnitConversionService.kgPerSqMeterToLbPerSqFootFactor;
         precision = 5;
-        break; 
+        break;
       }
       case MeasurementType.UnitlessPerMass: {
         // We support showing it only in 1/kg or 1/lb
         convertedValue = this.isMetric ? Number(value) : Number(value) * UnitConversionService.lbToKgFactor;
         precision = 5;
-        break; 
-      } 
+        break;
+      }
     }
 
     return Number.isNaN(convertedValue) ? value : this.translocoLocaleService.localizeNumber(convertedValue, 'decimal',
-        this.translocoLocaleService.getLocale(), { maximumFractionDigits: precision, minimumFractionDigits: precision });
+      this.translocoLocaleService.getLocale(), { maximumFractionDigits: precision, minimumFractionDigits: precision });
   };
 
-
-  
-  /// This assumes the value is in the metric system in the default unit
-  /// The default units are:
-  /// Length - meter
-  /// MassPerArea - kg/sqm
-  /// UnitlessPerMass - 1/kg
-  public convertToSave(value: any, measurementType: MeasurementType): string | number {
+  public convertToSave(value: any, measurementType: MeasurementType): number {
     let convertedValue = 0;
     let precision = 0;
 
     switch (measurementType) {
-      
+
       case MeasurementType.MassPerArea: {
-        // We support showing it only in kg/sqm or lb/sqft
-        convertedValue = this.isMetric ? Number(value) : Number(value) * 1/UnitConversionService.kgPerSqMeterToLbPerSqFootFactor;
-        precision = 5;
-        break; 
+        convertedValue = this.isMetric ? Number(value) : Number(value) * 1 / UnitConversionService.kgPerSqMeterToLbPerSqFootFactor;
+        precision = 6;
+        break;
       }
       case MeasurementType.UnitlessPerMass: {
-        // We support showing it only in 1/kg or 1/lb
         convertedValue = this.isMetric ? Number(value) : Number(value) * UnitConversionService.kgtoLbFactor;
-        precision = 5;
-        break; 
-      } 
+        precision = 6;
+        break;
+      }
     }
-
-    return Number.isNaN(convertedValue) ? value : this.translocoLocaleService.localizeNumber(convertedValue, 'decimal',
-        this.translocoLocaleService.getLocale(), { maximumFractionDigits: precision, minimumFractionDigits: precision });
+    return Number.isNaN(convertedValue) ? value : Number(convertedValue.toFixed(precision));
   };
 };

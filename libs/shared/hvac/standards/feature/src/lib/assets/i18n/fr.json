@@ -180,8 +180,8 @@
         "imperialMax": "Entered value exceeds maximum value of 204816.36027."
       },
       "flatSheetPrice": {
-        "metricMax": "Entered value exceeds maximum value of 999999.99999.",
-        "imperialMax": "Entered value exceeds maximum value of 204816.36027."
+        "metricMax": "Entered value exceeds maximum value of 999999.9999.",
+        "imperialMax": "Entered value exceeds maximum value of 453592.3700."
       }
     }
   },

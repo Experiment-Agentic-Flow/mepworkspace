@@ -1,6 +1,6 @@
-import { MEPGridComponent, createAsyncRule, createColumnOptions, createCustomRule, createRangeRule, createRequiredRule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, createColumnOptions, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { Injectable, OnDestroy, ViewChild } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { WeightCellTemplateComponent } from '../templates/weight-cell-template.component';
 import { featureScopeName } from '../../../transloco.scope';
 import { FlatSheetPriceCellTemplateComponent } from '../templates/flat-sheet-price-cell-template.component';
@@ -48,8 +48,9 @@ export class GaugesGridColumnDefinition implements OnDestroy {
       name: 'weight',
       validationRules: [
         createRangeRule({
-          max: 999999.99999,
-          message: this.translocoService.translate(`${featureScopeName}.materials.validationErrors.weight.metricMax`),
+          max: this.unitConversionService.isMetric ? UnitConversionService.maxMetricWeightValue : UnitConversionService.maxImperialWeightValue,
+          message: this.translocoService.translate(this.unitConversionService.isMetric ?
+            `${featureScopeName}.materials.validationErrors.weight.metricMax` : `${featureScopeName}.materials.validationErrors.weight.imperialMax`),
         })
       ],
       editorOptions: this.getEditorOptions(MeasurementType.MassPerArea),
@@ -78,8 +79,9 @@ export class GaugesGridColumnDefinition implements OnDestroy {
       validationRules: [
         createRangeRule({
           min: 0.0,
-          max: 999999.99999,
-          message: this.translocoService.translate(`${featureScopeName}.materials.validationErrors.flatSheetPrice.metricMax`),
+          max: this.unitConversionService.isMetric ? UnitConversionService.maxMetricFlatSheetPriceValue : UnitConversionService.maxImperialFlatSheetPriceValue,
+          message: this.translocoService.translate(this.unitConversionService.isMetric ? `${featureScopeName}.materials.validationErrors.flatSheetPrice.metricMax` :
+            `${featureScopeName}.materials.validationErrors.flatSheetPrice.imperialMax`),
         })
       ],
     })
@@ -106,11 +108,13 @@ export class GaugesGridColumnDefinition implements OnDestroy {
 
   private getEditorOptions(measurementType: MeasurementType) {
     return {
-      format: '#,##0.####',
+      format: '#,##0.#####',
       mode: 'number',
+      min: 0,
       precision: 5,
       pattern: '[^-]+',
-      onFocusedCellChanging: this.truncateValue,
+      // TODO: check if this is actually necessary 
+      onKeyDown: (event) => this.keyDownValidator(event),
       onInitialized: (event) => this.updateInitialValue(event, measurementType)
     };
   }
@@ -121,17 +125,26 @@ export class GaugesGridColumnDefinition implements OnDestroy {
     event.event.target.value = stringParts.join('.');
   };
 
-  //TODO: remove if is not needed 
-  public updateValueToSave(event, measurementType: MeasurementType) {
-    alert('Please');
-    this.truncateValue(event);
-    event.event.target.value = this.unitConversionService.convertToSave(event.event.target.value, measurementType);
-  };
-
   public updateInitialValue(event, measurementType: MeasurementType) {
     let oldValue = event.component.option("value");
-    event.component.option("value", this.unitConversionService.convertToDisplay(oldValue, measurementType));
+    let convertedValue = this.unitConversionService.convertToDisplay(oldValue, measurementType);
+    event.component.option("value", convertedValue);
+
   }
+
+  keyDownValidator(event) {
+    // if the 'key' value is longer than 1 character, it is a system key descriptor and should be fine
+    if (event.event.key.length > 1) {
+      return;
+    }
+
+    // if the value has only one character but is not a number, do not allow the keypress to propagate
+    const numbers = /[0-9]/;
+    if (!numbers.test(event.event.key) && event.event.key !== ".") {
+      event.event.preventDefault();
+    }
+  }
+
 
   // Will return the currency based on the region specified
   private getCurrencySymbolBasedOnRegion(region: Region): string {

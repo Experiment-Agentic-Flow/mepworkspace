@@ -10,6 +10,7 @@ import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { DxTemplateModule } from 'devextreme-angular';
 import { GaugesGridConfig } from './configuration/gauges-grid-config';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { UnitConversionService } from '../../services/unit-conversion.service';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -41,6 +42,11 @@ describe('MaterialDetailsComponent', () => {
     showRowLines: true
   };
 
+  const unitConversionServiceStub = <any>{
+    isMetric: true,
+    convertToDisplay() { return 0.0 },
+    convertToSave() { return 0.0 },
+  };
   beforeEach(
     waitForAsync(() => {
       hvacFacade = MockService(HvacStandardsFacade);
@@ -60,6 +66,9 @@ describe('MaterialDetailsComponent', () => {
         {
           set: {
             providers: [{
+              provide: UnitConversionService,
+              useFactory: () => unitConversionServiceStub,
+            }, {
               provide: GaugesGridConfig,
               useValue: gridConfigStub
             }]
@@ -88,6 +97,7 @@ describe('MaterialDetailsComponent', () => {
 
   describe('ngOnInit', () => {
     const gauges: Gauge[] = [
+      
       { 'id': 'gauge1Id', 'label': 2, 'cost': 1.00, 'weight': 1.00, },
       { 'id': 'gauge2Id', 'label': 4, 'cost': 2.00, 'weight': 2.00, },
     ];
@@ -159,5 +169,55 @@ describe('MaterialDetailsComponent', () => {
       expect(gridConfigSpy).toHaveBeenCalled();
       expect(component.gridOptions).toEqual(mockGridOptions);
     });
+
+    it('should define gridOptions.onSaved', () => {
+      component.gridOptions.onSaved = null;
+      spyOn(component, 'onSaved');
+
+      component.ngOnInit();
+      component.gridOptions.onSaved(null);
+
+      expect(component.gridOptions.onSaved).not.toBeNull();
+      expect(component.onSaved).toHaveBeenCalledWith(null);
+    });
+
   });
+
+  describe('onSaved', () => {
+    it('should not do anything if there are no changes', () => {
+      component.gauges = [];
+      const event = null;
+      const findSpy = spyOn(component.gauges, 'find');
+
+      component.onSaved(event);
+
+      expect(findSpy).not.toHaveBeenCalled();
+    });
+
+    it('should update gauge.weight with the changes', () => {
+      const id = 'guageId';
+      const weight  = 16.001;
+      
+      const event = { changes: [{ data: { weight: weight, id } }] };
+      component.gauges = [{ id, weight: '10' }] as any;
+
+      component.onSaved(event);
+
+      expect(component.gauges[0].weight).toEqual(weight);
+    });
+
+    it('should update gauge.cost with the changes ', () => {
+      const id = 'guageId';
+      const cost  = 1.001;
+      
+      const event = { changes: [{ data: { cost: cost, id } }] };
+      component.gauges = [{ id, cost: '10' }] as any;
+
+      component.onSaved(event);
+
+      expect(component.gauges[0].cost).toEqual(cost);
+    });
+
+  });
+
 });
