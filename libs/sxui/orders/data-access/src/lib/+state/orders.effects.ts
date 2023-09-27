@@ -3,7 +3,7 @@ import { OrderLineResponse, OrderSummaryResponse, Paginated } from '@hcworkspace
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { forkJoin, of } from 'rxjs';
-import { catchError, map, switchMap, mergeMap, concatMapTo, withLatestFrom, take } from 'rxjs/operators';
+import { catchError, map, switchMap, mergeMap, concatMapTo, withLatestFrom, take, concatMap } from 'rxjs/operators';
 import { OrderService } from '../services/order.service';
 import { TranslocoService } from '@ngneat/transloco';
 import * as OrdersActions from './orders.actions';
@@ -97,7 +97,7 @@ export class OrdersEffects {
   deleteOrderLine$ = createEffect(() =>
     this.actions$.pipe(
       ofType(OrdersActions.deleteOrderLine),
-      switchMap((action) => {
+      concatMap((action) => {
         return this.orderService.deleteOrderLine(action.orderLineId).pipe(
           map((response) => {
             if(response.status !== 204) {

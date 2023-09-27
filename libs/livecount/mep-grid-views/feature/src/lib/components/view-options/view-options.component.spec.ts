@@ -98,4 +98,11 @@ describe('ViewOptionsComponent', () => {
     component.ngOnInit();
     expect(component.currentView).toBe(view);
   });
+
+  it('on save changes option Click', () => {
+    const saveViewChangesSpy = spyOn(component.saveViewChanges, 'emit');
+    component.onItemClick({ itemData: { id: component.optionsIds.saveChanges } });
+
+    expect(saveViewChangesSpy).toHaveBeenCalled();
+  });
 });
