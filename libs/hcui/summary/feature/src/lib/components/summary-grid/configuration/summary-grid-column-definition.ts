@@ -183,7 +183,7 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       allowEditing: true,
       editorOptions: { format: '#0.000', step: 0, showClearButton: true },
       validationRules: [
-       createRangeRule ({
+        createRangeRule ({
           min: 0.0,
           message: this.translocoService.translate('summary.discountMultiplierGreater'),
         }),
