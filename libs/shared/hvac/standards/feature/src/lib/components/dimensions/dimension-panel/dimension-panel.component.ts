@@ -4,6 +4,7 @@ import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-acc
 import { CreateDimensionRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { take } from 'rxjs/operators';
 import { UnitConversionService } from '../../../services/unit-conversion.service';
+import { StateService } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 
 @Component({
   selector: 'mep-hvac-dimension-panel',
@@ -16,15 +17,36 @@ export class DimensionPanelComponent implements OnInit {
   @Output() openPanelEvent = new EventEmitter();
   @Output() closePanelEvent = new EventEmitter();
 
+  public isMetric = true;
+  public dimensionMin;
+  public dimensionMax;
+
+  //Metric
+  readonly dimensionMetricMin = 25;
+  readonly dimensionMetricMax = 9999;
+
+  //Imperial
+  readonly dimensionImperialMin = 1;
+  readonly dimensionImperialMax = 393;
+
   dimensionForm: FormGroup;
   isAddDimensionDisabled = true;
+  invalidDimension = false;
+  invalidDimensionText = '';
+  invalidDimensionValue;
   isDimensionsPanelVisible = false;
-  gaugeList = [...Array(40).keys()].map((num) => num + 1);
+  gaugeList = [...Array(50).keys()].map((num) => num + 1);
 
-  constructor(private formBuilder: FormBuilder,
-    private unitConversionService: UnitConversionService,
-    readonly hvacStandardsFacade: HvacStandardsFacade,
-  ) { }
+  constructor(private formBuilder: FormBuilder, private unitConversionService: UnitConversionService,
+    readonly hvacStandardsFacade: HvacStandardsFacade, readonly stateService: StateService) {
+
+    this.stateService.userSettings$.subscribe((userSettings) => {
+      this.isMetric = userSettings['measurementUnit'] === 'MetricScale';
+
+      this.dimensionMin = this.isMetric ? this.dimensionMetricMin : this.dimensionImperialMin
+      this.dimensionMax = this.isMetric ? this.dimensionMetricMax : this.dimensionImperialMax
+    });
+  }
 
   ngOnInit(): void {
     this.dimensionForm = new FormGroup({});
@@ -35,6 +57,7 @@ export class DimensionPanelComponent implements OnInit {
     this.dimensionForm.reset();
     this.isAddDimensionDisabled = true;
     this.isDimensionsPanelVisible = true;
+    this.invalidDimension = false;
     this.openPanelEvent.emit();
   }
 
@@ -59,7 +82,6 @@ export class DimensionPanelComponent implements OnInit {
   }
 
   createDimension(selectedPressureClassId: string): void {
-
     const createDimensionRequest: CreateDimensionRequest = {
       longSideDimension: this.unitConversionService.convertToSave(this.dimensionForm.value.dimension),
       gaugeLabel: this.dimensionForm.value.gauge,
@@ -71,17 +93,38 @@ export class DimensionPanelComponent implements OnInit {
   }
 
   checkEnableAddDimension(): void {
+    let dimensionValue = this.dimensionForm.value.dimension;
+    
+    if(dimensionValue != null) {
+      if(dimensionValue < this.dimensionMin){
+        this.invalidDimensionText = 'belowMin';
+        this.invalidDimensionValue = this.dimensionMin;
+        this.invalidDimension = true;
+      } else if (dimensionValue > this.dimensionMax){
+        this.invalidDimensionText = 'exceedsMax';
+        this.invalidDimensionValue = this.dimensionMax;
+        this.invalidDimension = true;
+      } else {
+        this.invalidDimension = false;
+      }     
+    } else {
+      this.invalidDimension = false;
+    }
+
+    //TODO - Check for uniqueness
+
+
     this.isAddDimensionDisabled = !(
       this.dimensionForm.value.gauge > 0 &&
-      this.dimensionForm.value.dimension > 0 &&
-      this.dimensionForm.valid
+      !this.invalidDimension &&
+      this.dimensionForm.valid 
     );
   }
 
   createFormObject(): FormGroup {
     return this.formBuilder.group(
       {
-        dimension: [0, [Validators.min(1), Validators.max(1000)]],
+        dimension: [0, [Validators.min(this.dimensionMin), Validators.max(this.dimensionMax)]],
         gauge: [0, [Validators.min(1)]]
       }
     );
@@ -91,14 +134,6 @@ export class DimensionPanelComponent implements OnInit {
     const numbers = /[0-9]/;
     if (event.key.length < 2 && !numbers.test(event.key)) {
       event.preventDefault();
-    }
-
-    this.checkEnableAddDimension();
-  }
-
-  onDimensionChanged() {
-    if (this.dimensionForm.value.dimension > 1000) {
-      this.dimensionForm.patchValue({ dimension: 1000 });
     }
 
     this.checkEnableAddDimension();
