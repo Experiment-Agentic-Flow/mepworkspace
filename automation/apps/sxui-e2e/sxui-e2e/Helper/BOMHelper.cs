@@ -40,7 +40,7 @@ namespace sxui_e2e.Helper
       _bOMListPage.EnterBOMName(_scenarioContext.ScenarioInfo.Title);
       _bOMListPage.EnterAssignToProject(projectName);
       _bOMListPage.EnterBOMFormat(bOMFields.Format);
-      _bOMListPage.EnterCostCode(bOMFields.CostCode);
+      if (bOMFields.Format == "Accubid Classic") _bOMListPage.EnterCostCode(bOMFields.CostCode);
       _bOMListPage.EnterBOMDescription(bOMFields.Description);
       _bOMListPage.UploadFile(bOMFields.Folder, bOMFields.FileName);
       _bOMListPage.ClickCreateBOMButton();

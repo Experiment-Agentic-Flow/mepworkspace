@@ -47,6 +47,9 @@
     <None Update="TestData\Accubid_Classic_Nine_Items.csv">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\Autobid_Nine_Items.csv">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="TestData\BOMResults.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
