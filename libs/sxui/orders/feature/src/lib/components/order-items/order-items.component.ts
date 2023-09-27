@@ -260,8 +260,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   private showSupplierQuantityCellNotification = (cell) => {
     let notification: MEPCellNotificationOptions = defaultMEPCellNotificationOptions;
 
-    const isSupplierQuantityExisting = cell.data.responsePricing.quantity > 0;
-    const isSupplierQuantitySmaller = cell.data.responsePricing.quantity < cell.data.requestPricing.quantity;
+    const isSupplierQuantityExisting = cell.data.responsePricing?.quantity > 0;
+    const isSupplierQuantitySmaller = cell.data.responsePricing?.quantity < cell.data.requestPricing.quantity;
 
     switch (true) {
       case !isSupplierQuantityExisting:
@@ -292,7 +292,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       `${this.translationBaseSelector}.supplierPriceDifferentTooltip`
     );
 
-    notification.visible = cell.data.responsePricing.totalPrice !== cell.data.requestPricing.totalPrice && cell.data.responsePricing.quantity > 0;
+    notification.visible = cell.data.responsePricing?.totalPrice !== cell.data.requestPricing.totalPrice && cell.data.responsePricing?.quantity > 0;
     return notification;
   };
 
@@ -593,8 +593,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   private isOrderLineWithChangesNeeded(orderLine: OrderLineResponse): boolean {
     return (
-      (orderLine.responsePricing.totalPrice !== orderLine.requestPricing.totalPrice || orderLine.responsePricing.quantity !== orderLine.requestPricing.quantity) &&
-      orderLine.responsePricing.quantity > 0
+      (orderLine.responsePricing?.totalPrice !== orderLine.requestPricing.totalPrice || orderLine.responsePricing?.quantity !== orderLine.requestPricing.quantity) &&
+      orderLine.responsePricing?.quantity > 0
     );
   }
 

@@ -1865,7 +1865,7 @@ describe('SummaryGridComponent', () => {
           },
           {
             item: { itemId: 'luckins-001', catalog: Catalog.Luckins, priceLaborUnitDisplayValue: '' },
-            expected: { identifier: 'luckins-001', source: IdentifierSource.LUCKINS },
+            expected: { identifier: 'luckins-001', source: IdentifierSource.TOPAZID },
           },
           {
             item: { itemId: 'topaz-001', catalog: Catalog.TopazNaElectrical, priceLaborUnitDisplayValue: '' },

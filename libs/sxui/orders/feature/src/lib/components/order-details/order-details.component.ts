@@ -171,7 +171,10 @@ export class OrderDetailsComponent implements OnInit {
 
         this.isOrderReadonly =
           this.order.isDigital &&
-          (this.order.status.value === OrderStatusEnum.Submitted || this.order.status.value === OrderStatusEnum.Resubmitted);
+          ( this.order.status.value === OrderStatusEnum.Submitted ||
+            this.order.status.value === OrderStatusEnum.Resubmitted ||
+            this.order.status.value === OrderStatusEnum.ChangesPending
+          );
 
         this.disableOrderFields();
 
@@ -534,6 +537,7 @@ export class OrderDetailsComponent implements OnInit {
       this.glCodeControl.disable();
       this.vendorCodeControl.disable();
       this.internalNotesControl.disable();
+      this.supplierControl.disable();
     }
   }
 

@@ -78,7 +78,7 @@ export class SearchComponent implements OnInit, OnDestroy {
         Identifier: item.catalogNumber
       },{
         Source: 'Topaz',
-        Identifier: this.bomId
+        Identifier: item.id
       }]
     }
   }

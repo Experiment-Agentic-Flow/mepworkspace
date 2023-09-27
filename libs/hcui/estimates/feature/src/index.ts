@@ -6,3 +6,4 @@ export * from './lib/services/estimates-project.guard';
 export * from './lib/services/estimates-resolver.service';
 export * from './lib/services/estimates.guard';
 export * from './lib/services/user-resolver.service';
+export * from './lib/components/duplicate-estimate/duplicate-estimate.component';
