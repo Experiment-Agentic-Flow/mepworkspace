@@ -413,6 +413,54 @@ on(CableActions.setCompliesTo5226204, (state, {compliesTo5226204}) => ({...state
     }
   })),
   
+on(CableActions.setMaxDisconnectionTimeMode, (state, {maxDisconnectionTimeMode}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        earthFaultDisconnectionTime: 
+        {...state.cableEntity?.currentState?.earthFaultDisconnectionTime!, maxDisconnectionTimeMode: maxDisconnectionTimeMode
+        }
+      }
+    }
+  })),
+
+on(CableActions.setDisconnectionTime, (state, {disconnectionTime}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        earthFaultDisconnectionTime: 
+        {...state.cableEntity?.currentState?.earthFaultDisconnectionTime!, disconnectionTime: disconnectionTime
+        }
+      }
+    }
+  })),
+
+on(CableActions.setNoInParallel, (state, {noInParallel}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        parallelCablesSettings: 
+        {...state.cableEntity?.currentState?.parallelCablesSettings!, noInParallel: noInParallel
+        }
+      }
+    }
+  })),
+
+on(CableActions.setIsSpacedMoreThanTwo, (state, {isSpacedMoreThanTwo}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        parallelCablesSettings: 
+        {...state.cableEntity?.currentState?.parallelCablesSettings!, isSpacedMoreThanTwo: isSpacedMoreThanTwo
+        }
+      }
+    }
+  })),
+  
 );
 
 export function cableReducer(state: CableState | undefined, action: Action) {

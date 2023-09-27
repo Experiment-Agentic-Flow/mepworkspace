@@ -32,6 +32,9 @@ export class LogRocketService {
             network: {
               requestSanitizer: (request) => this.requestSanitizer(request)
             },
+            dom: {
+              privateClassNameBlocklist: ['logRocket-hide'],
+            }
           });
 
           LogRocket.identify(userName, { name: userName, email: userEmail });

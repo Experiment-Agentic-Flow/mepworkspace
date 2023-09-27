@@ -11,6 +11,13 @@
       ></mep-manage-estimate>
     </div>
 
+    <div *ngIf="isDuplicateEstimateFeatureEnabled" id="duplicateEstimateControl">
+      <mep-duplicate-estimate
+        (close)="onClosePopup()"
+        [isPopUpVisible]="isDuplicateEstimatePopUpVisible"
+      ></mep-duplicate-estimate>
+    </div>
+
     <div class="fx-flex-fill" id="estimateGridContainer"  *ngIf="hasEstimates && ! noValidGuidForQueryParamId; else showNoItemsOrBadId">
       <div class="estimate-grid-container mep-grid mep-grid-list">
         <mep-grid id="estimateGrid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"> </mep-grid>

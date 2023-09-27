@@ -26,11 +26,12 @@ export interface ViewCable {
   complianceRules?: ComplianceRule;
   deratingOverrides?: DeratingOverrides;
   cableThermalSettings?: CableThermalProperties;
-  earthFaultDisconnectionTime?: EarthFaultDisconnectionTime;
   inGroundProperties?: InGroundProperties;
   thermalInsulation?: CableThermalInsulation;
   size?: CableSize;
   cableNeutralSetting?: CableNeutral;
+  earthFaultDisconnectionTime?: EarthFaultDisconnectionTime;
+  parallelCablesSettings?: ParallelCablesSettings;
 }
 
 export interface CableOptions {
@@ -46,6 +47,8 @@ export interface CableOptions {
   size?: CableSizeOptions;
   phase?: SelectionOptions<Phase>;
   cableNeutralSetting?: NeutralSizeConductorOptions;
+  earthFaultDisconnectionTime?: EarthFaultDisconnectionTimeOptions;
+  parallelCablesSettings?: ParallelCablesSettingsOptions;
 }
 
 export interface CableType {
@@ -238,6 +241,11 @@ export enum ReducedNeutral {
   Manual
 }
 
+export interface ParallelCablesSettings {
+  noInParallel: number;
+  isSpacedMoreThanTwo: boolean;
+}
+
 export interface CableTypeOptions {
   id: CableTypeSelectionOptions;
 }
@@ -345,6 +353,19 @@ export interface NeutralSizeConductorOptions {
   reducedNeutral: SelectionOptions<ReducedNeutral>;
   reducedNeutralSizeId: SelectionOptions<number>;
   showReducedNeutralSizeSettings: boolean;
+}
+
+export interface EarthFaultDisconnectionTimeOptions {
+  maxDisconnectionTimeMode: SelectionOptions<MaxDisconnectionTimeMode>;
+  disconnectionTime: SelectionOptions<number>;
+  autoDisconnectionTime: number;
+  autoDisconnectionTimeString: string;
+  earthFaultDisconnectionLimitInfo: string;
+}
+
+export interface ParallelCablesSettingsOptions {
+  noInParallel: NumberOptions;
+  isSpacedMoreThanTwo: BooleanOptions;
 }
 
 // Class used for the [FromBody] request of the GetCalculatedCd service.

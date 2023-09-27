@@ -619,6 +619,22 @@ describe('BomGridComponent', () => {
         expected: { identifier: 'luckins-001', source: IdentifierSource.LUCKINS },
       },
       {
+        item: { componentId: 'luckins-001', bomId: '123', catalog: 'luckins', priceLaborUnitDisplayValue: '' },
+        expected: { identifier: 'luckins-001', source: IdentifierSource.LUCKINS },
+      },
+      {
+        item: { componentId: 'luckins-001', bomId: '123', catalog: 'LUCKINS', priceLaborUnitDisplayValue: '' },
+        expected: { identifier: 'luckins-001', source: IdentifierSource.LUCKINS },
+      },
+      {
+        item: { componentId: 'luckins-001', bomId: '123', catalog: 'LuCkInS', priceLaborUnitDisplayValue: '' },
+        expected: { identifier: 'luckins-001', source: IdentifierSource.LUCKINS },
+      },
+      {
+        item: { componentId: 'upcCode-001', bomId: '123', catalog: Catalog.UpcCode, priceLaborUnitDisplayValue: '' },
+        expected: { identifier: 'upcCode-001', source: IdentifierSource.UPCCODE },
+      },
+      {
         item: {
           componentId: 'topaz-001',
           bomId: '123',
@@ -710,6 +726,11 @@ describe('BomGridComponent', () => {
       const toastService = TestBed.inject(ToastService);
       toastService.success = jasmine.createSpy('success');
 
+      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
+      projectsFacade.bomLines$ = of(mockBomLines);
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+
       const translocoService = TestBed.inject(TranslocoService);
       translocoService.translate = jasmine
         .createSpy('translate')
@@ -726,6 +747,7 @@ describe('BomGridComponent', () => {
       component.onPricingStatusHidden({ isSuccess: true, isFinal: true });
 
       expect(toastService.success).toHaveBeenCalledWith('translated-success-message');
+      expect(mepGrid.gridOptions.dataSource).not.toBeNull();
     });
 
     it('should show an error message when the pricing request completes unsuccessfully', () => {
@@ -2150,6 +2172,39 @@ describe('BomGridComponent', () => {
         .injector.get(SpinnerDirective);
       expect(spinnerDirective.mepSpinner).toBeFalsy();
     });
+  });
+
+  describe('Add New Button', () => {
+    let fixture: ComponentFixture<BomItemGridComponent>;
+    let buttons;
+
+    beforeEach(() => {
+      fixture = TestBed.createComponent(BomItemGridComponent);
+      const component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
+
+      fixture.detectChanges();
+
+      buttons = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+        (i) => i.id === 'bomOpenSearchPage'
+      );
+    });
+
+    it('should call openSearchPage and redirect to it', () => {
+      const openSearchPage = spyOn(fixture.componentInstance, 'openSearchPage')
+      buttons.itemClicked({});
+
+      expect(openSearchPage).toHaveBeenCalled();
+    })
+
+    it('should call openSearchPage and redirect to search page', () => {
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
+      fixture.detectChanges();
+      fixture.componentInstance.openSearchPage();
+
+      expect(router.navigate).toHaveBeenCalledWith(['/search'])
+    })
   });
 
   describe('getIsDigitalOrder', () => {

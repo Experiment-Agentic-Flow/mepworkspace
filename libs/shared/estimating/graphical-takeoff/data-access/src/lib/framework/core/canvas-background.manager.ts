@@ -55,6 +55,7 @@ export class CanvasBackgroundManager {
 
   async loadBackground(source: BackgroundSource): Promise<boolean> {
     if (!this.isBackgroundSourceDifferent(source, this.loadedBackgroundSource)) {
+      await this.requestUtils.waitHonorMostRecent(DEFAULT_RENDER_REQUEST_TAG);
       return false;
     }
 
