@@ -23,6 +23,7 @@ import {
   CreateShopRequest,
   CreateShopResponse,
   ProjectStandardResponse,
+  UpdateGaugeRequest,
 } from '@hcworkspace/shared/hvac/standards/model';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
@@ -57,6 +58,7 @@ describe('HvacStandardsEffects', () => {
       editStandard() { },
       getDimensions() { },
       editDimension() { },
+      editGauge() { },
       createPressureClass() { },
       deleteStandard() { },
       deletePressureClass() { },
@@ -247,6 +249,54 @@ describe('HvacStandardsEffects', () => {
       expect(hvacStandardsEffects.editDimension$).toBeObservable(
         hot('(a)', {
           a: hvacStandardsActions.editDimensionFailure({ payload: expectedError }),
+        })
+      );
+
+      expect(serviceSpy).toHaveBeenCalled();
+      expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
+    });
+  });
+
+  describe('editGauge$ effect', () => {
+    const gaugeId = 'gaugeId1';
+    const gauge: Gauge = {
+      id: 'dimensionId1',
+      cost: 1,
+      label: 16,
+      weight:1.9999
+    };
+    const request: UpdateGaugeRequest = { ...gauge, cost: 2, weight: 18.01 };
+    it('should return editGuageSuccess with the edited gauge on success', () => {
+      actions$ = hot('a', { a: hvacStandardsActions.editGauge({ payload: { gaugeId, request } }) });
+
+      const shopDcsService = TestBed.inject(ShopDcsService);
+      const serviceSpy = spyOn(shopDcsService, 'editGauge').and.returnValue(of(gauge));
+
+      const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
+
+      expect(hvacStandardsEffects.editGauge$).toBeObservable(
+        hot('a', {
+          a: hvacStandardsActions.editGaugeSuccess({ payload: gauge }),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should return editGaugeFailure with the error message on failure', () => {
+      const toastServiceStub = TestBed.inject(MepToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      actions$ = hot('a', { a: hvacStandardsActions.editGauge({ payload: { gaugeId, request } }) });
+
+      const shopDcsService = TestBed.inject(ShopDcsService);
+      const serviceSpy = spyOn(shopDcsService, 'editGauge').and.returnValue(cold('#', {}, 'error!'));
+
+      const expectedError = { message: 'en.en.hvacStandards.standards.editGaugeError', error: 'error!' };
+
+      const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
+      expect(hvacStandardsEffects.editGauge$).toBeObservable(
+        hot('(a)', {
+          a: hvacStandardsActions.editGaugeFailure({ payload: expectedError }),
         })
       );
 

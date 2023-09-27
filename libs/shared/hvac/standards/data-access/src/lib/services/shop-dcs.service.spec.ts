@@ -5,7 +5,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import {
   ReplaceMaterialRequest, Shape,
   Dimension, UpdateDimensionRequest, ReplacePressureClassRequest, CreateDimensionRequest,
-  CreateShopRequest, UiStandard, CreateStandardRequest, PressureClass, ReplaceStandardRequest
+  CreateShopRequest, UiStandard, CreateStandardRequest, PressureClass, ReplaceStandardRequest, UpdateGaugeRequest
 } from '@hcworkspace/shared/hvac/standards/model';
 import { ShopDcsHelper } from './shop-dcs-helper.spec'
 describe('ShopDcsService', () => {
@@ -357,6 +357,27 @@ describe('ShopDcsService', () => {
     }));
   });
 
+  describe('editGauge', () => {
+    it('should return an edited gauge', fakeAsync(() => {
+      const gaugeId = 'z16';
+      const request: UpdateGaugeRequest = { cost: 1, label: 1, weight: 1.001 };
+
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const requestRoute = `/gauges/${gaugeId}`;
+      const mockedResult = { id: gaugeId, cost: 1, label: 1, weight: 1.001 };
+
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
+
+      const emissions = [];
+      service.editGauge(gaugeId, request).subscribe((e) => emissions.push(e));
+
+      ShopDcsHelper.setHttpTestRequest(httpTestController, mockedResult, config.shopDcsURI + requestRoute, 'PUT');
+
+      expect(emissions[0]).toEqual(mockedResult);
+    }));
+  });
+
   describe('editDimension', () => {
     it('should return an edited dimension', fakeAsync(() => {
       const service: ShopDcsService = TestBed.inject(ShopDcsService);
@@ -387,7 +408,7 @@ describe('ShopDcsService', () => {
         requestRoute: '/pressureclasses',
         mockedResult: { 'pressureClassId': 'DummyPressureClassId' },
         expectedId: 'DummyPressureClassId'
-      }     
+      }
     ].forEach((scenario) => {
       it('should create a new pressure class', fakeAsync(() => {
         const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);

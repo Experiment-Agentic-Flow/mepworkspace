@@ -1,11 +1,12 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { GaugesGridColumnDefinition } from './configuration/gauges-grid-column-definition';
 import { GaugesGridConfig } from './configuration/gauges-grid-config';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { takeUntil, withLatestFrom } from 'rxjs/operators';
 import { Gauge, UpdateGaugeRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { MeasurementType, UnitConversionService } from '../../services/unit-conversion.service';
 
 @Component({
   selector: 'hvac-standards-material-details',
@@ -21,7 +22,8 @@ export class MaterialDetailsComponent implements OnInit, OnDestroy {
 
   constructor(
     readonly hvacStandardsFacade: HvacStandardsFacade,
-    private readonly gridConfig: GaugesGridConfig
+    private readonly gridConfig: GaugesGridConfig,
+    private readonly unitConversionService: UnitConversionService
   ) { }
 
   ngOnInit(): void {
@@ -41,12 +43,11 @@ export class MaterialDetailsComponent implements OnInit, OnDestroy {
           if (gauges?.length > 0) {
 
 
+
             this.gridOptions.dataSource = gauges.sort((a, b) =>
               a.label > b.label ? -1 : 1
             );
-            this.gauges = gauges.sort((a, b) =>
-              a.label > b.label ? -1 : 1
-            );
+            this.gauges = gauges;
             this.isGaugesGridVisible$.next(true);
           }
         }
@@ -58,10 +59,17 @@ export class MaterialDetailsComponent implements OnInit, OnDestroy {
     if (data) {
       const gauge = this.gauges.find(gauge => gauge.id === data.id);
 
+      if (data.weight) {
+        gauge.weight = data.weight;
+      }
+      if (data.cost) {
+        gauge.cost = data.cost;
+      }
+
       const updateGaugeRequest: UpdateGaugeRequest = {
-        cost: data.cost,
-        label: data.label,
-        weight: data.weight
+        label: gauge.label,
+        cost: this.unitConversionService.convertToSave(gauge.cost, MeasurementType.UnitlessPerMass),
+        weight: this.unitConversionService.convertToSave(gauge.weight, MeasurementType.MassPerArea),
       };
 
       this.hvacStandardsFacade.editGauge(gauge.id, updateGaugeRequest);
@@ -71,31 +79,18 @@ export class MaterialDetailsComponent implements OnInit, OnDestroy {
   private setupGridOptions(): void {
     this.gridOptions = this.gridConfig.getGridOptions();
     this.gridOptions['editing'].mode = 'cell';
-    this.gridOptions['editing'].allowUpdating = true;
-    this.gridOptions['editing'].allowAdding = true;
-    this.gridOptions.onFocusedCellChanging = event => this.updateValueToSave(event)
     this.gridOptions.wordWrapEnabled = true;
     this.gridOptions.height = '100%';
     this.gridOptions.width = '100%';
     this.gridOptions['scrolling'].showScrollbar = 'onHover';
     this.gridOptions.dataSource = null;
     this.gridOptions.showBorders = false;
-    this.gridOptions.repaintChangesOnly = true;
     this.gridOptions.hoverStateEnabled = false;
     this.gridOptions.showColumnLines = true;
     this.gridOptions.showRowLines = true;
     this.gridOptions.keyExpr = 'id';
     this.gridOptions.onSaved = (event) => this.onSaved(event);
   }
-
-
-  public updateValueToSave(event,) {
-    //  alert('Please');
-    const stringParts = String(event.event.target.value).split('.');
-    stringParts[0] = stringParts[0].replace(/\,+/g, '').slice(0, 6);
-    event.event.target.value = stringParts.join('.');
-    // event.event.target.value = this.unitConversionService.convertToSave(event.event.target.value, measurementType);
-  };
 
   private clearGaugesDataSource() {
     this.isGaugesGridVisible$.next(false);

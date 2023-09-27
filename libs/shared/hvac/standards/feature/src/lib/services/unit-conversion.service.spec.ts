@@ -11,14 +11,14 @@ describe('UnitConversionService', () => {
   };
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      providers: [ 
+      providers: [
         UnitConversionService,
         {
           provide: TranslocoLocaleService,
           useFactory: () => translocoLocaleServiceStub,
         },
         {
-          provide: StateService, useValue:  {
+          provide: StateService, useValue: {
             userSettings$: of({
               measurementUnit: "MetricScale"
             })
@@ -94,6 +94,61 @@ describe('UnitConversionService', () => {
           expect(translocoLocaleService.localizeNumber).toHaveBeenCalledWith(testData.expectedValue, 'decimal', 'en-US', testData.formatOptions);
         } else {
           expect(translocoLocaleService.localizeNumber).not.toHaveBeenCalled();
+        }
+      });
+    });
+  });
+
+  describe('convertToDisplay', () => {
+    const cases = [
+
+      {
+        isMetric: true,
+        valueToConvert: 10,
+        expectedValue: 10,
+        measurementType: MeasurementType.MassPerArea,
+        formatOptions: { maximumFractionDigits: 6, minimumFractionDigits: 6 },
+      },
+      {
+        isMetric: false,
+        valueToConvert: 10,
+        expectedValue: 48.824276,
+        measurementType: MeasurementType.MassPerArea,
+        formatOptions: { maximumFractionDigits: 6, minimumFractionDigits: 6 },
+      },
+      {
+        isMetric: true,
+        valueToConvert: 10,
+        expectedValue: 10,
+        measurementType: MeasurementType.UnitlessPerMass,
+        formatOptions: { maximumFractionDigits: 6, minimumFractionDigits: 6 },
+      },
+      {
+        isMetric: false,
+        valueToConvert: 10,
+        expectedValue: 22.046226,
+        measurementType: MeasurementType.UnitlessPerMass,
+        formatOptions: { maximumFractionDigits: 6, minimumFractionDigits: 6 },
+      },
+      {
+        isMetric: true,
+        valueToConvert: NaN,
+        expectedValue: NaN,
+        measurementType: MeasurementType.UnitlessPerMass,
+        formatOptions: { maximumFractionDigits: 6, minimumFractionDigits: 6 },
+      },
+    ];
+    cases.forEach((testData) => {
+      it('Should call unitConversionService', () => {
+        const unitConversionService = TestBed.inject(UnitConversionService);
+
+        unitConversionService.isMetric = testData.isMetric;
+        let actualValue = unitConversionService.convertToSave(testData.valueToConvert, testData.measurementType);
+
+        if (!Number.isNaN(testData.expectedValue)) {
+          expect(actualValue).toBe(testData.expectedValue);
+        } else {
+          expect(actualValue).toBeNaN();
         }
       });
     });

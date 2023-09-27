@@ -96,9 +96,9 @@ export class HvacStandardsEffects {
             return hvacStandardsActions.editGaugeSuccess({ payload: gauge });
           }),
           catchError((error) => {
-            const innerError = this.createErrorMessage('hvacStandards.standards.editStandardError', error);
+            const innerError = this.createErrorMessage('hvacStandards.standards.editGaugeError', error);
             this.showErrorNotification(innerError);
-            return of(hvacStandardsActions.editStandardFailure({ payload: innerError }));
+            return of(hvacStandardsActions.editGaugeFailure({ payload: innerError }));
           })
         )
       )
