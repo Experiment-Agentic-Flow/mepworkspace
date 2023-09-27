@@ -2,12 +2,12 @@ import { Inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { ContentList, ListItem } from '@hcworkspace/shared/content/list-management/model';
-import { ListManagementConfig } from '../config/list-management.config';
+import { ContentListManagementConfig } from '../config/content-list-management.config';
 
 @Injectable()
 export class ContentListManagementService {
   constructor(
-    @Inject(ListManagementConfig) private listManagementConfig: ListManagementConfig,
+    @Inject(ContentListManagementConfig) private listManagementConfig: ContentListManagementConfig,
     private httpClient: HttpClient
   ) {}
 

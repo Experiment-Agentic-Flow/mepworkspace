@@ -5,18 +5,18 @@ import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { take } from 'rxjs/operators';
 
 @Component({
-  selector: 'mep-manage-list',
-  templateUrl: './manage-list.component.html',
-  styleUrls: ['./manage-list.component.scss'],
+  selector: 'mep-manage-content-list',
+  templateUrl: './manage-content-list.component.html',
+  styleUrls: ['./manage-content-list.component.scss'],
 })
-export class ManageListComponent implements OnInit {
+export class ManageContentListComponent implements OnInit {
   @Input() isPopupVisible: boolean;
   @Input() parentList: ContentList;
   @Output() closePopup: EventEmitter<boolean> = new EventEmitter();
   @Output() addList: EventEmitter<any> = new EventEmitter();
 
   manageListForm: FormGroup;
-  isOnSubmit = false;
+  isSubmitted = false;
 
   constructor(private formBuilder: FormBuilder, private contentListManagementService: ContentListManagementService) {}
 
@@ -63,14 +63,14 @@ export class ManageListComponent implements OnInit {
   }
 
   onSubmit(): void {
-    this.isOnSubmit = true;
+    this.isSubmitted = true;
     if (this.manageListForm.valid) {
       this.checkListExists();
     }
   }
 
   closePopUp() {
-    this.isOnSubmit = false;
+    this.isSubmitted = false;
     this.manageListForm.reset();
     this.closePopup.emit();
   }

@@ -1,12 +1,12 @@
 <mep-toolbar id="contentListTreeActionToolbar" [toolbarItems]="toolbarItems" [toolbarHeight]="50"></mep-toolbar>
 <div class="separator"></div>
-<mep-manage-list
+<mep-manage-content-list
   [isPopupVisible]="isManageListPopUpVisible"
   [parentList]="selectedContentList"
   (addList)="onListAdded($event)"
   (closePopup)="onClosePopup()"
 >
-</mep-manage-list>
+</mep-manage-content-list>
 <dx-tree-list
   #treeList
   id="contentListTree"

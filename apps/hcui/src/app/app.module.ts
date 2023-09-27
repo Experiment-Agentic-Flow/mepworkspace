@@ -373,7 +373,7 @@ import { SharedEstimatingUtilitiesRegionsIndustriesModule } from '@hcworkspace/s
 import { StateService as FavoriteListsFeatureStateServiceInterface, SharedEstimatingFavoriteListsFeatureModule } from '@hcworkspace/shared/estimating/favorite-lists/feature';
 import { FavoriteListsFeatureStateService } from './module-services/favorite-lists-feature-state.service';
 import { SharedContentListManagementDataAccessModule } from '@hcworkspace/shared/content/list-management/data-access';
-import { listManagementConfig } from './module-configs/list-management-data-access.config';
+import { contentListManagementConfig } from './module-configs/content-list-management-data-access.config';
 import { stateSanitizer } from './stateSanitizer';
 
 @NgModule({
@@ -650,7 +650,7 @@ import { stateSanitizer } from './stateSanitizer';
     SharedEstimatingFavoriteListsDataAccessModule,
     SharedEstimatingFavoriteListsFeatureModule,
     SharedEstimatingUtilitiesRegionsIndustriesModule,
-    SharedContentListManagementDataAccessModule.forRoot(listManagementConfig)
+    SharedContentListManagementDataAccessModule.forRoot(contentListManagementConfig)
   ],
   bootstrap: [AppComponent],
 })

@@ -49,8 +49,7 @@ const contentListManagementReducer = createReducer(
   })),
   on(ContentListManagementActions.loadContentSubListsSuccess, (state, action) => ({
     ...state,
-    contentLists: [...state.contentLists, ...action.loadedContentLists],
-    contentListsLoaded: true,
+    contentLists: [...state.contentLists, ...action.loadedContentLists]
   })),
   on(ContentListManagementActions.contentListAddedSuccess, (state, action) => {
     const updatedLists = cloneDeep(state.contentLists) as ContentList[];

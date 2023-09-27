@@ -11,7 +11,7 @@ import { ContentListGridComponent } from './components/content-list-grid/content
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AngularSplitModule } from 'angular-split';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { ManageListComponent } from './components/manage-list/manage-list.component';
+import { ManageContentListComponent } from './components/content-list-tree/manage-content-list/manage-content-list.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
@@ -32,7 +32,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
     SharedUserInterfaceMepSpinnerModule,
     AngularSplitModule,
   ],
-  declarations: [ContentListTreeComponent, ContentListComponent, ContentListGridComponent, ManageListComponent],
+  declarations: [ContentListTreeComponent, ContentListComponent, ContentListGridComponent, ManageContentListComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -40,6 +40,6 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
       multi: true,
     },
   ],
-  exports: [ContentListTreeComponent, ContentListComponent, ContentListGridComponent, ManageListComponent],
+  exports: [ContentListTreeComponent, ContentListComponent, ContentListGridComponent, ManageContentListComponent],
 })
 export class SharedContentListManagementFeatureModule {}

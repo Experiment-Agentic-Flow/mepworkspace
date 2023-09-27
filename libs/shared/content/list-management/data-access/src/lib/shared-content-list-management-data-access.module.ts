@@ -6,7 +6,7 @@ import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { ContentListManagementEffects } from './+state/content-list-management.effects';
 import { ContentListsFacade } from './+state/content-list-management.facade';
-import { ListManagementConfig } from './config/list-management.config';
+import { ContentListManagementConfig } from './config/content-list-management.config';
 
 @NgModule({
   imports: [
@@ -25,11 +25,11 @@ import { ListManagementConfig } from './config/list-management.config';
 })
 export class SharedContentListManagementDataAccessModule {
   static forRoot(
-    config: ListManagementConfig
+    config: ContentListManagementConfig
   ): ModuleWithProviders<SharedContentListManagementDataAccessModule> {
     return {
       ngModule: SharedContentListManagementDataAccessModule,
-      providers: [{ provide: ListManagementConfig, useValue: config }],
+      providers: [{ provide: ContentListManagementConfig, useValue: config }],
     };
   }
 }
