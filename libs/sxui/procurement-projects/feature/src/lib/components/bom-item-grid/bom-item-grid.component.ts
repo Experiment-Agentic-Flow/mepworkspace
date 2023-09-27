@@ -15,7 +15,7 @@ import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interfa
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { BehaviorSubject, merge, of, Subject } from 'rxjs';
+import { BehaviorSubject, merge, Observable, of, Subject } from 'rxjs';
 import { first, map, mapTo, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
@@ -51,6 +51,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
 
   gridOptions: MEPGridOptions;
   selectedRows$ = new BehaviorSubject<any[]>([]);
+  private cannotDeleteBomItems: boolean = false;
   private unsubscribe$ = new Subject();
   isBusy = false;
   isGridLoadPanelDisabled = true;
@@ -99,6 +100,13 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
           this.gridOptions.dataSource = dataSource;
         }
       });
+
+    this.selectedRows$.pipe(
+      map((rows) => rows.find(row => row.orders?.length))
+    ).subscribe((rows) => {
+      this.cannotDeleteBomItems = !!rows;
+    });
+
 
     this.projectsFacade.isLoadBomLinesSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
       this.isBusy = false;
@@ -272,11 +280,20 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         text: this.translocoService.translate(`${this.bomGridTranslationKey}.deleteItemButton.text`),
         imageSrc: 'assets/shared/images/delete-item.svg',
         itemClicked: () => {
-          const title = this.translocoService.translate(`${this.bomGridTranslationKey}.deleteItemDialog.title`);
-          const message = this.translocoService.translate(`${this.bomGridTranslationKey}.deleteItemDialog.message`);
+          let title: string;
+          let message: string;
+          let result: { afterClosed$: Observable<boolean> };
           const icon = `assets/shared/images/delete-item-white.svg`;
-          const primaryButtonText = this.translocoService.translate(`${this.bomGridTranslationKey}.deleteItemDialog.delete`);
-          const result = this.dispalyDialog(title, message, icon, primaryButtonText);
+          if (this.cannotDeleteBomItems) {
+            title = this.translocoService.translate(`${this.bomGridTranslationKey}.cannotDeleteItemDialog.title`);
+            message = this.translocoService.translate(`${this.bomGridTranslationKey}.cannotDeleteItemDialog.message`);
+            result = this.dispalyDialog(title, message, icon, null);
+          } else {
+            title = this.translocoService.translate(`${this.bomGridTranslationKey}.deleteItemDialog.title`);
+            message = this.translocoService.translate(`${this.bomGridTranslationKey}.deleteItemDialog.message`);
+            const primaryButtonText = this.translocoService.translate(`${this.bomGridTranslationKey}.deleteItemDialog.delete`);
+            result = this.dispalyDialog(title, message, icon, primaryButtonText);
+          }
           result.afterClosed$.pipe(
             first(),
             map((result) => result && this.deleteSelectedBomLines()),
@@ -298,8 +315,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
           ),
         disableItem$: this.selectedRows$.pipe(
           map((rows) => rows.filter((row) => 
-            !this.isEmpty(row.componentId)).length === 0 
-            || rows.find(row => row.orders?.length))
+            !this.isEmpty(row.componentId)).length === 0)
         ),
       },
       {
@@ -621,7 +637,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       title: title,
       message: message,
       icon: icon,
-      primaryButtonText: primaryButtonText ? primaryButtonText : this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.continue`),
+      primaryButtonText: primaryButtonText || primaryButtonText === null ? primaryButtonText : this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.continue`),
       secondaryButtonText: this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.cancel`),
       dialogWidth: '307px',
     });
