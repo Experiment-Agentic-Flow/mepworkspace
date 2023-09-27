@@ -22,6 +22,7 @@ export class UnitConversionService {
   private static readonly inchToMeter = 0.0254;
   private static readonly meterToInch = 1 / UnitConversionService.inchToMeter;
   private static readonly meterToMilimeter = 1000;
+  private static readonly milimiterToMeter = 0.001;
 
   // used to transform the weight from kg per square meter to pounds per feet 
   // this factor was caculated based on formula kgPerSqMeterToLbPerSqFoot = kgToLb / m2ft * m2ft with following values 
@@ -41,11 +42,11 @@ export class UnitConversionService {
     });
   }
 
-  /// This assumes the value is in the metric system in the default unit
-  /// The default units are:
-  /// Length - meter
-  /// MassPerArea - kg/sqm
-  /// UnitlessPerMass - 1/kg
+  // This assumes the value is in the metric system in the default unit
+  // The default units are:
+  // Length - meter
+  // MassPerArea - kg/sqm
+  // UnitlessPerMass - 1/kg
   public convertToDisplay(value: any, measurementType: MeasurementType): string | number {
     let convertedValue = 0;
     let precision = 0;
@@ -93,5 +94,11 @@ export class UnitConversionService {
       }
     }
     return Number.isNaN(convertedValue) ? value : Number(convertedValue.toFixed(precision));
+  };
+
+  public convertToSave(value: number): number {
+    //Make sure the value is always stored in metric (m)
+    let convertedValue = this.isMetric ? value * UnitConversionService.milimiterToMeter : value * UnitConversionService.inchToMeter;
+    return convertedValue;
   };
 };

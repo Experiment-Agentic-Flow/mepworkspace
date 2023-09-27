@@ -3,7 +3,8 @@
     "viewOptions":"View Options",
     "saveAs":"Save As",
     "deleteView":"Delete View",
-    "discardChanges":"Discard Changes"
+    "discardChanges":"Discard Changes",
+    "saveChanges": "Save Changes"
   },
   "manageView": {
     "saveNewView": "Save New View"

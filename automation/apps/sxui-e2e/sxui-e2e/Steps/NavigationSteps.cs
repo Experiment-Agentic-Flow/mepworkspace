@@ -5,6 +5,7 @@ using MEP.automation.navigation.Pages;
 using MEP.automation.project.Helper;
 using MEP.automation.project.Pages;
 using MEP.automation.project.TestData;
+using MEP.automation.suppliers.Pages;
 using Newtonsoft.Json;
 using sxui_e2e.Pages;
 using sxui_e2e.TestData;

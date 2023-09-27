@@ -6,6 +6,7 @@ import { environment } from '../../../../environments/environment';
 import { Subscription } from 'rxjs';
 import { CustomerRole } from '../../../models/customer-role';
 import { CustomerService } from '../../../services/customer.service';
+import { CustomerFeatureType } from 'apps/analytics-portal/src/app/models/customer-feature-type';
 import { EmbedTokenViewModel } from '../../../models/embed-token-view-model';
 import { LogService } from '../../../services/log.service';
 import { InternalNotificationService } from '../../../services/internal-notification.service';
@@ -73,7 +74,7 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
   }
 
   ngOnInit(): void {
-    this.lockPremium = !this.stateService.currentUser.customerIsPremium;
+    this.lockPremium = (this.stateService.currentUser.customerFeatureType === CustomerFeatureType.basic);
     // populate tiles array
     this.createTiles();
   }

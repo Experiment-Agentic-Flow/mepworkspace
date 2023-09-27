@@ -398,8 +398,16 @@ export class HvacStandardsEffects {
       ofType(hvacStandardsActions.createDimension),
       switchMap((action) =>
         this.shopDcsService.createDimension(action.request).pipe(
-          map((dimension) => {
-            return hvacStandardsActions.createDimensionSuccess({ payload: dimension });
+          map((dimensionId) => {
+            return hvacStandardsActions.createDimensionSuccess(
+              {
+                payload: {
+                  id: dimensionId,
+                  longSideDimension: action.request.longSideDimension,
+                  gaugeLabel: action.request.gaugeLabel,
+                  shape: action.request.shape
+                }
+              });
           }),
           catchError((error) => {
             const innerError = this.createErrorMessage('hvacStandards.dimensions.createDimensionError', error);
