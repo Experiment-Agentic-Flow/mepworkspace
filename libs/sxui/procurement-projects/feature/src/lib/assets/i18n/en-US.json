@@ -66,14 +66,18 @@
         "userDefinedPriceTooltip": "Supplier Price set by user"
       },
       "deleteItemButton": {
-        "tooltipForNoItemSelected": "To delete an item, select it first",
-        "text": "Click to delete an Item(s)"
+        "tooltipForNoItemSelected": "Select an item(s) to remove it from the BOM",
+        "text": "Remove item(s) from BOM"
       },
       "deleteItemDialog": {
-        "delete": "Delete",
+        "delete": "Yes, Delete",
         "cancel": "Cancel",
         "title": "Delete Item(s)",
         "message": "Are you sure you want to delete the items(s)?"
+      },
+      "cannotDeleteItemDialog": {
+        "title": "One or more item(s) cannot be deleted",
+        "message": "Items associated with a quote or order cannot be deleted. Please remove item(s) and try again."
       },
       "operationNotAllowed": "Operation not allowed for items not matched",
       "createOrdersFailure": "An error occurred creating the order(s), please try again",
