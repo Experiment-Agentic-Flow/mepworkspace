@@ -13,7 +13,6 @@
     "selectContentListDescription": "Select a folder on the left to see your items"
   },
   "contentListManagement": {
-    "addListTooltip": "Add a list",
     "createNewList": "Create New list",
     "closeTooltip": "Close",
     "listDescriptionLabel": "List Name",

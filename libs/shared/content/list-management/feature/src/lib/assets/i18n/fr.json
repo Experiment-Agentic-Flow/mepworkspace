@@ -2,7 +2,7 @@
   "contentListsTree": {
     "noData": "Pas de données",
     "toolbar": {
-      "addListTooltip": "Add a list"
+      "addListTooltip": "Ajouter une liste"
     },
     "listCreatedSuccess": "La nouvelle liste a été créée avec succès"
   },
@@ -13,7 +13,6 @@
     "selectContentListDescription": "Select a folder on the left to see your items"
   },
   "contentListManagement": {
-    "addListTooltip": "Ajouter une liste",
     "createNewList": "Créer une nouvelle liste",
     "closeTooltip": "Fermer",
     "listDescriptionLabel": "Nom de liste",
