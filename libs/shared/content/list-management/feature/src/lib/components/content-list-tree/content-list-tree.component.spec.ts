@@ -10,7 +10,7 @@ import ArrayStore from 'devextreme/data/array_store';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { featureScopeName } from '../../transloco.scope';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ManageListComponent } from '../manage-list/manage-list.component';
+import { ManageContentListComponent } from './manage-content-list/manage-content-list.component';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('ContentListTreeComponent', () => {
@@ -28,7 +28,7 @@ describe('ContentListTreeComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, DevextremeTestDoublesModule],
-      declarations: [ContentListTreeComponent, MockComponent(ManageListComponent)],
+      declarations: [ContentListTreeComponent, MockComponent(ManageContentListComponent)],
       providers: [
         {
           provide: TRANSLOCO_CONFIG,
@@ -96,26 +96,6 @@ describe('ContentListTreeComponent', () => {
       initComponent();
 
       expect(component.selectedContentList).toEqual(expectedContentList);
-    });
-
-    it('should show success toast when a list has been added with success', () => {
-      const contentListsFacade = TestBed.inject(ContentListsFacade);
-      contentListsFacade.contentListAddedSuccess$ = of({} as any);
-
-      const toastService = TestBed.inject(MepToastService);
-      spyOn(toastService, 'success');
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate').and.callFake((key) => {
-        if (key === `${featureScopeName}.contentListsTree.listCreatedSuccess`) {
-          return 'success';
-        }
-
-        return '' as any;
-      });
-
-      initComponent();
-
-      expect(toastService.success).toHaveBeenCalledWith('success');
     });
 
     describe('setupToolbarItems', () => {
@@ -261,6 +241,33 @@ describe('ContentListTreeComponent', () => {
       component.onListAdded(expectedContentList);
 
       expect(contentListsFacade.contentListAdded).toHaveBeenCalledWith(component.categories, expectedContentList);
+    });
+
+    it('should show success toast when a list has been added with success', () => {
+      const contentListsFacade = TestBed.inject(ContentListsFacade);
+      contentListsFacade.contentListAddedSuccess$ = of({} as any);
+
+      const toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'success');
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.callFake((key) => {
+        if (key === `${featureScopeName}.contentListsTree.listCreatedSuccess`) {
+          return 'success';
+        }
+
+        return '' as any;
+      });
+
+      initComponent();
+
+      const expectedContentList = {
+        id: '1234',
+        description: 'test1',
+      } as ContentList;
+
+      component.onListAdded(expectedContentList);
+
+      expect(toastService.success).toHaveBeenCalledWith('success');
     });
   });
 

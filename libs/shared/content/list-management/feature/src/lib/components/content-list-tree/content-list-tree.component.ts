@@ -11,6 +11,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { take } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
 import { DxTreeListComponent } from 'devextreme-angular/ui/tree-list';
 
@@ -52,12 +53,6 @@ export class ContentListTreeComponent implements OnChanges {
       this.selectedContentList = selectedContentList;
     });
 
-    this.contentListsFacade.contentListAddedSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
-      this.toastService.success(
-        this.translocoService.translate(`${featureScopeName}.contentListsTree.listCreatedSuccess`)
-      );
-    });
-
     this.setupToolbarItems();
   }
 
@@ -91,6 +86,11 @@ export class ContentListTreeComponent implements OnChanges {
 
   onListAdded(e: ContentList) {
     this.contentListsFacade.contentListAdded(this.categories, e);
+    this.contentListsFacade.contentListAddedSuccess$.pipe(take(1)).subscribe(() => {
+      this.toastService.success(
+        this.translocoService.translate(`${featureScopeName}.contentListsTree.listCreatedSuccess`)
+      );
+    });
   }
 
   private setupToolbarItems() {

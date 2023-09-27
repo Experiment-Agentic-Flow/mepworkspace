@@ -1,18 +1,18 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { ContentListManagementService } from './content-list-management.service';
-import { ListManagementConfig } from '../config/list-management.config';
+import { ContentListManagementConfig } from '../config/content-list-management.config';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 
 describe('ContentListManagementService', () => {
-  const config: ListManagementConfig = {
+  const config: ContentListManagementConfig = {
     listManagementURI: '',
   };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [ContentListManagementService, { provide: ListManagementConfig, useValue: config }],
+      providers: [ContentListManagementService, { provide: ContentListManagementConfig, useValue: config }],
     });
   });
 
@@ -23,7 +23,7 @@ describe('ContentListManagementService', () => {
 
   describe('loadContentLists', () => {
     it('should call the specified URI with selected categories', () => {
-      const config = TestBed.inject(ListManagementConfig);
+      const config = TestBed.inject(ContentListManagementConfig);
       const uri = 'https://list-management-config';
       config.listManagementURI = uri;
 
@@ -41,7 +41,7 @@ describe('ContentListManagementService', () => {
     });
 
     it('should call the specified URI with selected categories and parentId', () => {
-      const config = TestBed.inject(ListManagementConfig);
+      const config = TestBed.inject(ContentListManagementConfig);
       const uri = 'https://list-management-config';
       config.listManagementURI = uri;
 
@@ -61,7 +61,7 @@ describe('ContentListManagementService', () => {
 
   describe('checkListExists', () => {
     it('should call the specified URI with selected description', () => {
-      const config = TestBed.inject(ListManagementConfig);
+      const config = TestBed.inject(ContentListManagementConfig);
       const uri = 'https://list-management-config';
       config.listManagementURI = uri;
 
@@ -79,7 +79,7 @@ describe('ContentListManagementService', () => {
     });
 
     it('should call the specified URI with selected description and parentId', () => {
-      const config = TestBed.inject(ListManagementConfig);
+      const config = TestBed.inject(ContentListManagementConfig);
       const uri = 'https://list-management-config';
       config.listManagementURI = uri;
 
@@ -99,7 +99,7 @@ describe('ContentListManagementService', () => {
 
   describe('addContentList', () => {
     it('should call the specified URI with selected categories and contentList', () => {
-      const config = TestBed.inject(ListManagementConfig);
+      const config = TestBed.inject(ContentListManagementConfig);
       const uri = 'https://list-management-config';
       config.listManagementURI = uri;
 

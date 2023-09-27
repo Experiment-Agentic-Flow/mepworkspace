@@ -4,16 +4,16 @@ import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { DevExtremeModule } from 'devextreme-angular';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { ManageListComponent } from './manage-list.component';
+import { ManageContentListComponent } from './manage-content-list.component';
 import {
   ContentListManagementService,
   ContentListsFacade,
 } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 
-describe('ManageListComponent', () => {
-  let component: ManageListComponent;
-  let fixture: ComponentFixture<ManageListComponent>;
+describe('ManageContentListComponent', () => {
+  let component: ManageContentListComponent;
+  let fixture: ComponentFixture<ManageContentListComponent>;
   let contentListsFacade: ContentListsFacade;
   let contentListManagementService: ContentListManagementService;
 
@@ -37,12 +37,12 @@ describe('ManageListComponent', () => {
         { provide: ContentListsFacade, useValue: contentListsFacade },
         { provide: ContentListManagementService, useValue: contentListManagementService },
       ],
-      declarations: [ManageListComponent],
+      declarations: [ManageContentListComponent],
     }).compileComponents();
   });
 
   function initializeComponent() {
-    fixture = TestBed.createComponent(ManageListComponent);
+    fixture = TestBed.createComponent(ManageContentListComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   }
@@ -73,23 +73,23 @@ describe('ManageListComponent', () => {
       expect(component.manageListForm.get('addTopLevelList').value).toBeFalsy();
     });
 
-    it('should set isOnSubmit to false', () => {
+    it('should set isSubmitted to false', () => {
       initializeComponent();
 
-      component.isOnSubmit = true;
+      component.isSubmitted = true;
       component.closePopUp();
 
-      expect(component.isOnSubmit).toBe(false);
+      expect(component.isSubmitted).toBe(false);
     });
   });
 
   describe('onSubmit', () => {
-    it('should set isOnSubmit to true', () => {
+    it('should set isSubmitted to true', () => {
       initializeComponent();
 
       component.onSubmit();
 
-      expect(component.isOnSubmit).toBe(true);
+      expect(component.isSubmitted).toBe(true);
     });
 
     it('should not close the dialog if the form is invalid', () => {

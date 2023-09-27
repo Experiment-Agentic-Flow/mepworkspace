@@ -103,7 +103,6 @@ describe('ContentListManagement Reducer', () => {
       expect(newState).toEqual({
         ...state,
         contentLists: [...state.contentLists, ...contentListsResponse],
-        contentListsLoaded: true,
       });
     });
   });

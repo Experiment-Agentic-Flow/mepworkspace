@@ -1,11 +1,11 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { SharedContentListManagementDataAccessModule } from './shared-content-list-management-data-access.module';
-import { ListManagementConfig } from './config/list-management.config';
+import { ContentListManagementConfig } from './config/content-list-management.config';
 
 describe('SharedContentListManagementDataAccessModule', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [SharedContentListManagementDataAccessModule.forRoot({} as ListManagementConfig)],
+      imports: [SharedContentListManagementDataAccessModule.forRoot({} as ContentListManagementConfig)],
     }).compileComponents();
   }));
 
