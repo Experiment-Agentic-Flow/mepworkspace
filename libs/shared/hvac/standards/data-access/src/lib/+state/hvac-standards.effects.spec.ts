@@ -1106,7 +1106,7 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.createDimension({ request }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'createDimension').and.returnValue(of(dimension));
+      const serviceSpy = spyOn(shopDcsService, 'createDimension').and.returnValue(of('dimensionId1'));
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 

@@ -7,7 +7,7 @@ import {
   Dimension, Shape, UpdateDimensionRequest, CreatePressureClassRequest,
   ReplacePressureClassRequest, CreateDimensionRequest, PageResponse, CreateShopResponse,
   ProjectStandardResponse, CreateProjectStandardResponse, CreateShopStandardResponse,
-  UiStandard, CreatePressureClassResponse, ReplaceStandardResponse, UpdateGaugeRequest
+  UiStandard, CreatePressureClassResponse, ReplaceStandardResponse, CreateDimensionResponse
 } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { delay, concatMap, map, mergeMap, catchError } from 'rxjs/operators';
@@ -335,7 +335,6 @@ export class ShopDcsService {
   }
 
   editDimension(dimensionId: string, request: UpdateDimensionRequest): Observable<Dimension> {
-    this.debugLogger('editDimension start', arguments);
     //return this.httpClient.put<Dimension>(`${this.config.hvacShopDataURI}/dimensions/${dimensionId}`, request);
 
     const dimension: Dimension = {
@@ -348,7 +347,6 @@ export class ShopDcsService {
     return of(dimension).pipe(
       delay(1500),
       concatMap(dimension => {
-        this.debugLogger('Dimension edited:', dimension);
         return of(dimension);
       })
     );
@@ -360,63 +358,23 @@ export class ShopDcsService {
   }
 
   createPressureClass(request: CreatePressureClassRequest): Observable<string> {
-    return this.postPressureClass(request);
+    return this.httpClient.post<CreatePressureClassResponse>(this.config.shopDcsURI + this.pressureClassesControllerName, request).pipe(map(response => response.pressureClassId));
   }
 
-  deletePressureClass(pressureClassId: string): Observable<string> {
-    this.debugLogger('deletePressureClass start', arguments);
-    //return this.httpClient.delete<PressureClass>(`${this.config.hvacShopDataURI}/pressureClasses/${pressureClassId}`);
-
-    return of(pressureClassId).pipe(
-      delay(1500),
-      concatMap(pressureClass => {
-        this.debugLogger('PressureClass deleted:', pressureClass);
-        return of(pressureClass);
-      })
-    );
+  deletePressureClass(pressureClassId: string): Observable<any> {
+    return this.httpClient.delete<boolean>(this.config.shopDcsURI + this.pressureClassesControllerName + '/' + pressureClassId);
   }
 
   editPressureClass(pressureClassId: string, request: ReplacePressureClassRequest): Observable<PressureClass> {
     return this.httpClient.put<PressureClass>(this.config.shopDcsURI + this.pressureClassesControllerName + '/' + pressureClassId, request);
   }
 
-  deleteDimension(dimensionId: string): Observable<string> {
-    this.debugLogger('deleteDimension start', arguments);
-    //return this.httpClient.delete<Dimension>(`${this.config.hvacShopDataURI}/dimensions/${dimensionId}`);
-
-    return of(dimensionId).pipe(
-      delay(1500),
-      concatMap(dimension => {
-        this.debugLogger('Dimension deleted:', dimension);
-        return of(dimension);
-      })
-    );
+  deleteDimension(dimensionId: string): Observable<any> {
+    return this.httpClient.delete<boolean>(this.config.shopDcsURI + this.dimensionsControllerName + '/' + dimensionId);
   }
 
-  createDimension(request: CreateDimensionRequest): Observable<Dimension> {
-    this.debugLogger('addDimension start', arguments);
-    //return this.httpClient.post<Dimension>(`${this.config.hvacShopDataURI}/dimensions`, request);
-
-    const newDimension: Dimension = {
-      ...request,
-      id: `New Dimension ${Math.floor((Math.random() * 1000) + 1)}`,
-    };
-
-    return of(newDimension).pipe(
-      delay(1500),
-      concatMap(dimension => {
-        this.debugLogger('Dimension added:', dimension);
-        return of(dimension);
-      })
-    );
-  }
-
-  private deleteShopStandard(shopstandardId: string): Observable<any> {
-    return this.httpClient.delete<boolean>(this.config.shopDcsURI + this.shopStandardsControllerName + '/' + shopstandardId);
-  }
-
-  private deleteProjectStandard(projectStandardId: string): Observable<any> {
-    return this.httpClient.delete<boolean>(this.config.shopDcsURI + this.projectStandardsControllerName + '/' + projectStandardId);
+  createDimension(request: CreateDimensionRequest): Observable<string> {
+    return this.httpClient.post<CreateDimensionResponse>(this.config.shopDcsURI + this.dimensionsControllerName, request).pipe(map(response => response.dimensionId));
   }
 
   importShopStandards(shopStandardsRequest: CreateStandardRequest[]): Observable<string[]> {
@@ -434,8 +392,12 @@ export class ShopDcsService {
     return of([]);
   }
 
-  private postPressureClass(body: CreatePressureClassRequest): Observable<any> {
-    return this.httpClient.post<CreatePressureClassResponse>(this.config.shopDcsURI + this.pressureClassesControllerName, body).pipe(map(response => response.pressureClassId));
+  private deleteShopStandard(shopstandardId: string): Observable<any> {
+    return this.httpClient.delete<boolean>(this.config.shopDcsURI + this.shopStandardsControllerName + '/' + shopstandardId);
+  }
+
+  private deleteProjectStandard(projectStandardId: string): Observable<any> {
+    return this.httpClient.delete<boolean>(this.config.shopDcsURI + this.projectStandardsControllerName + '/' + projectStandardId);
   }
 
   private extractItemsFromPages<T extends Material | Shop | Gauge | ShopStandard | PressureClass | Dimension>(pageResponses: PageResponse<T>[], duplicateValidation: (item1: T, item2: T) => boolean): T[] {
@@ -490,19 +452,5 @@ export class ShopDcsService {
 
   private getShops(pageNumber: number, pageSize: number = 100): Observable<PageResponse<Shop>> {
     return this.httpClient.get<PageResponse<Shop>>(this.config.shopDcsURI + `${this.shopsControllerName}?pageNumber=${pageNumber}&pageSize=${pageSize}`);
-  }
-
-  // adding this so that it can be deleted and all logging will fail, making cleanup easier
-  private debugLogger(action: string, params?): void {
-    // TODO remove logging
-    if (typeof params !== 'object' && typeof params !== 'function') {
-      console.log(new Date().toLocaleTimeString(), `ShopDcsService: ${action} with parameter `, params);
-    }
-    else if (typeof params[Symbol.iterator] === 'function' && params.length > 1) {
-      console.log(new Date().toLocaleTimeString(), `ShopDcsService: ${action} with parameters `, { ...params });
-    }
-    else {
-      console.log(new Date().toLocaleTimeString(), `ShopDcsService: ${action} with parameter `, params);
-    }
   }
 }

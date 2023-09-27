@@ -153,4 +153,29 @@ describe('UnitConversionService', () => {
       });
     });
   });
+
+  describe('convertToSave', () => {
+    const cases = [
+      {
+        isMetric: true,
+        valueToConvert: 1234,
+        expectedValue: 1.234,
+      },
+      {
+        isMetric: false,
+        valueToConvert: 393.7007874015748,
+        expectedValue: 10,
+      }   
+    ];
+    cases.forEach((testData) => {
+      it('Should convert to SI (meters)', () => {
+        const unitConversionService = TestBed.inject(UnitConversionService);
+
+        unitConversionService.isMetric = testData.isMetric;
+        
+        let actualValue = unitConversionService.convertToSave(testData.valueToConvert);
+        expect(actualValue).toBe(testData.expectedValue);
+      });
+    });
+  });
 });
