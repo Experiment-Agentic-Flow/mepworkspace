@@ -13,7 +13,7 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./view-options.component.scss'],
 })
 export class ViewOptionsComponent implements OnInit, OnDestroy {
-  optionsIds = { viewOptions: 'view-options', saveAs: 'save-as', discardChanges: "discard-changes",deleteView: 'delete-view' };
+  optionsIds = { viewOptions: 'view-options', saveChanges: 'save-changes',saveAs: 'save-as', discardChanges: "discard-changes",deleteView: 'delete-view' };
   disableSaveAndDiscard: boolean = true;
   disableMenuItem: boolean = true;
   menuItemsShown = false;
@@ -21,6 +21,7 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
   currentView: View;
 
   @Output() discardViewChanges = new EventEmitter();
+  @Output() saveViewChanges = new EventEmitter();
 
   constructor( private stateService: StateService,
     private mepGridViewsFacade: MepGridViewsFacade,
@@ -53,6 +54,9 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
     }
     else if(event.itemData.id === this.optionsIds.discardChanges){
       this.showDiscardConfirmationPopup();
+    }
+    else if(event.itemData.id === this.optionsIds.saveChanges){
+      this.saveViewChanges.emit();
     }
   }
 

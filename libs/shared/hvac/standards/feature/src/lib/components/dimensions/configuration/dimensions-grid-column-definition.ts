@@ -3,14 +3,10 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Injectable } from '@angular/core';
 import { featureScopeName } from '../../../transloco.scope';
 import { DimensionCellTemplateComponent } from '../templates/dimension-cell-template.component';
-import { Subject } from 'rxjs';
 import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
 
 @Injectable()
 export class DimensionsGridColumnDefinition {
-
-  private isMetric: boolean;
-  private readonly unsubscribe$ = new Subject();
 
   constructor(private translocoService: TranslocoService, 
      private unitConversionService: UnitConversionService) {}

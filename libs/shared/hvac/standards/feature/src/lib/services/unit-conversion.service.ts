@@ -19,11 +19,12 @@ export class UnitConversionService {
   private static readonly inchToMeter = 0.0254;
   private static readonly meterToInch = 1 / UnitConversionService.inchToMeter;
   private static readonly meterToMilimeter = 1000;
+  private static readonly milimiterToMeter = 0.001;
 
-      // used to transform the weight from kg per square meter to pounds per feet 
-    // this factor was caculated based on formula kgPerSqMeterToLbPerSqFoot = kgToLb / m2ft * m2ft with following values 
-    // 1 kg = 2.2046226218 lbs from  https://www.unitconverters.net/weight-and-mass/kg-to-lbs.htm
-    // 1 meter = 3.280839895 ft from https://www.unitconverters.net/length/meters-to-feet.htm
+  // used to transform the weight from kg per square meter to pounds per feet 
+  // this factor was caculated based on formula kgPerSqMeterToLbPerSqFoot = kgToLb / m2ft * m2ft with following values 
+  // 1 kg = 2.2046226218 lbs from  https://www.unitconverters.net/weight-and-mass/kg-to-lbs.htm
+  // 1 meter = 3.280839895 ft from https://www.unitconverters.net/length/meters-to-feet.htm
   private static readonly kgPerSqMeterToLbPerSqFootFactor = 0.2048161436196288;
 
   // used to transform value for flat sheet price from value per Kg to the value per lb 
@@ -39,11 +40,11 @@ export class UnitConversionService {
     });
   }
 
-  /// This assumes the value is in the metric system in the default unit
-  /// The default units are:
-  /// Length - meter
-  /// MassPerArea - kg/sqm
-  /// UnitlessPerMass - 1/kg
+  // This assumes the value is in the metric system in the default unit
+  // The default units are:
+  // Length - meter
+  // MassPerArea - kg/sqm
+  // UnitlessPerMass - 1/kg
   public convertToDisplay(value: any, measurementType: MeasurementType): string | number {
     let convertedValue = 0;
     let precision = 0;
@@ -71,5 +72,11 @@ export class UnitConversionService {
 
     return Number.isNaN(convertedValue) ? value : this.translocoLocaleService.localizeNumber(convertedValue, 'decimal',
         this.translocoLocaleService.getLocale(), { maximumFractionDigits: precision, minimumFractionDigits: precision });
+  };
+
+  public convertToSave(value: number): number {
+    //Make sure the value is always stored in metric (m)
+    let convertedValue = this.isMetric ? value * UnitConversionService.milimiterToMeter : value * UnitConversionService.inchToMeter;
+    return convertedValue;
   };
 };
