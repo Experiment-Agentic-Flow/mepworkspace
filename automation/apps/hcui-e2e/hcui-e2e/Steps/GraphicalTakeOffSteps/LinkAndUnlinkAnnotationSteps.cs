@@ -123,20 +123,26 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
 
       _auditTrailPage.WaitForItemDescriptionToBeVisible();
 
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+
+      _waitHelper.PowerNap("large");
+
       _auditTrailPage.ClickOnLineItem(0);
 
-      _linkAndUnlinkAnnotationPage.ClickUnlinkAnnotation();
+      _waitHelper.PowerNap("large");
 
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _linkAndUnlinkAnnotationPage.IsUnlinkAnnotationEnabled();
+
+      _linkAndUnlinkAnnotationPage.ClickUnlinkAnnotation();
     }
 
     private void CommonStepsToVerifyAnUnlinkedItem()
     {
-      _auditTrailPage.VerifyGreenToastMessage(greenToastMessage_unlinkedItem.Message);
-
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
 
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+
+      _auditTrailPage.VerifyGreenToastMessage(greenToastMessage_unlinkedItem.Message);
 
       _linkAndUnlinkAnnotationPage.VerifyLinkAnnotationIsNotPresent();
 

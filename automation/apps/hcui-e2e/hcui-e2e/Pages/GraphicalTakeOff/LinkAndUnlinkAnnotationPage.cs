@@ -35,6 +35,8 @@ namespace hcui_e2e.Pages.GraphicalTakeOff
 
     public void IsLinkButtonEnabled() => ActionsHelper.IsElementEnabled(_byLinkAnnotationFromCanvas);
 
+    public void IsUnlinkAnnotationEnabled() => ActionsHelper.IsElementEnabled(_byUnlinkItemFromAnnotationIcon);
+
     public void IsLinkItemFromAnnotationIconEnabled() => ActionsHelper.IsElementEnabled(_byLinkItemFromAnnotationIcon);
 
     public void VerifyGreenLinkedBadgIsPresent() => WaitHelper.WaitUntilElementIsVisible(_byGreenLinkedBadge);

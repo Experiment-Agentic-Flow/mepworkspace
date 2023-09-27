@@ -229,7 +229,6 @@ namespace hcui_e2e.Helpers.Common
 
     public void CommonStepsToDrawInCanvasAndContextMenuCommit()
     {
-      int[] xyCoords = { 500, 373 };
       _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
       _waitHelper.PowerNap("large");
