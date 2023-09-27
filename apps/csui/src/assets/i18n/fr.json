@@ -31,6 +31,7 @@
   "yesDelete": "Oui, supprimer",
   "permanentlyDeleteItem": "Supprimer définitivement l'article ?",
   "cancelButton": "Annuler",
+  "importButton": "Import",
   "createButton": "Créer",
   "addButton": "Ajouter",
   "saveButton": "Enregistrer",
