@@ -3,9 +3,9 @@
     "ItemExpectedNumberOfOrders": "1",
     "ItemLesserExpectedOutstandingQuantity": "50",
     "ExpectedNumberOfItems": 9,
-    "ExpectedManufacturer": "Copper Wire",
-    "ExpectedCatalogNumber": "MC-STL-12/2-SOL-W/GRN-GRD",
-    "ExpectedDescription": "MC Cable (to #10) w/ Steel Armor - Copper Solid",
+    "ExpectedManufacturer": "Arlington",
+    "ExpectedCatalogNumber": "SG38",
+    "ExpectedDescription": "Flex / AC-90 / MC Connector Saddle Type",
     "ExpectedRequiredQuantity": "44",
     "ExpectedOrderedQuantity": "0",
     "ExpectedOutstandingQuantity": "44"
