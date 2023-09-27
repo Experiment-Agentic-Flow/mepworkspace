@@ -101,7 +101,20 @@ describe('UnitConversionService', () => {
 
   describe('convertToDisplay', () => {
     const cases = [
-
+      {
+        isMetric: true,
+        valueToConvert: 1234,
+        expectedValue: 1.234,
+        measurementType: MeasurementType.Length,
+        formatOptions: { maximumFractionDigits: 6, minimumFractionDigits: 6 },
+      },
+      {
+        isMetric: false,
+        valueToConvert: 393.7007874015748,
+        expectedValue: 10,
+        measurementType: MeasurementType.Length,
+        formatOptions: { maximumFractionDigits: 6, minimumFractionDigits: 6 },
+      },
       {
         isMetric: true,
         valueToConvert: 10,
@@ -150,31 +163,6 @@ describe('UnitConversionService', () => {
         } else {
           expect(actualValue).toBeNaN();
         }
-      });
-    });
-  });
-
-  describe('convertToSave', () => {
-    const cases = [
-      {
-        isMetric: true,
-        valueToConvert: 1234,
-        expectedValue: 1.234,
-      },
-      {
-        isMetric: false,
-        valueToConvert: 393.7007874015748,
-        expectedValue: 10,
-      }   
-    ];
-    cases.forEach((testData) => {
-      it('Should convert to SI (meters)', () => {
-        const unitConversionService = TestBed.inject(UnitConversionService);
-
-        unitConversionService.isMetric = testData.isMetric;
-        
-        let actualValue = unitConversionService.convertToSave(testData.valueToConvert);
-        expect(actualValue).toBe(testData.expectedValue);
       });
     });
   });
