@@ -4224,7 +4224,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('onSelectedDrawingChanged', () => {
-    /**/it('should call resetPreviousScale() when onSelectedDrawingChanged() is triggered', fakeAsync(() => {
+    it('should call resetPreviousScale() when onSelectedDrawingChanged() is triggered', fakeAsync(() => {
       const selectedDrawing = {
         id: 'mockDrawingId1',
         name: 'MockSVGDrawing',
