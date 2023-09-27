@@ -1,11 +1,26 @@
 ﻿{
   "contentListsTree": {
-    "noData": "Pas de données"
+    "noData": "Pas de données",
+    "toolbar": {
+      "addListTooltip": "Ajouter une liste"
+    },
+    "listCreatedSuccess": "La nouvelle liste a été créée avec succès"
   },
   "contentListsGrid": {
     "noItems": "Selected Folder has no items",
     "noItemsDescription": "Select another folder to see your items",
     "selectContentList": "Select a Folder",
     "selectContentListDescription": "Select a folder on the left to see your items"
+  },
+  "contentListManagement": {
+    "createNewList": "Créer une nouvelle liste",
+    "closeTooltip": "Fermer",
+    "listDescriptionLabel": "Nom de liste",
+    "listDescriptionPlaceholder": "Entrez le nom",
+    "addTopLevelListLabel": "Ajouter une liste de niveau supérieur",
+    "cancelButton": "Annuler",
+    "createButton": "Créer",
+    "noValueValidationMessage": "Le nom de la liste est obligatoire",
+    "duplicateValueValidationMessage": "Un nom de liste unique est requis"
   }
 }

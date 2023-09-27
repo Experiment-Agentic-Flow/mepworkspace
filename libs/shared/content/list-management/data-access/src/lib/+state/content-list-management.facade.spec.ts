@@ -1,36 +1,23 @@
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as ContentListManagementActions from './content-list-management.actions';
 import { ContentListsFacade } from './content-list-management.facade';
-import { ContentListManagementPartialState, ContentListManagementState } from './content-list-management.reducer';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { ReplaySubject } from 'rxjs';
+import { provideMockActions } from '@ngrx/effects/testing';
 
 describe('ContentListsFacade', () => {
-  const initialState: ContentListManagementState = {
-    contentLists: undefined,
-    selectedContentList: undefined,
-    categories: undefined,
-    items: undefined,
-  };
-
-  const router: Router = {
-    navigate: () => {},
-  } as any;
-  let store: MockStore<ContentListManagementPartialState>;
-
+  let actions$: ReplaySubject<any>;
   beforeEach(() => {
+    actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
-      providers: [
-        ContentListsFacade,
-        provideMockStore({ initialState }),
-        { provide: Router, useFactory: () => router },
-      ],
+      providers: [ContentListsFacade, provideMockStore({}), provideMockActions(() => actions$)],
     });
+  });
 
-    store = TestBed.inject(Store) as MockStore<ContentListManagementPartialState>;
-    spyOn(store, 'dispatch');
+  afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
   });
 
   it('should be created', () => {
@@ -55,12 +42,46 @@ describe('ContentListsFacade', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(ContentListsFacade);
-    const contentList = { id: '1', name: 'test', hasItems: true } as ContentList;
+    const contentList = { id: '1', description: 'test', hasChildren: true } as ContentList;
 
     subject.selectedContentListUpdated(contentList);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
       ContentListManagementActions.selectedContentListUpdated({ selectedContentList: contentList })
+    );
+  });
+
+  it('contentSubListsLoaded should dispatch loadContentSubLists action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(ContentListsFacade);
+    const categories = ['Electrical'];
+    const parentId = '1';
+
+    subject.contentSubListsLoaded(categories, parentId);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      ContentListManagementActions.loadContentSubLists({
+        categories: categories,
+        parentId: parentId,
+      })
+    );
+  });
+
+  it('contentListAdded should dispatch contentListAdded action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(ContentListsFacade);
+    const contentList = { id: '1', description: 'test', hasChildren: true } as ContentList;
+    const categories = ['Electrical'];
+
+    subject.contentListAdded(categories, contentList);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      ContentListManagementActions.contentListAdded({
+        categories: categories,
+        contentList: contentList,
+      })
     );
   });
 });
