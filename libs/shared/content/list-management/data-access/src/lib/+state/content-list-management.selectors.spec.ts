@@ -24,11 +24,11 @@ describe('ContentListManagement Selectors', () => {
     const expectedItem = [
       {
         id: '1234',
-        name: 'test1',
+        description: 'test1',
       },
       {
         id: '2345',
-        name: 'test2',
+        description: 'test2',
       },
     ] as ContentList[];
     storeState.contentListManagement.contentLists = expectedItem;
@@ -41,7 +41,7 @@ describe('ContentListManagement Selectors', () => {
   it("getSelectedContentList should return the 'selectedContentList", () => {
     const expectedItem = {
       id: '1234',
-      name: 'test1',
+      description: 'test1',
     } as ContentList;
     storeState.contentListManagement.selectedContentList = expectedItem;
 
