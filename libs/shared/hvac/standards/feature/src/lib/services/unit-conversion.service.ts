@@ -29,7 +29,6 @@ export class UnitConversionService {
 
   // used to transform value for flat sheet price from value per Kg to the value per lb 
   private static readonly lbToKgFactor = 0.45359237;
-  private static readonly kgtoLbFactor = 1 / UnitConversionService.lbToKgFactor;
 
   constructor(
     private readonly translocoLocaleService: TranslocoLocaleService,
