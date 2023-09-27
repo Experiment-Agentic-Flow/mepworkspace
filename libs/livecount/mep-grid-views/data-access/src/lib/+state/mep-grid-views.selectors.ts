@@ -14,3 +14,5 @@ export const getCreatedView = createSelector(mepGridViewsState, (state: ViewsSta
 export const getSelectedViewGridConfig = createSelector(mepGridViewsState, (state: ViewsState) => state.selectedView?.gridConfig);
 
 export const getIsApplicationSettingsGroupExists = createSelector(mepGridViewsState, (state: ViewsState) => state.isApplicationSettingsGroupExists);
+
+export const isGridViewUpdated = createSelector(mepGridViewsState, (state: ViewsState) => state.gridViewUpdated);

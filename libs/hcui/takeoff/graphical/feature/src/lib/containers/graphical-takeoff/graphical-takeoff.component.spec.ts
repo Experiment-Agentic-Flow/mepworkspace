@@ -97,7 +97,6 @@ describe('GraphicalTakeoffComponent', () => {
       hvacIndustryEnabled$: of(false),
       featureDevBreadcrumbs$: of(false),
       isDeleteTakeoffSagaEnabled$: of(false),
-      featureLinkUnlinkAnnotation$: of(false),
       isLinkedSuccessfully$: of(false),
       isAutoRenameSnapshotPanelOpen$: EMPTY,
       selectedAnnotationGroup$: of(<any>{}),
@@ -1834,9 +1833,8 @@ describe('GraphicalTakeoffComponent', () => {
         linkErrorInformation: { errorMessage: 'error' },
       },
     ].forEach((testCase) => {
-      it('should stop the spinner when featureLinkUnlinkAnnotation$ and isLinkedSuccessfully$ or linkErrorInformation$', () => {
+      it('should stop the spinner when isLinkedSuccessfully$ or linkErrorInformation$', () => {
         const stateService = TestBed.inject(StateService);
-        stateService.featureLinkUnlinkAnnotation$ = of(true);
         stateService.isLinkedSuccessfully$ = of(testCase.isLinkedSuccessfully);
         stateService.linkErrorInformation$ = of(testCase.linkErrorInformation);
 

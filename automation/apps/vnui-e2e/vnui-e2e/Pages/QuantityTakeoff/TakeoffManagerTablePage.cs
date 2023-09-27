@@ -1,6 +1,7 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
+using OpenQA.Selenium.Interactions;
 
 namespace vnui_e2e.Pages.TakeoffManager
 {
@@ -9,10 +10,12 @@ namespace vnui_e2e.Pages.TakeoffManager
     private Lazy<By> _byGridCellSelector;
     private string _gridCellDataTestFieldAttributeValue;
     private WebDriverManager _webDriverManager;
+    private Actions _actions;
 
     public TakeoffManagerTablePage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
       _webDriverManager = webDriverManager;
+      _actions = new Actions(_webDriverManager.WebDriver);
 
       _byGridCellSelector = new Lazy<By>(() =>
       {
@@ -46,6 +49,19 @@ namespace vnui_e2e.Pages.TakeoffManager
       ActionsHelper.Click(byGridCell, index);
     }
 
+    public void ClickItemTypeDropDownCellByIndex(int index)
+    {
+      // We cannot use our ActionsHelper.Click() method here
+      // because that method waits until the element is clickable
+      // which results in a timeout exception as the element is not clickable
+      // Also, we cannot use the native Selenium Click() method here
+      // as it internally checks if the element is clickable or not
+      // so we need to use the Actions class here as it doesn't wait until the element is clickable.
+      // For more details, please see the comment section of HON-23572.
+
+      _actions.Click(_webDriverManager.WebDriver.FindElements(_byItemTypeSelected).ElementAt(index)).Perform();
+    }
+
     public void ClickTakeoffItemDescriptionCellByIndex(int index) => ActionsHelper.Click(_byItemDescriptionCell, index);
 
     public void EditTakeoffItemDescription(string description, int index)
@@ -67,7 +83,7 @@ namespace vnui_e2e.Pages.TakeoffManager
       // We cannot use our ActionsHelper.IsElementEnabled() method here
       // because that method waits until the element is clickable
       // which results in a timeout exception as the element is not clickable
-      // so we need to use the native Selenium IsEnabled() method here.
+      // so we need to use the native Selenium IsEnabled() method here as it doesn't wait until the element is clickable.
       // For more details, please see the comment section of HON-23572.
 
       var element = _webDriverManager.WebDriver.FindElement(_byItemTypeTextInputCell);

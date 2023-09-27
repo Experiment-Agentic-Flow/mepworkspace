@@ -269,6 +269,29 @@ describe('HvacStandards Reducer', () => {
     });
   });
 
+  describe('importShopStandards', () => {
+    it('should set isSpinnerVisible to true', () => {
+      const previousState: HvacStandardsState = <any>{ isSpinnerVisible: false };
+
+      const action = hvacStandardsActions.importShopStandards({} as any);
+      const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
+
+      expect(result.isSpinnerVisible).toEqual(true);
+      expect(result.selectedStandardId).toEqual(null);
+    });
+  });
+
+  describe('importShopStandardsFailure', () => {
+    it('should set isSpinnerVisible to false', () => {
+      const previousState: HvacStandardsState = <any>{ isSpinnerVisible: true };
+
+      const action = hvacStandardsActions.importShopStandardsFailure();
+      const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
+
+      expect(result.isSpinnerVisible).toEqual(false);
+    });
+  });
+
   describe('loadStandard', () => {
     it('should set isSpinnerVisible to true', () => {
       const previousState: HvacStandardsState = <any>{ isSpinnerVisible: false };
@@ -559,9 +582,9 @@ describe('HvacStandards Reducer', () => {
         isSpinnerVisible: true
       };
 
-      const pressureClass: PressureClass = { name: 'pressureClass 3', id: 'pressureClassId3', standardId: 'standardId1' };
+      const pressureClass: PressureClass = { name: 'pressureClass 3', id: 'pressureClassId3' };
 
-      const action = hvacStandardsActions.createPressureClassSuccess({ payload: pressureClass });
+      const action = hvacStandardsActions.createPressureClassSuccess({ pressureClass: pressureClass, standardId: 'standardId1' });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
       const standard1 = result.standards.find((m) => m.id == 'standardId1');
@@ -581,9 +604,9 @@ describe('HvacStandards Reducer', () => {
         standards: defaultStandards,
       };
 
-      const pressureClass: PressureClass = { name: 'pressureClass 3', id: 'pressureClassId3', standardId: 'standardId1' };
+      const pressureClass: PressureClass = { name: 'pressureClass 3', id: 'pressureClassId3' };
 
-      const action = hvacStandardsActions.createPressureClassSuccess({ payload: pressureClass });
+      const action = hvacStandardsActions.createPressureClassSuccess({ pressureClass: pressureClass, standardId: 'standardId1' });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
       expect(result.selectedPressureClassId).toEqual('pressureClassId3');
@@ -595,9 +618,9 @@ describe('HvacStandards Reducer', () => {
         selectedStandardId: 'standardId1',
       };
 
-      const pressureClass: PressureClass = { name: 'pressureClass 3', id: 'pressureClassId3', standardId: 'standardId1' };
+      const pressureClass: PressureClass = { name: 'pressureClass 3', id: 'pressureClassId3' };
 
-      const action = hvacStandardsActions.createPressureClassSuccess({ payload: pressureClass });
+      const action = hvacStandardsActions.createPressureClassSuccess({ pressureClass: pressureClass, standardId: 'standardId1' });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
       expect(result.selectedStandardId).toEqual(null);
@@ -666,7 +689,7 @@ describe('HvacStandards Reducer', () => {
         isSpinnerVisible: true,
       };
 
-      const pressureClass: PressureClass = { name: 'pressureClass 1 edited', id: 'pressureClassId1', standardId: 'standardId1' };
+      const pressureClass: PressureClass = { name: 'pressureClass 1 edited', id: 'pressureClassId1' };
 
       const action = hvacStandardsActions.editPressureClassSuccess({ payload: pressureClass });
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
