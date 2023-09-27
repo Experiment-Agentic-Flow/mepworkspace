@@ -30,4 +30,8 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
   manageEstimateWithNewProject(pendingEstimate: HcuiEstimateViewModel, pendingEstimateMode: PendingEstimateMode) {
     this.store.dispatch(HcuiEstimateActions.manageEstimateWithNewProject({ pendingEstimate, pendingEstimateMode }));
   }
+
+  duplicateEstimate(estimateId: string) {
+    this.store.dispatch(HcuiEstimateActions.duplicateEstimate({ estimateId: estimateId }));
+  }
 }
