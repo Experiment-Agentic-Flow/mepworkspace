@@ -33,7 +33,7 @@ export class LogRocketService {
               requestSanitizer: (request) => this.requestSanitizer(request)
             },
             dom: {
-              //privateClassNameBlocklist: ['logRocket-hide'],
+              privateClassNameBlocklist: ['logRocket-hide'],
             }
           });
 
