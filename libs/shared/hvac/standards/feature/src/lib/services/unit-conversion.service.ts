@@ -76,12 +76,17 @@ export class UnitConversionService {
       this.translocoLocaleService.getLocale(), { maximumFractionDigits: precision, minimumFractionDigits: precision });
   };
 
-  public convertToSave(value: any, measurementType: MeasurementType): number {
+  public convertToSave(value: number, measurementType: MeasurementType): number {
     let convertedValue = 0;
     let precision = 0;
 
     switch (measurementType) {
 
+      case MeasurementType.Length: {
+        convertedValue = this.isMetric ? value * UnitConversionService.milimiterToMeter : value * UnitConversionService.inchToMeter;
+        precision = 6;
+        break;
+      }
       case MeasurementType.MassPerArea: {
         convertedValue = this.isMetric ? Number(value) : Number(value) * 1 / UnitConversionService.kgPerSqMeterToLbPerSqFootFactor;
         precision = 6;
@@ -94,11 +99,5 @@ export class UnitConversionService {
       }
     }
     return Number.isNaN(convertedValue) ? value : Number(convertedValue.toFixed(precision));
-  };
-
-  public convertToSave(value: number): number {
-    //Make sure the value is always stored in metric (m)
-    let convertedValue = this.isMetric ? value * UnitConversionService.milimiterToMeter : value * UnitConversionService.inchToMeter;
-    return convertedValue;
   };
 };
