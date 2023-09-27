@@ -36,6 +36,7 @@ describe('OrderDetailsComponent', () => {
   let mockOrder: OrderResponse;
   let mockCustomOrder: OrderResponse;
   let mockSelectedProject: ProcurementProjectResponse;
+  let mockDistributors: MyDistributor[];
 
   const currentDate = new Date();
   const futureDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate() + 1);
@@ -138,6 +139,19 @@ describe('OrderDetailsComponent', () => {
       }
     } as ProcurementProjectResponse
 
+    mockDistributors = [
+      {
+        distributorId: 'id-1',
+        name: 'Distributor 1',
+        relationshipId: '1'
+      },
+      {
+        distributorId: 'id-2',
+        name: 'Distributor 2',
+        relationshipId: '2'
+      }
+    ] as MyDistributor[]
+
     const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
       isTranslationLoaded$: of(true),
     });
@@ -199,8 +213,10 @@ describe('OrderDetailsComponent', () => {
     const stateServiceStub = MockService(StateService, {
       isSendToERPEnabled$: EMPTY,
       selectedProject$: EMPTY,
+      approvedDistributors$: EMPTY,
       getProject: () => mockSelectedProject,
-      selectProject: () => { }
+      selectProject: () => { },
+      loadMyDistributors:() => {}
     });
 
     TestBed.configureTestingModule({
@@ -283,6 +299,7 @@ describe('OrderDetailsComponent', () => {
       billing: {
         address1: 'address-1'
       } as CivicAddress,
+      bomId: 'bom-id-1',
       bomName: 'bom-name-1',
       contactEmails: ['contact-email-1'],
       id: 'id-1',
@@ -330,6 +347,7 @@ describe('OrderDetailsComponent', () => {
         erpJobCode: 'erpJobCode',
         glCode: 'glCode',
         vendorCode: 'vendorCode',
+        supplier: 'supplier-name-1'
       },
       jasmine.anything()
     );
@@ -401,6 +419,7 @@ describe('OrderDetailsComponent', () => {
         address1: 'address-1'
       } as CivicAddress,
       bomName: 'bom-name-1',
+      bomId: 'bom-id-1',
       contactEmails: ['contact-email-2'],
       id: 'id-1',
       internalNotes: 'internal-notes-2',
@@ -436,6 +455,7 @@ describe('OrderDetailsComponent', () => {
         erpJobCode: 'erpJobCode',
         glCode: 'glCode',
         vendorCode: 'vendorCode',
+        supplier: 'Trimble Dev Testing - Distributor 4'
       },
       jasmine.anything()
     );
@@ -458,6 +478,7 @@ describe('OrderDetailsComponent', () => {
       billing: {
         address1: 'address-1'
       } as CivicAddress,
+      bomId: 'bom-id-1',
       bomName: 'bom-name-1',
       contactEmails: ['contact-email-3'],
       id: 'id-1',
@@ -494,6 +515,7 @@ describe('OrderDetailsComponent', () => {
         erpJobCode: 'erpJobCode',
         glCode: 'glCode',
         vendorCode: 'vendorCode',
+        supplier: 'Trimble Dev Testing - Distributor 3'
       },
       jasmine.anything()
     );
@@ -508,6 +530,7 @@ describe('OrderDetailsComponent', () => {
     orderBehaviorSubject$.next({
       accountNumber: 'account-no-1',
       billing: mockBillingAddress,
+      bomId: 'bom-id-1',
       bomName: 'bom-name-1',
       contactEmails: ['contact-email-1'],
       erpSync: mockErp,
@@ -583,6 +606,17 @@ describe('OrderDetailsComponent', () => {
       emailToSupplier.onValueChanged.emit({ value: false, 'component': null, 'element': null });
 
       expect(component.requiredByDateControl.updateValueAndValidity).toHaveBeenCalled();
+    });
+
+    it('should validate supplier', () => {
+      spyOn(component.supplierControl, 'updateValueAndValidity');
+
+      const emailToSupplier = fixture.debugElement
+        .query(By.css('#emailOrderToSupplierCheckbox'))
+        .injector.get(DxCheckBoxComponent);
+      emailToSupplier.onValueChanged.emit({ value: false, 'component': null, 'element': null });
+
+      expect(component.supplierControl.updateValueAndValidity).toHaveBeenCalled();
     });
   });
 
@@ -859,6 +893,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: 'supplier',
       valid: true
     },
     {
@@ -869,6 +904,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: 'supplier',
       valid: false
     },
     {
@@ -879,6 +915,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: 'supplier',
       valid: true
     },
     {
@@ -889,6 +926,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: 'supplier',
       valid: false
     },
     {
@@ -899,6 +937,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: 'supplier',
       valid: false
     },
     {
@@ -909,6 +948,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: 'supplier',
       valid: true
     },
     {
@@ -919,6 +959,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: 'supplier',
       valid: false
     },
     {
@@ -929,6 +970,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: 'supplier',
       valid: true
     },
     {
@@ -939,6 +981,7 @@ describe('OrderDetailsComponent', () => {
       glCode: 'glCode-test',
       vendorCode: 'vendorCode-test',
       erpJobCode: 'erpJobCode-test',
+      supplier: 'supplier',
       valid: true
     },
     {
@@ -949,6 +992,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: 'supplier',
       valid: false
     },
     {
@@ -959,6 +1003,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: null,
       valid: false
     },
     {
@@ -969,6 +1014,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: null,
       valid: true
     },
     {
@@ -979,6 +1025,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: null,
       valid: false
     },
     {
@@ -989,6 +1036,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: null,
       valid: true
     },
     {
@@ -999,6 +1047,7 @@ describe('OrderDetailsComponent', () => {
       glCode: 'glCode-test',
       vendorCode: 'vendorCode-test',
       erpJobCode: 'erpJobCode-test',
+      supplier: null,
       valid: true
     },
     {
@@ -1009,6 +1058,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: null,
       valid: false
     },
     {
@@ -1019,6 +1069,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: null,
       valid: false
     },
     {
@@ -1029,6 +1080,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: null,
       valid: true
     },
     {
@@ -1039,6 +1091,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: null,
       valid: false
     },
     {
@@ -1049,6 +1102,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      supplier: null,
       valid: true
     },
     {
@@ -1059,6 +1113,7 @@ describe('OrderDetailsComponent', () => {
       glCode: 'glCode-test',
       vendorCode: 'vendorCode-test',
       erpJobCode: 'erpJobCode-test',
+      supplier: null,
       valid: true
     },
     {
@@ -1069,6 +1124,7 @@ describe('OrderDetailsComponent', () => {
       glCode: 'glCode-test',
       vendorCode: 'vendorCode-test',
       erpJobCode: 'erpJobCode-test',
+      supplier: null,
       valid: false
     },
     {
@@ -1079,6 +1135,7 @@ describe('OrderDetailsComponent', () => {
       glCode: 'glCode-test',
       vendorCode: 'vendorCode-test',
       erpJobCode: 'erpJobCode-test',
+      supplier: null,
       valid: false
     },
   ].forEach((data) =>
@@ -1206,7 +1263,8 @@ describe('OrderDetailsComponent', () => {
           internalNotes: expected.internalNotes,
           glCode: expected.erpSync.glCode,
           vendorCode: expected.erpSync.vendorCode,
-          erpJobCode: expectedProject.procurement.erpJobCode
+          erpJobCode: expectedProject.procurement.erpJobCode,
+          supplier: expected.supplierName
         },
         jasmine.anything()
       );
@@ -1240,6 +1298,16 @@ describe('OrderDetailsComponent', () => {
         { id: 'contact-1@email.com', email: 'contact-1@email.com' },
         { id: 'contact-2@email.com', email: 'contact-2@email.com' },
       ]);
+    });
+
+    it('supplierWasChanged should be set to true when a new supplier was selected', () => {
+      const statusChangeSpy = spyOn(component.detailsChanged, 'emit');
+
+      component.orderForm.markAsDirty();
+      component.supplierControl.setValue('new-supplier');
+
+      expect(statusChangeSpy).toHaveBeenCalled();
+      expect(component.supplierWasChanged).toEqual(true);
     });
   });
 
@@ -1418,7 +1486,7 @@ describe('OrderDetailsComponent', () => {
                     expect(Object.values(requiredDateLabel.classList)).toContain('theme-input-required-asterisk');
                   });
                 });
-
+                
 
                 it('should display contact-email field as required when the "email order" option has been checked', () => {
                   const orderSubject = new Subject<OrderResponse>();
@@ -1477,6 +1545,48 @@ describe('OrderDetailsComponent', () => {
                 })
               }
             );
+          });
+
+          describe('Quote >', () => {
+            ['contact-email', 'required-date', 'supplier'].forEach((field) => {
+              it(`should display ${field} as required when the "email quote" option has been checked and ${field} is empty`, () => {
+                const orderSubject = new Subject<OrderResponse>();
+                const ordersFacade = TestBed.inject(OrdersFacade);
+                ordersFacade.order$ = orderSubject.asObservable();
+                const fixture = TestBed.createComponent(OrderDetailsComponent);
+                fixture.detectChanges();
+        
+                orderSubject.next({...mockOrder, phaseType:PhaseTypeEnum.Quote, requiredByDate: null, isEmailToSupplier: true, contactEmails: [], supplierName: null});
+
+                spyOrderFormGetControl(fixture)
+                .withArgs('isEmailToSupplier')
+                .and.returnValue({ value: true } as any);
+                fixture.detectChanges();
+
+                const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-label='${field}']`))
+                  .nativeElement as HTMLLabelElement;
+                expect(Object.values(requiredDateLabel.classList)).toContain('theme-input-required-asterisk');
+              });
+
+              it(`should NOT display ${field} as required when the "email quote" option has been checked and ${field} is not empty`, () => {
+                const orderSubject = new Subject<OrderResponse>();
+                const ordersFacade = TestBed.inject(OrdersFacade);
+                ordersFacade.order$ = orderSubject.asObservable();
+                const fixture = TestBed.createComponent(OrderDetailsComponent);
+                fixture.detectChanges();
+
+                orderSubject.next({...mockOrder, phaseType:PhaseTypeEnum.Quote, requiredByDate: futureDate, isEmailToSupplier: true, contactEmails: ["testEmail"], supplierName: "supplierName"});
+
+                spyOrderFormGetControl(fixture)
+                .withArgs('isEmailToSupplier')
+                .and.returnValue({ value: true } as any);
+                fixture.detectChanges();
+
+                const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-label='${field}']`))
+                  .nativeElement as HTMLLabelElement;
+              expect(Object.values(requiredDateLabel.classList)).not.toContain('theme-input-required-asterisk');
+              });
+            });
           });
         });
 
@@ -1590,16 +1700,64 @@ describe('OrderDetailsComponent', () => {
               expect(component.isDeliveryValid).toBe(true);
             });
           });
+
+          ['supplier'].forEach((selector) => {
+            it('should show validation errors when submitted and supplier required field is empty', () => {
+              spyOrderFormGetControl(fixture)
+                .withArgs('isEmailToSupplier')
+                .and.returnValue({ value: true } as any);
+
+              // Act
+              component.isQuote = true;
+              component.orderForm.patchValue({
+                contactEmails: [],
+                requiredByDate: undefined,
+                supplier: ''
+              });
+              fixture.componentInstance.submit();
+              fixture.detectChanges();
+
+              // Assert
+              const supplierLabel = fixture.debugElement.query(By.css(`[data-test-error='${selector}']`));
+              expect(supplierLabel).not.toBe(null);
+              expect(Object.values(supplierLabel.nativeElement.classList)).toContain('theme-input-error-message');
+            });
+
+            it('should NOT show validation errors when submitted and supplier required field is populated', () => {
+              spyOrderFormGetControl(fixture)
+                .withArgs('isEmailToSupplier')
+                .and.returnValue({ value: true } as any);
+
+              // Act
+              component.isQuote = true;
+              component.orderForm.patchValue({
+                contactEmails: ['email'],
+                requiredByDate: futureDate,
+                supplier: "supplier"
+              });
+              fixture.detectChanges();
+
+              // Assert
+              const supplierLabel = fixture.debugElement.query(By.css(`[data-test-error='${selector}']`));
+              expect(supplierLabel).toBe(null);
+            });
+          });
         });
 
         describe('Emit Status >', () => {
           describe('Draft Order >', () => {
             it('should populate a dropdown list with all approved distributors', () => {
-              fixture = TestBed.createComponent(OrderDetailsComponent);
+              const fixture = TestBed.createComponent(OrderDetailsComponent);
+              const component = fixture.componentInstance;
+              const stateService = TestBed.inject(StateService);
+
+              spyOn(stateService, 'loadMyDistributors');
+              stateService.approvedDistributors$ = of(mockDistributors);
+
               fixture.detectChanges();
 
               const supplierList = component.suppliers;
-              expect(component.suppliers.length).toBe(2);
+              expect(supplierList.length).toBe(2);
               expect(supplierList[0].name).toBe("Distributor 1");
               expect(supplierList[1].name).toBe("Distributor 2");
 
@@ -2086,7 +2244,8 @@ describe('OrderDetailsComponent', () => {
               // Act
               component.orderForm.patchValue({
                 contactEmails: undefined,
-                requiredByDate: undefined
+                requiredByDate: undefined,
+                supplier: undefined
               });
 
               component.submit();
@@ -2374,7 +2533,7 @@ describe('OrderDetailsComponent', () => {
   });
 
   describe('UpdateTextOfTooltip', () => {
-    it('should set the tooltipText to empty when no one supplier was selected', () => {
+    it('should set the tooltipText to empty when no supplier was selected', () => {
       const event = ({ selectedItem: { name: "" }});
       const fixture = TestBed.createComponent(OrderDetailsComponent);
       const component = fixture.componentInstance;

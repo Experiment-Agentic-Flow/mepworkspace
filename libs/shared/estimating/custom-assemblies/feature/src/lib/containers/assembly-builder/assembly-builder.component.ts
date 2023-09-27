@@ -45,7 +45,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
   assembliesHiddenIndustryFolder: string;
   private isEditingAssemblyItem = false;
   private isSavingAssembly = false;
-  
+
   constructor(
     private assetManager: AssetManagerService,
     private assembliesFacade: AssembliesFacade,
@@ -77,8 +77,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
       .subscribe((access3DViewer) => (this.access3DViewer = access3DViewer));
 
     this.breadCrumbs = this.setupBreadCrumb();
-
-    this.assetManager.assemblyItemsUpdated();
 
     this.assetManager.assemblyIsSaved$.pipe(takeUntil(this.unsubscribe$)).subscribe((assemblySaved) => {
       this.hasUnsavedChanges = !assemblySaved;
@@ -170,11 +168,9 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
       this.config = cloneDeep(config);
     });
 
-    this.assembliesFacade.isSavingAssembly$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((isSavingAssembly) => {
-        this.isSavingAssembly = isSavingAssembly;
-      });
+    this.assembliesFacade.isSavingAssembly$.pipe(takeUntil(this.unsubscribe$)).subscribe((isSavingAssembly) => {
+      this.isSavingAssembly = isSavingAssembly;
+    });
 
     combineLatest([
       this.assembliesFacade.isEditingAssemblyItem$,

@@ -1,7 +1,6 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import {
-  AbstractControl,
   FormBuilder,
   FormControl,
   FormControlStatus,
@@ -13,10 +12,10 @@ import {
 import { By } from '@angular/platform-browser';
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
-import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockComponent, MockDirective, MockInstance, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, Subject, of } from 'rxjs';
 import { TakeoffMeasureComponent } from '../takeoff-measure/takeoff-measure.component';
 import { TakeoffPanelComponent } from './takeoff-panel.component';
@@ -208,7 +207,7 @@ describe('TakeoffPanelComponent', () => {
     ];
     commitActions.forEach((commitAction) => {
       describe('Form valid', () => {
-        it('should notify that the panel has been comitted', () => {
+        it('should notify that the panel has been committed', () => {
           const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
           spyOn(takeoffPanelFacade, 'takeoffPanelCommitted');
 
@@ -231,9 +230,8 @@ describe('TakeoffPanelComponent', () => {
           fixture.detectChanges();
           spyOnProperty(component.takeoffPanelForm, 'valid').and.returnValue(true);
 
-           // Act
-           commitAction(component);
-
+          // Act
+          commitAction(component);
 
           // Assert
           controls.forEach((control) => {
@@ -245,7 +243,7 @@ describe('TakeoffPanelComponent', () => {
       });
 
       describe('Form invalid', () => {
-        it('should NOT notify that the panel has been comitted', () => {
+        it('should NOT notify that the panel has been committed', () => {
           const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
           spyOn(takeoffPanelFacade, 'takeoffPanelCommitted');
 
@@ -255,8 +253,8 @@ describe('TakeoffPanelComponent', () => {
 
           spyOn(component.committed, 'emit');
 
-           // Act
-           commitAction(component);
+          // Act
+          commitAction(component);
 
           // Assert
           expect(component.committed.emit).not.toHaveBeenCalled();
@@ -268,8 +266,8 @@ describe('TakeoffPanelComponent', () => {
           fixture.detectChanges();
           spyOnProperty(component.takeoffPanelForm, 'valid').and.returnValue(false);
 
-           // Act
-           commitAction(component);
+          // Act
+          commitAction(component);
 
           // Assert
           controls.forEach((control) => {

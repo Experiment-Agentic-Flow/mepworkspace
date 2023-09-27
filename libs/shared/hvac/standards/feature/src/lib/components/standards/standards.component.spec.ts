@@ -2,7 +2,7 @@ import { PressureClass, Shape, UiStandard } from '@hcworkspace/shared/hvac/stand
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
-import { HvacStandardsFacade, setSelectedStandard } from '@hcworkspace/shared/hvac/standards/data-access';
+import { HvacStandardsFacade, ShopDcsService } from '@hcworkspace/shared/hvac/standards/data-access';
 import { StandardsComponent } from './standards.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SharedUserInterfaceMepCardModule } from '@hcworkspace/shared/user-interface/mep-card';
@@ -34,6 +34,7 @@ describe('StandardsComponent', () => {
     hvacFacade.selectedPressureClassId$ = new Observable<string>();
     hvacFacade.standards$ = new Observable<UiStandard[]>();
     hvacFacade.isSpinnerVisible$ = new Observable<boolean>();
+    hvacFacade.selectedProjectId$ = new Observable<string>();
 
     activatedRouteMock = {
       snapshot: {
@@ -45,8 +46,13 @@ describe('StandardsComponent', () => {
       }
     } as any;
 
+    const shopDcsService: ShopDcsService = <any>{
+      getAllShopStandards() { }
+    };
+
     TestBed.configureTestingModule({
       providers: [
+        { provide: ShopDcsService, useFactory: () => shopDcsService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: HvacStandardsFacade, useValue: hvacFacade },
         { provide: ActivatedRoute, useValue: activatedRouteMock },
@@ -137,10 +143,16 @@ describe('StandardsComponent', () => {
     }));
 
     describe('selectedShopId$', () => {
+
+      const shopStandards = [
+        { id: 'ShopStandard 1', name: 'ShopStandard 1' }
+      ];
       it('should call hvacStandardsFacade.loadStandards with shopId', () => {
         const testShopId = 'shopId';
         hvacFacade.selectedShopId$ = of(testShopId);
         hvacFacade.loadStandards = (shopId) => { };
+        const shopDcsService = TestBed.inject(ShopDcsService);
+        spyOn(shopDcsService, 'getAllShopStandards').and.returnValue(of(shopStandards));
         spyOn(hvacFacade, 'loadStandards');
 
         component.ngOnInit();
@@ -156,11 +168,32 @@ describe('StandardsComponent', () => {
         hvacFacade.selectedShopId$ = of(testShopId);
         hvacFacade.loadStandards = (shopId, projectId) => { };
         spyOn(hvacFacade, 'loadStandards');
+        const shopDcsService = TestBed.inject(ShopDcsService);
+        spyOn(shopDcsService, 'getAllShopStandards').and.returnValue(of(shopStandards));
 
         component.ngOnInit();
 
         expect(hvacFacade.loadStandards).toHaveBeenCalledTimes(1);
         expect(hvacFacade.loadStandards).toHaveBeenCalledWith(testShopId, testProjectId)
+      });
+
+      it('should call getAllShopStandards', () => {
+        const testShopId = 'shopId';
+        const testProjectId = 'projectId';
+        spyOn(activatedRouteMock.snapshot.paramMap, 'get').and.returnValue(testProjectId);
+        hvacFacade.selectedShopId$ = of(testShopId);
+        hvacFacade.loadStandards = (shopId, projectId) => { };
+        spyOn(hvacFacade, 'loadStandards');
+        const shopDcsService = TestBed.inject(ShopDcsService);
+        spyOn(shopDcsService, 'getAllShopStandards').and.returnValue(of(shopStandards));
+        spyOn(component.isImportDisabled$, 'next');
+
+        component.ngOnInit();
+
+        expect(shopDcsService.getAllShopStandards).toHaveBeenCalledTimes(1);
+        expect(shopDcsService.getAllShopStandards).toHaveBeenCalledWith(testShopId);
+        expect(component.shopStandardDataSource).toEqual(shopStandards);
+        expect(component.isImportDisabled$.next).toHaveBeenCalledWith(false);
       });
     });
 
@@ -269,6 +302,7 @@ describe('StandardsComponent', () => {
         component.ngOnInit();
 
         expect(setSpy).toHaveBeenCalledWith(pressureClassId, true);
+        expect(component.selectedStandardItem).toBe(undefined);
       });
 
       it(`should not call setSelectedPressureClass if selectedPressureClassItem is truthy and selectedPressureClassItem matches the standard's pressure class`, () => {
@@ -347,7 +381,7 @@ describe('StandardsComponent', () => {
         fixture.detectChanges();
 
         component.toolbarItems.find((t) => t.template === 'editAction').itemClicked();
-        expect(component.toolbarItems.length).toBe(4);
+        expect(component.toolbarItems.length).toBe(5);
         expect(editSpy).toHaveBeenCalled();
       });
     });
@@ -359,7 +393,7 @@ describe('StandardsComponent', () => {
         fixture.detectChanges();
 
         component.toolbarItems.find((t) => t.template === 'deleteAction').itemClicked();
-        expect(component.toolbarItems.length).toBe(4);
+        expect(component.toolbarItems.length).toBe(5);
         expect(deleteSpy).toHaveBeenCalled();
       });
     });
@@ -370,11 +404,23 @@ describe('StandardsComponent', () => {
         fixture.detectChanges();
 
         component.toolbarItems.find((t) => t.template === 'addAction').itemClicked();
-        expect(component.toolbarItems.length).toBe(4);
+        expect(component.toolbarItems.length).toBe(5);
         expect(component.isAddTreeItemPopoverVisible).toBeTrue();
 
         component.toolbarItems.find((t) => t.template === 'addAction').itemClicked();
         expect(component.isAddTreeItemPopoverVisible).toBeFalse();
+      });
+    });
+
+    describe('import', () => {
+      it('should call openImpportStandardDialog on item clicked', () => {
+        const importSpy = spyOn(component, 'openImpportStandardDialog');
+        component.setToolbarItems();
+        fixture.detectChanges();
+
+        component.toolbarItems.find((t) => t.template === 'customAction').itemClicked();
+        expect(component.toolbarItems.length).toBe(5);
+        expect(importSpy).toHaveBeenCalled();
       });
     });
   });
@@ -403,6 +449,7 @@ describe('StandardsComponent', () => {
   describe('dialog', () => {
     beforeEach(() => {
       component.dialog = { instance: { show() { }, hide() { } } } as any;
+      component.importDialog = { instance: { show() { }, hide() { } } } as any;
     });
 
     describe('openAddStandardDialog', () => {
@@ -465,6 +512,21 @@ describe('StandardsComponent', () => {
         expect(showSpy).toHaveBeenCalledTimes(1);
         expect(dialogParameterManagerSpy).toHaveBeenCalledTimes(1);
         expect(component.isDialogVisible$.value).toBeTrue();
+      });
+    });
+
+    describe('openImpportStandardDialog', () => {
+      it('should set the expected dialog parameters and show the dialog', () => {
+        const expectedParameters = {};
+
+        const showSpy = spyOn(component.importDialog.instance, 'show');
+        const dialogParameterManagerSpy = spyOn(component.importDialogHandler, 'createImportDialog').and.returnValue(expectedParameters);
+
+        component.openImpportStandardDialog();
+
+        expect(showSpy).toHaveBeenCalledTimes(1);
+        expect(dialogParameterManagerSpy).toHaveBeenCalledTimes(1);
+        expect(component.isImportDialogVisible$.value).toBeTrue();
       });
     });
   });
@@ -829,13 +891,14 @@ describe('StandardsComponent', () => {
   describe('deleteSelectedItem', () => {
     it('should call deleteStandard if isPressureClassSelected$ is falsy', () => {
       const id = 'id';
+      const standard = { id: id } as UiStandard;
       component.isPressureClassSelected$.next(false);
       component.selectedStandardItem = { id: id } as UiStandard;
       spyOn(component, 'deleteStandard');
 
       component.deleteSelectedItem();
 
-      expect(component.deleteStandard).toHaveBeenCalledWith(id);
+      expect(component.deleteStandard).toHaveBeenCalledWith(standard);
     });
 
     it('should call deletePressureClass if isPressureClassSelected$ is truthy', () => {
@@ -876,9 +939,10 @@ describe('StandardsComponent', () => {
 
   describe('deleteStandard', () => {
     const id = 'id';
+    const standard = { id: id } as UiStandard;
     let dialogService;
     beforeEach(() => {
-      component.selectedStandardItem = { id: id } as UiStandard;
+      component.selectedStandardItem = standard;
       component.standardsDataSource = [{ id: id }, { id: 'testId' }] as UiStandard[];
       component.onBreadcrumbSelected = spyOn(component, 'onBreadcrumbSelected');
       dialogService = TestBed.inject(MepDialogService);
@@ -895,15 +959,15 @@ describe('StandardsComponent', () => {
     it('should call hvacStandardsFacade.deleteStandard with the selected standard Id', () => {
       spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
 
-      component.deleteStandard(id);
+      component.deleteStandard(standard);
 
-      expect(hvacFacade.deleteStandard).toHaveBeenCalledWith(id);
+      expect(hvacFacade.deleteStandard).toHaveBeenCalledWith(standard);
     });
 
     it('should call set selectedStandardItem to undefined', () => {
       spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
 
-      component.deleteStandard(id);
+      component.deleteStandard(standard);
 
       expect(component.selectedStandardItem).toBeUndefined();
     });
@@ -912,7 +976,7 @@ describe('StandardsComponent', () => {
       spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
       component.isEditDisabled$.next(false);
 
-      component.deleteStandard(id);
+      component.deleteStandard(standard);
 
       expect(component.isEditDisabled$.value).toBeTrue();
     });
@@ -921,7 +985,7 @@ describe('StandardsComponent', () => {
       spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
       component.isDeleteDisabled$.next(false);
 
-      component.deleteStandard(id);
+      component.deleteStandard(standard);
 
       expect(component.isDeleteDisabled$.value).toBeTrue();
     });
@@ -931,7 +995,7 @@ describe('StandardsComponent', () => {
       component.isEditDisabled$.next(false);
       expect(component.standardsDataSource.length).toEqual(2);
 
-      component.deleteStandard(id);
+      component.deleteStandard(standard);
 
       expect(component.standardsDataSource.length).toEqual(1);
       expect(component.standardsDataSource.find(x => x.id == id)).toBeUndefined();
@@ -944,7 +1008,7 @@ describe('StandardsComponent', () => {
 
       expect(component.expandedStandards.length).toEqual(2);
 
-      component.deleteStandard(id);
+      component.deleteStandard(standard);
 
       expect(component.expandedStandards.length).toEqual(1);
       expect(component.expandedStandards.find(x => x.id == id)).toBeUndefined();
@@ -956,7 +1020,7 @@ describe('StandardsComponent', () => {
       const unselectSpy = spyOn(component.mepTree.treeView.instance, 'unselectItem');
       component.isEditDisabled$.next(false);
 
-      component.deleteStandard(id);
+      component.deleteStandard(standard);
 
       expect(collapseSpy).toHaveBeenCalledWith(id);
       expect(unselectSpy).toHaveBeenCalledWith(id);
@@ -965,7 +1029,7 @@ describe('StandardsComponent', () => {
     it('should call onBreadcrumbSelected with 1', () => {
       spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
 
-      component.deleteStandard(id);
+      component.deleteStandard(standard);
 
       expect(component.onBreadcrumbSelected).toHaveBeenCalledWith(1);
     });
@@ -974,7 +1038,7 @@ describe('StandardsComponent', () => {
       const dialogService = TestBed.inject(MepDialogService);
       spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
 
-      component.deleteStandard(id);
+      component.deleteStandard(standard);
 
       expect(hvacFacade.deleteStandard).not.toHaveBeenCalled();
     });
@@ -1216,6 +1280,83 @@ describe('StandardsComponent', () => {
         component.toolbarItems.find((t) => t.template === 'addAction').tooltipText$.subscribe();
 
         expect(translocoService.translate).toHaveBeenCalledWith('hvacStandards.standards.addTooltip');
+      });
+    });
+  });
+
+  describe('graphic helper functions', () => {
+
+    const testProjectId = 'projectId';
+
+    describe('noProjectStandards', () => {
+      it('should return true, undefined standardsDataSource', () => {
+        component.selectedProjectId = testProjectId;
+        component.standardsDataSource = undefined;
+
+        expect(component.noProjectStandards()).toBeTrue();
+      });
+
+      it('should return true, undefined standardsDataSource', () => {
+        component.selectedProjectId = testProjectId;
+        component.standardsDataSource = [];
+
+        expect(component.noProjectStandards()).toBeTrue();
+      });
+
+      it('should return false - no selected project id ', () => {
+        component.selectedProjectId = undefined;
+
+        expect(component.noProjectStandards()).toBeFalsy();
+      });
+
+      it('should return false - standard data source', () => {
+        component.selectedProjectId = undefined;
+        component.standardsDataSource = [{ id: "dummyStandardtId", name: "Dummy Standard", pressureClasses: [] }];
+
+        expect(component.noProjectStandards()).toBeFalsy();
+      });
+
+    });
+
+    describe('getHelperGraphicTitle', () => {
+      [{ noProjectStandards: true, selectedProjectId: undefined, expectedValue: 'projectStandard.import.title' },
+      { noProjectStandards: false, selectedProjectId: testProjectId, expectedValue: 'projectStandard.select.title' },
+      { noProjectStandards: false, selectedProjectId: undefined, expectedValue: 'selectAStandard' },
+      ].forEach((scenario) => {
+        it(`should return ${scenario.expectedValue}`, () => {
+          spyOn(component, "noProjectStandards").and.returnValue(scenario.noProjectStandards);
+          component.selectedProjectId = scenario.selectedProjectId;
+
+          expect(component.getHelperGraphicTitle()).toEqual(scenario.expectedValue);
+        });
+      });
+    });
+
+    describe('getHelperGraphicBody', () => {
+      [{ noProjectStandards: true, selectedProjectId: undefined, expectedValue: 'projectStandard.import.body' },
+      { noProjectStandards: false, selectedProjectId: testProjectId, expectedValue: 'projectStandard.select.body' },
+      { noProjectStandards: false, selectedProjectId: undefined, expectedValue: 'noItemsBody' },
+      ].forEach((scenario) => {
+        it(`should return ${scenario.expectedValue}`, () => {
+          spyOn(component, "noProjectStandards").and.returnValue(scenario.noProjectStandards);
+          component.selectedProjectId = scenario.selectedProjectId;
+
+          expect(component.getHelperGraphicBody()).toEqual(scenario.expectedValue);
+        });
+      });
+    });
+
+    describe('getHelperGraphicHeight', () => {
+      [{ noProjectStandards: true, selectedProjectId: undefined, expectedValue: 'height-no-project-standards' },
+      { noProjectStandards: false, selectedProjectId: testProjectId, expectedValue: 'height-select-project-standard' },
+      { noProjectStandards: false, selectedProjectId: undefined, expectedValue: 'height-select-standard' },
+      ].forEach((scenario) => {
+        it(`should return ${scenario.expectedValue}`, () => {
+          spyOn(component, "noProjectStandards").and.returnValue(scenario.noProjectStandards);
+          component.selectedProjectId = scenario.selectedProjectId;
+
+          expect(component.getHelperGraphicHeight()).toEqual(scenario.expectedValue);
+        });
       });
     });
   });

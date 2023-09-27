@@ -117,5 +117,10 @@
   "linkAnnotation": {
     "successLink": "Successfully linked item to annotation",
     "failedLink": "Failed to link item to annotation"
+  },
+  "takeoffItemBasicDetail": {
+    "description": "Item Description",
+    "catalogNumber": "Catalog Number",
+    "size": "Size"
   }
 }
