@@ -12,6 +12,7 @@ import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { ImportLayersFromLayerTemplateComponent } from '../import-layer-templates/import-layers-from-layer-template.component';
 import { NewLayerComponent } from '../new-layer/new-layer.component';
 import { ManageAnnotationLayersGridConfig } from './configuration/manage-annotation-layer.grid.config';
 import { ManageAnnotationLayerComponent } from './manage-annotation-layer.component';
@@ -64,13 +65,15 @@ describe('ManageAnnotationLayerComponent', () => {
   beforeEach(async () => {
     layersFacade = MockService(LayersFacade, {
       activeLayers$: of([]),
-      isPopupVisible$: of(false),
+      isCreateOrEditLayerPopupVisible$: of(false),
       isLayerSaveInProgress$: of(false),
+      isImportLayerTemplatePopupVisible$: of(false),
     });
     spyOnAllFunctions(layersFacade);
 
     stateService = MockService(StateService, {
       jobStyles$: of([]),
+      enableLayerTemplatesFeature$: of(false),
     });
 
     await TestBed.configureTestingModule({
@@ -83,6 +86,7 @@ describe('ManageAnnotationLayerComponent', () => {
         MockComponent(MEPGridComponent),
         MockComponent(MepToolbarComponent),
         CdkTrapFocusStubDirective,
+        MockComponent(ImportLayersFromLayerTemplateComponent),
       ],
       providers: [
         { provide: LayersFacade, useValue: layersFacade },
@@ -144,13 +148,6 @@ describe('ManageAnnotationLayerComponent', () => {
     fixture.detectChanges();
 
     expect(layersFacade.toggleCreateLayerDialog).toHaveBeenCalledWith(true);
-  });
-
-  it('should call toggleManageLayerSlider with false on onCreateLayerCanceled()', () => {
-    component.onCreateLayerCanceled();
-    fixture.detectChanges();
-
-    expect(layersFacade.toggleCreateLayerDialog).toHaveBeenCalledWith(false);
   });
 
   it('should set overflow on onShowing()', () => {
@@ -274,6 +271,89 @@ describe('ManageAnnotationLayerComponent', () => {
       fixture.detectChanges();
 
       expect(layersFacade.toggleCreateLayerDialog).toHaveBeenCalled();
+    });
+  });
+
+  describe('onCreateLayerCanceled()', () => {
+    it('should call toggleCreateStyleDialog on the styles facade', () => {
+      component.onCreateLayerCanceled();
+      fixture.detectChanges();
+
+      expect(layersFacade.toggleCreateLayerDialog).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe('onImportLayerTemplateCanceled()', () => {
+    it('should call toggleImportLayerTemplateDialog on the styles facade', () => {
+      component.onImportLayerTemplateCanceled();
+      fixture.detectChanges();
+
+      expect(layersFacade.toggleImportLayerTemplateDialog).toHaveBeenCalled();
+    });
+  });
+
+  describe('onActionItemClicked()', () => {
+    it('should call onAddLayer() when user clicks on add layer toolbar', () => {
+      spyOn(component, 'onAddLayer');
+      component.onActionItemClicked('add');
+      fixture.detectChanges();
+      expect(component.onAddLayer).toHaveBeenCalled();
+    });
+
+    it('should call onDeleteLayer() when user clicks on delete layer toolbar', () => {
+      spyOn(component, 'onDeleteLayer');
+      component.onActionItemClicked('delete');
+      fixture.detectChanges();
+      expect(component.onDeleteLayer).toHaveBeenCalled();
+    });
+
+    it('should call onEditLayer() when user clicks on edit layer toolbar', () => {
+      spyOn(component, 'onEditLayer');
+      component.onActionItemClicked('edit');
+      fixture.detectChanges();
+      expect(component.onEditLayer).toHaveBeenCalled();
+    });
+
+    it('should call layersFacade.toggleImportLayerTemplateDialog() when user clicks on import layer template toolbar', () => {
+      component.onActionItemClicked('custom');
+      fixture.detectChanges();
+      expect(layersFacade.toggleImportLayerTemplateDialog).toHaveBeenCalled();
+    });
+
+    it('should do nothing when user clicks on other tool', () => {
+      spyOn(component, 'onAddLayer');
+      spyOn(component, 'onEditLayer');
+      spyOn(component, 'onDeleteLayer');
+
+      component.onActionItemClicked('some-other-tool');
+      fixture.detectChanges();
+
+      expect(component.onAddLayer).not.toHaveBeenCalled();
+      expect(component.onEditLayer).not.toHaveBeenCalled();
+      expect(component.onDeleteLayer).not.toHaveBeenCalled();
+      expect(layersFacade.toggleImportLayerTemplateDialog).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('ngOnInit', () => {
+    it('should add import layer template toolbar item when layer templates feature is enabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.enableLayerTemplatesFeature$ = of(true);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.toolbarItems.map((item) => item.template)).toContain('customAction');
+    });
+
+    it('should not add import layer template toolbar item when layer templates feature is not enabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.enableLayerTemplatesFeature$ = of(false);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.toolbarItems.map((item) => item.template)).not.toContain('customAction');
     });
   });
 });

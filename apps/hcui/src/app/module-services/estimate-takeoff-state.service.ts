@@ -68,17 +68,16 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   featureDevRefactorTakeoff$: Observable<boolean>;
   featureDevRefactorAssemblyTakeoff$: Observable<boolean>;
   companySettings$: Observable<CompanySettings>;
-  featureLinkUnlinkAnnotation$: Observable<boolean>;
   featureTopazDiscoveryUK$: Observable<boolean>;
   isUnlinkedSuccessfully$: Observable<boolean>;
   isDeleteTakeoffSagaEnabled$: Observable<boolean>;
   isDeleteTakeoffSuccessfully$: Observable<boolean>;
-  featureDevRefactorCustomTakeoff$: Observable<boolean>;
   isLinkedSuccessfully$: Observable<boolean>;
   selectedAnnotationGroup$: Observable<AnnotationGroup>;
   unlinkErrorInformation$: Observable<{ errorMessage?: string }>;
   deleteErrorInformation$: Observable<{ errorMessage?: string }>;
   featureRefactorFavoriteTakeoff$: Observable<boolean>
+  featureEditAssemblyAfterTO$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -172,6 +171,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     );
 
     this.featureRefactorFavoriteTakeoff$ = featureFlagData$.pipe(map(flags => flags.TruEst_RefactorFavoriteTakeoff));
+    this.featureEditAssemblyAfterTO$ = featureFlagData$.pipe(map(flags => flags.TruEst_DEV_EditAssemblyAfterTO));
 
     this.currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
     this.userName$ = this.mepAuthenticateFacade.userName$;
@@ -184,12 +184,10 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
     this.featureDevRefactorTakeoff$ = this.licenseFacade.featureDevRefactorTakeoff$;
     this.featureDevRefactorAssemblyTakeoff$ = this.licenseFacade.featureDevRefactorAssemblyTakeoff$;
-    this.featureLinkUnlinkAnnotation$ = this.licenseFacade.featureLinkUnlinkAnnotation$;
     this.featureTopazDiscoveryUK$ = this.licenseFacade.featureTopazDiscoveryUK$;
     this.isUnlinkedSuccessfully$ = this.takeoffOrchestratorFacade.isUnlinkedSuccessfully$;
     this.isDeleteTakeoffSagaEnabled$ = this.licenseFacade.featureDeleteTakeoffSaga$;
     this.isDeleteTakeoffSuccessfully$ = this.takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$;
-    this.featureDevRefactorCustomTakeoff$ = this.licenseFacade.featureDevRefactorCustomTakeoff$;
     this.isLinkedSuccessfully$ = this.takeoffOrchestratorFacade.isLinkedSuccessfully$;
     this.selectedAnnotationGroup$ = this.annotationsFacade.selectedAnnotationGroup$;
     this.unlinkErrorInformation$ = this.takeoffOrchestratorFacade.unlinkErrorInformation$;

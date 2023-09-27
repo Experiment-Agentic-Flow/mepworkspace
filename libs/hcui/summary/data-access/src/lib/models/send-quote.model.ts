@@ -1,12 +1,9 @@
 import { VendorInfo } from './vendor-info.model';
-import { TakeoffSummary } from './takeoff-summary.model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 export interface MantaEmailRequest {
   vendors: VendorInfo[];
-  //toAddress: string;
-  //toName: string;
   fromAddress: string;
   fromName: string;
   subject: string;
@@ -15,7 +12,6 @@ export interface MantaEmailRequest {
   estimateName: string;
   tenantName: string;
   attachments: AttachedFile[];
-  summaryView: TakeoffSummary; //request for quote grid rows
   id: string; //guid estimateid
   estimateId: string; //end user defined value
   dueDate: Date;
@@ -33,7 +29,6 @@ export class MantaEmailRequestModel implements MantaEmailRequest {
   estimateName: string;
   tenantName: string;
   attachments: AttachedFile[];
-  summaryView: TakeoffSummary;
   id: string;
   estimateId: string;
   dueDate: Date;
