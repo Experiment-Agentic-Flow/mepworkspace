@@ -55,7 +55,8 @@
         "CompanyName": "USElec",
         "UserName": "USElectrical@trimbleautomation.com",
         "Password": "a9p35Wu8ybwZEVxgvTnQV8xfafZNRXPE",
-        "UserAccountType": "automation"
+        "UserAccountType": "automation",
+        "IsDefault": false
       },
       {
         "RegionIndustryId": "USMech",
