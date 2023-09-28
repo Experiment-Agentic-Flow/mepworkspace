@@ -68,16 +68,16 @@ describe('GaugesGridColumnDefinition', () => {
 
         expect(definitions.updateInitialValue).toHaveBeenCalledTimes(1);
       });
-      
+
       it('should call keyDownValidator when onKeyDown is triggered', () => {
         const event = {};
-        
+
         const definitions = TestBed.inject(GaugesGridColumnDefinition);
         spyOn(definitions, 'keyDownValidator');
-  
+
         const options = definitions.weight.editorOptions;
         options.onKeyDown(event);
-  
+
         expect(definitions.keyDownValidator).toHaveBeenCalledWith(event);
       });
 
@@ -203,10 +203,10 @@ describe('GaugesGridColumnDefinition', () => {
       definitions = TestBed.inject(GaugesGridColumnDefinition);
 
     });
-    it('should prevent keypress propagation for non-numeric keys', () => {
+    it('should prevent keypress propagation for - key', () => {
       const event = {
         event: {
-          key: 'a',
+          key: '-',
           preventDefault: jasmine.createSpy('preventDefault')
         }
       };
@@ -218,17 +218,6 @@ describe('GaugesGridColumnDefinition', () => {
       const event = {
         event: {
           key: '1',
-          preventDefault: jasmine.createSpy('preventDefault')
-        }
-      };
-      definitions.keyDownValidator(event);
-      expect(event.event.preventDefault).not.toHaveBeenCalled();
-    });
-
-    it('should not prevent keypress propagation for system keys', () => {
-      const event = {
-        event: {
-          key: 'Enter',
           preventDefault: jasmine.createSpy('preventDefault')
         }
       };

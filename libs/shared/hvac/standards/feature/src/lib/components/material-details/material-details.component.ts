@@ -42,8 +42,6 @@ export class MaterialDetailsComponent implements OnInit, OnDestroy {
         if (selectedMaterialId && gauges) {
           if (gauges?.length > 0) {
 
-
-
             this.gridOptions.dataSource = gauges.sort((a, b) =>
               a.label > b.label ? -1 : 1
             );

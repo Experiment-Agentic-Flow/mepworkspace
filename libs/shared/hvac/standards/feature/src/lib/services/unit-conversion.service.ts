@@ -67,7 +67,7 @@ export class UnitConversionService {
       case MeasurementType.UnitlessPerMass: {
         // We support showing it only in 1/kg or 1/lb
         convertedValue = this.isMetric ? Number(value) : Number(value) * UnitConversionService.lbToKgFactor;
-        precision = 5;
+        precision = 4;
         break;
       }
     }
@@ -94,7 +94,7 @@ export class UnitConversionService {
       }
       case MeasurementType.UnitlessPerMass: {
         convertedValue = this.isMetric ? Number(value) : Number(value) * UnitConversionService.kgtoLbFactor;
-        precision = 6;
+        precision = 5;
         break;
       }
     }
