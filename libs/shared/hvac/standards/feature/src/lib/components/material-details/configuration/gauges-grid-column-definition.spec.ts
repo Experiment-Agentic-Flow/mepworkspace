@@ -98,7 +98,7 @@ describe('GaugesGridColumnDefinition', () => {
           });
 
           const transloco = TestBed.inject(TranslocoService);
-          spyOn(transloco, "translate").and.returnValue('hvacStandards.materials.validationErrorMessage');
+          spyOn(transloco, "translate").and.returnValue(testData.validationRules[0].message);
 
           const definitions = TestBed.inject(GaugesGridColumnDefinition);
 
@@ -204,7 +204,7 @@ describe('GaugesGridColumnDefinition', () => {
           });
 
           const transloco = TestBed.inject(TranslocoService);
-          spyOn(transloco, "translate").and.returnValue('hvacStandards.materials.validationErrorMessage');
+          spyOn(transloco, "translate").and.returnValue(testData.validationRules[0].message);
 
           const definitions = TestBed.inject(GaugesGridColumnDefinition);
 
