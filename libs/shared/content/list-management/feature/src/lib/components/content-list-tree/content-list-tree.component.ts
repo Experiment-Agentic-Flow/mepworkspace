@@ -72,7 +72,7 @@ export class ContentListTreeComponent implements OnChanges {
 
   onRowExpanded(e) {
     if (!this.contentLists.some((list) => list.parentId === e.key)) {
-      this.contentListsFacade.contentSubListsLoaded(this.categories, e.key);
+      this.contentListsFacade.listsLoaded(this.categories, e.key);
     }
   }
 

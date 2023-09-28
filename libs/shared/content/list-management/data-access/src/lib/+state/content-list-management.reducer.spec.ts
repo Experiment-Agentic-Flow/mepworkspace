@@ -49,7 +49,7 @@ describe('ContentListManagement Reducer', () => {
     });
   });
 
-  describe('loadRootContentListsSuccess', () => {
+  describe('loadListsSuccess', () => {
     it('should set contentLists with received value from action', () => {
       const contentListsResponse = [
         {
@@ -65,7 +65,7 @@ describe('ContentListManagement Reducer', () => {
 
       const newState = reducer(
         state,
-        ContentListManagementActions.loadRootContentListsSuccess({
+        ContentListManagementActions.loadListsSuccess({
           loadedContentLists: contentListsResponse,
         })
       );
@@ -75,9 +75,7 @@ describe('ContentListManagement Reducer', () => {
         contentListsLoaded: true,
       });
     });
-  });
 
-  describe('loadContentSubListsSuccess', () => {
     it('should add contentLists to existing contentLists', () => {
       const contentListsResponse = [
         {
@@ -91,12 +89,13 @@ describe('ContentListManagement Reducer', () => {
       ] as ContentList[];
       const state = Object.freeze({
         ...initialState,
+        contentListsLoaded: true,
         contentLists: [{ id: '3456', description: 'test3' }] as ContentList[],
       });
 
       const newState = reducer(
         state,
-        ContentListManagementActions.loadContentSubListsSuccess({
+        ContentListManagementActions.loadListsSuccess({
           loadedContentLists: contentListsResponse,
         })
       );

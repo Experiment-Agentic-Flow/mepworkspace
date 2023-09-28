@@ -51,17 +51,17 @@ describe('ContentListsFacade', () => {
     );
   });
 
-  it('contentSubListsLoaded should dispatch loadContentSubLists action', () => {
+  it('listsLoaded should dispatch loadLists action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(ContentListsFacade);
     const categories = ['Electrical'];
     const parentId = '1';
 
-    subject.contentSubListsLoaded(categories, parentId);
+    subject.listsLoaded(categories, parentId);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      ContentListManagementActions.loadContentSubLists({
+      ContentListManagementActions.loadLists({
         categories: categories,
         parentId: parentId,
       })

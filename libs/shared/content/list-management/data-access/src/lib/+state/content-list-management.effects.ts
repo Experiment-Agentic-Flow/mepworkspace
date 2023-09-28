@@ -13,32 +13,32 @@ export class ContentListManagementEffects {
     this.actions$.pipe(
       ofType(ContentListManagementActions.categoriesUpdated),
       switchMap((action) =>
-        this.contentListManagementService.loadContentLists(action.categories).pipe(
+        this.contentListManagementService.loadLists(action.categories).pipe(
           map((contentLists) => {
-            return ContentListManagementActions.loadRootContentListsSuccess({
+            return ContentListManagementActions.loadListsSuccess({
               loadedContentLists: contentLists,
             });
           }),
           catchError(() => {
-            return of(ContentListManagementActions.loadRootContentListsFailure());
+            return of(ContentListManagementActions.loadListsFailure());
           })
         )
       )
     )
   );
 
-  contentSubListsLoaded$ = createEffect(() =>
+  listsLoaded$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ContentListManagementActions.loadContentSubLists),
+      ofType(ContentListManagementActions.loadLists),
       switchMap((action) =>
-        this.contentListManagementService.loadContentLists(action.categories, action.parentId).pipe(
+        this.contentListManagementService.loadLists(action.categories, action.parentId).pipe(
           map((contentLists) => {
-            return ContentListManagementActions.loadContentSubListsSuccess({
+            return ContentListManagementActions.loadListsSuccess({
               loadedContentLists: contentLists,
             });
           }),
           catchError(() => {
-            return of(ContentListManagementActions.loadContentSubListsFailure());
+            return of(ContentListManagementActions.loadListsFailure());
           })
         )
       )

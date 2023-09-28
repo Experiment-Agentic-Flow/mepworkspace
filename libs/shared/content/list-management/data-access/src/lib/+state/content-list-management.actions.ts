@@ -11,24 +11,17 @@ export const selectedContentListUpdated = createAction(
   props<{ selectedContentList: ContentList }>()
 );
 
-export const loadRootContentListsSuccess = createAction(
-  '[Content List Management] Load Root Content Lists Success',
-  props<{ loadedContentLists: ContentList[] }>()
-);
-
-export const loadRootContentListsFailure = createAction('[Content List Management] Load Root Content Lists Failure');
-
-export const loadContentSubLists = createAction(
-  '[Content List Management] Load Content SubLists',
+export const loadLists = createAction(
+  '[Content List Management] Load Lists',
   props<{ categories: string[]; parentId: string }>()
 );
 
-export const loadContentSubListsSuccess = createAction(
-  '[Content List Management] Load Content SubLists Success',
+export const loadListsSuccess = createAction(
+  '[Content List Management] Load Lists Success',
   props<{ loadedContentLists: ContentList[] }>()
 );
 
-export const loadContentSubListsFailure = createAction('[Content List Management] Load Content SubLists Failure');
+export const loadListsFailure = createAction('[Content List Management] LoadLists Failure');
 
 export const contentListAdded = createAction(
   '[Content List Management] Add Content List',
