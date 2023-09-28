@@ -48,6 +48,7 @@ export class GaugesGridColumnDefinition implements OnDestroy {
       name: 'weight',
       validationRules: [
         createRangeRule({
+          min: 0.0,
           max: this.unitConversionService.isMetric ? UnitConversionService.maxMetricWeightValue : UnitConversionService.maxImperialWeightValue,
           message: this.translocoService.translate(this.unitConversionService.isMetric ?
             `${featureScopeName}.materials.validationErrors.weight.metricMax` : `${featureScopeName}.materials.validationErrors.weight.imperialMax`),

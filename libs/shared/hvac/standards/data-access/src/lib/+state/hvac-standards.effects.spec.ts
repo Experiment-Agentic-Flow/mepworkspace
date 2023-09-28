@@ -260,7 +260,7 @@ describe('HvacStandardsEffects', () => {
   describe('editGauge$ effect', () => {
     const gaugeId = 'gaugeId1';
     const gauge: Gauge = {
-      id: 'dimensionId1',
+      id: 'gaugeId1',
       cost: 1,
       label: 16,
       weight: 1.9999
