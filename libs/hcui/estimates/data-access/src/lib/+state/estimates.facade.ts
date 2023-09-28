@@ -22,6 +22,7 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
   wbsTreeList$ = this.store.select(hcuiEstimatesQuery.getWbsTreeList);
   pendingEstimate$ = this.store.select(hcuiEstimatesQuery.getPendingEstimate);
   pendingEstimateMode$ = this.store.select(hcuiEstimatesQuery.getPendingEstimateMode);
+  duplicateEstimateInformation$ = this.store.select(hcuiEstimatesQuery.getDuplicateEstimateInformation);
 
   constructor(protected store: Store<fromEstimates.EstimatesPartialState>) {
     super(store);
