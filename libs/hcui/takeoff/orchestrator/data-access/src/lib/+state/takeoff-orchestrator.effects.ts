@@ -6,10 +6,11 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import {
-  createReconnectEffect,
   HubAction,
-  SIGNALR_DISCONNECTED,
-  SIGNALR_HUB_UNSTARTED,
+  mergeMapHubToAction,
+  signalrConnected,
+  signalrDisconnected,
+  signalrHubUnstarted,
   startSignalRHub,
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
@@ -21,8 +22,7 @@ import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphica
 
 export const ngrxSignalr = {
   switchMapHubToAction,
-  startSignalRHub,
-  createReconnectEffect,
+  startSignalRHub
 };
 
 @Injectable()
@@ -36,10 +36,17 @@ export class TakeoffOrchestratorEffects {
     private annotationsFacade: AnnotationsFacade
   ) {}
 
+  initRealtime$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(signalrHubUnstarted),
+      map((hub) => startSignalRHub(hub))
+    )
+  );
+
   listenToTakeoffEvents$ = createEffect(() =>
     this.actionsHub$.pipe(
-      ofType(SIGNALR_HUB_UNSTARTED),
-      ngrxSignalr.switchMapHubToAction(({ hub }) => {
+      ofType(signalrConnected),
+      mergeMapHubToAction(({ hub }) => {
         const onTakeoffCreated$ = hub
           .on<{ estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup }>(
             'CreateLineItemsAnnotationCompleted'
@@ -161,8 +168,7 @@ export class TakeoffOrchestratorEffects {
           onLinkAnnotationSuccess$,
           onLinkAnnotationFailed$,
           onDeleteTakeoffSuccess$,
-          onDeleteTakeoffError$,
-          of(ngrxSignalr.startSignalRHub(hub))
+          onDeleteTakeoffError$
         );
       })
     )
@@ -323,12 +329,10 @@ export class TakeoffOrchestratorEffects {
 
   hubDisconnected$ = createEffect(() =>
     this.actionsHub$.pipe(
-      ofType(SIGNALR_DISCONNECTED),
+      ofType(signalrDisconnected),
       map(() => {
         return TakeoffOrchestratorActions.takeoffOrchestratorDisconnected();
       })
     )
   );
-
-  whenDisconnected$ = ngrxSignalr.createReconnectEffect(this.actionsHub$);
 }
