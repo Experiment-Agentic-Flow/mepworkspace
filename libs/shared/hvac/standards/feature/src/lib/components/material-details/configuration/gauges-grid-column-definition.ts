@@ -108,17 +108,15 @@ export class GaugesGridColumnDefinition implements OnDestroy {
 
   private getEditorOptions(measurementType: MeasurementType) {
     return {
-      format: '#,##0.#####',
+      format: measurementType === MeasurementType.UnitlessPerMass ? '#,##0.####' : '#,##0.#####',
       mode: 'number',
       min: 0,
-      precision: 5,
+      precision: measurementType === MeasurementType.UnitlessPerMass ? 4 : 5,
       pattern: '[^-]+',
-      // TODO: check if this is actually necessary 
       onKeyDown: (event) => this.keyDownValidator(event),
       onInitialized: (event) => this.updateInitialValue(event, measurementType)
     };
   }
-
   public truncateValue(event) {
     const stringParts = String(event.event.target.value).split('.');
     stringParts[0] = stringParts[0].replace(/\,+/g, '').slice(0, 6);
@@ -133,18 +131,11 @@ export class GaugesGridColumnDefinition implements OnDestroy {
   }
 
   keyDownValidator(event) {
-    // if the 'key' value is longer than 1 character, it is a system key descriptor and should be fine
-    if (event.event.key.length > 1) {
-      return;
-    }
 
-    // if the value has only one character but is not a number, do not allow the keypress to propagate
-    const numbers = /[0-9]/;
-    if (!numbers.test(event.event.key) && event.event.key !== ".") {
+    if (event.event.key === "-") {
       event.event.preventDefault();
     }
   }
-
 
   // Will return the currency based on the region specified
   private getCurrencySymbolBasedOnRegion(region: Region): string {

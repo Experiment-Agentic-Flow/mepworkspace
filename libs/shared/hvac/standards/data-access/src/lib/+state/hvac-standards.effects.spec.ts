@@ -263,7 +263,7 @@ describe('HvacStandardsEffects', () => {
       id: 'dimensionId1',
       cost: 1,
       label: 16,
-      weight:1.9999
+      weight: 1.9999
     };
     const request: UpdateGaugeRequest = { ...gauge, cost: 2, weight: 18.01 };
     it('should return editGuageSuccess with the edited gauge on success', () => {
@@ -291,7 +291,7 @@ describe('HvacStandardsEffects', () => {
       const shopDcsService = TestBed.inject(ShopDcsService);
       const serviceSpy = spyOn(shopDcsService, 'editGauge').and.returnValue(cold('#', {}, 'error!'));
 
-      const expectedError = { message: 'en.en.hvacStandards.standards.editGaugeError', error: 'error!' };
+      const expectedError = { message: 'en.en.hvacStandards.materials.editGaugeError', error: 'error!' };
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
       expect(hvacStandardsEffects.editGauge$).toBeObservable(
