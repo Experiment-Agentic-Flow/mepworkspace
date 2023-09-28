@@ -49,7 +49,7 @@ describe('GaugesGridColumnDefinition', () => {
           type: 'range',
           min: 0.0,
           max: UnitConversionService.maxMetricWeightValue,
-          message: 'hvacStandards.materials.validationErrors.weight.metricMax',
+          message: 'hvacStandards.materials.validationErrorMessage999999.99999.',
         },
       ];
 
@@ -58,7 +58,7 @@ describe('GaugesGridColumnDefinition', () => {
           type: 'range',
           min: 0.0,
           max: UnitConversionService.maxImperialWeightValue,
-          message: 'hvacStandards.materials.validationErrors.weight.imperialMax',
+          message: 'hvacStandards.materials.validationErrorMessage204816.14362.',
         },
       ];
 
@@ -98,7 +98,7 @@ describe('GaugesGridColumnDefinition', () => {
           });
 
           const transloco = TestBed.inject(TranslocoService);
-          spyOn(transloco, "translate").and.returnValue(testData.validationRules[0].message);
+          spyOn(transloco, "translate").and.returnValue('hvacStandards.materials.validationErrorMessage');
 
           const definitions = TestBed.inject(GaugesGridColumnDefinition);
 
@@ -149,7 +149,7 @@ describe('GaugesGridColumnDefinition', () => {
           type: 'range',
           min: 0.0,
           max: UnitConversionService.maxMetricFlatSheetPriceValue,
-          message: 'hvacStandards.materials.validationErrors.flatSheetPrice.metricMax',
+          message:'hvacStandards.materials.validationErrorMessage999999.9999.'
         },
       ];
 
@@ -158,7 +158,7 @@ describe('GaugesGridColumnDefinition', () => {
           type: 'range',
           min: 0.0,
           max: UnitConversionService.maxImperialFlatSheetPriceValue,
-          message: 'hvacStandards.materials.validationErrors.flatSheetPrice.imperialMax',
+          message: 'hvacStandards.materials.validationErrorMessage453592.3700.',
         },
       ];
 
@@ -204,7 +204,7 @@ describe('GaugesGridColumnDefinition', () => {
           });
 
           const transloco = TestBed.inject(TranslocoService);
-          spyOn(transloco, "translate").and.returnValue(testData.validationRules[0].message);
+          spyOn(transloco, "translate").and.returnValue('hvacStandards.materials.validationErrorMessage');
 
           const definitions = TestBed.inject(GaugesGridColumnDefinition);
 
