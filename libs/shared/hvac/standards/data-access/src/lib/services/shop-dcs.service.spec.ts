@@ -496,7 +496,7 @@ describe('ShopDcsService', () => {
 
       // mock the results so that we can test what we get back
       const pressureClassId = 'f3b13b31-f62d-4d49-aaed-798db09e259c';
-            
+
       const requestRoute = `/pressureclasses/${pressureClassId}`;
       const mockedResult = { status: 204 };
 
@@ -538,7 +538,7 @@ describe('ShopDcsService', () => {
 
       // mock the results so that we can test what we get back
       const dimensionId = 'f3b13b31-f62d-4d49-aaed-798db09e259c';
-            
+
       const requestRoute = `/dimensions/${dimensionId}`;
       const mockedResult = { status: 204 };
 
@@ -563,12 +563,12 @@ describe('ShopDcsService', () => {
       const longSideDimension = 12;
 
       const request: CreateDimensionRequest = { shape, pressureClassId, gaugeLabel, longSideDimension };
-      const response = {dimensionId: dimensionId};
+      const response = { dimensionId: dimensionId };
 
       const emissions = [];
       service.createDimension(request).subscribe((e) => emissions.push(e));
       ShopDcsHelper.setHttpTestRequest(httpTestController, response, config.shopDcsURI + '/dimensions', 'POST')
-      
+
       expect(emissions[0]).toEqual(dimensionId);
     }));
   });
