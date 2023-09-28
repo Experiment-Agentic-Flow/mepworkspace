@@ -4,6 +4,7 @@ import { GaugesGridColumnDefinition } from './gauges-grid-column-definition';
 import { StateService } from 'libs/shared/hvac/hvac-settings/feature/src/lib/application-services/state.service';
 import { of } from 'rxjs';
 import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
+import { ValidationRule } from 'devextreme/common';
 
 describe('GaugesGridColumnDefinition', () => {
   const unitConversionServiceStub = <any>{
@@ -23,7 +24,7 @@ describe('GaugesGridColumnDefinition', () => {
           }
         },
         {
-          provide: UnitConversionService, 
+          provide: UnitConversionService,
           useFactory: () => unitConversionServiceStub,
         }
       ],
@@ -42,6 +43,25 @@ describe('GaugesGridColumnDefinition', () => {
           expectedCaption: 'imperial (imperial/imperial)'
         },
       ];
+      
+      const validRulesMetricWeight: ValidationRule[] = [
+        {
+          type: 'range',
+          min: 0.0,
+          max: UnitConversionService.maxMetricWeightValue,
+          message: 'hvacStandards.materials.validationErrorMessage999999.99999.',
+        },
+      ];
+
+      const validRulesImperialWeight: ValidationRule[] = [
+        {
+          type: 'range',
+          min: 0.0,
+          max: UnitConversionService.maxImperialWeightValue,
+          message: 'hvacStandards.materials.validationErrorMessage204816.14362.',
+        },
+      ];
+
       cases.forEach((testData) => {
         it(`should configure the weight caption according to the isMetric value`, () => {
           TestBed.overrideProvider(UnitConversionService, {
@@ -60,13 +80,42 @@ describe('GaugesGridColumnDefinition', () => {
         });
       });
 
-      it(`should configure the weight caption `, () => {
+      [
+        {
+          isMetric: true,
+          validationRules: validRulesMetricWeight,
+        },
+        {
+          isMetric: false,
+          validationRules: validRulesImperialWeight,
+        },
+      ].forEach((testData) => {
+        it(`should configure the weight validation rules according to the isMetric value`, () => {
+          TestBed.overrideProvider(UnitConversionService, {
+            useValue: {
+              isMetric: testData.isMetric
+            }
+          });
+
+          const transloco = TestBed.inject(TranslocoService);
+          spyOn(transloco, "translate").and.returnValue(testData.validationRules[0].message);
+
+          const definitions = TestBed.inject(GaugesGridColumnDefinition);
+
+          expect(definitions.weight.validationRules).toEqual(testData.validationRules);
+        });
+      });
+
+      it('should call keyDownValidator when onKeyDown is triggered', () => {
+        const event = {};
+
         const definitions = TestBed.inject(GaugesGridColumnDefinition);
+        spyOn(definitions, 'keyDownValidator');
 
-        spyOn(definitions, "updateInitialValue");
-        definitions.weight.editorOptions.onInitialized();
+        const options = definitions.weight.editorOptions;
+        options.onKeyDown(event);
 
-        expect(definitions.updateInitialValue).toHaveBeenCalledTimes(1);
+        expect(definitions.keyDownValidator).toHaveBeenCalledWith(event);
       });
 
     });
@@ -94,6 +143,25 @@ describe('GaugesGridColumnDefinition', () => {
           region: "UK"
         },
       ];
+            
+      const validRulesMetricFlatSheetPrice: ValidationRule[] = [
+        {
+          type: 'range',
+          min: 0.0,
+          max: UnitConversionService.maxMetricFlatSheetPriceValue,
+          message:'hvacStandards.materials.validationErrorMessage999999.9999.'
+        },
+      ];
+
+      const validRulesImperialFlatSheetPrice: ValidationRule[] = [
+        {
+          type: 'range',
+          min: 0.0,
+          max: UnitConversionService.maxImperialFlatSheetPriceValue,
+          message: 'hvacStandards.materials.validationErrorMessage453592.3700.',
+        },
+      ];
+
       cases.forEach((testData) => {
         it(`should configure the flat sheet price caption according to the isMetric value`, () => {
           TestBed.overrideProvider(StateService, {
@@ -114,17 +182,46 @@ describe('GaugesGridColumnDefinition', () => {
 
           const definitions = TestBed.inject(GaugesGridColumnDefinition);
 
-
           expect(definitions.flatSheetPrice.caption).toEqual(testData.expectedCaption);
         });
       });
 
-      it(`should configure the weight caption `, () => {
-        const definitions = TestBed.inject(GaugesGridColumnDefinition);
-        spyOn(definitions, "updateInitialValue");
-        definitions.flatSheetPrice.editorOptions.onInitialized();
+      [
+        {
+          isMetric: true,
+          validationRules: validRulesMetricFlatSheetPrice,
+        },
+        {
+          isMetric: false,
+          validationRules: validRulesImperialFlatSheetPrice,
+        },
+      ].forEach((testData) => {
+        it(`should configure the flat sheet price validation rules according to the isMetric value`, () => {
+          TestBed.overrideProvider(UnitConversionService, {
+            useValue: {
+              isMetric: testData.isMetric
+            }
+          });
 
-        expect(definitions.updateInitialValue).toHaveBeenCalledTimes(1);
+          const transloco = TestBed.inject(TranslocoService);
+          spyOn(transloco, "translate").and.returnValue(testData.validationRules[0].message);
+
+          const definitions = TestBed.inject(GaugesGridColumnDefinition);
+
+          expect(definitions.flatSheetPrice.validationRules).toEqual(testData.validationRules);
+        });
+      });
+
+      it('should call keyDownValidator when onKeyDown is triggered', () => {
+        const event = {};
+
+        const definitions = TestBed.inject(GaugesGridColumnDefinition);
+        spyOn(definitions, 'keyDownValidator');
+
+        const options = definitions.weight.editorOptions;
+        options.onKeyDown(event);
+
+        expect(definitions.keyDownValidator).toHaveBeenCalledWith(event);
       });
 
     });
@@ -156,31 +253,33 @@ describe('GaugesGridColumnDefinition', () => {
     });
   });
 
-  describe('updateInitialWeight', () => {
+  describe('keyDownValidator', () => {
     let definitions;
-    let event;
 
     beforeEach(() => {
       definitions = TestBed.inject(GaugesGridColumnDefinition);
 
     });
-    it(`should return '3.12358' given 3.123576666686`, () => {
-      const inputValue = '3.123576666686';
-      const expectedValue = '3.12358';
-      event = {
-        component: {
-          option(value: string, value2?: number): string {
-            return inputValue;
-          }
+    it('should prevent keypress propagation for - key', () => {
+      const event = {
+        event: {
+          key: '-',
+          preventDefault: jasmine.createSpy('preventDefault')
         }
       };
+      definitions.keyDownValidator(event);
+      expect(event.event.preventDefault).toHaveBeenCalled();
+    });
 
-      spyOn(event.component, "option").and.callThrough();
-      spyOn(unitConversionServiceStub, "convertToDisplay").and.returnValue(expectedValue);
-      definitions.updateInitialValue(event, MeasurementType.MassPerArea);
-
-      expect(event.component.option).toHaveBeenCalledWith('value')
-      expect(event.component.option).toHaveBeenCalledWith('value', expectedValue)
+    it('should not prevent keypress propagation for numeric keys', () => {
+      const event = {
+        event: {
+          key: '1',
+          preventDefault: jasmine.createSpy('preventDefault')
+        }
+      };
+      definitions.keyDownValidator(event);
+      expect(event.event.preventDefault).not.toHaveBeenCalled();
     });
   });
 });
