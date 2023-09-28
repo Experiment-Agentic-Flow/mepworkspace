@@ -32,6 +32,7 @@ const contentListManagementReducer = createReducer(
   on(ContentListManagementActions.categoriesUpdated, (state, action) => ({
     ...state,
     categories: [...action.categories],
+    contentLists: [],
     contentListsLoaded: false,
     selectedContentList: undefined,
     items: [],
@@ -42,14 +43,10 @@ const contentListManagementReducer = createReducer(
     selectedContentList: action.selectedContentList,
     itemsLoaded: false,
   })),
-  on(ContentListManagementActions.loadRootContentListsSuccess, (state, action) => ({
+  on(ContentListManagementActions.loadListsSuccess, (state, action) => ({
     ...state,
-    contentLists: [...action.loadedContentLists],
+    contentLists: [...state.contentLists, ...action.loadedContentLists],
     contentListsLoaded: true,
-  })),
-  on(ContentListManagementActions.loadContentSubListsSuccess, (state, action) => ({
-    ...state,
-    contentLists: [...state.contentLists, ...action.loadedContentLists]
   })),
   on(ContentListManagementActions.contentListAddedSuccess, (state, action) => {
     const updatedLists = cloneDeep(state.contentLists) as ContentList[];

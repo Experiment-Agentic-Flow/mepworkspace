@@ -25,7 +25,7 @@ describe('ContentListManagementEffects', () => {
   });
 
   describe('categoriesUpdated$', () => {
-    it('should dispatch an action to loadRootContentListsSuccess after success retrieving content lists', () => {
+    it('should dispatch an action to loadListsSuccess after success retrieving content lists', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
       const contentListsResponse = [
@@ -40,7 +40,7 @@ describe('ContentListManagementEffects', () => {
       ] as ContentList[];
 
       const contentListManagementServiceResponse = cold('a', { a: contentListsResponse });
-      const serviceSpy = spyOn(serviceStub, 'loadContentLists').and.returnValue(contentListManagementServiceResponse);
+      const serviceSpy = spyOn(serviceStub, 'loadLists').and.returnValue(contentListManagementServiceResponse);
       actions$ = hot('-a', {
         a: contentListManagementActions.categoriesUpdated({
           categories: ['Electrical'],
@@ -49,7 +49,7 @@ describe('ContentListManagementEffects', () => {
 
       expect(subject.categoriesUpdated$).toBeObservable(
         hot('-a', {
-          a: contentListManagementActions.loadRootContentListsSuccess({
+          a: contentListManagementActions.loadListsSuccess({
             loadedContentLists: contentListsResponse,
           }),
         })
@@ -57,7 +57,7 @@ describe('ContentListManagementEffects', () => {
       expect(serviceSpy).toHaveBeenCalled();
     });
 
-    it('should dispatch an action to loadRootContentListsFailure when there has been error retrieving content lists', () => {
+    it('should dispatch an action to loadListsFailure when there has been error retrieving content lists', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
       const errorResponse = new HttpErrorResponse({
@@ -67,7 +67,7 @@ describe('ContentListManagementEffects', () => {
       });
 
       const contentListsResponse = cold('#', {}, errorResponse);
-      spyOn(serviceStub, 'loadContentLists').and.returnValue(contentListsResponse);
+      spyOn(serviceStub, 'loadLists').and.returnValue(contentListsResponse);
       actions$ = hot('-a', {
         a: contentListManagementActions.categoriesUpdated({
           categories: ['Electrical'],
@@ -75,7 +75,7 @@ describe('ContentListManagementEffects', () => {
       });
 
       expect(subject.categoriesUpdated$).toBeObservable(
-        hot('-a', { a: contentListManagementActions.loadRootContentListsFailure() })
+        hot('-a', { a: contentListManagementActions.loadListsFailure() })
       );
     });
   });
@@ -131,8 +131,8 @@ describe('ContentListManagementEffects', () => {
     });
   });
 
-  describe('contentSubListsLoaded$', () => {
-    it('should dispatch an action to loadContentSubListsSuccess after success retrieving content lists', () => {
+  describe('listsLoaded$', () => {
+    it('should dispatch an action to loadListsSuccess after success retrieving content lists', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
       const contentListsResponse = [
@@ -147,17 +147,17 @@ describe('ContentListManagementEffects', () => {
       ] as ContentList[];
 
       const contentListManagementServiceResponse = cold('a', { a: contentListsResponse });
-      const serviceSpy = spyOn(serviceStub, 'loadContentLists').and.returnValue(contentListManagementServiceResponse);
+      const serviceSpy = spyOn(serviceStub, 'loadLists').and.returnValue(contentListManagementServiceResponse);
       actions$ = hot('-a', {
-        a: contentListManagementActions.loadContentSubLists({
+        a: contentListManagementActions.loadLists({
           categories: ['Electrical'],
           parentId: '1',
         }),
       });
 
-      expect(subject.contentSubListsLoaded$).toBeObservable(
+      expect(subject.listsLoaded$).toBeObservable(
         hot('-a', {
-          a: contentListManagementActions.loadContentSubListsSuccess({
+          a: contentListManagementActions.loadListsSuccess({
             loadedContentLists: contentListsResponse,
           }),
         })
@@ -165,7 +165,7 @@ describe('ContentListManagementEffects', () => {
       expect(serviceSpy).toHaveBeenCalled();
     });
 
-    it('should dispatch an action to loadContentSubListsFailure when there has been error retrieving content lists', () => {
+    it('should dispatch an action to loadListsFailure when there has been error retrieving content lists', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListManagementEffects);
       const errorResponse = new HttpErrorResponse({
@@ -175,16 +175,16 @@ describe('ContentListManagementEffects', () => {
       });
 
       const contentListsResponse = cold('#', {}, errorResponse);
-      spyOn(serviceStub, 'loadContentLists').and.returnValue(contentListsResponse);
+      spyOn(serviceStub, 'loadLists').and.returnValue(contentListsResponse);
       actions$ = hot('-a', {
-        a: contentListManagementActions.loadContentSubLists({
+        a: contentListManagementActions.loadLists({
           categories: ['Electrical'],
           parentId: '1',
         }),
       });
 
-      expect(subject.contentSubListsLoaded$).toBeObservable(
-        hot('-a', { a: contentListManagementActions.loadContentSubListsFailure() })
+      expect(subject.listsLoaded$).toBeObservable(
+        hot('-a', { a: contentListManagementActions.loadListsFailure() })
       );
     });
   });

@@ -212,7 +212,7 @@ describe('ContentListTreeComponent', () => {
 
       component.onRowExpanded({ key: expectedContentList.id });
 
-      expect(contentListsFacade.contentSubListsLoaded).toHaveBeenCalledWith(
+      expect(contentListsFacade.listsLoaded).toHaveBeenCalledWith(
         component.categories,
         expectedContentList.id
       );

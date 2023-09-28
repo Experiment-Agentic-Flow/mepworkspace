@@ -30,9 +30,9 @@ export class ContentListsFacade {
     );
   }
 
-  contentSubListsLoaded(categories: string[], parentId: string) {
+  listsLoaded(categories: string[], parentId: string) {
     this.store.dispatch(
-      ContentListManagementActions.loadContentSubLists({
+      ContentListManagementActions.loadLists({
         categories: categories,
         parentId: parentId,
       })
