@@ -673,20 +673,6 @@ describe('GraphicalTakeoffStateService', () => {
   });
 
   [true, false].forEach((testcase) => {
-    it('should set featureRefactorFavoriteTakeoff$', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of({ TruEst_RefactorFavoriteTakeoff: testcase } as FeatureToggleData);
-
-      const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-
-      const emit = [];
-      subject.featureRefactorFavoriteTakeoff$.subscribe((result) => emit.push(result));
-
-      expect(emit[0]).toEqual(testcase);
-    });
-  });
-
-  [true, false].forEach((testcase) => {
     it('should set isAutoRenameSnapshotPanelOpen$', () => {
       const autoRenameFacade = TestBed.inject(AutoRenameFacade);
       autoRenameFacade.isAutoRenameSnapshotPanelOpen$ = of(testcase);

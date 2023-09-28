@@ -76,7 +76,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   selectedAnnotationGroup$: Observable<AnnotationGroup>;
   unlinkErrorInformation$: Observable<{ errorMessage?: string }>;
   deleteErrorInformation$: Observable<{ errorMessage?: string }>;
-  featureRefactorFavoriteTakeoff$: Observable<boolean>
   featureEditAssemblyAfterTO$: Observable<boolean>;
 
   constructor(
@@ -170,7 +169,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
       })
     );
 
-    this.featureRefactorFavoriteTakeoff$ = featureFlagData$.pipe(map(flags => flags.TruEst_RefactorFavoriteTakeoff));
     this.featureEditAssemblyAfterTO$ = featureFlagData$.pipe(map(flags => flags.TruEst_DEV_EditAssemblyAfterTO));
 
     this.currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
