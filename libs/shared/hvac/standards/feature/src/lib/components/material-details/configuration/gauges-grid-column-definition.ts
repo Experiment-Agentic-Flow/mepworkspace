@@ -70,18 +70,18 @@ export class GaugesGridColumnDefinition implements OnDestroy {
       caption: this.getFlatSheetPriceCaption(),
       dataField: 'cost',
       name: 'cost',
+      validationRules: [
+        createRangeRule({
+          min: 0.0,
+          max: this.unitConversionService.isMetric ? UnitConversionService.maxMetricFlatSheetPriceValue : UnitConversionService.maxImperialFlatSheetPriceValue,
+          message: this.getValidationErrorMessage(MeasurementType.UnitlessPerMass)
+        })
+      ],
       editorOptions: this.getEditorOptions(MeasurementType.UnitlessPerMass),
       customCellTemplate: {
         templateName: 'flatSheetPriceTemplate',
         component: FlatSheetPriceCellTemplateComponent
       },
-      validationRules: [
-        createRangeRule({
-          min: 0.0,
-          max: this.unitConversionService.isMetric ? UnitConversionService.maxMetricFlatSheetPriceValue : UnitConversionService.maxImperialFlatSheetPriceValue,
-          message: this.getValidationErrorMessage(MeasurementType.UnitlessPerMass),
-        })
-      ],
     })
   }
 
@@ -98,7 +98,7 @@ export class GaugesGridColumnDefinition implements OnDestroy {
         precision = 10;
         break;
     }
-    return this.translocoService.translate(`${featureScopeName}.materials.validationErrorMessage`) + `${maxValue.toPrecision(precision)}.`;
+    return this.translocoService.translate(`${featureScopeName}.materials.validationErrorMessage`,{ maxValue: maxValue.toPrecision(precision)});
   }
 
   private getWeightsCaption() {

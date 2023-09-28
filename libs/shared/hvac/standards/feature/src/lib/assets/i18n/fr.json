@@ -159,7 +159,7 @@
     "editMaterialError": "Failed to edit material.",
     "editGaugeError": "Failed to edit gauge.",
     "editMaterialTooltip": "Edit Material",
-    "validationErrorMessage": "Entered value exceeds maximum value of ",
+    "validationErrorMessage": "Entered value exceeds maximum value of {{maxValue}}.",
     "manageMaterialDialog": {
       "editMaterial": "Edit Material",
       "materialName": "Material Name",
