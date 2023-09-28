@@ -285,11 +285,9 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
           .pipe(
             map((rows) =>
               this.translocoService.translate(
-                rows.filter((item) => !this.isEmpty(item.componentId)).length > 0
+                rows.length 
                   ? `${this.bomGridTranslationKey}.deleteItemButton.text`
-                  : rows.length === 0
-                  ? `${this.bomGridTranslationKey}.deleteItemButton.tooltipForNoItemSelected`
-                  : `${this.bomGridTranslationKey}.operationNotAllowed`
+                  : `${this.bomGridTranslationKey}.deleteItemButton.tooltipForNoItemSelected`  
               )
             )
           ),

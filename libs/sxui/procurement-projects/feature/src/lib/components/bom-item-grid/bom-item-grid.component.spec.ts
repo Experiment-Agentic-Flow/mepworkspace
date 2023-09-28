@@ -394,11 +394,23 @@ describe('BomGridComponent', () => {
         'procurementProjects.projectDetails.bomGrid.deleteItemButton.tooltipForNoItemSelected'
       );
     });
+    
+    it('should show enabled tooltip text of delete BOM item button if there is a row selected from the grid', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+      deleteBomItem.tooltipText$.subscribe();
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1, componentId: 'componentId' }] } as any);
+
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        'procurementProjects.projectDetails.bomGrid.deleteItemButton.text'
+      );
+    });
 
     it('should show Cannot delete modal if there are selected Items associated with a quote or order', () => {
       spyOn((component as any), 'onDeleteBomItemClicked');
+      spyOn((component as any), 'dispalyDialog');
       spyOn(dialogServiceStub, 'customDialog').and.returnValue({
-        afterClosed$: of(false),
+        afterClosed$: of(true),
       });
 
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
@@ -406,11 +418,14 @@ describe('BomGridComponent', () => {
       } as any);
 
       component = fixture.componentInstance;
+      (component as any).cannotDeleteBomItems = true;
       component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+      
 
       deleteBomItem.itemClicked({});
 
       expect((component as any).onDeleteBomItemClicked).toHaveBeenCalledTimes(1);
+      // expect((component as any).dispalyDialog).toHaveBeenCalledWith(null, null, null);
     });
 
 
