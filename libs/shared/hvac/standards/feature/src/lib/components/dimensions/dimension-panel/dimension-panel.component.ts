@@ -1,9 +1,9 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
-import { CreateDimensionRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { CreateDimensionRequest, Dimension } from '@hcworkspace/shared/hvac/standards/model';
 import { take } from 'rxjs/operators';
-import { UnitConversionService } from '../../../services/unit-conversion.service';
+import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
 import { StateService } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 
 @Component({
@@ -13,6 +13,7 @@ import { StateService } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 })
 export class DimensionPanelComponent implements OnInit {
   @Input() shape: string;
+  @Input() existingDimensions: Dimension[];
 
   @Output() openPanelEvent = new EventEmitter();
   @Output() closePanelEvent = new EventEmitter();
@@ -94,25 +95,24 @@ export class DimensionPanelComponent implements OnInit {
 
   checkEnableAddDimension(): void {
     let dimensionValue = this.dimensionForm.value.dimension;
-    
-    if(dimensionValue != null) {
-      if(dimensionValue < this.dimensionMin){
+
+    this.invalidDimension = false; // Assume the dimension is valid by default
+
+    if (dimensionValue != null) {
+      if (dimensionValue < this.dimensionMin) {
         this.invalidDimensionText = 'belowMin';
         this.invalidDimensionValue = this.dimensionMin;
         this.invalidDimension = true;
-      } else if (dimensionValue > this.dimensionMax){
+      } else if (dimensionValue > this.dimensionMax) {
         this.invalidDimensionText = 'exceedsMax';
         this.invalidDimensionValue = this.dimensionMax;
         this.invalidDimension = true;
-      } else {
-        this.invalidDimension = false;
-      }     
-    } else {
-      this.invalidDimension = false;
+      } else if (this.existingDimensions?.some((dimension) => dimension.longSideDimension ===
+          this.unitConversionService.convertToSave(dimensionValue))) {
+        this.invalidDimensionText = 'unique';
+        this.invalidDimension = true;
+      }
     }
-
-    //TODO - Check for uniqueness
-
 
     this.isAddDimensionDisabled = !(
       this.dimensionForm.value.gauge > 0 &&
