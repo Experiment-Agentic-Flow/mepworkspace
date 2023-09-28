@@ -2,17 +2,17 @@ import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as ContentListManagementActions from './content-list-management.actions';
-import { ContentListsFacade } from './content-list-management.facade';
+import { ListsFacade } from './content-list-management.facade';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { ReplaySubject } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 
-describe('ContentListsFacade', () => {
+describe('ListsFacade', () => {
   let actions$: ReplaySubject<any>;
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
-      providers: [ContentListsFacade, provideMockStore({}), provideMockActions(() => actions$)],
+      providers: [ListsFacade, provideMockStore({}), provideMockActions(() => actions$)],
     });
   });
 
@@ -21,14 +21,14 @@ describe('ContentListsFacade', () => {
   });
 
   it('should be created', () => {
-    const subject = TestBed.inject(ContentListsFacade);
+    const subject = TestBed.inject(ListsFacade);
     expect(subject).toBeTruthy();
   });
 
   it('categoriesUpdated should dispatch categoriesUpdated action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(ContentListsFacade);
+    const subject = TestBed.inject(ListsFacade);
     const categories = ['Electrical'];
 
     subject.categoriesUpdated(categories);
@@ -38,49 +38,49 @@ describe('ContentListsFacade', () => {
     );
   });
 
-  it('selectedContentListUpdated should dispatch selectedContentListUpdated action', () => {
+  it('listSelected should dispatch listSelected action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(ContentListsFacade);
-    const contentList = { id: '1', description: 'test', hasChildren: true } as ContentList;
+    const subject = TestBed.inject(ListsFacade);
+    const list = { id: '1', description: 'test', hasChildren: true } as ContentList;
 
-    subject.selectedContentListUpdated(contentList);
+    subject.listSelected(list);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      ContentListManagementActions.selectedContentListUpdated({ selectedContentList: contentList })
+      ContentListManagementActions.listSelected({ selectedList: list })
     );
   });
 
-  it('listsLoaded should dispatch loadLists action', () => {
+  it('listsLoaded should dispatch listsLoaded action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(ContentListsFacade);
+    const subject = TestBed.inject(ListsFacade);
     const categories = ['Electrical'];
     const parentId = '1';
 
     subject.listsLoaded(categories, parentId);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      ContentListManagementActions.loadLists({
+      ContentListManagementActions.listsLoaded({
         categories: categories,
         parentId: parentId,
       })
     );
   });
 
-  it('contentListAdded should dispatch contentListAdded action', () => {
+  it('listAdded should dispatch listAdded action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(ContentListsFacade);
-    const contentList = { id: '1', description: 'test', hasChildren: true } as ContentList;
+    const subject = TestBed.inject(ListsFacade);
+    const list = { id: '1', description: 'test', hasChildren: true } as ContentList;
     const categories = ['Electrical'];
 
-    subject.contentListAdded(categories, contentList);
+    subject.listAdded(categories, list);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      ContentListManagementActions.contentListAdded({
+      ContentListManagementActions.listAdded({
         categories: categories,
-        contentList: contentList,
+        list: list,
       })
     );
   });
