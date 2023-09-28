@@ -98,7 +98,7 @@ export class GaugesGridColumnDefinition implements OnDestroy {
         precision = 10;
         break;
     }
-    return this.translocoService.translate(`${featureScopeName}.materials.validationErrorMessage`) + maxValue.toPrecision(precision) + '.';
+    return this.translocoService.translate(`${featureScopeName}.materials.validationErrorMessage`) + `${maxValue.toPrecision(precision)}.`;
   }
 
   private getWeightsCaption() {
