@@ -1,11 +1,9 @@
 import { Injectable } from '@angular/core';
+import { ContentProvider, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import {
-  ContentProvider,
-  Discriminator,
-  DiscriminatorIndustry,
-} from '@hcworkspace/data-models/estimate-models';
-import {
-  AssembliesContentProvider,
+  AssembliesNAContentProvider,
+  AssembliesUKElectricalContentProvider,
+  AssembliesUKMechanicalContentProvider,
   AssemblyFavoritesContentProvider,
   WorkbenchAssembliesElectricalContentProvider,
   WorkbenchAssembliesMechanicalContentProvider,
@@ -67,7 +65,9 @@ export class ContentProviderFactory {
     private favoritesContentProvider: FavoritesContentProvider,
     private itemManagerFacade: ItemManagerFacade,
     private assemblyFavoritesContentProvider: AssemblyFavoritesContentProvider,
-    private assembliesProvider: AssembliesContentProvider,
+    private assembliesNAProvider: AssembliesNAContentProvider,
+    private assembliesUKElectricalProvider: AssembliesUKElectricalContentProvider,
+    private assembliesUKMechanicalProvider: AssembliesUKMechanicalContentProvider,
     private workbenchAssembliesElectricalContentProvider: WorkbenchAssembliesElectricalContentProvider,
     private workbenchAssembliesElectricalContentProviderWithCategorySearch: WorkbenchAssembliesElectricalContentProviderWithCategorySearch,
     private workbenchAssembliesMechanicalContentProvider: WorkbenchAssembliesMechanicalContentProvider,
@@ -273,20 +273,26 @@ export class ContentProviderFactory {
       } else {
         contentProviders.push(this.luckinsProvider);
       }
-      if (includeAssemblies && isCraftTableAssembliesEnabled) {
+      if (includeAssemblies) {
         if (industry === DiscriminatorIndustry.Electrical) {
-          contentProviders.push(
-            isWorkbenchDrilldownEnabled
-              ? this.workbenchAssembliesElectricalContentProviderWithCategorySearch
-              : this.workbenchAssembliesElectricalContentProvider
-          );
+          if (isCraftTableAssembliesEnabled) {
+            contentProviders.push(
+              isWorkbenchDrilldownEnabled
+                ? this.workbenchAssembliesElectricalContentProviderWithCategorySearch
+                : this.workbenchAssembliesElectricalContentProvider
+            );
+          }
+          contentProviders.push(this.assembliesUKElectricalProvider);
         }
         if (industry === DiscriminatorIndustry.Mechanical) {
-          contentProviders.push(
-            isWorkbenchDrilldownEnabled
-              ? this.workbenchAssembliesMechanicalContentProviderWithCategorySearch
-              : this.workbenchAssembliesMechanicalContentProvider
-          );
+          if (isCraftTableAssembliesEnabled) {
+            contentProviders.push(
+              isWorkbenchDrilldownEnabled
+                ? this.workbenchAssembliesMechanicalContentProviderWithCategorySearch
+                : this.workbenchAssembliesMechanicalContentProvider
+            );
+          }
+          contentProviders.push(this.assembliesUKMechanicalProvider);
         }
       }
     } else if (isCHLicense) {
@@ -295,7 +301,7 @@ export class ContentProviderFactory {
       contentProviders.push(this.discoveryNAElectricalProvider);
 
       if (includeAssemblies) {
-        contentProviders.push(this.assembliesProvider);
+        contentProviders.push(this.assembliesNAProvider);
 
         if (isCraftTableAssembliesEnabled) {
           contentProviders.push(
@@ -330,7 +336,13 @@ export class ContentProviderFactory {
       estimateIndustry === DiscriminatorIndustry.Electrical &&
       (customerRegion === Discriminator.US || customerRegion === Discriminator.CA)
     ) {
-      contentProviders.push(this.assembliesProvider);
+      contentProviders.push(this.assembliesNAProvider);
+    }
+    if (estimateIndustry === DiscriminatorIndustry.Electrical && customerRegion === Discriminator.UK) {
+      contentProviders.push(this.assembliesUKElectricalProvider);
+    }
+    if (estimateIndustry === DiscriminatorIndustry.Mechanical && customerRegion === Discriminator.UK) {
+      contentProviders.push(this.assembliesUKMechanicalProvider);
     }
     if (
       isCraftTableAssembliesEnabled &&

@@ -53,6 +53,9 @@ describe('EstimateTakeoffStateService', () => {
     get isNALicenseFlag$() {
       return of(false);
     },
+    get isUkLicenseFlag$() {
+      return of(false);
+    },
     featureFlagData$: EMPTY,
     get featureLinkUnlinkAnnotation$() {
       return of(false);
@@ -546,6 +549,7 @@ describe('EstimateTakeoffStateService', () => {
         region: Discriminator.US,
         estimateIndustry: DiscriminatorIndustry.Electrical,
         isNaLicenseFlag: true,
+        isUkLicenseFlag: false,
         assemblyHelperResult: true,
         expected: true,
       },
@@ -555,6 +559,7 @@ describe('EstimateTakeoffStateService', () => {
         region: Discriminator.US,
         estimateIndustry: DiscriminatorIndustry.Electrical,
         isNaLicenseFlag: true,
+        isUkLicenseFlag: false,
         assemblyHelperResult: true,
         expected: true,
       },
@@ -564,6 +569,7 @@ describe('EstimateTakeoffStateService', () => {
         region: Discriminator.US,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
         isNaLicenseFlag: true,
+        isUkLicenseFlag: false,
         assemblyHelperResult: false,
         expected: false,
       },
@@ -573,6 +579,7 @@ describe('EstimateTakeoffStateService', () => {
         region: Discriminator.US,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
         isNaLicenseFlag: true,
+        isUkLicenseFlag: false,
         assemblyHelperResult: false,
         expected: false,
       },
@@ -582,6 +589,7 @@ describe('EstimateTakeoffStateService', () => {
         region: Discriminator.CA,
         estimateIndustry: DiscriminatorIndustry.Electrical,
         isNaLicenseFlag: true,
+        isUkLicenseFlag: false,
         assemblyHelperResult: true,
         expected: true,
       },
@@ -591,6 +599,7 @@ describe('EstimateTakeoffStateService', () => {
         region: Discriminator.CA,
         estimateIndustry: DiscriminatorIndustry.Electrical,
         isNaLicenseFlag: true,
+        isUkLicenseFlag: false,
         assemblyHelperResult: true,
         expected: true,
       },
@@ -600,6 +609,7 @@ describe('EstimateTakeoffStateService', () => {
         region: Discriminator.CA,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
         isNaLicenseFlag: true,
+        isUkLicenseFlag: false,
         assemblyHelperResult: false,
         expected: false,
       },
@@ -609,6 +619,7 @@ describe('EstimateTakeoffStateService', () => {
         region: Discriminator.CA,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
         isNaLicenseFlag: true,
+        isUkLicenseFlag: false,
         assemblyHelperResult: false,
         expected: false,
       },
@@ -618,8 +629,9 @@ describe('EstimateTakeoffStateService', () => {
         region: Discriminator.UK,
         estimateIndustry: DiscriminatorIndustry.Electrical,
         isNaLicenseFlag: false,
+        isUkLicenseFlag: true,
         assemblyHelperResult: true,
-        expected: false,
+        expected: true,
       },
       {
         featureFlag: false,
@@ -627,8 +639,9 @@ describe('EstimateTakeoffStateService', () => {
         region: Discriminator.UK,
         estimateIndustry: DiscriminatorIndustry.Electrical,
         isNaLicenseFlag: false,
+        isUkLicenseFlag: true,
         assemblyHelperResult: true,
-        expected: false,
+        expected: true,
       },
       {
         featureFlag: true,
@@ -636,8 +649,9 @@ describe('EstimateTakeoffStateService', () => {
         region: Discriminator.UK,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
         isNaLicenseFlag: false,
+        isUkLicenseFlag: true,
         assemblyHelperResult: true,
-        expected: false,
+        expected: true,
       },
       {
         featureFlag: false,
@@ -645,8 +659,9 @@ describe('EstimateTakeoffStateService', () => {
         region: Discriminator.UK,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
         isNaLicenseFlag: false,
+        isUkLicenseFlag: true,
         assemblyHelperResult: true,
-        expected: false,
+        expected: true,
       },
       {
         featureFlag: true,
@@ -654,6 +669,7 @@ describe('EstimateTakeoffStateService', () => {
         region: Discriminator.US,
         estimateIndustry: DiscriminatorIndustry.Electrical,
         isNaLicenseFlag: true,
+        isUkLicenseFlag: false,
         assemblyHelperResult: true,
         expected: true,
       },
@@ -663,6 +679,7 @@ describe('EstimateTakeoffStateService', () => {
         region: Discriminator.US,
         estimateIndustry: DiscriminatorIndustry.Electrical,
         isNaLicenseFlag: true,
+        isUkLicenseFlag: false,
         assemblyHelperResult: true,
         expected: true,
       },
@@ -672,6 +689,7 @@ describe('EstimateTakeoffStateService', () => {
         region: Discriminator.US,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
         isNaLicenseFlag: true,
+        isUkLicenseFlag: false,
         assemblyHelperResult: false,
         expected: false,
       },
@@ -681,6 +699,7 @@ describe('EstimateTakeoffStateService', () => {
         region: Discriminator.US,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
         isNaLicenseFlag: true,
+        isUkLicenseFlag: false,
         assemblyHelperResult: false,
         expected: false,
       },
@@ -690,6 +709,7 @@ describe('EstimateTakeoffStateService', () => {
         region: Discriminator.CA,
         estimateIndustry: DiscriminatorIndustry.Electrical,
         isNaLicenseFlag: true,
+        isUkLicenseFlag: false,
         assemblyHelperResult: true,
         expected: true,
       },
@@ -699,6 +719,7 @@ describe('EstimateTakeoffStateService', () => {
         region: Discriminator.CA,
         estimateIndustry: DiscriminatorIndustry.Electrical,
         isNaLicenseFlag: true,
+        isUkLicenseFlag: false,
         assemblyHelperResult: true,
         expected: true,
       },
@@ -708,6 +729,7 @@ describe('EstimateTakeoffStateService', () => {
         region: Discriminator.CA,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
         isNaLicenseFlag: true,
+        isUkLicenseFlag: false,
         assemblyHelperResult: false,
         expected: false,
       },
@@ -717,6 +739,7 @@ describe('EstimateTakeoffStateService', () => {
         region: Discriminator.CA,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
         isNaLicenseFlag: true,
+        isUkLicenseFlag: false,
         assemblyHelperResult: false,
         expected: false,
       },
@@ -726,6 +749,7 @@ describe('EstimateTakeoffStateService', () => {
         region: Discriminator.UK,
         estimateIndustry: DiscriminatorIndustry.Electrical,
         isNaLicenseFlag: false,
+        isUkLicenseFlag: true,
         assemblyHelperResult: true,
         expected: true,
       },
@@ -735,8 +759,9 @@ describe('EstimateTakeoffStateService', () => {
         region: Discriminator.UK,
         estimateIndustry: DiscriminatorIndustry.Electrical,
         isNaLicenseFlag: false,
+        isUkLicenseFlag: true,
         assemblyHelperResult: true,
-        expected: false,
+        expected: true,
       },
       {
         featureFlag: true,
@@ -744,6 +769,7 @@ describe('EstimateTakeoffStateService', () => {
         region: Discriminator.UK,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
         isNaLicenseFlag: false,
+        isUkLicenseFlag: true,
         assemblyHelperResult: true,
         expected: true,
       },
@@ -753,16 +779,18 @@ describe('EstimateTakeoffStateService', () => {
         region: Discriminator.UK,
         estimateIndustry: DiscriminatorIndustry.Mechanical,
         isNaLicenseFlag: false,
+        isUkLicenseFlag: true,
         assemblyHelperResult: true,
-        expected: false,
+        expected: true,
       },
     ].forEach((testCase) => {
       it(`should emit ${testCase.expected} based on
         TruEst_CraftTableAssemblyTakeoff ${testCase.featureFlag},
         load rooted folders is ${testCase.isRootFoldersLoaded},
         region ${testCase.region},
-        estimate industry ${testCase.estimateIndustry}
-        and isNaLicenseFlag ${testCase.isNaLicenseFlag}`, () => {
+        estimate industry ${testCase.estimateIndustry},
+        isNaLicenseFlag ${testCase.isNaLicenseFlag}
+        and isUkLicenseFlag ${testCase.isUkLicenseFlag}`, () => {
         const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         const applicationSettings: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
@@ -775,6 +803,7 @@ describe('EstimateTakeoffStateService', () => {
         } as FeatureToggleData);
         applicationSettings.applicationSettings$ = of({ region: testCase.region } as ApplicationSettings);
         spyOnProperty(licenseFacade, 'isNALicenseFlag$').and.returnValue(of(testCase.isNaLicenseFlag));
+        spyOnProperty(licenseFacade, 'isUkLicenseFlag$').and.returnValue(of(testCase.isUkLicenseFlag));
         spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(
           testCase.assemblyHelperResult
         );
