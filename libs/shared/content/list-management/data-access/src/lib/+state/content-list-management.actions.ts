@@ -6,40 +6,40 @@ export const categoriesUpdated = createAction(
   props<{ categories: string[] }>()
 );
 
-export const selectedContentListUpdated = createAction(
-  '[Content List Management] Update Selected Content List',
-  props<{ selectedContentList: ContentList }>()
+export const listSelected = createAction(
+  '[Content List Management] Update Selected List',
+  props<{ selectedList: ContentList }>()
 );
 
-export const loadLists = createAction(
+export const listsLoaded = createAction(
   '[Content List Management] Load Lists',
   props<{ categories: string[]; parentId: string }>()
 );
 
-export const loadListsSuccess = createAction(
+export const listsLoadedSuccess = createAction(
   '[Content List Management] Load Lists Success',
-  props<{ loadedContentLists: ContentList[] }>()
+  props<{ loadedLists: ContentList[] }>()
 );
 
-export const loadListsFailure = createAction('[Content List Management] LoadLists Failure');
+export const listsLoadedFailure = createAction('[Content List Management] Load Lists Failure');
 
-export const contentListAdded = createAction(
-  '[Content List Management] Add Content List',
-  props<{ categories: string[]; contentList: ContentList }>()
+export const listAdded = createAction(
+  '[Content List Management] Add List',
+  props<{ categories: string[]; list: ContentList }>()
 );
 
-export const contentListAddedSuccess = createAction(
-  '[Content List Management] Add Content List Success',
-  props<{ contentList: ContentList }>()
+export const listAddedSuccess = createAction(
+  '[Content List Management] Add List Success',
+  props<{ list: ContentList }>()
 );
 
-export const contentListAddedFailure = createAction('[Content List Management] Add Content List Failure');
+export const listAddedFailure = createAction('[Content List Management] Add List Failure');
 
-export const loadItemsSuccess = createAction(
+export const itemsLoadedSuccess = createAction(
   '[Content List Management] Load Items Success',
   props<{ loadedItems: ListItem[] }>()
 );
 
-export const loadItemsFailure = createAction('[Content List Management] Load Items Failure');
+export const itemsLoadedFailure = createAction('[Content List Management] Load Items Failure');
 
 export const clearState = createAction('[Content List Management] Clear state');

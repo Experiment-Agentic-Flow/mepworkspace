@@ -1,5 +1,5 @@
 <div id="contentListGridContainer" class="mep-grid mep-grid-list">
-  <ng-container *ngIf="hasNoContentLists; else selectedContentList"> </ng-container>
+  <ng-container *ngIf="hasNoLists; else selectedContentList"> </ng-container>
 
   <ng-template #selectedContentList>
     <ng-container *ngIf="selectedContentListId; else noSelectedContentList">

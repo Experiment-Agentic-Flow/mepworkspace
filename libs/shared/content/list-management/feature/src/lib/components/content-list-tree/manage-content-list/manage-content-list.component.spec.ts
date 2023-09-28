@@ -7,25 +7,25 @@ import { EMPTY, of } from 'rxjs';
 import { ManageContentListComponent } from './manage-content-list.component';
 import {
   ContentListManagementService,
-  ContentListsFacade,
+  ListsFacade,
 } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 
 describe('ManageContentListComponent', () => {
   let component: ManageContentListComponent;
   let fixture: ComponentFixture<ManageContentListComponent>;
-  let contentListsFacade: ContentListsFacade;
+  let listsFacade: ListsFacade;
   let contentListManagementService: ContentListManagementService;
 
   beforeEach(async () => {
     contentListManagementService = MockService(ContentListManagementService);
     contentListManagementService.checkListExists = () => of(false);
 
-    contentListsFacade = MockService(ContentListsFacade);
-    contentListsFacade.contentListLoaded$ = EMPTY;
-    contentListsFacade.selectedContentList$ = EMPTY;
-    contentListsFacade.items$ = EMPTY;
-    contentListsFacade.itemsLoaded$ = EMPTY;
+    listsFacade = MockService(ListsFacade);
+    listsFacade.listsLoaded$ = EMPTY;
+    listsFacade.selectedList$ = EMPTY;
+    listsFacade.items$ = EMPTY;
+    listsFacade.itemsLoaded$ = EMPTY;
 
     await TestBed.configureTestingModule({
       imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule],
@@ -34,7 +34,7 @@ describe('ManageContentListComponent', () => {
           provide: TRANSLOCO_CONFIG,
           useValue: { missingHandler: { logMissingKey: false } },
         },
-        { provide: ContentListsFacade, useValue: contentListsFacade },
+        { provide: ListsFacade, useValue: listsFacade },
         { provide: ContentListManagementService, useValue: contentListManagementService },
       ],
       declarations: [ManageContentListComponent],

@@ -14,13 +14,13 @@ export class ContentListManagementEffects {
       ofType(ContentListManagementActions.categoriesUpdated),
       switchMap((action) =>
         this.contentListManagementService.loadLists(action.categories).pipe(
-          map((contentLists) => {
-            return ContentListManagementActions.loadListsSuccess({
-              loadedContentLists: contentLists,
+          map((lists) => {
+            return ContentListManagementActions.listsLoadedSuccess({
+              loadedLists: lists,
             });
           }),
           catchError(() => {
-            return of(ContentListManagementActions.loadListsFailure());
+            return of(ContentListManagementActions.listsLoadedFailure());
           })
         )
       )
@@ -29,52 +29,52 @@ export class ContentListManagementEffects {
 
   listsLoaded$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ContentListManagementActions.loadLists),
+      ofType(ContentListManagementActions.listsLoaded),
       switchMap((action) =>
         this.contentListManagementService.loadLists(action.categories, action.parentId).pipe(
-          map((contentLists) => {
-            return ContentListManagementActions.loadListsSuccess({
-              loadedContentLists: contentLists,
+          map((lists) => {
+            return ContentListManagementActions.listsLoadedSuccess({
+              loadedLists: lists,
             });
           }),
           catchError(() => {
-            return of(ContentListManagementActions.loadListsFailure());
+            return of(ContentListManagementActions.listsLoadedFailure());
           })
         )
       )
     )
   );
 
-  contentListAdded$ = createEffect(() =>
+  listAdded$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ContentListManagementActions.contentListAdded),
+      ofType(ContentListManagementActions.listAdded),
       switchMap((action) =>
-        this.contentListManagementService.addContentList(action.categories, action.contentList).pipe(
-          map((contentList) => {
-            return ContentListManagementActions.contentListAddedSuccess({
-              contentList: contentList,
+        this.contentListManagementService.addContentList(action.categories, action.list).pipe(
+          map((list) => {
+            return ContentListManagementActions.listAddedSuccess({
+              list: list,
             });
           }),
           catchError(() => {
-            return of(ContentListManagementActions.contentListAddedFailure());
+            return of(ContentListManagementActions.listAddedFailure());
           })
         )
       )
     )
   );
 
-  selectedContentListUpdated$ = createEffect(() =>
+  listSelected$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ContentListManagementActions.selectedContentListUpdated),
+      ofType(ContentListManagementActions.listSelected),
       switchMap((action) =>
-        this.contentListManagementService.loadItems(action.selectedContentList.id).pipe(
+        this.contentListManagementService.loadItems(action.selectedList.id).pipe(
           map((items) => {
-            return ContentListManagementActions.loadItemsSuccess({
+            return ContentListManagementActions.itemsLoadedSuccess({
               loadedItems: items,
             });
           }),
           catchError(() => {
-            return of(ContentListManagementActions.loadItemsFailure());
+            return of(ContentListManagementActions.itemsLoadedFailure());
           })
         )
       )

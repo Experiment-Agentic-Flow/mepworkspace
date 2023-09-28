@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ContentListTreeComponent } from './content-list-tree.component';
 import { EMPTY, Subject, of } from 'rxjs';
 import { MockComponent, MockService } from 'ng-mocks';
-import { ContentListsFacade } from '@hcworkspace/shared/content/list-management/data-access';
+import { ListsFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import DataSource from 'devextreme/data/data_source';
@@ -16,15 +16,15 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 describe('ContentListTreeComponent', () => {
   let component: ContentListTreeComponent;
   let fixture: ComponentFixture<ContentListTreeComponent>;
-  let contentListsFacade: ContentListsFacade;
+  let listsFacade: ListsFacade;
 
   beforeEach(waitForAsync(() => {
-    contentListsFacade = MockService(ContentListsFacade);
-    spyOnAllFunctions(contentListsFacade);
-    contentListsFacade.categories$ = new Subject<string[]>();
-    contentListsFacade.contentLists$ = new Subject<ContentList[]>();
-    contentListsFacade.selectedContentList$ = new Subject<ContentList>();
-    contentListsFacade.contentListAddedSuccess$ = EMPTY;
+    listsFacade = MockService(ListsFacade);
+    spyOnAllFunctions(listsFacade);
+    listsFacade.categories$ = new Subject<string[]>();
+    listsFacade.lists$ = new Subject<ContentList[]>();
+    listsFacade.selectedList$ = new Subject<ContentList>();
+    listsFacade.listAddedSuccess$ = EMPTY;
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, DevextremeTestDoublesModule],
@@ -35,8 +35,8 @@ describe('ContentListTreeComponent', () => {
           useValue: { missingHandler: { logMissingKey: false } },
         },
         {
-          provide: ContentListsFacade,
-          useValue: contentListsFacade,
+          provide: ListsFacade,
+          useValue: listsFacade,
         },
         {
           provide: MepToastService,
@@ -59,8 +59,8 @@ describe('ContentListTreeComponent', () => {
   });
 
   describe('constructor', () => {
-    it('should set contentLists', () => {
-      const expectedContentLists = [
+    it('should set lists', () => {
+      const expectedLists = [
         {
           id: '1234',
           description: 'test1',
@@ -71,7 +71,7 @@ describe('ContentListTreeComponent', () => {
         },
       ] as ContentList[];
 
-      contentListsFacade.contentLists$ = of(expectedContentLists);
+      listsFacade.lists$ = of(expectedLists);
 
       initComponent();
       component.categories = ['Electrical'];
@@ -79,23 +79,23 @@ describe('ContentListTreeComponent', () => {
       const expectedContentListTreeDataSource = new DataSource({
         store: new ArrayStore({
           key: 'id',
-          data: expectedContentLists,
+          data: expectedLists,
         }),
       });
       expect(component.contentListTreeDataSource.store).toEqual(expectedContentListTreeDataSource.store);
     });
 
-    it('should set selectedContentList', () => {
-      const expectedContentList = {
+    it('should set selectedList', () => {
+      const expectedList = {
         id: '1234',
         description: 'test1',
       } as ContentList;
 
-      contentListsFacade.selectedContentList$ = of(expectedContentList);
+      listsFacade.selectedList$ = of(expectedList);
 
       initComponent();
 
-      expect(component.selectedContentList).toEqual(expectedContentList);
+      expect(component.selectedList).toEqual(expectedList);
     });
 
     describe('setupToolbarItems', () => {
@@ -131,7 +131,7 @@ describe('ContentListTreeComponent', () => {
 
   describe('ngOnChanges', () => {
     it('should update categories and set expanded row keys to empty', () => {
-      const contentListsFacade = TestBed.inject(ContentListsFacade);
+      const listsFacade = TestBed.inject(ListsFacade);
 
       initComponent();
 
@@ -145,7 +145,7 @@ describe('ContentListTreeComponent', () => {
         },
       });
 
-      expect(contentListsFacade.categoriesUpdated).toHaveBeenCalledWith(expectedCategories);
+      expect(listsFacade.categoriesUpdated).toHaveBeenCalledWith(expectedCategories);
       expect(component.expandedRowKeys).toEqual([]);
     });
   });
@@ -153,44 +153,44 @@ describe('ContentListTreeComponent', () => {
   describe('onSelectionChanged', () => {
     [
       {
-        selectedContentList: { id: '1234' },
-        newContentList: [{ id: '123', description: 'test 1' } as ContentList],
+        selectedList: { id: '1234' },
+        newList: [{ id: '123', description: 'test 1' } as ContentList],
         shouldBeCalledTimes: 1,
       },
       {
-        selectedContentList: { id: '1234' },
-        newContentList: [{ id: '1234', description: 'test 1' } as ContentList],
+        selectedList: { id: '1234' },
+        newList: [{ id: '1234', description: 'test 1' } as ContentList],
         shouldBeCalledTimes: 0,
       },
       {
-        selectedContentList: { id: '1234' },
-        newContentList: [{ description: 'test 1' } as ContentList, { description: 'Folder 2' } as ContentList],
+        selectedList: { id: '1234' },
+        newList: [{ description: 'test 1' } as ContentList, { description: 'Folder 2' } as ContentList],
         shouldBeCalledTimes: 0,
       },
     ].forEach((testData) => {
       it(`should ${
         testData.shouldBeCalledTimes === 0 ? 'not ' : ''
-      }call contentListsFacade selectedContentListUpdated, depending if is only one row selected and the content list is currently the selected one`, () => {
+      }call listsFacade listSelected, depending if is only one row selected and the content list is currently the selected one`, () => {
         initComponent();
 
-        component.selectedContentList = testData.selectedContentList as ContentList;
+        component.selectedList = testData.selectedList as ContentList;
 
         component.onSelectionChanged({
-          selectedRowsData: testData.newContentList,
+          selectedRowsData: testData.newList,
           selectedRowKeys: [],
           component: { navigateToRow() {} },
         } as any);
         fixture.detectChanges();
 
-        expect(contentListsFacade.selectedContentListUpdated).toHaveBeenCalledTimes(testData.shouldBeCalledTimes);
+        expect(listsFacade.listSelected).toHaveBeenCalledTimes(testData.shouldBeCalledTimes);
       });
     });
   });
 
   describe('onRowExpanded', () => {
-    it('should call contentListsFacade contentSubListsLoaded if current row children were not loaded already', () => {
-      const contentListsFacade = TestBed.inject(ContentListsFacade);
-      contentListsFacade.contentLists$ = of([
+    it('should call listsFacade listsLoaded if current row children were not loaded already', () => {
+      const listsFacade = TestBed.inject(ListsFacade);
+      listsFacade.lists$ = of([
         {
           id: '1',
           description: 'test1',
@@ -205,16 +205,16 @@ describe('ContentListTreeComponent', () => {
 
       initComponent();
 
-      const expectedContentList = {
+      const expectedList = {
         id: '3',
         description: 'test3',
       } as ContentList;
 
-      component.onRowExpanded({ key: expectedContentList.id });
+      component.onRowExpanded({ key: expectedList.id });
 
-      expect(contentListsFacade.listsLoaded).toHaveBeenCalledWith(
+      expect(listsFacade.listsLoaded).toHaveBeenCalledWith(
         component.categories,
-        expectedContentList.id
+        expectedList.id
       );
     });
   });
@@ -230,22 +230,22 @@ describe('ContentListTreeComponent', () => {
   });
 
   describe('onListAdded', () => {
-    it('should call contentListsFacade contentListAdded', () => {
+    it('should call listsFacade listAdded', () => {
       initComponent();
 
-      const expectedContentList = {
+      const expectedList = {
         id: '1234',
         description: 'test1',
       } as ContentList;
 
-      component.onListAdded(expectedContentList);
+      component.onListAdded(expectedList);
 
-      expect(contentListsFacade.contentListAdded).toHaveBeenCalledWith(component.categories, expectedContentList);
+      expect(listsFacade.listAdded).toHaveBeenCalledWith(component.categories, expectedList);
     });
 
     it('should show success toast when a list has been added with success', () => {
-      const contentListsFacade = TestBed.inject(ContentListsFacade);
-      contentListsFacade.contentListAddedSuccess$ = of({} as any);
+      const listsFacade = TestBed.inject(ListsFacade);
+      listsFacade.listAddedSuccess$ = of({} as any);
 
       const toastService = TestBed.inject(MepToastService);
       spyOn(toastService, 'success');
@@ -260,12 +260,12 @@ describe('ContentListTreeComponent', () => {
 
       initComponent();
 
-      const expectedContentList = {
+      const expectedList = {
         id: '1234',
         description: 'test1',
       } as ContentList;
 
-      component.onListAdded(expectedContentList);
+      component.onListAdded(expectedList);
 
       expect(toastService.success).toHaveBeenCalledWith('success');
     });
