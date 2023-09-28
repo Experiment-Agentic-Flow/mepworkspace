@@ -4,8 +4,8 @@
 
 import { MockStore } from '@ngrx/store/testing';
 import { ToolBeltState, toolbeltReducer, initialState  } from './tool-belt.reducer';
-import { HangerSpecification, SystemDef } from '@hcworkspace/sysque/toolbelt/data-access';
 import { ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
+import { SystemDef, HangerSpecification } from '../../../../../libs/sysque/toolbelt/data-access/src'
 import { InitializeHangerSpecificationsSuccess, InitializeSystemDefSuccess, InitializeToolbeltAccordionGroupsSuccess } from './toolbelt.actions';
 
 

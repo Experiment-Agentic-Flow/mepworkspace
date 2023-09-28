@@ -1,5 +1,5 @@
 import { createReducer, on } from '@ngrx/store';
-import { HangerSpecification, SystemDef } from '@hcworkspace/sysque/toolbelt/data-access';
+import { SystemDef, HangerSpecification } from '../../../../../libs/sysque/toolbelt/data-access/src'
 import { ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
 import { 
   InitializeHangerSpecificationsSuccess, 

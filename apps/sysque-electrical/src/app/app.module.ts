@@ -9,6 +9,7 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { ToolbeltEffects } from './+state/toolbelt-effects';
 import { SysqueToolbeltFeatureModule } from '@hcworkspace/sysque/toolbelt/feature';
+import { SysqueToolbeltDataAccessModule } from '../../../../libs/sysque/toolbelt/data-access/src';
 import { AppShellComponent } from 'libs/sysque/shared/ui/src/lib/components/app-shell/app-shell.component';
 
 @NgModule({
@@ -22,6 +23,7 @@ import { AppShellComponent } from 'libs/sysque/shared/ui/src/lib/components/app-
       EffectsModule.forFeature([ToolbeltEffects]),
       StoreDevtoolsModule.instrument({ maxAge: 25 }),
       SysqueToolbeltFeatureModule,
+      SysqueToolbeltDataAccessModule
       ],
 
   providers: [],
