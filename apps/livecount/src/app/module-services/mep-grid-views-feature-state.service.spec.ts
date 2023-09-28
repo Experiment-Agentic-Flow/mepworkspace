@@ -67,4 +67,16 @@ describe('MepGridViewsFeatureStateService', () => {
 
     expect(result).toEqual('123.livecount-next.1212.mepGridViews');
   });
+
+  it('should set grid edited based on quantity Takeoff Manager Facade',()=>{
+    quantityTakeoffManagerFacadeStub.isGridEdited$ = of(true);
+
+    const service: MepGridViewsFeatureStateService = TestBed.inject(MepGridViewsFeatureStateService);
+    expect(service).toBeTruthy();
+  
+    let result;
+    service.isGridEdited$.subscribe((groupKey) => (result = groupKey));
+
+    expect(result).toBeTruthy();
+  });
 });

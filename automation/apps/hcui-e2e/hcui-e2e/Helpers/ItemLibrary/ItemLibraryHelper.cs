@@ -146,7 +146,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
 
     public void FirstCommonStepsBeforeAddEditDeleteMyContent()
     {
-      WaitForAllThreeSpinnersToBeInvisible();
+      _spinner.WaitForBackgroundSpinnerToBeInvisible();
       _itemLibraryPage.ClickMenuProjects();
       _waitHelper.WaitUntilUrlContains("projects");
       _projectsPage.WaitUntilCreateButtonVisible();
@@ -159,7 +159,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
       }
       _itemLibraryPage.ClickItemLibrary();
       _waitHelper.WaitUntilUrlContains("mycontent");
-      WaitForAllThreeSpinnersToBeInvisible();
+      _spinner.WaitForBackgroundSpinnerToBeInvisible();
     }
 
     public void WaitForAllThreeSpinnersToBeInvisible()

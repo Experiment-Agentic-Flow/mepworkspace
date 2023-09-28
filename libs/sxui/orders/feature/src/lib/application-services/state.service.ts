@@ -16,4 +16,5 @@ export abstract class StateService {
   abstract getProject(projectId: string);
   abstract loadMyDistributors();
   abstract loadErpRegistrations(distributorId: string, queryType: string);
+  abstract updateBomLine(bomLineId: string, operation: string, path: string, value: string);
 }
