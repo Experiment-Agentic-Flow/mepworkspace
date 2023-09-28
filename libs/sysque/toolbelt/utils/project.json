@@ -8,7 +8,7 @@
   "targets": {
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "outputs": ["{workspaceRoot}/testreports/sysque-toolbelt-utils"],
       "options": {
         "jestConfig": "libs/sysque/toolbelt/utils/jest.config.ts",
         "passWithNoTests": true
