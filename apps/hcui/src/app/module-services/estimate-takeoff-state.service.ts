@@ -77,7 +77,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   selectedAnnotationGroup$: Observable<AnnotationGroup>;
   unlinkErrorInformation$: Observable<{ errorMessage?: string }>;
   deleteErrorInformation$: Observable<{ errorMessage?: string }>;
-  featureRefactorFavoriteTakeoff$: Observable<boolean>
+  featureRefactorFavoriteTakeoff$: Observable<boolean>;
   featureEditAssemblyAfterTO$: Observable<boolean>;
 
   constructor(
@@ -157,9 +157,10 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
       featureFlagData$,
       this.applicationSettingsFacade.applicationSettings$,
       this.licenseFacade.isNALicenseFlag$,
+      this.licenseFacade.isUkLicenseFlag$,
     ]).pipe(
       takeWhile(() => this.alive),
-      map(([isRootFoldersLoaded, estimateIndustry, featureData, applicationSettings, isNALicense]) => {
+      map(([isRootFoldersLoaded, estimateIndustry, featureData, applicationSettings, isNALicense, isUkLicense]) => {
         if (featureData.TruEst_CraftTableAssemblyTakeoff && isRootFoldersLoaded) {
           return this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
             environment.workbenchRegionsIndustries,
@@ -167,12 +168,15 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
             [estimateIndustry]
           );
         }
-        return isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical;
+        return (
+          (isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical) ||
+          (isUkLicense && estimateIndustry !== DiscriminatorIndustry.HVAC)
+        );
       })
     );
 
-    this.featureRefactorFavoriteTakeoff$ = featureFlagData$.pipe(map(flags => flags.TruEst_RefactorFavoriteTakeoff));
-    this.featureEditAssemblyAfterTO$ = featureFlagData$.pipe(map(flags => flags.TruEst_DEV_EditAssemblyAfterTO));
+    this.featureRefactorFavoriteTakeoff$ = featureFlagData$.pipe(map((flags) => flags.TruEst_RefactorFavoriteTakeoff));
+    this.featureEditAssemblyAfterTO$ = featureFlagData$.pipe(map((flags) => flags.TruEst_DEV_EditAssemblyAfterTO));
 
     this.currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
     this.userName$ = this.mepAuthenticateFacade.userName$;

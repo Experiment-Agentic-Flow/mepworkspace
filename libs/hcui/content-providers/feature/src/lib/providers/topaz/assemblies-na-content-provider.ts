@@ -21,7 +21,7 @@ import {
 import { AssemblyComponent, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
 import { MEPColumnOptions, createColumnOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
-export class AssembliesContentProvider implements ContentProvider {
+export class AssembliesNAContentProvider implements ContentProvider {
   providerKey = Catalog.Assemblies;
   contentSearchConfig: ContentSearchProviderConfig;
   assemblySearchAdapter: AssemblySearchAdapter;
@@ -29,7 +29,7 @@ export class AssembliesContentProvider implements ContentProvider {
   constructor(
     private assemblySearchService: AssemblySearchService,
     private assemblySearchAdapterFactory: AssemblySearchAdapterFactory,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
   ) {
     this.assemblySearchAdapter = this.assemblySearchAdapterFactory.createAdapter([
       {

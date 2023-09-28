@@ -14,6 +14,7 @@ import { BehaviorSubject, of } from 'rxjs';
 import { featureScopeName } from '../transloco.scope';
 import { ColumnFactory } from './columns/column.factory';
 import { TopazAssembliesSearchConfigFactory } from './topaz-assemblies-search-config.factory';
+import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 
 describe('TopazAssembliesSearchConfigFactory', () => {
   beforeEach(() => {
@@ -35,79 +36,115 @@ describe('TopazAssembliesSearchConfigFactory', () => {
   });
 
   describe('Provider Details', () => {
-    it(`should return configuration that includes a translated name for the provider`, () => {
-      const expectedProviderName = 'building-data';
-      const validTranslationKey = `providerName`;
+    [
+      TopazComponentProvider.ElectricalNA,
+      TopazComponentProvider.ElectricalUK,
+      TopazComponentProvider.MechanicalUK,
+    ].forEach((provider) => {
+      it(`should return configuration that includes a translated name for the provider`, () => {
+        const expectedProviderName = 'building-data';
+        const validTranslationKey = `providerName`;
+        const transloco = TestBed.inject(TranslocoService);
+
+        spyOn(transloco, 'selectTranslate')
+          .withArgs(jasmine.anything(), jasmine.anything(), jasmine.anything())
+          .and.returnValue(of(''))
+          .withArgs(validTranslationKey, jasmine.anything(), jasmine.anything())
+          .and.returnValue(of(expectedProviderName));
+
+        const subject = TestBed.inject(TopazAssembliesSearchConfigFactory);
+        let searchConfig: ContentSearchProviderConfig;
+        subject.getSearchConfig(provider).subscribe((result) => (searchConfig = result));
+
+        expect(searchConfig.providerName).toEqual(expectedProviderName);
+      });
+    });
+
+    [
+      TopazComponentProvider.ElectricalNA,
+      TopazComponentProvider.ElectricalUK,
+      TopazComponentProvider.MechanicalUK,
+    ].forEach((provider) => {
+      it('should return configuration with the provider key', () => {
+        let searchConfig: ContentSearchProviderConfig;
+        const subject = TestBed.inject(TopazAssembliesSearchConfigFactory);
+        subject.getSearchConfig(provider).subscribe((result) => (searchConfig = result));
+
+        expect(searchConfig.providerKey).toEqual(TOPAZ_ASSEMBLIES_PROVIDER_KEY);
+      });
+    });
+  });
+
+  [
+    TopazComponentProvider.ElectricalNA,
+    TopazComponentProvider.ElectricalUK,
+    TopazComponentProvider.MechanicalUK,
+  ].forEach((provider) => {
+    describe('Search Adapter', () => {
+      it(`should return configuration with the search adapter`, () => {
+        const subject = TestBed.inject(TopazAssembliesSearchConfigFactory);
+        let searchConfig: ContentSearchProviderConfig;
+        subject.getSearchConfig(provider).subscribe((result) => (searchConfig = result));
+
+        expect(searchConfig.providerKey).toEqual('Assemblies');
+      });
+    });
+  });
+
+  [
+    TopazComponentProvider.ElectricalNA,
+    TopazComponentProvider.ElectricalUK,
+    TopazComponentProvider.MechanicalUK,
+  ].forEach((provider) => {
+    describe('Column Configuration', () => {
+      it('should return configuration with the supported columns', () => {
+        const expectedColumns = [{ dataField: 'column-a', caption: '' }];
+        const columnFactory = TestBed.inject(ColumnFactory);
+        spyOn(columnFactory, 'getColumns').and.returnValue(of(expectedColumns));
+
+        let searchConfig: ContentSearchProviderConfig;
+        const subject = TestBed.inject(TopazAssembliesSearchConfigFactory);
+        subject.getSearchConfig(provider).subscribe((result) => (searchConfig = result));
+
+        expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
+      });
+    });
+  });
+
+  [
+    TopazComponentProvider.ElectricalNA,
+    TopazComponentProvider.ElectricalUK,
+    TopazComponentProvider.MechanicalUK,
+  ].forEach((provider) => {
+    it(`should not leave any active translation subscriptions`, () => {
+      const translateSubject = new BehaviorSubject('');
       const transloco = TestBed.inject(TranslocoService);
-
-      spyOn(transloco, 'selectTranslate')
-        .withArgs(jasmine.anything(), jasmine.anything(), jasmine.anything())
-        .and.returnValue(of(''))
-        .withArgs(validTranslationKey, jasmine.anything(), jasmine.anything())
-        .and.returnValue(of(expectedProviderName));
+      spyOn(transloco, 'selectTranslate').and.returnValue(translateSubject.asObservable());
 
       const subject = TestBed.inject(TopazAssembliesSearchConfigFactory);
-      let searchConfig: ContentSearchProviderConfig;
-      subject.getSearchConfig().subscribe((result) => (searchConfig = result));
+      subject.getSearchConfig(provider).subscribe();
 
-      expect(searchConfig.providerName).toEqual(expectedProviderName);
-    });
-
-    it('should return configuration with the provider key', () => {
-      let searchConfig: ContentSearchProviderConfig;
-      const subject = TestBed.inject(TopazAssembliesSearchConfigFactory);
-      subject.getSearchConfig().subscribe((result) => (searchConfig = result));
-
-      expect(searchConfig.providerKey).toEqual(TOPAZ_ASSEMBLIES_PROVIDER_KEY);
+      expect(translateSubject.observers.length).toBe(0);
     });
   });
 
-  describe('Search Adapter', () => {
-    it(`should return configuration with the search adapter`, () => {
+  [
+    TopazComponentProvider.ElectricalNA,
+    TopazComponentProvider.ElectricalUK,
+    TopazComponentProvider.MechanicalUK,
+  ].forEach((provider) => {
+    it(`should lazily load translations for the current feature scope`, () => {
+      const expectedScope = { scope: featureScopeName };
+      let translocoScopes = TestBed.inject<ProviderScope[]>(TRANSLOCO_SCOPE);
+      translocoScopes.push({ scope: 'other-feature-scope' }, expectedScope);
+
+      const transloco = TestBed.inject(TranslocoService);
+      const selectTranslateSpy = spyOn(transloco, 'selectTranslate').and.returnValue(of(''));
+
       const subject = TestBed.inject(TopazAssembliesSearchConfigFactory);
-      let searchConfig: ContentSearchProviderConfig;
-      subject.getSearchConfig().subscribe((result) => (searchConfig = result));
+      subject.getSearchConfig(provider).subscribe();
 
-      expect(searchConfig.providerKey).toEqual('Assemblies');
+      expect(selectTranslateSpy).toHaveBeenCalledWith(jasmine.anything(), jasmine.anything(), expectedScope);
     });
-  });
-
-  describe('Column Configuration', () => {
-    it('should return configuration with the supported columns', () => {
-      const expectedColumns = [{ dataField: 'column-a', caption: '' }];
-      const columnFactory = TestBed.inject(ColumnFactory);
-      spyOn(columnFactory, 'getColumns').and.returnValue(of(expectedColumns));
-
-      let searchConfig: ContentSearchProviderConfig;
-      const subject = TestBed.inject(TopazAssembliesSearchConfigFactory);
-      subject.getSearchConfig().subscribe((result) => (searchConfig = result));
-
-      expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
-    });
-  });
-
-  it(`should not leave any active translation subscriptions`, () => {
-    const translateSubject = new BehaviorSubject('');
-    const transloco = TestBed.inject(TranslocoService);
-    spyOn(transloco, 'selectTranslate').and.returnValue(translateSubject.asObservable());
-
-    const subject = TestBed.inject(TopazAssembliesSearchConfigFactory);
-    subject.getSearchConfig().subscribe();
-
-    expect(translateSubject.observers.length).toBe(0);
-  });
-
-  it(`should lazily load translations for the current feature scope`, () => {
-    const expectedScope = { scope: featureScopeName };
-    let translocoScopes = TestBed.inject<ProviderScope[]>(TRANSLOCO_SCOPE);
-    translocoScopes.push({ scope: 'other-feature-scope' }, expectedScope);
-
-    const transloco = TestBed.inject(TranslocoService);
-    const selectTranslateSpy = spyOn(transloco, 'selectTranslate').and.returnValue(of(''));
-
-    const subject = TestBed.inject(TopazAssembliesSearchConfigFactory);
-    subject.getSearchConfig().subscribe();
-
-    expect(selectTranslateSpy).toHaveBeenCalledWith(jasmine.anything(), jasmine.anything(), expectedScope);
   });
 });
