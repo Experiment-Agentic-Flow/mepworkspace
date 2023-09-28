@@ -98,6 +98,8 @@ export class DimensionPanelComponent implements OnInit {
 
     this.invalidDimension = false; // Assume the dimension is valid by default
 
+    //Check if the dimension is between min and max depending on the measurement unit
+    //Verify the uniqueness againts the other existing dimensions
     if (dimensionValue != null) {
       if (dimensionValue < this.dimensionMin) {
         this.invalidDimensionText = 'belowMin';
