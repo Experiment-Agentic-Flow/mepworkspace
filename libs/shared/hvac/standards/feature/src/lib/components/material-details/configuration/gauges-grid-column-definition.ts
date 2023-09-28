@@ -68,7 +68,6 @@ export class GaugesGridColumnDefinition implements OnDestroy {
       allowResizing: true,
       allowReordering: false,
       allowEditing: true,
-
       caption: this.getFlatSheetPriceCaption(),
       dataField: 'cost',
       name: 'cost',
@@ -115,21 +114,14 @@ export class GaugesGridColumnDefinition implements OnDestroy {
       precision: measurementType === MeasurementType.UnitlessPerMass ? 4 : 5,
       pattern: '[^-]+',
       onKeyDown: (event) => this.keyDownValidator(event),
-      onInitialized: (event) => this.updateInitialValue(event, measurementType)
     };
   }
+   
   public truncateValue(event) {
     const stringParts = String(event.event.target.value).split('.');
     stringParts[0] = stringParts[0].replace(/\,+/g, '').slice(0, 6);
     event.event.target.value = stringParts.join('.');
   };
-
-  public updateInitialValue(event, measurementType: MeasurementType) {
-    let oldValue = event.component.option("value");
-    let convertedValue = this.unitConversionService.convertToDisplay(oldValue, measurementType);
-    event.component.option("value", convertedValue);
-
-  }
 
   keyDownValidator(event) {
 

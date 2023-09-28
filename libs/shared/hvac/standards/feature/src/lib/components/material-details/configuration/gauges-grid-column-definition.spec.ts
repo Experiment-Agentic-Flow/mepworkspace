@@ -106,15 +106,6 @@ describe('GaugesGridColumnDefinition', () => {
         });
       });
 
-      it(`should configure the weight caption `, () => {
-        const definitions = TestBed.inject(GaugesGridColumnDefinition);
-
-        spyOn(definitions, "updateInitialValue");
-        definitions.weight.editorOptions.onInitialized();
-
-        expect(definitions.updateInitialValue).toHaveBeenCalledTimes(1);
-      });
-
       it('should call keyDownValidator when onKeyDown is triggered', () => {
         const event = {};
 
@@ -221,15 +212,6 @@ describe('GaugesGridColumnDefinition', () => {
         });
       });
 
-    
-      it(`should configure the flat Sheet Price caption `, () => {
-        const definitions = TestBed.inject(GaugesGridColumnDefinition);
-        spyOn(definitions, "updateInitialValue");
-        definitions.flatSheetPrice.editorOptions.onInitialized();
-
-        expect(definitions.updateInitialValue).toHaveBeenCalledTimes(1);
-      });
-
       it('should call keyDownValidator when onKeyDown is triggered', () => {
         const event = {};
 
@@ -268,34 +250,6 @@ describe('GaugesGridColumnDefinition', () => {
 
         expect(event.event.target.value).toEqual(testCase.output);
       });
-    });
-  });
-
-  describe('updateInitialWeight', () => {
-    let definitions;
-    let event;
-
-    beforeEach(() => {
-      definitions = TestBed.inject(GaugesGridColumnDefinition);
-
-    });
-    it(`should return '3.12358' given 3.123576666686`, () => {
-      const inputValue = '3.123576666686';
-      const expectedValue = '3.12358';
-      event = {
-        component: {
-          option(value: string, value2?: number): string {
-            return inputValue;
-          }
-        }
-      };
-
-      spyOn(event.component, "option").and.callThrough();
-      spyOn(unitConversionServiceStub, "convertToDisplay").and.returnValue(expectedValue);
-      definitions.updateInitialValue(event, MeasurementType.MassPerArea);
-
-      expect(event.component.option).toHaveBeenCalledWith('value')
-      expect(event.component.option).toHaveBeenCalledWith('value', expectedValue)
     });
   });
 
