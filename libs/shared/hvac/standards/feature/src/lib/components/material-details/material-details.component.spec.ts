@@ -79,6 +79,10 @@ describe('MaterialDetailsComponent', () => {
         imports: [TranslocoTestingModule, TranslocoLocaleModule, DxTemplateModule],
         declarations: [MaterialDetailsComponent, MepSpinnerDirectiveStub],
         providers: [
+          {
+            provide: UnitConversionService,
+            useFactory: () => unitConversionServiceStub,
+          },
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: HvacStandardsFacade, useValue: hvacFacade },
         ],
@@ -96,8 +100,10 @@ describe('MaterialDetailsComponent', () => {
   });
 
   describe('ngOnInit', () => {
+
+
     const gauges: Gauge[] = [
-      
+      { 'id': 'gauge2Id', 'label': 6, 'cost': 2.00, 'weight': 2.00, },
       { 'id': 'gauge1Id', 'label': 2, 'cost': 1.00, 'weight': 1.00, },
       { 'id': 'gauge2Id', 'label': 4, 'cost': 2.00, 'weight': 2.00, },
     ];
@@ -105,7 +111,6 @@ describe('MaterialDetailsComponent', () => {
     it('should set isGaugesGridVisible to false on selectedMaterialId$', () => {
       const materialId = 'materialId';
       hvacFacade.selectedMaterialId$ = of(materialId);
-
       component.ngOnInit();
 
       expect(component.isGaugesGridVisible$.value).toBeFalse();
@@ -115,7 +120,6 @@ describe('MaterialDetailsComponent', () => {
     it('should set isGaugesGridVisible to true on selectedMaterialId$ and gauges$', () => {
       const materialId = 'materialId';
       hvacFacade.selectedMaterialId$ = of(materialId);
-
       hvacFacade.gauges$ = of(gauges);
 
       component.ngOnInit();
@@ -163,7 +167,6 @@ describe('MaterialDetailsComponent', () => {
 
     it('should use gridConfig to configure the gridOptions', () => {
       const gridConfigSpy = spyOn(gridConfigStub, 'getGridOptions').and.returnValue(mockGridOptions);
-
       component.ngOnInit();
 
       expect(gridConfigSpy).toHaveBeenCalled();
@@ -196,8 +199,8 @@ describe('MaterialDetailsComponent', () => {
 
     it('should update gauge.weight with the changes', () => {
       const id = 'guageId';
-      const weight  = 16.001;
-      
+      const weight = 16.001;
+
       const event = { changes: [{ data: { weight: weight, id } }] };
       component.gauges = [{ id, weight: '10' }] as any;
 
@@ -208,8 +211,8 @@ describe('MaterialDetailsComponent', () => {
 
     it('should update gauge.cost with the changes ', () => {
       const id = 'guageId';
-      const cost  = 1.001;
-      
+      const cost = 1.001;
+
       const event = { changes: [{ data: { cost: cost, id } }] };
       component.gauges = [{ id, cost: '10' }] as any;
 

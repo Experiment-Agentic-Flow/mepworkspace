@@ -41,11 +41,22 @@ export class MaterialDetailsComponent implements OnInit, OnDestroy {
       .subscribe(([gauges, selectedMaterialId]) => {
         if (selectedMaterialId && gauges) {
           if (gauges?.length > 0) {
+            let displayGauges: Gauge[] = [];
 
-            this.gridOptions.dataSource = gauges.sort((a, b) =>
+            gauges.forEach(gauge => {
+              let displayGauge: Gauge = {
+                id: gauge.id,
+                label: gauge.label,
+                cost: this.unitConversionService.convertToDisplay(gauge.cost, MeasurementType.UnitlessPerMass),
+                weight: this.unitConversionService.convertToDisplay(gauge.weight, MeasurementType.MassPerArea),
+              };
+              displayGauges.push(displayGauge);
+            });
+            displayGauges.sort((a, b) =>
               a.label > b.label ? -1 : 1
             );
-            this.gauges = gauges;
+            this.gridOptions.dataSource = displayGauges;
+            this.gauges = displayGauges;
             this.isGaugesGridVisible$.next(true);
           }
         }

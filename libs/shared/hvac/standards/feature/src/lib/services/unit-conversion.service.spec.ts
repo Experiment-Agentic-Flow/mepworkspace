@@ -82,24 +82,17 @@ describe('UnitConversionService', () => {
     ];
     cases.forEach((testData) => {
       it('Should call unitConversionService', () => {
-        const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
         const unitConversionService = TestBed.inject(UnitConversionService);
-
-        spyOn(translocoLocaleService, 'localizeNumber');
-
         unitConversionService.isMetric = testData.isMetric;
-        unitConversionService.convertToDisplay(testData.valueToConvert, testData.measurementType);
+        let actualValue = unitConversionService.convertToDisplay(testData.valueToConvert, testData.measurementType);
 
-        if (!Number.isNaN(testData.expectedValue)) {
-          expect(translocoLocaleService.localizeNumber).toHaveBeenCalledWith(testData.expectedValue, 'decimal', 'en-US', testData.formatOptions);
-        } else {
-          expect(translocoLocaleService.localizeNumber).not.toHaveBeenCalled();
-        }
+        expect(actualValue).toEqual(testData.expectedValue)
+
       });
     });
   });
 
-  describe('convertToDisplay', () => {
+  describe('convertToSave', () => {
     const cases = [
       {
         isMetric: true,
@@ -162,6 +155,47 @@ describe('UnitConversionService', () => {
           expect(actualValue).toBe(testData.expectedValue);
         } else {
           expect(actualValue).toBeNaN();
+        }
+      });
+    });
+  });
+  describe('convertToLocaleNumberFormat', () => {
+    const cases = [
+      {
+        isMetric: true,
+        valueToConvert: 10,
+        measurementType: MeasurementType.Length,
+        formatOptions: { maximumFractionDigits: 0, minimumFractionDigits: 0 },
+      },
+      {
+        isMetric: true,
+        valueToConvert: 10,
+        measurementType: MeasurementType.MassPerArea,
+        formatOptions: { maximumFractionDigits: 5, minimumFractionDigits: 5 },
+      },
+      {
+        valueToConvert: 10,
+        measurementType: MeasurementType.UnitlessPerMass,
+        formatOptions: { maximumFractionDigits: 4, minimumFractionDigits: 4 },
+      },
+      {
+        valueToConvert: NaN,
+        expectedValue: NaN,
+        measurementType: MeasurementType.UnitlessPerMass,
+        formatOptions: { maximumFractionDigits: 5, minimumFractionDigits: 5 },
+      },
+    ];
+    cases.forEach((testData) => {
+      it('Should call unitConversionService', () => {
+        const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
+        const unitConversionService = TestBed.inject(UnitConversionService);
+        spyOn(translocoLocaleService, 'localizeNumber');
+        unitConversionService.convertToLocaleNumberFormat(testData.valueToConvert, testData.measurementType);
+
+        if (!Number.isNaN(testData.valueToConvert)) {
+          expect(translocoLocaleService.localizeNumber).toHaveBeenCalledWith(testData.valueToConvert, 'decimal', 'en-US', testData.formatOptions);
+        } else {
+          expect(translocoLocaleService.localizeNumber).not.toHaveBeenCalled();
         }
       });
     });

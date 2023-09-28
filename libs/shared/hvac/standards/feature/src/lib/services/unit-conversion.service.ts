@@ -47,32 +47,49 @@ export class UnitConversionService {
   // Length - meter
   // MassPerArea - kg/sqm
   // UnitlessPerMass - 1/kg
-  public convertToDisplay(value: any, measurementType: MeasurementType): string | number {
+  public convertToDisplay(value: any, measurementType: MeasurementType): number {
     let convertedValue = 0;
-    let precision = 0;
-
+    
     switch (measurementType) {
       case MeasurementType.Length: {
         // We support showing it only in milimeters or inches
         convertedValue = this.isMetric ? Number(value) * UnitConversionService.meterToMilimeter : Number(value) * UnitConversionService.meterToInch;
-        precision = 0;
         break;
       }
       case MeasurementType.MassPerArea: {
         // We support showing it only in kg/sqm or lb/sqft
         convertedValue = this.isMetric ? Number(value) : Number(value) * UnitConversionService.kgPerSqMeterToLbPerSqFootFactor;
-        precision = 5;
         break;
       }
       case MeasurementType.UnitlessPerMass: {
         // We support showing it only in 1/kg or 1/lb
         convertedValue = this.isMetric ? Number(value) : Number(value) * UnitConversionService.lbToKgFactor;
+        break;
+      }
+    }
+
+    return convertedValue;
+  };
+
+  public convertToLocaleNumberFormat(value: any, measurementType: MeasurementType): string | number {
+    let precision = 0;
+
+    switch (measurementType) {
+      case MeasurementType.Length: {
+        precision = 0;
+        break;
+      }
+      case MeasurementType.MassPerArea: {
+        precision = 5;
+        break;
+      }
+      case MeasurementType.UnitlessPerMass: {
         precision = 4;
         break;
       }
     }
 
-    return Number.isNaN(convertedValue) ? value : this.translocoLocaleService.localizeNumber(convertedValue, 'decimal',
+    return Number.isNaN(value) ? value : this.translocoLocaleService.localizeNumber(value, 'decimal',
       this.translocoLocaleService.getLocale(), { maximumFractionDigits: precision, minimumFractionDigits: precision });
   };
 
