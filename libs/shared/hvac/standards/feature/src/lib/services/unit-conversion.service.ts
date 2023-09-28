@@ -25,9 +25,8 @@ export class UnitConversionService {
   public static readonly kgtoLbFactor = 1 / UnitConversionService.lbToKgFactor;
   public static readonly maxMetricWeightValue = 999999.99999;
   public static readonly maxMetricFlatSheetPriceValue = 999999.9999;
-  public static readonly maxImperialWeightValue = Number((UnitConversionService.maxMetricWeightValue * UnitConversionService.kgPerSqMeterToLbPerSqFootFactor).toFixed(5));//204816.36027;
-
-  public static readonly maxImperialFlatSheetPriceValue = Number((UnitConversionService.maxMetricFlatSheetPriceValue * UnitConversionService.lbToKgFactor).toFixed(4));//  453592.3700;
+  public static readonly maxImperialWeightValue = Number((UnitConversionService.maxMetricWeightValue * UnitConversionService.kgPerSqMeterToLbPerSqFootFactor).toFixed(5));
+  public static readonly maxImperialFlatSheetPriceValue = Number((UnitConversionService.maxMetricFlatSheetPriceValue * UnitConversionService.lbToKgFactor).toFixed(4));
 
   private static readonly metricScaleUnit = 'MetricScale';
   private static readonly inchToMeter = 0.0254;

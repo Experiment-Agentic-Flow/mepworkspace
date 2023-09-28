@@ -85,7 +85,6 @@ export class GaugesGridColumnDefinition implements OnDestroy {
     })
   }
 
-
   private getValidationErrorMessage(measurementType: MeasurementType): string {
     let maxValue = 0;
     let precision = 0;
