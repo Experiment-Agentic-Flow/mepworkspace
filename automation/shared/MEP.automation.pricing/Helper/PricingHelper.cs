@@ -86,6 +86,7 @@ namespace MEP.automation.pricing.Helper
       ApplyPickedSuppliers();
       _pricingResultsPage.WaitUntilItemDescriptionVisible();
       _pricingResultsPage.ClickItemDescriptionSearch();
+      _waitHelper.PowerNap("medium");
       _pricingResultsPage.ClickSelectLowestPriceButton();
       _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
