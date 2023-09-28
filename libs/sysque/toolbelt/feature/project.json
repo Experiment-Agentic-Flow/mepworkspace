@@ -7,19 +7,22 @@
   "projectType": "library",
   "targets": {
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/sysque/toolbelt/feature/src/test.ts",
-        "tsConfig": "libs/sysque/toolbelt/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/sysque/toolbelt/feature/karma.conf.js"
+        "jestConfig": "libs/sysque/toolbelt/feature/jest.config.js"
+      },
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
       },
       "outputs": ["{workspaceRoot}/testreports/sysque-toolbelt-feature"]
-    }
   },
   "generators": {
     "@nx/angular:component": {
       "style": "scss"
     }
   }
+  }
 }
-

@@ -71,7 +71,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
 
     private void CommonStepsToCreateItemList(EstimateLineItemData item, bool quantityIs = false)
     {
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForBackgroundSpinnerToBeInvisible();
       _waitHelper.PowerNap("large");
       _itemsPage.ClickCreateItemButton();
       _itemsPage.EnterItemDescription(item.ItemDescription);

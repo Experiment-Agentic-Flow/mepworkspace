@@ -408,14 +408,13 @@ namespace hcui_e2e.Helpers.Content
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _contentSearchPage.ClickAuditTrailLink();
-      _waitHelper.WaitUntilUrlContains("audit-trail");
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
     public void CommonStepsForTakeoffAssembly(EstimateLineItemData content, string quantity, bool takeoffAssembly = false)
     {
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _addAssemblyPage.WaitforAssemblyDescriptionToBeVisible();
 
       if (takeoffAssembly == false)
       {

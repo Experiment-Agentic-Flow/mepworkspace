@@ -705,6 +705,19 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
       _searchReplaceHelper.SearchReplaceWithSecondItemLibraryItemInAuditTrail(0,naElecLengthBasedItemLibraryItem2);
     }
 
+    // When steps to replace multiple instance item library items with another item library item
+    [When(@"the estimator choose to replace multiple instance Item Library items with count based Item Library item")]
+    public void WhenTheEstimatorChooseToReplaceMultipleInstanceItemLibraryItemsWithCountBasedItemLibraryItem()
+    {
+      _searchReplaceHelper.SearchReplaceWithSecondItemLibraryItemInAuditTrail(0, naElecCountBasedItemLibraryItem2,true);
+    }
+
+    [When(@"the estimator choose to replace multiple instance Item Library items with length based Item Library item")]
+    public void WhenTheEstimatorChooseToReplaceMultipleInstanceItemLibraryItemsWithLengthBasedItemLibraryItem()
+    {
+      _searchReplaceHelper.SearchReplaceWithSecondItemLibraryItemInAuditTrail(0, naElecLengthBasedItemLibraryItem2,true);
+    }
+
     // Then steps to verify single instance of item library item replaced with another item library item
     [Then(@"the count based Item Library item should replace with the count based Item Library item in the Audit Trail")]
     public void ThenTheCountBasedItemLibraryItemShouldReplaceWithTheCountBasedItemLibraryItemInTheAuditTrail()
@@ -723,6 +736,29 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     public void ThenTheLengthBasedItemLibraryItemShouldReplaceWithTheCountBasedItemLibraryItemInTheAuditTrail()
     {
       _searchReplaceHelper.VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, searchReplaceSingleInstanceItemsList[26], 0);
+    }
+
+    // Then steps to verify multiple instance of item library items replaced with another item library item
+    [Then(@"the multiple instance count based Item Library item should replace with the count based Item Library item in the Audit Trail")]
+    public void ThenTheMultipleInstanceCountBasedItemLibraryItemShouldReplaceWithTheCountBasedItemLibraryItemInTheAuditTrail()
+    {
+      var _cbItemLibraryItemsReplacedAsCBItemLibraryItemList = new List<EstimateLineItemData>() { searchReplaceSingleInstanceItemsList[24], searchReplaceSingleInstanceItemsList[24] };
+      _searchReplaceHelper.VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _cbItemLibraryItemsReplacedAsCBItemLibraryItemList);
+    }
+
+    [Then(@"the multiple instance count based Item Library item should replace with the length based Item Library item in the Audit Trail")]
+    public void ThenTheMultipleInstanceCountBasedItemLibraryItemShouldReplaceWithTheLengthBasedItemLibraryItemInTheAuditTrail()
+    {
+      var _cbItemLibraryItemsReplacedAsLBItemLibraryItemList = new List<EstimateLineItemData>() { searchReplaceSingleInstanceItemsList[25], searchReplaceSingleInstanceItemsList[25] };
+      _searchReplaceHelper.VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _cbItemLibraryItemsReplacedAsLBItemLibraryItemList);
+    }
+
+    [Then(@"the multiple instance length based Item Library item should replace with the count based Item Library item in the Audit Trail")]
+    [Then(@"multiple instance the length based Item Library item should replace with the length based Item Library item in the Audit Trail")]
+    public void ThenTheMultipleInstanceLengthBasedItemLibraryItemShouldReplaceWithTheItemLibraryItemInTheAuditTrail()
+    {
+      var _lbItemLibraryItemsReplacedAsItemLibraryItemList = new List<EstimateLineItemData>() { searchReplaceSingleInstanceItemsList[26], searchReplaceSingleInstanceItemsList[26] };
+      _searchReplaceHelper.VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _lbItemLibraryItemsReplacedAsItemLibraryItemList);
     }
   }
 }
