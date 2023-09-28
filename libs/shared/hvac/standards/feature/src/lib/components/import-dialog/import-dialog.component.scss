@@ -111,17 +111,17 @@
       }
 
     }
-           
+
     ::ng-deep .dx-dropdowneditor.dx-dropdowneditor-active .dx-dropdowneditor-icon {
-      background-color: $col_white !important;
+      background-color: $col_white;
     }
-    
+
     ::ng-deep .dx-dropdowneditor.dx-state-hover:not(.dx-custom-button-hover) .dx-dropdowneditor-icon {
-      background-color: $col_white !important;
+      background-color: $col_white;
     }
-    
+
     ::ng-deep .dx-dropdowneditor.dx-state-active .dx-dropdowneditor-icon {
-      background-color: $col_white !important;
+      background-color: $col_white;
     }
   }
 
@@ -219,4 +219,3 @@
 ::ng-deep .dx-popup-content {
   padding: 0;
 }
-
