@@ -4,7 +4,7 @@
     "ItemType": "Connector",
     "CatalogNumber": "Cat456",
     "ItemDescription": "CustomItem2",
-    "SizeString": "1/4x2/3",
+    "Size": "1/4x2/3",
     "Manufacturer": "Manufacturer2",
     "Supplier": "",
     "QuoteRequest": "",
@@ -12,18 +12,18 @@
     "Price": "4.44",
     "DiscountMultiplier": "1.000",
     "NetPrice": "4.44",
-    "LaborHrs": "9.999",
+    "Labor": "9.999",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "TotalPrice": "444.00",
-    "TotalLaborHrs": "999.900"
+    "TotalLabor": "999.900"
   },
   // *********************** Length based Custom Item ***********************
   {
     "ItemType": "Cable",
     "CatalogNumber": "Cat123",
     "ItemDescription": "CustomItem1",
-    "SizeString": "1x2x3",
+    "Size": "1x2x3",
     "Manufacturer": "Manufacturer1",
     "Supplier": "",
     "QuoteRequest": "",
@@ -31,18 +31,18 @@
     "Price": "9.99",
     "DiscountMultiplier": "1.000",
     "NetPrice": "9.99",
-    "LaborHrs": "2.250",
+    "Labor": "2.250",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "TotalPrice": "33.27",
-    "TotalLaborHrs": "7.492"
+    "TotalLabor": "7.492"
   },
   // *********************** Count based Trade Service Item ************************
   {
     "ItemType": "Diecast Aluminum Device Box",
     "CatalogNumber": "TP7102",
     "ItemDescription": "Device Box 2-Gang 5-Hub 2@Top+2@Bottom+Back - Diecast Aluminum Gray",
-    "SizeString": "2\" D x 1/2\"",
+    "Size": "2\" D x 1/2\"",
     "Manufacturer": "Crouse-Hinds",
     "Supplier": "",
     "QuoteRequest": "",
@@ -50,18 +50,18 @@
     "Price": "2,547.01",
     "DiscountMultiplier": "1.000",
     "NetPrice": "2,547.01",
-    "LaborHrs": "0.500",
+    "Labor": "0.500",
     "PriceUnit": "100",
     "LaborUnit": "1",
     "TotalPrice": "254.70",
-    "TotalLaborHrs": "5.000"
+    "TotalLabor": "5.000"
   },
   // *********************** Length based Trade Service Item ***********************
   {
     "ItemType": "Aluminum Building Wire",
     "CatalogNumber": "THHN-2-RED-STR-AL-1000R",
     "ItemDescription": "Wire THHN - Aluminum Compact",
-    "SizeString": "#2 Red",
+    "Size": "#2 Red",
     "Manufacturer": "Trimble Generic",
     "Supplier": "",
     "QuoteRequest": "",
@@ -69,18 +69,18 @@
     "Price": "1,252.90",
     "DiscountMultiplier": "1.000",
     "NetPrice": "1,252.90",
-    "LaborHrs": "11.200",
+    "Labor": "11.200",
     "PriceUnit": "1,000",
     "LaborUnit": "1,000",
     "TotalPrice": "12.53",
-    "TotalLaborHrs": "0.112"
+    "TotalLabor": "0.112"
   },
   // *********************** Count based Item Library Item ************************
   {
     "ItemType": "item type",
     "CatalogNumber": "TP7102723",
     "ItemDescription": "Aluminum Gray",
-    "SizeString": "2xDx1/2",
+    "Size": "2xDx1/2",
     "Manufacturer": "manufacturer",
     "Supplier": "",
     "QuoteRequest": "",
@@ -88,18 +88,18 @@
     "Price": "2,804.82",
     "DiscountMultiplier": "1.000",
     "NetPrice": "2,804.82",
-    "LaborHrs": "0.500",
+    "Labor": "0.500",
     "PriceUnit": "100",
     "LaborUnit": "1",
     "TotalPrice": "280.48",
-    "TotalLaborHrs": "5.000"
+    "TotalLabor": "5.000"
   },
   // *********************** Length based Item Library Item ***********************
   {
     "ItemType": "item type",
     "CatalogNumber": "TP7102723",
     "ItemDescription": "Aluminum Gray",
-    "SizeString": "2xDx1/2",
+    "Size": "2xDx1/2",
     "Manufacturer": "manufacturer",
     "Supplier": "",
     "QuoteRequest": "",
@@ -107,18 +107,18 @@
     "Price": "2,804.82",
     "DiscountMultiplier": "1.000",
     "NetPrice": "2,804.82",
-    "LaborHrs": "0.500",
+    "Labor": "0.500",
     "PriceUnit": "100",
     "LaborUnit": "1",
     "TotalPrice": "280.48",
-    "TotalLaborHrs": "5.000"
+    "TotalLabor": "5.000"
   },
   // *********************** Count based Favorites Trade Service Item ************************
   {
     "ItemType": "4\" Octagon Steel Plaster Ring",
     "CatalogNumber": "54C3-1-1/4",
     "ItemDescription": "4\" Octagon Plaster Ring w/ Round Opening - Steel",
-    "SizeString": "1-1/4\" D",
+    "Size": "1-1/4\" D",
     "Manufacturer": "ABB Steel City",
     "Supplier": "",
     "QuoteRequest": "",
@@ -126,18 +126,18 @@
     "Price": "19,029.20",
     "DiscountMultiplier": "1.000",
     "NetPrice": "19,029.20",
-    "LaborHrs": "10.000",
+    "Labor": "10.000",
     "PriceUnit": "100",
     "LaborUnit": "100",
     "TotalPrice": "1,902.92",
-    "TotalLaborHrs": "1.000"
+    "TotalLabor": "1.000"
   },
   // *********************** Length based Favorites Trade Service Item ***********************
   {
     "ItemType": "Aluminum Building Wire",
     "CatalogNumber": "THHN-2-RED-STR-AL-1000R",
     "ItemDescription": "Wire THHN - Aluminum Compact",
-    "SizeString": "#2 Red",
+    "Size": "#2 Red",
     "Manufacturer": "Trimble Generic",
     "Supplier": "",
     "QuoteRequest": "",
@@ -145,18 +145,18 @@
     "Price": "1,252.90",
     "DiscountMultiplier": "1.000",
     "NetPrice": "1,252.90",
-    "LaborHrs": "11.200",
+    "Labor": "11.200",
     "PriceUnit": "1,000",
     "LaborUnit": "1,000",
     "TotalPrice": "12.53",
-    "TotalLaborHrs": "0.112"
+    "TotalLabor": "0.112"
   },
   // *********************** Count Only Assembly ****************************
   {
     "ItemType": "Anchors",
     "CatalogNumber": "7400SD1",
     "ItemDescription": "Stud (Wedge) Anchor - Plated Steel",
-    "SizeString": "",
+    "Size": "",
     "Manufacturer": "Powers Fasteners",
     "Supplier": "",
     "QuoteRequest": "",
@@ -164,17 +164,17 @@
     "Price": "36.52",
     "DiscountMultiplier": "1.000",
     "NetPrice": "36.52",
-    "LaborHrs": "8.000",
+    "Labor": "8.000",
     "PriceUnit": "100",
     "LaborUnit": "100",
     "TotalPrice": "14.61",
-    "TotalLaborHrs": "3.200"
+    "TotalLabor": "3.200"
   },
   {
     "ItemType": "Fuses",
     "CatalogNumber": "FRS-R-30",
     "ItemDescription": "Fuse 600V Time Delay - Class RK5",
-    "SizeString": "",
+    "Size": "",
     "Manufacturer": "Bussmann",
     "Supplier": "",
     "QuoteRequest": "",
@@ -182,17 +182,17 @@
     "Price": "31.15",
     "DiscountMultiplier": "1.000",
     "NetPrice": "31.15",
-    "LaborHrs": "0.040",
+    "Labor": "0.040",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "TotalPrice": "934.50",
-    "TotalLaborHrs": "1.200"
+    "TotalLabor": "1.200"
   },
   {
     "ItemType": "Safety Switches",
     "CatalogNumber": "TH3361",
     "ItemDescription": "Safety Switch Heavy Duty Fusible 600V 3 Pole - NEMA 1",
-    "SizeString": "",
+    "Size": "",
     "Manufacturer": "GE",
     "Supplier": "",
     "QuoteRequest": "",
@@ -200,18 +200,18 @@
     "Price": "676.27",
     "DiscountMultiplier": "1.000",
     "NetPrice": "676.27",
-    "LaborHrs": "1.100",
+    "Labor": "1.100",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "TotalPrice": "6,762.70",
-    "TotalLaborHrs": "11.000"
+    "TotalLabor": "11.000"
   },
   // *********************** Length Only Assembly ***************************
   {
     "ItemType": "Conduit",
     "CatalogNumber": "3-IN-EB20",
     "ItemDescription": "Duct - Type EB 20 10' Lengths",
-    "SizeString": "",
+    "Size": "",
     "Manufacturer": "Trimble Generic",
     "Supplier": "",
     "QuoteRequest": "",
@@ -219,17 +219,17 @@
     "Price": "349.73",
     "DiscountMultiplier": "1.000",
     "NetPrice": "349.73",
-    "LaborHrs": "3.300",
+    "Labor": "3.300",
     "PriceUnit": "100",
     "LaborUnit": "100",
     "TotalPrice": "69.95",
-    "TotalLaborHrs": "0.660"
+    "TotalLabor": "0.660"
   },
   {
     "ItemType": "Duct Spacers",
     "CatalogNumber": "S288LLN",
     "ItemDescription": "Base Spacers - EB / DB Duct",
-    "SizeString": "",
+    "Size": "",
     "Manufacturer": "ABB Carlon",
     "Supplier": "",
     "QuoteRequest": "",
@@ -237,17 +237,17 @@
     "Price": "701.86",
     "DiscountMultiplier": "1.000",
     "NetPrice": "701.86",
-    "LaborHrs": "3.000",
+    "Labor": "3.000",
     "PriceUnit": "100",
     "LaborUnit": "100",
     "TotalPrice": "28.07",
-    "TotalLaborHrs": "0.120"
+    "TotalLabor": "0.120"
   },
   {
     "ItemType": "Wire & Cable",
     "CatalogNumber": "RGP-2525",
     "ItemDescription": "1/4\" Polyrope",
-    "SizeString": "",
+    "Size": "",
     "Manufacturer": "Gardner Bender",
     "Supplier": "",
     "QuoteRequest": "",
@@ -255,18 +255,18 @@
     "Price": "58.96",
     "DiscountMultiplier": "1.000",
     "NetPrice": "58.96",
-    "LaborHrs": "3.000",
+    "Labor": "3.000",
     "PriceUnit": "1",
     "LaborUnit": "1,000",
     "TotalPrice": "1,179.20",
-    "TotalLaborHrs": "0.060"
+    "TotalLabor": "0.060"
   },
   // *********************** Length and Count Assembly **********************
   {
     "ItemType": "Building Wire",
     "CatalogNumber": "THHN-12-BLK-19STR-CU-500S/R",
     "ItemDescription": "Wire THHN / T90 - Copper",
-    "SizeString": "",
+    "Size": "",
     "Manufacturer": "Trimble Generic",
     "Supplier": "",
     "QuoteRequest": "",
@@ -274,17 +274,17 @@
     "Price": "989.36",
     "DiscountMultiplier": "1.000",
     "NetPrice": "989.36",
-    "LaborHrs": "5.150",
+    "Labor": "5.150",
     "PriceUnit": "1,000",
     "LaborUnit": "1,000",
     "TotalPrice": "65.30",
-    "TotalLaborHrs": "0.340"
+    "TotalLabor": "0.340"
   },
   {
     "ItemType": "Building Wire",
     "CatalogNumber": "THHN-14-GRN-19STR-CU-500S/R",
     "ItemDescription": "Wire THHN / T90 - Copper",
-    "SizeString": "",
+    "Size": "",
     "Manufacturer": "Trimble Generic",
     "Supplier": "",
     "QuoteRequest": "",
@@ -292,17 +292,17 @@
     "Price": "669.48",
     "DiscountMultiplier": "1.000",
     "NetPrice": "669.48",
-    "LaborHrs": "4.300",
+    "Labor": "4.300",
     "PriceUnit": "1,000",
     "LaborUnit": "1,000",
     "TotalPrice": "7.36",
-    "TotalLaborHrs": "0.047"
+    "TotalLabor": "0.047"
   },
   {
     "ItemType": "Conduit",
     "CatalogNumber": "3/4-PVC-SCHED-40-10FT",
     "ItemDescription": "Conduit - PVC 40 10' Lengths",
-    "SizeString": "",
+    "Size": "",
     "Manufacturer": "Trimble Generic",
     "Supplier": "",
     "QuoteRequest": "",
@@ -310,17 +310,17 @@
     "Price": "129.57",
     "DiscountMultiplier": "1.000",
     "NetPrice": "129.57",
-    "LaborHrs": "3.600",
+    "Labor": "3.600",
     "PriceUnit": "100",
     "LaborUnit": "100",
     "TotalPrice": "12.96",
-    "TotalLaborHrs": "0.360"
+    "TotalLabor": "0.360"
   },
   {
     "ItemType": "Couplings",
     "CatalogNumber": "077002",
     "ItemDescription": "Coupling - PVC",
-    "SizeString": "",
+    "Size": "",
     "Manufacturer": "Ipex",
     "Supplier": "",
     "QuoteRequest": "",
@@ -328,17 +328,17 @@
     "Price": "292.00",
     "DiscountMultiplier": "1.000",
     "NetPrice": "292.00",
-    "LaborHrs": "0.000",
+    "Labor": "0.000",
     "PriceUnit": "100",
     "LaborUnit": "1",
     "TotalPrice": "116.80",
-    "TotalLaborHrs": "0.000"
+    "TotalLabor": "0.000"
   },
   {
     "ItemType": "Elbows",
     "CatalogNumber": "3/4-90D-SCH-40-COND-ELL",
     "ItemDescription": "Elbow 90 Degree - PVC 40 Plain End",
-    "SizeString": "",
+    "Size": "",
     "Manufacturer": "Trimble Generic",
     "Supplier": "",
     "QuoteRequest": "",
@@ -346,18 +346,18 @@
     "Price": "416.48",
     "DiscountMultiplier": "1.000",
     "NetPrice": "416.48",
-    "LaborHrs": "19.000",
+    "Labor": "19.000",
     "PriceUnit": "100",
     "LaborUnit": "100",
     "TotalPrice": "83.30",
-    "TotalLaborHrs": "3.800"
+    "TotalLabor": "3.800"
   },
   // *********************** Length based Custom Item With Empty Price ***********************
   {
     "ItemType": "Cable",
     "CatalogNumber": "Cat123",
     "ItemDescription": "CustomItem1",
-    "SizeString": "1x2x3",
+    "Size": "1x2x3",
     "Manufacturer": "Manufacturer1",
     "Supplier": "",
     "QuoteRequest": "",
@@ -365,18 +365,18 @@
     "Price": "0.00",
     "DiscountMultiplier": "",
     "NetPrice": "0.00",
-    "LaborHrs": "2.250",
+    "Labor": "2.250",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "TotalPrice": "0.00",
-    "TotalLaborHrs": "7.492"
+    "TotalLabor": "7.492"
   },
   // *********************** Length based Custom Item With Empty Labor ***********************
   {
     "ItemType": "Cable",
     "CatalogNumber": "Cat123",
     "ItemDescription": "CustomItem1",
-    "SizeString": "1x2x3",
+    "Size": "1x2x3",
     "Manufacturer": "Manufacturer1",
     "Supplier": "",
     "QuoteRequest": "",
@@ -384,11 +384,11 @@
     "Price": "2.25",
     "DiscountMultiplier": "1.000",
     "NetPrice": "2.25",
-    "LaborHrs": "0.000",
+    "Labor": "0.000",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "TotalPrice": "7.49",
-    "TotalLaborHrs": "0.000"
+    "TotalLabor": "0.000"
   },
   {
     // Summary Edit Item details for NetPrice
@@ -396,7 +396,7 @@
     "ItemType": "Diecast Aluminum Device Box",
     "CatalogNumber": "TP7102",
     "ItemDescription": "Device Box 2-Gang 5-Hub 2@Top+2@Bottom+Back - Diecast Aluminum Gray",
-    "SizeString": "2\" D x 1/2\"",
+    "Size": "2\" D x 1/2\"",
     "Manufacturer": "Crouse-Hinds",
     "Supplier": "",
     "QuoteRequest": "",
@@ -404,11 +404,11 @@
     "Price": "2,547.01",
     "DiscountMultiplier": "0.001",
     "NetPrice": "2.54",
-    "LaborHrs": "0.500",
+    "Labor": "0.500",
     "PriceUnit": "100",
     "LaborUnit": "1",
     "TotalPrice": "0.25",
-    "TotalLaborHrs": "5.000",
+    "TotalLabor": "5.000",
     "UpdatedDiscountMultiplier": "0.001",
     "UpdatedNetPrice": "2.54",
     "UpdatedLaborHrs": "5.000",
@@ -420,7 +420,7 @@
     "ItemType": "Diecast Aluminum Device Box",
     "CatalogNumber": "TP7102",
     "ItemDescription": "Device Box 2-Gang 5-Hub 2@Top+2@Bottom+Back - Diecast Aluminum Gray",
-    "SizeString": "2\" D x 1/2\"",
+    "Size": "2\" D x 1/2\"",
     "Manufacturer": "Crouse-Hinds",
     "Supplier": "",
     "QuoteRequest": "",
@@ -428,11 +428,11 @@
     "Price": "2,547.01",
     "DiscountMultiplier": "0.001",
     "NetPrice": "2.55",
-    "LaborHrs": "0.500",
+    "Labor": "0.500",
     "PriceUnit": "100",
     "LaborUnit": "1",
     "TotalPrice": "0.25",
-    "TotalLaborHrs": "5.000",
+    "TotalLabor": "5.000",
     "UpdatedDiscountMultiplier": "0.001",
     "TotalPriceInFooter": "$0.25"
   },
@@ -442,7 +442,7 @@
     "ItemType": "Diecast Aluminum Device Box",
     "CatalogNumber": "TP7102",
     "ItemDescription": "Device Box 2-Gang 5-Hub 2@Top+2@Bottom+Back - Diecast Aluminum Gray",
-    "SizeString": "2\" D x 1/2\"",
+    "Size": "2\" D x 1/2\"",
     "Manufacturer": "Crouse-Hinds",
     "Supplier": "",
     "QuoteRequest": "",
@@ -450,11 +450,11 @@
     "Price": "2,547.01",
     "DiscountMultiplier": "1.000",
     "NetPrice": "2,547.01",
-    "LaborHrs": "5.000",
+    "Labor": "5.000",
     "PriceUnit": "100",
     "LaborUnit": "1",
     "TotalPrice": "254.70",
-    "TotalLaborHrs": "50.000",
+    "TotalLabor": "50.000",
     "TotalPriceInFooter": "$254.70"
   }
 ]

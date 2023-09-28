@@ -11,8 +11,10 @@ namespace hcui_e2e.TestData
     public string MeasureType { get; set; }
     public string Quantity { get; set; }
     public string WorkBreakdown { get; set; }
-    public string SizeString { get; set; }
-    public string[] Sizes { get; set; } = { };
+    public string Size { get; set; }
+    public string SizeOne { get; set; }
+    public string SizeTwo { get; set; }
+    public string SizeThree { get; set; }
     public string ItemType { get; set; }
     public string Manufacturer { get; set; }
     public string Material { get; set; }
@@ -40,5 +42,6 @@ namespace hcui_e2e.TestData
     public string UpdatedNetPrice { get; set; }
     public string UpdatedLaborHrs { get; set; }
     public string TotalPriceInFooter { get; set; }
+    public string ItemSource { get; set; }
   }
 }

@@ -45,7 +45,7 @@ namespace hcui_e2e.Helpers.CustomItemHelper
       Assert.Equal(customItemData.ItemDescription, _customItemPage.ReturnTextForItemDescription(lineItemRowindex));
       if (!(regionIndustry == RegionIndustry.CHElec.ToString() || regionIndustry == RegionIndustry.CHMech.ToString()))
       {
-        Assert.Equal(customItemData.SizeString, _customItemPage.ReturnTextForSize(lineItemRowindex));
+        Assert.Equal(customItemData.Size, _customItemPage.ReturnTextForSize(lineItemRowindex));
       }
       Assert.Equal(customItemData.ItemType, _customItemPage.ReturnTextForItemType(lineItemRowindex));
       Assert.Equal(customItemData.Manufacturer, _customItemPage.ReturnTextForManufacturer(lineItemRowindex));
@@ -65,9 +65,9 @@ namespace hcui_e2e.Helpers.CustomItemHelper
       _createAndTakeoffItemSliderPage.EnterCatalogueNumber(customItemData.CatalogNumber);
       if (!(regionIndustry == RegionIndustry.CHElec.ToString() || regionIndustry == RegionIndustry.CHMech.ToString()))
       {
-        _createAndTakeoffItemSliderPage.EnterSizeOne(customItemData.Sizes[0]);
-        _createAndTakeoffItemSliderPage.EnterSizeTwo(customItemData.Sizes[1]);
-        _createAndTakeoffItemSliderPage.EnterSizeThree(customItemData.Sizes[2]);
+        _createAndTakeoffItemSliderPage.EnterSizeOne(customItemData.SizeOne);
+        _createAndTakeoffItemSliderPage.EnterSizeTwo(customItemData.SizeTwo);
+        _createAndTakeoffItemSliderPage.EnterSizeThree(customItemData.SizeThree);
         _createAndTakeoffItemSliderPage.EnterItemType(customItemData.ItemType);
       }
       else { }
@@ -100,9 +100,9 @@ namespace hcui_e2e.Helpers.CustomItemHelper
         _wbsHelper.SetWBSTag(customItemData.WorkBreakdown);
       }
 
-      _createAndTakeoffItemSliderPage.EnterSizeOne(customItemData.Sizes[0]);
-      _createAndTakeoffItemSliderPage.EnterSizeTwo(customItemData.Sizes[1]);
-      _createAndTakeoffItemSliderPage.EnterSizeThree(customItemData.Sizes[2]);
+      _createAndTakeoffItemSliderPage.EnterSizeOne(customItemData.SizeOne);
+      _createAndTakeoffItemSliderPage.EnterSizeTwo(customItemData.SizeTwo);
+      _createAndTakeoffItemSliderPage.EnterSizeThree(customItemData.SizeThree);
       _createAndTakeoffItemSliderPage.EnterItemType(customItemData.ItemType);
       _createAndTakeoffItemSliderPage.EnterManufacturer(customItemData.Manufacturer);
       _createAndTakeoffItemSliderPage.EnterPrice(customItemData.Price);

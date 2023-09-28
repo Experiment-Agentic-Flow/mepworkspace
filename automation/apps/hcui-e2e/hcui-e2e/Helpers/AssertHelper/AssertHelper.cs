@@ -23,15 +23,15 @@ namespace hcui_e2e.Helpers.AssertHelper
       Assert.Equal(estimateLineItemData.ItemDescription, _auditTrailPage.ReturnTextForItemDescription(lineItemRowindex));
       if (!(regionIndustry == RegionIndustry.CHElec.ToString() || regionIndustry == RegionIndustry.CHMech.ToString()))
       {
-        Assert.Equal(estimateLineItemData.SizeString, _auditTrailPage.ReturnTextForSize(lineItemRowindex));
+        Assert.Equal(estimateLineItemData.Size, _auditTrailPage.ReturnTextForSize(lineItemRowindex));
       }
       Assert.Equal(estimateLineItemData.Manufacturer, _auditTrailPage.ReturnTextForManufacturer(lineItemRowindex));
       Assert.Equal(estimateLineItemData.Drawing, _auditTrailPage.ReturnTextForDrawing(lineItemRowindex));
-      if (estimateLineItemData.MeasureType == "C")
+      if (estimateLineItemData.MeasureType == "Count Based")
       {
         Assert.Equal(estimateLineItemData.Count, _auditTrailPage.ReturnTextForCount(lineItemRowindex));
       }
-      else if (estimateLineItemData.MeasureType == "L")
+      else if (estimateLineItemData.MeasureType == "Length Based")
       {
         Assert.Equal(estimateLineItemData.Length, _auditTrailPage.ReturnTextForLength(lineItemRowindex));
       }
@@ -61,7 +61,7 @@ namespace hcui_e2e.Helpers.AssertHelper
       Assert.Equal(summaryGridData.ItemType, _summaryPage.ReturnTextForItemType(lineItemRowindex));
       Assert.Equal(summaryGridData.CatalogNumber, _summaryPage.ReturnTextForCatalogNumber(lineItemRowindex));
       Assert.Equal(summaryGridData.ItemDescription, _summaryPage.ReturnTextForItemDescription(lineItemRowindex));
-      Assert.Equal(summaryGridData.SizeString, _summaryPage.ReturnTextForSizeString(lineItemRowindex));
+      Assert.Equal(summaryGridData.Size, _summaryPage.ReturnTextForSizeString(lineItemRowindex));
       Assert.Equal(summaryGridData.Manufacturer, _summaryPage.ReturnTextForManufacturer(lineItemRowindex));
       Assert.Equal(summaryGridData.Supplier, _summaryPage.ReturnTextForSupplier(lineItemRowindex));
       Assert.Equal(summaryGridData.QuoteRequest, _summaryPage.ReturnTextForQuotes(lineItemRowindex));
