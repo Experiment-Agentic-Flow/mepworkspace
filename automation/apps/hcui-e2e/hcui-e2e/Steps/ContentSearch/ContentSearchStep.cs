@@ -500,7 +500,7 @@ namespace hcui_e2e.Steps.ContentSearch
 
       if (contentIndustry != chContent)
       {
-        Assert.Equal(contentIndustry.SizeString, _auditTrailPage.ReturnTextForSize(index));
+        Assert.Equal(contentIndustry.Size, _auditTrailPage.ReturnTextForSize(index));
       }
 
       Assert.Equal(contentIndustry.WorkBreakdown, _auditTrailPage.ReturnTextForWorkBreakdown(index));

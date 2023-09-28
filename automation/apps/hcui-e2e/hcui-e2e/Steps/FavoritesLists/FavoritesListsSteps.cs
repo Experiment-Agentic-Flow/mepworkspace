@@ -1,7 +1,7 @@
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.FavoritesLists;
-using hcui_e2e.Helpers.Takeoff;
 using hcui_e2e.Pages.FavoritesLists;
+using hcui_e2e.TestData;
 using Newtonsoft.Json;
 using System;
 using System.Collections;
@@ -17,7 +17,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
   public class FavoritesListsSteps
   {
     private CommonHelper _commonHelper;
-    private SearchItem _countBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"TestData/Takeoff.json"))[6];
+    private EstimateLineItemData _countBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"))[6];
     private string _favoritesListName = "TestFirstListName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     private string _favoritesListNameEdited = "TestFirstListNameEdited" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     private FavoritesListsHelper _favoritesListsHelper;
@@ -95,11 +95,11 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     [Then(@"the items are added to the Favorites List")]
     public void ThenTheItemsAreAddedToTheFavoritesList()
     {
-      SearchItem searchItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"TestData/Takeoff.json"))[_favoritesListsHelper.GetRegionIndex(_scenarioRegionIndustry)];
+      EstimateLineItemData searchItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"))[_favoritesListsHelper.GetRegionIndex(_scenarioRegionIndustry)];
       _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
       _favoritesListsPage.ClickFirstInFavoritesList();
       Assert.Equal(searchItem.CatalogNumber, _favoritesListsPage.CatalogNumberDisplayed(0));
-      Assert.Equal(searchItem.SearchKey, _favoritesListsPage.DescriptionDisplayed(0));
+      Assert.Equal(searchItem.SearchString, _favoritesListsPage.DescriptionDisplayed(0));
       Assert.Equal(searchItem.Size, _favoritesListsPage.SizeDisplayed(0));
       Assert.Equal(searchItem.ItemType, _favoritesListsPage.ItemTypeDisplayed(0));
       Assert.Equal(searchItem.Manufacturer, _favoritesListsPage.ManufacturerDisplayed(0));
@@ -137,7 +137,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     [When(@"the estimator adds the item to the favourites list from a count based item")]
     public void WhenTheEstimatorAddsTheItemToTheFavouritesListFromACountBasedItem()
     {
-      SearchItem searchItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"TestData/customAssembly/FavSearchItem.json"))[2];
+      EstimateLineItemData searchItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/FavSearchItem.json"))[2];
       _favoritesListsHelper.CommonMethodToCreateFavoriteList(_scenarioRegionIndustry, _favoritesListName);
       _favoritesListsHelper.AddItemToFavoritesFromItemLibrary(searchItem);
       _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
@@ -146,7 +146,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     [When(@"the estimator adds the item to the favourites list from a count based Trade service item")]
     public void WhenTheEstimatorAddsTheItemToTheFavouritesListFromACountBasedTradeServiceItem()
     {
-      SearchItem searchItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"TestData/customAssembly/FavSearchItem.json"))[0];
+      EstimateLineItemData searchItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/FavSearchItem.json"))[0];
       _favoritesListsHelper.DeleteAllFavoritesLists();
       _favoritesListsHelper.CommonMethodToCreateFavoriteList(_scenarioRegionIndustry, _favoritesListName);
       _favoritesListsHelper.AddItemToFavoritesFromTradeService(searchItem);
@@ -156,7 +156,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     [When(@"the estimator adds the item to the favourites list from a length based Trade service item")]
     public void WhenTheEstimatorAddsTheItemToTheFavouritesListFromALengthBasedTradeServiceItem()
     {
-      SearchItem searchItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"TestData/customAssembly/FavSearchItem.json"))[1];
+      EstimateLineItemData searchItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/customAssembly/FavSearchItem.json"))[1];
       _favoritesListsHelper.CommonMethodToCreateFavoriteList(_scenarioRegionIndustry, _favoritesListName);
       _favoritesListsHelper.AddItemToFavoritesFromTradeService(searchItem);
       _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
@@ -165,7 +165,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     [When(@"the estimator adds the item to the favourites list from Assemblies")]
     public void WhenTheEstimatorAddsTheItemToTheFavouritesListFromAssemblies()
     {
-      SearchItem searchItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"TestData/Takeoff.json"))[8];
+      EstimateLineItemData searchItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"))[8];
       _favoritesListsHelper.CommonMethodToCreateFavoriteList(_scenarioRegionIndustry, _favoritesListName);
       _favoritesListsHelper.AddItemToFavoritesFromAssemblies(searchItem);
     }
@@ -173,7 +173,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     [When(@"the estimator adds the item to the favourites list from Item Library")]
     public void WhenTheEstimatorAddsTheItemToTheFavouritesListFromItemLibrary()
     {
-      SearchItem searchItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"TestData/Takeoff.json"))[9];
+      EstimateLineItemData searchItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"))[9];
       _favoritesListsHelper.CommonMethodToCreateFavoriteList(_scenarioRegionIndustry, _favoritesListName);
       _favoritesListsHelper.AddItemToFavoritesFromItemLibrary(searchItem);
     }

@@ -1,5 +1,6 @@
 using hcui_e2e.Pages.FavoritesLists;
 using hcui_e2e.Pages.ItemLibrary;
+using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Pages;
@@ -67,7 +68,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _itemLibraryPage.WaitForItemListToBeVisible();
     }
 
-    public void CreateMultipleItemLists(string itemListName1, string itemListName2, ItemLibrary item1, ItemLibrary item2, bool firstItemquantityIs = false, bool secondItemquantityIs = false)
+    public void CreateMultipleItemLists(string itemListName1, string itemListName2, EstimateLineItemData item1, EstimateLineItemData item2, bool firstItemquantityIs = false, bool secondItemquantityIs = false)
     {
       DeleteAllFolders();
       DeleteAllItemLists();

@@ -34,8 +34,8 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private EstimateLineItemData naElecAssembliesContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
     private EstimateLineItemData naElecFavAssemblyItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[6];
     private EstimateLineItemData naElecFavTradeItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[5];
-    private ItemLibrary naElecItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
-    private ItemLibrary naElecItem_lengthBased = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
+    private EstimateLineItemData naElecItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
+    private EstimateLineItemData naElecItem_lengthBased = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
 
     public ItemLibrary_Take_off_Steps(
       AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper,
@@ -222,7 +222,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
 
     #region private method #1
 
-    private void Assertions(ItemLibrary item)
+    private void Assertions(EstimateLineItemData item)
     {
       Assert.Equal(item.CatalogNumber, _auditTrailPage.ReturnTextForCatalogNumber(index));
       Assert.Equal(item.ItemDescription, _auditTrailPage.ReturnTextForItemDescription(index));
@@ -237,16 +237,16 @@ namespace hcui_e2e.Steps.TakeOffSteps
       Assert.Equal(item.Drawing, _auditTrailPage.ReturnTextForDrawing(index));
       Assert.Equal(item.NetPrice, _auditTrailPage.ReturnTextForNetPrice(index));
       Assert.Equal(item.TotalPrice, _auditTrailPage.ReturnTextForTotalPrice(index));
-      Assert.Equal(item.TotalLaborHrs, _auditTrailPage.ReturnTextForTotalLaborHrs(index));
+      Assert.Equal(item.TotalLabor, _auditTrailPage.ReturnTextForTotalLaborHrs(index));
       Assert.Equal(item.WorkBreakdown, _auditTrailPage.ReturnTextForWorkBreakdown(index));
 
-      if (item.CountQuantity.Equals(""))
+      if (item.Count.Equals(""))
       {
-        Assert.Equal(item.LengthQuantity, _auditTrailPage.ReturnTextForLength(index));
+        Assert.Equal(item.Length, _auditTrailPage.ReturnTextForLength(index));
       }
       else
       {
-        Assert.Equal(item.CountQuantity, _auditTrailPage.ReturnTextForCount(index));
+        Assert.Equal(item.Count, _auditTrailPage.ReturnTextForCount(index));
       }
     }
 
@@ -258,7 +258,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     {
       Assert.Equal(content.CatalogNumber, _auditTrailPage.ReturnTextForCatalogNumber(index));
       Assert.Equal(content.ItemDescription, _auditTrailPage.ReturnTextForItemDescription(index));
-      Assert.Equal(content.SizeString, _auditTrailPage.ReturnTextForSize(index));
+      Assert.Equal(content.Size, _auditTrailPage.ReturnTextForSize(index));
       Assert.Equal(content.Price, _auditTrailPage.ReturnTextForPrice(index));
       Assert.Equal(content.Labor, _auditTrailPage.ReturnTextForLaborHrs(index));
       Assert.Equal(content.PriceUnit, _auditTrailPage.ReturnTextForPriceUnit(index));

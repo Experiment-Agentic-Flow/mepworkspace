@@ -1,6 +1,6 @@
 using hcui_e2e.Helpers.WBS;
 using hcui_e2e.Pages.ItemLibrary;
-
+using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using Xunit;
@@ -24,32 +24,32 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _wbsHelper = wbsHelper;
     }
 
-    public void CheckItemExists(ItemLibrary item)
+    public void CheckItemExists(EstimateLineItemData item)
     {
       _itemsPage.DoubleClickItemListDisplayed();
       CommonStepsToValidateItem(item);
     }
 
-    public void CreateItem(ItemLibrary item, bool quantityIs = false)
+    public void CreateItem(EstimateLineItemData item, bool quantityIs = false)
     {
       _itemsPage.DoubleClickItemListDisplayed();
       CommonStepsToCreateItemList(item, quantityIs);
     }
 
-    public void CreateSecondItem(ItemLibrary item, bool quantityIs = false)
+    public void CreateSecondItem(EstimateLineItemData item, bool quantityIs = false)
     {
       _itemsPage.DoubleClickSecondItemListDisplayed();
       CommonStepsToCreateItemList(item, quantityIs);
     }
 
-    public void TakeoffItem(ItemLibrary item, string quantity)
+    public void TakeoffItem(EstimateLineItemData item, string quantity)
     {
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _itemsPage.ClickFirstDataRow();
       _itemsPage.ClickTakeoffButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
 
-      switch (item.QuantityIs)
+      switch (item.MeasureType)
       {
         case "Count Based":
           _itemsPage.EnterDataInCountTextbox(quantity);
@@ -69,7 +69,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
       }
     }
 
-    private void CommonStepsToCreateItemList(ItemLibrary item, bool quantityIs = false)
+    private void CommonStepsToCreateItemList(EstimateLineItemData item, bool quantityIs = false)
     {
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _waitHelper.PowerNap("large");
@@ -89,17 +89,17 @@ namespace hcui_e2e.Helpers.ItemLibrary
 
       if (quantityIs == false)
       {
-        _itemsPage.SelectCountQuantityIs(item.QuantityIs);
+        _itemsPage.SelectCountQuantityIs(item.MeasureType);
       }
       else
       {
-        _itemsPage.SelectLengthQuantityIs(item.QuantityIs);
+        _itemsPage.SelectLengthQuantityIs(item.MeasureType);
       }
       _itemsPage.ClickAddNewCustomItemButton();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
-    private void CommonStepsToValidateItem(ItemLibrary item)
+    private void CommonStepsToValidateItem(EstimateLineItemData item)
     {
       Assert.Equal(item.CatalogNumber, _itemsPage.CatalogNumberDisplayed(0));
       Assert.Equal(item.ItemDescription, _itemsPage.ItemDescriptionDisplayed(0));
@@ -110,7 +110,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
       Assert.Equal(item.Labor, _itemsPage.ItemLaborDisplayed(0));
       Assert.Equal(item.PriceUnit, _itemsPage.ItemPriceUnitDisplayed(0));
       Assert.Equal(item.LaborUnit, _itemsPage.ItemLaborUnitDisplayed(0));
-      Assert.Equal(item.QuantityIs, _itemsPage.ItemQuantityIsDisplayed(0));
+      Assert.Equal(item.MeasureType, _itemsPage.ItemQuantityIsDisplayed(0));
     }
   }
 }
