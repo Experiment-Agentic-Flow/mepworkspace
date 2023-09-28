@@ -1,6 +1,6 @@
-Feature: Link and Unlink Annotation
+Feature: Link Annotation
 
-Tests to verify Link and Unlink Annotation
+Tests to verify Link Annotation
 
 Scenario: Link a count only Assembly Item with count Annotation
   Given the estimator for <regionIndustry> has logged in
@@ -11,6 +11,7 @@ Scenario: Link a count only Assembly Item with count Annotation
   Examples:
   | regionIndustry |
   | USElec         |
+
 
 
   
