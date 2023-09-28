@@ -13,26 +13,27 @@ export enum MeasurementType {
 })
 export class UnitConversionService {
   public isMetric = true;
+
+  // used to transform the weight from kg per square meter to pounds per feet 
+  // this factor was caculated based on formula kgPerSqMeterToLbPerSqFoot = kgToLb / m2ft * m2ft with following values 
+  // 1 kg = 2.2046226218 lbs from  https://www.unitconverters.net/weight-and-mass/kg-to-lbs.htm
+  // 1 meter = 3.280839895 ft from https://www.unitconverters.net/length/meters-to-feet.htm
+  public static readonly kgPerSqMeterToLbPerSqFootFactor = 0.2048161436196288;
+
+  // used to transform value for flat sheet price from value per Kg to the value per lb 
+  public static readonly lbToKgFactor = 0.45359237;
+  public static readonly kgtoLbFactor = 1 / UnitConversionService.lbToKgFactor;
   public static readonly maxMetricWeightValue = 999999.99999;
-  public static readonly maxImperialWeightValue = 204816.36027;
   public static readonly maxMetricFlatSheetPriceValue = 999999.9999;
-  public static readonly maxImperialFlatSheetPriceValue = 453592.3700;
+  public static readonly maxImperialWeightValue = Number((UnitConversionService.maxMetricWeightValue * UnitConversionService.kgPerSqMeterToLbPerSqFootFactor).toFixed(5));//204816.36027;
+
+  public static readonly maxImperialFlatSheetPriceValue = Number((UnitConversionService.maxMetricFlatSheetPriceValue * UnitConversionService.lbToKgFactor).toFixed(4));//  453592.3700;
 
   private static readonly metricScaleUnit = 'MetricScale';
   private static readonly inchToMeter = 0.0254;
   private static readonly meterToInch = 1 / UnitConversionService.inchToMeter;
   private static readonly meterToMilimeter = 1000;
   private static readonly milimiterToMeter = 0.001;
-
-  // used to transform the weight from kg per square meter to pounds per feet 
-  // this factor was caculated based on formula kgPerSqMeterToLbPerSqFoot = kgToLb / m2ft * m2ft with following values 
-  // 1 kg = 2.2046226218 lbs from  https://www.unitconverters.net/weight-and-mass/kg-to-lbs.htm
-  // 1 meter = 3.280839895 ft from https://www.unitconverters.net/length/meters-to-feet.htm
-  private static readonly kgPerSqMeterToLbPerSqFootFactor = 0.2048161436196288;
-
-  // used to transform value for flat sheet price from value per Kg to the value per lb 
-  private static readonly lbToKgFactor = 0.45359237;
-  private static readonly kgtoLbFactor = 1 / UnitConversionService.lbToKgFactor;
 
   constructor(
     private readonly translocoLocaleService: TranslocoLocaleService,
@@ -49,7 +50,7 @@ export class UnitConversionService {
   // UnitlessPerMass - 1/kg
   public convertToDisplay(value: any, measurementType: MeasurementType): number {
     let convertedValue = 0;
-    
+
     switch (measurementType) {
       case MeasurementType.Length: {
         // We support showing it only in milimeters or inches

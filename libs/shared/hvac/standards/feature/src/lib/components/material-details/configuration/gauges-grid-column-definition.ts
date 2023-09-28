@@ -50,8 +50,7 @@ export class GaugesGridColumnDefinition implements OnDestroy {
         createRangeRule({
           min: 0.0,
           max: this.unitConversionService.isMetric ? UnitConversionService.maxMetricWeightValue : UnitConversionService.maxImperialWeightValue,
-          message: this.translocoService.translate(this.unitConversionService.isMetric ?
-            `${featureScopeName}.materials.validationErrors.weight.metricMax` : `${featureScopeName}.materials.validationErrors.weight.imperialMax`),
+          message: this.getValidationErrorMessage(MeasurementType.MassPerArea)
         })
       ],
       editorOptions: this.getEditorOptions(MeasurementType.MassPerArea),
@@ -80,11 +79,27 @@ export class GaugesGridColumnDefinition implements OnDestroy {
         createRangeRule({
           min: 0.0,
           max: this.unitConversionService.isMetric ? UnitConversionService.maxMetricFlatSheetPriceValue : UnitConversionService.maxImperialFlatSheetPriceValue,
-          message: this.translocoService.translate(this.unitConversionService.isMetric ? `${featureScopeName}.materials.validationErrors.flatSheetPrice.metricMax` :
-            `${featureScopeName}.materials.validationErrors.flatSheetPrice.imperialMax`),
+          message: this.getValidationErrorMessage(MeasurementType.UnitlessPerMass),
         })
       ],
     })
+  }
+
+
+  private getValidationErrorMessage(measurementType: MeasurementType): string {
+    let maxValue = 0;
+    let precision = 0;
+    switch (measurementType) {
+      case MeasurementType.MassPerArea:
+        maxValue = this.unitConversionService.isMetric ? UnitConversionService.maxMetricWeightValue : UnitConversionService.maxImperialWeightValue;
+        precision = 11;
+        break;
+      case MeasurementType.UnitlessPerMass:
+        maxValue = this.unitConversionService.isMetric ? UnitConversionService.maxMetricFlatSheetPriceValue : UnitConversionService.maxImperialFlatSheetPriceValue;
+        precision = 10;
+        break;
+    }
+    return this.translocoService.translate(`${featureScopeName}.materials.validationErrorMessage`) + maxValue.toPrecision(precision) + '.';
   }
 
   private getWeightsCaption() {
@@ -116,7 +131,7 @@ export class GaugesGridColumnDefinition implements OnDestroy {
       onKeyDown: (event) => this.keyDownValidator(event),
     };
   }
-   
+
   public truncateValue(event) {
     const stringParts = String(event.event.target.value).split('.');
     stringParts[0] = stringParts[0].replace(/\,+/g, '').slice(0, 6);

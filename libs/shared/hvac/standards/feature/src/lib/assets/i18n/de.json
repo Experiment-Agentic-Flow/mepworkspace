@@ -159,6 +159,7 @@
     "editMaterialError": "Failed to edit material.",
     "editGaugeError": "Failed to edit gauge.",
     "editMaterialTooltip": "Edit Material",
+    "validationErrorMessage": "Entered value exceeds maximum value of ",
     "manageMaterialDialog": {
       "editMaterial": "Edit Material",
       "materialName": "Material Name",
@@ -174,34 +175,24 @@
       "squareMeter": "sqm",
       "pound": "lb",
       "squareFoot": "sqft"
-    },
-    "validationErrors": {
-      "weight": {
-        "metricMax": "Entered value exceeds maximum value of 999999.99999.",
-        "imperialMax": "Entered value exceeds maximum value of 204816.36027."
-      },
-      "flatSheetPrice": {
-        "metricMax": "Entered value exceeds maximum value of 999999.9999.",
-        "imperialMax": "Entered value exceeds maximum value of 453592.3700."
-      }
     }
   },
-    "shops": {
-      "createShopError": "Failed to create shop.",
-      "getShopsError": "Failed to retrieve list of shops."
+  "shops": {
+    "createShopError": "Failed to create shop.",
+    "getShopsError": "Failed to retrieve list of shops."
+  },
+  "projects": {
+    "title": "Project Standards",
+    "link": "Manage Project Standards",
+    "internalProjectId": {
+      "label": "Internal Project ID",
+      "placeholder": "Enter internal project ID"
     },
-    "projects": {
-      "title": "Project Standards",
-      "link": "Manage Project Standards",
-      "internalProjectId": {
-        "label": "Internal Project ID",
-        "placeholder": "Enter internal project ID"
-      },
-      "tooltips": {
-        "editProject": "Edit Project",
-        "editProjectDisabled": "To edit a project, select a project",
-        "selectProject": "Select Project",
-        "selectProjectDisabled": "To select a project, select a row"
-      }
+    "tooltips": {
+      "editProject": "Edit Project",
+      "editProjectDisabled": "To edit a project, select a project",
+      "selectProject": "Select Project",
+      "selectProjectDisabled": "To select a project, select a row"
     }
   }
+}

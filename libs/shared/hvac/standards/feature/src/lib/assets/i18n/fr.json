@@ -145,7 +145,7 @@
       }
     }
   },
-  "underConstruction" : {
+  "underConstruction": {
     "title": "Site Under Construction",
     "text": "This application is currently under construction. Thank you for your patience!"
   },
@@ -158,6 +158,7 @@
     "loadMaterialsError": "Failed to load materials.",
     "editMaterialError": "Failed to edit material.",
     "editMaterialTooltip": "Edit Material",
+    "validationErrorMessage": "Entered value exceeds maximum value of ",
     "manageMaterialDialog": {
       "editMaterial": "Edit Material",
       "materialName": "Material Name",
@@ -173,16 +174,6 @@
       "squareMeter": "sqm",
       "pound": "lb",
       "squareFoot": "sqft"
-    },
-    "validationErrors": {
-      "weight": {
-        "metricMax": "Entered value exceeds maximum value of 999999.99999.",
-        "imperialMax": "Entered value exceeds maximum value of 204816.36027."
-      },
-      "flatSheetPrice": {
-        "metricMax": "Entered value exceeds maximum value of 999999.9999.",
-        "imperialMax": "Entered value exceeds maximum value of 453592.3700."
-      }
     }
   },
   "shops": {
