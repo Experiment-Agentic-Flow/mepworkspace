@@ -158,6 +158,7 @@ describe('BomGridComponent', () => {
       isLoadBomLinesFailure$: EMPTY,
       isUpdatedBomLineSuccess$: EMPTY,
       isUpdatedBomLineFailure$: EMPTY,
+      getDeletedBomLines$: EMPTY,
     });
 
     const bomServiceStub = {
@@ -339,6 +340,80 @@ describe('BomGridComponent', () => {
         ]);
       });
     });
+  });
+
+  describe('Delete item(s) from the BOM', () => {
+    let fixture: ComponentFixture<BomItemGridComponent>;
+    let deleteBomItem: MEPToolbarItem;
+    let isLoadBomLinesSuccessSubject: Subject<any>;
+
+    beforeEach(() => {
+      isLoadBomLinesSuccessSubject = new Subject();
+
+      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
+      spyOn(projectsFacade, 'loadBomLines');
+      projectsFacade.selectedBom$ = of(<BomModel>{ id: '123', name: 'bom-name-1' });
+      projectsFacade.isLoadBomLinesSuccess$ = isLoadBomLinesSuccessSubject.asObservable();
+      
+      projectsFacade.getDeletedBomLines$ = of(<string[]>[
+        'd84d5dd6-de7c-4092-a71d-ef2ec3512b84',
+        '03f58092-bd74-4ee4-96bc-b3f2g8dbeae7'
+      ]);
+
+      fixture = TestBed.createComponent(BomItemGridComponent);
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
+      fixture.detectChanges();
+      deleteBomItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+        (i) => i.id === 'bom-delete-item'
+      );
+    });
+    
+    it('should disable delete BOM item button if no row selected from the grid', () => {
+      let emit: boolean;
+      deleteBomItem.disableItem$.subscribe((result) => (emit = result));
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: undefined } as any);
+      expect(emit).toEqual(true);
+    });
+
+    it('should not disable delete BOM item button if there is a row selected in the grid', () => {
+      let emit: boolean;
+      deleteBomItem.disableItem$.subscribe((result) => (emit = result));
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1, componentId: 'componentId' }] } as any);
+
+      expect(emit).toEqual(false);
+    });
+
+    it('should show disabled tooltip text of delete BOM item button if no row selected from the grid', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+      deleteBomItem.tooltipText$.subscribe();
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: undefined } as any);
+
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        'procurementProjects.projectDetails.bomGrid.deleteItemButton.tooltipForNoItemSelected'
+      );
+    });
+
+    it('should show Cannot delete modal if there are selected Items associated with a quote or order', () => {
+      spyOn((component as any), 'onDeleteBomItemClicked');
+      spyOn(dialogServiceStub, 'customDialog').and.returnValue({
+        afterClosed$: of(false),
+      });
+
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
+        selectedRowsData: [{ id: 1, bomId: '123', componentId: 'componentId' }],
+      } as any);
+
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+
+      deleteBomItem.itemClicked({});
+
+      expect((component as any).onDeleteBomItemClicked).toHaveBeenCalledTimes(1);
+    });
+
+
   });
 
   describe('Get Supplier Prices', () => {

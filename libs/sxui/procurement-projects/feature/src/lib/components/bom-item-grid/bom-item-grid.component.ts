@@ -279,27 +279,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         id: 'bom-delete-item',
         text: this.translocoService.translate(`${this.bomGridTranslationKey}.deleteItemButton.text`),
         imageSrc: 'assets/shared/images/delete-item.svg',
-        itemClicked: () => {
-          let title: string;
-          let message: string;
-          let result: { afterClosed$: Observable<boolean> };
-          const icon = `assets/shared/images/delete-item-white.svg`;
-          if (this.cannotDeleteBomItems) {
-            title = this.translocoService.translate(`${this.bomGridTranslationKey}.cannotDeleteItemDialog.title`);
-            message = this.translocoService.translate(`${this.bomGridTranslationKey}.cannotDeleteItemDialog.message`);
-            result = this.dispalyDialog(title, message, icon, null);
-          } else {
-            title = this.translocoService.translate(`${this.bomGridTranslationKey}.deleteItemDialog.title`);
-            message = this.translocoService.translate(`${this.bomGridTranslationKey}.deleteItemDialog.message`);
-            const primaryButtonText = this.translocoService.translate(`${this.bomGridTranslationKey}.deleteItemDialog.delete`);
-            result = this.dispalyDialog(title, message, icon, primaryButtonText);
-          }
-          result.afterClosed$.pipe(
-            first(),
-            map((result) => result && this.deleteSelectedBomLines()),
-            takeUntil(this.unsubscribe$)
-          ).subscribe();
-        },
+        itemClicked: () => this.onDeleteBomItemClicked(),
         tooltipText$: this.selectedRows$
           .asObservable()
           .pipe(
@@ -314,8 +294,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
             )
           ),
         disableItem$: this.selectedRows$.pipe(
-          map((rows) => rows.filter((row) => 
-            !this.isEmpty(row.componentId)).length === 0)
+          map((rows) => !rows.length)
         ),
       },
       {
@@ -440,6 +419,28 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         disableItem$: of(false)
       },
     ];
+  }
+
+  private onDeleteBomItemClicked(): void {
+    let title: string;
+    let message: string;
+    let result: { afterClosed$: Observable<boolean> };
+    const icon = `assets/shared/images/delete-item-white.svg`;
+    if (this.cannotDeleteBomItems) {
+      title = this.translocoService.translate(`${this.bomGridTranslationKey}.cannotDeleteItemDialog.title`);
+      message = this.translocoService.translate(`${this.bomGridTranslationKey}.cannotDeleteItemDialog.message`);
+      result = this.dispalyDialog(title, message, icon, null);
+    } else {
+      title = this.translocoService.translate(`${this.bomGridTranslationKey}.deleteItemDialog.title`);
+      message = this.translocoService.translate(`${this.bomGridTranslationKey}.deleteItemDialog.message`);
+      const primaryButtonText = this.translocoService.translate(`${this.bomGridTranslationKey}.deleteItemDialog.delete`);
+      result = this.dispalyDialog(title, message, icon, primaryButtonText);
+    }
+    result.afterClosed$.pipe(
+      first(),
+      map((result) => result && this.deleteSelectedBomLines()),
+      takeUntil(this.unsubscribe$)
+    ).subscribe();
   }
 
   private deleteSelectedBomLines(): void {
