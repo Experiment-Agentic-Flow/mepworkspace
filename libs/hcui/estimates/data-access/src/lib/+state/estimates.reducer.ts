@@ -65,6 +65,10 @@ const estimatesReducer = createReducer(
     pendingEstimate: null,
     pendingEstimateMode: PendingEstimateMode.None,
   })),
+  on(HcuiEstimateActions.duplicateEstimate, (state) => ({
+    ...state,
+    duplicateEstimateInformation: undefined,
+  })),
   on(HcuiEstimateActions.duplicateEstimateSuccess, (state, action) => ({
     ...state,
     duplicateEstimateInformation: { success: true, estimateId: action.estimateId },

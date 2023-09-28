@@ -22,6 +22,8 @@
       id="duplicatePopupContent"
       *dxTemplate="let data of 'content'"
     >
+    <form [formGroup]="duplicateEstimateForm" id="formDuplicateEstimate" (ngSubmit)="onSubmit()" (keydown.enter)="onSubmit()">
+    </form>
     </div>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
@@ -37,6 +39,7 @@
         data-product-button="duplicateEstimate"
         form="formDuplicateEstimate"
         type="submit"
+        (click)="onSubmit"
       >
         {{t('mepEstimates.estimates.duplicate') }}
       </button>
