@@ -25,6 +25,35 @@
       "Manufacturer Gap Analysis",
       "Manufacturer Segmentation",
       "Qbr"
+    ]  },
+  "ReportsPageUrls": {
+    "Manufacturer": [
+      "contentHealth",
+      "ads",
+      "itemSearch",
+      "downloads",
+      "estimates",
+      "quotes",
+      "purchaseRequests",
+      "models"
+    ],
+    "Contractor": [
+      "sysque",
+      "fabShop"
+    ],
+    "Internaluser": [
+      "trimbleConstructionContent",
+      "trimbleComponents",
+      "priceHistory",
+      "accountUtility",
+      "siteAnalytics",
+      "loginData",
+      "sysqueActivity",
+      "rawContribution",
+      "manufacturersGap",
+      "manufacturerSegmentation",
+      "qbr",
+      "sellerMap"
     ]
   }
 }

@@ -119,6 +119,5 @@ namespace analyticsPortal_e2e.Helper
       DateTime now = DateTime.Now;
       return now;
     }
-
   }
 }
