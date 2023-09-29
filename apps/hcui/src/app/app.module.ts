@@ -372,7 +372,10 @@ import { HvacTakeoffDataAccessStateService } from '@hcworkspace/hcui/takeoff/hva
 import { SharedEstimatingUtilitiesRegionsIndustriesModule } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { StateService as FavoriteListsFeatureStateServiceInterface, SharedEstimatingFavoriteListsFeatureModule } from '@hcworkspace/shared/estimating/favorite-lists/feature';
 import { FavoriteListsFeatureStateService } from './module-services/favorite-lists-feature-state.service';
+import { SharedContentListManagementDataAccessModule } from '@hcworkspace/shared/content/list-management/data-access';
+import { contentListManagementConfig } from './module-configs/content-list-management-data-access.config';
 import { stateSanitizer } from './stateSanitizer';
+
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
   providers: [
@@ -646,7 +649,8 @@ import { stateSanitizer } from './stateSanitizer';
     SharedEstimatingAutoRenameDataAccessModule.forRoot(autoRenameConfig),
     SharedEstimatingFavoriteListsDataAccessModule,
     SharedEstimatingFavoriteListsFeatureModule,
-    SharedEstimatingUtilitiesRegionsIndustriesModule
+    SharedEstimatingUtilitiesRegionsIndustriesModule,
+    SharedContentListManagementDataAccessModule.forRoot(contentListManagementConfig)
   ],
   bootstrap: [AppComponent],
 })

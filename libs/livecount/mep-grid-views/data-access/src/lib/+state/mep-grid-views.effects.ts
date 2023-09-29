@@ -120,6 +120,7 @@ export class MepGridViewsEffects {
       name: settingsGroup.settingName,
       gridConfig: settingsGroup.value.gridConfig,
       groupInfo: settingsGroup.value.groupInfo,
+      isDefaultView: settingsGroup.value.isDefaultView
     };
   }
 

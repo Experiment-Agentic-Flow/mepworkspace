@@ -239,11 +239,6 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
   }
 
   onManualAlignmentComplete() {
-    this.snackbarService.hideAllSnackbars();
-    this.toggleSpinner.emit(true);
-    this.isInManualAlignMode = false;
-    this.canvasManager.endRun(false);
-
     const points = [];
 
     const originalDrawingCoordsPoint1 = {
@@ -273,6 +268,11 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     points.push({ key: 'h', value: revisedDrawingCoordsPoint2.y });
 
     this.annotationsFacade.manuallyAlignDrawings(points);
+
+    this.snackbarService.hideAllSnackbars();
+    this.toggleSpinner.emit(true);
+    this.isInManualAlignMode = false;
+    this.canvasManager.endRun(false);
   }
 
   onManualAlignNextClick() {
