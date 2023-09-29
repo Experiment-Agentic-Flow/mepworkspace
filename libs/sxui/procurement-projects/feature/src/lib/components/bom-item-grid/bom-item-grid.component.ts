@@ -1,5 +1,5 @@
-import { Actions, ofType } from '@ngrx/effects';
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { ofType } from '@ngrx/effects';
+import { Component, OnInit, ViewChild, OnDestroy, Output, EventEmitter, Input } from '@angular/core';
 import { Router } from '@angular/router';
 import { SxuiProjectsActions, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { BomLineResponse, BomModel, SourceEnum } from '@hcworkspace/sxui/procurement-projects/model';
@@ -25,6 +25,7 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { CreateOrderLineViewModel, PhaseTypeEnum } from '@hcworkspace/sxui/orders/model';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { BomOrderCalculationService } from '../../services/bom-order-calculation.service';
+import { Actions } from '@ngrx/effects';
 
 @Component({
   selector: 'mep-sxui-bom-item-grid',
@@ -38,12 +39,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
 
   @Output() createOrdersSuccess = new EventEmitter<string[]>();
   @Output() createOrdersFailure = new EventEmitter();
-  gridOptions: MEPGridOptions;
-  selectedRows$ = new BehaviorSubject<any[]>([]);
-  isBusy = false;
-  isGridLoadPanelDisabled = true;
-  isDigitalOrdersEnabled: boolean;
-  phaseType: string;
+
   private readonly bomGridTranslationKey = 'procurementProjects.projectDetails.bomGrid';
   private readonly hideColumnValuesOnGrouping = [
     this.bomGridColumnDefinition.orderedQuantity.dataField,
@@ -52,8 +48,15 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   ];
   private applicationName = this.stateService.applicationName;
   private selectedProject: ProjectResponse;
+
+  gridOptions: MEPGridOptions;
+  selectedRows$ = new BehaviorSubject<any[]>([]);
   private unsubscribe$ = new Subject();
+  isBusy = false;
+  isGridLoadPanelDisabled = true;
   private orderDialogContent: 'noSupplierSet' | 'someSupplierNotSet' = 'someSupplierNotSet';
+  isDigitalOrdersEnabled: boolean;
+  phaseType: string;
 
   constructor(
     private gridConfig: BomItemGridConfig,
@@ -189,68 +192,6 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     }
   }
 
-  openSearchPage(): void {
-    this.router.navigate(['/search']);
-    this.projectsFacade.openSearchPageFromBomItem(true);
-  }
-
-  async getIsDigitalOrder() {
-    const selectedRows = this.selectedRows$.value.filter((row) => !!row.supplierName?.trim() && !!row.supplierId);
-    const items: CreateOrderLineViewModel[] = [];
-
-    for (const row of selectedRows) {
-      const erpRegistration = JSON.parse(sessionStorage.getItem('erpRegistration'));
-
-      if (erpRegistration?.supplierId === row.supplierId) {
-        items.push(this.createItem(row, erpRegistration.isDigital));
-        continue;
-      }
-
-      const result = await this.hasErpRegistrations(row.supplierId).toPromise();
-      const isDigital = result && this.isDigitalOrdersEnabled;
-      const newErpRegistration = { supplierId: row.supplierId, isDigital: isDigital };
-
-      sessionStorage.setItem('erpRegistration', JSON.stringify(newErpRegistration));
-      items.push(this.createItem(row, isDigital));
-    }
-
-    this.createOrder(items);
-  }
-
-  hasErpRegistrations(supplierId: string) {
-    this.projectsFacade.loadErpRegistrations(supplierId, 'PurchaseOrder');
-
-    const success$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadErpRegistrationsSuccess), mapTo(true));
-    const error$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadErpRegistrationsFailure), mapTo(false));
-
-    return merge(success$, error$).pipe(take(1));
-  }
-
-  createItem(row: any, isDigital: boolean) {
-    return <CreateOrderLineViewModel>{
-      bomLineId: row.id,
-      catalogNumber: row.catalogNumber,
-      componentId: row.componentId,
-      componentName: row.description,
-      manufacturerName: row.manufacturerName,
-      size: row.size,
-      supplierId: row.supplierId,
-      supplierName: row.supplierName,
-      isDigital: isDigital,
-      costCode: row.costCode,
-      requestPricing: {
-        currency: 'USD',
-        unitPrice: row.unitPrice,
-        uomQuantity: row.priceQuantity,
-        quantity: this.bomOrderCalculationService.calculateOutstandingQuantity(row.requiredQuantity, row.orders),
-      },
-    };
-  }
-
-  ngOnDestroy() {
-    this.unsubscribe$.next();
-  }
-
   private mapResponse(results: BomLineResponse[]) {
     let bomLines = [];
 
@@ -284,7 +225,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   }
 
   private findIdentifierBySource(references, sourceEnum) {
-    return references.find((reference) => reference.source.toLowerCase() === sourceEnum.toLowerCase())?.identifier;
+    return references.find(reference => reference.source.toLowerCase() === sourceEnum.toLowerCase())?.identifier;
   }
 
   private onRowUpdating = (event: any) => {
@@ -349,8 +290,8 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
                 rows.filter((item) => item.catalog !== Catalog.Custom && !this.isEmpty(item.componentId)).length > 0
                   ? `${this.bomGridTranslationKey}.pricing.getPrice`
                   : rows.every((item) => !this.isEmpty(item.componentId))
-                  ? `${this.bomGridTranslationKey}.pricing.selectToGetPrice`
-                  : `${this.bomGridTranslationKey}.operationNotAllowed`
+                    ? `${this.bomGridTranslationKey}.pricing.selectToGetPrice`
+                    : `${this.bomGridTranslationKey}.operationNotAllowed`
               )
             )
           ),
@@ -394,8 +335,8 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
                 rows.filter((item) => !this.isEmpty(item.componentId)).length > 0
                   ? `${this.bomGridTranslationKey}.quoteButton.text`
                   : rows.length === 0
-                  ? `${this.bomGridTranslationKey}.quoteButton.tooltipForNoItemSelected`
-                  : `${this.bomGridTranslationKey}.operationNotAllowed`
+                    ? `${this.bomGridTranslationKey}.quoteButton.tooltipForNoItemSelected`
+                    : `${this.bomGridTranslationKey}.operationNotAllowed`
               )
             )
           ),
@@ -420,8 +361,8 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
                 rows.filter((row) => !!row.supplierName?.trim()).length > 0
                   ? `${this.bomGridTranslationKey}.orderButton.text`
                   : rows.length === 0
-                  ? `${this.bomGridTranslationKey}.orderButton.tooltipForNoItemSelected`
-                  : `${this.bomGridTranslationKey}.orderButton.tooltipForNoSupplier`
+                    ? `${this.bomGridTranslationKey}.orderButton.tooltipForNoItemSelected`
+                    : `${this.bomGridTranslationKey}.orderButton.tooltipForNoSupplier`
               )
             )
           ),
@@ -437,9 +378,13 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         itemClicked: () => {
           this.openSearchPage();
         },
-        disableItem$: of(false),
+        disableItem$: of(false)
       },
     ];
+  }
+
+  openSearchPage(): void {
+    this.router.navigate(['/search'])
   }
 
   private mapOrderItemsFromSelectedRows(itemsWithComponentId) {
@@ -449,7 +394,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       items.push(this.createItem(item, false));
     });
 
-    this.createOrder(items);
+    this.createOrder(items)
   }
 
   private setupGroupingTotals() {
@@ -541,6 +486,60 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       this.isBusy = false;
       this.createOrdersFailure.emit();
     });
+  }
+
+  async getIsDigitalOrder() {
+    const selectedRows = this.selectedRows$.value.filter((row) => !!row.supplierName?.trim() && !!row.supplierId);
+    const items: CreateOrderLineViewModel[] = [];
+
+    for (const row of selectedRows) {
+      const erpRegistration = JSON.parse(sessionStorage.getItem('erpRegistration'));
+
+      if (erpRegistration?.supplierId === row.supplierId) {
+        items.push(this.createItem(row, erpRegistration.isDigital));
+        continue;
+      }
+
+      const result = await this.hasErpRegistrations(row.supplierId).toPromise();
+      const isDigital = result && this.isDigitalOrdersEnabled;
+      const newErpRegistration = { supplierId: row.supplierId, isDigital: isDigital };
+
+      sessionStorage.setItem('erpRegistration', JSON.stringify(newErpRegistration));
+      items.push(this.createItem(row, isDigital));
+    }
+
+    this.createOrder(items);
+  }
+
+  hasErpRegistrations(supplierId: string) {
+    this.projectsFacade.loadErpRegistrations(supplierId, 'PurchaseOrder');
+
+    const success$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadErpRegistrationsSuccess), mapTo(true));
+    const error$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadErpRegistrationsFailure), mapTo(false));
+
+    return merge(success$, error$).pipe(take(1));
+  }
+
+  createItem(row: any, isDigital: boolean) {
+    return <CreateOrderLineViewModel>{
+      bomLineId: row.id,
+      catalog: row.catalog,
+      catalogNumber: row.catalogNumber,
+      componentId: row.componentId,
+      componentName: row.description,
+      manufacturerName: row.manufacturerName,
+      size: row.size,
+      supplierId: row.supplierId,
+      supplierName: row.supplierName,
+      isDigital: isDigital,
+      costCode: row.costCode,
+      requestPricing: {
+        currency: 'USD',
+        unitPrice: row.unitPrice,
+        uomQuantity: row.priceQuantity,
+        quantity: this.bomOrderCalculationService.calculateOutstandingQuantity(row.requiredQuantity, row.orders),
+      },
+    };
   }
 
   private checkSuppliersName() {
@@ -636,5 +635,9 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
 
   private isEmpty(value: string) {
     return value === 'MISSING' || value === '' || value === null || value === undefined;
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
   }
 }

@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
+import { FavoritesNameCellTemplateComponent } from '../templates/favorites-name-cell-template.component';
 
 @Injectable({
   providedIn: 'root'
@@ -12,7 +13,11 @@ export class FavouritesGridColumnDefinition {
     caption: this.translocoService.translate('name'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width:"50%"    
+    width:"50%",
+    customCellTemplate: {
+      templateName: 'favoritesNameCellTemplate',
+      component: FavoritesNameCellTemplateComponent,
+    },   
   });
 
   industry = createColumnOptions({

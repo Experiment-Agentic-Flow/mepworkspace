@@ -3,4 +3,5 @@ export interface View {
     name: string;
     gridConfig?: any;
     groupInfo?: string[];
+    isDefaultView?: boolean;
 }

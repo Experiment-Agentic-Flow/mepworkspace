@@ -92,7 +92,8 @@ export class ManualDrawingAlignTool extends AnnotationTool {
     };
 
     this.resetToolState();
-
+    ActiveRun.run.length = 0;
+    
     return data;
   }
 
