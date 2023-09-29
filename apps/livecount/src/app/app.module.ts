@@ -239,7 +239,7 @@ import { applicationSettingsGroupConfig } from './module-configs/application-set
     // intercept routes in store
     StoreRouterConnectingModule.forRoot(),
     // initilize DevTools -> Redux
-    //!env.environment.production ? StoreDevtoolsModule.instrument() : [],
+    !env.environment.production ? StoreDevtoolsModule.instrument() : [],
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
