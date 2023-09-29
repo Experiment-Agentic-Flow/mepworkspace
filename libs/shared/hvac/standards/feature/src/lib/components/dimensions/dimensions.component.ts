@@ -9,6 +9,7 @@ import { DimensionsGridColumnDefinition } from './configuration/dimensions-grid-
 import { MEPToolbarItem, defaultAddToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { DimensionPanelComponent } from './dimension-panel/dimension-panel.component';
+import { MeasurementType, UnitConversionService } from '../../services/unit-conversion.service';
 
 @Component({
   selector: 'mep-hvac-standards-dimensions',
@@ -37,9 +38,9 @@ export class DimensionsComponent implements OnInit, OnDestroy {
   constructor(
     readonly hvacStandardsFacade: HvacStandardsFacade,
     private readonly gridConfig: DimensionsGridConfig,
-    private readonly dialogService: MepDialogService
-  ) {
-  }
+    private readonly dialogService: MepDialogService,
+    private readonly unitConversionService: UnitConversionService
+  ) {}
 
   ngOnInit(): void {
     this.selectedPressureClassId = null;
@@ -67,13 +68,24 @@ export class DimensionsComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((dimensions) => {
         if (dimensions) {
+          let displayDimensions: Dimension[] = [];
+          dimensions.forEach(dimension => {
+            let displayDimension: Dimension = {
+              id: dimension.id,
+              gaugeLabel: dimension.gaugeLabel,
+              shape: dimension.shape,
+              longSideDimension: this.unitConversionService.convertToDisplay(dimension.longSideDimension, MeasurementType.Length),
+            };
+            displayDimensions.push(displayDimension);
+          });
+
           this.gridOptions.columns.find(column => column.name === 'gauge').lookup.dataSource = this.gauges;
 
           // TODO - add validation so there cannot be duplicate dimensions
-          this.dimensions = dimensions.filter(dimension => {
+          this.dimensions = displayDimensions.filter(dimension => {
             return dimension.shape === this.shape;
           }).map(dimension => {
-            // set the dimension's gauge to the 0th in the list if a valid one isn't already selected
+            // set the dimension's gauge to the 0th in the list if a valid one isn't already selected - TODO - do we actually need this?
             dimension.gaugeLabel = this.gauges.find(gauge => gauge === dimension.gaugeLabel) ?? this.gauges[0];
             return dimension;
           }).sort((a, b) => a.longSideDimension - b.longSideDimension);
@@ -169,9 +181,15 @@ export class DimensionsComponent implements OnInit, OnDestroy {
         dimension.gaugeLabel = event.changes[0].data.gauges;
       }
 
+      if (data.longSideDimension) {
+        // TODO - is this really needed?
+        dimension.longSideDimension = data.longSideDimension;
+      }
+
       const updateDimensionRequest: UpdateDimensionRequest = {
-        longSideDimension: dimension.longSideDimension,
-        gaugeLabel: dimension.gaugeLabel
+        longSideDimension: this.unitConversionService.convertToSave(dimension.longSideDimension, MeasurementType.Length),
+        gaugeLabel: dimension.gaugeLabel,
+        shape: dimension.shape,
       };
 
       this.hvacStandardsFacade.editDimension(dimension.id, updateDimensionRequest);

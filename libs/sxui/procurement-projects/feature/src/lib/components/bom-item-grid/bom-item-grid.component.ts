@@ -523,6 +523,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   createItem(row: any, isDigital: boolean) {
     return <CreateOrderLineViewModel>{
       bomLineId: row.id,
+      catalog: row.catalog,
       catalogNumber: row.catalogNumber,
       componentId: row.componentId,
       componentName: row.description,
