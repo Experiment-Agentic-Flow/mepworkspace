@@ -1,5 +1,7 @@
 using MEP.automation.core;
+using MEP.automation.drawingUpload.Pages;
 using OpenQA.Selenium;
+using System;
 
 namespace MEP.automation.graphicalTakeoff.Pages
 {
@@ -47,15 +49,27 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickSavedNamedViewText(int index) => ActionsHelper.Click(_bySavedNamedViewText, index: index);
     public void ClickSecondaryDrawingWindowButton(int index) => ActionsHelper.Click(_bySecondaryDrawingWindowButton, index: index);
     public bool IsVisibleDrawingHasAnnotationsIcon() => ActionsHelper.IsElementVisible(_byDrawingHasAnnotationsIcon);
-    public string ReturnTextCanvasDrawingListDrawingName() => ActionsHelper.ReturnText(_byCanvasDrawingListDrawingName, index: 0);
+    public string ReturnTextCanvasDrawingListDrawingName( int index) => ActionsHelper.ReturnText(_byCanvasDrawingListDrawingName, index: index);
     public string ReturnTextCanvasDrawingListDrawingScale(int index) => ActionsHelper.ReturnText(_byCanvasDrawingListDrawingScale,index : index );
     public string ReturnTextCanvasDrawingListDrawingStatus(int index) => ActionsHelper.ReturnText(_byCanvasDrawingListDrawingStatus, index: index);
     public string ReturnTextSavedNamedView(int index) => ActionsHelper.ReturnText(_bySavedNamedViewText, index: index);
     public string ReturnTextDuplicatedNamedViewWarning() => ActionsHelper.ReturnText(_byDuplicatedNamedViewWarning);
+    public int ReturnCountOfAllCanvasDrawingListDrawingName() => ActionsHelper.ReturnCount(_byCanvasDrawingListDrawingName);
+    public string[] ReturnTextOfAllCanvasDrawingListDrawingName()
+    {
+      var count = ReturnCountOfAllCanvasDrawingListDrawingName();
+      string[] drawingsNames = new string[count];
+
+      for (var i = 0; i < count; i++)
+      {
+        drawingsNames[i] = ReturnTextCanvasDrawingListDrawingName(i).ToString();
+      }
+      return drawingsNames;
+    }
     public void SendKeysNamedViewsTextField(string namedView) => ActionsHelper.SendKeys(_byNamedViewsTextField, namedView);
     public void WaitUntilInvisibilityOfDisabledLeftHandToolBar() => WaitHelper.WaitUntilElementIsInvisible(_byDisabledLeftHandNavigationToolBar);
     public void WaitUntilVisibilityOfLeftHandDrawingList() => WaitHelper.WaitUntilElementIsVisible(_byLeftHandDrawingsList);
-   
+    
     #endregion
   }
 }

@@ -2,6 +2,8 @@ using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.drawingUpload.Pages;
+using Xunit.Sdk;
+using MEP.automation.core.Pages;
 
 namespace MEP.automation.graphicalTakeoff.Helper
 {
@@ -11,13 +13,15 @@ namespace MEP.automation.graphicalTakeoff.Helper
     private DrawingsPage _drawingsPage;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private WaitHelper _waitHelper;
-   
-    public DrawingRenameHelper(WebDriverManager webDriverManager)
+    private Spinners _spinner;
+
+    public DrawingRenameHelper(WebDriverManager webDriverManager, Spinners spinner)
     {
       _canvasAnnotationHelper = new CanvasAnnotationHelper(webDriverManager);
       _drawingsPage = new DrawingsPage(webDriverManager);
       _graphicalTakeoffAnnotationPage = new GraphicalTakeoffAnnotationPage(webDriverManager);
       _waitHelper = new WaitHelper(webDriverManager);
+      _spinner = spinner;
     }
 
     public void ManualRenameActiveDrawingCanvas(string updatedDrawingName)
@@ -32,17 +36,17 @@ namespace MEP.automation.graphicalTakeoff.Helper
 
     public void AutoRenameActiveDrawingCanvas(int[] xyCoordsDrawingName, int[] xyCoordsSheetNumber)
     {
-
       _graphicalTakeoffAnnotationPage.ClickDrawingRenameButtonCanvas();
       _graphicalTakeoffAnnotationPage.ClickAutoDrawingRenameMenuItem();
       _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoordsDrawingName);
       _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoordsSheetNumber);
       _graphicalTakeoffAnnotationPage.ClickContinueAutoRenameSidePanelButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _graphicalTakeoffAnnotationPage.ClickSelectAllDrawingsCheckBoxModalAutoRename();
-      _graphicalTakeoffAnnotationPage.ClickContinueAutoRenameModalButton();
       _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationPage.ClickContinueAutoRenameModalButton();
       _graphicalTakeoffAnnotationPage.ClickRenameDrawingButton();
-      
+      _waitHelper.PowerNap("large");
     }
 
     public void RenameDrawingOnDrawingsPage(string updatedDrawingName)
