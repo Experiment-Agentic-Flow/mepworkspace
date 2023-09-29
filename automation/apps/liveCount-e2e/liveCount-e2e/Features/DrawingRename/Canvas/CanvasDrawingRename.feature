@@ -21,9 +21,9 @@ Scenario: Auto Rename Active Drawing on Canvas
   Given the estimator for LcSelenium has logged in
   When the estimator create job and uploads a multi page drawing 
   And the estimator auto renames the active drawing on canvas
-  Then the estimator validates the drawing name in dropdown
-  And the estimator validates left hand drawing panel drawing name
-  And the estimator validates renamed drawing in drawings page list
+  Then the estimator validates the auto renamed drawings name in dropdown
+  And the estimator validates left hand drawing panel auto renamed drawings name
+  And the estimator validates auto renamed drawings in drawings page list
 
       Examples: 
     | unitOfMeasure                | 
