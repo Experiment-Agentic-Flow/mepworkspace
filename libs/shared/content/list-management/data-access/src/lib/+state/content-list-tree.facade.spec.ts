@@ -2,17 +2,17 @@ import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as ContentListManagementActions from './content-list-management.actions';
-import { ListsFacade } from './content-list-management.facade';
+import { ContentListTreeFacade } from './content-list-tree.facade';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { ReplaySubject } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 
-describe('ListsFacade', () => {
+describe('ContentListTreeFacade', () => {
   let actions$: ReplaySubject<any>;
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
-      providers: [ListsFacade, provideMockStore({}), provideMockActions(() => actions$)],
+      providers: [ContentListTreeFacade, provideMockStore({}), provideMockActions(() => actions$)],
     });
   });
 
@@ -21,14 +21,14 @@ describe('ListsFacade', () => {
   });
 
   it('should be created', () => {
-    const subject = TestBed.inject(ListsFacade);
+    const subject = TestBed.inject(ContentListTreeFacade);
     expect(subject).toBeTruthy();
   });
 
   it('categoriesUpdated should dispatch categoriesUpdated action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(ListsFacade);
+    const subject = TestBed.inject(ContentListTreeFacade);
     const categories = ['Electrical'];
 
     subject.categoriesUpdated(categories);
@@ -41,20 +41,18 @@ describe('ListsFacade', () => {
   it('listSelected should dispatch listSelected action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(ListsFacade);
+    const subject = TestBed.inject(ContentListTreeFacade);
     const list = { id: '1', description: 'test', hasChildren: true } as ContentList;
 
     subject.listSelected(list);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      ContentListManagementActions.listSelected({ selectedList: list })
-    );
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ContentListManagementActions.listSelected({ selectedList: list }));
   });
 
   it('listsLoaded should dispatch listsLoaded action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(ListsFacade);
+    const subject = TestBed.inject(ContentListTreeFacade);
     const categories = ['Electrical'];
     const parentId = '1';
 
@@ -71,7 +69,7 @@ describe('ListsFacade', () => {
   it('listAdded should dispatch listAdded action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(ListsFacade);
+    const subject = TestBed.inject(ContentListTreeFacade);
     const list = { id: '1', description: 'test', hasChildren: true } as ContentList;
     const categories = ['Electrical'];
 

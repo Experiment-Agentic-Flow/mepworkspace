@@ -1,5 +1,5 @@
 import { Component, Input, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
-import { ListsFacade } from '@hcworkspace/shared/content/list-management/data-access';
+import { ContentListTreeFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
@@ -35,11 +35,11 @@ export class ContentListTreeComponent implements OnChanges {
   constructor(
     private toastService: MepToastService,
     private translocoService: TranslocoService,
-    private listsFacade: ListsFacade
+    private contentListTreeFacade: ContentListTreeFacade
   ) {
     this.noDataText = this.translocoService.translate(`${featureScopeName}.contentListsTree.noData`);
 
-    this.listsFacade.lists$.pipe(takeUntilDestroyed()).subscribe((lists) => {
+    this.contentListTreeFacade.lists$.pipe(takeUntilDestroyed()).subscribe((lists) => {
       this.lists = lists;
       this.contentListTreeDataSource = new DataSource({
         store: new ArrayStore({
@@ -49,7 +49,7 @@ export class ContentListTreeComponent implements OnChanges {
       });
     });
 
-    this.listsFacade.selectedList$.pipe(takeUntilDestroyed()).subscribe((selectedList) => {
+    this.contentListTreeFacade.selectedList$.pipe(takeUntilDestroyed()).subscribe((selectedList) => {
       this.selectedList = selectedList;
     });
 
@@ -57,7 +57,7 @@ export class ContentListTreeComponent implements OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    this.listsFacade.categoriesUpdated(changes.categories.currentValue);
+    this.contentListTreeFacade.categoriesUpdated(changes.categories.currentValue);
     //Temporary set the expandedRowKeys empty to fix the issue of tree list having the rows expanded from previous category when switching between categories
     this.expandedRowKeys = [];
   }
@@ -65,14 +65,14 @@ export class ContentListTreeComponent implements OnChanges {
   onSelectionChanged(e) {
     const selectedRowData: any[] = e.selectedRowsData;
     if (selectedRowData.length === 1 && selectedRowData[0].id !== this.selectedList?.id) {
-      this.listsFacade.listSelected(selectedRowData[0]);
+      this.contentListTreeFacade.listSelected(selectedRowData[0]);
       e.component.navigateToRow(e.selectedRowKeys[0]);
     }
   }
 
   onRowExpanded(e) {
     if (!this.lists.some((list) => list.parentId === e.key)) {
-      this.listsFacade.listsLoaded(this.categories, e.key);
+      this.contentListTreeFacade.listsLoaded(this.categories, e.key);
     }
   }
 
@@ -85,8 +85,8 @@ export class ContentListTreeComponent implements OnChanges {
   }
 
   onListAdded(e: ContentList) {
-    this.listsFacade.listAdded(this.categories, e);
-    this.listsFacade.listAddedSuccess$.pipe(take(1)).subscribe(() => {
+    this.contentListTreeFacade.listAdded(this.categories, e);
+    this.contentListTreeFacade.listAddedSuccess$.pipe(take(1)).subscribe(() => {
       this.toastService.success(
         this.translocoService.translate(`${featureScopeName}.contentListsTree.listCreatedSuccess`)
       );

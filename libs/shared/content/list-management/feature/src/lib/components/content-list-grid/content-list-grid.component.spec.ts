@@ -1,23 +1,22 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, Subject, of } from 'rxjs';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { ContentListGridComponent } from './content-list-grid.component';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
-import { ListsFacade } from '@hcworkspace/shared/content/list-management/data-access';
+import { ContentListGridFacade } from '@hcworkspace/shared/content/list-management/data-access';
 
 describe('ContentListGridComponent', () => {
-  let listsFacade: ListsFacade;
+  let contentListGridFacade: ContentListGridFacade;
   let fixture: ComponentFixture<ContentListGridComponent>;
   let component: ContentListGridComponent;
 
   beforeEach(async () => {
-    listsFacade = MockService(ListsFacade);
-    listsFacade.listsLoaded$ = EMPTY;
-    listsFacade.selectedList$ = EMPTY;
-    listsFacade.items$ = EMPTY;
-    listsFacade.itemsLoaded$ = EMPTY;
+    contentListGridFacade = MockService(ContentListGridFacade);
+    contentListGridFacade.selectedList$ = new Subject<ContentList>();
+    contentListGridFacade.items$ = EMPTY;
+    contentListGridFacade.itemsLoaded$ = EMPTY;
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -28,8 +27,8 @@ describe('ContentListGridComponent', () => {
           useValue: { missingHandler: { logMissingKey: false } },
         },
         {
-          provide: ListsFacade,
-          useValue: listsFacade,
+          provide: ContentListGridFacade,
+          useValue: contentListGridFacade,
         },
       ],
     }).compileComponents();
@@ -54,7 +53,7 @@ describe('ContentListGridComponent', () => {
         description: 'test1',
       } as ContentList;
 
-      listsFacade.selectedList$ = of(expectedContentList);
+      contentListGridFacade.selectedList$ = of(expectedContentList);
 
       initializeComponent();
 
@@ -70,7 +69,7 @@ describe('ContentListGridComponent', () => {
       [],
     ].forEach((testCase) => {
       it('should set hasItems', () => {
-        listsFacade.items$ = of(testCase);
+        contentListGridFacade.items$ = of(testCase);
 
         initializeComponent();
 
@@ -79,7 +78,7 @@ describe('ContentListGridComponent', () => {
     });
 
     it('should set listsLoaded', () => {
-      listsFacade.listsLoaded$ = of(true);
+      contentListGridFacade.listsLoaded$ = of(true);
 
       initializeComponent();
 
