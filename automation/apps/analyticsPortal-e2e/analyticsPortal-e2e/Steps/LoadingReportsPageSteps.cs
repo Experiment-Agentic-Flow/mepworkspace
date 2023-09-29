@@ -16,6 +16,7 @@ namespace analyticsPortal_e2e.Steps
     private WebDriverManager _webDriverManager;
     private readonly CANavHelper _modusNavHelper;
     private readonly DataHelper _dataHelper;
+    private CALoginHelper _caLoginHelper;
     string testRole;
     List<bool> reportLoaded;
     private WaitHelper _waitHelper;
@@ -25,6 +26,7 @@ namespace analyticsPortal_e2e.Steps
       _webDriverManager = webDriverManager;
       _dataHelper = new DataHelper(output);
       _modusNavHelper = new CANavHelper(_webDriverManager, scenarioContext, output);
+      _caLoginHelper = new CALoginHelper(_webDriverManager, output);
       _output = output;
       testRole = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       reportLoaded = new List<bool>();
@@ -33,23 +35,39 @@ namespace analyticsPortal_e2e.Steps
     [When(@"User visits all report tabs on Reports page")]      
     public void WhenUserVisitsAllReportTabsOnReportsPage()
     {
-      if (!_webDriverManager.WebDriver.Url.Contains("reports")) _modusNavHelper.NavigateToPage("ReportsMFG");
-      VisitAllReportTabs();
+        VisitAllReportTabs();
     }
 
     public void VisitAllReportTabs()
     {
-      List<string> allTabNames = _dataHelper.GetReportsData(testRole);
-      reportLoaded.Add(_modusNavHelper.VerifyTabLoaded(allTabNames[0]));
+      List<string> allReportNames = _dataHelper.GetReportsData(testRole);
+      List<string> allReportUrls = _dataHelper.GetReportsData(testRole + "Urls");
+      string url = _webDriverManager.WebDriver.Url;
 
-      for (int a = 1; a < allTabNames.Count(); a++)
+      if (!url.Contains("reports"))
       {
-        string tabname = allTabNames[a];
+        _modusNavHelper.NavigateToPage("ReportsMFG");
+        reportLoaded.Add(_modusNavHelper.VerifyTabLoaded(allReportNames[0]));
+      }
+      else if (!url.Contains(allReportUrls[0]))
+      {
+        _modusNavHelper.ClickReportTab(allReportNames[0]);
+        _caLoginHelper.WaitForPageToRefresh();
+        reportLoaded.Add(_modusNavHelper.VerifyTabLoaded(allReportNames[0]));
+      }
+      else
+      {
+        _caLoginHelper.WaitForPageToRefresh();
+        reportLoaded.Add(_modusNavHelper.VerifyTabLoaded(allReportNames[0]));
+      }
+
+      for (int a = 1; a < allReportNames.Count(); a++)
+      {
+        string tabname = allReportNames[a];
         if (testRole == "ManufacturerBasic") _modusNavHelper.NavigateToReportsTab(tabname, testRole);
         else _modusNavHelper.ClickReportTab(tabname);
         reportLoaded.Add(_modusNavHelper.VerifyTabLoaded(tabname));
       }
     }
-
   }
 }
