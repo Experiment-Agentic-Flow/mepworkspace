@@ -55,7 +55,6 @@ export interface IFeatureToggle {
   TruEst_DEV_Assemblies_UK: boolean;
   CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_DEV_TopazDiscoveryNAMech: boolean;
-  TruEst_LinkUnlinkAnnotation: boolean;
   TruEst_Dev_DeleteTakeoff_Saga: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
   TruEst_LC_DEV_RecogniseDrawingNameOCR: boolean;
@@ -63,7 +62,6 @@ export interface IFeatureToggle {
   TruEst_OverlaySettings: boolean;
   TruEst_DEV_WorkbenchDrilldowns: boolean;
   TruEst_DEV_Alternates: boolean;
-  TruEst_RefactorFavoriteTakeoff: boolean;
   TruEst_DEV_FavouritesNewUX: boolean;
   LiveCount_TakeoffManager: boolean;
   TruEst_DEV_AutomaticFittingsPreview: boolean;
@@ -139,7 +137,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_Assemblies_UK: boolean;
   CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_DEV_TopazDiscoveryNAMech: boolean;
-  TruEst_LinkUnlinkAnnotation: boolean;
   TruEst_Dev_DeleteTakeoff_Saga: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
   TruEst_LC_DEV_RecogniseDrawingNameOCR: boolean;
@@ -149,7 +146,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_WorkbenchDrilldowns: boolean;
   LiveCount_Models: boolean;
   TruEst_DEV_Alternates: boolean;
-  TruEst_RefactorFavoriteTakeoff: boolean;
   TruEst_DEV_FavouritesNewUX: boolean;
   LiveCount_TakeoffManager: boolean;
   TruEst_DEV_AutomaticFittingsPreview: boolean;
@@ -225,7 +221,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_Assemblies_UK: false,
   CSUI_ShowSiteUnderConstruction: false,
   TruEst_DEV_TopazDiscoveryNAMech: false,
-  TruEst_LinkUnlinkAnnotation: false,
   TruEst_Dev_DeleteTakeoff_Saga: false,
   TruEst_LC_OrganizeDrawings: false,
   TruEst_LC_DEV_RecogniseDrawingNameOCR: false,
@@ -235,7 +230,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_WorkbenchDrilldowns: false,
   LiveCount_Models: false,
   TruEst_DEV_Alternates: false,
-  TruEst_RefactorFavoriteTakeoff: false,
   TruEst_DEV_FavouritesNewUX: false,
   LiveCount_TakeoffManager: false,
   TruEst_DEV_AutomaticFittingsPreview: false,

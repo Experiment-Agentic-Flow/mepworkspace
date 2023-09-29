@@ -46,6 +46,7 @@ describe('mepGridViewsReducer', () => {
 
     expect(state.views).toEqual([view1, updatedView]);
     expect(state.selectedView).toEqual(updatedView);
+    expect(state.gridViewUpdated).toEqual(true);
   });
 
   it('should set selected view', () => {
@@ -67,5 +68,26 @@ describe('mepGridViewsReducer', () => {
     const state = mepGridViewsReducer(initialMepGridViewsState, action);
 
     expect(state.isApplicationSettingsGroupExists).toBe(true);
+  });
+
+  it('should set view updated flag on updateMepGridView action', () => {
+    const action = MepGridViewsActions.updateMepGridView({groupKey: 'groupKey', id: '1', propertyPath: '', value: {}});
+    const state = mepGridViewsReducer({ ...initialMepGridViewsState }, action);
+
+    expect(state.gridViewUpdated).toEqual(false);
+  });
+
+  it('should set IsGridUpdatedFlag', () => {
+    const action = MepGridViewsActions.setIsGridUpdated({ isUpdated: true });
+    const state = mepGridViewsReducer({ ...initialMepGridViewsState, views }, action);
+
+    expect(state.gridViewUpdated).toEqual(true);
+  });
+
+  it('should set IsGridUpdated Flag to false on getAllMepGridViews action', () => {
+    const action = MepGridViewsActions.getAllMepGridViews({ groupKey: 'groupKey' });
+    const state = mepGridViewsReducer(initialMepGridViewsState, action);
+
+    expect(state.gridViewUpdated).toEqual(false);
   });
 });

@@ -1,6 +1,7 @@
 import { Action, ActionReducer, INIT, createReducer, on } from '@ngrx/store';
 import * as ContentListManagementActions from './content-list-management.actions';
 import { ContentList, ListItem } from '@hcworkspace/shared/content/list-management/model';
+import cloneDeep from 'lodash/cloneDeep';
 
 export const CONTENT_LIST_MANAGEMENT_FEATURE_KEY = 'contentListManagement';
 
@@ -41,22 +42,34 @@ const contentListManagementReducer = createReducer(
     selectedContentList: action.selectedContentList,
     itemsLoaded: false,
   })),
-  on(ContentListManagementActions.loadContentListsSuccess, (state, action) => ({
+  on(ContentListManagementActions.loadRootContentListsSuccess, (state, action) => ({
     ...state,
     contentLists: [...action.loadedContentLists],
     contentListsLoaded: true,
   })),
-  on(ContentListManagementActions.loadContentListsFailure, (state) => ({
+  on(ContentListManagementActions.loadContentSubListsSuccess, (state, action) => ({
     ...state,
+    contentLists: [...state.contentLists, ...action.loadedContentLists]
   })),
+  on(ContentListManagementActions.contentListAddedSuccess, (state, action) => {
+    const updatedLists = cloneDeep(state.contentLists) as ContentList[];
+    updatedLists.push(action.contentList);
+
+    const parentIndex = updatedLists.findIndex((list) => list.id === action.contentList.parentId);
+
+    if (parentIndex !== -1) {
+      updatedLists[parentIndex].hasChildren = true;
+    }
+
+    return {
+      ...state,
+      contentLists: updatedLists,
+    };
+  }),
   on(ContentListManagementActions.loadItemsSuccess, (state, action) => ({
     ...state,
     items: action.loadedItems,
     itemsLoaded: true,
-  })),
-  on(ContentListManagementActions.loadItemsFailure, (state) => ({
-    ...state,
-    items: [],
   }))
 );
 

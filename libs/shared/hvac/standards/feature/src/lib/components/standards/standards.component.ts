@@ -22,6 +22,7 @@ import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-br
 import { PressureClassesComponent } from '../pressure-classes/pressure-classes.component';
 import { ActivatedRoute } from '@angular/router';
 import { ImportDialogHandler } from './import-dialog-handler';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 
 @Component({
   selector: 'mep-hvac-standards',
@@ -57,11 +58,13 @@ export class StandardsComponent implements OnInit, OnDestroy {
   defaultBreadcrumbs: Breadcrumb[] = [];
   breadcrumbs: Breadcrumb[] = [];
   selectedProjectId: string;
+  selectedProjectName: string;
   shopStandardDataSource: ShopStandard[];
 
   constructor(
     private readonly shopDcsService: ShopDcsService,
-    readonly hvacStandardsFacade: HvacStandardsFacade,
+    private readonly hvacStandardsFacade: HvacStandardsFacade,
+    private readonly projectsFacade: ProjectsFacade,
     private readonly translocoService: TranslocoService,
     private dialogService: MepDialogService,
     private route: ActivatedRoute
@@ -169,20 +172,43 @@ export class StandardsComponent implements OnInit, OnDestroy {
       this.isSpinnerVisible = isSpinnerVisible;
     });
 
+    this.projectsFacade.selectedProject$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((selectedProject) => {
+        this.selectedProjectName = selectedProject.name;
+      });
+
     this.setupBreadcrumbs();
     this.setToolbarItems();
   }
 
   setupBreadcrumbs() {
-    this.defaultBreadcrumbs = [{
+    let landingPageBreadcrumb = {
       id: 'landingPageBreadcrumb',
       name: this.translocoService.translate('hvacStandards.navigation.landing'),
       path: '/'
-    },
-    {
-      id: 'standardsPageBreadcrumb',
-      name: this.translocoService.translate('hvacStandards.navigation.standards'),
-    }];
+    };
+    if (this.selectedProjectId) {
+      // If a project is selected, we need to add it to the breadcrumbs
+      this.defaultBreadcrumbs = [
+        landingPageBreadcrumb, 
+        {
+          id: this.selectedProjectId,
+          name: this.selectedProjectName,
+          path: 'projects/'
+        },
+        {
+          id: 'projectStandardsBreadcrumb',
+          name: this.translocoService.translate('hvacStandards.navigation.projectStandards'),
+        }];
+    } else {
+      this.defaultBreadcrumbs = [
+        landingPageBreadcrumb, 
+        {
+          id: 'standardsPageBreadcrumb',
+          name: this.translocoService.translate('hvacStandards.navigation.standards'),
+        }];
+    }
     this.breadcrumbs = this.defaultBreadcrumbs;
   }
 
@@ -467,7 +493,13 @@ export class StandardsComponent implements OnInit, OnDestroy {
   onBreadcrumbSelected(event) {
     // the breadcrumb selected event only returns the index of the breadcrumb clicked,
     // so we need to determine the properties of navigation from the breadcrumbs themselves
-    switch (event) {
+    let inputCase = event;
+    if (this.selectedProjectId && inputCase >= 2) {
+      // When in project standards, we have the extra project name breadcrumb, so shift the test cases
+      inputCase -= 1;
+    }
+
+    switch (inputCase) {
       // standards root
       case 1:
         this.hvacStandardsFacade.setSelectedStandard(null);
@@ -480,9 +512,13 @@ export class StandardsComponent implements OnInit, OnDestroy {
         this.breadcrumbs = this.defaultBreadcrumbs;
         break;
       // standard selected
-      case 2:
-        const standardElement = document.querySelector(`.dx-treeview-item span[title='${this.breadcrumbs[event].name}']`) as HTMLElement;
-        standardElement.click();
+      case 2:        
+        let selectedStandard : UiStandard = this.standardsDataSource.find(standard => standard.name === `${this.breadcrumbs[event].name}`);
+
+        this.onItemClick({
+          itemData: selectedStandard,
+          component: this.mepTree.treeView.instance,
+        });
         break;
       // we don't need to account for pressure class as the final breadcrumb cannot be selected
       default:

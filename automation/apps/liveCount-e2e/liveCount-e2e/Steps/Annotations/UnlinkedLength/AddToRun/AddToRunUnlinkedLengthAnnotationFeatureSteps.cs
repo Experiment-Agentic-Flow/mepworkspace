@@ -115,6 +115,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.AddToRun
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _waitHelper.PowerNap("medium");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords2);
+      _waitHelper.PowerNap("medium");
     }
 
     [When(@"the estimator draws additional segment")]
