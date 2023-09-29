@@ -6,13 +6,14 @@ import { SwitchWithLabelVComponent } from './switch-with-label-v/switch-with-lab
 import { DxoLabelModule } from 'devextreme-angular/ui/nested';
 import { ElectricalToolbeltComponent } from './tool-belt/electrical-toolbelt.component';
 import { RotateSegmentComponent } from './rotate-segment/rotate-segment.component';
+import { AboutDialogComponent } from './about-dialog/about-dialog.component';
 
 @NgModule({
   imports: [CommonModule, DxButtonModule, DxoLabelModule, DxSwitchModule, 
     DxListModule, DxAccordionModule, DxNumberBoxModule,
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  declarations: [ShiftSegmentComponent, SwitchWithLabelVComponent, ElectricalToolbeltComponent, RotateSegmentComponent],
-  exports: [ShiftSegmentComponent, SwitchWithLabelVComponent, ElectricalToolbeltComponent],
+  declarations: [ShiftSegmentComponent, SwitchWithLabelVComponent, ElectricalToolbeltComponent, RotateSegmentComponent,AboutDialogComponent],
+  exports: [ShiftSegmentComponent, SwitchWithLabelVComponent, ElectricalToolbeltComponent,AboutDialogComponent],
 })
 export class SysqueToolbeltFeatureModule {}
