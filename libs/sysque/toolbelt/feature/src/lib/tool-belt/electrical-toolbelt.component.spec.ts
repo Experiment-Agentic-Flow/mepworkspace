@@ -1,14 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ElectricalToolbeltComponent } from './electrical-toolbelt.component';
 import { DxAccordionModule, DxButtonModule, DxNumberBoxModule, DxSwitchModule, DxTemplateHost, DxTemplateModule } from 'devextreme-angular';
-import { RotationDirection } from '../models/rotation-direction';
-import { ShiftAction } from '../models/shift-action';
 import { ShiftSegmentComponent } from '../shift-segment/shift-segment.component';
 import { RotateSegmentComponent } from '../rotate-segment/rotate-segment.component';
 import { SwitchWithLabelVComponent } from '../switch-with-label-v/switch-with-label-v.component';
-import { ToolGroup } from '../models/tool-item-group';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { RotationDirection } from 'libs/sysque/toolbelt/data-access/src/lib/models/rotation-direction';
+import { ShiftAction } from 'libs/sysque/toolbelt/data-access/src/lib/models/shift-action';
 
 describe('ElectricalToolbelComponent', () => {
   let component: ElectricalToolbeltComponent;

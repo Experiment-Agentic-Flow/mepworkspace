@@ -1,10 +1,13 @@
 import { createReducer, on } from '@ngrx/store';
-import { SystemDef, HangerSpecification } from '../../../../../libs/sysque/toolbelt/data-access/src'
-import { ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
 import { 
   InitializeHangerSpecificationsSuccess, 
   InitializeSystemDefSuccess, 
-  InitializeToolbeltAccordionGroupsSuccess } from './toolbelt.actions';
+  InitializeToolbeltAccordionGroupsSuccess,
+  SetInfoDialogVisibleAction } from './toolbelt.actions';
+import { HangerSpecification, SystemDef, ToolGroup } from 'libs/sysque/toolbelt/data-access/src';
+;
+
+
 
 export const toolBeltFeatureKey = 'ToolBelt';
 
@@ -12,12 +15,15 @@ export interface ToolBeltState {
   accordionGroups: ToolGroup[];
   systemDef: SystemDef[];
   hangerSpecifications: HangerSpecification[];
+  InfoDialogVisible: boolean;
 }
 
 export const initialState: ToolBeltState = {
   accordionGroups: [],
   systemDef: [],
   hangerSpecifications: [],
+  InfoDialogVisible: false,
+
 };
 
 export const toolbeltReducer = createReducer(
@@ -36,5 +42,11 @@ export const toolbeltReducer = createReducer(
   on(InitializeHangerSpecificationsSuccess, (state, action) => ({
     ...state,
     hangerSpecifications: action.hangerSpecifications,
+  })),
+
+
+  on(SetInfoDialogVisibleAction, (state, action) => ({
+    ...state,
+    InfoDialogVisible: action.InfoDialogVisible,
   }))
 );

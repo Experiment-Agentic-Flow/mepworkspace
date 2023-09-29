@@ -18,7 +18,6 @@ export class SysQuePopupComponent {
     this.title = 'Default Title';
     this.width = 500;
     this.height = 500;
-    this.visible = false;
     this.dragEnabled = true;
     this.hideOnOutsideClick = false;
     this.showCloseButton = true;

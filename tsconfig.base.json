@@ -501,7 +501,6 @@
       "@hcworkspace/sxui/settings/feature": ["libs/sxui/settings/feature/src/index.ts"],
       "@hcworkspace/sxui/settings/model": ["libs/sxui/settings/model/src/index.ts"],
       "@hcworkspace/sxui/utils-common": ["libs/sxui/utils-common/src/index.ts"],
-      "@hcworkspace/sysque/toolbelt/feature": ["libs/sysque/toolbelt/feature/src/index.ts"],
       "@hcworkspace/takeoff/estimate/data-access": ["libs/hcui/takeoff/estimate/data-access/src/index.ts"],
       "@hcworkspace/takeoff/estimate/feature": ["libs/hcui/takeoff/estimate/feature/src/index.ts"],
       "@hcworkspace/takeoff/estimate/model": ["libs/hcui/takeoff/estimate/model/src/index.ts"],
@@ -545,6 +544,15 @@
       "@hcworkspace/teklamep/systemmanager/shell": ["libs/teklamep/systemmanager/shell/src/index.ts"],
       "@hcworkspace/teklamep/systemmanager/util": ["libs/teklamep/systemmanager/util/src/index.ts"],
       "@hcworkspace/workspace-plugin": ["tools/workspace-plugin/src/index.ts"],
+
+      "@hcworkspace/sysque/toolbelt/feature": ["libs/sysque/toolbelt/feature/src/index.ts"],
+      "@hcworkspace/sysque/toolbelt/data-access": ["libs/sysque/toolbelt/data-access/src/index.ts"],
+      "@hcworkspace/sysque/toolbelt/utils": ["libs/sysque/toolbelt/utils/src/index.ts"],
+      "@hcworkspace/sysque/shared/ui": ["libs/sysque/shared/ui/src/index.ts"],
+      "@hcworkspace/sysque/import-schedule/feature": ["libs/sysque/import-schedule/feature/src/index.ts"],
+
+
+
       "exceljs": ["node_modules/exceljs/dist/exceljs.js"],
       "jszip": ["node_modules/jszip/dist/jszip.min.js"]
     }

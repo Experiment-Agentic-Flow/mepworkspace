@@ -10,7 +10,7 @@ import {
   InitializeToolbeltAccordionGroupsSuccess,
 } from './toolbelt.actions';
 
-import { DataInitializerService } from '../../../../../libs/sysque/toolbelt/utils/src';
+import { DataInitializerService } from '../../../../utils/src';
 
 @Injectable()
 export class ToolbeltEffects {

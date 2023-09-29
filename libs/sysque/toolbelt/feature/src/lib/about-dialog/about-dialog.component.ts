@@ -1,5 +1,7 @@
 import { Component, Input, Output, EventEmitter, SimpleChanges } from '@angular/core';
-import { AboutInfo } from '../models/about-info';
+import { AboutInfo } from '../../../../data-access/src/lib/models/about-info';
+import { Store } from '@ngrx/store';
+import { SetInfoDialogVisibleAction } from '@hcworkspace/sysque/toolbelt/data-access';
 
 @Component({
   selector: 'hcworkspace-about-dialog',
@@ -19,7 +21,7 @@ export class AboutDialogComponent {
   @Output() onHiding = new EventEmitter<void>();
   @Input() isaboutclick: boolean = false;
   aboutinfo: AboutInfo = new AboutInfo();
-  constructor() {
+  constructor(private store:Store) {
     this.title = 'About SysQue';
     this.width = 740;
     this.height = 680;
@@ -28,6 +30,8 @@ export class AboutDialogComponent {
     this.hideOnOutsideClick = false;
     this.showCloseButton = true;
     this.loadAboutInfo();
+    console.log(`sysque-popup visible: ${this.visible}`)
+
   }
 
   public loadAboutInfo() {
@@ -39,6 +43,7 @@ export class AboutDialogComponent {
 
   }
   closeWindow() {
-    this.visible = false;
+    this.store.dispatch(SetInfoDialogVisibleAction({InfoDialogVisible: false}))
+    
   }
 }

@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { RotationDirection } from '../models/rotation-direction';
+import { RotationDirection } from '../../../../data-access/src/lib/models/rotation-direction';
 
 @Component({
   selector: 'hcworkspace-rotate-segment',

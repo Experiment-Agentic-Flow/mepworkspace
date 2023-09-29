@@ -1,7 +1,9 @@
 import { Component, Input } from '@angular/core';
-import { ToolGroup } from '../models/tool-item-group';
-import { ShiftAction } from '../models/shift-action';
-import { RotationDirection } from '../models/rotation-direction';
+import { ToolGroup } from '../../../../data-access/src/lib/models/tool-item-group';
+import { ShiftAction } from '../../../../data-access/src/lib/models/shift-action';
+import { RotationDirection } from '../../../../data-access/src/lib/models/rotation-direction';
+import { Store } from '@ngrx/store';
+import { SetInfoDialogVisibleAction } from '../../../../data-access/src/lib/+state/toolbelt.actions';
 
 @Component({
   selector: 'hcworkspace-electrical-toolbelt',
@@ -13,6 +15,8 @@ export class ElectricalToolbeltComponent {
     rotationValue: number;
     rotationDirection: RotationDirection;
     shiftAction: ShiftAction;
+    infoDialogVisible=false;
+    constructor(private store: Store) { }
 
     emitRotationValue(value: number, direction: RotationDirection):void{
       //todo
@@ -25,5 +29,10 @@ export class ElectricalToolbeltComponent {
       //todo
       this.shiftAction = shiftAction;
       console.log(`Shift value: ${JSON.stringify(shiftAction)} ` );
+     }
+
+     tryToSet(){
+      this.infoDialogVisible = !this.infoDialogVisible;
+      this.store.dispatch(SetInfoDialogVisibleAction({InfoDialogVisible: this.infoDialogVisible}))
      }
 }
