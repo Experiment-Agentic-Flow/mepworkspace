@@ -1,0 +1,24 @@
+{
+  "name": "sysque-toolbelt-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/sysque/toolbelt/data-access/src",
+  "prefix": "hcworkspace",
+  "tags": [],
+  "projectType": "library",
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/testreports/sysque-toolbelt-data-access"],
+      "options": {
+        "jestConfig": "libs/sysque/toolbelt/data-access/jest.config.ts",
+        "passWithNoTests": true
+      },
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      }
+    }
+  }
+}

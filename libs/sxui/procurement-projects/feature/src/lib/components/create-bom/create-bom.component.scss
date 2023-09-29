@@ -146,59 +146,122 @@ div{
   position: relative;
 }
 
+.custom-dropdown.dx-dropdownbox {
+  position: relative;
+  width: auto;
+}
+
+.custom-dropdown.dx-dropdownbox .dx-overlay-content {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 5px;
+  width: 100%;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
 @media screen and (max-width: 1745px) {
   .bom-container {
-    zoom: 80%
+    width: auto;
+    height: auto;
   }
 
   hr {
-    width: 684px
+    width: 100%;
   }
 
   #dropzone {
-    height: 260px;
+    height: auto;
   }
 
   .bom-description-input {
-   height: 120px;
+    height: auto;
   }
-
 }
 
 @media screen and (max-width: 1400px) {
   .bom-container {
-    zoom: 70%
+    width: auto;
+    padding: 20px 3px 3px 3px;
   }
 
   hr {
-    width: 782px
+    width: 100%;
   }
 
   #dropzone {
-    height: 190px;
+    height: 132px;
   }
 
   .bom-description-input {
-    height: 90px;
+    height: auto;
   }
+
+  .title {
+    line-height: 12px;
+  }
+
+  #dialog-buttons {
+    padding-top: 5px;
+  }
+
+  h2 {
+    line-height: 120%;
+    margin-bottom: 0px;
+  }
+
+  h6 {
+    line-height: 130%;
+  }
+
 }
 
 @media screen and (max-width: 1024px) {
   .bom-container {
-    zoom: 65%
+    width: auto;
   }
 
   hr {
-    width: 782px
+    width: 100%;
   }
 
   #dropzone {
-    height: 170px;
+    height: 90px;
   }
 
   .bom-description-input {
-    height: 70px;
+    line-height: 0.5;
+    height: 40px;
   }
+
+  .title {
+    line-height: 12px;
+  }
+
+  #dialog-buttons {
+    padding-top: 9px;
+    padding-top: 8px;
+  }
+
+  h2 {
+    line-height: 50%;
+    font-size: 15px;
+  }
+
+  h6 {
+    line-height: 100%;
+    font-size: 10px;
+  }
+
+  #bomName {
+    height: 28px;
+  }
+
+  .dx-select-box.dx-texteditor.dx-editor-outlined {
+    height: 28px;
+  }
+
 }
 
 .mep-spinner-background {

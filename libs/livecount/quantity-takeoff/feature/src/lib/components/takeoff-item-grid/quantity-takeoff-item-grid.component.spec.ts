@@ -83,6 +83,7 @@ describe('TakeoffItemGridComponent', () => {
     views$: EMPTY,
     selectedView$: EMPTY,
     createdView$: EMPTY,
+    isGridViewUpdated$: EMPTY,
 
     deleteAnnotationGroupByQuantityTakeoffId: (takeoffId: string) => {},
     setSelectedView(view: View) {},
@@ -90,6 +91,7 @@ describe('TakeoffItemGridComponent', () => {
     saveMepGridView: () => {},
     updateMepGridView: (viewSettingsGroupKey: string, view: any) => {},
     loadSelectedViewGridConfig: () => {},
+    setIsGridUpdated: () => {}
   });
 
   const quantityTakeoffFacadeStub = MockService(QuantityTakeoffFacade, {
@@ -837,6 +839,24 @@ describe('TakeoffItemGridComponent', () => {
     );
   });
 
+  it('should show toastbar on update success based on the flag from state service', () => {
+    createComponent();
+    const translocoService = TestBed.inject(TranslocoService);
+    const toastService = TestBed.inject(MepToastService);
+    const successSpy = spyOn(toastService, 'success');
+
+    component.selectedView = { id: 'view-id', name: 'view-name' };
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.isGridViewUpdated$ = of(true);
+    const setIsGridUpdatedSpy = spyOn(stateService, 'setIsGridUpdated');
+    component.ngOnInit();
+
+    expect(successSpy).toHaveBeenCalledWith(
+      translocoService.translate('quantityTakeoffFeature.views.viewUpdatedSuccessfully')
+    );
+    expect(setIsGridUpdatedSpy).toHaveBeenCalledWith(false);
+  });
+
   it('On Cell click it should select the annotation that is linked', () => {
     createComponent();
     let emitterSpy = spyOn(component.selectedTakeoffId, 'emit');
@@ -911,8 +931,9 @@ describe('TakeoffItemGridComponent', () => {
     const gridState = { columns: [], filterValue: null, pageIndex: 0, pageSize: 100, searchText: '' } as any;
 
     mepGrid.gridOptions.stateStoring.customSave(gridState);
-    expect(updateMepGridViewServiceSpy).toHaveBeenCalledWith(view.id, 'Value', { gridConfig: gridState });
+    expect(updateMepGridViewServiceSpy).toHaveBeenCalledWith(view.id, 'Value', { gridConfig: gridState, isDefaultView: true });
     expect(setCurrentGridStateSpy).toHaveBeenCalledWith(gridState);
+    expect(component.currentGridStateInfo).toEqual(gridState);
   });
 
   describe('on Editing Grid ', () => {
@@ -1022,4 +1043,25 @@ describe('TakeoffItemGridComponent', () => {
       expect(component.isGridEdited).toBeFalsy();
     });
   });
+
+  it("should save the current grid state on save changes",()=>{
+    createComponent();
+    fixture.detectChanges();
+
+    expect(component.isGridLoaded).toBeTruthy();
+    expect(component.isGridEdited).toBeFalsy();
+
+    component.isGridEdited = true;
+    component.currentGridStateInfo = { columns: [] };
+    component.selectedView = { id: 'view-id', name: 'view-name', gridConfig: { columns: [] }};
+
+    let updateMepGridViewServiceSpy = spyOn(stateService, 'updateMepGridView');
+    const takeoffManagerFacade: QuantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
+    const setGridEditedSpy = spyOn(takeoffManagerFacade, 'setGridEdited');
+    component.groupKeys = [ 'itemType' ];
+
+    component.saveCurrentGridState();
+    expect(updateMepGridViewServiceSpy).toHaveBeenCalledWith(component.selectedView.id, 'Value', { gridConfig: { columns: [] }, groupInfo:  [ 'itemType' ]  });
+    expect(setGridEditedSpy).toHaveBeenCalledWith(false);
+  })
 });

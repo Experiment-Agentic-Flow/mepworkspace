@@ -2,6 +2,7 @@ import { Pricing } from "./common/pricing.model";
 
 export interface CreateOrderLineViewModel {
   bomLineId: string;
+  catalog: string;
   catalogNumber: string;
   componentId: string;
   componentName: string;
