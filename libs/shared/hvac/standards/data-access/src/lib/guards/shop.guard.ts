@@ -12,7 +12,7 @@ export class ShopGuard  {
   canActivate(): Observable<boolean | UrlTree> {
     return this.hvacStandardsFacade.selectedShopId$.pipe(
       switchMap((shopId) =>
-        !!shopId ? of(true) : this.buildTree('')
+        !!shopId ? of(true) : this.buildTree('/home')
       ));
   }
 
