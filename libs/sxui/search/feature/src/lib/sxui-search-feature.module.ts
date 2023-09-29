@@ -12,6 +12,7 @@ import { DxiToolbarItemModule } from 'devextreme-angular/ui/nested';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { AddBomPopupComponent } from './components/add-bom-popup/add-bom-popup.component';
 
 export const searchFeatureRoutes: Route[] = [
   {
@@ -37,7 +38,7 @@ export const searchFeatureRoutes: Route[] = [
     ReactiveFormsModule,
     SharedUserInterfaceMepSpinnerModule,
   ],
-  declarations: [SearchComponent, AddItemToBomPopupComponent],
+  declarations: [SearchComponent, AddItemToBomPopupComponent, AddBomPopupComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

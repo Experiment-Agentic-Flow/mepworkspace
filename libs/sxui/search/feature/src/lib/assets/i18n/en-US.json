@@ -15,13 +15,16 @@
     "manufacturerName": "Manufacturer",
     "size": "Size"
   },
-  "addItemsToBomDialog": {
+  "addItemsToBom": {
     "addItemsToBom": "Add Items to BOM",
+    "addNewBomTitle": "Add New Bom",
+    "addNewBomLabel":"BOM Name",
+    "bomDescriptionLabel": "Description",
+    "descriptionPlaceholder": "Please add a description",
     "cancel": "Cancel",
     "add": "Add",
     "projectsListLabel": "Projects",
     "bomListLabel": "BOM",
-    "select": "Select...",
-    "addNewBomLabel":"Add New BOM"
+    "select": "Select..."
   }
 }

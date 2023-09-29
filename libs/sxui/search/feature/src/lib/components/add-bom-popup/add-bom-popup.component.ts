@@ -1,0 +1,93 @@
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { Observable, Subject } from 'rxjs';
+import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
+import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { environment } from '../../../../../../../../apps/sxui/src/environments/environment';
+import { AddNewBomModel } from '../../../../../../procurement-projects/model/src/lib/models/new-bom-model';
+
+@Component({
+  selector: 'mep-add-bom-popup',
+  templateUrl: './add-bom-popup.component.html',
+  styleUrls: ['./add-bom-popup.component.scss'],
+})
+export class AddBomPopupComponent implements OnInit {
+  @Input() popupVisible: boolean;
+  @Input() projectId: string;
+  readonly translationBaseSelector: string = 'sxuiSearchContentProvider.addItemsToBom';
+  showSpinner = false;
+  addNewBomForm: FormGroup;
+  selectedBom: BomModel;
+  //TODO: temp solution, discussed with Vlad; @Taras Iukhymenko
+  applicationName: string = environment.applicationName;
+  DESCRIPTION_MAX_LENGTH = 100;
+  boms$: Observable<BomModel[]>;
+  bomId: string;
+
+  @Output() closeAddBomPopup = new EventEmitter();
+  @Output() addNewBomWithItems: EventEmitter<string> = new EventEmitter<string>();
+
+  private readonly unsubscribe$ = new Subject<void>();
+
+  constructor(private formBuilder: FormBuilder, private projectFacade: SxuiProjectsFacade) {
+    this.boms$ = this.projectFacade.boms$;
+  }
+
+  get submitDisabled() {
+    return this.addNewBomForm.invalid;
+  }
+
+  get bomNameControl() {
+    return this.addNewBomForm?.get('bomName');
+  }
+
+  get bomDescriptionControl() {
+    return this.addNewBomForm?.get('bomDescription');
+  }
+
+  ngOnInit(): void {
+    this.setAddBomItemsFormForm();
+
+    this.projectFacade.isAddNewBomSuccess$.subscribe(({ bomId }) => {
+      this.bomId = bomId;
+      this.projectFacade.loadBoms(this.projectId);
+    });
+
+    this.boms$.pipe().subscribe((boms: BomModel[]) => {
+      const bom = boms.find((bom) => bom.id === this.bomId);
+
+      if (bom) {
+        this.projectFacade.bomSelected(bom);
+        this.addNewBomWithItems.emit(bom.id);
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+  }
+
+  submitForm(): void {
+    this.showSpinner = true;
+
+    const bomData: AddNewBomModel = {
+      name: this.bomNameControl?.value,
+      description: this.bomDescriptionControl.value,
+      applicationName: this.applicationName,
+      projectId: this.projectId,
+    };
+
+    this.projectFacade.addNewBom(bomData);
+  }
+
+  closePopup(): void {
+    this.closeAddBomPopup.emit();
+  }
+
+  private setAddBomItemsFormForm() {
+    this.addNewBomForm = this.formBuilder.group({
+      bomName: new FormControl(null, [Validators.required]),
+      bomDescription: new FormControl(null),
+    });
+  }
+}

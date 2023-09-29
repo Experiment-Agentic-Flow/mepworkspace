@@ -19,8 +19,10 @@ export class SearchComponent implements OnInit, OnDestroy {
   unsubscribe$ = new Subject();
   bomId: string;
   isAddBomLinesPopupVisible = false;
+  isAddBomPopupVisible = false;
   selectedBomLines: BomLineInterface[] = [];
   searchOpenedFromBomPage: boolean;
+  projectId: string;
 
   private translationScope: ProviderScope | undefined;
 
@@ -51,6 +53,10 @@ export class SearchComponent implements OnInit, OnDestroy {
 
     this.projectFacade.selectedBom$.subscribe((bom) => {
       this.bomId = bom.id;
+    });
+
+    this.projectFacade.selectedProject$.subscribe((project) => {
+      this.projectId = project.id;
     });
 
     this.projectFacade.isAddNewBomLinesSuccess$.subscribe((isUpdateSuccess) => {
@@ -86,19 +92,22 @@ export class SearchComponent implements OnInit, OnDestroy {
       PriceQuantity: item.priceQuantity,
       ProductType: item.itemType,
       Size: item.size,
-      CrossReferences: [{
-        Source: 'CatalogNumber',
-        Identifier: item.catalogNumber
-      },{
-        Source: 'Topaz',
-        Identifier: item.id
-      }]
-    }
-  }
+      CrossReferences: [
+        {
+          Source: 'CatalogNumber',
+          Identifier: item.catalogNumber,
+        },
+        {
+          Source: 'Topaz',
+          Identifier: item.id,
+        },
+      ],
+    };
+  };
 
-    addNewBomLinesFromPopup(bomId: string): void {
-        this.addNewBomLines(bomId, this.selectedBomLines);
-    }
+  addNewBomLinesFromPopup(bomId: string): void {
+    this.addNewBomLines(bomId, this.selectedBomLines);
+  }
 
   addNewBomLines(bomId: string, value: BomLineInterface[]) {
     this.projectFacade.addNewBomLines(bomId, value);
@@ -110,5 +119,14 @@ export class SearchComponent implements OnInit, OnDestroy {
 
   closeAddItemsPopup(): void {
     this.isAddBomLinesPopupVisible = false;
+  }
+
+  openAddBomPopup(): void {
+    this.closeAddItemsPopup();
+    this.isAddBomPopupVisible = true;
+  }
+
+  closeAddBomPopup(): void {
+    this.isAddBomPopupVisible = false;
   }
 }

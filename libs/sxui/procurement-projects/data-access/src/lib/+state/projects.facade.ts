@@ -8,6 +8,7 @@ import * as fromProjects from './projects.reducer';
 import { projectsQuery } from './projects.selectors';
 import { Actions, ofType } from '@ngrx/effects';
 import { BomLineInterface } from '@hcworkspace/sxui/search/feature';
+import { AddNewBomModel } from '../../../../model/src/lib/models/new-bom-model';
 
 @Injectable()
 export class SxuiProjectsFacade extends ProjectsFacade {
@@ -26,6 +27,7 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   isUpdatedBomLineSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.updateBomLineSuccess));
   isUpdatedBomLineFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.updateBomLineFailure));
   isAddNewBomLinesSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.addNewBomLinesSuccess));
+  isAddNewBomSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.addNewBomSuccess));
   isAddNewBomLinesFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.addNewBomLinesFailure));
 
   constructor(
@@ -94,5 +96,9 @@ export class SxuiProjectsFacade extends ProjectsFacade {
 
   openSearchPageFromBomItem(searchOpenedFromBomPage: boolean): void {
     this.store.dispatch(SxuiProjectsActions.searchOpenedFromBomPage({ searchOpenedFromBomPage }));
+  }
+
+  addNewBom(bom: AddNewBomModel): void {
+    this.store.dispatch(SxuiProjectsActions.addNewBom({ bom }));
   }
 }

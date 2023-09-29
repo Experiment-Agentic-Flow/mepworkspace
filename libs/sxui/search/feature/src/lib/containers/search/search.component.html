@@ -9,6 +9,14 @@
   <mep-add-item-to-bom-popup
     (addNewItems)="addNewBomLinesFromPopup($event)"
     (closePopup)="closeAddItemsPopup()"
+    (openAddBomPopupTrigger)="openAddBomPopup()"
     [popupVisible]="isAddBomLinesPopupVisible"
   ></mep-add-item-to-bom-popup>
+
+  <mep-add-bom-popup
+    (addNewBomWithItems)="addNewBomLinesFromPopup($event)"
+    (closeAddBomPopup)="closeAddBomPopup()"
+    [popupVisible]="isAddBomPopupVisible"
+    [projectId]="projectId"
+  ></mep-add-bom-popup>
 </div>
