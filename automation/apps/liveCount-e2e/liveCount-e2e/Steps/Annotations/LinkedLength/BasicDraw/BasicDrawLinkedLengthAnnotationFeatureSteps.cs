@@ -16,6 +16,7 @@ using TechTalk.SpecFlow;
 using Xunit;
 using System.Threading;
 using liveCount_e2e.TestData.GeneralDrawData;
+using System.Linq;
 
 namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
 {
@@ -23,35 +24,21 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
   internal class BasicDrawLinkedLengthAnnotationFeatureSteps
   {
     private CanvasAnnotationHelper _canvasAnnotationHelper;
-
     private CanvasLayerHelper _canvasLayerHelper;
-
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
-
     private CanvasSetupHelper _canvasSetupHelper;
-
     private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
-
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
-
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
-
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
-
     private HeaderPage _headerPage;
-
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-
+    private ScenarioContext _scenarioContext;
     private SettingsStyleHelper _settingsStyleHelper;
-
     private UserSettingsPage _userSettingsPage;
-
     private WaitHelper _waitHelper;
-
     private CanvasCoordinates xy100CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[1];
-
     private CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
-
     private CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
 
     //Coordinate Data
@@ -71,7 +58,8 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
       LeftHandNavigationPanelPage leftHandNavigationPanelPage,
       SettingsStyleHelper settingsStyleHelper,
       UserSettingsPage userSettingsPage,
-      WaitHelper waitHelper
+      WaitHelper waitHelper,
+      ScenarioContext scenarioContext
     )
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
@@ -87,19 +75,26 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
       _settingsStyleHelper = settingsStyleHelper;
       _userSettingsPage = userSettingsPage;
       _waitHelper = waitHelper;
+      _scenarioContext = scenarioContext;
     }
 
     [Then(@"the estimator validates the linked one segment length Annotation Properties Side Panel for (.*)")]
     [Then(@"the estimator validates the linked one segment on compare to drawing for '([^']*)'")]
     public void ThenTheEstimatorValidatesTheLinkedOneSegmentLengthAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
+      BasicDrawLinkedLengthData expectedBasicLinkedLengthData;
       var expectedDefaultLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
       var expectedDefaultData = GeneralDrawData.GetAnnotationPropertiesDefault();
+      int[] xyCoords;
 
-      BasicDrawLinkedLengthData expectedBasicLinkedLengthData;
-
-      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
-      //int[] xyCoords = { 87, 127 };
+      if (_scenarioContext.ScenarioInfo.Tags.Contains("AutoAlignment"))
+      {
+        xyCoords = new int[] { 87, 127 };
+      }
+      else
+      {
+        xyCoords = new int[] { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+      }
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
 
       switch (unitOfMeasure)
