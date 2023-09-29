@@ -3,6 +3,15 @@
     <hcworkspace-electrical-toolbelt [toolItems]="toolBeltItems"></hcworkspace-electrical-toolbelt>
   </div>
   <div class="s-content">
+
+    <hcworkspace-select-system 
+    [data]="data"
+    [key]="key"
+    [disabled]="disabled"
+    [showClearButton]="showClearButton"
+    ></hcworkspace-select-system>
+
+
     <hcworkspace-about-dialog [visible]="aboutDialogVisibility"> 
   </hcworkspace-about-dialog>
   </div>

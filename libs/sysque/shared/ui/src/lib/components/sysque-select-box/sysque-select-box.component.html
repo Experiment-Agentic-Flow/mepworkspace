@@ -1,0 +1,11 @@
+<dx-select-box *ngIf="!key" [items]="data" [inputAttr]="{ 'aria-label': 'Simple Product' }"></dx-select-box>
+
+<dx-select-box
+  *ngIf="key"
+  displayExpr="key"
+  valueExpr="key"
+  [dataSource]="data"
+  [disabled]="disabled"
+  [showClearButton]="showClearButton"
+  [(value)]="value"
+></dx-select-box>

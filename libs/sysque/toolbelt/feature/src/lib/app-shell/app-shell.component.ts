@@ -15,6 +15,12 @@ export class AppShellComponent implements OnInit, OnDestroy  {
   toolBeltItemsSub: Subscription = new Subscription;
   aboutDialogVisibility : boolean;
 
+
+  data= [{name:"system1"},{name:"system2"}];
+  key="name";
+  disabled=false;
+  showClearButton=false
+
   constructor(private store: Store<ToolBeltState>){}
   
   ngOnDestroy(): void {

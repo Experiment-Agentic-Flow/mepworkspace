@@ -17,9 +17,10 @@ import { SwitchWithLabelVComponent } from './switch-with-label-v/switch-with-lab
 import { DxoLabelModule } from 'devextreme-angular/ui/nested';
 import { RotateSegmentComponent } from './rotate-segment/rotate-segment.component';
 import { AboutDialogComponent } from './about-dialog/about-dialog.component';
-import { SysQuePopupComponent } from '@hcworkspace/sysque/shared/ui';
+import { SysQuePopupComponent, SysqueSelectBoxComponent } from '@hcworkspace/sysque/shared/ui';
 import { ElectricalToolbeltComponent } from './tool-belt/electrical-toolbelt.component';
 import { AppShellComponent } from './app-shell/app-shell.component';
+import { SelectSystemComponent } from './select-system/select-system.component';
 
 @NgModule({
   imports: [
@@ -31,7 +32,6 @@ import { AppShellComponent } from './app-shell/app-shell.component';
     DxAccordionModule,
     DxNumberBoxModule,
     DxPopupModule,
-
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   declarations: [
@@ -41,9 +41,9 @@ import { AppShellComponent } from './app-shell/app-shell.component';
     RotateSegmentComponent,
     AboutDialogComponent,
     SysQuePopupComponent,
-    AppShellComponent
-    
-    
+    AppShellComponent,
+    SelectSystemComponent,
+    SysqueSelectBoxComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -51,9 +51,8 @@ import { AppShellComponent } from './app-shell/app-shell.component';
     ElectricalToolbeltComponent,
     RotateSegmentComponent,
     AboutDialogComponent,
-    AppShellComponent
-    
-
+    AppShellComponent,
+    SelectSystemComponent
   ],
 })
 export class SysqueToolbeltFeatureModule {}
