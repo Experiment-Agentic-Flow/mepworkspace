@@ -31,8 +31,8 @@ export class DimensionPanelComponent implements OnInit {
   constructor(private formBuilder: FormBuilder, private unitConversionService: UnitConversionService,
     readonly hvacStandardsFacade: HvacStandardsFacade) {
 
-    this.dimensionMin = this.unitConversionService.isMetric ? this.unitConversionService.minLongSideDimensionMetric : this.unitConversionService.minLongSideDimensionImperial;
-    this.dimensionMax = this.unitConversionService.isMetric ? this.unitConversionService.maxLongSideDimensionMetric : this.unitConversionService.maxLongSideDimensionImperial;
+    this.dimensionMin = this.unitConversionService.isMetric ? UnitConversionService.minLongSideDimensionMetric : UnitConversionService.minLongSideDimensionImperial;
+    this.dimensionMax = this.unitConversionService.isMetric ? UnitConversionService.maxLongSideDimensionMetric : UnitConversionService.maxLongSideDimensionImperial;
   }
 
   ngOnInit(): void {

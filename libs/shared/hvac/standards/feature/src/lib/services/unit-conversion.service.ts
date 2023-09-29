@@ -20,6 +20,11 @@ export class UnitConversionService {
   // 1 meter = 3.280839895 ft from https://www.unitconverters.net/length/meters-to-feet.htm
   public static readonly kgPerSqMeterToLbPerSqFootFactor = 0.2048161436196288;
 
+  public static readonly minLongSideDimensionMetric = 25;
+  public static readonly maxLongSideDimensionMetric = 9999;
+  public static readonly minLongSideDimensionImperial = 1;
+  public static readonly maxLongSideDimensionImperial = 393;
+
   // used to transform value for flat sheet price from value per Kg to the value per lb 
   public static readonly lbToKgFactor = 0.45359237;
   public static readonly kgtoLbFactor = 1 / UnitConversionService.lbToKgFactor;
@@ -33,14 +38,6 @@ export class UnitConversionService {
   private static readonly meterToInch = 1 / UnitConversionService.inchToMeter;
   private static readonly meterToMilimeter = 1000;
   private static readonly milimiterToMeter = 0.001;
-
-  //Metric
-  readonly minLongSideDimensionMetric = 25;
-  readonly maxLongSideDimensionMetric = 9999;
-
-  //Imperial
-  readonly minLongSideDimensionImperial = 1;
-  readonly maxLongSideDimensionImperial = 393;
 
   constructor(
     private readonly translocoLocaleService: TranslocoLocaleService,
