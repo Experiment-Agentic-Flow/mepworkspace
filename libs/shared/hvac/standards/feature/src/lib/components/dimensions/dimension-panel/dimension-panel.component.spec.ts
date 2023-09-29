@@ -4,13 +4,18 @@ import { CUSTOM_ELEMENTS_SCHEMA} from '@angular/core';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { MockService } from 'ng-mocks';
 import { Observable, of } from 'rxjs';
-import { CreateDimensionRequest, Dimension } from '@hcworkspace/shared/hvac/standards/model';
+import { CreateDimensionRequest, Dimension, Shape } from '@hcworkspace/shared/hvac/standards/model';
 import { FormBuilder, FormGroup, FormsModule } from '@angular/forms';
+import { UnitConversionService } from '../../../services/unit-conversion.service';
 
 describe('DimensionPanelComponent', () => {
   let component: DimensionPanelComponent;
   let fixture: ComponentFixture<DimensionPanelComponent>;
   let hvacFacade: HvacStandardsFacade;
+  const unitConversionServiceStub = <any>{
+    isMetric: true,
+    convertToSave() { return 1.000 },
+  };
   const formBuilder: FormBuilder = new FormBuilder();
 
   beforeEach(waitForAsync(() => {
@@ -25,6 +30,7 @@ describe('DimensionPanelComponent', () => {
       providers: [
         { provide: HvacStandardsFacade, useValue: hvacFacade },
         { provide: FormBuilder, useFactory: () => formBuilder },
+        { provide: UnitConversionService, useFactory: () => unitConversionServiceStub },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     })
@@ -146,15 +152,15 @@ describe('DimensionPanelComponent', () => {
       const shape = 'Rectangular';
 
       const createDimensionRequest : CreateDimensionRequest = {
-        longSideDimension: 1,
+        longSideDimension: 1.000,
         gaugeLabel: 1,
-        shape,
+        shape: Shape.Rectangular,
         pressureClassId,
       };
       component.dimensionForm = component.createFormObject();
       component.shape = shape;
       component.dimensionForm.patchValue({
-        dimension: 1,
+        dimension: 1000,
         gauge: 1,
       });
 
@@ -193,13 +199,13 @@ describe('DimensionPanelComponent', () => {
     });
   });
 
-  describe('onDimensionKeypress', () => {
+  describe('onKeypressValidator', () => {
     it('should not call event.preventDefault if key is a number', () => {
       const event: KeyboardEvent = new KeyboardEvent('keypress', {
         key: '1',
       });
       spyOn(event, 'preventDefault');
-      component.onDimensionKeypress(event);
+      component.onKeypressValidator(event);
       expect(event.preventDefault).not.toHaveBeenCalled();
     });
 
@@ -208,7 +214,7 @@ describe('DimensionPanelComponent', () => {
         key: 'Backspace',
       });
       spyOn(event, 'preventDefault');
-      component.onDimensionKeypress(event);
+      component.onKeypressValidator(event);
       expect(event.preventDefault).not.toHaveBeenCalled();
     });
 
@@ -217,7 +223,7 @@ describe('DimensionPanelComponent', () => {
         key: 'a',
       });
       spyOn(event, 'preventDefault');
-      component.onDimensionKeypress(event);
+      component.onKeypressValidator(event);
       expect(event.preventDefault).toHaveBeenCalled();
     });
   });

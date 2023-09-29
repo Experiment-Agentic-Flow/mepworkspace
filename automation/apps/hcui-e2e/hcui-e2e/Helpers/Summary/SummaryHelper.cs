@@ -1,5 +1,5 @@
 using hcui_e2e.Pages.Summary;
-using hcui_e2e.TestData.Summary;
+using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
@@ -54,7 +54,7 @@ namespace hcui_e2e.Helpers.Summary
       _waitHelper.PowerNap("large");
     }
 
-    public void CommonStepsToVerifyTheItemDetailsInTheSummaryGrid(string contenttype, List<SummaryGridData> summaryGridDataList)
+    public void CommonStepsToVerifyTheItemDetailsInTheSummaryGrid(string contenttype, List<EstimateLineItemData> summaryGridDataList)
     {
       if (_summaryPage.IsScrollBarDisplayed())
       {
@@ -117,6 +117,7 @@ namespace hcui_e2e.Helpers.Summary
       _summaryPage.ClickDiscountMultiplierTextbox(0);
       _summaryPage.EnterDataInDiscountMultiplierTextbox(discountMultiplier, index);
       _waitHelper.PowerNap("large");
+      _waitHelper.PowerNap("large");
     }
 
     public void UpdateLabor(string labor, int index, bool scroll)
@@ -127,6 +128,7 @@ namespace hcui_e2e.Helpers.Summary
       }
       _summaryPage.ClickLaborTextbox(0);
       _summaryPage.EnterDataInLaborTextbox(labor, index);
+      _waitHelper.PowerNap("large");
       _waitHelper.PowerNap("large");
     }
 
@@ -139,9 +141,10 @@ namespace hcui_e2e.Helpers.Summary
       _summaryPage.ClickNetPriceTextbox(0);
       _summaryPage.EnterDataInNetPriceTextbox(netPrice, index);
       _waitHelper.PowerNap("large");
+      _waitHelper.PowerNap("large");
     }
 
-    public void VerifyMultipleRowsInTheSummaryGrid(List<SummaryGridData> summaryGridDataList)
+    public void VerifyMultipleRowsInTheSummaryGrid(List<EstimateLineItemData> summaryGridDataList)
     {
       _waitHelper.PowerNap("large");
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
@@ -152,7 +155,7 @@ namespace hcui_e2e.Helpers.Summary
       }
       _projectHelper.DeleteAllProjects();
     }
-    
+
     public void VerifySummaryFooterPriceAndLabor(string totalLaborInFooter, string totalPriceInFooter, bool scroll)
     {
       _waitHelper.PowerNap("large");
@@ -165,6 +168,5 @@ namespace hcui_e2e.Helpers.Summary
       Assert.Equal(totalLaborInFooter, _summaryPage.ReturnTotalLaborInFooter());
       _projectHelper.DeleteAllProjects();
     }
-
   }
 }

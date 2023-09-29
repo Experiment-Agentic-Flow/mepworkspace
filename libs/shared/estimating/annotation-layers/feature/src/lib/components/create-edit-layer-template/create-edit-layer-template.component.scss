@@ -35,9 +35,15 @@
         // add virtual scroll bar only when needed
         max-height: 330px;
         overflow-y: auto;
+        border-right: 1px solid $col_gray_15;
 
         &::-webkit-scrollbar {
-          display: none;
+          width: 6px;
+        }
+        &::-webkit-scrollbar-thumb {
+          width: 6px;
+          background-color: $col_gray_11;
+          border-radius: 3px;
         }
       }
 
@@ -73,6 +79,12 @@
             }
           }
         }
+
+        .remove-layer-table-column-scrollbar {
+          min-width: 58px !important;
+          border-right: 1px solid $col_gray_15 !important;
+        }
+
         .layer-name-table-column,
         .layer-style-table-column,
         .remove-layer-table-column {
@@ -92,6 +104,7 @@
       .add-layers-table-row {
         height: 56px;
         border-top-width: 0px;
+        border-right: none;
       }
     }
 
