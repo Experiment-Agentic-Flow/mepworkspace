@@ -12,7 +12,7 @@ import * as env from '../../../environments/environment';
 import { WorkbenchAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
 import { WorkbenchAssembliesProvider } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
-import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
+import { TopazAssembliesProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 
 @Injectable({ providedIn: 'root' })
 export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
@@ -77,7 +77,7 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
     ) {
       contentSearchProviderConfigs.push(
         this.topazAssembliesSearchConfigFactory
-          .getSearchConfig(TopazComponentProvider.ElectricalNA)
+          .getSearchConfig(TopazAssembliesProvider.ElectricalNA)
           .pipe(map((config) => config))
       );
     }
@@ -85,7 +85,7 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
     if (customerRegion === Discriminator.UK && estimateIndustry === DiscriminatorIndustry.Mechanical) {
       contentSearchProviderConfigs.push(
         this.topazAssembliesSearchConfigFactory
-          .getSearchConfig(TopazComponentProvider.MechanicalUK)
+          .getSearchConfig(TopazAssembliesProvider.MechanicalUK)
           .pipe(map((config) => config))
       );
     }
@@ -93,7 +93,7 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
     if (customerRegion === Discriminator.UK && estimateIndustry === DiscriminatorIndustry.Electrical) {
       contentSearchProviderConfigs.push(
         this.topazAssembliesSearchConfigFactory
-          .getSearchConfig(TopazComponentProvider.ElectricalUK)
+          .getSearchConfig(TopazAssembliesProvider.ElectricalUK)
           .pipe(map((config) => config))
       );
     }

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { AssemblySearchAdapterFactory } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
-import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
+import { TOPAZ_ASSEMBLIES_PROVIDER_KEY, TopazAssembliesProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 import {
   ProviderScope,
   TranslocoService,
@@ -14,7 +14,6 @@ import { BehaviorSubject, of } from 'rxjs';
 import { featureScopeName } from '../transloco.scope';
 import { ColumnFactory } from './columns/column.factory';
 import { TopazAssembliesSearchConfigFactory } from './topaz-assemblies-search-config.factory';
-import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 
 describe('TopazAssembliesSearchConfigFactory', () => {
   beforeEach(() => {
@@ -37,9 +36,9 @@ describe('TopazAssembliesSearchConfigFactory', () => {
 
   describe('Provider Details', () => {
     [
-      TopazComponentProvider.ElectricalNA,
-      TopazComponentProvider.ElectricalUK,
-      TopazComponentProvider.MechanicalUK,
+      TopazAssembliesProvider.ElectricalNA,
+      TopazAssembliesProvider.ElectricalUK,
+      TopazAssembliesProvider.MechanicalUK,
     ].forEach((provider) => {
       it(`should return configuration that includes a translated name for the provider`, () => {
         const expectedProviderName = 'building-data';
@@ -61,9 +60,9 @@ describe('TopazAssembliesSearchConfigFactory', () => {
     });
 
     [
-      TopazComponentProvider.ElectricalNA,
-      TopazComponentProvider.ElectricalUK,
-      TopazComponentProvider.MechanicalUK,
+      TopazAssembliesProvider.ElectricalNA,
+      TopazAssembliesProvider.ElectricalUK,
+      TopazAssembliesProvider.MechanicalUK,
     ].forEach((provider) => {
       it('should return configuration with the provider key', () => {
         let searchConfig: ContentSearchProviderConfig;
@@ -76,9 +75,9 @@ describe('TopazAssembliesSearchConfigFactory', () => {
   });
 
   [
-    TopazComponentProvider.ElectricalNA,
-    TopazComponentProvider.ElectricalUK,
-    TopazComponentProvider.MechanicalUK,
+    TopazAssembliesProvider.ElectricalNA,
+    TopazAssembliesProvider.ElectricalUK,
+    TopazAssembliesProvider.MechanicalUK,
   ].forEach((provider) => {
     describe('Search Adapter', () => {
       it(`should return configuration with the search adapter`, () => {
@@ -92,9 +91,9 @@ describe('TopazAssembliesSearchConfigFactory', () => {
   });
 
   [
-    TopazComponentProvider.ElectricalNA,
-    TopazComponentProvider.ElectricalUK,
-    TopazComponentProvider.MechanicalUK,
+    TopazAssembliesProvider.ElectricalNA,
+    TopazAssembliesProvider.ElectricalUK,
+    TopazAssembliesProvider.MechanicalUK,
   ].forEach((provider) => {
     describe('Column Configuration', () => {
       it('should return configuration with the supported columns', () => {
@@ -112,9 +111,9 @@ describe('TopazAssembliesSearchConfigFactory', () => {
   });
 
   [
-    TopazComponentProvider.ElectricalNA,
-    TopazComponentProvider.ElectricalUK,
-    TopazComponentProvider.MechanicalUK,
+    TopazAssembliesProvider.ElectricalNA,
+    TopazAssembliesProvider.ElectricalUK,
+    TopazAssembliesProvider.MechanicalUK,
   ].forEach((provider) => {
     it(`should not leave any active translation subscriptions`, () => {
       const translateSubject = new BehaviorSubject('');
@@ -129,9 +128,9 @@ describe('TopazAssembliesSearchConfigFactory', () => {
   });
 
   [
-    TopazComponentProvider.ElectricalNA,
-    TopazComponentProvider.ElectricalUK,
-    TopazComponentProvider.MechanicalUK,
+    TopazAssembliesProvider.ElectricalNA,
+    TopazAssembliesProvider.ElectricalUK,
+    TopazAssembliesProvider.MechanicalUK,
   ].forEach((provider) => {
     it(`should lazily load translations for the current feature scope`, () => {
       const expectedScope = { scope: featureScopeName };

@@ -4,7 +4,10 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { TopazAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
-import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
+import {
+  TOPAZ_ASSEMBLIES_PROVIDER_KEY,
+  TopazAssembliesProvider,
+} from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
@@ -162,9 +165,9 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
       const topazAssembliesSearchConfig = {
         providerKey: TOPAZ_ASSEMBLIES_PROVIDER_KEY,
       } as ContentSearchProviderConfig;
-      spyOn(topazAssembliesContentSearchProvidersConfig, 'getSearchConfig').and.returnValue(
-        of(topazAssembliesSearchConfig)
-      );
+      spyOn(topazAssembliesContentSearchProvidersConfig, 'getSearchConfig')
+        .withArgs(TopazAssembliesProvider.ElectricalNA)
+        .and.returnValue(of(topazAssembliesSearchConfig));
       const workbenchAssembliesSearchConfig = {
         providerKey: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
       } as ContentSearchProviderConfig;
@@ -203,9 +206,13 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
         const topazAssembliesSearchConfig = {
           providerKey: TOPAZ_ASSEMBLIES_PROVIDER_KEY,
         } as ContentSearchProviderConfig;
-        spyOn(topazAssembliesContentSearchProvidersConfig, 'getSearchConfig').and.returnValue(
-          of(topazAssembliesSearchConfig)
-        );
+        spyOn(topazAssembliesContentSearchProvidersConfig, 'getSearchConfig')
+          .withArgs(
+            testCase.estimateIndustry === DiscriminatorIndustry.Electrical
+              ? TopazAssembliesProvider.ElectricalUK
+              : TopazAssembliesProvider.MechanicalUK
+          )
+          .and.returnValue(of(topazAssembliesSearchConfig));
         const workbenchAssembliesSearchConfig = {
           providerKey: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
         } as ContentSearchProviderConfig;
@@ -236,7 +243,7 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
         const emits = [];
 
         subject.getSearchConfigs().subscribe((providerConfigs) => emits.push(providerConfigs));
-  
+
         expect(emits[0]).toEqual([topazAssembliesSearchConfig, workbenchAssembliesSearchConfig]);
       });
     });
@@ -246,7 +253,7 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
       const topazAssembliesSearchConfig = {
         providerKey: TOPAZ_ASSEMBLIES_PROVIDER_KEY,
       } as ContentSearchProviderConfig;
-      spyOn(topazAssembliesContentSearchProvidersConfig, 'getSearchConfig').and.returnValue(
+      spyOn(topazAssembliesContentSearchProvidersConfig, 'getSearchConfig').withArgs(TopazAssembliesProvider.ElectricalUK).and.returnValue(
         of(topazAssembliesSearchConfig)
       );
       const workbenchAssembliesSearchConfig = {
@@ -254,7 +261,7 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
       } as ContentSearchProviderConfig;
       const workbenchAssembliesSearchConfigFactory = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
       spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
-        .withArgs(WorkbenchAssembliesProvider.Electrical,false)
+        .withArgs(WorkbenchAssembliesProvider.Electrical, false)
         .and.returnValue(of(workbenchAssembliesSearchConfig));
 
       const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
