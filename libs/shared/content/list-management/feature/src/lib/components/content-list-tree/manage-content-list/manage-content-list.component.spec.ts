@@ -3,29 +3,19 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { DevExtremeModule } from 'devextreme-angular';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { ManageContentListComponent } from './manage-content-list.component';
-import {
-  ContentListManagementService,
-  ListsFacade,
-} from '@hcworkspace/shared/content/list-management/data-access';
+import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 
 describe('ManageContentListComponent', () => {
   let component: ManageContentListComponent;
   let fixture: ComponentFixture<ManageContentListComponent>;
-  let listsFacade: ListsFacade;
   let contentListManagementService: ContentListManagementService;
 
   beforeEach(async () => {
     contentListManagementService = MockService(ContentListManagementService);
     contentListManagementService.checkListExists = () => of(false);
-
-    listsFacade = MockService(ListsFacade);
-    listsFacade.listsLoaded$ = EMPTY;
-    listsFacade.selectedList$ = EMPTY;
-    listsFacade.items$ = EMPTY;
-    listsFacade.itemsLoaded$ = EMPTY;
 
     await TestBed.configureTestingModule({
       imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule],
@@ -34,7 +24,6 @@ describe('ManageContentListComponent', () => {
           provide: TRANSLOCO_CONFIG,
           useValue: { missingHandler: { logMissingKey: false } },
         },
-        { provide: ListsFacade, useValue: listsFacade },
         { provide: ContentListManagementService, useValue: contentListManagementService },
       ],
       declarations: [ManageContentListComponent],

@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { ListsFacade } from '@hcworkspace/shared/content/list-management/data-access';
+import { ContentListGridFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -21,20 +21,20 @@ export class ContentListGridComponent implements OnDestroy, OnInit {
   gridOptions: MEPGridOptions;
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
-  constructor(private listsFacade: ListsFacade) {}
+  constructor(private contentListGridFacade: ContentListGridFacade) {}
 
   ngOnInit(): void {
-    this.listsFacade.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((list) => {
+    this.contentListGridFacade.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((list) => {
       this.selectedListId = list?.id;
     });
 
-    this.listsLoaded$ = this.listsFacade.listsLoaded$;
+    this.listsLoaded$ = this.contentListGridFacade.listsLoaded$;
 
-    this.listsFacade.items$.pipe(takeUntil(this.unsubscribe$)).subscribe((items) => {
+    this.contentListGridFacade.items$.pipe(takeUntil(this.unsubscribe$)).subscribe((items) => {
       this.hasItems = items?.length > 0;
     });
 
-    this.itemsLoaded$ = this.listsFacade.itemsLoaded$;
+    this.itemsLoaded$ = this.contentListGridFacade.itemsLoaded$;
   }
 
   ngOnDestroy(): void {

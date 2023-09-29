@@ -7,7 +7,7 @@ import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { Actions, ofType } from '@ngrx/effects';
 
 @Injectable()
-export class ListsFacade {
+export class ContentListTreeFacade {
   constructor(private actions$: Actions, private store: Store<ContentListManagementPartialState>) {}
   listAddedSuccess$ = this.actions$.pipe(ofType(ContentListManagementActions.listAddedSuccess));
 
@@ -15,8 +15,6 @@ export class ListsFacade {
   selectedList$ = this.store.select(contentListManagementQuery.getSelectedList);
   listsLoaded$ = this.store.select(contentListManagementQuery.getListsLoadedStatus);
   categories$ = this.store.select(contentListManagementQuery.getCategories);
-  items$ = this.store.select(contentListManagementQuery.getItems);
-  itemsLoaded$ = this.store.select(contentListManagementQuery.getItemsLoadedStatus);
 
   categoriesUpdated(categories: string[]) {
     this.store.dispatch(ContentListManagementActions.categoriesUpdated({ categories: categories }));
