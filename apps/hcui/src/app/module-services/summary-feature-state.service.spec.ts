@@ -43,14 +43,10 @@ describe('SummaryFeatureStateService', () => {
 
     const luckinsFacadeStub = <any>{
       datePriceUpdateAvailable$: EMPTY,
-      isPriceUpdatesAvailable$: EMPTY,
       isPriceUpdateSuccess$: EMPTY,
       isPriceUpdateFailed$: EMPTY,
       isPriceUpdateUndefined$: EMPTY,
-      isPriceUpdatePending$: EMPTY,
-      checkForPriceUpdate() {},
-      cancelCheckForPriceUpdate() {},
-      applyPriceUpdate() {},
+      isPriceUpdatePending$: EMPTY
     };
 
     const drawingFacadeStub = <any>{
