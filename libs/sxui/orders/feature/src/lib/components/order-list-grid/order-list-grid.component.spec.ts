@@ -1,5 +1,5 @@
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { OrderListGridColumnDefinition } from './configuration/order-list-grid-column-definition';
 import { MockService, MockComponent, MockDirective } from 'ng-mocks';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
@@ -12,6 +12,8 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { By } from '@angular/platform-browser';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { FilterValuesService } from '@hcworkspace/shared/user-interface/mep-applied-result-filter';
+import { DxDataGridComponent } from 'devextreme-angular';
 
 describe('OrderListGridComponent', () => {
   let component: OrderListGridComponent;
@@ -63,6 +65,12 @@ describe('OrderListGridComponent', () => {
       isTranslationLoaded$: of(true),
     });
 
+    const filterValuesServiceStub = MockService(FilterValuesService, {
+      filterChanged$: new BehaviorSubject<DxDataGridComponent>(null),
+      getFilterValues: () => new Map<string, string[]>(),
+      clearFilter: () => {},
+    });
+
     const ordersFacadeStub = MockService(OrdersFacade, {
       order$: EMPTY,
       orderSummaries$: EMPTY,
@@ -85,6 +93,7 @@ describe('OrderListGridComponent', () => {
         { provide: OrderListGridConfig, useFactory: () => gridConfigFactoryStub },
         { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
+        { provide: FilterValuesService, useFactory: () => filterValuesServiceStub },
       ],
     }).compileComponents();
 
@@ -169,72 +178,81 @@ describe('OrderListGridComponent', () => {
   });
 
   describe('clearFilter', () => {
-    it('should clear the filter when a matching filterId is found', async () => {
-      fixture = TestBed.createComponent(OrderListGridComponent);
-      component = fixture.componentInstance;
+    let filterValuesService: FilterValuesService;
 
-      const appliedResultFilters = [
-        { id: 'filter1', filterKey: 'key1', filterText: 'text1' },
-        { id: 'filter2', filterKey: 'key2', filterText: 'text2' },
-      ];
-
-      const mepGridMock = jasmine.createSpyObj('mepGrid', ['clearFilter']);
-
-      component.appliedResultFilters = appliedResultFilters;
-      component.mepGrid = mepGridMock;
-
-      const filterId = 'filter1';
-      await component.clearFilter(filterId);
-
-      expect(mepGridMock.clearFilter).toHaveBeenCalledWith('key1', 'text1');
+    beforeEach(() => {
+      filterValuesService = TestBed.inject(FilterValuesService);
     });
 
-    it('should clear all filters when no matching filterId is found', async () => {
-      fixture = TestBed.createComponent(OrderListGridComponent);
-      component = fixture.componentInstance;
-
+    it('should clear the filter when a matching filterId is found', () => {
       const appliedResultFilters = [
         { id: 'filter1', filterKey: 'key1', filterText: 'text1' },
         { id: 'filter2', filterKey: 'key2', filterText: 'text2' },
       ];
-
-      const mepGridMock = jasmine.createSpyObj('mepGrid', ['clearFilter']);
+      const filterId = 'filter1';
 
       component.appliedResultFilters = appliedResultFilters;
-      component.mepGrid = mepGridMock;
 
+      spyOn(filterValuesService, 'clearFilter');
+
+      component.clearFilter(filterId);
+
+      expect(filterValuesService.clearFilter).toHaveBeenCalledWith(component.dxGrid, 'key1', 'text1');
+    });
+
+    it('should clear all filters when no matching filterId is found', () => {
+      const appliedResultFilters = [
+        { id: 'filter1', filterKey: 'key1', filterText: 'text1' },
+        { id: 'filter2', filterKey: 'key2', filterText: 'text2' },
+      ];
       const filterId = 'nonExistentFilter';
-      await component.clearFilter(filterId);
 
-      expect(mepGridMock.clearFilter).toHaveBeenCalledWith();
+      component.appliedResultFilters = appliedResultFilters;
+
+      spyOn(filterValuesService, 'clearFilter');
+      component.clearFilter(filterId);
+
+      expect(filterValuesService.clearFilter).toHaveBeenCalledWith(component.dxGrid);
     });
   });
 
   describe('filterChangedEvent', () => {
+    let filterValuesService: FilterValuesService;
+    let dxGridSpy;
+
+    beforeEach(() => {
+      filterValuesService = TestBed.inject(FilterValuesService);
+      dxGridSpy = jasmine.createSpyObj('dxDataGridComponent', ['setHost']);
+      dxGridSpy.instance = {
+        columnOption: () => {},
+        refresh: () => {},
+        clearFilter: () => {},
+        getVisibleColumns: () => {},
+        getDataSource: () => ({
+          store: () => ({
+            load: () => Promise.resolve([]),
+          }),
+        }),
+      };
+    });
+
     it('should set appliedResultFilters correctly', () => {
       const filterMap = new Map<string, string[]>();
       filterMap.set('key1', ['value1', 'value2']);
       filterMap.set('key2', ['value3']);
-
-      const expectedFilters = [
+      spyOn(filterValuesService, 'getFilterValues').and.returnValue(filterMap);
+      component.filterChangedEvent(dxGridSpy);
+      expect(component.appliedResultFilters).toEqual([
         { filterKey: 'key1', id: '0', filterText: 'value1' },
         { filterKey: 'key1', id: '1', filterText: 'value2' },
         { filterKey: 'key2', id: '2', filterText: 'value3' },
-      ];
-
-      component.filterChangedEvent(filterMap);
-
-      expect(component.appliedResultFilters).toEqual(expectedFilters);
+      ]);
     });
 
     it('should set appliedResultFilters correctly - empty array', () => {
-      const filterMap = new Map<string, string[]>();
-
-      const expectedFilters = [];
-
-      component.filterChangedEvent(filterMap);
-
-      expect(component.appliedResultFilters).toEqual(expectedFilters);
+      spyOn(filterValuesService, 'getFilterValues').and.returnValue(new Map<string, string[]>([]));
+      component.filterChangedEvent(dxGridSpy);
+      expect(component.appliedResultFilters).toEqual([]);
     });
   });
 });

@@ -27,6 +27,7 @@ import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { map, takeUntil, tap } from 'rxjs/operators';
 import { defaultCustomButtonToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
+import { FilterValuesService } from '@hcworkspace/shared/user-interface/mep-applied-result-filter';
 import { ColumnPickerItem } from '../column-picker/column-picker-item.model';
 import CustomStore from 'devextreme/data/custom_store';
 import { GroupingSelectionModel } from '../grouping-selection/grouping-selection.model';
@@ -48,7 +49,6 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   // HON-12954: Remove this event, consumer should use native selectionChanged event to determine if there is a selected row
   @Output() selectedRowEvent = new EventEmitter();
-  @Output() filterChangedEvent = new EventEmitter<Map<string, string[]>>();
 
   isGroupingApplied = false;
   private isDataGridEmpty$ = new BehaviorSubject(false);
@@ -66,7 +66,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   private renderedGridHeight;
   private readonly toolbarHeightOffset = 45;
 
-  constructor(private componentFactoryResolver: ComponentFactoryResolver, private translocoService: TranslocoService) {}
+  constructor(private componentFactoryResolver: ComponentFactoryResolver, private translocoService: TranslocoService, private filterValuesService: FilterValuesService) {}
 
   ngOnInit() {
     if (!this.gridOptions?.columns) throw new Error('invalid grid configuration. columns options missing');
@@ -489,91 +489,8 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   onOptionChanged(e) {
     if (e.fullName) {
       if (e.fullName.toLowerCase().indexOf('filter') !== -1 || e.fullName.toLowerCase().indexOf('datasource') !== -1) {
-        this.filterChangedEvent.emit(this.getFilterValues());
+        this.filterValuesService.filterChanged$.next(this.dxGrid);
       }
-    }
-  }
-
-  getFilterValues() {
-    const result = new Map<string, string[]>();
-
-    const store = this.dxGrid.instance.getDataSource().store();
-    const columns = this.dxGrid.instance.getVisibleColumns();
-
-    columns.forEach((column) => {
-      const filterType = column.filterType;
-      const filterValues = column.filterValues;
-
-      if (filterValues) {
-        const displayValue = (value: any) => value !== null ? value.toString() : column.caption + ' (Blanks)';
-
-        if (filterType && filterType.toLowerCase() === 'exclude') {
-          store.load({ group: column.dataField }).then((loadResult) => {
-            if (Array.isArray(loadResult)) {
-              var newFilterValues = loadResult
-                .map((group) => group.key)
-                .filter((value) => !filterValues.includes(value))
-              result.set(
-                column.caption,
-                newFilterValues.map((value) => displayValue(value))
-              );
-            }
-          });
-        } else {
-          result.set(
-            column.caption,
-            filterValues.map((value) => displayValue(value))
-          );
-        }
-      }
-    });
-
-    return result;
-  }
-
-  clearFilter(columnName: string = null, columnValue: string = null): void {
-    if (columnValue && columnValue.includes('(Blanks)')) {
-      columnValue = null;
-    }
-
-    if (columnName) {
-      const column = this.dxGrid.instance.columnOption(columnName);
-
-      const filterType = column.filterType;
-
-      if (column.filterValues) {
-        if (filterType && filterType.toLowerCase() === 'exclude') {
-          this.dxGrid.instance
-            .getDataSource()
-            .store()
-            .load({ group: column.dataField })
-            .then((loadResult) => {
-              if (Array.isArray(loadResult)) {
-                const allFilterValues = loadResult.map((group) => group.key);
-
-                if (allFilterValues.length === column.filterValues.length + 1) {
-                  //all excluded values have been removed so we reset the filter value
-                  //otherwise no data will be displayed because all data are excluded
-                  this.dxGrid.instance.columnOption(column.dataField, 'filterValues', null);
-                } else {
-                  if (!column.filterValues.includes(columnValue)) {
-                    column.filterValues.push(columnValue);
-                  }
-                }
-              }
-            });
-        } else {
-          const index = column.filterValues.indexOf(columnValue);
-          if (index !== -1) {
-            column.filterValues.splice(index, 1);
-          }
-        }
-      }
-
-      this.dxGrid.instance.refresh();
-      this.filterChangedEvent.emit(this.getFilterValues());
-    } else {
-      this.dxGrid.instance.clearFilter();
     }
   }
 

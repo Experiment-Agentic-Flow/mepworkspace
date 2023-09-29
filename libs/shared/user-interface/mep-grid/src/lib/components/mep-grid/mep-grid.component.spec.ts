@@ -26,9 +26,9 @@ import DataSource from 'devextreme/data/data_source';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import CustomStore from 'devextreme/data/custom_store';
 import { createGridOptions } from './options/grid-options';
-import { Column } from './../../models/column-type';
 import { CellPreparedEvent } from "devextreme/ui/data_grid";
 import { DxElement } from "devextreme/core/element";
+import { FilterValuesService } from '@hcworkspace/shared/user-interface/mep-applied-result-filter';
 
 @Component({ selector: 'mock-cell-template' })
 class MockCellTemplateComponent extends BaseCellTemplateComponent {
@@ -1213,6 +1213,7 @@ describe('MEPGridComponent', () => {
 
     it('should ignore non-datasource change events', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
+      const filterValuesService = TestBed.inject(FilterValuesService);
       fixture.componentInstance.gridOptions = <any>{
         columns: [{}],
         dataSource: [{ itemDescription: 'item description 1' }],
@@ -1226,8 +1227,8 @@ describe('MEPGridComponent', () => {
         filterRow: {},
       };
 
-      spyOn(fixture.componentInstance, 'getFilterValues');
-
+      spyOn(filterValuesService.filterChanged$, 'next');
+      
       fixture.detectChanges();
 
       fixture.componentInstance.gridOptions.dataSource = [];
@@ -1422,6 +1423,7 @@ describe('MEPGridComponent', () => {
     describe('Reload', () => {
       it('should show when the datasource is replaced with an empty datasource', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
+        const filterValuesService = TestBed.inject(FilterValuesService);
         fixture.componentInstance.gridOptions = <any>{
           columns: [{}],
           dataSource: [{ itemDescription: 'item description 1' }],
@@ -1434,7 +1436,7 @@ describe('MEPGridComponent', () => {
           filterRow: {},
         };
 
-        spyOn(fixture.componentInstance, 'getFilterValues');
+        spyOn(filterValuesService.filterChanged$, 'next');
 
         fixture.detectChanges();
 
@@ -1454,6 +1456,7 @@ describe('MEPGridComponent', () => {
 
       it('should NOT show when the datasource is replaced with an empty datsource and has been configured to show on inital load ONLY', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
+        const filterValuesService = TestBed.inject(FilterValuesService);
         fixture.componentInstance.gridOptions = <any>{
           columns: [{}],
           dataSource: [{ itemDescription: 'item description 1' }],
@@ -1467,7 +1470,7 @@ describe('MEPGridComponent', () => {
           filterRow: {},
         };
         
-        spyOn(fixture.componentInstance, 'getFilterValues');
+        spyOn(filterValuesService.filterChanged$, 'next');
 
         fixture.detectChanges();
         fixture.componentInstance.gridOptions.dataSource = [];
@@ -2388,167 +2391,6 @@ describe('MEPGridComponent', () => {
       expect(component.gridOptions.filterRow.operationDescriptions.notEqual).toBeDefined();
       expect(component.gridOptions.filterRow.resetOperationText).toBeDefined();
       expect(component.gridOptions.filterRow.showAllText).toBeDefined();
-    });
-  });
-
-  describe('getFilterValues', () => {
-    beforeEach(async () => {
-      fixture = TestBed.createComponent(MEPGridComponent);
-      component = fixture.componentInstance;
-      component.dxGrid = {
-        instance: {
-          getDataSource: () => ({ store: () => Promise.resolve({ load: () => Promise.resolve([]) }) }),
-          getVisibleColumns: () => [],
-        },
-      } as any;
-    });
-
-    it('should return an empty map when no columns have filters', () => {
-      const result = component.getFilterValues();
-      expect(result.size).toBe(0);
-    });
-
-    it('should return the column caption with "(Blanks)" if the value is null', () => {
-      const column = { caption: 'Column B', filterValues: [null] };
-      const dataSource = { store: () => ({}) };
-      const dxGrid = { instance: { getDataSource: () => dataSource, getVisibleColumns: () => [column] } };
-      component.dxGrid = dxGrid as any;
-
-      const expected = new Map<string, string[]>();
-      expected.set('Column B', ['Column B (Blanks)']);
-
-      const result = component.getFilterValues();
-      expect(result).toEqual(expected);
-    });
-  });
-
-  describe('clearFilter', () => {
-    let column: Column;
-
-    beforeEach(() => {
-      fixture = TestBed.createComponent(MEPGridComponent);
-      component = fixture.componentInstance;
-      component.dxGrid = <any>{
-        instance: {
-          columnOption: () => {},
-          refresh: () => {},
-          clearFilter: () => {},
-          getDataSource() {
-            return {
-              store: () => ({
-                load: () => Promise.resolve([]),
-              }),
-            };
-          },
-        },
-      };
-      column = {
-        filterType: 'exclude',
-        filterValues: ['value1', 'value2', 'value3'],
-        dataField: 'column1',
-        caption: 'column1',
-      };
-    });
-
-    it('should clear the filter when no arguments are passed', () => {
-      spyOn(component.dxGrid.instance, 'clearFilter');
-
-      component.clearFilter();
-
-      expect(component.dxGrid.instance.clearFilter).toHaveBeenCalled();
-    });
-
-    it('should set columnValue to null when it includes "(Blanks)"', () => {
-      spyOn(component.dxGrid.instance, 'clearFilter');
-
-      component.clearFilter(null, '(Blanks)');
-
-      expect(component.dxGrid.instance.clearFilter).toHaveBeenCalled();
-    });
-
-    it('should update the filter values and emit the filterChangedEvent when columnName and columnValue are passed', () => {
-      component.dxGrid.instance.getVisibleColumns = () => [column];
-      const allFilterValues = [{ key: 'value1' }, { key: 'value2' }, { key: 'value3' }];
-
-      spyOn(Promise.prototype, 'then').and.callFake((callback) => {
-        const result = callback(allFilterValues);
-        return Promise.resolve(result);
-      });
-      component.dxGrid.instance.columnOption = () => {
-        return column;
-      };
-      spyOn(component.dxGrid.instance, 'refresh');
-      spyOn(component.filterChangedEvent, 'emit');
-
-      component.clearFilter('column1', 'value2');
-
-      expect(component.dxGrid.instance.refresh).toHaveBeenCalled();
-      expect(component.filterChangedEvent.emit).toHaveBeenCalledWith(new Map<string, string[]>([['column1', []]]));
-    });
-
-    it('should reset filterValues to null if all excluded values have been removed', () => {
-      column.filterValues = ['value1', 'value2'];
-      component.dxGrid.instance.getVisibleColumns = () => [column];
-      const allFilterValues = [{ key: 'value1' }, { key: 'value2' }, { key: 'value3' }];
-
-      spyOn(Promise.prototype, 'then').and.callFake((callback) => {
-        const result = callback(allFilterValues);
-        return Promise.resolve(result);
-      });
-      component.dxGrid.instance.columnOption = () => {
-        return column;
-      };
-      spyOn(component.dxGrid.instance, 'refresh');
-      spyOn(component.filterChangedEvent, 'emit');
-
-      component.clearFilter('column1', 'value2');
-
-      expect(component.dxGrid.instance.refresh).toHaveBeenCalled();
-      expect(component.filterChangedEvent.emit).toHaveBeenCalledWith(
-        new Map<string, string[]>([['column1', ['value3']]])
-      );
-    });
-
-    it('should add columnValue to filterValues if it is not already included', () => {
-      column.filterValues = ['value1', 'value2'];
-      component.dxGrid.instance.getVisibleColumns = () => [column];
-      const allFilterValues = [{ key: 'value1' }, { key: 'value2' }, { key: 'value3' }, { key: 'value4' }];
-
-      spyOn(Promise.prototype, 'then').and.callFake((callback) => {
-        const result = callback(allFilterValues);
-        return Promise.resolve(result);
-      });
-      component.dxGrid.instance.columnOption = () => {
-        return column;
-      };
-      spyOn(component.dxGrid.instance, 'refresh');
-      spyOn(component.filterChangedEvent, 'emit');
-
-      component.clearFilter('column1', 'value3');
-
-      expect(component.dxGrid.instance.refresh).toHaveBeenCalled();
-      expect(component.filterChangedEvent.emit).toHaveBeenCalledWith(
-        new Map<string, string[]>([['column1', ['value4']]])
-      );
-    });
-
-    it('should remove the columnValue from filterValues when filterType is not exclude', () => {
-      column.filterType = 'include';
-      column.filterValues = ['value1', 'value2'];
-      component.dxGrid.instance.getVisibleColumns = () => [column];
-
-      component.dxGrid.instance.columnOption = () => {
-        return column;
-      };
-      spyOn(component.dxGrid.instance, 'refresh');
-      spyOn(component.filterChangedEvent, 'emit');
-
-      component.clearFilter('column1', 'value1');
-
-      expect(component.dxGrid.instance.refresh).toHaveBeenCalled();
-      expect(component.filterChangedEvent.emit).toHaveBeenCalledWith(
-        new Map<string, string[]>([['column1', ['value2']]])
-      );
     });
   });
 });
