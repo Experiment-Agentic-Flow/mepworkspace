@@ -1,14 +1,14 @@
 import { Injectable } from '@angular/core';
 import { AssemblyPropertyFilter } from '@hcworkspace/shared/content/provider/topaz/assemblies/model';
-import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
+import { TopazAssembliesProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 
 @Injectable({ providedIn: 'root' })
 export class ContentFilterFactory {
   constructor() {}
 
-  getFilters(provider: TopazComponentProvider): Array<AssemblyPropertyFilter> {
+  getFilters(provider: TopazAssembliesProvider): Array<AssemblyPropertyFilter> {
     switch (provider) {
-      case TopazComponentProvider.ElectricalNA:
+      case TopazAssembliesProvider.ElectricalNA:
         return [
           {
             property: 'Continent',
@@ -20,7 +20,7 @@ export class ContentFilterFactory {
           },
         ] as Array<AssemblyPropertyFilter>;
 
-      case TopazComponentProvider.ElectricalUK:
+      case TopazAssembliesProvider.ElectricalUK:
         return [
           {
             property: 'Continent',
@@ -32,7 +32,7 @@ export class ContentFilterFactory {
           },
         ] as Array<AssemblyPropertyFilter>;
 
-        case TopazComponentProvider.MechanicalUK:
+        case TopazAssembliesProvider.MechanicalUK:
         return [
           {
             property: 'Continent',

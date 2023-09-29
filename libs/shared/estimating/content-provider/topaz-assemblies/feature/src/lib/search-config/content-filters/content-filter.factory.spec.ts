@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { ContentFilterFactory } from './content-filter.factory';
+import { TopazAssembliesProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 
 describe('ContentFilterFactory', () => {
   beforeEach(() => {
@@ -18,7 +18,7 @@ describe('ContentFilterFactory', () => {
 
   [
     {
-      provider: TopazComponentProvider.ElectricalNA,
+      provider: TopazAssembliesProvider.ElectricalNA,
       expectedFilters: [
         {
           property: 'Continent',
@@ -30,7 +30,7 @@ describe('ContentFilterFactory', () => {
         },
   ]},
     {
-      provider: TopazComponentProvider.ElectricalUK,
+      provider: TopazAssembliesProvider.ElectricalUK,
       expectedFilters: [
         {
           property: 'Continent',
@@ -43,7 +43,7 @@ describe('ContentFilterFactory', () => {
       ],
     },
     {
-      provider: TopazComponentProvider.MechanicalUK,
+      provider: TopazAssembliesProvider.MechanicalUK,
       expectedFilters: [
         {
           property: 'Continent',
@@ -66,7 +66,7 @@ describe('ContentFilterFactory', () => {
 
   it(`should throw an error when no filters have been configured for the given provider`, () => {
     const subject = TestBed.inject(ContentFilterFactory);
-    const getFiltersWithError = () => subject.getFilters("unconfigured" as TopazComponentProvider);
+    const getFiltersWithError = () => subject.getFilters("unconfigured" as TopazAssembliesProvider);
 
     expect(getFiltersWithError).toThrowError();
   });

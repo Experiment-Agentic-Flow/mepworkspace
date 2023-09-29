@@ -96,7 +96,9 @@ export class GraphicalTakeoffStateService extends StateService {
         }
         return (
           (isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical) ||
-          (isUkLicense && estimateIndustry !== DiscriminatorIndustry.HVAC)
+          (isUkLicense &&
+            (estimateIndustry === DiscriminatorIndustry.Electrical ||
+              estimateIndustry === DiscriminatorIndustry.Mechanical))
         );
       })
     );
@@ -118,7 +120,6 @@ export class GraphicalTakeoffStateService extends StateService {
     this.isAutoRenameSnapshotPanelOpen$ = this.autoRenameFacade.isAutoRenameSnapshotPanelOpen$;
     this.featureDevAutomaticFittingsPreview$ = this.licenseFacade.featureDevAutomaticFittingsPreview$;
   }
-  
 
   startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) {
     return this.takeoffOrchestratorFacade.startDeleteTakeoff(deleteItem);

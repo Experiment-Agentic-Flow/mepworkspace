@@ -168,12 +168,14 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
         }
         return (
           (isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical) ||
-          (isUkLicense && estimateIndustry !== DiscriminatorIndustry.HVAC)
+          (isUkLicense &&
+            (estimateIndustry === DiscriminatorIndustry.Electrical ||
+              estimateIndustry === DiscriminatorIndustry.Mechanical))
         );
       })
     );
 
-    this.featureEditAssemblyAfterTO$ = featureFlagData$.pipe(map(flags => flags.TruEst_DEV_EditAssemblyAfterTO));
+    this.featureEditAssemblyAfterTO$ = featureFlagData$.pipe(map((flags) => flags.TruEst_DEV_EditAssemblyAfterTO));
 
     this.currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
     this.userName$ = this.mepAuthenticateFacade.userName$;
