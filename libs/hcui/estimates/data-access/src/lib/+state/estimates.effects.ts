@@ -34,12 +34,10 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       switchMap((action) =>
         this.estimateDataService.duplicateEstimate(action.estimateId).pipe(
           switchMap(() => {
-            return EMPTY;
+            return of(HcuiEstimateActions.duplicateEstimateSuccess({ estimateId: '' }));
           }),
           catchError((error) => {
-            return of(
-              HcuiEstimateActions.duplicateEstimateFailed({ errorMessage: error })
-            );
+            return of(HcuiEstimateActions.duplicateEstimateFailed({ errorMessage: error }));
           })
         )
       )
