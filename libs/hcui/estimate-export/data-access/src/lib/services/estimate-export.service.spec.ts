@@ -1,11 +1,10 @@
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { TestBed, tick } from '@angular/core/testing';
-import { Worksheet, Workbook } from 'exceljs';
+import { TestBed } from '@angular/core/testing';
+import { Workbook } from 'exceljs';
 import { StateService } from '../aplication-services/state.service';
 import { of } from 'rxjs';
-import { PricedItem } from '@hcworkspace/hcui/summary/data-access';
 import { Bom } from '../models/bom.model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { EstimateExportService } from './estimate-export.service';

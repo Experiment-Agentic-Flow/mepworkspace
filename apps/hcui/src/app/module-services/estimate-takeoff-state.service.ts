@@ -68,7 +68,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   featureDevRefactorTakeoff$: Observable<boolean>;
   featureDevRefactorAssemblyTakeoff$: Observable<boolean>;
   companySettings$: Observable<CompanySettings>;
-  featureLinkUnlinkAnnotation$: Observable<boolean>;
   featureTopazDiscoveryUK$: Observable<boolean>;
   isUnlinkedSuccessfully$: Observable<boolean>;
   isDeleteTakeoffSagaEnabled$: Observable<boolean>;
@@ -77,7 +76,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   selectedAnnotationGroup$: Observable<AnnotationGroup>;
   unlinkErrorInformation$: Observable<{ errorMessage?: string }>;
   deleteErrorInformation$: Observable<{ errorMessage?: string }>;
-  featureRefactorFavoriteTakeoff$: Observable<boolean>;
   featureEditAssemblyAfterTO$: Observable<boolean>;
 
   constructor(
@@ -175,8 +173,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
       })
     );
 
-    this.featureRefactorFavoriteTakeoff$ = featureFlagData$.pipe(map((flags) => flags.TruEst_RefactorFavoriteTakeoff));
-    this.featureEditAssemblyAfterTO$ = featureFlagData$.pipe(map((flags) => flags.TruEst_DEV_EditAssemblyAfterTO));
+    this.featureEditAssemblyAfterTO$ = featureFlagData$.pipe(map(flags => flags.TruEst_DEV_EditAssemblyAfterTO));
 
     this.currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
     this.userName$ = this.mepAuthenticateFacade.userName$;
@@ -189,7 +186,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
     this.featureDevRefactorTakeoff$ = this.licenseFacade.featureDevRefactorTakeoff$;
     this.featureDevRefactorAssemblyTakeoff$ = this.licenseFacade.featureDevRefactorAssemblyTakeoff$;
-    this.featureLinkUnlinkAnnotation$ = this.licenseFacade.featureLinkUnlinkAnnotation$;
     this.featureTopazDiscoveryUK$ = this.licenseFacade.featureTopazDiscoveryUK$;
     this.isUnlinkedSuccessfully$ = this.takeoffOrchestratorFacade.isUnlinkedSuccessfully$;
     this.isDeleteTakeoffSagaEnabled$ = this.licenseFacade.featureDeleteTakeoffSaga$;

@@ -1,12 +1,17 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ContentListTreeComponent } from './content-list-tree.component';
-import { Subject, of } from 'rxjs';
-import { MockService } from 'ng-mocks';
+import { EMPTY, Subject, of } from 'rxjs';
+import { MockComponent, MockService } from 'ng-mocks';
 import { ContentListsFacade } from '@hcworkspace/shared/content/list-management/data-access';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { featureScopeName } from '../../transloco.scope';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { ManageContentListComponent } from './manage-content-list/manage-content-list.component';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('ContentListTreeComponent', () => {
   let component: ContentListTreeComponent;
@@ -19,10 +24,11 @@ describe('ContentListTreeComponent', () => {
     contentListsFacade.categories$ = new Subject<string[]>();
     contentListsFacade.contentLists$ = new Subject<ContentList[]>();
     contentListsFacade.selectedContentList$ = new Subject<ContentList>();
+    contentListsFacade.contentListAddedSuccess$ = EMPTY;
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
-      declarations: [ContentListTreeComponent],
+      imports: [TranslocoTestingModule, DevextremeTestDoublesModule],
+      declarations: [ContentListTreeComponent, MockComponent(ManageContentListComponent)],
       providers: [
         {
           provide: TRANSLOCO_CONFIG,
@@ -32,7 +38,12 @@ describe('ContentListTreeComponent', () => {
           provide: ContentListsFacade,
           useValue: contentListsFacade,
         },
+        {
+          provide: MepToastService,
+          useValue: MockService(MepToastService),
+        },
       ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
   }));
 
@@ -47,16 +58,16 @@ describe('ContentListTreeComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('ngOnInit', () => {
+  describe('constructor', () => {
     it('should set contentLists', () => {
       const expectedContentLists = [
         {
           id: '1234',
-          name: 'test1',
+          description: 'test1',
         },
         {
           id: '2345',
-          name: 'test2',
+          description: 'test2',
         },
       ] as ContentList[];
 
@@ -77,7 +88,7 @@ describe('ContentListTreeComponent', () => {
     it('should set selectedContentList', () => {
       const expectedContentList = {
         id: '1234',
-        name: 'test1',
+        description: 'test1',
       } as ContentList;
 
       contentListsFacade.selectedContentList$ = of(expectedContentList);
@@ -86,10 +97,40 @@ describe('ContentListTreeComponent', () => {
 
       expect(component.selectedContentList).toEqual(expectedContentList);
     });
+
+    describe('setupToolbarItems', () => {
+      it('should set toolbarItems', () => {
+        initComponent();
+
+        expect(component.toolbarItems.length).toBe(1);
+        expect(component.toolbarItems[0]).toEqual(
+          jasmine.objectContaining({
+            template: 'addAction',
+            location: 'after',
+          })
+        );
+      });
+
+      it('should call translate for add tooltip text', () => {
+        const translateService = TestBed.inject(TranslocoService);
+        const translateSpy = spyOn(translateService, 'translate');
+        initComponent();
+
+        expect(translateSpy).toHaveBeenCalledWith(`${featureScopeName}.contentListsTree.toolbar.addListTooltip`);
+      });
+
+      it('should set isManageListPopUpVisible to true when create item clicked', () => {
+        initComponent();
+
+        component.toolbarItems[0].itemClicked();
+
+        expect(component.isManageListPopUpVisible).toBeTruthy();
+      });
+    });
   });
 
   describe('ngOnChanges', () => {
-    it('should update categories', () => {
+    it('should update categories and set expanded row keys to empty', () => {
       const contentListsFacade = TestBed.inject(ContentListsFacade);
 
       initComponent();
@@ -105,6 +146,7 @@ describe('ContentListTreeComponent', () => {
       });
 
       expect(contentListsFacade.categoriesUpdated).toHaveBeenCalledWith(expectedCategories);
+      expect(component.expandedRowKeys).toEqual([]);
     });
   });
 
@@ -112,17 +154,17 @@ describe('ContentListTreeComponent', () => {
     [
       {
         selectedContentList: { id: '1234' },
-        newContentList: [{ id: '123', name: 'test 1' } as ContentList],
+        newContentList: [{ id: '123', description: 'test 1' } as ContentList],
         shouldBeCalledTimes: 1,
       },
       {
         selectedContentList: { id: '1234' },
-        newContentList: [{ id: '1234', name: 'test 1' } as ContentList],
+        newContentList: [{ id: '1234', description: 'test 1' } as ContentList],
         shouldBeCalledTimes: 0,
       },
       {
         selectedContentList: { id: '1234' },
-        newContentList: [{ name: 'test 1' } as ContentList, { name: 'Folder 2' } as ContentList],
+        newContentList: [{ description: 'test 1' } as ContentList, { description: 'Folder 2' } as ContentList],
         shouldBeCalledTimes: 0,
       },
     ].forEach((testData) => {
@@ -142,6 +184,90 @@ describe('ContentListTreeComponent', () => {
 
         expect(contentListsFacade.selectedContentListUpdated).toHaveBeenCalledTimes(testData.shouldBeCalledTimes);
       });
+    });
+  });
+
+  describe('onRowExpanded', () => {
+    it('should call contentListsFacade contentSubListsLoaded if current row children were not loaded already', () => {
+      const contentListsFacade = TestBed.inject(ContentListsFacade);
+      contentListsFacade.contentLists$ = of([
+        {
+          id: '1',
+          description: 'test1',
+          parentId: '11',
+        },
+        {
+          id: '2',
+          description: 'test2',
+          parentId: '22',
+        },
+      ] as ContentList[]);
+
+      initComponent();
+
+      const expectedContentList = {
+        id: '3',
+        description: 'test3',
+      } as ContentList;
+
+      component.onRowExpanded({ key: expectedContentList.id });
+
+      expect(contentListsFacade.contentSubListsLoaded).toHaveBeenCalledWith(
+        component.categories,
+        expectedContentList.id
+      );
+    });
+  });
+
+  describe('onClosePopUp', () => {
+    it('should set isManageListPopUpVisible to false', () => {
+      initComponent();
+
+      component.onClosePopup();
+
+      expect(component.isManageListPopUpVisible).toBeFalsy();
+    });
+  });
+
+  describe('onListAdded', () => {
+    it('should call contentListsFacade contentListAdded', () => {
+      initComponent();
+
+      const expectedContentList = {
+        id: '1234',
+        description: 'test1',
+      } as ContentList;
+
+      component.onListAdded(expectedContentList);
+
+      expect(contentListsFacade.contentListAdded).toHaveBeenCalledWith(component.categories, expectedContentList);
+    });
+
+    it('should show success toast when a list has been added with success', () => {
+      const contentListsFacade = TestBed.inject(ContentListsFacade);
+      contentListsFacade.contentListAddedSuccess$ = of({} as any);
+
+      const toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'success');
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.callFake((key) => {
+        if (key === `${featureScopeName}.contentListsTree.listCreatedSuccess`) {
+          return 'success';
+        }
+
+        return '' as any;
+      });
+
+      initComponent();
+
+      const expectedContentList = {
+        id: '1234',
+        description: 'test1',
+      } as ContentList;
+
+      component.onListAdded(expectedContentList);
+
+      expect(toastService.success).toHaveBeenCalledWith('success');
     });
   });
 

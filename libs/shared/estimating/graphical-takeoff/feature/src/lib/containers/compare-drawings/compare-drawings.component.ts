@@ -4,12 +4,12 @@ import { Annotation, DrawingCompareConfig, DrawingCompareMode } from '@hcworkspa
 import { DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
-  CanvasCommand,
   CANVAS_CALLBACK_NAME,
   COMMAND,
+  CanvasCommand,
   ManualAlignStep,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { defaultDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MepDialogService, defaultDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { Subject, combineLatest } from 'rxjs';
@@ -239,11 +239,6 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
   }
 
   onManualAlignmentComplete() {
-    this.snackbarService.hideAllSnackbars();
-    this.toggleSpinner.emit(true);
-    this.isInManualAlignMode = false;
-    this.canvasManager.endRun(false);
-
     const points = [];
 
     const originalDrawingCoordsPoint1 = {
@@ -273,6 +268,11 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     points.push({ key: 'h', value: revisedDrawingCoordsPoint2.y });
 
     this.annotationsFacade.manuallyAlignDrawings(points);
+
+    this.snackbarService.hideAllSnackbars();
+    this.toggleSpinner.emit(true);
+    this.isInManualAlignMode = false;
+    this.canvasManager.endRun(false);
   }
 
   onManualAlignNextClick() {
@@ -410,7 +410,6 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
       this.canvasManager.undo();
     } else {
       this.activeCommand = command;
-      this.annotationsFacade.setActiveCanvasCommand(command);
     }
   }
 

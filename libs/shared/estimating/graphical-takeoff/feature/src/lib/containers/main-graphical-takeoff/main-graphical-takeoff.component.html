@@ -18,7 +18,7 @@
     [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
     [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
     [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing || isIsometricDrawingWithAnnotation"
-    [disabled]="isNoDrawing || isReviewOnDrawing || isCanvasToolbarDisabled"
+    [disabled]="graphicalTakeoffToolsDisabled$ | async"
     [isAutoCountResultsEnabled]="isAutoCountPanelOpen"
     [isAutomateTakeoffPanelOpen]="isAutomateTakeoffPanelOpen"
     (toolSelected)="onToolSelected($event)"

@@ -32,7 +32,7 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
         return EMPTY;
       },
     };
-    
+
     const licenseFacadeStub: LicenseFacade = <any>{
       get featureFlagData$() {
         return EMPTY;
@@ -43,9 +43,6 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
         return EMPTY;
       },
       get featureDevRefactorTakeoff$() {
-        return EMPTY;
-      },
-      get featureLinkUnlinkAnnotation$() {
         return EMPTY;
       },
       get featureDeleteTakeoffSaga$() {
@@ -338,9 +335,8 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
     });
   });
 
-  it('should return unlinkAnnotationSuccess with the unlinkTakeoffIds list on unlinkLineItemAnnotationSuccess when isLinkUnlinkAnnotationEnabled is true', () => {
+  it('should return unlinkAnnotationSuccess with the unlinkTakeoffIds list on unlinkLineItemAnnotationSuccess', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
 
     const estimateLineItemId = 'estimateLineItemId';
     actions$ = hot('a', {
@@ -364,10 +360,7 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
     );
   });
 
-  it('should return unlinkLineItemAnnotationCompleted on unlinkAnnotationSuccess when isLinkUnlinkAnnotationEnabled is true', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
-
+  it('should return unlinkLineItemAnnotationCompleted on unlinkAnnotationSuccess', () => {
     actions$ = hot('a', {
       a: AnnotationsActions.unlinkAnnotationSuccess({ unlinkTakeoffIds: [] }),
     });
@@ -438,9 +431,7 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
     );
   });
 
-  it('should return linkAnnotationSuccess with annotationGroup on linkLineItemAnnotationSuccess when isLinkUnlinkAnnotationEnabled is true', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
+  it('should return linkAnnotationSuccess with annotationGroup on linkLineItemAnnotationSuccess', () => {
 
     actions$ = hot('a', {
       a: TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({
@@ -463,9 +454,7 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
     );
   });
 
-  it('should return linkLineItemAnnotationCompleted on linkAnnotationSuccess when isLinkUnlinkAnnotationEnabled is true', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
+  it('should return linkLineItemAnnotationCompleted on linkAnnotationSuccess', () => {
 
     const estimateLineItemId = 'estimateLineItemId';
     const annotationGroupId = 'annoationGroupId';
