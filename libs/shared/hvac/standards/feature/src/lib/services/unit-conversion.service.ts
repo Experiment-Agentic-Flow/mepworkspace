@@ -28,16 +28,22 @@ export class UnitConversionService {
   // used to transform value for flat sheet price from value per Kg to the value per lb 
   public static readonly lbToKgFactor = 0.45359237;
   public static readonly kgtoLbFactor = 1 / UnitConversionService.lbToKgFactor;
-  public static readonly maxMetricWeightValue = 999999.99999;
-  public static readonly maxMetricFlatSheetPriceValue = 999999.9999;
-  public static readonly maxImperialWeightValue = Number((UnitConversionService.maxMetricWeightValue * UnitConversionService.kgPerSqMeterToLbPerSqFootFactor).toFixed(5));
-  public static readonly maxImperialFlatSheetPriceValue = Number((UnitConversionService.maxMetricFlatSheetPriceValue * UnitConversionService.lbToKgFactor).toFixed(4));
-
-  private static readonly metricScaleUnit = 'MetricScale';
   private static readonly inchToMeter = 0.0254;
   private static readonly meterToInch = 1 / UnitConversionService.inchToMeter;
   private static readonly meterToMilimeter = 1000;
   private static readonly milimiterToMeter = 0.001;
+  private static readonly milimiterToInch = UnitConversionService.milimiterToMeter * UnitConversionService.meterToInch;
+
+  public static readonly maxMetricWeightValue = 999999.99999; // kg/sqm2
+  public static readonly maxMetricFlatSheetPriceValue = 999999.9999;   //unitless/kg
+  public static readonly maxImperialWeightValue = Number((UnitConversionService.maxMetricWeightValue * UnitConversionService.kgPerSqMeterToLbPerSqFootFactor).toFixed(5)); // lb/sqft
+  public static readonly maxImperialFlatSheetPriceValue = Number((UnitConversionService.maxMetricFlatSheetPriceValue * UnitConversionService.lbToKgFactor).toFixed(4)); // unitless/lb
+  public static readonly maxMetricDimensionLongSideValue = 10008; // mm
+  public static readonly maxImperialDimensionLongSideValue = UnitConversionService.maxMetricDimensionLongSideValue * UnitConversionService.milimiterToInch; // inch
+  public static readonly minMetricDimensionLongSideValue = 25; // mm
+  public static readonly minImperialDimensionLongSideValue = UnitConversionService.minMetricDimensionLongSideValue * UnitConversionService.milimiterToInch; // inch
+
+  private static readonly metricScaleUnit = 'MetricScale';
 
   constructor(
     private readonly translocoLocaleService: TranslocoLocaleService,
@@ -52,13 +58,13 @@ export class UnitConversionService {
   // Length - meter
   // MassPerArea - kg/sqm
   // UnitlessPerMass - 1/kg
-  public convertToDisplay(value: any, measurementType: MeasurementType): number {
+  public convertToDisplay(value: number, measurementType: MeasurementType): number {
     let convertedValue = 0;
 
     switch (measurementType) {
       case MeasurementType.Length: {
         // We support showing it only in milimeters or inches
-        convertedValue = this.isMetric ? Number(value) * UnitConversionService.meterToMilimeter : Number(value) * UnitConversionService.meterToInch;
+        convertedValue = Math.round(this.isMetric ? Number(value) * UnitConversionService.meterToMilimeter : Number(value) * UnitConversionService.meterToInch);
         break;
       }
       case MeasurementType.MassPerArea: {

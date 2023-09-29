@@ -11,7 +11,8 @@
     "landing": "Company HVAC Settings",
     "materials": "Materials",
     "standards": "Standards",
-    "projects": "Projects"
+    "projects": "Projects",
+    "projectStandards": "Project Standards"
   },
   "standards": {
     "title": "Standards",
@@ -113,6 +114,8 @@
     "loadDimensionsError": "Failed to load dimensions.",
     "createDimensionError": "Failed to create dimension.",
     "editDimensionError": "Failed to edit dimension.",
+    "validationRangeErrorMessageRectangular": "Dimension value should be between {{minValue}} and {{maxValue}}.",
+    "validationRangeErrorMessageRound": "Diameter value should be between {{minValue}} and {{maxValue}}.",
     "deleteDimensionError": "Failed to delete dimension.",
     "noDataGraphic": {
       "dimension": {
