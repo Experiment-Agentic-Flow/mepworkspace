@@ -18,7 +18,6 @@ export class AboutDialogComponent {
   @Input() dragEnabled: boolean;
   @Input() hideOnOutsideClick: boolean;
   @Input() showCloseButton: boolean;
-  @Output() onHiding = new EventEmitter<void>();
   @Input() isaboutclick: boolean = false;
   aboutinfo: AboutInfo = new AboutInfo();
   constructor(private store:Store) {
@@ -46,4 +45,11 @@ export class AboutDialogComponent {
     this.store.dispatch(SetInfoDialogVisibleAction({InfoDialogVisible: false}))
     
   }
+
+
+  onHiding(){
+    console.log("onHiding");
+  }
+
+  
 }
