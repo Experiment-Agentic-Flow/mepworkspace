@@ -380,21 +380,22 @@ describe('ShopDcsService', () => {
 
   describe('editDimension', () => {
     it('should return an edited dimension', fakeAsync(() => {
+      const dimensionId = 'd1';
+      const request: UpdateDimensionRequest = { longSideDimension: 1, gaugeLabel: 1, shape: Shape.Rectangular };
+
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const requestRoute = `/dimensions/${dimensionId}`;
+      const mockedResult : Dimension = { id: dimensionId, longSideDimension: 1, gaugeLabel: 1, shape: Shape.Rectangular };
+
       const service: ShopDcsService = TestBed.inject(ShopDcsService);
-      const id = '0';
-      const longSideDimension = 0;
-      const gaugeLabel = 10;
-      const shape = Shape.Rectangular;
-      const request: UpdateDimensionRequest = { longSideDimension, gaugeLabel };
-      const expectedDimension: Dimension = { id, longSideDimension, gaugeLabel, shape }
 
       const emissions = [];
-      service.editDimension(id, request).subscribe((e) => emissions.push(e));
+      service.editDimension(dimensionId, request).subscribe((e) => emissions.push(e));
 
-      // account for the delay
-      tick(1501);
+      ShopDcsHelper.setHttpTestRequest(httpTestController, mockedResult, config.shopDcsURI + requestRoute, 'PUT');
 
-      expect(emissions[0]).toEqual(expectedDimension);
+      expect(emissions[0]).toEqual(mockedResult);
     }));
   });
 
