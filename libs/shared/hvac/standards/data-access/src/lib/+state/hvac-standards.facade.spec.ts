@@ -249,7 +249,7 @@ describe('HvacStandardsFacade', () => {
     mockStore.dispatch = jasmine.createSpy('dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
     const dimensionId = 'dimensionId';
-    const request: UpdateDimensionRequest = { longSideDimension: 2, gaugeLabel: 18 };
+    const request: UpdateDimensionRequest = { longSideDimension: 2, gaugeLabel: 18, shape: Shape.Rectangular };
 
     subject.editDimension(dimensionId, request);
 

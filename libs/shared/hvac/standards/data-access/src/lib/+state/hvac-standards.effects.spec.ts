@@ -1094,12 +1094,12 @@ describe('HvacStandardsEffects', () => {
       id: 'dimensionId1',
       longSideDimension: 1,
       gaugeLabel: 1,
-      shape: 'Rectangular'
+      shape: Shape.Rectangular
     };
     const request: CreateDimensionRequest = {
       longSideDimension: 1,
       gaugeLabel: 1,
-      shape: 'Rectangular',
+      shape: Shape.Rectangular,
       pressureClassId: 'pressureClassId1'
     };
     it('should return createDimensionSuccess with the created dimension on success', () => {
