@@ -86,9 +86,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       getWorkBreakdownTreeIdColors() {
         return of([]);
       },
-      get featureLinkUnlinkAnnotation$() {
-        return of(false);
-      },
       get featureEditAssemblyAfterTO$() {
         return of(false);
       },
@@ -114,7 +111,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
       get deleteErrorInformation$() {
         return EMPTY;
-      }
+      },
     };
 
     const toastServiceStub = MockService(ToastService);
@@ -1610,19 +1607,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   [true, false].forEach((testcase) => {
-    it('should set isLinkUnlinkAnnotationEnabled with featureLinkUnlinkAnnotation value', () => {
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'featureLinkUnlinkAnnotation$').and.returnValue(of(testcase));
-
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(component.isLinkUnlinkAnnotationEnabled).toEqual(testcase);
-    });
-  });
-
-  [true, false].forEach((testcase) => {
     it('should set isEditAssemblyAfterTOEnabled with featureEditAssemblyAfterTO value', () => {
       const stateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'featureEditAssemblyAfterTO$').and.returnValue(of(testcase));
@@ -1741,36 +1725,17 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     [
       {
-        featureLinkUnlinkAnnotation: true,
         hasGraphicalTakeoff: true,
         state: 'visible',
         visible: true,
       },
       {
-        featureLinkUnlinkAnnotation: true,
-        hasGraphicalTakeoff: false,
-        state: 'invisible',
-        visible: false,
-      },
-      {
-        featureLinkUnlinkAnnotation: false,
-        hasGraphicalTakeoff: true,
-        state: 'invisible',
-        visible: false,
-      },
-      {
-        featureLinkUnlinkAnnotation: false,
         hasGraphicalTakeoff: false,
         state: 'invisible',
         visible: false,
       },
     ].forEach((testcase) => {
       it(`should be ${testcase.state}`, () => {
-        const stateService = TestBed.inject(StateService);
-        spyOnProperty(stateService, 'featureLinkUnlinkAnnotation$').and.returnValue(
-          of(testcase.featureLinkUnlinkAnnotation)
-        );
-
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         const component = fixture.componentInstance;
         component.hasGraphicalTakeoff = testcase.hasGraphicalTakeoff;
@@ -1796,7 +1761,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     it('should call unlinkLineItemsAnnotation when the icon is clicked', () => {
       const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
       const unlinkLineItemAnnotationSpy = spyOn(stateService, 'unlinkLineItemAnnotation');
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
@@ -1842,10 +1806,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       { isUnlinkedSuccessfully: true, isLinkedSuccessfully: false },
       { isUnlinkedSuccessfully: false, isLinkedSuccessfully: true },
     ].forEach((testcase) => {
-      it(`should call refreshGrid when featureLinkUnlinkAnnotation$ is true and isUnlinkedSuccessfully$ is ${testcase.isUnlinkedSuccessfully} and isLinkedSuccessfully$ is ${testcase.isLinkedSuccessfully}`, () => {
+      it(`should call refreshGrid when isUnlinkedSuccessfully$ is ${testcase.isUnlinkedSuccessfully} and isLinkedSuccessfully$ is ${testcase.isLinkedSuccessfully}`, () => {
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         const stateService = TestBed.inject(StateService);
-        spyOnProperty(stateService, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
         spyOnProperty(stateService, 'isUnlinkedSuccessfully$').and.returnValue(of(testcase.isUnlinkedSuccessfully));
         spyOnProperty(stateService, 'isLinkedSuccessfully$').and.returnValue(of(testcase.isLinkedSuccessfully));
 
@@ -1859,9 +1822,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       });
     });
 
-    it('should stop the spinner when featureLinkUnlinkAnnotation$ and isUnlinkedSuccessfully$ are true', () => {
+    it('should stop the spinner when isUnlinkedSuccessfully$ is true', () => {
       const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
       spyOnProperty(stateService, 'isUnlinkedSuccessfully$').and.returnValue(of(true));
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
@@ -1876,10 +1838,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(false);
     });
 
-    it('should stop the spinner when featureLinkUnlinkAnnotation$ and unlinkErrorInformation$ is not null', () => {
+    it('should stop the spinner when unlinkErrorInformation$ is not null', () => {
       const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
-      spyOnProperty(stateService, 'unlinkErrorInformation$').and.returnValue(of({errorMessage: 'My error'}));
+      spyOnProperty(stateService, 'unlinkErrorInformation$').and.returnValue(of({ errorMessage: 'My error' }));
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
@@ -1893,32 +1854,22 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(false);
     });
 
-    [
-      { featureLinkUnlinkAnnotation: false, isUnlinkedSuccessfully: true },
-      { featureLinkUnlinkAnnotation: true, isUnlinkedSuccessfully: false },
-      { featureLinkUnlinkAnnotation: false, isUnlinkedSuccessfully: false },
-    ].forEach((item) => {
-      it('should not call refreshGrid when featureLinkUnlinkAnnotation$ or isUnlinkedSuccessfully$ is false', () => {
-        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-        const stateService = TestBed.inject(StateService);
-        spyOnProperty(stateService, 'featureLinkUnlinkAnnotation$').and.returnValue(
-          of(item.featureLinkUnlinkAnnotation)
-        );
-        spyOnProperty(stateService, 'isUnlinkedSuccessfully$').and.returnValue(of(item.isUnlinkedSuccessfully));
+    it('should not call refreshGrid when isUnlinkedSuccessfully$ is false', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'isUnlinkedSuccessfully$').and.returnValue(of(false));
 
-        const component = fixture.componentInstance;
-        component.refreshGrid = jasmine.createSpy('refreshGrid');
+      const component = fixture.componentInstance;
+      component.refreshGrid = jasmine.createSpy('refreshGrid');
 
-        fixture.detectChanges();
+      fixture.detectChanges();
 
-        expect(component.refreshGrid).not.toHaveBeenCalled();
-      });
+      expect(component.refreshGrid).not.toHaveBeenCalled();
     });
 
     it('unlink button should be disabled if unlink succeeded', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
       spyOnProperty(stateService, 'isUnlinkedSuccessfully$').and.returnValue(of(true));
 
       const component = fixture.componentInstance;
@@ -2016,36 +1967,17 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     [
       {
-        featureLinkUnlinkAnnotation: true,
         hasGraphicalTakeoff: true,
         state: 'visible',
         visible: true,
       },
       {
-        featureLinkUnlinkAnnotation: true,
-        hasGraphicalTakeoff: false,
-        state: 'invisible',
-        visible: false,
-      },
-      {
-        featureLinkUnlinkAnnotation: false,
-        hasGraphicalTakeoff: true,
-        state: 'invisible',
-        visible: false,
-      },
-      {
-        featureLinkUnlinkAnnotation: false,
         hasGraphicalTakeoff: false,
         state: 'invisible',
         visible: false,
       },
     ].forEach((testcase) => {
       it(`should be ${testcase.state}`, () => {
-        const stateService = TestBed.inject(StateService);
-        spyOnProperty(stateService, 'featureLinkUnlinkAnnotation$').and.returnValue(
-          of(testcase.featureLinkUnlinkAnnotation)
-        );
-
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         const component = fixture.componentInstance;
         component.hasGraphicalTakeoff = testcase.hasGraphicalTakeoff;
@@ -2097,7 +2029,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
     it('link button should be disabled if link succeeded', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
       spyOnProperty(stateService, 'isLinkedSuccessfully$').and.returnValue(of(true));
 
       const component = fixture.componentInstance;
@@ -2148,7 +2079,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(undefined));
 
       const component = fixture.componentInstance;
-      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
+      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
       const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
 
       fixture.detectChanges();
@@ -2167,7 +2098,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         const stateService = TestBed.inject(StateService);
         spyOnProperty(stateService, 'isDeleteTakeoffSagaEnabled$').and.returnValue(of(item.isDeleteTakeoffSagaEnabled));
-        spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(item.isDeleteTakeoffSuccessfully));
+        spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(
+          of(item.isDeleteTakeoffSuccessfully)
+        );
         spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(undefined));
 
         const component = fixture.componentInstance;
@@ -2202,7 +2135,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         dxGrid: <any>{
           instance: <any>{
             getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([selectedRowData]),
-            refresh() { }
+            refresh() {},
           },
         },
       };
@@ -2252,7 +2185,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           dxGrid: <any>{
             instance: <any>{
               getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([selectedRowData]),
-              deselectAll() { },
+              deselectAll() {},
             },
           },
         };
@@ -2273,7 +2206,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
     };
     const lineItemId = 'lineItemId';
     const stateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
     spyOnProperty(stateService, 'isLinkedSuccessfully$').and.returnValue(of(true));
     spyOnProperty(stateService, 'selectedAnnotationGroup$').and.returnValue(of(selectedAnnotationGroup));
 
@@ -2291,7 +2223,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         ...selectedRow,
         annotationGroupId: selectedAnnotationGroup.id,
       },
-      isAnnotationDetailsPanelVisible: true
+      isAnnotationDetailsPanelVisible: true,
     };
     expect(linkAnnotationClickedSpy).toHaveBeenCalledWith(expectedLinkSnackBarDetails);
   });
@@ -2304,7 +2236,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of({ errorMessage: 'error on delete' }));
 
     const component = fixture.componentInstance;
-    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
     const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
 
     fixture.detectChanges();

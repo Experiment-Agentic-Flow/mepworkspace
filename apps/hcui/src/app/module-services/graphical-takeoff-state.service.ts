@@ -21,7 +21,6 @@ import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilitie
 
 @Injectable({ providedIn: 'root' })
 export class GraphicalTakeoffStateService extends StateService {
-  featureRefactorFavoriteTakeoff$: Observable<boolean>;
   alive = true;
   currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
   isAnnotationGroupUpdated$ = this.annotationsFacade.isAnnotationGroupUpdated$;
@@ -45,7 +44,6 @@ export class GraphicalTakeoffStateService extends StateService {
   featureDevRefactorAssemblyTakeoff$: Observable<boolean>;
   companySettings$: Observable<CompanySettings>;
   isDeleteTakeoffSagaEnabled$: Observable<boolean>;
-  featureLinkUnlinkAnnotation$: Observable<boolean>;
   isLinkedSuccessfully$: Observable<boolean>;
   linkErrorInformation$: Observable<{ errorMessage?: string }>;
   isDeleteTakeoffSuccessfully$: Observable<boolean>;
@@ -110,13 +108,9 @@ export class GraphicalTakeoffStateService extends StateService {
       map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.showBreadcrumbs)
     );
 
-    this.featureRefactorFavoriteTakeoff$ = featureFlagData$.pipe(map((data) => data.TruEst_RefactorFavoriteTakeoff));
-
     this.featureDevRefactorTakeoff$ = this.licenseFacade.featureDevRefactorTakeoff$;
     this.featureDevRefactorAssemblyTakeoff$ = this.licenseFacade.featureDevRefactorAssemblyTakeoff$;
     this.isDeleteTakeoffSagaEnabled$ = this.licenseFacade.featureDeleteTakeoffSaga$;
-
-    this.featureLinkUnlinkAnnotation$ = this.licenseFacade.featureLinkUnlinkAnnotation$;
     this.isLinkedSuccessfully$ = this.takeoffOrchestratorFacade.isLinkedSuccessfully$;
     this.linkErrorInformation$ = this.takeoffOrchestratorFacade.linkErrorInformation$;
     this.isDeleteTakeoffSuccessfully$ = this.takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$;
