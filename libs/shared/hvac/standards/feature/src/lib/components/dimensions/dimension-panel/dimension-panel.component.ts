@@ -4,7 +4,6 @@ import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-acc
 import { CreateDimensionRequest, Dimension } from '@hcworkspace/shared/hvac/standards/model';
 import { take } from 'rxjs/operators';
 import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
-import { StateService } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 
 @Component({
   selector: 'mep-hvac-dimension-panel',
@@ -18,17 +17,8 @@ export class DimensionPanelComponent implements OnInit {
   @Output() openPanelEvent = new EventEmitter();
   @Output() closePanelEvent = new EventEmitter();
 
-  public isMetric = true;
   public dimensionMin;
   public dimensionMax;
-
-  //Metric
-  readonly dimensionMetricMin = 25;
-  readonly dimensionMetricMax = 9999;
-
-  //Imperial
-  readonly dimensionImperialMin = 1;
-  readonly dimensionImperialMax = 393;
 
   dimensionForm: FormGroup;
   isAddDimensionDisabled = true;
@@ -39,14 +29,10 @@ export class DimensionPanelComponent implements OnInit {
   gaugeList = [...Array(50).keys()].map((num) => num + 1);
 
   constructor(private formBuilder: FormBuilder, private unitConversionService: UnitConversionService,
-    readonly hvacStandardsFacade: HvacStandardsFacade, readonly stateService: StateService) {
+    readonly hvacStandardsFacade: HvacStandardsFacade) {
 
-    this.stateService.userSettings$.subscribe((userSettings) => {
-      this.isMetric = userSettings['measurementUnit'] === 'MetricScale';
-
-      this.dimensionMin = this.isMetric ? this.dimensionMetricMin : this.dimensionImperialMin
-      this.dimensionMax = this.isMetric ? this.dimensionMetricMax : this.dimensionImperialMax
-    });
+    this.dimensionMin = this.unitConversionService.isMetric ? this.unitConversionService.minLongSideDimensionMetric : this.unitConversionService.minLongSideDimensionImperial;
+    this.dimensionMax = this.unitConversionService.isMetric ? this.unitConversionService.maxLongSideDimensionMetric : this.unitConversionService.maxLongSideDimensionImperial;
   }
 
   ngOnInit(): void {
@@ -110,17 +96,14 @@ export class DimensionPanelComponent implements OnInit {
         this.invalidDimensionValue = this.dimensionMax;
         this.invalidDimension = true;
       } else if (this.existingDimensions?.some((dimension) => dimension.longSideDimension ===
-          this.unitConversionService.convertToSave(dimensionValue))) {
+          this.unitConversionService.convertToSave(dimensionValue, MeasurementType.Length))) {
         this.invalidDimensionText = 'unique';
         this.invalidDimension = true;
+        this.invalidDimensionValue = '';
       }
     }
 
-    this.isAddDimensionDisabled = !(
-      this.dimensionForm.value.gauge > 0 &&
-      !this.invalidDimension &&
-      this.dimensionForm.valid 
-    );
+    this.isAddDimensionDisabled = this.dimensionForm.value.gauge <= 0 || this.invalidDimension;
   }
 
   createFormObject(): FormGroup {

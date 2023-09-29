@@ -7,16 +7,26 @@ import { Observable, of } from 'rxjs';
 import { CreateDimensionRequest, Dimension } from '@hcworkspace/shared/hvac/standards/model';
 import { FormBuilder, FormGroup, FormsModule } from '@angular/forms';
 import { UnitConversionService } from '../../../services/unit-conversion.service';
-import { StateService } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 
 describe('DimensionPanelComponent', () => {
   let component: DimensionPanelComponent;
   let fixture: ComponentFixture<DimensionPanelComponent>;
   let hvacFacade: HvacStandardsFacade;
+  const unitConversionServiceStub = <any>{
+    get isMetric() {
+      return true;
+    },
+    minLongSideDimensionMetric: 25,
+    maxLongSideDimensionMetric: 9999,
+    minLongSideDimensionImperial: 1,
+    maxLongSideDimensionImperial: 393,
+    convertToDisplay() { return 1.0 },
+    convertToSave() { return 1.0 },
+  };
   const formBuilder: FormBuilder = new FormBuilder();
 
   beforeEach(waitForAsync(() => {
-    hvacFacade = MockService(HvacStandardsFacade);
+    hvacFacade = MockService(HvacStandardsFacade);    
     spyOnAllFunctions(hvacFacade);
     hvacFacade.selectedPressureClassId$ = new Observable<string>();
     hvacFacade.dimensions$ = new Observable<Dimension[]>();
@@ -27,18 +37,7 @@ describe('DimensionPanelComponent', () => {
       providers: [
         { provide: HvacStandardsFacade, useValue: hvacFacade },
         { provide: FormBuilder, useFactory: () => formBuilder },
-        {
-          provide: StateService, useValue: {
-            userSettings$: of({
-              measurementUnit: "MetricScale"
-            }),
-            region$: of('US')
-          }
-        },
-        { provide: UnitConversionService, useValue: {
-            isMetric: true,
-            convertToSave() { return 1.000 },
-        } },
+        { provide: UnitConversionService, useFactory: () => unitConversionServiceStub}
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     })
@@ -53,6 +52,28 @@ describe('DimensionPanelComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('constructor', () => {
+    it('should have metric dimension min and max', () => {
+      spyOnProperty(unitConversionServiceStub, 'isMetric', 'get').and.returnValue(true);
+
+      fixture.detectChanges();
+
+      expect(component.dimensionMin).toBe(25)
+      expect(component.dimensionMax).toBe(9999);
+    });
+
+    it('should have imperial dimension min and max', () => {
+      spyOnProperty(unitConversionServiceStub, 'isMetric', 'get').and.returnValue(false);
+
+      fixture = TestBed.createComponent(DimensionPanelComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.dimensionMin).toBe(1)
+      expect(component.dimensionMax).toBe(393);
+    });
   });
 
   describe('ngOnInit', () => {
@@ -184,6 +205,7 @@ describe('DimensionPanelComponent', () => {
       component.checkEnableAddDimension();
       expect(component.invalidDimension).toBe(true);
       expect(component.isAddDimensionDisabled).toBe(true);
+      expect(component.invalidDimensionValue).toBe(component.dimensionMin);
       expect(component.invalidDimensionText).toBe('belowMin');
     });
   
@@ -192,15 +214,21 @@ describe('DimensionPanelComponent', () => {
       component.checkEnableAddDimension();
       expect(component.invalidDimension).toBe(true);
       expect(component.isAddDimensionDisabled).toBe(true);
+      expect(component.invalidDimensionValue).toBe(component.dimensionMax);
       expect(component.invalidDimensionText).toBe('exceedsMax');
     });
 
     it('should set invalidDimension to true and invalidDimensionText to unique when dimension already exists', () => {
-      component.existingDimensions = [{id: '1', longSideDimension: 50, gaugeLabel: 10, shape: 'round'}]
-      component.dimensionForm.setValue({ dimension: 50, gauge: 1 });
+      const dimension = 50;
+
+      component.existingDimensions = [{id: '1', longSideDimension: dimension, gaugeLabel: 10, shape: 'round'}]
+      component.dimensionForm.setValue({ dimension: dimension, gauge: 1 });
+      spyOn(unitConversionServiceStub, "convertToSave").and.returnValue(dimension);
+
       component.checkEnableAddDimension();
       expect(component.invalidDimension).toBe(true);
       expect(component.isAddDimensionDisabled).toBe(true);
+      expect(component.invalidDimensionValue).toBe('');
       expect(component.invalidDimensionText).toBe('unique');
     });
 

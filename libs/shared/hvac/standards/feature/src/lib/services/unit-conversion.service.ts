@@ -34,6 +34,14 @@ export class UnitConversionService {
   private static readonly meterToMilimeter = 1000;
   private static readonly milimiterToMeter = 0.001;
 
+  //Metric
+  readonly minLongSideDimensionMetric = 25;
+  readonly maxLongSideDimensionMetric = 9999;
+
+  //Imperial
+  readonly minLongSideDimensionImperial = 1;
+  readonly maxLongSideDimensionImperial = 393;
+
   constructor(
     private readonly translocoLocaleService: TranslocoLocaleService,
     private readonly stateService: StateService) {
