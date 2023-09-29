@@ -84,7 +84,7 @@ export class DimensionPanelComponent implements OnInit {
 
   createDimension(selectedPressureClassId: string): void {
     const createDimensionRequest: CreateDimensionRequest = {
-      longSideDimension: this.unitConversionService.convertToSave(this.dimensionForm.value.dimension),
+      longSideDimension: this.unitConversionService.convertToSave(this.dimensionForm.value.dimension, MeasurementType.Length),
       gaugeLabel: this.dimensionForm.value.gauge,
       shape: this.shape,
       pressureClassId: selectedPressureClassId,

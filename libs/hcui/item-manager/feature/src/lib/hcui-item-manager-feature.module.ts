@@ -53,6 +53,7 @@ import { AddFavoriteItemsPanelComponent } from './components/add-favorite-items-
 import { ItemManagerFeatureConfig } from './config/item-manager-feature.config';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
+import { FavoritesNameCellTemplateComponent } from './containers/favorite-lists/templates/favorites-name-cell-template.component';
 
 export const itemManagerRoutes: Route[] = [
   {
@@ -194,6 +195,7 @@ export const itemManagerRoutes: Route[] = [
     FavoriteItemsComponent,
     FavoriteItemsToolbarComponent,
     AddFavoriteItemsPanelComponent,
+    FavoritesNameCellTemplateComponent
   ],
   exports: [ItemListQuantityIsCellTemplateComponent],
 })
