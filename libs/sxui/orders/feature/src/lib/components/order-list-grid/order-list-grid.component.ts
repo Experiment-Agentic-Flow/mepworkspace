@@ -6,9 +6,12 @@ import { OrderListGridColumnDefinition } from './configuration/order-list-grid-c
 import { OrderListGridConfig } from './configuration/order-list-grid-config';
 import { Component, OnInit } from '@angular/core';
 import { defaultMEPGridOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { AppliedResultFilter } from '@hcworkspace/shared/content/unified-search/ui';
+import { FilterValuesService } from '@hcworkspace/shared/user-interface/mep-applied-result-filter';
 
 @Component({
   selector: 'mep-sxui-order-list-grid',
@@ -27,17 +30,22 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
   isDataLoaded = false;
   initialLoadDone = false;
   hasOrder: boolean;
+  dxGrid: DxDataGridComponent;
 
   constructor(
     private gridConfig: OrderListGridConfig,
     private translocoService: TranslocoService,
-    private ordersTranslocoLoadService: OrdersTranslocoLoadService
+    private ordersTranslocoLoadService: OrdersTranslocoLoadService,
+    private filterValuesService: FilterValuesService
   ) {}
 
   ngOnInit(): void {
     this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
       this.setupGridOptions();
       this.removeProjectNameColumn();
+    });
+    this.filterValuesService.filterChanged$.pipe(takeUntil(this.unsubscribe$)).subscribe((dxGrid) => {
+      this.filterChangedEvent(dxGrid);
     });
   }
 
@@ -87,14 +95,15 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
   clearFilter(filterId: string): void {
     const filter = this.appliedResultFilters.find((x) => x.id === filterId);
     if (filter) {
-      this.mepGrid.clearFilter(filter.filterKey, filter.filterText);
+      this.filterValuesService.clearFilter(this.dxGrid,filter.filterKey, filter.filterText);
     } else {
-      this.mepGrid.clearFilter();
+      this.filterValuesService.clearFilter(this.dxGrid);
     }
   }
 
-  filterChangedEvent(filterMap: Map<string, string[]>): void {
-    this.appliedResultFilters = this.mapAppliedFilters(filterMap);
+  filterChangedEvent(dxGrid: DxDataGridComponent): void {
+    this.dxGrid = dxGrid;
+    this.appliedResultFilters = this.mapAppliedFilters(this.filterValuesService.getFilterValues(dxGrid));
   }
 
   private mapAppliedFilters(filterMap: Map<string, string[]>): AppliedResultFilter[] {
