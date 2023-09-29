@@ -23,6 +23,7 @@ export class WeightCellTemplateComponent extends BaseCellTemplateComponent {
   }
 
   formatWeight = (value) => {
-    return this.unitConversionService.convertToDisplay(value, MeasurementType.MassPerArea);
+
+    return this.unitConversionService.convertToLocaleNumberFormat(value, MeasurementType.MassPerArea);
   }
 }

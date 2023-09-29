@@ -93,6 +93,7 @@ export const environment: IEnvironment = {
   lmpURI: 'https://lmp-stg.mepdevelopment.com',
   loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
+  listManagementURI: 'https://dev-services.trimbleplatform.ninja/contentlistmanager',
   luckinsURI: 'https://dev-services.trimbleplatform.ninja/luckinsservice',
   luckinsURIv2: 'https://dev-services.trimbleplatform.ninja/luckinsservice/v2',
   measurementReportURI: 'https://dev-services.trimbleplatform.ninja/measurementreports',
