@@ -410,7 +410,8 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     if (this.canDeleteBomItems === BomItemDeleteModalEnum.Forbidden) {
       title = this.translocoService.translate(`${this.bomGridTranslationKey}.deleteBomItemDialogForbidden.title`);
       message = this.translocoService.translate(`${this.bomGridTranslationKey}.deleteBomItemDialogForbidden.message`);
-      result = this.dispalyDialog(title, message, icon, null);
+      const secondaryButtonText = this.translocoService.translate(`${this.bomGridTranslationKey}.deleteBomItemDialogForbidden.close`);
+      result = this.dispalyDialog(title, message, icon, null, secondaryButtonText);
     } else if (this.canDeleteBomItems === BomItemDeleteModalEnum.Restricted) {
       title = this.translocoService.translate(`${this.bomGridTranslationKey}.deleteBomItemDialogRestricted.title`);
       message = this.translocoService.translate(`${this.bomGridTranslationKey}.deleteBomItemDialogRestricted.message`);
@@ -647,13 +648,23 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     });
   }
 
-  private dispalyDialog(title: string, message: string, icon?: string, primaryButtonText?: string) {
+  private dispalyDialog(
+    title: string, 
+    message: string, 
+    icon?: string, 
+    primaryButtonText?: string, 
+    secondaryButtonText?: string
+    ) {
     const dialogOptions = createDialogOptions({
       title: title,
       message: message,
       icon: icon,
-      primaryButtonText: primaryButtonText || primaryButtonText === null ? primaryButtonText : this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.continue`),
-      secondaryButtonText: this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.cancel`),
+      primaryButtonText: primaryButtonText || primaryButtonText === null 
+                        ? primaryButtonText 
+                        : this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.continue`),
+      secondaryButtonText: secondaryButtonText 
+                        ? secondaryButtonText 
+                        : this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.cancel`),
       dialogWidth: '307px',
     });
 
