@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
-import { CreateDimensionRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { CreateDimensionRequest, Shape } from '@hcworkspace/shared/hvac/standards/model';
 import { take } from 'rxjs/operators';
 import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
 
@@ -63,7 +63,7 @@ export class DimensionPanelComponent implements OnInit {
     const createDimensionRequest: CreateDimensionRequest = {
       longSideDimension: this.unitConversionService.convertToSave(this.dimensionForm.value.dimension, MeasurementType.Length),
       gaugeLabel: this.dimensionForm.value.gauge,
-      shape: this.shape,
+      shape: Shape[this.shape],
       pressureClassId: selectedPressureClassId,
     };
 

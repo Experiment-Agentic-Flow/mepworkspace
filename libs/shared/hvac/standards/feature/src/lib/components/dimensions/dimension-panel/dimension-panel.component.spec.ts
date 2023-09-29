@@ -4,7 +4,7 @@ import { CUSTOM_ELEMENTS_SCHEMA} from '@angular/core';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { MockService } from 'ng-mocks';
 import { Observable, of } from 'rxjs';
-import { CreateDimensionRequest, Dimension } from '@hcworkspace/shared/hvac/standards/model';
+import { CreateDimensionRequest, Dimension, Shape } from '@hcworkspace/shared/hvac/standards/model';
 import { FormBuilder, FormGroup, FormsModule } from '@angular/forms';
 import { UnitConversionService } from '../../../services/unit-conversion.service';
 
@@ -154,7 +154,7 @@ describe('DimensionPanelComponent', () => {
       const createDimensionRequest : CreateDimensionRequest = {
         longSideDimension: 1.000,
         gaugeLabel: 1,
-        shape,
+        shape: Shape.Rectangular,
         pressureClassId,
       };
       component.dimensionForm = component.createFormObject();
