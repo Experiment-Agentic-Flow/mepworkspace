@@ -120,16 +120,15 @@ namespace liveCount_e2e.Steps.DrawingRename.Canvas
     public void ThenTheEstimatorValidatesTheAutoRenamedDrawingsNameInDropdown()
     {
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
-      _assertHelper.AutoRenameDrawingsDropdownDrawingListAssertHelper(_expectedDrawingsNames);
+      _assertHelper.AutoRenamedDrawingsDropdownDrawingListAssertHelper(_expectedDrawingsNames);
     }
-
 
     [Then(@"the estimator validates left hand drawing panel auto renamed drawings name")]
     public void ThenTheEstimatorValidatesLeftHandDrawingPanelAutoRenamedDrawingsName()
     {
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasLeftHandNavigationToolbarPage.ClickCanvasDrawingsList();
-      _assertHelper.AutoRenameDrawingsCanvasDrawingListAssertHelper(_expectedDrawingsNames);
+      _assertHelper.AutoRenamedDrawingsCanvasDrawingListAssertHelper(_expectedDrawingsNames);
     }
 
     [Then(@"the estimator validates auto renamed drawings in drawings page list")]
@@ -137,7 +136,7 @@ namespace liveCount_e2e.Steps.DrawingRename.Canvas
     {
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
-      _assertHelper.AutoRenameDrawingsFromDrawingsPageAssertHelper(_expectedDrawingsNames);
+      _assertHelper.AutoRenamedDrawingsFromDrawingsPageAssertHelper(_expectedDrawingsNames);
     }
   }
 }
