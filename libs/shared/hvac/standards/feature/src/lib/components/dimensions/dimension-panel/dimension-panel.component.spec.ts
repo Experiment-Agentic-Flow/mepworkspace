@@ -13,10 +13,6 @@ describe('DimensionPanelComponent', () => {
   let component: DimensionPanelComponent;
   let fixture: ComponentFixture<DimensionPanelComponent>;
   let hvacFacade: HvacStandardsFacade;
-  const unitConversionServiceStub = <any>{
-    isMetric: true,
-    convertToSave() { return 1.000 },
-  };
   const formBuilder: FormBuilder = new FormBuilder();
 
   beforeEach(waitForAsync(() => {
@@ -39,7 +35,10 @@ describe('DimensionPanelComponent', () => {
             region$: of('US')
           }
         },
-        { provide: UnitConversionService, useFactory: () => unitConversionServiceStub },
+        { provide: UnitConversionService, useValue: {
+            isMetric: true,
+            convertToSave() { return 1.000 },
+        } },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     })
@@ -196,6 +195,15 @@ describe('DimensionPanelComponent', () => {
       expect(component.invalidDimensionText).toBe('exceedsMax');
     });
 
+    it('should set invalidDimension to true and invalidDimensionText to unique when dimension already exists', () => {
+      component.existingDimensions = [{id: '1', longSideDimension: 50, gaugeLabel: 10, shape: 'round'}]
+      component.dimensionForm.setValue({ dimension: 50, gauge: 1 });
+      component.checkEnableAddDimension();
+      expect(component.invalidDimension).toBe(true);
+      expect(component.isAddDimensionDisabled).toBe(true);
+      expect(component.invalidDimensionText).toBe('unique');
+    });
+
     it('should set isAddDimensionDisabled to true when dimension is valid but gauge not', () => {
       component.dimensionForm.setValue({ dimension: 25, gauge: 0 });
       component.checkEnableAddDimension();
@@ -203,34 +211,6 @@ describe('DimensionPanelComponent', () => {
       expect(component.isAddDimensionDisabled).toBe(true);
       expect(component.invalidDimensionText).toBe('');
     });
-  
-    // it('should set invalidDimension to true and invalidDimensionText to unique when dimension is not unique', () => {
-    //   const existingDimensions = [{ longSideDimension: component.unitConversionService.convertToSave(10) }];
-    //   component.existingDimensions = existingDimensions;
-    //   component.dimensionForm.setValue({ dimension: 10 });
-    //   component.checkEnableAddDimension();
-    //   expect(component.invalidDimension).toBe(true);
-    //   expect(component.invalidDimensionText).toBe('unique');
-    // });
-  
-    // it('should set isAddDimensionDisabled to false when all conditions are met', () => {
-    //   component.dimensionForm.setValue({ dimension: 15, gauge: 1 });
-    //   component.checkEnableAddDimension();
-    //   expect(component.isAddDimensionDisabled).toBe(false);
-    // });
-  
-    // it('should set isAddDimensionDisabled to true when gauge is zero', () => {
-    //   component.dimensionForm.setValue({ dimension: 15, gauge: 0 });
-    //   component.checkEnableAddDimension();
-    //   expect(component.isAddDimensionDisabled).toBe(true);
-    // });
-  
-    // it('should set isAddDimensionDisabled to true when invalidDimension is true', () => {
-    //   component.dimensionForm.setValue({ dimension: 15, gauge: 1 });
-    //   component.invalidDimension = true;
-    //   component.checkEnableAddDimension();
-    //   expect(component.isAddDimensionDisabled).toBe(true);
-    // });
   });
 
   describe('createFormObject', () => {
