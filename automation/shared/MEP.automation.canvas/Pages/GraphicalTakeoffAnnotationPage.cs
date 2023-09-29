@@ -1,4 +1,5 @@
 using MEP.automation.core;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using System;
 
@@ -22,7 +23,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byAutoDrawingRenameMenuItem = By.Id("autoRenameMenuItem");
     private By _byCanvasToolManualCount = By.Id("canvasToolManualCount");
     private By _byCircleAnnotationButton = By.Id("canvasToolCircle");
-    private By _byContinueAutoRenameSidePanelButton = By.CssSelector(".theme-button-primary[_ngcontent-ng-c1785810561]");
+    private By _byContinueAutoRenameSidePanelButton = By.CssSelector("#sidePanel > div.panel-footer > div > button.theme-button-primary");
     private By _byContinueAutoRenameModalButton = By.CssSelector(".theme-button-primary.th-button");
     private By _byDimensionToolButton = By.Id("canvasToolDimensionLine");
     private By _byDownloadActiveDrawing = By.Id("canvasDownloadActiveDrawing");
@@ -41,7 +42,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byPolygonWorkspaceAnnotationButton = By.Id("canvasPolygonWorkspace");
     private By _byRectangleAnnotationButton = By.Id("canvasToolRectangle");
     private By _byRectangularWorkspaceButton = By.Id("canvasRectangleWorkspace");
-    private By _byRenameDrawingButton = By.CssSelector(".theme-button-primary.th-button");
     private By _bySelectAllDrawingsCheckBoxModalAutoRename = By.CssSelector("[aria-label='Select all'] > .dx-checkbox-container");
     private By _byVerticalLengthCommitButton = By.Id("commitButton");
     private By _byVerticalLengthTextField = By.Id("adderElevationInput");
@@ -158,7 +158,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickFollowTakeoffLink() => ActionsHelper.Click(_byFollowTakeoffLink);
 
     public void ClickManualDrawingRenameMenuItem() => ActionsHelper.Click(_byManualDrawingRenameMenuItem);
-    public void ClickRenameDrawingButton() => ActionsHelper.Click(_byRenameDrawingButton);
+
+    public void ClickRenameDrawingButton() => ActionsHelper.ClickOnEqualText(By.TagName("button"), "Rename Drawings");
 
     public void ClickSelectAllDrawingsCheckBoxModalAutoRename() => ActionsHelper.Click(_bySelectAllDrawingsCheckBoxModalAutoRename);
 

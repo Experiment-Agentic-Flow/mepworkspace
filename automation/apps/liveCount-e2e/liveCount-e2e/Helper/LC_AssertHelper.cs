@@ -117,17 +117,17 @@ namespace liveCount_e2e.Helper
         Assert.Equal(movedAnnotationPerimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
       }
     }
-    public void AutoRenameDrawingsDropdownDrawingListAssertHelper(string[] expectedDrawingsNames)
+    public void AutoRenamedDrawingsDropdownDrawingListAssertHelper(string[] expectedDrawingsNames)
     {
       Assert.Equal(expectedDrawingsNames, _canvasDrawingDropdownPage.ReturnTextOfAllDropdownDrawingList());
     }
 
-    public void AutoRenameDrawingsCanvasDrawingListAssertHelper(string[] expectedDrawingsNames)
+    public void AutoRenamedDrawingsCanvasDrawingListAssertHelper(string[] expectedDrawingsNames)
     {
       Assert.Equal(expectedDrawingsNames, _canvasLeftHandNavigationToolbarPage.ReturnTextOfAllCanvasDrawingListDrawingName());
     }
 
-    public void AutoRenameDrawingsFromDrawingsPageAssertHelper(string[] expectedDrawingsNames)
+    public void AutoRenamedDrawingsFromDrawingsPageAssertHelper(string[] expectedDrawingsNames)
     {
       Assert.Equal(expectedDrawingsNames, _drawingsHelper.ReturnTextActualDrawingNames());
     }
