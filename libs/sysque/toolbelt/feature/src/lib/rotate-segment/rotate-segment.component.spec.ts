@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RotateSegmentComponent } from './rotate-segment.component';
 import { DxButtonModule, DxNumberBoxModule } from 'devextreme-angular';
-import { RotationDirection } from '../models/rotation-direction';
+import { RotationDirection } from 'libs/sysque/toolbelt/data-access/src/lib/models/rotation-direction';
 
 describe('RotateSegmentComponent', () => {
   let component: RotateSegmentComponent;

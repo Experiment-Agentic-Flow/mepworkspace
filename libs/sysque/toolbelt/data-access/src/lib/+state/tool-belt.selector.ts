@@ -1,7 +1,8 @@
 import { createFeatureSelector, createSelector } from "@ngrx/store";
 import { ToolBeltState } from "./tool-belt.reducer";
 import * as fromToolBeltReducer from './tool-belt.reducer';
-import { ToolGroup } from "../../../../../libs/sysque/toolbelt/feature/src/lib/models/tool-item-group";
+// eslint-disable-next-line @nx/enforce-module-boundaries
+import { ToolGroup } from "libs/sysque/toolbelt/data-access/src";
 
 export const selectElectricalToolBeltState = createFeatureSelector<ToolBeltState>(fromToolBeltReducer.toolBeltFeatureKey);
 
@@ -11,3 +12,7 @@ export const selectToolBeltItems = createSelector(selectElectricalToolBeltState,
 export function filterForElectrical(toolItemGroups: ToolGroup[]): ToolGroup[] {
     return toolItemGroups.filter(t=> t.apps.includes('Electrical'));
 }
+
+export const SelectInfoDialogVisible = createSelector(selectElectricalToolBeltState, (state) => state.InfoDialogVisible);
+
+

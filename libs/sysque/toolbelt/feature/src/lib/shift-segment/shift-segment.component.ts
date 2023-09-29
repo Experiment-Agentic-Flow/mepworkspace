@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { ShiftAction } from '../models/shift-action';
+import { ShiftAction } from '../../../../data-access/src/lib/models/shift-action';
 
 @Component({
   selector: 'hcworkspace-shift-segment',

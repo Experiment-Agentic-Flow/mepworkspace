@@ -2,5 +2,8 @@
   <div class="s-pannel-tools">
     <hcworkspace-electrical-toolbelt [toolItems]="toolBeltItems"></hcworkspace-electrical-toolbelt>
   </div>
-  <div class="s-content"><hcworkspace-about-dialog></hcworkspace-about-dialog></div>
+  <div class="s-content">
+    <hcworkspace-about-dialog [visible]="aboutDialogVisibility"> 
+  </hcworkspace-about-dialog>
+  </div>
 </div>

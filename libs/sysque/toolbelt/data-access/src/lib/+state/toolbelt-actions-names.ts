@@ -11,4 +11,8 @@ export class ToolbeltActionsNames {
   static InitializeHangerSpecifications = (): string => '[Toolbelt] InitializeHangerSpecifications';
 
   static InitializeHangerSpecificationsSuccess = (): string => '[Toolbelt] InitializeHangerSpecifications Success';
+
+  static SetInfoDialogVisibleAction = (): string => '[Toolbelt] SetInfoDialogVisibleActon Success';
+
+  
 }

@@ -1,10 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { ToolGroup } from 'libs/sysque/toolbelt/feature/src/lib/models/tool-item-group';
 import { Observable, Subscription } from 'rxjs';
 import { Store } from '@ngrx/store';
-import { InitializeHangerSpecifications, InitializeSystemDef, InitializeToolbeltAccordionGroups } from '../../../../../../../../apps/sysque-electrical/src/app/+state/toolbelt.actions';
-import {selectToolBeltItems} from '../../../../../../../../apps/sysque-electrical/src/app/+state/tool-belt.selector'
-import { ToolBeltState } from '../../../../../../../../apps/sysque-electrical/src/app/+state/tool-belt.reducer';
+import { InitializeHangerSpecifications, InitializeSystemDef, InitializeToolbeltAccordionGroups, SelectInfoDialogVisible, ToolBeltState, ToolGroup, selectToolBeltItems } from 'libs/sysque/toolbelt/data-access/src';
 
 @Component({
   selector: 'hcworkspace-app-shell',
@@ -16,6 +13,7 @@ export class AppShellComponent implements OnInit, OnDestroy  {
   toolBeltItems$:Observable<ToolGroup[]>;
   toolBeltItems:ToolGroup[] = [];
   toolBeltItemsSub: Subscription = new Subscription;
+  aboutDialogVisibility : boolean;
 
   constructor(private store: Store<ToolBeltState>){}
   
@@ -28,7 +26,8 @@ export class AppShellComponent implements OnInit, OnDestroy  {
     this.store.dispatch(InitializeSystemDef());
     this.store.dispatch(InitializeHangerSpecifications());
     this.toolBeltItems$ = this.store.select(selectToolBeltItems);
-    this.toolBeltItemsSub = this.toolBeltItems$.subscribe(items=>this.toolBeltItems = items)
+    this.toolBeltItemsSub = this.toolBeltItems$.subscribe(items=>this.toolBeltItems = items);
+    this.store.select(SelectInfoDialogVisible).subscribe(s=>this.aboutDialogVisibility = s)
   }
   
 }

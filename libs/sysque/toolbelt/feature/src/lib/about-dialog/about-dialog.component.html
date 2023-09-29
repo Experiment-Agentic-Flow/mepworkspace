@@ -1,6 +1,6 @@
-<!-- <sysque-popup [visible]="visible" [title]="title" [width]="width" [height]="height" [dragEnabled]="dragEnabled"
-   [hideOnOutsideClick]="hideOnOutsideClick" [showCloseButton]="showCloseButton" (onHiding)="onHiding.emit()"> -->
-   <div style="margin-top: 50px; margin-bottom: 20px; height: 450px; width: 100%;">
+<sysque-popup  [(visible)]="visible" [title]="title" [width]="width" [height]="height" [dragEnabled]="dragEnabled"
+   [hideOnOutsideClick]="hideOnOutsideClick" [showCloseButton]="showCloseButton" (onHiding)="onHiding.emit()">
+   <div style="margin-top: 50px; margin-bottom: 20px; height: 450px; width: 100%;"  >
       <span class="electrical-content">{{aboutinfo.productName}}</span>
       <span class="about-version">{{"Version "+aboutinfo.version}}</span>
       <div class="about-copyright"> {{aboutinfo.copyrights}}</div>
@@ -56,7 +56,7 @@
          </div>
       </div>
    </div>
-   <span class="bottom-container">
+   <span class="bottom-container" >
       <dx-button class="done-button" text="Done" (onClick)="closeWindow()"></dx-button>
    </span>
-<!-- </sysque-popup> -->
+</sysque-popup>
