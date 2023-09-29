@@ -117,4 +117,35 @@ describe('HcuiEstimatesReducer', () => {
     expect(result.pendingEstimate).toEqual(null);
     expect(result.pendingEstimateMode).toEqual(PendingEstimateMode.None);
   });
+
+  it('should set duplicateEstimateInformation to undefined on duplicateEstimate', () => {
+    const initialState = {
+      duplicateEstimateInformation: { success: true },
+    };
+
+    const result = reducer(<any>initialState, HcuiEstimateActions.duplicateEstimate({ estimateId: '' }));
+
+    expect(result.duplicateEstimateInformation).toBeUndefined();
+  });
+
+  it('should set duplicateEstimateInformation with success on true and the estimate id on duplicateEstimateSuccess', () => {
+    const initialState = {
+      duplicateEstimateInformation: null,
+    };
+    const estimateId = '211';
+
+    const result = reducer(<any>initialState, HcuiEstimateActions.duplicateEstimateSuccess({ estimateId: estimateId }));
+
+    expect(result.duplicateEstimateInformation).toEqual({ success: true, estimateId: estimateId });
+  });
+
+  it('should set duplicateEstimateInformation with success on false and the error message on duplicateEstimateFailed', () => {
+    const initialState = {
+      duplicateEstimateInformation: null,
+    };
+
+    const result = reducer(<any>initialState, HcuiEstimateActions.duplicateEstimateFailed({ errorMessage: 'unknown' }));
+
+    expect(result.duplicateEstimateInformation).toEqual({ success: false, errorMessage: 'unknown' });
+  });
 });
