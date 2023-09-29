@@ -54,9 +54,6 @@ describe('EstimateTakeoffStateService', () => {
       return of(false);
     },
     featureFlagData$: EMPTY,
-    get featureLinkUnlinkAnnotation$() {
-      return of(false);
-    },
     get featureTopazDiscoveryUK$() {
       return of(false);
     },
@@ -424,6 +421,19 @@ describe('EstimateTakeoffStateService', () => {
     expect(emit[0]).toEqual(true);
   });
 
+  [true, false].forEach((testcase) => {
+    it('should set featureEditAssemblyAfterTO$', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureFlagData$ = of({ TruEst_DEV_EditAssemblyAfterTO: testcase } as FeatureToggleData);
+
+      const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+      const emit = [];
+      subject.featureEditAssemblyAfterTO$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
+  });
   it('should return featureHvacIndustry$ from LicenseFacade', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureHvacIndustry$ = of(true);
@@ -848,20 +858,6 @@ describe('EstimateTakeoffStateService', () => {
     });
   });
 
-  [true, false].forEach((testcase) => {
-    it('should set featureRefactorFavoriteTakeoff$', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of({ TruEst_RefactorFavoriteTakeoff: testcase } as FeatureToggleData);
-
-      const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-      const emit = [];
-      subject.featureRefactorFavoriteTakeoff$.subscribe((result) => emit.push(result));
-
-      expect(emit[0]).toEqual(testcase);
-    });
-  });
-
   it('should call initializeStateForSagaTakeoff on the GraphicalTakeoffFacade', () => {
     const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
     spyOn(graphicalTakeoffFacade, 'initializeStateForCreateLineItemsAnnotation');
@@ -870,20 +866,6 @@ describe('EstimateTakeoffStateService', () => {
     service.initializeGraphicalTakeoffStateForSaga();
 
     expect(graphicalTakeoffFacade.initializeStateForCreateLineItemsAnnotation).toHaveBeenCalledTimes(1);
-  });
-
-  [true, false].forEach((testcase) => {
-    it('should set featureLinkUnlinkAnnotation$', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureLinkUnlinkAnnotation$').and.returnValue(of(testcase));
-
-      const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-      const emit = [];
-      subject.featureLinkUnlinkAnnotation$.subscribe((result) => emit.push(result));
-
-      expect(emit[0]).toEqual(testcase);
-    });
   });
 
   [true, false].forEach((testcase) => {

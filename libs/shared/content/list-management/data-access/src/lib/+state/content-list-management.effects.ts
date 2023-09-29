@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import * as ContentListManagementActions from './content-list-management.actions';
 import { catchError, map, switchMap } from 'rxjs/operators';
 import { of } from 'rxjs';
@@ -8,11 +7,7 @@ import { ContentListManagementService } from '../services/content-list-managemen
 
 @Injectable()
 export class ContentListManagementEffects {
-  constructor(
-    private readonly actions$: Actions,
-    private toastService: MepToastService,
-    private contentListManagementService: ContentListManagementService
-  ) {}
+  constructor(private readonly actions$: Actions, private contentListManagementService: ContentListManagementService) {}
 
   categoriesUpdated$ = createEffect(() =>
     this.actions$.pipe(
@@ -20,13 +15,48 @@ export class ContentListManagementEffects {
       switchMap((action) =>
         this.contentListManagementService.loadContentLists(action.categories).pipe(
           map((contentLists) => {
-            return ContentListManagementActions.loadContentListsSuccess({
+            return ContentListManagementActions.loadRootContentListsSuccess({
               loadedContentLists: contentLists,
             });
           }),
-          catchError((error) => {
-            this.toastService.error(error.message);
-            return of(ContentListManagementActions.loadContentListsFailure({ error }));
+          catchError(() => {
+            return of(ContentListManagementActions.loadRootContentListsFailure());
+          })
+        )
+      )
+    )
+  );
+
+  contentSubListsLoaded$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContentListManagementActions.loadContentSubLists),
+      switchMap((action) =>
+        this.contentListManagementService.loadContentLists(action.categories, action.parentId).pipe(
+          map((contentLists) => {
+            return ContentListManagementActions.loadContentSubListsSuccess({
+              loadedContentLists: contentLists,
+            });
+          }),
+          catchError(() => {
+            return of(ContentListManagementActions.loadContentSubListsFailure());
+          })
+        )
+      )
+    )
+  );
+
+  contentListAdded$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContentListManagementActions.contentListAdded),
+      switchMap((action) =>
+        this.contentListManagementService.addContentList(action.categories, action.contentList).pipe(
+          map((contentList) => {
+            return ContentListManagementActions.contentListAddedSuccess({
+              contentList: contentList,
+            });
+          }),
+          catchError(() => {
+            return of(ContentListManagementActions.contentListAddedFailure());
           })
         )
       )
@@ -43,9 +73,8 @@ export class ContentListManagementEffects {
               loadedItems: items,
             });
           }),
-          catchError((error) => {
-            this.toastService.error(error.message);
-            return of(ContentListManagementActions.loadItemsFailure({ error }));
+          catchError(() => {
+            return of(ContentListManagementActions.loadItemsFailure());
           })
         )
       )

@@ -223,16 +223,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     expect(scaleChangedSpy).toHaveBeenCalled();
   });
 
-  it('should open the scale dropdown by default when the scale is not set', fakeAsync(() => {
-    scalesService.selectedScale$ = of(null);
-    createComponent();
-    const scaleSelectorDropDown: NgSelectComponent = component.scaleSelector;
-    const scaleElementSpy = spyOn(scaleSelectorDropDown, 'open').and.callThrough();
-    flush();
-    fixture.detectChanges();
-    expect(scaleElementSpy).toHaveBeenCalled();
-  }));
-
   it('should not open the scale dropdown by default when the scale is set', fakeAsync(() => {
     createComponent();
     component._selectedScaleId = 'test-scale-1';

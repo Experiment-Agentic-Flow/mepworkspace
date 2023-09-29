@@ -2,9 +2,9 @@ using hcui_e2e.Helpers.Content;
 using hcui_e2e.Helpers.Estimates;
 using hcui_e2e.Helpers.FavoritesLists;
 using hcui_e2e.Helpers.ItemLibrary;
-using hcui_e2e.Helpers.Takeoff;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.Estimates;
+using hcui_e2e.Pages.GraphicalTakeOff;
 using hcui_e2e.Pages.TakeoffOptions;
 using hcui_e2e.TestData;
 using liveCount_e2e.Helper;
@@ -34,12 +34,12 @@ namespace hcui_e2e.Helpers.Common
     private CanvasCoordinates canvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
     private CanvasDrawings canvasDrawing = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"))[0];
     private CanvasSetupHelper _canvasSetupHelper;
-    private Content.Content _countBasedAssembly = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
+    private EstimateLineItemData _countBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
     private EstimateLineItemData _countBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
-    private Content.Content _countBasedTradeServiceContent = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[1];
-    private Content.Content _lengthAndCountBasedAssembly = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[8];
-    private Content.Content _lengthBasedAssembly = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[7];
-    private Content.Content _lengthBasedTradeService = JsonConvert.DeserializeObject<List<Content.Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
+    private EstimateLineItemData _countBasedTradeServiceContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[1];
+    private EstimateLineItemData _lengthAndCountBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[8];
+    private EstimateLineItemData _lengthBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[7];
+    private EstimateLineItemData _lengthBasedTradeService = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
     private ContentSearchHelper _contentSearchHelper;
     private CustomItemHelper.CustomItemHelper _customItemHelper;
     private EstimateLineItemData _lengthBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[0];
@@ -54,18 +54,19 @@ namespace hcui_e2e.Helpers.Common
     private GraphicalTakeOffHelper.GraphicalTakeOffHelper _graphicalTakeOffHelper;
     private int[] xyCoords = { 200, 200, 400, 400 };
     private ItemHelper _itemHelper;
-    private ItemLibrary.ItemLibrary _itemLibrary = JsonConvert.DeserializeObject<List<ItemLibrary.ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[0];
-    private ItemLibrary.ItemLibrary naElecItem = JsonConvert.DeserializeObject<List<ItemLibrary.ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
-    private ItemLibrary.ItemLibrary naElecItem_lengthBased = JsonConvert.DeserializeObject<List<ItemLibrary.ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
+    private EstimateLineItemData _itemLibrary = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[0];
+    private EstimateLineItemData naElecItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
+    private EstimateLineItemData naElecItem_lengthBased = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
     private ItemLibraryHelper _itemLibraryHelper;
-    private SearchItem _lengthBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"TestData/Takeoff.json"))[10];
+    private EstimateLineItemData _lengthBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"))[10];
     private ProjectHelper _projectHelper;
-    private SearchItem _countBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"TestData/Takeoff.json"))[6];
+    private EstimateLineItemData _countBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"))[6];
     private Spinners _spinner;
     private string _scenarioRegionIndustry;
     private string quantity = "  10  ";
     private TakeoffOptionsPage _takeoffOptionsPage;
     private WaitHelper _waitHelper;
+    private LinkAndUnlinkAnnotationPage _linkAndUnlinkAnnotationPage;
     public string createEstimateName = "CreateEstimateName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     public string estimateId = "estimateId" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
 
@@ -73,6 +74,7 @@ namespace hcui_e2e.Helpers.Common
       CanvasSetupHelper canvasSetupHelper, CustomItemHelper.CustomItemHelper customItemHelper,
       ContentSearchHelper contentSearchHelper, DrawingHelper.DrawingHelper hcuiDrawingHelper,
       DrawingsHelper lcuiDrawingsHelper,
+      LinkAndUnlinkAnnotationPage linkAndUnlinkAnnotationPage,
       EstimateHelper estimateHelper, EstimatesPage estimatesPage,
       GraphicalTakeOffHelper.GraphicalTakeOffHelper graphicalTakeOffHelper,
       ItemHelper itemHelper, FavoritesListsHelper favoritesListsHelper, ScenarioContext scenarioContext,
@@ -99,6 +101,7 @@ namespace hcui_e2e.Helpers.Common
       _spinner = spinners;
       _takeoffOptionsPage = takeoffOptionsPage;
       _waitHelper = waitHelper;
+      _linkAndUnlinkAnnotationPage = linkAndUnlinkAnnotationPage;
     }
 
     public void CommonStepsTillTakeOffWithDrawings()
@@ -231,6 +234,16 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToContextMenuCommit();
     }
 
+    public void CommonStepsToDrawInCanvasUsingCanvasToolCountIcon()
+    {
+      int[] xyCoords = { 500, 373, 600, 250 };
+      _linkAndUnlinkAnnotationPage.ClickCanvasToolCountIcon();
+      _waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _waitHelper.PowerNap("large");
+      CommonStepsToContextMenuCommit();
+    }
+
     public void CommonStepsToContextMenuCommit()
     {
       _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "commit");
@@ -246,6 +259,18 @@ namespace hcui_e2e.Helpers.Common
       _contentSearchHelper.SearchForAssemblyInGraphicalTakeOff(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
       _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
       CommonStepsToDrawInCanvasAndContextMenuCommit();
+    }
+
+    public void CommonStepsToTakeoffACountOnlyAssemblyItemInGraphicalWithoutAnnotations()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _contentSearchHelper.SearchForAssemblyInGraphicalTakeOff(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
+      _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+      _contentSearchHelper.CommonStepsForTakeoffAssembly(_countBasedAssembly, quantity, true);
+      _contentSearchHelper.CommonStepsAfterTakeoffAssembly();
+      CommonStepsToDrawInCanvasUsingCanvasToolCountIcon();
     }
 
     public void CommonStepsToTakeoffALengthOnlyAssemblyItemInGraphical()
@@ -360,6 +385,13 @@ namespace hcui_e2e.Helpers.Common
       _contentSearchHelper.SearchForFavoritesInGraphical();
       _contentSearchHelper.TakeOffMyContentInGraphicalTakeOff();
       CommonStepsToDrawInCanvasAndContextMenuCommit();
+    }
+
+    public void CommonStepsToChangeTheCanvasScaleInGraphicalTakeoff()
+    {
+      _auditTrailPage.ClickAuditTrailLink();
+      _waitHelper.PowerNap("large");
+      _hcuiDrawingHelper.ClickCanvasScaleDropdownSelectScale(0, scale.oneSixteenthToOne);
     }
   }
 }

@@ -171,3 +171,7 @@ https://formly.dev/docs/api/core#formlyfieldconfig
       ],
     },
   ];
+
+# Examples
+Example: accessing methods on the forms controls provided in the props object
+    this.form.controls[this.props.linkedField].valueChanges

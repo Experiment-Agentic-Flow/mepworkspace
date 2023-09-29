@@ -180,27 +180,24 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "apps/sysque-electrical/src/test.ts",
-        "polyfills": "apps/sysque-electrical/src/polyfills.ts",
-        "tsConfig": "apps/sysque-electrical/tsconfig.spec.json",
-        "karmaConfig": "apps/sysque-electrical/karma.conf.js",
-        "styles": ["apps/sysque-electrical/src/styles.scss"],
-        "scripts": [],
-        "assets": ["apps/sysque-electrical/src/favicon.ico", "apps/sysque-electrical/src/assets"],
-        "stylePreprocessorOptions": {
-          "includePaths": ["apps/sysque-electrical/src/styles"]
+        "jestConfig": "apps/sysque-electrical/jest.config.js"
+      },
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
         }
       },
       "outputs": ["{workspaceRoot}/testreports/sysque-electrical"]
-    },
-    "lint": {
-      "executor": "@angular-eslint/builder:lint",
-      "options": {
-        "lintFilePatterns": ["apps/sysque-electrical//**/*.ts", "apps/sysque-electrical//**/*.html"]
-      }
-    }
   },
-  "tags": []
+  "lint": {
+    "executor": "@angular-eslint/builder:lint",
+    "options": {
+      "lintFilePatterns": ["apps/sysque-electrical//**/*.ts", "apps/sysque-electrical//**/*.html"]
+    }
+  }
+},
+"tags": []
 }

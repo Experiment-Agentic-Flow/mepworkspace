@@ -243,7 +243,7 @@ describe('ManualDrawingAlignTool', () => {
     });
 
     [true, false].forEach((external) => {
-      it('should invoke cancelRunCallBack', () => {
+      it('should invoke cancelRunCallBack and reset ActiveRun', () => {
         tool.onMouseUp({ e: event });
 
         (ActiveCanvas.canvas.requestRenderAll as jasmine.Spy).calls.reset();
@@ -256,6 +256,7 @@ describe('ManualDrawingAlignTool', () => {
           isExternal: external,
           groupId: '',
         });
+        expect( ActiveRun.run.length).toEqual(0);
       });
     });
   });
