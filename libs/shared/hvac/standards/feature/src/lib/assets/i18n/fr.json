@@ -11,7 +11,8 @@
     "landing": "Company HVAC Settings",
     "materials": "Materials",
     "standards": "Standards",
-    "projects": "Projects"
+    "projects": "Projects",
+    "projectStandards": "Project Standards"
   },
   "standards": {
     "title": "Standards",
