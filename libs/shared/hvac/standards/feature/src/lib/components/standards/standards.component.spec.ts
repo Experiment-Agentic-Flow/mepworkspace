@@ -13,6 +13,8 @@ import { DxTemplateModule } from 'devextreme-angular';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { ActivatedRoute } from '@angular/router';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -24,6 +26,7 @@ describe('StandardsComponent', () => {
   let component: StandardsComponent;
   let fixture: ComponentFixture<StandardsComponent>;
   let hvacFacade: HvacStandardsFacade;
+  let projectsFacade: ProjectsFacade;
   let activatedRouteMock: ActivatedRoute;
 
   beforeEach(waitForAsync(() => {
@@ -35,6 +38,9 @@ describe('StandardsComponent', () => {
     hvacFacade.standards$ = new Observable<UiStandard[]>();
     hvacFacade.isSpinnerVisible$ = new Observable<boolean>();
     hvacFacade.selectedProjectId$ = new Observable<string>();
+
+    projectsFacade = MockService(ProjectsFacade);
+    projectsFacade.selectedProject$ = new Observable<any>();
 
     activatedRouteMock = {
       snapshot: {
@@ -55,6 +61,7 @@ describe('StandardsComponent', () => {
         { provide: ShopDcsService, useFactory: () => shopDcsService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: HvacStandardsFacade, useValue: hvacFacade },
+        { provide: ProjectsFacade, useValue: projectsFacade },
         { provide: ActivatedRoute, useValue: activatedRouteMock },
         {
           provide: MepDialogService,
@@ -371,6 +378,17 @@ describe('StandardsComponent', () => {
         expect(setSpy).toHaveBeenCalledWith(pressureClassId);
       });
     });
+
+    describe('selectedProject$', () => {
+      it('should set selectedProjectName to data from projectsFacade.selectedProject$', () => {
+        const testValue = { name: 'testName' } as ProjectResponse;
+        projectsFacade.selectedProject$ = of(testValue);
+
+        component.ngOnInit();
+
+        expect(component.selectedProjectName).toBe(testValue.name);
+      });
+    });
   });
 
   describe('setToolbarItems', () => {
@@ -426,7 +444,36 @@ describe('StandardsComponent', () => {
   });
 
   describe('setupBreadcrumbs', () => {
+    it('should set the breadcrumbs and defaultBreadcrumbs to have three items: landing, project name and standards', () => {
+      component.selectedProjectId = 'DummyProjectId';
+      component.selectedProjectName = 'DummyProjectName';
+
+      const expectedBreadcrumbs: Breadcrumb[] = [{
+        id: 'landingPageBreadcrumb',
+        name: 'en.hvacStandards.navigation.landing',
+        path: '/'
+      },
+      {
+        id: 'DummyProjectId',
+        name: 'DummyProjectName',
+        path: 'projects/'
+      },
+      {
+        id: 'projectStandardsBreadcrumb',
+        name: 'en.hvacStandards.navigation.projectStandards',
+      }];
+      component.breadcrumbs = [];
+      component.defaultBreadcrumbs = [];
+
+      component.setupBreadcrumbs();
+
+      expect(component.breadcrumbs).toEqual(expectedBreadcrumbs);
+      expect(component.defaultBreadcrumbs).toEqual(expectedBreadcrumbs);
+    });
+
     it('should set the breadcrumbs and defaultBreadcrumbs to have two items: landing and standards', () => {
+      hvacFacade.selectedProjectId$ = of(null)
+
       const expectedBreadcrumbs: Breadcrumb[] = [{
         id: 'landingPageBreadcrumb',
         name: 'en.hvacStandards.navigation.landing',
@@ -1141,20 +1188,6 @@ describe('StandardsComponent', () => {
 
   describe('onBreadcrumbSelected', () => {
     beforeEach(() => {
-      component.setupBreadcrumbs();
-      component.breadcrumbs = [
-        ...component.defaultBreadcrumbs,
-        {
-          id: 'id',
-          name: 'standardName'
-        },
-        {
-          id: 'pressureClassId',
-          name: 'pressureClassName'
-        }
-      ];
-    });
-    it('should handle selection of standards root breadcrumb', () => {
       component.mepTree = {
         treeView: {
           instance: {
@@ -1162,45 +1195,70 @@ describe('StandardsComponent', () => {
           }
         }
       } as any;
-      spyOn(component.mepTree.treeView.instance, 'unselectAll');
-      component.isPressureClassSelected$.next(true)
-      component.selectedPressureClassItem = 'test' as any;
-      component.selectedStandardItem = 'test' as any;
 
-      component.onBreadcrumbSelected(1);
-
-      expect(hvacFacade.setSelectedStandard).toHaveBeenCalledWith(null);
-      expect(component.mepTree.treeView.instance.unselectAll).toHaveBeenCalled();
-      expect(component.isPressureClassSelected$.value).toBeFalse()
-      expect(component.isEditDisabled$.value).toBeTrue()
-      expect(component.isDeleteDisabled$.value).toBeTrue()
-      expect(component.selectedPressureClassItem).toBeNull();
-      expect(component.selectedStandardItem).toBeNull();
-      expect(component.breadcrumbs.length).toEqual(2);
+      component.setupBreadcrumbs();
+        component.breadcrumbs = [
+          ...component.defaultBreadcrumbs,
+          {
+            id: 'id',
+            name: 'standardName'
+          },
+          {
+            id: 'pressureClassId',
+            name: 'pressureClassName'
+          }
+        ];
     });
 
-    it('should handle selection of standard breadcrumb', () => {
-      const mockElement = {
-        click: function () { }
-      } as any;
+    [{ projectId: null, breadCrumbIndex: 1 },
+     { projectId: 'DummyProjectId', breadCrumbIndex: 1 }
+    ].forEach((scenario) => {
+      it('should handle selection of standards root breadcrumb', () => {        
+        spyOn(component.mepTree.treeView.instance, 'unselectAll');
+        component.isPressureClassSelected$.next(true)
+        component.selectedPressureClassItem = 'test' as any;
+        component.selectedStandardItem = 'test' as any;
+        component.selectedProjectId = scenario.projectId;
 
-      spyOn(mockElement, 'click');
-      spyOn(document, 'querySelector').and.returnValue(mockElement);
-      const expectedSelector = `.dx-treeview-item span[title='${component.breadcrumbs[2].name}']`;
+        component.onBreadcrumbSelected(scenario.breadCrumbIndex);
 
-      component.onBreadcrumbSelected(2);
-
-      expect(document.querySelector).toHaveBeenCalledWith(expectedSelector);
-      expect(mockElement.click).toHaveBeenCalled();
+        expect(hvacFacade.setSelectedStandard).toHaveBeenCalledWith(null);
+        expect(component.mepTree.treeView.instance.unselectAll).toHaveBeenCalled();
+        expect(component.isPressureClassSelected$.value).toBeFalse()
+        expect(component.isEditDisabled$.value).toBeTrue()
+        expect(component.isDeleteDisabled$.value).toBeTrue()
+        expect(component.selectedPressureClassItem).toBeNull();
+        expect(component.selectedStandardItem).toBeNull();
+        expect(component.breadcrumbs.length).toEqual(2);
+      });
     });
 
-    it('should not handle selection of pressure class breadcrumb', () => {
-      spyOn(document, 'querySelector');
+    [ { projectId: null, breadCrumbIndex: 2 },
+      { projectId: 'DummyProjectId', breadCrumbIndex: 3 }
+     ].forEach((scenario) => {
+      it('should handle selection of standard breadcrumb', () => {
+        component.standardsDataSource = [{id: 'id', name: 'standardName', pressureClasses: []}];
+        spyOn(component, 'onItemClick');
+        component.selectedProjectId = scenario.projectId;
 
-      component.onBreadcrumbSelected(3);
+        component.onBreadcrumbSelected(scenario.breadCrumbIndex);
 
-      expect(document.querySelector).not.toHaveBeenCalled();
-      expect(component.breadcrumbs.length).toEqual(4);
+        expect(component.onItemClick).toHaveBeenCalled();
+      });
+    });
+
+    [ { projectId: null, breadCrumbIndex: 3 },
+      { projectId: 'DummyProjectId', breadCrumbIndex: 4 }
+    ].forEach((scenario) => {
+      it('should not handle selection of pressure class breadcrumb', () => {
+        spyOn(document, 'querySelector');
+        component.selectedProjectId = scenario.projectId;
+
+        component.onBreadcrumbSelected(scenario.breadCrumbIndex);
+
+        expect(document.querySelector).not.toHaveBeenCalled();
+        expect(component.breadcrumbs.length).toEqual(4);
+      });
     });
   });
 

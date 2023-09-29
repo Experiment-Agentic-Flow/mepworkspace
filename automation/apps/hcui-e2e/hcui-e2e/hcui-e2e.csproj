@@ -136,7 +136,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <SpecFlowFeatureFiles Update="Features\GraphicalTakeoff\LinkAndUnlinkAnnotation.feature">
+    <SpecFlowFeatureFiles Update="Features\GraphicalTakeoff\LinkAnnotation.feature">
       <Visible>$(UsingMicrosoftNETSdk)</Visible>
       <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
     </SpecFlowFeatureFiles>
@@ -155,8 +155,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Update="Features\GraphicalTakeoff\LinkAndUnlinkAnnotation.feature.cs">
-      <DependentUpon>LinkAndUnlinkAnnotation.feature</DependentUpon>
+    <Compile Update="Features\GraphicalTakeoff\LinkAnnotation.feature.cs">
+      <DependentUpon>LinkAnnotation.feature</DependentUpon>
     </Compile>
     <Compile Update="Features\GraphicalTakeoff\GraphicalTakeOff_CustomItem.feature.cs">
       <DependentUpon>GraphicalTakeOff_CustomItem.feature</DependentUpon>
@@ -174,9 +174,6 @@
       <AutoGen>true</AutoGen>
     </Compile>
     <Compile Update="TestData\Summary\SummaryGridColumns.cs">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Compile>
-    <Compile Update="TestData\Summary\SummaryGridData.cs">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Compile>
   </ItemGroup>
