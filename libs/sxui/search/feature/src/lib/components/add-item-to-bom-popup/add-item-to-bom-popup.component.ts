@@ -14,7 +14,7 @@ import { BomLineInterface } from '@hcworkspace/sxui/search/feature';
 })
 export class AddItemToBomPopupComponent implements OnDestroy {
   @Input() popupVisible: boolean;
-  readonly translationBaseSelector: string = 'sxuiSearchContentProvider.addItemsToBomDialog';
+  readonly translationBaseSelector: string = 'sxuiSearchContentProvider.addItemsToBom';
   showSpinner = false;
   addBomItemsForm: FormGroup;
   projectList = [];
@@ -22,9 +22,11 @@ export class AddItemToBomPopupComponent implements OnDestroy {
   bomDisplayList: BomModel[] = [];
   projectDisplayList: string[] = [];
   selectedBom: BomModel;
+  isAddNewBomPopupOpened: boolean;
 
   @Output() addNewItems: EventEmitter<string> = new EventEmitter<string>();
   @Output() closePopup = new EventEmitter();
+  @Output() openAddBomPopupTrigger = new EventEmitter();
 
   private readonly unsubscribe$ = new Subject<void>();
 
@@ -68,14 +70,17 @@ export class AddItemToBomPopupComponent implements OnDestroy {
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+    this.isAddNewBomPopupOpened = false;
   }
 
   onClose() {
     this.closePopup.emit();
+    this.addBomItemsForm.reset();
   }
 
   getBomsByProjectId(): void {
     this.showSpinner = true;
+
     this.projectFacade.selectProject(this.assignedProjectId);
     this.projectFacade.loadBoms(this.assignedProjectId);
   }
@@ -89,6 +94,17 @@ export class AddItemToBomPopupComponent implements OnDestroy {
 
   addNewBomLines(bomId: string, value: BomLineInterface[]) {
     this.projectFacade.addNewBomLines(bomId, value);
+  }
+
+  openAddBomPopup(): void {
+    // Manually closing ng-select dropdown on button click inside dropdown
+    this.isAddNewBomPopupOpened = false;
+    setTimeout(() => {
+      // Resetting the 'isOpen' dropdown value
+      this.isAddNewBomPopupOpened = null;
+    }, 500);
+
+    this.openAddBomPopupTrigger.emit();
   }
 
   private setAddBomItemsFormForm() {

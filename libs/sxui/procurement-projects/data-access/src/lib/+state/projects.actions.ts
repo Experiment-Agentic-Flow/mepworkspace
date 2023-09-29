@@ -8,6 +8,7 @@ import {
 import { MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { createAction, props } from '@ngrx/store';
 import { BomLineInterface } from '@hcworkspace/sxui/search/feature';
+import { AddNewBomModel } from '../../../../model/src/lib/models/new-bom-model';
 
 export const loadProjectDistributors = createAction(
   '[Procurement Projects] Load Distributors',
@@ -101,6 +102,18 @@ export const loadErpProjectsSuccess = createAction(
 export const loadErpProjectsFailure = createAction(
   '[Contrator Integration] Load Erp Projects Failure',
   props<{ errorMessage: any }>()
+);
+
+export const addNewBom = createAction('[Procurement Projects] Add New Bom', props<{ bom: AddNewBomModel }>());
+
+export const addNewBomFailed = createAction(
+  '[Procurement Projects] Add New Bom Failed',
+  props<{ errorMessage: any }>()
+);
+
+export const addNewBomSuccess = createAction(
+  '[Procurement Projects] Add New Bom Success',
+  props<{ bomId: string }>()
 );
 
 export const createBomDefinition = createAction(
