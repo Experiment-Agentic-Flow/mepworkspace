@@ -69,6 +69,7 @@
         "text": "Remove item(s) from BOM"
       },
       "deleteBomItemDialogForbidden": {
+        "close": "Close",
         "title": "Selected Item(s) Cannot Be Deleted",
         "message": "Items associated with a quote or order cannot be deleted."
       },
