@@ -18,3 +18,4 @@ export * from './lib/models/supplier';
 export * from './lib/models/order-line-model';
 export * from './lib/models/source-enum';
 export * from './lib/models/job-contents-source';
+export * from './lib/models/bom-item-delete-modal-enum';
