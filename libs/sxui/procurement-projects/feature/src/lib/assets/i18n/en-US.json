@@ -69,15 +69,21 @@
         "tooltipForNoItemSelected": "Select an item(s) to remove it from the BOM",
         "text": "Remove item(s) from BOM"
       },
-      "deleteItemDialog": {
+      "deleteBomItemDialogForbidden": {
+        "title": "Selected Item(s) Cannot Be Deleted",
+        "message": "Items associated with a quote or order cannot be deleted."
+      },
+      "deleteBomItemDialogRestricted": {
+        "continue": "Continue",
+        "cancel": "Cancel",
+        "title": "Some Selected Items Cannot Be Deleted",
+        "message": "Items associated with a quote or order will not be deleted."
+      },
+      "deleteItemDialogAllowed": {
         "delete": "Yes, Delete",
         "cancel": "Cancel",
         "title": "Delete Item(s)",
-        "message": "Are you sure you want to delete the items(s)?"
-      },
-      "cannotDeleteItemDialog": {
-        "title": "One or more item(s) cannot be deleted",
-        "message": "Items associated with a quote or order cannot be deleted. Please remove item(s) and try again."
+        "message": "Are you sure you want to delete the item(s)?"
       },
       "operationNotAllowed": "Operation not allowed for items not matched",
       "createOrdersFailure": "An error occurred creating the order(s), please try again",
