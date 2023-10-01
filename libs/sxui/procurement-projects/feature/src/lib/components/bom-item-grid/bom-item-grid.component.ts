@@ -290,7 +290,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
           if (itemsWithoutComponentId) {
             const title = this.translocoService.translate(`${this.bomGridTranslationKey}.warningDialog.title`);
             const message = this.translocoService.translate(`${this.bomGridTranslationKey}.warningDialog.message`);
-            const result = this.dispalyDialog(title, message);
+            const result = this.displayDialog(title, message);
 
             result.afterClosed$.subscribe((result: boolean) => {
               if (result) {
@@ -335,7 +335,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
           if (itemsWithComponentId.length !== this.selectedRows$.value.length) {
             const title = this.translocoService.translate(`${this.bomGridTranslationKey}.warningDialog.title`);
             const message = this.translocoService.translate(`${this.bomGridTranslationKey}.warningDialog.message`);
-            const result = this.dispalyDialog(title, message);
+            const result = this.displayDialog(title, message);
 
             result.afterClosed$.subscribe((result: boolean) => {
               if (result) {
@@ -407,23 +407,24 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     let message: string;
     let result: { afterClosed$: Observable<boolean> };
     const icon = `assets/shared/images/delete-item-white.svg`;
+    const deleteBomItemDialog = `${this.bomGridTranslationKey}.deleteBomItemDialog`;
     if (this.canDeleteBomItems === BomItemDeleteModalEnum.Forbidden) {
-      title = this.translocoService.translate(`${this.bomGridTranslationKey}.deleteBomItemDialogForbidden.title`);
-      message = this.translocoService.translate(`${this.bomGridTranslationKey}.deleteBomItemDialogForbidden.message`);
-      const secondaryButtonText = this.translocoService.translate(`${this.bomGridTranslationKey}.deleteBomItemDialogForbidden.close`);
-      result = this.dispalyDialog(title, message, icon, null, secondaryButtonText);
+      title = this.translocoService.translate(`${deleteBomItemDialog+BomItemDeleteModalEnum.Forbidden}.title`);
+      message = this.translocoService.translate(`${deleteBomItemDialog+BomItemDeleteModalEnum.Forbidden}.message`);
+      const secondaryButtonText = this.translocoService.translate(`${deleteBomItemDialog+BomItemDeleteModalEnum.Forbidden}.close`);
+      result = this.displayDialog(title, message, icon, null, secondaryButtonText);
     } else if (this.canDeleteBomItems === BomItemDeleteModalEnum.Restricted) {
-      title = this.translocoService.translate(`${this.bomGridTranslationKey}.deleteBomItemDialogRestricted.title`);
-      message = this.translocoService.translate(`${this.bomGridTranslationKey}.deleteBomItemDialogRestricted.message`);
-      const primaryButtonText = this.translocoService.translate(`${this.bomGridTranslationKey}.deleteBomItemDialogRestricted.continue`);
-      result = this.dispalyDialog(title, message, icon, primaryButtonText);
+      title = this.translocoService.translate(`${deleteBomItemDialog+BomItemDeleteModalEnum.Restricted}.title`);
+      message = this.translocoService.translate(`${deleteBomItemDialog+BomItemDeleteModalEnum.Restricted}.message`);
+      const primaryButtonText = this.translocoService.translate(`${deleteBomItemDialog+BomItemDeleteModalEnum.Restricted}.continue`);
+      result = this.displayDialog(title, message, icon, primaryButtonText);
     } else {
-      title = this.translocoService.translate(`${this.bomGridTranslationKey}.deleteItemDialogAllowed.title`);
-      message = this.translocoService.translate(`${this.bomGridTranslationKey}.deleteItemDialogAllowed.message`);
-      const primaryButtonText = this.translocoService.translate(`${this.bomGridTranslationKey}.deleteItemDialogAllowed.delete`);
-      result = this.dispalyDialog(title, message, icon, primaryButtonText);
+      title = this.translocoService.translate(`${deleteBomItemDialog+BomItemDeleteModalEnum.Allowed}.title`);
+      message = this.translocoService.translate(`${deleteBomItemDialog+BomItemDeleteModalEnum.Allowed}.message`);
+      const primaryButtonText = this.translocoService.translate(`${deleteBomItemDialog+BomItemDeleteModalEnum.Allowed}.delete`);
+      result = this.displayDialog(title, message, icon, primaryButtonText);
     }
-    result.afterClosed$.pipe(
+    result?.afterClosed$.pipe(
       first(),
       map((result) => result && this.deleteSelectedBomLines()),
       takeUntil(this.unsubscribe$)
@@ -639,7 +640,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     const message = this.translocoService.translate(
       `${this.bomGridTranslationKey}.orderDialog.message.${this.orderDialogContent}`
     );
-    const result = this.dispalyDialog(title, message);
+    const result = this.displayDialog(title, message);
 
     result.afterClosed$.subscribe((result: boolean) => {
       if (result) {
@@ -648,7 +649,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     });
   }
 
-  private dispalyDialog(
+  private displayDialog(
     title: string, 
     message: string, 
     icon?: string, 
