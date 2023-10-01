@@ -80,7 +80,7 @@
         "title": "Some Selected Items Cannot Be Deleted",
         "message": "Items associated with a quote or order will not be deleted."
       },
-      "deleteItemDialogAllowed": {
+      "deleteBomItemDialogAllowed": {
         "delete": "Yes, Delete",
         "cancel": "Cancel",
         "title": "Delete Item(s)",

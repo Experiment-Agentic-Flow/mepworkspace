@@ -21,7 +21,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
 import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { BomItemGridConfig } from './configuration/bom-item-grid.config';
-import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
+import { BomItemDeleteModalEnum, BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { BomOrderCalculationService } from '../../services/bom-order-calculation.service';
@@ -405,30 +405,72 @@ describe('BomGridComponent', () => {
         'procurementProjects.projectDetails.bomGrid.deleteItemButton.text'
       );
     });
+  });
 
-    it('should show Cannot delete modal if there are selected Items associated with a quote or order', () => {
-      spyOn((component as any), 'onDeleteBomItemClicked');
-      spyOn((component as any), 'dispalyDialog');
-      spyOn(dialogServiceStub, 'customDialog').and.returnValue({
-        afterClosed$: of(true),
-      });
+  describe('should show Cannot delete modal if there are selected Items associated with a quote or order', () => {
+    let fixture: ComponentFixture<BomItemGridComponent>;
+    let deleteBomItem: MEPToolbarItem;
+    let translocoService;
+    const deleteBomItemDialog = 'procurementProjects.projectDetails.bomGrid.deleteBomItemDialog';
 
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
-        selectedRowsData: [{ id: 1, bomId: '123', componentId: 'componentId' }],
-      } as any);
-
+    beforeEach(() => {
+      fixture = TestBed.createComponent(BomItemGridComponent);
       component = fixture.componentInstance;
-      (component as any).cannotDeleteBomItems = true;
-      component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
-      
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
+      fixture.detectChanges();
+      deleteBomItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+        (i) => i.id === 'bom-delete-item'
+      );
+
+      translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+      spyOn((component as any), 'displayDialog');
+    });
+
+    it(`should show Cannot delete modal (when only items associated with quote or order are selected) - ${BomItemDeleteModalEnum.Forbidden}`, () => {
+      (component as any).canDeleteBomItems = BomItemDeleteModalEnum.Forbidden;
+
+      const title = `${deleteBomItemDialog}${BomItemDeleteModalEnum.Forbidden}.title`;
+      const message = `${deleteBomItemDialog}${BomItemDeleteModalEnum.Forbidden}.message`;
+      const secondaryButtonText = `${deleteBomItemDialog}${BomItemDeleteModalEnum.Forbidden}.close`;
 
       deleteBomItem.itemClicked({});
 
-      expect((component as any).onDeleteBomItemClicked).toHaveBeenCalledTimes(1);
-      // expect((component as any).dispalyDialog).toHaveBeenCalledWith(null, null, null);
+      expect((component as any).canDeleteBomItems).toBe(BomItemDeleteModalEnum.Forbidden);      
+      expect(translocoService.translate).toHaveBeenCalledWith(title);
+      expect(translocoService.translate).toHaveBeenCalledWith(message);
+      expect(translocoService.translate).toHaveBeenCalledWith(secondaryButtonText);
     });
+    
+    it(`should show Cannot delete waring modal (when a mix of items associated with quotes / orders and items with no quote or order are selected) - ${BomItemDeleteModalEnum.Restricted}`, () => {
+      (component as any).canDeleteBomItems = BomItemDeleteModalEnum.Restricted;
 
+      const title = `${deleteBomItemDialog}${BomItemDeleteModalEnum.Restricted}.title`;
+      const message = `${deleteBomItemDialog}${BomItemDeleteModalEnum.Restricted}.message`;
+      const primaryButtonText = `${deleteBomItemDialog}${BomItemDeleteModalEnum.Restricted}.continue`;
 
+      deleteBomItem.itemClicked({});
+
+      expect((component as any).canDeleteBomItems).toBe(BomItemDeleteModalEnum.Restricted);      
+      expect(translocoService.translate).toHaveBeenCalledWith(title);
+      expect(translocoService.translate).toHaveBeenCalledWith(message);
+      expect(translocoService.translate).toHaveBeenCalledWith(primaryButtonText);
+    });
+    
+    it(`should show Delete confirmation modal (when items selected can all be deleted) - ${BomItemDeleteModalEnum.Allowed}`, () => {
+      (component as any).canDeleteBomItems = BomItemDeleteModalEnum.Allowed;
+
+      const title = `${deleteBomItemDialog}${BomItemDeleteModalEnum.Allowed}.title`;
+      const message = `${deleteBomItemDialog}${BomItemDeleteModalEnum.Allowed}.message`;
+      const primaryButtonText = `${deleteBomItemDialog}${BomItemDeleteModalEnum.Allowed}.delete`;
+
+      deleteBomItem.itemClicked({});
+
+      expect((component as any).canDeleteBomItems).toBe(BomItemDeleteModalEnum.Allowed);      
+      expect(translocoService.translate).toHaveBeenCalledWith(title);
+      expect(translocoService.translate).toHaveBeenCalledWith(message);
+      expect(translocoService.translate).toHaveBeenCalledWith(primaryButtonText);
+    });
   });
 
   describe('Get Supplier Prices', () => {
