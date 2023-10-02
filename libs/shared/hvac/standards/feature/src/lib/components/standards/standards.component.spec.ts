@@ -329,6 +329,20 @@ describe('StandardsComponent', () => {
         expect(setSpy).not.toHaveBeenCalled();
       });
 
+      it(`should not call setSelectedPressureClass if selectedPressureClassItem is truthy and standard's pressure class is null`, () => {
+        const setSpy = spyOn(component, 'setSelectedPressureClass');
+        component.selectedStandardItem = null;
+        component.selectedPressureClassItem = { id: 'pressureClassId', name: 'pressureClassName' };
+        hvacFacade.selectedStandardId$ = of(null);
+        hvacFacade.standards$ = of([]);
+        spyOn(component, 'getSelectedStandard').and.returnValue(null);
+
+        component.ngOnInit();
+
+        expect(setSpy).not.toHaveBeenCalled();
+        expect(component.selectedPressureClassItem).toBeNull();
+      });
+      
       it(`should not call getSelectedStandard if selectedPressureClassItem is falsy`, () => {
         const getSpy = spyOn(component, 'getSelectedStandard');
         const testValue = [{ id: 'testId', name: 'testName' }] as UiStandard[];
@@ -1197,23 +1211,23 @@ describe('StandardsComponent', () => {
       } as any;
 
       component.setupBreadcrumbs();
-        component.breadcrumbs = [
-          ...component.defaultBreadcrumbs,
-          {
-            id: 'id',
-            name: 'standardName'
-          },
-          {
-            id: 'pressureClassId',
-            name: 'pressureClassName'
-          }
-        ];
+      component.breadcrumbs = [
+        ...component.defaultBreadcrumbs,
+        {
+          id: 'id',
+          name: 'standardName'
+        },
+        {
+          id: 'pressureClassId',
+          name: 'pressureClassName'
+        }
+      ];
     });
 
     [{ projectId: null, breadCrumbIndex: 1 },
-     { projectId: 'DummyProjectId', breadCrumbIndex: 1 }
+    { projectId: 'DummyProjectId', breadCrumbIndex: 1 }
     ].forEach((scenario) => {
-      it('should handle selection of standards root breadcrumb', () => {        
+      it('should handle selection of standards root breadcrumb', () => {
         spyOn(component.mepTree.treeView.instance, 'unselectAll');
         component.isPressureClassSelected$.next(true)
         component.selectedPressureClassItem = 'test' as any;
@@ -1233,11 +1247,11 @@ describe('StandardsComponent', () => {
       });
     });
 
-    [ { projectId: null, breadCrumbIndex: 2 },
-      { projectId: 'DummyProjectId', breadCrumbIndex: 3 }
-     ].forEach((scenario) => {
+    [{ projectId: null, breadCrumbIndex: 2 },
+    { projectId: 'DummyProjectId', breadCrumbIndex: 3 }
+    ].forEach((scenario) => {
       it('should handle selection of standard breadcrumb', () => {
-        component.standardsDataSource = [{id: 'id', name: 'standardName', pressureClasses: []}];
+        component.standardsDataSource = [{ id: 'id', name: 'standardName', pressureClasses: [] }];
         spyOn(component, 'onItemClick');
         component.selectedProjectId = scenario.projectId;
 
@@ -1247,8 +1261,8 @@ describe('StandardsComponent', () => {
       });
     });
 
-    [ { projectId: null, breadCrumbIndex: 3 },
-      { projectId: 'DummyProjectId', breadCrumbIndex: 4 }
+    [{ projectId: null, breadCrumbIndex: 3 },
+    { projectId: 'DummyProjectId', breadCrumbIndex: 4 }
     ].forEach((scenario) => {
       it('should not handle selection of pressure class breadcrumb', () => {
         spyOn(document, 'querySelector');

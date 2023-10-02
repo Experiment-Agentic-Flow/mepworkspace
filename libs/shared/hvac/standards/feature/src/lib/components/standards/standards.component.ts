@@ -143,9 +143,12 @@ export class StandardsComponent implements OnInit, OnDestroy {
 
           // used to check if the pressure class was edited
           if (this.selectedPressureClassItem) {
-            const pressureClass = this.getSelectedStandard().pressureClasses.find((pressureClass) =>
+            const pressureClass = this.getSelectedStandard()?.pressureClasses?.find((pressureClass) =>
               pressureClass.id === this.selectedPressureClassItem.id);
-            if (this.selectedPressureClassItem !== pressureClass) {
+              
+            if (!pressureClass) {
+              this.selectedPressureClassItem = null;
+            } else if (this.selectedPressureClassItem !== pressureClass) {
 
               this.setSelectedPressureClass(pressureClass.id, true);
             }
@@ -191,7 +194,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
     if (this.selectedProjectId) {
       // If a project is selected, we need to add it to the breadcrumbs
       this.defaultBreadcrumbs = [
-        landingPageBreadcrumb, 
+        landingPageBreadcrumb,
         {
           id: this.selectedProjectId,
           name: this.selectedProjectName,
@@ -203,7 +206,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
         }];
     } else {
       this.defaultBreadcrumbs = [
-        landingPageBreadcrumb, 
+        landingPageBreadcrumb,
         {
           id: 'standardsPageBreadcrumb',
           name: this.translocoService.translate('hvacStandards.navigation.standards'),
@@ -512,8 +515,8 @@ export class StandardsComponent implements OnInit, OnDestroy {
         this.breadcrumbs = this.defaultBreadcrumbs;
         break;
       // standard selected
-      case 2:        
-        let selectedStandard : UiStandard = this.standardsDataSource.find(standard => standard.name === `${this.breadcrumbs[event].name}`);
+      case 2:
+        let selectedStandard: UiStandard = this.standardsDataSource.find(standard => standard.name === `${this.breadcrumbs[event].name}`);
 
         this.onItemClick({
           itemData: selectedStandard,
