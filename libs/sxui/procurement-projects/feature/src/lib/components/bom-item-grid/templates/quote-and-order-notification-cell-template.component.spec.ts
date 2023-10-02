@@ -13,7 +13,7 @@ import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-column dataField="orders" caption="Order #" cellTemplate="quoteAndorderNotificationCellTemplate"></dxi-column>
+    <dxi-column dataField="orders" caption="Order #" cellTemplate="quoteAndOrderNotificationCellTemplate"></dxi-column>
     <mep-quote-and-order-notification-cell-template
       [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"

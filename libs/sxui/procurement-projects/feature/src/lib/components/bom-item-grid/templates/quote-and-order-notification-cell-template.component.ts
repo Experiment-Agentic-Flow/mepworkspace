@@ -9,7 +9,7 @@ import { OrderLineModel } from '@hcworkspace/sxui/procurement-projects/model';
   selector: 'mep-quote-and-order-notification-cell-template',
   template: `
     <div
-      *dxTemplate="let cell of 'quoteAndorderNotificationCellTemplate'"
+      *dxTemplate="let cell of 'quoteAndOrderNotificationCellTemplate'"
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >

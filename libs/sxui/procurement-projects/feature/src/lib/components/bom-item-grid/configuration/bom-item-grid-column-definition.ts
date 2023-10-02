@@ -155,7 +155,7 @@ export class BomGridColumnDefinition {
     dataField: 'orders',
     name: 'order',
     customCellTemplate: {
-      templateName: 'quoteAndorderNotificationCellTemplate',
+      templateName: 'quoteAndOrderNotificationCellTemplate',
       component: QuoteAndOrderNotificationCellTemplateComponent,
     },
   });
