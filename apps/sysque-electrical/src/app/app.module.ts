@@ -13,7 +13,12 @@ import { ToolbeltEffects, toolBeltFeatureKey, toolbeltReducer } from '@hcworkspa
   imports: [
       BrowserModule, 
       RouterModule.forRoot(appRoutes), 
-      StoreModule.forRoot( ),
+      StoreModule.forRoot( {},
+        { runtimeChecks:{
+          strictActionImmutability: false,
+          strictStateImmutability: false,
+          strictStateSerializability: false,
+}}),
       EffectsModule.forRoot([]),
       StoreModule.forFeature(toolBeltFeatureKey, toolbeltReducer),
       EffectsModule.forFeature([ToolbeltEffects]),

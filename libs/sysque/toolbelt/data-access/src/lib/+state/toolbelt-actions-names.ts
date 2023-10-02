@@ -14,5 +14,7 @@ export class ToolbeltActionsNames {
 
   static SetInfoDialogVisibleAction = (): string => '[Toolbelt] SetInfoDialogVisibleActon Success';
 
+  static ShowSysquePopupAction = (): string => '[Toolbelt] ShowSysquePopupAction Success';
+
   
 }

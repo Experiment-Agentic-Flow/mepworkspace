@@ -1,7 +1,7 @@
 import { Component, Input, Output, EventEmitter, SimpleChanges } from '@angular/core';
 import { AboutInfo } from '../../../../data-access/src/lib/models/about-info';
 import { Store } from '@ngrx/store';
-import { SetInfoDialogVisibleAction } from '@hcworkspace/sysque/toolbelt/data-access';
+import { ShowSysquePopupAction } from '@hcworkspace/sysque/toolbelt/data-access';
 
 @Component({
   selector: 'hcworkspace-about-dialog',
@@ -42,13 +42,9 @@ export class AboutDialogComponent {
 
   }
   closeWindow() {
-    this.store.dispatch(SetInfoDialogVisibleAction({InfoDialogVisible: false}))
+    this.visible = false;
+    this.store?.dispatch(ShowSysquePopupAction({comp: null}))
     
-  }
-
-
-  onHiding(){
-    console.log("onHiding");
   }
 
   

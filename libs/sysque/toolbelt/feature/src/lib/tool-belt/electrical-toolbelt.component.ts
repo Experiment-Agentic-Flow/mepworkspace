@@ -3,7 +3,8 @@ import { ToolGroup } from '../../../../data-access/src/lib/models/tool-item-grou
 import { ShiftAction } from '../../../../data-access/src/lib/models/shift-action';
 import { RotationDirection } from '../../../../data-access/src/lib/models/rotation-direction';
 import { Store } from '@ngrx/store';
-import { SetInfoDialogVisibleAction } from '../../../../data-access/src/lib/+state/toolbelt.actions';
+import { ShowSysquePopupAction } from '../../../../data-access/src/lib/+state/toolbelt.actions';
+import { AboutDialogComponent } from '../about-dialog/about-dialog.component';
 
 @Component({
   selector: 'hcworkspace-electrical-toolbelt',
@@ -31,8 +32,7 @@ export class ElectricalToolbeltComponent {
       console.log(`Shift value: ${JSON.stringify(shiftAction)} ` );
      }
 
-     tryToSet(){
-      this.infoDialogVisible = !this.infoDialogVisible;
-      this.store.dispatch(SetInfoDialogVisibleAction({InfoDialogVisible: this.infoDialogVisible}))
+     showSysquePopup(){
+      this.store.dispatch(ShowSysquePopupAction({comp: AboutDialogComponent}))
      }
 }

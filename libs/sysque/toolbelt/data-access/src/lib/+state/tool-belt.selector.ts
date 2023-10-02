@@ -13,6 +13,8 @@ export function filterForElectrical(toolItemGroups: ToolGroup[]): ToolGroup[] {
     return toolItemGroups.filter(t=> t.apps.includes('Electrical'));
 }
 
-export const SelectInfoDialogVisible = createSelector(selectElectricalToolBeltState, (state) => state.InfoDialogVisible);
+export const SelectSystemDef = createSelector(selectElectricalToolBeltState, (state) => state.systemDef.filter(s=>s.unit !== 'Metric'));
+export const SelectHangerSpecifications = createSelector(selectElectricalToolBeltState, (state) => state.hangerSpecifications);
+export const SelectSysquePopup= createSelector(selectElectricalToolBeltState, (state) => state.sysquePopup);
 
 
