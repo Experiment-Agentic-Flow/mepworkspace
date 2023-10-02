@@ -62,9 +62,13 @@
             <mep-cable-neutral-conductor-sizing/>
             <mep-cable-phase/>
             <mep-cable-earth-fault-disconnection-limit/>
+            <mep-cable-parallel-cables
+                (isValid)="isValidParallelCables=$event">
+            </mep-cable-parallel-cables>
         </section>
         <br><br><br>
         <button type="button" (click)="saveCable(projectId, cableId, cable)" [disabled]="!isFormValid()">Save</button>
+        <br><br>
     </form>
 </ng-container>
 

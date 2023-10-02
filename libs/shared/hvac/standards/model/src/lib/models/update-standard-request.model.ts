@@ -1,6 +1,7 @@
 import { PressureClass } from "./pressure-class.model";
 
-export interface UpdateStandardRequest {
+export interface UpdateStandard {
   name: string;
+  projectId: string;
   pressureClasses: PressureClass[];
 }

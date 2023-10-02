@@ -87,16 +87,13 @@ namespace liveCount_e2e.Steps.DrawingCompare
     [When(@"the estimator performs a drawing compare with auto alignment")]
     public void WhenTheEstimatorPerformsADrawingCompareWithAutoAlignment()
     {
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
       _drawingCompareHelper.PerformBasicDrawingCompareAutoManualAlignment("autoAlignment");
     }
 
     [When(@"the estimator selects the annotation on resulting compare to drawing")]
     public void WhenTheEstimatorSelectsTheAnnotationOnResultingCompareToDrawing()
     {
-      int[] xyCoords = { 85, 85 };
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
   }
 }

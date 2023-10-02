@@ -4,6 +4,7 @@ import { RouterModule } from '@angular/router';
 import { OAuthModule } from 'angular-oauth2-oidc';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { CustomerRole } from '../models/customer-role';
+import { CustomerFeatureType } from '../models/customer-feature-type';
 import { UserViewModel } from '../models/user-view-model';
 import { SpinnerComponent } from '../shared/spinner/spinner.component';
 import { ModalService } from './modal.service';
@@ -349,7 +350,8 @@ describe('StateService', () => {
   it('should return the reports route if a manufacturer user is non-premium', () => {
     const user = new UserViewModel();
     user.customerId = 999;
-    user.customerIsPremium = false;
+
+    user.customerFeatureType = CustomerFeatureType.basic;
     spyOn(service.customerService, 'getCustomerRoleFromString').and.returnValue(CustomerRole.manufacturer);
     service.setCurrentUser(user);
     const url = service.getDefaultRouterPath();
@@ -359,7 +361,8 @@ describe('StateService', () => {
   it('should return the home route if a manufacturer user is premium', () => {
     const user = new UserViewModel();
     user.customerId = 999;
-    user.customerIsPremium = true;
+
+    user.customerFeatureType = CustomerFeatureType.premium;
     spyOn(service.customerService, 'getCustomerRoleFromString').and.returnValue(CustomerRole.manufacturer);
     service.setCurrentUser(user);
     const url = service.getDefaultRouterPath();

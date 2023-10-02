@@ -116,7 +116,7 @@ export class SupplyVoltagedropsettingModusComponent implements OnInit {
   onUpdateVoltageDropMode(vds: VoltageDropSettings, options: VoltageDropSettingsOptions): void {
     console.log("Entered the onUpdateVoltageDropMode");
     console.log("Called the \"fetchVoltageDropSettingsOptions\" action");
-    this.store.dispatch(setVoltageDropSettings({ voltageDropSettings: vds }));
+    this.calculateUserDefinedVoltageDrops(vds, options);
     this.store.dispatch(fetchVoltageDropSettingsOptions({ voltageDropSettings: vds }));
     //this.suppressLimitFieldErrorWhenDropModeChanged();
   }
@@ -139,17 +139,17 @@ export class SupplyVoltagedropsettingModusComponent implements OnInit {
   }
 
   onUpdateSupplyType(vds: VoltageDropSettings, options: VoltageDropSettingsOptions): void {
-    //var option = options.supplyType.availableOptions.find(obj => obj.value == this.voltageDropSettings!.supplyType);
-    // this.ligtingLimitPercent = option?.lightingLimitPercent!;
-    // this.otherLimitPercent = option?.othersLimitPercent!;
-    // this.ligtingVoltage = calcVoltageDropVoltageLimit(this.nominalSinglePhaseVoltage!, option?.lightingLimitPercent!);
-    // this.otherVoltage = calcVoltageDropVoltageLimit(this.nominalSinglePhaseVoltage!, option?.othersLimitPercent!);
     this.store.dispatch(setVoltageDropSettings({ voltageDropSettings: vds }));
   }
 
   onUpdateLimitPercent(vds: VoltageDropSettings, options: VoltageDropSettingsOptions): void {
     console.log("Entered the \"onUpdateLimitPercent\" function");
-    if (isNumberValid(this.voltageDropSettings?.limitsPercent!, this.voltageDropSettingsOptions?.limitsPercent!)) {
+    this.calculateUserDefinedVoltageDrops(vds, options);
+    console.log(this.isValidLimitPercent);
+  }
+
+  calculateUserDefinedVoltageDrops(vds: VoltageDropSettings, options: VoltageDropSettingsOptions) : void {
+    if (isNumberValid(vds?.limitsPercent!, options?.limitsPercent!)) {
       this.isValidLimitPercent = true;
       this.limitVoltage = decimalPlaceFormatter(calcVoltageDropVoltageLimit(this.getVoltageDropValue(false, options)!, vds.limitsPercent!), options.voltageDropLimits.decimalPlaces!);
       this.minimumVoltage = decimalPlaceFormatter(calcVoltageDropMinVoltageLimit(this.getVoltageDropValue(true,options), vds.limitsPercent!), options.minVoltageDropLimits.decimalPlaces!);
@@ -158,8 +158,9 @@ export class SupplyVoltagedropsettingModusComponent implements OnInit {
     }
     else {
       this.isValidLimitPercent = false;
+      this.limitVoltage = 0;
+      this.minimumVoltage = 0;
     }
-    console.log(this.isValidLimitPercent);
   }
 
   getActualSinglePhaseVoltage(isMinVolt: boolean): number {

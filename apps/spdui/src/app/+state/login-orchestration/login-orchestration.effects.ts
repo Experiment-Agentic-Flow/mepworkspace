@@ -19,7 +19,9 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.SetToken),
       tap(() => {
-        this.router.navigate(['']);
+        // Go to the projects path, so another redirect is done to the base path
+        // which will reload the projects
+        this.router.navigate(['projects']);
       })
     ),
     { dispatch: false }

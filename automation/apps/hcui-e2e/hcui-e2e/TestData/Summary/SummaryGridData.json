@@ -12,11 +12,11 @@
     "Price": "4.44",
     "DiscountMultiplier": "1.000",
     "NetPrice": "4.44",
-    "LaborHrs": "9.999",
+    "Labor": "9.999",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "TotalPrice": "444.00",
-    "TotalLaborHrs": "999.900"
+    "TotalLabor": "999.900"
   },
   // *********************** Length based Custom Item ***********************
   {
@@ -31,11 +31,11 @@
     "Price": "9.99",
     "DiscountMultiplier": "1.000",
     "NetPrice": "9.99",
-    "LaborHrs": "2.250",
+    "Labor": "2.250",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "TotalPrice": "33.27",
-    "TotalLaborHrs": "7.492"
+    "TotalLabor": "7.492"
   },
   // *********************** Count based Trade Service Item ************************
   {
@@ -50,11 +50,11 @@
     "Price": "2,547.01",
     "DiscountMultiplier": "1.000",
     "NetPrice": "2,547.01",
-    "LaborHrs": "0.500",
+    "Labor": "0.500",
     "PriceUnit": "100",
     "LaborUnit": "1",
     "TotalPrice": "254.70",
-    "TotalLaborHrs": "5.000"
+    "TotalLabor": "5.000"
   },
   // *********************** Length based Trade Service Item ***********************
   {
@@ -69,11 +69,11 @@
     "Price": "1,252.90",
     "DiscountMultiplier": "1.000",
     "NetPrice": "1,252.90",
-    "LaborHrs": "11.200",
+    "Labor": "11.200",
     "PriceUnit": "1,000",
     "LaborUnit": "1,000",
     "TotalPrice": "12.53",
-    "TotalLaborHrs": "0.112"
+    "TotalLabor": "0.112"
   },
   // *********************** Count based Item Library Item ************************
   {
@@ -88,11 +88,11 @@
     "Price": "2,804.82",
     "DiscountMultiplier": "1.000",
     "NetPrice": "2,804.82",
-    "LaborHrs": "0.500",
+    "Labor": "0.500",
     "PriceUnit": "100",
     "LaborUnit": "1",
     "TotalPrice": "280.48",
-    "TotalLaborHrs": "5.000"
+    "TotalLabor": "5.000"
   },
   // *********************** Length based Item Library Item ***********************
   {
@@ -107,11 +107,11 @@
     "Price": "2,804.82",
     "DiscountMultiplier": "1.000",
     "NetPrice": "2,804.82",
-    "LaborHrs": "0.500",
+    "Labor": "0.500",
     "PriceUnit": "100",
     "LaborUnit": "1",
     "TotalPrice": "280.48",
-    "TotalLaborHrs": "5.000"
+    "TotalLabor": "5.000"
   },
   // *********************** Count based Favorites Trade Service Item ************************
   {
@@ -126,11 +126,11 @@
     "Price": "19,029.20",
     "DiscountMultiplier": "1.000",
     "NetPrice": "19,029.20",
-    "LaborHrs": "10.000",
+    "Labor": "10.000",
     "PriceUnit": "100",
     "LaborUnit": "100",
     "TotalPrice": "1,902.92",
-    "TotalLaborHrs": "1.000"
+    "TotalLabor": "1.000"
   },
   // *********************** Length based Favorites Trade Service Item ***********************
   {
@@ -145,11 +145,11 @@
     "Price": "1,252.90",
     "DiscountMultiplier": "1.000",
     "NetPrice": "1,252.90",
-    "LaborHrs": "11.200",
+    "Labor": "11.200",
     "PriceUnit": "1,000",
     "LaborUnit": "1,000",
     "TotalPrice": "12.53",
-    "TotalLaborHrs": "0.112"
+    "TotalLabor": "0.112"
   },
   // *********************** Count Only Assembly ****************************
   {
@@ -164,11 +164,11 @@
     "Price": "36.52",
     "DiscountMultiplier": "1.000",
     "NetPrice": "36.52",
-    "LaborHrs": "8.000",
+    "Labor": "8.000",
     "PriceUnit": "100",
     "LaborUnit": "100",
     "TotalPrice": "14.61",
-    "TotalLaborHrs": "3.200"
+    "TotalLabor": "3.200"
   },
   {
     "ItemType": "Fuses",
@@ -182,11 +182,11 @@
     "Price": "31.15",
     "DiscountMultiplier": "1.000",
     "NetPrice": "31.15",
-    "LaborHrs": "0.040",
+    "Labor": "0.040",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "TotalPrice": "934.50",
-    "TotalLaborHrs": "1.200"
+    "TotalLabor": "1.200"
   },
   {
     "ItemType": "Safety Switches",
@@ -200,11 +200,11 @@
     "Price": "676.27",
     "DiscountMultiplier": "1.000",
     "NetPrice": "676.27",
-    "LaborHrs": "1.100",
+    "Labor": "1.100",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "TotalPrice": "6,762.70",
-    "TotalLaborHrs": "11.000"
+    "TotalLabor": "11.000"
   },
   // *********************** Length Only Assembly ***************************
   {
@@ -219,11 +219,11 @@
     "Price": "349.73",
     "DiscountMultiplier": "1.000",
     "NetPrice": "349.73",
-    "LaborHrs": "3.300",
+    "Labor": "3.300",
     "PriceUnit": "100",
     "LaborUnit": "100",
     "TotalPrice": "69.95",
-    "TotalLaborHrs": "0.660"
+    "TotalLabor": "0.660"
   },
   {
     "ItemType": "Duct Spacers",
@@ -237,11 +237,11 @@
     "Price": "701.86",
     "DiscountMultiplier": "1.000",
     "NetPrice": "701.86",
-    "LaborHrs": "3.000",
+    "Labor": "3.000",
     "PriceUnit": "100",
     "LaborUnit": "100",
     "TotalPrice": "28.07",
-    "TotalLaborHrs": "0.120"
+    "TotalLabor": "0.120"
   },
   {
     "ItemType": "Wire & Cable",
@@ -255,11 +255,11 @@
     "Price": "58.96",
     "DiscountMultiplier": "1.000",
     "NetPrice": "58.96",
-    "LaborHrs": "3.000",
+    "Labor": "3.000",
     "PriceUnit": "1",
     "LaborUnit": "1,000",
     "TotalPrice": "1,179.20",
-    "TotalLaborHrs": "0.060"
+    "TotalLabor": "0.060"
   },
   // *********************** Length and Count Assembly **********************
   {
@@ -274,11 +274,11 @@
     "Price": "989.36",
     "DiscountMultiplier": "1.000",
     "NetPrice": "989.36",
-    "LaborHrs": "5.150",
+    "Labor": "5.150",
     "PriceUnit": "1,000",
     "LaborUnit": "1,000",
     "TotalPrice": "65.30",
-    "TotalLaborHrs": "0.340"
+    "TotalLabor": "0.340"
   },
   {
     "ItemType": "Building Wire",
@@ -292,11 +292,11 @@
     "Price": "669.48",
     "DiscountMultiplier": "1.000",
     "NetPrice": "669.48",
-    "LaborHrs": "4.300",
+    "Labor": "4.300",
     "PriceUnit": "1,000",
     "LaborUnit": "1,000",
     "TotalPrice": "7.36",
-    "TotalLaborHrs": "0.047"
+    "TotalLabor": "0.047"
   },
   {
     "ItemType": "Conduit",
@@ -310,11 +310,11 @@
     "Price": "129.57",
     "DiscountMultiplier": "1.000",
     "NetPrice": "129.57",
-    "LaborHrs": "3.600",
+    "Labor": "3.600",
     "PriceUnit": "100",
     "LaborUnit": "100",
     "TotalPrice": "12.96",
-    "TotalLaborHrs": "0.360"
+    "TotalLabor": "0.360"
   },
   {
     "ItemType": "Couplings",
@@ -328,11 +328,11 @@
     "Price": "292.00",
     "DiscountMultiplier": "1.000",
     "NetPrice": "292.00",
-    "LaborHrs": "0.000",
+    "Labor": "0.000",
     "PriceUnit": "100",
     "LaborUnit": "1",
     "TotalPrice": "116.80",
-    "TotalLaborHrs": "0.000"
+    "TotalLabor": "0.000"
   },
   {
     "ItemType": "Elbows",
@@ -346,11 +346,11 @@
     "Price": "416.48",
     "DiscountMultiplier": "1.000",
     "NetPrice": "416.48",
-    "LaborHrs": "19.000",
+    "Labor": "19.000",
     "PriceUnit": "100",
     "LaborUnit": "100",
     "TotalPrice": "83.30",
-    "TotalLaborHrs": "3.800"
+    "TotalLabor": "3.800"
   },
   // *********************** Length based Custom Item With Empty Price ***********************
   {
@@ -365,11 +365,11 @@
     "Price": "0.00",
     "DiscountMultiplier": "",
     "NetPrice": "0.00",
-    "LaborHrs": "2.250",
+    "Labor": "2.250",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "TotalPrice": "0.00",
-    "TotalLaborHrs": "7.492"
+    "TotalLabor": "7.492"
   },
   // *********************** Length based Custom Item With Empty Labor ***********************
   {
@@ -384,13 +384,13 @@
     "Price": "2.25",
     "DiscountMultiplier": "1.000",
     "NetPrice": "2.25",
-    "LaborHrs": "0.000",
+    "Labor": "0.000",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "TotalPrice": "7.49",
-    "TotalLaborHrs": "0.000"
+    "TotalLabor": "0.000"
   },
-   {
+  {
     // Summary Edit Item details for NetPrice
     // USElec Trade Service
     "ItemType": "Diecast Aluminum Device Box",
@@ -402,17 +402,17 @@
     "QuoteRequest": "",
     "Quantity": "10.00",
     "Price": "2,547.01",
-    "DiscountMultiplier": "1.000",
-    "NetPrice": "8.88",
-    "LaborHrs": "0.500",
+    "DiscountMultiplier": "0.001",
+    "NetPrice": "2.54",
+    "Labor": "0.500",
     "PriceUnit": "100",
     "LaborUnit": "1",
-    "TotalPrice": "0.89",
-    "TotalLaborHrs": "5.000",
-    "UpdatedDiscountMultiplier": "0.003",
-    "UpdatedNetPrice": "8.88",
-	  "UpdatedLaborHrs": "1.000",
-	  "TotalPriceInFooter": "$0.89"
+    "TotalPrice": "0.25",
+    "TotalLabor": "5.000",
+    "UpdatedDiscountMultiplier": "0.001",
+    "UpdatedNetPrice": "2.54",
+    "UpdatedLaborHrs": "5.000",
+    "TotalPriceInFooter": "$0.25"
   },
   {
     //Summary Edit Item details for DiscountMultiplier
@@ -426,18 +426,18 @@
     "QuoteRequest": "",
     "Quantity": "10.00",
     "Price": "2,547.01",
-    "DiscountMultiplier": "0.003",
-    "NetPrice": "7.64",
-    "LaborHrs": "0.500",
+    "DiscountMultiplier": "0.001",
+    "NetPrice": "2.55",
+    "Labor": "0.500",
     "PriceUnit": "100",
     "LaborUnit": "1",
-    "TotalPrice": "0.76",
-    "TotalLaborHrs": "5.000",
-	  "TotalPriceInFooter": "$0.76",
-	  "UpdatedDiscountMultiplier": "0.003"
+    "TotalPrice": "0.25",
+    "TotalLabor": "5.000",
+    "UpdatedDiscountMultiplier": "0.001",
+    "TotalPriceInFooter": "$0.25"
   },
   {
-      // Summary Edit Item details for Labor
+    // Summary Edit Item details for Labor
     // USElec Trade Service
     "ItemType": "Diecast Aluminum Device Box",
     "CatalogNumber": "TP7102",
@@ -450,11 +450,11 @@
     "Price": "2,547.01",
     "DiscountMultiplier": "1.000",
     "NetPrice": "2,547.01",
-    "LaborHrs": "1.000",
+    "Labor": "5.000",
     "PriceUnit": "100",
-	  "LaborUnit": "1",
+    "LaborUnit": "1",
     "TotalPrice": "254.70",
-    "TotalLaborHrs": "10.000",
-	  "TotalPriceInFooter": "$254.70"
+    "TotalLabor": "50.000",
+    "TotalPriceInFooter": "$254.70"
   }
 ]
