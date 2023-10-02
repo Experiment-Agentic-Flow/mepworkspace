@@ -7,7 +7,7 @@ import { RotationDirection } from '../models/rotation-direction';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
 import { AboutInfo } from '../models/about-info';
 import { ShiftAction } from '../models/shift-action';
-import { ShowSysquePopupAction } from '@hcworkspace/sysque/toolbelt/data-access';
+import { ShowSysquePopupAction } from '../+state/toolbelt.actions';
 
 @Component({
   selector: 'hcworkspace-electrical-toolbelt',
