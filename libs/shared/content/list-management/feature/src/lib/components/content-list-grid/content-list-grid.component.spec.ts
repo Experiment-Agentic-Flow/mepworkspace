@@ -28,9 +28,18 @@ describe('ContentListGridComponent', () => {
         },
         {
           provide: ContentListGridFacade,
-          useValue: contentListGridFacade,
+          useFactory: () => contentListGridFacade,
         },
       ],
+    }).overrideComponent(ContentListGridComponent, {
+      set: {
+        providers: [
+          {
+            provide: ContentListGridFacade,
+            useFactory: () => contentListGridFacade,
+          },
+        ],
+      },
     }).compileComponents();
   });
 

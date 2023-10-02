@@ -36,7 +36,7 @@ describe('ContentListTreeComponent', () => {
         },
         {
           provide: ContentListTreeFacade,
-          useValue: contentListTreeFacade,
+          useFactory: () => contentListTreeFacade,
         },
         {
           provide: MepToastService,
@@ -44,6 +44,15 @@ describe('ContentListTreeComponent', () => {
         },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    }).overrideComponent(ContentListTreeComponent, {
+      set: {
+        providers: [
+          {
+            provide: ContentListTreeFacade,
+            useFactory: () => contentListTreeFacade,
+          },
+        ],
+      },
     }).compileComponents();
   }));
 
