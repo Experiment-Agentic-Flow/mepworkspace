@@ -95,8 +95,7 @@ export class DimensionPanelComponent implements OnInit {
         this.invalidDimensionText = 'exceedsMax';
         this.invalidDimensionValue = this.dimensionMax;
         this.invalidDimension = true;
-      } else if (this.existingDimensions?.some((dimension) => dimension.longSideDimension ===
-          this.unitConversionService.convertToSave(dimensionValue, MeasurementType.Length))) {
+      } else if (this.existingDimensions?.some((dimension) => dimension.longSideDimension === dimensionValue)) {
         this.invalidDimensionText = 'unique';
         this.invalidDimension = true;
         this.invalidDimensionValue = '';
