@@ -64,3 +64,6 @@ export const setMaxDisconnectionTimeMode = createAction('[Set Max Disconnection 
 export const setDisconnectionTime = createAction('[Set Disconnection Time]', props<{disconnectionTime: number}>());
 export const setNoInParallel = createAction('[Set No In Parallel]', props<{noInParallel: number}>());
 export const setIsSpacedMoreThanTwo = createAction('[Set Is Spaced More Than Two]', props<{isSpacedMoreThanTwo: boolean}>());
+
+export const setNoGroupedCircuits = createAction('[Set No. of Grouped Circuits]', props<{noGroupedCircuits: number}>());
+export const setLiableToSimOverload = createAction('[Set Liable to Simulated Overload]', props<{isLiableToSimOverload: boolean}>());

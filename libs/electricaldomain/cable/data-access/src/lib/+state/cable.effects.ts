@@ -77,7 +77,7 @@ this.actions$.pipe(
 callCableActionsUpdateCableOptions$ = createEffect(() =>
 this.actions$.pipe(
   ofType(CableActions.setCableType, CableActions.setInstallationMethod, CableActions.setConfiguration, CableActions.setSizeIsAuto, 
-    CableActions.setReducedNeutral, CableActions.setNoInParallel),
+    CableActions.setReducedNeutral, CableActions.setNoInParallel, CableActions.setNoGroupedCircuits),
   withLatestFrom(this.cableFacade$.fetchedProjectId$),
   withLatestFrom(this.cableFacade$.fetchedCableId$),
   withLatestFrom(this.cableFacade$.fetchedCable$),
