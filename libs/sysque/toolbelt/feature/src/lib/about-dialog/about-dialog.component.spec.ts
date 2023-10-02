@@ -5,10 +5,12 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable } from 'rxjs';
 import { Store } from '@ngrx/store';
-import { SysQuePopupComponent } from 'libs/sysque/shared/ui/src/lib/components/sysque-popup/sysque-popup.component';
-import { SysQueSharedUiModule } from 'libs/sysque/shared/ui/src/lib/sysque-shared-ui.module';
+import { SysQuePopupComponent } from '../../../../../shared/ui/src/lib/components/sysque-popup/sysque-popup.component';
+import { SysQueSharedUiModule } from '../../../../../shared/ui/src/lib/sysque-shared-ui.module';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ToolBeltState, toolGroupsData } from '@hcworkspace/sysque/toolbelt/data-access';
+import { toolGroupsData } from '../../../../data-access/src/lib/domain/data/tool-items.data';
+import { ToolBeltState } from '../+state/tool-belt.reducer';
+import { AboutInfo } from '../models/about-info';
 
 describe('AboutDialogComponent', () => {
   let component: AboutDialogComponent;
@@ -28,24 +30,29 @@ describe('AboutDialogComponent', () => {
     
     await TestBed.configureTestingModule({
       declarations: [AboutDialogComponent, SysQuePopupComponent, DxPopupComponent],
-      imports :[DxButtonModule, SysQueSharedUiModule,CUSTOM_ELEMENTS_SCHEMA ],
+      imports :[DxButtonModule, SysQueSharedUiModule ],
       providers: [
         provideMockStore({
           initialState,
         }),
-        provideMockActions(() => actions$),
-
       ],
     }).compileComponents();
+  });
+
 
     beforeEach(() => {
       store = TestBed.inject(Store);
       fixture = TestBed.createComponent(AboutDialogComponent);
       component = fixture.componentInstance;
+      component.data = new AboutInfo();
+      component.data.companyName = "test"
+      component.data.copyrights = "test"
+      component.data.useremail = "test"
+      component.data.version = "test"
       fixture.detectChanges();
     });
  
-  });
+
 
   it('should create', () => {
     expect(component).toBeTruthy();

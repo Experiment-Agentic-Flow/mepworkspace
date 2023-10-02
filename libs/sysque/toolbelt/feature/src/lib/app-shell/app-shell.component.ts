@@ -3,19 +3,13 @@ import { Observable, Subscription } from 'rxjs';
 import { Store } from '@ngrx/store';
 
 import { SysquePopupAdDirective } from './sysque-popup-adDirective';
-import {
-  InitializeHangerSpecifications,
-  InitializeSystemDef,
-  InitializeToolbeltAccordionGroups,
-  ShowSysquePopupAction,
-  SystemDef,
-  ToolBeltState,
-  selectSysquePopup,
-  selectSystemDef,
-  selectToolBeltItems,
-} from '@hcworkspace/sysque/toolbelt/data-access';
+
 import { ToolGroup } from '../models/tool-item-group';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
+import { InitializeHangerSpecifications, InitializeSystemDef, InitializeToolbeltAccordionGroups, ShowSysquePopupAction } from '../+state/toolbelt.actions';
+import { selectSysquePopup, selectSystemDef, selectToolBeltItems } from '../+state/tool-belt.selector';
+import { ToolBeltState } from '../+state/tool-belt.reducer';
+import { SystemDef } from '../../../../../toolbelt/data-access/src/lib/domain/system-def';
 
 @Component({
   selector: 'hcworkspace-app-shell',
@@ -29,7 +23,7 @@ export class AppShellComponent implements OnInit {
   sysDef$: Observable<SystemDef[]>;
   sysDef: SystemDef[] = [];
   sysDefSub: Subscription = new Subscription();
-
+  config: SysquePopupConfig = null;
   key = 'name';
   disabled = false;
   showClearButton = false;
@@ -48,21 +42,26 @@ export class AppShellComponent implements OnInit {
 
   resolvePopupVisibility(config: SysquePopupConfig) {
     if (config) {
+      this.config = config;
+      
       const container = this.adPopupDirective.viewContainerRef;
       container.clear();
       const compRef = container.createComponent(config.component);
+      if(compRef){
       compRef.instance['data'] = config.data;
       compRef.instance['dragEnabled'] = config.dragEnabled;
       compRef.instance['height'] = config.height;
       compRef.instance['width'] = config.width;
       compRef.instance['hideOnOutsideClick'] = config.hideOnOutsideClick;
       compRef.instance['showCloseButton'] = config.showCloseButton;
-      compRef.instance['title'] = config.title;
+       compRef.instance['title'] = config.title;
       compRef.instance['visible'] = config.visible;
       compRef.instance['visible'] = true;
       compRef.instance['close'].subscribe(() => {
         this.store.dispatch(ShowSysquePopupAction({ sysquePopupConfig: null }));
       });
     }
+  
+  }
   }
 }

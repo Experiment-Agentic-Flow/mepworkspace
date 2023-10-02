@@ -6,7 +6,7 @@ import { appRoutes } from './app.routes';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
-import { ToolbeltEffects, toolBeltFeatureKey, toolbeltReducer } from '@hcworkspace/sysque/toolbelt/data-access';
+import { ToolbeltEffects, toolBeltFeatureKey, toolbeltReducer } from '@hcworkspace/sysque/toolbelt/feature';
 
 @NgModule({
   declarations: [AppComponent],

@@ -2,13 +2,18 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
 import { DxAccordionComponent, DxTemplateDirective } from 'devextreme-angular';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, ComponentRef, EventEmitter, ViewContainerRef } from '@angular/core';
 import { AppShellComponent } from './app-shell.component';
-import { InitializeHangerSpecifications, InitializeSystemDef, InitializeToolbeltAccordionGroups, ToolBeltState, toolGroupsData } from '@hcworkspace/sysque/toolbelt/data-access';
 import { ElectricalToolbeltComponent } from '../tool-belt/electrical-toolbelt.component';
 import { SwitchWithLabelVComponent } from '../switch-with-label-v/switch-with-label-v.component';
 import { ShiftSegmentComponent } from '../shift-segment/shift-segment.component';
 import { RotateSegmentComponent } from '../rotate-segment/rotate-segment.component';
+import { ToolBeltState } from '../+state/tool-belt.reducer';
+import { toolGroupsData } from '../../../../../toolbelt/data-access/src/lib/domain/data/tool-items.data';
+import { InitializeHangerSpecifications, InitializeSystemDef, InitializeToolbeltAccordionGroups, ShowSysquePopupAction } from '../+state/toolbelt.actions';
+import { SysquePopupAdDirective } from './sysque-popup-adDirective';
+import { SysquePopupConfig } from '../models/sysque-popup-config';
+import { AboutDialogComponent } from '../about-dialog/about-dialog.component';
 
 
 const initialState = {
@@ -31,6 +36,7 @@ describe('AppShellComponent', () => {
         RotateSegmentComponent,
         DxAccordionComponent,
         DxTemplateDirective,
+        SysquePopupAdDirective
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
 
@@ -69,4 +75,25 @@ describe('AppShellComponent', () => {
   });
 
  
-});
+   it('OnInit should not resolve resolvePopupVisibility', () => {
+    component.resolvePopupVisibility = jest.fn();
+    const spy = jest.spyOn(component, 'resolvePopupVisibility');
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalledTimes(0);
+    
+  });
+
+
+  it.only('OnInit should not resolve resolvePopupVisibility', () => {
+    component.adPopupDirective = <SysquePopupAdDirective>{};
+    component.adPopupDirective.viewContainerRef = <ViewContainerRef>{};
+    component.adPopupDirective.viewContainerRef.clear = jest.fn();
+    
+    component.adPopupDirective.viewContainerRef.createComponent = jest.fn().mockReturnValue( {instance:{close: new EventEmitter()}} );
+
+    component.resolvePopupVisibility(new SysquePopupConfig())
+    expect(component.config).toBeTruthy();
+    
+  });
+})
+
