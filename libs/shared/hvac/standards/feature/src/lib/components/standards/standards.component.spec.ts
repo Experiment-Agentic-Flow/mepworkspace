@@ -85,6 +85,11 @@ describe('StandardsComponent', () => {
   });
 
   describe('ngOnInit', () => {
+
+    const name = 'pressureClassName';
+    const pressureClassId = 'pressureClassId';
+    const pressureClass: PressureClass = { id: pressureClassId, name };
+
     beforeEach(() => {
       component.mepTree = {
         treeView: {
@@ -215,6 +220,18 @@ describe('StandardsComponent', () => {
         expect(component.standardsDataSource).toBe(testValue);
       });
 
+      [null, []].forEach(standards =>
+        it('should set dataSource to empty array if hvacStandardsFacade.standards$ is empty', () => {
+          hvacFacade.selectedStandardId$ = of(null);
+          hvacFacade.standards$ = of(standards);
+
+          component.ngOnInit();
+
+          expect(component.standardsDataSource).toEqual([]);
+          expect(component.selectedPressureClassItem).toBe(undefined);
+          expect(component.selectedStandardItem).toBe(undefined);
+        }));;
+
       it('should sort pressureClasses and set selected to false if pressureClasses is defined and is NOT equal to the dataSource pressureClasses', () => {
         const testValue = [{ id: 'testId', name: 'testName' }] as UiStandard[];
         testValue[0].pressureClasses = [
@@ -296,13 +313,10 @@ describe('StandardsComponent', () => {
 
       it(`should call setSelectedPressureClass if selectedPressureClassItem is truthy and selectedPressureClassItem does not match the standard's pressure class`, () => {
         const setSpy = spyOn(component, 'setSelectedPressureClass');
-        const name = 'pressureClassName';
-        const pressureClassId = 'pressureClassId';
-        const pressureClass = { id: pressureClassId, name } as PressureClass;
         const testValue = [{ id: 'testId', name: 'testName', pressureClasses: [pressureClass] }] as UiStandard[];
-        component.selectedStandardItem = null;
+        component.selectedStandardItem = undefined;
         component.selectedPressureClassItem = { id: pressureClassId } as PressureClass;
-        hvacFacade.selectedStandardId$ = of(null);
+        hvacFacade.selectedStandardId$ = of(undefined);
         hvacFacade.standards$ = of(testValue);
         spyOn(component, 'getSelectedStandard').and.returnValue(testValue[0]);
 
@@ -314,13 +328,10 @@ describe('StandardsComponent', () => {
 
       it(`should not call setSelectedPressureClass if selectedPressureClassItem is truthy and selectedPressureClassItem matches the standard's pressure class`, () => {
         const setSpy = spyOn(component, 'setSelectedPressureClass');
-        const name = 'pressureClassName';
-        const pressureClassId = 'pressureClassId';
-        const pressureClass = { id: pressureClassId, name } as PressureClass;
         const testValue = [{ id: 'testId', name: 'testName', pressureClasses: [pressureClass] }] as UiStandard[];
-        component.selectedStandardItem = null;
+        component.selectedStandardItem = undefined;
         component.selectedPressureClassItem = pressureClass;
-        hvacFacade.selectedStandardId$ = of(null);
+        hvacFacade.selectedStandardId$ = of(undefined);
         hvacFacade.standards$ = of(testValue);
         spyOn(component, 'getSelectedStandard').and.returnValue(testValue[0]);
 
@@ -329,26 +340,27 @@ describe('StandardsComponent', () => {
         expect(setSpy).not.toHaveBeenCalled();
       });
 
-      it(`should not call setSelectedPressureClass if selectedPressureClassItem is truthy and standard's pressure class is null`, () => {
+      it(`should not call setSelectedPressureClass if selectedPressureClassItem is truthy and standard's pressure class is undefined`, () => {
         const setSpy = spyOn(component, 'setSelectedPressureClass');
-        component.selectedStandardItem = null;
+        const testValue = [{ id: 'testId', name: 'testName', pressureClasses: [pressureClass] }] as UiStandard[];
+        component.selectedStandardItem = undefined;
         component.selectedPressureClassItem = { id: 'pressureClassId', name: 'pressureClassName' };
-        hvacFacade.selectedStandardId$ = of(null);
-        hvacFacade.standards$ = of([]);
+        hvacFacade.selectedStandardId$ = of(undefined);
+        hvacFacade.standards$ = of(testValue);
         spyOn(component, 'getSelectedStandard').and.returnValue(null);
 
         component.ngOnInit();
 
         expect(setSpy).not.toHaveBeenCalled();
-        expect(component.selectedPressureClassItem).toBeNull();
+        expect(component.selectedPressureClassItem).toBe(undefined);
       });
-      
+
       it(`should not call getSelectedStandard if selectedPressureClassItem is falsy`, () => {
         const getSpy = spyOn(component, 'getSelectedStandard');
         const testValue = [{ id: 'testId', name: 'testName' }] as UiStandard[];
-        component.selectedStandardItem = null;
-        component.selectedPressureClassItem = null;
-        hvacFacade.selectedStandardId$ = of(null);
+        component.selectedStandardItem = undefined;
+        component.selectedPressureClassItem = undefined;
+        hvacFacade.selectedStandardId$ = of(undefined);
         hvacFacade.standards$ = of(testValue);
 
         component.ngOnInit();
@@ -359,7 +371,7 @@ describe('StandardsComponent', () => {
 
     describe('selectedPressureClassId$', () => {
       it('should set the behaviorSubjects if selectedPressureClassId is truthy', () => {
-        hvacFacade.selectedPressureClassId$ = of('pressureClassId');
+        hvacFacade.selectedPressureClassId$ = of(pressureClassId);
         component.isEditDisabled$.next(false);
         component.isPressureClassSelected$.next(false);
         const editSpy = spyOn(component.isEditDisabled$, 'next');
@@ -373,7 +385,7 @@ describe('StandardsComponent', () => {
       });
 
       it('should set the behaviorSubjects if selectedPressureClassId is falsy', () => {
-        hvacFacade.selectedPressureClassId$ = of(null);
+        hvacFacade.selectedPressureClassId$ = of(undefined);
         component.isPressureClassSelected$.next(true);
         const selectedSpy = spyOn(component.isPressureClassSelected$, 'next');
 
@@ -383,7 +395,6 @@ describe('StandardsComponent', () => {
       });
 
       it('should call setSelectedPressureClass if selectedPressureClassId is truthy', () => {
-        const pressureClassId = 'pressureClassId';
         hvacFacade.selectedPressureClassId$ = of(pressureClassId);
         const setSpy = spyOn(component, 'setSelectedPressureClass');
 
@@ -486,7 +497,7 @@ describe('StandardsComponent', () => {
     });
 
     it('should set the breadcrumbs and defaultBreadcrumbs to have two items: landing and standards', () => {
-      hvacFacade.selectedProjectId$ = of(null)
+      hvacFacade.selectedProjectId$ = of(undefined)
 
       const expectedBreadcrumbs: Breadcrumb[] = [{
         id: 'landingPageBreadcrumb',
