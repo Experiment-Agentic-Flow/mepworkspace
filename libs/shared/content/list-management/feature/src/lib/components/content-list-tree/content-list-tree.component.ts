@@ -19,6 +19,7 @@ import { DxTreeListComponent } from 'devextreme-angular/ui/tree-list';
   selector: 'mep-content-list-tree',
   templateUrl: './content-list-tree.component.html',
   styleUrls: ['./content-list-tree.component.scss'],
+  providers: [ContentListTreeFacade],
 })
 export class ContentListTreeComponent implements OnChanges {
   @ViewChild('treeList') treeList: DxTreeListComponent;

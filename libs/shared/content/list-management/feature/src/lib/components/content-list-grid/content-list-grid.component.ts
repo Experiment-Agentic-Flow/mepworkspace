@@ -8,6 +8,7 @@ import { takeUntil } from 'rxjs/operators';
   selector: 'mep-content-list-grid',
   templateUrl: './content-list-grid.component.html',
   styleUrls: ['./content-list-grid.component.scss'],
+  providers: [ContentListGridFacade],
 })
 export class ContentListGridComponent implements OnDestroy, OnInit {
   private readonly unsubscribe$ = new Subject<void>();
