@@ -1,5 +1,5 @@
 using hcui_e2e.Pages.Summary;
-using hcui_e2e.TestData.Summary;
+using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
@@ -54,7 +54,7 @@ namespace hcui_e2e.Helpers.Summary
       _waitHelper.PowerNap("large");
     }
 
-    public void CommonStepsToVerifyTheItemDetailsInTheSummaryGrid(string contenttype, List<SummaryGridData> summaryGridDataList)
+    public void CommonStepsToVerifyTheItemDetailsInTheSummaryGrid(string contenttype, List<EstimateLineItemData> summaryGridDataList)
     {
       if (_summaryPage.IsScrollBarDisplayed())
       {
@@ -144,7 +144,7 @@ namespace hcui_e2e.Helpers.Summary
       _waitHelper.PowerNap("large");
     }
 
-    public void VerifyMultipleRowsInTheSummaryGrid(List<SummaryGridData> summaryGridDataList)
+    public void VerifyMultipleRowsInTheSummaryGrid(List<EstimateLineItemData> summaryGridDataList)
     {
       _waitHelper.PowerNap("large");
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();

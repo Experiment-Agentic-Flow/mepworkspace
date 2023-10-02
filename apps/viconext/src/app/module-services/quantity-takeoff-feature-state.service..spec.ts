@@ -22,6 +22,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
       views$: EMPTY,
       selectedView$: EMPTY,
       createdView$: EMPTY,
+      isGridViewUpdated$: EMPTY,
       isApplicationSettingsGroupExists$: EMPTY,
     });
     spyOnAllFunctions(mepGridViewsFacadeStub);
@@ -216,5 +217,13 @@ describe('QuantityTakeoffFeatureStateService', () => {
     service.checkApplicationSettingsGroupExists();
 
     expect(mepGridViewsFacadeStub.checkApplicationSettingsGroupExists).toHaveBeenCalledWith(viewSettingsGroupKey);
+  });
+
+  it('should set Is Grid Updated Flag', () => {
+    const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
+
+    service.setIsGridUpdated(true);
+
+    expect(mepGridViewsFacadeStub.setIsGridUpdated).toHaveBeenCalledWith(true);
   });
 });
