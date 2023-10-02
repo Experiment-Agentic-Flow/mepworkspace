@@ -63,6 +63,6 @@ export class EstimateDataService {
       estimateId: estimateId,
     };
 
-    return this.httpClient.post<any>(`${this.env.copyJobOrchestratorURI}/duplicate`, request);
+    return this.httpClient.post<any>(`${this.env.copyJobOrchestratorURI}/copyjob/duplicate`, request);
   }
 }
