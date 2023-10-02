@@ -4,15 +4,14 @@ import { GaugesGridColumnDefinition } from "./gauges-grid-column-definition";
 
 @Injectable()
 export class GaugesGridConfig {
-  constructor(private columnDefinitions: GaugesGridColumnDefinition) 
-  {}
+  constructor(private columnDefinitions: GaugesGridColumnDefinition) { }
 
   getGridOptions = (): MEPGridOptions =>
     createGridOptions({
       columns: this.getGridColumns()
     });
 
-  private getGridColumns() : MEPColumnOptions[] {
+  private getGridColumns(): MEPColumnOptions[] {
     return [
       this.columnDefinitions.gauge,
       this.columnDefinitions.weight,
