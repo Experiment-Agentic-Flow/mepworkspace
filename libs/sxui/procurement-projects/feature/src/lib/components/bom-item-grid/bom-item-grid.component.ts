@@ -260,7 +260,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       {
         ...defaultCustomButtonToolbarItem,
         id: 'bom-delete-item',
-        text: this.translocoService.translate(`${this.bomGridTranslationKey}.deleteItemButton.text`),
+        text: this.translocoService.translate(`${this.bomGridTranslationKey}.deleteBomItemButton.text`),
         imageSrc: 'assets/shared/images/delete-item.svg',
         itemClicked: () => this.onDeleteBomItemClicked(),
         tooltipText$: this.selectedRows$
@@ -269,8 +269,8 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
             map((rows) =>
               this.translocoService.translate(
                 rows.length 
-                  ? `${this.bomGridTranslationKey}.deleteItemButton.text`
-                  : `${this.bomGridTranslationKey}.deleteItemButton.tooltipForNoItemSelected`  
+                  ? `${this.bomGridTranslationKey}.deleteBomItemButton.text`
+                  : `${this.bomGridTranslationKey}.deleteBomItemButton.tooltipForNoItemSelected`  
               )
             )
           ),
