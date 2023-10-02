@@ -1,11 +1,11 @@
-import { OnChanges, ViewChild } from '@angular/core';
+import { OnChanges } from '@angular/core';
 import { OrderSummaryResponse } from '@hcworkspace/sxui/orders/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Input, OnDestroy } from '@angular/core';
 import { OrderListGridColumnDefinition } from './configuration/order-list-grid-column-definition';
 import { OrderListGridConfig } from './configuration/order-list-grid-config';
 import { Component, OnInit } from '@angular/core';
-import { defaultMEPGridOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { defaultMEPGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { Subject } from 'rxjs';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
@@ -21,7 +21,6 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
   @Input() isProjectNameVisible = true;
   private unsubscribe$ = new Subject();
   gridOptions: MEPGridOptions = defaultMEPGridOptions;
-  @ViewChild('mepGrid') mepGrid: MEPGridComponent;
 
   isDataLoaded = false;
   initialLoadDone = false;

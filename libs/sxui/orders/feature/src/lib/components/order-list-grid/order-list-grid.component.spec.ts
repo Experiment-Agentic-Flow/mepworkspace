@@ -1,5 +1,5 @@
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { OrderListGridColumnDefinition } from './configuration/order-list-grid-column-definition';
 import { MockService, MockComponent, MockDirective } from 'ng-mocks';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
@@ -12,7 +12,6 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { By } from '@angular/platform-browser';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { DxDataGridComponent } from 'devextreme-angular';
 
 describe('OrderListGridComponent', () => {
   let component: OrderListGridComponent;
