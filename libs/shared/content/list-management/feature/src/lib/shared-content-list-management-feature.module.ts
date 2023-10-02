@@ -6,7 +6,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { DxPopupModule, DxToolbarModule, DxTooltipModule, DxTreeListModule } from 'devextreme-angular';
 import { SharedContentListManagementDataAccessModule } from '@hcworkspace/shared/content/list-management/data-access';
-import { ContentListComponent } from './containers/content-list.component';
+import { ContentListContainerComponent } from './containers/content-list-container.component';
 import { ContentListGridComponent } from './components/content-list-grid/content-list-grid.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AngularSplitModule } from 'angular-split';
@@ -32,7 +32,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
     SharedUserInterfaceMepSpinnerModule,
     AngularSplitModule,
   ],
-  declarations: [ContentListTreeComponent, ContentListComponent, ContentListGridComponent, ManageContentListComponent],
+  declarations: [ContentListTreeComponent, ContentListContainerComponent, ContentListGridComponent, ManageContentListComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -40,6 +40,6 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
       multi: true,
     },
   ],
-  exports: [ContentListTreeComponent, ContentListComponent, ContentListGridComponent, ManageContentListComponent],
+  exports: [ContentListTreeComponent, ContentListContainerComponent, ContentListGridComponent, ManageContentListComponent],
 })
 export class SharedContentListManagementFeatureModule {}
