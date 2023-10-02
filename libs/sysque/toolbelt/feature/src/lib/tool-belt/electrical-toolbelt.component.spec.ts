@@ -4,10 +4,10 @@ import { DxAccordionModule, DxButtonModule, DxNumberBoxModule, DxSwitchModule, D
 import { ShiftSegmentComponent } from '../shift-segment/shift-segment.component';
 import { RotateSegmentComponent } from '../rotate-segment/rotate-segment.component';
 import { SwitchWithLabelVComponent } from '../switch-with-label-v/switch-with-label-v.component';
-import { provideMockStore, MockStore } from '@ngrx/store/testing';
+import {  MockStore } from '@ngrx/store/testing';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { RotationDirection } from 'libs/sysque/toolbelt/data-access/src/lib/models/rotation-direction';
-import { ShiftAction } from 'libs/sysque/toolbelt/data-access/src/lib/models/shift-action';
+import { ShiftAction } from '../models/shift-action';
+import { RotationDirection } from '../models/rotation-direction';
 
 describe('ElectricalToolbelComponent', () => {
   let component: ElectricalToolbeltComponent;

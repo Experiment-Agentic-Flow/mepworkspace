@@ -4,7 +4,7 @@ import {  SystemDef } from '../../../data-access/src/lib/domain/system-def';
 import { systemSpecification } from '../../../data-access/src/lib/domain/data/system-spec';
 import { toolGroupsData } from '../../../data-access/src/lib/domain/data/tool-items.data';
 import { Observable, of } from 'rxjs';
-import { ToolGroup } from 'libs/sysque/toolbelt/data-access/src';
+import { ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
 
 
 @Injectable({

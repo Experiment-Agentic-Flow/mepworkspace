@@ -21,5 +21,6 @@ export class SysQuePopupComponent {
     this.dragEnabled = true;
     this.hideOnOutsideClick = false;
     this.showCloseButton = true;
+    this.visible = false;
   }
 }
