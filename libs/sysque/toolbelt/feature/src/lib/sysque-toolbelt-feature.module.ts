@@ -21,6 +21,7 @@ import { SysQuePopupComponent, SysqueSelectBoxComponent } from '@hcworkspace/sys
 import { ElectricalToolbeltComponent } from './tool-belt/electrical-toolbelt.component';
 import { AppShellComponent } from './app-shell/app-shell.component';
 import { SelectSystemComponent } from './select-system/select-system.component';
+import { SysquePopupAdDirective } from './app-shell/sysque-popup-adDirective';
 
 @NgModule({
   imports: [
@@ -43,7 +44,8 @@ import { SelectSystemComponent } from './select-system/select-system.component';
     SysQuePopupComponent,
     AppShellComponent,
     SelectSystemComponent,
-    SysqueSelectBoxComponent
+    SysqueSelectBoxComponent,
+    SysquePopupAdDirective
   ],
   exports: [
     ShiftSegmentComponent,
@@ -52,7 +54,9 @@ import { SelectSystemComponent } from './select-system/select-system.component';
     RotateSegmentComponent,
     AboutDialogComponent,
     AppShellComponent,
-    SelectSystemComponent
+    SelectSystemComponent,
+    SysquePopupAdDirective
+
   ],
 })
 export class SysqueToolbeltFeatureModule {}

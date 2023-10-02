@@ -3,7 +3,7 @@ import {
   InitializeHangerSpecificationsSuccess, 
   InitializeSystemDefSuccess, 
   InitializeToolbeltAccordionGroupsSuccess,
-  SetInfoDialogVisibleAction } from './toolbelt.actions';
+  ShowSysquePopupAction} from './toolbelt.actions';
 import { HangerSpecification, SystemDef, ToolGroup } from 'libs/sysque/toolbelt/data-access/src';
 ;
 
@@ -15,15 +15,14 @@ export interface ToolBeltState {
   accordionGroups: ToolGroup[];
   systemDef: SystemDef[];
   hangerSpecifications: HangerSpecification[];
-  InfoDialogVisible: boolean;
+  sysquePopup?: any;
 }
 
 export const initialState: ToolBeltState = {
   accordionGroups: [],
   systemDef: [],
   hangerSpecifications: [],
-  InfoDialogVisible: false,
-
+  sysquePopup: undefined, 
 };
 
 export const toolbeltReducer = createReducer(
@@ -45,8 +44,9 @@ export const toolbeltReducer = createReducer(
   })),
 
 
-  on(SetInfoDialogVisibleAction, (state, action) => ({
+  on(ShowSysquePopupAction, (state, action) => ({
     ...state,
-    InfoDialogVisible: action.InfoDialogVisible,
+    sysquePopup: action.comp,
   }))
+  
 );

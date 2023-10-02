@@ -1,18 +1,17 @@
 <div class="s-container">
   <div class="s-pannel-tools">
-    <hcworkspace-electrical-toolbelt [toolItems]="toolBeltItems"></hcworkspace-electrical-toolbelt>
+    <hcworkspace-electrical-toolbelt [toolItems]="toolBeltItems$ | async"></hcworkspace-electrical-toolbelt>
   </div>
   <div class="s-content">
 
     <hcworkspace-select-system 
-    [data]="data"
+    [data]=" sysDef$ |async"
     [key]="key"
     [disabled]="disabled"
     [showClearButton]="showClearButton"
+    [placeholder]="systemPlaceHolder"
     ></hcworkspace-select-system>
 
-
-    <hcworkspace-about-dialog [visible]="aboutDialogVisibility"> 
-  </hcworkspace-about-dialog>
+  <div adPopupDirective></div>
   </div>
 </div>

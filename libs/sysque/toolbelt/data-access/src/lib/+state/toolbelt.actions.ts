@@ -23,5 +23,9 @@ export const InitializeHangerSpecificationsSuccess = createAction(
   props<{ hangerSpecifications: HangerSpecification[] }>()
 );
 
-export const SetInfoDialogVisibleAction = createAction(ToolbeltActionsNames.SetInfoDialogVisibleAction(), props<{ InfoDialogVisible: boolean }>());
+export const ShowSysquePopupAction = createAction(
+                                                  ToolbeltActionsNames.ShowSysquePopupAction(), 
+                                                  props<{comp: any
+                                                      }>()
+                                                  );
 

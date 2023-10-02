@@ -1,5 +1,5 @@
 <sysque-popup  [(visible)]="visible" [title]="title" [width]="width" [height]="height" [dragEnabled]="dragEnabled"
-   [hideOnOutsideClick]="hideOnOutsideClick" [showCloseButton]="showCloseButton" (onHiding)="onHiding">
+   [hideOnOutsideClick]="hideOnOutsideClick" [showCloseButton]="showCloseButton" (onHiding)="closeWindow()">
    <div style="margin-top: 50px; margin-bottom: 20px; height: 450px; width: 100%;"  >
       <span class="electrical-content">{{aboutinfo.productName}}</span>
       <span class="about-version">{{"Version "+aboutinfo.version}}</span>

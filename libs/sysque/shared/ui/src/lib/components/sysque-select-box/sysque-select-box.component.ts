@@ -10,10 +10,12 @@ export class SysqueSelectBoxComponent {
   @Input() disabled: boolean;
   @Input() key:string | null;
   @Input() showClearButton:boolean
+  @Input() placeholder:string
   value: string;
   constructor() {
     if(this.key !== null && this.data && this.data.length > 0){
       this.value = this.data[this.key] 
     }
+    console.log(`placeholer: ${this.placeholder}`)
   }
 }
