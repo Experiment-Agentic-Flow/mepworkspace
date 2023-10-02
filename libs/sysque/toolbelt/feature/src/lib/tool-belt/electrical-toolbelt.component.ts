@@ -1,10 +1,13 @@
 import { Component, Input } from '@angular/core';
-import { ToolGroup } from '../../../../data-access/src/lib/models/tool-item-group';
-import { ShiftAction } from '../../../../data-access/src/lib/models/shift-action';
-import { RotationDirection } from '../../../../data-access/src/lib/models/rotation-direction';
+
 import { Store } from '@ngrx/store';
-import { ShowSysquePopupAction } from '../../../../data-access/src/lib/+state/toolbelt.actions';
 import { AboutDialogComponent } from '../about-dialog/about-dialog.component';
+import { ToolGroup } from '../models/tool-item-group';
+import { RotationDirection } from '../models/rotation-direction';
+import { SysquePopupConfig } from '../models/sysque-popup-config';
+import { AboutInfo } from '../models/about-info';
+import { ShiftAction } from '../models/shift-action';
+import { ShowSysquePopupAction } from '@hcworkspace/sysque/toolbelt/data-access';
 
 @Component({
   selector: 'hcworkspace-electrical-toolbelt',
@@ -33,6 +36,23 @@ export class ElectricalToolbeltComponent {
      }
 
      showSysquePopup(){
-      this.store.dispatch(ShowSysquePopupAction({comp: AboutDialogComponent}))
+      const sysquePopupConfig = new SysquePopupConfig();
+      sysquePopupConfig.component = AboutDialogComponent;
+      sysquePopupConfig.data= new AboutInfo();
+      (sysquePopupConfig.data as AboutInfo).companyName = "Trimble Inc";
+      (sysquePopupConfig.data as AboutInfo).productName = "SysQue Electrcial";
+      (sysquePopupConfig.data as AboutInfo).version = "1.0.2";
+      (sysquePopupConfig.data as AboutInfo).copyrights = "© Copyright 2023, Trimble Inc.";
+      (sysquePopupConfig.data as AboutInfo).useremail = "dummyuser@trimble.com";
+      sysquePopupConfig.dragEnabled = true;
+      sysquePopupConfig.visible = true;
+      sysquePopupConfig.width = 700;
+      sysquePopupConfig.height = 700;
+      sysquePopupConfig.title = "SysQue Electrcial";
+      sysquePopupConfig.hideOnOutsideClick = false;
+      sysquePopupConfig.showCloseButton = true;
+
+
+      this.store.dispatch(ShowSysquePopupAction({sysquePopupConfig: sysquePopupConfig}));
      }
 }

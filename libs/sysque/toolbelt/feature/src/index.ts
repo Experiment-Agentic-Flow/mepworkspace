@@ -5,3 +5,7 @@ export * from './lib/tool-belt/electrical-toolbelt.component';
 export * from './lib/app-shell/app-shell.component';
 export * from './lib/app-shell/sysque-popup-adDirective';
 export * from './lib/about-dialog/about-dialog.component';
+export * from './lib/models/shift-action';
+export * from './lib/models/about-info';
+export * from './lib/models/tool-item-group';
+export * from './lib/models/sysque-popup-config';

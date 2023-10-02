@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ShiftSegmentComponent } from './shift-segment.component';
-import { DxButtonComponent, DxButtonModule } from 'devextreme-angular';
+import {  DxButtonModule } from 'devextreme-angular';
 
 describe('ShiftSegmentComponent', () => {
   let component: ShiftSegmentComponent;

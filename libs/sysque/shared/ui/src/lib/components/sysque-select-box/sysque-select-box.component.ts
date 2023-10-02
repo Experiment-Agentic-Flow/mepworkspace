@@ -16,6 +16,5 @@ export class SysqueSelectBoxComponent {
     if(this.key !== null && this.data && this.data.length > 0){
       this.value = this.data[this.key] 
     }
-    console.log(`placeholer: ${this.placeholder}`)
   }
 }

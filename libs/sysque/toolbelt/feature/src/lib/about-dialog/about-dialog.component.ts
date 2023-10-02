@@ -1,7 +1,5 @@
-import { Component, Input, Output, EventEmitter, SimpleChanges } from '@angular/core';
-import { AboutInfo } from '../../../../data-access/src/lib/models/about-info';
-import { Store } from '@ngrx/store';
-import { ShowSysquePopupAction } from '@hcworkspace/sysque/toolbelt/data-access';
+import { Component, EventEmitter, Input, Output} from '@angular/core';
+import { AboutInfo } from '../models/about-info';
 
 @Component({
   selector: 'hcworkspace-about-dialog',
@@ -10,7 +8,7 @@ import { ShowSysquePopupAction } from '@hcworkspace/sysque/toolbelt/data-access'
 })
 
 export class AboutDialogComponent {
-  @Input() aboutitemsinfo: AboutInfo;
+  @Input() data: AboutInfo ;
   @Input() visible: boolean;
   @Input() title: string;
   @Input() width: number;
@@ -18,33 +16,11 @@ export class AboutDialogComponent {
   @Input() dragEnabled: boolean;
   @Input() hideOnOutsideClick: boolean;
   @Input() showCloseButton: boolean;
-  @Input() isaboutclick: boolean = false;
-  aboutinfo: AboutInfo = new AboutInfo();
-  constructor(private store:Store) {
-    this.title = 'About SysQue';
-    this.width = 740;
-    this.height = 680;
-    this.visible = false;
-    this.dragEnabled = true;
-    this.hideOnOutsideClick = false;
-    this.showCloseButton = true;
-    this.loadAboutInfo();
-    console.log(`sysque-popup visible: ${this.visible}`)
+  @Output() close = new EventEmitter();
 
-  }
-
-  public loadAboutInfo() {
-    this.aboutinfo.companyName = "Trimble Inc";
-    this.aboutinfo.productName = "SysQue Electrcial";
-    this.aboutinfo.version = "1.0.2";
-    this.aboutinfo.copyrights = "© Copyright 2023, Trimble Inc.";
-    this.aboutinfo.useremail = "dummyuser@trimble.com";
-
-  }
   closeWindow() {
     this.visible = false;
-    this.store?.dispatch(ShowSysquePopupAction({comp: null}))
-    
+    this.close.emit();    
   }
 
   

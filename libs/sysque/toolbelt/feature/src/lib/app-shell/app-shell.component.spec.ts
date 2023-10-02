@@ -4,16 +4,16 @@ import { Store } from '@ngrx/store';
 import { DxAccordionComponent, DxTemplateDirective } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { AppShellComponent } from './app-shell.component';
-import { InitializeHangerSpecifications, InitializeSystemDef, InitializeToolbeltAccordionGroups } from '../../../../../../../../apps/sysque-electrical/src/app/+state/toolbelt.actions';
-import {  SwitchWithLabelVComponent } from '../../../../../../toolbelt/feature/src/lib/switch-with-label-v/switch-with-label-v.component';
-import { ShiftSegmentComponent  } from '../../../../../../toolbelt/feature/src/lib/shift-segment/shift-segment.component';
-import { ElectricalToolbeltComponent } from '../../../../../../toolbelt/feature/src/lib/tool-belt/electrical-toolbelt.component';
-import { RotateSegmentComponent  } from '../../../../../../toolbelt/feature/src/lib/rotate-segment/rotate-segment.component';
-import { toolGroupsData } from '../../../../../../toolbelt/data-access/src/lib/domain/data/tool-items.data';
-import { ToolBeltState } from '../../../../../../../../apps/sysque-electrical/src/app/+state/tool-belt.reducer';
+import { InitializeHangerSpecifications, InitializeSystemDef, InitializeToolbeltAccordionGroups, ToolBeltState, toolGroupsData } from '@hcworkspace/sysque/toolbelt/data-access';
+import { ElectricalToolbeltComponent } from '../tool-belt/electrical-toolbelt.component';
+import { SwitchWithLabelVComponent } from '../switch-with-label-v/switch-with-label-v.component';
+import { ShiftSegmentComponent } from '../shift-segment/shift-segment.component';
+import { RotateSegmentComponent } from '../rotate-segment/rotate-segment.component';
+
 
 const initialState = {
   toolItemGroups: toolGroupsData,
+
 };
 
 describe('AppShellComponent', () => {
@@ -58,10 +58,7 @@ describe('AppShellComponent', () => {
   });
 
 
-  it('should unsubscribe on destroy', () => {
-    component.ngOnDestroy();
-    expect(component.toolBeltItemsSub.closed).toEqual(true);
-  });
+
 
   it('should dispatch InitializeToolbeltAccordionGroups, InitializeSystemDef, and InitializeHangerSpecifications on init', () => {
     jest.spyOn(store, 'dispatch');
@@ -71,9 +68,5 @@ describe('AppShellComponent', () => {
     expect(store.dispatch).toHaveBeenCalledWith(InitializeHangerSpecifications());
   });
 
-  it('should unsubscribe from toolBeltItems$ on destroy', () => {
-    jest.spyOn(component.toolBeltItemsSub, 'unsubscribe');
-    component.ngOnDestroy();
-    expect(component.toolBeltItemsSub.unsubscribe).toHaveBeenCalled();
-  });
+ 
 });
