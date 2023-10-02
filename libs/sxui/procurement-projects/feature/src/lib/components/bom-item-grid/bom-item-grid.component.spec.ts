@@ -474,6 +474,55 @@ describe('BomGridComponent', () => {
     });
   });
 
+  describe('On delete BOM lines modal window closed', () => {
+    let projectsFacade;
+    let deleteBomItem: MEPToolbarItem;
+
+    beforeEach(() => {
+      projectsFacade = TestBed.inject(SxuiProjectsFacade);
+      spyOn(projectsFacade, 'deleteBomLines');
+
+      fixture = TestBed.createComponent(BomItemGridComponent);
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
+      (component as any).canDeleteBomItems = BomItemDeleteModalEnum.Allowed;
+
+      fixture.detectChanges();
+      deleteBomItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+        (i) => i.id === 'bom-delete-item'
+      );
+    });
+
+    it('should call deleteSelectedBomLines method after the modal has been closed', fakeAsync(() => {
+      spyOn((component as any), 'deleteSelectedBomLines');
+      spyOn(dialogServiceStub, 'customDialog').and.returnValue({
+        afterClosed$: of(true),
+      });
+      fixture.detectChanges();  
+  
+      deleteBomItem.itemClicked({});
+  
+      tick(100);
+      fixture.detectChanges();
+      expect((component as any).deleteSelectedBomLines).toHaveBeenCalled();
+    }));
+
+    it('should delete specified BOM lines by calling deleteBomLines facade method', () => {
+      fixture.componentInstance.selectedRows$.next([
+        {
+          id: 'bom-line-id-1',
+          orders: []
+        },
+        {
+          id: 'bom-line-id-2',
+          orders: []
+        },
+      ]);
+      (component as any).deleteSelectedBomLines();
+      expect(projectsFacade.deleteBomLines).toHaveBeenCalledOnceWith(['bom-line-id-1', 'bom-line-id-2']);
+    });
+  });
+
   describe('Get Supplier Prices', () => {
     let fixture: ComponentFixture<BomItemGridComponent>;
     let getPricesToolbarItem: MEPToolbarItem;
