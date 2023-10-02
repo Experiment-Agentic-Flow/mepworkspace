@@ -5,7 +5,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import {
   ReplaceMaterialRequest, Shape,
   Dimension, UpdateDimensionRequest, ReplacePressureClassRequest, CreateDimensionRequest,
-  CreateShopRequest, UiStandard, CreateStandardRequest, PressureClass, ReplaceStandardRequest
+  CreateShopRequest, UiStandard, CreateStandardRequest, PressureClass, ReplaceStandardRequest, UpdateGaugeRequest
 } from '@hcworkspace/shared/hvac/standards/model';
 import { ShopDcsHelper } from './shop-dcs-helper.spec'
 describe('ShopDcsService', () => {
@@ -357,23 +357,45 @@ describe('ShopDcsService', () => {
     }));
   });
 
-  describe('editDimension', () => {
-    it('should return an edited dimension', fakeAsync(() => {
+  describe('editGauge', () => {
+    it('should return an edited gauge', fakeAsync(() => {
+      const gaugeId = 'z16';
+      const request: UpdateGaugeRequest = { cost: 1, label: 1, weight: 1.001 };
+
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const requestRoute = `/gauges/${gaugeId}`;
+      const mockedResult = { id: gaugeId, cost: 1, label: 1, weight: 1.001 };
+
       const service: ShopDcsService = TestBed.inject(ShopDcsService);
-      const id = '0';
-      const longSideDimension = 0;
-      const gaugeLabel = 10;
-      const shape = Shape.Rectangular;
-      const request: UpdateDimensionRequest = { longSideDimension, gaugeLabel };
-      const expectedDimension: Dimension = { id, longSideDimension, gaugeLabel, shape }
 
       const emissions = [];
-      service.editDimension(id, request).subscribe((e) => emissions.push(e));
+      service.editGauge(gaugeId, request).subscribe((e) => emissions.push(e));
 
-      // account for the delay
-      tick(1501);
+      ShopDcsHelper.setHttpTestRequest(httpTestController, mockedResult, config.shopDcsURI + requestRoute, 'PUT');
 
-      expect(emissions[0]).toEqual(expectedDimension);
+      expect(emissions[0]).toEqual(mockedResult);
+    }));
+  });
+
+  describe('editDimension', () => {
+    it('should return an edited dimension', fakeAsync(() => {
+      const dimensionId = 'd1';
+      const request: UpdateDimensionRequest = { longSideDimension: 1, gaugeLabel: 1, shape: Shape.Rectangular };
+
+      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const requestRoute = `/dimensions/${dimensionId}`;
+      const mockedResult : Dimension = { id: dimensionId, longSideDimension: 1, gaugeLabel: 1, shape: Shape.Rectangular };
+
+      const service: ShopDcsService = TestBed.inject(ShopDcsService);
+
+      const emissions = [];
+      service.editDimension(dimensionId, request).subscribe((e) => emissions.push(e));
+
+      ShopDcsHelper.setHttpTestRequest(httpTestController, mockedResult, config.shopDcsURI + requestRoute, 'PUT');
+
+      expect(emissions[0]).toEqual(mockedResult);
     }));
   });
 
@@ -475,7 +497,7 @@ describe('ShopDcsService', () => {
 
       // mock the results so that we can test what we get back
       const pressureClassId = 'f3b13b31-f62d-4d49-aaed-798db09e259c';
-            
+
       const requestRoute = `/pressureclasses/${pressureClassId}`;
       const mockedResult = { status: 204 };
 
@@ -517,7 +539,7 @@ describe('ShopDcsService', () => {
 
       // mock the results so that we can test what we get back
       const dimensionId = 'f3b13b31-f62d-4d49-aaed-798db09e259c';
-            
+
       const requestRoute = `/dimensions/${dimensionId}`;
       const mockedResult = { status: 204 };
 
@@ -542,12 +564,12 @@ describe('ShopDcsService', () => {
       const longSideDimension = 12;
 
       const request: CreateDimensionRequest = { shape, pressureClassId, gaugeLabel, longSideDimension };
-      const response = {dimensionId: dimensionId};
+      const response = { dimensionId: dimensionId };
 
       const emissions = [];
       service.createDimension(request).subscribe((e) => emissions.push(e));
       ShopDcsHelper.setHttpTestRequest(httpTestController, response, config.shopDcsURI + '/dimensions', 'POST')
-      
+
       expect(emissions[0]).toEqual(dimensionId);
     }));
   });

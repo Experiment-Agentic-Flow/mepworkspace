@@ -119,13 +119,6 @@ export class MainGraphicalTakeoffToolbarComponent
           }
         });
       });
-
-    //setTimeout to circumvent the ExpressionChangedAfterItWasCheckedError
-    setTimeout(() => {
-      if (this._selectedScaleId === '' && this.scaleSelector) {
-        this.scaleSelector.open();
-      }
-    }, 500);
   }
 
   ngOnChanges(changes: SimpleChanges): void {

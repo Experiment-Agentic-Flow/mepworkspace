@@ -70,9 +70,12 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     id: Guid.create().toString(),
     name: this.translocoService.translate('quantityTakeoffFeature.views.defaultView'),
     gridConfig: {},
+    isDefaultView: true
   };
   isGridEdited: boolean;
   isGridLoaded: boolean;
+  currentGridStateInfo: any;
+  groupKeys: string[];
 
   @Output() addTakeoff = new EventEmitter();
   @Output() on3DViewerToggleChange: EventEmitter<boolean> = new EventEmitter();
@@ -242,6 +245,20 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         });
         this.toastService.success(message);
       });
+
+      this.stateService.isGridViewUpdated$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((updated) => updated)
+      )
+      .subscribe((updated) => {
+        const message = this.translocoService.translate('quantityTakeoffFeature.views.viewUpdatedSuccessfully', {
+          viewName: this.selectedView?.name,
+        });
+        this.toastService.success(message);
+        this.stateService.setIsGridUpdated(false);
+      });
+
     this.quantityTakeoffManagerFacade.isGridEdited$.pipe(takeUntil(this.unsubscribe$)).subscribe((isGridEdited) => {
       this.isGridEdited = isGridEdited;
     });
@@ -325,9 +342,9 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
   currentGridState(gridState: any) {
     if (this.selectedView?.id === this.defaultView.id && Object.keys(this.selectedView.gridConfig).length === 0) {
-      this.stateService.updateMepGridView(this.selectedView.id, 'Value', { gridConfig: gridState });
+      this.stateService.updateMepGridView(this.selectedView.id, 'Value', { gridConfig: gridState, isDefaultView: true });
     }
-
+    this.currentGridStateInfo = gridState;
     this.quantityTakeoffManagerFacade.setCurrentGridState(gridState);
   }
 
@@ -519,6 +536,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   private onGroupingSelectionChanged(groupKeys: string[]) {
+    this.groupKeys = groupKeys;
     this.isGroupingApplied = groupKeys.length > 0;
     this.onGroupingApplied.emit(this.isGroupingApplied ? groupKeys : undefined);
   }
@@ -537,6 +555,12 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.quantityTakeoffManagerFacade.setCurrentGridState(gridState);
     this.mepGrid.dxGrid?.instance.state(gridState);
     this.mepGrid.groupByColumns = this.selectedView.groupInfo ? [...this.selectedView.groupInfo] : [];
-     this.onGroupingApplied.emit(this.selectedView.groupInfo);
+    this.groupKeys = this.selectedView.groupInfo;
+    this.onGroupingApplied.emit(this.selectedView.groupInfo);
+  }
+
+  saveCurrentGridState(){
+    this.stateService.updateMepGridView(this.selectedView.id, 'Value', { gridConfig: this.currentGridStateInfo, groupInfo: this.groupKeys });
+    this.quantityTakeoffManagerFacade.setGridEdited(false);
   }
 }

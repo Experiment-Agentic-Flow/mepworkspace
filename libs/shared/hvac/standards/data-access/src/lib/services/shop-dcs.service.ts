@@ -7,7 +7,7 @@ import {
   Dimension, Shape, UpdateDimensionRequest, CreatePressureClassRequest,
   ReplacePressureClassRequest, CreateDimensionRequest, PageResponse, CreateShopResponse,
   ProjectStandardResponse, CreateProjectStandardResponse, CreateShopStandardResponse,
-  UiStandard, CreatePressureClassResponse, ReplaceStandardResponse, CreateDimensionResponse
+  UiStandard, CreatePressureClassResponse, ReplaceStandardResponse, CreateDimensionResponse, UpdateGaugeRequest
 } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { delay, concatMap, map, mergeMap, catchError } from 'rxjs/operators';
@@ -44,7 +44,7 @@ export class ShopDcsService {
   }
 
   editStandard(standardId: string, projectId: string, replaceRequest: ReplaceStandardRequest): Observable<ReplaceStandardResponse> {
-    if (projectId) {      
+    if (projectId) {
       return this.httpClient.put<ReplaceStandardResponse>(this.config.shopDcsURI + `${this.projectStandardsControllerName}/${standardId}`, replaceRequest);
     }
 
@@ -335,21 +335,11 @@ export class ShopDcsService {
   }
 
   editDimension(dimensionId: string, request: UpdateDimensionRequest): Observable<Dimension> {
-    //return this.httpClient.put<Dimension>(`${this.config.hvacShopDataURI}/dimensions/${dimensionId}`, request);
+    return this.httpClient.put<Dimension>(this.config.shopDcsURI + this.dimensionsControllerName + `/${dimensionId}`, request);
+  }
 
-    const dimension: Dimension = {
-      id: dimensionId,
-      longSideDimension: request.longSideDimension,
-      gaugeLabel: request.gaugeLabel,
-      shape: Shape.Rectangular
-    };
-
-    return of(dimension).pipe(
-      delay(1500),
-      concatMap(dimension => {
-        return of(dimension);
-      })
-    );
+  editGauge(gaugeId: string, request: UpdateGaugeRequest): Observable<Gauge> {
+    return this.httpClient.put<Gauge>(this.config.shopDcsURI + this.gaugesControllerName + `/${gaugeId}`, request);
   }
 
   createPressureClass(request: CreatePressureClassRequest): Observable<string> {
