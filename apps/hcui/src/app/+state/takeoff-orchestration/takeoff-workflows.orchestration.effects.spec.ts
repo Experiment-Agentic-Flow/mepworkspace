@@ -42,9 +42,6 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
       get featureAutomaticFittings$() {
         return EMPTY;
       },
-      get featureLinkUnlinkAnnotation$() {
-        return EMPTY;
-      },
       get featureDeleteTakeoffSaga$() {
         return EMPTY;
       },
