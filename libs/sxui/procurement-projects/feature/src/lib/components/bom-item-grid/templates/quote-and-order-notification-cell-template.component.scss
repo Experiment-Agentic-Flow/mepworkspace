@@ -23,8 +23,11 @@
 }
 
 .container {
-  gap: 20px;
   padding: 0;
   display: flex;
   justify-content: left;
+}
+
+.margin-right-12 {
+  margin-right: 12px !important;
 }
