@@ -219,11 +219,8 @@ describe('DimensionPanelComponent', () => {
     });
 
     it('should set invalidDimension to true and invalidDimensionText to unique when dimension already exists', () => {
-      const dimension = 50;
-
-      component.existingDimensions = [{id: '1', longSideDimension: dimension, gaugeLabel: 10, shape: Shape.Round}]
-      component.dimensionForm.setValue({ dimension: dimension, gauge: 1 });
-      spyOn(unitConversionServiceStub, "convertToSave").and.returnValue(dimension);
+      component.existingDimensions = [{id: '1', longSideDimension: 50, gaugeLabel: 10, shape: Shape.Round}]
+      component.dimensionForm.setValue({ dimension: 50, gauge: 1 });
 
       component.checkEnableAddDimension();
       expect(component.invalidDimension).toBe(true);
