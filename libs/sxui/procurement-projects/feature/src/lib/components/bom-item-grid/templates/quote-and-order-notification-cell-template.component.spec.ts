@@ -144,7 +144,7 @@ describe('QuoteAndOrderNotificationCellTemplateComponent', () => {
     flush();
   }));
 
-  it('should navigate to orders page with ids when click no of orders on the bomline', fakeAsync(() => {
+  it('should navigate to quotes page with ids when click no of quotes on the bomline', fakeAsync(() => {
     const bomBreadcrumbsService = TestBed.inject(BomBreadcrumbsService);
     bomBreadcrumbsService.projectBreadCrumbs$ = of([{ id: 'test-id', name: 'selected-bom', path: '/bom' }]);
     const router = TestBed.inject(Router);
