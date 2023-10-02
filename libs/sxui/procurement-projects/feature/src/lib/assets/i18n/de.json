@@ -64,7 +64,7 @@
         "priceUpdateFailedMessage": "Preisaktualisierungen konnten nicht angewendet, bitte versuchen Sie es erneut",
         "userDefinedPriceTooltip": "Lieferantenpreis festgelegt durch Benutzer"
       },
-      "deleteItemButton": {
+      "deleteBomItemButton": {
         "tooltipForNoItemSelected": "Select an item(s) to remove it from the BOM",
         "text": "Remove item(s) from BOM"
       },

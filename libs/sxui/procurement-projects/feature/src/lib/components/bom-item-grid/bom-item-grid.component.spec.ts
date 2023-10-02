@@ -346,6 +346,7 @@ describe('BomGridComponent', () => {
     let fixture: ComponentFixture<BomItemGridComponent>;
     let deleteBomItem: MEPToolbarItem;
     let isLoadBomLinesSuccessSubject: Subject<any>;
+    const deleteBomItemButton = 'procurementProjects.projectDetails.bomGrid.deleteBomItemButton';
 
     beforeEach(() => {
       isLoadBomLinesSuccessSubject = new Subject();
@@ -391,7 +392,7 @@ describe('BomGridComponent', () => {
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: undefined } as any);
 
       expect(translocoService.translate).toHaveBeenCalledWith(
-        'procurementProjects.projectDetails.bomGrid.deleteItemButton.tooltipForNoItemSelected'
+        `${deleteBomItemButton}.tooltipForNoItemSelected`
       );
     });
     
@@ -402,7 +403,7 @@ describe('BomGridComponent', () => {
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1, componentId: 'componentId' }] } as any);
 
       expect(translocoService.translate).toHaveBeenCalledWith(
-        'procurementProjects.projectDetails.bomGrid.deleteItemButton.text'
+        `${deleteBomItemButton}.text`
       );
     });
   });

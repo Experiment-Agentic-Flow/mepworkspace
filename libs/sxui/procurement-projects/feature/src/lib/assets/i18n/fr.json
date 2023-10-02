@@ -64,7 +64,7 @@
         "priceUpdateFailedMessage": "Erreur lors de l'application des mises à jour de prix. Veuillez réessayer",
         "userDefinedPriceTooltip": "Prix du fournisseur défini par l'utilisateur"
       },
-      "deleteItemButton": {
+      "deleteBomItemButton": {
         "tooltipForNoItemSelected": "Select an item(s) to remove it from the BOM",
         "text": "Remove item(s) from BOM"
       },
