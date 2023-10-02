@@ -131,14 +131,7 @@ export class GaugesGridColumnDefinition implements OnDestroy {
     };
   }
 
-  public truncateValue(event) {
-    const stringParts = String(event.event.target.value).split('.');
-    stringParts[0] = stringParts[0].replace(/\,+/g, '').slice(0, 6);
-    event.event.target.value = stringParts.join('.');
-  };
-
   keyDownValidator(event) {
-
     if (event.event.key === "-") {
       event.event.preventDefault();
     }
