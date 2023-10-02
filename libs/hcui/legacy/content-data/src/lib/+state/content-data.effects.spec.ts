@@ -43,7 +43,6 @@ describe('ContentDataEffects', () => {
     getItemDetails(id): any {},
     getDataSourceItems: () => {},
     fetchDataPrice: () => {},
-    checkForPriceUpdate: () => {},
     setError: (error) => {},
   };
 
