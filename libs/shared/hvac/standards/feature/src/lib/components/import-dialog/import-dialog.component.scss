@@ -164,6 +164,21 @@
     max-height: 260px;
   }
 
+  &::ng-deep {
+    .dx-checkbox.dx-state-hover {
+      .dx-checkbox-icon {
+        border: 1px solid #265a87 !important; // important is needed, if not will be overwritten by dx-state-focused
+      }
+    }
+
+    .dx-state-focused {
+      >.dx-checkbox {
+        .dx-checkbox-icon {
+          border: 1px solid $col_gray_dev_extreme_border;
+        }
+      }
+    }
+  }
 }
 
 ::ng-deep .dx-checkbox-checked {
