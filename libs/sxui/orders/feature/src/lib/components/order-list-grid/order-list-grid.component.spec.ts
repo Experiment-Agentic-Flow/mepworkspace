@@ -12,7 +12,6 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { By } from '@angular/platform-browser';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { FilterValuesService } from '@hcworkspace/shared/user-interface/mep-applied-result-filter';
 import { DxDataGridComponent } from 'devextreme-angular';
 
 describe('OrderListGridComponent', () => {
@@ -65,12 +64,6 @@ describe('OrderListGridComponent', () => {
       isTranslationLoaded$: of(true),
     });
 
-    const filterValuesServiceStub = MockService(FilterValuesService, {
-      filterChanged$: new BehaviorSubject<DxDataGridComponent>(null),
-      getFilterValues: () => new Map<string, string[]>(),
-      clearFilter: () => {},
-    });
-
     const ordersFacadeStub = MockService(OrdersFacade, {
       order$: EMPTY,
       orderSummaries$: EMPTY,
@@ -93,7 +86,6 @@ describe('OrderListGridComponent', () => {
         { provide: OrderListGridConfig, useFactory: () => gridConfigFactoryStub },
         { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
-        { provide: FilterValuesService, useFactory: () => filterValuesServiceStub },
       ],
     }).compileComponents();
 
@@ -174,85 +166,6 @@ describe('OrderListGridComponent', () => {
       component.ngOnChanges();
 
       expect(component.isDataLoaded).toBe(true);
-    });
-  });
-
-  describe('clearFilter', () => {
-    let filterValuesService: FilterValuesService;
-
-    beforeEach(() => {
-      filterValuesService = TestBed.inject(FilterValuesService);
-    });
-
-    it('should clear the filter when a matching filterId is found', () => {
-      const appliedResultFilters = [
-        { id: 'filter1', filterKey: 'key1', filterText: 'text1' },
-        { id: 'filter2', filterKey: 'key2', filterText: 'text2' },
-      ];
-      const filterId = 'filter1';
-
-      component.appliedResultFilters = appliedResultFilters;
-
-      spyOn(filterValuesService, 'clearFilter');
-
-      component.clearFilter(filterId);
-
-      expect(filterValuesService.clearFilter).toHaveBeenCalledWith(component.dxGrid, 'key1', 'text1');
-    });
-
-    it('should clear all filters when no matching filterId is found', () => {
-      const appliedResultFilters = [
-        { id: 'filter1', filterKey: 'key1', filterText: 'text1' },
-        { id: 'filter2', filterKey: 'key2', filterText: 'text2' },
-      ];
-      const filterId = 'nonExistentFilter';
-
-      component.appliedResultFilters = appliedResultFilters;
-
-      spyOn(filterValuesService, 'clearFilter');
-      component.clearFilter(filterId);
-
-      expect(filterValuesService.clearFilter).toHaveBeenCalledWith(component.dxGrid);
-    });
-  });
-
-  describe('filterChangedEvent', () => {
-    let filterValuesService: FilterValuesService;
-    let dxGridSpy;
-
-    beforeEach(() => {
-      filterValuesService = TestBed.inject(FilterValuesService);
-      dxGridSpy = jasmine.createSpyObj('dxDataGridComponent', ['setHost']);
-      dxGridSpy.instance = {
-        columnOption: () => {},
-        refresh: () => {},
-        clearFilter: () => {},
-        getVisibleColumns: () => {},
-        getDataSource: () => ({
-          store: () => ({
-            load: () => Promise.resolve([]),
-          }),
-        }),
-      };
-    });
-
-    it('should set appliedResultFilters correctly', () => {
-      const filterMap = new Map<string, string[]>();
-      filterMap.set('key1', ['value1', 'value2']);
-      filterMap.set('key2', ['value3']);
-      spyOn(filterValuesService, 'getFilterValues').and.returnValue(filterMap);
-      component.filterChangedEvent(dxGridSpy);
-      expect(component.appliedResultFilters).toEqual([
-        { filterKey: 'key1', id: '0', filterText: 'value1' },
-        { filterKey: 'key1', id: '1', filterText: 'value2' },
-        { filterKey: 'key2', id: '2', filterText: 'value3' },
-      ]);
-    });
-
-    it('should set appliedResultFilters correctly - empty array', () => {
-      spyOn(filterValuesService, 'getFilterValues').and.returnValue(new Map<string, string[]>([]));
-      component.filterChangedEvent(dxGridSpy);
-      expect(component.appliedResultFilters).toEqual([]);
     });
   });
 });

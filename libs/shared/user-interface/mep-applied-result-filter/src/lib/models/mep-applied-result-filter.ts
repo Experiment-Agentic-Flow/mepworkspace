@@ -1,4 +1,4 @@
-export interface AppliedResultFilter {
+export interface MEPAppliedResultFilter {
   id: string;
   filterKey: string;
   filterText: string;

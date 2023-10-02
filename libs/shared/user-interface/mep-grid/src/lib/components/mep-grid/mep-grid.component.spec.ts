@@ -28,7 +28,6 @@ import CustomStore from 'devextreme/data/custom_store';
 import { createGridOptions } from './options/grid-options';
 import { CellPreparedEvent } from "devextreme/ui/data_grid";
 import { DxElement } from "devextreme/core/element";
-import { FilterValuesService } from '@hcworkspace/shared/user-interface/mep-applied-result-filter';
 
 @Component({ selector: 'mock-cell-template' })
 class MockCellTemplateComponent extends BaseCellTemplateComponent {
@@ -597,13 +596,13 @@ describe('MEPGridComponent', () => {
       component.gridOptions.columns.push(column2);
 
       fixture.detectChanges();
-      
+
       const cellElement = document.createElement('div');
 
       const cellPreparedEventWrongType = { rowType: '', columnIndex: 0, cellElement: <any>cellElement } as CellPreparedEvent;
       const cellPreparedEventBadColumn = { rowType: 'header', columnIndex: 3, cellElement: <any>cellElement } as CellPreparedEvent;
       const cellPreparedEvent = { rowType: 'header', columnIndex: 1, cellElement: <any>cellElement } as CellPreparedEvent;
-      
+
       spyOn(cellElement, 'addEventListener');
 
       component.onCellPrepared(cellPreparedEventWrongType);
@@ -629,7 +628,7 @@ describe('MEPGridComponent', () => {
       spyOn(component, 'setElementTooltipFromColumn');
       component.mouseOverCellHandler(cellElement, column1);
       expect(component.setElementTooltipFromColumn).toHaveBeenCalled();
-    });       
+    });
 
     it('should setElementTooltipFromColumn', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
@@ -643,7 +642,7 @@ describe('MEPGridComponent', () => {
       component.setElementTooltipFromColumn(cellElement, undefined);
       tooltip = cellElement.getAttribute('title');
       expect(tooltip).toBeFalsy();
-      
+
       component.setElementTooltipFromColumn(cellElement, column1);
       tooltip = cellElement.getAttribute('title');
       expect(tooltip).toBe('caption1');
@@ -651,7 +650,7 @@ describe('MEPGridComponent', () => {
       component.setElementTooltipFromColumn(cellElement, column2);
       tooltip = cellElement.getAttribute('title');
       expect(tooltip).toBe('tooltip2');
-    }); 
+    });
   });
 
   describe('should deal with column header tooltips via onCellPrepared', () => {
@@ -673,13 +672,13 @@ describe('MEPGridComponent', () => {
       component.gridOptions.columns.push(column2);
 
       fixture.detectChanges();
-      
+
       const cellElement = document.createElement('div');
 
       const cellPreparedEventWrongType = { rowType: '', columnIndex: 0, cellElement: <any>cellElement } as CellPreparedEvent;
       const cellPreparedEventBadColumn = { rowType: 'header', columnIndex: 3, cellElement: <any>cellElement } as CellPreparedEvent;
       const cellPreparedEvent = { rowType: 'header', columnIndex: 1, cellElement: <any>cellElement } as CellPreparedEvent;
-      
+
       spyOn(cellElement, 'addEventListener');
 
       component.onCellPrepared(cellPreparedEventWrongType);
@@ -705,7 +704,7 @@ describe('MEPGridComponent', () => {
       spyOn(component, 'setElementTooltipFromColumn');
       component.mouseOverCellHandler(cellElement, column1);
       expect(component.setElementTooltipFromColumn).toHaveBeenCalled();
-    });       
+    });
 
     it('should setElementTooltipFromColumn', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
@@ -719,7 +718,7 @@ describe('MEPGridComponent', () => {
       component.setElementTooltipFromColumn(cellElement, undefined);
       tooltip = cellElement.getAttribute('title');
       expect(tooltip).toBeFalsy();
-      
+
       component.setElementTooltipFromColumn(cellElement, column1);
       tooltip = cellElement.getAttribute('title');
       expect(tooltip).toBe('caption1');
@@ -727,7 +726,7 @@ describe('MEPGridComponent', () => {
       component.setElementTooltipFromColumn(cellElement, column2);
       tooltip = cellElement.getAttribute('title');
       expect(tooltip).toBe('tooltip2');
-    }); 
+    });
   });
 
   describe('Summary read only cell', () => {
@@ -1213,7 +1212,6 @@ describe('MEPGridComponent', () => {
 
     it('should ignore non-datasource change events', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
-      const filterValuesService = TestBed.inject(FilterValuesService);
       fixture.componentInstance.gridOptions = <any>{
         columns: [{}],
         dataSource: [{ itemDescription: 'item description 1' }],
@@ -1227,8 +1225,6 @@ describe('MEPGridComponent', () => {
         filterRow: {},
       };
 
-      spyOn(filterValuesService.filterChanged$, 'next');
-      
       fixture.detectChanges();
 
       fixture.componentInstance.gridOptions.dataSource = [];
@@ -1423,7 +1419,6 @@ describe('MEPGridComponent', () => {
     describe('Reload', () => {
       it('should show when the datasource is replaced with an empty datasource', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
-        const filterValuesService = TestBed.inject(FilterValuesService);
         fixture.componentInstance.gridOptions = <any>{
           columns: [{}],
           dataSource: [{ itemDescription: 'item description 1' }],
@@ -1435,8 +1430,6 @@ describe('MEPGridComponent', () => {
           toolbarOptions: { showColumnGrouping: false },
           filterRow: {},
         };
-
-        spyOn(filterValuesService.filterChanged$, 'next');
 
         fixture.detectChanges();
 
@@ -1456,7 +1449,6 @@ describe('MEPGridComponent', () => {
 
       it('should NOT show when the datasource is replaced with an empty datsource and has been configured to show on inital load ONLY', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
-        const filterValuesService = TestBed.inject(FilterValuesService);
         fixture.componentInstance.gridOptions = <any>{
           columns: [{}],
           dataSource: [{ itemDescription: 'item description 1' }],
@@ -1469,8 +1461,6 @@ describe('MEPGridComponent', () => {
           toolbarOptions: { showColumnGrouping: false },
           filterRow: {},
         };
-        
-        spyOn(filterValuesService.filterChanged$, 'next');
 
         fixture.detectChanges();
         fixture.componentInstance.gridOptions.dataSource = [];
