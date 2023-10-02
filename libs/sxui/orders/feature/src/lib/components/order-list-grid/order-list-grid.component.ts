@@ -8,10 +8,7 @@ import { Component, OnInit } from '@angular/core';
 import { defaultMEPGridOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
-import { AppliedResultFilter } from '@hcworkspace/shared/content/unified-search/ui';
-import { FilterValuesService } from '@hcworkspace/shared/user-interface/mep-applied-result-filter';
 
 @Component({
   selector: 'mep-sxui-order-list-grid',
@@ -22,7 +19,6 @@ import { FilterValuesService } from '@hcworkspace/shared/user-interface/mep-appl
 export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
   @Input() orderSummaries: OrderSummaryResponse[];
   @Input() isProjectNameVisible = true;
-  public appliedResultFilters: Array<AppliedResultFilter> = [];
   private unsubscribe$ = new Subject();
   gridOptions: MEPGridOptions = defaultMEPGridOptions;
   @ViewChild('mepGrid') mepGrid: MEPGridComponent;
@@ -35,17 +31,13 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
   constructor(
     private gridConfig: OrderListGridConfig,
     private translocoService: TranslocoService,
-    private ordersTranslocoLoadService: OrdersTranslocoLoadService,
-    private filterValuesService: FilterValuesService
+    private ordersTranslocoLoadService: OrdersTranslocoLoadService
   ) {}
 
   ngOnInit(): void {
     this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
       this.setupGridOptions();
       this.removeProjectNameColumn();
-    });
-    this.filterValuesService.filterChanged$.pipe(takeUntil(this.unsubscribe$)).subscribe((dxGrid) => {
-      this.filterChangedEvent(dxGrid);
     });
   }
 
@@ -90,38 +82,6 @@ export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
     }
 
     this.gridOptions.dataSource = this.orderSummaries;
-  }
-
-  clearFilter(filterId: string): void {
-    const filter = this.appliedResultFilters.find((x) => x.id === filterId);
-    if (filter) {
-      this.filterValuesService.clearFilter(this.dxGrid,filter.filterKey, filter.filterText);
-    } else {
-      this.filterValuesService.clearFilter(this.dxGrid);
-    }
-  }
-
-  filterChangedEvent(dxGrid: DxDataGridComponent): void {
-    this.dxGrid = dxGrid;
-    this.appliedResultFilters = this.mapAppliedFilters(this.filterValuesService.getFilterValues(dxGrid));
-  }
-
-  private mapAppliedFilters(filterMap: Map<string, string[]>): AppliedResultFilter[] {
-    let result = [];
-
-    let i = 0;
-    filterMap.forEach((values, key) => {
-      values.forEach((value) => {
-        result.push({
-          filterKey: key,
-          id: i.toString(),
-          filterText: value,
-        });
-        i++;
-      });
-    });
-
-    return result;
   }
 
   ngOnDestroy(): void {

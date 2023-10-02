@@ -27,7 +27,6 @@ import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { map, takeUntil, tap } from 'rxjs/operators';
 import { defaultCustomButtonToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { FilterValuesService } from '@hcworkspace/shared/user-interface/mep-applied-result-filter';
 import { ColumnPickerItem } from '../column-picker/column-picker-item.model';
 import CustomStore from 'devextreme/data/custom_store';
 import { GroupingSelectionModel } from '../grouping-selection/grouping-selection.model';
@@ -66,7 +65,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   private renderedGridHeight;
   private readonly toolbarHeightOffset = 45;
 
-  constructor(private componentFactoryResolver: ComponentFactoryResolver, private translocoService: TranslocoService, private filterValuesService: FilterValuesService) {}
+  constructor(private componentFactoryResolver: ComponentFactoryResolver, private translocoService: TranslocoService) {}
 
   ngOnInit() {
     if (!this.gridOptions?.columns) throw new Error('invalid grid configuration. columns options missing');
@@ -104,15 +103,15 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   // this code is based an an support example from the DevExtreme forum
   onCellPrepared(event: CellPreparedEvent) {
-    if (event.rowType == 'header') {  
+    if (event.rowType == 'header') {
       if (this.gridOptions.showColumnHeaderTooltips && event.columnIndex < this.gridOptions?.columns?.length) {
         event.cellElement.addEventListener('mouseover', (mouseEvent: MouseEvent) => this.mouseOverCellHandler(event.cellElement, this.gridOptions.columns[event.columnIndex]));
       }
-    }  
-  }  
+    }
+  }
 
   mouseOverCellHandler(cellElement: HTMLElement, column: MEPColumnOptions) {
-    const headerElement = cellElement.querySelector('.dx-datagrid-text-content');          
+    const headerElement = cellElement.querySelector('.dx-datagrid-text-content');
     this.setElementTooltipFromColumn(headerElement, column);
   }
 
@@ -121,7 +120,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       let tooltip = column.columnHeaderTooltip ?? column.caption;
       element.setAttribute('title', tooltip);
     }
-  }  
+  }
 
   onSelectionChanged(event: { selectedRowKeys: string[]; selectedRowsData: any[] }) {
     if (event?.selectedRowKeys?.length) {
@@ -483,14 +482,6 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
         value = (value as string).trim();
       }
       event.newData[key] = value;
-    }
-  }
-
-  onOptionChanged(e) {
-    if (e.fullName) {
-      if (e.fullName.toLowerCase().indexOf('filter') !== -1 || e.fullName.toLowerCase().indexOf('datasource') !== -1) {
-        this.filterValuesService.filterChanged$.next(this.dxGrid);
-      }
     }
   }
 

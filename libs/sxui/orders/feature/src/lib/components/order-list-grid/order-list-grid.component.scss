@@ -18,10 +18,6 @@
   overflow-y: auto;
 }
 
-:host ::ng-deep #order-list-grid-applied-result-filter .applied-result-filter{
-  margin-bottom: 10px;
-}
-
 :host ::ng-deep #order-list-container mep-grid .dx-column-indicators {
   padding: 10px 15px 0px 0px !important;
   .dx-sort {
