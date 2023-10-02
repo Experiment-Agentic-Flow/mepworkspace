@@ -1,19 +1,19 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { ContentListComponent } from './content-list.component';
+import { ContentListContainerComponent } from './content-list-container.component';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { ContentListTreeComponent } from '../components/content-list-tree/content-list-tree.component';
 import { ContentListGridComponent } from '../components/content-list-grid/content-list-grid.component';
 
-describe('ContentListComponent', () => {
-  let component: ContentListComponent;
-  let fixture: ComponentFixture<ContentListComponent>;
+describe('ContentListContainerComponent', () => {
+  let component: ContentListContainerComponent;
+  let fixture: ComponentFixture<ContentListContainerComponent>;
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [],
       declarations: [
-        ContentListComponent,
+        ContentListContainerComponent,
         MockComponent(SplitComponent),
         MockComponent(ContentListTreeComponent),
         MockComponent(ContentListGridComponent),
@@ -24,7 +24,7 @@ describe('ContentListComponent', () => {
   }));
 
   function initComponent() {
-    fixture = TestBed.createComponent(ContentListComponent);
+    fixture = TestBed.createComponent(ContentListContainerComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   }
