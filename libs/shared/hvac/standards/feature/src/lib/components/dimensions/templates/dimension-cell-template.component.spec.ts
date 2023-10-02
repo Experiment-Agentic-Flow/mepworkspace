@@ -6,6 +6,7 @@ describe('DimensionCellTemplateComponent', () => {
   const unitConversionServiceStub = <any>{
     isMetric: true,
     convertToDisplay() { return 0.0 },
+    convertToLocaleNumberFormat() { return '0' }
   };
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -30,12 +31,12 @@ describe('DimensionCellTemplateComponent', () => {
       const fixture = TestBed.createComponent(DimensionCellTemplateComponent);
 
       const unitConversionService = TestBed.inject(UnitConversionService);
-      spyOn(unitConversionService, 'convertToDisplay');
+      spyOn(unitConversionService, 'convertToLocaleNumberFormat');
       const component = fixture.componentInstance;
 
       component.formatDimension(100);
 
-      expect(unitConversionService.convertToDisplay).toHaveBeenCalledWith(100, MeasurementType.Length);
+      expect(unitConversionService.convertToLocaleNumberFormat).toHaveBeenCalledWith(100, MeasurementType.Length);
     });
   });
 });

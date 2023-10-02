@@ -809,7 +809,7 @@ describe('HvacStandards Reducer', () => {
         longSideDimension: 14,
         id: 'dimensionId3',
         gaugeLabel: 1,
-        shape: 'Rectangular'
+        shape: Shape.Rectangular
       };
 
       const action = hvacStandardsActions.createDimensionSuccess({ payload: dimension });

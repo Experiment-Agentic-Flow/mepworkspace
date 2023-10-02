@@ -1,12 +1,12 @@
-.order-notification {
+.notification {
   display: flex;
   flex-direction: row;
   align-items: center;
   padding: 0px;
-  gap: 9px;
+  gap: 4px;
   height: 100%;
 
-  .order-number-notification {
+  .number-notification {
     text-decoration-line: underline;
     color: #0063a3;
     flex: none;
@@ -14,9 +14,17 @@
     flex-grow: 0;
   }
 
-  .order-icon-notification {
+  .icon-notification {
     flex: none;
     order: 1;
     flex-grow: 0;
+    max-width: 20px;
   }
+}
+
+.container {
+  gap: 20px;
+  padding: 0;
+  display: flex;
+  justify-content: left;
 }

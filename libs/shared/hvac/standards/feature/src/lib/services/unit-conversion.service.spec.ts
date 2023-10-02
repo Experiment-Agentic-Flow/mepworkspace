@@ -40,7 +40,7 @@ describe('UnitConversionService', () => {
       {
         isMetric: false,
         valueToConvert: 10,
-        expectedValue: 393.7007874015748,
+        expectedValue: 394,
         measurementType: MeasurementType.Length,
         formatOptions: { maximumFractionDigits: 0, minimumFractionDigits: 0 },
       },
