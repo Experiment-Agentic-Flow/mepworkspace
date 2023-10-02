@@ -67,7 +67,7 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
     {
       _canvasLeftHandNavigationToolbarPage.ClickCanvasDrawingsList();
       _canvasLeftHandNavigationToolbarPage.WaitUntilVisibilityOfLeftHandDrawingList();
-      Assert.Equal(detachedDrawingName1.singlePageDrawing, _canvasLeftHandNavigationToolbarPage.ReturnTextCanvasDrawingListDrawingName());
+      Assert.Equal(detachedDrawingName1.singlePageDrawing, _canvasLeftHandNavigationToolbarPage.ReturnTextCanvasDrawingListDrawingName(0));
       //_secondaryDrawingWindowHelper.CloseOpenSecondaryDrawingTabs();
     }
 

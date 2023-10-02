@@ -6,7 +6,7 @@ import { MockService } from 'ng-mocks';
 import { BomOrderCalculationService } from '../../../services/bom-order-calculation.service';
 import { BomComponentIdGroupingTemplateComponent } from '../templates/bom-componentid-grouping-template.component';
 import { BomSupplierGroupingTemplateComponent } from '../templates/bom-supplier-grouping-template.component';
-import { OrderNotificationCellTemplateComponent } from '../templates/order-notification-cell-template.component';
+import { QuoteAndOrderNotificationCellTemplateComponent } from '../templates/quote-and-order-notification-cell-template.component';
 import { BomGridColumnDefinition } from './bom-item-grid-column-definition';
 import { OrderLineModel } from '@hcworkspace/sxui/procurement-projects/model';
 
@@ -164,8 +164,8 @@ describe('BomGridColumnDefinition', () => {
           dataField: 'orders',
           name: 'order',
           customCellTemplate: {
-            templateName: 'orderNotificationCellTemplate',
-            component: OrderNotificationCellTemplateComponent,
+            templateName: 'quoteAndOrderNotificationCellTemplate',
+            component: QuoteAndOrderNotificationCellTemplateComponent,
           },
         },
       },
