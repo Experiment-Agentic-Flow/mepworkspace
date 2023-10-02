@@ -26,3 +26,6 @@ export const fetchedCableNeutralSettingOptions = createSelector(getCableState, (
 export const fetchedComplianceRulesOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.complianceRules);
 export const fetchedEarthFaultDisconnectionTimeOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.earthFaultDisconnectionTime);
 export const fetchedParallelCablesSettingsOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.parallelCablesSettings);
+
+export const groupedCircuitsSettings = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.groupedCablesSettings)
+export const groupedCircuitsOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.groupedCableSettings);

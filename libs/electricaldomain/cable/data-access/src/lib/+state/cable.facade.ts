@@ -34,4 +34,7 @@ export class CableFacade {
   fetchedComplianceRulesOptions$ = this.store.pipe(select(CableSelectors.fetchedComplianceRulesOptions));
   fetchedEarthFaultDisconnectionTimeOptions$ = this.store.pipe(select(CableSelectors.fetchedEarthFaultDisconnectionTimeOptions));
   fetchedParallelCablesSettingsOptions$ = this.store.pipe(select(CableSelectors.fetchedParallelCablesSettingsOptions));
+
+  groupedCircuitsSettings$ = this.store.pipe(select(CableSelectors.groupedCircuitsSettings));
+  groupedCircuitsOptions$ = this.store.pipe(select(CableSelectors.groupedCircuitsOptions))
 }
