@@ -47,3 +47,15 @@
     border-color: $col_white;
   }
 }
+
+.separator {
+  border-top: 1px solid $col_neutral_gray_1;
+}
+
+:host ::ng-deep #contentListTreeActionToolbar .dx-toolbar-before {
+  width: 60%;
+}
+
+:host ::ng-deep span {
+  color: $col_neutral_gray_6;
+}

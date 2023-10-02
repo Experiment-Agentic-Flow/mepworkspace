@@ -1095,5 +1095,36 @@ describe('EstimateGridComponent', () => {
 
       expect(copySpy).toHaveBeenCalledWith({ id: '123456' } as HcuiEstimateViewModel);
     });
+
+    it('copySelectedRow should set isDuplicateEstimatePopUpVisible to true and bind estimateViewModel to selected grid row for MEP application', () => {
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates as HcuiEstimate[]));
+      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+
+      const testFixture = TestBed.createComponent(EstimateGridComponent);
+      const component = testFixture.componentInstance;
+      component.user = 'EstimatorName';
+      let expectedViewModel = new HcuiEstimateViewModel(component.user);
+      expectedViewModel = {
+        ...expectedViewModel
+      };
+      component.applicationId = ApplicationType.Mep;
+
+      testFixture.detectChanges();
+
+      const selectedRows = <any>{ selectedRowsData: [expectedViewModel] };
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{
+          getRowIndexByKey: (key: string) => 1,
+          getSelectedRowsData: () => [expectedViewModel],
+        },
+      };
+      component.gridOptions.onSelectionChanged(selectedRows);
+
+      component.copySelectedRow();
+
+      expect(component.isDuplicateEstimatePopUpVisible).toBeTruthy();
+      expect(component.estimateViewModel).toEqual(expectedViewModel);
+    });
   });
 });
