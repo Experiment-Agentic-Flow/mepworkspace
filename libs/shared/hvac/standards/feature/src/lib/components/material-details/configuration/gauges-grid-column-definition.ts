@@ -1,4 +1,4 @@
-import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, createColumnOptions, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { Injectable, OnDestroy } from '@angular/core';
 import { WeightCellTemplateComponent } from '../templates/weight-cell-template.component';
@@ -14,9 +14,10 @@ import { MeasurementType, UnitConversionService } from '../../../services/unit-c
 export class GaugesGridColumnDefinition implements OnDestroy {
   private currency: string;
   private readonly unsubscribe$ = new Subject();
+  gridComponent: MEPGridComponent;
 
   constructor(
-    private translocoService: TranslocoService, 
+    private translocoService: TranslocoService,
     private readonly stateService: StateService,
     private readonly unitConversionService: UnitConversionService) {
     this.stateService.region$.pipe(takeUntil(this.unsubscribe$)).subscribe(region => {
@@ -45,6 +46,13 @@ export class GaugesGridColumnDefinition implements OnDestroy {
       caption: this.getWeightsCaption(),
       dataField: 'weight',
       name: 'weight',
+      validationRules: [
+        createRangeRule({
+          min: 0.0,
+          max: this.unitConversionService.isMetric ? UnitConversionService.maxMetricWeightValue : UnitConversionService.maxImperialWeightValue,
+          message: this.getValidationErrorMessage(MeasurementType.MassPerArea)
+        })
+      ],
       editorOptions: this.getEditorOptions(MeasurementType.MassPerArea),
       customCellTemplate: {
         templateName: 'weightTemplate',
@@ -62,12 +70,35 @@ export class GaugesGridColumnDefinition implements OnDestroy {
       caption: this.getFlatSheetPriceCaption(),
       dataField: 'cost',
       name: 'cost',
+      validationRules: [
+        createRangeRule({
+          min: 0.0,
+          max: this.unitConversionService.isMetric ? UnitConversionService.maxMetricFlatSheetPriceValue : UnitConversionService.maxImperialFlatSheetPriceValue,
+          message: this.getValidationErrorMessage(MeasurementType.UnitlessPerMass)
+        })
+      ],
       editorOptions: this.getEditorOptions(MeasurementType.UnitlessPerMass),
       customCellTemplate: {
         templateName: 'flatSheetPriceTemplate',
         component: FlatSheetPriceCellTemplateComponent
       },
     })
+  }
+
+  private getValidationErrorMessage(measurementType: MeasurementType): string {
+    let maxValue = 0;
+    let precision = 0;
+    switch (measurementType) {
+      case MeasurementType.MassPerArea:
+        maxValue = this.unitConversionService.isMetric ? UnitConversionService.maxMetricWeightValue : UnitConversionService.maxImperialWeightValue;
+        precision = 11;
+        break;
+      case MeasurementType.UnitlessPerMass:
+        maxValue = this.unitConversionService.isMetric ? UnitConversionService.maxMetricFlatSheetPriceValue : UnitConversionService.maxImperialFlatSheetPriceValue;
+        precision = 10;
+        break;
+    }
+    return this.translocoService.translate(`${featureScopeName}.materials.validationErrorMessage`,{ maxValue: maxValue.toPrecision(precision)});
   }
 
   private getWeightsCaption() {
@@ -91,26 +122,19 @@ export class GaugesGridColumnDefinition implements OnDestroy {
 
   private getEditorOptions(measurementType: MeasurementType) {
     return {
-      format: '#,##0.####',
+      format: measurementType === MeasurementType.UnitlessPerMass ? '#,##0.####' : '#,##0.#####',
       mode: 'number',
-      precision: 5,
       min: 0,
-      max: 999999.9999,
+      precision: measurementType === MeasurementType.UnitlessPerMass ? 4 : 5,
       pattern: '[^-]+',
-      onChange: this.truncateValue,
-      onInitialized: (event) => this.updateInitialValue(event, measurementType)
+      onKeyDown: (event) => this.keyDownValidator(event),
     };
   }
 
-  public truncateValue(event) {
-    const stringParts = String(event.event.target.value).split('.');
-    stringParts[0] = stringParts[0].replace(/\,+/g, '').slice(0, 6);
-    event.event.target.value = stringParts.join('.');
-  };
-
-  public updateInitialValue(event, measurementType: MeasurementType) {
-    let oldValue = event.component.option("value");
-    event.component.option("value", this.unitConversionService.convertToDisplay(oldValue, measurementType));
+  keyDownValidator(event) {
+    if (event.event.key === "-") {
+      event.event.preventDefault();
+    }
   }
 
   // Will return the currency based on the region specified

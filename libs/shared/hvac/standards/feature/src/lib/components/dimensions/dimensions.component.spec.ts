@@ -23,6 +23,7 @@ describe('DimensionsComponent', () => {
   const unitConversionServiceStub = <any>{
     isMetric: true,
     convertToDisplay() { return 0.0 },
+    convertToSave() { return 0.0 },
   };
 
   beforeEach(waitForAsync(() => {
@@ -403,13 +404,15 @@ describe('DimensionsComponent', () => {
     it('should update dimension.gauge with the changes and call getCellElement if changes are present', () => {
       const id = 'dimensionId';
       const gaugeLabel = 16;
-      const event = { changes: [{ data: { gauges: gaugeLabel, id } }] };
+      const longSideDimension = 25;
+      const event = { changes: [{ data: { gauges: gaugeLabel, id, longSideDimension } }] };
       component.dimensions = [{ id, gaugeLabel: '10' }] as any;
       component.dimensionsGrid = { dxGrid: { instance: { getCellElement() { } } } } as any;
 
       component.onSaved(event);
 
       expect(component.dimensions[0].gaugeLabel).toEqual(gaugeLabel);
+      expect(component.dimensions[0].longSideDimension).toEqual(longSideDimension);
     });
   });
 

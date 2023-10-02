@@ -1,0 +1,14 @@
+<div class="switch-container">
+  <label class="label-title">{{ label }}</label>
+  <div class="shift-container">
+    <!-- <div class="custom-control custom-switch">
+      <input type="checkbox" checked class="custom-control-input" id="{{ label }}" />
+      <label class="custom-control-label" for="exampleSwitch1">On</label>
+    </div> -->
+    <modus-switch 
+     checked
+     (switchClick)="switchClick($event)" 
+     label="{{value?'On':'Off'}}">
+  </modus-switch>
+  </div>
+</div>

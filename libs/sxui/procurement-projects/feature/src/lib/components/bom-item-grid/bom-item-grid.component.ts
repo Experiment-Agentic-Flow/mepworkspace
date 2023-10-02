@@ -177,6 +177,11 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
           'procurementProjects.projectDetails.bomGrid.pricing.priceUpdateSuccessMessage'
         )}`
       );
+
+      this.loadAllBomLines(this.selectedBom.id).then(bomLines => {
+        this.gridOptions.dataSource = this.mapResponse(bomLines);
+      });
+
       this.reloadGridData();
     } else {
       this.toastService.error(
@@ -518,6 +523,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   createItem(row: any, isDigital: boolean) {
     return <CreateOrderLineViewModel>{
       bomLineId: row.id,
+      catalog: row.catalog,
       catalogNumber: row.catalogNumber,
       componentId: row.componentId,
       componentName: row.description,

@@ -23,7 +23,7 @@ describe('Service: MenuDefinition', () => {
     const definitions = TestBed.inject(MenuDefinition);
     const data = definitions.companyHVAC();
 
-    expect(data.link).toEqual('');
+    expect(data.link).toEqual('/home');
     expect(data.icon).toEqual('icon-company-hvac.svg');
     expect(data.items.length).toEqual(2);
     expect(data.id).toEqual('menuCompanyHVAC');

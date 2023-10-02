@@ -5,7 +5,7 @@ import { MeasurementType, UnitConversionService } from '../../../services/unit-c
 describe('FlatSheetPriceCellTemplateComponent', () => {
   const unitConversionServiceStub = <any>{
     isMetric: true,
-    convertToDisplay() { return 0.0 },
+    convertToLocaleNumberFormat() { return 0.0 },
   };
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -24,12 +24,12 @@ describe('FlatSheetPriceCellTemplateComponent', () => {
       const fixture = TestBed.createComponent(FlatSheetPriceCellTemplateComponent);
 
       const unitConversionService = TestBed.inject(UnitConversionService);
-      spyOn(unitConversionService, 'convertToDisplay');
+      spyOn(unitConversionService, 'convertToLocaleNumberFormat');
       const component = fixture.componentInstance;
 
       component.formatFlatSheetPrice(100);
 
-      expect(unitConversionService.convertToDisplay).toHaveBeenCalledWith(100, MeasurementType.UnitlessPerMass);
+      expect(unitConversionService.convertToLocaleNumberFormat).toHaveBeenCalledWith(100, MeasurementType.UnitlessPerMass);
     });
   });
 });
