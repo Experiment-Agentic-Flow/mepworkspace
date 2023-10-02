@@ -98,7 +98,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
     this.hvacStandardsFacade.standards$
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacStandardsFacade.selectedStandardId$))
       .subscribe(([standards, selectedStandardId]) => {
-        if (standards) {
+        if (standards && standards.length > 0) {
           standards.forEach((standard) => {
             if (standard.pressureClasses) {
               this.standardsDataSource?.map((dataSourceStandard) => {
@@ -120,7 +120,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
             this.selectedStandardItem = standards.find((standard) => standard.id === selectedStandardId);
             this.setStandardBreadcrumbs(selectedStandardId, this.selectedStandardItem.name);
             this.isPressureClassSelected$.next(false);
-            this.selectedPressureClassItem = null;
+            this.selectedPressureClassItem = undefined;
             // stops the refresh of TreeView from flashing
             this.mepTree.treeView.instance.beginUpdate();
             // TreeView doesn't show the existing selected record without this timeout
@@ -145,14 +145,18 @@ export class StandardsComponent implements OnInit, OnDestroy {
           if (this.selectedPressureClassItem) {
             const pressureClass = this.getSelectedStandard()?.pressureClasses?.find((pressureClass) =>
               pressureClass.id === this.selectedPressureClassItem.id);
-              
+
             if (!pressureClass) {
-              this.selectedPressureClassItem = null;
+              this.selectedPressureClassItem = undefined;
             } else if (this.selectedPressureClassItem !== pressureClass) {
 
               this.setSelectedPressureClass(pressureClass.id, true);
             }
           }
+        } else {
+          this.standardsDataSource = [];
+          this.selectedStandardItem = undefined;
+          this.selectedPressureClassItem = undefined;
         }
       });
 
