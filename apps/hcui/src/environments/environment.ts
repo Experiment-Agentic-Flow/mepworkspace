@@ -115,7 +115,7 @@ export const environment: IEnvironment = {
   },
   get copyJobOrchestratorURI() {
     return 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators';
-    //return 'https://localhost:59445/copyjoborchestrators/copyjob'
+    //return 'https://localhost:59445/copyjoborchestrators'
   },
   get distributorManagementURI() {
     return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor-relationship';
