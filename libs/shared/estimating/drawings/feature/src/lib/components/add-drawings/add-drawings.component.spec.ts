@@ -96,6 +96,13 @@ describe('AddDrawingsComponent', () => {
     expect(component.selectedEstimateName).toEqual('AddDrawingEstimate');
   });
 
+  it('selectedProjectName should toggle the not invited to the project dialog when user cannot retrieve the project', () => {
+    stateService.selectedProject$ = of(undefined);
+    createComponent();
+    expect(component.isNotInvitedToProjectDialogVisible).toBeTrue();
+    expect(component.rootFolderId).toBeUndefined();
+  });
+
   it('documentManagerRouteLink should be set', () => {
     stateService.documentManagerRouteLink = '/document-manager';
     createComponent();
@@ -590,6 +597,20 @@ describe('AddDrawingsComponent', () => {
         expect(component.isDropZoneActive).toEqual(dropZoneValue);
       });
     });
+  });
+
+  describe('toggleNotInvitedToProjectDialog', () => {
+    [true, false].forEach((value) =>
+      it(`toggleNotInvitedToProjectDialog should set isNotInvitedToProjectDialogVisible to ${value}`, () => {
+        createComponent();
+        component.isNotInvitedToProjectDialogVisible = undefined;
+
+        component.toggleNotInvitedToProjectDialog(value);
+        fixture.detectChanges();
+
+        expect(component.isNotInvitedToProjectDialogVisible).toBe(value);
+      })
+    );
   });
 
   describe('constructor', () => {

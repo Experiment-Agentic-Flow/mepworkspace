@@ -13,7 +13,7 @@ import {
   FILE_TYPE,
   FOLDER_TYPE,
 } from '@hcworkspace/shared/estimating/drawings/model';
-import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
+import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
@@ -45,6 +45,7 @@ export class AddDrawingsComponent implements OnDestroy {
     uploadSuccessIcon: boolean;
   }[] = [];
   rootFolderId: string;
+  isNotInvitedToProjectDialogVisible: boolean;
   fileName: string;
 
   readonly drawingsFilesOrFolders$ = combineLatest([
@@ -92,8 +93,11 @@ export class AddDrawingsComponent implements OnDestroy {
     });
 
     this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
+      if (!selectedProject) {
+        this.toggleNotInvitedToProjectDialog(true);
+      }
       this.stateService.getFilesAndFolders();
-      this.rootFolderId = selectedProject.rootId;
+      this.rootFolderId = selectedProject?.rootId;
     });
   }
 
@@ -189,5 +193,9 @@ export class AddDrawingsComponent implements OnDestroy {
     this.uploadInProgress = false;
     this.uploadMoreEnabled = false;
     this.filesToUpload = [];
+  }
+  
+  toggleNotInvitedToProjectDialog(visible: boolean) {
+    this.isNotInvitedToProjectDialogVisible = visible;
   }
 }
