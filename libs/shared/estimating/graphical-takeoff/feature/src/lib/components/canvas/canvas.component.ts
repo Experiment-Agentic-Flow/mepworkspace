@@ -56,7 +56,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
   foregroundCanvasVisible: boolean;
   private canvasMaxZoomLevel: number;
-  private captureInterval = null as number;
+  private captureInterval = null;
 
   constructor(
     private annotationClipboard: AnnotationClipboard,
