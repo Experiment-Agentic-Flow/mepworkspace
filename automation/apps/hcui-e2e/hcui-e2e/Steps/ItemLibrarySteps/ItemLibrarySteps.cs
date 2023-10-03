@@ -248,8 +248,8 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
       _itemLibraryHelper.EditItemList(_updatedItem.ItemListName);
     }
 
-    [Given(@"the estimator creates an empty size item in an item list")]
-    public void GivenTheEstimatorCreatesAnEmptySizeItemInAnItemList()
+    [Given(@"the estimator creates an empty size item library item in an item list")]
+    public void GivenTheEstimatorCreatesAnEmptySizeItemLibraryItemInAnItemList()
     {
       WhenTheEstimatorCreatesAnItemList();
       _itemHelper.CreateItem(naElecItem_EmptySize);
