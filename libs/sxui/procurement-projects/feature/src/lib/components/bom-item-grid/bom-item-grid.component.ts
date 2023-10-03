@@ -435,7 +435,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     const bomLineIds = this.selectedRows$.getValue()
       .filter(row => !row.orders.length)
       .map(row => row.id);
-    this.projectsFacade.deleteBomLines(bomLineIds);
+      bomLineIds?.length && this.projectsFacade.deleteBomLines(bomLineIds);
   }
 
   private handleDeleteBomItemsSubscriptions(): void {
@@ -452,16 +452,16 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     ).subscribe();
 
     this.projectsFacade.getDeletedBomLines$
-    .pipe(takeUntil(this.unsubscribe$))
-    .subscribe((deletedBomLines: string[]) => {
-      if (deletedBomLines?.length) {
-        const dataSource = Object.assign([], this.gridOptions.dataSource);
-        deletedBomLines.forEach((lineId: string) => {
-          dataSource.splice(dataSource.findIndex((item) => item.id === lineId), 1);
-        });
-        this.gridOptions.dataSource = dataSource;
-      }
-    });
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((deletedBomLines: string[]) => {
+        if (deletedBomLines?.length) {
+          const dataSource = Object.assign([], this.gridOptions.dataSource);
+          deletedBomLines.forEach((lineId: string) => {
+            dataSource.splice(dataSource.findIndex((item) => item.id === lineId), 1);
+          });
+          this.gridOptions.dataSource = dataSource;
+        }
+      });
   }
   
   openSearchPage(): void {

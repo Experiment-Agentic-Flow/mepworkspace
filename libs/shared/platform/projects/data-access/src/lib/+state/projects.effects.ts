@@ -359,7 +359,7 @@ export class ProjectsEffects {
             }
           }),
           catchError((error) => {
-            return of(ProjectsActions.deleteAddressFailure({ errorMessage: error }));
+            return of(ProjectsActions.deleteAddressFailure({ errorMessage: 'error' }));
           })
         );
       })
