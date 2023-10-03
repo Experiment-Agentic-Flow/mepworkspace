@@ -22,6 +22,7 @@ describe('models selectors', () => {
         status: '1',
         createdDate: '21/06/23',
         estimateId: 'estimateid',
+        connectFileId: 'connectFileId',
       },
       {
         id: 'id2',
@@ -30,6 +31,7 @@ describe('models selectors', () => {
         status: '2',
         createdDate: '21/06/23',
         estimateId: 'estimateid',
+        connectFileId: 'connectFileId',
       },
       {
         id: 'id3',
@@ -38,6 +40,7 @@ describe('models selectors', () => {
         status: '0',
         createdDate: '21/06/23',
         estimateId: 'estimateid',
+        connectFileId: 'connectFileId',
       },
     ];
     const results = ModelsQuery.getAllModels(storeState);
@@ -54,9 +57,9 @@ describe('models selectors', () => {
     const results = ModelsQuery.getModelsLoadError(storeState);
     expect(results).toBe(error);
   });
-  it('getSelectedModelId() should return the selected modelId', () => {
-    modelsState.selectedModelId = 'modelId';
-    const results = ModelsQuery.getSelectedModelId(storeState);
-    expect(results).toBe('modelId');
+  it('getselectedConnectFileId() should return the selected connectFileId', () => {
+    modelsState.selectedConnectFileId = 'connectFileId';
+    const results = ModelsQuery.getSelectedConnectFileId(storeState);
+    expect(results).toBe('connectFileId');
   });
 });

@@ -1,22 +1,13 @@
-// Karma configuration file, see link for more information
-// https://karma-runner.github.io/1.0/config/configuration-file.html
-
-const { join } = require('path');
 const getBaseKarmaConfig = require('../../../../../karma.conf');
 
 module.exports = function (config) {
-  const baseConfig = getBaseKarmaConfig();
+  const baseConfig = getBaseKarmaConfig('shared/platform/project-files/util');
   config.set({
     ...baseConfig,
-    junitReporter: {
-      ...baseConfig.junitReporter,
-      outputDir: '../../../../../testreports/shared-platform-project-files-util',
-      outputFile: 'shared-platform-project-files-util.xml',
-    },
     coverageReporter: {
       ...baseConfig.coverageReporter,
-      dir: join(__dirname, '../../../../../testreports/shared-platform-project-files-util/coverage'),
       check: {
+        emitWarning: false,
         global: {
           statements: 100,
           branches: 100,

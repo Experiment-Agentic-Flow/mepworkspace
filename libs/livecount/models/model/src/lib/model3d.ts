@@ -3,6 +3,7 @@ export interface Model3D {
   projectId?: string;
   customerId?: string;
   estimateId: string;
+  connectFileId: string;
   name: string;
   thumbnailPath: string;
   createdDate: string;

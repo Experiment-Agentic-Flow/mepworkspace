@@ -78,35 +78,6 @@ export class AddDrawingsComponent implements OnDestroy {
     })
   );
 
-  readonly projectIsEmpty$ = this.drawingsFilesOrFolders$.pipe(
-    map((filesOrFolders) => {
-      return filesOrFolders.length < 1;
-    })
-  );
-
-  readonly activeFiles$ = combineLatest([
-    this.drawingsFilesOrFolders$,
-    this.activeFolderId$,
-    this.selectedFileIds$,
-  ]).pipe(
-    map(([drawingsFilesOrFolders, activeFolderId, selectedFileIds]) => {
-      return drawingsFilesOrFolders
-        .filter((fileOrFolder) => fileOrFolder.parentId === activeFolderId && fileOrFolder.type === FILE_TYPE)
-        .map((file) => {
-          return {
-            ...file,
-            selected: selectedFileIds.includes(file.id),
-          };
-        });
-    })
-  );
-
-  readonly allActiveFilesSelected$ = this.activeFiles$.pipe(
-    map((activeFiles) => {
-      return activeFiles.every((activeFile) => activeFile.selected);
-    })
-  );
-
   constructor(
     private readonly drawingsFacade: DrawingsFacade,
     private readonly drawingsService: DrawingsService,
@@ -130,58 +101,9 @@ export class AddDrawingsComponent implements OnDestroy {
     this.unsubscribe$.next();
   }
 
-  activateFolder(folderId: string) {
-    this.activeFolderId$.next(folderId);
-  }
-
-  onFileSelectionChanged(file: ConnectFileOrFolderItem) {
-    file.selected = !file.selected;
-
-    const shouldBeSelected = file.selected;
-    if (shouldBeSelected) {
-      this.selectedFileIds$.next([...this.selectedFileIds$.value, file.id]);
-    } else {
-      this.selectedFileIds$.next(this.selectedFileIds$.value.filter((selectedFileId) => selectedFileId !== file.id));
-    }
-  }
-
-  onFolderSelectionChanged(folder: ConnectFileOrFolderItem) {
-    // When the folder selection is changed the active files should be the ones of the selection changed folder
-    this.activateFolder(folder.id);
-
-    this.drawingsFilesOrFolders$.pipe(take(1)).subscribe((filesOrFolders) => {
-      const uniqueSelectedFileIds = new Set(this.selectedFileIds$.value);
-      filesOrFolders.forEach((fileOrFolder) => {
-        if (
-          fileOrFolder.type === FILE_TYPE &&
-          this.isFileOrFolderInFolderOrNestedFolder(fileOrFolder, folder.id, filesOrFolders)
-        ) {
-          if (folder.selected) {
-            uniqueSelectedFileIds.add(fileOrFolder.id);
-          } else {
-            uniqueSelectedFileIds.delete(fileOrFolder.id);
-          }
-        }
-      });
-      this.selectedFileIds$.next([...uniqueSelectedFileIds]);
-    });
-  }
-
-  toggleActiveFilesSelection() {
-    combineLatest([this.activeFiles$, this.allActiveFilesSelected$])
-      .pipe(take(1))
-      .subscribe(([activeFiles, allActiveFilesSelected]) => {
-        const uniqueSelectedFileIds = new Set(this.selectedFileIds$.value);
-        const shouldSelectActiveFiles = !allActiveFilesSelected;
-        activeFiles.forEach((activeFile) => {
-          if (shouldSelectActiveFiles) {
-            uniqueSelectedFileIds.add(activeFile.id);
-          } else {
-            uniqueSelectedFileIds.delete(activeFile.id);
-          }
-        });
-        this.selectedFileIds$.next([...uniqueSelectedFileIds]);
-      });
+  onFileSelectionChanged(files: ConnectFileOrFolderItem[]) {
+    const selectedFileIds = files.filter((file) => file.type === FILE_TYPE).map((file) => file.id);
+    this.selectedFileIds$.next(selectedFileIds);
   }
 
   cancelAddDrawingsModal() {
@@ -267,22 +189,5 @@ export class AddDrawingsComponent implements OnDestroy {
     this.uploadInProgress = false;
     this.uploadMoreEnabled = false;
     this.filesToUpload = [];
-  }
-
-  private isFileOrFolderInFolderOrNestedFolder(
-    fileOrFolder: ConnectFileOrFolderItem,
-    folderId: string,
-    allFilesOrFolders: ConnectFileOrFolderItem[]
-  ): boolean {
-    if (fileOrFolder.parentId === folderId) {
-      return true;
-    }
-
-    const parentFolder = allFilesOrFolders.find((f) => f.id === fileOrFolder.parentId);
-    if (parentFolder) {
-      return this.isFileOrFolderInFolderOrNestedFolder(parentFolder, folderId, allFilesOrFolders);
-    }
-
-    return false;
   }
 }

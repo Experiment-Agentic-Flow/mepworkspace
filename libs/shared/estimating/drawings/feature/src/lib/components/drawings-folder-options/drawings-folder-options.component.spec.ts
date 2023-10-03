@@ -11,7 +11,7 @@ import { DxDropDownBoxComponent, DxTextBoxComponent } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { FoldersTreeViewComponent } from '../folders-tree-view/folders-tree-view.component';
+import { FoldersTreeViewComponent } from '@hcworkspace/shared/platform/project-files/feature';
 
 import { DrawingFolderOptionsComponent } from './drawings-folder-options.component';
 

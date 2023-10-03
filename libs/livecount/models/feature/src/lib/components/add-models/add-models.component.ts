@@ -74,31 +74,6 @@ export class AddModelsComponent {
     })
   );
 
-  readonly projectIsEmpty$ = this.modelsFilesOrFolders$.pipe(
-    map((filesOrFolders) => {
-      return filesOrFolders.length < 1;
-    })
-  );
-
-  readonly activeFiles$ = combineLatest([this.modelsFilesOrFolders$, this.activeFolderId$, this.selectedFileIds$]).pipe(
-    map(([modelsFilesOrFolders, activeFolderId, selectedFileIds]) => {
-      return modelsFilesOrFolders
-        .filter((fileOrFolder) => fileOrFolder.parentId === activeFolderId && fileOrFolder.type === FILE_TYPE)
-        .map((file) => {
-          return {
-            ...file,
-            selected: selectedFileIds.includes(file.id),
-          };
-        });
-    })
-  );
-
-  readonly allActiveFilesSelected$ = this.activeFiles$.pipe(
-    map((activeFiles) => {
-      return activeFiles.every((activeFile) => activeFile.selected);
-    })
-  );
-
   constructor(
     private readonly stateService: StateService,
     private readonly modelsFacade: ModelsFacade,
@@ -123,58 +98,9 @@ export class AddModelsComponent {
     });
   }
 
-  activateFolder(folderId: string) {
-    this.activeFolderId$.next(folderId);
-  }
-
-  onFileSelectionChanged(file: ConnectFileOrFolderItem) {
-    file.selected = !file.selected;
-
-    const shouldBeSelected = file.selected;
-    if (shouldBeSelected) {
-      this.selectedFileIds$.next([...this.selectedFileIds$.value, file.id]);
-    } else {
-      this.selectedFileIds$.next(this.selectedFileIds$.value.filter((selectedFileId) => selectedFileId !== file.id));
-    }
-  }
-
-  onFolderSelectionChanged(folder: ConnectFileOrFolderItem) {
-    // When the folder selection is changed the active files should be the ones of the selection changed folder
-    this.activateFolder(folder.id);
-
-    this.modelsFilesOrFolders$.pipe(take(1)).subscribe((filesOrFolders) => {
-      const uniqueSelectedFileIds = new Set(this.selectedFileIds$.value);
-      filesOrFolders.forEach((fileOrFolder) => {
-        if (
-          fileOrFolder.type === FILE_TYPE &&
-          this.isFileOrFolderInFolderOrNestedFolder(fileOrFolder, folder.id, filesOrFolders)
-        ) {
-          if (folder.selected) {
-            uniqueSelectedFileIds.add(fileOrFolder.id);
-          } else {
-            uniqueSelectedFileIds.delete(fileOrFolder.id);
-          }
-        }
-      });
-      this.selectedFileIds$.next([...uniqueSelectedFileIds]);
-    });
-  }
-
-  toggleActiveFilesSelection() {
-    combineLatest([this.activeFiles$, this.allActiveFilesSelected$])
-      .pipe(take(1))
-      .subscribe(([activeFiles, allActiveFilesSelected]) => {
-        const uniqueSelectedFileIds = new Set(this.selectedFileIds$.value);
-        const shouldSelectActiveFiles = !allActiveFilesSelected;
-        activeFiles.forEach((activeFile) => {
-          if (shouldSelectActiveFiles) {
-            uniqueSelectedFileIds.add(activeFile.id);
-          } else {
-            uniqueSelectedFileIds.delete(activeFile.id);
-          }
-        });
-        this.selectedFileIds$.next([...uniqueSelectedFileIds]);
-      });
+  onFileSelectionChanged(files: ConnectFileOrFolderItem[]) {
+    const selectedFileIds = files.filter((file) => file.type === FILE_TYPE).map((file) => file.id);
+    this.selectedFileIds$.next(selectedFileIds);
   }
 
   cancelAddModelsModal() {
@@ -184,23 +110,6 @@ export class AddModelsComponent {
 
   onTabChange(event) {
     this.activeTabId = event.detail;
-  }
-
-  private isFileOrFolderInFolderOrNestedFolder(
-    fileOrFolder: ConnectFileOrFolderItem,
-    folderId: string,
-    allFilesOrFolders: ConnectFileOrFolderItem[]
-  ): boolean {
-    if (fileOrFolder.parentId === folderId) {
-      return true;
-    }
-
-    const parentFolder = allFilesOrFolders.find((f) => f.id === fileOrFolder.parentId);
-    if (parentFolder) {
-      return this.isFileOrFolderInFolderOrNestedFolder(parentFolder, folderId, allFilesOrFolders);
-    }
-
-    return false;
   }
 
   onDropZoneEnter(e) {
@@ -234,28 +143,35 @@ export class AddModelsComponent {
         filter((files) => files.length > 0)
       )
       .subscribe((selectedFiles) => {
-        const downloadAllFilesPromises = selectedFiles.map((file) => {
-          const downloadFilePromise = this.modelsService.downloadConnectFile(file.id).then((blob) => {
+        const allFilesPromises = selectedFiles.map((file) => {
+          const filePromise = this.modelsService.loadConnectFileThumbnail(file.id).then((blob) => {
             return { blob, fileName: file.name, connectFileId: file.id };
           });
-          return downloadFilePromise;
+          return filePromise;
         });
 
-        Promise.all(downloadAllFilesPromises)
+        Promise.all(allFilesPromises)
           .then((files) => {
             if (files.length > 0) {
               files.forEach((file) => {
-                const model: Model3D = {
-                  id: file.connectFileId + '-' + Guid.create().toString(),
-                  name: file.fileName.split('.')[0],
-                  thumbnailPath: file.fileName,
-                  status: '0',
-                  createdDate: new Date().toUTCString(),
-                  estimateId: this.selectedEstimateId,
-                  projectId: this.selectedProjectId,
-                  customerId: this.selectedCustomerId,
+                let base64data: string;
+                const fileReader = new FileReader();
+                fileReader.readAsDataURL(file.blob);
+                fileReader.onloadend = () => {
+                  base64data = fileReader.result as string;
+                  const model: Model3D = {
+                    id: Guid.create().toString(),
+                    connectFileId: file.connectFileId,
+                    name: file.fileName.split('.')[0],
+                    thumbnailPath: base64data,
+                    status: '0',
+                    createdDate: new Date().toUTCString(),
+                    estimateId: this.selectedEstimateId,
+                    projectId: this.selectedProjectId,
+                    customerId: this.selectedCustomerId,
+                  };
+                  this.modelsFacade.addModel(model);
                 };
-                this.modelsFacade.addModel(model);
               });
             }
           })

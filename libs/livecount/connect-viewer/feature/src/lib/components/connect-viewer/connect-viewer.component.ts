@@ -1,6 +1,6 @@
 import { Component, Inject, OnInit } from '@angular/core';
 import { ConnectViewerStateService } from '../../application-services/connect-viewer-state.service';
-import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { ConnectViewerConfig } from '../../config/connect-viewer.config';
 import { Subject, combineLatest } from 'rxjs';
 import { connect, getConnectEmbedUrl } from 'trimble-connect-workspace-api';
@@ -25,20 +25,19 @@ export class ConnectViewerComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    combineLatest([
-      this.stateService.accessToken$,
-      this.stateService.selectedProjectId$,
-      this.stateService.selectedModelId$,
-      this.stateService.allModels$,
-      this.stateService.selectedEstimateId$,
-    ])
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe(([token, projectId, modelId, models,estimateId]) => {
+    this.stateService.selectedModelConnectFileId$
+      .pipe(
+        filter((modelConnectFileId) => !!modelConnectFileId),
+        withLatestFrom(
+          this.stateService.accessToken$,
+          this.stateService.selectedProjectId$,
+        ),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe(([modelConnectFileId, token, projectId]) => {
         this.projectId = projectId;
         this.connectToken = token;
-        ////to prevent loading incorrect model when opening quantity takeoff page without loading models list;
-        const selectedModelIndex = models.findIndex((model) => model.estimateId === estimateId && model.id === modelId);
-        this.modelId = selectedModelIndex === -1 ? undefined : modelId;
+        this.modelId = modelConnectFileId;
         this.connectViewer();
       });
   }

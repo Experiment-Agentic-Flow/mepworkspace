@@ -6,7 +6,7 @@ import { catchError, concatMap, map, switchMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { Model3D, PsetParams } from '@hcworkspace/livecount/models/model';
 
-@Injectable() //implements OnInitEffects
+@Injectable()
 export class ModelsEffects {
   loadModels$ = createEffect(() =>
     this.actions$.pipe(
@@ -49,6 +49,7 @@ export class ModelsEffects {
       })
     )
   );
+  
   createLibrarySuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ModelsActions.createLibrarySuccess),

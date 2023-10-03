@@ -16,7 +16,7 @@ describe('ModelsResolver', () => {
 
   beforeEach(() => {
     const modelsFacadeStub: ModelsFacade = <any>{
-      loadEstimateModels() {},
+      loadModels() {},
       get models$() {
         return of([
           {
@@ -66,7 +66,7 @@ describe('ModelsResolver', () => {
     const modelsLoadedMock = modelsLoaded({ models: [] });
     actions$ = hot('(a)', { a: modelsLoadedMock });
     const modelsFacade = TestBed.inject(ModelsFacade);
-    const loadAllModelsSpy = spyOn(modelsFacade, 'loadEstimateModels');
+    const loadAllModelsSpy = spyOn(modelsFacade, 'loadModels');
     spyOnProperty(modelsFacade, 'modelsLoaded$').and.returnValue(hot('a', { a: true }));
     flush();
     const route: ActivatedRouteSnapshot = <any>{};
@@ -79,7 +79,7 @@ describe('ModelsResolver', () => {
     actions$ = hot('a', { a: loadError });
 
     const facadeStub = TestBed.inject(ModelsFacade);
-    spyOn(facadeStub, 'loadEstimateModels');
+    spyOn(facadeStub, 'loadModels');
     spyOnProperty(facadeStub, 'modelsLoadError$').and.returnValue(hot('a', { a: 'error' }));
 
     const route: ActivatedRouteSnapshot = <any>{};

@@ -134,8 +134,9 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
   }
   onCellClick(e: any) {
     if (e.rowType === 'data' && e.column.dataField === 'thumbnailPath') {
-      this.modelsFacade.selectedModel(e.key);
-      this.router.navigate(['/quantity-takeoff/' + e.key]);
+      const model: Model3D = e.data;
+      this.modelsFacade.selectedModel(model.connectFileId);
+      this.router.navigate(['/quantity-takeoff/' + model.connectFileId]);
     }
   }
 }

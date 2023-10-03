@@ -69,6 +69,8 @@ describe('ModelsService', () => {
         createdDate: '21/06/23',
         estimateId: 'estimateId',
         projectId: 'projectId',
+        customerId: 'customerId',
+        connectFileId: 'connectFileId',
       };
       subject.addOrUpdateModel(model).subscribe();
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -79,8 +81,8 @@ describe('ModelsService', () => {
     });
   });
 
-  describe('downloadConnectFile()', () => {
-    it('should download file from Trimble Connect', fakeAsync(() => {
+  describe('loadConnectFileThumbnail()', () => {
+    it('should load file thumbnail from Trimble Connect', fakeAsync(() => {
       const blob: Blob = {} as Blob;
       const okResponse = new Response(JSON.stringify({}), { status: 200, statusText: 'OK' });
       spyOn(okResponse, 'blob').and.returnValue(Promise.resolve(blob));
@@ -90,24 +92,24 @@ describe('ModelsService', () => {
       const mockFile = {
         id: fileId,
         version: '1.0',
-        url: 'file-download-url',
+        thumbnailUrl: ['thumbnail-url'],
       };
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: ModelsService = TestBed.inject(ModelsService);
 
-      subject.downloadConnectFile(fileId);
+      subject.loadConnectFileThumbnail(fileId);
 
-      const req = httpTestingController.expectOne(`${models3DConfig.connectURI}/files/fs/${fileId}/downloadurl`);
+      const req = httpTestingController.expectOne(`${models3DConfig.connectURI}/files/${fileId}?tokenThumburl=true`);
 
       expect(req.request.method).toBe('GET');
-      expect(req.request.url).toEqual(`${models3DConfig.connectURI}/files/fs/${fileId}/downloadurl`);
+      expect(req.request.url).toEqual(`${models3DConfig.connectURI}/files/${fileId}?tokenThumburl=true`);
 
       req.flush(mockFile);
 
       tick();
 
-      expect(window.fetch).toHaveBeenCalledOnceWith('file-download-url');
+      expect(window.fetch).toHaveBeenCalledOnceWith('thumbnail-url');
       expect(okResponse.blob).toHaveBeenCalled();
     }));
   });
