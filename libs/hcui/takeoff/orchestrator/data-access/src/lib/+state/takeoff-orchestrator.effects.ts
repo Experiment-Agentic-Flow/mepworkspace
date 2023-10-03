@@ -11,8 +11,7 @@ import {
   signalrConnected,
   signalrDisconnected,
   signalrHubUnstarted,
-  startSignalRHub,
-  switchMapHubToAction,
+  startSignalRHub
 } from 'ngrx-signalr-core';
 import { EMPTY, merge, of } from 'rxjs';
 import { catchError, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
@@ -21,7 +20,7 @@ import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 
 export const ngrxSignalr = {
-  switchMapHubToAction,
+  mergeMapHubToAction,
   startSignalRHub
 };
 
@@ -39,14 +38,14 @@ export class TakeoffOrchestratorEffects {
   initRealtime$ = createEffect(() =>
     this.actions$.pipe(
       ofType(signalrHubUnstarted),
-      map((hub) => startSignalRHub(hub))
+      map((hub) => ngrxSignalr.startSignalRHub(hub))
     )
   );
 
   listenToTakeoffEvents$ = createEffect(() =>
     this.actionsHub$.pipe(
       ofType(signalrConnected),
-      mergeMapHubToAction(({ hub }) => {
+      ngrxSignalr.mergeMapHubToAction(({ hub }) => {
         const onTakeoffCreated$ = hub
           .on<{ estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup }>(
             'CreateLineItemsAnnotationCompleted'
