@@ -1,10 +1,10 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { MEPColumnOptions, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
+import CustomStore from 'devextreme/data/custom_store';
 import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../../application-services/state.service';
-import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import CustomStore from 'devextreme/data/custom_store';
 
 @Injectable({
   providedIn: 'root',
@@ -41,7 +41,7 @@ export class ManageAnnotationLayersGridColumnDefinition implements OnDestroy {
   }
 
   constructor(private translocoService: TranslocoService, private stateService: StateService) {
-    this.stateService.styles$.pipe(takeWhile(() => this.isAlive)).subscribe((styles) => (this.styles = styles));
+    this.stateService.jobStyles$.pipe(takeWhile(() => this.isAlive)).subscribe((styles) => (this.styles = styles));
     this.initStore();
   }
 

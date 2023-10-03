@@ -23,6 +23,7 @@ import { EmbedTokenViewModel } from '../models/embed-token-view-model';
 import { ReportViewModel } from '../models/report-view-model';
 import { UserViewModel } from '../models/user-view-model';
 import { CustomerService } from '../services/customer.service';
+import { CustomerFeatureType } from 'apps/analytics-portal/src/app/models/customer-feature-type';
 import { ErrorService } from '../services/error.service';
 import { InternalNotificationService } from '../services/internal-notification.service';
 import { LogService } from '../services/log.service';
@@ -116,7 +117,7 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
 
   async ngOnInit(): Promise<void> {
     super.ngOnInit();
-    if (this.user.customerId === -1) {
+    if (this.user.customerId < 0) {
       this.showInvalidCustomerError = true;
     } else {
       this.createTabs();
@@ -179,7 +180,8 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
         tooltip: 'Check the quality of your content data and its performance in searches', dormant: null
       }
     ];
-    if(this.user.customerIsPremium){
+
+      if (this.user.customerFeatureType === CustomerFeatureType.premium){
       this.reportTabs = this.reportTabs.concat(
       [
         {
@@ -332,6 +334,10 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
       {
         title: 'QBR', name: 'qbr', disabled: null, report: null, element: null,
 	      tooltip: 'Click to go to QBR', dormant: null
+      },
+      {
+        title: 'TC1 Seller Map', name: 'sellerMap', disabled: null, report: null, element: null,
+	      tooltip: 'Click to go to TC1 Seller Map', dormant: null
       }
 	  ];
   }

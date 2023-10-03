@@ -23,6 +23,7 @@ import {
   DxLookupModule,
   DxTemplateModule,
   DxToolbarModule,
+  DxTreeViewModule
 } from 'devextreme-angular';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { WeightCellTemplateComponent } from './components/material-details/templates/weight-cell-template.component';
@@ -52,6 +53,8 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { AdditionalProjectFieldsComponent } from './components/projects/additional-project-fields/additional-project-fields.component';
 import { EffectsModule } from '@ngrx/effects';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { ImportDialogComponent } from './components/import-dialog/import-dialog.component';
+import { UnitConversionService } from './services/unit-conversion.service';
 
 @NgModule({
   imports: [
@@ -68,6 +71,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
     SharedPlatformProjectsFeatureModule,
     DxPopupModule,
     DxTemplateModule,
+    DxTreeViewModule,
     DxToolbarModule,
     DxLookupModule,
     DxDropDownBoxModule,
@@ -109,6 +113,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
     DimensionPanelComponent,
     CreatePopoverMenuComponent,
     AdditionalProjectFieldsComponent,
+    ImportDialogComponent,
   ],
   providers: [
     DatePipe,
@@ -117,6 +122,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
       useValue: { scope: featureScopeName, loader: featureScopeLoader },
       multi: true,
     },
+    UnitConversionService
   ],
 })
-export class SharedHvacStandardsFeatureModule {}
+export class SharedHvacStandardsFeatureModule { }

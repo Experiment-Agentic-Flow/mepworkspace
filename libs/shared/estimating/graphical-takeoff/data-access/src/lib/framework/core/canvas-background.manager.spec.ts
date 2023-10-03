@@ -6,9 +6,10 @@ import { BehaviorSubject, of } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import Config from '../config/config';
-import { PdfLoader } from '../utils/pdf-loader';
+import { PdfLoader, RenderViewport } from '../utils/pdf-loader';
 import { PdfManager } from '../utils/pdf-manager';
 import { CanvasBackgroundManager } from './canvas-background.manager';
+import { RequestUtils } from '../utils/request-utils';
 
 describe('CanvasBackgroundManager', () => {
   let canvasBackgroundManager: CanvasBackgroundManager;
@@ -25,6 +26,9 @@ describe('CanvasBackgroundManager', () => {
     ActiveCanvas.backgroundCanvas = FabricCanvasMock.getCanvas();
     spyOn(ActiveCanvas, 'applyBackgroundImageOptions');
     spyOn(ActiveCanvas, 'applyImageOptions');
+    spyOn(ActiveCanvas, 'addImageToBackgroundCanvas');
+    spyOn(ActiveCanvas, 'removeObjectsFromBackgroundCanvas');
+    spyOn(ActiveCanvas, 'requestRenderAll');
     spyOn(ActiveCanvas, 'setBackgroundImageAsync').and.callFake((imageOrUrl, options) => {
       if (typeof imageOrUrl === 'string') {
         const img = { name: imageOrUrl, ...options } as any as fabric.Image;
@@ -46,235 +50,387 @@ describe('CanvasBackgroundManager', () => {
   describe('loadBackground', () => {
     describe('if background source defines PDF path', () => {
       describe('if client can load PDFs', () => {
-        let pdfImage: fabric.Image;
+        describe('loadPdfV1', () => {
+          let pdfImage: fabric.Image;
 
-        beforeEach(() => {
-          (pdfManager.canLoadPdfFileOnCanvas as jasmine.Spy).and.returnValue(true);
+          beforeEach(() => {
+            (pdfManager.canLoadPdfFileOnCanvas as jasmine.Spy).and.returnValue(true);
 
-          (pdfLoader.loadPdf as jasmine.Spy).and.callFake((path, dpi, pageNumber) => {
-            pdfImage = { name: `${path}_${dpi}_${pageNumber}` } as fabric.Image;
-            return Promise.resolve(pdfImage);
-          });
-        });
-
-        it('should render PNG and then PDF if preferred', fakeAsync(async () => {
-          canvasBackgroundManager.preferredRenderingMode$ = of('pdf');
-
-          const loaded = await canvasBackgroundManager.loadBackground({
-            pngPath: 'test-png-path',
-            pdfPath: 'test-pdf-path',
-            rotation: 0,
+            (pdfLoader.loadPdfV1 as jasmine.Spy).and.callFake((path, dpi, pageNumber) => {
+              pdfImage = { name: `${path}_${dpi}_${pageNumber}`, setCoords: () => {} } as fabric.Image;
+              return Promise.resolve(pdfImage);
+            });
           });
 
-          expect(CanvasBackgroundManager.getDpi()).toBe(Config.PNG_IMAGE_DPI);
-          expect(loaded).toBe(true);
+          it('should render PNG and add PDF as fabric object on top', fakeAsync(async () => {
+            canvasBackgroundManager.preferredRenderingMode$ = of('pdf');
 
-          // it should render png
-          expect(ActiveCanvas.setBackgroundImageAsync).toHaveBeenCalledWith('test-png-path', {
-            crossOrigin: 'anonymous',
-          });
-          expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(
-            { name: 'test-png-path', crossOrigin: 'anonymous' } as fabric.Image,
-            undefined,
-            0
-          );
+            const loaded = await canvasBackgroundManager.loadBackground({
+              pngPath: 'test-png-path',
+              pdfPath: 'test-pdf-path',
+              rotation: 1,
+            });
 
-          // and then
-          tick();
+            expect(CanvasBackgroundManager.getDpi()).toBe(Config.PNG_IMAGE_DPI);
+            expect(loaded).toBe(true);
 
-          // it should load and render pdf because it is preferred
-          expect(pdfImage.name).toEqual('test-pdf-path_150_undefined');
-          expect(ActiveCanvas.setBackgroundImageAsync).toHaveBeenCalledWith(pdfImage);
-        }));
+            // it should render png
+            expect(ActiveCanvas.setBackgroundImageAsync).toHaveBeenCalledWith('test-png-path', {
+              crossOrigin: 'anonymous',
+            });
+            expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(
+              { name: 'test-png-path', crossOrigin: 'anonymous' } as fabric.Image,
+              undefined,
+              1
+            );
 
-        it('should render PNG and load PDF, but NOT render pdf if NOT preferred', fakeAsync(async () => {
-          canvasBackgroundManager.preferredRenderingMode$ = of('default');
+            // it should load and render pdf because it is preferred
+            expect(pdfImage.name).toEqual('test-pdf-path_150_undefined');
+            expect(ActiveCanvas.addImageToBackgroundCanvas).toHaveBeenCalledWith(pdfImage);
+          }));
 
-          const loaded = await canvasBackgroundManager.loadBackground({
-            pngPath: 'test-png-path',
-            pdfPath: 'test-pdf-path',
-            rotation: 0,
-          });
+          it('should render PNG and load PDF, but NOT render pdf if NOT preferred', fakeAsync(async () => {
+            canvasBackgroundManager.preferredRenderingMode$ = of('default');
 
-          expect(CanvasBackgroundManager.getDpi()).toBe(Config.PNG_IMAGE_DPI);
-          expect(loaded).toBe(true);
+            const loaded = await canvasBackgroundManager.loadBackground({
+              pngPath: 'test-png-path',
+              pdfPath: 'test-pdf-path',
+              rotation: 1,
+            });
 
-          // it should render png
-          expect(ActiveCanvas.setBackgroundImageAsync).toHaveBeenCalledWith('test-png-path', {
-            crossOrigin: 'anonymous',
-          });
-          expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(
-            { name: 'test-png-path', crossOrigin: 'anonymous' } as fabric.Image,
-            undefined,
-            0
-          );
+            expect(CanvasBackgroundManager.getDpi()).toBe(Config.PNG_IMAGE_DPI);
+            expect(loaded).toBe(true);
 
-          tick();
+            // it should render png
+            expect(ActiveCanvas.setBackgroundImageAsync).toHaveBeenCalledWith('test-png-path', {
+              crossOrigin: 'anonymous',
+            });
+            expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(
+              { name: 'test-png-path', crossOrigin: 'anonymous' } as fabric.Image,
+              undefined,
+              1
+            );
 
-          // it should load pdf
-          expect(pdfImage.name).toEqual('test-pdf-path_150_undefined');
-          // but it should NOT render pdf because png is preferred
-          expect(ActiveCanvas.setBackgroundImageAsync).not.toHaveBeenCalledWith(pdfImage, undefined);
-        }));
+            tick();
 
-        it('should do nothing and return false for a subsequent request with an identical background source', fakeAsync(async () => {
-          canvasBackgroundManager.preferredRenderingMode$ = of('pdf');
+            // it should load pdf
+            expect(pdfImage.name).toEqual('test-pdf-path_150_undefined');
+            // but it should NOT render pdf because png is preferred
+            expect(ActiveCanvas.setBackgroundImageAsync).not.toHaveBeenCalledWith(pdfImage, undefined);
+          }));
 
-          const loaded1 = await canvasBackgroundManager.loadBackground({
-            pngPath: 'test-png-path',
-            pdfPath: 'test-pdf-path',
-            rotation: 0,
-            transformMatrix: { a: 1, b: 2, c: 3, d: 5, tx: 6, ty: 7 },
-          });
+          it('should do nothing and return false for a subsequent request with an identical background source', fakeAsync(async () => {
+            canvasBackgroundManager.preferredRenderingMode$ = of('pdf');
 
-          expect(loaded1).toBe(true);
-          tick();
-          (ActiveCanvas.setBackgroundImageAsync as jasmine.Spy).calls.reset();
-          (ActiveCanvas.applyImageOptions as jasmine.Spy).calls.reset();
-          (pdfLoader.loadPdf as jasmine.Spy).calls.reset();
+            const loaded1 = await canvasBackgroundManager.loadBackground({
+              pngPath: 'test-png-path',
+              pdfPath: 'test-pdf-path',
+              rotation: 0,
+              transformMatrix: { a: 1, b: 2, c: 3, d: 5, tx: 6, ty: 7 },
+            });
 
-          const loaded2 = await canvasBackgroundManager.loadBackground({
-            pngPath: 'test-png-path',
-            pdfPath: 'test-pdf-path',
-            rotation: 0,
-            transformMatrix: { a: 1, b: 2, c: 3, d: 5, tx: 6, ty: 7 },
-          });
+            expect(loaded1).toBe(true);
+            tick();
+            (ActiveCanvas.setBackgroundImageAsync as jasmine.Spy).calls.reset();
+            (ActiveCanvas.applyImageOptions as jasmine.Spy).calls.reset();
+            (pdfLoader.loadPdfV1 as jasmine.Spy).calls.reset();
 
-          expect(loaded2).toBe(false);
-          tick();
-          expect(ActiveCanvas.setBackgroundImageAsync).not.toHaveBeenCalled();
-          expect(ActiveCanvas.applyImageOptions).not.toHaveBeenCalled();
-          expect(pdfLoader.loadPdf).not.toHaveBeenCalled();
-        }));
+            const loaded2 = await canvasBackgroundManager.loadBackground({
+              pngPath: 'test-png-path',
+              pdfPath: 'test-pdf-path',
+              rotation: 0,
+              transformMatrix: { a: 1, b: 2, c: 3, d: 5, tx: 6, ty: 7 },
+            });
 
-        it('should return false if a subsequent request loaded a different source while PNG was rendering', fakeAsync(async () => {
-          canvasBackgroundManager.preferredRenderingMode$ = of('pdf');
+            expect(loaded2).toBe(false);
+            tick();
+            expect(ActiveCanvas.setBackgroundImageAsync).not.toHaveBeenCalled();
+            expect(ActiveCanvas.applyImageOptions).not.toHaveBeenCalled();
+            expect(pdfLoader.loadPdfV1).not.toHaveBeenCalled();
+          }));
 
-          const loaded1Promise = canvasBackgroundManager.loadBackground({
-            pngPath: 'test-png-path1',
-            pdfPath: 'test-pdf-path1',
-            rotation: 0,
-          });
-          const loaded2Promise = canvasBackgroundManager.loadBackground({
-            pngPath: 'test-png-path2',
-            pdfPath: 'test-pdf-path2',
-            rotation: 0,
-          });
+          it('should wait for render promises to complete with an identical background source', fakeAsync(async () => {
+            canvasBackgroundManager.preferredRenderingMode$ = of('pdf');
 
-          const loaded1 = await loaded1Promise;
-          const loaded2 = await loaded2Promise;
+            const backGroundSource = {
+              pngPath: 'test-png-path',
+              pdfPath: 'test-pdf-path',
+              rotation: 0,
+              transformMatrix: { a: 1, b: 2, c: 3, d: 5, tx: 6, ty: 7 },
+            };
 
-          expect(loaded1).toBe(false);
-          expect(loaded2).toBe(true);
+            const loaded1 = await canvasBackgroundManager.loadBackground(backGroundSource);
+            expect(loaded1).toBe(true);
 
-          tick();
+            const deferred1 = defer<void>();
 
-          expect(ActiveCanvas.setBackgroundImageAsync).toHaveBeenCalledWith({
-            name: 'test-pdf-path2_150_undefined',
-          } as fabric.Image);
-          expect(ActiveCanvas.setBackgroundImageAsync).not.toHaveBeenCalledWith({
-            name: 'test-pdf-path1_150_undefined',
-          } as fabric.Image);
-        }));
+            const requestUtils = TestBed.inject(RequestUtils);
+            spyOn(requestUtils, 'waitHonorMostRecent').and.returnValue(deferred1.promise);
 
-        it('should only ever apply PDF image transformation and rotation once', fakeAsync(async () => {
-          const preferredRenderingMode$ = new BehaviorSubject<'pdf' | 'default'>('pdf');
-          canvasBackgroundManager.preferredRenderingMode$ = preferredRenderingMode$;
-          (ActiveCanvas.applyImageOptions as jasmine.Spy).and.callFake(
-            (img: fabric.Image, transformMatrix: TransformMatrix, angle) => {
-              // simulate how applyImageOptions may apply values in addition to existing ones;
-              // which is an issue for pdf renderings, where image is reused and they already
-              // have a set scale
+            let backgroundResolved = false;
+            canvasBackgroundManager.loadBackground(backGroundSource).then(() => {
+              backgroundResolved = true;
+            });
 
-              img.scaleX = (img.scaleX || 1) * transformMatrix.a;
-              img.skewY = (img.skewY || 1) * transformMatrix.b;
-              img.skewX = (img.skewX || 1) * transformMatrix.c;
-              img.scaleY = (img.scaleY || 1) * transformMatrix.d;
-              img.left = (img.left || 0) + transformMatrix.tx;
-              img.top = (img.top || 0) + transformMatrix.ty;
+            tick();
 
-              img.angle = (img.angle || 0) + angle;
+            expect(requestUtils.waitHonorMostRecent).toHaveBeenCalledWith('CanvasBackgroundManager.render.default');
+            expect(backgroundResolved).toBe(false);
+
+            deferred1.resolve();
+            tick();
+
+            expect(backgroundResolved).toBe(true);
+          }));
+
+          it('should return false if a subsequent request loaded a different source while PNG was rendering', fakeAsync(async () => {
+            canvasBackgroundManager.preferredRenderingMode$ = of('pdf');
+
+            const loaded1Promise = canvasBackgroundManager.loadBackground({
+              pngPath: 'test-png-path1',
+              pdfPath: 'test-pdf-path1',
+              rotation: 1,
+            });
+            const loaded2Promise = canvasBackgroundManager.loadBackground({
+              pngPath: 'test-png-path2',
+              pdfPath: 'test-pdf-path2',
+              rotation: 1,
+            });
+
+            const loaded1 = await loaded1Promise;
+            const loaded2 = await loaded2Promise;
+
+            expect(loaded1).toBe(false);
+            expect(loaded2).toBe(true);
+
+            tick();
+
+            expect(ActiveCanvas.setBackgroundImageAsync).toHaveBeenCalledWith('test-png-path2', {
+              crossOrigin: 'anonymous',
+            });
+            expect(ActiveCanvas.addImageToBackgroundCanvas).toHaveBeenCalledWith(
+              jasmine.objectContaining({
+                name: 'test-pdf-path2_150_undefined',
+              } as fabric.Image)
+            );
+            expect(ActiveCanvas.addImageToBackgroundCanvas).not.toHaveBeenCalledWith({
+              name: 'test-pdf-path1_150_undefined',
+            } as fabric.Image);
+          }));
+
+          it('should only ever apply PDF image transformation and rotation once', fakeAsync(async () => {
+            const preferredRenderingMode$ = new BehaviorSubject<'pdf' | 'default'>('pdf');
+            canvasBackgroundManager.preferredRenderingMode$ = preferredRenderingMode$;
+            (ActiveCanvas.applyImageOptions as jasmine.Spy).and.callFake(
+              (img: fabric.Image, transformMatrix: TransformMatrix, angle) => {
+                // simulate how applyImageOptions may apply values in addition to existing ones;
+                // which is an issue for pdf renderings, where image is reused and they already
+                // have a set scale
+
+                img.scaleX = (img.scaleX || 1) * transformMatrix.a;
+                img.skewY = (img.skewY || 1) * transformMatrix.b;
+                img.skewX = (img.skewX || 1) * transformMatrix.c;
+                img.scaleY = (img.scaleY || 1) * transformMatrix.d;
+                img.left = (img.left || 0) + transformMatrix.tx;
+                img.top = (img.top || 0) + transformMatrix.ty;
+
+                img.angle = (img.angle || 0) + angle;
+              }
+            );
+
+            const loaded = await canvasBackgroundManager.loadBackground({
+              pngPath: 'test-png-path',
+              pdfPath: 'test-pdf-path',
+              transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+              rotation: 10,
+            });
+
+            expect(CanvasBackgroundManager.getDpi()).toBe(Config.PNG_IMAGE_DPI);
+            expect(loaded).toBe(true);
+            tick(50);
+
+            // it should load and render pdf because it is preferred
+            expect(pdfImage.name).toEqual('test-pdf-path_150_undefined');
+            expect(ActiveCanvas.addImageToBackgroundCanvas).toHaveBeenCalledWith(pdfImage);
+            expect(pdfImage.scaleX).toBe(1);
+            expect(pdfImage.skewY).toBe(2);
+            expect(pdfImage.skewX).toBe(3);
+            expect(pdfImage.scaleY).toBe(4);
+            expect(pdfImage.left).toBe(5);
+            expect(pdfImage.top).toBe(6);
+            expect(pdfImage.angle).toEqual(10);
+
+            // switching to default (png) and back to pdf again to test how it reapplies
+            {
+              preferredRenderingMode$.next('default');
+              tick(50);
+
+              (ActiveCanvas.addImageToBackgroundCanvas as jasmine.Spy).calls.reset();
+
+              preferredRenderingMode$.next('pdf');
+              tick(50);
             }
-          );
 
-          const loaded = await canvasBackgroundManager.loadBackground({
-            pngPath: 'test-png-path',
-            pdfPath: 'test-pdf-path',
-            transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-            rotation: 10,
-          });
+            // rotation/transform values should be the same even after reapplying pdf
+            expect(ActiveCanvas.addImageToBackgroundCanvas).toHaveBeenCalledWith(pdfImage);
+            expect(pdfImage.scaleX).toBe(1);
+            expect(pdfImage.skewY).toBe(2);
+            expect(pdfImage.skewX).toBe(3);
+            expect(pdfImage.scaleY).toBe(4);
+            expect(pdfImage.left).toBe(5);
+            expect(pdfImage.top).toBe(6);
+            expect(pdfImage.angle).toEqual(10);
+          }));
 
-          expect(CanvasBackgroundManager.getDpi()).toBe(Config.PNG_IMAGE_DPI);
-          expect(loaded).toBe(true);
-          tick(50);
+          it('should call afterImageLoadedCallback when images are loaded and when set observable emits', fakeAsync(async () => {
+            const preferredRenderingMode$ = new BehaviorSubject<'default' | 'pdf'>('pdf');
+            canvasBackgroundManager.preferredRenderingMode$ = preferredRenderingMode$;
 
-          // it should load and render pdf because it is preferred
-          expect(pdfImage.name).toEqual('test-pdf-path_150_undefined');
-          expect(ActiveCanvas.setBackgroundImageAsync).toHaveBeenCalledWith(pdfImage);
-          expect(pdfImage.scaleX).toBe(1);
-          expect(pdfImage.skewY).toBe(2);
-          expect(pdfImage.skewX).toBe(3);
-          expect(pdfImage.scaleY).toBe(4);
-          expect(pdfImage.left).toBe(5);
-          expect(pdfImage.top).toBe(6);
-          expect(pdfImage.angle).toEqual(10);
+            const callback1 = jasmine.createSpy('callback1');
+            const callback2 = jasmine.createSpy('callback2');
+            const afterImageLoadedCallback$ = new BehaviorSubject<(img: fabric.Image) => void>(callback1);
+            canvasBackgroundManager.afterDefaultImageLoadedCallback$ = afterImageLoadedCallback$;
 
-          // switching to default (png) and back to pdf again to test how it reapplies
-          {
+            (ActiveCanvas.setBackgroundImageAsync as jasmine.Spy).and.callFake((imgOrUrl) => {
+              ActiveCanvas.backgroundCanvas.backgroundImage =
+                typeof imgOrUrl === 'string' ? ({ name: imgOrUrl } as fabric.Image) : imgOrUrl;
+            });
+
+            await canvasBackgroundManager.loadBackground({
+              pngPath: 'test-png-path',
+              pdfPath: 'test-pdf-path',
+              rotation: 0,
+            });
+            tick(50);
+
+            expect(callback1).toHaveBeenCalledTimes(1);
+            expect(callback1).toHaveBeenCalledWith({ name: 'test-png-path' });
+            expect(callback2).not.toHaveBeenCalled();
+            expect(ActiveCanvas.backgroundCanvas.requestRenderAll).toHaveBeenCalled();
+            callback1.calls.reset();
+
+            preferredRenderingMode$.next('default');
+            afterImageLoadedCallback$.next(callback2);
+            tick(50);
+
+            expect(callback1).not.toHaveBeenCalled();
+            expect(callback2).toHaveBeenCalledTimes(1);
+            expect(callback2).toHaveBeenCalledWith({ name: 'test-png-path' });
+            expect(ActiveCanvas.backgroundCanvas.requestRenderAll).toHaveBeenCalled();
+          }));
+
+          it('should call removeObjectsFromCanvas when the preferred rendering mode is switched from pdf to default', fakeAsync(async () => {
+            const preferredRenderingMode$ = new BehaviorSubject<'default' | 'pdf'>('pdf');
+            canvasBackgroundManager.preferredRenderingMode$ = preferredRenderingMode$;
+
+            await canvasBackgroundManager.loadBackground({
+              pngPath: 'test-png-path',
+              pdfPath: 'test-pdf-path',
+              rotation: 1,
+            });
+            tick(50);
+
             preferredRenderingMode$.next('default');
             tick(50);
 
-            (ActiveCanvas.setBackgroundImageAsync as jasmine.Spy).calls.reset();
+            expect(ActiveCanvas.removeObjectsFromBackgroundCanvas).toHaveBeenCalled();
+          }));
+
+          it('should call removeObjectsFromCanvas when the preferred rendering mode is switched from pdf to pdf', fakeAsync(async () => {
+            const preferredRenderingMode$ = new BehaviorSubject<'default' | 'pdf'>('pdf');
+            canvasBackgroundManager.preferredRenderingMode$ = preferredRenderingMode$;
+
+            await canvasBackgroundManager.loadBackground({
+              pngPath: 'test-png-path',
+              pdfPath: 'test-pdf-path',
+              rotation: 1,
+            });
+            tick(50);
 
             preferredRenderingMode$.next('pdf');
             tick(50);
-          }
 
-          // rotation/transform values should be the same even after reapplying pdf
-          expect(ActiveCanvas.setBackgroundImageAsync).toHaveBeenCalledWith(pdfImage);
-          expect(pdfImage.scaleX).toBe(1);
-          expect(pdfImage.skewY).toBe(2);
-          expect(pdfImage.skewX).toBe(3);
-          expect(pdfImage.scaleY).toBe(4);
-          expect(pdfImage.left).toBe(5);
-          expect(pdfImage.top).toBe(6);
-          expect(pdfImage.angle).toEqual(10);
-        }));
+            expect(ActiveCanvas.removeObjectsFromBackgroundCanvas).toHaveBeenCalled();
+          }));
+        });
 
-        it('should call afterImageLoadedCallback when images are loaded and when set observable emits', fakeAsync(async () => {
-          const preferredRenderingMode$ = new BehaviorSubject<'default' | 'pdf'>('pdf');
-          canvasBackgroundManager.preferredRenderingMode$ = preferredRenderingMode$;
+        describe('loadPdfV2', () => {
+          let pdfImage: fabric.Image;
 
-          const callback1 = jasmine.createSpy('callback1');
-          const callback2 = jasmine.createSpy('callback2');
-          const afterImageLoadedCallback$ = new BehaviorSubject<(img: fabric.Image) => void>(callback1);
-          canvasBackgroundManager.afterImageLoadedCallback$ = afterImageLoadedCallback$;
+          beforeEach(() => {
+            (pdfManager.canLoadPdfFileOnCanvas as jasmine.Spy).and.returnValue(true);
 
-          (ActiveCanvas.setBackgroundImageAsync as jasmine.Spy).and.callFake((imgOrUrl) => {
-            ActiveCanvas.backgroundCanvas.backgroundImage =
-              typeof imgOrUrl === 'string' ? ({ name: imgOrUrl } as fabric.Image) : imgOrUrl;
+            let setCoordsSpy = jasmine.createSpy('setCoordsSpy');
+            (pdfLoader.loadPdfV2 as jasmine.Spy).and.callFake((path, dpi, targetViewport, pageNumber) => {
+              pdfImage = { name: `${path}_${dpi}_${pageNumber}`, setCoords: setCoordsSpy as any } as fabric.Image;
+              return Promise.resolve(pdfImage);
+            });
           });
 
-          await canvasBackgroundManager.loadBackground({
-            pngPath: 'test-png-path',
-            pdfPath: 'test-pdf-path',
-            rotation: 0,
-          });
-          tick(50);
+          it('should render the PDF again based on viewport if the viewport changes', fakeAsync(async () => {
+            canvasBackgroundManager.preferredRenderingMode$ = of('pdf');
 
-          expect(callback1).toHaveBeenCalledTimes(1);
-          expect(callback1).toHaveBeenCalledWith({ name: 'test-pdf-path_150_undefined' });
-          expect(callback2).not.toHaveBeenCalled();
-          callback1.calls.reset();
+            const viewport$ = new BehaviorSubject<RenderViewport>({ height: 300, scale: 4, width: 150, x: 9, y: -5 });
+            canvasBackgroundManager.viewport$ = viewport$;
 
-          preferredRenderingMode$.next('default');
-          afterImageLoadedCallback$.next(callback2);
-          tick(50);
+            const loaded = await canvasBackgroundManager.loadBackground({
+              pngPath: 'test-png-path',
+              pdfPath: 'test-pdf-path',
+              rotation: 0,
+              transformMatrix: undefined,
+            });
 
-          expect(callback1).not.toHaveBeenCalled();
-          expect(callback2).toHaveBeenCalledTimes(1);
-          expect(callback2).toHaveBeenCalledWith({ name: 'test-png-path' });
-        }));
+            expect(loaded).toBe(true);
+            tick(50);
+            (ActiveCanvas.setBackgroundImageAsync as jasmine.Spy).calls.reset();
+            (ActiveCanvas.applyImageOptions as jasmine.Spy).calls.reset();
+            (pdfLoader.loadPdfV2 as jasmine.Spy).calls.reset();
+
+            viewport$.next({ height: 600, scale: 4, width: 300, x: 9, y: -5 });
+
+            tick(50);
+            expect(ActiveCanvas.setBackgroundImageAsync).not.toHaveBeenCalled();
+            expect(ActiveCanvas.applyImageOptions).not.toHaveBeenCalled();
+            expect(pdfImage.setCoords).toHaveBeenCalled();
+            expect(pdfLoader.loadPdfV1).not.toHaveBeenCalled();
+            expect(pdfLoader.loadPdfV2).toHaveBeenCalledWith('test-pdf-path', 150, {
+              height: 600,
+              scale: 4,
+              width: 300,
+              x: 9,
+              y: -5,
+            });
+
+            expect(ActiveCanvas.removeObjectsFromBackgroundCanvas).toHaveBeenCalled();
+            expect(ActiveCanvas.addImageToBackgroundCanvas).toHaveBeenCalledWith(pdfImage);
+            expect(pdfImage.setCoords).toHaveBeenCalled();
+            expect(pdfImage.name).toEqual('test-pdf-path_150_undefined');
+            expect(pdfImage.originX).toBe('left');
+            expect(pdfImage.originY).toBe('top');
+            expect(pdfImage.left).toBe(-2.25);
+            expect(pdfImage.top).toBe(1.25);
+            (ActiveCanvas.setBackgroundImageAsync as jasmine.Spy).calls.reset();
+            (ActiveCanvas.applyImageOptions as jasmine.Spy).calls.reset();
+            (pdfLoader.loadPdfV2 as jasmine.Spy).calls.reset();
+
+            // emitting the same viewport should not render the pdf again
+            viewport$.next({ height: 600, scale: 4, width: 300, x: 9, y: -5 });
+
+            tick(50);
+            expect(ActiveCanvas.setBackgroundImageAsync).not.toHaveBeenCalled();
+            expect(ActiveCanvas.applyImageOptions).not.toHaveBeenCalled();
+            expect(pdfLoader.loadPdfV1).not.toHaveBeenCalled();
+            expect(pdfLoader.loadPdfV2).not.toHaveBeenCalled();
+            expect(ActiveCanvas.removeObjectsFromBackgroundCanvas).toHaveBeenCalled();
+            expect(ActiveCanvas.addImageToBackgroundCanvas).toHaveBeenCalledWith(pdfImage);
+            expect(pdfImage.setCoords).toHaveBeenCalled();
+            expect(pdfImage.name).toEqual('test-pdf-path_150_undefined');
+            expect(pdfImage.originX).toBe('left');
+            expect(pdfImage.originY).toBe('top');
+            expect(pdfImage.left).toBe(-2.25);
+            expect(pdfImage.top).toBe(1.25);
+          }));
+        });
       });
 
       describe('if client CANNOT load PDFs', () => {
@@ -308,7 +464,8 @@ describe('CanvasBackgroundManager', () => {
           tick();
 
           // it should NOT load pdf even if preferred
-          expect(pdfLoader.loadPdf).not.toHaveBeenCalled();
+          expect(pdfLoader.loadPdfV1).not.toHaveBeenCalled();
+          expect(pdfLoader.loadPdfV2).not.toHaveBeenCalled();
           expect(ActiveCanvas.setBackgroundImageAsync).toHaveBeenCalledTimes(2); // only png + png with after load callback
         }));
 
@@ -361,7 +518,8 @@ describe('CanvasBackgroundManager', () => {
         tick();
 
         // it should NOT load pdf even if preferred
-        expect(pdfLoader.loadPdf).not.toHaveBeenCalled();
+        expect(pdfLoader.loadPdfV1).not.toHaveBeenCalled();
+        expect(pdfLoader.loadPdfV2).not.toHaveBeenCalled();
         expect(ActiveCanvas.setBackgroundImageAsync).toHaveBeenCalledTimes(2); // only svg + svg with after load callback
       }));
 
@@ -403,7 +561,8 @@ describe('CanvasBackgroundManager', () => {
         tick();
 
         // it should NOT load pdf even if preferred
-        expect(pdfLoader.loadPdf).not.toHaveBeenCalled();
+        expect(pdfLoader.loadPdfV1).not.toHaveBeenCalled();
+        expect(pdfLoader.loadPdfV2).not.toHaveBeenCalled();
         expect(ActiveCanvas.setBackgroundImageAsync).toHaveBeenCalledTimes(2); // only png + png with after load callback
       }));
 
@@ -434,7 +593,7 @@ describe('CanvasBackgroundManager', () => {
         const callback1 = jasmine.createSpy('callback1');
         const callback2 = jasmine.createSpy('callback2');
         const afterImageLoadedCallback$ = new BehaviorSubject<(img: fabric.Image) => void>(callback1);
-        canvasBackgroundManager.afterImageLoadedCallback$ = afterImageLoadedCallback$;
+        canvasBackgroundManager.afterDefaultImageLoadedCallback$ = afterImageLoadedCallback$;
 
         (ActiveCanvas.setBackgroundImageAsync as jasmine.Spy).and.callFake((imgOrUrl) => {
           ActiveCanvas.backgroundCanvas.backgroundImage =
@@ -464,3 +623,13 @@ describe('CanvasBackgroundManager', () => {
     });
   });
 });
+
+function defer<T>() {
+  let resolve: (value: T | PromiseLike<T>) => void;
+  let reject: (reason?: any) => void;
+  const promise = new Promise<T>((_resolve, _reject) => {
+    resolve = _resolve;
+    reject = _reject;
+  });
+  return { resolve, reject, promise };
+}

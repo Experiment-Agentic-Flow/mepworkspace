@@ -25,11 +25,20 @@ export class ConnectViewerComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    combineLatest([this.stateService.accessToken$, this.stateService.selectedProjectId$])
+    combineLatest([
+      this.stateService.accessToken$,
+      this.stateService.selectedProjectId$,
+      this.stateService.selectedModelId$,
+      this.stateService.allModels$,
+      this.stateService.selectedEstimateId$,
+    ])
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe(([token, projectId]) => {
+      .subscribe(([token, projectId, modelId, models,estimateId]) => {
         this.projectId = projectId;
         this.connectToken = token;
+        ////to prevent loading incorrect model when opening quantity takeoff page without loading models list;
+        const selectedModelIndex = models.findIndex((model) => model.estimateId === estimateId && model.id === modelId);
+        this.modelId = selectedModelIndex === -1 ? undefined : modelId;
         this.connectViewer();
       });
   }

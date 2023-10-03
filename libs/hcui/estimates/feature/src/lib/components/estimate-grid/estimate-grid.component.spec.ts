@@ -559,6 +559,43 @@ describe('EstimateGridComponent', () => {
 
       expect(expected).toEqual(false);
     });
+
+    it('should disable the edit button when no item was selected', () => {
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
+      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+
+      const fixture = TestBed.createComponent(EstimateGridComponent);
+      const component = fixture.componentInstance;
+      component.onSelectionChanged(of([]));
+      fixture.detectChanges();
+
+      let expected: boolean;
+      const editButton = component.gridOptions.toolbarOptions.items.find((i) => i.id === 'editEstimate');
+      editButton.disableItem$.subscribe((disabled) => (expected = disabled));
+      component.gridOptions.onSelectionChanged(<any>{});
+
+      expect(expected).toBeTruthy();
+    });
+
+    it('should enable the edit button when an item was selected', () => {
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
+      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+
+      const fixture = TestBed.createComponent(EstimateGridComponent);
+      const component = fixture.componentInstance;
+      component.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+
+      fixture.detectChanges();
+
+      let expected: boolean;
+      const editButton = component.gridOptions.toolbarOptions.items.find((i) => i.id === 'editEstimate');
+      editButton.disableItem$.subscribe((disabled) => (expected = disabled));
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
+
+      expect(expected).toBeFalsy();
+    });
   });
 
   describe('Projects', () => {
@@ -970,6 +1007,52 @@ describe('EstimateGridComponent', () => {
       expect(component.hideCopyEstimateButton$.value).toEqual(true);
     });
 
+    it('should display the copy button when TruEst_DEV_DuplicateEstimate is true and the application is not LiveCount', () => {
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.featureFlagData$ = of(<any>{ TruEst_DEV_DuplicateEstimate: true });
+      stateService.applicationId$ = of(ApplicationType.Mep);
+      const testFixture = TestBed.createComponent(EstimateGridComponent);
+
+      const component = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      expect(component.hideCopyEstimateButton$.value).toEqual(false);
+    });
+
+    it('should provide a translated tooltip of copy button while items selected', () => {
+      const fixture = TestBed.createComponent(EstimateGridComponent);
+      const component = fixture.componentInstance;
+      component.isAlive = true;
+      fixture.detectChanges();
+
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'copyEstimate');
+      item.tooltipText$.subscribe();
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{}] });
+      fixture.detectChanges();
+
+      expect(translateSpy).toHaveBeenCalledWith('mepEstimates.estimates.copyButtonTooltip');
+    });
+
+    it('should provide a translated tooltip of copy button while no items selected', () => {
+      const fixture = TestBed.createComponent(EstimateGridComponent);
+      const component = fixture.componentInstance;
+      component.isAlive = true;
+      fixture.detectChanges();
+
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'copyEstimate');
+      item.tooltipText$.subscribe();
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: [] });
+      fixture.detectChanges();
+
+      expect(translateSpy).toHaveBeenCalledWith('mepEstimates.estimates.disabledCopyButtonTooltip');
+    });
+
     it('should emit copyEstimate when copy icon is clicked with the selected estimate', () => {
       const selectedRows = { selectedRowsData: [{ id: '123456' }] };
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
@@ -1011,6 +1094,37 @@ describe('EstimateGridComponent', () => {
       fixture.detectChanges();
 
       expect(copySpy).toHaveBeenCalledWith({ id: '123456' } as HcuiEstimateViewModel);
+    });
+
+    it('copySelectedRow should set isDuplicateEstimatePopUpVisible to true and bind estimateViewModel to selected grid row for MEP application', () => {
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates as HcuiEstimate[]));
+      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+
+      const testFixture = TestBed.createComponent(EstimateGridComponent);
+      const component = testFixture.componentInstance;
+      component.user = 'EstimatorName';
+      let expectedViewModel = new HcuiEstimateViewModel(component.user);
+      expectedViewModel = {
+        ...expectedViewModel
+      };
+      component.applicationId = ApplicationType.Mep;
+
+      testFixture.detectChanges();
+
+      const selectedRows = <any>{ selectedRowsData: [expectedViewModel] };
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{
+          getRowIndexByKey: (key: string) => 1,
+          getSelectedRowsData: () => [expectedViewModel],
+        },
+      };
+      component.gridOptions.onSelectionChanged(selectedRows);
+
+      component.copySelectedRow();
+
+      expect(component.isDuplicateEstimatePopUpVisible).toBeTruthy();
+      expect(component.estimateViewModel).toEqual(expectedViewModel);
     });
   });
 });

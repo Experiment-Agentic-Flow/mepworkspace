@@ -4,7 +4,7 @@ import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   ampURI: 'https://ecom-stg.trimblepaas.com/account',
-  applicationHome: '',
+  applicationHome: 'home',
   applicationId: 'csui',
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   aptrinsicKey: '',

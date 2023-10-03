@@ -1,22 +1,26 @@
 import { TestBed } from '@angular/core/testing';
-import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { of } from 'rxjs';
-import { MockModule } from 'ng-mocks';
-import { ManageAnnotationLayersGridColumnDefinition } from './manage-annotation-layer.column.definition';
-import { StateService } from '../../../application-services/state.service';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { MockModule, MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+import { StateService } from '../../../application-services/state.service';
+import { ManageAnnotationLayersGridColumnDefinition } from './manage-annotation-layer.column.definition';
 
 describe('ManageAnnotationLayersGridColumnDefinition', () => {
+  let stateService: StateService;
+
   beforeEach(() => {
-    const stateServiceStub = {
-      styles$: of([]),
-    };
+    stateService = MockService(StateService, {
+      jobStyles$: of([]),
+      companyStyles$: of([]),
+    });
+
     TestBed.configureTestingModule({
       imports: [MockModule(NgSelectModule), TranslocoTestingModule],
       providers: [
         ManageAnnotationLayersGridColumnDefinition,
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: StateService, useFactory: () => stateService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
@@ -63,7 +67,7 @@ describe('ManageAnnotationLayersGridColumnDefinition', () => {
     it(`should provide the new store`, () => {
       const stateService = TestBed.inject(StateService);
       const styles = <Style[]>[<Style>{ id: '1' }, <Style>{ id: '2' }];
-      stateService.styles$ = of(styles);
+      stateService.jobStyles$ = of(styles);
 
       const definitions: any = TestBed.inject(ManageAnnotationLayersGridColumnDefinition);
 

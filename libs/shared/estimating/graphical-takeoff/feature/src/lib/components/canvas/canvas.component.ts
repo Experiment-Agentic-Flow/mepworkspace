@@ -1,6 +1,7 @@
 import {
   AfterViewInit,
   Component,
+  ElementRef,
   EventEmitter,
   Input,
   OnChanges,
@@ -8,6 +9,7 @@ import {
   OnInit,
   Output,
   SimpleChanges,
+  ViewChild,
 } from '@angular/core';
 import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing, LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
@@ -24,15 +26,15 @@ import {
   MODES,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
-  CanvasCallback,
-  CanvasCommand,
   CANVAS_CALLBACK_NAME,
   CANVAS_CALLBACK_TYPE,
   COMMAND,
+  CanvasCallback,
+  CanvasCommand,
   TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { combineLatest, Subject } from 'rxjs';
+import { Subject, combineLatest } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/clipboard/annotation.clipboard';
@@ -45,6 +47,11 @@ import { ToolsService } from '../../services/tools.service';
   styleUrls: ['./canvas.component.css'],
 })
 export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
+  @ViewChild('backgroundCanvas') backgroundCanvasElement: ElementRef;
+  @ViewChild('foregroundCanvas') foregroundCanvasElement: ElementRef;
+  @ViewChild('annotationCanvas') annotationCanvasElement: ElementRef;
+  @ViewChild('logrocketCanvasImage') logRocketImageElement: ElementRef;
+
   private unsubscribe$ = new Subject();
 
   foregroundCanvasVisible: boolean;
@@ -156,8 +163,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           if (this.detachedMode) {
             return;
           }
-          
-        this.canvasManager.resetAllAnnotationsSelectionBehavior();
+
+          this.canvasManager.resetAllAnnotationsSelectionBehavior();
         });
     });
   }
@@ -203,6 +210,34 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   setCanvasViewPort() {
     this.currentViewport = this.calculateCanvasSize();
     this.canvasManager.setViewport(this.currentViewport);
+  }
+
+  logrocketCanvasCapture() {
+    this.captureCanvasElements();
+    setInterval(() => {
+      this.captureCanvasElements();
+    }, 1000);
+  }
+
+  private captureCanvasElements() {
+    if (!this.backgroundCanvasElement) {
+      return;
+    }
+    const backgroundCanvas = this.backgroundCanvasElement.nativeElement;
+
+    const combinedCanvas = document.createElement('canvas');
+    combinedCanvas.width = backgroundCanvas.width;
+    combinedCanvas.height = backgroundCanvas.height;
+    const combinedCtx = combinedCanvas.getContext('2d', { willReadFrequently: true });
+
+    combinedCtx.drawImage(backgroundCanvas, 0, 0);
+    combinedCtx.drawImage(this.annotationCanvasElement.nativeElement, 0, 0);
+    combinedCtx.drawImage(this.foregroundCanvasElement.nativeElement, 0, 0);
+
+    const combinedDataURL = combinedCanvas.toDataURL();
+
+    const imageToCapture = this.logRocketImageElement.nativeElement;
+    imageToCapture.src = combinedDataURL;
   }
 
   calculateCanvasSize() {
@@ -389,6 +424,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
           if (callbackEvent.name === CANVAS_CALLBACK_NAME.drawingLoadedCallback) {
             this.setCanvasViewPort();
+            this.logrocketCanvasCapture();
           }
           if (callbackEvent.name === CANVAS_CALLBACK_NAME.saveLegendPositionCallBack) {
             this.saveLegendPosition(callbackEvent.data);

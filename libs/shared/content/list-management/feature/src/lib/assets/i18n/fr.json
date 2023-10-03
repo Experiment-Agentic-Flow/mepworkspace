@@ -1,0 +1,26 @@
+﻿{
+  "contentListsTree": {
+    "noData": "Pas de données",
+    "toolbar": {
+      "addListTooltip": "Ajouter une liste"
+    },
+    "listCreatedSuccess": "La nouvelle liste a été créée avec succès"
+  },
+  "contentListsGrid": {
+    "noItems": "Le dossier sélectionné ne contient aucun élément",
+    "noItemsDescription": "Sélectionnez un autre dossier pour voir vos éléments",
+    "selectContentList": "Sélectionner un dossier",
+    "selectContentListDescription": "Sélectionnez un dossier sur la gauche pour voir vos éléments"
+  },
+  "contentListManagement": {
+    "createNewList": "Créer une nouvelle liste",
+    "closeTooltip": "Fermer",
+    "listDescriptionLabel": "Nom de liste",
+    "listDescriptionPlaceholder": "Entrez le nom",
+    "addTopLevelListLabel": "Ajouter une liste de niveau supérieur",
+    "cancelButton": "Annuler",
+    "createButton": "Créer",
+    "noValueValidationMessage": "Le nom de la liste est obligatoire",
+    "duplicateValueValidationMessage": "Un nom de liste unique est requis"
+  }
+}

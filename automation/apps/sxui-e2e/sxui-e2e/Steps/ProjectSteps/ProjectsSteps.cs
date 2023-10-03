@@ -26,6 +26,7 @@ namespace sxui_e2e.Steps.ProjectSteps
 
     public ProjectsSteps(ProjectDetailPage projectDetailPage, ProjectHelper projectHelper,
                                 ProjectsPage projectsPage, ScenarioContext scenarioContext, Spinners spinner)
+
     {
       _projectDetailPage = projectDetailPage;
       _projectHelper = projectHelper;

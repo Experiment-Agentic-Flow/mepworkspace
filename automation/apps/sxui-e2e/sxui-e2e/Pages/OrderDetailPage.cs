@@ -41,7 +41,7 @@ namespace sxui_e2e.Pages
     private By _byItemInputQuantity = By.Id("inputQuantity");
     private By _byItemQuantity = By.CssSelector("[data-test-field='quantity']");
     private By _byItemRowSelector = By.CssSelector(".row-selector.read-only-cell[role='gridcell']");
-    private By _byMyOrdersButton = By.Id("menuMyQuotesAndOrders");
+
     private By _byOrderDetailsTab = By.CssSelector(".mat-tab-label[aria-posinset='1']");
     private By _byOrderNumber = By.Id("purchaseOrderNumber");
     private By _byOrderStatus = By.Id("selectedStatus");
@@ -74,8 +74,6 @@ namespace sxui_e2e.Pages
     public void ClickItemQuantity(int index) => ActionsHelper.Click(_byItemQuantity, index: index);
 
     public void ClickItemRow() => ActionsHelper.Click(_byItemRowSelector);
-
-    public void ClickMyOrdersButton() => ActionsHelper.Click(_byMyOrdersButton);
 
     public void ClickOrderDetailsTab() => ActionsHelper.Click(_byOrderDetailsTab);
 
