@@ -5,10 +5,8 @@ using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
 using Newtonsoft.Json;
-using System.Collections;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -42,9 +40,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
     private CanvasSetupHelper _canvasSetupHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    private bool _isMetric;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-    private ScenarioContext _scenarioContext;
-    private string _scenarioRegionIndustry;
 
     #endregion Private Variables
 
@@ -66,8 +63,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _canvasSetupHelper = canvasSetupHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
-      _scenarioContext = scenarioContext;
-      _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+      _isMetric = scenarioContext.IsMetric();
       _unlinkedAreaDataAll = JsonConvert.DeserializeObject<List<UnlinkedAreaData>>(File.ReadAllText(@"TestData/UnlinkedArea/UnlinkedAreaData.json"));
       _imperialUnlinkedAreaData = _unlinkedAreaDataAll[0];
       _metricUnlinkedAreaData = _unlinkedAreaDataAll[1];
@@ -152,7 +148,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _expectedUnlinkedAreaLengthData = _imperialUnlinkedAreaData;
       _expectedUnlinkedAreaStyleData = _customUnlinkedAreaStyleData;
 
-      if (_scenarioRegionIndustry != "LcSeleniumImperial")
+      if (_isMetric)
       {
         _expectedUnlinkedAreaLengthData = _metricUnlinkedAreaData;
         _expectedUnlinkedAreaStyleData = _customUnlinkedAreaStyleData;
@@ -176,7 +172,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _expectedUnlinkedAreaLengthData = _imperialUnlinkedAreaData;
       _expectedUnlinkedAreaStyleData = _defaultUnlinkedAreaStyleData;
 
-      if (_scenarioRegionIndustry != "LcSeleniumImperial")
+      if (_isMetric)
       {
         _expectedUnlinkedAreaLengthData = _metricUnlinkedAreaData;
         _expectedUnlinkedAreaStyleData = _defaultUnlinkedAreaStyleData;

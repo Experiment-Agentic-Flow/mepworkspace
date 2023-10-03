@@ -1,0 +1,32 @@
+<dx-select-box 
+  *ngIf="!key" 
+  [items]="data"
+  placeholder="{{placeholder}}">
+  <div *dxTemplate="let data of 'dropDownButton'">
+    <img
+      alt="Custom icon"
+      src="images/icons/custom-dropbutton-icon.svg"
+      class="custom-icon"
+    />
+  </div>
+</dx-select-box>
+
+<dx-select-box
+  *ngIf="key"
+  displayExpr="{{key}}"
+  valueExpr="{{key}}"
+  [dataSource]="data"
+  [disabled]="disabled"
+  [showClearButton]="showClearButton"
+  [(value)]="value"
+  placeholder="{{placeholder}}"
+>
+<div *dxTemplate="let data of 'dropDownButton'">
+  <img
+    
+    alt="Custom icon"
+    src="assets/img/chevron-down-med.svg"
+    class="custom-select-system-icon"
+  />
+</div>
+</dx-select-box>

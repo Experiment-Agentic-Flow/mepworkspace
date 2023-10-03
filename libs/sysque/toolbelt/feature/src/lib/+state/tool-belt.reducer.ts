@@ -1,10 +1,14 @@
 import { createReducer, on } from '@ngrx/store';
-import { SystemDef, HangerSpecification } from '../../../../../libs/sysque/toolbelt/data-access/src'
-import { ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
 import { 
   InitializeHangerSpecificationsSuccess, 
   InitializeSystemDefSuccess, 
-  InitializeToolbeltAccordionGroupsSuccess } from './toolbelt.actions';
+  InitializeToolbeltAccordionGroupsSuccess,
+  ShowSysquePopupAction} from './toolbelt.actions';
+import { HangerSpecification, SystemDef } from 'libs/sysque/toolbelt/data-access/src';
+import { SysquePopupAdDirective, SysquePopupConfig, ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
+;
+
+
 
 export const toolBeltFeatureKey = 'ToolBelt';
 
@@ -12,12 +16,14 @@ export interface ToolBeltState {
   accordionGroups: ToolGroup[];
   systemDef: SystemDef[];
   hangerSpecifications: HangerSpecification[];
+  sysquePopupConfig?: SysquePopupConfig;
 }
 
 export const initialState: ToolBeltState = {
   accordionGroups: [],
   systemDef: [],
   hangerSpecifications: [],
+  sysquePopupConfig: undefined, 
 };
 
 export const toolbeltReducer = createReducer(
@@ -36,5 +42,12 @@ export const toolbeltReducer = createReducer(
   on(InitializeHangerSpecificationsSuccess, (state, action) => ({
     ...state,
     hangerSpecifications: action.hangerSpecifications,
+  })),
+
+
+  on(ShowSysquePopupAction, (state, action) => ({
+    ...state,
+    sysquePopupConfig: action.sysquePopupConfig,
   }))
+  
 );

@@ -4,7 +4,7 @@ import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { catchError, mapTo, switchMap } from 'rxjs/operators';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
@@ -25,6 +25,22 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
           })
         );
       })
+    )
+  );
+
+  duplicateEstimate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(HcuiEstimateActions.duplicateEstimate),
+      switchMap((action) =>
+        this.estimateDataService.duplicateEstimate(action.estimateId).pipe(
+          switchMap(() => {
+            return of(HcuiEstimateActions.duplicateEstimateSuccess({ estimateId: '' }));
+          }),
+          catchError((error) => {
+            return of(HcuiEstimateActions.duplicateEstimateFailed({ errorMessage: error }));
+          })
+        )
+      )
     )
   );
 

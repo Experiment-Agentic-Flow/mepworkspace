@@ -8,9 +8,9 @@ describe('ContentListManagement Reducer', () => {
 
   beforeEach(() => {
     initialState = {
-      contentLists: [],
-      selectedContentList: undefined,
-      contentListsLoaded: false,
+      lists: [],
+      selectedList: undefined,
+      listsLoaded: false,
       categories: [],
       items: [],
       itemsLoaded: false,
@@ -26,32 +26,32 @@ describe('ContentListManagement Reducer', () => {
       expect(newState).toEqual({
         ...state,
         categories: ['Mechanical'],
-        contentListsLoaded: false,
+        listsLoaded: false,
       });
     });
   });
 
-  describe('selectedContentListUpdated', () => {
-    it('should set selectedContentList with received value from action', () => {
-      initialState.selectedContentList = { id: '1234', description: 'test1' } as ContentList;
+  describe('listSelected', () => {
+    it('should set selectedList with received value from action', () => {
+      initialState.selectedList = { id: '1234', description: 'test1' } as ContentList;
       const state = Object.freeze({ ...initialState });
 
-      const expectedContentList = { id: '2345', description: 'test2' } as ContentList;
+      const expectedList = { id: '2345', description: 'test2' } as ContentList;
       const newState = reducer(
         state,
-        ContentListManagementActions.selectedContentListUpdated({ selectedContentList: expectedContentList })
+        ContentListManagementActions.listSelected({ selectedList: expectedList })
       );
       expect(newState).toEqual({
         ...state,
-        selectedContentList: expectedContentList,
+        selectedList: expectedList,
         itemsLoaded: false,
       });
     });
   });
 
-  describe('loadRootContentListsSuccess', () => {
-    it('should set contentLists with received value from action', () => {
-      const contentListsResponse = [
+  describe('listsLoadedSuccess', () => {
+    it('should set lists with received value from action', () => {
+      const listsResponse = [
         {
           id: '1234',
           description: 'test1',
@@ -65,21 +65,19 @@ describe('ContentListManagement Reducer', () => {
 
       const newState = reducer(
         state,
-        ContentListManagementActions.loadRootContentListsSuccess({
-          loadedContentLists: contentListsResponse,
+        ContentListManagementActions.listsLoadedSuccess({
+          loadedLists: listsResponse,
         })
       );
       expect(newState).toEqual({
         ...state,
-        contentLists: contentListsResponse,
-        contentListsLoaded: true,
+        lists: listsResponse,
+        listsLoaded: true,
       });
     });
-  });
 
-  describe('loadContentSubListsSuccess', () => {
-    it('should add contentLists to existing contentLists', () => {
-      const contentListsResponse = [
+    it('should add lists to existing lists', () => {
+      const listsResponse = [
         {
           id: '1234',
           description: 'test1',
@@ -91,23 +89,24 @@ describe('ContentListManagement Reducer', () => {
       ] as ContentList[];
       const state = Object.freeze({
         ...initialState,
-        contentLists: [{ id: '3456', description: 'test3' }] as ContentList[],
+        listsLoaded: true,
+        lists: [{ id: '3456', description: 'test3' }] as ContentList[],
       });
 
       const newState = reducer(
         state,
-        ContentListManagementActions.loadContentSubListsSuccess({
-          loadedContentLists: contentListsResponse,
+        ContentListManagementActions.listsLoadedSuccess({
+          loadedLists: listsResponse,
         })
       );
       expect(newState).toEqual({
         ...state,
-        contentLists: [...state.contentLists, ...contentListsResponse],
+        lists: [...state.lists, ...listsResponse],
       });
     });
   });
 
-  describe('loadItemsSuccess', () => {
+  describe('itemsLoadedSuccess', () => {
     it('should set items with received value from action', () => {
       const itemsResponse = [
         {
@@ -118,7 +117,7 @@ describe('ContentListManagement Reducer', () => {
 
       const newState = reducer(
         state,
-        ContentListManagementActions.loadItemsSuccess({
+        ContentListManagementActions.itemsLoadedSuccess({
           loadedItems: itemsResponse,
         })
       );
@@ -130,9 +129,9 @@ describe('ContentListManagement Reducer', () => {
     });
   });
 
-  describe('contentListAddedSuccess', () => {
-    it('should add contentList to contentLists', () => {
-      const contentList = {
+  describe('listAddedSuccess', () => {
+    it('should add list to lists', () => {
+      const list = {
         id: '1234',
         description: 'test1',
       } as ContentList;
@@ -140,38 +139,38 @@ describe('ContentListManagement Reducer', () => {
 
       const newState = reducer(
         state,
-        ContentListManagementActions.contentListAddedSuccess({
-          contentList: contentList,
+        ContentListManagementActions.listAddedSuccess({
+          list: list,
         })
       );
       expect(newState).toEqual({
         ...state,
-        contentLists: [contentList],
+        lists: [list],
       });
     });
 
-    it('should set hasChildren to true for parent contentList', () => {
-      const contentList = {
+    it('should set hasChildren to true for parent list', () => {
+      const list = {
         id: '1234',
         description: 'test1',
         parentId: '2345',
       } as ContentList;
-      const parentContentList = {
+      const parentList = {
         id: '2345',
         description: 'test2',
         hasChildren: false,
       } as ContentList;
-      const state = Object.freeze({ ...initialState, contentLists: [parentContentList] });
+      const state = Object.freeze({ ...initialState, lists: [parentList] });
 
       const newState = reducer(
         state,
-        ContentListManagementActions.contentListAddedSuccess({
-          contentList: contentList,
+        ContentListManagementActions.listAddedSuccess({
+          list: list,
         })
       );
       expect(newState).toEqual({
         ...state,
-        contentLists: [{ ...parentContentList, hasChildren: true }, contentList],
+        lists: [{ ...parentList, hasChildren: true }, list],
       });
     });
   });
