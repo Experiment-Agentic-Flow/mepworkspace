@@ -141,15 +141,19 @@ export class DistributorsGridComponent implements OnInit {
   private onDeleteDistributorClicked(relationshipId: string) {
     this.showBusy = true;
     this.distributorManagementService.deleteDistributor(relationshipId).pipe(
-      finalize(()=>{ this.showBusy = false; })
-    ).subscribe(
+      takeUntil(this.unsubscribe)).subscribe(
       (_) => {
         this.distributorManagementFacade.distributorDeleted(relationshipId);
-        this.toastService.success(
-          this.translocoService.translateObject('distributorManagement.distributorsGrid.deleteDistributorSuccess')
-        );
+
+        this.mepGrid.dxGrid.instance.getDataSource().reload().then(() => {
+          this.showBusy = false;
+          this.toastService.success(
+            this.translocoService.translateObject('distributorManagement.distributorsGrid.deleteDistributorSuccess')
+          );
+        });
       },
       (_) => {
+        this.showBusy = false;
         this.mepGrid.dxGrid?.instance.clearSelection();
         this.toastService.error(
           this.translocoService.translateObject('distributorManagement.distributorsGrid.deleteDistributorFailure')

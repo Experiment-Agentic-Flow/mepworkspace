@@ -179,5 +179,13 @@ describe('Hcui Estimates Selectors', () => {
         expect(result).toEqual(PendingEstimateMode.Create);
       });
     });
+
+    it('should return the duplicateEstimateInformation from state', () => {
+      const duplicateEstimateInformation = { success: true };
+      storeState.estimates.duplicateEstimateInformation = duplicateEstimateInformation;
+      const result = hcuiEstimatesQuery.getDuplicateEstimateInformation(storeState);
+
+      expect(result).toEqual(duplicateEstimateInformation);
+    });
   });
 });

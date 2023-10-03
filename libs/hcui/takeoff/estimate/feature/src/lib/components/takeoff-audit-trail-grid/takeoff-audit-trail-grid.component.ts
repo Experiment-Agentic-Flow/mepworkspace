@@ -173,7 +173,18 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       {
         ...defaultEditToolbarItem,
         id: 'editAssembly',
-        disableItem$: of(true), //To be changed in a later story
+        disableItem$: this.selectedRows
+          .asObservable()
+          .pipe(map((rows) => (rows.length == 0 || !rows[0].isAssembly))),
+        tooltipText$: this.selectedRows
+          .asObservable()
+          .pipe(
+            map((rows) =>
+                (rows.length == 0 || !rows[0].isAssembly)
+                ? this.translocoService.translate('estimateTakeoffFeature.disabledEditAssemblyButtonTooltip')
+                : this.translocoService.translate('estimateTakeoffFeature.editAssemblyButtonTooltip')
+            )
+          ),
         itemClicked: (action: MEPToolbarItem) => { },
         visible: this.isEditAssemblyAfterTOEnabled,
       },
