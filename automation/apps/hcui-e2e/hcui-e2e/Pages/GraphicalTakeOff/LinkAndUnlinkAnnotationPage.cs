@@ -20,12 +20,15 @@ namespace hcui_e2e.Pages.GraphicalTakeOff
     private By _byLinkAnnotationIcon = By.Id("annotationIcon");
     private By _byLinkItemFromAnnotationIcon = By.Id("link");
     private By _byTotalCountValue = By.CssSelector(".annotation-details .annotation-detail-value");
+    private By _byCanvasToolLengthIcon = By.Id("canvasToolLength");
 
     #endregion By Locator
 
     #region Methods
 
     public string ReturnTextFromTotalCount(int index) => ActionsHelper.ReturnText(_byTotalCountValue, index);
+
+    public void ClickCanvasToolLengthIcon() => ActionsHelper.Click(_byCanvasToolLengthIcon);
 
     public void ClickCanvasToolCountIcon() => ActionsHelper.Click(_byCanvasToolCountIcon);
 

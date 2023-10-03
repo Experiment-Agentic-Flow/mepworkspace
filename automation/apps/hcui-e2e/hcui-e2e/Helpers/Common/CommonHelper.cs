@@ -244,6 +244,16 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToContextMenuCommit();
     }
 
+    public void CommonStepsToDrawInCanvasUsingCanvasToolLengthIcon()
+    {
+      int[] xyCoords = { 500, 373, 600, 250 };
+      _linkAndUnlinkAnnotationPage.ClickCanvasToolLengthIcon();
+      _waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _waitHelper.PowerNap("large");
+      CommonStepsToContextMenuCommit();
+    }
+
     public void CommonStepsToContextMenuCommit()
     {
       _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "commit");
@@ -271,6 +281,18 @@ namespace hcui_e2e.Helpers.Common
       _contentSearchHelper.CommonStepsForTakeoffAssembly(_countBasedAssembly, quantity, true);
       _contentSearchHelper.CommonStepsAfterTakeoffAssembly();
       CommonStepsToDrawInCanvasUsingCanvasToolCountIcon();
+    }
+
+    public void CommonStepsToTakeoffALengthOnlyAssemblyItemInGraphicalWithoutAnnotations()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _contentSearchHelper.SearchForAssemblyInGraphicalTakeOff(_lengthBasedAssembly.Source, _lengthBasedAssembly.SearchString);
+      _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+      _contentSearchHelper.CommonStepsForTakeoffAssembly(_lengthBasedAssembly, quantity, true);
+      _contentSearchHelper.CommonStepsAfterTakeoffAssembly();
+      CommonStepsToDrawInCanvasUsingCanvasToolLengthIcon();
     }
 
     public void CommonStepsToTakeoffALengthOnlyAssemblyItemInGraphical()
