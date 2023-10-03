@@ -1,7 +1,7 @@
 @SecondaryDrawingWindow
 Feature: Sync Annotations Drawing on Secondary To Primary Drawing Window
 
- @ignore @secondaryDrawingWindow 
+ @secondaryDrawingWindow 
 Scenario: Draw an Unlinked Area on Secondary Window and Sync to Primary Drawing Window
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
