@@ -209,6 +209,8 @@ namespace liveCount_e2e.Helper
       _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _waitHelper.PowerNap();
       _canvasLeftHandNavigationToolbarPage.WaitUntilInvisibilityOfDisabledLeftHandToolBar();
+      _spinner.WaitForBigBlueSpinnerToBeVisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _canvasLeftHandNavigationToolbarPage.ClickFitToWindowButton();
     }
 

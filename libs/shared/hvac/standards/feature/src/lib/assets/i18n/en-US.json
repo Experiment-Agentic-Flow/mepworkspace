@@ -11,7 +11,8 @@
     "landing": "Company HVAC Settings",
     "materials": "Materials",
     "standards": "Standards",
-    "projects": "Projects"
+    "projects": "Projects",
+    "projectStandards": "Project Standards"
   },
   "standards": {
     "title": "Standards",
@@ -113,6 +114,8 @@
     "loadDimensionsError": "Failed to load dimensions.",
     "createDimensionError": "Failed to create dimension.",
     "editDimensionError": "Failed to edit dimension.",
+    "validationRangeErrorMessageRectangular": "Dimension value should be between {{minValue}} and {{maxValue}}.",
+    "validationRangeErrorMessageRound": "Diameter value should be between {{minValue}} and {{maxValue}}.",
     "deleteDimensionError": "Failed to delete dimension.",
     "noDataGraphic": {
       "dimension": {
@@ -137,6 +140,18 @@
         "placeholder": {
           "rectangular": "Enter a dimension",
           "round": "Enter a diameter"
+        },
+        "validation":{
+          "rectangular": {
+            "unique": "Dimension needs to be unique",
+            "exceedsMax": "Dimension value exceeds allowed maximum value of",
+            "belowMin": "Dimension value is below allowed minimum value of"
+          },
+          "round": {
+            "unique": "Diameter needs to be unique",
+            "exceedsMax": "Diameter value exceeds allowed maximum value of",
+            "belowMin": "Diameter value is below allowed minimum value of"
+          }
         }
       },
       "gauge": {
@@ -158,7 +173,9 @@
     "loadGaugesError": "Failed to load gauges.",
     "loadMaterialsError": "Failed to load materials.",
     "editMaterialError": "Failed to edit material.",
+    "editGaugeError": "Failed to edit gauge.",
     "editMaterialTooltip": "Edit Material",
+    "validationErrorMessage": "Entered value exceeds maximum value of {{maxValue}}.",
     "manageMaterialDialog": {
       "editMaterial": "Edit Material",
       "materialName": "Material Name",

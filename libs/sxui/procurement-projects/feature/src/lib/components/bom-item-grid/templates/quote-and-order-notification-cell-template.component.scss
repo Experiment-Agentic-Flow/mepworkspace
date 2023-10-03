@@ -1,0 +1,33 @@
+.notification {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 0px;
+  gap: 4px;
+  height: 100%;
+
+  .number-notification {
+    text-decoration-line: underline;
+    color: #0063a3;
+    flex: none;
+    order: 0;
+    flex-grow: 0;
+  }
+
+  .icon-notification {
+    flex: none;
+    order: 1;
+    flex-grow: 0;
+    max-width: 20px;
+  }
+}
+
+.container {
+  padding: 0;
+  display: flex;
+  justify-content: left;
+}
+
+.margin-right-12 {
+  margin-right: 12px !important;
+}

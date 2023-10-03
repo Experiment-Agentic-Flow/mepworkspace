@@ -5,7 +5,6 @@ import * as fromContentListManagement from './+state/content-list-management.red
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { ContentListManagementEffects } from './+state/content-list-management.effects';
-import { ContentListsFacade } from './+state/content-list-management.facade';
 import { ContentListManagementConfig } from './config/content-list-management.config';
 
 @NgModule({
@@ -21,7 +20,7 @@ import { ContentListManagementConfig } from './config/content-list-management.co
     ),
     EffectsModule.forFeature([ContentListManagementEffects]),
   ],
-  providers: [ContentListManagementService, ContentListsFacade],
+  providers: [ContentListManagementService],
 })
 export class SharedContentListManagementDataAccessModule {
   static forRoot(

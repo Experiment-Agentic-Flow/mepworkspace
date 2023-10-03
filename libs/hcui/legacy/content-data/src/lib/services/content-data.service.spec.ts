@@ -61,9 +61,6 @@ describe('ContentDataService', () => {
       getItemPrice() {
         return of();
       },
-      checkForPriceUpdate() {
-        return of();
-      },
     };
 
     topazSearchServiceStub = <any>{
