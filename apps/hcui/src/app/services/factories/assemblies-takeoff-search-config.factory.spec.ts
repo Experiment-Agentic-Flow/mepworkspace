@@ -41,6 +41,7 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
       featureFlagData$: of({ TruEst_AssembliesDrilldowns: false }),
       license$: of(),
       featureDevWorkbenchDrilldowns$: of(false),
+      featureDevUkAssemblies$: of(false),
     };
     const appSettingsFacadeStub = {
       applicationSettings$: of(<any>{}),
@@ -234,12 +235,12 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
         applicationSettings.applicationSettings$ = of({ region: Discriminator.UK } as ApplicationSettings);
         licenseFacade.featureCraftTableAssembly$ = of(true);
         licenseFacade.featureDevWorkbenchDrilldowns$ = of(true);
+        licenseFacade.featureDevUkAssemblies$ = of(true);
         assembliesFacade.isRootFoldersLoaded$ = of(true);
         estimatesFacade.selectedEstimate$ = of({ industry: testCase.estimateIndustry } as Estimate);
         spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
 
         const subject = TestBed.inject(AssembliesTakeoffSearchConfigFactory);
-        let assembliesProviderConfigs;
         const emits = [];
 
         subject.getSearchConfigs().subscribe((providerConfigs) => emits.push(providerConfigs));
@@ -271,6 +272,7 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
 
       applicationSettings.applicationSettings$ = of({ region: Discriminator.UK } as ApplicationSettings);
       licenseFacade.featureCraftTableAssembly$ = of(false);
+      licenseFacade.featureDevUkAssemblies$ = of(true);
       assembliesFacade.isRootFoldersLoaded$ = of(false);
       estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
       spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
