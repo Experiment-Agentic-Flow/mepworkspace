@@ -40,7 +40,7 @@ export class MEPAppliedResultFilterComponent implements OnInit {
       this.gridInstance = e.component.instance();
     }
 
-    if (this.gridOptions.dataSource && e.fullName) {
+    if (e.fullName) {
       if (e.fullName.toLowerCase().indexOf('filter') !== -1 || e.fullName.toLowerCase().indexOf('datasource') !== -1) {
         this.appliedResultFilters = this.mapAppliedFilters(this.getFilterValues());
       }
