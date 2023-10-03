@@ -87,6 +87,7 @@ export class SxuiProjectsEffects extends ProjectsEffects {
       })
     )
   );
+
   createNewBom$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SxuiProjectsActions.addNewBom),
