@@ -23,20 +23,13 @@
         >{{ t('newModelList.canSelectMoreFiles') }}
       </div>
 
-      <mep-file-management-container
+      <mep-project-files-selector
         [filesOrFolders]="modelsFilesOrFolders$ | async"
-        [selectedFileIds]="selectedFileIds$ | async"
         [rootFolderId]="rootFolderId"
-        (onFolderIdActivated)="activateFolder($event)"
-        (onFolderSelected)="onFolderSelectionChanged($event)"
         [fileName]="fileName"
-        [activeFiles]="activeFiles$ | async"
-        [allActiveFilesSelected]="allActiveFilesSelected$ | async"
-        [projectIsEmpty]="projectIsEmpty$ | async"
         [documentManagerRouteLink]="documentManagerRouteLink"
-        (toggleActiveFilesSelection)="toggleActiveFilesSelection($event)"
-        (onFileSelectionChanged)="onFileSelectionChanged($event)"
-      ></mep-file-management-container>
+        (selectionChanged)="onFileSelectionChanged($event)"
+      ></mep-project-files-selector>
 
       <div class="add-models-modal-buttons">
         <span id="selected-models-counter">

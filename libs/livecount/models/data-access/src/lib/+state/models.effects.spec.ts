@@ -25,6 +25,7 @@ describe(ModelsEffects.name, () => {
     estimateId: 'estimateId',
     projectId: 'projectId',
     customerId: 'customerId',
+    connectFileId: 'connectFileId',
   };
   beforeEach(() => {
     service = MockService(ModelsService);

@@ -23,6 +23,7 @@ describe('Models Reducer', () => {
           status: '1',
           createdDate: '21/06/23',
           estimateId: 'estimateId',
+          connectFileId: 'connectFileId',
         },
       ];
       const action = ModelsActions.modelsLoaded({ models: models });
@@ -65,17 +66,17 @@ describe('Models Reducer', () => {
       const result: ModelsState = modelsReducer(<any>state, action);
       expect(result.psetDefinitionCreated).toBe(false);
     });
-    it('should set selectedModelId', () => {
-      const state = { selectedModelId: undefined };
-      const action = ModelsActions.selectedModel({ modelId: 'modelId' });
+    it('should set selectedConnectFileId', () => {
+      const state = { selectedConnectFileId: undefined };
+      const action = ModelsActions.selectedModel({ connectFileId: 'connectFileId' });
       const result: ModelsState = modelsReducer(<any>state, action);
-      expect(result.selectedModelId).toBe('modelId');
+      expect(result.selectedConnectFileId).toBe('connectFileId');
     });
-    it('should clear clearSelectedModelId', () => {
-      const state = { selectedModelId: 'modelId' };
+    it('should clear clearselectedConnectFileId', () => {
+      const state = { selectedConnectFileId: 'connectFileId' };
       const action = ModelsActions.clearSelectedModel();
       const result: ModelsState = modelsReducer(<any>state, action);
-      expect(result.selectedModelId).toBe(undefined);
+      expect(result.selectedConnectFileId).toBe(undefined);
     });
 
     it('should set modelsList', () => {

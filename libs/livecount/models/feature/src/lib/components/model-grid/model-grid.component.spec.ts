@@ -63,9 +63,13 @@ describe('ModelGridComponent', () => {
           createdDate: '21/06/23',
           estimateId: 'estimateId',
           projectId: 'projectId',
+          customerId: 'customerId',
+          connectFileId: 'connectFileId',
         },
       ]),
       modelsLoaded$: of(true),
+      modelsLoadError$: of(false),
+      selectedConnectFileId$: of(''),
       updateModel() {},
     });
     await TestBed.configureTestingModule({
@@ -237,6 +241,7 @@ describe('ModelGridComponent', () => {
         thumbnailPath: '',
         customerId: '1',
         projectId: '1',
+        connectFileId: 'connectFileId',
       };
       const mockEvent = <any>{ newData: { name: 'Edited Name' }, oldData: model };
       mepGrid.gridOptions.onRowUpdating(mockEvent);
@@ -250,6 +255,7 @@ describe('ModelGridComponent', () => {
         thumbnailPath: '',
         customerId: '1',
         projectId: '1',
+        connectFileId: 'connectFileId',
       };
       expect(facadeSpy).toHaveBeenCalledWith(updatedModel);
     });
@@ -271,6 +277,7 @@ describe('ModelGridComponent', () => {
         thumbnailPath: '',
         customerId: '1',
         projectId: '1',
+        connectFileId: 'connectFileId',
       };
       const mockEvent = <any>{ newData: { status: '2' }, oldData: model };
       mepGrid.gridOptions.onRowUpdating(mockEvent);
@@ -284,6 +291,7 @@ describe('ModelGridComponent', () => {
         thumbnailPath: '',
         customerId: '1',
         projectId: '1',
+        connectFileId: 'connectFileId',
       };
       expect(facadeSpy).toHaveBeenCalledWith(updatedModel);
     });
@@ -298,6 +306,7 @@ describe('ModelGridComponent', () => {
         key: 'test123',
         column: { dataField: 'thumbnailPath' },
         row: { data: {} },
+        data: { connectFileId: 'test123' },
       };
       component.onCellClick(event);
       expect(event.column.dataField).toBe('thumbnailPath');
@@ -312,6 +321,7 @@ describe('ModelGridComponent', () => {
         key: 'test123',
         column: { dataField: 'name' },
         row: { data: {} },
+        data: { connectFileId: 'test123' },
       };
       component.onCellClick(event);
       expect(event.column.dataField).toBe('name');

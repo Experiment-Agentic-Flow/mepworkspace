@@ -1,8 +1,8 @@
 <div class="add-from-file-tab">
   <div id="tree-view-container">
     <mep-tree-view-folders
-      [filesOrFolders]="filesOrFolders"
-      [selectedFileIds]="selectedFileIds"
+      [filesOrFolders]="filesOrFolders$ | async"
+      [selectedFileIds]="selectedFileIds$ | async"
       [rootFolderId]="rootFolderId"
       (onFolderIdActivated)="activateFolder($event)"
       (onFolderSelected)="onFolderSelectionChanged($event)"
@@ -11,9 +11,9 @@
   <div id="file-list-container">
     <mep-file-list
       [fileName]="fileName"
-      [activeFiles]="activeFiles"
-      [allActiveFilesSelected]="allActiveFilesSelected"
-      [projectIsEmpty]="projectIsEmpty"
+      [activeFiles]="activeFiles$ | async"
+      [allActiveFilesSelected]="allActiveFilesSelected$ | async"
+      [projectIsEmpty]="projectIsEmpty$ | async"
       [documentManagerRouteLink]="documentManagerRouteLink"
       (toggleActiveFilesSelection)="toggleAllActiveFilesSelection()"
       (onFileSelectionChanged)="fileSelectionChanged($event)"

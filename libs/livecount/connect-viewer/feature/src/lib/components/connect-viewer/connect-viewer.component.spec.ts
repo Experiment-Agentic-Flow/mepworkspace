@@ -44,7 +44,7 @@ describe('Connect3DViewerComponent', () => {
     stateService = MockService(ConnectViewerStateService, {
       accessToken$: of('testToken'),
       selectedProjectId$: of('connectProjectId'),
-      selectedModelId$: of('modelId'),
+      selectedModelConnectFileId$: of('modelId'),
       allModels$: of([]),
       selectedEstimateId$: of('estimateId'),
     });
@@ -92,6 +92,7 @@ describe('Connect3DViewerComponent', () => {
       {
         id: 'modelId',
         estimateId: 'estimateId',
+        connectFileId: 'connectFileId',
         name: 'name',
         thumbnailPath: 'thumbnailPath',
         createdDate: '1/1/21',

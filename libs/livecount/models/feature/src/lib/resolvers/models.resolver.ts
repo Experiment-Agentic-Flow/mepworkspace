@@ -23,8 +23,8 @@ export class ModelsResolver  {
     this.stateService.selectedEstimateId$
       .pipe(withLatestFrom(this.stateService.selectedProjectId$, this.stateService.customerId$), take(1))
       .subscribe(([estimateId, projectId, customerId]) => {
-        let psetParams: PsetParams = { estimateId: estimateId, projectId: projectId, customerId: customerId };
-        this.modelsFacade.loadEstimateModels(psetParams);
+        let psetParams: PsetParams = { estimateId, projectId, customerId };
+        this.modelsFacade.loadModels(psetParams);
       });
     const { extras: { state: { waitForResolver } = { waitForResolver: false } } = {} } =
       this.router.getCurrentNavigation();

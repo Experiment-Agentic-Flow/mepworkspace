@@ -1,7 +1,7 @@
 import { ModuleWithProviders, NgModule } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { FileManagementContainerComponent } from './containers/file-management-container/file-management-container.component';
+import { ProjectFilesSelectorComponent } from './containers/project-files-selector/project-files-selector.component';
 import { FileListComponent } from './components/file-list/file-list.component';
 import { DxFileUploaderModule, DxPopupModule, DxScrollViewModule, DxTreeViewModule } from 'devextreme-angular';
 import { FoldersTreeViewComponent } from './components/folders-tree-view/folders-tree-view.component';
@@ -20,8 +20,8 @@ import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/use
     DxScrollViewModule,
     SharedUserInterfaceMepInfographicModule,
   ],
-  declarations: [FileManagementContainerComponent, FileListComponent, FoldersTreeViewComponent],
-  exports: [FileManagementContainerComponent],
+  declarations: [ProjectFilesSelectorComponent, FileListComponent, FoldersTreeViewComponent],
+  exports: [ProjectFilesSelectorComponent, FoldersTreeViewComponent],
 
   providers: [
     {

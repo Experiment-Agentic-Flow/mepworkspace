@@ -8,8 +8,6 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { DrawingFolderOptionsComponent } from '../drawings-folder-options/drawings-folder-options.component';
-import { FoldersTreeViewComponent } from '../folders-tree-view/folders-tree-view.component';
-
 import { ConnectDrawingsDropdownFoldersComponent } from './connect-drawings-folders-dropdown.component';
 
 describe('ConnectDrawingsDropdownComponent', () => {
