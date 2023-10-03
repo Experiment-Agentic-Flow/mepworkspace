@@ -660,7 +660,7 @@ describe('ProjectsEffects', () => {
       expect(result).toEqual(SxuiProjectsActions.addNewBomSuccess({ bomId: bomIdMock }));
     });
 
-    it('should dispatch updateBomComponentsFailure action when error is thrown from updateBomComponents() on the service ', () => {
+    it('should dispatch addNewBomFailed action when error is thrown from addNewBom() on the service ', () => {
       const service = TestBed.inject(BomService);
 
       service.addNewBom = jasmine.createSpy('addNewBom').and.returnValue(throwError('error'));
