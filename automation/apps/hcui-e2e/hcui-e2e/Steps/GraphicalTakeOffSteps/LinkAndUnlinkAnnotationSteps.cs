@@ -115,7 +115,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
 
       _linkAndUnlinkAnnotationPage.VerifyGreenLinkedBadgIsPresent();
 
-      SelectMeasureType(measureType);
+      VerifyDataInAnnotationDetailsPanel(measureType);
 
       _projectHelper.DeleteAllProjects();
     }
@@ -164,7 +164,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _projectHelper.DeleteAllProjects();
     }
 
-    private void MethodForCheckingCountInAuditAndAnnotationDetails()
+    private void VerifyCountDataInAnnotationDetailsPanel()
     {
       string[] annotationCountList = _linkAndUnlinkAnnotationPage.ReturnTextFromTotalCount(index).Split(" of ");
 
@@ -173,24 +173,24 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
         Assert.Equal(_auditTrailPage.ReturnTextForCount(lineItemRowindex).Trim('0', '.'), annotationCount);
     }
 
-    private void MethodForCheckingLengthInAuditAndAnnotationDetails()
+    private void VerifyLengthDataInAnnotationDetailsPanel()
     {
       Assert.Equal(_auditTrailPage.ReturnTextForLength(lineItemRowindex), _linkAndUnlinkAnnotationPage.ReturnTextFromTotalCount(3).Split(" ft")[0]);
     }
 
-    private void SelectMeasureType(string measureType)
+    private void VerifyDataInAnnotationDetailsPanel(string measureType)
     {
       switch (measureType)
       {
         case "count based":
 
-          MethodForCheckingCountInAuditAndAnnotationDetails();
+          VerifyCountDataInAnnotationDetailsPanel();
 
           break;
 
         case "length based":
 
-          MethodForCheckingLengthInAuditAndAnnotationDetails();
+          VerifyLengthDataInAnnotationDetailsPanel();
 
           break;
 
