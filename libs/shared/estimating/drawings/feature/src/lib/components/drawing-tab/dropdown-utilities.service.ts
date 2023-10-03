@@ -4,10 +4,12 @@ import { Injectable } from '@angular/core';
 export class DropdownUtilitiesService {
   listenToOutsideClick(getElement: () => HTMLElement, callback: () => void) {
     const listener = (ev) => {
+      const element = getElement();
       if (
-        !getElement().contains(ev.target) &&
-        (ev.target as HTMLElement).isConnected &&
-        (ev.target as HTMLElement).tagName !== 'BODY'
+        !element ||
+        (!element.contains(ev.target) &&
+          (ev.target as HTMLElement).isConnected &&
+          (ev.target as HTMLElement).tagName !== 'BODY')
       ) {
         callback();
       }
@@ -15,7 +17,7 @@ export class DropdownUtilitiesService {
     setTimeout(() => window.addEventListener('click', listener));
     return {
       remove: () => {
-        window.removeEventListener('click', listener);
+        setTimeout(() => window.removeEventListener('click', listener));
       },
     };
   }
