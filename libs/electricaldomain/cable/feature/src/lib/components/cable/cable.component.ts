@@ -38,6 +38,8 @@ export class CableComponent implements OnInit {
     this.isValidDistance = true;
     this.isValidTemperature = true;
     this.isValidParallelCables = true;
+
+    this.isApplyEnabled = true;
   }
 
   isLoaded$: Observable<boolean>;
@@ -64,6 +66,8 @@ export class CableComponent implements OnInit {
   isValidTemperature: boolean;
   isValidParallelCables: boolean;
 
+  isApplyEnabled: boolean;
+
   ngOnInit(): void {
     // Do an async call to isFormValid() to ensure that Change Detection doesn't find any inconsistencies:
     Promise.resolve().then( () => { this.isFormValid(); });
@@ -76,6 +80,8 @@ export class CableComponent implements OnInit {
       console.log('initializeCable Params:' + 'ProjectId: ' + this.projectId + ' CableId: ' + this.cableId);
       this.initializeCable(this.projectId, this.cableId);
     });
+
+    this.cableFacade.applyEnabled$.pipe().subscribe(isApplyEnabled => this.isApplyEnabled = isApplyEnabled);
   }
 
   initializeCable(projectId: string, cableId: string): void {
@@ -147,7 +153,8 @@ export class CableComponent implements OnInit {
 
   isFormValid(): boolean {
     var isFormValid = this.isValidCableType && (this.cableLengthComponent?.valid ?? false) &&
-      this.isValidDepthOfLay && this.isValidSoilThermalResistivity && this.isValidDistance && this.isValidTemperature && this.isValidParallelCables;
+      this.isValidDepthOfLay && this.isValidSoilThermalResistivity && this.isValidDistance && this.isValidTemperature && this.isValidParallelCables
+      && this.isApplyEnabled;
     return isFormValid;
   }
 }
