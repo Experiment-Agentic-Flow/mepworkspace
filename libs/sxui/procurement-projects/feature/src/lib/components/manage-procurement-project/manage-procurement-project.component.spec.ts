@@ -136,12 +136,30 @@ describe('ManageProcurementProjectComponent', () => {
     const component = fixture.componentInstance;
 
     component.loadErpProjectsEvent = emitter;
+    component.isSendToERPEnabled$ = of(true);
     fixture.detectChanges();
     emitter.emit(true);
 
     tick(100);
 
     expect(component.erpProjects).toEqual(mockErpProjectResponse.items);
+  }));
+
+  it('should not get erpProjects from server when isSendToERPEnabled$ is false', fakeAsync(() => {
+    const emitter = new EventEmitter<boolean>();
+    const projectsFacade = TestBed.inject(SxuiProjectsFacade);
+
+    const fixture = TestBed.createComponent(ManageProcurementProjectComponent);
+    const component = fixture.componentInstance;
+
+    component.loadErpProjectsEvent = emitter;
+    component.isSendToERPEnabled$ = of(false);
+    fixture.detectChanges();
+    emitter.emit(true);
+
+    tick(100);
+
+    expect(component.erpProjects).toEqual([]);
   }));
 
   describe('AddCustomItem', () => {
