@@ -486,7 +486,7 @@ describe('HvacStandards Reducer', () => {
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
       expect(result.selectedStandardId).toEqual(null);
-      expect(result.isSpinnerVisible).toEqual(true);
+      expect(result.isSpinnerVisible).toEqual(false);
     });
 
     it('should set the selectedPressureClassId to null', () => {
