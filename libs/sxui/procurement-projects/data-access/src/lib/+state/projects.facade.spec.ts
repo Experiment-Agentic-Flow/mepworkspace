@@ -595,7 +595,7 @@ describe('ProjectsFacade', () => {
   });
 
   describe('addNewBom', () => {
-    it('should dispatch an action will add a new BOM from search modal', () => {
+    it('should dispatch an action that will add a new BOM from search modal', () => {
       const addNewBomMock: AddNewBomModel = {
         applicationName: 'test',
         projectId: 'testProjId',
