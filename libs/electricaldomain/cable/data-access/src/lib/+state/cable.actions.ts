@@ -67,3 +67,6 @@ export const setIsSpacedMoreThanTwo = createAction('[Set Is Spaced More Than Two
 
 export const setNoGroupedCircuits = createAction('[Set No. of Grouped Circuits]', props<{noGroupedCircuits: number}>());
 export const setLiableToSimOverload = createAction('[Set Liable to Simulated Overload]', props<{isLiableToSimOverload: boolean}>());
+
+export const setApplyEnabled = createAction('[Enable Apply button]', props<{isApplyEnabled: boolean}>());
+export const setApplyingStatus = createAction('[Enable Applying]', props<{isApplying: boolean}>());
