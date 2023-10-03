@@ -63,7 +63,8 @@ export class GroupSortRowComponent {
   allEditingViewSortInfo: EditingViewSortInfo[];
   disabledMembers: string[];
 
-  constructor(public transloco: TranslocoService) {}
+  constructor(public transloco: TranslocoService) {
+  }
 
   onFieldSelection(selectedField: FieldChooserFieldInfo) {
     if (!this.isDisabled) {
@@ -82,6 +83,10 @@ export class GroupSortRowComponent {
         });
       }
     }
+  }
+
+  onChangeSeparatorCount() {
+    this.onEditingViewSortInfoUpdate.emit(this.editingViewSortInfo);    
   }
 
   get allsortData(): SortData[] {

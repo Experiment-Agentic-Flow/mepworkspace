@@ -22,9 +22,17 @@ describe(PrintOptionComponent.name, () => {
   it('should work', () => {
     expect(component).toBeTruthy();
 
-    component.toggleShow();
-    expect(component.showGridlines).toBeTruthy();
+    component.toggleShowGridlines();
+    expect(component.printOptions.showGridlines).toBeTruthy();
 
+    component.toggleIndentLevels();
+    expect(component.printOptions.indentLevels).toBeTruthy();
+
+    component.toggleIncludeGrandTotal();
+    expect(component.printOptions.includeGrandTotal).toBeTruthy();
+
+    component.toggleUseSpreadsheetColors();
+    expect(component.printOptions.useSpreadsheetColors).toBeTruthy();    
     component.onOk();
 
     const spy = spyOn(component.close, 'emit');

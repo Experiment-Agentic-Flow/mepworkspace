@@ -1,5 +1,7 @@
 import { GroupRow as wjGroupRow } from '@grapecity/wijmo.grid'
 import { Row as wjRow } from '@grapecity/wijmo.grid'
+import { CellType } from '@grapecity/wijmo.grid'
+export { CellType as GridCellType} 
 
 export class ViewGroupRow extends wjGroupRow {
     constructor(dataItem?: any) {

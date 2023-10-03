@@ -16,6 +16,25 @@ export class EditingViewSortInfo {
   grouping = false;
   descending = true;
 
+  get separatorCount(): number {
+    return this.viewSortInfo?.separators ?? 0;
+  }
+
+  set separatorCount(value: number) {
+    if (this.viewSortInfo)
+      this.viewSortInfo.separators = (value ?? 0);
+  }
+
+  // get separatorChoice(): string {
+  //   return (this.viewSortInfo?.separators ?? 0).toString();
+  // }
+
+  // set separatorChoice(value: string) {
+  //   let count = (value ? parseInt(value) : 0); 
+  //   if (this.viewSortInfo)
+  //     this.viewSortInfo.separators = count;
+  // }  
+
   constructor() { }
 
   get isNewSortRow(): boolean {

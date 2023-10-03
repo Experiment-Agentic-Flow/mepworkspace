@@ -111,12 +111,13 @@
             'justify-content': column?.align === 'right' ? 'flex-end' : column?.align,
             'text-align': column?.align
           }"
-          [style.color]="!cell.row.dataItem?.deactivated? 'black' : 'gray'"
           (mousedown)="clickCell($event, cell)"
           (dblclick)="dblClickCell($event, cell)"
         >
           {{ getFormattedGridText(cell.row, column) }}
         </div>
+        <!-- [style.color]="!cell.row.deactivated? 'black' : 'gray'" -->
+
         <input *ngIf="textEditing(cell.row.index, cell.col.index)"
           autocomplete="off"
           spellcheck="off"
@@ -138,12 +139,12 @@
             class="col cellText useEllipses text-display"
             *ngIf="notCustomEditing(cell.row.index, cell.col.index)"
             [ngStyle]="{ 'text-align': column.align }"
-            [style.color]="!cell.row.dataItem?.deactivated? 'black' : 'gray'"
             (mousedown)="clickCell($event, cell)"
             (dblclick)="dblClickCell($event, cell)"
           >
             {{ getFormattedGridText(cell.row, column) }}
           </div>
+          <!-- [style.color]="!cell.row.deactivated ? 'black' : 'gray'" -->
           <unit-editor
             *ngIf="!notCustomEditing(cell.row.index, cell.col.index)"
             height="36px"
@@ -327,14 +328,24 @@
 
   <!-- Grid row headers -->
   <ng-template wjFlexGridCellTemplate [cellType]="'RowHeader'" let-cell="cell" let-isGroupRow="cell.row.level != undefined">
-    <div
+    <div class="row h-50"
       (click)="rowHeaderWasClicked($event, cell.row)"
       (dblclick)="rowHeaderWasDblClicked($event, cell.row)"
-      [style.backgroundColor]="rowHeaderBackgroundColor(cell.row.index)"
-      [style.padding-top]="9+(cell.row.height-rowHeightBase)/2 + 'px'"
-      [style.padding-bottom]="30+(cell.row.height-rowHeightBase)/2 + 'px'"
-    >
+      >
+      <div class="col align-items-start"
+        [style.backgroundColor]="rowHeaderBackgroundColor(cell.row.index)"
+        [style.padding-top]="9+(cell.row.height-rowHeightBase)/2 + 'px'"
+        [style.padding-bottom]="30+(cell.row.height-rowHeightBase)/2 + 'px'"
+      >
+      {{ getRowHeaderIcon(cell.row) }}
+      </div>
+      <div class="col align-items-end"
+        [style.backgroundColor]="rowHeaderBackgroundColor(cell.row.index)"
+        [style.padding-top]="9+(cell.row.height-rowHeightBase)/2 + 'px'"
+        [style.padding-bottom]="30+(cell.row.height-rowHeightBase)/2 + 'px'"
+      >
       {{ getRowHeaderText(cell.row) }}
+      </div>
     </div>
   </ng-template>
 </wj-flex-grid>

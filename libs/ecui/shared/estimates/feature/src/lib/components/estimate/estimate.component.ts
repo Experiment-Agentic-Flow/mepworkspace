@@ -2297,8 +2297,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     data.paragraphs = [
       this.translation.translate("estimates.estimate.saveViewPara", { name: this.viewState.getViewInfo().name }),
     ];
-    data.cancelText = this.translation.translate("no");
-    data.okText = this.translation.translate("yes");
+    data.cancelText = this.translation.translate("noButton");
+    data.okText = this.translation.translate("yesButton");
     data.confirmText = "";
 
     this.confirmModal.init(data);
