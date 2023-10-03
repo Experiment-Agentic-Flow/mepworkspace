@@ -1,7 +1,7 @@
 import { MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { EMPTY, of, throwError } from 'rxjs';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -332,11 +332,12 @@ describe('DistributorsGridComponent', () => {
       expect(emit).toBeFalsy();
     });
 
-    it('should remove selected distributor when delete button is clicked', () => {
+    it('should remove selected distributor when delete button is clicked', fakeAsync(() => {
       const distributorManagementService = TestBed.inject(DistributorManagementService);
       spyOn(distributorManagementService, 'deleteDistributor').withArgs('123').and.returnValue(of(false));
 
       fixture = TestBed.createComponent(DistributorsGridComponent);
+      component = fixture.componentInstance;
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
@@ -344,12 +345,25 @@ describe('DistributorsGridComponent', () => {
         selectedRowsData: [{ distributorId: '1', relationshipId: '123', status: DistributorStatus.Approved }],
       });
 
+      const mockReload = jasmine.createSpy("reload").and.returnValue(Promise.resolve(true));
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            getDataSource: jasmine.createSpy("getDataSource").and.returnValue({
+              reload: mockReload
+            })
+          }
+        },
+      };
+
       mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
 
-      expect(distributorManagementService.deleteDistributor).toHaveBeenCalledWith('123');
-    });
+      tick(100);
 
-    it('should show success information when distributor successfully deleted', () => {
+      expect(distributorManagementService.deleteDistributor).toHaveBeenCalledWith('123');
+    }));
+
+    it('should show success information when distributor successfully deleted', fakeAsync(() => {
       const toastService = TestBed.inject(ToastService);
       spyOn(toastService, 'success');
       const translocoService = TestBed.inject(TranslocoService);
@@ -364,6 +378,7 @@ describe('DistributorsGridComponent', () => {
       spyOn(distributorManagementService, 'deleteDistributor').withArgs('1').and.returnValue(of(false));
 
       fixture = TestBed.createComponent(DistributorsGridComponent);
+      component = fixture.componentInstance;
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
@@ -371,11 +386,25 @@ describe('DistributorsGridComponent', () => {
         selectedRowsData: [{ distributorId: '123', relationshipId: '1', status: DistributorStatus.Approved }],
       });
 
+      const mockReload = jasmine.createSpy("reload").and.returnValue(Promise.resolve(true));
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            getDataSource: jasmine.createSpy("getDataSource").and.returnValue({
+              reload: mockReload
+            })
+          }
+        },
+      };
+
       mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
+
+      tick(100);
+
       fixture.detectChanges();
 
       expect(toastService.success).toHaveBeenCalledWith('Successfully removed distributor');
-    });
+    }));
 
     it('should show failure information when delete distributor fails', () => {
       const toastService = TestBed.inject(ToastService);
@@ -431,7 +460,7 @@ describe('DistributorsGridComponent', () => {
       expect(fixture.componentInstance.mepGrid.dxGrid.instance.clearSelection).toHaveBeenCalled();
     });
 
-    it('should hide the progress indicator on success', () => {
+    it('should hide the progress indicator on success', fakeAsync(() => {
       const distributorManagementService = TestBed.inject(DistributorManagementService);
       spyOn(distributorManagementService, 'deleteDistributor').withArgs('1').and.returnValue(of(false));
 
@@ -444,16 +473,30 @@ describe('DistributorsGridComponent', () => {
         selectedRowsData: [{ distributorId: '123', relationshipId: '1', status: DistributorStatus.Approved }],
       });
 
+      const mockReload = jasmine.createSpy("reload").and.returnValue(Promise.resolve(true));
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            getDataSource: jasmine.createSpy("getDataSource").and.returnValue({
+              reload: mockReload
+            })
+          }
+        },
+      };
+
       const spinnerStates = [];
       component.showBusy = true;
       spinnerStates.push(component.showBusy);
 
       mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
+
+      tick(100);
+
       fixture.detectChanges();
       spinnerStates.push(component.showBusy);
 
       expect(spinnerStates).toEqual([true, false]);
-    });
+    }));
 
     it('should hide progress indicator when delete distributor is failed', () => {
       const distributorManagementService = TestBed.inject(DistributorManagementService);
@@ -485,13 +528,14 @@ describe('DistributorsGridComponent', () => {
       expect(spinnerStates).toEqual([true, false]);
     });
 
-    it('should call  distributor deleted when distributor successfully deleted', () => {
+    it('should call  distributor deleted when distributor successfully deleted', fakeAsync(() => {
       const distributorManagementService = TestBed.inject(DistributorManagementService);
       spyOn(distributorManagementService, 'deleteDistributor').withArgs('1').and.returnValue(of(false));
       const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
       spyOn(distributorManagementFacade, 'distributorDeleted');
 
       fixture = TestBed.createComponent(DistributorsGridComponent);
+      component = fixture.componentInstance;
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
@@ -499,10 +543,24 @@ describe('DistributorsGridComponent', () => {
         selectedRowsData: [{ distributorId: '123', relationshipId: '1', status: DistributorStatus.Approved }],
       });
 
+      const mockReload = jasmine.createSpy("reload").and.returnValue(Promise.resolve(true));
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            getDataSource: jasmine.createSpy("getDataSource").and.returnValue({
+              reload: mockReload
+            })
+          }
+        },
+      };
+
       mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
+
+      tick(100);
+
       fixture.detectChanges();
 
       expect(distributorManagementFacade.distributorDeleted).toHaveBeenCalledTimes(1);
-    });
+    }));
   });
 });

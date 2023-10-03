@@ -37,6 +37,7 @@ export interface IEnvironment {
   readonly consumerURI: string;
   readonly contactsURI: string;
   readonly contentPricingSignalrURI: string;
+  readonly copyJobOrchestratorURI: string;
   readonly distributorManagementURI: string;
   readonly distributorPricingURI: string;
   readonly drawingConvertServerlessURI: string;
@@ -68,6 +69,7 @@ export interface IEnvironment {
   readonly lmpURI: string;
   readonly loggerURI: string;
   readonly logoutUrl: string;
+  readonly listManagementURI: string;
   readonly luckinsURI: string;
   readonly luckinsURIv2: string;
   readonly measurementReportURI: string;
@@ -157,6 +159,7 @@ export class IEnvironmentTest implements IEnvironment {
   consumerURI = null;
   contactsURI = null;
   contentPricingSignalrURI = null;
+  copyJobOrchestratorURI = null;
   distributorManagementURI = null;
   distributorPricingURI = null;
   drawingConvertServerlessURI = null;
@@ -183,6 +186,7 @@ export class IEnvironmentTest implements IEnvironment {
   lmpURI = null;
   loggerURI = null;
   logoutUrl = null;
+  listManagementURI = null;
   luckinsURI = null;
   luckinsURIv2 = null;
   measurementReportURI = null;

@@ -1,3 +1,12 @@
+<mep-toolbar id="contentListTreeActionToolbar" [toolbarItems]="toolbarItems" [toolbarHeight]="50"></mep-toolbar>
+<div class="separator"></div>
+<mep-manage-content-list
+  [isPopupVisible]="isManageListPopUpVisible"
+  [parentList]="selectedList"
+  (addList)="onListAdded($event)"
+  (closePopup)="onClosePopup()"
+>
+</mep-manage-content-list>
 <dx-tree-list
   #treeList
   id="contentListTree"
@@ -5,16 +14,18 @@
   [noDataText]="noDataText"
   keyExpr="id"
   parentIdExpr="parentId"
-  hasItemsExpr="hasItems"
+  hasItemsExpr="hasChildren"
   [showColumnHeaders]="false"
   [autoNavigateToFocusedRow]="true"
+  [(expandedRowKeys)]="expandedRowKeys"
   focusedRowEnabled="true"
   (onSelectionChanged)="onSelectionChanged($event)"
+  (onRowExpanded)="onRowExpanded($event)"
 >
   <dxo-selection mode="single"></dxo-selection>
   <dxi-column dataField="id" [visible]="false"></dxi-column>
   <dxi-column dataField="parentId" [visible]="false"></dxi-column>
-  <dxi-column dataField="name" [visible]="true" cellTemplate="defaultCell"></dxi-column>
+  <dxi-column dataField="description" [visible]="true" cellTemplate="defaultCell"></dxi-column>
   <dxi-column
     dataField="_"
     [visible]="true"
@@ -32,7 +43,7 @@
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-id]="cell.data.id"
       [attr.data-test-parentId]="cell.data.parentId"
-      [attr.data-test-name]="cell.data.name"
+      [attr.data-test-description]="cell.data.description"
     ></i>
   </div>
 

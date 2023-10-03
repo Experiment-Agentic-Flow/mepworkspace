@@ -70,7 +70,6 @@ import {
 } from '@hcworkspace/hcui/item-manager/feature';
 import {
   HcuiLegacyLuckinsModule,
-  StateService as LuckinsStateServiceInterface,
 } from '@hcworkspace/hcui/legacy/luckinsmodule';
 import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-providers/feature';
 import { HcuiMcaaDataAccessModule } from '@hcworkspace/hcui/mcaa/data-access';
@@ -330,7 +329,6 @@ import { LibraryTakeoffStateService } from './module-services/library-takeoff-st
 import { LicenseStateService } from './module-services/license-state.service';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { LuckinsDataAccessStateService } from './module-services/luckins-data-access-state.service';
-import { LuckinsStateService } from './module-services/luckins-state.service';
 import { McaaFeatureStateService } from './module-services/mcaa-feature-state.service';
 import { MepFeatureApiService } from './module-services/mep-feature-api.service';
 import { MepFeatureAuthService } from './module-services/mep-feature-auth.service';
@@ -372,7 +370,10 @@ import { HvacTakeoffDataAccessStateService } from '@hcworkspace/hcui/takeoff/hva
 import { SharedEstimatingUtilitiesRegionsIndustriesModule } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { StateService as FavoriteListsFeatureStateServiceInterface, SharedEstimatingFavoriteListsFeatureModule } from '@hcworkspace/shared/estimating/favorite-lists/feature';
 import { FavoriteListsFeatureStateService } from './module-services/favorite-lists-feature-state.service';
+import { SharedContentListManagementDataAccessModule } from '@hcworkspace/shared/content/list-management/data-access';
+import { contentListManagementConfig } from './module-configs/content-list-management-data-access.config';
 import { stateSanitizer } from './stateSanitizer';
+
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
   providers: [
@@ -386,7 +387,6 @@ import { stateSanitizer } from './stateSanitizer';
       provide: ContentProvidersMyContentDataAccessStateServiceInterface,
       useExisting: ContentProvidersMyContentDataAccessStateService,
     },
-    { provide: LuckinsStateServiceInterface, useExisting: LuckinsStateService },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
     { provide: TakeoffHvacFeatureStateServiceInterface, useExisting: TakeoffHvacFeatureStateService },
     { provide: TakeoffAssembliesFeatureStateServiceInterface, useExisting: TakeoffAssembliesFeatureStateService },
@@ -646,7 +646,8 @@ import { stateSanitizer } from './stateSanitizer';
     SharedEstimatingAutoRenameDataAccessModule.forRoot(autoRenameConfig),
     SharedEstimatingFavoriteListsDataAccessModule,
     SharedEstimatingFavoriteListsFeatureModule,
-    SharedEstimatingUtilitiesRegionsIndustriesModule
+    SharedEstimatingUtilitiesRegionsIndustriesModule,
+    SharedContentListManagementDataAccessModule.forRoot(contentListManagementConfig)
   ],
   bootstrap: [AppComponent],
 })

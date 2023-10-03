@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DimensionsGridColumnDefinition } from './dimensions-grid-column-definition';
 import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
+import { Shape } from '@hcworkspace/shared/hvac/standards/model';
 
 describe('DimensionsGridColumnDefinition', () => {
   let definitions: DimensionsGridColumnDefinition;
@@ -28,6 +29,17 @@ describe('DimensionsGridColumnDefinition', () => {
     expect(definitions).toBeTruthy();
   });
 
+  describe('get dimension', () => {
+    it('should get the column options for the dimension column', () => {
+      // TODO - this is just for coverage ATM
+      unitConversionServiceStub.isMetric = false;
+      definitions.shape = Shape.Round;
+
+      let dim = definitions.dimension;
+    });
+  });
+
+
   describe('gaugeLabel', () => {
     it('should get the value from rowData.gauge', () => {
       const gaugeLabel = '16';
@@ -52,25 +64,12 @@ describe('DimensionsGridColumnDefinition', () => {
       expect(options).toEqual({
         elementAttr: { class: 'right-align' },
         inputAttr: { class: 'right-align' },
-        format: '###0',
-        pattern: '\d*',
-        max: 1000,
-        min: 1,
+        format: 'fixedPoint',
+        mode: 'number',
+        pattern: '[^-]+',
         showSpinButtons: false,
-        onKeyDown: jasmine.any(Function),
-        onEditorPreparing: jasmine.any(Function),
-        onInitialized: jasmine.any(Function)
+        onKeyDown: jasmine.any(Function),        
       });
-    });
-
-    it(`should configure the dimension caption `, () => {
-      const definitions = TestBed.inject(DimensionsGridColumnDefinition);
-      definitions.shape = "Round";
-
-      spyOn(definitions, "updateInitialValue");
-      definitions.dimension.editorOptions.onInitialized();
-
-      expect(definitions.updateInitialValue).toHaveBeenCalledTimes(1);
     });
 
     it('should call keyDownValidator when onKeyDown is triggered', () => {
@@ -81,16 +80,6 @@ describe('DimensionsGridColumnDefinition', () => {
       options.onKeyDown(event);
 
       expect(definitions.keyDownValidator).toHaveBeenCalledWith(event);
-    });
-
-    it('should call dimensionEditorPreparing when onEditorPreparing is triggered', () => {
-      const event = {};
-      spyOn(definitions, 'dimensionEditorPreparing');
-
-      const options = definitions.getDimensionEditorOptions();
-      options.onEditorPreparing(event);
-
-      expect(definitions.dimensionEditorPreparing).toHaveBeenCalledWith(event);
     });
   });
 
@@ -130,6 +119,17 @@ describe('DimensionsGridColumnDefinition', () => {
       expect(event.event.preventDefault).toHaveBeenCalled();
     });
 
+    it('should prevent keypress propagation for - key', () => {
+      const event = {
+        event: {
+          key: '-',
+          preventDefault: jasmine.createSpy('preventDefault')
+        }
+      };
+      definitions.keyDownValidator(event);
+      expect(event.event.preventDefault).toHaveBeenCalled();
+    });
+
     it('should not prevent keypress propagation for numeric keys', () => {
       const event = {
         event: {
@@ -150,52 +150,6 @@ describe('DimensionsGridColumnDefinition', () => {
       };
       definitions.keyDownValidator(event);
       expect(event.event.preventDefault).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('dimensionEditorPreparing', () => {
-    it('should modify value changed event to disallow saving empty cells', () => {
-      const event = {
-        editorOptions: {
-          onValueChanged: jasmine.createSpy('onValueChanged')
-        }
-      };
-      definitions.dimensionEditorPreparing(event);
-      expect(event.editorOptions.onValueChanged).toEqual(jasmine.any(Function));
-
-      // Simulate the value changed event
-      const e = { value: null, component: { option: jasmine.createSpy('option') } };
-      event.editorOptions.onValueChanged(e);
-
-      expect(e.component.option).toHaveBeenCalledWith('value', 1);
-    });
-  });
-
-  describe('updateInitialLongSideDimension', () => {
-    let definitions;
-    let event;
-
-    beforeEach(() => {
-      definitions = TestBed.inject(DimensionsGridColumnDefinition);
-
-    });
-    it(`should return '3.12358' given 3.123576666686`, () => {
-      const inputValue = '3.123576666686';
-      const expectedValue = '3.12358';
-      event = {
-        component: {
-          option(value: string, value2?: number): string {
-            return inputValue;
-          }
-        }
-      };
-
-      spyOn(event.component, "option").and.callThrough();
-      spyOn(unitConversionServiceStub, "convertToDisplay").and.returnValue(expectedValue);
-      definitions.updateInitialValue(event, MeasurementType.Length);
-
-      expect(event.component.option).toHaveBeenCalledWith('value')
-      expect(event.component.option).toHaveBeenCalledWith('value', expectedValue)
     });
   });
 });

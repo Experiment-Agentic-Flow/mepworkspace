@@ -6,6 +6,7 @@ Scenario: Perform a Drawing Compare with Manual Alignment and verify compare com
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads a multi page drawing and sets <unitOfMeasure> scale
+  And the estimator launches takeoff
   When the estimator performs a drawing compare with manual alignment
   Then the estimator validates the first drawing used in compare obtains _old prefix
 
@@ -14,7 +15,7 @@ Scenario: Perform a Drawing Compare with Manual Alignment and verify compare com
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@DrawingCompareLinkedLength @AutoAlignment
+@DrawingCompareLinkedLength @ManualAlignment
 Scenario: Perform a Drawing Compare with Linked Length and verify annotations
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job

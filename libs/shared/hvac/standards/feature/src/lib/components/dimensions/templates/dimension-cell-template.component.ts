@@ -24,6 +24,6 @@ export class DimensionCellTemplateComponent extends BaseCellTemplateComponent {
   }
 
   formatDimension = (value) => {
-    return this.unitConversionService.convertToDisplay(value, MeasurementType.Length);
+    return this.unitConversionService.convertToLocaleNumberFormat(value, MeasurementType.Length);
   }
 }
