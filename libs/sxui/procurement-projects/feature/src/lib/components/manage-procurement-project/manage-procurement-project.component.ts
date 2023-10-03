@@ -33,8 +33,12 @@ export class ManageProcurementProjectComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.projectForm = this.manageProcurementProjectService.getProjectForm();
 
-    this.loadErpProjectsEvent.subscribe(() => {
-      this.loadAllErpProjects();
+    this.isSendToERPEnabled$.pipe(takeUntil(this.unsubscribe)).subscribe((isEnabled: boolean) => {
+      if (isEnabled) {
+        this.loadErpProjectsEvent.subscribe(() => {
+          this.loadAllErpProjects();
+        });
+      }
     });
   }
 
