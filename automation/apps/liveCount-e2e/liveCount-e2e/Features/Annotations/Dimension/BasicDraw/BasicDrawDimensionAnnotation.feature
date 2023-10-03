@@ -8,7 +8,7 @@ Scenario: Draw a Dimension Annotation with default name and scale on default lay
   And the estimator selects the dimension annotation
   Then the estimator validates the dimension annotation drawn on default layer and style
   
- Examples: 
+  Examples: 
     | unitOfMeasure                | 
     | Imperial (feet, inches)      | 
     | Metric (centimeters, meters) |
@@ -21,7 +21,7 @@ Scenario: Draw a Dimension Annotation with default name and scale on custom laye
   Then the estimator validates the dimension annotation drawn on custom layer and style
   And the estimator deletes the custom style
   
- Examples: 
+  Examples: 
     | unitOfMeasure                | 
     | Imperial (feet, inches)      | 
     | Metric (centimeters, meters) |
@@ -33,7 +33,7 @@ Scenario: Draw a dimension annotation with active polar mode using default layer
   And the estimator selects the dimension annotation drawn with polar active
   Then the estimator validates the dimension annotation drawn with polar mode on default layer and style
   
- Examples: 
+  Examples: 
     | unitOfMeasure                | 
     | Imperial (feet, inches)      | 
     | Metric (centimeters, meters) |
