@@ -79,22 +79,35 @@ export class DrawingTabComponent {
     });
   }
 
-  toggleMenu() {
-    this.isDropdownOpen = !this.isDropdownOpen;
-    if (this.isDropdownOpen) {
-      this.hideOnOutsideClickListener = this.dropdownUtilitiesService.listenToOutsideClick(
-        //dropdownContent is not available and needs to be fetched later
-        () => <HTMLElement>this.dropdownContent.nativeElement,
-        () => {
-          this.toggleMenu();
-        }
-      );
+  ngOnDestroy() {
+    this.hideOnOutsideClickListener?.remove();
+  }
 
-      this.scrollToActiveDrawing();
+  toggleMenu() {
+    if (this.isDropdownOpen) {
+      this.closeMenu();
     } else {
-      this.hideOnOutsideClickListener?.remove();
-      this.onCloseDrawingSelect();
+      this.openMenu();
     }
+  }
+
+  private openMenu() {
+    this.isDropdownOpen = true;
+    this.hideOnOutsideClickListener = this.dropdownUtilitiesService.listenToOutsideClick(
+      //dropdownContent is not available and needs to be fetched later
+      () => <HTMLElement>this.dropdownContent?.nativeElement,
+      () => {
+        this.closeMenu();
+      }
+    );
+
+    this.scrollToActiveDrawing();
+  }
+
+  private closeMenu() {
+    this.isDropdownOpen = false;
+    this.hideOnOutsideClickListener?.remove();
+    this.onCloseDrawingSelect();
   }
 
   onSelectedDrawingChanged(newSelection: Drawing) {

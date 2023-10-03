@@ -2,36 +2,6 @@
 
 // Not using :host here because it will "box" the style into this child dialog component
 ::ng-deep .dx-edit-dialog .dx-popup-normal {
-  padding: 0;
-  width: 358px;
-  max-width: 358px;
-
-  & .dx-popup-content {
-    padding: $spacing-03; // 16px
-  }
-
-  & .dx-toolbar-before {
-    width: 100%;
-
-    & .dx-toolbar-item-content div {
-      font-size: 18px;
-      line-height: 28px;
-
-      letter-spacing: 0.0015em;
-      text-transform: capitalize;
-
-      color: $col_trimble_gray;
-    }
-  }
-
-  & .dx-popup-title {
-    border-bottom: 0px;
-    padding-left: $spacing-03; // 16px
-
-    & .dx-closebutton.dx-button-normal.dx-state-hover {
-      background-color: $col_white;
-    }
-  }
 
   & .text-capitalize {
     text-transform: capitalize;
@@ -67,7 +37,7 @@
     letter-spacing: 0.005em;
   }
 
-  & #dialogBody {
+  & #dialogImportBody {
     margin-top: -15px;
     display: flex;
     margin-bottom: $spacing-03; // 16px
@@ -166,6 +136,21 @@
     max-height: 260px;
   }
 
+  &::ng-deep {
+    .dx-checkbox.dx-state-hover {
+      .dx-checkbox-icon {
+        border: 1px solid #265a87 !important; // important is needed, if not will be overwritten by dx-state-focused
+      }
+    }
+
+    .dx-state-focused {
+      >.dx-checkbox {
+        .dx-checkbox-icon {
+          border: 1px solid #ddd;
+        }
+      }
+    }
+  }
 }
 
 ::ng-deep .dx-checkbox-checked {
