@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using TechTalk.SpecFlow;
+using Xunit;
 
 namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
 {
@@ -20,6 +21,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
 
     private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
     private static CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
+    private UnlinkedAreaData annotationPropertiesImperialDefaultLayerStyle = JsonConvert.DeserializeObject<List<UnlinkedAreaData>>(File.ReadAllText(@"TestData/UnlinkedArea/UnlinkedAreaData.json"))[0];
+    private UnlinkedAreaData annotationPropertiesMetricDefaultLayerStyle = JsonConvert.DeserializeObject<List<UnlinkedAreaData>>(File.ReadAllText(@"TestData/UnlinkedArea/UnlinkedAreaData.json"))[1];
     private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
     private CanvasCoordinates xy250CanvasCoordinates = coordinates[3];
 
@@ -38,6 +41,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
+    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
@@ -53,7 +57,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
      CanvasSetupHelper canvasSetupHelper,
      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
      LeftHandNavigationPanelPage leftHandNavigationPanelPage,
-     ScenarioContext scenarioContext
+     ScenarioContext scenarioContext,
+     GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage
      )
     {
       _assertHelper = assertHelper;
@@ -68,6 +73,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _metricUnlinkedAreaData = _unlinkedAreaDataAll[1];
       _defaultUnlinkedAreaStyleData = _unlinkedAreaDataAll[2];
       _customUnlinkedAreaStyleData = _unlinkedAreaDataAll[3];
+      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
     }
 
     #endregion Constructor
@@ -87,7 +93,23 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
     [Then(@"the estimator validates the unlinked area annotation drawn on default layer and style via the Annotation Properties Side Panel for ""([^""]*)""")]
     public void ThenTheEstimatorValidatesTheUnlinkedAreaAnnotationDrawnOnDefaultLayerAndStyleViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
-      _assertHelper.UnlinkedAreaAssertHelper(_expectedUnlinkedAreaStyleData, area: _expectedUnlinkedAreaLengthData.area, perimeter: _expectedUnlinkedAreaLengthData.perimeter);
+      switch (unitOfMeasure)
+      {
+        case "Imperial (feet, inches)":
+          Assert.Equal(annotationPropertiesImperialDefaultLayerStyle.area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
+          Assert.Equal(annotationPropertiesImperialDefaultLayerStyle.perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
+          break;
+
+        case "Metric (centimeters, meters)":
+          Assert.Equal(annotationPropertiesMetricDefaultLayerStyle.area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
+          Assert.Equal(annotationPropertiesMetricDefaultLayerStyle.perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
+
+          break;
+
+        default:
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
+          break;
+      }
     }
 
     [When(@"the estimator upload a single page drawing and draws an unlinked area annotation on custom layer with custom style")]
