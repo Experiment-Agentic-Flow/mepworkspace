@@ -337,6 +337,18 @@ describe('ProjectsFacade', () => {
       expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.addNewBomLines({ bomId: 'bomId', value: [mapped]}));
     });
   });
+  
+  describe('deleteBomLines', () => {
+    it('should dispatch an action to deleteBomLines', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(SxuiProjectsFacade);
+
+      subject.deleteBomLines(['bom-line-id-1', 'bom-line-id-2']);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.deleteBomLines({ bomLineIds: ['bom-line-id-1', 'bom-line-id-2'] }));
+    });
+  });
 
   describe('Selected BOM', () => {
     it('should dispatch an action that BOM was selected', () => {
