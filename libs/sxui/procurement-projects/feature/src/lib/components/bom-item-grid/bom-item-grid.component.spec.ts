@@ -512,6 +512,19 @@ describe('BomGridComponent', () => {
           }
         ]
       },
+      {
+        id: 'bom-line-id-3',
+        orders: [
+          {
+            "bomLineId": "bom-line-id-3",
+            "id": null,
+            "isDeleted": false,
+            "orderId": "order-id-3",
+            "quantity": 0,
+            "phaseType": "Order"
+          }
+        ]
+      },
     ];
     const restrictedItems = [
       {
@@ -598,23 +611,47 @@ describe('BomGridComponent', () => {
       expect(projectsFacade.deleteBomLines).toHaveBeenCalledOnceWith(['bom-line-id-1', 'bom-line-id-2']);
     });
 
-    it('should handle delete bom items subscriptions (when only items associated with quote or order are selected)', () => {
+    it('should handle delete bom items subscriptions (when only items associated with quote or order are selected)', fakeAsync(() => {
       fixture.componentInstance.selectedRows$.next(forbiddenItems);
+      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
+      component.gridOptions.dataSource = forbiddenItems;
+      projectsFacade.getDeletedBomLines$ = of(<string[]>['bom-line-id-1', 'bom-line-id-3']);
       (component as any).handleDeleteBomItemsSubscriptions();
+
+      tick(100);
+      fixture.detectChanges();
+
       expect((component as any).canDeleteBomItems).toBe(BomItemDeleteModalEnum.Forbidden);
-    });
+      expect(component.gridOptions.dataSource).toEqual([forbiddenItems[1]]);
+    }));
 
-    it('should handle delete bom items subscriptions (when a mix of items are selected)', () => {
+    it('should handle delete bom items subscriptions (when a mix of items are selected)', fakeAsync(() => {
       fixture.componentInstance.selectedRows$.next(restrictedItems);
+      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
+      component.gridOptions.dataSource = restrictedItems;
+      projectsFacade.getDeletedBomLines$ = of(<string[]>['bom-line-id-2']);
       (component as any).handleDeleteBomItemsSubscriptions();
-      expect((component as any).canDeleteBomItems).toBe(BomItemDeleteModalEnum.Restricted);
-    });
 
-    it('should handle delete bom items subscriptions (when items selected can all be deleted)', () => {
+      tick(100);
+      fixture.detectChanges();
+
+      expect((component as any).canDeleteBomItems).toBe(BomItemDeleteModalEnum.Restricted);
+      expect(component.gridOptions.dataSource).toEqual([restrictedItems[0]]);
+    }));
+
+    it('should handle delete bom items subscriptions (when items selected can all be deleted)', fakeAsync(() => {
       fixture.componentInstance.selectedRows$.next(allowedItems);
+      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
+      component.gridOptions.dataSource = allowedItems;
+      projectsFacade.getDeletedBomLines$ = of(<string[]>['bom-line-id-1', 'bom-line-id-2']);
       (component as any).handleDeleteBomItemsSubscriptions();
+      
+      tick(100);
+      fixture.detectChanges();
+
       expect((component as any).canDeleteBomItems).toBe(BomItemDeleteModalEnum.Allowed);
-    });
+      expect(component.gridOptions.dataSource).toEqual([]);
+    }));
   });
 
   describe('Get Supplier Prices', () => {
