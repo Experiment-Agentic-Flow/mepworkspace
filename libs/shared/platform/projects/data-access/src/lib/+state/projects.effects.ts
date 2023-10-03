@@ -12,7 +12,7 @@ import * as ProjectsActions from './projects.actions';
 import { ProjectsFacade } from './projects.facade';
 
 @Injectable()
-export class ProjectsEffects implements OnInitEffects{
+export class ProjectsEffects implements OnInitEffects {
   constructor(
     protected actions$: Actions<ProjectsActions.ProjectsActionsUnion>,
     protected toastService: ToastService,
@@ -263,7 +263,7 @@ export class ProjectsEffects implements OnInitEffects{
       ofType(ProjectsActions.getFilesAndFolders),
       switchMap(() => {
         return this.projectsFacade.selectedProjectId$.pipe(
-          filter((x) => Boolean(x)),
+          filter((selectedProjectId) => Boolean(selectedProjectId)),
           take(1),
           switchMap((selectedProjectId) => {
             return this.projectsService.getFilesAndFolders(selectedProjectId).pipe(
@@ -286,8 +286,7 @@ export class ProjectsEffects implements OnInitEffects{
       switchMap((action) => {
         return this.profilesService.createAddress(action.createAddressRequest).pipe(
           map((response) => {
-            return ProjectsActions.createAddressSuccess({ uuid: response.body['uuid']});
-
+            return ProjectsActions.createAddressSuccess({ uuid: response.body['uuid'] });
           }),
           catchError((error) => {
             return of(ProjectsActions.createAddressFailure({ errorMessage: error }));
@@ -298,13 +297,13 @@ export class ProjectsEffects implements OnInitEffects{
   );
 
   createAddressSuccess$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(ProjectsActions.createAddressSuccess),
-    map((action) => {
-      return ProjectsActions.loadAddress({ uuid: action.uuid });
-    })
-  )
-);
+    this.actions$.pipe(
+      ofType(ProjectsActions.createAddressSuccess),
+      map((action) => {
+        return ProjectsActions.loadAddress({ uuid: action.uuid });
+      })
+    )
+  );
 
   getAddress$ = createEffect(() =>
     this.actions$.pipe(
@@ -328,7 +327,7 @@ export class ProjectsEffects implements OnInitEffects{
       switchMap((action) => {
         return this.profilesService.updateAddress(action.uuid, action.updateAddressRequest).pipe(
           map((response) => {
-            if(response.status === 202) {
+            if (response.status === 202) {
               return ProjectsActions.updateAddressSuccess({ uuid: action.uuid });
             } else {
               return ProjectsActions.updateAddressFailure({ errorMessage: response.body });
@@ -357,7 +356,7 @@ export class ProjectsEffects implements OnInitEffects{
       switchMap((action) => {
         return this.profilesService.deleteAddress(action.uuid).pipe(
           map((response) => {
-            if(response.status === 202) {
+            if (response.status === 202) {
               return ProjectsActions.deleteAddressSuccess({ uuid: action.uuid });
             } else {
               return ProjectsActions.deleteAddressFailure({ errorMessage: response.body });
