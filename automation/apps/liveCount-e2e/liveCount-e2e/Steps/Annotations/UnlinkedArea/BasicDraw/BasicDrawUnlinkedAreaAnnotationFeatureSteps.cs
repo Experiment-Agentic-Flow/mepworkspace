@@ -27,13 +27,13 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
 
     #region Private Variables
 
-    private static List<UnlinkedAreaData> _unlinkedAreaDataAll;
-    private static UnlinkedAreaData _imperialUnlinkedAreaData;
-    private static UnlinkedAreaData _metricUnlinkedAreaData;
     private static UnlinkedAreaData _customUnlinkedAreaStyleData;
     private static UnlinkedAreaData _defaultUnlinkedAreaStyleData;
     private static UnlinkedAreaData _expectedUnlinkedAreaLengthData;
     private static UnlinkedAreaData _expectedUnlinkedAreaStyleData;
+    private static UnlinkedAreaData _imperialUnlinkedAreaData;
+    private static UnlinkedAreaData _metricUnlinkedAreaData;
+    private static List<UnlinkedAreaData> _unlinkedAreaDataAll;
     private LC_AssertHelper _assertHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
@@ -72,44 +72,20 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
 
     #endregion Constructor
 
-    [When(@"the estimator upload a single page drawing and draws an unlinked area annotation on default layer with default style")]
-    public void WhenTheEstimatorUploadASinglePageDrawingAndDrawsAnUnlinkedAreaAnnotationOnDefaultLayerWithDefaultStyle()
+    [Then(@"the estimator validates the unlinked area annotation drawn on custom layer and style")]
+    public void ThenTheEstimatorValidatesTheUnlinkedAreaAnnotationDrawnOnCustomLayerAndStyle()
     {
-      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-      DrawDefaultUnlinkedArea();
-    }
-
-    private void DrawDefaultUnlinkedArea()
-    {
-      int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord,  xy85CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord,  xy250CanvasCoordinates.yCoord,
-        xy85CanvasCoordinates.xCoord, xy250CanvasCoordinates.yCoord,
-      };
-
-      _expectedUnlinkedAreaLengthData = _imperialUnlinkedAreaData;
-      _expectedUnlinkedAreaStyleData = _defaultUnlinkedAreaStyleData;
-
-      if (_scenarioRegionIndustry != "LcSeleniumImperial")
-      {
-        _expectedUnlinkedAreaLengthData = _metricUnlinkedAreaData;
-        _expectedUnlinkedAreaStyleData = _defaultUnlinkedAreaStyleData;
-      }
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedArea", "Click", xyCoords);
-      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-    }
-
-    [When(@"the estimator uploads a multi page drawing and draws an unlinked area annotation on default layer with default style")]
-    public void WhenTheEstimatorUploadsAMultiPageDrawingAndDrawsAnUnlinkedAreaAnnotationOnDefaultLayerWithDefaultStyle()
-    {
-      _canvasSetupHelper.CreateJobUploadMultipleDrawings();
-      DrawDefaultUnlinkedArea();
+      _assertHelper.UnlinkedAreaAssertHelper(_expectedUnlinkedAreaStyleData, area: _expectedUnlinkedAreaLengthData.area, perimeter: _expectedUnlinkedAreaLengthData.perimeter);
     }
 
     [Then(@"the estimator validates the unlinked area annotation drawn on default layer and style")]
     public void ThenTheEstimatorValidatesTheUnlinkedAreaAnnotationDrawnOnDefaultLayerAndStyle()
+    {
+      _assertHelper.UnlinkedAreaAssertHelper(_expectedUnlinkedAreaStyleData, area: _expectedUnlinkedAreaLengthData.area, perimeter: _expectedUnlinkedAreaLengthData.perimeter);
+    }
+
+    [Then(@"the estimator validates the unlinked area annotation drawn on default layer and style via the Annotation Properties Side Panel for ""([^""]*)""")]
+    public void ThenTheEstimatorValidatesTheUnlinkedAreaAnnotationDrawnOnDefaultLayerAndStyleViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
       _assertHelper.UnlinkedAreaAssertHelper(_expectedUnlinkedAreaStyleData, area: _expectedUnlinkedAreaLengthData.area, perimeter: _expectedUnlinkedAreaLengthData.perimeter);
     }
@@ -119,6 +95,27 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
     {
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       DrawCustomUnlinkedArea(); ;
+    }
+
+    [When(@"the estimator upload a single page drawing and draws an unlinked area annotation on default layer with default style")]
+    public void WhenTheEstimatorUploadASinglePageDrawingAndDrawsAnUnlinkedAreaAnnotationOnDefaultLayerWithDefaultStyle()
+    {
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      DrawDefaultUnlinkedArea();
+    }
+
+    [When(@"the estimator uploads a multi page drawing and draws an unlinked area annotation on custom layer with custom style")]
+    public void WhenTheEstimatorUploadsAMultiPageDrawingAndDrawsAnUnlinkedAreaAnnotationOnCustomLayerWithCustomStyle()
+    {
+      _canvasSetupHelper.CreateJobUploadMultipleDrawings();
+      DrawCustomUnlinkedArea();
+    }
+
+    [When(@"the estimator uploads a multi page drawing and draws an unlinked area annotation on default layer with default style")]
+    public void WhenTheEstimatorUploadsAMultiPageDrawingAndDrawsAnUnlinkedAreaAnnotationOnDefaultLayerWithDefaultStyle()
+    {
+      _canvasSetupHelper.CreateJobUploadMultipleDrawings();
+      DrawDefaultUnlinkedArea();
     }
 
     private void DrawCustomUnlinkedArea()
@@ -145,17 +142,26 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 
-    [When(@"the estimator uploads a multi page drawing and draws an unlinked area annotation on custom layer with custom style")]
-    public void WhenTheEstimatorUploadsAMultiPageDrawingAndDrawsAnUnlinkedAreaAnnotationOnCustomLayerWithCustomStyle()
+    private void DrawDefaultUnlinkedArea()
     {
-      _canvasSetupHelper.CreateJobUploadMultipleDrawings();
-      DrawCustomUnlinkedArea();
-    }
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord,  xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord,  xy250CanvasCoordinates.yCoord,
+        xy85CanvasCoordinates.xCoord, xy250CanvasCoordinates.yCoord,
+      };
 
-    [Then(@"the estimator validates the unlinked area annotation drawn on custom layer and style")]
-    public void ThenTheEstimatorValidatesTheUnlinkedAreaAnnotationDrawnOnCustomLayerAndStyle()
-    {
-      _assertHelper.UnlinkedAreaAssertHelper(_expectedUnlinkedAreaStyleData, area: _expectedUnlinkedAreaLengthData.area, perimeter: _expectedUnlinkedAreaLengthData.perimeter);
+      _expectedUnlinkedAreaLengthData = _imperialUnlinkedAreaData;
+      _expectedUnlinkedAreaStyleData = _defaultUnlinkedAreaStyleData;
+
+      if (_scenarioRegionIndustry != "LcSeleniumImperial")
+      {
+        _expectedUnlinkedAreaLengthData = _metricUnlinkedAreaData;
+        _expectedUnlinkedAreaStyleData = _defaultUnlinkedAreaStyleData;
+      }
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedArea", "Click", xyCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
   }
 }
