@@ -113,6 +113,10 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/contentpricingsignalrhub';
     //return 'http://localhost:60015/contentpricingmanager/contentpricingsignalrhub';
   },
+  get copyJobOrchestratorURI() {
+    return 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators';
+    //return 'https://localhost:59445/copyjoborchestrators'
+  },
   get distributorManagementURI() {
     return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor-relationship';
     //return "https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor-relationship";

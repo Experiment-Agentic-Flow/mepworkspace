@@ -8,7 +8,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { EMPTY, Observable, of } from 'rxjs';
+import { EMPTY, Observable, of, throwError } from 'rxjs';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesEffects } from './estimates.effects';
 import { HcuiEstimatesFacade } from './estimates.facade';
@@ -97,6 +97,34 @@ describe('HcuiEstimatesEffects', () => {
         hot('-a', { a: HcuiEstimateActions.deleteAllEstimatesForProjectSuccess({ projectId: 'proj_123' }) })
       );
       expect(serviceSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('duplicateEstimate$', () => {
+    it('should call estimate data service and return duplicateEstimateSuccess if the duplicate is successfully', () => {
+      const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
+      const subject = TestBed.inject(HcuiEstimatesEffects);
+      const estimateId = '112';
+      const serviceSpy = spyOn(serviceStub, 'duplicateEstimate').and.returnValue(of(<any>{}));
+      actions$ = hot('a', { a: HcuiEstimateActions.duplicateEstimate({ estimateId: estimateId }) });
+
+      expect(subject.duplicateEstimate$).toBeObservable(
+        hot('a', { a: HcuiEstimateActions.duplicateEstimateSuccess({ estimateId: '' }) })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call estimate data service and return duplicateEstimateFailed in case of an error', () => {
+      const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
+      const subject = TestBed.inject(HcuiEstimatesEffects);
+      const errorMessage = <any>{ message: 'Server error' };
+      const serviceSpy = spyOn(serviceStub, 'duplicateEstimate').and.returnValue(throwError(errorMessage));
+      actions$ = hot('a', { a: HcuiEstimateActions.duplicateEstimate({ estimateId: '112' }) });
+
+      expect(subject.duplicateEstimate$).toBeObservable(
+        hot('a', { a: HcuiEstimateActions.duplicateEstimateFailed({ errorMessage: errorMessage }) })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });
 });
