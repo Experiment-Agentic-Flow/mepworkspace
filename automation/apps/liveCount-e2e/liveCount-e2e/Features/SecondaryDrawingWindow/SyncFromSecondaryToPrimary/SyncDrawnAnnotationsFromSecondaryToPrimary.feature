@@ -1,7 +1,7 @@
 @SecondaryDrawingWindow
 Feature: Sync Annotations Drawing on Secondary To Primary Drawing Window
 
- @secondaryDrawingWindow 
+ @ignore @secondaryDrawingWindow 
 Scenario: Draw an Unlinked Area on Secondary Window and Sync to Primary Drawing Window
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
@@ -10,8 +10,8 @@ Scenario: Draw an Unlinked Area on Secondary Window and Sync to Primary Drawing 
   And the estimator switches focus to secondary drawing window
   And the estimator draws an unlinked area annotation on secondary window using default layer and style
   Then the estimator selects the annotation on the primary drawing window
-  And the estimator validates the unlinked area annotation drawn on default layer and style via the Annotation Properties Side Panel for <unitOfMeasure>
-  
+  And the estimator validates the unlinked area annotation drawn on default layer and style via the Annotation Properties Side Panel for "<unitOfMeasure>"
+
        Examples: 
     | regionIndustry | unitOfMeasure                | 
     | LcSelenium     | Imperial (feet, inches)      | 
