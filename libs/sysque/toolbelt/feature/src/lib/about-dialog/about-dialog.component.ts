@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, Output} from '@angular/core';
 import { AboutInfo } from '../models/about-info';
 
 @Component({
@@ -8,7 +8,7 @@ import { AboutInfo } from '../models/about-info';
 })
 
 export class AboutDialogComponent {
-  @Input() aboutitemsinfo: AboutInfo;
+  @Input() data: AboutInfo ;
   @Input() visible: boolean;
   @Input() title: string;
   @Input() width: number;
@@ -16,29 +16,12 @@ export class AboutDialogComponent {
   @Input() dragEnabled: boolean;
   @Input() hideOnOutsideClick: boolean;
   @Input() showCloseButton: boolean;
-  @Output() onHiding = new EventEmitter<void>();
-  @Input() isaboutclick: boolean = false;
-  aboutinfo: AboutInfo = new AboutInfo();
-  constructor() {
-    this.title = 'About SysQue';
-    this.width = 740;
-    this.height = 680;
-    this.visible = false;
-    this.dragEnabled = true;
-    this.hideOnOutsideClick = false;
-    this.showCloseButton = true;
-    this.loadAboutInfo();
-  }
+  @Output() close = new EventEmitter();
 
-  public loadAboutInfo() {
-    this.aboutinfo.companyName = "Trimble Inc";
-    this.aboutinfo.productName = "SysQue Electrcial";
-    this.aboutinfo.version = "1.0.2";
-    this.aboutinfo.copyrights = "© Copyright 2023, Trimble Inc.";
-    this.aboutinfo.useremail = "dummyuser@trimble.com";
-
-  }
   closeWindow() {
     this.visible = false;
+    this.close.emit();    
   }
+
+  
 }
