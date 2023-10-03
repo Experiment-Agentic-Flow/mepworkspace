@@ -34,8 +34,11 @@ export class MepDynamicFormComponent{
             id: 'w1',
             label: 'W1',
             defaultValue: 10,
-            numberFormat: '#,###.##',
-            maxIntegerDigits: 5,            
+            maxIntegerDigits: 5,
+            numberFormat: {
+              type: "fixedPoint",
+              precision: 2
+            }
           } as CustomNumberInput,
         },
         {
@@ -44,12 +47,111 @@ export class MepDynamicFormComponent{
           props: {
             id: 'h1',
             label: 'H1',
-            maxIntegerDigits: 4,        
             defaultValue: 20,
+            maxIntegerDigits: 5,
             numberFormat: {
               type: "fixedPoint",
               precision: 2 //Will always show 2 decimal places
-            } 
+            }
+          } as CustomNumberInput,
+        },
+      ],
+    },
+    {
+      fieldGroupClassName: 'field-group',
+      fieldGroup: [
+        {
+          key: 'w2',
+          type: 'customNumberInput',
+          props: {
+            id: 'w2',
+            label: 'W2',
+            defaultValue: 30,
+            maxIntegerDigits: 5,
+            numberFormat: {
+              type: "fixedPoint",
+              precision: 2
+            }
+          } as CustomNumberInput,
+        },
+        {
+          key: 'h2',
+          type: 'customNumberInput',
+          props: {
+            id: 'h2',
+            label: 'H2',
+            defaultValue: 40,
+            maxIntegerDigits: 5,
+            numberFormat: {
+              type: "fixedPoint",
+              precision: 2
+            }
+          } as CustomNumberInput,
+        },
+      ],
+    },
+    {
+      fieldGroupClassName: 'field-group',
+      fieldGroup: [
+        {
+          key: 'l1',
+          type: 'customNumberInput',
+          props: {
+            id: 'l1',
+            label: 'L1',
+            defaultValue: 50,
+            maxIntegerDigits: 5,
+            numberFormat: {
+              type: "fixedPoint",
+              precision: 2
+            }
+          } as CustomNumberInput,
+        },
+        {
+          key: 'l2',
+          type: 'customNumberInput',
+          props: {
+            id: 'l2',
+            label: 'L2',
+            defaultValue: 60,
+            maxIntegerDigits: 5,
+            numberFormat: {
+              type: "fixedPoint",
+              precision: 2
+            }
+          } as CustomNumberInput,
+        },
+      ],
+    },
+    {
+      fieldGroupClassName: 'field-group',
+      fieldGroup: [
+        {
+          key: 'a2',
+          type: 'customNumberInput',
+          props: {
+            id: 'a2',
+            label: 'A2',
+            defaultValue: 70,
+            maxIntegerDigits: 5,
+            numberFormat: {
+              type: "fixedPoint",
+              precision: 2
+            }
+          } as CustomNumberInput,
+        },
+        {
+          key: 'r',
+          type: 'customNumberInput',
+          props: {
+            id: 'r',
+            label: 'R',
+            defaultValue: 80,
+            maxIntegerDigits: 5,
+            numberFormat: {
+              type: "fixedPoint",
+              precision: 2
+            }
           } as CustomNumberInput,
         },
       ],
