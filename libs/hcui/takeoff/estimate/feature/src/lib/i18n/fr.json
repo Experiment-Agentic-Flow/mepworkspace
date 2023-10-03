@@ -27,6 +27,8 @@
   "linkButtonTooltip": "Associer un article à une annotation",
   "automaticBendUnlinkButtonToolTip": "Pour dissocier cet article, sélectionnez l'article de longueur correspondant",
   "disabledLinkButtonTooltip": "Pour associer un article à une annotation, sélectionnez un article non associé",
+  "editAssemblyButtonTooltip": "Modifier le assemblage",
+  "disabledEditAssemblyButtonTooltip": "Pour modifier un assemblage, sélectionnez d'abord une ligne",
   "takeoff": "Saisie",
   "grid": {
     "source": "Source",
