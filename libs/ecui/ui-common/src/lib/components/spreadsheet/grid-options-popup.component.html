@@ -4,19 +4,19 @@
   </div>
 
   <div class="row">
-    <div class="modal-heading" style="padding-top: 10px;">{{spreadsheetRowHeightText}}</div>
+    <div class="modal-heading" style="padding-top: 10px;">{{rowHeightText}}</div>
   </div>
 
-  <div class="row p-2 align-items-center" style="font-size: 14pt;" (click)="changeRowHeight('thin')">
-    <input class="col-auto pl-3 pr-4" type="radio" id="thin-row-height" name="rowHeight" value="thin" [checked]="gridOptions?.rowHeight == 'thin'">
+  <div class="row p-2 align-items-center" style="font-size: 12pt;" (click)="changeRowHeight(rowHeightThinEnum)">
+    <input class="col-auto pl-3 pr-4" type="radio" id="thin-row-height" name="rowHeight" value="thin" [checked]="gridOptions?.rowHeight === rowHeightThinEnum">
     <label class="col-auto pl-3 pr-4" for="thin">{{thinText}}</label>
   </div>
-  <div class="row p-2 align-items-center" style="font-size: 14pt;" (click)="changeRowHeight('medium')">
-    <input class="col-auto pl-3 pr-4" type="radio" id="medium-row-height" name="rowHeight" value="medium" [checked]="gridOptions?.rowHeight == 'medium'">
+  <div class="row p-2 align-items-center" style="font-size: 12pt;" (click)="changeRowHeight(rowHeightMediumEnum)">
+    <input class="col-auto pl-3 pr-4" type="radio" id="medium-row-height" name="rowHeight" value="medium" [checked]="gridOptions?.rowHeight === rowHeightMediumEnum">
     <label class="col-auto pl-3 pr-4" for="medium">{{mediumText}}</label>
   </div>
-  <div class="row p-2 align-items-center" style="font-size: 14pt;" (click)="changeRowHeight('tall')">
-    <input class="col-auto pl-3 pr-4" type="radio" id="tall-row-height" name="rowHeight" value="tall" [checked]="gridOptions?.rowHeight == 'tall'">
+  <div class="row p-2 align-items-center" style="font-size: 12pt;" (click)="changeRowHeight(rowHeightTallEnum)">
+    <input class="col-auto pl-3 pr-4" type="radio" id="tall-row-height" name="rowHeight" value="tall" [checked]="gridOptions?.rowHeight === rowHeightTallEnum">
     <label class="col-auto pl-3 pr-4" for="tall">{{tallText}}</label>
   </div>
 

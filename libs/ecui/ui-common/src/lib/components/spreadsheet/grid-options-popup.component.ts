@@ -42,6 +42,9 @@ export class GridOptionsPopupComponent implements OnDestroy {
   thinText = "Thin";
   mediumText = "Medium";
   tallText = "Tall";
+  rowHeightThinEnum = RowHeight.thin.toString();
+  rowHeightMediumEnum = RowHeight.medium.toString();
+  rowHeightTallEnum = RowHeight.tall.toString();
 
   constructor(public translation: TranslocoService) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
@@ -49,8 +52,8 @@ export class GridOptionsPopupComponent implements OnDestroy {
   }
 
   loadTranslations() {
-    this.okText = this.translation.translate("ok");
-    this.cancelText = this.translation.translate("cancel");
+    this.okText = this.translation.translate("okButton");
+    this.cancelText = this.translation.translate("cancelButton");
     this.titleText = this.translation.translate("gridOptions.gridOptions");
     this.rowHeightText = this.translation.translate("gridOptions.rowHeight");
     this.thinText = this.translation.translate("gridOptions.thin");
@@ -67,11 +70,11 @@ export class GridOptionsPopupComponent implements OnDestroy {
   }
 
   changeRowHeight(height: string) {
-    if (height === "thin")
+    if (height === this.rowHeightThinEnum)
       this.gridOptions.rowHeight = RowHeight.thin;
-    else if (height === "medium")
+    else if (height === this.rowHeightMediumEnum)
       this.gridOptions.rowHeight = RowHeight.medium;
-    else if (height === "tall")
+    else if (height === this.rowHeightTallEnum)
       this.gridOptions.rowHeight = RowHeight.tall;
   }
 

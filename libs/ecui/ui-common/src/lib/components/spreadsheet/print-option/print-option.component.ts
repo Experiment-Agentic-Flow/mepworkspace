@@ -1,5 +1,6 @@
 import { Component, Output, EventEmitter } from '@angular/core';
 import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
+import { PrintOptions } from "./print-options";
 
 @Component({
     selector: 'twineworkspace-print-option',
@@ -9,23 +10,36 @@ import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/
       ]
 })
 export class PrintOptionComponent {
-    @Output() close = new EventEmitter<boolean>();
+    @Output() close = new EventEmitter<PrintOptions>();
 
-    showGridlines: boolean = false;
+    public printOptions = new PrintOptions();
 
     onKeyDown(event: KeyboardEvent) {
-        if (event.key === KeyboardEventKey.Escape) this.onCancel();
+        if (event.key === KeyboardEventKey.Escape) 
+          this.onCancel();
     }
 
-    toggleShow() {
-        this.showGridlines = !this.showGridlines;
+    toggleShowGridlines() {
+      this.printOptions.showGridlines = !this.printOptions.showGridlines;
     }
+
+    toggleIndentLevels() {
+      this.printOptions.indentLevels = !this.printOptions.indentLevels;
+    }
+
+    toggleIncludeGrandTotal() {
+      this.printOptions.includeGrandTotal = !this.printOptions.includeGrandTotal;
+    }    
+
+    toggleUseSpreadsheetColors() {
+      this.printOptions.useSpreadsheetColors = !this.printOptions.useSpreadsheetColors;
+    }    
 
     onCancel() {
         this.close.emit(undefined);
     }
 
     onOk() {
-        this.close.emit(this.showGridlines);
+        this.close.emit(this.printOptions);
     }
 }
