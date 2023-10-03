@@ -127,6 +127,7 @@ export class ContentProviderFactory {
       this.assembliesFacade.isRootFoldersLoaded$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
       this.licenseFacade.featureDevWorkbenchDrilldowns$,
+      this.licenseFacade.featureDevUkAssemblies$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
       map(
@@ -136,13 +137,15 @@ export class ContentProviderFactory {
           isRootFoldersLoaded,
           selectedEstimate,
           isWorkbenchDrilldownEnabled,
+          isUkAssembliesEnabled,
         ]) => {
           return this.getAssembliesContentProviders(
             customerRegion,
             isCraftTableAssembliesEnabled,
             isRootFoldersLoaded,
             selectedEstimate.industry,
-            isWorkbenchDrilldownEnabled
+            isWorkbenchDrilldownEnabled,
+            isUkAssembliesEnabled
           );
         }
       )
@@ -328,7 +331,8 @@ export class ContentProviderFactory {
     isCraftTableAssembliesEnabled: boolean,
     isRootFoldersLoaded: boolean,
     estimateIndustry: DiscriminatorIndustry,
-    isWorkbenchDrilldownEnabled: boolean
+    isWorkbenchDrilldownEnabled: boolean,
+    isUkAssembliesEnabled: boolean
   ) {
     const contentProviders: ContentProvider[] = [];
     const regionsIndustries = env.environment.workbenchRegionsIndustries;
@@ -338,12 +342,15 @@ export class ContentProviderFactory {
     ) {
       contentProviders.push(this.assembliesNAProvider);
     }
-    if (estimateIndustry === DiscriminatorIndustry.Electrical && customerRegion === Discriminator.UK) {
-      contentProviders.push(this.assembliesUKElectricalProvider);
+
+    if (customerRegion === Discriminator.UK && isUkAssembliesEnabled) {
+      if (estimateIndustry === DiscriminatorIndustry.Electrical) {
+        contentProviders.push(this.assembliesUKElectricalProvider);
+      } else if (estimateIndustry === DiscriminatorIndustry.Mechanical) {
+        contentProviders.push(this.assembliesUKMechanicalProvider);
+      }
     }
-    if (estimateIndustry === DiscriminatorIndustry.Mechanical && customerRegion === Discriminator.UK) {
-      contentProviders.push(this.assembliesUKMechanicalProvider);
-    }
+
     if (
       isCraftTableAssembliesEnabled &&
       isRootFoldersLoaded &&

@@ -96,7 +96,7 @@ export class GraphicalTakeoffStateService extends StateService {
         }
         return (
           (isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical) ||
-          (isUkLicense &&
+          (isUkLicense && featureData.TruEst_DEV_Assemblies_UK &&
             (estimateIndustry === DiscriminatorIndustry.Electrical ||
               estimateIndustry === DiscriminatorIndustry.Mechanical))
         );
