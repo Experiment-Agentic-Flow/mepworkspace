@@ -1,66 +1,35 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { FlatSheetPriceCellTemplateComponent } from './flat-sheet-price-cell-template.component';
-import { StateService } from 'libs/shared/hvac/hvac-settings/feature/src/lib/application-services/state.service';
-import { of } from 'rxjs';
+import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
 
 describe('FlatSheetPriceCellTemplateComponent', () => {
-  const translocoLocaleServiceStub = <any>{
-    localizeNumber() { },
-    getLocale() { return 'en-US' },
+  const unitConversionServiceStub = <any>{
+    isMetric: true,
+    convertToLocaleNumberFormat() { return 0.0 },
   };
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [FlatSheetPriceCellTemplateComponent],
       providers: [
         {
-          provide: TranslocoLocaleService,
-          useFactory: () => translocoLocaleServiceStub,
-        }, {
-          provide: StateService, useValue: {
-            userSettings$: of({
-              measurementUnit: 'MetricScale'
-            }),
-            region$: of('US')
-          }
-        }],
-
+          provide: UnitConversionService, 
+          useFactory: () => unitConversionServiceStub,
+        }
+      ],
     }).compileComponents();
   }));
 
   describe('formatFlatSheetPrice', () => {
-    it('Should not format the string value', () => {
+    it('Should call unitConversionService', () => {
       const fixture = TestBed.createComponent(FlatSheetPriceCellTemplateComponent);
+
+      const unitConversionService = TestBed.inject(UnitConversionService);
+      spyOn(unitConversionService, 'convertToLocaleNumberFormat');
       const component = fixture.componentInstance;
 
-      const result = component.formatFlatSheetPrice('Meter');
+      component.formatFlatSheetPrice(100);
 
-      expect(result).toEqual('Meter');
-    });
-    [
-      { isMetric: true, input: 100, output: 100 },
-      { isMetric: false, input: 100, output: 45.359237 }
-    ].forEach((testCase) => {
-      it('Should format the number value based on the number of decimals', () => {
-        const fixture = TestBed.createComponent(FlatSheetPriceCellTemplateComponent);
-
-        const stateService = TestBed.inject(StateService);
-        stateService.
-          userSettings$ = of({
-            measurementUnit: testCase.isMetric ? 'MetricScale' : "USScale"
-          });
-
-        stateService.region$ = of('US');
-
-        const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
-        spyOn(translocoLocaleService, 'localizeNumber');
-        const component = fixture.componentInstance;
-
-        component.ngOnInit();
-        component.formatFlatSheetPrice(testCase.input);
-
-        expect(translocoLocaleService.localizeNumber).toHaveBeenCalledWith(testCase.output, 'decimal', 'en-US', { maximumFractionDigits: 5, minimumFractionDigits: 5 });
-      });
+      expect(unitConversionService.convertToLocaleNumberFormat).toHaveBeenCalledWith(100, MeasurementType.UnitlessPerMass);
     });
   });
 });

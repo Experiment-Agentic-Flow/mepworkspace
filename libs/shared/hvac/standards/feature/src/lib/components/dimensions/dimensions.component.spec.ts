@@ -8,6 +8,7 @@ import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { Dimension, Shape } from '@hcworkspace/shared/hvac/standards/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { UnitConversionService } from '../../services/unit-conversion.service';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -19,6 +20,11 @@ describe('DimensionsComponent', () => {
   let component: DimensionsComponent;
   let fixture: ComponentFixture<DimensionsComponent>;
   let hvacFacade: HvacStandardsFacade;
+  const unitConversionServiceStub = <any>{
+    isMetric: true,
+    convertToDisplay() { return 0.0 },
+    convertToSave() { return 0.0 },
+  };
 
   beforeEach(waitForAsync(() => {
     hvacFacade = MockService(HvacStandardsFacade);
@@ -34,6 +40,10 @@ describe('DimensionsComponent', () => {
           provide: MepDialogService,
           useFactory: () => MockService(MepDialogService, { deleteConfirmation() { } } as any),
         },
+        {
+          provide: UnitConversionService, 
+          useFactory: () => unitConversionServiceStub,
+        }
       ],
       imports: [TranslocoTestingModule, TranslocoLocaleModule],
       declarations: [DimensionsComponent, MepSpinnerDirectiveStub],
@@ -167,8 +177,8 @@ describe('DimensionsComponent', () => {
 
     describe('dimensions', () => {
       const dimensions: Dimension[] = [
-        { dimensionId: 'dimensionId1', dimension: 1, gauge: null, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
-        { dimensionId: 'dimensionId2', dimension: 2, gauge: 55, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
+        { id: 'dimensionId1', longSideDimension: 1, gaugeLabel: null, shape: Shape.Rectangular },
+        { id: 'dimensionId2', longSideDimension: 2, gaugeLabel: 55, shape: Shape.Rectangular },
       ];
 
       it(`should set the grid's dataSource`, () => {
@@ -185,7 +195,7 @@ describe('DimensionsComponent', () => {
 
         component.ngOnInit();
 
-        expect(component.dimensions[0].gauge).toEqual(1);
+        expect(component.dimensions[0].gaugeLabel).toEqual(1);
       });
 
       it(`should set the dimension's gauge to a default if it is out of range`, () => {
@@ -193,7 +203,7 @@ describe('DimensionsComponent', () => {
 
         component.ngOnInit();
 
-        expect(component.dimensions[1].gauge).toEqual(1);
+        expect(component.dimensions[1].gaugeLabel).toEqual(1);
       });
 
       it(`should set the gauge column's dataSource to the component's gauges object`, () => {
@@ -248,15 +258,15 @@ describe('DimensionsComponent', () => {
 
   describe('deleteDimension', () => {
     describe('afterClosed$ is true', () => {
-      const dimensionId = 'dimensionId1';
-      const dimensions = [{ dimensionId }, { dimensionId: 'dimensionId2' }] as Dimension[];
+      const id = 'dimensionId1';
+      const dimensions = [{ id }, { id: 'dimensionId2' }] as Dimension[];
 
       beforeEach(() => {
         const dialogService = TestBed.inject(MepDialogService);
         spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
         spyOn(component, 'setSelectedDimensionId');
 
-        component.selectedDimensionId = dimensionId;
+        component.selectedDimensionId = id;
         component.gridOptions.dataSource = dimensions;
         component.dimensions = dimensions;
       });
@@ -265,7 +275,7 @@ describe('DimensionsComponent', () => {
         component.deleteDimension();
 
         expect(hvacFacade.deleteDimension).toHaveBeenCalledTimes(1);
-        expect(hvacFacade.deleteDimension).toHaveBeenCalledWith(dimensionId);
+        expect(hvacFacade.deleteDimension).toHaveBeenCalledWith(id);
       });
 
       it('should call setSelectedDimensionId with null', () => {
@@ -278,7 +288,7 @@ describe('DimensionsComponent', () => {
       it(`should immediately remove the dimension from the grid's dataSource`, () => {
         component.deleteDimension();
 
-        expect(component.gridOptions.dataSource).not.toContain(dimensionId);
+        expect(component.gridOptions.dataSource).not.toContain(id);
       });
     });
 
@@ -336,7 +346,7 @@ describe('DimensionsComponent', () => {
     it(`should call setSelectedDimensionId with the selected row's dimensionId`, () => {
       const setSpy = spyOn(component, 'setSelectedDimensionId');
       const dimensionId = 'dimensionId';
-      const dimension = { dimensionId, dimension: 1, gauge: null, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' };
+      const dimension = { id: dimensionId, longSideDimension: 1, gaugeLabel: null, shape: Shape.Rectangular };
       const event = { selectedRowsData: [dimension] };
 
       component.onSelectionChanged(event);
@@ -392,15 +402,17 @@ describe('DimensionsComponent', () => {
     });
 
     it('should update dimension.gauge with the changes and call getCellElement if changes are present', () => {
-      const dimensionId = 'dimensionId';
-      const gauge = 16;
-      const event = { changes: [{ data: { gauges: gauge, dimensionId } }] };
-      component.dimensions = [{ dimensionId, gauge: '10' }] as any;
+      const id = 'dimensionId';
+      const gaugeLabel = 16;
+      const longSideDimension = 25;
+      const event = { changes: [{ data: { gauges: gaugeLabel, id, longSideDimension } }] };
+      component.dimensions = [{ id, gaugeLabel: '10' }] as any;
       component.dimensionsGrid = { dxGrid: { instance: { getCellElement() { } } } } as any;
 
       component.onSaved(event);
 
-      expect(component.dimensions[0].gauge).toEqual(gauge);
+      expect(component.dimensions[0].gaugeLabel).toEqual(gaugeLabel);
+      expect(component.dimensions[0].longSideDimension).toEqual(longSideDimension);
     });
   });
 

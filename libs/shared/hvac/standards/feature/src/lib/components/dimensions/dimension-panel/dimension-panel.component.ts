@@ -1,8 +1,9 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
-import { CreateDimensionRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { CreateDimensionRequest, Shape } from '@hcworkspace/shared/hvac/standards/model';
 import { take } from 'rxjs/operators';
+import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
 
 @Component({
   selector: 'mep-hvac-dimension-panel',
@@ -21,6 +22,7 @@ export class DimensionPanelComponent implements OnInit {
   gaugeList = [...Array(40).keys()].map((num) => num + 1);
 
   constructor(private formBuilder: FormBuilder,
+    private unitConversionService: UnitConversionService,
     readonly hvacStandardsFacade: HvacStandardsFacade,
   ) { }
 
@@ -57,10 +59,11 @@ export class DimensionPanelComponent implements OnInit {
   }
 
   createDimension(selectedPressureClassId: string): void {
+
     const createDimensionRequest: CreateDimensionRequest = {
-      dimension: this.dimensionForm.value.dimension,
-      gauge: this.dimensionForm.value.gauge,
-      shape: this.shape,
+      longSideDimension: this.unitConversionService.convertToSave(this.dimensionForm.value.dimension, MeasurementType.Length),
+      gaugeLabel: this.dimensionForm.value.gauge,
+      shape: Shape[this.shape],
       pressureClassId: selectedPressureClassId,
     };
 
@@ -84,7 +87,7 @@ export class DimensionPanelComponent implements OnInit {
     );
   }
 
-  onDimensionKeypress(event: KeyboardEvent) {
+  onKeypressValidator(event: KeyboardEvent) {
     const numbers = /[0-9]/;
     if (event.key.length < 2 && !numbers.test(event.key)) {
       event.preventDefault();

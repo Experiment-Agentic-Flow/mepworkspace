@@ -1,0 +1,28 @@
+{
+  "name": "sysque-toolbelt-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/sysque/toolbelt/feature/src",
+  "prefix": "hcworkspace",
+  "tags": ["scope:sysque", "type:feature"],
+  "projectType": "library",
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/sysque/toolbelt/feature/jest.config.js"
+      },
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      },
+      "outputs": ["{workspaceRoot}/testreports/sysque-toolbelt-feature"]
+  },
+  "generators": {
+    "@nx/angular:component": {
+      "style": "scss"
+    }
+  }
+  }
+}

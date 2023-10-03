@@ -84,12 +84,6 @@ describe('GraphicalTakeoffStateService', () => {
       get featureDeleteTakeoffSaga$() {
         return EMPTY;
       },
-      get featureDevRefactorCustomTakeoff$() {
-        return EMPTY;
-      },
-      get featureLinkUnlinkAnnotation$() {
-        return of(false);
-      },
       featureDevAutomaticFittingsPreview$: of(),
     };
 
@@ -167,15 +161,6 @@ describe('GraphicalTakeoffStateService', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should call updateSelectedLineItemQuantity', () => {
-    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    estimateTakeoffFacade.updateSelectedLineItemQuantity = jasmine.createSpy('updateSelectedLineItemQuantity');
-    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-    service.updateSelectedLineItemQuantity(100);
-
-    expect(estimateTakeoffFacade.updateSelectedLineItemQuantity).toHaveBeenCalledWith(100);
-  });
-
   it('should cancel current takeoff', () => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
     spyOn(annotationsFacade, 'cancelTakeoff');
@@ -204,16 +189,6 @@ describe('GraphicalTakeoffStateService', () => {
     service.clearSelectedLineItem();
 
     expect(estimateTakeoffFacade.clearSelectedLineItem).toHaveBeenCalled();
-  });
-
-  it('updateSelectedAssemblyQuantities should call updateSelectedAssemblyQuantities from EstimateTakeoffFacade', () => {
-    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    spyOn(estimateTakeoffFacade, 'updateSelectedAssemblyQuantities');
-    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-
-    service.updateSelectedAssemblyQuantities(6, 7);
-
-    expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(6, 7);
   });
 
   it('should call notifyDetachedWindowService.notifyActiveAnnotationsUpdated() to notify detached window', () => {
@@ -511,19 +486,6 @@ describe('GraphicalTakeoffStateService', () => {
     expect(result[0]).toEqual(expectedAnnotationGroups);
   });
 
-  [true, false].forEach((value) =>
-    it('should set isAutoFittingsToggled$ with the isAutoFittingsToggled$ from estimateTakeoffFacade', () => {
-      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.isAutoFittingsToggled$ = of(value);
-
-      const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-      const result = [];
-      service.isAutoFittingsToggled$.subscribe((res) => result.push(res));
-
-      expect(result[0]).toEqual(value);
-    })
-  );
-
   it('should set selectedLineItem$ with the selectedLineItem$ from EstimateTakeoffFacade', () => {
     const estimateLineItem = {
       catalog: Catalog.Custom,
@@ -644,19 +606,6 @@ describe('GraphicalTakeoffStateService', () => {
   });
 
   [true, false].forEach((testcase) => {
-    it('should set featureDevRefactorCustomTakeoff$', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureDevRefactorCustomTakeoff$').and.returnValue(of(testcase));
-      const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-
-      const emit = [];
-      subject.featureDevRefactorCustomTakeoff$.subscribe((result) => emit.push(result));
-
-      expect(emit[0]).toEqual(testcase);
-    });
-  });
-
-  [true, false].forEach((testcase) => {
     it('should set isLinkedSuccessfully$', () => {
       const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
       takeoffOrchestratorFacade.isLinkedSuccessfully$ = of(testcase);
@@ -664,20 +613,6 @@ describe('GraphicalTakeoffStateService', () => {
 
       const emit = [];
       subject.isLinkedSuccessfully$.subscribe((result) => emit.push(result));
-
-      expect(emit[0]).toEqual(testcase);
-    });
-  });
-
-  [true, false].forEach((testcase) => {
-    it('should set featureLinkUnlinkAnnotation$', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureLinkUnlinkAnnotation$').and.returnValue(of(testcase));
-
-      const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-
-      const emit = [];
-      subject.featureLinkUnlinkAnnotation$.subscribe((result) => emit.push(result));
 
       expect(emit[0]).toEqual(testcase);
     });
@@ -735,20 +670,6 @@ describe('GraphicalTakeoffStateService', () => {
     subject.deleteErrorInformation$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(deleteErrorInformation);
-  });
-
-  [true, false].forEach((testcase) => {
-    it('should set featureRefactorFavoriteTakeoff$', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of({ TruEst_RefactorFavoriteTakeoff: testcase } as FeatureToggleData);
-
-      const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-
-      const emit = [];
-      subject.featureRefactorFavoriteTakeoff$.subscribe((result) => emit.push(result));
-
-      expect(emit[0]).toEqual(testcase);
-    });
   });
 
   [true, false].forEach((testcase) => {

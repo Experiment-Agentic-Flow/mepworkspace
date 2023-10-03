@@ -7,7 +7,7 @@
       id="dimension1" 
       class="dimension-input" 
       format="#,##0.##"
-      [min]="0"
+      (onValueChanged)="dimension1Changed($event)"
     >
     </dx-number-box>
   </span>
@@ -22,7 +22,7 @@
       id="dimension2" 
       class="dimension-input" 
       format="#,##0.##"
-      [min]="0"
+      (onValueChanged)="dimension2Changed($event)"
     >
     </dx-number-box>
   </span>

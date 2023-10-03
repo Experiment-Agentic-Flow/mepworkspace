@@ -12,7 +12,7 @@
 
 .bom-item-grid-container{
   height: calc(100vh - 108px);
-  padding: 16px 16px 0;
+  padding: 16px 16px 16px;
 }
 
 :host ::ng-deep .breadcrumb-inactive {

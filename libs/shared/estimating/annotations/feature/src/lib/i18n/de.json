@@ -57,6 +57,8 @@
     "totalCount": "Gesamtanzahl",
     "of": "von",
     "totalSegments": "Segmente insgesamt",
+    "adders": "[Adders]",
+    "totalLengthWithoutAdders": "[Total Length without Adders]",
     "area": "Bereich",
     "perimeter": "Umfang",
     "includeInCount": "In die Zählung einbeziehen",
@@ -221,5 +223,13 @@
     "noScale": "Kein Masstab",
     "drawingHasAnnotations": "Diese Zeichnung enthält Stücklisten-Anmerkungen",
     "detachedWindowTooltip": "In neuem Tab öffnen"
+  },
+  "saveNewStyle": {
+    "saveAsNewStyle": "[Save as New Style]",
+    "jobStyleName": "[Job Style Name]",
+    "enterName": "[Enter Name]",
+    "cancel": "[Cancel]",
+    "saveChanges": "[Save Changes]",
+    "pleaseEnterAUniqueStyleName": "[Please enter a unique style name]"
   }
 }

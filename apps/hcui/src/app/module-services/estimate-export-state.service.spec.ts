@@ -4,7 +4,7 @@ import { CloseoutFacade, CloseoutState } from '@hcworkspace/hcui/closeout/data-a
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EMPTY, of } from 'rxjs';
-import { EstimateLineItemSummaryService, SummaryService } from '@hcworkspace/hcui/summary/data-access';
+import { EstimateLineItemSummaryService } from '@hcworkspace/hcui/summary/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MockService } from 'ng-mocks';
@@ -46,7 +46,6 @@ describe('EstimateExportStateService', () => {
           provide: CloseoutFacade,
           useFactory: () => closeoutFacadeStub,
         },
-        { provide: SummaryService, useFactory: () => summaryServiceStub },
         { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
@@ -124,20 +123,6 @@ describe('EstimateExportStateService', () => {
     subject.selectedProject$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(<any>{name: 'test project!'});
-  });
-
-  it('should getSummaryWithDrawings on click', () => {
-    const summaryService: SummaryService = TestBed.inject(SummaryService);
-    const getSummaryWithDrawingsSpy = spyOn(summaryService, 'getSummaryWithDrawings');
-
-    const drawingList: Drawing[] = [];
-    const estimate = <Estimate>{};
-
-    const subject: EstimateExportStateService = TestBed.inject(EstimateExportStateService);
-
-    subject.getSummaryWithDrawings(drawingList, estimate);
-
-    expect(getSummaryWithDrawingsSpy).toHaveBeenCalled();
   });
 
   it('should getSummary on click', () => {

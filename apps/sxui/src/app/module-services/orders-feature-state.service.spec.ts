@@ -7,6 +7,9 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { hot } from 'jasmine-marbles/es6';
+import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
+import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 
 describe('Service: OrdersFeatureStateService', () => {
   beforeEach(() => {
@@ -27,6 +30,15 @@ describe('Service: OrdersFeatureStateService', () => {
       featureFlagData$: of({ SX_DEV_SendERP: true }),
     };
 
+    const distributorManagementFacadeStub = MockService(DistributorManagementFacade, {
+      approvedDistributors$: EMPTY,
+      loadMyDistributors: () => {}
+    });
+
+    const sxuiProjectsFacade = MockService(SxuiProjectsFacade, {
+      loadErpRegistrations: () => {}
+    });
+
     TestBed.configureTestingModule({
       providers: [
         OrdersFeatureStateService,
@@ -34,6 +46,8 @@ describe('Service: OrdersFeatureStateService', () => {
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacadeStub },
+        { provide: SxuiProjectsFacade, useFactory: () => sxuiProjectsFacade }
       ],
     });
   });
@@ -137,5 +151,79 @@ describe('Service: OrdersFeatureStateService', () => {
 
        expect(projectsFacade.getProject).toHaveBeenCalled();
     })
-  })
+  });
+
+  describe('approvedDistributors$', () => {
+    it('should provide the approvedDistributors$', () => {
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      const distributors = [
+        {
+          distributorId: '1',
+          name: 'distributor-1',
+          relationshipId: '1'
+        },
+        {
+          distributorId: '2',
+          name: 'distributor-2',
+          relationshipId: '2'
+        }
+      ] as MyDistributor[]
+
+      distributorManagementFacade.approvedDistributors$ = of(distributors);
+
+      const emits = [];
+      const subject = TestBed.inject(OrdersFeatureStateService);
+
+      subject.approvedDistributors$.subscribe((e) => emits.push(e));
+
+      expect(emits[0]).toEqual(distributors);
+    });
+
+    it('should provide undefined approvedDistributors$ when is undefined', () => {
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      distributorManagementFacade.approvedDistributors$ = of(null);
+
+      const emits = [];
+      const subject = TestBed.inject(OrdersFeatureStateService);
+
+      subject.approvedDistributors$.subscribe((e) => emits.push(e));
+      expect(emits[0]).toEqual(null);
+    });
+  });
+
+  describe('loadMyDistributors', () => {
+    it('should get my distributors', () => {
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      spyOn(distributorManagementFacade, 'loadMyDistributors');
+
+      const subject = TestBed.inject(OrdersFeatureStateService);
+      subject.loadMyDistributors();
+
+       expect(distributorManagementFacade.loadMyDistributors).toHaveBeenCalled();
+    })
+  });
+
+  describe('loadErpRegistrations', () => {
+    it('should get erp registrations by distributorId and queryType', () => {
+      const sxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
+      spyOn(sxuiProjectsFacade, 'loadErpRegistrations');
+
+      const subject = TestBed.inject(OrdersFeatureStateService);
+      subject.loadErpRegistrations('1234', 'queryType');
+
+       expect(sxuiProjectsFacade.loadErpRegistrations).toHaveBeenCalled();
+    })
+  });
+
+  describe('updateBomLine', () => {
+    it('should update bom line', () => {
+      const sxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
+      spyOn(sxuiProjectsFacade, 'updateBomLine');
+
+      const subject = TestBed.inject(OrdersFeatureStateService);
+      subject.updateBomLine('bom-id', 'add', '/path', '10');
+
+       expect(sxuiProjectsFacade.updateBomLine).toHaveBeenCalled();
+    })
+  });
 });

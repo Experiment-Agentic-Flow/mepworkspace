@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
 
 @Component({
   selector: 'mep-dimension-cell-template',
@@ -10,7 +11,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
       [attr.data-test-field]="cell.column.dataField"
       class="right-align"
     >
-    {{ cell.data[cell.column.dataField] }}
+    {{ formatDimension(cell.data[cell.column.dataField]) }}
     </div>
   `,
 })
@@ -18,7 +19,11 @@ export class DimensionCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
 
-  constructor() {
+  constructor(private readonly unitConversionService: UnitConversionService) {
     super();
+  }
+
+  formatDimension = (value) => {
+    return this.unitConversionService.convertToLocaleNumberFormat(value, MeasurementType.Length);
   }
 }

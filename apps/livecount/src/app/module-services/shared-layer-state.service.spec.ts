@@ -1,25 +1,21 @@
 import { TestBed } from '@angular/core/testing';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { of } from 'rxjs';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { hot } from 'jasmine-marbles';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 import { SharedLayerStateService } from './shared-layer-state.service';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 describe('SharedLayerStateService', () => {
-  const stylesFacadeStub = <any>{
-    companyStyles$: of([]),
-    jobStyles$: of([]),
-  };
-
-  const annotationsFacadeStub = <any>{
-    selectedAnnotationLayerId$: of(),
-    selectedAnnotationLayerChanged() {},
-  };
-
-  const mepAuthenticateFacadeStub = <any>{
-    userId$: of(),
-  };
+  let annotationsFacade: AnnotationsFacade;
+  let estimatesFacade: EstimatesFacade;
+  let mepAuthenticateFacade: MepAuthenticateFacade;
+  let licenseFacade: LicenseFacade;
+  let stylesFacade: StylesFacade;
 
   const JOB_STYLES_MOCK = [
     {
@@ -52,12 +48,36 @@ describe('SharedLayerStateService', () => {
   ];
 
   beforeEach(() => {
+    annotationsFacade = MockService(AnnotationsFacade, {
+      selectedAnnotationLayerId$: EMPTY,
+    });
+    spyOnAllFunctions(annotationsFacade);
+
+    estimatesFacade = MockService(EstimatesFacade, {
+      selectedEstimate$: EMPTY,
+    });
+
+    mepAuthenticateFacade = MockService(MepAuthenticateFacade, {
+      userId$: EMPTY,
+    });
+
+    licenseFacade = MockService(LicenseFacade, {
+      featureFlagData$: EMPTY,
+    });
+
+    stylesFacade = MockService(StylesFacade, {
+      companyStyles$: of([]),
+      jobStyles$: of([]),
+    });
+
     TestBed.configureTestingModule({
       providers: [
         SharedLayerStateService,
-        { provide: StylesFacade, useFactory: () => stylesFacadeStub },
-        { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
-        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
+        { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
+        { provide: EstimatesFacade, useValue: estimatesFacade },
+        { provide: LicenseFacade, useValue: licenseFacade },
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacade },
+        { provide: StylesFacade, useFactory: () => stylesFacade },
       ],
     });
   });
@@ -76,26 +96,25 @@ describe('SharedLayerStateService', () => {
   });
 
   it('should call selectedAnnotationLayerChanged on the annotationsFacade', () => {
-    const annotationsFacadeStub = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
-    annotationsFacadeStub.selectedAnnotationLayerChanged = () => {};
-
-    const facadeSpy = spyOn(annotationsFacadeStub, 'selectedAnnotationLayerChanged');
     const subject = TestBed.inject(SharedLayerStateService);
 
     subject.selectedAnnotationLayerChanged(<any>{});
 
-    expect(facadeSpy).toHaveBeenCalled();
+    expect(annotationsFacade.selectedAnnotationLayerChanged).toHaveBeenCalled();
   });
 
-  it('should return job styles', () => {
+  it('should return job and company styles', () => {
     const stylesFacade = TestBed.inject(StylesFacade);
     stylesFacade.companyStyles$ = of(<any>COMPANY_STYLES_MOCK);
     stylesFacade.jobStyles$ = of(<any>JOB_STYLES_MOCK);
 
-    const emits = [];
+    const companyStylesEmits = [];
+    const jobStylesEmits = [];
     const subject = TestBed.inject(SharedLayerStateService);
-    subject.styles$.subscribe((e) => emits.push(e));
-    expect(emits[0]).toEqual(JOB_STYLES_MOCK);
+    subject.companyStyles$.subscribe((e) => companyStylesEmits.push(e));
+    subject.jobStyles$.subscribe((e) => jobStylesEmits.push(e));
+    expect(companyStylesEmits[0]).toEqual(COMPANY_STYLES_MOCK);
+    expect(jobStylesEmits[0]).toEqual(JOB_STYLES_MOCK);
   });
 
   it('should return user id', () => {
@@ -106,5 +125,33 @@ describe('SharedLayerStateService', () => {
     const subject = TestBed.inject(SharedLayerStateService);
     subject.userId$.subscribe((e) => emits.push(e));
     expect(emits[0]).toEqual('user-id');
+  });
+
+  describe('enableLayerTemplatesFeature$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_LayerTemplates: value } });
+
+        const subject = TestBed.inject(SharedLayerStateService);
+        expect(subject.enableLayerTemplatesFeature$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
+  it('should set selectedEstimate$ with the selectedEstimate$ from EstimatesFacade', () => {
+    const estimate: Estimate = {
+      id: 'id',
+      name: 'name',
+    } as Estimate;
+    const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
+    estimatesFacadeStub.selectedEstimate$ = of(estimate);
+
+    const service = TestBed.inject(SharedLayerStateService);
+
+    const emit = [];
+    service.selectedEstimate$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(estimate);
   });
 });

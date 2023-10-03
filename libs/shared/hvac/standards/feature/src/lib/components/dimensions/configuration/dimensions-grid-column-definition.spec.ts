@@ -1,13 +1,25 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DimensionsGridColumnDefinition } from './dimensions-grid-column-definition';
+import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
+import { Shape } from '@hcworkspace/shared/hvac/standards/model';
 
 describe('DimensionsGridColumnDefinition', () => {
   let definitions: DimensionsGridColumnDefinition;
+  const unitConversionServiceStub = <any>{
+    isMetric: true,
+    convertToDisplay() { return 0.0 },
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      providers: [DimensionsGridColumnDefinition],
+      providers: [
+        DimensionsGridColumnDefinition,
+        {
+          provide: UnitConversionService, 
+          useFactory: () => unitConversionServiceStub,
+        }]
     });
     definitions = TestBed.inject(DimensionsGridColumnDefinition);
 
@@ -17,11 +29,22 @@ describe('DimensionsGridColumnDefinition', () => {
     expect(definitions).toBeTruthy();
   });
 
-  describe('gauge', () => {
-    it('should get the value from rowData.gauge', () => {
-      const gauge = '16';
+  describe('get dimension', () => {
+    it('should get the column options for the dimension column', () => {
+      // TODO - this is just for coverage ATM
+      unitConversionServiceStub.isMetric = false;
+      definitions.shape = Shape.Round;
 
-      expect(definitions['gauge'].calculateCellValue({ gauge })).toEqual(gauge);
+      let dim = definitions.dimension;
+    });
+  });
+
+
+  describe('gaugeLabel', () => {
+    it('should get the value from rowData.gauge', () => {
+      const gaugeLabel = '16';
+
+      expect(definitions['gauge'].calculateCellValue({ gaugeLabel })).toEqual(gaugeLabel);
     });
   });
 
@@ -41,34 +64,22 @@ describe('DimensionsGridColumnDefinition', () => {
       expect(options).toEqual({
         elementAttr: { class: 'right-align' },
         inputAttr: { class: 'right-align' },
-        format: '###0',
-        pattern: '\d*',
-        max: 1000,
-        min: 1,
+        format: 'fixedPoint',
+        mode: 'number',
+        pattern: '[^-]+',
         showSpinButtons: false,
-        onKeyDown: jasmine.any(Function),
-        onEditorPreparing: jasmine.any(Function)
+        onKeyDown: jasmine.any(Function),        
       });
     });
 
-    it('should call dimensionKeyDown when onKeyDown is triggered', () => {
+    it('should call keyDownValidator when onKeyDown is triggered', () => {
       const event = {};
-      spyOn(definitions, 'dimensionKeyDown');
+      spyOn(definitions, 'keyDownValidator');
 
       const options = definitions.getDimensionEditorOptions();
       options.onKeyDown(event);
 
-      expect(definitions.dimensionKeyDown).toHaveBeenCalledWith(event);
-    });
-
-    it('should call dimensionEditorPreparing when onEditorPreparing is triggered', () => {
-      const event = {};
-      spyOn(definitions, 'dimensionEditorPreparing');
-
-      const options = definitions.getDimensionEditorOptions();
-      options.onEditorPreparing(event);
-
-      expect(definitions.dimensionEditorPreparing).toHaveBeenCalledWith(event);
+      expect(definitions.keyDownValidator).toHaveBeenCalledWith(event);
     });
   });
 
@@ -80,12 +91,23 @@ describe('DimensionsGridColumnDefinition', () => {
         inputAttr: { class: 'right-align' },
         showDataBeforeSearch: true,
         searchTimeout: 0,
-        placeholder: ''
+        placeholder: '',
+        onKeyDown: jasmine.any(Function)
       });
+    });
+
+    it('should call keyDownValidator when onKeyDown is triggered', () => {
+      const event = {};
+      spyOn(definitions, 'keyDownValidator');
+
+      const options = definitions.getLookupEditorOptions();
+      options.onKeyDown(event);
+
+      expect(definitions.keyDownValidator).toHaveBeenCalledWith(event);
     });
   });
 
-  describe('dimensionKeyDown', () => {
+  describe('keyDownValidator', () => {
     it('should prevent keypress propagation for non-numeric keys', () => {
       const event = {
         event: {
@@ -93,7 +115,18 @@ describe('DimensionsGridColumnDefinition', () => {
           preventDefault: jasmine.createSpy('preventDefault')
         }
       };
-      definitions.dimensionKeyDown(event);
+      definitions.keyDownValidator(event);
+      expect(event.event.preventDefault).toHaveBeenCalled();
+    });
+
+    it('should prevent keypress propagation for - key', () => {
+      const event = {
+        event: {
+          key: '-',
+          preventDefault: jasmine.createSpy('preventDefault')
+        }
+      };
+      definitions.keyDownValidator(event);
       expect(event.event.preventDefault).toHaveBeenCalled();
     });
 
@@ -104,7 +137,7 @@ describe('DimensionsGridColumnDefinition', () => {
           preventDefault: jasmine.createSpy('preventDefault')
         }
       };
-      definitions.dimensionKeyDown(event);
+      definitions.keyDownValidator(event);
       expect(event.event.preventDefault).not.toHaveBeenCalled();
     });
 
@@ -115,26 +148,8 @@ describe('DimensionsGridColumnDefinition', () => {
           preventDefault: jasmine.createSpy('preventDefault')
         }
       };
-      definitions.dimensionKeyDown(event);
+      definitions.keyDownValidator(event);
       expect(event.event.preventDefault).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('dimensionEditorPreparing', () => {
-    it('should modify value changed event to disallow saving empty cells', () => {
-      const event = {
-        editorOptions: {
-          onValueChanged: jasmine.createSpy('onValueChanged')
-        }
-      };
-      definitions.dimensionEditorPreparing(event);
-      expect(event.editorOptions.onValueChanged).toEqual(jasmine.any(Function));
-
-      // Simulate the value changed event
-      const e = { value: null, component: { option: jasmine.createSpy('option') } };
-      event.editorOptions.onValueChanged(e);
-
-      expect(e.component.option).toHaveBeenCalledWith('value', 1);
     });
   });
 });

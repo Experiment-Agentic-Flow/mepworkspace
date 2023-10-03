@@ -33,10 +33,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Features\TakeoffManager\CancelTakeoff\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <Compile Update="Steps\TakeoffManager\AddTakeoffItem\AddTakeoffItemWithManuallyEnteredQuantityValuesStepDefinitions.cs">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Compile>
@@ -52,7 +48,7 @@
     <None Update="appsettings.dev.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\AddTakeoffItemWithQuantitiesLinkedToAnnotations\ItemTypeAndQuantitiesConfig.json">
+    <None Update="TestData\ItemTypesAndQuantities\ItemTypeAndQuantitiesConfig.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\AddTakeoffItemWithQuantitiesLinkedToAnnotations\QuantitiesDerivedFromAnnotations.json">

@@ -1,9 +1,13 @@
 import { Injectable } from '@angular/core';
-import { select, Store } from '@ngrx/store';
+import {
+  LayerTemplateToCreate,
+  LayerTemplateToUpdate,
+  LayerToImport,
+} from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { Store, select } from '@ngrx/store';
+import * as LayersActions from './layers.actions';
 import * as fromLayers from './layers.reducer';
 import { layersQuery } from './layers.selectors';
-import * as LayersActions from './layers.actions';
-import { LayerTemplate } from '@hcworkspace/shared/estimating/annotation-layers/model';
 
 @Injectable()
 export class LayersFacade {
@@ -11,7 +15,7 @@ export class LayersFacade {
   activeTreeId$ = this.store.pipe(select(layersQuery.getCurrentTreeId));
   activeLayers$ = this.store.pipe(select(layersQuery.getActiveLayers));
   layers$ = this.store.pipe(select(layersQuery.getAllSortedLayers));
-  isPopupVisible$ = this.store.select(layersQuery.isPopupVisible);
+  isCreateOrEditLayerPopupVisible$ = this.store.select(layersQuery.isCreateOrEditLayerPopupVisible);
   isManageLayersVisible$ = this.store.select(layersQuery.isManageLayersVisible);
   isLayerSaveInProgress$ = this.store.select(layersQuery.isLayerSaveInProgress);
   isBusy$ = this.store.select(layersQuery.isBusy);
@@ -22,6 +26,7 @@ export class LayersFacade {
   layerTemplates$ = this.store.select(layersQuery.getLayerTemplates);
   isSaveTemplateDialogOpen$ = this.store.select(layersQuery.getIsSaveTemplateDialogOpen);
   layerTemplatesForestId$ = this.store.select(layersQuery.getLayerTemplatesForestId);
+  isImportLayerTemplatePopupVisible$ = this.store.select(layersQuery.isImportLayerTemplatePopupVisible);
 
   constructor(private store: Store<fromLayers.LayersPartialState>) {}
 
@@ -41,27 +46,54 @@ export class LayersFacade {
     this.store.dispatch(LayersActions.resetActiveLayer());
   }
 
-  toggleCreateLayerDialog = (toggleDialog: boolean) =>
+  toggleCreateLayerDialog(toggleDialog: boolean) {
     this.store.dispatch(LayersActions.toggleCreateLayerDialog({ state: toggleDialog }));
+  }
 
   toggleManageLayerSlider = (toggleSlider: boolean) =>
     this.store.dispatch(LayersActions.toggleManageLayerSlider({ state: toggleSlider }));
 
-  setSelectedLayer = (layerId: string) => this.store.dispatch(LayersActions.setSelectedLayer({ layerId }));
+  setSelectedLayer(layerId: string) {
+    this.store.dispatch(LayersActions.setSelectedLayer({ layerId }));
+  }
 
-  clearSelectedLayer = () => this.store.dispatch(LayersActions.clearSelectelayer());
+  clearSelectedLayer() {
+    this.store.dispatch(LayersActions.clearSelectelayer());
+  }
 
-  deleteLayer = () => this.store.dispatch(LayersActions.deleteLayer());
+  deleteLayer() {
+    this.store.dispatch(LayersActions.deleteLayer());
+  }
 
-  setActiveLayer = (layerId: string) => {
+  setActiveLayer(layerId: string) {
     this.store.dispatch(LayersActions.setActiveLayer({ layerId }));
-  };
+  }
 
   toggleSaveLayerTemplateDialog() {
     this.store.dispatch(LayersActions.toggleSaveLayerTemplateDialog());
   }
 
-  createLayerTemplate(layerTemplate: Omit<LayerTemplate, 'id'>) {
-    this.store.dispatch(LayersActions.createLayerTemplate({ layerTemplate }));
+  createLayerTemplate(layerTemplateToCreate: LayerTemplateToCreate) {
+    this.store.dispatch(LayersActions.createLayerTemplate({ layerTemplateToCreate }));
+  }
+
+  updateLayerTemplate(layerTemplateToUpdate: LayerTemplateToUpdate) {
+    this.store.dispatch(LayersActions.updateLayerTemplate({ layerTemplateToUpdate }));
+  }
+
+  loadLayerTemplateLayerNodes(layerTemplateId: string) {
+    this.store.dispatch(LayersActions.loadLayerTemplateLayerNodes({ layerTemplateId }));
+  }
+
+  deleteLayerTemplate(layerTemplateId: string) {
+    this.store.dispatch(LayersActions.deleteLayerTemplate({ layerTemplateId }));
+  }
+
+  toggleImportLayerTemplateDialog() {
+    this.store.dispatch(LayersActions.toggleImportLayerTemplateDialog());
+  }
+
+  importLayersFromLayerTemplate(layersToImport: LayerToImport[]) {
+    this.store.dispatch(LayersActions.importLayersFromLayerTemplate({ layersToImport }));
   }
 }

@@ -1,6 +1,6 @@
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { LayersPartialState, LayersState, LAYERS_FEATURE_KEY } from './layers.reducer';
+import { LAYERS_FEATURE_KEY, LayersPartialState, LayersState } from './layers.reducer';
 
 // Lookup the 'Layers' feature state managed by NgRx
 const getLayersState = createFeatureSelector<LayersPartialState, LayersState>(LAYERS_FEATURE_KEY);
@@ -21,7 +21,10 @@ const getActiveLayers = createSelector(getAllSortedLayers, (sortedLayers: LayerN
   sortedLayers.filter((layer) => !layer.deleted)
 );
 
-const isPopupVisible = createSelector(getLayersState, (state: LayersState) => state.createLayerPopupVisible);
+const isCreateOrEditLayerPopupVisible = createSelector(
+  getLayersState,
+  (state: LayersState) => state.isCreateOrEditLayerPopupVisible
+);
 
 const isManageLayersVisible = createSelector(getLayersState, (state: LayersState) => state.manageLayersVisible);
 
@@ -51,6 +54,11 @@ const getIsSaveTemplateDialogOpen = createSelector(getLayersState, (state) => st
 
 const getLayerTemplatesForestId = createSelector(getLayersState, (state) => state.customerLayerTemplateForestId);
 
+const isImportLayerTemplatePopupVisible = createSelector(
+  getLayersState,
+  (state: LayersState) => state.isImportLayerTemplatePopupVisible
+);
+
 export const layersQuery = {
   getLayersState,
   getCurrentForestId,
@@ -58,7 +66,7 @@ export const layersQuery = {
   getCurrentTree,
   getAllSortedLayers,
   getActiveLayers,
-  isPopupVisible,
+  isCreateOrEditLayerPopupVisible,
   isManageLayersVisible,
   isLayerSaveInProgress,
   getSelectedLayerId,
@@ -69,4 +77,5 @@ export const layersQuery = {
   getLayerTemplates,
   getIsSaveTemplateDialogOpen,
   getLayerTemplatesForestId,
+  isImportLayerTemplatePopupVisible,
 };

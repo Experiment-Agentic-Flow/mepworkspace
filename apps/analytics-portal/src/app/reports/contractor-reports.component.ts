@@ -4,26 +4,49 @@ import { ReportsService } from '../services/reports.service';
 import { CustomerService } from '../services/customer.service';
 import { LogService } from '../services/log.service';
 import { StateService } from '../services/state.service';
-import { ModalService } from '../services/modal.service';
+import { ModalService, ModalSize } from '../services/modal.service';
 import { ErrorService } from '../services/error.service';
 import { InternalNotificationService } from '../services/internal-notification.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CustomerRole } from '../models/customer-role';
 import { environment } from '../../environments/environment';
+import { UserService } from '../services/user.service';
+import { BsModalRef } from 'ngx-bootstrap/modal';
+import { IdentityService } from '../services/identity.service';
+import { CustomerModel } from '../models/customer-model';
+import { CustomerSelectComponent } from './contractor/customer-select.component';
+import { AccountViewModel } from '../models/responses/account-view-model';
+import { CustomerViewModel } from '../models/customer-view-model';
 
 
 @Component({
   selector: 'app-contractor-reports',
   templateUrl: './contractor-reports.component.html',
-  styleUrls: [ './contractor-reports.component.scss'] //will need its own scss - i doubt the report sizing
-  //will work the same, and we don't need all the tab stuff
+  styleUrls: [ './contractor-reports.component.scss']
 })
 
 export class ContractorReportsComponent extends ReportsBaseComponent {
   @ViewChild('reportElement', { read: ElementRef }) reportElement: ElementRef;
-  public reportName: string;
+  public reportName: string = null;
   public expirationTimer: any;
-  public errorMessage = 'There was an error.';
+  public modalRef: BsModalRef;
+  public selectingCompany = true;
+
+  public errorTitle = 'There was an error.';
+  public errorTitleAccess = 'Access denied.';
+
+  public errorMessage = '';
+  public errorMessageSnowflake = `You are authorized for this report but your account setup is not complete.
+  \n
+  To complete your account set-up and gain access to the Trimble Construction One Contractor reports, `+
+  `please contact your dedicated account representative.`;
+  public errorMessageLicense = `It looks like you're trying to access the Trimble Construction One Contractor reports,`+
+  ` but it seems you don't have the right license for this feature just yet.
+
+  To access these reports, please get in touch with your dedicated account representative for more information regarding this product.`;
+
+
+
 
   constructor(
     public reportsService: ReportsService,
@@ -33,6 +56,8 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
     public modalService: ModalService,
     public errorService: ErrorService,
     public internalNotificationService: InternalNotificationService,
+    public userService: UserService,
+    public identityService: IdentityService,
     private router: Router,
     private route: ActivatedRoute
   ) {
@@ -41,14 +66,20 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
       stateService,
       modalService,
       errorService);
-      //redirect all users who are not Contractors to /home. If they got this far then the user at the least has a valid TID
-      if(this.customerService.getCustomerRoleFromString(this.stateService.currentUser.customerRole)
-      !== CustomerRole.contractor){
-      this.router.navigateByUrl('/home');
+    //redirect all users who are not Contractors to /home. If they got this far then the user at the least has a valid TID
+    // if(this.stateService.currentUser.customerRole !== '' &&//allow empty role bc if a user's company isn't in db they. won't have a role
+    //    this.customerService.getCustomerRoleFromString(this.stateService.currentUser.customerRole)
+    // !== CustomerRole.contractor){
+    //   this.router.navigateByUrl('/home');
+    //   return;
+    // }
+    //contractor reports don't have any header or footer navigational controls, including logout
+    this.stateService.setHideHeaderFooterAndNav(true);
+
+    if (!this.stateService.hasValidToken) {
+      this.identityService.navigateToTIDLogin(location.pathname);
       return;
     }
-    //constractor reports dont have any header or footer navigational controls, including logout
-    this.stateService.setHideHeaderFooterAndNav(true);
 
     this.reportName = this.route.snapshot.params['name'];
   }
@@ -57,36 +88,135 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
   //This is different from general error message such as Page not found or mistyped url
 
   public get reportId(): string {
+    if(!this.reportName){
+      this.displayError('Unrecognized report');
+      return null;
+    }
     switch(this.reportName.toLowerCase()){
       case('sysque'):
         return environment.reportIds.contractor.sysque;
       case('fabshop'):
         return environment.reportIds.contractor.fabShop;
       default:
-        this.displayError('Unrecognised report');
+        this.displayError('Unrecognized report');
         return null;
     }
   }
 
   public get reportFriendlyName(): string {
+    if(!this.reportName){
+      this.displayError('Unrecognized report');
+      return null;
+    }
     switch(this.reportName.toLowerCase()){
       case('sysque'):
-        return 'Sysque';
+        return 'SysQue';
       case('fabshop'):
         return 'Fabshop';
       default:
-        this.displayError('Unrecognised report');
+        this.displayError('Unrecognized report');
         return null;
     }
   }
 
   async ngOnInit(): Promise<void> {
+    if(!this.stateService.currentUser){
+      if(this.stateService.hasValidToken){
+        this.displayError('Error logging in.');
+      }
+      else{
+        this.displayError('');
+      }
+      return;
+    };
     super.ngOnInit();
+
+    this.userService.getAllCustomers().subscribe((options) => {
+      this.stateService.setLicenseAccounts(options);
+      if((options.length > 1)){
+        // customer select
+        const initial = {
+          companies: options
+        };
+        // Show the modal
+        this.modalRef = this.modalService.show(CustomerSelectComponent, ModalSize.large, true, initial);
+        this.modalRef.content.selectEvent.subscribe((choice: AccountViewModel) => {
+          // if a selection is made
+          // the license request for EMS users is done in the modal component
+          if(!choice.isLicensed){
+            this.displayError(this.errorTitleAccess, this.errorMessageLicense);
+          }
+          else if(choice.snowflakeId <= 0){
+            this.displayError(this.errorTitleAccess, this.errorMessageSnowflake);
+          }
+          else {
+            // prevents report loading while modal is open
+            this.selectingCompany = false;
+          }
+          this.modalService.hide(this.modalRef);
+        });
+      this.modalRef.content.errorEvent.subscribe(() => {
+        // if there is an error from the modal component
+        this.modalService.hide(this.modalRef);
+        this.displayError('There was an error retrieving licenses.');
+      });
+      }
+      else if(options.length < 1){
+        this.displayError(this.errorTitleAccess, this.errorMessageLicense);
+      }
+      else{ //if there is only one option
+        this.selectingCompany = false;
+        if(options[0].customerSource === 'EMS'){
+          // check out a license
+          this.identityService.createLicenseRequest(options[0].accountNumber, 'sku')
+          .subscribe((res) => {
+            if(res){ // if the license checkout succeeded
+              //sets claims if snowflake id is ok
+              this.identityService.setContractorLicense(options[0]);
+
+              if(options[0].snowflakeId <= 0){
+                this.displayError(this.errorTitleAccess, this.errorMessageSnowflake);
+              }
+            }
+            else{
+              this.displayError(this.errorTitleAccess, this.errorMessageLicense);
+            }
+          },
+          (error) => {
+            this.displayError(this.errorTitleAccess, this.errorMessageLicense);
+          });
+        }
+        else{
+          if(!this.showError){
+             //sets claims if snowflake id is ok
+            this.identityService.setContractorLicense(options[0]);
+          }
+          if(!options[0].isLicensed){
+            this.displayError(this.errorTitleAccess, this.errorMessageLicense);
+          }
+          else if(options[0].snowflakeId <= 0){
+            this.displayError(this.errorTitleAccess, this.errorMessageSnowflake);
+          }
+        }
+      }
+    },
+    (error) => {
+      this.displayError('There was an error retrieving user information.');
+    });
   }
 
   ngAfterViewInit() {
     if(!this.showError){
-      this.embedPowerBIReport(this.reportId, this.reportElement.nativeElement);
+      this.subscriptions.push(this.stateService.settingClaims.subscribe(
+        setting => {
+          if(setting || this.selectingCompany){
+            return;
+          }
+
+          this.embedPowerBIReport(this.reportId, this.reportElement.nativeElement);
+        }
+      ));
+
 
       this.subscriptions.push(this.reportLoaded.subscribe(
         (loaded) => {
@@ -127,8 +257,9 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
     }
   }
 
-  public displayError(msg: string){
+  public displayError(title: string, text: string = ''){
     this.showError = true;
-    this.errorMessage = msg;
+    this.errorTitle = title;
+    this.errorMessage = text;
   }
 }

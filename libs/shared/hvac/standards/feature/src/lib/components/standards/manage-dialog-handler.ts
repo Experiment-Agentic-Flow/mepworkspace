@@ -1,12 +1,13 @@
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
-import { CreatePressureClassRequest, CreateStandardRequest, PressureClass, ShopStandard, UpdatePressureClassRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { CreatePressureClassRequest, CreateStandardRequest, PressureClass,
+  UiStandard, ReplacePressureClassRequest, UpdateStandard } from '@hcworkspace/shared/hvac/standards/model';
 import { Subject, BehaviorSubject, Observable } from 'rxjs';
-import { map, take, takeUntil } from 'rxjs/operators';
+import { map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 
 export class ManageDialogHandler {
-  standardsDataSource: ShopStandard[];
-  selectedStandardItem: ShopStandard = undefined;
+  standardsDataSource: UiStandard[];
+  selectedStandardItem: UiStandard = undefined;
   selectedPressureClassItem: PressureClass = undefined;
   readonly unsubscribe$ = new Subject();
 
@@ -22,7 +23,7 @@ export class ManageDialogHandler {
       });
   }
 
-  createEditStandardDialog(selectedStandard: ShopStandard): any {
+  createEditStandardDialog(selectedStandard: UiStandard): any {
     this.selectedStandardItem = selectedStandard;
 
     return {
@@ -66,7 +67,7 @@ export class ManageDialogHandler {
     };
   }
 
-  createEditPressureDialog(selectedPressure: PressureClass, selectedStandard: ShopStandard): any {
+  createEditPressureDialog(selectedPressure: PressureClass, selectedStandard: UiStandard): any {
     this.selectedPressureClassItem = selectedPressure;
     this.selectedStandardItem = selectedStandard;
 
@@ -90,7 +91,7 @@ export class ManageDialogHandler {
     };
   }
 
-  createAddPressureDialog(selectedStandard: ShopStandard): any {
+  createAddPressureDialog(selectedStandard: UiStandard): any {
     this.selectedStandardItem = selectedStandard;
 
     return {
@@ -150,7 +151,7 @@ export class ManageDialogHandler {
     this.isDialogVisible$.next(false);
   }
 
-  getStandardsForUniqueNameCheck(): Observable<ShopStandard[]> {
+  getStandardsForUniqueNameCheck(): Observable<UiStandard[]> {
     if (this.selectedStandardItem) {
       return this.hvacStandardsFacade.standards$.pipe(
         map((standards) => standards.filter((standard) => standard.id !== this.selectedStandardItem.id))
@@ -167,9 +168,9 @@ export class ManageDialogHandler {
   }
 
   createStandard(standardName: string): void {
-    this.hvacStandardsFacade.selectedProjectId$.pipe(take(1)).subscribe((selectedProjectId) => {
-      const createStandardRequest: CreateStandardRequest = { name: standardName };
-      if(selectedProjectId) {
+    this.hvacStandardsFacade.selectedProjectId$.pipe(take(1), withLatestFrom(this.hvacStandardsFacade.selectedShopId$)).subscribe(([selectedProjectId, slectedShopId]) => {
+      const createStandardRequest: CreateStandardRequest = { name: standardName, shopId: slectedShopId };
+      if (selectedProjectId) {
         createStandardRequest.projectId = selectedProjectId;
       }
       this.hvacStandardsFacade.createStandard(createStandardRequest);
@@ -178,18 +179,22 @@ export class ManageDialogHandler {
 
   editStandard(standardName: string): void {
     const standard = this.standardsDataSource.find(s => s.id == this.selectedStandardItem.id);
-    const standardReplaceRequest: UpdateStandardRequest = {
-      pressureClasses: standard.pressureClasses,
-      name: standardName
-    };
-    this.hvacStandardsFacade.editStandard(this.selectedStandardItem.id, standardReplaceRequest);
+    this.hvacStandardsFacade.selectedProjectId$.pipe(take(1)).subscribe((selectedProjectId) => {
+      const updateStandardModel: UpdateStandard = {
+        pressureClasses: standard.pressureClasses,
+        name: standardName,
+        projectId: selectedProjectId
+      };
+      this.hvacStandardsFacade.editStandard(this.selectedStandardItem.id, updateStandardModel);
+    });
+
   }
 
   editPressure(pressureName: string): void {
-    const pressureClassReplaceRequest: UpdatePressureClassRequest = {
+    const pressureClassReplaceRequest: ReplacePressureClassRequest = {
       name: pressureName
     };
-    this.hvacStandardsFacade.editPressureClass(this.selectedPressureClassItem.pressureClassId, pressureClassReplaceRequest);
+    this.hvacStandardsFacade.editPressureClass(this.selectedPressureClassItem.id, pressureClassReplaceRequest);
   }
 
   createPressure(pressureName: string): void {

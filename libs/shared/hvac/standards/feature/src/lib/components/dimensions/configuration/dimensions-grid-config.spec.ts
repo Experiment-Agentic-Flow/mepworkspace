@@ -2,8 +2,14 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DimensionsGridColumnDefinition } from './dimensions-grid-column-definition';
 import { DimensionsGridConfig } from './dimensions-grid-config';
+import { UnitConversionService } from '../../../services/unit-conversion.service';
 
 describe('DimensionsGridConfig', () => {
+  const unitConversionServiceStub = <any>{
+    isMetric: true,
+    convertToDisplay() { return 0.0 },
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -11,13 +17,17 @@ describe('DimensionsGridConfig', () => {
         DimensionsGridConfig,
         DimensionsGridColumnDefinition, //Remove also transloco if this is mocked
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        {
+          provide: UnitConversionService, 
+          useFactory: () => unitConversionServiceStub,
+        }
       ],
     });
   });
 
   describe('getGridOptions', () => {
     it('should provide the right columns to the grid', () => {
-      const dataFields = ['dimension', 'gauges'];
+      const dataFields = ['longSideDimension', 'gauges'];
       const config = TestBed.inject(DimensionsGridConfig);
       const shape = 'Round';
 

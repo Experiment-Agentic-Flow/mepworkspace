@@ -16,6 +16,7 @@ import {
   CivicAddress,
   OrderLineResponse,
   BatchResponse,
+  ResolutionEnum,
 } from '@hcworkspace/sxui/orders/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { OrdersFacade } from './orders.facade';
@@ -113,6 +114,7 @@ describe('OrdersEffects', () => {
       manufacturerName: 'manufacturer-name-1',
       orderId: 'order-id-1',
       size: 'size-1',
+      resolution: ResolutionEnum.Accepted,
       requestPricing: {
         currency: 'USD',
         unitPrice: 10,
@@ -1047,6 +1049,93 @@ describe('OrdersEffects', () => {
       actions$.next(OrdersActions.orderLineQuantityUpdated(orderLineQtyUpdatedParams));
 
       expect(emits[0]).toEqual(OrdersActions.orderLineRecalculateFailure({ lineId: 'item-id-2', oldQuantity: 10 }));
+    });
+  });
+
+  describe('setResolutionSuccess$', () => {
+    it('should update the order line when the setOrderLinesResolution action was called', () => {
+      const orderLineIds =  mockOrderLineResponse.items.map(x => x.id);
+      const effects = TestBed.inject(OrdersEffects);
+
+      const emits = [];
+
+      effects.setResolutionSuccess$.subscribe((result) => emits.push(result));
+      actions$.next(OrdersActions.setOrderLinesResolution({ linesIds: orderLineIds, resolution: ResolutionEnum.Accepted }));
+
+      expect(emits[0]).toEqual(OrdersActions.saveOrderLines({ orderLineIds: orderLineIds }));
+    });
+
+    it('should update the order line when the setOrderLineResolution action was called', () => {
+      const orderLineIds =  mockOrderLineResponse.items.map(x => x.id);
+      const effects = TestBed.inject(OrdersEffects);
+
+      const emits = [];
+
+      effects.setResolutionSuccess$.subscribe((result) => emits.push(result));
+      actions$.next(OrdersActions.setOrderLineResolution({ lineId: orderLineIds[0], resolution: ResolutionEnum.Declined }));
+
+      expect(emits[0]).toEqual(OrdersActions.saveOrderLines({ orderLineIds: orderLineIds }));
+    });
+  });
+
+  describe('updateOrderLines$', () => {
+    it('should return an action when save order lines succeeds', () => {
+      const orderService = TestBed.inject(OrderService);
+      orderService.updateOrderLine = jasmine.createSpy('updateOrderLine').and.returnValue(of(batchResponseMock));
+
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = new BehaviorSubject(mockOrder).asObservable();
+      ordersFacade.orderLines$ = new BehaviorSubject(mockOrderLineResponse).asObservable();
+
+      const orderLineIds =  mockOrderLineResponse.items.map(x => x.id);
+
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.updateOrderLines$.subscribe((result) => emits.push(result));
+
+      actions$.next(OrdersActions.saveOrderLines({ orderLineIds: orderLineIds }));
+
+      expect(emits[0]).toEqual(OrdersActions.saveOrderLinesSuccess());
+    });
+
+    it('should return an action when save order lines fails', () => {
+      const orderService = TestBed.inject(OrderService);
+      batchResponseMock.missingCount = 1;
+
+      orderService.updateOrderLine = jasmine.createSpy('updateOrderLine').and.returnValue(of(batchResponseMock));
+
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = new BehaviorSubject(mockOrder).asObservable();
+      ordersFacade.orderLines$ = new BehaviorSubject(mockOrderLineResponse).asObservable();
+
+      const orderLineIds = mockOrderLineResponse.items.map(x => x.id);
+
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.updateOrderLines$.subscribe((result) => emits.push(result));
+
+      actions$.next(OrdersActions.saveOrderLines({ orderLineIds: orderLineIds }));
+
+      expect(emits[0]).toEqual(OrdersActions.saveOrderLinesFailure());
+    });
+
+    it('should return an action when save order lines throws an error', () => {
+      const orderService = TestBed.inject(OrderService);
+      orderService.updateOrderLine = jasmine.createSpy('updateOrderLine').and.returnValue(throwError('error'));
+
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = new BehaviorSubject(mockOrder).asObservable();
+      ordersFacade.orderLines$ = new BehaviorSubject(mockOrderLineResponse).asObservable();
+
+      const orderLineIds = mockOrderLineResponse.items.map(x => x.id);
+
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.updateOrderLines$.subscribe((result) => emits.push(result));
+
+      actions$.next(OrdersActions.saveOrderLines({ orderLineIds: orderLineIds }));
+
+      expect(emits[0]).toEqual(OrdersActions.saveOrderLinesFailure());
     });
   });
 });

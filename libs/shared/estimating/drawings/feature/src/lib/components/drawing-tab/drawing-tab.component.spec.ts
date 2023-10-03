@@ -1,5 +1,5 @@
 import { ScrollingModule } from '@angular/cdk/scrolling';
-import { ComponentFixture, fakeAsync, flush, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -8,10 +8,10 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { DrawingFolderOptionsComponent } from '../drawings-folder-options/drawings-folder-options.component';
 import { DrawingTabComponent } from './drawing-tab.component';
@@ -23,20 +23,24 @@ describe('DrawingTabComponent', () => {
   let drawingsFacade: DrawingsFacade;
   let toastService: ToastService;
   let dropdownUtilitiesService: DropdownUtilitiesService;
+  let router: Router;
 
-  const routerStub: Router = <any>{
-    serializeUrl() {
-      return of();
-    },
-    createUrlTree() {},
-  };
   beforeEach(waitForAsync(() => {
-    drawingsFacade = MockService(DrawingsFacade);
-    toastService = MockService(ToastService);
-    dropdownUtilitiesService = MockService(DropdownUtilitiesService);
+    drawingsFacade = MockService(DrawingsFacade, {
+      currentDrawings$: of([]),
+      allScales$: of([]),
+      drawingsListFilterText$: of(''),
+    });
     spyOnAllFunctions(drawingsFacade);
+
+    toastService = MockService(ToastService);
     spyOnAllFunctions(toastService);
+
+    dropdownUtilitiesService = MockService(DropdownUtilitiesService);
     spyOnAllFunctions(dropdownUtilitiesService);
+
+    router = MockService(Router);
+    spyOnAllFunctions(router);
 
     TestBed.configureTestingModule({
       imports: [
@@ -47,13 +51,10 @@ describe('DrawingTabComponent', () => {
         DevextremeTestDoublesModule,
         FormsModule,
       ],
-      declarations: [
-        DrawingTabComponent,
-        MockComponent(DrawingFolderOptionsComponent),
-      ],
+      declarations: [DrawingTabComponent, MockComponent(DrawingFolderOptionsComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: Router, useFactory: () => routerStub },
+        { provide: Router, useValue: router },
         {
           provide: StateService,
           useValue: {
@@ -79,7 +80,7 @@ describe('DrawingTabComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('currentFilteredDrawingsWithScale', () => {
+  describe('currentFilteredDrawingsWithScale$', () => {
     it('should return unfiltered list with drawings scales', (done) => {
       drawingsFacade.currentDrawings$ = of(<Drawing[]>[
         { name: 'Drawing1', id: 'drawing-id-1', scale: <Scale>{ name: 'Scale1' } },
@@ -192,10 +193,100 @@ describe('DrawingTabComponent', () => {
       callback();
 
       expect(component.isDropdownOpen).toBe(false);
-      expect(component.toggleMenu).toHaveBeenCalled();
       expect(component.onCloseDrawingSelect).toHaveBeenCalled();
       expect(listener.remove).toHaveBeenCalled();
     });
+
+    it('should keep dropdown closed when callback is called', () => {
+      createComponent();
+
+      const nativeElement = document.createElement('div');
+      component.dropdownContent = { nativeElement };
+      component.isDropdownOpen = false;
+      const listener = { remove: () => {} };
+      spyOn(listener, 'remove');
+      spyOn(component, 'onCloseDrawingSelect');
+      (dropdownUtilitiesService.listenToOutsideClick as jasmine.Spy).and.returnValue(listener);
+
+      component.toggleMenu();
+
+      expect(component.isDropdownOpen).toBe(true);
+      expect(dropdownUtilitiesService.listenToOutsideClick).toHaveBeenCalled();
+      const [getElement, callback] = (dropdownUtilitiesService.listenToOutsideClick as jasmine.Spy).calls.argsFor(0);
+      expect(getElement()).toBe(component.dropdownContent.nativeElement);
+
+      component.toggleMenu();
+
+      expect(component.isDropdownOpen).toBe(false);
+      expect(component.onCloseDrawingSelect).toHaveBeenCalled();
+      expect(listener.remove).toHaveBeenCalled();
+
+      callback();
+
+      expect(component.isDropdownOpen).toBe(false);
+      expect(component.onCloseDrawingSelect).toHaveBeenCalled();
+      expect(listener.remove).toHaveBeenCalled();
+    });
+
+    it('should scroll to selected drawing if it exists among filtered drawings', fakeAsync(() => {
+      const selectedDrawing = { id: 'test-drawing-id' } as Drawing;
+      drawingsFacade.currentDrawings$ = of([{ id: 'another-drawing-id' }, selectedDrawing] as Drawing[]);
+      createComponent();
+      component.selectedDrawing = selectedDrawing;
+
+      component.toggleMenu();
+      fixture.detectChanges();
+
+      const cdkVirtualScrollViewport = component.cdkVirtualScrollViewport;
+      expect(cdkVirtualScrollViewport).toBeDefined();
+      spyOn(cdkVirtualScrollViewport, 'scrollToIndex');
+
+      tick();
+      expect(cdkVirtualScrollViewport.scrollToIndex).toHaveBeenCalledWith(1, 'smooth');
+    }));
+
+    it('should scroll to selected drawing again if current drawings change while menu is open', fakeAsync(() => {
+      const selectedDrawing = { id: 'test-drawing-id' } as Drawing;
+      const currentDrawings$ = new BehaviorSubject<Drawing[]>([{ id: 'some-drawing-id' }] as Drawing[]);
+      drawingsFacade.currentDrawings$ = currentDrawings$;
+      createComponent();
+      component.selectedDrawing = selectedDrawing;
+
+      component.toggleMenu();
+      fixture.detectChanges();
+
+      const cdkVirtualScrollViewport = component.cdkVirtualScrollViewport;
+      expect(cdkVirtualScrollViewport).toBeDefined();
+      spyOn(cdkVirtualScrollViewport, 'scrollToIndex');
+
+      tick();
+      (cdkVirtualScrollViewport.scrollToIndex as jasmine.Spy).calls.reset();
+
+      currentDrawings$.next([
+        { id: 'another-drawing-id1' },
+        { id: 'another-drawing-id-2' },
+        selectedDrawing,
+      ] as Drawing[]);
+      tick();
+      expect(cdkVirtualScrollViewport.scrollToIndex).toHaveBeenCalledWith(2, 'smooth');
+    }));
+
+    it('should not scroll if selected drawing is not among filtered drawings', fakeAsync(() => {
+      const selectedDrawing = { id: 'test-drawing-id' } as Drawing;
+      drawingsFacade.currentDrawings$ = of([{ id: 'another-drawing-id' }] as Drawing[]);
+      createComponent();
+      component.selectedDrawing = selectedDrawing;
+
+      component.toggleMenu();
+      fixture.detectChanges();
+
+      const cdkVirtualScrollViewport = component.cdkVirtualScrollViewport;
+      expect(cdkVirtualScrollViewport).toBeDefined();
+      spyOn(cdkVirtualScrollViewport, 'scrollToIndex');
+
+      tick();
+      expect(cdkVirtualScrollViewport.scrollToIndex).not.toHaveBeenCalled();
+    }));
   });
 
   describe('onSelectedDrawingChanged()', () => {
@@ -203,7 +294,7 @@ describe('DrawingTabComponent', () => {
       createComponent();
       const selectedDrawingChangedSpy = spyOn(component.selectedDrawingChanged, 'emit');
       spyOn(component, 'toggleMenu');
-      const expected = { id: 'id2', name: 'abc' };
+      const expected = { id: 'id2', name: 'abc' } as Drawing;
       component.onSelectedDrawingChanged(expected);
 
       expect(selectedDrawingChangedSpy).toHaveBeenCalledWith(expected);
@@ -249,22 +340,16 @@ describe('DrawingTabComponent', () => {
 
   it('should call serializeUrl in detachWindow mode', () => {
     createComponent();
-    let router: Router;
-    router = TestBed.inject(Router);
-    const serializeUrlSpy = spyOn(router, 'serializeUrl');
     const detachedWindow = {} as Window;
     spyOn(window, 'open').and.returnValue(detachedWindow);
 
     component.detachWindow('test');
 
-    expect(serializeUrlSpy).toHaveBeenCalled();
+    expect(router.serializeUrl).toHaveBeenCalled();
   });
 
   it('should call open window and set stateOptions in detachWindow mode', () => {
     createComponent();
-    let router: Router;
-    router = TestBed.inject(Router);
-    spyOn(router, 'serializeUrl');
     const detachedWindow = {} as Window;
     const openSpy = spyOn(window, 'open').and.returnValue(detachedWindow);
     spyOn(component, 'toggleMenu');
