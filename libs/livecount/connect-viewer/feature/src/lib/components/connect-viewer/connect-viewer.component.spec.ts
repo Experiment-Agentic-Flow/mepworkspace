@@ -45,8 +45,6 @@ describe('Connect3DViewerComponent', () => {
       accessToken$: of('testToken'),
       selectedProjectId$: of('connectProjectId'),
       selectedModelConnectFileId$: of('modelId'),
-      allModels$: of([]),
-      selectedEstimateId$: of('estimateId'),
     });
     spyOnAllFunctions(stateService);
     await TestBed.configureTestingModule({
@@ -82,7 +80,7 @@ describe('Connect3DViewerComponent', () => {
     expect(trimbleWorkspaceAPI.embed.setTokens).toHaveBeenCalledWith({ accessToken: 'testToken' });
     expect(trimbleWorkspaceAPI.embed.init3DViewer).toHaveBeenCalledWith({
       projectId: 'connectProjectId',
-      modelId: undefined,
+      modelId: 'modelId',
     });
     expect(trimbleWorkspaceAPI.ui.setUI).toHaveBeenCalledWith({ name: 'DetailsPanel.ToDos', state: 'hidden' });
     expect(trimbleWorkspaceAPI.ui.setUI).toHaveBeenCalledWith({ name: 'DetailsPanel.Clashes', state: 'hidden' });
