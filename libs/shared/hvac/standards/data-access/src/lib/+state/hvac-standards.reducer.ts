@@ -182,12 +182,10 @@ export const hvacStandardsReducer = createReducer(
   on(hvacStandardsActions.setSelectedStandard, (state, action) => ({
     ...state,
     selectedStandardId: action.standardId,
-    isSpinnerVisible: true, 
     selectedPressureClassId: null,
   })),
   on(hvacStandardsActions.setSelectedPressureClass, (state, action) => ({
     ...state,
-    isSpinnerVisible: true, 
     selectedPressureClassId: action.pressureClassId,
     selectedStandardId: null
   })),
