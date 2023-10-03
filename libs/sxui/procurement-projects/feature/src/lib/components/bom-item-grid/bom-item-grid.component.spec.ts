@@ -477,6 +477,79 @@ describe('BomGridComponent', () => {
   describe('On delete BOM lines modal window closed', () => {
     let projectsFacade;
     let deleteBomItem: MEPToolbarItem;
+    const forbiddenItems = [
+      {
+        id: 'bom-line-id-1',
+        orders: [
+          {
+            "bomLineId": "bom-line-id-1",
+            "id": null,
+            "isDeleted": false,
+            "orderId": "order-id-1",
+            "quantity": 0,
+            "phaseType": "Order"
+          },
+          {
+            "bomLineId": "bom-line-id-1",
+            "id": null,
+            "isDeleted": false,
+            "orderId": "order-id-2",
+            "quantity": 0,
+            "phaseType": "Quote"
+          }
+        ]
+      },
+      {
+        id: 'bom-line-id-2',
+        orders: [
+          {
+            "bomLineId": "bom-line-id-2",
+            "id": null,
+            "isDeleted": false,
+            "orderId": "order-id-2",
+            "quantity": 0,
+            "phaseType": "Order"
+          }
+        ]
+      },
+    ];
+    const restrictedItems = [
+      {
+        id: 'bom-line-id-1',
+        orders: [
+          {
+            "bomLineId": "bom-line-id-1",
+            "id": null,
+            "isDeleted": false,
+            "orderId": "order-id-1",
+            "quantity": 0,
+            "phaseType": "Order"
+          },
+          {
+            "bomLineId": "bom-line-id-1",
+            "id": null,
+            "isDeleted": false,
+            "orderId": "order-id-2",
+            "quantity": 0,
+            "phaseType": "Quote"
+          }
+        ]
+      },
+      {
+        id: 'bom-line-id-2',
+        orders: []
+      },
+    ];
+    const allowedItems = [
+      {
+        id: 'bom-line-id-1',
+        orders: []
+      },
+      {
+        id: 'bom-line-id-2',
+        orders: []
+      },
+    ];
 
     beforeEach(() => {
       projectsFacade = TestBed.inject(SxuiProjectsFacade);
@@ -507,19 +580,40 @@ describe('BomGridComponent', () => {
       expect((component as any).deleteSelectedBomLines).toHaveBeenCalled();
     }));
 
-    it('should delete specified BOM lines by calling deleteBomLines facade method', () => {
-      fixture.componentInstance.selectedRows$.next([
-        {
-          id: 'bom-line-id-1',
-          orders: []
-        },
-        {
-          id: 'bom-line-id-2',
-          orders: []
-        },
-      ]);
+    it('should not delete any items (when only items associated with quote or order are selected)', () => {
+      fixture.componentInstance.selectedRows$.next(forbiddenItems);
+      (component as any).deleteSelectedBomLines();
+      expect(projectsFacade.deleteBomLines).not.toHaveBeenCalled();
+    });
+
+    it('should delete only items with no quote or order associated (when a mix of items are selected)', () => {
+      fixture.componentInstance.selectedRows$.next(restrictedItems);
+      (component as any).deleteSelectedBomLines();
+      expect(projectsFacade.deleteBomLines).toHaveBeenCalledOnceWith(['bom-line-id-2']);
+    });
+
+    it('should delete specified items (when items selected can all be deleted)', () => {
+      fixture.componentInstance.selectedRows$.next(allowedItems);
       (component as any).deleteSelectedBomLines();
       expect(projectsFacade.deleteBomLines).toHaveBeenCalledOnceWith(['bom-line-id-1', 'bom-line-id-2']);
+    });
+
+    it('should handle delete bom items subscriptions (when only items associated with quote or order are selected)', () => {
+      fixture.componentInstance.selectedRows$.next(forbiddenItems);
+      (component as any).handleDeleteBomItemsSubscriptions();
+      expect((component as any).canDeleteBomItems).toBe(BomItemDeleteModalEnum.Forbidden);
+    });
+
+    it('should handle delete bom items subscriptions (when a mix of items are selected)', () => {
+      fixture.componentInstance.selectedRows$.next(restrictedItems);
+      (component as any).handleDeleteBomItemsSubscriptions();
+      expect((component as any).canDeleteBomItems).toBe(BomItemDeleteModalEnum.Restricted);
+    });
+
+    it('should handle delete bom items subscriptions (when items selected can all be deleted)', () => {
+      fixture.componentInstance.selectedRows$.next(allowedItems);
+      (component as any).handleDeleteBomItemsSubscriptions();
+      expect((component as any).canDeleteBomItems).toBe(BomItemDeleteModalEnum.Allowed);
     });
   });
 

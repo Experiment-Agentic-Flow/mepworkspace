@@ -22,10 +22,10 @@
   </div>
 
   <div id="modalBody">
-    <div *ngIf="ref?.data?.icon" id="modalIcon">
+    <div *ngIf="ref?.data?.icon" id="modalIcon" class="modal-icon">
       <img [src]="ref?.data?.icon" /> 
     </div>
-    <div id="modalMessage">
+    <div id="modalMessage" class="modal-message">
       {{ ref?.data?.message }}
     </div>
   </div>
