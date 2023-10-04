@@ -9,6 +9,7 @@ import { AboutInfo } from '../models/about-info';
 import { ShiftAction } from '../models/shift-action';
 import { ShowSysquePopupAction } from '../+state/toolbelt.actions';
 import { SysqueSystemOptionsComponent } from '../sysque-system-options/sysque-system-options.component';
+import { SystemOptions } from '../models/system-options';
 
 @Component({
   selector: 'hcworkspace-electrical-toolbelt',
@@ -16,57 +17,40 @@ import { SysqueSystemOptionsComponent } from '../sysque-system-options/sysque-sy
   styleUrls: ['./electrical-toolbelt.component.scss'],
 })
 export class ElectricalToolbeltComponent {
-    @Input() toolItems: ToolGroup[];
-    rotationValue: number;
-    rotationDirection: RotationDirection;
-    shiftAction: ShiftAction;
-    infoDialogVisible=false;
-    constructor(private store: Store) { }
+  @Input() toolItems: ToolGroup[];
+  rotationValue: number;
+  rotationDirection: RotationDirection;
+  shiftAction: ShiftAction;
+  infoDialogVisible = false;
+  constructor(private store: Store) {}
 
-    emitRotationValue(value: number, direction: RotationDirection):void{
-      //todo
-      this.rotationValue = value;
-      this.rotationDirection = direction;
-      console.log(`Rotation value: ${value} --- Rotation direction: ${direction}` );
-    }
+  emitRotationValue(value: number, direction: RotationDirection): void {
+    //todo
+    this.rotationValue = value;
+    this.rotationDirection = direction;
+    console.log(`Rotation value: ${value} --- Rotation direction: ${direction}`);
+  }
 
-    emitShiftValue( shiftAction :ShiftAction){
-      //todo
-      this.shiftAction = shiftAction;
-      console.log(`Shift value: ${JSON.stringify(shiftAction)} ` );
-     }
+  emitShiftValue(shiftAction: ShiftAction) {
+    //todo
+    this.shiftAction = shiftAction;
+    console.log(`Shift value: ${JSON.stringify(shiftAction)} `);
+  }
 
-     showSysquePopup(){
-       const sysquePopupConfig = new SysquePopupConfig();
-      // sysquePopupConfig.component = AboutDialogComponent;
-      // sysquePopupConfig.data= new AboutInfo();
-      // (sysquePopupConfig.data as AboutInfo).companyName = "Trimble Inc";
-      // (sysquePopupConfig.data as AboutInfo).productName = "SysQue Electrcial";
-      // (sysquePopupConfig.data as AboutInfo).version = "1.0.2";
-      // (sysquePopupConfig.data as AboutInfo).copyrights = "© Copyright 2023, Trimble Inc.";
-      // (sysquePopupConfig.data as AboutInfo).useremail = "dummyuser@trimble.com";
-      // sysquePopupConfig.dragEnabled = true;
-      // sysquePopupConfig.visible = true;
-      // sysquePopupConfig.width = 700;
-      // sysquePopupConfig.height = 700;
-      // sysquePopupConfig.title = "SysQue Electrcial";
-      // sysquePopupConfig.hideOnOutsideClick = false;
-      // sysquePopupConfig.showCloseButton = true;
+  showSysquePopup() {
+    const sysquePopupConfig = new SysquePopupConfig();
+    const systemOptions = new SystemOptions();
+    systemOptions.buttonLabel = 'Create';
+    systemOptions.componentTitle = 'Create System';
+    sysquePopupConfig.data = systemOptions;
+    sysquePopupConfig.component = SysqueSystemOptionsComponent;
+    sysquePopupConfig.data = systemOptions;
+    sysquePopupConfig.dragEnabled = true;
+    sysquePopupConfig.visible = true;
 
-       sysquePopupConfig.component = SysqueSystemOptionsComponent;
-      sysquePopupConfig.data= null;
-      // (sysquePopupConfig.data as AboutInfo).companyName = "Trimble Inc";
-      // (sysquePopupConfig.data as AboutInfo).productName = "SysQue Electrcial";
-      // (sysquePopupConfig.data as AboutInfo).version = "1.0.2";
-      // (sysquePopupConfig.data as AboutInfo).copyrights = "© Copyright 2023, Trimble Inc.";
-      // (sysquePopupConfig.data as AboutInfo).useremail = "dummyuser@trimble.com";
-      sysquePopupConfig.dragEnabled = true;
-      sysquePopupConfig.visible = true;
- 
-      sysquePopupConfig.hideOnOutsideClick = false;
-      sysquePopupConfig.showCloseButton = true;
+    sysquePopupConfig.hideOnOutsideClick = false;
+    sysquePopupConfig.showCloseButton = true;
 
-
-      this.store.dispatch(ShowSysquePopupAction({sysquePopupConfig: sysquePopupConfig}));
-     }
+    this.store.dispatch(ShowSysquePopupAction({ sysquePopupConfig: sysquePopupConfig }));
+  }
 }
