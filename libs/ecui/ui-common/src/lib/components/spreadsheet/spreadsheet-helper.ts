@@ -22,7 +22,7 @@ export class SpreadsheetHelper {
     private itemStyleInitialValues = CssStyleOverride.initialValues();
     public styleKeys = Object.keys(this.itemStyleInitialValues);
     public rowStylesByStyleName: { [ name: string]: CssStyleOverride };
-    public readonly styleNameTemplate = "spreadsheet-row-style-";
+    public readonly styleNameTemplate = "ssrs-";//"spreadsheet-row-style-";
     public styleNameTemplateIndex = 0;
 
     // Printing
@@ -34,6 +34,8 @@ export class SpreadsheetHelper {
     constructor(private spreadsheet: SpreadsheetComponent) {
     }
 
+    // rather than dump out a lot of style data per cell, we create a set of named styles to carry
+    // that information - much more compact.
     findOrAddStyleName(styleToFindOrAdd: CssStyleOverride): string {
         let styleNameFoundOrAdded = "";
         let styleNames = Object.keys(this.rowStylesByStyleName);
