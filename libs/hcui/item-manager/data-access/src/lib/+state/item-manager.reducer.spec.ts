@@ -237,16 +237,19 @@ describe('Item Manager Reducer', () => {
         {
           id: '1001',
           name: 'List1',
+          isSeedData: true,
           industry: DiscriminatorIndustry.Electrical,
         },
         {
           id: '1002',
           name: 'List2',
+          isSeedData: false,
           industry: DiscriminatorIndustry.Mechanical,
         },
         {
           id: '1003',
           name: 'List3',
+          isSeedData: true,
           industry: DiscriminatorIndustry.Electrical,
         },
       ];
@@ -259,6 +262,7 @@ describe('Item Manager Reducer', () => {
       const newState = itemManagerReducer(initialState, initialAction);
 
       expect(newState.favoriteLists.length).toBe(mockFavoriteLists.length);
+      expect(newState.favoriteLists[0].isSeedData).toBe(false);
       expect(newState.favoriteListsLoaded).toEqual(true);
     });
 
