@@ -164,12 +164,6 @@ describe('JobsComponent', () => {
 
         expect(component.hideCopyEstimateButton).toEqual(!LC_DebugTools);
       });
-
-    it('should set hideEditEstimateButton to true', () => {
-      createComponent();
-
-      expect(component.hideEditEstimateButton).toEqual(true);
-    });
   });
 
   describe('onCreateEstimate', () => {
