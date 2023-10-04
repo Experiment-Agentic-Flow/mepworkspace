@@ -37,20 +37,20 @@ export class ElectricalToolbeltComponent {
     console.log(`Shift value: ${JSON.stringify(shiftAction)} `);
   }
 
-  showSysquePopup() {
-    const sysquePopupConfig = new SysquePopupConfig();
-    const systemOptions = new SystemOptions();
-    systemOptions.buttonLabel = 'Create';
-    systemOptions.componentTitle = 'Create System';
-    sysquePopupConfig.data = systemOptions;
-    sysquePopupConfig.component = SysqueSystemOptionsComponent;
-    sysquePopupConfig.data = systemOptions;
-    sysquePopupConfig.dragEnabled = true;
-    sysquePopupConfig.visible = true;
+  // showSysquePopup() {
+  //   const sysquePopupConfig = new SysquePopupConfig();
+  //   const systemOptions = new SystemOptions();
+  //   systemOptions.buttonLabel = 'Create';
+  //   systemOptions.componentTitle = 'Create System';
+  //   sysquePopupConfig.data = systemOptions;
+  //   sysquePopupConfig.component = SysqueSystemOptionsComponent;
+  //   sysquePopupConfig.data = systemOptions;
+  //   sysquePopupConfig.dragEnabled = true;
+  //   sysquePopupConfig.visible = true;
 
-    sysquePopupConfig.hideOnOutsideClick = false;
-    sysquePopupConfig.showCloseButton = true;
+  //   sysquePopupConfig.hideOnOutsideClick = false;
+  //   sysquePopupConfig.showCloseButton = true;
 
-    this.store.dispatch(ShowSysquePopupAction({ sysquePopupConfig: sysquePopupConfig }));
-  }
+  //   this.store.dispatch(ShowSysquePopupAction({ sysquePopupConfig: sysquePopupConfig }));
+  // }
 }
