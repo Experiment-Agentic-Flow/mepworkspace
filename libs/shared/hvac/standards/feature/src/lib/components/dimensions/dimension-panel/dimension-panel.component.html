@@ -21,7 +21,7 @@
     <form autocomplete="off" (ngSubmit)="onFormSubmit()" [formGroup]="dimensionForm">
       <div class="row">
         <div class="form-group col-md-6">
-          <label for="dimensionInput" class="theme-input-label theme-input-required-asterisk">{{
+          <label for="dimensionInput" class="theme-input-label theme-input-required-asterisk" [ngClass]="{'error': invalidDimension}">{{
             p('dimension.label.' + shape.toLowerCase())
           }}</label>
           <input
