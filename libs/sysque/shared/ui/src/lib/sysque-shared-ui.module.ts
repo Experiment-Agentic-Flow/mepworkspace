@@ -7,13 +7,10 @@ import {
   DxSelectBoxModule,
   DxButtonModule,
   DxTemplateModule,
-  DxTemplateHost,
-  DxTemplateDirective,
 } from 'devextreme-angular';
 import { SysQuePopupComponent } from './components/sysque-popup/sysque-popup.component';
-import { SysqueSystemOptionsComponent } from '../../../../toolbelt/feature/src/lib/sysque-system-options/sysque-system-options.component';
 import { FormsModule } from '@angular/forms';
-import { CanvasAlertComponent } from '@hcworkspace/shared/estimating/annotations/feature';
+import { CanvasAlertComponent } from '../../../../../../libs/shared/estimating/annotations/feature/src/lib/components/canvas-alert/canvas-alert.component';
 
 @NgModule({
   imports: [

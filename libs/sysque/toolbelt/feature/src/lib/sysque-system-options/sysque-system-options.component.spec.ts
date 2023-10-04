@@ -4,6 +4,7 @@ import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { SysqueSystemOptionsComponent } from './sysque-system-options.component';
 import { SystemOptions } from '../models/system-options';
 import { SysQuePopupComponent } from '../../../../../shared/ui/src/lib/components/sysque-popup/sysque-popup.component';
+import { DxButtonModule, DxPopupModule, DxSelectBoxModule, DxTemplateHost, DxTemplateModule } from 'devextreme-angular';
 
 describe('SysqueSystemOptionsComponent', () => {
   let component: SysqueSystemOptionsComponent;
@@ -13,7 +14,7 @@ describe('SysqueSystemOptionsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueSystemOptionsComponent, SysQuePopupComponent],
-      imports: [FormsModule],
+      imports: [FormsModule, DxPopupModule, DxSelectBoxModule, DxButtonModule, DxTemplateModule],
       providers: [DotNetRequestMessageService],
     }).compileComponents();
 
