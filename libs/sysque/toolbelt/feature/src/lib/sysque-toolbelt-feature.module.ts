@@ -8,6 +8,7 @@ import {
   DxPopupModule,
   DxSwitchModule,
   DxTemplateHost,
+  DxTemplateModule,
 } from 'devextreme-angular';
 import { ShiftSegmentComponent } from './shift-segment/shift-segment.component';
 import { SwitchWithLabelVComponent } from './switch-with-label-v/switch-with-label-v.component';
@@ -31,6 +32,7 @@ import { SysquePopupAdDirective } from './app-shell/sysque-popup-adDirective';
     DxAccordionModule,
     DxNumberBoxModule,
     DxPopupModule,
+    DxTemplateModule
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   declarations: [

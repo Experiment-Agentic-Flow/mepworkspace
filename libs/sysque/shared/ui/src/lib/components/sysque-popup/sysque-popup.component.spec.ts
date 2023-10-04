@@ -25,7 +25,7 @@ describe('SysQuePopupComponent', () => {
   });
 
   it('should have default values for properties', () => {
-    expect(component.title).toBe('Default Title');
+    expect(component.title).toBe('');
     expect(component.width).toBe(500);
     expect(component.height).toBe(500);
     expect(component.visible).toBe(false);

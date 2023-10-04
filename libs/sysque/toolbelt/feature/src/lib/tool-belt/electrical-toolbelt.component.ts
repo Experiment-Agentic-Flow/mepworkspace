@@ -8,6 +8,7 @@ import { SysquePopupConfig } from '../models/sysque-popup-config';
 import { AboutInfo } from '../models/about-info';
 import { ShiftAction } from '../models/shift-action';
 import { ShowSysquePopupAction } from '../+state/toolbelt.actions';
+import { SysqueSystemOptionsComponent } from 'libs/sysque/shared/ui/src/lib/components/sysque-system-options/sysque-system-options.component';
 
 @Component({
   selector: 'hcworkspace-electrical-toolbelt',
@@ -37,20 +38,35 @@ export class ElectricalToolbeltComponent {
 
      showSysquePopup(){
       const sysquePopupConfig = new SysquePopupConfig();
-      sysquePopupConfig.component = AboutDialogComponent;
-      sysquePopupConfig.data= new AboutInfo();
-      (sysquePopupConfig.data as AboutInfo).companyName = "Trimble Inc";
-      (sysquePopupConfig.data as AboutInfo).productName = "SysQue Electrcial";
-      (sysquePopupConfig.data as AboutInfo).version = "1.0.2";
-      (sysquePopupConfig.data as AboutInfo).copyrights = "© Copyright 2023, Trimble Inc.";
-      (sysquePopupConfig.data as AboutInfo).useremail = "dummyuser@trimble.com";
-      sysquePopupConfig.dragEnabled = true;
-      sysquePopupConfig.visible = true;
-      sysquePopupConfig.width = 700;
-      sysquePopupConfig.height = 700;
-      sysquePopupConfig.title = "SysQue Electrcial";
-      sysquePopupConfig.hideOnOutsideClick = false;
-      sysquePopupConfig.showCloseButton = true;
+      // sysquePopupConfig.component = AboutDialogComponent;
+      // sysquePopupConfig.data= new AboutInfo();
+      // (sysquePopupConfig.data as AboutInfo).companyName = "Trimble Inc";
+      // (sysquePopupConfig.data as AboutInfo).productName = "SysQue Electrcial";
+      // (sysquePopupConfig.data as AboutInfo).version = "1.0.2";
+      // (sysquePopupConfig.data as AboutInfo).copyrights = "© Copyright 2023, Trimble Inc.";
+      // (sysquePopupConfig.data as AboutInfo).useremail = "dummyuser@trimble.com";
+      // sysquePopupConfig.dragEnabled = true;
+      // sysquePopupConfig.visible = true;
+      // sysquePopupConfig.width = 700;
+      // sysquePopupConfig.height = 700;
+      // sysquePopupConfig.title = "SysQue Electrcial";
+      // sysquePopupConfig.hideOnOutsideClick = false;
+      // sysquePopupConfig.showCloseButton = true;
+
+       sysquePopupConfig.component = SysqueSystemOptionsComponent;
+      sysquePopupConfig.data= null;
+      // (sysquePopupConfig.data as AboutInfo).companyName = "Trimble Inc";
+      // (sysquePopupConfig.data as AboutInfo).productName = "SysQue Electrcial";
+      // (sysquePopupConfig.data as AboutInfo).version = "1.0.2";
+      // (sysquePopupConfig.data as AboutInfo).copyrights = "© Copyright 2023, Trimble Inc.";
+      // (sysquePopupConfig.data as AboutInfo).useremail = "dummyuser@trimble.com";
+      // sysquePopupConfig.dragEnabled = true;
+      // sysquePopupConfig.visible = true;
+      // sysquePopupConfig.width = 700;
+      // sysquePopupConfig.height = 700;
+      // sysquePopupConfig.title = "SysQue Electrcial";
+      // sysquePopupConfig.hideOnOutsideClick = false;
+      // sysquePopupConfig.showCloseButton = true;
 
 
       this.store.dispatch(ShowSysquePopupAction({sysquePopupConfig: sysquePopupConfig}));
