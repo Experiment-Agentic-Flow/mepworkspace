@@ -2,7 +2,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AboutDialogComponent } from './about-dialog.component';
 import { DxButtonModule, DxPopupComponent } from 'devextreme-angular';
 import { provideMockStore } from '@ngrx/store/testing';
-import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { SysQuePopupComponent } from '../../../../../shared/ui/src/lib/components/sysque-popup/sysque-popup.component';
@@ -31,6 +30,7 @@ describe('AboutDialogComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [AboutDialogComponent, SysQuePopupComponent, DxPopupComponent],
       imports :[DxButtonModule, SysQueSharedUiModule ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         provideMockStore({
           initialState,
