@@ -110,4 +110,16 @@ describe('Projects Actions', () => {
   it('should return addNewBomLinesFailure action', () => {
     expect(fromProjects.addNewBomLinesFailure.type).toBe('[Procurement Projects] Add New Bom Lines Failure');
   });
+  
+  it('should return deleteBomLines action', () => {
+    expect(fromProjects.deleteBomLines.type).toBe('[Procurement Projects] Delete Bom Lines');
+  });
+
+  it('should return setDeletedBomLines action', () => {
+    expect(fromProjects.setDeletedBomLines.type).toBe('[Procurement Projects] Set Deleted Bom Lines');
+  });
+
+  it('should return deleteBomLinesFailure action', () => {
+    expect(fromProjects.deleteBomLinesFailure.type).toBe('[Procurement Projects] Delete Bom Lines Failure');
+  });
 });

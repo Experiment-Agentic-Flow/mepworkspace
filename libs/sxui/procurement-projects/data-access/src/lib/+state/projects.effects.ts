@@ -13,7 +13,7 @@ import { ContractorIntegrationService } from '../services/contractor-integration
 import { CreateBomSignalRReceiverService } from '../services/create-bom-signalr-receiver.service';
 import { ProfilesService } from 'libs/shared/platform/projects/data-access/src/lib/services/profiles.service';
 import { CreateBomDefinitionRequest } from '@hcworkspace/sxui/procurement-projects/model';
-import { HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse, HttpResponseBase } from '@angular/common/http';
 
 @Injectable()
 export class SxuiProjectsEffects extends ProjectsEffects {
@@ -210,7 +210,12 @@ export class SxuiProjectsEffects extends ProjectsEffects {
         const requests = [];
         action.bomLineIds.forEach(id => requests.push(this.bomService.deleteBomLine(id)));
         return forkJoin(requests).pipe(
-          map(() => SxuiProjectsActions.setDeletedBomLines({ bomLineIds: action.bomLineIds })),
+          map((response: HttpResponseBase[]) => {
+            if(response.every(resp => resp.status === 204)) {
+              return SxuiProjectsActions.setDeletedBomLines({ bomLineIds: action.bomLineIds });
+            }
+            return SxuiProjectsActions.deleteBomLinesFailure({ errorMessage: 'Error' });
+          }),
           catchError((error) => {
             return of(SxuiProjectsActions.deleteBomLinesFailure({ errorMessage: error }));
           })
