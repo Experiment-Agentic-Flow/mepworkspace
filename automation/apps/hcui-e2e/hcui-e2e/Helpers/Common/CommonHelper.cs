@@ -109,9 +109,7 @@ namespace hcui_e2e.Helpers.Common
       _projectHelper.NavigateToProjects();
       _projectHelper.CreateProject("ProjectTest");
       _estimatesPage.IsEstimatesPageVisible();
-      _estimateHelper.CreateEstimate(_estimateSetUp.ScenarioRegionIndustry, createEstimateName, estimateId, _estimateSetUp.Estimate.Status["draft"],
-      _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.ContentLanguage["french"], _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"],
-      _estimateSetUp.Estimate.MeasurementUnits["ImperialUnit"]);
+      _estimateHelper.CreateEstimate(_estimateSetUp.ScenarioRegionIndustry, createEstimateName, estimateId);
       _takeoffOptionsPage.ClickContinueWithDrawingButton();
     }
 
@@ -120,9 +118,7 @@ namespace hcui_e2e.Helpers.Common
       _projectHelper.NavigateToProjects();
       _projectHelper.CreateProject("ProjectTest");
       _estimatesPage.IsEstimatesPageVisible();
-      _estimateHelper.CreateEstimate(_estimateSetUp.ScenarioRegionIndustry, createEstimateName, estimateId, _estimateSetUp.Estimate.Status["draft"],
-      _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.ContentLanguage["french"], _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"],
-      _estimateSetUp.Estimate.MeasurementUnits["ImperialUnit"]);
+      _estimateHelper.CreateEstimate(_estimateSetUp.ScenarioRegionIndustry, createEstimateName, estimateId);
       _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
     }
 
