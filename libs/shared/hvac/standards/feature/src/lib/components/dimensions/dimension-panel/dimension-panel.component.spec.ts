@@ -201,6 +201,7 @@ describe('DimensionPanelComponent', () => {
       {shape: Shape.Round, dimension: 50, gauge: 6, isInvalidDimension: true, isDisabled: true, validationText: 'en.hvacStandards.dimensions.validationUnicityErrorMessageRound'},
       {shape: Shape.Rectangular, dimension: 50, gauge: 6, isInvalidDimension: true, isDisabled: true, validationText: 'en.hvacStandards.dimensions.validationUnicityErrorMessageRectangular'},
       {shape: Shape.Round, dimension: 25, gauge: 6, isInvalidDimension: false, isDisabled: false, validationText: ''},
+      {shape: Shape.Round, dimension: null, gauge: 6, isInvalidDimension: false, isDisabled: true, validationText: ''},
     ].forEach((scenario) => {
       it('should set invalidDimension and invalidDimensionText to expected values', () => {
         component.shape = scenario.shape;
