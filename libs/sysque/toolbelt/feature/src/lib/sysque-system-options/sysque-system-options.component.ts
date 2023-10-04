@@ -1,6 +1,5 @@
 import { Component, OnInit, EventEmitter, Input, Output } from '@angular/core';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
-import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'sysque-system-options',
@@ -22,6 +21,7 @@ export class SysqueSystemOptionsComponent implements OnInit {
   warningMessage: string;
   alertHeight = 350;
   nonAlertHeight = 298;
+  label= "Create System";
   @Input() data : any;
   @Output() close = new EventEmitter();  
 
@@ -66,6 +66,11 @@ export class SysqueSystemOptionsComponent implements OnInit {
     this.showAlert();
     const requestResponse = this.messageHandler.sendRequest('OnSysqueSystemOptionsCommand', [this.userInput]);    
     this.hideAlert();
+  }
+
+  closeWindow() {
+    this.visible = false;
+    this.close.emit();    
   }
 
   sysItems = 

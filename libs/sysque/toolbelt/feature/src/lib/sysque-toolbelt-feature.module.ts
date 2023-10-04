@@ -6,6 +6,7 @@ import {
   DxListModule,
   DxNumberBoxModule,
   DxPopupModule,
+  DxSelectBoxModule,
   DxSwitchModule,
   DxTemplateHost,
   DxTemplateModule,
@@ -21,6 +22,8 @@ import { ElectricalToolbeltComponent } from './tool-belt/electrical-toolbelt.com
 import { AppShellComponent } from './app-shell/app-shell.component';
 import { SelectSystemComponent } from './select-system/select-system.component';
 import { SysquePopupAdDirective } from './app-shell/sysque-popup-adDirective';
+import { FormsModule } from '@angular/forms';
+import { SysqueSystemOptionsComponent } from './sysque-system-options/sysque-system-options.component';
 
 @NgModule({
   imports: [
@@ -32,7 +35,9 @@ import { SysquePopupAdDirective } from './app-shell/sysque-popup-adDirective';
     DxAccordionModule,
     DxNumberBoxModule,
     DxPopupModule,
-    DxTemplateModule
+    DxTemplateModule,
+    FormsModule,
+    DxSelectBoxModule
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   declarations: [
@@ -45,7 +50,8 @@ import { SysquePopupAdDirective } from './app-shell/sysque-popup-adDirective';
     AppShellComponent,
     SelectSystemComponent,
     SysqueSelectBoxComponent,
-    SysquePopupAdDirective
+    SysquePopupAdDirective,
+    SysqueSystemOptionsComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -55,7 +61,8 @@ import { SysquePopupAdDirective } from './app-shell/sysque-popup-adDirective';
     AboutDialogComponent,
     AppShellComponent,
     SelectSystemComponent,
-    SysquePopupAdDirective
+    SysquePopupAdDirective,
+    SysqueSystemOptionsComponent
 
   ],
 })
