@@ -18,7 +18,7 @@ export class SysQuePopupComponent {
 
   constructor() {
     this.applicationTitle = '';
-    this.componentTitle = 'Default Title';
+    this.componentTitle = '';
     this.width = 500;
     this.height = 500;
     this.dragEnabled = true;

@@ -20,7 +20,7 @@
       (onValueChanged)="onFileSelected($event)"
     ></dx-file-uploader>
     <div class="schedule-name-container">
-      <input type="text" [(ngModel)]="scheduleName" placeholder="Schedule name" class="schedule-name-input" pattern="[a-zA-Z].*" (input)="onUserInputChanged()"/>
+      <input type="text" [(ngModel)]="scheduleName" placeholder="{{data.scheduleName}}" class="schedule-name-input" pattern="[a-zA-Z].*" (input)="onUserInputChanged()"/>
     </div>
     <mep-canvas-alert class="canvas-alert"
       *ngIf="warningMessage"
@@ -33,7 +33,7 @@
     <dx-button
       id="import-button"
       class="import-button" [ngClass]="{'disabled-import-button': isImportButtonDisabled}"
-      text="Import"
+      text="{{data.buttonName}}"
       (click)="importSchedule()"
       [disabled]="isImportButtonDisabled"
     >

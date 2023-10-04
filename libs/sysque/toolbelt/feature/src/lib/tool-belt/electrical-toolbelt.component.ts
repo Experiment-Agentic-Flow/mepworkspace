@@ -8,8 +8,8 @@ import { SysquePopupConfig } from '../models/sysque-popup-config';
 import { AboutInfo } from '../models/about-info';
 import { ShiftAction } from '../models/shift-action';
 import { ShowSysquePopupAction } from '../+state/toolbelt.actions';
-import { ImportScheduleComponent } from 'libs/sysque/import-schedule/feature/src/lib/components/import-schedule/import-schedule.component';
-import { ImportScheduleInfo } from 'libs/sysque/import-schedule/feature/src/lib/models/import-schedule-model';
+import { ImportScheduleInfo } from '../models/import-schedule-model';
+import { ImportScheduleComponent } from '../import-schedule/import-schedule.component';
 
 @Component({
   selector: 'hcworkspace-electrical-toolbelt',
@@ -41,43 +41,55 @@ export class ElectricalToolbeltComponent {
      showSysquePopup(event: any){
       this.myValue = event.itemData.itemName;
       console.log(this.myValue);
-      const sysquePopupConfig = new SysquePopupConfig();
+      let sysquePopupConfig = new SysquePopupConfig();
       switch(this.myValue){
         case "About Electrical":
           {
-            sysquePopupConfig.component = AboutDialogComponent;
-            sysquePopupConfig.data= new AboutInfo();
-            (sysquePopupConfig.data as AboutInfo).companyName = "Trimble Inc";
-            (sysquePopupConfig.data as AboutInfo).productName = "SysQue Electrcial";
-            (sysquePopupConfig.data as AboutInfo).version = "1.0.2";
-            (sysquePopupConfig.data as AboutInfo).copyrights = "© Copyright 2023, Trimble Inc.";
-            (sysquePopupConfig.data as AboutInfo).useremail = "dummyuser@trimble.com";
-            sysquePopupConfig.dragEnabled = true;
-            sysquePopupConfig.visible = true;
-            sysquePopupConfig.width = 700;
-            sysquePopupConfig.height = 700;
-            sysquePopupConfig.title = "SysQue Electrcial";
-            sysquePopupConfig.hideOnOutsideClick = false;
-            sysquePopupConfig.showCloseButton = true;
+            this.createAboutSysQueDialog(sysquePopupConfig);
             break;
           }
         case "Import Schedule":
         {
-          sysquePopupConfig.component = ImportScheduleComponent;
-          sysquePopupConfig.data = new ImportScheduleInfo();
-          (sysquePopupConfig.data as ImportScheduleInfo).scheduleName = "Schedule name";
-          (sysquePopupConfig.data as ImportScheduleInfo).buttonName = "Import";
-          sysquePopupConfig.dragEnabled = true;
-            sysquePopupConfig.visible = true;
-            sysquePopupConfig.width = 700;
-            sysquePopupConfig.height = 700;
-            sysquePopupConfig.title = "SysQue Electrcial";
-            sysquePopupConfig.hideOnOutsideClick = false;
-            sysquePopupConfig.showCloseButton = true;
+          this.createImportScheduleDialog(sysquePopupConfig);
           break;
         }
       }
      
       this.store.dispatch(ShowSysquePopupAction({sysquePopupConfig: sysquePopupConfig}));
+     }
+
+     createImportScheduleDialog(sysquePopupConfig:SysquePopupConfig) : any{
+      sysquePopupConfig.component = ImportScheduleComponent;
+          sysquePopupConfig.data = new ImportScheduleInfo();
+          (sysquePopupConfig.data as ImportScheduleInfo).scheduleName = "Schedule name";
+          (sysquePopupConfig.data as ImportScheduleInfo).buttonName = "Import";
+          sysquePopupConfig.dragEnabled = true;
+            sysquePopupConfig.visible = true;
+            sysquePopupConfig.width = 493;
+            sysquePopupConfig.height = 298;
+            sysquePopupConfig.title = "SysQue Electrcial";
+            sysquePopupConfig.hideOnOutsideClick = false;
+            sysquePopupConfig.showCloseButton = true;
+
+      return sysquePopupConfig;
+     }
+
+     createAboutSysQueDialog(sysquePopupConfig:SysquePopupConfig) : any{
+      sysquePopupConfig.component = AboutDialogComponent;
+      sysquePopupConfig.data= new AboutInfo();
+      (sysquePopupConfig.data as AboutInfo).companyName = "Trimble Inc";
+      (sysquePopupConfig.data as AboutInfo).productName = "SysQue Electrcial";
+      (sysquePopupConfig.data as AboutInfo).version = "1.0.2";
+      (sysquePopupConfig.data as AboutInfo).copyrights = "© Copyright 2023, Trimble Inc.";
+      (sysquePopupConfig.data as AboutInfo).useremail = "dummyuser@trimble.com";
+      sysquePopupConfig.dragEnabled = true;
+      sysquePopupConfig.visible = true;
+      sysquePopupConfig.width = 700;
+      sysquePopupConfig.height = 700;
+      sysquePopupConfig.title = "SysQue Electrcial";
+      sysquePopupConfig.hideOnOutsideClick = false;
+      sysquePopupConfig.showCloseButton = true;
+
+      return sysquePopupConfig;
      }
 }
