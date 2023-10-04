@@ -4,13 +4,13 @@ import { Observable, forkJoin, of } from 'rxjs';
 import {
   Gauge, Material, ReplaceMaterialRequest, Shop, CreateShopRequest,
   ShopStandard, ReplaceStandardRequest, CreateStandardRequest, PressureClass,
-  Dimension, Shape, UpdateDimensionRequest, CreatePressureClassRequest,
+  Dimension, UpdateDimensionRequest, CreatePressureClassRequest,
   ReplacePressureClassRequest, CreateDimensionRequest, PageResponse, CreateShopResponse,
   ProjectStandardResponse, CreateProjectStandardResponse, CreateShopStandardResponse,
   UiStandard, CreatePressureClassResponse, ReplaceStandardResponse, CreateDimensionResponse, UpdateGaugeRequest
 } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
-import { delay, concatMap, map, mergeMap, catchError } from 'rxjs/operators';
+import { map, mergeMap, catchError } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class ShopDcsService {
