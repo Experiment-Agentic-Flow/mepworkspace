@@ -52,6 +52,6 @@ export class ElectricalToolbeltComponent {
     sysquePopupConfig.hideOnOutsideClick = false;
     sysquePopupConfig.showCloseButton = true;
 
-  //   this.store.dispatch(ShowSysquePopupAction({ sysquePopupConfig: sysquePopupConfig }));
-  // }
+  this.store.dispatch(ShowSysquePopupAction({ sysquePopupConfig: sysquePopupConfig }));
+  }
 }
