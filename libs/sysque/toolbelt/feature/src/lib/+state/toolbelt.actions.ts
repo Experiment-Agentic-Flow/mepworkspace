@@ -1,7 +1,7 @@
 import { createAction, props } from '@ngrx/store';
 import { ToolbeltActionsNames } from './toolbelt-actions-names';
-import { SystemDef, HangerSpecification } from '../../../../../libs/sysque/toolbelt/data-access/src'
-import { ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
+import { HangerSpecification, SystemDef } from 'libs/sysque/toolbelt/data-access/src';
+import { SysquePopupConfig, ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
 
 export const InitializeToolbeltAccordionGroups = createAction(ToolbeltActionsNames.InitializeToolbeltAccordionGroups());
 
@@ -23,3 +23,9 @@ export const InitializeHangerSpecificationsSuccess = createAction(
   ToolbeltActionsNames.InitializeHangerSpecificationsSuccess(),
   props<{ hangerSpecifications: HangerSpecification[] }>()
 );
+
+export const ShowSysquePopupAction = createAction(
+                                                  ToolbeltActionsNames.ShowSysquePopupAction(), 
+                                                  props<{sysquePopupConfig: SysquePopupConfig}>()
+                                                  );
+
