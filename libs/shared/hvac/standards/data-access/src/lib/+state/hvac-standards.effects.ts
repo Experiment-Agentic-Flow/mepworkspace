@@ -442,7 +442,7 @@ export class HvacStandardsEffects {
           id: projectStandard.id,
           name: projectStandard.name,
           projectId: projectId,
-          // TODO temporary workaround to the standards treeview not having the pressure classes loaded
+          // Temporary workaround to the standards treeview not having the pressure classes loaded
           // when the page is opened. Load a dummy pressure class which will be replaced when the user
           // clicks on the standard or expands the node.
           pressureClasses: [{ id: Guid.create().toString(), name: " " }],
@@ -459,7 +459,7 @@ export class HvacStandardsEffects {
         standards.push({
           id: shopStandard.id,
           name: shopStandard.name,
-          // TODO temporary workaround to the standards treeview not having the pressure classes loaded
+          // Temporary workaround to the standards treeview not having the pressure classes loaded
           // when the page is opened. Load a dummy pressure class which will be replaced when the user
           // clicks on the standard or expands the node.
           pressureClasses: [{ id: Guid.create().toString(), name: " " }],
