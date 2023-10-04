@@ -1,6 +1,6 @@
 import { Component, OnInit, EventEmitter, Input, Output  } from '@angular/core';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
-import { ImportScheduleInfo } from '../../models/import-schedule-model';
+import { ImportScheduleInfo } from '../models/import-schedule-model';
 
 @Component({
   selector: 'sysque-import-schedule',

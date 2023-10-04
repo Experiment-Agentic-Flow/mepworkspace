@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import {
   DxAccordionModule,
   DxButtonModule,
+  DxFileUploaderModule,
   DxListModule,
   DxNumberBoxModule,
   DxPopupModule,
@@ -20,6 +21,8 @@ import { ElectricalToolbeltComponent } from './tool-belt/electrical-toolbelt.com
 import { AppShellComponent } from './app-shell/app-shell.component';
 import { SelectSystemComponent } from './select-system/select-system.component';
 import { SysquePopupAdDirective } from './app-shell/sysque-popup-adDirective';
+import { ImportScheduleComponent } from './import-schedule/import-schedule.component';
+import { ImportScheduleInfo } from './models/import-schedule-model';
 
 @NgModule({
   imports: [
@@ -31,6 +34,7 @@ import { SysquePopupAdDirective } from './app-shell/sysque-popup-adDirective';
     DxAccordionModule,
     DxNumberBoxModule,
     DxPopupModule,
+    DxFileUploaderModule
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   declarations: [
@@ -43,7 +47,9 @@ import { SysquePopupAdDirective } from './app-shell/sysque-popup-adDirective';
     AppShellComponent,
     SelectSystemComponent,
     SysqueSelectBoxComponent,
-    SysquePopupAdDirective
+    SysquePopupAdDirective,
+    ImportScheduleComponent,
+    ImportScheduleInfo
   ],
   exports: [
     ShiftSegmentComponent,
@@ -53,8 +59,8 @@ import { SysquePopupAdDirective } from './app-shell/sysque-popup-adDirective';
     AboutDialogComponent,
     AppShellComponent,
     SelectSystemComponent,
-    SysquePopupAdDirective
-
+    SysquePopupAdDirective,
+    ImportScheduleComponent
   ],
 })
 export class SysqueToolbeltFeatureModule {}
