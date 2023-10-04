@@ -92,7 +92,7 @@ describe('SpreadsheetHelper', () => {
     spreadsheetHelper.initForDoc();
 
     let result = spreadsheetHelper.renderHeader(panel);
-    expect(result).toContain(">Name</td>"); //column header cell 
+    expect(result).toContain(">Name</th>"); //column header cell 
 
   }); 
   // it("should styleTextFromStyle", () => {
