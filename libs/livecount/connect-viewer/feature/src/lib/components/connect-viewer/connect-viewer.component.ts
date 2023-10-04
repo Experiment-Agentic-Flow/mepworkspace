@@ -25,19 +25,27 @@ export class ConnectViewerComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.stateService.selectedModelConnectFileId$
+    this.stateService.selectedConnectFileId$
       .pipe(
         filter((modelConnectFileId) => !!modelConnectFileId),
         withLatestFrom(
           this.stateService.accessToken$,
           this.stateService.selectedProjectId$,
+          this.stateService.allModels$,
+          this.stateService.selectedEstimateId$
         ),
         takeUntil(this.unsubscribe)
       )
-      .subscribe(([modelConnectFileId, token, projectId]) => {
+      .subscribe(([modelConnectFileId, token, projectId, allModels, selectedEstimateId]) => {
         this.projectId = projectId;
         this.connectToken = token;
-        this.modelId = modelConnectFileId;
+
+        //to prevent loading incorrect model when opening quantity takeoff page without loading models list;
+        const selectedModelIndex = allModels.findIndex(
+          (model) => model.estimateId === selectedEstimateId && model.connectFileId === modelConnectFileId
+        );
+        this.modelId = selectedModelIndex === -1 ? undefined : modelConnectFileId;
+
         this.connectViewer();
       });
   }
@@ -45,8 +53,9 @@ export class ConnectViewerComponent implements OnInit {
   async connectViewer() {
     const connectEnvironment = this.connectViewerConfig.trimbleConnectEnvironment as ConnectEnvironment;
     const currentIframe = document.getElementById('connect-viewer') as HTMLIFrameElement;
-    currentIframe.src = workspaceAPI.getConnectEmbedUrl(connectEnvironment);
-    currentIframe.hidden = false;
+    if (currentIframe) {
+      currentIframe.src = workspaceAPI.getConnectEmbedUrl(connectEnvironment);
+      currentIframe.hidden = false;
     await workspaceAPI
       .connect(currentIframe, (event, args) => {})
       .then(async (API) => {
@@ -55,6 +64,7 @@ export class ConnectViewerComponent implements OnInit {
         await API.ui.setUI({ name: 'DetailsPanel.ToDos', state: 'hidden' });
         await API.ui.setUI({ name: 'DetailsPanel.Clashes', state: 'hidden' });
       });
+    }
   }
 }
 type ConnectEnvironment = 'int' | 'qa' | 'stage' | 'prod';

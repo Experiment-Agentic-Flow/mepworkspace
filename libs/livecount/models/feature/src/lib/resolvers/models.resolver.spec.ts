@@ -1,4 +1,4 @@
-import { Observable, of } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import { ModelsResolver } from './models.resolver';
 import { ModelsFacade, modelsLoaded } from '@hcworkspace/livecount/models/data-access';
 import { TestBed, fakeAsync, flush } from '@angular/core/testing';
@@ -41,8 +41,8 @@ describe('ModelsResolver', () => {
       getCurrentNavigation: jasmine.createSpy('router.getCurrentNavigation').and.returnValue({}),
     });
     stateService = MockService(StateService, {
-      selectedEstimateId$: of('estimateId'),
-      selectedProjectId$: of('projectId'),
+      selectedEstimate$: of(<any>{ id: 'estimateId' }),
+      selectedProject$: of(<any>{ id: 'projectId' }),
       customerId$: of('customerId'),
     });
     spyOnAllFunctions(stateService);

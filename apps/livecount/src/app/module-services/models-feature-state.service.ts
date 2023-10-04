@@ -14,8 +14,6 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
   providedIn: 'root',
 })
 export class ModelsFeatureStateService extends StateService {
-  selectedEstimateId$: Observable<string> = this.estimatesFacade.selectedEstimateId$;
-  selectedProjectId$: Observable<string> = this.projectsFacade.selectedProjectId$;
   customerId$: Observable<string> = this.customerFacade.selectedCustomerId$;
   userId$: Observable<string> = this.mepAuthenticateFacade.userId$;
   selectedProject$: Observable<ProjectResponse> = this.projectsFacade.selectedProject$;

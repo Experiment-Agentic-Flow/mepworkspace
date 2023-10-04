@@ -13,13 +13,11 @@ describe('ModelsFeatureStateService', () => {
 
   const estimatesFacadeStub = <any>{
     selectedEstimate$: of({}),
-    selectedEstimateId$: of('estimate-id'),
   };
 
   const projectsFacadeStub = <any>{
     selectedProject$: of({}),
     filesAndFolders: of([]),
-    selectedProjectId$: of('project-id'),
     getFilesAndFolders: () => {},
   };
 

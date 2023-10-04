@@ -48,7 +48,7 @@ describe('ModelGridComponent', () => {
     },
   };
   const stateServiceStub = MockService(StateService, {
-    selectedEstimateId$: EMPTY,
+    selectedEstimate$: EMPTY,
     userId$: EMPTY,
   });
 

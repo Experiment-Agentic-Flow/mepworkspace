@@ -20,10 +20,10 @@ export class ModelsResolver  {
   ) {}
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
-    this.stateService.selectedEstimateId$
-      .pipe(withLatestFrom(this.stateService.selectedProjectId$, this.stateService.customerId$), take(1))
-      .subscribe(([estimateId, projectId, customerId]) => {
-        let psetParams: PsetParams = { estimateId, projectId, customerId };
+    this.stateService.selectedEstimate$
+      .pipe(withLatestFrom(this.stateService.selectedProject$, this.stateService.customerId$), take(1))
+      .subscribe(([estimate, project, customerId]) => {
+        let psetParams: PsetParams = { estimateId: estimate.id, projectId: project.id, customerId };
         this.modelsFacade.loadModels(psetParams);
       });
     const { extras: { state: { waitForResolver } = { waitForResolver: false } } = {} } =
