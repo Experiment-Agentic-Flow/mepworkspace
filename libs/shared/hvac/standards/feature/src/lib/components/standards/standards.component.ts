@@ -182,7 +182,9 @@ export class StandardsComponent implements OnInit, OnDestroy {
     this.projectsFacade.selectedProject$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((selectedProject) => {
-        this.selectedProjectName = selectedProject.name;
+        if (selectedProject) {
+          this.selectedProjectName = selectedProject.name;
+        }
       });
 
     this.setupBreadcrumbs();
