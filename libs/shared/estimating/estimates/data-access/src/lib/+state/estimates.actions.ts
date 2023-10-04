@@ -12,8 +12,6 @@ export const apiErrorEstimates = createAction('[Estimates] API Error Estimates',
 
 export const loadEstimates = createAction('[Estimates] Load Estimates');
 
-export const loadEstimatesByProjectId = createAction('[Estimates] Load Estimates By ProjectId', props<{ projectId: string }>());
-
 export const loadEstimatesSuccess = createAction(
   '[Estimates] Load Estimates Success',
   props<{ estimates: Estimate[] }>()

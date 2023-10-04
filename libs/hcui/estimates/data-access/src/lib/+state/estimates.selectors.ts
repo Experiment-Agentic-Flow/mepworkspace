@@ -7,10 +7,7 @@ const getEstimatesState = createFeatureSelector<HcuiEstimatesState>(ESTIMATES_FE
 
 const getEstimatesForProjectStatus = createSelector(getEstimatesState, (state) => state.estimatesForProjectStatus);
 
-const getHasEstimatesWithoutAProject = createSelector(estimatesQuery.getAllEstimates, (estimates) => {
-  const result = estimates.filter((estimate) => !(estimate as HcuiEstimate).projectId);
-  return result;
-});
+const getHasEstimatesWithoutAProject = createSelector(getEstimatesState, (state) => state.hasEstimatesWithoutProject);
 
 const getWbsTreeList = createSelector(
   estimatesQuery.getSelectedEstimate,

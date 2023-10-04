@@ -157,10 +157,8 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         if (loaded) {
           if (this.applicationId === ApplicationType.Mep && this.projectId) {
             if (this.projectId === NO_PROJECT) {
-              allEstimates = allEstimates.filter((e: HcuiEstimate) => !e.projectId);
               this.hideCreateEstimateButton$.next(true);
             } else {
-              allEstimates = allEstimates.filter((e: HcuiEstimate) => e.projectId === this.projectId);
               this.hideCreateEstimateButton$.next(false);
             }
             allEstimates = allEstimates.filter((e: HcuiEstimate) => e.version != null && e.version != 1);
@@ -351,12 +349,12 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
       this.selectedRows.asObservable().subscribe((row) => {
         this.estimateViewModel = { ...row[0] };
       });
-      
+
       this.isDuplicateEstimatePopUpVisible = true;
     }
   }
 
-  copyTooltip() {    
+  copyTooltip() {
     return this.selectedRows
               .asObservable()
               .pipe(
@@ -365,7 +363,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
                     ? this.translocoService.translate('mepEstimates.estimates.copyButtonTooltip')
                     : this.translocoService.translate('mepEstimates.estimates.disabledCopyButtonTooltip')
                 )
-              );    
+              );
   }
 
   onActionItemClicked(action: string) {
