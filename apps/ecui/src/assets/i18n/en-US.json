@@ -907,6 +907,7 @@
     "messageToAddSort": "Click add Group/Sort to select the fields you want to sort/group your estimate by.",
     "placeholderToSelectWbs": "Select a field to sort on",
     "groupBy": "Group By",
+    "separators": "Separators",
     "ascendingIcon": "Ascending",
     "descendingIcon": "Descending",
     "chipPanelTitle": "Grouping and Sorting:"
@@ -920,6 +921,13 @@
     "and": "AND",
     "or": "OR"
   },
+  "printOptions": {
+    "title": "Print Options",
+    "showGridlines": "Show gridlines",
+    "indentLevels": "Indent levels",
+    "includeGrandTotal": "Include Grand Total row",
+    "useSpreadsheetColors": "Use spreadsheet colors"        
+  },  
   "adjustmentMethod": {
     "none": "None",
     "multiply": "Multiply",
@@ -1130,12 +1138,7 @@
         "para": "The estimate you are looking for has been deleted."
       },
       "endAssembly": "End Assembly",
-      "printOption": {
-        "title": "Print Options",
-        "showGridlines": "Show gridlines on print:",
-        "okButton": "OK",
-        "cancelButton": "Cancel"
-      },
+
       "alternate": {
         "chooseWbs": "Choose an existing WBS Hierarchy that you would like to use as your Alternates, or click Create New.",
         "baseEstimate": "Base Estimate",

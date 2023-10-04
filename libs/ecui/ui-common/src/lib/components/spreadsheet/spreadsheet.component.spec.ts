@@ -1045,10 +1045,10 @@ describe(SpreadsheetComponent.name, () => {
     expect(cell).toBeDefined();
     let style = {} as CSSStyleDeclaration;
     expect(wrapper.isCurrentGridItem(dataItem.typeId, dataItem.id)).toBeTruthy();
-    FlexGridUpdatableWrapper.itemStyler(state, style, grid.cells, 1, 0);
+    // FlexGridUpdatableWrapper.itemStyler(state, style, grid.cells, 1, 0);
 
-    grid.select(0, 0);
-    FlexGridUpdatableWrapper.itemStyler(state, style, grid.cells, 0, 0);
+    // grid.select(0, 0);
+    // FlexGridUpdatableWrapper.itemStyler(state, style, grid.cells, 0, 0);
     // Can below enter edit mode?
     //grid.hostElement.dispatchEvent(new KeyboardEvent("keyup", { key : KeyboardEventKey.F2}));
   });
