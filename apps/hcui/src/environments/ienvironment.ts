@@ -38,6 +38,7 @@ export interface IEnvironment {
   readonly contactsURI: string;
   readonly contentPricingSignalrURI: string;
   readonly copyJobOrchestratorURI: string;
+  readonly coyJobSagaHubConfig: { hubName: string; url: string };
   readonly distributorManagementURI: string;
   readonly distributorPricingURI: string;
   readonly drawingConvertServerlessURI: string;
@@ -160,6 +161,7 @@ export class IEnvironmentTest implements IEnvironment {
   contactsURI = null;
   contentPricingSignalrURI = null;
   copyJobOrchestratorURI = null;
+  coyJobSagaHubConfig = null;
   distributorManagementURI = null;
   distributorPricingURI = null;
   drawingConvertServerlessURI = null;

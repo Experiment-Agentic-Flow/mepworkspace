@@ -61,6 +61,10 @@ export const environment: IEnvironment = {
   contactsURI: 'https://services.trimbleplatform.com/contacts/contact',
   contentPricingSignalrURI: 'https://services.trimbleplatform.com/contentpricingmanager/contentpricingsignalrhub',
   copyJobOrchestratorURI: 'https://services.trimbleplatform.com/copyjoborchestrators',
+  coyJobSagaHubConfig: {
+    hubName: 'DuplicateHub',
+    url: 'https://services.trimbleplatform.com/copyjoborchestrators/duplicatehub'
+  },
   distributorManagementURI: 'https://cloud.api.trimble.com/supplier-xchange/distributor-relationship',
   distributorPricingURI: 'https://services.trimbleplatform.com/contentpricingmanager/distributorpricing',
   drawingCompareSettings: {

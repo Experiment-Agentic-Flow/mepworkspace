@@ -62,6 +62,10 @@ export const environment: IEnvironment = {
   contactsURI: 'https://stg-services.trimbleplatform.ninja/contacts/contact',
   contentPricingSignalrURI: 'https://stg-services.trimbleplatform.ninja/contentpricingmanager/contentpricingsignalrhub',
   copyJobOrchestratorURI: 'https://stg-services.trimbleplatform.ninja/copyjoborchestrators',
+  coyJobSagaHubConfig: {
+      hubName: 'DuplicateHub',
+      url: 'https://stg-services.trimbleplatform.ninja/copyjoborchestrators/duplicatehub'
+  },
   distributorManagementURI: 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor-relationship',
   distributorPricingURI: 'https://stg-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing',
   drawingConvertServerlessURI: '',
