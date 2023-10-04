@@ -5,7 +5,6 @@ import {
   LuckinsItemPriceViewModel,
   LuckinsSearchResultsViewModel,
 } from '@hcworkspace/hcui/content-provider/luckins/data-access';
-import { LuckinsItemPriceUpdate } from '@hcworkspace/hcui/legacy/luckinsmodule';
 
 describe('ContentData Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -27,7 +26,7 @@ describe('ContentData Selectors', () => {
       <any>{
         price: price,
       };
-    createItemPriceUpdates = (price: number, priceEffectiveDate: Date): LuckinsItemPriceUpdate =>
+    createItemPriceUpdates = (price: number, priceEffectiveDate: Date) =>
       <any>{
         price: price,
         priceEffectiveDate: priceEffectiveDate,

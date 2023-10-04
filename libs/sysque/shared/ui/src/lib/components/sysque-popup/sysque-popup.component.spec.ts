@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { SysQuePopupComponent } from './sysque-popup.component';
+import { DxPopupModule } from 'devextreme-angular';
 
 describe('SysQuePopupComponent', () => {
   let component: SysQuePopupComponent;
@@ -9,6 +10,7 @@ describe('SysQuePopupComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SysQuePopupComponent],
+      imports: [DxPopupModule],
     }).compileComponents();
   });
 

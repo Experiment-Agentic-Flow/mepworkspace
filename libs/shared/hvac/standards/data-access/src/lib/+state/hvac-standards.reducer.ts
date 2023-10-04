@@ -160,6 +160,15 @@ export const hvacStandardsReducer = createReducer(
     dimensions: [...state.dimensions],
     isSpinnerVisible: false,
   })),
+  on(hvacStandardsActions.editGaugeSuccess, (state, action) => ({
+    ...state,
+    gauges: [...state.gauges.filter((gauge) => gauge.id !== action.payload.id), action.payload],
+  })),
+  on(hvacStandardsActions.editGaugeFailure, (state) => ({
+    ...state,
+    gauges: [...state.gauges],
+    isSpinnerVisible: false,
+  })),
   on(hvacStandardsActions.setGauges, (state, action) => ({
     ...state,
     gauges: action.gauges,
@@ -295,6 +304,7 @@ export const hvacStandardsReducer = createReducer(
   on(hvacStandardsActions.setSelectedProject, (state, action) => ({
     ...state,
     selectedProjectId: action.projectId,
+    isSpinnerVisible:true,
   })),
   on(hvacStandardsActions.importShopStandards, (state, action) => ({
     ...state,
@@ -305,6 +315,8 @@ export const hvacStandardsReducer = createReducer(
     ...state,
     isSpinnerVisible: false,
   }))
+
+
 );
 
 export function reducer(state: HvacStandardsState | undefined, action: Action) {

@@ -22,6 +22,7 @@ import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-br
 import { PressureClassesComponent } from '../pressure-classes/pressure-classes.component';
 import { ActivatedRoute } from '@angular/router';
 import { ImportDialogHandler } from './import-dialog-handler';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 
 @Component({
   selector: 'mep-hvac-standards',
@@ -57,11 +58,13 @@ export class StandardsComponent implements OnInit, OnDestroy {
   defaultBreadcrumbs: Breadcrumb[] = [];
   breadcrumbs: Breadcrumb[] = [];
   selectedProjectId: string;
+  selectedProjectName: string;
   shopStandardDataSource: ShopStandard[];
 
   constructor(
     private readonly shopDcsService: ShopDcsService,
-    readonly hvacStandardsFacade: HvacStandardsFacade,
+    private readonly hvacStandardsFacade: HvacStandardsFacade,
+    private readonly projectsFacade: ProjectsFacade,
     private readonly translocoService: TranslocoService,
     private dialogService: MepDialogService,
     private route: ActivatedRoute
@@ -95,7 +98,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
     this.hvacStandardsFacade.standards$
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacStandardsFacade.selectedStandardId$))
       .subscribe(([standards, selectedStandardId]) => {
-        if (standards) {
+        if (standards && standards.length > 0) {
           standards.forEach((standard) => {
             if (standard.pressureClasses) {
               this.standardsDataSource?.map((dataSourceStandard) => {
@@ -117,7 +120,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
             this.selectedStandardItem = standards.find((standard) => standard.id === selectedStandardId);
             this.setStandardBreadcrumbs(selectedStandardId, this.selectedStandardItem.name);
             this.isPressureClassSelected$.next(false);
-            this.selectedPressureClassItem = null;
+            this.selectedPressureClassItem = undefined;
             // stops the refresh of TreeView from flashing
             this.mepTree.treeView.instance.beginUpdate();
             // TreeView doesn't show the existing selected record without this timeout
@@ -140,13 +143,20 @@ export class StandardsComponent implements OnInit, OnDestroy {
 
           // used to check if the pressure class was edited
           if (this.selectedPressureClassItem) {
-            const pressureClass = this.getSelectedStandard().pressureClasses.find((pressureClass) =>
+            const pressureClass = this.getSelectedStandard()?.pressureClasses?.find((pressureClass) =>
               pressureClass.id === this.selectedPressureClassItem.id);
-            if (this.selectedPressureClassItem !== pressureClass) {
+
+            if (!pressureClass) {
+              this.selectedPressureClassItem = undefined;
+            } else if (this.selectedPressureClassItem !== pressureClass) {
 
               this.setSelectedPressureClass(pressureClass.id, true);
             }
           }
+        } else {
+          this.standardsDataSource = [];
+          this.selectedStandardItem = undefined;
+          this.selectedPressureClassItem = undefined;
         }
       });
 
@@ -165,24 +175,49 @@ export class StandardsComponent implements OnInit, OnDestroy {
       });
 
     // this delay is used to ensure the value is not in conflict with the store
-    this.hvacStandardsFacade.isSpinnerVisible$.pipe(takeUntil(this.unsubscribe$), delay(5)).subscribe((isSpinnerVisible) => {
+    this.hvacStandardsFacade.isSpinnerVisible$.pipe(takeUntil(this.unsubscribe$)).subscribe((isSpinnerVisible) => {
       this.isSpinnerVisible = isSpinnerVisible;
     });
+
+    this.projectsFacade.selectedProject$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((selectedProject) => {
+        if (selectedProject) {
+          this.selectedProjectName = selectedProject.name;
+        }
+      });
 
     this.setupBreadcrumbs();
     this.setToolbarItems();
   }
 
   setupBreadcrumbs() {
-    this.defaultBreadcrumbs = [{
+    let landingPageBreadcrumb = {
       id: 'landingPageBreadcrumb',
       name: this.translocoService.translate('hvacStandards.navigation.landing'),
       path: '/'
-    },
-    {
-      id: 'standardsPageBreadcrumb',
-      name: this.translocoService.translate('hvacStandards.navigation.standards'),
-    }];
+    };
+    if (this.selectedProjectId) {
+      // If a project is selected, we need to add it to the breadcrumbs
+      this.defaultBreadcrumbs = [
+        landingPageBreadcrumb,
+        {
+          id: this.selectedProjectId,
+          name: this.selectedProjectName,
+          path: 'projects/'
+        },
+        {
+          id: 'projectStandardsBreadcrumb',
+          name: this.translocoService.translate('hvacStandards.navigation.projectStandards'),
+        }];
+    } else {
+      this.defaultBreadcrumbs = [
+        landingPageBreadcrumb,
+        {
+          id: 'standardsPageBreadcrumb',
+          name: this.translocoService.translate('hvacStandards.navigation.standards'),
+        }];
+    }
     this.breadcrumbs = this.defaultBreadcrumbs;
   }
 
@@ -467,7 +502,13 @@ export class StandardsComponent implements OnInit, OnDestroy {
   onBreadcrumbSelected(event) {
     // the breadcrumb selected event only returns the index of the breadcrumb clicked,
     // so we need to determine the properties of navigation from the breadcrumbs themselves
-    switch (event) {
+    let inputCase = event;
+    if (this.selectedProjectId && inputCase >= 2) {
+      // When in project standards, we have the extra project name breadcrumb, so shift the test cases
+      inputCase -= 1;
+    }
+
+    switch (inputCase) {
       // standards root
       case 1:
         this.hvacStandardsFacade.setSelectedStandard(null);
@@ -481,8 +522,12 @@ export class StandardsComponent implements OnInit, OnDestroy {
         break;
       // standard selected
       case 2:
-        const standardElement = document.querySelector(`.dx-treeview-item span[title='${this.breadcrumbs[event].name}']`) as HTMLElement;
-        standardElement.click();
+        let selectedStandard: UiStandard = this.standardsDataSource.find(standard => standard.name === `${this.breadcrumbs[event].name}`);
+
+        this.onItemClick({
+          itemData: selectedStandard,
+          component: this.mepTree.treeView.instance,
+        });
         break;
       // we don't need to account for pressure class as the final breadcrumb cannot be selected
       default:

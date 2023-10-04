@@ -76,7 +76,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   selectedAnnotationGroup$: Observable<AnnotationGroup>;
   unlinkErrorInformation$: Observable<{ errorMessage?: string }>;
   deleteErrorInformation$: Observable<{ errorMessage?: string }>;
-  featureRefactorFavoriteTakeoff$: Observable<boolean>
   featureEditAssemblyAfterTO$: Observable<boolean>;
 
   constructor(
@@ -96,7 +95,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private assembliesFacade: AssembliesFacade
   ) {
     super();
-    const featureFlagData$ = licenseFacade.featureFlagData$;
     const environmentFeatures = environment.features;
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
     this.favoritesContentProviders$ = this.contentProviderFactory.favoritesContentProviders$;
@@ -153,12 +151,13 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.isAssembliesTakeoffEnabled$ = combineLatest([
       this.assembliesFacade.isRootFoldersLoaded$,
       this.estimatesFacade.selectedEstimateIndustry$,
-      featureFlagData$,
+      this.licenseFacade.featureFlagData$,
       this.applicationSettingsFacade.applicationSettings$,
       this.licenseFacade.isNALicenseFlag$,
+      this.licenseFacade.isUkLicenseFlag$,
     ]).pipe(
       takeWhile(() => this.alive),
-      map(([isRootFoldersLoaded, estimateIndustry, featureData, applicationSettings, isNALicense]) => {
+      map(([isRootFoldersLoaded, estimateIndustry, featureData, applicationSettings, isNALicense, isUkLicense]) => {
         if (featureData.TruEst_CraftTableAssemblyTakeoff && isRootFoldersLoaded) {
           return this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
             environment.workbenchRegionsIndustries,
@@ -166,19 +165,23 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
             [estimateIndustry]
           );
         }
-        return isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical;
+        return (
+          (isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical) ||
+          (isUkLicense && featureData.TruEst_DEV_Assemblies_UK &&
+            (estimateIndustry === DiscriminatorIndustry.Electrical ||
+              estimateIndustry === DiscriminatorIndustry.Mechanical))
+        );
       })
     );
 
-    this.featureRefactorFavoriteTakeoff$ = featureFlagData$.pipe(map(flags => flags.TruEst_RefactorFavoriteTakeoff));
-    this.featureEditAssemblyAfterTO$ = featureFlagData$.pipe(map(flags => flags.TruEst_DEV_EditAssemblyAfterTO));
+    this.featureEditAssemblyAfterTO$ = this.licenseFacade.featureFlagData$.pipe(map((flags) => flags.TruEst_DEV_EditAssemblyAfterTO));
 
     this.currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
     this.userName$ = this.mepAuthenticateFacade.userName$;
 
     this.hvacIndustryEnabled$ = this.licenseFacade.featureHvacIndustry$;
     this.selectedProject$ = this.projectsFacade.selectedProject$;
-    this.featureDevBreadcrumbs$ = featureFlagData$.pipe(
+    this.featureDevBreadcrumbs$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.showBreadcrumbs)
     );
 
