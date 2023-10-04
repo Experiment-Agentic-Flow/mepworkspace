@@ -349,7 +349,7 @@ describe('TakeoffOrchestratorEffects', () => {
         .withArgs('estimateTakeoffFeature.linkAnnotation.successLink')
         .and.returnValue(message);
 
-      const  linkResult = { success: true,  estimateLineItemId: 'lineItem_id1', annotationGroupId: 'annotationGroup_id1'};
+      const  linkResult = { success: true,  estimateLineItemId: 'lineItem_id1', annotationGroupId: 'annotationGroup_id1', itemDescription: 'itemDescription'};
       const hub = {
         on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
           if (eventName === 'LinkLineItemAnnotationCompleted') {
@@ -765,7 +765,8 @@ describe('TakeoffOrchestratorEffects', () => {
         count: 3,
         estimateId: 'estId1',
         estimateLineItemId: 'estimateLineItemId1',
-        length: 0
+        length: 0,
+        itemDescription: 'itemDescription'
       };
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.linkLineItemAnnotation({ linkItem: item }),
@@ -786,7 +787,8 @@ describe('TakeoffOrchestratorEffects', () => {
         count: 3,
         estimateId: 'estId1',
         estimateLineItemId: 'estimateLineItemId1',
-        length: 0
+        length: 0,
+        itemDescription: 'itemDescription'
       };
 
       actions$ = hot('a', {
