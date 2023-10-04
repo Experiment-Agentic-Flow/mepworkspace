@@ -2794,11 +2794,13 @@ describe('Annotations Reducer', () => {
         id: '111',
         estimateLineItemId: '999',
         annotations: [{ takeoffId: '999' }, { takeoffId: '999' }],
+        itemDescription: 'itemDescription'
       };
 
       const action = annotationsActions.linkAnnotationSuccess(
         linkedAnnotationGroup.estimateLineItemId,
-        linkedAnnotationGroup.id
+        linkedAnnotationGroup.id,
+        linkedAnnotationGroup.itemDescription
       );
       const result: AnnotationsState = annotationsReducer(state, action);
 
