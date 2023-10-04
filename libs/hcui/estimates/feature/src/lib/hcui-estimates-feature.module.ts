@@ -1,10 +1,13 @@
 import { CommonModule } from '@angular/common';
 import { HttpClientModule } from '@angular/common/http';
-import { ModuleWithProviders, NgModule } from '@angular/core';
+import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
-import { SharedEstimatingEstimatesFeatureModule } from '@hcworkspace/shared/estimating/estimates/feature';
+import {
+  SharedEstimatingEstimatesFeatureModule,
+  sharedEstimatesFeatureScopeName,
+} from '@hcworkspace/shared/estimating/estimates/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
@@ -36,7 +39,7 @@ import { EstimatesComponent } from './containers/estimates/estimates.component';
 import { EstimatesProjectGuard } from './services/estimates-project.guard';
 import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { UserResolverService } from './services/user-resolver.service';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { featureScopeLoader } from './transloco.scope';
 
 @NgModule({
   imports: [
@@ -71,23 +74,15 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     SharedEstimatingEstimatesFeatureModule,
   ],
   declarations: [EstimatesComponent, ManageEstimateComponent, HcuiEstimateGridComponent, DuplicateEstimateComponent],
-  exports: [EstimatesComponent, ManageEstimateComponent, HcuiEstimateGridComponent],
-  providers: [EstimatesResolverService, UserResolverService, EstimatesProjectGuard],
+  providers: [
+    EstimatesResolverService,
+    UserResolverService,
+    EstimatesProjectGuard,
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: { scope: sharedEstimatesFeatureScopeName, loader: featureScopeLoader },
+      multi: true,
+    },
+  ],
 })
-export class HcuiEstimatesFeatureModule {
-  public static overrideTranslations(translations: any): ModuleWithProviders<HcuiEstimatesFeatureModule> {
-    return {
-      ngModule: HcuiEstimatesFeatureModule,
-      providers: [
-        {
-          provide: TRANSLOCO_SCOPE,
-          useValue: {
-            scope: featureScopeName,
-            loader: featureScopeLoader(translations),
-          },
-          multi: true,
-        },
-      ],
-    };
-  }
-}
+export class HcuiEstimatesFeatureModule {}

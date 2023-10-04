@@ -8,6 +8,8 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EstimateGridComponent } from './components/estimate-grid/estimate-grid.component';
 
+export const sharedEstimatesFeatureScopeName = 'mepEstimates';
+
 @NgModule({
   imports: [
     CommonModule,
