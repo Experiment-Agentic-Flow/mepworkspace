@@ -596,11 +596,7 @@ export class LegendProcessor {
   }
 
   isLegendActive(drawing: Drawing) {
-    if (!this.isLegendFeatureEnabled()) {
-      return false;
-    }
-
-    return Boolean(drawing?.legend?.active);
+   return Boolean(drawing?.legend?.active);
   }
 
   /**
@@ -671,13 +667,5 @@ export class LegendProcessor {
     defaultLegendPositionCopy.top -= backgroundCanvasTopAndLeft.top;
 
     return defaultLegendPositionCopy;
-  }
-
-  private isLegendFeatureEnabled() {
-    let result = false;
-    this.stateService.enableLegend$.pipe(take(1)).subscribe((enabled) => {
-      result = enabled;
-    });
-    return result;
   }
 }

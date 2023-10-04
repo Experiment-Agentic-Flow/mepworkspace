@@ -57,7 +57,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   enableDebugTool$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.LC_DebugTools || environment.features.debugTools)
   );
-  enableLegend$ = of(environment.features.drawingLegend);
   enableMergeSplitAnnotations$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_MergeSplitAnnotations || environment.features.mergeSplit)
   );

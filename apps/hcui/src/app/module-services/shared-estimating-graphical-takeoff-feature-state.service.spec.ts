@@ -267,18 +267,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     );
   });
 
-  describe('enableLegend$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on environment drawingLegend value`, () => {
-        environment.features.drawingLegend = value;
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        subject.enableLegend$.subscribe((result) => {
-          expect(result).toEqual(value);
-        });
-      })
-    );
-  });
-
   describe('enableMergeSplitAnnotations$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
