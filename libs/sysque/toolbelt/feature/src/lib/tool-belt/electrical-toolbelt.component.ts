@@ -22,7 +22,7 @@ export class ElectricalToolbeltComponent {
   rotationDirection: RotationDirection;
   shiftAction: ShiftAction;
   infoDialogVisible = false;
-  constructor(private store: Store) {}
+  constructor(private store: Store) { }
 
   emitRotationValue(value: number, direction: RotationDirection): void {
     //todo
@@ -47,7 +47,8 @@ export class ElectricalToolbeltComponent {
     sysquePopupConfig.data = systemOptions;
     sysquePopupConfig.dragEnabled = true;
     sysquePopupConfig.visible = true;
-
+    sysquePopupConfig.width = 493;
+    sysquePopupConfig.height = 301;
     sysquePopupConfig.hideOnOutsideClick = false;
     sysquePopupConfig.showCloseButton = true;
 

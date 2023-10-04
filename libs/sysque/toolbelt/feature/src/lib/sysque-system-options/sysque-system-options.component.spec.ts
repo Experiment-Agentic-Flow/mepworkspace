@@ -1,6 +1,4 @@
-/* tslint:disable:no-unused-variable */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { FormsModule } from '@angular/forms';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { SysqueSystemOptionsComponent } from './sysque-system-options.component';
@@ -71,11 +69,11 @@ describe('SysqueSystemOptionsComponent', () => {
     expect(component.height).toBe(component.nonAlertHeight);
   });
 
-  // it('should send request when createSystem button is clicked', () => {    
-  //   jest.spyOn(component.messageHandler, 'sendRequest');
-  //   component.userInput = 'abc';
-  //   component.createSystem();
-  //   expect(component.messageHandler.sendRequest).toHaveBeenCalledWith('OnSysqueSystemOptionsCommand', ['abc']);
-  // });
+  it('should send request when createSystem button is clicked', () => {    
+     jest.spyOn(component.messageHandler, 'sendRequest');
+     component.userInput = 'abc';
+     component.createSystem();
+     expect(component.messageHandler.sendRequest).toHaveBeenCalledWith('OnSysqueSystemOptionsCommand', ['abc']);
+   });
 
 });
