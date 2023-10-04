@@ -1,6 +1,6 @@
 export class SysquePopupConfig{
     component: any;
-    data:any;
+    data!:any;
     visible!: boolean;
     title!: string;
     width!: number;
