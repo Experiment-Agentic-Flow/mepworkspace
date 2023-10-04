@@ -44,6 +44,7 @@ namespace hcui_e2e.Steps.ContentSearch
     private EstimateLineItemData _lengthBasedTradeService = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
     private string quantity = "  10  ";
     private EstimateLineItemData ukContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[2];
+    private EstimateLineItemData _naElecNoSize = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[22];
 
     public ContenteSearchStep(AuditTrailPage auditTrailPage,
       CommonHelper commonHelper, ContentSearchPage contentSearchPage,
@@ -379,7 +380,7 @@ namespace hcui_e2e.Steps.ContentSearch
         _contentSearchHelper.TakeoffContent(_countBasedTradeServiceContent, quantity, true);
       }
     }
-
+    
     [Given(@"the estimator takeoff multiple instance length based trade service item")]
     public void GivenTheEstimatorTakeoffMultipleInstanceLengthBasedTradeServiceItem()
     {
@@ -508,6 +509,17 @@ namespace hcui_e2e.Steps.ContentSearch
     public void WhenTheUserCancelsAssemblyTakeOff()
     {
       _contentSearchHelper.CancelTakeoffContent(quantity, true);
+    }
+
+    [Given(@"the estimator takeoff no size trade service item")]
+    public void GivenTheEstimatorTakeoffNoSizeTradeServiceItem()
+    {
+      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
+      for (int i = 0; i < 2; i++)
+      {
+        _contentSearchHelper.SearchForContent(_naElecNoSize.Source, _naElecNoSize.CatalogNumber);
+        _contentSearchHelper.TakeoffContent(_naElecNoSize, _naElecNoSize.Quantity, true);
+      }
     }
 
     private void AssertHelper(EstimateLineItemData contentIndustry)

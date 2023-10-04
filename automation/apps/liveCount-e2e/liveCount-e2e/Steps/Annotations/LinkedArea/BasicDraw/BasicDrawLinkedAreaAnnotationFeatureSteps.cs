@@ -1,6 +1,5 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
-using liveCount_e2e.TestData;
 using liveCount_e2e.TestData.LinkedArea;
 using liveCount_e2e.TestData.UnlinkedArea;
 using MEP.automation.graphicalTakeoff.Helper;

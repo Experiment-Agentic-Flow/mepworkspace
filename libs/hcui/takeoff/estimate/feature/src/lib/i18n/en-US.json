@@ -27,6 +27,8 @@
   "automaticBendUnlinkButtonToolTip": "To unlink this item, select the related length item",
   "linkButtonTooltip": "Link item to annotation",
   "disabledLinkButtonTooltip": "To link item to annotation, select an unlinked item",
+  "editAssemblyButtonTooltip": "Edit assembly",
+  "disabledEditAssemblyButtonTooltip": "To edit an assembly, select a row first",
   "takeoff": "Takeoff",
   "grid": {
     "source": "Source",

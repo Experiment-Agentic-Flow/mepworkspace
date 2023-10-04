@@ -83,9 +83,10 @@ export class GraphicalTakeoffStateService extends StateService {
       featureFlagData$,
       this.applicationSettingsFacade.applicationSettings$,
       this.licenseFacade.isNALicenseFlag$,
+      this.licenseFacade.isUkLicenseFlag$,
     ]).pipe(
       takeWhile(() => this.alive),
-      map(([isRootFoldersLoaded, estimateIndustry, featureData, applicationSettings, isNALicense]) => {
+      map(([isRootFoldersLoaded, estimateIndustry, featureData, applicationSettings, isNALicense, isUkLicense]) => {
         if (featureData.TruEst_CraftTableAssemblyTakeoff && isRootFoldersLoaded) {
           return this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
             environment.workbenchRegionsIndustries,
@@ -93,7 +94,12 @@ export class GraphicalTakeoffStateService extends StateService {
             [estimateIndustry]
           );
         }
-        return isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical;
+        return (
+          (isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical) ||
+          (isUkLicense && featureData.TruEst_DEV_Assemblies_UK &&
+            (estimateIndustry === DiscriminatorIndustry.Electrical ||
+              estimateIndustry === DiscriminatorIndustry.Mechanical))
+        );
       })
     );
     this.featureAutomaticFittings$ = this.licenseFacade.featureAutomaticFittings$;
@@ -114,7 +120,6 @@ export class GraphicalTakeoffStateService extends StateService {
     this.isAutoRenameSnapshotPanelOpen$ = this.autoRenameFacade.isAutoRenameSnapshotPanelOpen$;
     this.featureDevAutomaticFittingsPreview$ = this.licenseFacade.featureDevAutomaticFittingsPreview$;
   }
-
 
   startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) {
     return this.takeoffOrchestratorFacade.startDeleteTakeoff(deleteItem);

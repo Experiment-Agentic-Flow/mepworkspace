@@ -7,43 +7,41 @@ import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { Actions, ofType } from '@ngrx/effects';
 
 @Injectable()
-export class ContentListsFacade {
+export class ContentListTreeFacade {
   constructor(private actions$: Actions, private store: Store<ContentListManagementPartialState>) {}
-  contentListAddedSuccess$ = this.actions$.pipe(ofType(ContentListManagementActions.contentListAddedSuccess));
+  listAddedSuccess$ = this.actions$.pipe(ofType(ContentListManagementActions.listAddedSuccess));
 
-  contentLists$ = this.store.select(contentListManagementQuery.getContentLists);
-  selectedContentList$ = this.store.select(contentListManagementQuery.getSelectedContentList);
-  contentListLoaded$ = this.store.select(contentListManagementQuery.getContentListLoadedStatus);
+  lists$ = this.store.select(contentListManagementQuery.getLists);
+  selectedList$ = this.store.select(contentListManagementQuery.getSelectedList);
+  listsLoaded$ = this.store.select(contentListManagementQuery.getListsLoadedStatus);
   categories$ = this.store.select(contentListManagementQuery.getCategories);
-  items$ = this.store.select(contentListManagementQuery.getItems);
-  itemsLoaded$ = this.store.select(contentListManagementQuery.getItemsLoadedStatus);
 
   categoriesUpdated(categories: string[]) {
     this.store.dispatch(ContentListManagementActions.categoriesUpdated({ categories: categories }));
   }
 
-  selectedContentListUpdated(selectedContentList: ContentList) {
+  listSelected(selectedList: ContentList) {
     this.store.dispatch(
-      ContentListManagementActions.selectedContentListUpdated({
-        selectedContentList: selectedContentList,
+      ContentListManagementActions.listSelected({
+        selectedList: selectedList,
       })
     );
   }
 
-  contentSubListsLoaded(categories: string[], parentId: string) {
+  listsLoaded(categories: string[], parentId: string) {
     this.store.dispatch(
-      ContentListManagementActions.loadContentSubLists({
+      ContentListManagementActions.listsLoaded({
         categories: categories,
         parentId: parentId,
       })
     );
   }
 
-  contentListAdded(categories: string[], contentList: ContentList) {
+  listAdded(categories: string[], list: ContentList) {
     this.store.dispatch(
-      ContentListManagementActions.contentListAdded({
+      ContentListManagementActions.listAdded({
         categories: categories,
-        contentList: contentList,
+        list: list,
       })
     );
   }
