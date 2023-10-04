@@ -8,7 +8,7 @@
   (onHiding)="closeWindow()"
 >
   <div class="content-container">
-    <div class="poupup-title">{{ title }}</div>
+    <div class="poupup-title">{{ data.componentTitle }}</div>
 
     <div class="system-name-container">
       <input
@@ -52,7 +52,7 @@
       class="system-button"
       [ngClass]="{ 'disabled-system-button': isCreatretButtonDisabled }"
       [disabled]="isCreatretButtonDisabled" 
-      text="{{label}}" 
+      text="{{data.buttonLabel}}" 
       >
       </dx-button
     >
