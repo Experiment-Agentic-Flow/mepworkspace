@@ -12,6 +12,10 @@ $header_height: 44px;
     line-height: 28px;
   }
 
+  .theme-input-label.theme-input-required-asterisk.error {
+    color: $col_red;
+  }
+
   // we have to use ng-deep for the selectors defined directly in the shared component
   ::ng-deep .side-panel-title {
     height: $header_height;
