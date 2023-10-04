@@ -145,7 +145,7 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
     case loadFavoriteListsSuccess.type: {
       state = {
           ...state,
-          favoriteLists: [...action.payload],
+          favoriteLists: [...action.payload.sort((x,y) => x.isSeedData-y.isSeedData)],
           favoriteListsLoaded: true
       };
       break;
@@ -178,7 +178,7 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
     case addFavoriteListSuccess.type: {
       state = {
         ...state,
-        favoriteLists: [...state.favoriteLists.filter(t => t.id !== action.payload.id), action.payload]
+        favoriteLists: [action.payload, ...state.favoriteLists.filter(t => t.id !== action.payload.id)]
       };
       break;
     }
