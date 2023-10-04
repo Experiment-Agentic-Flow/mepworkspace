@@ -23,18 +23,9 @@ export class SysqueSystemOptionsComponent implements OnInit {
   warningMessage: string;
   alertHeight = 350;
   nonAlertHeight = 298;
- 
- 
 
   constructor(public messageHandler: DotNetRequestMessageService) 
-  {
-    this.width = 493;
-    this.height = 301;
-    this.visible = true;
-    this.dragEnabled = true;
-    this.hideOnOutsideClick = false;
-    this.showCloseButton = true;  
-  }
+  {  }
 
   ngOnInit() { }
 
