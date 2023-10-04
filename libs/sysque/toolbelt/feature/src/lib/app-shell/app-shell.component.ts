@@ -54,7 +54,7 @@ export class AppShellComponent implements OnInit {
       compRef.instance['width'] = config.width;
       compRef.instance['hideOnOutsideClick'] = config.hideOnOutsideClick;
       compRef.instance['showCloseButton'] = config.showCloseButton;
-       compRef.instance['title'] = config.title;
+      compRef.instance['title'] = config.title;
       compRef.instance['visible'] = config.visible;
       compRef.instance['visible'] = true;
       compRef.instance['close'].subscribe(() => {

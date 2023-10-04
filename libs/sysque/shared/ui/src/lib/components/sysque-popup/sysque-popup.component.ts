@@ -15,7 +15,7 @@ export class SysQuePopupComponent {
   @Output() onHiding = new EventEmitter<void>();
 
   constructor() {
-    this.title = 'Default Title';
+    this.title = '';
     this.width = 500;
     this.height = 500;
     this.dragEnabled = true;
