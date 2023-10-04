@@ -110,7 +110,9 @@ export class BomService {
     );
   }
   
-  deleteBomLine(bomLineId: string): Observable<Object> {
-    return this.httpClient.delete(`${this.config.contentProcurementManagerURI}/v2/bomLines/${bomLineId}`);
+  deleteBomLine(bomLineId: string) {
+    return this.httpClient.delete(`${this.config.contentProcurementManagerURI}/v2/bomLines/${bomLineId}`,
+     { observe: 'response' }
+    );
   }
 }
