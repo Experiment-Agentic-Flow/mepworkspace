@@ -97,3 +97,9 @@ export const checkIsApplicationSettingsGroupExistsFailure = createAction(
   '[MepGridViews] Check Is Application Settings Group Exists Failure',
   props<{ error: any }>()
 );
+
+export const setIsGridUpdated = createAction(
+  '[MepGridViews] Set IsGridUpdated',
+  props<{ isUpdated: boolean }>()
+);
+

@@ -93,3 +93,47 @@ Scenario: Replace Multiple Instance Length based Item Library item with Length b
 Examples:
   | regionIndustry |
   | USElec         |
+
+Scenario: Replace Multiple Instance Count based Item Library item with Count based Item Library item
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates multiple count based items
+  And the estimator takeoff multiple count based item library items
+  When the estimator choose to replace multiple instance Item Library items with count based Item Library item
+  Then the multiple instance count based Item Library item should replace with the count based Item Library item in the Audit Trail 
+ 
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Replace Multiple Instance Count based Item Library item with Length based Item Library item
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a count based item and length based item
+  And the estimator takeoff multiple count based item library items
+  When the estimator choose to replace multiple instance Item Library items with length based Item Library item
+  Then the multiple instance count based Item Library item should replace with the length based Item Library item in the Audit Trail
+ 
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Replace Multiple Instance Length based Item Library item with Count based Item Library item
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a length based item and count based item
+  And the estimator takeoff multiple length based item library items
+  When the estimator choose to replace multiple instance Item Library items with count based Item Library item
+  Then the multiple instance length based Item Library item should replace with the count based Item Library item in the Audit Trail
+ 
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Replace Multiple Instance Length based Item Library item with Length based Item Library item
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates multiple length based items
+  And the estimator takeoff multiple length based item library items
+  When the estimator choose to replace multiple instance Item Library items with length based Item Library item
+  Then multiple instance the length based Item Library item should replace with the length based Item Library item in the Audit Trail
+ 
+Examples:
+  | regionIndustry |
+  | USElec         |

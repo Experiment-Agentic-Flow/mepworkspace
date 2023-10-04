@@ -4,7 +4,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Observable, forkJoin, of } from 'rxjs';
-import { catchError, map, mergeMap, switchMap, concatMap } from 'rxjs/operators';
+import { catchError, concatMap, map, mergeMap, switchMap } from 'rxjs/operators';
 import { BomService } from '../services/bom.service';
 import * as SxuiProjectsActions from './projects.actions';
 import { SxuiProjectsFacade } from './projects.facade';
@@ -166,7 +166,7 @@ export class SxuiProjectsEffects extends ProjectsEffects {
   updateBomLine$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SxuiProjectsActions.updateBomLine),
-      switchMap((action) => {
+      concatMap((action) => {
         return this.bomService.updateBomLine(action.bomLineId, action.operation, action.path, action.value).pipe(
           map((response) => {
             if(response.status === 204) {

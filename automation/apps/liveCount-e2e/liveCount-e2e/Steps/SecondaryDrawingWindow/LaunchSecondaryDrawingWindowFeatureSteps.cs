@@ -5,10 +5,12 @@ using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using Newtonsoft.Json;
+using OpenQA.Selenium;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
+using Xunit.Sdk;
 
 namespace liveCount_e2e.Steps.SecondaryDrawingWindow
 {
@@ -59,7 +61,6 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
     public void ThenTheEstimatorValidatesTheDetachedDrawingNameInDropdown()
     {
       Assert.Equal(detachedDrawingName1.singlePageDrawing, _canvasDrawingDropdownPage.GetTextActiveDrawingName());
-      //_secondaryDrawingWindowHelper.CloseOpenSecondaryDrawingTabs();
     }
 
     [Then(@"the estimator validates the detached drawing name in the canvas left hand panel drawing list")]
@@ -67,8 +68,7 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
     {
       _canvasLeftHandNavigationToolbarPage.ClickCanvasDrawingsList();
       _canvasLeftHandNavigationToolbarPage.WaitUntilVisibilityOfLeftHandDrawingList();
-      Assert.Equal(detachedDrawingName1.singlePageDrawing, _canvasLeftHandNavigationToolbarPage.ReturnTextCanvasDrawingListDrawingName());
-      //_secondaryDrawingWindowHelper.CloseOpenSecondaryDrawingTabs();
+      Assert.Equal(detachedDrawingName1.singlePageDrawing, _canvasLeftHandNavigationToolbarPage.ReturnTextCanvasDrawingListDrawingName(0));
     }
 
     [Then(@"the estimator validates the url of the secondary drawing window")]
@@ -85,8 +85,15 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       {
         _canvasSetupHelper.LaunchCanvasSetActualSize();
       }
-      //_secondaryDrawingWindowHelper.LaunchSecondaryDrawingWindowByIndexFromCanvasDrawingDropdown(0);
-      _secondaryDrawingWindowHelper.LaunchSecondaryDrawingWindowByIndexFromCanvasDrawingDropdown();
+
+      try
+      {
+        _secondaryDrawingWindowHelper.LaunchSecondaryDrawingWindowByIndexFromCanvasDrawingDropdown();
+      }
+      catch (StaleElementReferenceException)
+      {
+        _secondaryDrawingWindowHelper.LaunchSecondaryDrawingWindowByIndexFromCanvasDrawingDropdown();
+      }
     }
 
     [When(@"the estimator launches a secondary drawing window from the canvas left hand panel drawing list")]

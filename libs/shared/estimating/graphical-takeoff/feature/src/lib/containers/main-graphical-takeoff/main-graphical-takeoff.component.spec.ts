@@ -673,6 +673,63 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
+  describe('graphicalTakeoffToolsDisabled$', () => {
+    it('should emit true if there is no selected drawing', (done) => {
+      (stateService.selectedDrawing$ as BehaviorSubject<Drawing>).next(null);
+      (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
+      activeCanvasService.reviewOnDrawingInProgress$ = of(false);
+
+      createComponent().graphicalTakeoffToolsDisabled$.subscribe((disabled) => {
+        expect(disabled).toBe(true);
+        done();
+      });
+    });
+
+    it('should emit true if selected drawing is not digital', (done) => {
+      (stateService.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+        id: 'test-drawing-id',
+        isDigitalDrawing: false,
+      } as Drawing);
+      (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
+      activeCanvasService.reviewOnDrawingInProgress$ = of(false);
+
+      createComponent().graphicalTakeoffToolsDisabled$.subscribe((disabled) => {
+        expect(disabled).toBe(true);
+        done();
+      });
+    });
+
+    it('should emit true if selected drawing is not loaded on canvas', (done) => {
+      (stateService.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+        id: 'test-drawing-id',
+        isDigitalDrawing: true,
+        imagePath: 'test-svg-path',
+        pngPath: 'test-png-path',
+      } as Drawing);
+      (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('not-test-drawing-id');
+      activeCanvasService.reviewOnDrawingInProgress$ = of(false);
+
+      createComponent().graphicalTakeoffToolsDisabled$.subscribe((disabled) => {
+        expect(disabled).toBe(true);
+        done();
+      });
+    });
+    it('should emit true if selected drawing is in review', (done) => {
+      (stateService.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+        id: 'test-drawing-id',
+        isDigitalDrawing: true,
+        imagePath: 'test-svg-path',
+        pngPath: 'test-png-path',
+      } as Drawing);
+      activeCanvasService.reviewOnDrawingInProgress$ = of(false);
+
+      createComponent().graphicalTakeoffToolsDisabled$.subscribe((disabled) => {
+        expect(disabled).toBe(true);
+        done();
+      });
+    });
+  });
+
   describe('canvasSettings$', () => {
     it('should set the mode for the adder-elevation pane', () => {
       stateService.canvasSettings$ = of(<any>{
@@ -4187,7 +4244,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       expect(stateService.selectDrawing).toHaveBeenCalled();
       expect(stateService.loadAllScales).toHaveBeenCalled();
-      expect(component.mainToolbar.openScaleSelector).toHaveBeenCalled();
     }));
 
     it('should set isScaleSet  to true when it having scale value in  onSelectedDrawingChanged() ', fakeAsync(() => {

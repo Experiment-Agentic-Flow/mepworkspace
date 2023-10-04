@@ -75,14 +75,14 @@ describe('Service: ProjectsSharedStateService', () => {
         sku: 'TEST_SKU',
         uuid: '111',
       }),
-      featureFlagData$: EMPTY,
+      featureFlagData$: of({ SX_DEV_SendERP: true }),
     };
     const distributorManagementFacadeStub = MockService(DistributorManagementFacade, {
-      loadMyDistributors() {},
+      loadMyDistributors() { },
       myDistributors$: EMPTY,
     });
     const distributorPricingFacadeStub = MockService(DistributorPricingFacade, {
-      publishPricingItems: () => {},
+      publishPricingItems: () => { },
     });
     const mepAuthenticateFacadeStub = MockService(MepAuthenticateFacade, {
       sessionToken$: EMPTY,
@@ -91,8 +91,8 @@ describe('Service: ProjectsSharedStateService', () => {
       isCreateOrdersSuccess$: EMPTY,
       isCreateOrdersFailure$: EMPTY,
       orderSummaries$: EMPTY,
-      createOrders: () => {},
-      loadOrdersByOrderIds: () => {}
+      createOrders: () => { },
+      loadOrdersByOrderIds: () => { }
     });
     const projectsFacadeStub = MockService(ProjectsFacade, {
       selectedProject$: EMPTY,
@@ -165,7 +165,7 @@ describe('Service: ProjectsSharedStateService', () => {
     it('should provide the myDistributors$', () => {
       const distributorManagementFacadeStub = TestBed.inject(DistributorManagementFacade);
       const distributors = {
-        items : [
+        items: [
           {
             distributorId: '1',
             distributorName: 'Distributor one',
@@ -219,6 +219,18 @@ describe('Service: ProjectsSharedStateService', () => {
 
     expect(emits[0]).toEqual({ accessToken: 'Access Token' });
   });
+
+  describe('isSendToERPEnabled$', () => {
+    it('should provide true when SX_DEV_SendERP is true', () => {
+      const procurementProjectsStateService = TestBed.inject(ProcurementProjectsStateService);
+      const licenseFacadeStub = TestBed.inject(LicenseFacade);
+      licenseFacadeStub.featureFlagData$ = of(<any>{ SX_DEV_SendERP: true });
+      procurementProjectsStateService.isSendToERPEnabled$.subscribe((data) => {
+        expect(data).toBeTruthy();
+      });
+    });
+  });
+
 
   describe('orders', () => {
     it('should return success status if create orders succeed', () => {
@@ -274,7 +286,8 @@ describe('Service: ProjectsSharedStateService', () => {
               uomQuantity: 1,
               quantity: 10,
               totalPrice: 10
-            }
+            },
+            catalog: 'catalog-test'
           },
         ],
       };
@@ -335,12 +348,12 @@ describe('Service: ProjectsSharedStateService', () => {
 
   describe('isCreateBomEnabled$', () => {
     [true, false].forEach((value) =>
-    it(`should provide value (${value}) based on feature flag`, () => {
-      const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-      licenseFacadeStub.featureFlagData$ = hot('a', { a: { SX_DEV_CreateBOM: value } });
-      const subject = TestBed.inject(ProcurementProjectsStateService);
-      expect(subject.isCreateBomEnabled$).toBeObservable(hot('a', { a: value}));
-    }))
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { SX_DEV_CreateBOM: value } });
+        const subject = TestBed.inject(ProcurementProjectsStateService);
+        expect(subject.isCreateBomEnabled$).toBeObservable(hot('a', { a: value }));
+      }))
   })
 
   describe('projectInfo$', () => {

@@ -26,6 +26,7 @@ namespace vnui_e2e.Steps.QuantityTakeoff.EditTakeoffItem
     private DescriptionAndItemTypeDataTestFieldNames descriptionAndItemTypeDataTestFieldNames = JsonConvert.DeserializeObject<DescriptionAndItemTypeDataTestFieldNames>(File.ReadAllText(@"../../../TestData/DescriptionAndTypeDataTestFieldNames/DescriptionAndItemTypeDataTestFieldNames.json"));
     private Quantities quantities = JsonConvert.DeserializeObject<Quantities>(File.ReadAllText(@"../../../TestData/ItemTypesAndQuantities/Quantities.json"));
     private string TakeoffItemDescription = "VicoNext " + id;
+
     public EditTakeoffItemStepDefinitions(ActionsHelper actionsHelper, WebDriverManager webDriverManager, TakeoffManagerTablePage takeoffManagerTablePage, NewTakeoffItemSidePanelPage newTakeoffItemSidePanelPage, TakeoffItemDto takeoffItemDataProvided, Spinners spinners)
     {
       _actionsHelper = actionsHelper;
@@ -79,7 +80,8 @@ namespace vnui_e2e.Steps.QuantityTakeoff.EditTakeoffItem
     [Then(@"the estimator shouldn't be able to change the Item Type in the Takeoff Manager Table")]
     public void ThenTheEstimatorShouldntBeAbleToChangeTheItemTypeInTheTakeoffManagerTable()
     {
-      Assert.False(_takeoffManagerTablePage.IsTextInputGridCellEnabled(descriptionAndItemTypeDataTestFieldNames.ItemType, 0));
+      _takeoffManagerTablePage.ClickItemTypeDropDownCellByIndex(0);
+      Assert.False(_takeoffManagerTablePage.IsActiveItemTypeCellEnabled());
     }
 
     [Then(@"the updated description should be displayed in the takeoff manager")]
@@ -87,6 +89,7 @@ namespace vnui_e2e.Steps.QuantityTakeoff.EditTakeoffItem
     {
       Assert.Equal(_takeoffItemDataProvided.Description, _takeoffManagerTablePage.ReturnItemDescriptionWhenthatTakeoffItemRowIsInEditMode());
     }
+
     [When(@"presses the tab key")]
     public void WhenPressesTheTabKey()
     {
