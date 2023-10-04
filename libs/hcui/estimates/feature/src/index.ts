@@ -1,4 +1,5 @@
 export * from './lib/application-services/state.service';
+export * from './lib/components/manage-estimate/manage-estimate.component';
 export * from './lib/containers/estimates/estimates.component';
 export * from './lib/hcui-estimates-feature.module';
 export * from './lib/services/estimates-project.guard';

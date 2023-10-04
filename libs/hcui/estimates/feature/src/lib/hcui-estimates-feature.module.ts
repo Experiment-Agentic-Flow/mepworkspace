@@ -74,6 +74,7 @@ import { featureScopeLoader } from './transloco.scope';
     SharedEstimatingEstimatesFeatureModule,
   ],
   declarations: [EstimatesComponent, ManageEstimateComponent, HcuiEstimateGridComponent, DuplicateEstimateComponent],
+  exports: [EstimatesComponent, ManageEstimateComponent],
   providers: [
     EstimatesResolverService,
     UserResolverService,
