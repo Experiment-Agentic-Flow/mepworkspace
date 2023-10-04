@@ -12,6 +12,10 @@ $header_height: 44px;
     line-height: 28px;
   }
 
+  .theme-input-label.theme-input-required-asterisk.error {
+    color: $col_red;
+  }
+
   // we have to use ng-deep for the selectors defined directly in the shared component
   ::ng-deep .side-panel-title {
     height: $header_height;
@@ -42,6 +46,15 @@ $header_height: 44px;
     margin-left: 8px;
   }
 
+  & .text-danger {
+    height: 0px;
+    font-size: 0.625rem;
+  }
+
+  .error {
+    border-bottom-color: $col_red;
+  }
+
   // hide the spin buttons on number inputs
   input::-webkit-outer-spin-button,
   input::-webkit-inner-spin-button,
@@ -51,4 +64,5 @@ $header_height: 44px;
     appearance: none;
     margin: 0;
   }
+  
 }

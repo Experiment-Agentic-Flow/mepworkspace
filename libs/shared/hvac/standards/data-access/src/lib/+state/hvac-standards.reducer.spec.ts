@@ -410,6 +410,41 @@ describe('HvacStandards Reducer', () => {
     });
   });
 
+  describe('editGaugeSuccess', () => {
+    it('should edit gauge', () => {
+      const previousState: HvacStandardsState = <any>{
+        termsOfService: null,
+        gauges: defaultGauges,
+      };
+
+      const gauge = { ...defaultGauges[0], weight: 9.0001 };
+
+      const action = hvacStandardsActions.editGaugeSuccess({ payload: gauge });
+      const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
+
+      // the state order is not necessarily preserved, so finding them by index won't work
+      expect(result.gauges.find((m) => m.id == 'gauge1Id').weight).toEqual(9.0001);
+      expect(result.gauges.find((m) => m.id == 'gauge2Id').weight).toEqual(2);
+      expect(result.gauges.length).toEqual(2);
+    });
+  });
+
+  describe('editGaugeFailure', () => {
+    it('should set isSpinnerVisible to false and reset the gauges state', () => {
+      const previousState: HvacStandardsState = <any>{
+        termsOfService: null,
+        gauges: defaultGauges,
+        isSpinnerVisible: true,
+      };
+
+      const action = hvacStandardsActions.editGaugeFailure({} as any);
+      const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
+
+      expect(result.gauges).toEqual(defaultGauges);
+      expect(result.isSpinnerVisible).toEqual(false);
+    });
+  });
+
   describe('setGauges', () => {
     it('should set gauges and set isSpinnerVisible to true', () => {
       const previousState: HvacStandardsState = <any>{ isSpinnerVisible: false };
@@ -774,7 +809,7 @@ describe('HvacStandards Reducer', () => {
         longSideDimension: 14,
         id: 'dimensionId3',
         gaugeLabel: 1,
-        shape: 'Rectangular'
+        shape: Shape.Rectangular
       };
 
       const action = hvacStandardsActions.createDimensionSuccess({ payload: dimension });
@@ -806,6 +841,7 @@ describe('HvacStandards Reducer', () => {
     it('should set selectedProject', () => {
       const previousState: HvacStandardsState = <any>{
         selectedProject: null,
+        isSpinnerVisible:false
       };
 
       const projectId = 'projectId';
@@ -814,6 +850,7 @@ describe('HvacStandards Reducer', () => {
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
       expect(result.selectedProjectId).toEqual(projectId);
+      expect(result.isSpinnerVisible).toEqual(true);
     });
   });
 
