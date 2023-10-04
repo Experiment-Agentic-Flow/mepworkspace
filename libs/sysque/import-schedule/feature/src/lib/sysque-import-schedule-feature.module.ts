@@ -5,10 +5,11 @@ import { DxButtonModule, DxBoxModule, DxFileUploaderModule } from 'devextreme-an
 import { FormsModule } from '@angular/forms';
 import { SysQueSharedUiModule } from '@hcworkspace/sysque/shared/ui';
 import { CanvasAlertComponent } from '@hcworkspace/shared/estimating/annotations/feature';
+import { ImportScheduleInfo } from './models/import-schedule-model';
 
 @NgModule({
   imports: [CommonModule, DxButtonModule, DxBoxModule, FormsModule, SysQueSharedUiModule, DxFileUploaderModule],
   declarations: [ImportScheduleComponent, CanvasAlertComponent],
-  exports: [ImportScheduleComponent],
+  exports: [ImportScheduleComponent, ImportScheduleInfo],
 })
 export class SysQueImportScheduleFeatureModule {}
