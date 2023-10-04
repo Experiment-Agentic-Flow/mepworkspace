@@ -99,7 +99,9 @@ export class DimensionPanelComponent implements OnInit {
       }
     }
 
-    this.isAddDimensionDisabled = this.dimensionForm.value.gauge <= 0 || this.invalidDimension;
+    this.isAddDimensionDisabled = this.dimensionForm.value.gauge <= 0 ||
+                                  this.dimensionForm.value.dimension == null ||
+                                  this.invalidDimension;
   }
 
   createFormObject(): FormGroup {

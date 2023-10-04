@@ -4,7 +4,7 @@ import { MockService } from 'ng-mocks';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { BehaviorSubject, of } from 'rxjs';
 import { scopeName } from '../../transloco.scope';
-import { AssembliesContentProvider } from './assemblies-content-provider';
+import { AssembliesUKElectricalContentProvider } from './assemblies-uk-electrical-content-provider';
 import {
   AssemblySearchAdapter,
   AssemblySearchAdapterFactory,
@@ -12,7 +12,7 @@ import {
 } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
 import { AssemblyDetail, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 
-describe('AssembliesContentProvider', () => {
+describe('AssembliesUKElectricalContentProvider', () => {
   beforeEach(() => {
     const translocoServiceStub: TranslocoService = <any>{
       events$: of({ type: 'translationLoadSuccess', payload: { scope: scopeName } }),
@@ -28,7 +28,7 @@ describe('AssembliesContentProvider', () => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
-        AssembliesContentProvider,
+        AssembliesUKElectricalContentProvider,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AssemblySearchAdapterFactory, useFactory: () => assemblySearchAdapterFactoryStub },
@@ -38,20 +38,20 @@ describe('AssembliesContentProvider', () => {
   });
 
   it('should create', () => {
-    const subject = TestBed.inject(AssembliesContentProvider);
+    const subject = TestBed.inject(AssembliesUKElectricalContentProvider);
 
     expect(subject).toBeDefined();
   });
 
   describe('Content Search Configuration', () => {
     it('should configure the content provider name', () => {
-      const subject = TestBed.inject(AssembliesContentProvider);
+      const subject = TestBed.inject(AssembliesUKElectricalContentProvider);
 
       expect(subject.contentSearchConfig.providerName).toBeDefined();
     });
 
     it('should configure the provider key to match that of the provider', () => {
-      const subject = TestBed.inject(AssembliesContentProvider);
+      const subject = TestBed.inject(AssembliesUKElectricalContentProvider);
 
       expect(subject.contentSearchConfig.providerKey).toEqual(subject.providerKey);
     });
@@ -63,7 +63,7 @@ describe('AssembliesContentProvider', () => {
         .withArgs([
           {
             property: 'Continent',
-            values: ['NA'],
+            values: ['UK'],
           },
           {
             property: 'TradeDiscipline',
@@ -71,14 +71,14 @@ describe('AssembliesContentProvider', () => {
           },
         ])
         .and.returnValue(expectedAdapter);
-      const subject = TestBed.inject(AssembliesContentProvider);
+      const subject = TestBed.inject(AssembliesUKElectricalContentProvider);
 
       expect(subject.contentSearchConfig.searchAdapter).toEqual(expectedAdapter);
     });
 
     describe('Results Component Configuration', () => {
       it('should display the Assembly Description column', () => {
-        const subject = TestBed.inject(AssembliesContentProvider);
+        const subject = TestBed.inject(AssembliesUKElectricalContentProvider);
 
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns[0]).toEqual(
           jasmine.objectContaining({
@@ -92,7 +92,7 @@ describe('AssembliesContentProvider', () => {
 
   describe('getContentDetails', () => {
     it('should call searchLengthCountAssembly', () => {
-      const subject = TestBed.inject(AssembliesContentProvider);
+      const subject = TestBed.inject(AssembliesUKElectricalContentProvider);
       const searchAdapter = subject.assemblySearchAdapter;
       const searchService = TestBed.inject(AssemblySearchService);
 
@@ -120,7 +120,7 @@ describe('AssembliesContentProvider', () => {
     });
 
     it('should lookup the details of the selected assembly from cached search results if available', () => {
-      const subject = TestBed.inject(AssembliesContentProvider);
+      const subject = TestBed.inject(AssembliesUKElectricalContentProvider);
       const searchAdapter = subject.assemblySearchAdapter;
       const assemblyDetails: AssemblyDetail = {
         assemblyId: '42336',
@@ -192,7 +192,7 @@ describe('AssembliesContentProvider', () => {
           testCase.assemblyType +
           ') from cachedLengthCountSearchResults if available and not available into cachedSearchResults',
         () => {
-          const subject = TestBed.inject(AssembliesContentProvider);
+          const subject = TestBed.inject(AssembliesUKElectricalContentProvider);
           const searchAdapter = subject.assemblySearchAdapter;
           const lenghtCountAssemblyDetails: LengthCountAssemblyDetail = {
             assemblyType: testCase.assemblyType,
@@ -236,7 +236,7 @@ describe('AssembliesContentProvider', () => {
     });
 
     it('should NOT modify the cached search result', () => {
-      const subject = TestBed.inject(AssembliesContentProvider);
+      const subject = TestBed.inject(AssembliesUKElectricalContentProvider);
       const searchAdapter = subject.assemblySearchAdapter;
       const assemblyDetails: AssemblyDetail = {
         assemblyId: '42336',
@@ -266,7 +266,7 @@ describe('AssembliesContentProvider', () => {
     });
 
     it('should lookup the details of the selected assembly from the assembly service when no cached result exists', () => {
-      const subject = TestBed.inject(AssembliesContentProvider);
+      const subject = TestBed.inject(AssembliesUKElectricalContentProvider);
       const searchAdapter = subject.assemblySearchAdapter;
       const searchService = TestBed.inject(AssemblySearchService);
 
@@ -301,7 +301,7 @@ describe('AssembliesContentProvider', () => {
     });
 
     it('should map the details of the selected assembly', () => {
-      const subject = TestBed.inject(AssembliesContentProvider);
+      const subject = TestBed.inject(AssembliesUKElectricalContentProvider);
       const searchAdapter = subject.assemblySearchAdapter;
       searchAdapter.cachedSearchResults = [];
       searchAdapter.cachedLengthCountSearchResults = [];
@@ -334,7 +334,7 @@ describe('AssembliesContentProvider', () => {
     });
 
     it('should map the details of the selected length and count assembly components', () => {
-      const subject = TestBed.inject(AssembliesContentProvider);
+      const subject = TestBed.inject(AssembliesUKElectricalContentProvider);
       const searchAdapter = subject.assemblySearchAdapter;
       searchAdapter.cachedSearchResults = [];
       searchAdapter.cachedLengthCountSearchResults = [];
@@ -395,7 +395,7 @@ describe('AssembliesContentProvider', () => {
     describe('Assembly components size mapping', () => {
       [undefined, 'NULL'].forEach((componentName) => {
         it('should have no size for an assembly component if component name is ' + componentName, () => {
-          const subject = TestBed.inject(AssembliesContentProvider);
+          const subject = TestBed.inject(AssembliesUKElectricalContentProvider);
           const searchAdapter = subject.assemblySearchAdapter;
           searchAdapter.cachedSearchResults = [];
           searchAdapter.cachedLengthCountSearchResults = [];
@@ -448,7 +448,7 @@ describe('AssembliesContentProvider', () => {
         },
       ].forEach((testCase: any) => {
         it(`should maintain a single value of the selected assembly child component when the price & labor uom values differ`, () => {
-          const subject = TestBed.inject(AssembliesContentProvider);
+          const subject = TestBed.inject(AssembliesUKElectricalContentProvider);
           const searchAdapter = subject.assemblySearchAdapter;
           searchAdapter.cachedSearchResults = [];
           searchAdapter.cachedLengthCountSearchResults = [];
@@ -488,7 +488,7 @@ describe('AssembliesContentProvider', () => {
         },
       ].forEach((testCase) => {
         it(`should map price and labor quantity with unit price and labor hours`, () => {
-          const subject = TestBed.inject(AssembliesContentProvider);
+          const subject = TestBed.inject(AssembliesUKElectricalContentProvider);
           const searchAdapter = subject.assemblySearchAdapter;
           searchAdapter.cachedSearchResults = [];
           searchAdapter.cachedLengthCountSearchResults = [];
@@ -545,7 +545,7 @@ describe('AssembliesContentProvider', () => {
       },
     ].forEach((testCase) => {
       it('should set the right value for assemblyType and measureType on assembly parent', () => {
-        const subject = TestBed.inject(AssembliesContentProvider);
+        const subject = TestBed.inject(AssembliesUKElectricalContentProvider);
         const searchAdapter = subject.assemblySearchAdapter;
         const lenghtCountAssemblyDetails: LengthCountAssemblyDetail = {
           assemblyType: testCase.assemblyType,
