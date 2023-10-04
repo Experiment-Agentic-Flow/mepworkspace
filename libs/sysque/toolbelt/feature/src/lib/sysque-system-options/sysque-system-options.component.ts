@@ -1,5 +1,6 @@
 import { Component, OnInit, EventEmitter, Input, Output } from '@angular/core';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
+import { SystemOptions } from '../models/system-options';
 
 @Component({
   selector: 'sysque-system-options',
@@ -9,21 +10,21 @@ import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 
 export class SysqueSystemOptionsComponent implements OnInit {
   @Input() visible: boolean;
-  @Input() title: string;
   @Input() button: string;
   @Input() width: number;
   @Input() height: number;
   @Input() dragEnabled: boolean;
   @Input() hideOnOutsideClick: boolean;
   @Input() showCloseButton: boolean; 
+  @Input() data : SystemOptions;
+  @Output() close = new EventEmitter(); 
   userInput: string = '';
   isCreatretButtonDisabled: boolean = true;
   warningMessage: string;
   alertHeight = 350;
   nonAlertHeight = 298;
-  label= "Create System";
-  @Input() data : any;
-  @Output() close = new EventEmitter();  
+ 
+ 
 
   constructor(public messageHandler: DotNetRequestMessageService) 
   {
@@ -32,7 +33,7 @@ export class SysqueSystemOptionsComponent implements OnInit {
     this.visible = true;
     this.dragEnabled = true;
     this.hideOnOutsideClick = false;
-    this.showCloseButton = true;    
+    this.showCloseButton = true;  
   }
 
   ngOnInit() { }
