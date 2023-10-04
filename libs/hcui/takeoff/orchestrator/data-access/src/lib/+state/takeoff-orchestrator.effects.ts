@@ -105,7 +105,7 @@ export class TakeoffOrchestratorEffects {
         );
 
         const onLinkAnnotationSuccess$ = hub
-          .on<{ success: boolean; estimateLineItemId: string; annotationGroupId: string }>(
+          .on<{ success: boolean; estimateLineItemId: string; annotationGroupId: string; itemDescription: string  }>(
             'LinkLineItemAnnotationCompleted'
           )
           .pipe(
