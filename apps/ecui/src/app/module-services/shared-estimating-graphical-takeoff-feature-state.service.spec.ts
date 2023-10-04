@@ -265,25 +265,15 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       })
     );
   });
-  
+
   describe('enableLegend$', () => {
     [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
-        environment.features.drawingLegend = false;
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_DrawingLegend: value } });
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.enableLegend$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on environment feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
+      it(`should provide value (${value}) based on environment drawingLegend value`, () => {
         environment.features.drawingLegend = value;
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_DrawingLegend: false } });
         const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.enableLegend$).toBeObservable(hot('a', { a: value }));
+        subject.enableLegend$.subscribe((result) => {
+          expect(result).toEqual(value);
+        });
       })
     );
   });

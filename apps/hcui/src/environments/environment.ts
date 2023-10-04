@@ -25,7 +25,7 @@ export const environment: IEnvironment = {
   features: {
     addersElevation: false,
     settings: true,
-    drawingLegend: false,
+    drawingLegend: true,
     symbolPoints: false,
     layerTemplates: false,
     autoCountTool: false,
