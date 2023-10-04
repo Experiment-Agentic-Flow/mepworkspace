@@ -1,6 +1,5 @@
-import { withLatestFrom, map } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
-import { HcuiEstimate, HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Store } from '@ngrx/store';
 import * as HcuiEstimateActions from './estimates.actions';
@@ -9,19 +8,11 @@ import { hcuiEstimatesQuery } from './estimates.selectors';
 
 @Injectable()
 export class HcuiEstimatesFacade extends EstimatesFacade {
-  hasEstimatesWithoutAProject$ = this.store.select(hcuiEstimatesQuery.getHasEstimatesWithoutAProject).pipe(
-    map((hasEstimatesWithoutProject) => {
-      hasEstimatesWithoutProject = hasEstimatesWithoutProject.filter(
-        (e: HcuiEstimate) => e.version != null && e.version != 1
-      );
-
-      return hasEstimatesWithoutProject.some((estimate) => !(estimate as HcuiEstimate).projectId);
-    })
-  );
   estimatesForProjectStatus$ = this.store.select(hcuiEstimatesQuery.getEstimatesForProjectStatus);
   wbsTreeList$ = this.store.select(hcuiEstimatesQuery.getWbsTreeList);
   pendingEstimate$ = this.store.select(hcuiEstimatesQuery.getPendingEstimate);
   pendingEstimateMode$ = this.store.select(hcuiEstimatesQuery.getPendingEstimateMode);
+  hasEstimatesWithoutAProject$ = this.store.select(hcuiEstimatesQuery.getHasEstimatesWithoutAProject);
 
   constructor(protected store: Store<fromEstimates.EstimatesPartialState>) {
     super(store);
@@ -29,5 +20,13 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
 
   manageEstimateWithNewProject(pendingEstimate: HcuiEstimateViewModel, pendingEstimateMode: PendingEstimateMode) {
     this.store.dispatch(HcuiEstimateActions.manageEstimateWithNewProject({ pendingEstimate, pendingEstimateMode }));
+  }
+
+  loadByProjectId(projectId: string) {
+    this.store.dispatch(HcuiEstimateActions.loadEstimatesByProjectId({ projectId: projectId }));
+  }
+
+  checkEstimatesWithoutProject() {
+    this.store.dispatch(HcuiEstimateActions.checkEstimatesWithoutProject());
   }
 }
