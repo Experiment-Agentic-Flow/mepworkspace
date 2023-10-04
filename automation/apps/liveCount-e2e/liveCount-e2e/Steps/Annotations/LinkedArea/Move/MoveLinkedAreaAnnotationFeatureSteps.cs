@@ -1,10 +1,8 @@
 using liveCount_e2e.TestData.LinkedArea;
 using Newtonsoft.Json;
 using System.Collections.Generic;
-using System.Collections;
 using TechTalk.SpecFlow;
 using System.IO;
-using System.Linq;
 using liveCount_e2e.Helper;
 
 namespace liveCount_e2e.Steps.Annotations.LinkedArea.Move
@@ -22,8 +20,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.Move
     private static LinkedAreaData _defaultLinkedAreaStyleData;
     private static LinkedAreaData _customLinkedAreaStyleData;
     private LC_AssertHelper _assertHelper;
-    private ScenarioContext _scenarioContext;
-    private string _scenarioRegionIndustry;
+    private bool _isMetric;
 
     #endregion Private Variables
 
@@ -36,8 +33,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.Move
      )
     {
       _assertHelper = assertHelper;
-      _scenarioContext = scenarioContext;
-      _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+      _isMetric = scenarioContext.IsMetric();
       _linkedAreaDataAll = JsonConvert.DeserializeObject<List<LinkedAreaData>>(File.ReadAllText(@"TestData/LinkedArea/LinkedAreaData.json"));
       _imperialLinkedAreaData = _linkedAreaDataAll[0];
       _metricLinkedAreaData = _linkedAreaDataAll[1];
@@ -54,7 +50,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.Move
       _expectedLinkedAreaLengthData = _imperialLinkedAreaData;
       _expectedLinkedAreaStyleData = _defaultLinkedAreaStyleData;
 
-      if (_scenarioRegionIndustry != "LcSeleniumImperial")
+      if (_isMetric)
       {
         _expectedLinkedAreaLengthData = _metricLinkedAreaData;
         _expectedLinkedAreaStyleData = _defaultLinkedAreaStyleData;
@@ -68,7 +64,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.Move
       _expectedLinkedAreaLengthData = _imperialLinkedAreaData;
       _expectedLinkedAreaStyleData = _customLinkedAreaStyleData;
 
-      if (_scenarioRegionIndustry != "LcSeleniumImperial")
+      if (_isMetric)
       {
         _expectedLinkedAreaLengthData = _metricLinkedAreaData;
         _expectedLinkedAreaStyleData = _customLinkedAreaStyleData;

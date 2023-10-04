@@ -45,8 +45,9 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     private EstimateLineItemData naElecLengthBasedItemLibraryItem1 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
     private EstimateLineItemData naElecCountBasedItemLibraryItem2 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[7];
     private EstimateLineItemData naElecLengthBasedItemLibraryItem2 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[9];
+    private EstimateLineItemData naElecEmptySizeItemLibraryItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[10];
 
-     public SearchAndReplaceSteps(CommonHelper commonHelper, ScenarioContext scenarioContext, AuditTrailPage auditTrailPage, CustomItemHelper customItemHelper, SearchReplaceHelper searchReplaceHelper)
+    public SearchAndReplaceSteps(CommonHelper commonHelper, ScenarioContext scenarioContext, AuditTrailPage auditTrailPage, CustomItemHelper customItemHelper, SearchReplaceHelper searchReplaceHelper)
     {
       _auditTrailPage = auditTrailPage;
       _commonHelper = commonHelper;
@@ -372,11 +373,12 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     [When(@"the estimator choose to replace multiple instance count based Trade service item with length based Custom item")]
     [When(@"the estimator choose to replace multiple instance length based Trade service item with count based Custom item")]
     [When(@"the estimator choose to replace multiple instance length based Trade service item with length based Custom item")]
+    [When(@"the estimator choose to replace Trade service item with empty size Custom item")]
     public void WhenTheEstimatorChooseToReplaceMultipleInstanceTradeServiceItemWithCustomItem()
     {
       _searchReplaceHelper.SearchReplaceWithCustomItemInAuditTrail(1, lineItemRowindex,true);
     }
-
+   
     // Then steps to verify multiple instance of trade service items replaced with custom item
     [Then(@"the multiple instance count based Trade service item should replace with the count based Custom item in the Audit Trail")]
     public void ThenTheMultipleInstanceCountBasedTradeServiceItemShouldReplaceWithTheCountBasedCustomItemInTheAuditTrail()
@@ -760,5 +762,25 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
       var _lbItemLibraryItemsReplacedAsItemLibraryItemList = new List<EstimateLineItemData>() { searchReplaceSingleInstanceItemsList[26], searchReplaceSingleInstanceItemsList[26] };
       _searchReplaceHelper.VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _lbItemLibraryItemsReplacedAsItemLibraryItemList);
     }
+
+    // When and Then steps to replace trade service with empty size item library item and custom item
+    [When(@"the estimator choose to replace Trade service item with empty size Item Library item")]
+    public void WhenTheEstimatorChooseToReplaceTradeServiceItemWithEmptySizeItemLibraryItem()
+    {
+      _searchReplaceHelper.SearchReplaceWithItemLibraryItemInAuditTrail(0, naElecEmptySizeItemLibraryItem, true);
+    }
+    [Then(@"the Trade service item should replace with the empty size Item Library item in the Audit Trail")]
+    public void ThenTheTradeServiceItemShouldReplaceWithTheEmptySizeItemLibraryItemInTheAuditTrail()
+    {
+      var _tradeServiceItemReplacedAsEmptySizeItemLibraryItemList = new List<EstimateLineItemData>() { searchReplaceSingleInstanceItemsList[27], searchReplaceSingleInstanceItemsList[27] };
+      _searchReplaceHelper.VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _tradeServiceItemReplacedAsEmptySizeItemLibraryItemList);
+    }
+    [Then(@"the Trade service item should replace with the empty size Custom item in the Audit Trail")]
+    public void ThenTheTradeServiceItemShouldReplaceWithTheEmptySizeCustomItemInTheAuditTrail()
+    {
+      var _tradeServiceItemReplacedAsEmptySizeCustomItemList = new List<EstimateLineItemData>() { searchReplaceMultipleInstanceItemsList[26], searchReplaceMultipleInstanceItemsList[27], searchReplaceMultipleInstanceItemsList[27] };
+      _searchReplaceHelper.VerifyMultipleRowsAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _tradeServiceItemReplacedAsEmptySizeCustomItemList);
+    }
+
   }
 }
