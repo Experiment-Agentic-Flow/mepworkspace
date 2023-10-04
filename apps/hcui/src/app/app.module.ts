@@ -373,6 +373,7 @@ import { FavoriteListsFeatureStateService } from './module-services/favorite-lis
 import { SharedContentListManagementDataAccessModule } from '@hcworkspace/shared/content/list-management/data-access';
 import { contentListManagementConfig } from './module-configs/content-list-management-data-access.config';
 import { stateSanitizer } from './stateSanitizer';
+import { copyJobOrchestratorConfig } from './module-configs/copyjob-orchestrator.config';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -647,7 +648,8 @@ import { stateSanitizer } from './stateSanitizer';
     SharedEstimatingFavoriteListsDataAccessModule,
     SharedEstimatingFavoriteListsFeatureModule,
     SharedEstimatingUtilitiesRegionsIndustriesModule,
-    SharedContentListManagementDataAccessModule.forRoot(contentListManagementConfig)
+    SharedContentListManagementDataAccessModule.forRoot(contentListManagementConfig),
+    HcuiEstimatesDataAccessModule.forRoot(copyJobOrchestratorConfig)
   ],
   bootstrap: [AppComponent],
 })
