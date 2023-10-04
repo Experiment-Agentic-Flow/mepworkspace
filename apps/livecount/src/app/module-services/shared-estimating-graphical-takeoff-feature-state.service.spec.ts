@@ -1,7 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { CanvasStyle } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { CanvasStyleMapper } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
@@ -18,6 +15,8 @@ import {
   PolarSettings,
   SegmentLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { CanvasStyleMapper } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { CanvasStyle } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
@@ -57,7 +56,9 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     });
     spyOnAllFunctions(drawingsFacade);
 
-    estimatesFacade = MockService(EstimatesFacade);
+    estimatesFacade = MockService(EstimatesFacade, {
+      selectedEstimate$: EMPTY,
+    });
 
     layersFacade = MockService(LayersFacade, {
       setActiveLayer: () => {},
@@ -84,7 +85,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         { provide: AutocountFacade, useValue: autocountFacade },
         { provide: CanvasStyleMapper, useValue: canvasStyleMapper },
         { provide: DrawingsFacade, useValue: drawingsFacade },
-        { provide: HcuiEstimatesFacade, useValue: estimatesFacade },
+        { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: LayersFacade, useValue: layersFacade },
         { provide: StylesFacade, useValue: stylesFacade },
         { provide: LicenseFacade, useValue: licenseFacade },
@@ -568,7 +569,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       id: 'id',
       name: 'name',
     };
-    const estimatesFacadeStub = TestBed.inject(HcuiEstimatesFacade);
+    const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
     estimatesFacadeStub.selectedEstimate$ = of(estimate);
 
     const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);

@@ -1,18 +1,16 @@
 import { CommonModule } from '@angular/common';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { NgModule } from '@angular/core';
-import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
-import {
-  StateService as EstimatesStateServiceInterface,
-  HcuiEstimatesFeatureModule,
-} from '@hcworkspace/hcui/estimates/feature';
 import {
   ConnectViewerFeatureModule,
   ConnectViewerStateService as ConnectViewerFeatureStateServiceInterface,
 } from '@hcworkspace/livecount/connect-viewer/feature';
 import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/livecount/graphical-takeoff/feature';
 import { LivecountJobsDataAccessModule } from '@hcworkspace/livecount/jobs/data-access';
-import { StateService as JobsFeatureStateServiceInterface } from '@hcworkspace/livecount/jobs/feature';
+import {
+  StateService as JobsFeatureStateServiceInterface,
+  LivecountJobsFeatureModule,
+} from '@hcworkspace/livecount/jobs/feature';
 import { LivecountMepGridViewsDataAccessModule } from '@hcworkspace/livecount/mep-grid-views/data-access';
 import {
   LivecountMepGridViewsFeatureModule,
@@ -170,7 +168,6 @@ import { AttachmentsStateService } from './module-services/attachments-state.ser
 import { AutoRenameFeatureStateService } from './module-services/auto-rename-feature-state.service';
 import { ConnectViewerFeatureStateService } from './module-services/connect-viewer-feature-state.service';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
-import { EstimatesStateService } from './module-services/estimates-state.service';
 import { LayersStateApiService } from './module-services/layers-state.service';
 import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
 import { LiveCountGraphicalTakeoffStateService } from './module-services/livecount-graphical-takeoff-state.service';
@@ -199,7 +196,6 @@ import { SharedStylesFeatureStateService } from './module-services/shared-styles
 import { TermsStateService } from './module-services/terms-state.service';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
-import { estimateTranslations } from './override-translations/estimates/estimate-translations';
 import { JobsGuard } from './services/guards/jobs.guard';
 import { HttpInterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
@@ -222,7 +218,7 @@ import { SetJobComponent } from './set-job/set-job.component';
     }),
     SharedApplicationGuardDataAccessModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
-    HcuiEstimatesFeatureModule.overrideTranslations(estimateTranslations),
+    LivecountJobsFeatureModule,
     SharedDrawingsFeatureModule,
     FeatureToggleModule,
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
@@ -232,7 +228,6 @@ import { SetJobComponent } from './set-job/set-job.component';
     SharedAutocountDataAccessModule.forRoot(patternConfig),
     LivecountJobsDataAccessModule.forRoot(jobsConfig),
     HotkeyModule.forRoot(),
-    HcuiEstimatesDataAccessModule, // will need to use the shared data-access module once the feature part is shared as well
     SharedGainsightDataAccessModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig), //TODO: add config
     SharedLegacyLoggerModule.forRoot({} as any), //TODO: add config
@@ -297,7 +292,6 @@ import { SetJobComponent } from './set-job/set-job.component';
       useClass: HttpInterceptService,
       multi: true,
     },
-    { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
     { provide: GraphicalTakeoffStateServiceInterface, useExisting: LiveCountGraphicalTakeoffStateService },
     { provide: JobsFeatureStateServiceInterface, useExisting: LivecountJobsFeatureStateService },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },

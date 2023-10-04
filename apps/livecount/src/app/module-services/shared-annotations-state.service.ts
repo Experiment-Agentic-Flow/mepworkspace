@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -13,6 +12,7 @@ import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-a
 import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
@@ -71,7 +71,7 @@ export class SharedAnnotationStateService extends StateService {
     private autocountFacade: AutocountFacade,
     private drawingService: DrawingsService,
     private drawingsFacade: DrawingsFacade,
-    private estimatesFacade: HcuiEstimatesFacade,
+    private estimatesFacade: EstimatesFacade,
     private layersFacade: LayersFacade,
     private licenseFacade: LicenseFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,

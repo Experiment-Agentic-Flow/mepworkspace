@@ -22,7 +22,6 @@ export class JobsComponent {
   allEstimates: Estimate[] = [];
   hideCreateEstimateButton = true;
   hideCopyEstimateButton = true;
-  hideEditEstimateButton = true;
 
   constructor(private jobsGridConfig: JobsGridConfig, private stateService: StateService) {
     this.gridOptions = this.jobsGridConfig.options;
