@@ -1039,6 +1039,11 @@ describe('BomGridComponent', () => {
       const toastService = TestBed.inject(ToastService);
       toastService.success = jasmine.createSpy('success');
 
+      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
+      projectsFacade.bomLines$ = of(mockBomLines);
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+
       const translocoService = TestBed.inject(TranslocoService);
       translocoService.translate = jasmine
         .createSpy('translate')
@@ -1055,6 +1060,7 @@ describe('BomGridComponent', () => {
       component.onPricingStatusHidden({ isSuccess: true, isFinal: true });
 
       expect(toastService.success).toHaveBeenCalledWith('translated-success-message');
+      expect(mepGrid.gridOptions.dataSource).not.toBeNull();
     });
 
     it('should show an error message when the pricing request completes unsuccessfully', () => {
@@ -1725,6 +1731,7 @@ describe('BomGridComponent', () => {
           priceQuantity: 1,
           costCode: 'cost-code-1',
           orders: [],
+          catalog: 'catalog-test'
         },
       ];
 
@@ -1772,6 +1779,7 @@ describe('BomGridComponent', () => {
               uomQuantity: 1,
               quantity: 5,
             } as OrderPricing,
+            catalog: 'catalog-test'
           },
         ],
       });
@@ -1794,6 +1802,7 @@ describe('BomGridComponent', () => {
           priceQuantity: 1,
           costCode: 'cost-code-1',
           orders: [],
+          catalog: 'catalog-1'
         },
         {
           id: 'bom-line-id-2',
@@ -1810,6 +1819,7 @@ describe('BomGridComponent', () => {
           priceQuantity: 1,
           costCode: 'cost-code-2',
           orders: [],
+          catalog: 'catalog-2'
         },
       ];
       const bomOrderCalculationService = TestBed.inject(BomOrderCalculationService);
@@ -1862,6 +1872,7 @@ describe('BomGridComponent', () => {
               uomQuantity: 1,
               quantity: 10,
             } as OrderPricing,
+            catalog: 'catalog-1'
           },
           {
             bomLineId: 'bom-line-id-2',
@@ -1880,6 +1891,7 @@ describe('BomGridComponent', () => {
               uomQuantity: 1,
               quantity: 10,
             } as OrderPricing,
+            catalog: 'catalog-2'
           },
         ],
       });
@@ -2137,6 +2149,7 @@ describe('BomGridComponent', () => {
           priceQuantity: 1,
           costCode: 'cost-code-1',
           orders: [],
+          catalog: 'catalog-test'
         },
       ];
 
@@ -2180,6 +2193,7 @@ describe('BomGridComponent', () => {
               uomQuantity: 1,
               quantity: 5,
             } as OrderPricing,
+            catalog: 'catalog-test'
           },
         ],
       });
@@ -2202,6 +2216,7 @@ describe('BomGridComponent', () => {
           priceQuantity: 1,
           costCode: 'cost-code-1',
           orders: [],
+          catalog: 'catalog-1'
         },
         {
           id: 'bom-line-id-2',
@@ -2218,6 +2233,7 @@ describe('BomGridComponent', () => {
           priceQuantity: 1,
           costCode: 'cost-code-2',
           orders: [],
+          catalog: 'catalog-2'
         },
       ];
       const bomOrderCalculationService = TestBed.inject(BomOrderCalculationService);
@@ -2266,6 +2282,7 @@ describe('BomGridComponent', () => {
               uomQuantity: 1,
               quantity: 10,
             } as OrderPricing,
+            catalog: 'catalog-1'
           },
           {
             bomLineId: 'bom-line-id-2',
@@ -2284,6 +2301,7 @@ describe('BomGridComponent', () => {
               uomQuantity: 1,
               quantity: 10,
             } as OrderPricing,
+            catalog: 'catalog-2'
           },
         ],
       });

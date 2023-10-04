@@ -1,6 +1,7 @@
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.ItemLibrary;
 using hcui_e2e.Pages.ItemLibrary;
+using hcui_e2e.TestData;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
@@ -14,17 +15,18 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
   {
     private CommonHelper _commonHelper;
     private ItemHelper _itemHelper;
-    private ItemLibrary _itemLibrary = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[0];
-    private ItemLibrary _itemLibrary02 = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[8];
+    private EstimateLineItemData _itemLibrary = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[0];
+    private EstimateLineItemData _itemLibrary02 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[8];
     private ItemLibraryHelper _itemLibraryHelper;
     private ItemLibraryPage _itemLibraryPage;
     private ItemsPage _itemsPage;
     private string _noItemFound = "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list.";
-    private ItemLibrary _updatedItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[1];
-    private ItemLibrary naElecItem_CountBased = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
-    private ItemLibrary naElecItem_lengthBased = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
-    private ItemLibrary naElecItem_lengthBased02 = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[9];
-    private ItemLibrary naElecItem02 = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[7];
+    private EstimateLineItemData _updatedItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[1];
+    private EstimateLineItemData naElecItem_CountBased = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
+    private EstimateLineItemData naElecItem_lengthBased = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
+    private EstimateLineItemData naElecItem_lengthBased02 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[9];
+    private EstimateLineItemData naElecItem02 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[7];
+    private EstimateLineItemData naElecItem_EmptySize = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[10];
 
     public ItemLibrarySteps(CommonHelper commonHelper, ItemsPage itemsPage, ItemHelper itemHelper, ItemLibraryHelper itemLibraryHelper, ItemLibraryPage itemLibraryPage)
     {
@@ -244,6 +246,13 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
       _itemLibraryHelper.DeleteAllItemLists();
       _itemLibraryHelper.CreateItemList(_itemLibrary.ItemListName);
       _itemLibraryHelper.EditItemList(_updatedItem.ItemListName);
+    }
+
+    [Given(@"the estimator creates an empty size item library item in an item list")]
+    public void GivenTheEstimatorCreatesAnEmptySizeItemLibraryItemInAnItemList()
+    {
+      WhenTheEstimatorCreatesAnItemList();
+      _itemHelper.CreateItem(naElecItem_EmptySize);
     }
   }
 }

@@ -11,7 +11,8 @@
     "landing": "Company HVAC Settings",
     "materials": "Materials",
     "standards": "Standards",
-    "projects": "Projects"
+    "projects": "Projects",
+    "projectStandards": "Project Standards"
   },
   "standards": {
     "title": "Standards",
@@ -19,22 +20,44 @@
     "selectAStandard": "Select a Standard",
     "noItemsBody": "Select a standard in the left panel to see its settings.",
     "loadStandardsError": "Failed to load standards.",
+    "importStandardsError": "Failed to import standards.",
     "loadStandardError": "Failed to load standard.",
     "createStandardError": "Failed to create standard.",
     "editStandardError": "Failed to edit standard.",
     "deleteStandardError": "Failed to delete standard.",
+    "importStandardsSuccessfully": "standards successfully imported.",
+    "importStandardsFailure": "standards failed.",
     "addStandard": "Add Standard",
     "addPressure": "Add Pressure",
     "addTooltip": "Add a new Standard or Pressure",
-    "editTooltip":{
+    "importTooltip": "Import Company Standard",
+    "projectStandard": {
+      "import": {
+        "title": "No Project Standards have been added ",
+        "body": "Import HVAC standards to customize or click on the  + icon to create your own project"
+      },
+      "select": {
+        "title": "Select an HVAC Standard",
+        "body": "Select a Standard on the left to manage its associated properties such as pressure values and dimensions."
+      },
+      "importButton": "Import HVAC standards"
+    },
+    "editTooltip": {
       "editDisabledTooltip": "To edit an item, select a Standard or Pressure first",
       "editStandardTooltip": "Edit Standard",
       "editPressureTooltip": "Edit Pressure"
     },
     "deleteTooltip": {
-      "deleteDisabledTooltip":"To delete an item, select a Standard or Pressure first",
-      "deleteStandardTooltip":"Delete Standard",
-      "deletePressureTooltip":"Delete Pressure"
+      "deleteDisabledTooltip": "To delete an item, select a Standard or Pressure first",
+      "deleteStandardTooltip": "Delete Standard",
+      "deletePressureTooltip": "Delete Pressure"
+    },
+    "importDialog": {
+      "name": "Select HVAC Standard",
+      "title": "Import HVAC Standard",
+      "tipLabel": "Tip: ",
+      "tipText": "Only Standards added on a company level are available to import to a specific project.",
+      "dropDonwPlaceholder": "Select standard"
     },
     "editStandardDialog": {
       "editStandard": "Edit Standard",
@@ -55,7 +78,8 @@
         },
         "add": {
           "title": "You Don't Have a Pressure!",
-          "body": "Click on the + icon to add a pressure to your duct construction standard."
+          "body": "Click on the + icon to add a pressure to your duct construction standard.",
+          "importStandardButton": "Import HVAC standards"
         }
       }
     },
@@ -90,6 +114,10 @@
     "loadDimensionsError": "Failed to load dimensions.",
     "createDimensionError": "Failed to create dimension.",
     "editDimensionError": "Failed to edit dimension.",
+    "validationRangeErrorMessageRectangular": "Dimension value should be between {{minValue}} and {{maxValue}}.",
+    "validationRangeErrorMessageRound": "Diameter value should be between {{minValue}} and {{maxValue}}.",
+    "validationUnicityErrorMessageRectangular": "Dimension needs to be unique.",
+    "validationUnicityErrorMessageRound": "Diameter needs to be unique.",
     "deleteDimensionError": "Failed to delete dimension.",
     "noDataGraphic": {
       "dimension": {
@@ -101,7 +129,7 @@
         "body": "Click on the + icon to add a diameter."
       }
     },
-    "panel" : {
+    "panel": {
       "title": {
         "rectangular": "Add Dimension",
         "round": "Add Diameter"
@@ -123,7 +151,7 @@
       }
     }
   },
-  "underConstruction" : {
+  "underConstruction": {
     "title": "Site Under Construction",
     "text": "This application is currently under construction. Thank you for your patience!"
   },
@@ -135,7 +163,9 @@
     "loadGaugesError": "Failed to load gauges.",
     "loadMaterialsError": "Failed to load materials.",
     "editMaterialError": "Failed to edit material.",
+    "editGaugeError": "Failed to edit gauge.",
     "editMaterialTooltip": "Edit Material",
+    "validationErrorMessage": "Entered value exceeds maximum value of {{maxValue}}.",
     "manageMaterialDialog": {
       "editMaterial": "Edit Material",
       "materialName": "Material Name",

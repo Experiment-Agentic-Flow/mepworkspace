@@ -1,0 +1,33 @@
+.rotate-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    .label-title{
+        margin-left: 35px;
+        color: rgba(0, 0, 0, 0.61);
+        font-size: 14px;
+        font-family: Segoe UI Variable;
+        font-weight: 400;
+        line-height: 20px;
+        word-wrap: break-word;
+    }
+    .shift-container {
+        width: 95%;
+        display: flex;
+        justify-content: flex-end;
+        margin-left: 15px;
+
+        ::ng-deep .dx-button-mode-contained {
+            background-color: #f3f3f3;
+            color: #333;
+            border: none !important;
+        }
+
+        ::ng-deep .dx-texteditor.dx-editor-outlined {
+            height: 35px;
+            width: 100px;
+            margin-top: 8px;
+        }
+    }
+}

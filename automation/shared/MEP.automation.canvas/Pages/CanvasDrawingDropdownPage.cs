@@ -30,6 +30,22 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public string GetTextActiveDrawingName() => ActionsHelper.ReturnText(_byActiveDrawingName, index: 0);
 
+    public string ReturnTextDropdownDrawingList(int index) => ActionsHelper.ReturnText(_byExpandedListDrawingName, index: index);
+
+    public int ReturnCountOfAllDropdownDrawingList() => ActionsHelper.ReturnCount(_byExpandedListDrawingName);
+
+    public string[] ReturnTextOfAllDropdownDrawingList()
+    {
+      var count = ReturnCountOfAllDropdownDrawingList();
+      string[] drawingsNames = new string[count];
+
+      for (var i = 0; i < count; i++)
+      {
+        drawingsNames[i] = ReturnTextDropdownDrawingList(i).ToString();
+      }
+      return drawingsNames;
+    }
+
     public void WaitForInvisibilityOfExpandedCanvasScaleDropdown() => ActionsHelper.IsElementInvisible(_byExpandedCanvasScaleDropdown);
 
     #endregion Methods

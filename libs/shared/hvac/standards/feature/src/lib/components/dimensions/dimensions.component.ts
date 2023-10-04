@@ -9,6 +9,7 @@ import { DimensionsGridColumnDefinition } from './configuration/dimensions-grid-
 import { MEPToolbarItem, defaultAddToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { DimensionPanelComponent } from './dimension-panel/dimension-panel.component';
+import { MeasurementType, UnitConversionService } from '../../services/unit-conversion.service';
 
 @Component({
   selector: 'mep-hvac-standards-dimensions',
@@ -37,9 +38,9 @@ export class DimensionsComponent implements OnInit, OnDestroy {
   constructor(
     readonly hvacStandardsFacade: HvacStandardsFacade,
     private readonly gridConfig: DimensionsGridConfig,
-    private readonly dialogService: MepDialogService
-  ) {
-  }
+    private readonly dialogService: MepDialogService,
+    private readonly unitConversionService: UnitConversionService
+  ) {}
 
   ngOnInit(): void {
     this.selectedPressureClassId = null;
@@ -67,15 +68,21 @@ export class DimensionsComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((dimensions) => {
         if (dimensions) {
+          let displayDimensions: Dimension[] = [];
+          dimensions.forEach(dimension => {
+            let displayDimension: Dimension = {
+              id: dimension.id,
+              gaugeLabel: dimension.gaugeLabel,
+              shape: dimension.shape,
+              longSideDimension: this.unitConversionService.convertToDisplay(dimension.longSideDimension, MeasurementType.Length),
+            };
+            displayDimensions.push(displayDimension);
+          });
+
           this.gridOptions.columns.find(column => column.name === 'gauge').lookup.dataSource = this.gauges;
 
-          // TODO - add validation so there cannot be duplicate dimensions
-          this.dimensions = dimensions.filter(dimension => {
+          this.dimensions = displayDimensions.filter(dimension => {
             return dimension.shape === this.shape;
-          }).map(dimension => {
-            // set the dimension's gauge to the 0th in the list if a valid one isn't already selected
-            dimension.gaugeLabel = this.gauges.find(gauge => gauge === dimension.gaugeLabel) ?? this.gauges[0];
-            return dimension;
           }).sort((a, b) => a.longSideDimension - b.longSideDimension);
 
           // if this.gridOptions.dataSource is set with empty array([]), gridOptions will crash and subsequent options cannot be set
@@ -89,7 +96,7 @@ export class DimensionsComponent implements OnInit, OnDestroy {
   }
 
   private setupGridOptions(): void {
-    this.gridOptions = this.gridConfig.getGridOptions(this.shape);
+    this.gridOptions = this.gridConfig.getGridOptions(this.shape, this.onDimensionColumnDuplicateValidation.bind(this));
     this.gridOptions['editing'].mode = 'cell';
     this.gridOptions.wordWrapEnabled = true;
     this.gridOptions['scrolling'].showScrollbar = 'onHover';
@@ -166,12 +173,14 @@ export class DimensionsComponent implements OnInit, OnDestroy {
       const dimension = this.dimensions.find(dimension => dimension.id === data.id);
 
       if (data.gauges) {
-        dimension.gaugeLabel = event.changes[0].data.gauges;
+        // This is required since this.dimensions[n].gaugeLabel is a bit different than the data in the grid
+        dimension.gaugeLabel = data.gauges;
       }
 
       const updateDimensionRequest: UpdateDimensionRequest = {
-        longSideDimension: dimension.longSideDimension,
-        gaugeLabel: dimension.gaugeLabel
+        longSideDimension: this.unitConversionService.convertToSave(dimension.longSideDimension, MeasurementType.Length),
+        gaugeLabel: dimension.gaugeLabel,
+        shape: dimension.shape,
       };
 
       this.hvacStandardsFacade.editDimension(dimension.id, updateDimensionRequest);
@@ -197,6 +206,15 @@ export class DimensionsComponent implements OnInit, OnDestroy {
 
   onPanelClosed(): void {
     this.closePanelEvent.emit();
+  }
+
+  onDimensionColumnDuplicateValidation(event: any): boolean {
+    // Compare with the displayed values
+    if (this.dimensions.find(dimension => event.data.id != dimension.id && event.data.shape === dimension.shape && dimension.longSideDimension === event.value)) {
+      return false;
+    }
+    
+    return true;
   }
 
   ngOnDestroy(): void {

@@ -87,7 +87,7 @@
     <Compile Update="TestData\DrawingCompare\Common\Common.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
-    <Compile Update="TestData\DrawingRename\Common\Common.cs">
+    <Compile Update="TestData\DrawingRename\Common\DrawingRenameData.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
     <Compile Update="TestData\DrawingStatus\DrawingStatus.cs">
@@ -357,10 +357,13 @@
     <None Update="TestData\DrawingCompare\Common\Common.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="TestData\DrawingRename\Common\Common.json">
+    <None Update="TestData\DrawingRename\Common\DrawingRenameData.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TestData\Canvas\DrawingScale.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\DrawingRename\DrawingRenameData.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TestData\DrawingStatus\DrawingStatus.json">

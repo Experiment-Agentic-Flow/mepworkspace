@@ -11,6 +11,14 @@
       ></mep-manage-estimate>
     </div>
 
+    <div *ngIf="isDuplicateEstimateFeatureEnabled" id="duplicateEstimateControl">
+      <mep-duplicate-estimate
+        (close)="onClosePopup()"
+        [isPopUpVisible]="isDuplicateEstimatePopUpVisible"
+        [estimateId]="this.estimateViewModel?.id"
+      ></mep-duplicate-estimate>
+    </div>
+
     <div class="fx-flex-fill" id="estimateGridContainer"  *ngIf="hasEstimates && ! noValidGuidForQueryParamId; else showNoItemsOrBadId">
       <div class="estimate-grid-container mep-grid mep-grid-list">
         <mep-grid id="estimateGrid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"> </mep-grid>
@@ -27,14 +35,14 @@
         >
         </mep-toolbar>
         <div id="centeredMessageCardContainer">
-          <div id="centeredSadFaceMessageCard"> <!-- someday use a better image, sadface feels like an error and this is not an error --> 
+          <div id="centeredSadFaceMessageCard"> <!-- someday use a better image, sadface feels like an error and this is not an error -->
             <div id="centeredMessage">
               {{ t('grid.noDataText') }}
             </div>
           </div>
         </div>
       </ng-container>
-      <ng-container *ngIf="noValidGuidForQueryParamId"> 
+      <ng-container *ngIf="noValidGuidForQueryParamId">
         <div id="centeredMessageCardContainer">
           <div id="centeredSadFaceMessageCard">
             <div id="centeredMessage">
