@@ -295,6 +295,18 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToDrawInCanvasUsingCanvasToolLengthIcon();
     }
 
+    public void CommonStepsToTakeoffALengthAndCountAssemblyItemInGraphicalWithoutAnnotations()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _contentSearchHelper.SearchForAssemblyInGraphicalTakeOff(_lengthAndCountBasedAssembly.Source, _lengthAndCountBasedAssembly.SearchString);
+      _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+      _contentSearchHelper.CommonStepsForTakeoffAssembly(_lengthAndCountBasedAssembly, quantity, true);
+      _contentSearchHelper.CommonStepsAfterTakeoffAssembly();
+      CommonStepsToDrawInCanvasUsingCanvasToolLengthIcon();
+    }
+
     public void CommonStepsToTakeoffALengthOnlyAssemblyItemInGraphical()
     {
       CommonStepsTillTakeOffWithDrawings();

@@ -122,10 +122,6 @@ export class GenerateLineItemOrchestratorEffects {
     this.actions$.pipe(
       ofType(AutomaticFittingsAction.generateLineItemFittingsSuccess),
 
-      withLatestFrom(this.stateService.featureDevRefactorTakeoff$),
-      filter(([_, featureDevRefactorTakeoff]) => !!featureDevRefactorTakeoff),
-      map(([action, _]) => action),
-
       withLatestFrom(this.stateService.currentAnnotation$),
       map(([action, annotations]) =>
         TakeoffOrchestratorAction.createLineItemsAnnotations({
@@ -143,8 +139,6 @@ export class GenerateLineItemOrchestratorEffects {
         EstimateTakeoffAction.createLineItemSuccess,
         EstimateTakeoffAction.createAssemblySuccess
       ),
-      withLatestFrom(this.stateService.featureDevRefactorTakeoff$),
-      filter(([_, featureDevRefactorTakeoff]) => !!featureDevRefactorTakeoff),
       map(() => CoreTakeoffAction.takeoffCommitSuccess())
     )
   );
@@ -156,8 +150,6 @@ export class GenerateLineItemOrchestratorEffects {
         EstimateTakeoffAction.estimateTakeoffError,
         EstimateTakeoffAction.setIsLineItemDescriptionUniqueError
       ),
-      withLatestFrom(this.stateService.featureDevRefactorTakeoff$),
-      filter(([_, featureDevRefactorTakeoff]) => !!featureDevRefactorTakeoff),
       map(() => CoreTakeoffAction.takeoffCommitFailure())
     )
   );
