@@ -5,8 +5,8 @@ using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using System.Collections;
-using System.Collections.Generic;
 using System.Linq;
+using System.Security.Policy;
 using System.Text.RegularExpressions;
 using TechTalk.SpecFlow;
 using Xunit.Abstractions;
@@ -37,7 +37,7 @@ namespace analyticsPortal_e2e.Helper
       _waitHelper = new WaitHelper(_webDriverManager);
       _scenarioContext = scenarioContext;
       testRole = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
-      _caLoginHelper = new CALoginHelper(_webDriverManager, _output);
+      _caLoginHelper = new CALoginHelper(_webDriverManager);
       _uICommonPage = new UICommonPage(_webDriverManager);
       _homePage = new HomePage(_webDriverManager);
       _reportsPage = new ReportsPage(_webDriverManager);
@@ -251,17 +251,12 @@ namespace analyticsPortal_e2e.Helper
 
     public bool VerifyTabLoaded(string tabName)
     {
-      bool result = false;
-      string textActiveTab2 = _reportsPage.TextOnActiveTab();
-      result = _reportsPage.IsTabDisplayed(tabName);
-
-      return result;
+      return _reportsPage.IsTabDisplayed(tabName);
     }
 
     public void ClickReportTab(string nextTab)
     {
-      string url = _webDriverManager.WebDriver.Url;
-      string reportUrl = Regex.Replace(nextTab, @"\s", "").ToLowerStart();
+      string reportUrl = Regex.Replace(nextTab, @"\s", "").ToLowerStart();  // remove white-space and make first letter lower-case
 
       switch (nextTab)
       {
@@ -269,7 +264,7 @@ namespace analyticsPortal_e2e.Helper
           _reportsPage.ClickReportTab("reportsTabContentHealth");
           _waitHelper.WaitUntilUrlContains(reportUrl);
           break;
-        case "Estimates":                                         // text only, no Loading Data modal
+        case "Estimates":                                              // no Report, Loading Data modal does not open
           _reportsPage.ClickReportTab("reportsTabEstimates");
           _waitHelper.WaitUntilUrlContains(reportUrl);
           return;
@@ -281,13 +276,17 @@ namespace analyticsPortal_e2e.Helper
           _reportsPage.ClickReportTab("reportsTabPurchaseRequests");
           _waitHelper.WaitUntilUrlContains(reportUrl);
           break;
-        case "Trimble Construction Content":
+        case "Trimble Construction Content":                                    // start of Internal User report tabs
           _reportsPage.ClickReportTab("reportsTabTrimbleConstructionContent");
           _waitHelper.WaitUntilUrlContains(reportUrl);
           break;
         case "Trimble Components":
           _reportsPage.ClickReportTab("reportsTabTrimbleComponents");
           _waitHelper.WaitUntilUrlContains("trimbleComponents");
+          break;
+        case "Price History":
+          _reportsPage.ClickReportTab("reportsTabPriceHistory");
+          _waitHelper.WaitUntilUrlContains(reportUrl);
           break;
         case "Account Utility":
           _reportsPage.ClickReportTab("reportsTabAccountUtility");
@@ -317,7 +316,11 @@ namespace analyticsPortal_e2e.Helper
           _reportsPage.ClickReportTab("reportsTabManufacturerSegmentation");
           _waitHelper.WaitUntilUrlContains(reportUrl);
           break;
-        case "Mepcontent":
+        case "TC1 Seller Map":
+          _reportsPage.ClickReportTab("reportsTabSellerMap");
+          _waitHelper.WaitUntilUrlContains("sellerMap");
+          break;
+        case "Mepcontent":                                                // start of Contractor report tab
           _reportsPage.ClickReportTab("reportsTabMepContent");
           _waitHelper.WaitUntilUrlContains(reportUrl);
           break;
@@ -331,12 +334,12 @@ namespace analyticsPortal_e2e.Helper
           _waitHelper.WaitUntilUrlContains(nextTab);
           break;
       }
-
       _reportsPage.WaitForLoadingDataModalToBeVisible();
       _reportsPage.WaitForLoadingDataModalToClose();
       _waitHelper.PowerNap("small");
     }
 
+    // Navigate to Reports page -if not on Reports page; Navigate to first tab and refresh if on Reports page. Return correct iFrame value in all cases
     public int ReportsPageRefresh(string reportName)
     {
       int iFrameIndex = 1;
@@ -348,7 +351,8 @@ namespace analyticsPortal_e2e.Helper
       {
         if (_scenarioContext.Get<int>("Sequence") != 1)
         {
-          _caLoginHelper.WaitForPageToRefresh();
+          if (testRole == "ManufacturerBasic"  && !url.Contains("contentHealth")) _caLoginHelper.WaitForPageRefreshNoModal();
+          else _caLoginHelper.WaitForPageToRefresh();
           refreshCount = true;
         }
 
@@ -359,19 +363,15 @@ namespace analyticsPortal_e2e.Helper
         }
         iFrameIndex = 0;
       }
-      else if (reportName == "TrimbleConstructionContent")
+      else if (reportName == "TrimbleConstructionContent" || reportName == "ContentHealth")
       {
         NavigateToPage("ReportsMFG");
         iFrameIndex = 0;
       }
 
-      else if (reportName == "ContentHealth")
-      {
-        NavigateToPage("ReportsMFG");
-        iFrameIndex = 0;
-      }
       else
       {
+        _output.WriteLine("&&&&&&  ELSE() block; not REPORTS page, Nav to REPORTS page, then to correct tab. URL= {0}, reportName= {1}", url, reportName);
         NavigateToPage("ReportsMFG");
         navigateCount = true;
         ClickReportTab(reportName);
@@ -380,6 +380,5 @@ namespace analyticsPortal_e2e.Helper
 
       return iFrameIndex;
     }
-
   }
 }

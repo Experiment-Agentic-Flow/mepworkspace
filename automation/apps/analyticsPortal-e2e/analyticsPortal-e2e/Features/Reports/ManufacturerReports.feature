@@ -3,7 +3,7 @@ Feature: ManufacturerReports
 
 
 @ReportsPage
-Scenario: Manufacturer Item Search - view report titles and content
+Scenario: Manufacturer Item Search - view report data
  Given the user '<UserRole>' has logged in
  When User opens ItemSearch report and views titles and report data
  Then Report data is displayed
@@ -26,7 +26,7 @@ Scenario: Manufacturer Item Search - select filters and load report data
 
 
 @ReportsPage
-Scenario: Manufacturer Content Health - view report titles and content
+Scenario: Manufacturer Content Health - view report data
  Given the user '<UserRole>' has logged in
  When User opens ContentHealth report and views titles and report data
  Then Report data is displayed

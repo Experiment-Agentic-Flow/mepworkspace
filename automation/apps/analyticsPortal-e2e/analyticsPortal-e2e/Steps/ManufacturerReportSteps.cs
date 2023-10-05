@@ -46,6 +46,7 @@ namespace analyticsPortal_e2e.Steps
     [When(@"User opens (.*) report and views titles and report data")]
     public void WhenUserOpensReportAndViewsTitlesAndReportData(string reportName)
     {
+      string url = _webDriverManager.WebDriver.Url;
       int iFrameIndex = _caNavHelper.ReportsPageRefresh(reportName);       // Navigates to specified report on Reports page
       _mfgReportsPage.SwitchToIframe(iFrameIndex);
       _scenarioContext.Add("ReportName", reportName);
@@ -63,10 +64,10 @@ namespace analyticsPortal_e2e.Steps
           validationResults = _reportsHelper.ValidateContentHealthReport(_reportData, "ContentHealth1"); // run validation on initial values captured from Report
           break;
         case "ItemSearch":
-          validationResults = _reportsHelper.ValidateItemSearchReport(_reportData, "ItemSearch1");      // run validation on initial values captured from Report
+          validationResults = _reportsHelper.ValidateItemSearchReport(_reportData, "ItemSearch1");     
           break;
         case "TrimbleConstructionContent":
-          validationResults = _reportsHelper.ValidateTCCReport(_reportData, "TCC1");                 // run validation on initial values captured from Report
+          validationResults = _reportsHelper.ValidateTCCReport(_reportData, "TCC1");            
           break;
       }
 
@@ -75,7 +76,6 @@ namespace analyticsPortal_e2e.Steps
         _output.WriteLine($" --- {key}: {value}");
         Assert.True(value);                                      // assertion on text and data captured from the Reports page 
       }
-
       _mfgReportsPage.SwitchToParentFrame();                     // switch back to Parent Iframe, for subsequent tests
     }
 

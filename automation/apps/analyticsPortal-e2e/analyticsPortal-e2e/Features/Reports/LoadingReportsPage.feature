@@ -1,5 +1,5 @@
 Feature: LoadingReportsPage
-  Navigate to Reports page and load the specified report
+  Navigate to Reports page and load every report
 
 
 @ReportsPage

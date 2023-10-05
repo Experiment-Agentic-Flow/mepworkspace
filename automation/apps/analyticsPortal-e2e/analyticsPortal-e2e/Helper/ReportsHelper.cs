@@ -18,13 +18,11 @@ namespace analyticsPortal_e2e.Helper
     private ITestOutputHelper _output;
     private readonly DataHelper _dataHelper;
     private WaitHelper _waitHelper;
-    private readonly ScenarioContext _scenarioContext;
 
     public ReportsHelper(WebDriverManager webDriverManager, ITestOutputHelper output, ScenarioContext scenarioContext, WaitHelper waitHelper)
     {
       _webDriverManager = webDriverManager;
       _mfgReportsPage = new ReportFiltersAndDataPage(_webDriverManager);
-      _scenarioContext = scenarioContext;
       _dataHelper = new DataHelper(output);
       _waitHelper = waitHelper;
       _output = output;
@@ -34,7 +32,7 @@ namespace analyticsPortal_e2e.Helper
     {
       string getGridFirstColumnRow = _mfgReportsPage.GetTextGridFirstColumnRow(0);
 
-      ReportMatrix capturedData = new ReportMatrix                        //  populate ReportMatrix struct from text and data-values from report
+      ReportMatrix capturedData = new ReportMatrix                  // populate ReportMatrix struct from text and data-values captured from report
       {
         allFilterTitles = _mfgReportsPage.GetAllFilterTitles(),
         allSummaryStatTitles = _mfgReportsPage.GetAllSummaryStatisticsTitles(),   // (0)=DateRange, Summ Stat headings
@@ -50,6 +48,7 @@ namespace analyticsPortal_e2e.Helper
     {
       bool summaryStatsResult = true;
       bool gridResult = true;
+      string dataGrid1 = "";
       int numberBlankValuesSummaryStats = 0;
       int rowsMax = 20;
 
@@ -62,11 +61,18 @@ namespace analyticsPortal_e2e.Helper
       }
       if (numberBlankValuesSummaryStats > 4) summaryStatsResult = false;    // Set Result to FALSE if (Blank) entry more than 4 times
 
-      if (reportName == "ItemSearch2") rowsMax = 5; 
+      if (reportName == "ItemSearch2") rowsMax = 2; 
       for (int y=0; y<2; y++)                          // validate data from the first 2 rows of each sub-report (grid) captured
       {
-        var dataGrid = reportData.allGridEntireRow[y];           // Searches By Company
-        var dataGrid1 = reportData.allGridEntireRow[y + rowsMax];     // Searches By Items
+        string dataGrid = reportData.allGridEntireRow[y];           // Searches By Company
+       if(rowsMax == 2)
+       {
+         dataGrid1 = reportData.allGridEntireRow[rowsMax];
+       }
+       else
+       {
+         dataGrid1 = reportData.allGridEntireRow[y + rowsMax];
+       }
 
         bool dataResultGrid = isRowValidIncludingDateString(dataGrid);
         bool dataResultGrid1 = isRowValidIncludingDateString(dataGrid1);
@@ -99,7 +105,7 @@ namespace analyticsPortal_e2e.Helper
       {
         var dataGrid = reportData2.allGridEntireRow[y];    
         bool dataResultGrid = isRowValid(dataGrid);
-        if (!dataResultGrid) dataValidation = false;
+        if (!dataResultGrid) dataValidation = false;      // Set to FALSE if any false entry for 'dataResultGrid'
       }
       return a && b && dataValidation;
     }
@@ -188,7 +194,7 @@ namespace analyticsPortal_e2e.Helper
 
     public bool isRowValidIncludingDateString(string data)
     {
-      Regex rx = new Regex(@"[$a-zA-Z0-9\s\,.()]+$");         // valid data includes: numbers, letters, white space, comma, period, $ sign only
+      Regex rx = new Regex(@"[$a-zA-Z0-9\s\,.()]+$");       // valid data includes: $ sign, letters, numbers, white space, comma, period, ()
       bool rxDataFormat = rx.IsMatch(data);
       string pattern = "[0-1]?[0-9]/[0-9]{2}/[0-9]{4}";     // verify a date string with format: dd/mm/yyyy  in the row of data
       bool rxContainsDateString = Regex.IsMatch(data, pattern);
@@ -208,51 +214,39 @@ namespace analyticsPortal_e2e.Helper
       switch (reportName)
       {
         case "ItemSearch":
-          _mfgReportsPage.ClickChevronDown(1);        // clicks the first dropdown-filter - ItemSearch: Company
+          _mfgReportsPage.ClickChevronDown(1);         // selects drop-down filter:  Company
           _mfgReportsPage.MoveToFilterCheckbox(2);
-          _mfgReportsPage.ClickAllFilterCheckbox(2);    // clicks the 3rd checkbox on first filter selection
-          _mfgReportsPage.ClickAllFilterCheckbox(3);
-          _mfgReportsPage.ClickAllFilterCheckbox(4);
+          _mfgReportsPage.ClickAllFilterCheckbox(2);   // clicks 3rd checkbox
+          _mfgReportsPage.ClickAllFilterCheckbox(3);   // clicks 4th checkbox
+          _mfgReportsPage.ClickAllFilterCheckbox(4);   // clicks 5th checkbox
           _mfgReportsPage.ClickChevronUp();
-          _mfgReportsPage.ClickChevronDown(3);        // clicks drop-down filter at position 3
-          _waitHelper.PowerNap("medium");
-          _mfgReportsPage.FindChevronUpElement();
-          _mfgReportsPage.FindSelectAllCheckboxText();
-          _mfgReportsPage.ClickAllFilterCheckbox(15);   // clicks the 3rd checkbox on second filter selection
-          _mfgReportsPage.ClickChevronUp();
-          _waitHelper.PowerNap("medium");
+          _mfgReportsPage.ClickChevronDown(3);         // selects drop-down filter:  Product Category
           break;
         case "ContentHealth":
-          _mfgReportsPage.ClickChevronDown(0);        // clicks the first dropdown-filter - ItemSearch: Company
+          _mfgReportsPage.ClickChevronDown(0);         // selects drop-down filter:  Commodity
           _mfgReportsPage.MoveToFilterCheckbox(2);
-          _mfgReportsPage.ClickAllFilterCheckbox(2);    // clicks the 3rd checkbox on first filter selection
+          _mfgReportsPage.ClickAllFilterCheckbox(2);
           _mfgReportsPage.ClickAllFilterCheckbox(3);
           _mfgReportsPage.ClickAllFilterCheckbox(4);
           _mfgReportsPage.ClickChevronUp();
-          _mfgReportsPage.ClickChevronDown(1);        // clicks drop-down filter at position 2
-          _waitHelper.PowerNap("medium");
-          _mfgReportsPage.FindChevronUpElement();
-          _mfgReportsPage.FindSelectAllCheckboxText();
-          _mfgReportsPage.ClickAllFilterCheckbox(15);   // clicks the 3rd checkbox on second filter selection
-          _mfgReportsPage.ClickChevronUp();
-          _waitHelper.PowerNap("medium");
+          _mfgReportsPage.ClickChevronDown(1);        // selects drop-down filter:  Type
           break;
         case "TrimbleConstructionContent":
-          _mfgReportsPage.ClickChevronDown(1);        // clicks the second dropdown-filter - ItemSearch: Company
+          _mfgReportsPage.ClickChevronDown(1);        // selects drop-down filter:  Component Group
           _mfgReportsPage.MoveToFilterCheckbox(2);
-          _mfgReportsPage.ClickAllFilterCheckbox(2);    // clicks the 3rd checkbox on first filter selection
+          _mfgReportsPage.ClickAllFilterCheckbox(2);  
           _mfgReportsPage.ClickAllFilterCheckbox(3);
           _mfgReportsPage.ClickAllFilterCheckbox(4);
           _mfgReportsPage.ClickChevronUp();
-          _mfgReportsPage.ClickChevronDown(2);        // clicks drop-down filter at position 2
-          _waitHelper.PowerNap("medium");
-          _mfgReportsPage.FindChevronUpElement();
-          _mfgReportsPage.FindSelectAllCheckboxText();
-          _mfgReportsPage.ClickAllFilterCheckbox(15);   // clicks the 3rd checkbox on second filter selection
-          _mfgReportsPage.ClickChevronUp();
-          _waitHelper.PowerNap("medium");
+          _mfgReportsPage.ClickChevronDown(2);        // selects drop-down filter:  Product Class
           break;
       }
+      _waitHelper.PowerNap("medium");
+      _mfgReportsPage.FindChevronUpElement();
+      _mfgReportsPage.FindSelectAllCheckboxText();
+      _mfgReportsPage.ClickAllFilterCheckbox(15);    // clicks the 3rd checkbox on second filter selection
+      _mfgReportsPage.ClickChevronUp();
+      _waitHelper.PowerNap("medium");
     }
   }
 }

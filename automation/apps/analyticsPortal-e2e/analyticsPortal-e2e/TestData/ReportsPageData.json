@@ -17,6 +17,7 @@
     "Internaluser": [
       "Trimble Construction Content",
       "Trimble Components",
+      "Price History",
       "Account Utility",
       "Site Analytics",
       "Login Data",
@@ -24,8 +25,10 @@
       "Raw Contribution",
       "Manufacturer Gap Analysis",
       "Manufacturer Segmentation",
-      "Qbr"
-    ]  },
+      "Qbr",
+      "TC1 Seller Map"
+    ]  
+  },
   "ReportsPageUrls": {
     "Manufacturer": [
       "contentHealth",
