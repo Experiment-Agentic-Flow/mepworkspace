@@ -1,38 +1,47 @@
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { ModelsFeatureStateService } from './models-feature-state.service';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { MockService } from 'ng-mocks';
 
 describe('ModelsFeatureStateService', () => {
-  const customerFacadeStub = <any>{
-    selectedCustomerId$: of('customer-id'),
-  };
-
-  const estimatesFacadeStub = <any>{
-    selectedEstimate$: of({}),
-  };
-
-  const projectsFacadeStub = <any>{
-    selectedProject$: of({}),
-    filesAndFolders: of([]),
-    getFilesAndFolders: () => {},
-  };
-
-  const mepAuthenticateFacadeStub = <any>{
-    userId$: of('user-id'),
-  };
+  let customerFacade: CustomerFacade;
+  let mepAuthenticateFacade: MepAuthenticateFacade;
+  let projectsFacade: ProjectsFacade;
+  let estimatesFacade: EstimatesFacade;
 
   beforeEach(() => {
+    customerFacade = MockService(CustomerFacade, {
+      selectedCustomerId$: EMPTY,
+    });
+    spyOnAllFunctions(customerFacade);
+
+    mepAuthenticateFacade = MockService(MepAuthenticateFacade, {
+      userId$: EMPTY,
+    });
+    spyOnAllFunctions(mepAuthenticateFacade);
+
+    projectsFacade = MockService(ProjectsFacade, {
+      selectedProject$: EMPTY,
+      filesAndFolders$: EMPTY,
+    });
+    spyOnAllFunctions(projectsFacade);
+
+    estimatesFacade = MockService(EstimatesFacade, {
+      selectedEstimate$: EMPTY,
+    });
+    spyOnAllFunctions(estimatesFacade);
+
     TestBed.configureTestingModule({
       providers: [
         ModelsFeatureStateService,
-        { provide: CustomerFacade, useFactory: () => customerFacadeStub },
-        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
-        { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
-        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
+        { provide: CustomerFacade, useValue: customerFacade },
+        { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade },
+        { provide: EstimatesFacade, useValue: estimatesFacade },
+        { provide: ProjectsFacade, useValue: projectsFacade },
       ],
     });
   });
@@ -44,52 +53,47 @@ describe('ModelsFeatureStateService', () => {
   describe('customerId$', () => {
     ['org-id-1', 'org-id-2'].forEach((value) =>
       it(`should provide value (${value}) in accessToken$`, () => {
-        const customerFacadeStub = TestBed.inject(CustomerFacade);
-        customerFacadeStub.selectedCustomerId$ = of(value);
+        customerFacade.selectedCustomerId$ = of(value);
         const subject = TestBed.inject(ModelsFeatureStateService);
+        
         subject.customerId$.subscribe((customerId) => expect(customerId).toEqual(value));
       })
     );
 
     it('should not provide value if customer is undefined', () => {
-      const customerFacadeStub = TestBed.inject(CustomerFacade) as CustomerFacade;
-      customerFacadeStub.selectedCustomerId$ = of(undefined);
+      customerFacade.selectedCustomerId$ = of(undefined);
       const subject = TestBed.inject(ModelsFeatureStateService);
+
       subject.customerId$.subscribe((customerId) => expect(customerId).toEqual(undefined));
     });
   });
 
   it('selectedProject should provide value from ProjectsFacade', () => {
-    const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-    projectsFacadeStub.selectedProject$ = of(<any>{ id: 'project-id' });
+    projectsFacade.selectedProject$ = of(<any>{ id: 'project-id' });
     const subject = TestBed.inject(ModelsFeatureStateService);
 
     subject.selectedProject$.subscribe((project) => expect(project).toEqual(<any>{ id: 'project-id' }));
   });
 
   it('filesAndFolders$ should provide value from ProjectsFacade', () => {
-    const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-    projectsFacadeStub.filesAndFolders$ = of(<any>[{ id: 'file-id' }]);
+    projectsFacade.filesAndFolders$ = of(<any>[{ id: 'file-id' }]);
     const subject = TestBed.inject(ModelsFeatureStateService);
 
     subject.filesAndFolders$.subscribe((filesAndFolders) => expect(filesAndFolders).toEqual(<any>[{ id: 'file-id' }]));
   });
 
   it('selectedEstimate$ should provide value from EstimatesFacade', () => {
-    const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
-    estimatesFacadeStub.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
+    estimatesFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
     const subject = TestBed.inject(ModelsFeatureStateService);
 
     subject.selectedEstimate$.subscribe((estimate) => expect(estimate).toEqual(<any>{ id: 'estimate-id' }));
   });
 
   it('getFilesAndFolders should call ProjectsFacade getFilesAndFolders', () => {
-    const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-    const getFilesAndFoldersSpy = spyOn(projectsFacadeStub, 'getFilesAndFolders');
     const subject = TestBed.inject(ModelsFeatureStateService);
 
     subject.getFilesAndFolders();
 
-    expect(getFilesAndFoldersSpy).toHaveBeenCalled();
+    expect(projectsFacade.getFilesAndFolders).toHaveBeenCalled();
   });
 });

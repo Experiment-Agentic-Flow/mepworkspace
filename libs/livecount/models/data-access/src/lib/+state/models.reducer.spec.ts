@@ -4,16 +4,28 @@ import { ModelsState, initialState, modelsReducer } from './models.reducer';
 
 describe('Models Reducer', () => {
   let psetParams: PsetParams = { estimateId: 'estimateId', projectId: 'projectId', customerId: 'customerId' };
+  const models = <any>[ { id: '123', name: 'model', estimateId: 'estimateId' } ]
 
   describe('valid models Actions', () => {
     it('should set modelsLoaded as true', () => {
-      const state = { modelsLoaded: true, modelsLoadError: 'error' };
+      const state = { modelsLoaded: true, modelsLoadError: 'error', modelsList: models };
       const action = ModelsActions.loadModels({ psetParams });
       const result: ModelsState = modelsReducer(<any>state, action);
 
       expect(result.modelsLoaded).toBe(false);
       expect(result.modelsLoadError).toBeUndefined();
     });
+
+    it('should set selectedConnectFileId as undefined if current estimate is different from previous estimate', () => {
+      const state = { modelsLoaded: true, modelsLoadError: 'error', modelsList: [] };
+      const action = ModelsActions.loadModels({ psetParams });
+      const result: ModelsState = modelsReducer(<any>state, action);
+
+      expect(result.selectedConnectFileId).toBeUndefined();
+      expect(result.modelsLoaded).toBe(false);
+      expect(result.modelsLoadError).toBeUndefined();
+    });
+
     it('should return list of models', () => {
       const models: Model3D[] = [
         {
