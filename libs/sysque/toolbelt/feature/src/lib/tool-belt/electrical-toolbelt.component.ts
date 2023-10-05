@@ -115,12 +115,12 @@ export class ElectricalToolbeltComponent {
     sysquePopupConfig.component = SysqueSystemOptionsComponent;
     const systemOptions = new SystemOptions();
     systemOptions.buttonLabel = 'Create';
-    systemOptions.componentTitle = 'Create System';
+    //systemOptions.componentTitle = 'Create System';
     sysquePopupConfig.data = systemOptions;
     sysquePopupConfig.dragEnabled = true;
     sysquePopupConfig.visible = true;
     sysquePopupConfig.width = 493;
-    sysquePopupConfig.height = 301;
+    sysquePopupConfig.height = 331;
     sysquePopupConfig.componentTitle = "Create System";
     sysquePopupConfig.hideOnOutsideClick = false;
     sysquePopupConfig.showCloseButton = true;
@@ -132,12 +132,12 @@ export class ElectricalToolbeltComponent {
     sysquePopupConfig.component = SysqueSystemOptionsComponent;
     const systemOptions = new SystemOptions();
     systemOptions.buttonLabel = 'Apply';
-    systemOptions.componentTitle = 'Rename System';
+    //systemOptions.componentTitle = 'Rename System';
     sysquePopupConfig.data = systemOptions;
     sysquePopupConfig.dragEnabled = true;
     sysquePopupConfig.visible = true;
     sysquePopupConfig.width = 493;
-    sysquePopupConfig.height = 301;
+    sysquePopupConfig.height = 331;
     sysquePopupConfig.componentTitle = "Rename System";
     sysquePopupConfig.hideOnOutsideClick = false;
     sysquePopupConfig.showCloseButton = true;
@@ -148,13 +148,13 @@ export class ElectricalToolbeltComponent {
   createRemoveSystemDialog(sysquePopupConfig: SysquePopupConfig): any {
     sysquePopupConfig.component = RemoveSystemComponent;
     const removeSystem = new RemoveSystem()
-    removeSystem.componentTitle = 'Remove System';
+    //removeSystem.componentTitle = 'Remove System';
     removeSystem.msgSystemName = 'XYZ';
     sysquePopupConfig.data = removeSystem;
     sysquePopupConfig.dragEnabled = true;
     sysquePopupConfig.visible = true;
     sysquePopupConfig.width = 493;
-    sysquePopupConfig.height = 227;
+    sysquePopupConfig.height = 267;
     sysquePopupConfig.componentTitle = "Remove System";
     sysquePopupConfig.hideOnOutsideClick = true;
     sysquePopupConfig.showCloseButton = false;

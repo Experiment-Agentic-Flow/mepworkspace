@@ -1,4 +1,4 @@
 export class RemoveSystem{
-    componentTitle: string;
+    //componentTitle: string;
     msgSystemName: string;
 ;}

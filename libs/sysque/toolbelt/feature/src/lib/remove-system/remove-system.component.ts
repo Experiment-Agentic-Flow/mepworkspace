@@ -14,7 +14,8 @@ export class RemoveSystemComponent implements OnInit {
   @Input() dragEnabled: boolean;
   @Input() hideOnOutsideClick: boolean;
   @Input() showCloseButton: boolean; 
-  @Input() data : RemoveSystem;
+  @Input() data : RemoveSystem;  
+  @Input() componentTitle: string;
   @Output() close = new EventEmitter();
   isCreatretButtonDisabled: boolean = true;
 

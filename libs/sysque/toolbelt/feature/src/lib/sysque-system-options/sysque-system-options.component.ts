@@ -16,8 +16,9 @@ export class SysqueSystemOptionsComponent implements OnInit {
   @Input() dragEnabled: boolean;
   @Input() hideOnOutsideClick: boolean;
   @Input() showCloseButton: boolean; 
-  @Input() data : SystemOptions;
-  @Output() close = new EventEmitter(); 
+  @Input() data : SystemOptions;  
+  @Input() componentTitle: string;
+  @Output() close = new EventEmitter();
   userInput: string = '';
   isCreatretButtonDisabled: boolean = true;
   warningMessage: string;
