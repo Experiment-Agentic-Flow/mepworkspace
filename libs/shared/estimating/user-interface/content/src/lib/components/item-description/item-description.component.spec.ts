@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import {
   AbstractControl,
   FormControl,
@@ -28,8 +28,8 @@ describe('ItemDescriptionComponent', () => {
     return fixture;
   };
 
-  const descriptionElementQuery = <T>(fixture) => fixture.debugElement.query(By.css(`[data-test-input='itemDescription']`))
-  .nativeElement as T;
+  const descriptionElementQuery = <T>(fixture) =>
+    fixture.debugElement.query(By.css(`[data-test-input='itemDescription']`)).nativeElement as T;
 
   it('should create', () => {
     const fixture = setupFixture();
@@ -102,7 +102,7 @@ describe('ItemDescriptionComponent', () => {
       component.isEditable = true;
       component.isMultiLine = false;
     });
-   
+
     it('should ONLY display the input control', () => {
       fixture.detectChanges();
       const inputElements = fixture.debugElement.queryAll(By.css(`[data-test-input='itemDescription']`));
@@ -127,7 +127,9 @@ describe('ItemDescriptionComponent', () => {
 
       const descriptionElement = descriptionElementQuery<HTMLInputElement>(fixture);
 
-      expect(descriptionElement.placeholder).toEqual('en.sharedEstimatingUserInterfaceContent.itemDescription.placeholder');
+      expect(descriptionElement.placeholder).toEqual(
+        'en.sharedEstimatingUserInterfaceContent.itemDescription.placeholder'
+      );
     });
 
     it('should have a maximum character limit', () => {
@@ -195,7 +197,9 @@ describe('ItemDescriptionComponent', () => {
 
       const descriptionElement = descriptionElementQuery<HTMLTextAreaElement>(fixture);
 
-      expect(descriptionElement.placeholder).toEqual('en.sharedEstimatingUserInterfaceContent.itemDescription.placeholder');
+      expect(descriptionElement.placeholder).toEqual(
+        'en.sharedEstimatingUserInterfaceContent.itemDescription.placeholder'
+      );
     });
 
     it('should have a maximum character limit', () => {
@@ -241,7 +245,10 @@ describe('ItemDescriptionComponent', () => {
       const fixture = setupFixture();
       fixture.detectChanges();
 
-      const validationResult = fixture.componentInstance.validate({ dirty: false, value: undefined } as AbstractControl);
+      const validationResult = fixture.componentInstance.validate({
+        dirty: false,
+        value: undefined,
+      } as AbstractControl);
       expect(validationResult).toBeNull();
     });
 
@@ -325,4 +332,33 @@ describe('ItemDescriptionComponent', () => {
       expect(onTouchSpy).toHaveBeenCalled();
     });
   });
+
+  it('ngAfterViewInit shoud be focus description textarea when isFocused is true and isMultiline is true', fakeAsync(() => {
+    const fixture = TestBed.createComponent(ItemDescriptionComponent);
+    const component = fixture.componentInstance;
+    component.isFocused = true;
+    component.isEditable = true;
+    component.isMultiLine = true;
+    fixture.detectChanges();
+    const descriptionTextAreaFocusSpy = spyOn(component.descriptionTextArea.nativeElement, 'focus');
+
+    component.ngAfterViewInit();
+    tick(1000);
+    expect(descriptionTextAreaFocusSpy).toHaveBeenCalled();
+  }));
+
+  it('ngAfterViewInit shoud be focus description input when isFocused is true and isMultiline is false', fakeAsync(() => {
+    const fixture = TestBed.createComponent(ItemDescriptionComponent);
+    const component = fixture.componentInstance;
+    component.isFocused = true;
+    component.isEditable = true;
+    component.isMultiLine = false;
+    fixture.detectChanges();
+
+    const descriptionInputFocusSpy = spyOn(component.descriptionInput.nativeElement, 'focus');
+
+    component.ngAfterViewInit();
+    tick(1000);
+    expect(descriptionInputFocusSpy).toHaveBeenCalled();
+  }));
 });
