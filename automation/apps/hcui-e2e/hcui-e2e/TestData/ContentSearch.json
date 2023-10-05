@@ -483,5 +483,27 @@
     "TotalLabor": "50.000",
     "TotalPrice": "2,547.01",
     "WorkBreakdown": ""
+  },
+  //NA Elec trade service item with No size
+  {
+    "SearchString": "C-Purlin Strap w/ 3/8\" Threaded Rod Hanger",
+    "CatalogNumber": "VF146TI",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "No drawing",
+    "ItemDescription": "C-Purlin Strap w/ 3/8\" Threaded Rod Hanger",
+    "Labor": "7.000",
+    "MeasureType": "Count Based",
+    "NetPrice": "237.77",
+    "NoData": "There are no items to display.",
+    "Origin": "Manual",
+    "Price": "237.77",
+    "LaborUnit": "100",
+    "PriceUnit": "100",
+    "Quantity": "12.00",
+    "Size": "No Size",
+    "Source": "Trade Service",
+    "TotalLabor": "0.840",
+    "TotalPrice": "28.53",
+    "WorkBreakdown": "WBS"
   }
 ]

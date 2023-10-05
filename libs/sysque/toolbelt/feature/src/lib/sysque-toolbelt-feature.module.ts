@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import {
   DxAccordionModule,
   DxButtonModule,
+  DxFileUploaderModule,
   DxListModule,
   DxNumberBoxModule,
   DxPopupModule,
@@ -22,9 +23,11 @@ import { ElectricalToolbeltComponent } from './tool-belt/electrical-toolbelt.com
 import { AppShellComponent } from './app-shell/app-shell.component';
 import { SelectSystemComponent } from './select-system/select-system.component';
 import { SysquePopupAdDirective } from './app-shell/sysque-popup-adDirective';
-import { FormsModule } from '@angular/forms';
+import { ImportScheduleComponent } from './import-schedule/import-schedule.component';
+import { ImportScheduleInfo } from './models/import-schedule-model';
 import { SysqueSystemOptionsComponent } from './sysque-system-options/sysque-system-options.component';
 import { RemoveSystemComponent } from './remove-system/remove-system.component';
+import { FormsModule } from '@angular/forms';
 
 @NgModule({
   imports: [
@@ -39,6 +42,7 @@ import { RemoveSystemComponent } from './remove-system/remove-system.component';
     DxTemplateModule,
     FormsModule,
     DxSelectBoxModule,
+    DxFileUploaderModule,
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   declarations: [
@@ -52,8 +56,9 @@ import { RemoveSystemComponent } from './remove-system/remove-system.component';
     SelectSystemComponent,
     SysqueSelectBoxComponent,
     SysquePopupAdDirective,
+    ImportScheduleComponent,
     SysqueSystemOptionsComponent,
-    RemoveSystemComponent,
+    RemoveSystemComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -64,8 +69,9 @@ import { RemoveSystemComponent } from './remove-system/remove-system.component';
     AppShellComponent,
     SelectSystemComponent,
     SysquePopupAdDirective,
-    SysqueSystemOptionsComponent,    
-    RemoveSystemComponent,
+    ImportScheduleComponent,
+    SysqueSystemOptionsComponent,
+    RemoveSystemComponent
   ],
 })
 export class SysqueToolbeltFeatureModule {}
