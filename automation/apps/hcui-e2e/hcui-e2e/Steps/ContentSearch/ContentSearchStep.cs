@@ -446,6 +446,12 @@ namespace hcui_e2e.Steps.ContentSearch
       _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyItemInGraphicalWithoutAnnotations();
     }
 
+    [Given(@"the estimator takeoff a Length only Assembly item in Graphical Takeoff without Annotations")]
+    public void GivenTheEstimatorTakeoffALengthOnlyAssemblyItemInGraphicalTakeoffWithoutAnnotations()
+    {
+      _commonHelper.CommonStepsToTakeoffALengthOnlyAssemblyItemInGraphicalWithoutAnnotations();
+    }
+
     [When(@"the estimator takes off a count based Trade service item")]
     public void WhenTheEstimatorTakesOffACountBasedTradeServiceItem()
     {
