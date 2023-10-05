@@ -79,6 +79,7 @@ describe('DistributorsGridComponent', () => {
 
       const stateServiceStub = MockService(StateService, {
         isVendorCodeVisible$: EMPTY,
+        isSendToERPEnabled$: EMPTY,
       });
 
       TestBed.configureTestingModule({
