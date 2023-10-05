@@ -8,9 +8,9 @@ import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
     <dxi-column
-      dataField="assemblyItemFrequency"
-      caption="AssemblyItemFrequency"
-      cellTemplate="assemblyitemfrequencycelltemplate"
+      dataField="frequency"
+      caption="frequency"
+      cellTemplate="frequencycelltemplate"
     ></dxi-column>
     <mep-assembly-item-frequency-cell-template
       [extensionMethods]="extensionMethods"
@@ -21,8 +21,8 @@ import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 class WrapperComponent {
   dataSource = [
     {
-      assemblyItemFrequency: 1.12,
-      assemblyItemFrequencyManuallyChanged: false,
+      frequency: 1.12,
+      frequencyManuallyChanged: false,
     },
   ];
 }
@@ -40,10 +40,10 @@ describe('AssemblyItemFrequencyCellTemplateComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should bold cell text if assemblyItemFrequency value is manually changed', fakeAsync(() => {
+  it('should bold cell text if frequency value is manually changed', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
-    fixture.componentInstance.dataSource[0].assemblyItemFrequency = 1;
-    fixture.componentInstance.dataSource[0].assemblyItemFrequencyManuallyChanged = true;
+    fixture.componentInstance.dataSource[0].frequency = 1;
+    fixture.componentInstance.dataSource[0].frequencyManuallyChanged = true;
     fixture.detectChanges();
     tick(100);
 
@@ -52,7 +52,7 @@ describe('AssemblyItemFrequencyCellTemplateComponent', () => {
     expect(quantityCell.classList).toContain('cell-value-manually-changed');
   }));
 
-  it('should show assemblyItemFrequency in assemblyItemFrequency cell', fakeAsync(() => {
+  it('should show frequency in frequency cell', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
     fixture.detectChanges();
     tick(100);
@@ -62,7 +62,7 @@ describe('AssemblyItemFrequencyCellTemplateComponent', () => {
     expect(quantityCell.innerText).toEqual('1.12');
   }));
 
-  it('should show tooltip for assemblyItemFrequency cell', fakeAsync(() => {
+  it('should show tooltip for frequency cell', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
     fixture.detectChanges();
     tick(100);

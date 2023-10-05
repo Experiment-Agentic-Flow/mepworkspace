@@ -1,8 +1,7 @@
-import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
-import { ActiveTakeoff, ContentCatalog, TakeoffLabor, TakeoffPricing } from '@hcworkspace/hcui/takeoff/core/model';
-import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, } from '@hcworkspace/data-models/estimate-models';
+import { ActiveTakeoff, TakeoffLabor, TakeoffPricing } from '@hcworkspace/hcui/takeoff/core/model';
+import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import { mapToEstimateLineItem } from './estimate-line-item.mapper';
-import { MeasureType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 describe('Estimate Line Item Mapper', () => {
   it('should return an item if the selcted type is count based', () => {

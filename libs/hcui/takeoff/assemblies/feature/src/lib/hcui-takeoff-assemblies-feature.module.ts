@@ -17,7 +17,7 @@ import { SharedEstimatingUserInterfaceContentModule } from '@hcworkspace/shared/
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { HcuiTakeoffEstimateUiModule } from '@hcworkspace/takeoff/estimate/ui';
-import { AssemblyTakeoffItemSearchComponent } from './components/assembly-takeoff-item-search/assembly-takeoff-item-search.component';
+import { AssemblyItemSearchComponent } from './components/assembly-item-search/assembly-item-search.component';
 import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
 
 export const takeoffAssemblyTakeoffFeatureRoutes: Route[] = [
@@ -53,7 +53,7 @@ export const takeoffAssemblyTakeoffFeatureRoutes: Route[] = [
     AssemblyTakeoffPanelComponent,
     AssemblyTakeoffDetailComponent,
     AssemblyItemsGridComponent,
-    AssemblyTakeoffItemSearchComponent,
+    AssemblyItemSearchComponent,
   ],
   providers: [
     {

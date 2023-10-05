@@ -83,7 +83,7 @@ describe('AssemblyItemsGridDefinition', () => {
           allowResizing: false,
           allowSorting: false,
           allowReordering: false,
-          dataField: 'assemblyItemFrequency',
+          dataField: 'frequency',
           calculateDisplayValue: '',
           width: '15%',
           editorOptions: { format: '#0.00', step: 0 },
