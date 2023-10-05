@@ -3,7 +3,6 @@
     #drawingTab
     *ngFor="let tab of tabs"
     [selectedDrawing]="activeDrawing"
-    [isDisabled]="isActiveTakeoff"
     (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
     [isMultiPageRunPanelOpen]="isMultiPageRunInProgress$ | async"
   >

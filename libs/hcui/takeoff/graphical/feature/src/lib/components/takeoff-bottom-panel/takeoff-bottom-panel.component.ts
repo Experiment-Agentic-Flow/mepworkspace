@@ -22,9 +22,6 @@ export class TakeoffBottomPanelComponent {
   @Input() isPanelOpen = true;
   @Input() isQuantityReadOnly: boolean;
 
-  //Align add takeoff item
-  @Input() annotationGroupId: string;
-
   @Output() close = new EventEmitter<boolean>();
   @Output() removeRowFromAuditTrail = new EventEmitter<any>();
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();

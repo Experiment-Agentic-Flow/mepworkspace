@@ -69,35 +69,21 @@ export class AnnotationsFacade {
     filter((result) => result.changedAnnotationGroupIds.length > 0)
   );
 
-  currentLineItemQuantity$ = this.store.select(annotationsQuery.getCurrentAnnotationGroup).pipe(
+  currentAnnotationLinkedQty$ = this.store.select(annotationsQuery.getCurrentAnnotationGroup).pipe(
     map((group) => {
       if (!group?.estimateLineItemId || !group.annotations) {
         return undefined;
       }
 
-      const { countedLength, countedCount } = this.annotationQuantityProcessor.getGroupQuantities(group);
-
-      const isLengthBased = group.measureType === 'length';
-      return isLengthBased ? countedLength : countedCount;
+      return this.annotationQuantityProcessor.getGroupQuantities(group);
     })
   );
-  currentAnnotationQuantities$ = this.store.select(annotationsQuery.getCurrentAnnotationGroup).pipe(
-    map((group) => {
-      if (!group?.estimateLineItemId || !group.annotations) {
-        return undefined;
-      }
 
-      const { countedLength, countedCount } = this.annotationQuantityProcessor.getGroupQuantities(group);
-
-      return { countedLength, countedCount };
-    })
-  );
   currentAnnotation$ = this.store.select(annotationsQuery.getCurrentAnnotationGroup);
   isAnnotationGroupUpdated$ = this.store.select(annotationsQuery.getIsAnnotationGroupUpdated);
   isAnnotationGroupDeleted$ = this.store.select(annotationsQuery.getIsAnnotationGroupDeleted);
   isAnnotationGroupError$ = this.store.select(annotationsQuery.getIsAnnotationGroupError);
   activeCanvasCommand$ = this.store.select(annotationsQuery.getActiveCanvasCommand);
-  takeoffActive$ = this.store.select(annotationsQuery.getIsTakeoffActive);
   isAnnotationScaleUpdated$ = this.store.select(annotationsQuery.getIsAnnotationScaleUpdated);
   annotationGroupType$ = this.store.select(annotationsQuery.getAnnotationGroupType);
   currentAdderOrElevationValue$ = this.store.select(annotationsQuery.getCurrentAdderOrElevationValue);
@@ -189,36 +175,16 @@ export class AnnotationsFacade {
     private store: Store<AnnotationsPartialState>
   ) {}
 
-  createAnnotationGroup(payload: any) {
-    if (payload) {
-      const groupId = Guid.create().toString();
-      payload.id = groupId;
-    }
-    this.store.dispatch(AnnotationActions.createAnnotationGroup(payload));
+  setCurrentAnnotationGroup(group: AnnotationGroup) {
+    this.store.dispatch(AnnotationActions.setCurrentAnnotationGroup(group));
   }
 
-  updateCurrentAnnotationGroup(partialGroup: Partial<AnnotationGroup>) {
-    this.store.dispatch(AnnotationActions.updateCurrentAnnotationGroup(partialGroup));
+  resetCurrentAnnotationGroup() {
+    this.store.dispatch(AnnotationActions.resetCurrentAnnotationGroup());
   }
 
   updateAnnotationGroup(annotationGroup: AnnotationGroup) {
     this.store.dispatch(AnnotationActions.updateAnnotationGroup(annotationGroup));
-  }
-
-  cancelTakeoff() {
-    this.store.dispatch(AnnotationActions.cancelTakeoff());
-  }
-
-  cancelRun() {
-    this.store.dispatch(AnnotationActions.cancelRun());
-  }
-
-  persistAnnotation(annotation: AnnotationGroup) {
-    this.store.dispatch(AnnotationActions.saveAnnotationGroupSuccess(annotation));
-  }
-
-  resetCurrentTakeoff() {
-    this.store.dispatch(AnnotationActions.resetCurrentTakeoff());
   }
 
   loadAnnotationsForDrawing(drawingId: string) {

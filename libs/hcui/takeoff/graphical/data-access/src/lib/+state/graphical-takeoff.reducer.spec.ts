@@ -14,30 +14,6 @@ describe('GraphicalTakeoff Reducer', () => {
     });
   });
 
-  it('should set both saveAnnotationsSuccess and saveAnnotationsFailure to false on saveAnnotations', () => {
-    const truthyState = {
-      ...initialState,
-      saveAnnotationsSuccess: true,
-      saveAnnotationsFailure: true,
-    };
-
-    const action = GraphicalTakeoffActions.saveAnnotations;
-
-    const newState = reducer(truthyState, action);
-
-    expect(newState.saveAnnotationsSuccess).toEqual(false);
-    expect(newState.saveAnnotationsFailure).toEqual(false);
-  });
-
-  it('should set saveAnnotationsSuccess to true on saveAnnotationsSuccess', () => {
-    const action = GraphicalTakeoffActions.saveAnnotationsSuccess;
-
-    const newState = reducer(initialState, action);
-
-    expect(newState.saveAnnotationsSuccess).toEqual(true);
-    expect(newState.saveAnnotationsFailure).toEqual(false);
-  });
-
   it('should set saveAnnotationsFailure to true on saveAnnotationsFailure', () => {
     const action = GraphicalTakeoffActions.saveAnnotationsFailure;
 

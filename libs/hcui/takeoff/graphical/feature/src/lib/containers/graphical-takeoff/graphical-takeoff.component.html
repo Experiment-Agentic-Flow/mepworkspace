@@ -42,7 +42,7 @@
             <mep-takeoff-toolbar
               [showHvacTakeoff]="showHvacTakeoff$ | async"
               [showAssembliesTakeoff]="showAssembliesTakeoff$ | async"
-              [isAddTakeoffDisabled]="(!isNoDrawing && !isScaleSet) || (isTakeoffPanelOpen$ | async) || (isBottomPanelOpen$ | async)"
+              [isAddTakeoffDisabled]="(!isNoDrawing && !isScaleSet) || (disableBottomPanel$ | async)"
               [(activeToolbarItem)]="activeToolbarItem"
               [showNextButton]="false"
               [nextButtonText]="t('nextSummary')"
@@ -59,7 +59,6 @@
           <div class="bottom-panel-container">
             <mep-takeoff-bottom-panel
               [activePanel]="activeBottomPanel"
-              [annotationGroupId]="annotationGroupId"
               [isPanelOpen]="isBottomPanelOpen"
               [isQuantityReadOnly]="isQuantityReadOnly"
               (close)="closeBottomPanel()"
