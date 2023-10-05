@@ -36,7 +36,8 @@
 
   <mep-hvac-dimension-panel 
     #dimensionPanel 
-    [shape]="shape" 
+    [shape]="shape"
+    [existingDimensions] = "dimensions"
     (openPanelEvent)="onPanelOpened()"
     (closePanelEvent)="onPanelClosed()"></mep-hvac-dimension-panel>
 </div>

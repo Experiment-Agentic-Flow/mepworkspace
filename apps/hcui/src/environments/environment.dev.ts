@@ -61,6 +61,7 @@ export const environment: IEnvironment = {
   consumerURI: 'https://dev-services.trimbleplatform.ninja/estimates/consumer',
   contactsURI: 'https://dev-services.trimbleplatform.ninja/contacts/contact',
   contentPricingSignalrURI: 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/contentpricingsignalrhub',
+  copyJobOrchestratorURI: 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators',
   distributorManagementURI: 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor-relationship',
   distributorPricingURI: 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing',
   drawingConvertServerlessURI: 'https://dev-mepplatform.azure-api.net/conversionserverless',

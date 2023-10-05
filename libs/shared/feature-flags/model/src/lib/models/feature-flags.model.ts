@@ -49,7 +49,6 @@ export interface IFeatureToggle {
   CT_Access3DViewer: boolean;
   SX_DEV_CreateBOM: boolean;
   SX_DistributorPortal: boolean;
-  TruEst_DEV_RefactorTakeoff: boolean;
   TruEst_DEV_RefactorAssemblyTakeoff: boolean;
   LC_TrimbleConnectProjects: boolean;
   TruEst_DEV_Assemblies_UK: boolean;
@@ -130,7 +129,6 @@ export class FeatureToggleData implements IFeatureToggle {
   SX_DEV_CreateBOM: boolean;
   SX_DistributorPortal: boolean;
   SX_SearchItemForBoms: boolean;
-  TruEst_DEV_RefactorTakeoff: boolean;
   TruEst_DEV_RefactorAssemblyTakeoff: boolean;
   LC_TrimbleConnectProjects: boolean;
   LC_TrimbleConnectProjects_OptOut: boolean;
@@ -214,7 +212,6 @@ export const initialFeatureData: FeatureToggleData = {
   SX_DEV_CreateBOM: false,
   SX_DistributorPortal: false,
   SX_SearchItemForBoms: false,
-  TruEst_DEV_RefactorTakeoff: false,
   TruEst_DEV_RefactorAssemblyTakeoff: false,
   LC_TrimbleConnectProjects: false,
   LC_TrimbleConnectProjects_OptOut: false,

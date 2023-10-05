@@ -33,7 +33,7 @@ export class UnitConversionService {
   public static readonly maxMetricFlatSheetPriceValue = 999999.9999;   //unitless/kg
   public static readonly maxImperialWeightValue = Number((UnitConversionService.maxMetricWeightValue * UnitConversionService.kgPerSqMeterToLbPerSqFootFactor).toFixed(5)); // lb/sqft
   public static readonly maxImperialFlatSheetPriceValue = Number((UnitConversionService.maxMetricFlatSheetPriceValue * UnitConversionService.lbToKgFactor).toFixed(4)); // unitless/lb
-  public static readonly maxMetricDimensionLongSideValue = 10008; // mm
+  public static readonly maxMetricDimensionLongSideValue = 9982; // mm
   public static readonly maxImperialDimensionLongSideValue = UnitConversionService.maxMetricDimensionLongSideValue * UnitConversionService.milimiterToInch; // inch
   public static readonly minMetricDimensionLongSideValue = 25; // mm
   public static readonly minImperialDimensionLongSideValue = UnitConversionService.minMetricDimensionLongSideValue * UnitConversionService.milimiterToInch; // inch
@@ -122,5 +122,13 @@ export class UnitConversionService {
       }
     }
     return Number.isNaN(convertedValue) ? value : Number(convertedValue.toFixed(precision));
+  };
+
+  public getDisplayMinLongSideDimension() : number {
+    return Math.round(this.isMetric ? UnitConversionService.minMetricDimensionLongSideValue : UnitConversionService.minImperialDimensionLongSideValue);
+  };
+
+  public getDisplayMaxLongSideDimension() : number {
+    return Math.round(this.isMetric ? UnitConversionService.maxMetricDimensionLongSideValue : UnitConversionService.maxImperialDimensionLongSideValue);
   };
 };

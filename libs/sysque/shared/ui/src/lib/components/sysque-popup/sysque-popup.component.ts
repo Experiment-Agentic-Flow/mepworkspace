@@ -2,11 +2,13 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 
 @Component({
   selector: 'sysque-popup',
-  templateUrl: './sysque-popup.component.html'
+  templateUrl: './sysque-popup.component.html',
+  styleUrls: ['./sysque-popup.component.scss']
 })
 export class SysQuePopupComponent {
   @Input() visible: boolean;
-  @Input() title: string;
+  @Input() applicationTitle: string;
+  @Input() componentTitle: string;
   @Input() width: number;
   @Input() height: number;
   @Input() dragEnabled: boolean;
@@ -15,12 +17,13 @@ export class SysQuePopupComponent {
   @Output() onHiding = new EventEmitter<void>();
 
   constructor() {
-    this.title = 'Default Title';
+    this.applicationTitle = '';
+    this.componentTitle = '';
     this.width = 500;
     this.height = 500;
-    this.visible = false;
     this.dragEnabled = true;
     this.hideOnOutsideClick = false;
     this.showCloseButton = true;
+    this.visible = false;
   }
 }

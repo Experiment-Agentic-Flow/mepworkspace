@@ -4,26 +4,26 @@ import { AppComponent } from './app.component';
 import { RouterModule } from '@angular/router';
 import { appRoutes } from './app.routes';
 import { StoreModule } from '@ngrx/store';
-import * as fromToolBeltReducer from './+state/tool-belt.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
-import { ToolbeltEffects } from './+state/toolbelt-effects';
-import { SysqueToolbeltFeatureModule } from '@hcworkspace/sysque/toolbelt/feature';
-import { SysqueToolbeltDataAccessModule } from '../../../../libs/sysque/toolbelt/data-access/src';
-import { AppShellComponent } from 'libs/sysque/shared/ui/src/lib/components/app-shell/app-shell.component';
+import { ToolbeltEffects, toolBeltFeatureKey, toolbeltReducer } from '@hcworkspace/sysque/toolbelt/feature';
 
 @NgModule({
-  declarations: [AppComponent, AppShellComponent],
+  declarations: [AppComponent],
   imports: [
       BrowserModule, 
       RouterModule.forRoot(appRoutes), 
-      StoreModule.forRoot( ),
+      StoreModule.forRoot( {},
+        { runtimeChecks:{
+          strictActionImmutability: false,
+          strictStateImmutability: false,
+          strictStateSerializability: false,
+}}),
       EffectsModule.forRoot([]),
-      StoreModule.forFeature(fromToolBeltReducer.toolBeltFeatureKey, fromToolBeltReducer.toolbeltReducer),
+      StoreModule.forFeature(toolBeltFeatureKey, toolbeltReducer),
       EffectsModule.forFeature([ToolbeltEffects]),
       StoreDevtoolsModule.instrument({ maxAge: 25 }),
-      SysqueToolbeltFeatureModule,
-      SysqueToolbeltDataAccessModule
+      
       ],
 
   providers: [],
