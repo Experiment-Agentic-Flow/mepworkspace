@@ -3,7 +3,7 @@ import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
-import { AssemblyQuantityCellTemplateComponent } from './components/assembly-details/templates/assembly-quantity-cell-template.component';
+import { AssemblyItemQuantityCellTemplateComponent } from './components/assembly-details/templates/assembly-item-quantity-cell-template.component';
 import { AssemblyItemFrequencyCellTemplateComponent } from './components/assembly-details/templates/assembly-item-frequency-template.component';
 import { DxSelectBoxModule } from 'devextreme-angular';
 
@@ -15,7 +15,7 @@ import { DxSelectBoxModule } from 'devextreme-angular';
     TranslocoModule,
     DxSelectBoxModule,
   ],
-  declarations: [AssemblyQuantityCellTemplateComponent, AssemblyItemFrequencyCellTemplateComponent],
+  declarations: [AssemblyItemQuantityCellTemplateComponent, AssemblyItemFrequencyCellTemplateComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -26,6 +26,6 @@ import { DxSelectBoxModule } from 'devextreme-angular';
       multi: true,
     },
   ],
-  exports: [AssemblyQuantityCellTemplateComponent, AssemblyItemFrequencyCellTemplateComponent],
+  exports: [AssemblyItemQuantityCellTemplateComponent, AssemblyItemFrequencyCellTemplateComponent],
 })
 export class HcuiTakeoffAssembliesUiModule {}

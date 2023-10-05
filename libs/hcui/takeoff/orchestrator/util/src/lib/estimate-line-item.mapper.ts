@@ -44,7 +44,7 @@ const mapChildEstimateLineItems = (drawing: Drawing, estimateId, estimateLineIte
       drawingId: drawing?.id,
       estimateId: estimateId,
       discountMultiplier: 1,
-      origin: Origin.Manual
+      origin: Origin.Manual,
     };
   });
 };
