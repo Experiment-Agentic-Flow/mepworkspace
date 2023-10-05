@@ -20,4 +20,19 @@ describe('DetachedWindowService', () => {
       });
     });
   });
+
+  describe('isPrimaryDrawingWindowDetached', () => {
+    [
+      { stateOptions: undefined, expected: false },
+      { stateOptions: {}, expected: false },
+      { stateOptions: { isPrimaryDrawingDetached: false }, expected: false },
+      { stateOptions: { isPrimaryDrawingDetached: true }, expected: true },
+    ].forEach((testCase) => {
+      it(`should return ${testCase.expected} when stateOptions is ${JSON.stringify(testCase.stateOptions)}`, () => {
+        window['stateOptions'] = testCase.stateOptions;
+
+        expect(detachedWindowService.isPrimaryDrawingWindowDetached()).toEqual(testCase.expected);
+      });
+    });
+  });
 });
