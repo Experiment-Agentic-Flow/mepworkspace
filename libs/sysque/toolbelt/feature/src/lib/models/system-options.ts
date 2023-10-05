@@ -1,4 +1,4 @@
 export class SystemOptions{
     buttonLabel: string;
-    componentTitle: string;
+    //componentTitle: string;
 ;}

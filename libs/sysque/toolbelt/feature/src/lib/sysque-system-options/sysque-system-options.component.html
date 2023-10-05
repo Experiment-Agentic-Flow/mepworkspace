@@ -1,5 +1,6 @@
 <sysque-popup
   [visible]="visible"
+  [componentTitle]="componentTitle"
   [width]="width"
   [height]="height"
   [dragEnabled]="dragEnabled"
@@ -8,7 +9,7 @@
   (onHiding)="closeWindow()"
 >
   <div class="content-container">
-    <div class="poupup-title">{{ data.componentTitle }}</div>
+    <!--<div class="poupup-title">{{ data.componentTitle }}</div>-->
 
     <div class="system-name-container">
       <input

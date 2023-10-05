@@ -22,7 +22,7 @@ describe('SysqueSystemOptionsComponent', () => {
     component = fixture.componentInstance;
     const data = new SystemOptions();
     data.buttonLabel = buttonLabel;
-    data.componentTitle = componentTitle
+    //data.componentTitle = componentTitle
     component.data = data;
     fixture.detectChanges();
   });
@@ -32,7 +32,7 @@ describe('SysqueSystemOptionsComponent', () => {
     component = fixture.componentInstance;
     const data = new SystemOptions();
     data.buttonLabel = buttonLabel;
-    data.componentTitle = componentTitle
+    //data.componentTitle = componentTitle
     component.data = data;
     fixture.detectChanges();
   });
@@ -42,8 +42,8 @@ describe('SysqueSystemOptionsComponent', () => {
   });
 
   it('should have a title', () => {
-    component.data.componentTitle = componentTitle;
-    expect(component.data.componentTitle).toBeDefined();
+    component.componentTitle = componentTitle;
+    expect(component.componentTitle).toBeDefined();
   });
 
   it('should disable create button if user input does not start with a letter', () => {
