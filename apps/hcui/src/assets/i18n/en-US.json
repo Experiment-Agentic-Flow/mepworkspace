@@ -204,7 +204,14 @@
       "noDataText1_of_2": "There are no items to display. Go to",
       "noDataTextNavigateLink": "Takeoff",
       "noDataText2_of_2": "to add items",
-      "totals": "Totals"
+      "totals": "Totals",
+      "originalItem": {
+        "title": "Original Item",
+        "catalogNumber": "Catalog Number",
+        "itemDescription": "Item Description",
+        "size": "Size",
+        "manufacturer": "Manufacturer"
+      }
     },
     "grouping": {
       "drawing": "Drawing",

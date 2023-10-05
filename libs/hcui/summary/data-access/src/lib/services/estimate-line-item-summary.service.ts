@@ -15,6 +15,7 @@ import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-
 import { QuoteCreateRequestModel } from '../models/quote-create-request.model';
 import { SummaryNotification } from '../models/summary-notification-model';
 import { SummaryRequestOptions } from '../models/summary-request-options';
+import { OriginalItemDetails } from '../models/original-item-details.model';
 
 @Injectable({
   providedIn: 'root',
@@ -53,9 +54,13 @@ export class EstimateLineItemSummaryService {
 
   getNotifications(estimateId: string): Observable<SummaryNotification> {
     return this.httpClient.get<SummaryNotification>(
-      this.summaryConfig.estimateLineItemURI +
-        '/summary/records/notifications?estimateID=' +
-        estimateId
+      this.summaryConfig.estimateLineItemURI + '/summary/records/notifications?estimateID=' + estimateId
+    );
+  }
+
+  getOriginalItemDetails(replacedId: string): Observable<OriginalItemDetails> {
+    return this.httpClient.get<OriginalItemDetails>(
+      `${this.summaryConfig.estimateLineItemURI}/ReplacedItemDetail/${replacedId}`
     );
   }
 
@@ -80,9 +85,9 @@ export class EstimateLineItemSummaryService {
     catalogs: string[]
   ): Observable<EstimateLineItemPriceUpdate[]> {
     return this.httpClient.get<EstimateLineItemPriceUpdate[]>(
-      `${
-        this.summaryConfig.estimateLineItemURI
-      }/summary/priceupdate?estimateID=${estimateId}&catalogs=${JSON.stringify(catalogs)}`
+      `${this.summaryConfig.estimateLineItemURI}/summary/priceupdate?estimateID=${estimateId}&catalogs=${JSON.stringify(
+        catalogs
+      )}`
     );
   }
 

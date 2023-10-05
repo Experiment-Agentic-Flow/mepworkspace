@@ -1,0 +1,20 @@
+.summary-description-container {
+  display: flex;
+  width: 100%;
+  gap: 10px;
+
+  .summary-description-text {
+    flex: 1;
+  }
+}
+
+::ng-deep .summary-original-item-details-popup {
+  .dx-overlay-content {
+    padding: 0;
+    border-radius: 0;
+
+    .dx-popup-content {
+      padding: 0;
+    }
+  }
+}
