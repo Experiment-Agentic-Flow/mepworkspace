@@ -1,5 +1,4 @@
 import { Component, OnInit, EventEmitter, Input, Output  } from '@angular/core';
-import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { ImportScheduleInfo } from '../models/import-schedule-model';
 
 @Component({
@@ -25,17 +24,7 @@ export class ImportScheduleComponent implements OnInit {
   alertHeight = 350;
   nonAlertHeight = 298;
 
-  constructor(private messageHandler: DotNetRequestMessageService) 
-  {
-    this.applicationTitle = '';
-    this.componentTitle = 'Import Schedule';
-    this.width = 493;
-    this.height = this.nonAlertHeight;
-    this.visible = true;
-    this.dragEnabled = true;
-    this.hideOnOutsideClick = false;
-    this.showCloseButton = true;
-  }
+  constructor() {}
 
   ngOnInit() {}
 
