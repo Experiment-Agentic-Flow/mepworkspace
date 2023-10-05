@@ -1,18 +1,23 @@
 import { TestBed, inject } from '@angular/core/testing';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { JobsGuard } from './jobs.guard';
-import { of } from 'rxjs';
-import { take } from 'rxjs/operators';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { hot } from 'jasmine-marbles';
 import { using } from 'jasmine-test-cases';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { take } from 'rxjs/operators';
+import { JobsGuard } from './jobs.guard';
 
 describe('Jobs Guard', () => {
   let subject: JobsGuard;
+  let estimatesFacade: EstimatesFacade;
 
   beforeEach(() => {
-    const estimatesFacadeStub = <any>{};
+    estimatesFacade = MockService(EstimatesFacade, {
+      selectedEstimate$: EMPTY,
+    });
+
     const routerStub: Router = <any>{
       parseUrl() {
         return of();
@@ -22,7 +27,7 @@ describe('Jobs Guard', () => {
     TestBed.configureTestingModule({
       providers: [
         JobsGuard,
-        { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: Router, useFactory: () => routerStub },
       ],
     });
@@ -39,7 +44,7 @@ describe('Jobs Guard', () => {
   });
 
   it('should activate, when job is loaded', async () => {
-    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
     const emits = [];
     const next: ActivatedRouteSnapshot = <any>{
       data: {
@@ -47,14 +52,14 @@ describe('Jobs Guard', () => {
       },
     };
 
-    estimatesFacade.selectedEstimate$ = of(<Estimate>{});
+    estimatesFacade.selectedEstimate$ = of({} as Estimate);
     subject.canActivate(next).subscribe((result) => emits.push(result));
 
     expect(emits).toEqual([true]);
   });
 
   it('should not activate, when no job loaded', () => {
-    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
 
     const emits = [];
     const expected$ = hot('d|', { d: 'test' });
@@ -89,7 +94,7 @@ describe('Jobs Guard', () => {
       },
     ])
     .it('should not activate, when next data is undefined', (next: ActivatedRouteSnapshot) => {
-      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      const estimatesFacade = TestBed.inject(EstimatesFacade);
       const emits = [];
       const expected$ = hot('d|', { d: undefined });
 

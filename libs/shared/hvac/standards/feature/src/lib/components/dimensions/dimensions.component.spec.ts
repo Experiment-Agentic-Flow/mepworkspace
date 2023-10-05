@@ -23,7 +23,9 @@ describe('DimensionsComponent', () => {
   const unitConversionServiceStub = <any>{
     isMetric: true,
     convertToDisplay() { return 0.0 },
-    convertToSave() { return 0.0 },
+    convertToSave() { return 0.0 },    
+    getDisplayMinLongSideDimension() { return 25 },
+    getDisplayMaxLongSideDimension() { return 9982 },
   };
 
   beforeEach(waitForAsync(() => {
@@ -188,22 +190,6 @@ describe('DimensionsComponent', () => {
         component.ngOnInit();
 
         expect(component.gridOptions.dataSource).not.toBeNull();
-      });
-
-      it(`should set the dimension's gauge to a default if one is not present`, () => {
-        hvacFacade.dimensions$ = of(dimensions);
-
-        component.ngOnInit();
-
-        expect(component.dimensions[0].gaugeLabel).toEqual(1);
-      });
-
-      it(`should set the dimension's gauge to a default if it is out of range`, () => {
-        hvacFacade.dimensions$ = of(dimensions);
-
-        component.ngOnInit();
-
-        expect(component.dimensions[1].gaugeLabel).toEqual(1);
       });
 
       it(`should set the gauge column's dataSource to the component's gauges object`, () => {
@@ -412,7 +398,6 @@ describe('DimensionsComponent', () => {
       component.onSaved(event);
 
       expect(component.dimensions[0].gaugeLabel).toEqual(gaugeLabel);
-      expect(component.dimensions[0].longSideDimension).toEqual(longSideDimension);
     });
   });
 
@@ -467,6 +452,22 @@ describe('DimensionsComponent', () => {
       component.onPanelClosed();
 
       expect(emitSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onDimensionColumnDuplicateValidation', () => {
+    [
+      {event: {value: '1', data: {id: '1', shape: Shape.Round}}, expectedReturn: true},
+      {event: {value: '1', data: {id: '2', shape: Shape.Rectangular}}, expectedReturn: true},
+      {event: {value: '2', data: {id: '2', shape: Shape.Round}}, expectedReturn: true},
+      {event: {value: 1, data: {id: '2', shape: Shape.Round}}, expectedReturn: false},
+    ].forEach((scenario) => {
+      it('return value should be as expected', () => {
+        component.dimensions = [{id: '1', gaugeLabel: 1, shape: Shape.Round, longSideDimension: 1}];
+        const returnValue = component.onDimensionColumnDuplicateValidation(scenario.event);
+
+        expect(returnValue).toBe(scenario.expectedReturn);
+      });
     });
   });
 

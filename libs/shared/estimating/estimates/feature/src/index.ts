@@ -1,1 +1,3 @@
+export * from './lib/components/estimate-grid/configuration/estimate-grid-column-definition';
+export * from './lib/components/estimate-grid/estimate-grid.component';
 export * from './lib/shared-estimating-estimates-feature.module';

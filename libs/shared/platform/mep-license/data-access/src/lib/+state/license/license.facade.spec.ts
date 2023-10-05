@@ -650,6 +650,22 @@ describe('LicenseFacade', () => {
   });
 
   [true, false].forEach((value) => {
+    it('featureDevUkAssemblies$ should return TruEst_DEV_Assemblies_UK FF value', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.getFlagsData) {
+          return of(<FeatureToggleData>{ TruEst_DEV_Assemblies_UK: value });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+      const emits = [];
+      facade.featureDevUkAssemblies$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([value]);
+    });
+  });
+
+  [true, false].forEach((value) => {
     it('featurePrimaryDrawingWindow$ should return TruEst_DEV_2DTakeoffCanvasSeparateWindow FF value', () => {
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === licenseQuery.getFlagsData) {
