@@ -5692,7 +5692,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     [undefined, {}].forEach((testData) => {
-      it("should exit function when activeDrawing or it's Id are not set", () => {
+      it(`should exit function when activeDrawing or it's Id are not set`, () => {
         createComponent();
         component.isPrimaryDrawingWindowDetached = false;
         component.activeDrawing = testData as Drawing;
