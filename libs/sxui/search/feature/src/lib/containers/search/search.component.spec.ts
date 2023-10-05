@@ -36,15 +36,13 @@ describe('SearchComponent', () => {
     },
 
     get searchOpenedFromBomPage$() {
-      return of(false)
+      return of(false);
     },
 
     addNewBomLines() {
       return of([]);
     },
-    openSearchPageFromBomItem() {
-
-    }
+    openSearchPageFromBomItem() {},
   };
 
   const stateServiceStub = {
@@ -151,20 +149,7 @@ describe('SearchComponent', () => {
     });
   });
 
-  it('should call addNewBomLines when a search item is added', () => {
-    const fixture = TestBed.createComponent(SearchComponent);
-    const addNewBomLines = spyOn(fixture.componentInstance, 'addNewBomLines');
-
-    fixture.componentInstance.bomId = '123';
-
-    const addItemSubject = new Subject();
-    const options = new ContentSearchOptions();
-    options.api = <any>{
-      events: {
-        searchItemsAdded$: addItemSubject.asObservable(),
-      },
-    };
-
+  describe('add new bom lines flow', () => {
     const searchItemAdded = {
       providerKey: '',
       data: [
@@ -209,12 +194,50 @@ describe('SearchComponent', () => {
       ],
     } as BomLineInterface;
 
-    fixture.componentInstance.onContentSearchReady(options);
-    fixture.componentInstance.searchOpenedFromBomPage = true;
+    it('should call addNewBomLines when a search item is added from a BOM page', () => {
+      const fixture = TestBed.createComponent(SearchComponent);
+      const addNewBomLines = spyOn(fixture.componentInstance, 'addNewBomLines');
 
-    addItemSubject.next(searchItemAdded);
+      fixture.componentInstance.bomId = '123';
 
-    expect(addNewBomLines).toHaveBeenCalledWith('123', [mapped]);
+      const addItemSubject = new Subject();
+      const options = new ContentSearchOptions();
+      options.api = <any>{
+        events: {
+          searchItemsAdded$: addItemSubject.asObservable(),
+        },
+      };
+
+      fixture.componentInstance.onContentSearchReady(options);
+      fixture.componentInstance.searchOpenedFromBomPage = true;
+
+      addItemSubject.next(searchItemAdded);
+
+      expect(addNewBomLines).toHaveBeenCalledWith('123', [mapped]);
+    });
+
+    it('should call addNewBomLines when a search item is added directly from a search page', () => {
+      const fixture = TestBed.createComponent(SearchComponent);
+      const addNewBomLines = spyOn(fixture.componentInstance, 'addNewBomLines');
+      const openDialogSpy = spyOn(fixture.componentInstance, 'openAddItemsPopup');
+
+      fixture.componentInstance.bomId = '123';
+
+      const addItemSubject = new Subject();
+      const options = new ContentSearchOptions();
+      options.api = <any>{
+        events: {
+          searchItemsAdded$: addItemSubject.asObservable(),
+        },
+      };
+
+      fixture.componentInstance.onContentSearchReady(options);
+
+      addItemSubject.next(searchItemAdded);
+
+      expect(addNewBomLines).not.toHaveBeenCalled();
+      expect(openDialogSpy).toHaveBeenCalled();
+    });
   });
 
   it('addNewBomLines should call facade.addNewBomLines()', () => {
@@ -244,5 +267,80 @@ describe('SearchComponent', () => {
     fixture.componentInstance.addNewBomLines('123', [mapped]);
 
     expect(addNewBomLines).toHaveBeenCalledWith('123', [mapped]);
+  });
+
+  describe('addNewBomLinesFromPopup', () => {
+    const item = {
+      itemDescription: 'itemDescription',
+      catalogNumber: 'Catalog',
+      manufacturerName: 'ManufacturerName',
+      priceQuantity: 123,
+      itemType: 'ProductType',
+      size: 'Size',
+      id: '123',
+    };
+
+    const mapped = {
+      Description: item.itemDescription,
+      Catalog: item.catalogNumber,
+      ManufacturerName: item.manufacturerName,
+      PriceQuantity: item.priceQuantity,
+      ProductType: item.itemType,
+      Size: item.size,
+      CrossReferences: [
+        {
+          Source: 'CatalogNumber',
+          Identifier: 'Catalog',
+        },
+        {
+          Source: 'Topaz',
+          Identifier: '123',
+        },
+      ],
+    } as BomLineInterface;
+
+    it('should call addNewBomLines on function call', () => {
+      const addNewBomLinesFromPopupSpy = spyOn(component, 'addNewBomLinesFromPopup');
+      const bomId = 'testId';
+      component.addNewBomLinesFromPopup(bomId);
+      component.selectedBomLines = [mapped];
+
+      expect(addNewBomLinesFromPopupSpy).toHaveBeenCalledWith(bomId);
+    });
+  });
+
+  describe('openAddItemsPopup', () => {
+    it('should set isAddBomLinesPopupVisible to true', () => {
+      component.openAddItemsPopup();
+
+      expect(component.isAddBomLinesPopupVisible).toBe(true);
+    });
+  });
+
+  describe('closeAddItemsPopup', () => {
+    it('should set isAddBomLinesPopupVisible to false', () => {
+      component.closeAddItemsPopup();
+
+      expect(component.isAddBomLinesPopupVisible).toBe(false);
+    });
+  });
+
+  describe('openAddBomPopup', () => {
+    it('should close add items popup and set isAddBomPopupVisible to true', () => {
+      spyOn(component, 'closeAddItemsPopup');
+
+      component.openAddBomPopup();
+
+      expect(component.closeAddItemsPopup).toHaveBeenCalled();
+      expect(component.isAddBomPopupVisible).toBe(true);
+    });
+  });
+
+  describe('closeAddBomPopup', () => {
+    it('should set isAddBomPopupVisible to false', () => {
+      component.closeAddBomPopup();
+
+      expect(component.isAddBomPopupVisible).toBe(false);
+    });
   });
 });
