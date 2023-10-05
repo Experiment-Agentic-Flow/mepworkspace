@@ -33,7 +33,6 @@ export class EstimatesEffects {
     )
   );
 
-
   loadEstimate$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.loadEstimate),

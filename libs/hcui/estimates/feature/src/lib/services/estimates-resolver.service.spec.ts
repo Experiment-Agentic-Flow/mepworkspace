@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { ActivatedRouteSnapshot, Router } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -33,6 +33,12 @@ describe('EstimatesResolverService', () => {
     const router = MockService(Router);
     spyOnAllFunctions(router);
 
+    const activatedRouteMock = <any>{
+      paramMap: {
+        get() {},
+      },
+    };
+
     TestBed.configureTestingModule({
       providers: [
         EstimatesResolverService,
@@ -41,6 +47,7 @@ describe('EstimatesResolverService', () => {
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
         { provide: LayersFacade, useFactory: () => layersFacadeStub },
         { provide: Router, useFactory: () => router },
+        { provide: ActivatedRouteSnapshot, useValue: activatedRouteMock },
         provideMockActions(() => actions$),
       ],
     });
@@ -48,8 +55,13 @@ describe('EstimatesResolverService', () => {
     subject = TestBed.inject(EstimatesResolverService);
   });
 
-  it('should load the list of estimates', () => {
+  it('should load the list of estimates by project id', () => {
     const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+
+    const activatedRouteSub = <any>TestBed.inject(ActivatedRouteSnapshot);
+      activatedRouteSub.paramMap.get = () => {
+          return 'projectId';
+      };
 
     const estimatesLoaded = EstimateActions.loadEstimatesSuccess({ estimates: [] });
     actions$ = hot('a', { a: estimatesLoaded });
@@ -59,8 +71,8 @@ describe('EstimatesResolverService', () => {
 
     const expected$ = hot('--(d|))', { d: true });
 
-    expect(subject.resolve(<any>{}, <any>{})).toBeObservable(expected$);
-    expect(estimatesFacade.loadAll).toHaveBeenCalled();
+    expect(subject.resolve(activatedRouteSub, <any>{})).toBeObservable(expected$);
+    expect(estimatesFacade.loadByProjectId).toHaveBeenCalled();
   });
 
   describe('when next estimate was set', () => {
@@ -90,7 +102,7 @@ describe('EstimatesResolverService', () => {
       expect(subject.resolve(<any>{}, <any>{})).toBeObservable(expected$);
 
       expect(estimatesFacade.selectNextEstimate).toHaveBeenCalled();
-      expect(estimatesFacade.loadAll).not.toHaveBeenCalled();
+      expect(estimatesFacade.loadByProjectId).not.toHaveBeenCalled();
       expect(router.navigate).toHaveBeenCalledWith(['drawings']);
     });
   });
@@ -121,6 +133,10 @@ describe('EstimatesResolverService', () => {
 
   it('should emit an error if there is an error loading estimates', () => {
     const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+    const activatedRouteSub = <any>TestBed.inject(ActivatedRouteSnapshot);
+    activatedRouteSub.paramMap.get = () => {
+        return 'projectId';
+    };
 
     const estimatesLoadError = EstimateActions.loadEstimatesFailure({ error: Error('error') });
     actions$ = hot('a', { a: estimatesLoadError });
@@ -130,7 +146,7 @@ describe('EstimatesResolverService', () => {
 
     const expected$ = hot('#', null, estimatesLoadError);
 
-    expect(subject.resolve(<any>{}, <any>{})).toBeObservable(expected$);
-    expect(estimatesFacade.loadAll).toHaveBeenCalled();
+    expect(subject.resolve(activatedRouteSub, <any>{})).toBeObservable(expected$);
+    expect(estimatesFacade.loadByProjectId).toHaveBeenCalled();
   });
 });

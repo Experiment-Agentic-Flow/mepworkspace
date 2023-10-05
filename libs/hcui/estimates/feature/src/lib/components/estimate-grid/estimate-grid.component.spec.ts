@@ -613,37 +613,30 @@ describe('EstimateGridComponent', () => {
       expect(component.projectId).toBe('test');
     });
 
-    it('should filter allEstimates to ones without projectids and set hideCreateEstimateButton$ to true if projectId is set to noproject', () => {
+    it('should set hideCreateEstimateButton$ to true if projectId is set to noproject', () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      estimates[0].projectId = 'test0';
-      estimates[1].projectId = null;
-      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates as HcuiEstimate[]));
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+
       const stateService: StateService = TestBed.inject(StateService);
       stateService.selectedProjectId$ = of('noproject');
+
       const testFixture = TestBed.createComponent(EstimateGridComponent);
       const component = testFixture.componentInstance;
       component.hasEstimates = false;
 
       testFixture.detectChanges();
 
-      component.estimates.load().then((items) => {
-        expect(items.length).toBe(1);
-        expect(items[0].id).toBe('abcd');
-      });
-
       expect(component.hideCreateEstimateButton$.value).toEqual(true);
       expect(component.hasEstimates).toBeTruthy();
     });
 
-    it('should filter allEstimates and set hideCreateEstimateButton$ to false if projectId is set and selectedProjectId matches', () => {
+    it('should set hideCreateEstimateButton$ to false if projectId is set', () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      estimates[0].projectId = 'test0';
-      estimates[1].projectId = 'test1';
-      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates as HcuiEstimate[]));
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+
       const stateService: StateService = TestBed.inject(StateService);
       stateService.selectedProjectId$ = of('test1');
+
       const testFixture = TestBed.createComponent(EstimateGridComponent);
       const component = testFixture.componentInstance;
       component.hasEstimates = false;
@@ -756,23 +749,6 @@ describe('EstimateGridComponent', () => {
       testFixture.detectChanges();
 
       expect(component.hideCreateEstimateButton$.value).toEqual(true);
-    });
-
-    it('should filter out allEstimates if projectId is set and selectedProjectId does not match', () => {
-      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      estimates[0].projectId = 'test0';
-      estimates[1].projectId = 'test1';
-      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(estimates as HcuiEstimate[]));
-      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.selectedProjectId$ = of('test2');
-      const testFixture = TestBed.createComponent(EstimateGridComponent);
-      const component = testFixture.componentInstance;
-      component.hasEstimates = false;
-
-      testFixture.detectChanges();
-
-      expect(component.hasEstimates).toBeFalsy();
     });
   });
 
