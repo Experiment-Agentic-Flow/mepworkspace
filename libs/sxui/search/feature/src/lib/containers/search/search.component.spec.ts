@@ -2,22 +2,18 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SearchComponent } from './search.component';
 import { StateService } from '../../application-services/state.service';
-import {of, Subject} from 'rxjs';
-import {
-  TranslocoTestingModule,
-  TRANSLOCO_CONFIG,
-  TRANSLOCO_SCOPE
-} from '@ngneat/transloco';
-import {TranslocoLocaleModule} from '@ngneat/transloco-locale';
+import { of, Subject } from 'rxjs';
+import { TRANSLOCO_CONFIG, TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import {
   featureScopeLoader,
   featureScopeName
 } from '../../../../../../../hcui/takeoff/assemblies/ui/src/lib/transloco.scope';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { ContentSearchOptions } from "@hcworkspace/shared/content/unified-search/feature";
-import { BomLineInterface } from "./bom-line.interface";
-import { Router } from "@angular/router";
-import { MockService } from "ng-mocks";
+import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
+import { BomLineInterface } from './bom-line.interface';
+import { Router } from '@angular/router';
+import { MockService } from 'ng-mocks';
 
 describe('SearchComponent', () => {
   let component: SearchComponent;
@@ -27,18 +23,29 @@ describe('SearchComponent', () => {
   const facadeStub = {
     get selectedBom$() {
       return of({
-        id: '123'
-      })
+        id: '123',
+      });
     },
 
     get isAddNewBomLinesSuccess$() {
-      return of(true)
+      return of(true);
+    },
+
+    get selectedProject$() {
+      return of([]);
+    },
+
+    get searchOpenedFromBomPage$() {
+      return of(false)
     },
 
     addNewBomLines() {
-      return of([])
+      return of([]);
+    },
+    openSearchPageFromBomItem() {
+
     }
-  }
+  };
 
   const stateServiceStub = {
     get isSearchItemEnabled$() {
@@ -51,8 +58,8 @@ describe('SearchComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), ],
-      declarations: [ SearchComponent ],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      declarations: [SearchComponent],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -67,9 +74,8 @@ describe('SearchComponent', () => {
           },
           multi: true,
         },
-      ]
-    })
-    .compileComponents();
+      ],
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -120,10 +126,10 @@ describe('SearchComponent', () => {
       priceQuantity: 123,
       itemType: 'ProductType',
       size: 'Size',
-      id: '123'
-    }
+      id: '123',
+    };
 
-    fixture.componentInstance.bomId = '123'
+    fixture.componentInstance.bomId = '123';
 
     expect(fixture.componentInstance.mapModel(item)).toEqual({
       Description: item.itemDescription,
@@ -132,15 +138,18 @@ describe('SearchComponent', () => {
       PriceQuantity: item.priceQuantity,
       ProductType: item.itemType,
       Size: item.size,
-      CrossReferences: [{
-        Source: 'CatalogNumber',
-        Identifier: 'Catalog'
-      },{
-        Source: 'Topaz',
-        Identifier: '123'
-      }]
-    })
-  })
+      CrossReferences: [
+        {
+          Source: 'CatalogNumber',
+          Identifier: 'Catalog',
+        },
+        {
+          Source: 'Topaz',
+          Identifier: '123',
+        },
+      ],
+    });
+  });
 
   it('should call addNewBomLines when a search item is added', () => {
     const fixture = TestBed.createComponent(SearchComponent);
@@ -166,7 +175,7 @@ describe('SearchComponent', () => {
           priceQuantity: 123,
           itemType: 'ProductType',
           size: 'Size',
-          id: '123'
+          id: '123',
         },
       ],
     };
@@ -178,8 +187,8 @@ describe('SearchComponent', () => {
       priceQuantity: 123,
       itemType: 'ProductType',
       size: 'Size',
-      id: '123'
-    }
+      id: '123',
+    };
 
     const mapped = {
       Description: item.itemDescription,
@@ -188,16 +197,20 @@ describe('SearchComponent', () => {
       PriceQuantity: item.priceQuantity,
       ProductType: item.itemType,
       Size: item.size,
-      CrossReferences: [{
-        Source: 'CatalogNumber',
-        Identifier: 'Catalog'
-      },{
-        Source: 'Topaz',
-        Identifier: '123'
-      }]
-    } as BomLineInterface
+      CrossReferences: [
+        {
+          Source: 'CatalogNumber',
+          Identifier: 'Catalog',
+        },
+        {
+          Source: 'Topaz',
+          Identifier: '123',
+        },
+      ],
+    } as BomLineInterface;
 
     fixture.componentInstance.onContentSearchReady(options);
+    fixture.componentInstance.searchOpenedFromBomPage = true;
 
     addItemSubject.next(searchItemAdded);
 
@@ -207,7 +220,7 @@ describe('SearchComponent', () => {
   it('addNewBomLines should call facade.addNewBomLines()', () => {
     const fixture = TestBed.createComponent(SearchComponent);
     const facadeService: SxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
-    const addNewBomLines = spyOn(facadeService, 'addNewBomLines')
+    const addNewBomLines = spyOn(facadeService, 'addNewBomLines');
     fixture.componentInstance.bomId = '123';
     const mapped = {
       Description: 'itemDescription',
@@ -216,14 +229,17 @@ describe('SearchComponent', () => {
       PriceQuantity: 123,
       ProductType: 'ProductType',
       Size: 'Size',
-      CrossReferences: [{
-        Source: 'Catalog',
-        Identifier: '123'
-      },{
-        Source: 'Topaz',
-        Identifier: '123'
-      }]
-    } as BomLineInterface
+      CrossReferences: [
+        {
+          Source: 'Catalog',
+          Identifier: '123',
+        },
+        {
+          Source: 'Topaz',
+          Identifier: '123',
+        },
+      ],
+    } as BomLineInterface;
 
     fixture.componentInstance.addNewBomLines('123', [mapped]);
 

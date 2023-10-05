@@ -84,7 +84,7 @@ export class AddBomPopupComponent implements OnInit {
     this.closeAddBomPopup.emit();
   }
 
-  private setAddBomItemsFormForm() {
+  setAddBomItemsFormForm() {
     this.addNewBomForm = this.formBuilder.group({
       bomName: new FormControl(null, [Validators.required]),
       bomDescription: new FormControl(null),
