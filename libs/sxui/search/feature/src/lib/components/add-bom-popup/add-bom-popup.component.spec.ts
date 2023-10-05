@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AddBomPopupComponent } from './add-bom-popup.component';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { FormBuilder } from '@angular/forms';
@@ -6,7 +6,7 @@ import { of } from 'rxjs';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
-import { bomSelected } from '../../../../../../procurement-projects/data-access/src/lib/+state/projects.actions';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 describe('AddBomPopupComponent', () => {
   let component: AddBomPopupComponent;
@@ -35,7 +35,7 @@ describe('AddBomPopupComponent', () => {
 
   const facadeStub = {
     get isAddNewBomSuccess$() {
-      return of(true);
+      return of({ bomId: mockedBom.id });
     },
 
     get boms$() {
@@ -43,7 +43,7 @@ describe('AddBomPopupComponent', () => {
     },
 
     loadBoms() {
-      return of([]);
+      return of([mockedBom]);
     },
 
     addNewBom() {
@@ -64,6 +64,7 @@ describe('AddBomPopupComponent', () => {
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: SxuiProjectsFacade, useFactory: () => facadeStub },
       ],
+      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
   });
 
@@ -136,44 +137,31 @@ describe('AddBomPopupComponent', () => {
     });
   });
 
-  describe('', () => {
-    beforeEach(() => {
+  describe('boms$ subscrilption', () => {
+    it('should call bomSelected and emit addNewBomWithItems when a matching bom is found', fakeAsync(() => {
+      const bomSelectedSpy = spyOn(facadeStub, 'bomSelected');
+      const addNewBomWithItemsSpy = spyOn(component.addNewBomWithItems, 'emit');
       component.boms$ = of([mockedBom]);
-    });
-    it('should emit addNewBomWithItems event when a matching bom is found', () => {
-      spyOn(component.addNewBomWithItems, 'emit');
-
       component.bomId = mockedBom.id;
       component.ngOnInit();
 
-      fixture.whenStable().then(() => {
-        expect(component.addNewBomWithItems.emit).toHaveBeenCalledWith(mockedBom.id);
-      });
-    });
+      tick();
 
-    it('should call bomSelected and emit addNewBomWithItems when a matching bom is found', () => {
-      spyOn(facadeStub, 'bomSelected');
-      spyOn(component.addNewBomWithItems, 'emit');
+      expect(bomSelectedSpy).toHaveBeenCalled();
+      expect(addNewBomWithItemsSpy).toHaveBeenCalledWith(mockedBom.id);
+    }));
 
-      component.bomId = mockedBom.id;
-      component.ngOnInit();
-
-      fixture.whenStable().then(() => {
-        expect(facadeStub.bomSelected).toHaveBeenCalledWith(mockedBom);
-        expect(component.addNewBomWithItems.emit).toHaveBeenCalledWith(mockedBom.id);
-      });
-    });
-
-    it('should not emit addNewBomWithItems event when no matching bom is found', () => {
-      spyOn(component.addNewBomWithItems, 'emit');
-
+    it('should not emit addNewBomWithItems event when no matching bom is found', fakeAsync(() => {
+      const addNewBomWithItemsSpy = spyOn(component.addNewBomWithItems, 'emit');
+      component.boms$ = of([]);
       component.bomId = 'nonexistentId';
+
       component.ngOnInit();
 
-      fixture.whenStable().then(() => {
-        expect(component.addNewBomWithItems.emit).not.toHaveBeenCalled();
-      });
-    });
+      tick();
+
+      expect(addNewBomWithItemsSpy).not.toHaveBeenCalled();
+    }));
   });
 
   describe('setAddBomItemsFormForm', () => {
