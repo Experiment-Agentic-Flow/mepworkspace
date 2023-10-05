@@ -80,10 +80,15 @@ const projectsReducer = createReducer(
     ...state,
     bomLines: action.bomLines
   })),
-  on(SxuiProjectsActions.setDeletedBomLines, (state, action) => ({
+  on(SxuiProjectsActions.deleteBomLinesSuccess, (state, action) => ({
     ...state,
-    deletedBomLines: action.bomLineIds
-  })),
+    bomLines: {
+      ...state.bomLines,
+      itemCount: state.bomLines.itemCount - action.bomLineIds.length,
+      totalItems: state.bomLines.totalItems - action.bomLineIds.length,
+      items: state.bomLines.items.filter((bomLine) => !action.bomLineIds.includes(bomLine.id))
+    } as Paginated<BomLineResponse>
+  }))
 );
 
 export const reducer = (state: SxuiProjectsState | undefined, action: Action) => {

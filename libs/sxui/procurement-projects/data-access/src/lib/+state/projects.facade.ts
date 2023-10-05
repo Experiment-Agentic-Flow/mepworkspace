@@ -26,7 +26,6 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   bomLines$ = this.store.select(projectsQuery.getBomLines);
   selectedBom$ = this.store.select(projectsQuery.getSelectedBom);
   erpProjects$ = this.store.select(projectsQuery.getErpProjects);
-  getDeletedBomLines$ = this.store.select(projectsQuery.getDeletedBomLines);
 
   isCreatedBomDefinitionFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.createBomDefinitionFailed));
   isLoadBomLinesSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadBomLinesSuccess));
@@ -35,6 +34,8 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   isUpdatedBomLineFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.updateBomLineFailure));
   isAddNewBomLinesSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.addNewBomLinesSuccess));
   isAddNewBomLinesFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.addNewBomLinesFailure));
+  isDeleteBomLineSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.deleteBomLinesSuccess));
+  isDeleteBomLineFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.deleteBomLinesFailure));
 
   loadProjectDistributors(distributors: MyDistributor[]) {
     this.store.dispatch(SxuiProjectsActions.loadProjectDistributors(distributors));

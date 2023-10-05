@@ -158,7 +158,8 @@ describe('BomGridComponent', () => {
       isLoadBomLinesFailure$: EMPTY,
       isUpdatedBomLineSuccess$: EMPTY,
       isUpdatedBomLineFailure$: EMPTY,
-      getDeletedBomLines$: EMPTY,
+      isDeleteBomLineSuccess$: EMPTY,
+      isDeleteBomLineFailure$: EMPTY,
     });
 
     const bomServiceStub = {
@@ -344,9 +345,9 @@ describe('BomGridComponent', () => {
 
   describe('Delete item(s) from the BOM', () => {
     let fixture: ComponentFixture<BomItemGridComponent>;
-    let deleteBomItem: MEPToolbarItem;
+    let deleteBomLine: MEPToolbarItem;
     let isLoadBomLinesSuccessSubject: Subject<any>;
-    const deleteBomItemButton = 'procurementProjects.projectDetails.bomGrid.deleteBomItemButton';
+    const deleteBomLinesButton = 'procurementProjects.projectDetails.bomGrid.deleteBomLinesButton';
 
     beforeEach(() => {
       isLoadBomLinesSuccessSubject = new Subject();
@@ -355,31 +356,26 @@ describe('BomGridComponent', () => {
       spyOn(projectsFacade, 'loadBomLines');
       projectsFacade.selectedBom$ = of(<BomModel>{ id: '123', name: 'bom-name-1' });
       projectsFacade.isLoadBomLinesSuccess$ = isLoadBomLinesSuccessSubject.asObservable();
-      
-      projectsFacade.getDeletedBomLines$ = of(<string[]>[
-        'd84d5dd6-de7c-4092-a71d-ef2ec3512b84',
-        '03f58092-bd74-4ee4-96bc-b3f2g8dbeae7'
-      ]);
 
       fixture = TestBed.createComponent(BomItemGridComponent);
       component = fixture.componentInstance;
       component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
       fixture.detectChanges();
-      deleteBomItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+      deleteBomLine = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
         (i) => i.id === 'bom-delete-item'
       );
     });
-    
+
     it('should disable delete BOM item button if no row selected from the grid', () => {
       let emit: boolean;
-      deleteBomItem.disableItem$.subscribe((result) => (emit = result));
+      deleteBomLine.disableItem$.subscribe((result) => (emit = result));
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: undefined } as any);
       expect(emit).toEqual(true);
     });
 
     it('should not disable delete BOM item button if there is a row selected in the grid', () => {
       let emit: boolean;
-      deleteBomItem.disableItem$.subscribe((result) => (emit = result));
+      deleteBomLine.disableItem$.subscribe((result) => (emit = result));
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1, componentId: 'componentId' }] } as any);
 
       expect(emit).toEqual(false);
@@ -388,38 +384,38 @@ describe('BomGridComponent', () => {
     it('should show disabled tooltip text of delete BOM item button if no row selected from the grid', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate');
-      deleteBomItem.tooltipText$.subscribe();
+      deleteBomLine.tooltipText$.subscribe();
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: undefined } as any);
 
       expect(translocoService.translate).toHaveBeenCalledWith(
-        `${deleteBomItemButton}.tooltipForNoItemSelected`
+        `${deleteBomLinesButton}.tooltipForNoItemSelected`
       );
     });
-    
+
     it('should show enabled tooltip text of delete BOM item button if there is a row selected from the grid', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate');
-      deleteBomItem.tooltipText$.subscribe();
+      deleteBomLine.tooltipText$.subscribe();
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1, componentId: 'componentId' }] } as any);
 
       expect(translocoService.translate).toHaveBeenCalledWith(
-        `${deleteBomItemButton}.text`
+        `${deleteBomLinesButton}.text`
       );
     });
   });
 
   describe('should show Cannot delete modal if there are selected Items associated with a quote or order', () => {
     let fixture: ComponentFixture<BomItemGridComponent>;
-    let deleteBomItem: MEPToolbarItem;
+    let deleteBomLine: MEPToolbarItem;
     let translocoService;
-    const deleteBomItemDialog = 'procurementProjects.projectDetails.bomGrid.deleteBomItemDialog';
+    const deleteBomLinesDialog = 'procurementProjects.projectDetails.bomGrid.deleteBomLinesDialog';
 
     beforeEach(() => {
       fixture = TestBed.createComponent(BomItemGridComponent);
       component = fixture.componentInstance;
       component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
       fixture.detectChanges();
-      deleteBomItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+      deleteBomLine = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
         (i) => i.id === 'bom-delete-item'
       );
 
@@ -429,45 +425,45 @@ describe('BomGridComponent', () => {
     });
 
     it(`should show Cannot delete modal (when only items associated with quote or order are selected) - ${BomItemDeleteModalEnum.Forbidden}`, () => {
-      (component as any).canDeleteBomItems = BomItemDeleteModalEnum.Forbidden;
+      (component as any).canDeleteBomLines = BomItemDeleteModalEnum.Forbidden;
 
-      const title = `${deleteBomItemDialog}${BomItemDeleteModalEnum.Forbidden}.title`;
-      const message = `${deleteBomItemDialog}${BomItemDeleteModalEnum.Forbidden}.message`;
-      const secondaryButtonText = `${deleteBomItemDialog}${BomItemDeleteModalEnum.Forbidden}.close`;
+      const title = `${deleteBomLinesDialog}${BomItemDeleteModalEnum.Forbidden}.title`;
+      const message = `${deleteBomLinesDialog}${BomItemDeleteModalEnum.Forbidden}.message`;
+      const secondaryButtonText = `${deleteBomLinesDialog}${BomItemDeleteModalEnum.Forbidden}.close`;
 
-      deleteBomItem.itemClicked({});
+      deleteBomLine.itemClicked({});
 
-      expect((component as any).canDeleteBomItems).toBe(BomItemDeleteModalEnum.Forbidden);      
+      expect((component as any).canDeleteBomLines).toBe(BomItemDeleteModalEnum.Forbidden);
       expect(translocoService.translate).toHaveBeenCalledWith(title);
       expect(translocoService.translate).toHaveBeenCalledWith(message);
       expect(translocoService.translate).toHaveBeenCalledWith(secondaryButtonText);
     });
-    
+
     it(`should show Cannot delete waring modal (when a mix of items associated with quotes / orders and items with no quote or order are selected) - ${BomItemDeleteModalEnum.Restricted}`, () => {
-      (component as any).canDeleteBomItems = BomItemDeleteModalEnum.Restricted;
+      (component as any).canDeleteBomLines = BomItemDeleteModalEnum.Restricted;
 
-      const title = `${deleteBomItemDialog}${BomItemDeleteModalEnum.Restricted}.title`;
-      const message = `${deleteBomItemDialog}${BomItemDeleteModalEnum.Restricted}.message`;
-      const primaryButtonText = `${deleteBomItemDialog}${BomItemDeleteModalEnum.Restricted}.continue`;
+      const title = `${deleteBomLinesDialog}${BomItemDeleteModalEnum.Restricted}.title`;
+      const message = `${deleteBomLinesDialog}${BomItemDeleteModalEnum.Restricted}.message`;
+      const primaryButtonText = `${deleteBomLinesDialog}${BomItemDeleteModalEnum.Restricted}.continue`;
 
-      deleteBomItem.itemClicked({});
+      deleteBomLine.itemClicked({});
 
-      expect((component as any).canDeleteBomItems).toBe(BomItemDeleteModalEnum.Restricted);      
+      expect((component as any).canDeleteBomLines).toBe(BomItemDeleteModalEnum.Restricted);
       expect(translocoService.translate).toHaveBeenCalledWith(title);
       expect(translocoService.translate).toHaveBeenCalledWith(message);
       expect(translocoService.translate).toHaveBeenCalledWith(primaryButtonText);
     });
-    
+
     it(`should show Delete confirmation modal (when items selected can all be deleted) - ${BomItemDeleteModalEnum.Allowed}`, () => {
-      (component as any).canDeleteBomItems = BomItemDeleteModalEnum.Allowed;
+      (component as any).canDeleteBomLines = BomItemDeleteModalEnum.Allowed;
 
-      const title = `${deleteBomItemDialog}${BomItemDeleteModalEnum.Allowed}.title`;
-      const message = `${deleteBomItemDialog}${BomItemDeleteModalEnum.Allowed}.message`;
-      const primaryButtonText = `${deleteBomItemDialog}${BomItemDeleteModalEnum.Allowed}.delete`;
+      const title = `${deleteBomLinesDialog}${BomItemDeleteModalEnum.Allowed}.title`;
+      const message = `${deleteBomLinesDialog}${BomItemDeleteModalEnum.Allowed}.message`;
+      const primaryButtonText = `${deleteBomLinesDialog}${BomItemDeleteModalEnum.Allowed}.delete`;
 
-      deleteBomItem.itemClicked({});
+      deleteBomLine.itemClicked({});
 
-      expect((component as any).canDeleteBomItems).toBe(BomItemDeleteModalEnum.Allowed);      
+      expect((component as any).canDeleteBomLines).toBe(BomItemDeleteModalEnum.Allowed);
       expect(translocoService.translate).toHaveBeenCalledWith(title);
       expect(translocoService.translate).toHaveBeenCalledWith(message);
       expect(translocoService.translate).toHaveBeenCalledWith(primaryButtonText);
@@ -476,7 +472,7 @@ describe('BomGridComponent', () => {
 
   describe('On delete BOM lines modal window closed', () => {
     let projectsFacade;
-    let deleteBomItem: MEPToolbarItem;
+    let deleteBomLine: MEPToolbarItem;
     const forbiddenItems = [
       {
         id: 'bom-line-id-1',
@@ -571,86 +567,88 @@ describe('BomGridComponent', () => {
       fixture = TestBed.createComponent(BomItemGridComponent);
       component = fixture.componentInstance;
       component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
-      (component as any).canDeleteBomItems = BomItemDeleteModalEnum.Allowed;
+      (component as any).canDeleteBomLines = BomItemDeleteModalEnum.Allowed;
 
       fixture.detectChanges();
-      deleteBomItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+      deleteBomLine = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
         (i) => i.id === 'bom-delete-item'
       );
     });
 
-    it('should call deleteSelectedBomLines method after the modal has been closed', fakeAsync(() => {
-      spyOn((component as any), 'deleteSelectedBomLines');
+    it('should not delete any items (when only items associated with quote or order are selected)', fakeAsync(() => {
+      spyOn((component as any), 'deleteBomLines');
       spyOn(dialogServiceStub, 'customDialog').and.returnValue({
         afterClosed$: of(true),
       });
-      fixture.detectChanges();  
-  
-      deleteBomItem.itemClicked({});
-  
+      fixture.componentInstance.selectedRows$.next(forbiddenItems);
+      fixture.detectChanges();
+
+      deleteBomLine.itemClicked({});
+
       tick(100);
       fixture.detectChanges();
-      expect((component as any).deleteSelectedBomLines).toHaveBeenCalled();
+      expect((component as any).deleteBomLines).not.toHaveBeenCalled();
     }));
 
-    it('should not delete any items (when only items associated with quote or order are selected)', () => {
-      fixture.componentInstance.selectedRows$.next(forbiddenItems);
-      (component as any).deleteSelectedBomLines();
-      expect(projectsFacade.deleteBomLines).not.toHaveBeenCalled();
-    });
-
-    it('should delete only items with no quote or order associated (when a mix of items are selected)', () => {
+    it('should delete only items with no quote or order associated (when a mix of items are selected)', fakeAsync(() => {
+      spyOn((component as any), 'deleteBomLines');
+      spyOn(dialogServiceStub, 'customDialog').and.returnValue({
+        afterClosed$: of(true),
+      });
       fixture.componentInstance.selectedRows$.next(restrictedItems);
-      (component as any).deleteSelectedBomLines();
-      expect(projectsFacade.deleteBomLines).toHaveBeenCalledOnceWith(['bom-line-id-2']);
-    });
+      fixture.detectChanges();
 
-    it('should delete specified items (when items selected can all be deleted)', () => {
+      deleteBomLine.itemClicked({});
+
+      tick(100);
+      fixture.detectChanges();
+      expect((component as any).deleteBomLines).toHaveBeenCalledOnceWith(['bom-line-id-2']);
+    }));
+
+    it('should delete specified items (when items selected can all be deleted)', fakeAsync(() => {
+      spyOn((component as any), 'deleteBomLines');
+      spyOn(dialogServiceStub, 'customDialog').and.returnValue({
+        afterClosed$: of(true),
+      });
       fixture.componentInstance.selectedRows$.next(allowedItems);
-      (component as any).deleteSelectedBomLines();
-      expect(projectsFacade.deleteBomLines).toHaveBeenCalledOnceWith(['bom-line-id-1', 'bom-line-id-2']);
-    });
+      fixture.detectChanges();
+
+      deleteBomLine.itemClicked({});
+
+      tick(100);
+      fixture.detectChanges();
+      expect((component as any).deleteBomLines).toHaveBeenCalled();
+      expect((component as any).deleteBomLines).toHaveBeenCalledOnceWith(['bom-line-id-1', 'bom-line-id-2']);
+    }));
 
     it('should handle delete bom items subscriptions (when only items associated with quote or order are selected)', fakeAsync(() => {
       fixture.componentInstance.selectedRows$.next(forbiddenItems);
-      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
-      component.gridOptions.dataSource = forbiddenItems;
-      projectsFacade.getDeletedBomLines$ = of(<string[]>['bom-line-id-1', 'bom-line-id-3']);
-      (component as any).handleDeleteBomItemsSubscriptions();
+      (component as any).handleDeleteBomLinesSubscriptions();
 
       tick(100);
       fixture.detectChanges();
 
-      expect((component as any).canDeleteBomItems).toBe(BomItemDeleteModalEnum.Forbidden);
-      expect(component.gridOptions.dataSource).toEqual([forbiddenItems[1]]);
+      expect((component as any).canDeleteBomLines).toBe(BomItemDeleteModalEnum.Forbidden);
     }));
 
     it('should handle delete bom items subscriptions (when a mix of items are selected)', fakeAsync(() => {
       fixture.componentInstance.selectedRows$.next(restrictedItems);
-      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
-      component.gridOptions.dataSource = restrictedItems;
-      projectsFacade.getDeletedBomLines$ = of(<string[]>['bom-line-id-2']);
-      (component as any).handleDeleteBomItemsSubscriptions();
+      (component as any).handleDeleteBomLinesSubscriptions();
 
       tick(100);
       fixture.detectChanges();
 
-      expect((component as any).canDeleteBomItems).toBe(BomItemDeleteModalEnum.Restricted);
-      expect(component.gridOptions.dataSource).toEqual([restrictedItems[0]]);
+      expect((component as any).canDeleteBomLines).toBe(BomItemDeleteModalEnum.Restricted);
     }));
 
     it('should handle delete bom items subscriptions (when items selected can all be deleted)', fakeAsync(() => {
       fixture.componentInstance.selectedRows$.next(allowedItems);
-      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
-      component.gridOptions.dataSource = allowedItems;
-      projectsFacade.getDeletedBomLines$ = of(<string[]>['bom-line-id-1', 'bom-line-id-2']);
-      (component as any).handleDeleteBomItemsSubscriptions();
-      
+      (component as any).handleDeleteBomLinesSubscriptions();
+
       tick(100);
       fixture.detectChanges();
 
-      expect((component as any).canDeleteBomItems).toBe(BomItemDeleteModalEnum.Allowed);
-      expect(component.gridOptions.dataSource).toEqual([]);
+      expect((component as any).canDeleteBomLines).toBe(BomItemDeleteModalEnum.Allowed);
     }));
   });
 
