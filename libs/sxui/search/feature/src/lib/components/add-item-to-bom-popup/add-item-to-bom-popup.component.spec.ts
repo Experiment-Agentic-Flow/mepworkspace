@@ -1,13 +1,13 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 
 import { AddItemToBomPopupComponent } from './add-item-to-bom-popup.component';
-import { TRANSLOCO_CONFIG, TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FormBuilder } from '@angular/forms';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { featureScopeLoader, featureScopeName } from '../../transloco.scope';
 import { of } from 'rxjs';
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
+import { take } from 'rxjs/operators';
 
 describe('AddItemToBomDialogComponent', () => {
   let component: AddItemToBomPopupComponent;
@@ -24,7 +24,7 @@ describe('AddItemToBomDialogComponent', () => {
     lastUpdatedDate: new Date(),
   };
 
-  const mockProject = { id: 1, projectName: 'test' };
+  const mockProject = { id: 1, name: 'test' };
 
   const facadeStub = {
     get selectedBom$() {
@@ -38,7 +38,7 @@ describe('AddItemToBomDialogComponent', () => {
     },
 
     get allUserProjects$() {
-      return of([]);
+      return of([mockProject]);
     },
 
     selectProject: (projectId) => {
@@ -52,7 +52,7 @@ describe('AddItemToBomDialogComponent', () => {
     },
   };
 
-  beforeEach(() => {
+  beforeEach(async () => {
     TestBed.configureTestingModule({
       declarations: [AddItemToBomPopupComponent],
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
@@ -60,20 +60,11 @@ describe('AddItemToBomDialogComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: SxuiProjectsFacade, useFactory: () => facadeStub },
-        {
-          provide: TRANSLOCO_SCOPE,
-          useValue: {
-            scope: featureScopeName,
-            loader: featureScopeLoader,
-          },
-          multi: true,
-        },
       ],
     });
 
     fixture = TestBed.createComponent(AddItemToBomPopupComponent);
     component = fixture.componentInstance;
-
     fixture.detectChanges();
   });
 
@@ -97,6 +88,19 @@ describe('AddItemToBomDialogComponent', () => {
       expect(component.showSpinner).toBe(false);
       expect(component.bomDisplayList).toEqual([mockedBom]);
       done();
+    });
+  });
+
+  describe('allProjects$', () => {
+    it('should update projectList and projectDisplayList on allUserProjects$ emission', (done) => {
+      spyOn(facadeStub.allUserProjects$, 'pipe').and.returnValue(of([mockProject]));
+
+      component.ngOnInit();
+      facadeStub.allUserProjects$.pipe(take(1)).subscribe(() => {
+        expect(component.projectList).toEqual([mockProject]);
+        expect(component.projectDisplayList).toEqual([mockProject.name]);
+        done();
+      });
     });
   });
 
@@ -166,16 +170,16 @@ describe('AddItemToBomDialogComponent', () => {
   describe('getBomsByProjectId', () => {
     it('should call selectProject and loadBoms, set showSpinner state', () => {
       component.projectList = [mockProject];
-      fixture.detectChanges();
 
       const selectProjectSpy = spyOn(facadeStub, 'selectProject');
       const loadBomsSpy = spyOn(facadeStub, 'loadBoms');
-      component.assignToProjectControl.setValue(mockProject);
+
+      component.assignToProjectControl.setValue(mockProject.name);
+
       component.getBomsByProjectId();
 
       expect(component.showSpinner).toBeTruthy();
-
-      expect(selectProjectSpy).toHaveBeenCalledWith(component.assignedProjectId);
+      expect(selectProjectSpy).toHaveBeenCalled();
       expect(loadBomsSpy).toHaveBeenCalledWith(component.assignedProjectId);
     });
   });

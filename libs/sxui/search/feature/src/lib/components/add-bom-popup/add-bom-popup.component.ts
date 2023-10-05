@@ -53,7 +53,7 @@ export class AddBomPopupComponent implements OnInit {
       this.projectFacade.loadBoms(this.projectId);
     });
 
-    this.boms$.pipe().subscribe((boms: BomModel[]) => {
+    this.boms$.subscribe((boms: BomModel[]) => {
       const bom = boms.find((bom) => bom.id === this.bomId);
 
       if (bom) {
