@@ -32,6 +32,16 @@ Examples:
   | regionIndustry |
   | USElec         |
 
+ Scenario: Link a Length based Trade Service Item with length Annotation
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator takeoff a Length based Trade Service item in Graphical Takeoff without Annotations
+  When the estimator link the annotation
+  Then the length based item is linked to the annotation
+  
+Examples:
+  | regionIndustry |
+  | USElec         |
+
 
   
 
