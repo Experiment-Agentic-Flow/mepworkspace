@@ -26,7 +26,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
     });
 
     const stateServiceStub: TakeoffOrchestratorDataAccessStateServiceInterface = {
-      featureDevRefactorTakeoff$: of(false),
       featureDevAutomaticFittingsPreview$: of(false),
       selectedEstimateId$: of(''),
       selectedDrawing$: of(<any>{ id: '' }),
@@ -745,14 +744,13 @@ describe('GenerateLineItemOrchestratorEffects', () => {
   });
 
   describe('createLineItemsWithAutoFittings$', () => {
-    it('should dispatch the createLineItemsAnnotations action if the RefactorTakeoff feature flag is enabled ', () => {
+    it('should dispatch the createLineItemsAnnotations action', () => {
       const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
 
       stateService.currentAnnotation$ = of(<any>{
         id: 'ann_12345',
         annotations: [{ id: '5678' }],
       });
-      stateService.featureDevRefactorTakeoff$ = of(true);
 
       const estimateLineItem = <any>{
         id: '123456',
@@ -815,7 +813,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
     ].forEach((successAction) => {
       it('should dispatch the takeoffCommitSuccess when takeoff has been created successfully', () => {
         const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
-        stateService.featureDevRefactorTakeoff$ = of(true);
 
         const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
         const emits = [];
@@ -824,20 +821,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         actions$.next(successAction);
 
         expect(emits[0]).toEqual(jasmine.objectContaining(CoreTakeoffAction.takeoffCommitSuccess()));
-      });
-    });
-
-    [TakeoffOrchestratorAction.takeoffCreated, EstimateTakeoffAction.createLineItemSuccess].forEach((successAction) => {
-      it('should NOT dispatch the takeoffCommitSuccess action when the refactor flag is disabled', () => {
-        const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
-        stateService.featureDevRefactorTakeoff$ = of(false);
-        const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
-        const emits = [];
-        effect.takeoffSuccess$.subscribe((action) => emits.push(action));
-
-        actions$.next(successAction);
-
-        expect(emits.length).toEqual(0);
       });
     });
   });
@@ -850,7 +833,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
     ].forEach((errorAction) => {
       it('should dispatch the takeoffCommitFailure action when an error occurs creating takeoff', () => {
         const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
-        stateService.featureDevRefactorTakeoff$ = of(true);
         const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
         const emits = [];
         effect.takeoffError$.subscribe((action) => emits.push(action));
@@ -858,24 +840,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         actions$.next(errorAction);
 
         expect(emits[0]).toEqual(jasmine.objectContaining(CoreTakeoffAction.takeoffCommitFailure()));
-      });
-    });
-
-    [
-      TakeoffOrchestratorAction.takeoffError,
-      EstimateTakeoffAction.estimateTakeoffError,
-      EstimateTakeoffAction.setIsLineItemDescriptionUniqueError,
-    ].forEach((errorAction) => {
-      it('should NOT dispatch the takeoffCommitFailure action when the refactor flag is disabled', () => {
-        const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
-        stateService.featureDevRefactorTakeoff$ = of(false);
-        const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
-        const emits = [];
-        effect.takeoffError$.subscribe((action) => emits.push(action));
-
-        actions$.next(errorAction);
-
-        expect(emits.length).toEqual(0);
       });
     });
   });
