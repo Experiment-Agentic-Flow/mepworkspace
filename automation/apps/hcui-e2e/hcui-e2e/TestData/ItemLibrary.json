@@ -204,5 +204,32 @@
     "Size": "1x2x3",
     "TotalLabor": "5.000",
     "TotalPrice": "280.48"
+  },
+  //NA Elec Item Library item with empty size
+  {
+    "CatalogNumber": "TP7102723",
+    "ItemDescription": "Aluminum Gray",
+    "Price": "2,804.82",
+    "Labor": "0.500",
+    "LaborUnit": "1",
+    "PriceUnit": "100",
+    "Material": "material",
+    "ItemType": "item type",
+    "Manufacturer": "manufacturer",
+    "SizeOne": "",
+    "SizeTwo": "",
+    "SizeThree": "",
+    "Source": "Item Library",
+    "MeasureType": "Count Based",
+    "Drawing": "No drawing",
+    "Origin": "Manual",
+    "DiscountMultiplier": "1.000",
+    "WorkBreakdown": "WBS",
+    "NetPrice": "2,804.82",
+    "Count": "10.00",
+    "Length": "",
+    "Size": "2xDx1/2",
+    "TotalLabor": "5.000",
+    "TotalPrice": "280.48"
   }
 ]

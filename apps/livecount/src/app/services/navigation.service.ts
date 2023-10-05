@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { combineLatest, Observable, of } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 @Injectable({
@@ -12,7 +12,7 @@ export class NavigationService {
   menuItems$: Observable<{ text: string; link: string; dataTest: string }[]>;
 
   constructor(
-    private estimateFacade: HcuiEstimatesFacade,
+    private estimateFacade: EstimatesFacade,
     private translocoService: TranslocoService,
     private drawingsFacade: DrawingsFacade
   ) {
@@ -22,9 +22,13 @@ export class NavigationService {
   buildMainMenu() {
     const menuText$ = this.translocoService.selectTranslateObject('menu');
 
-    const takeOffLink$ = combineLatest([menuText$, this.estimateFacade.selectedEstimate$, this.drawingsFacade.allDrawings$]).pipe(
-      map(([menuText, estimate, drawings]) => {
-        if (estimate && drawings.filter(x => x.isDigitalDrawing).length > 0){
+    const takeOffLink$ = combineLatest([
+      menuText$,
+      this.estimateFacade.selectedEstimate$,
+      this.drawingsFacade.allDrawings$,
+    ]).pipe(
+      map(([menuText, selectedEstimate, drawings]) => {
+        if (selectedEstimate && drawings.filter((x) => x.isDigitalDrawing).length > 0) {
           return [{ text: menuText.takeoff, link: '/takeoff', dataTest: 'takeoff-link' }];
         }
         return [];

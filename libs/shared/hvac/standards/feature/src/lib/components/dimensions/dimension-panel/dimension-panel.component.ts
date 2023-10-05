@@ -1,9 +1,11 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
-import { CreateDimensionRequest, Shape } from '@hcworkspace/shared/hvac/standards/model';
+import { CreateDimensionRequest, Shape, Dimension } from '@hcworkspace/shared/hvac/standards/model';
 import { take } from 'rxjs/operators';
 import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
+import { TranslocoService } from '@ngneat/transloco';
+import { featureScopeName } from '../../../transloco.scope';
 
 @Component({
   selector: 'mep-hvac-dimension-panel',
@@ -11,20 +13,30 @@ import { MeasurementType, UnitConversionService } from '../../../services/unit-c
   styleUrls: ['./dimension-panel.component.scss'],
 })
 export class DimensionPanelComponent implements OnInit {
-  @Input() shape: string;
+  @Input({ required: true }) shape: string;
+  @Input({ required: true }) existingDimensions: Dimension[];
 
   @Output() openPanelEvent = new EventEmitter();
   @Output() closePanelEvent = new EventEmitter();
 
+  private dimensionMin;
+  private dimensionMax;
+
   dimensionForm: FormGroup;
   isAddDimensionDisabled = true;
+  invalidDimension = false;
+  invalidDimensionText = '';
   isDimensionsPanelVisible = false;
-  gaugeList = [...Array(40).keys()].map((num) => num + 1);
+  gaugeList = [...Array(50).keys()].map((num) => num + 1);
 
-  constructor(private formBuilder: FormBuilder,
+  constructor(private formBuilder: FormBuilder, 
     private unitConversionService: UnitConversionService,
-    readonly hvacStandardsFacade: HvacStandardsFacade,
-  ) { }
+    private translocoService: TranslocoService,
+    readonly hvacStandardsFacade: HvacStandardsFacade) {
+
+    this.dimensionMin = this.unitConversionService.getDisplayMinLongSideDimension();
+    this.dimensionMax = this.unitConversionService.getDisplayMaxLongSideDimension();
+  }
 
   ngOnInit(): void {
     this.dimensionForm = new FormGroup({});
@@ -35,6 +47,7 @@ export class DimensionPanelComponent implements OnInit {
     this.dimensionForm.reset();
     this.isAddDimensionDisabled = true;
     this.isDimensionsPanelVisible = true;
+    this.invalidDimension = false;
     this.openPanelEvent.emit();
   }
 
@@ -59,7 +72,6 @@ export class DimensionPanelComponent implements OnInit {
   }
 
   createDimension(selectedPressureClassId: string): void {
-
     const createDimensionRequest: CreateDimensionRequest = {
       longSideDimension: this.unitConversionService.convertToSave(this.dimensionForm.value.dimension, MeasurementType.Length),
       gaugeLabel: this.dimensionForm.value.gauge,
@@ -71,17 +83,31 @@ export class DimensionPanelComponent implements OnInit {
   }
 
   checkEnableAddDimension(): void {
-    this.isAddDimensionDisabled = !(
-      this.dimensionForm.value.gauge > 0 &&
-      this.dimensionForm.value.dimension > 0 &&
-      this.dimensionForm.valid
-    );
+    let dimensionValue = this.dimensionForm.value.dimension;
+
+    this.invalidDimension = false; // Assume the dimension is valid by default
+
+    //Check if the dimension is between min and max depending on the measurement unit
+    //Verify the uniqueness againts the other existing dimensions
+    if (dimensionValue != null) {
+      if (dimensionValue < this.dimensionMin || dimensionValue > this.dimensionMax) {
+        this.invalidDimensionText = this.getDimensionRangeValidationMessage(this.dimensionMin, this.dimensionMax);
+        this.invalidDimension = true;
+      } else if (this.existingDimensions.find((dimension) => dimension.shape === this.shape && dimension.longSideDimension === dimensionValue)) {
+        this.invalidDimensionText = this.getDimensionUnicityValidationMessage();
+        this.invalidDimension = true;
+      }
+    }
+
+    this.isAddDimensionDisabled = this.dimensionForm.value.gauge <= 0 ||
+                                  this.dimensionForm.value.dimension == null ||
+                                  this.invalidDimension;
   }
 
   createFormObject(): FormGroup {
     return this.formBuilder.group(
       {
-        dimension: [0, [Validators.min(1), Validators.max(1000)]],
+        dimension: [0, [Validators.min(this.dimensionMin), Validators.max(this.dimensionMax)]],
         gauge: [0, [Validators.min(1)]]
       }
     );
@@ -96,11 +122,17 @@ export class DimensionPanelComponent implements OnInit {
     this.checkEnableAddDimension();
   }
 
-  onDimensionChanged() {
-    if (this.dimensionForm.value.dimension > 1000) {
-      this.dimensionForm.patchValue({ dimension: 1000 });
-    }
+  private getDimensionRangeValidationMessage(minValue: number, maxValue: number): string {
+    return this.shape === Shape[Shape.Rectangular] 
+      ? this.translocoService.translate(`${featureScopeName}.dimensions.validationRangeErrorMessageRectangular`, 
+        { minValue, maxValue })
+      : this.translocoService.translate(`${featureScopeName}.dimensions.validationRangeErrorMessageRound`, 
+      { minValue, maxValue })
+  }
 
-    this.checkEnableAddDimension();
+  private getDimensionUnicityValidationMessage(): string {
+    return this.shape === Shape[Shape.Rectangular] 
+      ? this.translocoService.translate(`${featureScopeName}.dimensions.validationUnicityErrorMessageRectangular`)
+      : this.translocoService.translate(`${featureScopeName}.dimensions.validationUnicityErrorMessageRound`);
   }
 }

@@ -68,13 +68,6 @@ export class MaterialDetailsComponent implements OnInit, OnDestroy {
     if (data) {
       const gauge = this.gauges.find(gauge => gauge.id === data.id);
 
-      if (data.weight) {
-        gauge.weight = data.weight;
-      }
-      if (data.cost) {
-        gauge.cost = data.cost;
-      }
-
       const updateGaugeRequest: UpdateGaugeRequest = {
         label: gauge.label,
         cost: this.unitConversionService.convertToSave(gauge.cost, MeasurementType.UnitlessPerMass),
