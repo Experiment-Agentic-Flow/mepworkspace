@@ -118,7 +118,7 @@ export class DistributorsGridComponent implements OnInit {
     return options;
   }
 
-  private onEditorPreparing = (e) => {
+  onEditorPreparing = (e) => {
     if (e.dataField === "vendorCode") {
       const editorConfig = {
         dataSource: this.erpVendors,
@@ -141,7 +141,7 @@ export class DistributorsGridComponent implements OnInit {
     }
   }
 
-  private renderTemplate(itemData) {
+  renderTemplate(itemData) {
     const container = document.createElement('div');
 
     const boldElement = document.createElement('b');
@@ -155,7 +155,7 @@ export class DistributorsGridComponent implements OnInit {
     container.appendChild(divElement);
 
     return container;
-}
+  }
 
   async loadAllErpVendors(): Promise<ErpVendorResponse[]> {
     let erpVendors: ErpVendorResponse[] = [];
