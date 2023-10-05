@@ -62,6 +62,7 @@ export class GroupSortRowComponent {
   editingViewSortInfo: EditingViewSortInfo;
   allEditingViewSortInfo: EditingViewSortInfo[];
   disabledMembers: string[];
+  showingSeparatorControls = false; // TODO: show this feature at some point
 
   constructor(public transloco: TranslocoService) {
   }

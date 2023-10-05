@@ -30,7 +30,7 @@
       class="row align-items-center justify-content-between">
       <div class="col">
         <div class="row  align-items-center justify-content-between" [ngClass]="{'disabled':isEditable}">
-          <div class="col-3">
+          <div [ngClass]="showingSeparatorControls ? 'col-3' : 'col-4'">
             <div class="row align-items-center">
               <div #sortAscending class="col-auto mr-3 focus-icon cursor-pointer" title="{{tl('ascendingIconTooltip')}}" id="sortAscending-{{editingViewSortInfo.name}}"
                 tabindex="0" click-on-enter-or-space (click)="toggleSortDirection(sortAscending)">
@@ -44,7 +44,7 @@
               </div>
             </div>
           </div>
-          <div class="col-4">
+          <div [ngClass]="showingSeparatorControls ? 'col-4' : 'col-8'">
             <div class="col cursor-pointer">
               <div class="row align-items-center">
                 <span class="col-auto mr-2 group-by" title="{{ tl('groupByTooltip') }}">{{ tl('groupBy') }}</span>
@@ -57,7 +57,7 @@
               </div>
             </div>
           </div>
-          <div class="col-5">
+          <div *ngIf="showingSeparatorControls" class="col-5">
             <label for="separator-count" [disabled]="!editingViewSortInfo.grouping" class="separator-label" title="{{ tl('separatorsTooltip') }}">{{tl('separators') + ': '}}</label>
             <input id="separator-count" [disabled]="!editingViewSortInfo.grouping" class="separator-input" type="number" min="0" max="9" step="1" [(ngModel)]="editingViewSortInfo.separatorCount" (change)="onChangeSeparatorCount()"/>
           </div>
