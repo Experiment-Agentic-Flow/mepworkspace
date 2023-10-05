@@ -1,12 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AddBomPopupComponent } from './add-bom-popup.component';
-import { TRANSLOCO_CONFIG, TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { FormBuilder } from '@angular/forms';
 import { of } from 'rxjs';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { featureScopeLoader, featureScopeName } from '../../transloco.scope';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
+import { bomSelected } from '../../../../../../procurement-projects/data-access/src/lib/+state/projects.actions';
 
 describe('AddBomPopupComponent', () => {
   let component: AddBomPopupComponent;
@@ -63,14 +63,6 @@ describe('AddBomPopupComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: SxuiProjectsFacade, useFactory: () => facadeStub },
-        {
-          provide: TRANSLOCO_SCOPE,
-          useValue: {
-            scope: featureScopeName,
-            loader: featureScopeLoader,
-          },
-          multi: true,
-        },
       ],
     }).compileComponents();
   });
@@ -85,12 +77,14 @@ describe('AddBomPopupComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call setAddBomItemsFormForm during ngOnInit', () => {
-    const spy = spyOn(component, 'setAddBomItemsFormForm');
+  describe('ngOnInit', () => {
+    it('should call setAddBomItemsFormForm during ngOnInit', () => {
+      const spy = spyOn(component, 'setAddBomItemsFormForm');
 
-    component.ngOnInit();
+      component.ngOnInit();
 
-    expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
   describe('submitDisabled', () => {
@@ -122,12 +116,13 @@ describe('AddBomPopupComponent', () => {
 
   describe('submitForm', () => {
     it('should addNewBom action with newBom obj', () => {
+      const addNewBomSpy = spyOn(facadeStub, 'addNewBom');
       expect(component.showSpinner).toBeFalsy();
 
       component.submitForm();
 
       expect(component.showSpinner).toBeTruthy();
-      expect(facadeStub.addNewBom).toHaveBeenCalled();
+      expect(addNewBomSpy).toHaveBeenCalled();
     });
   });
 
