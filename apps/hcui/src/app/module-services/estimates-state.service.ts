@@ -44,6 +44,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   featureCreateJobs$: Observable<boolean> = of(false);
   selectedProject$: Observable<ProjectResponse>;
   featureDevBreadcrumbs$: Observable<boolean>;
+  userId$: Observable<string>;
 
   constructor(
     applicationSettingsFacade: ApplicationSettingsFacade,
@@ -92,6 +93,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
       })
     );
     this.applicationId$ = of(environment.applicationId);
+    this.userId$ = mepAuthenticateFacade.userId$;
   }
 
   setProjectId(projectId: string) {
