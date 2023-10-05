@@ -4,6 +4,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject } from 'rxjs';
 import * as AssemblyTakeoffAction from './assembly-takeoff.actions';
 import { AssemblyTakeoffFacade } from './assembly-takeoff.facade';
+import { AssemblyFacade } from '../assembly/assembly.facade';
 
 describe('AssemblyTakeoffFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -31,10 +32,10 @@ describe('AssemblyTakeoffFacade', () => {
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(AssemblyTakeoffFacade);
-      subject.takeoffAssemblyContent('catalog', 'item-id');
+      subject.takeoffAssembly('catalog', 'item-id');
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        AssemblyTakeoffAction.takeoffAssemblyContent({ catalog: 'catalog', itemId: 'item-id' })
+        AssemblyTakeoffAction.takeoffAssembly({ catalog: 'catalog', itemId: 'item-id' })
       );
     });
   });

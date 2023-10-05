@@ -90,7 +90,7 @@ export class AssemblyItemsGridDefinition {
     allowReordering: false,
     caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.howOften'),
     columnHeaderTooltip: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnTooltips.howOften'),
-    dataField: 'assemblyItemFrequency',
+    dataField: 'frequency',
     customCellTemplate: {
       templateName: 'assemblyitemfrequencycelltemplate',
       component: AssemblyItemFrequencyCellTemplateComponent,

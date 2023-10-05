@@ -1,6 +1,6 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { AssemblyTakeoffSearchFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/core/feature';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
@@ -15,7 +15,7 @@ describe('AssemblyTakeoffSearchComponent', () => {
     const stateServiceStub = MockService(TakeoffAssembliesFeatureStateServiceInterface, {
       searchProviderConfigs$: EMPTY,
     });
-    const assemblyTakeoffSearchFacade = MockService(AssemblyTakeoffSearchFacade);
+    const assemblyFacade = MockService(AssemblyFacade);
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -27,9 +27,20 @@ describe('AssemblyTakeoffSearchComponent', () => {
       providers: [
         { provide: TakeoffAssembliesFeatureStateServiceInterface, useFactory: () => stateServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: AssemblyFacade, useFactory: () => assemblyFacade },
       ],
-    }).compileComponents();
-    TestBed.overrideProvider(AssemblyTakeoffSearchFacade, { useFactory: () => assemblyTakeoffSearchFacade });
+    })
+    .overrideComponent(AssemblyTakeoffSearchComponent, {
+      set: {
+        providers: [
+          {
+            provide: AssemblyFacade,
+            useFactory: () => assemblyFacade,
+          },
+        ],
+      },
+    })
+    .compileComponents();
   }));
 
   it('should create', () => {
@@ -72,8 +83,8 @@ describe('AssemblyTakeoffSearchComponent', () => {
     });
 
     it('should call the facade with details of the item that was selected for takeoff', () => {
-      const searchFacade = TestBed.inject(AssemblyTakeoffSearchFacade);
-      spyOn(searchFacade, 'contentSelected');
+      const assemblyFacade = TestBed.inject(AssemblyFacade);
+      spyOn(assemblyFacade, 'assemblySelectedForTakeoff');
 
       const fixture = TestBed.createComponent(AssemblyTakeoffSearchComponent);
       fixture.detectChanges();
@@ -84,7 +95,7 @@ describe('AssemblyTakeoffSearchComponent', () => {
       
       takeoffSearchComponent.takeoffClicked.emit({ providerKey: 'provider', item: { id: 'item-id'}});
 
-      expect(searchFacade.contentSelected).toHaveBeenCalledWith('provider', 'item-id');
+      expect(assemblyFacade.assemblySelectedForTakeoff).toHaveBeenCalledWith('provider', 'item-id');
     });
   });
 });

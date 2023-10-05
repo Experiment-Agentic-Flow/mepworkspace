@@ -1,14 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import * as AssemblyCalc from './assembly-calc'
 import { AssemblyType, ItemMeasureType } from "@hcworkspace/data-models/estimate-models";
-import { AssemblyContentItem } from "@hcworkspace/hcui/takeoff/assemblies/model";
+import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 
 describe('AssemblyCalc', () => {
 
-  let itemsEmpty: AssemblyContentItem[] = [];
-  let itemsCount: AssemblyContentItem[] = [ { measureType: ItemMeasureType.Count } as AssemblyContentItem];
-  let itemsLength: AssemblyContentItem[] = [ { measureType: ItemMeasureType.Length } as AssemblyContentItem];
-  let itemsLengthAndCount: AssemblyContentItem[] = [ { measureType: ItemMeasureType.Count } as AssemblyContentItem, { measureType: ItemMeasureType.Length } as AssemblyContentItem];
+  let itemsEmpty: AssemblyItem[] = [];
+  let itemsCount: AssemblyItem[] = [ { measureType: ItemMeasureType.Count } as AssemblyItem];
+  let itemsLength: AssemblyItem[] = [ { measureType: ItemMeasureType.Length } as AssemblyItem];
+  let itemsLengthAndCount: AssemblyItem[] = [ { measureType: ItemMeasureType.Count } as AssemblyItem, { measureType: ItemMeasureType.Length } as AssemblyItem];
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -59,20 +59,19 @@ describe('AssemblyCalc', () => {
 
 
   describe('recalculateAssemblyType', () => {
-
     it('should return Length if empty', () => {
       const result = AssemblyCalc.recalculateAssemblyType(itemsEmpty);
 
       expect(result).toEqual(AssemblyType.Length);
     });
 
-    it('should return Count if count', () => {
+    it('should return Count if count only', () => {
       const result = AssemblyCalc.recalculateAssemblyType(itemsCount);
 
       expect(result).toEqual(AssemblyType.Count);
     });
 
-    it('should return Length if lount', () => {
+    it('should return Length if length only', () => {
       const result = AssemblyCalc.recalculateAssemblyType(itemsLength);
 
       expect(result).toEqual(AssemblyType.Length);

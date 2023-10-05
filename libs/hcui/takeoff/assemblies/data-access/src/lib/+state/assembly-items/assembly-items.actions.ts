@@ -1,0 +1,43 @@
+import { ItemMeasureType } from "@hcworkspace/data-models/estimate-models";
+import { AssemblyItem } from "@hcworkspace/hcui/takeoff/assemblies/model";
+import { createAction, props } from "@ngrx/store";
+
+export const assemblyLibraryItemAdded = createAction(
+    '[Assembly Takeoff] Library Item Added',
+    props<{ itemId: string; catalog: string }>()
+  );
+  
+  export const assemblyFavoriteItemAdded = createAction(
+    '[Assembly Takeoff] Favorite Item Added',
+    props<{ itemId: string; catalog: string }>()
+  );
+  
+  export const assemblyCustomItemAdded = createAction(
+    '[Assembly Takeoff] Custom Item Added',
+    props<{ item: AssemblyItem }>()
+  );
+  
+  export const assemblyItemDeleted = createAction(
+    '[Assembly Takeoff] Assembly Item Deleted',
+    props<{ itemId: string }>()
+  );
+
+  export const assemblyItemHowOftenChanged = createAction(
+    '[Assembly Takeoff] Assembly Item How Often Changed',
+    props<{ itemId: string; frequency: number }>()
+  );
+  
+  export const assemblyItemHowManyChanged = createAction(
+    '[Assembly Takeoff] Assembly Item How Many Changed',
+    props<{ itemId: string; count: number }>()
+  );
+
+  export const assemblyItemMeasureTypeChanged = createAction(
+    '[Assembly Takeoff] Assembly Item Measure Type Changed',
+    props<{ itemId: string; measureType: ItemMeasureType }>()
+  );
+
+  export const assemblyItemDetailsLoaded = createAction(
+    '[Assembly Takeoff] Assembly Item Details Loaded',
+    props<{ item: AssemblyItem }>()
+  );

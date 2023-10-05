@@ -54,7 +54,7 @@ export class FavoriteTakeoffSearchComponent implements OnInit, OnDestroy {
       case Catalog.AssemblyLibrary:
         this.showLibraryItemPanel = false;
         this.showAssemblyPanel = true;
-        this.assemblyTakeoffFacade.takeoffAssemblyContent(catalog, itemId);
+        this.assemblyTakeoffFacade.takeoffAssembly(catalog, itemId);
         break;
       case Catalog.Luckins:
         this.toastService.error(this.translocoService.translate('favoriteTakeoffFeature.addItem.luckinsError'));
