@@ -1,0 +1,41 @@
+<ng-container>
+  <div
+    id="estimateViewContainer"
+    class="estimate-view-container fx-layout-column fx-flex-fill"
+    *transloco="let t; read: 'mepEstimates.estimates'"
+  >
+    <ng-container [ngTemplateOutlet]="displayMessage ? displayMessage : showEstimateGrid"></ng-container>
+
+    <ng-template #showEstimateGrid>
+      <div class="fx-flex-fill" id="estimateGridContainer" *ngIf="hasEstimates; else showNoItems">
+        <div class="estimate-grid-container mep-grid mep-grid-list">
+          <mep-grid id="estimateGrid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"> </mep-grid>
+        </div>
+      </div>
+    </ng-template>
+
+    <ng-template #showNoItems>
+      <ng-container>
+        <mep-toolbar
+          id="estimatesActionToolBar"
+          [toolbarItems]="toolbarItems"
+          [toolbarHeight]="50"
+          (actionItemClicked)="onActionItemClicked($event)"
+        >
+        </mep-toolbar>
+        <div class="centeredMessageCardContainer">
+          <div class="centeredSadFaceMessageCard">
+            <div class="centeredMessage">
+              {{ t('grid.noDataText') }}
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </ng-template>
+
+    <div class="fx-flex-1 fx-layout-align-start-center"></div>
+  </div>
+  <div id="manageEstimateContainer">
+    <ng-content select="[manageEstimateComponent]"></ng-content>
+  </div>
+</ng-container>

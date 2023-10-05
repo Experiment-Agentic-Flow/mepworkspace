@@ -1,5 +1,12 @@
-import { Component, forwardRef, Input } from '@angular/core';
-import { AbstractControl, ControlValueAccessor, NG_VALIDATORS, NG_VALUE_ACCESSOR, ValidationErrors, Validator } from '@angular/forms';
+import { AfterViewInit, Component, ElementRef, forwardRef, Input, ViewChild } from '@angular/core';
+import {
+  AbstractControl,
+  ControlValueAccessor,
+  NG_VALIDATORS,
+  NG_VALUE_ACCESSOR,
+  ValidationErrors,
+  Validator,
+} from '@angular/forms';
 
 @Component({
   selector: 'mep-item-description',
@@ -18,11 +25,14 @@ import { AbstractControl, ControlValueAccessor, NG_VALIDATORS, NG_VALUE_ACCESSOR
     },
   ],
 })
-export class ItemDescriptionComponent implements ControlValueAccessor, Validator {
+export class ItemDescriptionComponent implements ControlValueAccessor, Validator, AfterViewInit {
   @Input() description: string;
   @Input() isEditable = false;
   @Input() isMultiLine = false;
   @Input() isRequired = false;
+  @Input() isFocused = false;
+  @ViewChild('itemDescriptionInput') descriptionInput: ElementRef;
+  @ViewChild('itemDescriptionTextArea') descriptionTextArea: ElementRef;
 
   validationErrorState;
   onTouched: any;
@@ -57,5 +67,21 @@ export class ItemDescriptionComponent implements ControlValueAccessor, Validator
 
   writeValue(description: string): void {
     this.description = description;
+  }
+
+  ngAfterViewInit(): void {
+    if (this.isFocused && this.isEditable) {
+      this.focusDescriptionElement();
+    }
+  }
+
+  focusDescriptionElement() {
+    setTimeout(() => {
+      if (this.isMultiLine) {
+        this.descriptionTextArea.nativeElement.focus();
+      } else {
+        this.descriptionInput.nativeElement.focus();
+      }
+    }, 1000);
   }
 }
