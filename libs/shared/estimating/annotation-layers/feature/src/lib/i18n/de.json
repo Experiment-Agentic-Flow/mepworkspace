@@ -51,7 +51,8 @@
     "selectStyle": "[Select Style]",
     "removeLayer": "[Remove Layer]",
     "unableToDeleteLayer": "[Unable to delete. You must have at least one layer.]",
-    "editLayerTemplate": "[Edit Layer Template]"
+    "editLayerTemplate": "[Edit Layer Template]",
+    "duplicateLayerName": "Bitte geben Sie einen eindeutigen Namen für die Ebene ein"
   },
   "layerTemplatesToolbar": {
     "deleteButton": "[Delete]",
