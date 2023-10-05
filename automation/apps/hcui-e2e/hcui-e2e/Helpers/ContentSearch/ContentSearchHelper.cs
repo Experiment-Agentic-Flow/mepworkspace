@@ -259,7 +259,7 @@ namespace hcui_e2e.Helpers.Content
 
     public void TakeoffCustomAssembly(EstimateLineItemData content, string quantity, bool takeoffAssembly = false)
     {
-      CommonStepsForTakeoffAssembly(content, quantity, takeoffAssembly);
+      CommonStepsToEnterDataInTakeoffPanel(content, quantity, takeoffAssembly);
       CommonStepsAfterTakeoffAssembly();
     }
 
@@ -411,7 +411,7 @@ namespace hcui_e2e.Helpers.Content
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
-    public void CommonStepsForTakeoffAssembly(EstimateLineItemData content, string quantity, bool takeoffAssembly = false)
+    public void CommonStepsToEnterDataInTakeoffPanel(EstimateLineItemData content, string quantity, bool takeoffAssembly = false)
     {
       _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
