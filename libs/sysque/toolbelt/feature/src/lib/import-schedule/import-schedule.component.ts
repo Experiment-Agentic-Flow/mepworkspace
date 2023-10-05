@@ -1,5 +1,5 @@
 import { Component, OnInit, EventEmitter, Input, Output  } from '@angular/core';
-import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
+import { ImportScheduleInfo } from '../models/import-schedule-model';
 
 @Component({
   selector: 'sysque-import-schedule',
@@ -7,14 +7,16 @@ import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
   styleUrls: ['./import-schedule.component.scss']
 })
 export class ImportScheduleComponent implements OnInit {
+  @Input() data: ImportScheduleInfo
   @Input() visible: boolean;
-  @Input() title: string;
+  @Input() applicationTitle: string;
+  @Input() componentTitle: string;
   @Input() width: number;
   @Input() height: number;
   @Input() dragEnabled: boolean;
   @Input() hideOnOutsideClick: boolean;
   @Input() showCloseButton: boolean;
-  @Output() onHiding = new EventEmitter<void>();
+  @Output() close = new EventEmitter();
   selectedFileName: string;
   scheduleName: string = '';
   isImportButtonDisabled: boolean = true;
@@ -22,16 +24,7 @@ export class ImportScheduleComponent implements OnInit {
   alertHeight = 350;
   nonAlertHeight = 298;
 
-  constructor(private messageHandler: DotNetRequestMessageService) 
-  {
-    this.title = 'Import Schedule';
-    this.width = 493;
-    this.height = this.nonAlertHeight;
-    this.visible = true;
-    this.dragEnabled = true;
-    this.hideOnOutsideClick = false;
-    this.showCloseButton = true;
-  }
+  constructor() {}
 
   ngOnInit() {}
 
@@ -70,6 +63,11 @@ export class ImportScheduleComponent implements OnInit {
   hideAlert() {
     this.warningMessage = '';
     this.height = this.nonAlertHeight;
+  }
+
+  closeWindow() {
+    this.visible = false;
+    this.close.emit();    
   }
 
   importSchedule(){
