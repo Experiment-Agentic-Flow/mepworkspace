@@ -632,7 +632,7 @@ describe('ProjectsEffects', () => {
       actions$.next(SxuiProjectsActions.deleteBomLines({ bomLineIds }));
 
       expect(service.deleteBomLine).toHaveBeenCalledTimes(3);
-      expect(result).toEqual(SxuiProjectsActions.setDeletedBomLines({ bomLineIds }));
+      expect(result).toEqual(SxuiProjectsActions.deleteBomLinesSuccess({ bomLineIds }));
     });
 
     it('should return an action when update bom lines got failed', () => {
@@ -654,7 +654,7 @@ describe('ProjectsEffects', () => {
       actions$.next(SxuiProjectsActions.deleteBomLines({ bomLineIds }));
 
       expect(service.deleteBomLine).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(SxuiProjectsActions.deleteBomLinesFailure({ errorMessage: 'Error' }));
+      expect(result).toEqual(SxuiProjectsActions.deleteBomLinesFailure({ errorMessage: response.body }));
     });
 
     it('should dispatch deleteBomLinesFailure action when error is thrown from deleteBomLine() on the service ', () => {

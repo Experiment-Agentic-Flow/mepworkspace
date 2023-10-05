@@ -66,26 +66,30 @@
         "priceUpdateFailedMessage": "Failed to apply pricing updates, please try again",
         "userDefinedPriceTooltip": "Supplier Price set by user"
       },
-      "deleteBomItemButton": {
+      "deleteBomLinesButton": {
         "tooltipForNoItemSelected": "Select an item(s) to remove it from the BOM",
         "text": "Remove item(s) from BOM"
       },
-      "deleteBomItemDialogForbidden": {
+      "deleteBomLinesDialogForbidden": {
         "close": "Close",
         "title": "Selected Item(s) Cannot Be Deleted",
         "message": "Items associated with a quote or order cannot be deleted."
       },
-      "deleteBomItemDialogRestricted": {
+      "deleteBomLinesDialogRestricted": {
         "continue": "Continue",
         "cancel": "Cancel",
         "title": "Some Selected Items Cannot Be Deleted",
         "message": "Items associated with a quote or order will not be deleted."
       },
-      "deleteBomItemDialogAllowed": {
+      "deleteBomLinesDialogAllowed": {
         "delete": "Yes, Delete",
         "cancel": "Cancel",
         "title": "Delete Item(s)",
         "message": "Are you sure you want to delete the item(s)?"
+      },
+      "deleteBomLinesMessage": {
+        "success": "Success",
+        "failure": "Failure"
       },
       "operationNotAllowed": "Operation not allowed for items not matched",
       "createOrdersFailure": "An error occurred creating the order(s), please try again",
