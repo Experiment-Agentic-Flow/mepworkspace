@@ -24,6 +24,7 @@ import { SelectSystemComponent } from './select-system/select-system.component';
 import { SysquePopupAdDirective } from './app-shell/sysque-popup-adDirective';
 import { FormsModule } from '@angular/forms';
 import { SysqueSystemOptionsComponent } from './sysque-system-options/sysque-system-options.component';
+import { RemoveSystemComponent } from './remove-system/remove-system.component';
 
 @NgModule({
   imports: [
@@ -37,7 +38,7 @@ import { SysqueSystemOptionsComponent } from './sysque-system-options/sysque-sys
     DxPopupModule,
     DxTemplateModule,
     FormsModule,
-    DxSelectBoxModule
+    DxSelectBoxModule,
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   declarations: [
@@ -51,7 +52,8 @@ import { SysqueSystemOptionsComponent } from './sysque-system-options/sysque-sys
     SelectSystemComponent,
     SysqueSelectBoxComponent,
     SysquePopupAdDirective,
-    SysqueSystemOptionsComponent
+    SysqueSystemOptionsComponent,
+    RemoveSystemComponent,
   ],
   exports: [
     ShiftSegmentComponent,
@@ -62,8 +64,8 @@ import { SysqueSystemOptionsComponent } from './sysque-system-options/sysque-sys
     AppShellComponent,
     SelectSystemComponent,
     SysquePopupAdDirective,
-    SysqueSystemOptionsComponent
-
+    SysqueSystemOptionsComponent,    
+    RemoveSystemComponent,
   ],
 })
 export class SysqueToolbeltFeatureModule {}
