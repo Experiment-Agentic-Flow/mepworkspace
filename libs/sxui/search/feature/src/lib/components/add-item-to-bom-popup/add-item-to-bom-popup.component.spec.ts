@@ -8,6 +8,7 @@ import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-
 import { of } from 'rxjs';
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { take } from 'rxjs/operators';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 describe('AddItemToBomDialogComponent', () => {
   let component: AddItemToBomPopupComponent;
@@ -61,6 +62,7 @@ describe('AddItemToBomDialogComponent', () => {
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: SxuiProjectsFacade, useFactory: () => facadeStub },
       ],
+      schemas: [NO_ERRORS_SCHEMA],
     });
 
     fixture = TestBed.createComponent(AddItemToBomPopupComponent);

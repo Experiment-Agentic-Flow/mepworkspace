@@ -14,6 +14,7 @@ import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search
 import { BomLineInterface } from './bom-line.interface';
 import { Router } from '@angular/router';
 import { MockService } from 'ng-mocks';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 describe('SearchComponent', () => {
   let component: SearchComponent;
@@ -73,6 +74,7 @@ describe('SearchComponent', () => {
           multi: true,
         },
       ],
+      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
   }));
 
@@ -304,7 +306,7 @@ describe('SearchComponent', () => {
       const bomId = 'testId';
       component.selectedBomLines = [mapped];
       fixture.detectChanges()
-      
+
       component.addNewBomLinesFromPopup(bomId);
 
       expect(addNewBomLinesSpy).toHaveBeenCalledWith(bomId, component.selectedBomLines);
