@@ -204,7 +204,14 @@
       "noDataText1_of_2": "Il n'y a pas d'articles à afficher. Accédez à",
       "noDataTextNavigateLink": "Saisie",
       "noDataText2_of_2": "pour ajouter des articles",
-      "totals": "Totaux"
+      "totals": "Totaux",
+      "originalItem": {
+        "title": "Article original",
+        "catalogNumber": "Référence catalogue",
+        "itemDescription": "Description de l'article",
+        "size": "Dimension",
+        "manufacturer": "Fabricant"
+      }
     },
     "grouping": {
       "drawing": "Dessin",
@@ -716,7 +723,7 @@
       "noScaleSet": "Aucune échelle définie",
       "calibrateDrawing": "Calibrer le dessin"
     },
-    "assemblyLibraryUnavailable":"[Assembly Library is temporarily unavailable. <b>Work can continue in the rest of Estimation MEP</b>]"
+    "assemblyLibraryUnavailable": "[Assembly Library is temporarily unavailable. <b>Work can continue in the rest of Estimation MEP</b>]"
   },
   "breakdownFactoring": {
     "definingBreakdowns": "Définir les groupes",

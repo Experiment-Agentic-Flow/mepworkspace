@@ -14,3 +14,4 @@ export * from './lib/services/procurement.service';
 export * from './lib/models/estimate-line-item-price-update.model';
 export * from './lib/models/summary-request-options';
 export * from '../../application-services/state.service';
+export * from './lib/models/original-item-details.model';
