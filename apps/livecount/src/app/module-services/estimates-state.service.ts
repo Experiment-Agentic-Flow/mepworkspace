@@ -13,18 +13,15 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
-import { LivecountConnectLicenseService } from './livecount-connect-license.service';
 
 @Injectable({ providedIn: 'root' })
 export class EstimatesStateService extends StateService {
   allDrawings$: Observable<Drawing[]>;
-  applicationId$: Observable<string>;
   isUkLicense$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
   featureMCAALabor$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   featureFlagData$: Observable<FeatureToggleData>;
-  hasProjectsFeatureOnLC$ = this.livecountConnectLicenseService.enableTrimbleConnectProjects$;
   region$: Observable<Region>;
   userName$: Observable<string>;
   isAuthenticated$: Observable<boolean>;
@@ -32,7 +29,6 @@ export class EstimatesStateService extends StateService {
   companySettings$: Observable<CompanySettings>;
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   estimateWbsReferenceTrees$?: Observable<WbsReferenceData[]>;
-  featureCreateJobs$: Observable<boolean>;
   featureDevBreadcrumbs$: Observable<boolean>;
   selectedProject$ = this.projectsFacade.selectedProject$;
   selectedProjectId$ = this.projectsFacade.selectedProjectId$;
@@ -43,11 +39,10 @@ export class EstimatesStateService extends StateService {
     mepAuthenticateFacade: MepAuthenticateFacade,
     appSettingsFacade: ApplicationSettingsFacade,
     private drawingFacade: DrawingsFacade,
-    private projectsFacade: ProjectsFacade,
-    private livecountConnectLicenseService: LivecountConnectLicenseService
+    private projectsFacade: ProjectsFacade
   ) {
     super();
-    const environmentFeatures = environment.features;
+
     this.isUkLicense$ = of(false);
     this.isCHLicense$ = of(false);
     this.featureMCAALabor$ = of(false);
@@ -57,10 +52,6 @@ export class EstimatesStateService extends StateService {
     this.userName$ = mepAuthenticateFacade.userName$;
     this.companySettings$ = appSettingsFacade.applicationSettings$;
     this.allDrawings$ = this.drawingFacade.allDrawings$;
-    this.featureCreateJobs$ = licenseFacade.featureFlagData$.pipe(
-      map((data) => data.LC_CreateJobs || environmentFeatures.createJobs)
-    );
-    this.applicationId$ = of(environment.applicationId);
     this.featureDevBreadcrumbs$ = licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_DEV_Breadcrumbs || environment.features.showBreadcrumbs)
     );

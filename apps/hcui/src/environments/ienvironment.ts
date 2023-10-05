@@ -37,6 +37,7 @@ export interface IEnvironment {
   readonly consumerURI: string;
   readonly contactsURI: string;
   readonly contentPricingSignalrURI: string;
+  readonly copyJobOrchestratorURI: string;
   readonly distributorManagementURI: string;
   readonly distributorPricingURI: string;
   readonly drawingConvertServerlessURI: string;
@@ -158,6 +159,7 @@ export class IEnvironmentTest implements IEnvironment {
   consumerURI = null;
   contactsURI = null;
   contentPricingSignalrURI = null;
+  copyJobOrchestratorURI = null;
   distributorManagementURI = null;
   distributorPricingURI = null;
   drawingConvertServerlessURI = null;

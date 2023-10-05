@@ -80,9 +80,18 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _itemsPage.EnterLabor(item.Labor);
       _itemsPage.EnterPriceUnit(item.PriceUnit);
       _itemsPage.EnterLaborUnit(item.LaborUnit);
-      _itemsPage.EnterSizeOne(item.SizeOne);
-      _itemsPage.EnterSizeTwo(item.SizeTwo);
-      _itemsPage.EnterSizeThree(item.SizeThree);
+      if(item.SizeOne!="")
+      {
+        _itemsPage.EnterSizeOne(item.SizeOne);
+      }
+      if (item.SizeTwo != "")
+      {
+        _itemsPage.EnterSizeTwo(item.SizeTwo);
+      }
+      if (item.SizeThree != "")
+      {
+        _itemsPage.EnterSizeThree(item.SizeThree);
+      }
       _itemsPage.EnterMaterial(item.Material);
       _itemsPage.EnterItemType(item.ItemType);
       _itemsPage.EnterManufacturer(item.Manufacturer);

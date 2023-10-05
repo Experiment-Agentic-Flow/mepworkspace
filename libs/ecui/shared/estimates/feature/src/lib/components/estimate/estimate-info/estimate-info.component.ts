@@ -220,7 +220,7 @@ export class EstimateInfoComponent implements OnInit, OnDestroy, AfterViewChecke
     }
 
     //validateProjectSizeKey(): boolean {
-    //    return EstimateValidator.validateProjectSizeKey(this.sizeLogic, this.consts.projectSize.maxLength);
+    //   return EstimateValidator.validateProjectSizeKey(this.sizeLogic, this.consts.projectSize.maxLength);
     //}
 
     //To edit estimate name

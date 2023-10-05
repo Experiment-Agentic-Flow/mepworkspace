@@ -59,7 +59,7 @@
     </div>
   </div>
 
-  <div class="form-group" [formGroup]="projectForm">
+  <div class="form-group" *ngIf="(isSendToERPEnabled$ | async)" [formGroup]="projectForm">
     <label class="theme-input-label">{{ t('erpJobCode') }}</label>
     <dx-select-box
       displayExpr="erpJobCode"

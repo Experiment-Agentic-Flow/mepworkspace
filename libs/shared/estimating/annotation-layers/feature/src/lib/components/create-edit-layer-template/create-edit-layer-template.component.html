@@ -55,10 +55,10 @@
       <div class="add-layers-table" formArrayName="layers">
         <div class="add-layers-table-head">
           <div class="layer-name-table-column">
-            <label>{{ t('layerName') }}</label>
+            <label class="column-title">{{ t('layerName') }}</label>
           </div>
           <div class="layer-style-table-column">
-            <label>{{ t('defaultStyle') }}</label>
+            <label class="column-title">{{ t('defaultStyle') }}</label>
           </div>
           <div class="remove-layer-table-column"></div>
         </div>
@@ -72,6 +72,12 @@
                 formControlName="layerName"
                 trim="blur"
               />
+              <label
+                class="theme-input-error-message"
+                *ngIf="this.submitted && layers.errors?.hasDuplicateLayerNames?.duplicateIndexes.includes(i)"
+              >
+                {{ t('duplicateLayerName') }}
+              </label>
             </div>
             <div class="layer-style-table-column">
               <dx-select-box

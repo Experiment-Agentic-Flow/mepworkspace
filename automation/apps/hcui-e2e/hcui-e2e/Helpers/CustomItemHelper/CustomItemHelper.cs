@@ -65,9 +65,18 @@ namespace hcui_e2e.Helpers.CustomItemHelper
       _createAndTakeoffItemSliderPage.EnterCatalogueNumber(customItemData.CatalogNumber);
       if (!(regionIndustry == RegionIndustry.CHElec.ToString() || regionIndustry == RegionIndustry.CHMech.ToString()))
       {
-        _createAndTakeoffItemSliderPage.EnterSizeOne(customItemData.SizeOne);
-        _createAndTakeoffItemSliderPage.EnterSizeTwo(customItemData.SizeTwo);
-        _createAndTakeoffItemSliderPage.EnterSizeThree(customItemData.SizeThree);
+        if(customItemData.SizeOne!="")
+        {
+          _createAndTakeoffItemSliderPage.EnterSizeOne(customItemData.SizeOne);
+        }
+        if (customItemData.SizeTwo != "")
+        {
+          _createAndTakeoffItemSliderPage.EnterSizeTwo(customItemData.SizeTwo);
+        }
+        if (customItemData.SizeThree != "")
+        {
+          _createAndTakeoffItemSliderPage.EnterSizeThree(customItemData.SizeThree);
+        }
         _createAndTakeoffItemSliderPage.EnterItemType(customItemData.ItemType);
       }
       else { }

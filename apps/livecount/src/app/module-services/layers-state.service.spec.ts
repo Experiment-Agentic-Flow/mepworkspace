@@ -1,28 +1,35 @@
 import { TestBed } from '@angular/core/testing';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { of } from 'rxjs';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 import { LayersStateApiService } from './layers-state.service';
 
 describe('LayersStateApiService', () => {
-  const customerFacadeStub = <any>{
-    customer$: of({ id: 'accountId' }),
-  };
-  const estimatesFacadeStub = <any>{
-    selectedEstimateId$: of('estimate-id'),
-  };
-  const mepAuthenticateFacadeStub = <any>{
-    token$: of('auth-token'),
-  };
+  let estimatesFacade: EstimatesFacade;
+  let customerFacade: CustomerFacade;
+  let mepAuthenticateFacade: MepAuthenticateFacade;
 
   beforeEach(() => {
+    customerFacade = MockService(CustomerFacade, {
+      customer$: EMPTY,
+    });
+
+    estimatesFacade = MockService(EstimatesFacade, {
+      selectedEstimateId$: of('estimate-id'),
+    });
+
+    mepAuthenticateFacade = MockService(MepAuthenticateFacade, {
+      token$: of('auth-token'),
+    });
+
     TestBed.configureTestingModule({
       providers: [
         LayersStateApiService,
-        { provide: CustomerFacade, useFactory: () => customerFacadeStub },
-        { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
-        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
+        { provide: CustomerFacade, useValue: customerFacade },
+        { provide: EstimatesFacade, useValue: estimatesFacade },
+        { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade },
       ],
     });
   });
@@ -35,7 +42,7 @@ describe('LayersStateApiService', () => {
   describe('accessToken$', () => {
     ['token1', 'token2'].forEach((value) =>
       it(`should provide value (${value}) in accessToken$`, () => {
-        const mepAuthenticateFacadeStub = TestBed.inject(MepAuthenticateFacade) as MepAuthenticateFacade;
+        const mepAuthenticateFacadeStub = TestBed.inject(MepAuthenticateFacade);
         mepAuthenticateFacadeStub.token$ = of(value);
         const subject = TestBed.inject(LayersStateApiService);
         subject.accessToken$.subscribe((token) => expect(token).toEqual(value));
