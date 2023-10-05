@@ -1,0 +1,31 @@
+<sysque-popup
+  [visible]="visible"
+  [width]="width"
+  [height]="height"
+  [dragEnabled]="dragEnabled"
+  [hideOnOutsideClick]="hideOnOutsideClick"
+  [showCloseButton]="showCloseButton"
+  (onHiding)="closeWindow()"
+>
+<div class="content-container">
+    <div class="poupup-title">{{ data.componentTitle }}</div>
+    <div class="typography">
+        <div>Do you wish to delete <span class="typography-sys">[{{ data.msgSystemName }}]</span> and associated data ?</div>
+    </div>
+</div>
+
+<div class="bottom-container">
+  <dx-button
+    class="system-button"
+    [ngClass]="{ 'disabled-system-button': isCreatretButtonDisabled }"
+    [disabled]="isCreatretButtonDisabled" 
+    text="Cancel">
+    </dx-button>
+    <dx-button
+    class="system-button"
+    [ngClass]="{ 'disabled-system-button': isCreatretButtonDisabled }"
+    [disabled]="isCreatretButtonDisabled" 
+    text="Proceed">
+    </dx-button>
+</div>
+</sysque-popup>
