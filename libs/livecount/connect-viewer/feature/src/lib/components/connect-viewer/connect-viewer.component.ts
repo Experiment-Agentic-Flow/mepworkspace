@@ -1,8 +1,8 @@
 import { Component, Inject, OnInit } from '@angular/core';
 import { ConnectViewerStateService } from '../../application-services/connect-viewer-state.service';
-import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { takeUntil, withLatestFrom } from 'rxjs/operators';
 import { ConnectViewerConfig } from '../../config/connect-viewer.config';
-import { Subject, combineLatest } from 'rxjs';
+import { Subject } from 'rxjs';
 import { connect, getConnectEmbedUrl } from 'trimble-connect-workspace-api';
 export const workspaceAPI = {
   connect: connect,
@@ -27,7 +27,6 @@ export class ConnectViewerComponent implements OnInit {
   ngOnInit(): void {
     this.stateService.selectedConnectFileId$
       .pipe(
-        filter((modelConnectFileId) => !!modelConnectFileId),
         withLatestFrom(
           this.stateService.accessToken$,
           this.stateService.selectedProjectId$,
@@ -56,14 +55,14 @@ export class ConnectViewerComponent implements OnInit {
     if (currentIframe) {
       currentIframe.src = workspaceAPI.getConnectEmbedUrl(connectEnvironment);
       currentIframe.hidden = false;
-    await workspaceAPI
-      .connect(currentIframe, (event, args) => {})
-      .then(async (API) => {
-        await API.embed.setTokens({ accessToken: this.connectToken });
-        await API.embed.init3DViewer({ projectId: this.projectId, modelId: this.modelId });
-        await API.ui.setUI({ name: 'DetailsPanel.ToDos', state: 'hidden' });
-        await API.ui.setUI({ name: 'DetailsPanel.Clashes', state: 'hidden' });
-      });
+      await workspaceAPI
+        .connect(currentIframe, (event, args) => {})
+        .then(async (API) => {
+          await API.embed.setTokens({ accessToken: this.connectToken });
+          await API.embed.init3DViewer({ projectId: this.projectId, modelId: this.modelId });
+          await API.ui.setUI({ name: 'DetailsPanel.ToDos', state: 'hidden' });
+          await API.ui.setUI({ name: 'DetailsPanel.Clashes', state: 'hidden' });
+        });
     }
   }
 }

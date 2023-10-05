@@ -23,12 +23,17 @@ export const initialState: ModelsState = {
 
 export const modelsReducer = createReducer<ModelsState>(
   initialState,
-  on(ModelsActions.loadModels, (state) => ({
-    ...state,
-    modelsList: [],
-    modelsLoaded: false,
-    modelsLoadError: undefined,
-  })),
+  on(ModelsActions.loadModels, (state, action) => {
+    const previousEstimateId = state.modelsList[0]?.estimateId;
+    
+    return {
+      ...state,
+      modelsList: [],
+      modelsLoaded: false,
+      modelsLoadError: undefined,
+      selectedConnectFileId: action.psetParams.estimateId !== previousEstimateId ? undefined : state.selectedConnectFileId,
+    };
+  }),
   on(ModelsActions.modelsLoaded, (state, action) => ({
     ...state,
     modelsList: action.models,
