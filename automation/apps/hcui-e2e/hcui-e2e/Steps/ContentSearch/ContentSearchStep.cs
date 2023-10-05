@@ -380,7 +380,7 @@ namespace hcui_e2e.Steps.ContentSearch
         _contentSearchHelper.TakeoffContent(_countBasedTradeServiceContent, quantity, true);
       }
     }
-    
+
     [Given(@"the estimator takeoff multiple instance length based trade service item")]
     public void GivenTheEstimatorTakeoffMultipleInstanceLengthBasedTradeServiceItem()
     {
@@ -444,6 +444,24 @@ namespace hcui_e2e.Steps.ContentSearch
     public void GivenTheEstimatorTakeoffACountOnlyAssemblyItemInGraphicalTakeoffWithoutAnnotations()
     {
       _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyItemInGraphicalWithoutAnnotations();
+    }
+
+    [Given(@"the estimator takeoff a Length only Assembly item in Graphical Takeoff without Annotations")]
+    public void GivenTheEstimatorTakeoffALengthOnlyAssemblyItemInGraphicalTakeoffWithoutAnnotations()
+    {
+      _commonHelper.CommonStepsToTakeoffALengthOnlyAssemblyItemInGraphicalWithoutAnnotations();
+    }
+
+    [Given(@"the estimator takeoff a Length and Count Assembly item in Graphical Takeoff without Annotations")]
+    public void GivenTheEstimatorTakeoffALengthAndCountAssemblyItemInGraphicalTakeoffWithoutAnnotations()
+    {
+      _commonHelper.CommonStepsToTakeoffALengthAndCountAssemblyItemInGraphicalWithoutAnnotations();
+    }
+
+    [Given(@"the estimator takeoff a Length based Trade Service item in Graphical Takeoff without Annotations")]
+    public void GivenTheEstimatorTakeoffALengthBasedTradeServiceItemInGraphicalTakeoffWithoutAnnotations()
+    {
+      _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemInGraphicalWithoutAnnotations();
     }
 
     [When(@"the estimator takes off a count based Trade service item")]

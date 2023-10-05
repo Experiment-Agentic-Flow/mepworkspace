@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ImportScheduleComponent } from './import-schedule.component';
-import { ImportScheduleInfo } from '../models/import-schedule-model';
-import { SysQueSharedUiModule } from '../../../../../shared/ui/src/lib/sysque-shared-ui.module';
+import { ImportScheduleInfo } from '../../../models/import-schedule-model';
+import { SysQueSharedUiModule } from '../../../../../../../shared/ui/src/lib/sysque-shared-ui.module';
 import { DxFileUploaderModule, DxButtonModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 
