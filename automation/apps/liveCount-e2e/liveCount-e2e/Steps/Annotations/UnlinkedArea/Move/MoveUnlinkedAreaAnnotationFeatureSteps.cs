@@ -2,10 +2,8 @@ using liveCount_e2e.Helper;
 using liveCount_e2e.TestData.UnlinkedArea;
 using MEP.automation.graphicalTakeoff.Helper;
 using Newtonsoft.Json;
-using System.Collections;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using TechTalk.SpecFlow;
 
 namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.Move
@@ -25,8 +23,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.Move
     private static UnlinkedAreaData _expectedUnlinkedAreaStyleData;
     private LC_AssertHelper _assertHelper;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
-    private ScenarioContext _scenarioContext;
-    private string _scenarioRegionIndustry;
+    private bool _isMetric;
 
     #endregion Private Variables
 
@@ -41,8 +38,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.Move
     {
       _assertHelper = assertHelper;
       _canvasAnnotationHelper = canvasAnnotationHelper;
-      _scenarioContext = scenarioContext;
-      _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+      _isMetric = scenarioContext.IsMetric();
       _unlinkedAreaDataAll = JsonConvert.DeserializeObject<List<UnlinkedAreaData>>(File.ReadAllText(@"TestData/UnlinkedArea/UnlinkedAreaData.json"));
       _imperialUnlinkedAreaData = _unlinkedAreaDataAll[0];
       _metricUnlinkedAreaData = _unlinkedAreaDataAll[1];
@@ -72,7 +68,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.Move
       _expectedUnlinkedAreaLengthData = _imperialUnlinkedAreaData;
       _expectedUnlinkedAreaStyleData = _defaultUnlinkedAreaStyleData;
 
-      if (_scenarioRegionIndustry != "LcSeleniumImperial")
+      if (_isMetric)
       {
         _expectedUnlinkedAreaLengthData = _metricUnlinkedAreaData;
         _expectedUnlinkedAreaStyleData = _defaultUnlinkedAreaStyleData;
@@ -86,7 +82,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.Move
       _expectedUnlinkedAreaLengthData = _imperialUnlinkedAreaData;
       _expectedUnlinkedAreaStyleData = _customUnlinkedAreaStyleData;
 
-      if (_scenarioRegionIndustry != "LcSeleniumImperial")
+      if (_isMetric)
       {
         _expectedUnlinkedAreaLengthData = _metricUnlinkedAreaData;
         _expectedUnlinkedAreaStyleData = _customUnlinkedAreaStyleData;

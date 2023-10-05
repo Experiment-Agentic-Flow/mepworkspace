@@ -7,7 +7,9 @@ import { UnitConversionService } from '../../../services/unit-conversion.service
 describe('DimensionsGridConfig', () => {
   const unitConversionServiceStub = <any>{
     isMetric: true,
-    convertToDisplay() { return 0.0 },
+    convertToDisplay() { return 0.0 },    
+    getDisplayMinLongSideDimension() { return 25 },
+    getDisplayMaxLongSideDimension() { return 9982 },
   };
 
   beforeEach(() => {
@@ -31,9 +33,9 @@ describe('DimensionsGridConfig', () => {
       const config = TestBed.inject(DimensionsGridConfig);
       const shape = 'Round';
 
-      expect(config.getGridOptions(shape).columns.length).toEqual(dataFields.length);
+      expect(config.getGridOptions(shape, undefined).columns.length).toEqual(dataFields.length);
       dataFields.forEach((dataField, index) => {
-        expect(config.getGridOptions(shape).columns[index].dataField).toEqual(dataField);
+        expect(config.getGridOptions(shape, undefined).columns[index].dataField).toEqual(dataField);
       });
     });
   });
