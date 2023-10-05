@@ -1,11 +1,9 @@
 import { Injectable } from '@angular/core';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Observable, of } from 'rxjs';
-import { map } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -18,8 +16,7 @@ export class DrawingsDataAccessStateService extends StateService {
   validAuthentication$ = this.mepAuthenticateFacade.validAuthentication$;
 
   constructor(
-    private estimatesFacade: HcuiEstimatesFacade,
-    private licenseFacade: LicenseFacade,
+    private estimatesFacade: EstimatesFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private annotationsService: AnnotationsService
   ) {

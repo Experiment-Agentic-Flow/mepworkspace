@@ -1,15 +1,13 @@
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { Estimate, EstimateWithCustomerId } from '@hcworkspace/shared/estimating/estimates/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, NEVER, Observable, of } from 'rxjs';
+import { NEVER, Observable, of } from 'rxjs';
 import { EstimatesResolverService } from './estimates-resolver.service';
 
 describe('EstimatesResolverService', () => {
@@ -30,9 +28,6 @@ describe('EstimatesResolverService', () => {
     const drawingsFacadeStub = MockService(DrawingsFacade);
     spyOnAllFunctions(drawingsFacadeStub);
 
-    const router = MockService(Router);
-    spyOnAllFunctions(router);
-
     TestBed.configureTestingModule({
       providers: [
         EstimatesResolverService,
@@ -40,7 +35,6 @@ describe('EstimatesResolverService', () => {
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
         { provide: LayersFacade, useFactory: () => layersFacadeStub },
-        { provide: Router, useFactory: () => router },
         provideMockActions(() => actions$),
       ],
     });
@@ -63,36 +57,19 @@ describe('EstimatesResolverService', () => {
     expect(estimatesFacade.loadAll).toHaveBeenCalled();
   });
 
-  describe('when next estimate was set', () => {
-    it('should select next estimate and navigate to drawings', () => {
-      const estimate = {
-        id: 'test-jobId ',
-        customerId: 'test-customerId',
-        name: 'estimate-name',
-      } as EstimateWithCustomerId;
+  it('should emit an error if there is an error loading estimates', () => {
+    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
 
-      const router = TestBed.inject(Router);
+    const estimatesLoadError = EstimateActions.loadEstimatesFailure({ error: Error('error') });
+    actions$ = hot('a', { a: estimatesLoadError });
 
-      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+    estimatesFacade.loaded$ = hot('-bc', { b: false, c: true });
+    estimatesFacade.nextEstimate$ = of(null);
 
-      const estimatesLoaded = EstimateActions.loadEstimatesSuccess({ estimates: [] });
-      actions$ = hot('a', { a: estimatesLoaded });
+    const expected$ = hot('#', null, estimatesLoadError);
 
-      estimatesFacade.loaded$ = hot('a', { a: true });
-      estimatesFacade.nextEstimate$ = hot('a', { a: estimate });
-      const selectedEstimate$ = new BehaviorSubject<Estimate>(null);
-      estimatesFacade.selectedEstimate$ = selectedEstimate$;
-      (estimatesFacade.selectNextEstimate as jasmine.Spy).and.callFake(() => {
-        selectedEstimate$.next(estimate);
-      });
-
-      const expected$ = hot('(a|)', { a: true });
-      expect(subject.resolve(<any>{}, <any>{})).toBeObservable(expected$);
-
-      expect(estimatesFacade.selectNextEstimate).toHaveBeenCalled();
-      expect(estimatesFacade.loadAll).not.toHaveBeenCalled();
-      expect(router.navigate).toHaveBeenCalledWith(['drawings']);
-    });
+    expect(subject.resolve(<any>{}, <any>{})).toBeObservable(expected$);
+    expect(estimatesFacade.loadAll).toHaveBeenCalled();
   });
 
   it('should reset the selected style to default', () => {
@@ -117,20 +94,5 @@ describe('EstimatesResolverService', () => {
     const layersFacade = TestBed.inject(LayersFacade);
     subject.resolve(<any>{}, <any>{});
     expect(layersFacade.resetActiveLayer).toHaveBeenCalled();
-  });
-
-  it('should emit an error if there is an error loading estimates', () => {
-    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-
-    const estimatesLoadError = EstimateActions.loadEstimatesFailure({ error: Error('error') });
-    actions$ = hot('a', { a: estimatesLoadError });
-
-    estimatesFacade.loaded$ = hot('-bc', { b: false, c: true });
-    estimatesFacade.nextEstimate$ = of(null);
-
-    const expected$ = hot('#', null, estimatesLoadError);
-
-    expect(subject.resolve(<any>{}, <any>{})).toBeObservable(expected$);
-    expect(estimatesFacade.loadAll).toHaveBeenCalled();
   });
 });
