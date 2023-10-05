@@ -20,6 +20,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   queryParamsEstimateId: string;
   autoCreateEstimateMode = false;
   featureDevBreadcrumbs = false;
+  userId: string;
 
   constructor(
     private estimatesFacade: HcuiEstimatesFacade,
@@ -79,9 +80,20 @@ export class EstimatesComponent implements OnInit, OnDestroy {
           this.estimatesFacade.loadThumbNails(estimateIdList);
         }
       });
+
+      this.estimateStateService.userId$
+      .pipe(
+        takeWhile(() => this.alive),
+      )
+      .subscribe((userId) => {
+        debugger
+        this.userId = userId;
+        this.estimatesFacade.duplicateEstimateHubConnection(userId);
+      });
   }
 
   ngOnDestroy() {
+    this.estimatesFacade.disconnectDuplicateEstimateHub(this.userId);
     this.alive = false;
   }
 }
