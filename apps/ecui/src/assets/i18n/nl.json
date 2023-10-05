@@ -906,9 +906,11 @@
     "messageToAddSort": "nl - Click add Group/Sort to select the fields you want to sort/group your estimate by.",
     "placeholderToSelectWbs": "nl - Select a field to sort on",
     "groupBy": "nl - Group By",
+    "groupByTooltip": "nl - Show Group By Headings",
     "separators": "nl - Separators",
-    "ascendingIcon": "nl - Ascending",
-    "descendingIcon": "nl - Descending",
+    "separatorsTooltip": "nl - Show this number of Separators between Headings",
+    "ascendingIconTooltip": "nl - Ascending",
+    "descendingIconTooltip": "nl - Descending",
     "chipPanelTitle": "nl - Grouping and Sorting:"
   },
   "filters": {
