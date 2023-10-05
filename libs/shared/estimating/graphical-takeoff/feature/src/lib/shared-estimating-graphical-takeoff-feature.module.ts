@@ -26,7 +26,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
-import { DxContextMenuModule, DxListModule, DxPopupModule } from 'devextreme-angular';
+import { DxContextMenuModule, DxListModule, DxPopupModule, DxTooltipModule } from 'devextreme-angular';
 import { ColorPickerModule } from 'ngx-color-picker';
 import { NgxResizeObserverModule } from 'ngx-resize-observer';
 import { CanvasContextMenuComponent } from './components/canvas-context-menu/canvas-context-menu.component';
@@ -63,6 +63,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     DxPopupModule,
     DxListModule,
     DxContextMenuModule,
+    DxTooltipModule,
     NgSelectModule,
     SharedAnnotationsFeatureModule,
     SharedAutocountFeatureModule,

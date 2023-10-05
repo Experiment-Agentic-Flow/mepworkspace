@@ -8,8 +8,24 @@
     [isMultiPageRunPanelOpen]="isMultiPageRunInProgress$ | async"
   >
   </mep-drawing-tab>
-</div>
 
+  <a *ngIf="isPrimaryDrawingWindowDetachable$ | async" (click)="detachPrimaryDrawingWindow()" target="_blank">
+    <i
+      class="ticons"
+      [ngClass]="{
+        'ticons-launch_new': !isPrimaryDrawingWindowDetached,
+        'ticons-launch_collapse': isPrimaryDrawingWindowDetached,
+      }"
+      id="detach-primary-dwg-window"
+    >
+    </i>
+    <dx-tooltip target="#detach-primary-dwg-window" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+      <span>{{
+        isPrimaryDrawingWindowDetached ? 'Combine with primary drawing window' : 'Open canvas in separate window'
+      }}</span>
+    </dx-tooltip>
+  </a>
+</div>
 <div id="canvas-toolbar" *transloco="let t; read: 'takeoff'">
   <mep-main-graphical-takeoff-toolbar
     #mainToolbar
@@ -42,12 +58,13 @@
   </mep-adder-elevation-pane>
 </div>
 
-<dx-popup id="renameDrawingMenuDropdown"
+<dx-popup
+  id="renameDrawingMenuDropdown"
   height="auto"
   width="auto"
   #renameDrawingMenuDropdown
   *ngIf="showRenameCurrentDrawingForm"
-  container="#{{renameCurrentDrawingToolId}}"
+  container="#{{ renameCurrentDrawingToolId }}"
   [shading]="false"
   [showCloseButton]="false"
   [showTitle]="false"
