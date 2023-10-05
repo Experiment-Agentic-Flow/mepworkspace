@@ -4,7 +4,7 @@ export * from './lib/switch-with-label-v/switch-with-label-v.component';
 export * from './lib/tool-belt/electrical-toolbelt.component';
 export * from './lib/app-shell/app-shell.component';
 export * from './lib/app-shell/sysque-popup-adDirective';
-export * from './lib/about-dialog/about-dialog.component';
+export * from './lib/components/workspace/about-dialog/about-dialog.component';
 export * from './lib/models/shift-action';
 export * from './lib/models/about-info';
 export * from './lib/models/tool-item-group';
