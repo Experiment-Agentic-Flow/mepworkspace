@@ -67,7 +67,7 @@ export class ElectricalToolbeltComponent {
             sysquePopupConfig.visible = true;
             sysquePopupConfig.width = 493;
             sysquePopupConfig.height = 298;
-            sysquePopupConfig.title = "SysQue Electrcial";
+            sysquePopupConfig.componentTitle = "Import Schedule";
             sysquePopupConfig.hideOnOutsideClick = false;
             sysquePopupConfig.showCloseButton = true;
 
@@ -78,7 +78,7 @@ export class ElectricalToolbeltComponent {
       sysquePopupConfig.component = AboutDialogComponent;
       sysquePopupConfig.data= new AboutInfo();
       (sysquePopupConfig.data as AboutInfo).companyName = "Trimble Inc";
-      (sysquePopupConfig.data as AboutInfo).productName = "SysQue Electrcial";
+      (sysquePopupConfig.data as AboutInfo).productName = "SysQue Electrical";
       (sysquePopupConfig.data as AboutInfo).version = "1.0.2";
       (sysquePopupConfig.data as AboutInfo).copyrights = "© Copyright 2023, Trimble Inc.";
       (sysquePopupConfig.data as AboutInfo).useremail = "dummyuser@trimble.com";
@@ -86,7 +86,7 @@ export class ElectricalToolbeltComponent {
       sysquePopupConfig.visible = true;
       sysquePopupConfig.width = 700;
       sysquePopupConfig.height = 700;
-      sysquePopupConfig.title = "SysQue Electrcial";
+      sysquePopupConfig.componentTitle = "SysQue Electrical";
       sysquePopupConfig.hideOnOutsideClick = false;
       sysquePopupConfig.showCloseButton = true;
 

@@ -23,6 +23,7 @@ import { SelectSystemComponent } from './select-system/select-system.component';
 import { SysquePopupAdDirective } from './app-shell/sysque-popup-adDirective';
 import { ImportScheduleComponent } from './import-schedule/import-schedule.component';
 import { ImportScheduleInfo } from './models/import-schedule-model';
+import { FormsModule } from '@angular/forms';
 
 @NgModule({
   imports: [
@@ -34,7 +35,8 @@ import { ImportScheduleInfo } from './models/import-schedule-model';
     DxAccordionModule,
     DxNumberBoxModule,
     DxPopupModule,
-    DxFileUploaderModule
+    DxFileUploaderModule,
+    FormsModule,
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   declarations: [
