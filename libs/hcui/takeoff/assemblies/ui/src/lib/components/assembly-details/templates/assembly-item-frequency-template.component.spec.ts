@@ -1,16 +1,16 @@
-import { AssemblyItemFrequencyCellTemplateComponent } from './assembly-item-frequency-template.component';
 import { Component } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
+import { AssemblyItemFrequencyCellTemplateComponent } from './assembly-item-frequency-template.component';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
     <dxi-column
       dataField="frequency"
-      caption="frequency"
-      cellTemplate="frequencycelltemplate"
+      caption="Frequency"
+      cellTemplate="itemFrequencyCellTemplate"
     ></dxi-column>
     <mep-assembly-item-frequency-cell-template
       [extensionMethods]="extensionMethods"
@@ -47,9 +47,9 @@ describe('AssemblyItemFrequencyCellTemplateComponent', () => {
     fixture.detectChanges();
     tick(100);
 
-    const quantityCell = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+    const frequnecyCell = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
 
-    expect(quantityCell.classList).toContain('cell-value-manually-changed');
+    expect(frequnecyCell.classList).toContain('cell-value-manually-changed');
   }));
 
   it('should show frequency in frequency cell', fakeAsync(() => {
@@ -57,9 +57,9 @@ describe('AssemblyItemFrequencyCellTemplateComponent', () => {
     fixture.detectChanges();
     tick(100);
 
-    const quantityCell = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+    const frequnecyCell = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
 
-    expect(quantityCell.innerText).toEqual('1.12');
+    expect(frequnecyCell.innerText).toEqual('1.12');
   }));
 
   it('should show tooltip for frequency cell', fakeAsync(() => {
@@ -67,8 +67,8 @@ describe('AssemblyItemFrequencyCellTemplateComponent', () => {
     fixture.detectChanges();
     tick(100);
 
-    const quantityCell = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+    const frequnecyCell = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
 
-    expect(quantityCell.title).toEqual('1.12');
+    expect(frequnecyCell.title).toEqual('1.12');
   }));
 });

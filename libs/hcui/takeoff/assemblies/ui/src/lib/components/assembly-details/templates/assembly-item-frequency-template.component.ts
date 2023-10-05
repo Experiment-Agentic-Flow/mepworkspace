@@ -5,7 +5,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
   selector: 'mep-assembly-item-frequency-cell-template',
   template: `
     <div
-      *dxTemplate="let cell of 'assemblyitemfrequencycelltemplate'"
+      *dxTemplate="let cell of 'itemFrequencyCellTemplate'"
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
       [ngClass]="{

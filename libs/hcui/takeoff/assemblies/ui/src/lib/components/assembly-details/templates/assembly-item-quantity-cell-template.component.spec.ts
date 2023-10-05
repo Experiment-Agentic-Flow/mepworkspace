@@ -1,14 +1,17 @@
 import { Component } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
-import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
-import { AssemblyQuantityCellTemplateComponent } from './assembly-quantity-cell-template.component';
+import { AssemblyItemQuantityCellTemplateComponent } from './assembly-item-quantity-cell-template.component';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-column dataField="quantity" caption="Quantity" cellTemplate="assemblyquantitycelltemplate"></dxi-column>
+    <dxi-column 
+      dataField="quantity" 
+      caption="Quantity" 
+      cellTemplate="itemQuantityCellTemplate">
+    </dxi-column>
     <mep-assembly-quantity-cell-template
       [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"
@@ -23,11 +26,11 @@ class WrapperComponent {
     },
   ];
 }
-describe('Assemblyquantitycelltemplate', () => {
+describe('AssemblyItemQuantityCellTemplateComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [DxDataGridModule, DxTemplateModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
-      declarations: [WrapperComponent, AssemblyQuantityCellTemplateComponent],
+      declarations: [WrapperComponent, AssemblyItemQuantityCellTemplateComponent],
     }).compileComponents();
   }));
 

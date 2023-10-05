@@ -3,7 +3,7 @@ import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { createColumnOptions, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { AssemblyQuantityCellTemplateComponent } from '@hcworkspace/hcui/takeoff/assemblies/ui';
+import { AssemblyItemQuantityCellTemplateComponent } from '@hcworkspace/hcui/takeoff/assemblies/ui';
 import { AssemblyItemFrequencyCellTemplateComponent } from '@hcworkspace/hcui/takeoff/assemblies/ui';
 
 @Injectable({
@@ -66,8 +66,8 @@ export class AssemblyItemsGridDefinition {
     columnHeaderTooltip: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnTooltips.howMany'),
     dataField: 'quantity',
     customCellTemplate: {
-      templateName: 'assemblyquantitycelltemplate',
-      component: AssemblyQuantityCellTemplateComponent,
+      templateName: 'itemQuantityCellTemplate',
+      component: AssemblyItemQuantityCellTemplateComponent,
     },
     width: '15%',
     editorOptions: { format: '#0.00', step: 0 },
@@ -92,7 +92,7 @@ export class AssemblyItemsGridDefinition {
     columnHeaderTooltip: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnTooltips.howOften'),
     dataField: 'frequency',
     customCellTemplate: {
-      templateName: 'assemblyitemfrequencycelltemplate',
+      templateName: 'itemFrequencyCellTemplate',
       component: AssemblyItemFrequencyCellTemplateComponent,
     },
     width: '15%',
