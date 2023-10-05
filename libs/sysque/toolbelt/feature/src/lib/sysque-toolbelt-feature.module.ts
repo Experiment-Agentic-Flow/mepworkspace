@@ -50,8 +50,7 @@ import { FormsModule } from '@angular/forms';
     SelectSystemComponent,
     SysqueSelectBoxComponent,
     SysquePopupAdDirective,
-    ImportScheduleComponent,
-    ImportScheduleInfo
+    ImportScheduleComponent  
   ],
   exports: [
     ShiftSegmentComponent,
