@@ -265,7 +265,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       })
     );
   });
-  
+
   describe('enableLegend$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -698,5 +698,20 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     subject.checkDrawingNameExistance('drawingId', 'drawing1');
 
     expect(drawingNameExists).toHaveBeenCalledTimes(1);
+  });
+
+  describe('isPrimaryDrawingWindowDetachable$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on environment feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featurePrimaryDrawingWindow$ = of(value);
+        const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+
+        let result: boolean;
+        service.isPrimaryDrawingWindowDetachable$.subscribe((res) => (result = res));
+
+        expect(result).toEqual(value);
+      })
+    );
   });
 });
