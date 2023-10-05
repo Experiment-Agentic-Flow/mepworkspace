@@ -117,4 +117,24 @@ describe('HcuiEstimatesReducer', () => {
     expect(result.pendingEstimate).toEqual(null);
     expect(result.pendingEstimateMode).toEqual(PendingEstimateMode.None);
   });
+
+  [
+    { initialState: false, currentState: true },
+    { initialState: true, currentState: false },
+  ].forEach((testCase) => {
+      it('should set hasEstimatesWithoutProject on setHasEstimatesWithoutProject', () => {
+      const state = {
+        hasEstimatesWithoutProject: testCase.initialState
+      };
+
+      const result = reducer(
+        <any>state,
+        HcuiEstimateActions.setHasEstimatesWithoutProject({
+          hasEstimatesWithoutProject: testCase.currentState
+        })
+      );
+
+      expect(result.hasEstimatesWithoutProject).toEqual(testCase.currentState);
+    });
+  });
 });
