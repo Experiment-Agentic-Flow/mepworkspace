@@ -3,7 +3,7 @@ Feature: InternalUserReports
 
 
 @ReportsPage
-Scenario: Trimble Construction Content report - view report titles and content
+Scenario: Trimble Construction Content report - view report data
  Given the user '<UserRole>' has logged in
  When User opens TrimbleConstructionContent report and views titles and report data
  Then Report data is displayed

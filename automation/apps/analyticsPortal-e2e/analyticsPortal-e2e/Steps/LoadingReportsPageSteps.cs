@@ -1,6 +1,5 @@
 using analyticsPortal_e2e.Helper;
 using MEP.automation.core;
-using MEP.automation.core.Helpers;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,19 +13,20 @@ namespace analyticsPortal_e2e.Steps
   {
     private readonly ITestOutputHelper _output;
     private WebDriverManager _webDriverManager;
+    private readonly ScenarioContext _scenarioContext;
     private readonly CANavHelper _modusNavHelper;
     private readonly DataHelper _dataHelper;
     private CALoginHelper _caLoginHelper;
     string testRole;
     List<bool> reportLoaded;
-    private WaitHelper _waitHelper;
 
     public LoadingReportsPageSteps(WebDriverManager webDriverManager, ScenarioContext scenarioContext, ITestOutputHelper output)
     {
       _webDriverManager = webDriverManager;
       _dataHelper = new DataHelper(output);
+      _scenarioContext = scenarioContext;
       _modusNavHelper = new CANavHelper(_webDriverManager, scenarioContext, output);
-      _caLoginHelper = new CALoginHelper(_webDriverManager, output);
+      _caLoginHelper = new CALoginHelper(_webDriverManager);
       _output = output;
       testRole = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       reportLoaded = new List<bool>();
@@ -35,7 +35,7 @@ namespace analyticsPortal_e2e.Steps
     [When(@"User visits all report tabs on Reports page")]      
     public void WhenUserVisitsAllReportTabsOnReportsPage()
     {
-        VisitAllReportTabs();
+      VisitAllReportTabs();
     }
 
     public void VisitAllReportTabs()
@@ -44,22 +44,20 @@ namespace analyticsPortal_e2e.Steps
       List<string> allReportUrls = _dataHelper.GetReportsData(testRole + "Urls");
       string url = _webDriverManager.WebDriver.Url;
 
-      if (!url.Contains("reports"))
+      if (!url.Contains("reports"))                                          // Start of test:  not on Reports page
       {
         _modusNavHelper.NavigateToPage("ReportsMFG");
-        reportLoaded.Add(_modusNavHelper.VerifyTabLoaded(allReportNames[0]));
       }
-      else if (!url.Contains(allReportUrls[0]))
+      else if (!url.Contains(allReportUrls[0]))                              // Start of test:  on Reports page, not on correct tab
       {
         _modusNavHelper.ClickReportTab(allReportNames[0]);
         _caLoginHelper.WaitForPageToRefresh();
-        reportLoaded.Add(_modusNavHelper.VerifyTabLoaded(allReportNames[0]));
       }
       else
       {
-        _caLoginHelper.WaitForPageToRefresh();
-        reportLoaded.Add(_modusNavHelper.VerifyTabLoaded(allReportNames[0]));
+        if (_scenarioContext.Get<int>("Sequence") < 4) _caLoginHelper.WaitForPageToRefresh();   // Dont refresh if on first test
       }
+      reportLoaded.Add(_modusNavHelper.VerifyTabLoaded(allReportNames[0]));
 
       for (int a = 1; a < allReportNames.Count(); a++)
       {
@@ -67,6 +65,10 @@ namespace analyticsPortal_e2e.Steps
         if (testRole == "ManufacturerBasic") _modusNavHelper.NavigateToReportsTab(tabname, testRole);
         else _modusNavHelper.ClickReportTab(tabname);
         reportLoaded.Add(_modusNavHelper.VerifyTabLoaded(tabname));
+      }
+      foreach (bool r in reportLoaded)
+      {
+        _output.WriteLine(" >>reportLoaded  results: {0}" + r.ToString());
       }
     }
   }
