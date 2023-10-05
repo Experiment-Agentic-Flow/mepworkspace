@@ -2,7 +2,7 @@ import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angul
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { MEPGridComponent, MEPToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BomItemGridComponent } from './bom-item-grid.component';
 import { StateService } from '../../application-services/state.service';
@@ -21,13 +21,9 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
 import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { BomItemGridConfig } from './configuration/bom-item-grid.config';
-import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { BomOrderCalculationService } from '../../services/bom-order-calculation.service';
-import { provideMockActions } from '@ngrx/effects/testing';
 import {
   BomLineResponse,
+  BomModel,
   CrossReference,
   OrderLineModel,
   Pricing,
@@ -35,7 +31,11 @@ import {
   Supplier,
   WorkBreakDown,
 } from '@hcworkspace/sxui/procurement-projects/model';
-import { Pricing as OrderPricing, PhaseTypeEnum } from '@hcworkspace/sxui/orders/model';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { BomOrderCalculationService } from '../../services/bom-order-calculation.service';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { PhaseTypeEnum, Pricing as OrderPricing } from '@hcworkspace/sxui/orders/model';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('BomGridComponent', () => {
@@ -374,25 +374,22 @@ describe('BomGridComponent', () => {
     it('should not disable get prices button if there is a row selected in the grid', () => {
       let emit: boolean;
       getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1, componentId: 'componentId' }] } as any);
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
+        selectedRowsData: [{ id: 1, componentId: 'componentId' }],
+      } as any);
 
       expect(emit).toEqual(false);
     });
 
-    [
-      "MISSING",
-      "",
-      undefined,
-      null
-    ].forEach((componentId) => {
-    it(`should disable get prices button if all the selected items are custom items and have componentId = ${componentId} in the grid`, () => {
-      let emit: boolean;
-      getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
-        selectedRowsData: [{ id: 1, catalog: 'Custom', componentId: componentId }],
-      } as any);
+    ['MISSING', '', undefined, null].forEach((componentId) => {
+      it(`should disable get prices button if all the selected items are custom items and have componentId = ${componentId} in the grid`, () => {
+        let emit: boolean;
+        getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
+        fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
+          selectedRowsData: [{ id: 1, catalog: 'Custom', componentId: componentId }],
+        } as any);
 
-      expect(emit).toEqual(true);
+        expect(emit).toEqual(true);
       });
     });
 
@@ -400,7 +397,10 @@ describe('BomGridComponent', () => {
       let emit: boolean;
       getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
-        selectedRowsData: [{ id: 1, componentId: 'componentId' }, { id: 1, catalog: 'Custom' }],
+        selectedRowsData: [
+          { id: 1, componentId: 'componentId' },
+          { id: 1, catalog: 'Custom' },
+        ],
       } as any);
 
       expect(emit).toEqual(false);
@@ -417,23 +417,20 @@ describe('BomGridComponent', () => {
       );
     });
 
-    [
-      "MISSING",
-      "",
-      undefined,
-      null
-    ].forEach((componentId) => {
-    it(`should show disabled tooltip text of get prices button if every rows selected from the grid have componentId = ${componentId}`, () => {
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate');
-      getPricesToolbarItem.tooltipText$.subscribe();
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1, componentId: componentId, catalog: 'Luckins' }] } as any);
+    ['MISSING', '', undefined, null].forEach((componentId) => {
+      it(`should show disabled tooltip text of get prices button if every rows selected from the grid have componentId = ${componentId}`, () => {
+        const translocoService = TestBed.inject(TranslocoService);
+        spyOn(translocoService, 'translate');
+        getPricesToolbarItem.tooltipText$.subscribe();
+        fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
+          selectedRowsData: [{ id: 1, componentId: componentId, catalog: 'Luckins' }],
+        } as any);
 
-      expect(translocoService.translate).toHaveBeenCalledWith(
-        'procurementProjects.projectDetails.bomGrid.operationNotAllowed'
-      );
+        expect(translocoService.translate).toHaveBeenCalledWith(
+          'procurementProjects.projectDetails.bomGrid.operationNotAllowed'
+        );
       });
-    })
+    });
 
     it('should show disabled tooltip text of get prices button if only custom items are selected from the grid', () => {
       const translocoService = TestBed.inject(TranslocoService);
@@ -453,7 +450,10 @@ describe('BomGridComponent', () => {
       spyOn(translocoService, 'translate');
       getPricesToolbarItem.tooltipText$.subscribe();
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
-        selectedRowsData: [{ id: 1, componentId: 'componentId' }, { id: 2, catalog: 'Custom' }],
+        selectedRowsData: [
+          { id: 1, componentId: 'componentId' },
+          { id: 2, catalog: 'Custom' },
+        ],
       } as any);
 
       expect(translocoService.translate).toHaveBeenCalledWith(
@@ -465,7 +465,9 @@ describe('BomGridComponent', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate');
       getPricesToolbarItem.tooltipText$.subscribe();
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1, componentId: 'componentId' }] } as any);
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
+        selectedRowsData: [{ id: 1, componentId: 'componentId' }],
+      } as any);
 
       expect(translocoService.translate).toHaveBeenCalledWith(
         'procurementProjects.projectDetails.bomGrid.pricing.getPrice'
@@ -489,12 +491,7 @@ describe('BomGridComponent', () => {
       expect(router.navigate).toHaveBeenCalledWith(['/pricing']);
     });
 
-    [
-      "MISSING",
-      "",
-      undefined,
-      null
-    ].forEach((componentId) => {
+    ['MISSING', '', undefined, null].forEach((componentId) => {
       it('should show dialog if there are selected rows without componentId', () => {
         const stateService = TestBed.inject(StateService);
 
@@ -508,13 +505,13 @@ describe('BomGridComponent', () => {
         } as any);
 
         component = fixture.componentInstance;
-        component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+        component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
 
         getPricesToolbarItem.itemClicked({});
 
         expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalledTimes(1);
       });
-    })
+    });
 
     it('should show error toast if publish items for distributor pricing is failure', () => {
       const toastService = TestBed.inject(ToastService);
@@ -1190,7 +1187,9 @@ describe('BomGridComponent', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate');
       quoteButtonToolbarItem.tooltipText$.subscribe();
-      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1, componentId: null }] } as any);
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
+        selectedRowsData: [{ id: 1, componentId: null }],
+      } as any);
 
       expect(translocoService.translate).toHaveBeenCalledWith(
         'procurementProjects.projectDetails.bomGrid.operationNotAllowed'
@@ -1418,7 +1417,7 @@ describe('BomGridComponent', () => {
           priceQuantity: 1,
           costCode: 'cost-code-1',
           orders: [],
-          catalog: 'catalog-test'
+          catalog: 'catalog-test',
         },
       ];
 
@@ -1466,7 +1465,7 @@ describe('BomGridComponent', () => {
               uomQuantity: 1,
               quantity: 5,
             } as OrderPricing,
-            catalog: 'catalog-test'
+            catalog: 'catalog-test',
           },
         ],
       });
@@ -1489,7 +1488,7 @@ describe('BomGridComponent', () => {
           priceQuantity: 1,
           costCode: 'cost-code-1',
           orders: [],
-          catalog: 'catalog-1'
+          catalog: 'catalog-1',
         },
         {
           id: 'bom-line-id-2',
@@ -1506,7 +1505,7 @@ describe('BomGridComponent', () => {
           priceQuantity: 1,
           costCode: 'cost-code-2',
           orders: [],
-          catalog: 'catalog-2'
+          catalog: 'catalog-2',
         },
       ];
       const bomOrderCalculationService = TestBed.inject(BomOrderCalculationService);
@@ -1559,7 +1558,7 @@ describe('BomGridComponent', () => {
               uomQuantity: 1,
               quantity: 10,
             } as OrderPricing,
-            catalog: 'catalog-1'
+            catalog: 'catalog-1',
           },
           {
             bomLineId: 'bom-line-id-2',
@@ -1578,18 +1577,13 @@ describe('BomGridComponent', () => {
               uomQuantity: 1,
               quantity: 10,
             } as OrderPricing,
-            catalog: 'catalog-2'
+            catalog: 'catalog-2',
           },
         ],
       });
     }));
 
-    [
-      "MISSING",
-      "",
-      undefined,
-      null
-    ].forEach((componentId) => {
+    ['MISSING', '', undefined, null].forEach((componentId) => {
       it('should show dialog if there are selected rows without componentId', () => {
         spyOn(dialogServiceStub, 'customDialog').and.returnValue({
           afterClosed$: of(true),
@@ -1600,13 +1594,13 @@ describe('BomGridComponent', () => {
         } as any);
 
         component = fixture.componentInstance;
-        component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
+        component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
 
         quoteButtonToolbarItem.itemClicked({});
 
         expect(stateService.createOrders).toHaveBeenCalledTimes(1);
       });
-    })
+    });
   });
 
   describe('Order Button', () => {
@@ -1836,7 +1830,7 @@ describe('BomGridComponent', () => {
           priceQuantity: 1,
           costCode: 'cost-code-1',
           orders: [],
-          catalog: 'catalog-test'
+          catalog: 'catalog-test',
         },
       ];
 
@@ -1880,7 +1874,7 @@ describe('BomGridComponent', () => {
               uomQuantity: 1,
               quantity: 5,
             } as OrderPricing,
-            catalog: 'catalog-test'
+            catalog: 'catalog-test',
           },
         ],
       });
@@ -1903,7 +1897,7 @@ describe('BomGridComponent', () => {
           priceQuantity: 1,
           costCode: 'cost-code-1',
           orders: [],
-          catalog: 'catalog-1'
+          catalog: 'catalog-1',
         },
         {
           id: 'bom-line-id-2',
@@ -1920,7 +1914,7 @@ describe('BomGridComponent', () => {
           priceQuantity: 1,
           costCode: 'cost-code-2',
           orders: [],
-          catalog: 'catalog-2'
+          catalog: 'catalog-2',
         },
       ];
       const bomOrderCalculationService = TestBed.inject(BomOrderCalculationService);
@@ -1969,7 +1963,7 @@ describe('BomGridComponent', () => {
               uomQuantity: 1,
               quantity: 10,
             } as OrderPricing,
-            catalog: 'catalog-1'
+            catalog: 'catalog-1',
           },
           {
             bomLineId: 'bom-line-id-2',
@@ -1988,7 +1982,7 @@ describe('BomGridComponent', () => {
               uomQuantity: 1,
               quantity: 10,
             } as OrderPricing,
-            catalog: 'catalog-2'
+            catalog: 'catalog-2',
           },
         ],
       });
@@ -2203,20 +2197,23 @@ describe('BomGridComponent', () => {
     });
 
     it('should call openSearchPage and redirect to it', () => {
-      const openSearchPage = spyOn(fixture.componentInstance, 'openSearchPage')
+      const openSearchPage = spyOn(fixture.componentInstance, 'openSearchPage');
       buttons.itemClicked({});
 
       expect(openSearchPage).toHaveBeenCalled();
-    })
+    });
 
     it('should call openSearchPage and redirect to search page', () => {
+      const sxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
+      const openPageSpy = spyOn(sxuiProjectsFacade, 'openSearchPageFromBomItem');
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
       fixture.detectChanges();
       fixture.componentInstance.openSearchPage();
 
-      expect(router.navigate).toHaveBeenCalledWith(['/search'])
-    })
+      expect(router.navigate).toHaveBeenCalledWith(['/search']);
+      expect(openPageSpy).toHaveBeenCalledWith(true);
+    });
   });
 
   describe('getIsDigitalOrder', () => {
