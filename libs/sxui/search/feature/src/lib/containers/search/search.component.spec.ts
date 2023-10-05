@@ -300,12 +300,14 @@ describe('SearchComponent', () => {
     } as BomLineInterface;
 
     it('should call addNewBomLines on function call', () => {
-      const addNewBomLinesFromPopupSpy = spyOn(component, 'addNewBomLinesFromPopup');
+      const addNewBomLinesSpy = spyOn(component, 'addNewBomLines');
       const bomId = 'testId';
-      component.addNewBomLinesFromPopup(bomId);
       component.selectedBomLines = [mapped];
+      fixture.detectChanges()
+      
+      component.addNewBomLinesFromPopup(bomId);
 
-      expect(addNewBomLinesFromPopupSpy).toHaveBeenCalledWith(bomId);
+      expect(addNewBomLinesSpy).toHaveBeenCalledWith(bomId, component.selectedBomLines);
     });
   });
 
