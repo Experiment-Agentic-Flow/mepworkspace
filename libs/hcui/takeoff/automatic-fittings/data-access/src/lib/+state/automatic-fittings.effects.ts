@@ -176,7 +176,7 @@ export class AutomaticFittingsEffects {
           }
         });
 
-        this.annotationsFacade.updateCurrentAnnotationGroup(currentAnnotationCopy);
+        this.annotationsFacade.setCurrentAnnotationGroup(currentAnnotationCopy);
         return AutomaticFittingsActions.generateLineItemFittingsSuccess({
           estimateLineItem: action.estimateLineItem,
           automaticFittings: action.automaticFittings,

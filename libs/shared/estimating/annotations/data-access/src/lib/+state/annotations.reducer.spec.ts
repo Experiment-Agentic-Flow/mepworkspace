@@ -1,9 +1,9 @@
-import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import {
   ActionType,
   Annotation,
   AnnotationGroup,
   AnnotationGroupSaveObject,
+  AnnotationType,
   AnnotationWith,
   CrudOperation,
   DescriptionByTakeoffIds,
@@ -14,6 +14,12 @@ import {
   TakeOffIdsByDrawingIdAndMultiPageId,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  CanvasCommand,
+  COMMAND,
+  TOOL_CATEGORY,
+  TOOL_TYPE,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Guid } from 'guid-typescript';
 import * as annotationsActions from './annotations.actions';
 import { annotationsReducer, AnnotationsState, initialState } from './annotations.reducer';
@@ -32,89 +38,28 @@ describe('Annotations Reducer', () => {
     });
   });
 
-  describe('createAnnotationGroup', () => {
-    it('should create a new annotation group in the state', () => {
-      const mockNewAnnotationGroup: AnnotationsState['currentAnnotation'] = {
-        id: '111',
-        annotations: [],
-        drawingId: '222',
-        estimateId: '333',
-        estimateLineItemId: '999',
-        measureType: 'count',
-        description: 'test group',
-        user: {
-          id: 'user123',
-          name: 'test user',
-        },
-      };
-
-      const action = annotationsActions.createAnnotationGroup(mockNewAnnotationGroup);
-      const result: AnnotationsState = annotationsReducer(initialState, action);
-      expect(result).toBeDefined();
-      expect(result.currentAnnotation).toEqual(mockNewAnnotationGroup);
-    });
-
-    it('should set a newly created id if the action group does not have one set', () => {
-      const mockNewAnnotationGroup: AnnotationsState['currentAnnotation'] = {
-        id: '',
-        annotations: [],
-        drawingId: '222',
-        estimateId: '333',
-        estimateLineItemId: '999',
-        measureType: 'count',
-        description: 'test group',
-        user: {
-          id: 'user123',
-          name: 'test user',
-        },
-      };
-      const action = annotationsActions.createAnnotationGroup(mockNewAnnotationGroup);
-      const result: AnnotationsState = annotationsReducer(initialState, action);
-
-      expect(result).toBeDefined();
-      expect(result.currentAnnotation).toEqual({
-        ...mockNewAnnotationGroup,
-        id: 'new-guid',
-      });
-    });
-  });
-
-  describe('updateCurrentAnnotationGroup', () => {
+  describe('setCurrentAnnotationGroup', () => {
     it('should update the current annotation in state', () => {
-      const annotations: Annotation[] = <any>[
+      const annotations = [
         {
-          id: '',
-          type: '',
-          left: 0,
-          top: 0,
-          linePattern: '',
-          fill: '',
-          stroke: '',
-          version: null,
-          width: 10,
-          height: 15,
+          id: 'test-aid-1',
+          type: AnnotationType.circle,
+          radius: 4,
         },
         {
-          id: '',
-          type: '',
-          left: null,
-          top: null,
-          linePattern: '',
-          fill: '',
-          stroke: '',
-          version: null,
-          width: 30,
-          height: 65,
+          id: 'test-aid-2',
+          type: AnnotationType.line,
+          rawLength: 14,
         },
-      ];
+      ] as Annotation[];
       const detailScaleMultiplier = 2.1;
       const workspaceId = 'work-id';
 
-      const action = annotationsActions.updateCurrentAnnotationGroup({
+      const action = annotationsActions.setCurrentAnnotationGroup({
         annotations,
         detailScaleMultiplier,
         workspaceId,
-      });
+      } as AnnotationGroup);
       const result: AnnotationsState = annotationsReducer(initialState, action);
 
       expect(result).toBeDefined();
@@ -124,63 +69,14 @@ describe('Annotations Reducer', () => {
     });
   });
 
-  describe('cancelTakeoff', () => {
-    it('should remove the current annotation from state', () => {
-      const mockPayload: Annotation = <any>{
-        id: '',
-        type: '',
-        left: '',
-        top: '',
-        linePattern: '',
-        fill: '',
-        stroke: '',
-        version: '',
-        width: 10,
-        height: 15,
-      };
+  describe('resetCurrentAnnotationGroup', () => {
+    it('should reset the current annotation', () => {
+      const state = { ...initialState, currentAnnotation: {} } as AnnotationsState;
 
-      initialState.currentAnnotation = {
-        id: '999',
-        drawingId: '111',
-        estimateId: '222',
-        estimateLineItemId: '333',
-        measureType: 'count',
-        annotations: [mockPayload],
-      };
+      const action = annotationsActions.resetCurrentAnnotationGroup();
+      const result = annotationsReducer(state, action);
 
-      const action = annotationsActions.cancelTakeoff();
-      const result: AnnotationsState = annotationsReducer(initialState, action);
-      expect(result.currentAnnotation).toEqual(null);
-    });
-  });
-
-  describe('cancelRun', () => {
-    it('should remove the current annotation from state', () => {
-      const mockPayload: Annotation = <any>{
-        id: '',
-        type: '',
-        left: '',
-        top: '',
-        linePattern: '',
-        fill: '',
-        stroke: '',
-        version: '',
-        width: 10,
-        height: 15,
-      };
-
-      initialState.currentAnnotation = {
-        id: '999',
-        drawingId: '111',
-        estimateId: '222',
-        estimateLineItemId: '333',
-        measureType: 'count',
-        annotations: [mockPayload],
-      };
-
-      const action = annotationsActions.cancelRun();
-      const result: AnnotationsState = annotationsReducer(initialState, action);
-      expect(result.currentAnnotation).toEqual(null);
+      expect(result.currentAnnotation).toBeNull();
     });
   });
 
@@ -200,43 +96,6 @@ describe('Annotations Reducer', () => {
       const result: AnnotationsState = annotationsReducer(initialState, action);
       expect(result).toBeDefined();
       expect(result.annotationGroups).toEqual(mockNewAnnotationGroup);
-    });
-  });
-
-  describe('saveAnnotationGroupSuccess', () => {
-    it('should set the saved annotation in annotationGroups', () => {
-      const groupToSave: AnnotationGroup = {
-        id: '111',
-        annotations: [],
-        drawingId: '222',
-        estimateId: '333',
-        estimateLineItemId: '999',
-      };
-
-      const action = annotationsActions.saveAnnotationGroupSuccess(groupToSave);
-      const result: AnnotationsState = annotationsReducer(initialState, action);
-
-      expect(result.annotationGroups).toEqual([groupToSave]);
-    });
-
-    it('should update annotationsSaved', () => {
-      const groupToSave: AnnotationGroup = {
-        id: '111',
-        annotations: [],
-        drawingId: '222',
-        estimateId: '333',
-        estimateLineItemId: '999',
-      };
-
-      const action = annotationsActions.saveAnnotationGroupSuccess(groupToSave);
-      const result: AnnotationsState = annotationsReducer(initialState, action);
-
-      expect(result.annotationsSaved).toEqual({
-        annotationGroupIds: ['111'],
-        drawingId: '222',
-        replacedAnnotationGroups: [],
-        correlationId: 'new-guid',
-      });
     });
   });
 

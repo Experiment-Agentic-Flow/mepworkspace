@@ -43,8 +43,6 @@ describe('AnnotationDetailsComponent', () => {
       countedValueByAnnotationId$: EMPTY,
       currentAdderOrElevationValue$: EMPTY,
       currentAnnotation$: EMPTY,
-      currentAnnotationQuantities$: EMPTY,
-      currentLineItemQuantity$: EMPTY,
       drawingCompareMatrix$: EMPTY,
       selectedAnnotationSegmentsCount$: EMPTY,
       selectedAnnotationGroup$: EMPTY,

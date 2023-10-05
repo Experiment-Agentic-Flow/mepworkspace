@@ -1,11 +1,12 @@
+import { QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import cloneDeep from 'lodash/cloneDeep';
 import {
   QUANTITY_TAKEOFF_FEATURE_KEY,
   QuantityTakeoffPartialState,
   QuantityTakeoffState,
 } from '../quantity-takeoff.reducer';
-import * as TakeoffItemQuantitiesQuery from './quantity-takeoff-item-quantities.selectors';
-import cloneDeep from 'lodash/cloneDeep';
 import { QuantityTakeoffItemQuantitiesState, initialQuantitiesState } from './quantity-takeoff-item-quantities.reducer';
+import * as TakeoffItemQuantitiesQuery from './quantity-takeoff-item-quantities.selectors';
 
 describe('Takeoff Labor Selectors', () => {
   let storeState: QuantityTakeoffPartialState;
@@ -120,7 +121,7 @@ describe('Takeoff Labor Selectors', () => {
 
   describe('getActiveQuantity', () => {
     it('should return the active quantity', () => {
-      const quantity = { name: 'count', annotationType: 'count' };
+      const quantity = { name: 'count', annotationType: QuantityAnnotationType.count };
       quantityTakeoffItemQuantitiesState.activeQuantity = quantity;
 
       const result = TakeoffItemQuantitiesQuery.getActiveQuantity(storeState);
@@ -131,7 +132,7 @@ describe('Takeoff Labor Selectors', () => {
 
   describe('getInActiveQuantityName', () => {
     it('should return the inactive quantity name', () => {
-      const quantity = { name: 'count', annotationType: 'count' };
+      const quantity = { name: 'count', annotationType: QuantityAnnotationType.count };
       quantityTakeoffItemQuantitiesState.inActiveQuantityName = quantity.name;
 
       const result = TakeoffItemQuantitiesQuery.getInActiveQuantityName(storeState);

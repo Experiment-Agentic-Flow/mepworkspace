@@ -32,6 +32,7 @@ export default class ActiveTool {
     opacity: 1,
     baseFill: '#084a91',
     label: '',
+    itemDescription: undefined as string,
     apprentice: false,
     counted: true,
     adder: 0,
@@ -115,5 +116,6 @@ export default class ActiveTool {
     });
 
     this.properties.label = '';
+    this.properties.itemDescription = undefined;
   }
 }

@@ -1,13 +1,6 @@
 import { createAction, props } from '@ngrx/store';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
-export const saveAnnotations = createAction('[GraphicalTakeoff] Save Annotations');
-
-export const saveAnnotationsSuccess = createAction(
-  '[GraphicalTakeoff] Save Annotations Success',
-  props<{ data: any }>()
-);
-
 export const saveAnnotationsFailure = createAction(
   '[GraphicalTakeoff] Save Annotations Failure',
   props<{ error: any }>()

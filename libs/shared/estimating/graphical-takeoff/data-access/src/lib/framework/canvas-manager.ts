@@ -996,6 +996,7 @@ export class CanvasManager {
     if (tool.style) {
       this.changeToolProperties(tool.style);
     }
+    ActiveTool.properties.itemDescription = tool.itemDescription;
 
     if (tool.secondarySearchArea) {
       this.calculatePositionForSecondarySearchArea(tool.secondarySearchArea);

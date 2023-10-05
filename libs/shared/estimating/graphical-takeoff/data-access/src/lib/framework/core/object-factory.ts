@@ -27,7 +27,7 @@ import { ObjectUtils } from './utilities.object';
 export class ObjectFactory {
   constructor(private utilities: Utilities) {}
 
-  static getDefaults() {
+  private static getDefaults() {
     const defaults = {
       id: '',
       groupId: '',
@@ -62,6 +62,7 @@ export class ObjectFactory {
       strokeDashArray: ActiveTool.properties.linePattern.strokeDashArray,
       baseStrokeDashArray: ActiveTool.properties.linePattern.strokeDashArray,
       hidden: false,
+      description: ActiveTool.properties.itemDescription,
       industry: ActiveCanvas.industry,
       layerId: ActiveTool.properties.layerId,
       styleId: ActiveTool.properties.styleId,

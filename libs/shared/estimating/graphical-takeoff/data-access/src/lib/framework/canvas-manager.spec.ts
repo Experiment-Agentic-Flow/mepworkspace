@@ -809,6 +809,16 @@ describe('CanvasManager', () => {
       expect(canvasManager.changeToolProperties).toHaveBeenCalledWith(style as Partial<ToolStyle>);
     });
 
+    it('should set item description', () => {
+      ActiveTool.tool.itemDescription = undefined;
+
+      canvasManager.changeTool({ tool: { itemDescription: 'Test Description' } } as CanvasCommand);
+      expect(ActiveTool.tool.itemDescription).toBe('Test Description');
+
+      canvasManager.changeTool({ tool: {} } as CanvasCommand);
+      expect(ActiveTool.tool.itemDescription).toBeUndefined();
+    })
+
     it('should NOT change tool properties if NOT given a style', () => {
       canvasManager.changeTool({ tool: {} } as CanvasCommand);
       expect(canvasManager.changeToolProperties).not.toHaveBeenCalled();
