@@ -1,7 +1,7 @@
 import { createReducer, on, Action } from '@ngrx/store';
 
 import * as ProjectActions from './project.actions';
-import { Project, IViewComponentDictionary, ViewComponent } from '../models/project.models';
+import { Project, IViewComponentDictionary, ViewComponent, Connection } from '../models/project.models';
 
 export const PROJECT_FEATURE_KEY = 'project';
 
