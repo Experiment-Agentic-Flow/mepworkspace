@@ -1,9 +1,9 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { SinglelinediagramComponent } from './components/singlelinediagram/singlelinediagram.component';
+import { SingleLineDiagramComponent } from './components/singlelinediagram/singlelinediagram.component';
 
 @NgModule({
   imports: [CommonModule],
-  declarations: [SinglelinediagramComponent],
+  declarations: [SingleLineDiagramComponent],
 })
 export class ElectricaldomainSinglelinediagramFeatureModule {}

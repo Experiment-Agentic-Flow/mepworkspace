@@ -1,16 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { SinglelinediagramComponent } from './singlelinediagram.component';
+import { SingleLineDiagramComponent } from './singlelinediagram.component';
 
-describe('SinglelinediagramComponent', () => {
-  let component: SinglelinediagramComponent;
-  let fixture: ComponentFixture<SinglelinediagramComponent>;
+describe('SingleLineDiagramComponent', () => {
+  let component: SingleLineDiagramComponent;
+  let fixture: ComponentFixture<SingleLineDiagramComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [SinglelinediagramComponent],
+      declarations: [SingleLineDiagramComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(SinglelinediagramComponent);
+    fixture = TestBed.createComponent(SingleLineDiagramComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
