@@ -1,22 +1,22 @@
-<p>singlelinediagram works!</p>
+<form class="marginLeft">
+    <h1>Single Line Diagram for the Electrical Domain - It's Nearly Done...</h1>
 
-<h4>Project</h4>
-<p>Name : {{projectName}}</p>
-<p>Id : {{projectId}}</p>
-<button (click)="refresh()">Refresh</button>
-
-<h4>Components</h4>
-<table>
-    <tr>
-        <th>Name</th>
-        <th>Type</th>
-        <th>Id</th>
-        <th></th>
-        <th></th>
-    </tr>
-    <tr *ngFor="let component of components$ | async">
-        <td>{{component.Name}}</td>
-        <td>{{component.Discriminator}}</td>
-        <td>{{component.Id}}</td>
-    </tr>
-</table>
+    <h4>Project</h4>
+    <p>Id : {{projectId}}</p>
+    
+    <h4>Components</h4>
+    <table>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Id</th>
+            <th></th>
+            <th></th>
+        </tr>
+        <tr *ngFor="let component of components$ | async">
+            <td>{{component.Name}}</td>
+            <td>{{component.Discriminator}}</td>
+            <td>{{component.Id}}</td>
+        </tr>
+    </table>
+</form>
