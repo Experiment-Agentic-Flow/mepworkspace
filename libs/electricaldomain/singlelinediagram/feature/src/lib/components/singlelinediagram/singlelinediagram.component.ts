@@ -18,11 +18,13 @@ export class SingleLineDiagramComponent  implements OnInit {
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
     this.isLoaded$ = of(false);
     this.components$ = of([]);
+    this.viewComponents = [];
   }
 
   public projectId: string;
   isLoaded$: Observable<boolean>;
   components$: Observable<IComponentView[]>;
+  viewComponents: ViewComponent[];
 
   ngOnInit(): void {
     this.route.params.subscribe(routeParams => {
@@ -39,11 +41,11 @@ export class SingleLineDiagramComponent  implements OnInit {
       if (project !== undefined && project !== null && 
         project.Components !== null && project.Components !== undefined && 
         project.Connections !== null && project.Connections !== undefined) {
-          let components : ViewComponent[] = [];
-          Object.entries(project.Components).forEach(([key, value]) => components.push(value as ViewComponent));
+          this.viewComponents = [];
+          Object.entries(project.Components).forEach(([key, value]) => this.viewComponents.push(value as ViewComponent));
           
           let factory = new ComponentViewFactory();
-          let views = components.map(p => factory.createComponentView(p));
+          let views = this.viewComponents.map(p => factory.createComponentView(p));
           let positioner = new ComponentPositioner(views, project.Connections!);
           positioner.positionComponents();
           this.components$ = of(views);
@@ -62,6 +64,15 @@ export class SingleLineDiagramComponent  implements OnInit {
             component.draw(ctx);
           }
         });
+    }
+  }
+
+  navigateTo(component: ViewComponent): void{
+    if (component.Discriminator === "Supply"){
+      this.router.navigate(['/supply/' + this.projectId + '/' + component.Id]);
+    }
+    else if (component.Discriminator === "Cable"){
+      this.router.navigate(['/cable/' + this.projectId + '/' + component.Id]);
     }
   }
 }
