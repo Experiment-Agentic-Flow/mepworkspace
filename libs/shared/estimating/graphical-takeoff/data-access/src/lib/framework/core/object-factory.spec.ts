@@ -6,6 +6,7 @@ import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
 import { ObjectFactory } from './object-factory';
 import Utilities from './utilities';
+import { FabricManualCountTakeoffAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 describe('ObjectFactory', () => {
   let objectFactory: ObjectFactory;
@@ -230,6 +231,22 @@ describe('ObjectFactory', () => {
 
         expect(result).toBe('Active Label 3');
       });
+    });
+  });
+
+  describe('buildCircle', () => {
+    it('should include item description if it is defined for the active tool', () => {
+      {
+        ActiveTool.properties.itemDescription = undefined;
+        const circle = objectFactory.buildCircle({}, 11, 12) as FabricManualCountTakeoffAnnotation;
+        expect(circle.description).toBeUndefined();
+      }
+
+      {
+        ActiveTool.properties.itemDescription = 'test description';
+        const circle = objectFactory.buildCircle({}, 11, 12) as FabricManualCountTakeoffAnnotation;
+        expect(circle.description).toBe('test description');
+      }
     });
   });
 
