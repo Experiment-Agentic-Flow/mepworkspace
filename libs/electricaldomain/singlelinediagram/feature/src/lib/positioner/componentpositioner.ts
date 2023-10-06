@@ -94,10 +94,10 @@ class NetworkPositioner{
       topDownComponents.push(item);
       item.downstreamComponents.forEach(p => queue.push(p));
     }
-
+/*
     for (let i = topDownComponents.length - 1; i >= 0; i--){
       topDownComponents[i].calculateWidth();
-    }
+    }*/
     return new Rectangle();
   }
 
@@ -119,7 +119,13 @@ class NetworkPositioner{
         throw new Error("Something went wrong");
       }
     });
-    return networkComponents.firstOrDefault(p => !p.hasInputs());
+
+    for(let i = 0; i < networkComponents.length; i++){
+      if (!networkComponents[i].hasInputs()){
+        return networkComponents[i];
+      }
+    }
+    throw new Error("Couldn't find input only component");
   }
 }
 

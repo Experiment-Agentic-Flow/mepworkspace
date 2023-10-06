@@ -14,9 +14,7 @@
             <th></th>
         </tr>
         <tr *ngFor="let component of components$ | async">
-            <td>{{component.Name}}</td>
-            <td>{{component.Discriminator}}</td>
-            <td>{{component.Id}}</td>
+            <td>{{component.getId()}}</td>
         </tr>
     </table>
 </form>
