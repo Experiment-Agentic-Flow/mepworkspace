@@ -280,4 +280,21 @@ describe('Projects Reducer', () => {
       expect(result.bomLines.items).toEqual(mockBomLines.items);
     });
   });
+
+
+  describe('delete bom lines', () => {
+    const bomLineIds = ['id'];
+
+    it('should delete order line by order line id', () => {
+      const action = SxuiProjectsActions.deleteBomLinesSuccess({ bomLineIds });
+
+      const result = reducer(
+        <SxuiProjectsState>{
+          bomLines: mockBomLines
+        },
+        action
+      );
+      expect(result.bomLines.items).toEqual([]);
+    });
+  });
 });

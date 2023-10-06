@@ -621,9 +621,9 @@ describe('BomGridComponent', () => {
       expect((component as any).deleteBomLines).toHaveBeenCalledOnceWith(['bom-line-id-1', 'bom-line-id-2']);
     }));
 
-    it('should handle delete bom items subscriptions (when only items associated with quote or order are selected)', fakeAsync(() => {
+    it('should set canDeleteBomLines property (when only items associated with quote or order are selected)', fakeAsync(() => {
       fixture.componentInstance.selectedRows$.next(forbiddenItems);
-      (component as any).handleDeleteBomLinesSubscriptions();
+      (component as any).setCanDeleteBomLines();
 
       tick(100);
       fixture.detectChanges();
@@ -631,9 +631,9 @@ describe('BomGridComponent', () => {
       expect((component as any).canDeleteBomLines).toBe(BomItemDeleteModalEnum.Forbidden);
     }));
 
-    it('should handle delete bom items subscriptions (when a mix of items are selected)', fakeAsync(() => {
+    it('should set canDeleteBomLines property (when a mix of items are selected)', fakeAsync(() => {
       fixture.componentInstance.selectedRows$.next(restrictedItems);
-      (component as any).handleDeleteBomLinesSubscriptions();
+      (component as any).setCanDeleteBomLines();
 
       tick(100);
       fixture.detectChanges();
@@ -641,15 +641,35 @@ describe('BomGridComponent', () => {
       expect((component as any).canDeleteBomLines).toBe(BomItemDeleteModalEnum.Restricted);
     }));
 
-    it('should handle delete bom items subscriptions (when items selected can all be deleted)', fakeAsync(() => {
+    it('should set canDeleteBomLines property (when items selected can all be deleted)', fakeAsync(() => {
       fixture.componentInstance.selectedRows$.next(allowedItems);
-      (component as any).handleDeleteBomLinesSubscriptions();
+      (component as any).setCanDeleteBomLines();
 
       tick(100);
       fixture.detectChanges();
 
       expect((component as any).canDeleteBomLines).toBe(BomItemDeleteModalEnum.Allowed);
     }));
+
+    it('should handle delete bom lines subscriptions', () => {
+      spyOn((component as any), 'mapResponse');
+      spyOn((component as any), 'displaySuccessMessage');
+      spyOn((component as any), 'displayErrorMessage');
+
+      const bomLineIds = ['bom-line-id-1', 'bom-line-id-2'];
+
+      projectsFacade.isDeleteBomLinesSuccess$ = of(bomLineIds);
+      projectsFacade.bomLines$ = of(mockBomLines);
+
+      (component as any).deleteBomLines(bomLineIds);
+
+      fixture.detectChanges();
+
+      expect(projectsFacade.deleteBomLines).toHaveBeenCalledWith(bomLineIds);
+      expect((component as any).mapResponse).toHaveBeenCalled();
+      expect((component as any).displaySuccessMessage).toHaveBeenCalled();
+      expect((component as any).displayErrorMessage).not.toHaveBeenCalled();
+    });
   });
 
   describe('Get Supplier Prices', () => {
