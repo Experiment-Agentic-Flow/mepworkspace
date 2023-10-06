@@ -65,14 +65,25 @@ export class SingleLineDiagramComponent  implements OnInit {
         }
       });
 
-      // Listen for mouse moves
+      var component = this;
+      // Listen for mouse clicks
       canvas.addEventListener('click', function (event) {
         if (ctx != undefined) {
           if(event.pageX < 600) {
-            alert('clicked on the FIRST half of the canvas width');
+            if(component.viewComponents.length > 0){
+              component.navigateTo(component.viewComponents[0])
+            }
+            else{
+              alert('clicked on the FIRST half of the canvas width');
+            }
           }
           else{
-            alert('clicked on the SECOND half of the canvas width');
+            if(component.viewComponents.length > 1){
+              component.navigateTo(component.viewComponents[1])
+            }
+            else{
+              alert('clicked on the SECOND half of the canvas width');
+            }
           }
         }
       });
