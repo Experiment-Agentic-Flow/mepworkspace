@@ -308,7 +308,6 @@ namespace hcui_e2e.Steps.ContentSearch
     public void WhenTheEstimatorDrillsdownAndOpensAnAssembly()
     {
       _contentSearchHelper.DrilldownForAssembly();
-      _contentSearchHelper.OpenAssemblyInTakeoff();
     }
 
     [Then(@"the correct details are shown in the side panel")]
