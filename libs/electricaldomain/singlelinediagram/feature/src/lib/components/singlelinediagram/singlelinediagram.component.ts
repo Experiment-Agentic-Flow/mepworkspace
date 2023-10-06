@@ -3,6 +3,7 @@ import { ProjectFacade, Project, initializeProject, ViewComponent } from '@hcwor
 import { ActivatedRoute, Router } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { Store } from '@ngrx/store';
+import { ComponentViewFactory, IComponentView } from '../../positioner/componentpositioner';
 
 @Component({
   selector: 'hcworkspace-singlelinediagram',
@@ -19,7 +20,7 @@ export class SingleLineDiagramComponent  implements OnInit {
 
   public projectId: string;
   isLoaded$: Observable<boolean>;
-  components$: Observable<ViewComponent[]>;
+  components$: Observable<IComponentView[]>;
 
   ngOnInit(): void {
     this.route.params.subscribe(routeParams => {
@@ -34,7 +35,8 @@ export class SingleLineDiagramComponent  implements OnInit {
 
     this.projectFacade.fetchedComponents$.pipe().subscribe((components => {
       if(components !== null && components !== undefined){
-        this.components$ = of(components);
+        let factory = new ComponentViewFactory();
+        this.components$ = of(components.map(p => factory.createComponentView(p)));
       }
     }));
   }
