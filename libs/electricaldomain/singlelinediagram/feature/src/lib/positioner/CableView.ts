@@ -32,15 +32,32 @@ export class CableView implements IComponentView {
     return "Cable";
   }
 
+  private strokes: Path2D[] = [];
+
   draw(context: CanvasRenderingContext2D): void{
+    this.strokes = [];
     if (this.positions.length < 2){
       return;
     }
-    context.beginPath(); 
-    context.moveTo(this.positions[0].x,this.positions[0].y);
+    var path = new Path2D();
+    path.moveTo(this.positions[0].x,this.positions[0].y);
     for (let i = 1; i < this.positions.length; i++){
-      context.lineTo(this.positions[i].x,this.positions[i].y);
+      path.lineTo(this.positions[i].x,this.positions[i].y);
     }
-    context.stroke();
+    this.strokes.push(path);
+    context.stroke(path);
+  }
+
+  isHit(context: CanvasRenderingContext2D, x: number, y: number): boolean{
+    let res: boolean = false;
+    this.strokes.forEach(p => {
+      res = res || context.isPointInStroke(p, x,y);
+    });
+
+    return res;
+  }
+
+  getComponent(): ViewComponent {
+      return this.component;
   }
 }

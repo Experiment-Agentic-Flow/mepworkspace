@@ -22,7 +22,7 @@ export class ComponentPositioner{
     networks.forEach(network => {
       var networkPositioner = new NetworkPositioner(network, originX, originY);
       var area = networkPositioner.position();
-      originX = Math.max(area.position1.x, area.position2.x);
+      originX = Math.max(area.position1.x, area.position2.x) + 100;
     });
   }
 
@@ -178,7 +178,7 @@ class SupplyComponentPositioner implements IComponentPositioner{
   height: number = 50;
   constructor(private supply: SupplyView){}
   calculateWidth(networkComponents: NetworkComponent[]): void {
-    this.width = Math.max(100, NetworkComponent.totalWidth(networkComponents, 25));
+    this.width = Math.max(50, NetworkComponent.totalWidth(networkComponents, 25));
   }
   updatePosition(originX: number, originY: number):void{
     this.supply.position = new Position(originX + (this.width * 0.5), originY + 50);
@@ -200,7 +200,7 @@ class CableComponentPositioner implements IComponentPositioner{
   height: number = 100;
   constructor(private cable: CableView){}
   calculateWidth(networkComponents: NetworkComponent[]): void {
-    this.width = Math.max(0, NetworkComponent.totalWidth(networkComponents, 25));
+    this.width = Math.max(50, NetworkComponent.totalWidth(networkComponents, 25));
   }
   updatePosition(originX: number, originY: number):void{
     this.cable.positions = [];

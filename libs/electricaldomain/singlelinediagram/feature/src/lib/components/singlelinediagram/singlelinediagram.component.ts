@@ -53,9 +53,29 @@ export class SingleLineDiagramComponent  implements OnInit {
         }
     }));
   }
+  public canvasclick(event: any) {
+    var rect = event.target.getBoundingClientRect();
+    var x = event.clientX - rect.left; //x position within the element.
+    var y = event.clientY - rect.top;  //y position within the element.
+    let sld = this;
+    this.components$.pipe().subscribe(comps => {
+      var canvas = <HTMLCanvasElement>document.getElementById('ourCanvas');
+      var ctx = canvas.getContext('2d');
+      let currentLineWidth = ctx!.lineWidth;
+      ctx!.lineWidth = 30;
+      comps.forEach(p => {
+        if (p.isHit(ctx!, x, y)){
+          sld.navigateTo(p.getComponent());
+        }
+      });
+
+      ctx!.lineWidth = currentLineWidth;
+    })
+  }
 
   draw(comps: IComponentView[]) {
     var canvas = <HTMLCanvasElement>document.getElementById('ourCanvas');
+    
     if (canvas.getContext) {
       var ctx = canvas.getContext('2d');
 
@@ -63,30 +83,7 @@ export class SingleLineDiagramComponent  implements OnInit {
         if (ctx != undefined) {
           component.draw(ctx);
         }
-      });
-
-      var component = this;
-      // Listen for mouse clicks
-      canvas.addEventListener('click', function (event) {
-        if (ctx != undefined) {
-          if(event.pageX < 600) {
-            if(component.viewComponents.length > 0){
-              component.navigateTo(component.viewComponents[0])
-            }
-            else{
-              alert('clicked on the FIRST half of the canvas width');
-            }
-          }
-          else{
-            if(component.viewComponents.length > 1){
-              component.navigateTo(component.viewComponents[1])
-            }
-            else{
-              alert('clicked on the SECOND half of the canvas width');
-            }
-          }
-        }
-      });
+      });     
     }
   }
 
@@ -96,6 +93,9 @@ export class SingleLineDiagramComponent  implements OnInit {
     }
     else if (component.Discriminator === "Cable"){
       this.router.navigate(['/cable/' + this.projectId + '/' + component.Id]);
+    }
+    else{
+      alert("We told you it was NEARLY done!");
     }
   }
 }
