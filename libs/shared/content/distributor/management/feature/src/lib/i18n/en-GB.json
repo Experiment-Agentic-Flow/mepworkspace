@@ -97,5 +97,6 @@
     "available": "Available",
     "failed": "Failed",
     "unknown": "Unknown"
-  }
+  },
+  "erpVendrCodePlaceholder": "Select ERP Vendor Code"
 }

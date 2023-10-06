@@ -4,7 +4,10 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { TopazAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
-import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
+import {
+  TOPAZ_ASSEMBLIES_PROVIDER_KEY,
+  TopazAssembliesProvider,
+} from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
@@ -34,10 +37,10 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
       featureHvacIndustry$: of(false),
       featureTopazDiscoveryUK$: of(false),
       featureDevTopazDiscoveryNAMech$: of(false),
-      featureDevRefactorTakeoff$: of(false),
       featureFlagData$: of({ TruEst_AssembliesDrilldowns: false }),
       license$: of(),
       featureDevWorkbenchDrilldowns$: of(false),
+      featureDevUkAssemblies$: of(false),
     };
     const appSettingsFacadeStub = {
       applicationSettings$: of(<any>{}),
@@ -67,7 +70,10 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
           provide: WorkbenchAssembliesSearchConfigFactory,
           useFactory: () => MockService(WorkbenchAssembliesSearchConfigFactory),
         },
-        { provide: RegionsIndustriesHelper, useFactory: () => MockService(RegionsIndustriesHelper, regionsIndustriesHelperMock) },
+        {
+          provide: RegionsIndustriesHelper,
+          useFactory: () => MockService(RegionsIndustriesHelper, regionsIndustriesHelperMock),
+        },
         {
           provide: TRANSLOCO_SCOPE,
           useValue: {
@@ -154,14 +160,14 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
       expect(emits[0]).toEqual(undefined);
     });
 
-    it('should only return Trimble assemblies content provider if customer does not have root folders loaded and is NA Electrical', () => {
+    it('should return Trimble assemblies content provider if customer does not have root folders loaded and is NA Electrical', () => {
       const topazAssembliesContentSearchProvidersConfig = TestBed.inject(TopazAssembliesSearchConfigFactory);
       const topazAssembliesSearchConfig = {
         providerKey: TOPAZ_ASSEMBLIES_PROVIDER_KEY,
       } as ContentSearchProviderConfig;
-      spyOn(topazAssembliesContentSearchProvidersConfig, 'getSearchConfig').and.returnValue(
-        of(topazAssembliesSearchConfig)
-      );
+      spyOn(topazAssembliesContentSearchProvidersConfig, 'getSearchConfig')
+        .withArgs(TopazAssembliesProvider.ElectricalNA)
+        .and.returnValue(of(topazAssembliesSearchConfig));
       const workbenchAssembliesSearchConfig = {
         providerKey: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
       } as ContentSearchProviderConfig;
@@ -195,14 +201,18 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
       { estimateIndustry: DiscriminatorIndustry.Electrical },
       { estimateIndustry: DiscriminatorIndustry.Mechanical },
     ].forEach((testCase) => {
-      it('should return Workbench assemblies content provider with category search enabled if customer has root folders loaded and is UK region', () => {
+      it('should return both assemblies content providers with category search enabled if customer has root folders loaded and is UK region', () => {
         const topazAssembliesContentSearchProvidersConfig = TestBed.inject(TopazAssembliesSearchConfigFactory);
         const topazAssembliesSearchConfig = {
           providerKey: TOPAZ_ASSEMBLIES_PROVIDER_KEY,
         } as ContentSearchProviderConfig;
-        spyOn(topazAssembliesContentSearchProvidersConfig, 'getSearchConfig').and.returnValue(
-          of(topazAssembliesSearchConfig)
-        );
+        spyOn(topazAssembliesContentSearchProvidersConfig, 'getSearchConfig')
+          .withArgs(
+            testCase.estimateIndustry === DiscriminatorIndustry.Electrical
+              ? TopazAssembliesProvider.ElectricalUK
+              : TopazAssembliesProvider.MechanicalUK
+          )
+          .and.returnValue(of(topazAssembliesSearchConfig));
         const workbenchAssembliesSearchConfig = {
           providerKey: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
         } as ContentSearchProviderConfig;
@@ -224,63 +234,53 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
         applicationSettings.applicationSettings$ = of({ region: Discriminator.UK } as ApplicationSettings);
         licenseFacade.featureCraftTableAssembly$ = of(true);
         licenseFacade.featureDevWorkbenchDrilldowns$ = of(true);
+        licenseFacade.featureDevUkAssemblies$ = of(true);
         assembliesFacade.isRootFoldersLoaded$ = of(true);
         estimatesFacade.selectedEstimate$ = of({ industry: testCase.estimateIndustry } as Estimate);
         spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
 
         const subject = TestBed.inject(AssembliesTakeoffSearchConfigFactory);
-        let assembliesProviderConfigs;
-        subject.getSearchConfigs().subscribe(
-          (providerConfigs) => (assembliesProviderConfigs = providerConfigs),
-          () => {}
-        );
+        const emits = [];
 
-        expect(assembliesProviderConfigs).toEqual([ workbenchAssembliesSearchConfig]);
+        subject.getSearchConfigs().subscribe((providerConfigs) => emits.push(providerConfigs));
+
+        expect(emits[0]).toEqual([topazAssembliesSearchConfig, workbenchAssembliesSearchConfig]);
       });
     });
 
-    [
-      { estimateIndustry: DiscriminatorIndustry.Electrical },
-      { estimateIndustry: DiscriminatorIndustry.Mechanical },
-    ].forEach((testCase) => {
-      it('should not return assemblies content provider if customer does not have root folders loaded and is UK region', () => {
-        const topazAssembliesContentSearchProvidersConfig = TestBed.inject(TopazAssembliesSearchConfigFactory);
-        const topazAssembliesSearchConfig = {
-          providerKey: TOPAZ_ASSEMBLIES_PROVIDER_KEY,
-        } as ContentSearchProviderConfig;
-        spyOn(topazAssembliesContentSearchProvidersConfig, 'getSearchConfig').and.returnValue(
-          of(topazAssembliesSearchConfig)
-        );
-        const workbenchAssembliesSearchConfig = {
-          providerKey: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
-        } as ContentSearchProviderConfig;
-        const workbenchAssembliesSearchConfigFactory = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
-        spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
-          .withArgs(
-            testCase.estimateIndustry === DiscriminatorIndustry.Electrical
-              ? WorkbenchAssembliesProvider.Electrical
-              : WorkbenchAssembliesProvider.Mechanical,
-            false
-          )
-          .and.returnValue(of(workbenchAssembliesSearchConfig));
+    it('should return assemblies content provider if customer does not have root folders loaded and is UK Electrical', () => {
+      const topazAssembliesContentSearchProvidersConfig = TestBed.inject(TopazAssembliesSearchConfigFactory);
+      const topazAssembliesSearchConfig = {
+        providerKey: TOPAZ_ASSEMBLIES_PROVIDER_KEY,
+      } as ContentSearchProviderConfig;
+      spyOn(topazAssembliesContentSearchProvidersConfig, 'getSearchConfig').withArgs(TopazAssembliesProvider.ElectricalUK).and.returnValue(
+        of(topazAssembliesSearchConfig)
+      );
+      const workbenchAssembliesSearchConfig = {
+        providerKey: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
+      } as ContentSearchProviderConfig;
+      const workbenchAssembliesSearchConfigFactory = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
+      spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
+        .withArgs(WorkbenchAssembliesProvider.Electrical, false)
+        .and.returnValue(of(workbenchAssembliesSearchConfig));
 
-        const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        const estimatesFacade = TestBed.inject(EstimatesFacade);
-        const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
+      const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      const estimatesFacade = TestBed.inject(EstimatesFacade);
+      const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
 
-        applicationSettings.applicationSettings$ = of({ region: Discriminator.UK } as ApplicationSettings);
-        licenseFacade.featureCraftTableAssembly$ = of(false);
-        assembliesFacade.isRootFoldersLoaded$ = of(false);
-        estimatesFacade.selectedEstimate$ = of({ industry: testCase.estimateIndustry } as Estimate);
-        spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
+      applicationSettings.applicationSettings$ = of({ region: Discriminator.UK } as ApplicationSettings);
+      licenseFacade.featureCraftTableAssembly$ = of(false);
+      licenseFacade.featureDevUkAssemblies$ = of(true);
+      assembliesFacade.isRootFoldersLoaded$ = of(false);
+      estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
+      spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
 
-        const subject = TestBed.inject(AssembliesTakeoffSearchConfigFactory);
-        let assembliesProviderConfigs;
-        subject.getSearchConfigs().subscribe(providerConfigs => assembliesProviderConfigs = providerConfigs);
+      const subject = TestBed.inject(AssembliesTakeoffSearchConfigFactory);
+      let assembliesProviderConfigs;
+      subject.getSearchConfigs().subscribe((providerConfigs) => (assembliesProviderConfigs = providerConfigs));
 
-        expect(assembliesProviderConfigs).toEqual(undefined);
-      });
+      expect(assembliesProviderConfigs).toEqual([topazAssembliesSearchConfig]);
     });
   });
 });

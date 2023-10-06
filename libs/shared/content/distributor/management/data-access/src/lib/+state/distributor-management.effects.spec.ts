@@ -6,6 +6,8 @@ import { MockService } from 'ng-mocks';
 import { DistributorManagementEffects } from './distributor-management.effects';
 import * as DistributorManagementActions from './distributor-management.actions';
 import { DistributorManagementService } from '../services/distributor-management.service';
+import { ContractorIntegrationService } from '../services/contractor-integration.service';
+import { ErpVendorResponse, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('DistributorManagementEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -35,15 +37,39 @@ describe('DistributorManagementEffects', () => {
     pageSize: 1
   } as any;
 
+  const mockErpVendorsResponse = {
+    itemCount: 2,
+    items: [
+      {
+        name: 'erpVendorName-1',
+        erpVendorCode: 'erpVendorCode-1'
+      },
+      {
+        name: 'erpVendorName-2',
+        erpVendorCode: 'erpVendorCode-2'
+      }
+  ] as ErpVendorResponse[],
+    pageNumber: 1,
+    pageSize: 2,
+    totalItems: 2,
+    totalPages: 1
+  } as Paginated<ErpVendorResponse>;
+
   beforeEach(() => {
     const distributorManagementServiceStub = MockService(DistributorManagementService, {
       getMyDistributors: () => EMPTY,
     });
+
+    const contractorIntegrationService = MockService(ContractorIntegrationService, {
+      getErpVendors: () => EMPTY,
+    });
+
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       providers: [
         DistributorManagementEffects,
         { provide: DistributorManagementService, useFactory: () => distributorManagementServiceStub },
+        { provide: ContractorIntegrationService, useFactory: () => contractorIntegrationService },
         provideMockActions(() => actions$),
       ],
     });
@@ -169,13 +195,46 @@ describe('DistributorManagementEffects', () => {
 
       const emits = [];
       effects.loadMyDistributors$.subscribe((result) => emits.push(result));
-      
+
       expect(emits[0]).toEqual(
         DistributorManagementActions.loadMyDistributorsSuccess({
           payload: dummyDistributorsReturn as any,
         })
       );
-
     });
   })
+
+  describe('loadErpVendors', () => {
+    it('should GET erpVendors and dispatch loadErpVendorsSuccess action', () => {
+      const service = TestBed.inject(ContractorIntegrationService);
+      const effects = TestBed.inject(DistributorManagementEffects);
+
+      const expectedResult = mockErpVendorsResponse;
+      service.getErpVendors = jasmine.createSpy('getErpVendors').and.returnValue(of(mockErpVendorsResponse));
+
+      let result;
+      effects.loadErpVendors$.subscribe((action) => (result = action));
+
+      actions$.next(DistributorManagementActions.loadErpVendors({ pageNumber: 1, pageSize: 2 }));
+
+      expect(service.getErpVendors).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(DistributorManagementActions.loadErpVendorsSuccess({ erpVendors: expectedResult }));
+    });
+
+    it('should dispatch loadErpVendorsFailure action when error is thrown from getErpVendros on the service ', () => {
+      const service = TestBed.inject(ContractorIntegrationService);
+      const effects = TestBed.inject(DistributorManagementEffects);
+
+      service.getErpVendors = jasmine.createSpy('getErpVendors').and.returnValue(throwError('error'));
+      spyOn<any>(console, 'error');
+
+      let result;
+      effects.loadErpVendors$.subscribe((action) => (result = action));
+
+      actions$.next(DistributorManagementActions.loadErpVendors({ pageNumber: 1, pageSize: 2 }));
+
+      expect(service.getErpVendors).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(DistributorManagementActions.loadErpVendorsFailure({ errorMessage: 'error' }));
+    });
+  });
 });

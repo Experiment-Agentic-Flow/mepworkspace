@@ -1,24 +1,24 @@
 import { TestBed } from '@angular/core/testing';
+import { DiscriminatorIndustry, LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { BuildingDataSearchService } from '@hcworkspace/hcui/content-provider/building-data/data-access';
+import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
+import { EstimateLineItemSummaryService } from '@hcworkspace/hcui/summary/data-access';
+import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
+import { Tier } from '@hcworkspace/hcui/wbs/model';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
   ApplicationSettingsConfig,
   ApplicationSettingsConfigService,
   ApplicationSettingsFacade,
 } from '@hcworkspace/shared/application-settings/data-access';
-import { DiscriminatorIndustry, LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
-import { EstimateLineItemSummaryService } from '@hcworkspace/hcui/summary/data-access';
-import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { BuildingDataSearchService } from '@hcworkspace/hcui/content-provider/building-data/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { EstimatesStateService } from './estimates-state.service';
-import { Tier } from '@hcworkspace/hcui/wbs/model';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 describe('EstimatesStateService', () => {
   beforeEach(() => {
@@ -93,10 +93,9 @@ describe('EstimatesStateService', () => {
       const expectedWbsTrees = <WbsReferenceData[]>[
         { industry: 'Mechanical', region: 'UK', tier: 'Base', treeId: 'treeId' },
       ];
-      const spyOnGetRegionalWbsReferenceData = spyOn(
-        wbsFacade,
-        'getRegionalWbsReferenceDataByTier'
-      ).and.returnValue(of(expectedWbsTrees));
+      const spyOnGetRegionalWbsReferenceData = spyOn(wbsFacade, 'getRegionalWbsReferenceDataByTier').and.returnValue(
+        of(expectedWbsTrees)
+      );
 
       const subject = TestBed.inject(EstimatesStateService);
       const result = [];
@@ -137,10 +136,9 @@ describe('EstimatesStateService', () => {
           treeName: treeName,
         },
       ];
-      const spyOnGetRegionalWbsReferenceData = spyOn(
-        wbsFacade,
-        'getRegionalWbsReferenceDataByTier'
-      ).and.returnValue(of(wbsReferenceDataTree));
+      const spyOnGetRegionalWbsReferenceData = spyOn(wbsFacade, 'getRegionalWbsReferenceDataByTier').and.returnValue(
+        of(wbsReferenceDataTree)
+      );
       const service: EstimatesStateService = TestBed.inject(EstimatesStateService);
       const result = [];
       service.estimateWbsReferenceTrees$.subscribe((res) => result.push(res));
@@ -191,10 +189,9 @@ describe('EstimatesStateService', () => {
           color: 'red',
         },
       ];
-      const spyOnGetRegionalWbsReferenceData = spyOn(
-        wbsFacade,
-        'getRegionalWbsReferenceDataByTier'
-      ).and.returnValue(of(wbsReferenceDataTree));
+      const spyOnGetRegionalWbsReferenceData = spyOn(wbsFacade, 'getRegionalWbsReferenceDataByTier').and.returnValue(
+        of(wbsReferenceDataTree)
+      );
 
       const service: EstimatesStateService = TestBed.inject(EstimatesStateService);
       const result = [];
