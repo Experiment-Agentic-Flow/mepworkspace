@@ -2,7 +2,9 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Route } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Connection, ViewComponent } from 'libs/electricaldomain/controlpanel/data-access/src/lib/models/project.models';
+import { Connection } from 'libs/electricaldomain/controlpanel/data-access/src/lib/models/project.models';
+import { IComponentView } from './IComponentView';
+import { Rectangle } from './Rectangle';
 
 export class ComponentPositioner{
 
@@ -163,148 +165,6 @@ class Network{
   addConnection(connection: Connection): void{
     this.Connections.push(connection);
   }
-}
-
-export class ComponentViewFactory{
-  createComponentView(component: ViewComponent): IComponentView{
-    if (component == null){
-      throw new Error("createComponentView must be provided with a valid component");
-    }
-
-    switch(component.Discriminator){
-      case "Supply":{
-        return new SupplyView(component);
-      }
-      case "Cable":{
-        return new CableView(component);
-      }
-      case "Load":{
-        return new LoadView(component);
-      }
-      case "DistributionBoard":{
-        return new DistributionBoardView(component);
-      }
-    };
-    
-    throw new Error("createComponentView encountered an unknown component type: " + component.Discriminator);
-  }
-}
-
-export class Position{
-  constructor();
-  constructor(x?: number, y?: number){
-      this.x = x ?? 0;
-      this.y = y ?? 0;
-  }
-  x: number;
-  y: number;
-}
-
-export class Rectangle{
-  constructor();
-  constructor(position1?: Position, position2?: Position){
-    this.position1 = position1 ?? new Position();
-    this.position2 = position2 ?? new Position();
-  }
-  position1: Position;
-  position2: Position;
-}
-
-export class SupplyView implements IComponentView{
-  constructor(private component: ViewComponent){
-    if (component == null || component.Discriminator !== "Supply"){
-      throw new Error("SupplyView must be provided with a Supply component");
-    }
-  }
-
-  position: Position = new Position;
-
-  getId():string{
-    return this.component.Id!;
-  }
-
-  isInputConnector(connectorId: string): boolean{
-    return false;
-  }
-
-  isOutputConnector(connectorId: string): boolean{
-    return connectorId === "OUTPUT";
-  }
-}
-
-export class CableView implements IComponentView{
-  constructor(private component: ViewComponent){
-    if (component == null || component.Discriminator !== "Cable"){
-      throw new Error("CableView must be provided with a Cable component");
-    }
-  }
-
-  positions: Position[] = [];
-
-  getId():string{
-    return this.component.Id!;
-  }
-
-  isInputConnector(connectorId: string): boolean{
-    return connectorId === "INPUT";
-  }
-
-  isOutputConnector(connectorId: string): boolean{
-    return connectorId === "OUTPUT";
-  }
-}
-
-export class LoadView implements IComponentView{
-  constructor(private component: ViewComponent){
-    if (component == null || component.Discriminator !== "Load"){
-      throw new Error("LoadView must be provided with a Load component");
-    }
-  }
-
-  position: Position = new Position;
-
-  getId():string{
-    return this.component.Id!;
-  }
-
-  isInputConnector(connectorId: string): boolean{
-    return connectorId === "INPUT";
-  }
-
-  isOutputConnector(connectorId: string): boolean{
-    return false;
-  }
-}
-
-export class DistributionBoardView implements IComponentView{
-  constructor(private component: ViewComponent){
-    if (component == null || component.Discriminator !== "DistributionBoard"){
-      throw new Error("DistributionBoardView must be provided with a DistributionBoard component");
-    }
-  }
-
-  startPosition: Position = new Position;
-  endPosition: Position = new Position;
-
-  getId():string{
-    return this.component.Id!;
-  }
-
-  isInputConnector(connectorId: string): boolean{
-    return connectorId === "INPUT";
-  }
-
-  isOutputConnector(connectorId: string): boolean{
-    let regexp = /^OUTPUT_WAY.*_PHASE.*$/;
-    let test = regexp.test(connectorId);
-    return test;
-  }
-}
-
-export interface IComponentView{
-  getId():string;
-  isInputConnector(connectorId: string): boolean;
-  isOutputConnector(connectorId: string): boolean;
 }
 
 interface IComponentPositioner{
