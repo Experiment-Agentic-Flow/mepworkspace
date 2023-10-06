@@ -41,4 +41,27 @@ export class SingleLineDiagramComponent  implements OnInit {
       }
     }));
   }
+
+  drawRectangles() {
+    var canvas = <HTMLCanvasElement>document.getElementById('ourCanvas');
+    if (canvas.getContext) {
+      var ctx = canvas.getContext('2d');
+
+      var positionX = 50;
+      var positionY = 50;
+
+      this.components$.pipe().subscribe((components => {
+        components.forEach(component => {
+          if (ctx != undefined) {
+            ctx.strokeRect(positionX, positionY, 650, 80);
+
+            ctx.font = "30px Arial";
+            ctx.fillText(component.getId(), positionX + 50, positionY + 50);
+
+            positionY += 200;
+          }
+        });
+      }));
+    }
+  }
 }
