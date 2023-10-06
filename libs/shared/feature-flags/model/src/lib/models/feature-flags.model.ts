@@ -14,7 +14,6 @@ export interface IFeatureToggle {
   TruEst_ProFixedWBS: boolean;
   TruEst_LC_AddersElevation: boolean;
   TruEst_LineItemAttachments: boolean;
-  TruEst_LC_DrawingLegend: boolean;
   TruEst_LC_SymbolPoints: boolean;
   CX_Distributor_Management: boolean;
   TruEst_LC_AutoCount: boolean;
@@ -88,7 +87,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_ProFixedWBS: boolean;
   TruEst_LC_AddersElevation: boolean;
   TruEst_LineItemAttachments: boolean;
-  TruEst_LC_DrawingLegend: boolean;
   TruEst_LC_SymbolPoints: boolean;
   TruEst_LC_LayerTemplates: boolean;
   CX_Distributor_Management: boolean;
@@ -171,7 +169,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_ProFixedWBS: false,
   TruEst_LC_AddersElevation: false,
   TruEst_LineItemAttachments: false,
-  TruEst_LC_DrawingLegend: false,
   TruEst_LC_SymbolPoints: false,
   TruEst_LC_LayerTemplates: false,
   CX_Distributor_Management: false,
