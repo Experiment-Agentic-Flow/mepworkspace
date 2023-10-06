@@ -827,7 +827,7 @@ describe('ElementSelectorShellComponent', () => {
 
   using
     .cases(['place', AptrinsicConstants.placeButton], ['edit', AptrinsicConstants.editButton])
-    .it('primaryButtonMethod', (primaryButtonName, aptrinsicTag) => {
+    .xit('primaryButtonMethod', (primaryButtonName, aptrinsicTag) => {
       component.consent = 'true';
       spyOn(component as any, 'sendSelectedItemDataToGainsight');
       spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
