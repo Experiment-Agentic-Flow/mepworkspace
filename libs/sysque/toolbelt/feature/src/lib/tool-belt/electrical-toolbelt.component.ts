@@ -18,7 +18,6 @@ export class ElectricalToolbeltComponent {
   rotationDirection: RotationDirection;
   shiftAction: ShiftAction;
   infoDialogVisible = false;
-  categoryName: string;
   itemName: string;
   constructor(private store: Store) { }
 
