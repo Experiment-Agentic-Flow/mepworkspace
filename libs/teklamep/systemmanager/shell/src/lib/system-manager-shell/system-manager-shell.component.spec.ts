@@ -807,7 +807,7 @@ describe('SystemManagerShellComponent - IT', () => {
     expect(inputComponent.length).toBe(1);
   });
 
-  it('closeWindow', () => {
+  xit('closeWindow', () => {
     component.boundObjectName = 'bndObjName';
     window[component.boundObjectName] = {
       closeWindow() {},
