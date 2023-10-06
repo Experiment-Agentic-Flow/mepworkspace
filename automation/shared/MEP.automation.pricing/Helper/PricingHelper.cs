@@ -54,6 +54,8 @@ namespace MEP.automation.pricing.Helper
     {
       PickSuppliers(ordertype);
       _pickSuppliersPage.ClickAlternatesSwitch();
+      _pickSuppliersPage.WaitUntilAlternatesSwitchOffVisible();
+      //_waitHelper.PowerNap("large");
       SelectLowestPrice();
       ApplyPriceSelections();
     }
