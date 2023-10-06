@@ -34,4 +34,8 @@ export class DistributionBoardView implements IComponentView {
   getTypeString(): string{
     return "DB";
   }
+
+  draw(context: CanvasRenderingContext2D): void{
+    context.strokeRect(this.startPosition.x, this.startPosition.y - 50, this.endPosition.x - this.startPosition.x, 100);
+  }
 }

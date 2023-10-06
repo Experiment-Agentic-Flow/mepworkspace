@@ -4,12 +4,12 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Connection } from 'libs/electricaldomain/controlpanel/data-access/src/lib/models/project.models';
 import { IComponentView } from './IComponentView';
-import { Rectangle } from './Rectangle';
 import { SupplyView } from './SupplyView';
 import { CableView } from './CableView';
 import { LoadView } from './LoadView';
 import { DistributionBoardView } from './DistributionBoardView';
 import { Position } from './Position';
+import { NetworkPositioner } from './NetworkPositioner';
 
 export class ComponentPositioner{
 
@@ -17,8 +17,8 @@ export class ComponentPositioner{
   positionComponents(): void{
     let networks = this.generateNetworks();
 
-    let originX = 0;
-    let originY = 0;
+    let originX = 50;
+    let originY = 50;
     networks.forEach(network => {
       var networkPositioner = new NetworkPositioner(network, originX, originY);
       var area = networkPositioner.position();
@@ -90,95 +90,14 @@ export class ComponentPositioner{
       }
     });
 
-    return result.sort((item1,item2)=> item1.Components.length - item2.Components.length);
+    return result.sort((item1,item2)=> item2.Components.length - item1.Components.length);
   }
 }
 
-class NetworkPositioner{
-
-  constructor(private network: Network, private originX: number, private originY: number){};
-
-  position():Rectangle{
-    let topComponent = this.buildHeirarchy();
-
-    let queue: NetworkComponent[] = [];
-    let encountered: Set<NetworkComponent> = new Set<NetworkComponent>();
-    queue.push(topComponent);
-    let topDownComponents: NetworkComponent[] = [];
-    while(queue.length > 0){
-      let item = queue.shift()!;
-      if (encountered.has(item)){
-        continue;
-      }
-      encountered.add(item);
-      topDownComponents.push(item);
-      item.downstreamComponents.forEach(p => queue.push(p));
-    }
-
-    for (let i = topDownComponents.length - 1; i >= 0; i--){
-      topDownComponents[i].componentPositioner.calculateWidth(topDownComponents[i].downstreamComponents);
-    }
-
-    let queue2: X[] = [];
-    encountered = new Set<NetworkComponent>();
-    let maxX = this.originX;
-    let maxY = this.originY;
-    queue2.push(new X(this.originX, this.originY, topComponent));
-    while(queue2.length > 0){
-      
-      let item = queue2.shift()!;
-      if (encountered.has(item.component)){
-        continue;
-      }
-      encountered.add(item.component);
-
-      item.component.componentPositioner.updatePosition(item.originX, item.originY);
-
-      maxX = Math.max(maxX, item.originX + item.component.componentPositioner.width);
-      maxY = Math.max(maxY, item.originY + item.component.componentPositioner.height);
-
-      let left = item.originX;
-      let top = item.originY + item.component.componentPositioner.height;
-      item.component.downstreamComponents.forEach(element => {
-        queue2.push(new X(left, top, element));
-        left = left + element.componentPositioner.width + 50;
-      });
-    }
-
-    return new Rectangle(new Position(this.originX, this.originY), new Position(maxX, maxY));
-  }
-
-  buildHeirarchy(): NetworkComponent{
-    let networkComponents: NetworkComponent[] = this.network.Components.map(p => new NetworkComponent(p));
-    let componentDictionary = Object.assign({}, ...networkComponents.map((x) => ({[x.component.getId()]: x})));
-    this.network.Connections.forEach(connection => {
-      var c1 = componentDictionary[connection.Component1Id] as NetworkComponent;
-      var c2 = componentDictionary[connection.Component2Id] as NetworkComponent;
-      if (c1.component.isInputConnector(connection.Component1ConnectorId) && c2.component.isOutputConnector(connection.Component2ConnectorId)){
-        c1.addUpstream(c2);
-        c2.addDownstream(c1);
-      }
-      else if (c1.component.isOutputConnector(connection.Component1ConnectorId) && c2.component.isInputConnector(connection.Component2ConnectorId)){
-        c1.addDownstream(c2);
-        c2.addUpstream(c1);
-      }
-      else{
-        throw new Error("Something went wrong");
-      }
-    });
-
-    for(let i = 0; i < networkComponents.length; i++){
-      if (!networkComponents[i].hasInputs()){
-        return networkComponents[i];
-      }
-    }
-    throw new Error("Couldn't find input only component");
-  }
-}
-class X{
+export class X{
   constructor(public originX: number, public originY: number, public component: NetworkComponent){}
 }
-class NetworkComponent{
+export class NetworkComponent{
 
   public upstreamComponents: NetworkComponent[] = [];
   public downstreamComponents: NetworkComponent[] = [];
@@ -223,7 +142,7 @@ class NetworkComponent{
 
 }
 
-class Network{
+export class Network{
   Components: IComponentView[] = [];
   Connections: Connection[] = [];
   private componentIds: Set<string> = new Set<string>();
@@ -256,21 +175,21 @@ interface IComponentPositioner{
 
 class SupplyComponentPositioner implements IComponentPositioner{
   width: number = 0;
-  height: number = 100;
+  height: number = 50;
   constructor(private supply: SupplyView){}
   calculateWidth(networkComponents: NetworkComponent[]): void {
-    this.width = Math.max(100, NetworkComponent.totalWidth(networkComponents, 50));
+    this.width = Math.max(100, NetworkComponent.totalWidth(networkComponents, 25));
   }
   updatePosition(originX: number, originY: number):void{
-    this.supply.position = new Position(originX + (this.width * 0.5), originY + 100);
+    this.supply.position = new Position(originX + (this.width * 0.5), originY + 50);
   }
 }
 class LoadComponentPositioner implements IComponentPositioner{
   width: number = 0;
-  height: number = 100;
+  height: number = 50;
   constructor(private load: LoadView){}
   calculateWidth(networkComponents: NetworkComponent[]): void {
-    this.width = 100;
+    this.width = 50;
   }
   updatePosition(originX: number, originY: number):void{
     this.load.position = new Position(originX + (this.width * 0.5), originY);
@@ -278,26 +197,26 @@ class LoadComponentPositioner implements IComponentPositioner{
 }
 class CableComponentPositioner implements IComponentPositioner{
   width: number = 0;
-  height: number = 200;
+  height: number = 100;
   constructor(private cable: CableView){}
   calculateWidth(networkComponents: NetworkComponent[]): void {
-    this.width = Math.max(0, NetworkComponent.totalWidth(networkComponents, 50));
+    this.width = Math.max(0, NetworkComponent.totalWidth(networkComponents, 25));
   }
   updatePosition(originX: number, originY: number):void{
     this.cable.positions = [];
     this.cable.positions.push(new Position(originX + (this.width * 0.5), originY));
-    this.cable.positions.push(new Position(originX + (this.width * 0.5), originY + 200));
+    this.cable.positions.push(new Position(originX + (this.width * 0.5), originY + 100));
   }
 }
 class DistributionBoardComponentPositioner implements IComponentPositioner{
   width: number = 0;
-  height: number = 200;
+  height: number = 100;
   constructor(private distributionBoard: DistributionBoardView){}
   calculateWidth(networkComponents: NetworkComponent[]): void {
-    this.width = Math.max(200, NetworkComponent.totalWidth(networkComponents, 50));
+    this.width = Math.max(200, NetworkComponent.totalWidth(networkComponents, 25));
   }
   updatePosition(originX: number, originY: number):void{
-    this.distributionBoard.startPosition = new Position(originX, originY + 100);
-    this.distributionBoard.endPosition = new Position(originX + this.width, originY + 100);
+    this.distributionBoard.startPosition = new Position(originX, originY + 50);
+    this.distributionBoard.endPosition = new Position(originX + this.width, originY + 50);
   }
 }
