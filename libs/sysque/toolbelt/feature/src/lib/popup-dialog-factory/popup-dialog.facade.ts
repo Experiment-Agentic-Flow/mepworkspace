@@ -12,6 +12,7 @@ export function createDialog(sysquePopupConfig: SysquePopupConfig, dialogTitle: 
     switch (dialogTitle) {
         case GlabalConstants.ABOUT_ELECTRICAL_NAME_DIALOG: return create(new AboutDialogCreator(), sysquePopupConfig);
         case GlabalConstants.IMPORT_SCHEDULE_NAME_DIALOG: return create(new ImportScheduleDialogCreator(), sysquePopupConfig);
+        default: return null;
     }
 }
 

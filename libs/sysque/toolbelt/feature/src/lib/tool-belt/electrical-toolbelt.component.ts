@@ -39,9 +39,10 @@ export class ElectricalToolbeltComponent {
     console.log(this.itemName);
     let sysquePopupConfig = new SysquePopupConfig();
 
-    createDialog(sysquePopupConfig, this.itemName);
-
+    let dialog = createDialog(sysquePopupConfig, this.itemName);
+    if (dialog === null) {
+      return;
+    }
     this.store.dispatch(ShowSysquePopupAction({ sysquePopupConfig: sysquePopupConfig }));
   }
-
 }
