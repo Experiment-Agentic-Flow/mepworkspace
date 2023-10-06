@@ -66,10 +66,10 @@ describe('ManageJobComponent', () => {
       expect(component.jobForm.controls.name.value).toEqual('');
     });
 
-    it('should set measurement units control to first measurement system key', () => {
+    it('should set measurementSystem control to first measurement system key', () => {
       const component = createComponent();
 
-      expect(component.jobForm.controls.measurementUnits.value).toEqual(component.MeasurementSystemKeys[0]);
+      expect(component.jobForm.controls.measurementSystem.value).toEqual(component.MeasurementSystemKeys[0]);
     });
   });
 
@@ -111,7 +111,7 @@ describe('ManageJobComponent', () => {
     it('should call createEstimate on state service', () => {
       const component = createComponent();
       component.jobForm.controls.name.setValue('test');
-      component.jobForm.controls.measurementUnits.setValue(component.MeasurementSystemKeys[0]);
+      component.jobForm.controls.measurementSystem.setValue(component.MeasurementSystemKeys[0]);
 
       component.onSubmit();
 
@@ -123,7 +123,7 @@ describe('ManageJobComponent', () => {
       spyOn(component.close, 'emit');
 
       component.jobForm.controls.name.setValue('test');
-      component.jobForm.controls.measurementUnits.setValue(component.MeasurementSystemKeys[0]);
+      component.jobForm.controls.measurementSystem.setValue(component.MeasurementSystemKeys[0]);
 
       component.onSubmit();
 
@@ -135,7 +135,7 @@ describe('ManageJobComponent', () => {
       spyOn(component.jobForm, 'reset');
 
       component.jobForm.controls.name.setValue('test');
-      component.jobForm.controls.measurementUnits.setValue(component.MeasurementSystemKeys[0]);
+      component.jobForm.controls.measurementSystem.setValue(component.MeasurementSystemKeys[0]);
 
       component.onSubmit();
 

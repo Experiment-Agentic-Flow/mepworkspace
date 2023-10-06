@@ -55,8 +55,8 @@
               [id]="choice"
               type="radio"
               [value]="choice"
-              formControlName="measurementUnits"
-              [class.invalid]="isSubmitted && jobForm?.controls.measurementUnits.errors?.required"
+              formControlName="measurementSystem"
+              [class.invalid]="isSubmitted && jobForm?.controls.measurementSystem.errors?.required"
             />
             <label class="theme-radio-label" [for]="choice">{{
               t('mepEstimates.estimates.measurementUnitTypes.' + choice)
@@ -64,7 +64,7 @@
           </div>
           <label
             class="theme-input-error-message"
-            *ngIf="isSubmitted && jobForm?.controls.measurementUnits.errors?.required"
+            *ngIf="isSubmitted && jobForm?.controls.measurementSystem.errors?.required"
           >
             {{ t('mepEstimates.estimates.unitsRequired') }}
           </label>
