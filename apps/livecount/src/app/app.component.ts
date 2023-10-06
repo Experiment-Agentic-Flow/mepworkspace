@@ -12,7 +12,7 @@ import { Store } from '@ngrx/store';
 import jwt_decode from 'jwt-decode';
 import { createSignalRHub, ISignalRHub } from 'ngrx-signalr';
 import { combineLatest, Observable, Subject } from 'rxjs';
-import { filter, takeUntil } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
 import { environment } from '../environments/environment';
 import { AppState, Storage } from './+state/app.reducer';
 import { ROUTE_PATHS } from './app.constants';
@@ -60,7 +60,7 @@ export class AppComponent implements OnInit, OnDestroy {
     ])
       .pipe(
         takeUntil(this.unsubscribe$),
-        filter(([,,isMenuTypeLoaded]) => isMenuTypeLoaded)
+        filter(([, , isMenuTypeLoaded]) => isMenuTypeLoaded)
       )
       .subscribe(([menu, selectedEstimate]) => {
         if (selectedEstimate && menu === menuType.jobs) {
@@ -76,41 +76,49 @@ export class AppComponent implements OnInit, OnDestroy {
 
     this.translocoService.events$
       .pipe(
-        filter((event) => event.type === 'translationLoadSuccess' && !event.payload.scope),
-        takeUntil(this.unsubscribe$)
+        filter((ev) => {
+          return ev.type === 'translationLoadSuccess' && !ev.payload.scope;
+        }),
+        // The translations are loaded from the application level so it is sufficient to load them only once
+        take(1)
       )
       .subscribe(() => {
-        combineLatest([
+        const showInviteOthersToThisProject$ = combineLatest([
           this.mepAuthenticateFacade.hasIdToken$,
           this.projectsFacade.selectedProjectId$,
           this.livecountConnectLicenseService.enableTrimbleConnectProjects$,
-        ])
-          .pipe(takeUntil(this.unsubscribe$))
-          .subscribe(([isStandaloneBrowserApp, selectedProjectId, isTrimbleConnectProjectsFeatureEnabled]) => {
-            const userSettings: UserSetting[] = [
-              {
-                id: 'companySettingsMenuLink',
-                link: '/companysettings',
-                description: this.translocoService.translate('settingsMenu.companySettings'),
-                isVisible: true,
+        ]).pipe(
+          map(([isStandaloneBrowserApp, selectedProjectId, isTrimbleConnectProjectsFeatureEnabled]) => {
+            return Boolean(!isStandaloneBrowserApp && selectedProjectId && isTrimbleConnectProjectsFeatureEnabled);
+          }),
+          distinctUntilChanged()
+        );
+
+        showInviteOthersToThisProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((showInviteOthersToThisProject) => {
+          const userSettings: UserSetting[] = [
+            {
+              id: 'companySettingsMenuLink',
+              link: '/companysettings',
+              description: this.translocoService.translate('settingsMenu.companySettings'),
+              isVisible: true,
+            },
+          ];
+
+          if (showInviteOthersToThisProject) {
+            userSettings.unshift({
+              id: 'editProjectMenuOpenModal',
+              description: this.translocoService.translate('settingsMenu.inviteOthersToThisProject'),
+              isVisible: true,
+              onClick: () => {
+                const outlets = {};
+                outlets[AUX_OUTLET_NAME] = ROUTE_PATHS.MANAGE_PROJECT;
+                this.router.navigate([{ outlets: outlets }]);
               },
-            ];
+            });
+          }
 
-            if (!isStandaloneBrowserApp && selectedProjectId && isTrimbleConnectProjectsFeatureEnabled) {
-              userSettings.unshift({
-                id: 'editProjectMenuOpenModal',
-                description: this.translocoService.translate('settingsMenu.inviteOthersToThisProject'),
-                isVisible: true,
-                onClick: () => {
-                  const outlets = {};
-                  outlets[AUX_OUTLET_NAME] = ROUTE_PATHS.MANAGE_PROJECT;
-                  this.router.navigate([{ outlets: outlets }]);
-                },
-              });
-            }
-
-            this.navigationFacade.setUserSettings(userSettings);
-          });
+          this.navigationFacade.setUserSettings(userSettings);
+        });
       });
 
     this.logRocketService.initLogRocket();
