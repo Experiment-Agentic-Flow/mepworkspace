@@ -6,7 +6,9 @@ import {
   DiscriminatorIndustry,
 } from '@hcworkspace/data-models/estimate-models';
 import {
-  AssembliesContentProvider,
+  AssembliesNAContentProvider,
+  AssembliesUKElectricalContentProvider,
+  AssembliesUKMechanicalContentProvider,
   AssemblyFavoritesContentProvider,
   WorkbenchAssembliesElectricalContentProvider,
   WorkbenchAssembliesElectricalContentProviderWithCategorySearch,
@@ -48,9 +50,9 @@ describe('ContentProviderFactory ', () => {
       featureHvacIndustry$: of(false),
       featureTopazDiscoveryUK$: of(false),
       featureDevTopazDiscoveryNAMech$: of(false),
-      featureDevRefactorTakeoff$: of(false),
       license$: of(),
       featureDevWorkbenchDrilldowns$: of(false),
+      featureDevUkAssemblies$: of(false),
     };
     const appSettingsFacadeStub = {
       applicationSettings$: of(<any>{}),
@@ -65,7 +67,9 @@ describe('ContentProviderFactory ', () => {
     const discoveryUKMechanicalProvider = {};
     const hvacRectangularProvider = {};
     const hvacRoundProvider = {};
-    const assembliesContentProvider = {};
+    const assembliesNaContentProvider = {};
+    const assembliesUkElectricalContentProvider = {};
+    const assembliesUkMechanicalContentProvider = {};
     const workbenchAssembliesElectricalContentProvider = {};
     const workbenchAssembliesElectricalContentProviderWithCategorySearch = {};
     const workbenchAssembliesMechanicalContentProvider = {};
@@ -106,7 +110,9 @@ describe('ContentProviderFactory ', () => {
         { provide: DiscoveryNAMechanicalContentProvider, useFactory: () => discoveryNAMechanicalProvider },
         { provide: DiscoveryUKElectricalContentProvider, useFactory: () => discoveryUKElectricalProvider },
         { provide: DiscoveryUKMechanicalContentProvider, useFactory: () => discoveryUKMechanicalProvider },
-        { provide: AssembliesContentProvider, useFactory: () => assembliesContentProvider },
+        { provide: AssembliesNAContentProvider, useFactory: () => assembliesNaContentProvider },
+        { provide: AssembliesUKElectricalContentProvider, useFactory: () => assembliesUkElectricalContentProvider },
+        { provide: AssembliesUKMechanicalContentProvider, useFactory: () => assembliesUkMechanicalContentProvider },
         {
           provide: WorkbenchAssembliesElectricalContentProvider,
           useFactory: () => workbenchAssembliesElectricalContentProvider,
@@ -125,7 +131,10 @@ describe('ContentProviderFactory ', () => {
         },
         { provide: DiscoveryHvacRectangularProvider, useFactory: () => hvacRectangularProvider },
         { provide: DiscoveryHvacRoundProvider, useFactory: () => hvacRoundProvider },
-        { provide: RegionsIndustriesHelper, useFactory: () => MockService(RegionsIndustriesHelper, regionsIndustriesHelperMock) },
+        {
+          provide: RegionsIndustriesHelper,
+          useFactory: () => MockService(RegionsIndustriesHelper, regionsIndustriesHelperMock),
+        },
         { provide: AssembliesFacade, useValue: assembliesFacade },
       ],
     });
@@ -133,7 +142,7 @@ describe('ContentProviderFactory ', () => {
     mockItemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
     mockItemLibraryContentProvider.providerName = 'Item Library';
 
-    discoveryAssembliesContentProvider = TestBed.inject(AssembliesContentProvider);
+    discoveryAssembliesContentProvider = TestBed.inject(AssembliesNAContentProvider);
     discoveryAssembliesContentProvider.providerKey = Catalog.Assemblies;
   });
 
@@ -172,7 +181,7 @@ describe('ContentProviderFactory ', () => {
 
   describe('assembliesContentProviders$', () => {
     it('should return both of the assemblies content providers if customer has root folders loaded and NA Electrical', () => {
-      const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
+      const assembliesContentProvider = TestBed.inject(AssembliesNAContentProvider);
       assembliesContentProvider.providerKey = Catalog.Assemblies;
       const workbenchAssembliesElectricalContentProvider = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
       workbenchAssembliesElectricalContentProvider.providerKey = Catalog.AssemblyLibrary;
@@ -197,7 +206,7 @@ describe('ContentProviderFactory ', () => {
     });
 
     it('should return both of the assemblies content providers if customer has root folders loaded with category search and NA Electrical with drilldown', () => {
-      const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
+      const assembliesContentProvider = TestBed.inject(AssembliesNAContentProvider);
       assembliesContentProvider.providerKey = Catalog.Assemblies;
       const workbenchAssembliesElectricalContentProviderWithCategorySearch = TestBed.inject(
         WorkbenchAssembliesElectricalContentProviderWithCategorySearch
@@ -209,7 +218,7 @@ describe('ContentProviderFactory ', () => {
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
 
-      applicationSettings.applicationSettings$ = of({ region: Discriminator.US } as ApplicationSettings);
+      applicationSettings.applicationSettings$ = of({ region: Discriminator.CA } as ApplicationSettings);
       licenseFacade.featureCraftTableAssembly$ = of(true);
 
       assembliesFacade.isRootFoldersLoaded$ = of(true);
@@ -228,8 +237,64 @@ describe('ContentProviderFactory ', () => {
       ]);
     });
 
+    it('should return workbench assemblies content providers if customer has root folders loaded with category search and NA Mechanical', () => {
+      const assembliesContentProvider = TestBed.inject(AssembliesNAContentProvider);
+      assembliesContentProvider.providerKey = Catalog.Assemblies;
+      const workbenchAssembliesMechanicalContentProvider = TestBed.inject(WorkbenchAssembliesMechanicalContentProvider);
+      workbenchAssembliesMechanicalContentProvider.providerKey = Catalog.AssemblyLibrary;
+
+      const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      const estimatesFacade = TestBed.inject(EstimatesFacade);
+      const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
+
+      applicationSettings.applicationSettings$ = of({ region: Discriminator.US } as ApplicationSettings);
+      licenseFacade.featureCraftTableAssembly$ = of(true);
+
+      assembliesFacade.isRootFoldersLoaded$ = of(true);
+      licenseFacade.featureDevWorkbenchDrilldowns$ = of(false);
+      estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Mechanical } as Estimate);
+      spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
+
+      const subject = TestBed.inject(ContentProviderFactory);
+
+      let assembliesProviders;
+      subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
+
+      expect(assembliesProviders).toEqual([workbenchAssembliesMechanicalContentProvider]);
+    });
+
+    it('should return workbench assemblies content providers if customer has root folders loaded with category search and NA Mechanical with drilldown', () => {
+      const assembliesContentProvider = TestBed.inject(AssembliesNAContentProvider);
+      assembliesContentProvider.providerKey = Catalog.Assemblies;
+      const workbenchAssembliesMechanicalContentProviderWithCategorySearch = TestBed.inject(
+        WorkbenchAssembliesMechanicalContentProviderWithCategorySearch
+      );
+      workbenchAssembliesMechanicalContentProviderWithCategorySearch.providerKey = Catalog.AssemblyLibrary;
+
+      const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      const estimatesFacade = TestBed.inject(EstimatesFacade);
+      const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
+
+      applicationSettings.applicationSettings$ = of({ region: Discriminator.US } as ApplicationSettings);
+      licenseFacade.featureCraftTableAssembly$ = of(true);
+
+      assembliesFacade.isRootFoldersLoaded$ = of(true);
+      licenseFacade.featureDevWorkbenchDrilldowns$ = of(true);
+      estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Mechanical } as Estimate);
+      spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
+
+      const subject = TestBed.inject(ContentProviderFactory);
+
+      let assembliesProviders;
+      subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
+
+      expect(assembliesProviders).toEqual([workbenchAssembliesMechanicalContentProviderWithCategorySearch]);
+    });
+
     it('should return none of the assemblies content providers if customer has root folders loaded and NA Mechanical', () => {
-      const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
+      const assembliesContentProvider = TestBed.inject(AssembliesNAContentProvider);
       assembliesContentProvider.providerKey = Catalog.Assemblies;
       const workbenchAssembliesMechanicalContentProvider = TestBed.inject(WorkbenchAssembliesMechanicalContentProvider);
       workbenchAssembliesMechanicalContentProvider.providerKey = Catalog.AssemblyLibrary;
@@ -253,8 +318,8 @@ describe('ContentProviderFactory ', () => {
       expect(assembliesProviders).toEqual([]);
     });
 
-    it('should only return Trimble assemblies content provider if customer does not have root folders loaded and is NA Electrical', () => {
-      const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
+    it('should return Trimble assemblies content provider if customer does not have root folders loaded and is NA Electrical', () => {
+      const assembliesContentProvider = TestBed.inject(AssembliesNAContentProvider);
       assembliesContentProvider.providerKey = Catalog.Assemblies;
       const workbenchAssembliesElectricalContentProvider = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
       workbenchAssembliesElectricalContentProvider.providerKey = Catalog.AssemblyLibrary;
@@ -278,103 +343,51 @@ describe('ContentProviderFactory ', () => {
       expect(assembliesProviders).toEqual([assembliesContentProvider]);
     });
 
-    [
-      { estimateIndustry: DiscriminatorIndustry.Electrical },
-      { estimateIndustry: DiscriminatorIndustry.Mechanical },
-    ].forEach((testCase) => {
-      it('should return Workbench assemblies content provider if customer has root folders loaded and is UK region', () => {
-        const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
-        assembliesContentProvider.providerKey = Catalog.Assemblies;
-        const workbenchAssembliesProvider =
-          testCase.estimateIndustry === DiscriminatorIndustry.Electrical
-            ? TestBed.inject(WorkbenchAssembliesElectricalContentProvider)
-            : TestBed.inject(WorkbenchAssembliesMechanicalContentProvider);
-        workbenchAssembliesProvider.providerKey = Catalog.AssemblyLibrary;
+    [true, false].forEach((isUkAssembliesEnabled) => {
+      it(`should return UK Electrical Assemblies when featureDevUkAssemblies is ${isUkAssembliesEnabled}`, () => {
+        const assembliesUKElectricalContentProvider = TestBed.inject(AssembliesUKElectricalContentProvider);
+        assembliesUKElectricalContentProvider.providerKey = Catalog.Assemblies;
 
         const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
         const licenseFacade = TestBed.inject(LicenseFacade);
         const estimatesFacade = TestBed.inject(EstimatesFacade);
-        const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
 
         applicationSettings.applicationSettings$ = of({ region: Discriminator.UK } as ApplicationSettings);
-        licenseFacade.featureCraftTableAssembly$ = of(true);
-        assembliesFacade.isRootFoldersLoaded$ = of(true);
-        estimatesFacade.selectedEstimate$ = of({ industry: testCase.estimateIndustry } as Estimate);
-        spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
+        licenseFacade.featureCraftTableAssembly$ = of(false);
+        licenseFacade.featureDevUkAssemblies$ = of(isUkAssembliesEnabled);
+        assembliesFacade.isRootFoldersLoaded$ = of(false);
+        estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
 
         const subject = TestBed.inject(ContentProviderFactory);
 
         let assembliesProviders;
         subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
 
-        expect(assembliesProviders).toEqual([workbenchAssembliesProvider]);
+        expect(assembliesProviders).toEqual(isUkAssembliesEnabled ? [assembliesUKElectricalContentProvider] : []);
       });
     });
 
-    [
-      { estimateIndustry: DiscriminatorIndustry.Electrical },
-      { estimateIndustry: DiscriminatorIndustry.Mechanical },
-    ].forEach((testCase) => {
-      it('should return Workbench assemblies content provider with category search if customer has root folders loaded and is UK region', () => {
-        const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
-        assembliesContentProvider.providerKey = Catalog.Assemblies;
-        const workbenchAssembliesProviderWithCategory =
-          testCase.estimateIndustry === DiscriminatorIndustry.Electrical
-            ? TestBed.inject(WorkbenchAssembliesElectricalContentProviderWithCategorySearch)
-            : TestBed.inject(WorkbenchAssembliesMechanicalContentProviderWithCategorySearch);
-        workbenchAssembliesProviderWithCategory.providerKey = Catalog.AssemblyLibrary;
+    [true, false].forEach((isUkAssembliesEnabled) => {
+      it(`should return UK Mechanical Assemblies when featureDevUkAssemblies is ${isUkAssembliesEnabled}`, () => {
+        const assembliesUKMechanicalContentProvider = TestBed.inject(AssembliesUKMechanicalContentProvider);
+        assembliesUKMechanicalContentProvider.providerKey = Catalog.Assemblies;
 
         const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
         const licenseFacade = TestBed.inject(LicenseFacade);
         const estimatesFacade = TestBed.inject(EstimatesFacade);
-        const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
-
-        applicationSettings.applicationSettings$ = of({ region: Discriminator.UK } as ApplicationSettings);
-        licenseFacade.featureCraftTableAssembly$ = of(true);
-        assembliesFacade.isRootFoldersLoaded$ = of(true);
-        licenseFacade.featureDevWorkbenchDrilldowns$ = of(true);
-        estimatesFacade.selectedEstimate$ = of({ industry: testCase.estimateIndustry } as Estimate);
-        spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
-
-        const subject = TestBed.inject(ContentProviderFactory);
-
-        let assembliesProviders;
-        subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
-
-        expect(assembliesProviders).toEqual([workbenchAssembliesProviderWithCategory]);
-      });
-    });
-
-    [
-      { estimateIndustry: DiscriminatorIndustry.Electrical },
-      { estimateIndustry: DiscriminatorIndustry.Mechanical },
-    ].forEach((testCase) => {
-      it('should return no assemblies content provider if customer does not have root folders loaded and is UK region', () => {
-        const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
-        assembliesContentProvider.providerKey = Catalog.Assemblies;
-        const workbenchAssembliesProvider =
-          testCase.estimateIndustry === DiscriminatorIndustry.Electrical
-            ? TestBed.inject(WorkbenchAssembliesElectricalContentProvider)
-            : TestBed.inject(WorkbenchAssembliesMechanicalContentProvider);
-        workbenchAssembliesProvider.providerKey = Catalog.AssemblyLibrary;
-
-        const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        const estimatesFacade = TestBed.inject(EstimatesFacade);
-        const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
 
         applicationSettings.applicationSettings$ = of({ region: Discriminator.UK } as ApplicationSettings);
         licenseFacade.featureCraftTableAssembly$ = of(false);
         assembliesFacade.isRootFoldersLoaded$ = of(false);
-        estimatesFacade.selectedEstimate$ = of({ industry: testCase.estimateIndustry } as Estimate);
-        spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
+        licenseFacade.featureDevUkAssemblies$ = of(isUkAssembliesEnabled);
+        estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Mechanical } as Estimate);
 
         const subject = TestBed.inject(ContentProviderFactory);
 
         let assembliesProviders;
         subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
 
-        expect(assembliesProviders).toEqual([]);
+        expect(assembliesProviders).toEqual(isUkAssembliesEnabled ? [assembliesUKMechanicalContentProvider] : []);
       });
     });
   });
@@ -418,7 +431,6 @@ describe('ContentProviderFactory ', () => {
       const buildingDataContentProvider = TestBed.inject(BuildingDataContentProvider);
       const itemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDevRefactorTakeoff$ = of(true);
       licenseFacade.isCHLicenseFlag$ = of(false);
       licenseFacade.isUkLicenseFlag$ = of(false);
       licenseFacade.featureDevTopazDiscoveryNAMech$ = of(false);
@@ -435,7 +447,6 @@ describe('ContentProviderFactory ', () => {
       const discoveryNAMechanicalProvider = TestBed.inject(DiscoveryNAMechanicalContentProvider);
       const itemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDevRefactorTakeoff$ = of(true);
       licenseFacade.isCHLicenseFlag$ = of(false);
       licenseFacade.isUkLicenseFlag$ = of(false);
       licenseFacade.featureDevTopazDiscoveryNAMech$ = of(true);
@@ -452,7 +463,6 @@ describe('ContentProviderFactory ', () => {
       const luckinsIghProvider = TestBed.inject(LuckinsIghContentProvider);
       const itemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDevRefactorTakeoff$ = of(true);
       licenseFacade.isCHLicenseFlag$ = of(true);
       licenseFacade.isUkLicenseFlag$ = of(false);
 
@@ -464,11 +474,10 @@ describe('ContentProviderFactory ', () => {
       expect(providers).toEqual([luckinsIghProvider, itemLibraryContentProvider]);
     });
 
-    it('should return Discovery UK and Item Library providers if the Takeoff Refactor feature is enabled for UK customers', () => {
+    it('should return Discovery UK and Item Library providers', () => {
       const discoveryProvider = TestBed.inject(DiscoveryUKElectricalContentProvider);
       const itemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDevRefactorTakeoff$ = of(true);
       licenseFacade.isCHLicenseFlag$ = of(false);
       licenseFacade.isUkLicenseFlag$ = of(true);
 
@@ -480,23 +489,10 @@ describe('ContentProviderFactory ', () => {
       expect(providers).toEqual([discoveryProvider, itemLibraryContentProvider]);
     });
 
-    it('should return no search providers if the Takeoff Refactor feature is NOT enabled', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDevRefactorTakeoff$ = of(false);
-      licenseFacade.isCHLicenseFlag$ = of(false);
-      licenseFacade.isUkLicenseFlag$ = of(false);
-
-      const subject = TestBed.inject(ContentProviderFactory);
-
-      let providers;
-      subject.libraryTakeoffProviders$.subscribe((configs) => (providers = configs));
-
-      expect(providers).toEqual([]);
-    });
   });
 
   describe('contentProviders$', () => {
-    it('should ALWAYS return the Luckins provider and Item Library Provider when the license is UK and featureTopazDiscoveryUK is not available', () => {
+    it('should ALWAYS return the Luckins provider, Item Library and assembliesUkElectrical as Providers when the license is UK and featureTopazDiscoveryUK is not available', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(true);
       licenseFacade.isCHLicenseFlag$ = of(false);
@@ -506,6 +502,9 @@ describe('ContentProviderFactory ', () => {
       const luckinsContentProvider = TestBed.inject(LuckinsContentProvider);
       luckinsContentProvider.providerKey = Catalog.Luckins;
 
+      const assembliesUkElectricalContentProvider = TestBed.inject(AssembliesUKElectricalContentProvider);
+      assembliesUkElectricalContentProvider.providerKey = Catalog.Assemblies;
+
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
 
@@ -516,10 +515,14 @@ describe('ContentProviderFactory ', () => {
       subject.contentProviders$.subscribe((providers) => (allProviders = providers));
 
       // Assert
-      expect(allProviders).toEqual([luckinsContentProvider, mockItemLibraryContentProvider]);
+      expect(allProviders).toEqual([
+        luckinsContentProvider,
+        assembliesUkElectricalContentProvider,
+        mockItemLibraryContentProvider,
+      ]);
     });
 
-    it('should return the discoveryUKElectrical provider and Item Library Provider when the license is UK, featureTopazDiscoveryUK is available and the estimate industry is Electrical', () => {
+    it('should return the discoveryUKElectrical, Item Library and assembliesUkElectrical as Providers when the license is UK, featureTopazDiscoveryUK is available and the estimate industry is Electrical', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(true);
       licenseFacade.isCHLicenseFlag$ = of(false);
@@ -529,6 +532,9 @@ describe('ContentProviderFactory ', () => {
       const discoveryUKElectricalContentProvider = TestBed.inject(DiscoveryUKElectricalContentProvider);
       discoveryUKElectricalContentProvider.providerKey = Catalog.TopazNaElectrical;
 
+      const assembliesUkElectricalContentProvider = TestBed.inject(AssembliesUKElectricalContentProvider);
+      assembliesUkElectricalContentProvider.providerKey = Catalog.Assemblies;
+
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
 
@@ -539,10 +545,14 @@ describe('ContentProviderFactory ', () => {
       subject.contentProviders$.subscribe((providers) => (allProviders = providers));
 
       // Assert
-      expect(allProviders).toEqual([discoveryUKElectricalContentProvider, mockItemLibraryContentProvider]);
+      expect(allProviders).toEqual([
+        discoveryUKElectricalContentProvider,
+        assembliesUkElectricalContentProvider,
+        mockItemLibraryContentProvider,
+      ]);
     });
 
-    it('should return the discoveryUKMechanical provider and Item Library Provider when the license is UK, featureTopazDiscoveryUK is available and the estimate industry is Mechanical', () => {
+    it('should return the discoveryUKMechanical, Item Library and assembliesUkMechanical as Providers when the license is UK, featureTopazDiscoveryUK is available and the estimate industry is Mechanical', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(true);
       licenseFacade.isCHLicenseFlag$ = of(false);
@@ -551,6 +561,9 @@ describe('ContentProviderFactory ', () => {
 
       const discoveryUKMechanicalContentProvider = TestBed.inject(DiscoveryUKMechanicalContentProvider);
       discoveryUKMechanicalContentProvider.providerKey = Catalog.TopazComponent;
+
+      const assembliesUkMechanicalContentProvider = TestBed.inject(AssembliesUKMechanicalContentProvider);
+      assembliesUkMechanicalContentProvider.providerKey = Catalog.Assemblies;
 
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Mechanical });
@@ -562,7 +575,11 @@ describe('ContentProviderFactory ', () => {
       subject.contentProviders$.subscribe((providers) => (allProviders = providers));
 
       // Assert
-      expect(allProviders).toEqual([discoveryUKMechanicalContentProvider, mockItemLibraryContentProvider]);
+      expect(allProviders).toEqual([
+        discoveryUKMechanicalContentProvider,
+        assembliesUkMechanicalContentProvider,
+        mockItemLibraryContentProvider,
+      ]);
     });
 
     [true, false].forEach((isTopazDiscoveryUKEnabled) => {
@@ -592,7 +609,7 @@ describe('ContentProviderFactory ', () => {
         // Act
         subject.contentProviders$.subscribe((providers) => {
           // Assert
-          expect(providers.length).toEqual(3);
+          expect(providers.length).toEqual(4);
           const assemblyLibrary = providers.find((item) => item.providerKey === Catalog.AssemblyLibrary);
           expect(assemblyLibrary).toEqual(workbenchAssembliesElectricalContentProvider);
           done();
@@ -644,7 +661,7 @@ describe('ContentProviderFactory ', () => {
       const workbenchAssembliesElectricalContentProvider = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
       workbenchAssembliesElectricalContentProvider.providerKey = Catalog.AssemblyLibrary;
 
-      const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
+      const assembliesContentProvider = TestBed.inject(AssembliesNAContentProvider);
       assembliesContentProvider.providerKey = Catalog.Assemblies;
 
       const subject = TestBed.inject(ContentProviderFactory);
@@ -684,7 +701,7 @@ describe('ContentProviderFactory ', () => {
       const workbenchAssembliesElectricalContentProvider = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
       workbenchAssembliesElectricalContentProvider.providerKey = Catalog.AssemblyLibrary;
 
-      const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
+      const assembliesContentProvider = TestBed.inject(AssembliesNAContentProvider);
       assembliesContentProvider.providerKey = Catalog.Assemblies;
 
       const subject = TestBed.inject(ContentProviderFactory);
@@ -807,7 +824,7 @@ describe('ContentProviderFactory ', () => {
       const workbenchAssembliesElectricalContentProvider = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
       workbenchAssembliesElectricalContentProvider.providerKey = Catalog.AssemblyLibrary;
 
-      const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
+      const assembliesContentProvider = TestBed.inject(AssembliesNAContentProvider);
       assembliesContentProvider.providerKey = Catalog.Assemblies;
 
       const subject = TestBed.inject(ContentProviderFactory);
@@ -882,7 +899,7 @@ describe('ContentProviderFactory ', () => {
       expect(allProviders).toEqual([luckinsContentProvider, mockItemLibraryContentProvider]);
     });
 
-    it('should return the discoveryUKElectrical provider and Item Library Provider when the license is UK, featureTopazDiscoveryUK is available and the selected Favorite industry is Electrical', () => {
+    it('should return the discoveryUKElectrical, Item Library and assembliesUkElectrical as Providers when the license is UK, featureTopazDiscoveryUK is available and the selected Favorite industry is Electrical', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(true);
       licenseFacade.isCHLicenseFlag$ = of(false);
@@ -892,6 +909,9 @@ describe('ContentProviderFactory ', () => {
 
       const discoveryUKElectricalContentProvider = TestBed.inject(DiscoveryUKElectricalContentProvider);
       discoveryUKElectricalContentProvider.providerKey = Catalog.TopazComponent;
+
+      const assembliesUkElectricalContentProvider = TestBed.inject(AssembliesUKElectricalContentProvider);
+      assembliesUkElectricalContentProvider.providerKey = Catalog.Assemblies;
 
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
@@ -903,10 +923,14 @@ describe('ContentProviderFactory ', () => {
       subject.favoriteItemsContentProviders$.subscribe((providers) => (allProviders = providers));
 
       // Assert
-      expect(allProviders).toEqual([discoveryUKElectricalContentProvider, mockItemLibraryContentProvider]);
+      expect(allProviders).toEqual([
+        discoveryUKElectricalContentProvider,
+        assembliesUkElectricalContentProvider,
+        mockItemLibraryContentProvider,
+      ]);
     });
 
-    it('should return the discoveryUKMechanical provider and Item Library Provider when the license is UK, featureTopazDiscoveryUK is available and the selected Favorite industry is Mechanical', () => {
+    it('should return the discoveryUKMechanical, Item Library and assembliesUkMechanical as Providers when the license is UK, featureTopazDiscoveryUK is available and the selected Favorite industry is Mechanical', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(true);
       licenseFacade.isCHLicenseFlag$ = of(false);
@@ -916,6 +940,9 @@ describe('ContentProviderFactory ', () => {
 
       const discoveryUKMechanicalContentProvider = TestBed.inject(DiscoveryUKMechanicalContentProvider);
       discoveryUKMechanicalContentProvider.providerKey = Catalog.TopazComponent;
+
+      const assembliesUkMechanicalContentProvider = TestBed.inject(AssembliesUKMechanicalContentProvider);
+      assembliesUkMechanicalContentProvider.providerKey = Catalog.Assemblies;
 
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Mechanical });
@@ -927,7 +954,11 @@ describe('ContentProviderFactory ', () => {
       subject.favoriteItemsContentProviders$.subscribe((providers) => (allProviders = providers));
 
       // Assert
-      expect(allProviders).toEqual([discoveryUKMechanicalContentProvider, mockItemLibraryContentProvider]);
+      expect(allProviders).toEqual([
+        discoveryUKMechanicalContentProvider,
+        assembliesUkMechanicalContentProvider,
+        mockItemLibraryContentProvider,
+      ]);
     });
 
     it('should ALWAYS return the Luckins IGH provider and Item Library Provider when the license is Swiss', () => {

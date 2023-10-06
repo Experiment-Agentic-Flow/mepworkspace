@@ -115,6 +115,8 @@
     "editDimensionError": "Failed to edit dimension.",
     "validationRangeErrorMessageRectangular": "Dimension value should be between {{minValue}} and {{maxValue}}.",
     "validationRangeErrorMessageRound": "Diameter value should be between {{minValue}} and {{maxValue}}.",
+    "validationUnicityErrorMessageRectangular": "Dimension needs to be unique.",
+    "validationUnicityErrorMessageRound": "Diameter needs to be unique.",
     "deleteDimensionError": "Failed to delete dimension.",
     "noDataGraphic": {
       "dimension": {
