@@ -113,6 +113,9 @@
       "@hcworkspace/electricaldomain/distributionboard/model": [
         "libs/electricaldomain/distributionboard/model/src/index.ts"
       ],
+      "@hcworkspace/electricaldomain/singlelinediagram/model": [
+        "libs/electricaldomain/singlelinediagram/model/src/index.ts"
+      ],
       "@hcworkspace/electricaldomain/load/data-access": ["libs/electricaldomain/load/data-access/src/index.ts"],
       "@hcworkspace/electricaldomain/load/feature": ["libs/electricaldomain/load/feature/src/index.ts"],
       "@hcworkspace/electricaldomain/load/model": ["libs/electricaldomain/load/model/src/index.ts"],
