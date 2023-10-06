@@ -100,6 +100,9 @@
       "@hcworkspace/electricaldomain/controlpanel/feature": ["libs/electricaldomain/controlpanel/feature/src/index.ts"],
       "@hcworkspace/electricaldomain/distributionboard/data-access": [
         "libs/electricaldomain/distributionboard/data-access/src/index.ts"
+      ]
+      "@hcworkspace/electricaldomain/singlelinediagram/data-access": [
+        "libs/electricaldomain/singlelinediagram/data-access/src/index.ts"
       ],
       "@hcworkspace/electricaldomain/distributionboard/feature": [
         "libs/electricaldomain/distributionboard/feature/src/index.ts"
