@@ -3,7 +3,8 @@ import { ProjectFacade, Project, initializeProject, ViewComponent } from '@hcwor
 import { ActivatedRoute, Router } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { Store } from '@ngrx/store';
-import { ComponentViewFactory, IComponentView } from '../../positioner/componentpositioner';
+import { ComponentViewFactory } from '../../positioner/ComponentViewFactory';
+import { IComponentView } from '../../positioner/IComponentView';
 
 @Component({
   selector: 'hcworkspace-singlelinediagram',
