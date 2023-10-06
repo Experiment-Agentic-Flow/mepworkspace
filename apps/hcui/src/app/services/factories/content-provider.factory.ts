@@ -1,11 +1,9 @@
 import { Injectable } from '@angular/core';
+import { ContentProvider, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import {
-  ContentProvider,
-  Discriminator,
-  DiscriminatorIndustry,
-} from '@hcworkspace/data-models/estimate-models';
-import {
-  AssembliesContentProvider,
+  AssembliesNAContentProvider,
+  AssembliesUKElectricalContentProvider,
+  AssembliesUKMechanicalContentProvider,
   AssemblyFavoritesContentProvider,
   WorkbenchAssembliesElectricalContentProvider,
   WorkbenchAssembliesMechanicalContentProvider,
@@ -67,7 +65,9 @@ export class ContentProviderFactory {
     private favoritesContentProvider: FavoritesContentProvider,
     private itemManagerFacade: ItemManagerFacade,
     private assemblyFavoritesContentProvider: AssemblyFavoritesContentProvider,
-    private assembliesProvider: AssembliesContentProvider,
+    private assembliesNAProvider: AssembliesNAContentProvider,
+    private assembliesUKElectricalProvider: AssembliesUKElectricalContentProvider,
+    private assembliesUKMechanicalProvider: AssembliesUKMechanicalContentProvider,
     private workbenchAssembliesElectricalContentProvider: WorkbenchAssembliesElectricalContentProvider,
     private workbenchAssembliesElectricalContentProviderWithCategorySearch: WorkbenchAssembliesElectricalContentProviderWithCategorySearch,
     private workbenchAssembliesMechanicalContentProvider: WorkbenchAssembliesMechanicalContentProvider,
@@ -91,8 +91,7 @@ export class ContentProviderFactory {
       this.licenseFacade.featureTopazDiscoveryUK$,
       this.licenseFacade.featureDevTopazDiscoveryNAMech$,
       this.licenseFacade.isCHLicenseFlag$,
-      this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
-      this.licenseFacade.featureDevRefactorTakeoff$,
+      this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate))
     ]).pipe(
       takeUntil(this.unsubscribe$),
       map(
@@ -101,12 +100,8 @@ export class ContentProviderFactory {
           isTopazDiscoveryUKEnabled,
           isTopazDiscoveryNAMechEnabled,
           isCHLicense,
-          selectedEstimate,
-          isRefactorTakeoffEnabled,
-        ]: [boolean, boolean, boolean, boolean, Estimate, boolean]) => {
-          if (!isRefactorTakeoffEnabled) {
-            return [];
-          }
+          selectedEstimate
+        ]: [boolean, boolean, boolean, boolean, Estimate]) => {
           return this.getContentProviders(
             isUKLicense,
             isTopazDiscoveryUKEnabled,
@@ -127,6 +122,7 @@ export class ContentProviderFactory {
       this.assembliesFacade.isRootFoldersLoaded$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
       this.licenseFacade.featureDevWorkbenchDrilldowns$,
+      this.licenseFacade.featureDevUkAssemblies$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
       map(
@@ -136,13 +132,15 @@ export class ContentProviderFactory {
           isRootFoldersLoaded,
           selectedEstimate,
           isWorkbenchDrilldownEnabled,
+          isUkAssembliesEnabled,
         ]) => {
           return this.getAssembliesContentProviders(
             customerRegion,
             isCraftTableAssembliesEnabled,
             isRootFoldersLoaded,
             selectedEstimate.industry,
-            isWorkbenchDrilldownEnabled
+            isWorkbenchDrilldownEnabled,
+            isUkAssembliesEnabled
           );
         }
       )
@@ -273,20 +271,26 @@ export class ContentProviderFactory {
       } else {
         contentProviders.push(this.luckinsProvider);
       }
-      if (includeAssemblies && isCraftTableAssembliesEnabled) {
+      if (includeAssemblies) {
         if (industry === DiscriminatorIndustry.Electrical) {
-          contentProviders.push(
-            isWorkbenchDrilldownEnabled
-              ? this.workbenchAssembliesElectricalContentProviderWithCategorySearch
-              : this.workbenchAssembliesElectricalContentProvider
-          );
+          if (isCraftTableAssembliesEnabled) {
+            contentProviders.push(
+              isWorkbenchDrilldownEnabled
+                ? this.workbenchAssembliesElectricalContentProviderWithCategorySearch
+                : this.workbenchAssembliesElectricalContentProvider
+            );
+          }
+          contentProviders.push(this.assembliesUKElectricalProvider);
         }
         if (industry === DiscriminatorIndustry.Mechanical) {
-          contentProviders.push(
-            isWorkbenchDrilldownEnabled
-              ? this.workbenchAssembliesMechanicalContentProviderWithCategorySearch
-              : this.workbenchAssembliesMechanicalContentProvider
-          );
+          if (isCraftTableAssembliesEnabled) {
+            contentProviders.push(
+              isWorkbenchDrilldownEnabled
+                ? this.workbenchAssembliesMechanicalContentProviderWithCategorySearch
+                : this.workbenchAssembliesMechanicalContentProvider
+            );
+          }
+          contentProviders.push(this.assembliesUKMechanicalProvider);
         }
       }
     } else if (isCHLicense) {
@@ -295,7 +299,7 @@ export class ContentProviderFactory {
       contentProviders.push(this.discoveryNAElectricalProvider);
 
       if (includeAssemblies) {
-        contentProviders.push(this.assembliesProvider);
+        contentProviders.push(this.assembliesNAProvider);
 
         if (isCraftTableAssembliesEnabled) {
           contentProviders.push(
@@ -322,7 +326,8 @@ export class ContentProviderFactory {
     isCraftTableAssembliesEnabled: boolean,
     isRootFoldersLoaded: boolean,
     estimateIndustry: DiscriminatorIndustry,
-    isWorkbenchDrilldownEnabled: boolean
+    isWorkbenchDrilldownEnabled: boolean,
+    isUkAssembliesEnabled: boolean
   ) {
     const contentProviders: ContentProvider[] = [];
     const regionsIndustries = env.environment.workbenchRegionsIndustries;
@@ -330,8 +335,17 @@ export class ContentProviderFactory {
       estimateIndustry === DiscriminatorIndustry.Electrical &&
       (customerRegion === Discriminator.US || customerRegion === Discriminator.CA)
     ) {
-      contentProviders.push(this.assembliesProvider);
+      contentProviders.push(this.assembliesNAProvider);
     }
+
+    if (customerRegion === Discriminator.UK && isUkAssembliesEnabled) {
+      if (estimateIndustry === DiscriminatorIndustry.Electrical) {
+        contentProviders.push(this.assembliesUKElectricalProvider);
+      } else if (estimateIndustry === DiscriminatorIndustry.Mechanical) {
+        contentProviders.push(this.assembliesUKMechanicalProvider);
+      }
+    }
+
     if (
       isCraftTableAssembliesEnabled &&
       isRootFoldersLoaded &&

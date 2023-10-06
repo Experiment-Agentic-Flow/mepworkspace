@@ -13,6 +13,7 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
   pendingEstimate$ = this.store.select(hcuiEstimatesQuery.getPendingEstimate);
   pendingEstimateMode$ = this.store.select(hcuiEstimatesQuery.getPendingEstimateMode);
   hasEstimatesWithoutAProject$ = this.store.select(hcuiEstimatesQuery.getHasEstimatesWithoutAProject);
+  duplicateEstimateInformation$ = this.store.select(hcuiEstimatesQuery.getDuplicateEstimateInformation);
 
   constructor(protected store: Store<fromEstimates.EstimatesPartialState>) {
     super(store);
@@ -28,5 +29,9 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
 
   checkEstimatesWithoutProject() {
     this.store.dispatch(HcuiEstimateActions.checkEstimatesWithoutProject());
+  }
+
+  duplicateEstimate(estimateId: string) {
+    this.store.dispatch(HcuiEstimateActions.duplicateEstimate({ estimateId: estimateId }));
   }
 }

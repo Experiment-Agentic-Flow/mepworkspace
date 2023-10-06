@@ -1,52 +1,6 @@
 @import 'trimbleThemes/theme.scss';
 
-::ng-deep .estimate-view-container {
-  height: 100%;
-
-  #mepGrid {
-    margin-right: 2px;
-  }
-}
-
-.estimate-grid-container {
-  height: 100%;
-
-  ::ng-deep.dx-datagrid-nodata {
-    color: $col_trimble_gray;
-  }
-  ::ng-deep.dx-sort {
-    visibility: hidden !important;
-  }
-
-  .no-data-container {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
-    width: 100%;
-    .no-data {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      width: 400px;
-      height: 230px;
-      background-color: $col_gray_light;
-      border-radius: 32px;
-
-      #noDataTextMessage {
-        margin-top: 10px;
-        font-weight: 550;
-        font-size: 14px;
-        line-height: 21px;
-        min-width: 192px;
-        max-width: 250px;
-      }
-    }
-  }
-}
-
-#centeredMessageCardContainer {
+.centeredMessageCardContainer {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -54,7 +8,7 @@
   background-color: $col_white;
 }
 
-#centeredSadFaceMessageCard {
+.centeredSadFaceMessageCard {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -69,7 +23,7 @@
   background-position: 50% 16%;
 }
 
-#centeredMessage {
+.centeredMessage {
   line-height: 1.5 !important;
   margin-top: 27%;
   width: 238px;
@@ -81,17 +35,5 @@
   }
   &:lang(de) {
     width: 345px;
-  }
-}
-
-#sadFaces {
-  width: 200px;
-  height: 96px;
-}
-
-
-#estimateViewContainer {
-  .fx-flex-1 {
-    @include fx-flex(1px);
   }
 }

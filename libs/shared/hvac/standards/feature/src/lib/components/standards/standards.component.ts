@@ -98,7 +98,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
     this.hvacStandardsFacade.standards$
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacStandardsFacade.selectedStandardId$))
       .subscribe(([standards, selectedStandardId]) => {
-        if (standards) {
+        if (standards && standards.length > 0) {
           standards.forEach((standard) => {
             if (standard.pressureClasses) {
               this.standardsDataSource?.map((dataSourceStandard) => {
@@ -120,7 +120,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
             this.selectedStandardItem = standards.find((standard) => standard.id === selectedStandardId);
             this.setStandardBreadcrumbs(selectedStandardId, this.selectedStandardItem.name);
             this.isPressureClassSelected$.next(false);
-            this.selectedPressureClassItem = null;
+            this.selectedPressureClassItem = undefined;
             // stops the refresh of TreeView from flashing
             this.mepTree.treeView.instance.beginUpdate();
             // TreeView doesn't show the existing selected record without this timeout
@@ -143,13 +143,20 @@ export class StandardsComponent implements OnInit, OnDestroy {
 
           // used to check if the pressure class was edited
           if (this.selectedPressureClassItem) {
-            const pressureClass = this.getSelectedStandard().pressureClasses.find((pressureClass) =>
+            const pressureClass = this.getSelectedStandard()?.pressureClasses?.find((pressureClass) =>
               pressureClass.id === this.selectedPressureClassItem.id);
-            if (this.selectedPressureClassItem !== pressureClass) {
+
+            if (!pressureClass) {
+              this.selectedPressureClassItem = undefined;
+            } else if (this.selectedPressureClassItem !== pressureClass) {
 
               this.setSelectedPressureClass(pressureClass.id, true);
             }
           }
+        } else {
+          this.standardsDataSource = [];
+          this.selectedStandardItem = undefined;
+          this.selectedPressureClassItem = undefined;
         }
       });
 
@@ -168,14 +175,16 @@ export class StandardsComponent implements OnInit, OnDestroy {
       });
 
     // this delay is used to ensure the value is not in conflict with the store
-    this.hvacStandardsFacade.isSpinnerVisible$.pipe(takeUntil(this.unsubscribe$), delay(5)).subscribe((isSpinnerVisible) => {
+    this.hvacStandardsFacade.isSpinnerVisible$.pipe(takeUntil(this.unsubscribe$)).subscribe((isSpinnerVisible) => {
       this.isSpinnerVisible = isSpinnerVisible;
     });
 
     this.projectsFacade.selectedProject$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((selectedProject) => {
-        this.selectedProjectName = selectedProject.name;
+        if (selectedProject) {
+          this.selectedProjectName = selectedProject.name;
+        }
       });
 
     this.setupBreadcrumbs();
@@ -191,7 +200,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
     if (this.selectedProjectId) {
       // If a project is selected, we need to add it to the breadcrumbs
       this.defaultBreadcrumbs = [
-        landingPageBreadcrumb, 
+        landingPageBreadcrumb,
         {
           id: this.selectedProjectId,
           name: this.selectedProjectName,
@@ -203,7 +212,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
         }];
     } else {
       this.defaultBreadcrumbs = [
-        landingPageBreadcrumb, 
+        landingPageBreadcrumb,
         {
           id: 'standardsPageBreadcrumb',
           name: this.translocoService.translate('hvacStandards.navigation.standards'),
@@ -512,8 +521,8 @@ export class StandardsComponent implements OnInit, OnDestroy {
         this.breadcrumbs = this.defaultBreadcrumbs;
         break;
       // standard selected
-      case 2:        
-        let selectedStandard : UiStandard = this.standardsDataSource.find(standard => standard.name === `${this.breadcrumbs[event].name}`);
+      case 2:
+        let selectedStandard: UiStandard = this.standardsDataSource.find(standard => standard.name === `${this.breadcrumbs[event].name}`);
 
         this.onItemClick({
           itemData: selectedStandard,

@@ -31,7 +31,7 @@ export class ContentListManagementService {
     return this.httpClient.post<ContentList>(`${this.listManagementConfig.listManagementURI}/contentlist`, body);
   }
 
-  loadContentLists(categories: string[], parentId: string = undefined): Observable<ContentList[]> {
+  loadLists(categories: string[], parentId: string = undefined): Observable<ContentList[]> {
     const queryParams = new URLSearchParams();
     categories.forEach((category) => queryParams.append('categories', category));
     if (parentId) {
