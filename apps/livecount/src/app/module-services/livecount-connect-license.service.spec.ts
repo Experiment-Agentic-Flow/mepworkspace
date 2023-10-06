@@ -5,7 +5,7 @@ import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ConnectLicense } from '@hcworkspace/shared/platform/projects/model';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of, throwError } from 'rxjs';
+import { BehaviorSubject, EMPTY, Subject, of, throwError } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { LivecountConnectLicenseService } from './livecount-connect-license.service';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -171,25 +171,76 @@ describe('LivecountConnectLicenseService', () => {
       });
     });
 
-    it('should take the connect licenses only once if feature flag for Projects is on and user has pooled license', (done) => {
+    [
+      { type: ['FEA-LC-CORE-NAME'], maxProjects: 99999, expectedValue: true },
+      { type: ['FEA-MEP-ANYW-CORE-POOL'], maxProjects: 1, expectedValue: false },
+      { type: ['FEA-MEP-ANYW-CORE-POOL'], maxProjects: 99999, expectedValue: true },
+    ].forEach((license) => {
+      it('should take the connect licenses only once if feature flag for Projects is on', (done) => {
+        licenseFacade.featureFlagData$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
+        const licenseBehaviorSubject = new BehaviorSubject({ features: ['FEA-MEP-ANYW-CORE-POOL'] } as TrimbleLicense);
+        licenseFacade.license$ = licenseBehaviorSubject;
+        spyOn(projectsFacade, 'getConnectLicenses').and.returnValue(
+          of([{ maxProjects: license.maxProjects }] as ConnectLicense[])
+        );
+
+        const subject = TestBed.inject(LivecountConnectLicenseService);
+        subject.enableTrimbleConnectProjects$.pipe(take(1)).subscribe((enableTrimbleConnectProjects) => {
+          expect(enableTrimbleConnectProjects).toEqual(license.expectedValue);
+        });
+
+        licenseBehaviorSubject.next({ features: license.type } as TrimbleLicense);
+
+        subject.enableTrimbleConnectProjects$.pipe(take(1)).subscribe((enableTrimbleConnectProjects) => {
+          expect(enableTrimbleConnectProjects).toEqual(license.expectedValue);
+          expect(projectsFacade.getConnectLicenses).toHaveBeenCalledTimes(1);
+          done();
+        });
+      });
+    });
+
+    it('should launch the request on the first subscribe, on the second subscribe should not launch another request and waiting for the promise to be resolved and on the third subscribe the promised should be resolved and the value from the request is returned, not launching another request', fakeAsync(() => {
       licenseFacade.featureFlagData$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
       const licenseBehaviorSubject = new BehaviorSubject({ features: ['FEA-MEP-ANYW-CORE-POOL'] } as TrimbleLicense);
       licenseFacade.license$ = licenseBehaviorSubject;
-      spyOn(projectsFacade, 'getConnectLicenses').and.returnValue(of([{ maxProjects: 1 }] as ConnectLicense[]));
+
+      const getConnectLicensesS = new Subject<ConnectLicense[]>();
+      spyOn(projectsFacade, 'getConnectLicenses').and.returnValue(getConnectLicensesS);
 
       const subject = TestBed.inject(LivecountConnectLicenseService);
-      subject.enableTrimbleConnectProjects$.pipe(take(1)).subscribe((enableTrimbleConnectProjects) => {
-        expect(enableTrimbleConnectProjects).toEqual(false);
-      });
 
-      licenseBehaviorSubject.next({ features: ['FEA-MEP-ANYW-CORE-POOL'] } as TrimbleLicense);
+      const expectedResult = [{ maxProjects: 99999 }];
 
+      let result1 = undefined;
       subject.enableTrimbleConnectProjects$.pipe(take(1)).subscribe((enableTrimbleConnectProjects) => {
-        expect(enableTrimbleConnectProjects).toEqual(false);
-        expect(projectsFacade.getConnectLicenses).toHaveBeenCalledTimes(1);
-        done();
+        // request launch request to get connect licenses
+        result1 = enableTrimbleConnectProjects;
       });
-    });
+      expect(projectsFacade.getConnectLicenses).toHaveBeenCalledTimes(1);
+      expect(result1).not.toBeDefined(); // the request is not completed yet
+
+
+      let result2 = undefined;
+      subject.enableTrimbleConnectProjects$.pipe(take(1)).subscribe((enableTrimbleConnectProjects) => {
+        // the second subscription should use the promise from the first and only request
+        result2 = enableTrimbleConnectProjects;
+      });
+      expect(projectsFacade.getConnectLicenses).toHaveBeenCalledTimes(1);
+      expect(result2).not.toBeDefined(); // the promise is not resolved yet
+
+      getConnectLicensesS.next(expectedResult as ConnectLicense[]);
+      tick();
+      expect(result1).toBe(true); // request complete
+      expect(result2).toBe(true); // promise complete
+
+      let result3 = undefined;
+      subject.enableTrimbleConnectProjects$.pipe(take(1)).subscribe((enableTrimbleConnectProjects) => {
+        // the second subscription should use the promise from the first and only request
+        result3 = enableTrimbleConnectProjects;
+      });
+      expect(projectsFacade.getConnectLicenses).toHaveBeenCalledTimes(1);
+      expect(result3).toBe(true); // promise is already resolved
+    }));
 
     it('should return false if feature flag for Projects is on, user has pooled license and has not valid connect license', (done) => {
       licenseFacade.featureFlagData$ = of({ LC_TrimbleConnectProjects: true } as FeatureToggleData);
