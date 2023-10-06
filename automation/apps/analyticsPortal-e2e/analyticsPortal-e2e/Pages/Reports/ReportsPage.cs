@@ -32,6 +32,7 @@ namespace analyticsPortal_e2e.Pages.Reports
     private By _byModelsTab = By.Id("reportsTabModels");
     private By _byTrimbleConstructionContentTab = By.Id("reportsTabTrimbleConstructionContent");     // Internal user report tabs
     private By _byTrimbleComponentsTab = By.Id("reportsTabTrimbleComponents");
+    private By _byPriceHistoryTab = By.Id("reportsTabPriceHistory");
     private By _byAccountUtilityTab = By.Id("reportsTabAccountUtility");
     private By _bySiteAnalyticsTab = By.Id("reportsTabSiteAnalytics");
     private By _byLoginDataTab = By.Id("reportsTabLoginData");
@@ -40,6 +41,7 @@ namespace analyticsPortal_e2e.Pages.Reports
     private By _byManufacturerGapAnalysisTab = By.Id("reportsTabManufacturersGap");
     private By _byManufacturerSegmentTab = By.Id("reportsTabManufacturerSegmentation");
     private By _byQBRTab = By.Id("reportsTabQbr");
+    private By _bySellerMap = By.Id("reportsTabSellerMap");
     private By _byActiveTab = By.CssSelector("li > a[aria-selected='true'] > span[id^=\"reportsTab\"]");
     private By _byTabName = By.CssSelector("li > a > span[id^=\"reportsTab\"]");
     private By _byactive = By.CssSelector("li > a.nav-link.active > span.tab-title");
