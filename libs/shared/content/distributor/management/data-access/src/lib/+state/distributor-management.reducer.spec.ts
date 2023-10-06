@@ -1,14 +1,33 @@
 import { MyDistributorsState, distributorManagementReducer } from './distributor-management.reducer';
 import * as DistributorManagementActions from './distributor-management.actions';
-import { MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { ErpVendorResponse, MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('DistributorManagement Reducer', () => {
   let initialState: MyDistributorsState;
 
+  const mockErpVendorsResponse = {
+    itemCount: 2,
+    items: [
+      {
+        name: 'erpVendorName-1',
+        erpVendorCode: 'erpVendorCode-1'
+      },
+      {
+        name: 'erpVendorName-2',
+        erpVendorCode: 'erpVendorCode-2'
+      }
+  ] as ErpVendorResponse[],
+    pageNumber: 1,
+    pageSize: 2,
+    totalItems: 2,
+    totalPages: 1
+  } as Paginated<ErpVendorResponse>;
+
   beforeEach(() => {
     initialState = {
       distributors: [],
-      myDistributors: undefined
+      myDistributors: undefined,
+      erpVendors: undefined
     };
   });
 
@@ -89,6 +108,41 @@ describe('DistributorManagement Reducer', () => {
           name: 'Distributor two',
         },
       ]);
+    });
+  });
+
+  describe('loadErpVendors', () => {
+    it('should clear the erpVendors object on loadErpVendors action', () => {
+      const action = DistributorManagementActions.loadErpVendors({ pageNumber: 1, pageSize: 1 });
+
+      const result = distributorManagementReducer(
+        {
+          ...initialState,
+          erpVendors: mockErpVendorsResponse,
+        },
+        action
+      );
+
+      expect(result.erpVendors).toEqual(undefined);
+    });
+
+    it('Should set erpVendors on loadErpVendorsSuccess acction', () => {
+      const initialState = {
+        erpVendors: undefined,
+      };
+
+      const action = DistributorManagementActions.loadErpVendorsSuccess({ erpVendors: mockErpVendorsResponse });
+      const result = distributorManagementReducer(initialState as any, action);
+
+      expect(result.erpVendors.items.length).toEqual(2);
+      expect(result.erpVendors.itemCount).toEqual(2);
+      expect(result.erpVendors.pageNumber).toEqual(1);
+      expect(result.erpVendors.pageSize).toEqual(2);
+      expect(result.erpVendors.totalItems).toEqual(2);
+      expect(result.erpVendors.totalPages).toEqual(1);
+
+      expect(result.erpVendors).toEqual(mockErpVendorsResponse);
+      expect(result.erpVendors.items).toEqual(mockErpVendorsResponse.items);
     });
   });
 });

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { EMPTY, of } from 'rxjs';
-import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedContentDistributorManagementStateService } from './shared-content-distributor-management-state.service';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { MockService } from 'ng-mocks';
@@ -15,11 +15,17 @@ describe('SharedContentDistributorManagementStateService', () => {
       region$: EMPTY,
     });
 
+    const licenseFacadeStub = <any>{
+      featureFlagData$: of({ SX_DEV_SendERP: true }),
+    };
+
+
     TestBed.configureTestingModule({
       providers: [
         SharedContentDistributorManagementStateService,
         { provide: CustomerFacade, useFactory: () => CustomerFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacadeStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
       ],
     });
   });
@@ -74,6 +80,17 @@ describe('SharedContentDistributorManagementStateService', () => {
       subject.countryCode$.subscribe((e) => emits.push(e));
 
       expect(emits[0]).toEqual('GB');
+    });
+  });
+
+  describe('isSendToERPEnabled$', () => {
+    it('should provide true when SX_DEV_SendERP is true', () => {
+      const ordersFeatureStateService = TestBed.inject(SharedContentDistributorManagementStateService);
+      const licenseFacadeStub = TestBed.inject(LicenseFacade);
+      licenseFacadeStub.featureFlagData$ = of(<any>{ SX_DEV_SendERP: true });
+      ordersFeatureStateService.isSendToERPEnabled$.subscribe((data) => {
+        expect(data).toBeTruthy();
+      });
     });
   });
 });
