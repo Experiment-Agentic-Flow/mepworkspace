@@ -59,11 +59,23 @@ export class SingleLineDiagramComponent  implements OnInit {
     if (canvas.getContext) {
       var ctx = canvas.getContext('2d');
 
-        comps.forEach(component => {
-          if (ctx != undefined) {
-            component.draw(ctx);
+      comps.forEach(component => {
+        if (ctx != undefined) {
+          component.draw(ctx);
+        }
+      });
+
+      // Listen for mouse moves
+      canvas.addEventListener('click', function (event) {
+        if (ctx != undefined) {
+          if(event.pageX < 600) {
+            alert('clicked on the FIRST half of the canvas width');
           }
-        });
+          else{
+            alert('clicked on the SECOND half of the canvas width');
+          }
+        }
+      });
     }
   }
 
