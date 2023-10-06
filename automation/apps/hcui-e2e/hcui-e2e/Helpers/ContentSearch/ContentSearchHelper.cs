@@ -62,12 +62,6 @@ namespace hcui_e2e.Helpers.Content
       CommonStepsToDrilldownForAssemblies();
     }
 
-    public void OpenAssemblyInTakeoff()
-    {
-      _contentSearchPage.ClickFirstDataRowForAssemblies();
-      _contentSearchPage.ClickTakeoffButton();
-    }
-
     public void SearchForAssemblyFromCustomItem(string contentSource, string searchString)
     {
       _waitHelper.WaitUntilUrlContains("custom-item");
@@ -412,6 +406,10 @@ namespace hcui_e2e.Helpers.Content
       _contentSearchPage.ClickRow1Drilldown();
       _contentSearchPage.ClickRow2Drilldown();
       _contentSearchPage.ClickRow3Drilldown();
+      _contentSearchPage.ClickFirstDataRowForAssemblies();
+      _contentSearchPage.ClickTakeoffButton();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _addAssemblyPage.WaitforAssemblyDescriptionToBeVisible();
     }
 
     public void CommonStepsBeforeTakeoffAssembly()
