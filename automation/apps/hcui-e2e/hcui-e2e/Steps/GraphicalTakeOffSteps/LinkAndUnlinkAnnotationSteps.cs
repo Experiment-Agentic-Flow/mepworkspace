@@ -82,10 +82,22 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       CommonStepsToUnlinkAnnotation();
     }
 
-    [Then(@"the item is unlinked to the annotation")]
-    public void ThenTheItemIsUnlinkedToTheAnnotation()
+    [Then(@"the count based item is unlinked from the annotation")]
+    public void ThenTheCountBasedItemIsUnlinkedFromTheAnnotation()
     {
-      CommonStepsToVerifyAnUnlinkedItem();
+      CommonStepsToVerifyAnUnlinkedItem(_countBasedAssembly.MeasureType);
+    }
+
+    [Then(@"the length based item is unlinked from the annotation")]
+    public void ThenTheLengthBasedItemIsUnlinkedFromTheAnnotation()
+    {
+      CommonStepsToVerifyAnUnlinkedItem(_lengthBasedAssembly.MeasureType);
+    }
+
+    [Then(@"the length and count based item is unlinked from the annotation")]
+    public void ThenTheLengthAndCountBasedItemIsUnlinkedFromTheAnnotation()
+    {
+      CommonStepsToVerifyAnUnlinkedItem(_lengthAndCountBasedAssembly.MeasureType);
     }
 
     #region Private Methods
@@ -136,20 +148,18 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
 
       _auditTrailPage.WaitForItemDescriptionToBeVisible();
 
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
 
-      _waitHelper.PowerNap("large");
-
       _auditTrailPage.ClickOnLineItem(0);
-
-      _waitHelper.PowerNap("large");
 
       _linkAndUnlinkAnnotationPage.IsUnlinkAnnotationEnabled();
 
       _linkAndUnlinkAnnotationPage.ClickUnlinkAnnotation();
     }
 
-    private void CommonStepsToVerifyAnUnlinkedItem()
+    private void CommonStepsToVerifyAnUnlinkedItem(string measureType)
     {
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
 
@@ -161,11 +171,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
 
       _linkAndUnlinkAnnotationPage.VerifyRedUnlinkedBadgIsPresent();
 
-      string[] annotationCountList = _linkAndUnlinkAnnotationPage.ReturnTextFromTotalValue(1).Split(" of ");
-
-      foreach (string annotationCount in annotationCountList)
-
-        Assert.Equal(_auditTrailPage.ReturnTextForCount(lineItemRowindex).Trim('0', '.'), annotationCount);
+      VerifyDataInAnnotationDetailsPanel(measureType);
 
       _projectHelper.DeleteAllProjects();
     }
