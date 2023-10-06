@@ -413,21 +413,27 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     let result: { afterClosed$: Observable<boolean> };
     const icon = `assets/shared/images/delete-item-white.svg`;
     const deleteBomLinesDialog = `${this.bomGridTranslationKey}.deleteBomLinesDialog`;
-    if (this.canDeleteBomLines === BomItemDeleteModalEnum.Forbidden) {
-      title = this.translocoService.translate(`${deleteBomLinesDialog+BomItemDeleteModalEnum.Forbidden}.title`);
-      message = this.translocoService.translate(`${deleteBomLinesDialog+BomItemDeleteModalEnum.Forbidden}.message`);
-      const secondaryButtonText = this.translocoService.translate(`${deleteBomLinesDialog+BomItemDeleteModalEnum.Forbidden}.close`);
-      result = this.displayDialog(title, message, icon, null, secondaryButtonText);
-    } else if (this.canDeleteBomLines === BomItemDeleteModalEnum.Restricted) {
-      title = this.translocoService.translate(`${deleteBomLinesDialog+BomItemDeleteModalEnum.Restricted}.title`);
-      message = this.translocoService.translate(`${deleteBomLinesDialog+BomItemDeleteModalEnum.Restricted}.message`);
-      const primaryButtonText = this.translocoService.translate(`${deleteBomLinesDialog+BomItemDeleteModalEnum.Restricted}.continue`);
-      result = this.displayDialog(title, message, icon, primaryButtonText);
-    } else {
-      title = this.translocoService.translate(`${deleteBomLinesDialog+BomItemDeleteModalEnum.Allowed}.title`);
-      message = this.translocoService.translate(`${deleteBomLinesDialog+BomItemDeleteModalEnum.Allowed}.message`);
-      const primaryButtonText = this.translocoService.translate(`${deleteBomLinesDialog+BomItemDeleteModalEnum.Allowed}.delete`);
-      result = this.displayDialog(title, message, icon, primaryButtonText);
+    switch (this.canDeleteBomLines) {
+      case BomItemDeleteModalEnum.Forbidden: {
+        title = this.translocoService.translate(`${deleteBomLinesDialog+BomItemDeleteModalEnum.Forbidden}.title`);
+        message = this.translocoService.translate(`${deleteBomLinesDialog+BomItemDeleteModalEnum.Forbidden}.message`);
+        const secondaryButtonText = this.translocoService.translate(`${deleteBomLinesDialog+BomItemDeleteModalEnum.Forbidden}.close`);
+        result = this.displayDialog(title, message, icon, null, secondaryButtonText);
+        break;
+      }
+      case BomItemDeleteModalEnum.Restricted: {
+        title = this.translocoService.translate(`${deleteBomLinesDialog+BomItemDeleteModalEnum.Restricted}.title`);
+        message = this.translocoService.translate(`${deleteBomLinesDialog+BomItemDeleteModalEnum.Restricted}.message`);
+        const primaryButtonText = this.translocoService.translate(`${deleteBomLinesDialog+BomItemDeleteModalEnum.Restricted}.continue`);
+        result = this.displayDialog(title, message, icon, primaryButtonText);
+        break;
+      }
+      default: {
+        title = this.translocoService.translate(`${deleteBomLinesDialog+BomItemDeleteModalEnum.Allowed}.title`);
+        message = this.translocoService.translate(`${deleteBomLinesDialog+BomItemDeleteModalEnum.Allowed}.message`);
+        const primaryButtonText = this.translocoService.translate(`${deleteBomLinesDialog+BomItemDeleteModalEnum.Allowed}.delete`);
+        result = this.displayDialog(title, message, icon, primaryButtonText);
+      }
     }
 
     const bomLineIds = this.selectedRows$.getValue()
@@ -462,7 +468,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   private deleteBomLines(bomLineIds: string[]) {
     this.projectsFacade.deleteBomLines(bomLineIds);
 
-    this.projectsFacade.isDeleteBomLineSuccess$.pipe(
+    this.projectsFacade.isDeleteBomLinesSuccess$.pipe(
       take(1),
       switchMap(() => this.projectsFacade.bomLines$),
       takeUntil(this.unsubscribe$)
@@ -471,7 +477,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       this.displaySuccessMessage();
     });
 
-    this.projectsFacade.isDeleteBomLineFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.projectsFacade.isDeleteBomLinesFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.displayErrorMessage();
     });
   }

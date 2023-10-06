@@ -34,8 +34,8 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   isUpdatedBomLineFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.updateBomLineFailure));
   isAddNewBomLinesSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.addNewBomLinesSuccess));
   isAddNewBomLinesFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.addNewBomLinesFailure));
-  isDeleteBomLineSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.deleteBomLinesSuccess));
-  isDeleteBomLineFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.deleteBomLinesFailure));
+  isDeleteBomLinesSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.deleteBomLinesSuccess));
+  isDeleteBomLinesFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.deleteBomLinesFailure));
 
   loadProjectDistributors(distributors: MyDistributor[]) {
     this.store.dispatch(SxuiProjectsActions.loadProjectDistributors(distributors));
@@ -88,7 +88,7 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   addNewBomLines(bomId: string, value: BomLineInterface[]) {
     this.store.dispatch(SxuiProjectsActions.addNewBomLines({ bomId, value }));
   }
-  
+
   deleteBomLines(bomLineIds: string[]) {
     this.store.dispatch(SxuiProjectsActions.deleteBomLines({ bomLineIds }));
   }

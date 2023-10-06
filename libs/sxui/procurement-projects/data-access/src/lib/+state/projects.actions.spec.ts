@@ -115,7 +115,7 @@ describe('Projects Actions', () => {
     expect(fromProjects.deleteBomLines.type).toBe('[Procurement Projects] Delete Bom Lines');
   });
 
-  it('should return setDeletedBomLines action', () => {
+  it('should return deleteBomLinesSuccess action', () => {
     expect(fromProjects.deleteBomLinesSuccess.type).toBe('[Procurement Projects] Delete Bom Lines Success');
   });
 

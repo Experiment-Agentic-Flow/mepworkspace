@@ -158,8 +158,8 @@ describe('BomGridComponent', () => {
       isLoadBomLinesFailure$: EMPTY,
       isUpdatedBomLineSuccess$: EMPTY,
       isUpdatedBomLineFailure$: EMPTY,
-      isDeleteBomLineSuccess$: EMPTY,
-      isDeleteBomLineFailure$: EMPTY,
+      isDeleteBomLinesSuccess$: EMPTY,
+      isDeleteBomLinesFailure$: EMPTY,
     });
 
     const bomServiceStub = {

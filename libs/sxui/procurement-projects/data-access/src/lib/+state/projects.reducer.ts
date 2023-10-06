@@ -18,7 +18,6 @@ export interface SxuiProjectsState extends ProjectsState {
   bomLines: Paginated<BomLineResponse>,
   selectedBom: BomModel;
   erpProjects: Paginated<ErpProjectResponse>;
-  deletedBomLines: string[],
 }
 
 export interface ProjectsPartialState {
@@ -32,8 +31,7 @@ export const initialState: SxuiProjectsState = {
   bomLines: undefined,
   bom: undefined,
   selectedBom: undefined,
-  erpProjects: undefined,
-  deletedBomLines: undefined
+  erpProjects: undefined
 };
 
 const projectsReducer = createReducer(
@@ -100,8 +98,7 @@ export const reducer = (state: SxuiProjectsState | undefined, action: Action) =>
     bom: state.bom,
     bomLines: state.bomLines,
     selectedBom: state.selectedBom,
-    erpProjects: state.erpProjects,
-    deletedBomLines: state.deletedBomLines
+    erpProjects: state.erpProjects
   };
   return projectsReducer(sxuiProjectState, action);
 };
