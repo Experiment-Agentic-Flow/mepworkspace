@@ -184,7 +184,7 @@ describe('EstimateDataService', () => {
     });
 
     it('should make a httpClient GET request with default application id in headers', () => {
-      config.estimateDataURI = 'http://service/estimatedata/estimate/';
+      config.estimateDataURIV2 = 'http://service/estimatedata/v2/estimate/';
       config.applicationId = null;
 
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
