@@ -107,6 +107,9 @@
       "@hcworkspace/electricaldomain/distributionboard/feature": [
         "libs/electricaldomain/distributionboard/feature/src/index.ts"
       ],
+      "@hcworkspace/electricaldomain/singlelinediagram/feature": [
+        "libs/electricaldomain/singlelinediagram/feature/src/index.ts"
+      ],
       "@hcworkspace/electricaldomain/distributionboard/model": [
         "libs/electricaldomain/distributionboard/model/src/index.ts"
       ],
