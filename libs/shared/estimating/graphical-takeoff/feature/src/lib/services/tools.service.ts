@@ -17,7 +17,6 @@ export class ToolsService implements OnDestroy {
   private enableAutoCountTool = false;
   private enableAutomateTakeoff = false;
   private enableAreaTool = false;
-  private enableLegend = false;
   private enableDebugTool = false;
   private enableAddersAndElevations = false;
   alive = true;
@@ -31,9 +30,6 @@ export class ToolsService implements OnDestroy {
     });
     stateService.enableAreaTool$.pipe(takeWhile(() => this.alive)).subscribe((enableAreaTool) => {
       this.enableAreaTool = enableAreaTool;
-    });
-    stateService.enableLegend$.pipe(takeWhile(() => this.alive)).subscribe((enableLegend) => {
-      this.enableLegend = enableLegend;
     });
     stateService.enableDebugTool$.pipe(takeWhile(() => this.alive)).subscribe((enableDebugTool) => {
       this.enableDebugTool = enableDebugTool;
@@ -153,9 +149,7 @@ export class ToolsService implements OnDestroy {
   getModeTools(detached = false): CanvasCommand[] {
     const tools: CanvasCommand[] = [];
 
-    if (this.enableLegend) {
-      !detached && tools.push(this.toolsProvider.legend);
-    }
+   !detached && tools.push(this.toolsProvider.legend);
     tools.push(this.toolsProvider.toggleAnnotations);
     tools.push(this.toolsProvider.pointText);
     tools.push(this.toolsProvider.crosshair);

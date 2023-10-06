@@ -1,31 +1,21 @@
-import { inject, TestBed } from '@angular/core/testing';
-import { ApplicationType } from '@hcworkspace/data-models/estimate-models';
-import { TranslocoService } from '@ngneat/transloco';
-import { of } from 'rxjs';
-import { StateService } from '../../../application-services/state.service';
+import { TestBed } from '@angular/core/testing';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { EstimateGridConfig } from './estimate-grid-config';
 
-describe('Service: EstimateGridConfig', () => {
-  beforeEach(() => {
-    const translocoServiceStub = {
-      translate() { },
-      getActiveLang(data: boolean, lang: string) { },
-    };
-    const stateServiceStub = <any>{
-      applicationId$: of('')
-    };
+describe('EstimateGridConfig', () => {
+  let service: EstimateGridConfig;
 
+  beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        EstimateGridConfig,
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: StateService, useFactory: () => stateServiceStub },],
+      imports: [TranslocoTestingModule],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     });
+    service = TestBed.inject(EstimateGridConfig);
   });
 
-  it('should create', inject([EstimateGridConfig], (service: EstimateGridConfig) => {
+  it('should be created', () => {
     expect(service).toBeTruthy();
-  }));
+  });
 
   it('should provide the right columns to Estimate grid', () => {
     const dataFields = ['name', 'estimateid', 'status', 'dueDate', 'industry', 'createdDate', 'estimatorName'];
@@ -35,15 +25,6 @@ describe('Service: EstimateGridConfig', () => {
     dataFields.forEach((dataField, index) => {
       expect(config.options.columns[index].dataField).toEqual(dataField);
     });
-  });
-  it('should provide the right columns to Estimate grid  when applicationType is Livecount', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.applicationId$ = of(ApplicationType.LiveCount);
-    const dataFields = ['name', 'createdDate'];
-    const config = TestBed.inject(EstimateGridConfig);
-    config.applicationType = ApplicationType.LiveCount
-    config.options.columns = <any>['name', 'createdDate'];
-    expect(config.options.columns.length).toEqual(dataFields.length);
   });
 
   it('should provide the default toolbar options for Estimate grid', () => {
