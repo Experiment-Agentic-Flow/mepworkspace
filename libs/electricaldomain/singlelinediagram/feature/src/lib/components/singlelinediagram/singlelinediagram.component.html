@@ -8,11 +8,14 @@
     <table>
         <tr>
             <th>Id</th>
-            <th></th>
+            <th>Type</th>
+            <th>Position Summary</th>
             <th></th>
         </tr>
         <tr *ngFor="let component of components$ | async">
             <td>{{component.getId()}}</td>
+            <td>{{component.getTypeString()}}</td>
+            <td>{{component.getPositionSummary()}}</td>
         </tr>
     </table>
 

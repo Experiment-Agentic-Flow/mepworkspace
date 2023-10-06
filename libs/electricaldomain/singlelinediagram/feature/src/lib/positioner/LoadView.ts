@@ -23,4 +23,12 @@ export class LoadView implements IComponentView {
   isOutputConnector(connectorId: string): boolean {
     return false;
   }
+
+  getPositionSummary(): string{
+    return this.position.toString();
+  }
+  
+  getTypeString(): string{
+    return "Load";
+  }
 }

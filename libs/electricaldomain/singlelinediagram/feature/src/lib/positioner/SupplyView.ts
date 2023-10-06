@@ -23,4 +23,12 @@ export class SupplyView implements IComponentView {
   isOutputConnector(connectorId: string): boolean {
     return connectorId === "OUTPUT";
   }
+
+  getPositionSummary(): string{
+    return this.position.toString();
+  }
+  
+  getTypeString(): string{
+    return "Supply";
+  }
 }
