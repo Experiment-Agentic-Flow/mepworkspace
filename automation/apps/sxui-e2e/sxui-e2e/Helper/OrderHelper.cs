@@ -57,7 +57,7 @@ namespace sxui_e2e.Helper
 
     public void DeleteAllOrders()
     {
-      _navigationPanelPage.ClickQuotesOrdersLink();
+      _navigationPanelPage.ClickMyQuotesOrdersLink();
       var count = _myQuotesOrdersPage.ReturnOrderCount();
 
       while (count > 0)
@@ -164,7 +164,7 @@ namespace sxui_e2e.Helper
 
     public void GoToOrders()
     {
-      _navigationPanelPage.ClickQuotesOrdersLink();
+      _navigationPanelPage.ClickMyQuotesOrdersLink();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }
 
