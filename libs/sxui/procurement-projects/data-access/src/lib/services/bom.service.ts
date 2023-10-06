@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import {
+  AddNewBomModel,
   BomLineResponse,
   BomMetaData,
   BomModel,
@@ -13,7 +14,6 @@ import { JobContentsConfig } from '../config/job-contents.config';
 import { Observable } from 'rxjs';
 import { Paginated } from '@hcworkspace/sxui/orders/model';
 import { BomLineInterface } from '@hcworkspace/sxui/search/feature';
-import { AddNewBomModel } from '../../../../model/src/lib/models/new-bom-model';
 
 @Injectable({
   providedIn: 'root',

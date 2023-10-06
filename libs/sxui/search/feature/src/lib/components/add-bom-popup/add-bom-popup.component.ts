@@ -1,10 +1,9 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Observable, Subject } from 'rxjs';
-import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
+import { AddNewBomModel, BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { environment } from '../../../../../../../../apps/sxui/src/environments/environment';
-import { AddNewBomModel } from '../../../../../../procurement-projects/model/src/lib/models/new-bom-model';
 
 @Component({
   selector: 'mep-add-bom-popup',
@@ -18,7 +17,6 @@ export class AddBomPopupComponent implements OnInit {
   showSpinner = false;
   addNewBomForm: FormGroup;
   selectedBom: BomModel;
-  //TODO: temp solution, discussed with Vlad; @Taras Iukhymenko
   applicationName: string = environment.applicationName;
   DESCRIPTION_MAX_LENGTH = 100;
   boms$: Observable<BomModel[]>;

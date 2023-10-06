@@ -9,6 +9,7 @@ import * as $ from 'jquery';
 import CustomStore from 'devextreme/data/custom_store';
 import { JobContentsConfig } from '../config/job-contents.config';
 import {
+  AddNewBomModel,
   BomLineResponse,
   CrossReference,
   JobContentsSource,
@@ -20,7 +21,6 @@ import {
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { Paginated } from '@hcworkspace/sxui/orders/model';
 import { BomLineInterface } from '@hcworkspace/sxui/search/feature';
-import { AddNewBomModel } from '../../../../model/src/lib/models/new-bom-model';
 
 describe('BomService', () => {
   const getStore = (options: any) => {
