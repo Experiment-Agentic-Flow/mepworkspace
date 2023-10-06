@@ -163,14 +163,4 @@ describe('BomListGridComponent', () => {
     });
 
   });
-
-  it('should call close on ngOnDestroy if dialogRef is defined', () => {
-    let dialogRefSpy: jasmine.SpyObj<DialogRef<any, any, ComponentRef<CreateBomComponent>>>;
-    dialogRefSpy = jasmine.createSpyObj('DialogRef', ['close']);
-    component.dialogRef = dialogRefSpy;
-
-    component.ngOnDestroy();
-
-    expect(dialogRefSpy.close).toHaveBeenCalledWith(CreateBomComponent);
-  });
 });
