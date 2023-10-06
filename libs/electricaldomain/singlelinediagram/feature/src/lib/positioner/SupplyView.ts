@@ -31,4 +31,8 @@ export class SupplyView implements IComponentView {
   getTypeString(): string{
     return "Supply";
   }
+
+  draw(context: CanvasRenderingContext2D): void{
+    context.strokeRect(this.position.x - 25, this.position.y - 50, 50, 50);
+  }
 }

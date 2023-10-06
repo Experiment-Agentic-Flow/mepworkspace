@@ -31,4 +31,8 @@ export class LoadView implements IComponentView {
   getTypeString(): string{
     return "Load";
   }
+
+  draw(context: CanvasRenderingContext2D): void{
+    context.strokeRect(this.position.x - 25, this.position.y, 50, 50);
+  }
 }

@@ -1,28 +1,6 @@
 <form class="marginLeft">
     <h1>Single Line Diagram for the Electrical Domain - It's Nearly Done...</h1>
-
-    <h4>Project</h4>
-    <p>Id : {{projectId}}</p>
-    
-    <h4>Components</h4>
-    <table>
-        <tr>
-            <th>Id</th>
-            <th>Type</th>
-            <th>Position Summary</th>
-            <th></th>
-        </tr>
-        <tr *ngFor="let component of components$ | async">
-            <td>{{component.getId()}}</td>
-            <td>{{component.getTypeString()}}</td>
-            <td>{{component.getPositionSummary()}}</td>
-        </tr>
-    </table>
-
-    <br><br>
-    <button (click)="drawRectangles()">Draw rectable</button>
-
-    <br><br>
+    <h4>Project Id : {{projectId}}</h4>
     <canvas id="ourCanvas" width="1200" height="2000" style="border:1px solid #000000;"></canvas>
 
 </form>

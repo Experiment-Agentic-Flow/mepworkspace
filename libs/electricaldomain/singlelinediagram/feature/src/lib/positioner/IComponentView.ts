@@ -5,4 +5,5 @@ export interface IComponentView {
   isOutputConnector(connectorId: string): boolean;
   getPositionSummary(): string;
   getTypeString(): string;
+  draw(context: CanvasRenderingContext2D): void;
 }
