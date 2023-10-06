@@ -14,7 +14,7 @@ export class OrderSelectionComponent implements OnInit, OnDestroy {
   @Output() orderSelected = new EventEmitter<string>();
 
   ids: string[];
-  selectedQuoteOrOrderIndex: number;
+  selectedIndex: number;
   private unsubscribe$ = new Subject();
   isQuote = false;
 
@@ -31,7 +31,7 @@ export class OrderSelectionComponent implements OnInit, OnDestroy {
       )
       .subscribe((order) => {
         this.isQuote = order.phaseType === PhaseTypeEnum.Quote
-        this.selectedQuoteOrOrderIndex = this.ids.indexOf(order.id);
+        this.selectedIndex = this.ids.indexOf(order.id);
       });
   }
 
