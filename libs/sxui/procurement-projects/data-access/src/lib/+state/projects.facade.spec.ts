@@ -1,6 +1,7 @@
 import { ProjectsActions, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { TestBed } from '@angular/core/testing';
 import {
+  AddNewBomModel,
   BomLineResponse,
   BomModel,
   CrossReference,
@@ -23,7 +24,6 @@ import { projectsQuery } from './projects.selectors';
 import { MockService } from 'ng-mocks';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { BomLineInterface } from '@hcworkspace/sxui/search/feature';
-import { AddNewBomModel } from '../../../../model/src/lib/models/new-bom-model';
 
 describe('ProjectsFacade', () => {
   let actions$: ReplaySubject<any>;

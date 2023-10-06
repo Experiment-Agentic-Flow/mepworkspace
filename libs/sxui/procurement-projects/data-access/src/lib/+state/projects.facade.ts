@@ -1,6 +1,11 @@
 import { Injectable } from '@angular/core';
 import { ProjectsActions, ProjectsFacade, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
-import { BomModel, CreateBomDefinitionRequest, JobContentsSource } from '@hcworkspace/sxui/procurement-projects/model';
+import {
+  AddNewBomModel,
+  BomModel,
+  CreateBomDefinitionRequest,
+  JobContentsSource,
+} from '@hcworkspace/sxui/procurement-projects/model';
 import { Store } from '@ngrx/store';
 import { MyDistributor } from 'libs/shared/content/distributor/management/model/src/lib/my-distributor.model';
 import * as SxuiProjectsActions from './projects.actions';
@@ -8,7 +13,6 @@ import * as fromProjects from './projects.reducer';
 import { projectsQuery } from './projects.selectors';
 import { Actions, ofType } from '@ngrx/effects';
 import { BomLineInterface } from '@hcworkspace/sxui/search/feature';
-import { AddNewBomModel } from '../../../../model/src/lib/models/new-bom-model';
 
 @Injectable()
 export class SxuiProjectsFacade extends ProjectsFacade {

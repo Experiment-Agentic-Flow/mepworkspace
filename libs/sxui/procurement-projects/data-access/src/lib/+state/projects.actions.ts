@@ -1,4 +1,5 @@
 import {
+  AddNewBomModel,
   BomLineResponse,
   BomModel,
   CreateBomDefinitionRequest,
@@ -8,7 +9,6 @@ import {
 import { MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { createAction, props } from '@ngrx/store';
 import { BomLineInterface } from '@hcworkspace/sxui/search/feature';
-import { AddNewBomModel } from '../../../../model/src/lib/models/new-bom-model';
 
 export const loadProjectDistributors = createAction(
   '[Procurement Projects] Load Distributors',
