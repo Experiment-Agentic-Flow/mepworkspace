@@ -5,4 +5,4 @@ import { Component } from '@angular/core';
   templateUrl: './singlelinediagram.component.html',
   styleUrls: ['./singlelinediagram.component.scss'],
 })
-export class SinglelinediagramComponent {}
+export class SingleLineDiagramComponent {}
