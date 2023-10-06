@@ -35,7 +35,26 @@ export class DistributionBoardView implements IComponentView {
     return "DB";
   }
 
+  private strokes: Path2D[] = [];
+
   draw(context: CanvasRenderingContext2D): void{
-    context.strokeRect(this.startPosition.x, this.startPosition.y - 50, this.endPosition.x - this.startPosition.x, 100);
+    this.strokes = [];
+    var path = new Path2D();
+    path.rect(this.startPosition.x, this.startPosition.y - 50, this.endPosition.x - this.startPosition.x, 100);
+    this.strokes.push(path);
+    context.stroke(path);   
+  }
+
+  isHit(context: CanvasRenderingContext2D, x: number, y: number): boolean{
+    let res: boolean = false;
+    this.strokes.forEach(p => {
+      res = res || context.isPointInStroke(p, x,y);
+    });
+
+    return res;
+  }
+
+  getComponent(): ViewComponent {
+      return this.component;
   }
 }

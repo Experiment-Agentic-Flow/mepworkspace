@@ -32,7 +32,27 @@ export class LoadView implements IComponentView {
     return "Load";
   }
 
+  private strokes: Path2D[] = [];
+
   draw(context: CanvasRenderingContext2D): void{
-    context.strokeRect(this.position.x - 25, this.position.y, 50, 50);
+    this.strokes = [];
+    var path = new Path2D();
+    path.rect(this.position.x - 25, this.position.y, 50, 50);
+    this.strokes.push(path);
+    context.stroke(path);    
+    context.font = "30px Arial";
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    context.fillText("L", this.position.x, this.position.y + 25);
+  }
+
+  isHit(context: CanvasRenderingContext2D, x: number, y: number): boolean{    
+    var path = new Path2D();
+    path.rect(this.position.x - 25, this.position.y, 50, 50);
+    return context.isPointInStroke(path,x,y);
+  }
+
+  getComponent(): ViewComponent {
+      return this.component;
   }
 }
