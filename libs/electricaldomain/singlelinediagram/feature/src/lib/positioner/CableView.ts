@@ -23,4 +23,12 @@ export class CableView implements IComponentView {
   isOutputConnector(connectorId: string): boolean {
     return connectorId === "OUTPUT";
   }
+
+  getPositionSummary(): string{
+    return this.positions.map(p => p.toString()).join(",");
+  }
+  
+  getTypeString(): string{
+    return "Cable";
+  }
 }

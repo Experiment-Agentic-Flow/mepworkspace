@@ -26,4 +26,12 @@ export class DistributionBoardView implements IComponentView {
     let test = regexp.test(connectorId);
     return test;
   }
+
+  getPositionSummary(): string{
+    return this.startPosition.toString() + " - " + this.endPosition.toString();
+  }
+  
+  getTypeString(): string{
+    return "DB";
+  }
 }
