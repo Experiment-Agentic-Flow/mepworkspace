@@ -27,7 +27,6 @@ describe('ToolsService', () => {
       enableAutomateTakeoffTool$: of(true),
       enableAddersElevation$: of(true),
       canvasSettings$: EMPTY,
-      enableLegend$: of(false),
       enableDebugTool$: EMPTY,
       selectedDrawing$: EMPTY,
     });
@@ -313,7 +312,6 @@ describe('ToolsService', () => {
 
   describe('getModeTools()', () => {
     it('should return all mode tools if all features are enabled', () => {
-      stateService.enableLegend$ = of(true);
       stateService.enableAddersElevation$ = of(true);
 
       const tools = TestBed.inject(ToolsService).getModeTools();
@@ -328,7 +326,6 @@ describe('ToolsService', () => {
     });
 
     it('should only include tools that work on detached if requested', () => {
-      stateService.enableLegend$ = of(true);
       stateService.enableAddersElevation$ = of(true);
 
       const tools = TestBed.inject(ToolsService).getModeTools(true);
@@ -341,15 +338,7 @@ describe('ToolsService', () => {
       ]);
     });
 
-    it('should not include legend if not enabled', () => {
-      stateService.enableLegend$ = of(false);
-
-      const tools = TestBed.inject(ToolsService).getModeTools();
-
-      expect(tools).not.toContain(toolsProvider.legend);
-    });
-
-    it('should not include toggle Adders/Elevations if not enabled', () => {
+   it('should not include toggle Adders/Elevations if not enabled', () => {
       stateService.enableAddersElevation$ = of(false);
 
       const tools = TestBed.inject(ToolsService).getModeTools();
@@ -360,7 +349,6 @@ describe('ToolsService', () => {
 
   describe('getShortcutTools()', () => {
     it('should return all mode tools if all features are enabled', () => {
-      stateService.enableLegend$ = of(true);
       stateService.enableAddersElevation$ = of(true);
 
       const tools = TestBed.inject(ToolsService).getShortcutTools();
@@ -388,7 +376,6 @@ describe('ToolsService', () => {
     });
 
     it('should only include tools that work on detached if requested', () => {
-      stateService.enableLegend$ = of(true);
       stateService.enableAddersElevation$ = of(true);
 
       const tools = TestBed.inject(ToolsService).getShortcutTools(true);
@@ -405,14 +392,6 @@ describe('ToolsService', () => {
         toolsProvider.combineTools([toolsProvider.togglePolarOverride, toolsProvider.uncount]),
         toolsProvider.addToRun,
       ]);
-    });
-
-    it('should not include legend if not enabled', () => {
-      stateService.enableLegend$ = of(false);
-
-      const tools = TestBed.inject(ToolsService).getShortcutTools();
-
-      expect(tools).not.toContain(toolsProvider.legend);
     });
 
     it('should not include toggle Adders/Elevations if not enabled', () => {
@@ -434,7 +413,7 @@ describe('ToolsService', () => {
       const tools = TestBed.inject(ToolsService).getDrawingTools();
       expect(tools).toContain(toolsProvider.renameCurrentDrawing);
     });
-    
+
     it('should include drawing compare tool', () => {
       const tools = TestBed.inject(ToolsService).getDrawingTools();
       expect(tools).toContain(toolsProvider.downloadActiveDrawing);
