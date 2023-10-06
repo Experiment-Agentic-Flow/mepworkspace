@@ -102,7 +102,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       this.isBusy = false;
     });
 
-    this.handleDeleteBomLinesSubscriptions();
+    this.setCanDeleteBomLines();
   }
 
   async loadAllBomLines(bomId: string): Promise<BomLineResponse[]> {
@@ -450,7 +450,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       });
   }
 
-  private handleDeleteBomLinesSubscriptions(): void {
+  private setCanDeleteBomLines(): void {
     this.selectedRows$.pipe(
       map((rows) => {
         if (rows.every(row => row.orders?.length)) {
