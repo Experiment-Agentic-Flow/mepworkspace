@@ -119,7 +119,7 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
 
     this.statusbarEntryTextGetter = (columnInfo: ViewColumnInfo) => {
-      let text = "0";
+      let text = "";
       if (columnInfo) {
         const parts = columnInfo.fieldName.split(".");
         if (parts.length > 1) {
@@ -128,18 +128,18 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
 
             case this.prefixCrewMembers: {
               let totalCrewMembers = this.getTotalCrewMembers();
-              if(totalCrewMembers) {
+              //if(totalCrewMembers) {
                 text = FormatParse.getFormattedValueText(totalCrewMembers, columnInfo.format);                
-              }
+              //}
               break;
             }
 
             case this.prefixCrewRate: {
               if(this.memberRows.length > 0) {
                 let totalCrewRate = this.getTotalCrewRate();
-                if(totalCrewRate) {
+                //if(totalCrewRate) {
                   text = FormatParse.getFormattedValueText(totalCrewRate, columnInfo.format);
-                }
+                //}
               }
               break;
             }
@@ -149,9 +149,9 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
                 let totalCrewMembers = this.getTotalCrewMembers();
                 let totalCrewRate = this.getTotalCrewRate();
                 let totalCompositeRate = totalCrewRate / totalCrewMembers;
-                if(totalCompositeRate) {
+                //if(totalCompositeRate) {
                   text = FormatParse.getFormattedValueText(totalCompositeRate, columnInfo.format);
-                }
+                //}
               }
               break;
             }
