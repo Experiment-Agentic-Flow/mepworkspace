@@ -1530,8 +1530,9 @@ wbsItemClicked(browserListWbsItem) {
       this.selectedBrowserListItems = [];
       this.previouslySelectedBrowserListItem = undefined;
       //this.removeFocusOfTakeoff();
-      const dropDown = document.getElementById('searchList');
-      if (dropDown.classList.contains('show')) 
+
+      const dropDown = document.getElementById('searchComboBox');
+      if (dropDown?.classList.contains('show')) 
         dropDown.classList.remove('show');
     }
     if (this.singleSelectFromItemsOnly) {
