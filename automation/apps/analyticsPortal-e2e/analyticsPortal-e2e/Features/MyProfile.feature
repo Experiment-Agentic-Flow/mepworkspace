@@ -2,7 +2,7 @@ Feature: MyProfile Modal
   Open the MyProfile modal and validate the user information displayed
   Verify the operation of controls for all User roles
 
-@Ignore
+
 @MyProfile
 Scenario: Display MyProfile information for each User role
  Given the user '<UserRole>' has logged in
