@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output} from '@angular/core';
-import { AboutInfo } from '../models/about-info';
+import { AboutInfo } from '../../../models/about-info';
 
 @Component({
   selector: 'hcworkspace-about-dialog',

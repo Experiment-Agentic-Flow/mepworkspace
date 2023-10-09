@@ -24,6 +24,7 @@ namespace vnui_e2e.Helper.TakeoffManager
     private TakeoffItemConfig _takeoffItemConfig;
     private TakeoffManagerTablePage _takeoffManagerTablePage;
     private WebDriverManager _webDriverManager;
+    private WaitHelper _waitHelper;
     private QuantityBasedXYCoordinatesData quantityBasedXYCoordinatesData = JsonConvert.DeserializeObject<QuantityBasedXYCoordinatesData>(File.ReadAllText(@"../../../TestData/AddTakeoffItemWithQuantitiesLinkedToAnnotations/QuantityBasedXYCoordinatesData.json"));
 
     public TakeoffHelper(
@@ -35,7 +36,8 @@ namespace vnui_e2e.Helper.TakeoffManager
       CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
-      Spinners spinners)
+      Spinners spinners,
+      WaitHelper waitHelper)
     {
       _webDriverManager = webDriverManager;
       _newTakeoffItemSidePanelPage = newTakeoffItemSidePanelPage;
@@ -46,6 +48,7 @@ namespace vnui_e2e.Helper.TakeoffManager
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _spinners = spinners;
+      _waitHelper = waitHelper;
     }
 
     #region
@@ -78,6 +81,25 @@ namespace vnui_e2e.Helper.TakeoffManager
     {
       var quantityField = By.CssSelector("dx-number-box[id='" + quantity + "']");
       _actionsHelper.Click(quantityField);
+    }
+
+    public void SetColumnCheckboxStateInColumnPicker(string columnId)
+    {
+      // Clicking the column picker button to open the column picker menu
+      _takeoffManagerTablePage.ClickColumnPickerButton();
+      _takeoffManagerTablePage.WaitUntilColumnPickerPopoverIsVisible();
+
+      // Though we wait until the column picker popover is visible,
+      // the column picker menu is not fully loaded yet
+      // so we need to wait for a few seconds before we can interact with the column picker menu
+      _waitHelper.PowerNap("medium");
+
+      var columnCheckbox = By.CssSelector("div[data-test='itemSelect'][id='" + columnId + "']");
+      _actionsHelper.Click(columnCheckbox);
+
+      // Clicking the column picker button again to close the column picker menu
+      _takeoffManagerTablePage.ClickColumnPickerButton();
+      _takeoffManagerTablePage.WaitUntilColumnPickerPopoverIsInvisible();
     }
 
     public void EnterDetailsForTheNewTakeoffItem(TakeoffItemDto takeoffItemDto)

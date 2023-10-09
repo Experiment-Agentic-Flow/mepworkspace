@@ -116,7 +116,7 @@
     "logrocket-ngrx": "0.1.1",
     "moment": "2.29.4",
     "ngrx-signalr": "8.2.1",
-    "ngrx-signalr-core": "12.0.1",
+    "ngrx-signalr-core": "15.1.2",
     "ngrx-store-localstorage": "8.0.0",
     "ngx-bootstrap": "10.2.0",
     "ngx-color-picker": "14.0.0",

@@ -60,7 +60,7 @@ describe('OrderSelectionComponent', () => {
 
       const previousOrderSelection = fixture.debugElement.query(By.css('.previous-order-selection'))
         .nativeElement as HTMLButtonElement;
-      expect(fixture.componentInstance.selectedOrderIndex).toEqual(0);
+      expect(fixture.componentInstance.selectedIndex).toEqual(0);
       expect(previousOrderSelection.disabled).toBeTruthy();
     });
 
@@ -70,7 +70,7 @@ describe('OrderSelectionComponent', () => {
 
       const nextOrderSelection = fixture.debugElement.query(By.css('.next-order-selection'))
         .nativeElement as HTMLButtonElement;
-      expect(fixture.componentInstance.selectedOrderIndex).toEqual(2);
+      expect(fixture.componentInstance.selectedIndex).toEqual(2);
       expect(nextOrderSelection.disabled).toBeTruthy();
     });
 

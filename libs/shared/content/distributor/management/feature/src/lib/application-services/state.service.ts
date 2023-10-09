@@ -9,7 +9,7 @@ export abstract class StateService {
   abstract requestSupplierFromName: string;
   abstract requestSupplierToAddress: string;
   abstract requestSupplierToName: string;
-  
-  abstract isVendorCodeVisible$: Observable<boolean>;
 
+  abstract isVendorCodeVisible$: Observable<boolean>;
+  abstract isSendToERPEnabled$: Observable<boolean>;
 }

@@ -1,6 +1,5 @@
 import { Component, Input } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { AboutDialogComponent } from '../about-dialog/about-dialog.component';
 import { ToolGroup } from '../models/tool-item-group';
 import { RotationDirection } from '../models/rotation-direction';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
@@ -13,6 +12,8 @@ import { SysqueSystemOptionsComponent } from '../sysque-system-options/sysque-sy
 import { SystemOptions } from '../models/system-options';
 import { RemoveSystemComponent } from '../remove-system/remove-system.component';
 import { RemoveSystem } from '../models/remove-system';
+import { AboutDialogComponent } from '../components/workspace/about-dialog/about-dialog.component';
+import { ImportScheduleComponent } from '../components/tools/import-schedule/import-schedule.component';
 
 @Component({
   selector: 'hcworkspace-electrical-toolbelt',
