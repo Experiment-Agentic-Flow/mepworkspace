@@ -232,7 +232,6 @@ export class AnnotationsFacade {
   deleteAnnotationGroupById(id: string) {
     this.store.dispatch(AnnotationActions.deleteAnnotationGroupById(id));
   }
-
   saveNonTakeoffAnnotations(annotationGroup: AnnotationGroup) {
     this.store.dispatch(AnnotationActions.saveNonTakeoffAnnotations(annotationGroup));
   }
@@ -399,5 +398,8 @@ export class AnnotationsFacade {
 
   updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number) {
     this.store.dispatch(AnnotationActions.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue));
+  }
+  deleteAnnotationGroupsByItemIds(itemIds: string[]) {
+    this.store.dispatch(AnnotationActions.deleteAnnotationGroupsByItemIds(itemIds));
   }
 }

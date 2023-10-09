@@ -66,8 +66,8 @@ export class QuantityTakeoffFeatureStateService extends StateService {
     this.annotationsFacade.saveAnnotationGroups(annotationGroups);
   }
 
-  deleteAnnotationGroupByQuantityTakeoffId(quantityTakeoffId: string) {
-    this.annotationsFacade.deleteAnnotationGroupByEstimateLineItemId(quantityTakeoffId);
+  deleteAnnotationGroupsByQuantityTakeoffIds(quantityTakeoffIds: string[]) {
+    this.annotationsFacade.deleteAnnotationGroupsByItemIds(quantityTakeoffIds);
   }
 
   getAllMepGridViews() {
