@@ -4,22 +4,44 @@ import { FormsModule } from '@angular/forms';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { RemoveSystem } from '../models/remove-system';
 import { SysQuePopupComponent } from '../../../../../shared/ui/src/lib/components/sysque-popup/sysque-popup.component';
+import { DxButtonModule, DxPopupModule, DxSelectBoxModule, DxTemplateHost, DxTemplateModule } from 'devextreme-angular';
 
 describe('RemoveSystemComponent', () => {
   let component: RemoveSystemComponent;
   let fixture: ComponentFixture<RemoveSystemComponent>;
-
+  const msgSystemName = "system name"
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [RemoveSystemComponent],
+      declarations: [RemoveSystemComponent, SysQuePopupComponent],
+      imports: [FormsModule],
+      providers: [DotNetRequestMessageService],
     }).compileComponents();
 
     fixture = TestBed.createComponent(RemoveSystemComponent);
     component = fixture.componentInstance;
+    const data = new RemoveSystem();
+    data.msgSystemName = msgSystemName;
+    component.data = data;
     fixture.detectChanges();
   });
 
-  it('should create', () => {
+  it('should close window', () => {
+    component.closeWindow();
+    expect(component.visible).toBeFalsy();
+  });
+
+  it('should create the component', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should have a removeSystem object', () => {
+    expect(component.removeSystem).toBeDefined();
+  });
+
+  it('should send request when proceed button is clicked', () => {    
+    jest.spyOn(component.messageHandler, 'sendRequest');
+    component.data.msgSystemName = 'abc';
+    component.removeSystem();
+    expect(component.messageHandler.sendRequest).toHaveBeenCalledWith('OnRemoveSystemCommand', ['abc']);
   });
 });

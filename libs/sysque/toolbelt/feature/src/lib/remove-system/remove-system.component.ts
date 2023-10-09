@@ -1,4 +1,5 @@
 import { Component, OnInit, EventEmitter, Input, Output } from '@angular/core';
+import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { RemoveSystem } from '../models/remove-system';
 
 @Component({
@@ -6,7 +7,7 @@ import { RemoveSystem } from '../models/remove-system';
   templateUrl: './remove-system.component.html',
   styleUrls: ['./remove-system.component.scss'],
 })
-export class RemoveSystemComponent implements OnInit {
+export class RemoveSystemComponent {
   @Input() visible: boolean;
   @Input() button: string;
   @Input() width: number;
@@ -18,12 +19,18 @@ export class RemoveSystemComponent implements OnInit {
   @Input() componentTitle: string;
   @Output() close = new EventEmitter();
   isCreatretButtonDisabled: boolean = true;
-
-  ngOnInit() { }
+  systemName: string = '';
+  removeSystemName : RemoveSystem;
+  constructor(public messageHandler: DotNetRequestMessageService) 
+  {   }
 
   closeWindow() {
     this.visible = false;
     this.close.emit();    
+  }
+
+ removeSystem(){
+      const requestResponse = this.messageHandler.sendRequest('OnRemoveSystemCommand', [this.data.msgSystemName]); 
   }
 }
 
