@@ -145,7 +145,7 @@ namespace analyticsPortal_e2e.Helper
 
       if (jsonData["NotifEndDate"] == "default") validationDict.Add("NotifEndDate", results.notificationEndDate.Contains("/202"));
 
-      if (jsonData["NotifEmail"] == "default") validationDict.Add("NotifEmail", results.emailAddresses.Contains("mep1-nibco@trimbleautomation.com"));
+      if (jsonData["NotifEmail"] == "default") validationDict.Add("NotifEmail", results.emailAddresses.Contains("nibco@trimbleautomation.com"));
 
       foreach (var (key, value) in validationDict)
       {
