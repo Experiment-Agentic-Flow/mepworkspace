@@ -10,15 +10,12 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { EstimatesStateService } from './estimates-state.service';
-import { LivecountConnectLicenseService } from './livecount-connect-license.service';
 
 describe('EstimatesStateService', () => {
   let projectsFacade: ProjectsFacade;
-  let livecountConnectLicenseService: LivecountConnectLicenseService;
 
   beforeEach(() => {
     const appSettingsConfig: ApplicationSettingsConfig = <any>{
@@ -50,11 +47,6 @@ describe('EstimatesStateService', () => {
     });
     spyOnAllFunctions(projectsFacade);
 
-    livecountConnectLicenseService = MockService(LivecountConnectLicenseService, {
-      enableTrimbleConnectProjects$: EMPTY,
-    });
-    spyOnAllFunctions(livecountConnectLicenseService);
-
     TestBed.configureTestingModule({
       providers: [
         EstimatesStateService,
@@ -64,7 +56,6 @@ describe('EstimatesStateService', () => {
         { provide: DrawingsFacade, useFactory: () => MockService(DrawingsFacade) },
         { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig },
         { provide: ProjectsFacade, useFactory: () => projectsFacade },
-        { provide: LivecountConnectLicenseService, useValue: livecountConnectLicenseService },
       ],
     });
   });
@@ -76,17 +67,6 @@ describe('EstimatesStateService', () => {
 
       expect(projectsFacade.selectProject).toHaveBeenCalledOnceWith('test');
     });
-  });
-
-  describe('featureCreateJobs$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { LC_CreateJobs: value } });
-        const subject = TestBed.inject(EstimatesStateService);
-        expect(subject.featureCreateJobs$).toBeObservable(hot('a', { a: value }));
-      })
-    );
   });
 
   it('should set "isEUContent$" value as false by default', () => {

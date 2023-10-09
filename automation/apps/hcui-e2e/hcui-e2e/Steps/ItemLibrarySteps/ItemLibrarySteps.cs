@@ -26,6 +26,7 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
     private EstimateLineItemData naElecItem_lengthBased = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
     private EstimateLineItemData naElecItem_lengthBased02 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[9];
     private EstimateLineItemData naElecItem02 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[7];
+    private EstimateLineItemData naElecItem_EmptySize = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[10];
 
     public ItemLibrarySteps(CommonHelper commonHelper, ItemsPage itemsPage, ItemHelper itemHelper, ItemLibraryHelper itemLibraryHelper, ItemLibraryPage itemLibraryPage)
     {
@@ -245,6 +246,13 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
       _itemLibraryHelper.DeleteAllItemLists();
       _itemLibraryHelper.CreateItemList(_itemLibrary.ItemListName);
       _itemLibraryHelper.EditItemList(_updatedItem.ItemListName);
+    }
+
+    [Given(@"the estimator creates an empty size item library item in an item list")]
+    public void GivenTheEstimatorCreatesAnEmptySizeItemLibraryItemInAnItemList()
+    {
+      WhenTheEstimatorCreatesAnItemList();
+      _itemHelper.CreateItem(naElecItem_EmptySize);
     }
   }
 }

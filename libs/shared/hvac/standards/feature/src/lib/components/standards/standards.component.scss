@@ -33,6 +33,12 @@ $dimension_offset: 64px;
   height: 100%;
   display: block;
 
+  & .dx-treeview-node-container:first-child {
+    & li[aria-label=" "] {
+      display: none;
+  }
+}
+
   #standardsTreeToolbar {
     width: 100%;
   }
@@ -196,4 +202,36 @@ $dimension_offset: 64px;
 
 #importStandard {
   color: $col_gray_13;
+}
+
+::ng-deep .dx-edit-dialog .dx-popup-normal {
+  padding: 0;
+
+  & .dx-popup-content {
+    padding: $spacing-03; // 16px
+  }
+
+  & .dx-toolbar-before {
+    width: 100%;
+
+    & .dx-toolbar-item-content div {
+      font-size: 18px;
+      line-height: 28px;
+
+      letter-spacing: 0.0015em;
+      text-transform: capitalize;
+
+      color: $col_trimble_gray;
+    }
+  }
+
+  & .dx-popup-title {
+    border-bottom: 0px;
+    padding-left: $spacing-03; // 16px
+
+    & .dx-closebutton.dx-button-normal.dx-state-hover {
+      background-color: $col_white;
+    }
+  }
+
 }

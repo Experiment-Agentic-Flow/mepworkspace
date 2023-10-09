@@ -315,7 +315,7 @@ describe('OrdersComponent', () => {
   describe('Load Orders By Order Ids', () => {
     it('should load orders by order ids which is from route query params', () => {
       const route = TestBed.inject(ActivatedRoute);
-      route.queryParams = of({ orderIds: ['1', '2'] });
+      route.queryParams = of({ ids: ['1', '2'] });
       const ordersFacade = TestBed.inject(OrdersFacade);
       const loadOrderByOrderIdsSpyOn = spyOn(ordersFacade, 'loadOrdersByOrderIds');
 
@@ -326,7 +326,7 @@ describe('OrdersComponent', () => {
 
     it('should change to array if orderIds which from query params is string', () => {
       const route = TestBed.inject(ActivatedRoute);
-      route.queryParams = of({ orderIds: '1' });
+      route.queryParams = of({ ids: '1' });
       const ordersFacade = TestBed.inject(OrdersFacade);
       const loadOrderByOrderIdsSpyOn = spyOn(ordersFacade, 'loadOrdersByOrderIds');
 

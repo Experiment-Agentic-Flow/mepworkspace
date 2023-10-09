@@ -97,6 +97,12 @@
     "cannotSetScaleMultipleDrawings": {
       "message": "You cannot set the scale for the selected drawing(s) because there are takeoffs or annotations already associated with one or more of the selected drawings. Please unselect the drawings that contain annotations in order to set the scale for multiple drawings",
       "OkButtonText": "Ok"
+    },
+    "addDrawingsToNotInvitedProjectWarning": {
+      "title": "No Access to Trimble Connect Project",
+      "message": "You are trying to add drawings to a job that has been linked to a Trimble Connect Project. You do currently not have permission to add files to this project.",
+      "disclaimer": "Please contact the project administrators to invite you to this project. When you have been invited to this project then you will be able to add drawings.",
+      "OkButtonText": "Ok"
     }
   },
   "graphicalTakeoff": {

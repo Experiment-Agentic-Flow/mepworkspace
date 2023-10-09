@@ -89,7 +89,10 @@ export const environment: IEnvironment = {
     notificationsHubName: 'NotificationHub',
   },
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
-  copyJobOrchestratorURI: 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators',
+  get copyJobOrchestratorURI() {
+    return 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators';
+    //return "https://localhost:59445/copyjoborchestrators";
+  },
   symbolPointsURI: 'https://dev-services.trimbleplatform.ninja/symbolpoint',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   licenseFeatures: [
@@ -106,7 +109,6 @@ export const environment: IEnvironment = {
   features: {
     addersElevation: true,
     settings: true,
-    drawingLegend: true,
     symbolPoints: false,
     layerTemplates: false,
     autoCountTool: false,
