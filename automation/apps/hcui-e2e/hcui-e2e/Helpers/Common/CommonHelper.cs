@@ -47,7 +47,6 @@ namespace hcui_e2e.Helpers.Common
     private DrawingScale scale = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"))[0];
     private DrawingsHelper _lcuiDrawingHelper;
     private EstimateHelper _estimateHelper;
-    private EstimateHelper _estimateSetUp;
     private EstimatesPage _estimatesPage;
     private string _favoritesListName = "TestFirstListName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     private FavoritesListsHelper _favoritesListsHelper;
@@ -88,7 +87,6 @@ namespace hcui_e2e.Helpers.Common
       _contentSearchHelper = contentSearchHelper;
       _customItemHelper = customItemHelper;
       _estimateHelper = estimateHelper;
-      _estimateSetUp = estimateHelper;
       _estimatesPage = estimatesPage;
       _favoritesListsHelper = favoritesListsHelper;
       _graphicalTakeOffHelper = graphicalTakeOffHelper;
@@ -109,7 +107,7 @@ namespace hcui_e2e.Helpers.Common
       _projectHelper.NavigateToProjects();
       _projectHelper.CreateProject("ProjectTest");
       _estimatesPage.IsEstimatesPageVisible();
-      _estimateHelper.CreateEstimate(_estimateSetUp.ScenarioRegionIndustry, createEstimateName, estimateId);
+      _estimateHelper.CreateEstimate();
       _takeoffOptionsPage.ClickContinueWithDrawingButton();
     }
 
@@ -118,7 +116,7 @@ namespace hcui_e2e.Helpers.Common
       _projectHelper.NavigateToProjects();
       _projectHelper.CreateProject("ProjectTest");
       _estimatesPage.IsEstimatesPageVisible();
-      _estimateHelper.CreateEstimate(_estimateSetUp.ScenarioRegionIndustry, createEstimateName, estimateId);
+      _estimateHelper.CreateEstimate();
       _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
     }
 

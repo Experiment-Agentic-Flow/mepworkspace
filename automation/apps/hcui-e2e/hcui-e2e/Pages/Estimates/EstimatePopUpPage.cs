@@ -69,7 +69,7 @@ namespace hcui_e2e.Pages.Estimates
     public void SelectCreatNewProject()
     {
       ClickSelectProjectDropdown();
-      ActionsHelper.Click(_bySelectCreateNewProjectOption);
+      ActionsHelper.Click(_bySelectProjectDropdown);
     }
 
     public void SelectLaborUnits(string laborUnits)
