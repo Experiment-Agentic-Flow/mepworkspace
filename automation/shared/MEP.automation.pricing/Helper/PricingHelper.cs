@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.pricing.Pages;
@@ -16,8 +17,10 @@ namespace MEP.automation.pricing.Helper
     private PricingResultsPage _pricingResultsPage;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
+    private WebDriverManager _webDriverManager;
 
-    public PricingHelper(PickSuppliersPage pickSuppliersPage, PricingResultsPage pricingResultsPage, Spinners spinner, WaitHelper waitHelper)
+    public PricingHelper(PickSuppliersPage pickSuppliersPage, PricingResultsPage pricingResultsPage, Spinners spinner, WaitHelper waitHelper,
+                        WebDriverManager webDriverManager)
     {
       _pickSuppliersPage = pickSuppliersPage;
       _pricingResultsPage = pricingResultsPage;
@@ -25,16 +28,18 @@ namespace MEP.automation.pricing.Helper
       _waitHelper = waitHelper;
       _pricingDataAll = JsonConvert.DeserializeObject<List<PricingFields>>(File.ReadAllText(@"TestData/PricingData.json"));
       _pricingFields = _pricingDataAll[0];
+      _webDriverManager = webDriverManager;
     }
 
-    public void ApplyPickedSuppliers()
+    public void ApplyPickedSuppliers(string ordertype = "manual")
     {
       _pickSuppliersPage.ClickGetPrices();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _pricingResultsPage.WaitUntilStatusContainerVisible();
       _pricingResultsPage.WaitUntilStatusContainerInvisible();
-      _pricingResultsPage.WaitUntilLowestPriceVisible();
+      if (ordertype == "manual") _pricingResultsPage.WaitUntilLowestPriceVisibleDist1();
+      else _pricingResultsPage.WaitUntilLowestPriceVisibleDist2();
       _pricingResultsPage.WaitUntilLowestPriceIconVisible();
     }
 
@@ -43,12 +48,16 @@ namespace MEP.automation.pricing.Helper
       _pricingResultsPage.ClickApplySelectionsButton();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }
 
     public void GetPrices(string ordertype = "manual")
     {
       PickSuppliers(ordertype);
-      SelectLowestPrice();
+      _pickSuppliersPage.ClickAlternatesSwitch();
+      _pickSuppliersPage.WaitUntilAlternatesSwitchOnIsInvisible();
+      _waitHelper.PowerNap("large");
+      SelectLowestPrice(ordertype);
       ApplyPriceSelections();
     }
 
@@ -75,10 +84,12 @@ namespace MEP.automation.pricing.Helper
       }
     }
 
-    public void SelectLowestPrice()
+    public void SelectLowestPrice(string ordertype = "manual")
     {
-      ApplyPickedSuppliers();
+      ApplyPickedSuppliers(ordertype);
       _pricingResultsPage.WaitUntilItemDescriptionVisible();
+      _pricingResultsPage.ClickItemDescriptionSearch();
+      _waitHelper.PowerNap("medium");
       _pricingResultsPage.ClickSelectLowestPriceButton();
       _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
