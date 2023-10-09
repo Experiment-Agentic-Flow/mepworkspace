@@ -15,13 +15,13 @@
         hideEvent="dxhoverend"
       >
         <div *dxTemplate="let data of 'content'">
-          {{ 'newSummary.notifications.alternateItemTooltip' | transloco }}
+          {{ 'summaryFeature.grid.alternateItemTooltip' | transloco }}
         </div>
       </dx-tooltip>
     </div>
     <div
       class="summary-description-text text-truncate"
-      (click)="onDescriptionClick($event, cell.data.replacedId)"
+      (click)="onDescriptionClick(cell.data.replacedId)"
       [style.cursor]="!!cell.data.replacedId ? 'pointer' : 'default'"
       [title]="cell.text"
     >
@@ -32,7 +32,7 @@
         [width]="ORIGINAL_ITEM_DETAILS_POPUP_WIDTH"
         *ngIf="!!activeReplacedId && activeReplacedId === cell.data.replacedId"
         [hideOnOutsideClick]="true"
-        (onHidden)="onSummaryOriginalItemDetailsPopupHidden()"
+        (onHidden)="onSummaryOriginalItemDetailsPopupClose()"
         [position]="{ at: 'left bottom', my: 'left top', of: summaryDescriptionTemplate }"
         [shading]="false"
         [showCloseButton]="false"
@@ -43,9 +43,9 @@
         }"
       >
         <mep-item-info
-          [title]="'newSummary.grid.originalItem.title' | transloco"
+          [title]="'summaryFeature.grid.originalItem.title' | transloco"
           [items]="summaryOriginalItemDetails"
-          (closeClick)="onSummaryOriginalItemDetailsClose()"
+          (closeClick)="onSummaryOriginalItemDetailsPopupClose()"
         ></mep-item-info>
       </dx-popup>
     </div>

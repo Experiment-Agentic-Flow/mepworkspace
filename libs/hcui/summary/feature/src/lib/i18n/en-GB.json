@@ -1,4 +1,14 @@
 {
-    "summary": "Summary",
-    "pickSuppliers": "Pick Suppliers"
+  "summary": "Summary",
+  "pickSuppliers": "Pick Suppliers",
+  "grid": {
+    "originalItem": {
+      "title": "Original Item",
+      "catalogNumber": "Catalogue Number",
+      "itemDescription": "Item Description",
+      "size": "Size",
+      "manufacturer": "Manufacturer"
+    },
+    "alternateItemTooltip": "This is an alternative item"
+  }
 }

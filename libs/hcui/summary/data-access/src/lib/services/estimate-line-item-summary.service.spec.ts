@@ -14,7 +14,7 @@ import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-
 import { QuoteCreateRequestModel } from '../models/quote-create-request.model';
 import { SummaryNotification } from '../models/summary-notification-model';
 import { EstimateLineItemSummaryService } from './estimate-line-item-summary.service';
-import { OriginalItemDetails } from '../models/original-item-details.model';
+import { ReplacedItemDetail } from '../models/replaced-item-detail.model';
 
 describe('Estimate Line Item Summary Service', () => {
   const getStore = (options: any) => {
@@ -409,8 +409,8 @@ describe('Estimate Line Item Summary Service', () => {
       const subject = TestBed.inject(EstimateLineItemSummaryService);
       const replaceId = 'replace-id-1';
 
-      let data: OriginalItemDetails;
-      subject.getOriginalItemDetails(replaceId).subscribe((details) => (data = details));
+      let data: ReplacedItemDetail;
+      subject.getReplacedItemDetail(replaceId).subscribe((details) => (data = details));
 
       const expectedUrl = `${config.estimateLineItemURI}/ReplacedItemDetail/${replaceId}`;
       const testRequest = httpTestingController.expectOne(expectedUrl);
@@ -423,7 +423,7 @@ describe('Estimate Line Item Summary Service', () => {
         itemDescription: 'item-description-1',
         manufacturer: 'manufacturer-1',
         sizeString: 'size-string-1'
-      } as OriginalItemDetails;
+      } as ReplacedItemDetail;
 
       testRequest.flush(resultToReturn);
       expect(data).toEqual(resultToReturn);

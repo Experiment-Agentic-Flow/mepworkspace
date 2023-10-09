@@ -204,14 +204,7 @@
       "noDataText1_of_2": "Keine Artikel zum Anzeigen vorhanden. Wechseln Sie zu",
       "noDataTextNavigateLink": "Stückliste",
       "noDataText2_of_2": "und fügen Sie Artikel hinzu",
-      "totals": "Summe",
-      "originalItem": {
-        "title": "Original-Artikel",
-        "catalogNumber": "Katalognummer",
-        "itemDescription": "Artikel Bezeichnung",
-        "size": "Abmessung",
-        "manufacturer": "Hersteller"
-      }
+      "totals": "Summe"
     },
     "grouping": {
       "drawing": "Zeichnung",
@@ -237,8 +230,7 @@
       "itemsFilteredOn": "Artikel gefiltert nach",
       "clear": "Löschen",
       "supplierPriceTooltip": "Nettopreis festgelegt durch Lieferantenpreisgestaltung",
-      "summaryNetPriceTooltip": "Nettopreis festgelegt durch Benutzer",
-      "alternateItemTooltip": "Dies ist ein alternativer Artikel"
+      "summaryNetPriceTooltip": "Nettopreis festgelegt durch Benutzer"
     },
     "sendQuote": {
       "quoteNameRequired": "Angebotsname ist erforderlich",

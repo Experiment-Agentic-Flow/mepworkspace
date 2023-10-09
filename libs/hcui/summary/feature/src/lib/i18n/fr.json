@@ -1,4 +1,14 @@
 {
-    "summary": "Aperçu",
-    "pickSuppliers": "Sélectionner les fournisseurs"
+  "summary": "Aperçu",
+  "pickSuppliers": "Sélectionner les fournisseurs",
+  "grid": {
+    "originalItem": {
+      "title": "Article original",
+      "catalogNumber": "Référence catalogue",
+      "itemDescription": "Description de l'article",
+      "size": "Dimension",
+      "manufacturer": "Fabricant"
+    },
+    "alternateItemTooltip": "Il s'agit d'un article alternatif"
+  }
 }

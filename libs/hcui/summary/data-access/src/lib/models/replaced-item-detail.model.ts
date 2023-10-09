@@ -1,6 +1,7 @@
-export interface OriginalItemDetails {
+export interface ReplacedItemDetail {
     catalogNumber: string;
+    id: string
     itemDescription: string;
-    sizeString: string;
     manufacturer: string;
+    sizeString: string;
 }
