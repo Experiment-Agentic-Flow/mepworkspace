@@ -2,7 +2,6 @@ using ecui_e2e.Helper.Common;
 using ecui_e2e.Helper.CostLibraries;
 using ecui_e2e.Pages.Common;
 using ecui_e2e.Pages.CostLibraries;
-using MEP.automation.navigation.Pages;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
@@ -18,7 +17,6 @@ namespace ecui_e2e.Steps.CostLibraries
     private WebDriverManager _webDriverManager;
     private ActionsHelper _actionsHelper;
     private CostLibrariesPage _costLibrariesPage;
-    private NavigationPanelPage _navigationPanelPage;
     private ScenarioContext _scenarioContext;
     private CostLibraryCreationWizardPage _costLibraryCreationWizardPage;
     private CostLibrariesHelper _costLibrariesHelper;
@@ -26,12 +24,11 @@ namespace ecui_e2e.Steps.CostLibraries
     private RandomGeneratorHelper _randomGeneratorHelper;
 
 
-    public CostLibraryCreationWizardStepDefinitions(WebDriverManager webDriverManager, ActionsHelper actionsHelper, CostLibrariesPage costLibrariesPage, NavigationPanelPage navigationPanelPage, ScenarioContext scenarioContext, CostLibraryCreationWizardPage costLibraryCreationWizardPage, CostLibrariesHelper costLibrariesHelper, BreadcrumbsPage breadcrumbsPage, RandomGeneratorHelper randomGeneratorHelper)
+    public CostLibraryCreationWizardStepDefinitions(WebDriverManager webDriverManager, ActionsHelper actionsHelper, CostLibrariesPage costLibrariesPage, ScenarioContext scenarioContext, CostLibraryCreationWizardPage costLibraryCreationWizardPage, CostLibrariesHelper costLibrariesHelper, BreadcrumbsPage breadcrumbsPage, RandomGeneratorHelper randomGeneratorHelper)
     {
       _webDriverManager = webDriverManager;
       _actionsHelper = actionsHelper;
       _costLibrariesPage = costLibrariesPage;
-      _navigationPanelPage = navigationPanelPage;
       _scenarioContext = scenarioContext;
       _costLibraryCreationWizardPage = costLibraryCreationWizardPage;
       _costLibrariesHelper = costLibrariesHelper;
