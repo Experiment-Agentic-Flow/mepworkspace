@@ -7,7 +7,6 @@ using OpenQA.Selenium;
 using TechTalk.SpecFlow;
 using vnui_e2e.Models;
 using vnui_e2e.Pages.TakeoffManager;
-using vnui_e2e.TestData.DescriptionAndTypeDataTestFieldNames;
 using vnui_e2e.TestData.ItemTypesAndQuantities;
 using Xunit;
 
@@ -23,7 +22,6 @@ namespace vnui_e2e.Steps.QuantityTakeoff.EditTakeoffItem
     private TakeoffItemDto _takeoffItemDataProvided;
     private TakeoffManagerTablePage _takeoffManagerTablePage;
     private WebDriverManager _webDriverManager;
-    private DescriptionAndItemTypeDataTestFieldNames descriptionAndItemTypeDataTestFieldNames = JsonConvert.DeserializeObject<DescriptionAndItemTypeDataTestFieldNames>(File.ReadAllText(@"../../../TestData/DescriptionAndTypeDataTestFieldNames/DescriptionAndItemTypeDataTestFieldNames.json"));
     private Quantities quantities = JsonConvert.DeserializeObject<Quantities>(File.ReadAllText(@"../../../TestData/ItemTypesAndQuantities/Quantities.json"));
     private string TakeoffItemDescription = "VicoNext " + id;
 
