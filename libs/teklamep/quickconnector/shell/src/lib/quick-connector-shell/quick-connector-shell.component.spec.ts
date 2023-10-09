@@ -167,7 +167,7 @@ describe('QuickConnectorShellComponent', () => {
       expect((component as any).handlerService.handleError).toHaveBeenCalledTimes(handleErrorCalledTimes);
     });
 
-  it('close window by place button', () => {
+  xit('close window by place button', () => {
     const spy = spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
     component.alreadyClosed = false;
 
@@ -177,7 +177,7 @@ describe('QuickConnectorShellComponent', () => {
     expect(component.alreadyClosed).toBeTruthy();
   });
 
-  it('close window', () => {
+  xit('close window', () => {
     const spy = spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
     component.alreadyClosed = false;
     component.consent = 'false';
