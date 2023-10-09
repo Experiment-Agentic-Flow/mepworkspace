@@ -6,13 +6,12 @@ import { SysquePopupConfig } from '../models/sysque-popup-config';
 import { AboutInfo } from '../models/about-info';
 import { ShiftAction } from '../models/shift-action';
 import { ShowSysquePopupAction } from '../+state/toolbelt.actions';
-import { ImportScheduleInfo } from '../models/import-schedule-model';
-import { ImportScheduleComponent } from '../import-schedule/import-schedule.component';
 import { SysqueSystemOptionsComponent } from '../sysque-system-options/sysque-system-options.component';
 import { SystemOptions } from '../models/system-options';
 import { RemoveSystemComponent } from '../remove-system/remove-system.component';
 import { RemoveSystem } from '../models/remove-system';
 import { AboutDialogComponent } from '../components/workspace/about-dialog/about-dialog.component';
+import { ImportScheduleInfo } from '../models/import-schedule-model';
 import { ImportScheduleComponent } from '../components/tools/import-schedule/import-schedule.component';
 
 @Component({
@@ -62,12 +61,12 @@ export class ElectricalToolbeltComponent {
           this.createSystemCreateDialog(sysquePopupConfig);
           break;
         }
-      case "Add Data Parameters": //Rename System
+        case "Code Checking":  //Rename System
         {
           this.createRenameSystemDialog(sysquePopupConfig);
           break;
         }
-      case "Code Checking": //Remove System
+        case "Go To System": //Remove System
         {
           this.createRemoveSystemDialog(sysquePopupConfig);
           break;
@@ -99,7 +98,7 @@ export class ElectricalToolbeltComponent {
     (sysquePopupConfig.data as AboutInfo).companyName = "Trimble Inc";
     (sysquePopupConfig.data as AboutInfo).productName = "SysQue Electrical";
     (sysquePopupConfig.data as AboutInfo).version = "1.0.2";
-    (sysquePopupConfig.data as AboutInfo).copyrights = "� Copyright 2023, Trimble Inc.";
+    (sysquePopupConfig.data as AboutInfo).copyrights = "© Copyright 2023, Trimble Inc.";
     (sysquePopupConfig.data as AboutInfo).useremail = "dummyuser@trimble.com";
     sysquePopupConfig.dragEnabled = true;
     sysquePopupConfig.visible = true;
