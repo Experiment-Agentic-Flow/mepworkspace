@@ -15,7 +15,7 @@ import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-
 import { QuoteCreateRequestModel } from '../models/quote-create-request.model';
 import { SummaryNotification } from '../models/summary-notification-model';
 import { SummaryRequestOptions } from '../models/summary-request-options';
-import { OriginalItemDetails } from '../models/original-item-details.model';
+import { ReplacedItemDetail } from '../models/replaced-item-detail.model';
 
 @Injectable({
   providedIn: 'root',
@@ -58,8 +58,8 @@ export class EstimateLineItemSummaryService {
     );
   }
 
-  getOriginalItemDetails(replacedId: string): Observable<OriginalItemDetails> {
-    return this.httpClient.get<OriginalItemDetails>(
+  getReplacedItemDetail(replacedId: string): Observable<ReplacedItemDetail> {
+    return this.httpClient.get<ReplacedItemDetail>(
       `${this.summaryConfig.estimateLineItemURI}/ReplacedItemDetail/${replacedId}`
     );
   }

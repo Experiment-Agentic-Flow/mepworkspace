@@ -204,14 +204,7 @@
       "noDataText1_of_2": "There are no items to display. Go to",
       "noDataTextNavigateLink": "Takeoff",
       "noDataText2_of_2": "to add items",
-      "totals": "Totals",
-      "originalItem": {
-        "title": "Original Item",
-        "catalogNumber": "Catalogue Number",
-        "itemDescription": "Item Description",
-        "size": "Size",
-        "manufacturer": "Manufacturer"
-      }
+      "totals": "Totals"
     },
     "grouping": {
       "drawing": "Drawing",
@@ -236,8 +229,7 @@
       "itemsFilteredOn": "Items filtered on",
       "clear": "Clear",
       "supplierPriceTooltip": "Net Price set by Supplier Pricing",
-      "summaryNetPriceTooltip": "Net Price set by user",
-      "alternateItemTooltip": "This is an alternative item"
+      "summaryNetPriceTooltip": "Net Price set by user"
     },
     "sendQuote": {
       "quoteNameRequired": "Quote name is required",

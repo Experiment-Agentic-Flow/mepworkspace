@@ -12,21 +12,18 @@ import {
 import { SummaryDescriptionCellTemplateComponent } from './summary-description-template.component';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import {
+  AlternateItemsFacade,
   EstimateLineItemSummaryService,
-  OriginalItemDetails,
+  ReplacedItemDetail,
   StateService,
 } from '@hcworkspace/hcui/summary/data-access';
-import { EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { ItemInfoComponent } from '@hcworkspace/shared/user-interface/mep-item-info';
 import { PositionConfig } from 'devextreme/animation/position';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-column
-      dataField="itemDescription"
-      caption="Item Description"
-      cellTemplate="summaryDescriptionTemplate"
-    ></dxi-column>
+    <dxi-column dataField="itemDescription" cellTemplate="summaryDescriptionTemplate"></dxi-column>
     <mep-summary-description-template></mep-summary-description-template>
   </dx-data-grid>`,
 })
@@ -41,14 +38,8 @@ class WrapperComponent {
 
 describe('SummaryDescriptionCellTemplateComponent', () => {
   beforeEach(waitForAsync(() => {
-    const stateServiceStub = MockService(StateService, {
-      currencySymbol$: of('$'),
-    });
-
-    const estimateLineItemSummaryServiceStub = MockService(EstimateLineItemSummaryService, {
-      getOriginalItemDetails(replacedId) {
-        return EMPTY;
-      },
+    const alternateItemsFacadeStub = MockService(AlternateItemsFacade, {
+      getReplacedItemDetailSuccess$: EMPTY,
     });
 
     TestBed.configureTestingModule({
@@ -61,8 +52,7 @@ describe('SummaryDescriptionCellTemplateComponent', () => {
       ],
       declarations: [WrapperComponent, SummaryDescriptionCellTemplateComponent, MockComponent(ItemInfoComponent)],
       providers: [
-        { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
+        { provide: AlternateItemsFacade, useFactory: () => alternateItemsFacadeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
@@ -155,18 +145,6 @@ describe('SummaryDescriptionCellTemplateComponent', () => {
     }));
 
     it('should show summary original item details popup when description is click if its an alternate item', fakeAsync(() => {
-      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-      spyOn(estimateLineItemSummaryService, 'getOriginalItemDetails')
-        .withArgs('replaced-id-1')
-        .and.returnValue(
-          of({
-            catalogNumber: 'catalog-number-1',
-            itemDescription: 'item-description-1',
-            manufacturer: 'manufacturer-1',
-            sizeString: 'size-string-1',
-            unitPrice: 100,
-          } as OriginalItemDetails)
-        );
       const fixture = TestBed.createComponent(WrapperComponent);
       fixture.componentInstance.dataSource = [
         {
@@ -205,18 +183,6 @@ describe('SummaryDescriptionCellTemplateComponent', () => {
     }));
 
     it('should hide summary original item details popup when clicked outside popup', fakeAsync(() => {
-      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-      spyOn(estimateLineItemSummaryService, 'getOriginalItemDetails')
-        .withArgs('replaced-id-1')
-        .and.returnValue(
-          of({
-            catalogNumber: 'catalog-number-1',
-            itemDescription: 'item-description-1',
-            manufacturer: 'manufacturer-1',
-            sizeString: 'size-string-1',
-            unitPrice: 100,
-          } as OriginalItemDetails)
-        );
       const fixture = TestBed.createComponent(WrapperComponent);
       fixture.componentInstance.dataSource = [
         {
@@ -246,17 +212,16 @@ describe('SummaryDescriptionCellTemplateComponent', () => {
       let summaryOriginalItemDetailsPopup: DxPopupComponent;
 
       beforeEach(fakeAsync(() => {
-        const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-        spyOn(estimateLineItemSummaryService, 'getOriginalItemDetails')
-          .withArgs('replaced-id-1')
-          .and.returnValue(
-            of({
-              catalogNumber: 'catalog-number-1',
-              itemDescription: 'item-description-1',
-              manufacturer: 'manufacturer-1',
-              sizeString: 'size-string-1',
-            } as OriginalItemDetails)
-          );
+        const alternateItemsFacade = TestBed.inject(AlternateItemsFacade);
+        alternateItemsFacade.getReplacedItemDetailSuccess$ = of({
+          replacedItemDetail: {
+            catalogNumber: 'catalog-number-1',
+            itemDescription: 'item-description-1',
+            manufacturer: 'manufacturer-1',
+            sizeString: 'size-string-1',
+          },
+        }) as any;
+
         fixture = TestBed.createComponent(WrapperComponent);
         fixture.componentInstance.dataSource = [
           {

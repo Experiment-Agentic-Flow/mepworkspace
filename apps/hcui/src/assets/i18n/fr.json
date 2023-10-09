@@ -204,14 +204,7 @@
       "noDataText1_of_2": "Il n'y a pas d'articles à afficher. Accédez à",
       "noDataTextNavigateLink": "Saisie",
       "noDataText2_of_2": "pour ajouter des articles",
-      "totals": "Totaux",
-      "originalItem": {
-        "title": "Article original",
-        "catalogNumber": "Référence catalogue",
-        "itemDescription": "Description de l'article",
-        "size": "Dimension",
-        "manufacturer": "Fabricant"
-      }
+      "totals": "Totaux"
     },
     "grouping": {
       "drawing": "Dessin",
@@ -237,8 +230,7 @@
       "itemsFilteredOn": "Articles filtrés par",
       "clear": "Supprimer",
       "supplierPriceTooltip": "Prix net défini par le prix du fournisseur",
-      "summaryNetPriceTooltip": "Prix net défini par l'utilisateur",
-      "alternateItemTooltip": "Il s'agit d'un article alternatif"
+      "summaryNetPriceTooltip": "Prix net défini par l'utilisateur"
     },
     "sendQuote": {
       "quoteNameRequired": "Le nom du devis est requis",

@@ -17,6 +17,7 @@ describe('Summary Selectors', () => {
         filterMissingPriceItems: false,
         filterMissingLaborItems: false,
         summaryGridLoaded: false,
+        replacedItemDetails: [],
       },
     };
   });
@@ -141,6 +142,14 @@ describe('Summary Selectors', () => {
       const result = summaryQuery.getAreMissingLaborItemsFiltered(storeState);
 
       expect(result).toEqual(false);
+    });
+  });
+
+  describe('getReplacedItemDetails', () => {
+    it("should return replaced item details", () => {
+      const result = summaryQuery.getReplacedItemDetails(storeState);
+
+      expect(result).toEqual([]);
     });
   });
 });
