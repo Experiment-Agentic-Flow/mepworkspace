@@ -20,6 +20,9 @@ namespace MEP.automation.navigation.Pages
     private By _byQuotesOrdersLink = By.Id("menuQuotesAndOrders");
     private By _bySearchLink = By.Id("menuSearch");
     private By _bySettingsLink = By.Id("menuSettings");
+    private By _costLibrariesLink = By.Id("left-nav-menu-item-cost-library");
+    private By _estimatesLink = By.Id("left-nav-menu-item-estimate");
+    private By _projectsLink = By.Id("left-nav-menu-item-project");
 
     #endregion By Locators
 
@@ -40,6 +43,12 @@ namespace MEP.automation.navigation.Pages
     public void ClickSearchLink() => ActionsHelper.Click(_bySearchLink);
 
     public void ClickSettingshLink() => ActionsHelper.Click(_bySettingsLink);
+
+    public void ClickCostLibrariesLink() => ActionsHelper.Click(_costLibrariesLink);
+
+    public void ClickEstimatesLink() => ActionsHelper.Click(_estimatesLink);
+
+    public void ClickProjectsLink() => ActionsHelper.Click(_projectsLink);
 
     #endregion Methods
   }
