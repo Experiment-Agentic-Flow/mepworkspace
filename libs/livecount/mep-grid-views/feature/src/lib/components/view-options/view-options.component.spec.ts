@@ -133,11 +133,13 @@ describe('ViewOptionsComponent', () => {
     expect(component.viewSettingsGroupKey).toEqual('test-key');
   });
 
-  it('deletedView$ should display toast message', () => {
+  it('deletedView$ should remove edited tag from views selector and display success toast message', () => {
     const deletedView = { id: 'view-id', name: 'view-name' };
     mepGridViewsFacade.deletedView$ = of(deletedView);
 
     createComponent();
+
+    expect(stateService.setGridEdited).toHaveBeenCalledWith(false);
     expect(toastService.success).toHaveBeenCalledWith('en.mepGridViewsFeature.deleteDialog.viewDeleted');
   });
 

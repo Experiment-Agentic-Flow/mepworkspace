@@ -61,6 +61,8 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
         filter((deletedView) => !!deletedView)
       )
       .subscribe((deletedView) => {
+        this.stateService.setGridEdited(false);
+
         const message = this.translocoService.translate('mepGridViewsFeature.deleteDialog.viewDeleted', {
           viewName: deletedView.name,
         });
