@@ -1,5 +1,7 @@
 Feature: EditTakeoffItem
 
+As an estimator, I want to be able to edit the takeoff item after I have added it to the Takeoff Manager
+
 Scenario: Update Description of a Takeoff Item in the Takeoff Manager Table
   Given the estimator is on the quantity takeoff page
   And the estimator has added a Window based Takeoff Item with manually entered quantity values

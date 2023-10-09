@@ -1,5 +1,7 @@
 Feature: DeleteTakeoffItem
 
+As an estimator, I want to be able to delete an item from the takeoff manager
+
 Scenario: Delete a Takeoff Item that does not have annotations linked
   Given the estimator is on the quantity takeoff page
   And the estimator has added a Window based Takeoff Item with manually entered quantity values
