@@ -1,14 +1,9 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using OpenQA.Selenium;
-using OpenQA.Selenium.Interactions;
-using analyticsPortal_e2e.Helper;
 using MEP.automation.core;
-using MEP.automation.core.Values;
-using System.Threading;
+using MEP.automation.core.Helpers;
+using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
 using SeleniumExtras.WaitHelpers;
+using System;
 
 namespace analyticsPortal_e2e.Pages
 {
@@ -32,6 +27,8 @@ namespace analyticsPortal_e2e.Pages
     private By _byPasswordAutomation = By.CssSelector("div.visible-md.visible-lg input[name='password']");
     private By _bySubmitButtonAutomation = By.CssSelector("div.visible-md.visible-lg input[name='signInSubmitButton']");
     private By _byLicensePortalLogo = By.CssSelector("div.identity-placeholder-image");
+    private By _byLicenseManagementPortalHeader = By.CssSelector("h1.app-title");      
+    private By _byLMPCookieFooterCloseButton = By.CssSelector("button.banner-close-button");
 
     // Elements on the page
     private IWebElement usernameLabel => WebDriver.FindElement(By.CssSelector("label[for='username']"));
@@ -42,6 +39,7 @@ namespace analyticsPortal_e2e.Pages
     public string TidUsernameText() => usernameLabel.Text.ToString();
     public void ClickAcceptCookie() => ActionsHelper.Click(_byAcceptAllCookiesButton);
     public void ClickNextButton() => ActionsHelper.Click(_byNextButton);                                  // Next button - for standard user-logins
+    public void ClickLMPfooterCloseButton() => ActionsHelper.Click(_byLMPCookieFooterCloseButton);
     public void ClickSignInButton() => ActionsHelper.Click(_bySignInButton);
     public void EnterUserName(string usrName) => ActionsHelper.SendKeys(_byUserNameTextbox, usrName);     // Username field for standard user-logins
     public void EnterPassword(string pwd) => ActionsHelper.SendKeys(_byPasswordTextbox, pwd);             // Password field for standard user-logins
@@ -50,9 +48,17 @@ namespace analyticsPortal_e2e.Pages
     public void EnterAutomationPassword(string pwd) => ActionsHelper.SendKeys(_byPasswordAutomation, pwd);        // Password field for test-automation user-logins
     public void ClickAutomationSubmit() => ActionsHelper.Click(_bySubmitButtonAutomation);
     public bool CheckForLicensePortalLogo() => ActionsHelper.IsElementDisplayed(_byLicensePortalLogo);
-    public bool LicensePortalLogoClickableWait()
+    public bool CheckForLicensePortalHeader() => ActionsHelper.IsElementDisplayed(_byLicenseManagementPortalHeader);
+    public bool LicensePortalHeaderClickableWait()             // header element with text 'License Management Portal' when signed-in and LMP page is open
     {
-      var wait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromSeconds(60));
+      var wait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromSeconds(30));
+      wait.Until(ExpectedConditions.ElementIsVisible(_byLicenseManagementPortalHeader));  
+      return CheckForLicensePortalHeader();
+    }
+
+    public bool LicensePortalLogoClickableWait()              // image element with text 'License Management Portal' when TID sign-in page to LMP is open
+    {
+      var wait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromSeconds(30));
       wait.Until(ExpectedConditions.ElementIsVisible(_byLicensePortalLogo));
       return CheckForLicensePortalLogo();
     }
