@@ -31,14 +31,15 @@ namespace MEP.automation.pricing.Helper
       _webDriverManager = webDriverManager;
     }
 
-    public void ApplyPickedSuppliers()
+    public void ApplyPickedSuppliers(string ordertype = "manual")
     {
       _pickSuppliersPage.ClickGetPrices();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _pricingResultsPage.WaitUntilStatusContainerVisible();
       _pricingResultsPage.WaitUntilStatusContainerInvisible();
-      _pricingResultsPage.WaitUntilLowestPriceVisible();
+      if (ordertype == "manual") _pricingResultsPage.WaitUntilLowestPriceVisibleDist1();
+      else _pricingResultsPage.WaitUntilLowestPriceVisibleDist2();
       _pricingResultsPage.WaitUntilLowestPriceIconVisible();
     }
 
@@ -54,9 +55,9 @@ namespace MEP.automation.pricing.Helper
     {
       PickSuppliers(ordertype);
       _pickSuppliersPage.ClickAlternatesSwitch();
-      _pickSuppliersPage.WaitUntilAlternatesSwitchOffVisible();
-      //_waitHelper.PowerNap("large");
-      SelectLowestPrice();
+      _pickSuppliersPage.WaitUntilAlternatesSwitchOnIsInvisible();
+      _waitHelper.PowerNap("large");
+      SelectLowestPrice(ordertype);
       ApplyPriceSelections();
     }
 
@@ -83,9 +84,9 @@ namespace MEP.automation.pricing.Helper
       }
     }
 
-    public void SelectLowestPrice()
+    public void SelectLowestPrice(string ordertype = "manual")
     {
-      ApplyPickedSuppliers();
+      ApplyPickedSuppliers(ordertype);
       _pricingResultsPage.WaitUntilItemDescriptionVisible();
       _pricingResultsPage.ClickItemDescriptionSearch();
       _waitHelper.PowerNap("medium");

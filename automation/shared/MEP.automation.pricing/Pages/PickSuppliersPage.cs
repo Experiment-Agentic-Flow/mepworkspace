@@ -12,7 +12,7 @@ namespace MEP.automation.pricing.Pages
     #region By Locators
 
     private By _byAlternatesSwitch = By.Id("toggle");
-    private By _byAlternatesSwitchOff = By.CssSelector(".dx-switch-off");
+    private By _byAlternatesSwitchOn = By.CssSelector(".dx-switch-on-value");
     private By _byCheckbox = By.CssSelector(".dx-checkbox-icon");
     private By _byGetPricesButton = By.Id("btnGetPrices");
     private By _byPageHeader = By.Id("priceSettingsTitle");
@@ -40,7 +40,7 @@ namespace MEP.automation.pricing.Pages
 
     public string ReturnSupplierNameColumnHeader() => ActionsHelper.ReturnText(_bySupplierNameColumnHeader);
 
-    public void WaitUntilAlternatesSwitchOffVisible() => WaitHelper.WaitUntilElementIsVisible(_byAlternatesSwitchOff);
+    public void WaitUntilAlternatesSwitchOnIsInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byAlternatesSwitchOn);
 
     #endregion Methods
   }

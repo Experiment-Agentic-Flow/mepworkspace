@@ -40,6 +40,8 @@ namespace sxui_e2e.Helper
       _bOMListPage.UploadFile(bOMFields.Folder, bOMFields.FileName);
       _bOMListPage.ClickCreateBOMButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible(120000);
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }
 
     public void CreateBOMAndInitiatePricing()
