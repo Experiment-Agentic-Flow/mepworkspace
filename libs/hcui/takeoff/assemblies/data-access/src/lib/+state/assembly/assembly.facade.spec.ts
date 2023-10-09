@@ -1,21 +1,15 @@
 import { TestBed } from '@angular/core/testing';
-import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { ReplaySubject } from 'rxjs';
-import * as AssemblyTakeoffAction from '../assembly-takeoff.actions';
-import * as AssemblyTakeoffQuery from '../assembly-takeoff.selectors';
-import { AssemblyTakeoffDetailFacade } from './assembly-takeoff-detail.facade';
+import * as AssemblyAction from './assembly.actions';
+import { AssemblyFacade } from './assembly.facade';
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
-import { AssemblySearchItemsFacade } from '../assembly-search-items.facade';
+import * as AssemblyTakeoffQuery from '../assembly-takeoff.selectors';
 
-describe('AssemblyTakeoffDetailFacade', () => {
-  let actions$: ReplaySubject<any>;
-
+describe('AssemblyFacade', () => {
   beforeEach(() => {
-    actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       imports: [],
-      providers: [AssemblyTakeoffDetailFacade, provideMockStore({}), provideMockActions(() => actions$)],
+      providers: [AssemblyFacade, provideMockStore({})],
     });
   });
 
@@ -24,7 +18,7 @@ describe('AssemblyTakeoffDetailFacade', () => {
   });
 
   it('should create', () => {
-    const subject = TestBed.inject(AssemblyTakeoffDetailFacade);
+    const subject = TestBed.inject(AssemblyFacade);
     expect(subject).toBeTruthy();
   });
 
@@ -34,11 +28,25 @@ describe('AssemblyTakeoffDetailFacade', () => {
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyType, expectedAssemblyType);
 
-      const subject = TestBed.inject(AssemblyTakeoffDetailFacade);
+      const subject = TestBed.inject(AssemblyFacade);
       let actualAssemblyType;
       subject.assemblyType$.subscribe((assemblyType) => (actualAssemblyType = assemblyType));
 
       expect(actualAssemblyType).toEqual(expectedAssemblyType);
+    });
+  });
+
+  describe('assemblySelectedForTakeoff', () => {
+    it('should dispatch the assemblySelectedForTakeoff action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(AssemblyFacade);
+      subject.assemblySelectedForTakeoff('catalog', 'item-id');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        AssemblyAction.assemblySelected({ catalog: 'catalog', itemId: 'item-id' })
+      );
     });
   });
 
@@ -47,10 +55,10 @@ describe('AssemblyTakeoffDetailFacade', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
-      const subject = TestBed.inject(AssemblyTakeoffDetailFacade);
+      const subject = TestBed.inject(AssemblyFacade);
       subject.countChanged(123);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyTakeoffAction.assemblyCountChanged({ count: 123 }));
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.assemblyCountChanged({ count: 123 }));
     });
   });
 
@@ -59,22 +67,22 @@ describe('AssemblyTakeoffDetailFacade', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
-      const subject = TestBed.inject(AssemblyTakeoffDetailFacade);
+      const subject = TestBed.inject(AssemblyFacade);
       subject.lengthChanged(111);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyTakeoffAction.assemblyLengthChanged({ length: 111 }));
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.assemblyLengthChanged({ length: 111 }));
     });
   });
 
-  describe('addAssemblyComponentItem', () => {
-    it('should dispatch the assemblyLibraryItemAdded action', () => {
+  describe('takeoffCommitted', () => {
+    it('should dispatch the takeoff committed action', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
-      const subject = TestBed.inject(AssemblySearchItemsFacade);
-      subject.assemblyLibraryItemAdded('abc', 'cat');
+      const subject = TestBed.inject(AssemblyFacade);
+      subject.takeoffCommitted();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyTakeoffAction.assemblyLibraryItemAdded({itemId: 'abc', catalog:'cat'}));
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.takeoffCommitted());
     });
   });
 });
