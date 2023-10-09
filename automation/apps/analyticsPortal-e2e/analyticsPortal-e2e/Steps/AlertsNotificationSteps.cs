@@ -45,7 +45,7 @@ namespace analyticsPortal_e2e.Steps
       _alertsHelper = new AlertsHelper(_webDriverManager, output);
       _output = output;
       _waitHelper = new WaitHelper(_webDriverManager);
-      _caLoginHelper = new CALoginHelper(_webDriverManager, _output);
+      _caLoginHelper = new CALoginHelper(_webDriverManager); 
       _caLoginHelper.WaitForPageToRefresh();
     }
 

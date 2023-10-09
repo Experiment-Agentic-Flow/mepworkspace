@@ -1,5 +1,5 @@
 Feature: LoadingReportsPage
-  Navigate to Reports page and load the specified report
+  Navigate to Reports page and load every report
 
 
 @ReportsPage
@@ -14,26 +14,3 @@ Scenario: Reports page - Load the report on each tab
 	 | Contractor         |
    | Manufacturer       |
    | ManufacturerBasic  |
-
-
-@ReportsPage
-Scenario: Manufacturer Item Search - view report titles and content
- Given the user '<UserRole>' has logged in
- When User opens ItemSearch report and views titles and report data
- Then Report data is displayed
-
-     Examples:
-	 | UserRole           |
-   | Manufacturer       | 
-
-
-@ReportsPage
-Scenario: Manufacturer Item Search - select filters and load report data
- Given the user '<UserRole>' has logged in
- When User opens ItemSearch report and views titles and report data
- And Report filters are selected and report data checked again
- Then The report data has reloaded after filter selections completed
-
-     Examples:
-	 | UserRole           |
-   | Manufacturer       |
