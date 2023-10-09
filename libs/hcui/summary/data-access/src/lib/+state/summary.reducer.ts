@@ -18,6 +18,7 @@ export interface SummaryState {
   filterMissingPriceItems: boolean;
   filterMissingLaborItems: boolean;
   replacedItemDetails: ReplacedItemDetail[];
+  selectedReplacedItemDetail: ReplacedItemDetail;
 }
 
 export interface SummaryPartialState {
@@ -36,6 +37,7 @@ export const initialState: SummaryState = {
   filterMissingPriceItems: false,
   filterMissingLaborItems: false,
   replacedItemDetails: [],
+  selectedReplacedItemDetail: null,
 };
 
 export function summaryReducer(
@@ -169,13 +171,22 @@ export function summaryReducer(
       break;
     }
 
+    case SummaryActionTypes.AlternateItemSelected: {
+      state = {
+        ...state,
+        selectedReplacedItemDetail: null,
+      };
+      break;
+    }
+
     case SummaryActionTypes.GetReplacedItemDetailSuccess: {
-      if (action.isNew) {
-        state = {
-          ...state,
-          replacedItemDetails: [...state.replacedItemDetails, action.replacedItemDetail],
-        };
-      }
+      state = {
+        ...state,
+        replacedItemDetails: action.isNew
+          ? [...state.replacedItemDetails, action.replacedItemDetail]
+          : [...state.replacedItemDetails],
+        selectedReplacedItemDetail: action.replacedItemDetail,
+      };
       break;
     }
 
@@ -188,6 +199,7 @@ export function summaryReducer(
         filterMissingPriceItems: false,
         filterPricingUpdateItems: false,
         replacedItemDetails: [],
+        selectedReplacedItemDetail: null,
       };
       break;
     }

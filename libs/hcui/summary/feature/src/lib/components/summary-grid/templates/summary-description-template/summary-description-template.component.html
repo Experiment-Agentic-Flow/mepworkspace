@@ -44,7 +44,7 @@
       >
         <mep-item-info
           [title]="'summaryFeature.grid.originalItem.title' | transloco"
-          [items]="summaryOriginalItemDetails"
+          [items]="summaryOriginalItemDetails$ | async"
           (closeClick)="onSummaryOriginalItemDetailsPopupClose()"
         ></mep-item-info>
       </dx-popup>

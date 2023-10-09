@@ -90,7 +90,7 @@ export class SummaryEffects {
         const replacedItemDetail = replacedItemDetails.find((item) => item.id === action.replacedId);
 
         if (replacedItemDetail) {
-          return of(new GetReplacedItemDetailSuccess(replacedItemDetail)).pipe(delay(100));
+          return of(new GetReplacedItemDetailSuccess(replacedItemDetail));
         }
 
         return this.lineItemSummaryService.getReplacedItemDetail(action.replacedId).pipe(

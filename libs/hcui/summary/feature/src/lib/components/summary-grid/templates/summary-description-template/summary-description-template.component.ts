@@ -7,8 +7,8 @@ import {
 } from '@hcworkspace/hcui/summary/data-access';
 import { ItemInfo } from '@hcworkspace/shared/user-interface/mep-item-info';
 import { scopeName } from '../../../../transloco.scope';
-import { take, takeUntil } from 'rxjs/operators';
-import { Subject } from 'rxjs';
+import { filter, map, take, takeUntil } from 'rxjs/operators';
+import { Observable, Subject } from 'rxjs';
 
 @Component({
   selector: 'mep-summary-description-template',
@@ -18,30 +18,23 @@ import { Subject } from 'rxjs';
 })
 export class SummaryDescriptionCellTemplateComponent implements OnDestroy {
   activeReplacedId;
-  summaryOriginalItemDetails: ItemInfo[] = [];
+  summaryOriginalItemDetails$: Observable<ItemInfo[]>;
   ORIGINAL_ITEM_DETAILS_POPUP_WIDTH = 450;
 
   private unsubscribe$ = new Subject<void>();
 
-  constructor(
-    private alternateItemsFacade: AlternateItemsFacade,
-    private translocoService: TranslocoService,
-    private cd: ChangeDetectorRef
-  ) {}
+  constructor(private alternateItemsFacade: AlternateItemsFacade, private translocoService: TranslocoService) {
+    this.summaryOriginalItemDetails$ = this.alternateItemsFacade.selectedReplacedItemDetail$.pipe(
+      filter((selectedReplacedItemDetail) => !!selectedReplacedItemDetail),
+      map((selectedReplacedItemDetail) => this.setSummaryOriginalItemDetails(selectedReplacedItemDetail))
+    );
+  }
 
   onDescriptionClick(replaceId: string) {
     this.activeReplacedId = replaceId;
-    this.summaryOriginalItemDetails = [];
 
     if (!!this.activeReplacedId) {
       this.alternateItemsFacade.alternateItemSelected(replaceId);
-
-      this.alternateItemsFacade.getReplacedItemDetailSuccess$
-        .pipe(take(1), takeUntil(this.unsubscribe$))
-        .subscribe(({ replacedItemDetail }: { replacedItemDetail: ReplacedItemDetail }) => {
-          this.setSummaryOriginalItemDetails(replacedItemDetail);
-          this.cd.markForCheck();
-        });
     }
   }
 
@@ -50,7 +43,7 @@ export class SummaryDescriptionCellTemplateComponent implements OnDestroy {
   }
 
   private setSummaryOriginalItemDetails(replacedItemDetail: ReplacedItemDetail) {
-    this.summaryOriginalItemDetails = [
+    return [
       {
         fieldName: this.translocoService.translateObject(`${scopeName}.grid.originalItem.catalogNumber`),
         fieldValue: replacedItemDetail.catalogNumber,

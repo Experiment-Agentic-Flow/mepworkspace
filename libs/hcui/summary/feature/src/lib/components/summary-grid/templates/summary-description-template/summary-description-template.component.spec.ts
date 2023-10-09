@@ -39,7 +39,7 @@ class WrapperComponent {
 describe('SummaryDescriptionCellTemplateComponent', () => {
   beforeEach(waitForAsync(() => {
     const alternateItemsFacadeStub = MockService(AlternateItemsFacade, {
-      getReplacedItemDetailSuccess$: EMPTY,
+      selectedReplacedItemDetail$: EMPTY,
     });
 
     TestBed.configureTestingModule({
@@ -213,14 +213,13 @@ describe('SummaryDescriptionCellTemplateComponent', () => {
 
       beforeEach(fakeAsync(() => {
         const alternateItemsFacade = TestBed.inject(AlternateItemsFacade);
-        alternateItemsFacade.getReplacedItemDetailSuccess$ = of({
-          replacedItemDetail: {
-            catalogNumber: 'catalog-number-1',
-            itemDescription: 'item-description-1',
-            manufacturer: 'manufacturer-1',
-            sizeString: 'size-string-1',
-          },
-        }) as any;
+        alternateItemsFacade.selectedReplacedItemDetail$ = of({
+          id: 'id-1',
+          catalogNumber: 'catalog-number-1',
+          itemDescription: 'item-description-1',
+          manufacturer: 'manufacturer-1',
+          sizeString: 'size-string-1',
+        });
 
         fixture = TestBed.createComponent(WrapperComponent);
         fixture.componentInstance.dataSource = [
