@@ -55,6 +55,11 @@ const getSummaryGridLoaded = createSelector(getSummaryState, (state: SummaryStat
 
 const getReplacedItemDetails = createSelector(getSummaryState, (state: SummaryState) => state.replacedItemDetails);
 
+const getSelectedReplacedItemDetail = createSelector(
+  getSummaryState,
+  (state: SummaryState) => state.selectedReplacedItemDetail
+);
+
 export const summaryQuery = {
   getSummaryNotificationLoaded,
   getSummaryNotifications,
@@ -67,4 +72,5 @@ export const summaryQuery = {
   getAreMissingLaborItemsFiltered,
   getSummaryGridLoaded,
   getReplacedItemDetails,
+  getSelectedReplacedItemDetail,
 };

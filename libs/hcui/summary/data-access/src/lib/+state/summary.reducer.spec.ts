@@ -13,6 +13,7 @@ import {
   SummaryGridLoadSuccess,
   ClearNotificationsFilter,
   GetReplacedItemDetailSuccess,
+  AlternateItemSelected,
 } from './summary.actions';
 import { SummaryState, summaryReducer, initialState } from './summary.reducer';
 import { SummaryNotification } from '../models/summary-notification-model';
@@ -365,6 +366,17 @@ describe('Summary Reducer', () => {
     });
   });
 
+  describe('AlternateItemSelected', () => {
+    it('should reset selected replaced item detail when alternate items selected', () => {
+      const replacedId = '1';
+      const previousState = { selectedReplacedItemDetail: { id: 1 } } as any;
+      const action = new AlternateItemSelected(replacedId);
+      const result = summaryReducer(previousState, action);
+
+      expect(result.selectedReplacedItemDetail).toBeNull();
+    });
+  });
+
   describe('GetReplacedItemDetailSuccess', () => {
     it('should cache new replaced item detail when get replaced item detail got success', () => {
       const replacedItemDetail = { id: '1' } as ReplacedItemDetail;
@@ -386,6 +398,17 @@ describe('Summary Reducer', () => {
       const result = summaryReducer(previousState, action);
 
       expect(result.replacedItemDetails).toEqual([replacedItemDetail]);
+    });
+
+    it('should set selected replaced item detail when get replaced item detail got success', () => {
+      const selectedReplacedItemDetail = { id: '1' } as ReplacedItemDetail;
+      const previousState = <any>{
+        replacedItemDetails: [],
+      };
+      const action = new GetReplacedItemDetailSuccess(selectedReplacedItemDetail);
+      const result = summaryReducer(previousState, action);
+
+      expect(result.selectedReplacedItemDetail).toEqual(selectedReplacedItemDetail);
     });
   });
 

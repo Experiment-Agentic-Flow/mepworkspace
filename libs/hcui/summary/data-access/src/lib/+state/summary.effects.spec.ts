@@ -230,7 +230,7 @@ describe('SummaryEffects', () => {
       expect(emits[0]).toEqual(new GetReplacedItemDetailSuccess(replacedItemDetail, true));
     });
 
-    it('should dispatch a GetReplacedItemDetailSuccess action when previous selected alternate item is selected', fakeAsync(() => {
+    it('should dispatch a GetReplacedItemDetailSuccess action when previous selected alternate item is selected', () => {
       const replacedId = '1';
       const replacedItemDetail = { id: replacedId } as ReplacedItemDetail;
       const storeMock = TestBed.inject(MockStore);
@@ -243,11 +243,10 @@ describe('SummaryEffects', () => {
 
       // Act
       actions$.next(new AlternateItemSelected(replacedId));
-      tick(100);
 
       // Assert
       expect(emits[0]).toEqual(new GetReplacedItemDetailSuccess(replacedItemDetail));
-    }));
+    });
 
     it('should dispatch a GetReplacedItemDetailError action when replaced item detail got failure on alternate item selected', () => {
       const replacedId = '1';
