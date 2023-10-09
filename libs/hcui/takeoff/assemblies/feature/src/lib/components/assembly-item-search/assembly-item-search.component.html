@@ -1,0 +1,77 @@
+<div class="assembly-item-search-container" (click)="clickOnOutsideOfSliderPanel($event)">
+  <mep-slider-panel
+    id="takeoffAssemblyItemSearch"
+    direction="bottom"
+    [canTrapFocus]="true"
+    [isOpen]="true"
+    (close)="onCloseAssemblyItemSearch()"
+    [panelHeight]="'70%'"
+    [panelWidth]="'100%'"
+    [showCloseBtn]="true"
+    [isHeaderHidden]="false"
+    [showMepBusy]="isSpinnerVisible"
+    [mepBusySize]="'medium'"
+  >
+    <ng-template #headerTitleTemplate>
+      <h2 class="title" id="headerTitle">{{ 'assembliesTakeoffFeature.assemblyItemSearch.title' | transloco }}</h2>
+    </ng-template>
+
+    <ng-template #panelContent>
+      <div class="assembly-item-search-panel">
+        <div class="aseembly-item-search-toolbar">
+          <mep-takeoff-toolbar
+            [showAuditTrail]="false"
+            [activeToolbarItem]="activeToolbarItem$ | async"
+            (searchClicked)="onTakeoffToolbarItemClick($event)"
+            (favoritesTakeoffClicked)="onTakeoffToolbarItemClick($event)"
+            (addCustomItemClicked)="onTakeoffToolbarItemClick($event)"
+          >
+          </mep-takeoff-toolbar>
+        </div>
+        <div class="aseembly-item-search-grid" [ngSwitch]="activeToolbarItem$ | async">
+          <ng-container *ngSwitchCase="toolbarOptions.Favorites" [ngTemplateOutlet]="assemblyFavoriteItemSearch"></ng-container>
+          <ng-container *ngSwitchCase="toolbarOptions.Search" [ngTemplateOutlet]="assemblyItemSearch"></ng-container>
+          <ng-container *ngSwitchCase="toolbarOptions.CustomItem" [ngTemplateOutlet]="assemblyItemSearchCustomItems"></ng-container>
+        </div>
+      </div>
+    </ng-template>
+  </mep-slider-panel>
+
+  <ng-template #assemblyFavoriteItemSearch>
+    <mep-content-search
+      data-test="assembly-item-search-favorites"
+      [options]="favoritesContentSearchOptions"
+      (searchReady)="onFavoritesContentSearchReady($event)"
+    ></mep-content-search>
+  </ng-template>
+
+  <ng-template #assemblyItemSearch>
+    <mep-content-search
+      data-test="assembly-item-search-library"
+      [options]="libraryContentSearchOptions"
+      (searchReady)="onLibraryContentSearchReady($event)"
+    ></mep-content-search>
+  </ng-template>
+
+  <ng-template #assemblyItemSearchCustomItems>
+    <div class="custom-items-search-panel">
+      <div>
+        <button
+          type="button"
+          [disabled]="selectedCustomItems.length === 0"
+          class="theme-button-primary action-item"
+          (click)="addCustomItemToAssembly()"
+        >
+          {{ 'assembliesTakeoffFeature.assemblyItemSearch.add' | transloco }}
+        </button>
+      </div>
+    </div>
+    <mep-custom-item-takeoff-grid      
+      [isGridEditingDisabled]="true"
+      [isToolbarVisible]="false"
+      gridStoreKey="add-assembly-custom-item-grid"
+      (selectionChanged)="onCustomItemSelectionChanged($event)"
+      [deselectRow]="shouldDeselectRow"
+    ></mep-custom-item-takeoff-grid>
+  </ng-template>
+</div>

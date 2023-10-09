@@ -1,7 +1,6 @@
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyContentItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Guid } from 'guid-typescript';
 
@@ -12,10 +11,13 @@ export const mapToEstimateLineItem = (
   estimateLineItem: Partial<EstimateLineItem>
 ): Partial<EstimateLineItem> => {
   return {
-    id: takeoff.id,
     catalog: estimateLineItem.catalog,
     catalogNumber: takeoff.catalogNumber,
+    children: estimateLineItem.children ? mapChildEstimateLineItems(drawing, estimateId, estimateLineItem) : null,
     discountMultiplier: 1,
+    drawingId: drawing?.id,
+    estimateId: estimateId,
+    id: takeoff.id,
     isAssembly: estimateLineItem.isAssembly,
     itemDescription: takeoff.description,
     itemId: takeoff.itemId,
@@ -31,32 +33,18 @@ export const mapToEstimateLineItem = (
     priceTotal: takeoff.pricing.priceTotal,
     quantity: takeoff.measureType === ItemMeasureType.Count ? takeoff.count : takeoff.length,
     unitPrice: takeoff.pricing.price,
-    assemblyCount: estimateLineItem.isAssembly ? (takeoff.count === null ? undefined : takeoff.count) : undefined,
-    assemblyLength: estimateLineItem.isAssembly ? (takeoff.length === null ? undefined : takeoff.length) : undefined,
-    children: estimateLineItem.children ? mapChildEstimateLineItems(drawing, estimateId, estimateLineItem) : null,
-    drawingId: drawing?.id,
-    estimateId: estimateId,
   };
 };
 
 const mapChildEstimateLineItems = (drawing: Drawing, estimateId, estimateLineItem): EstimateLineItem[] => {
-  return estimateLineItem.children.map((childItem: AssemblyContentItem) => {
+  return estimateLineItem.children.map((childItem: EstimateLineItem) => {
     return {
       ...childItem,
       id: Guid.create().toString(),
       drawingId: drawing?.id,
       estimateId: estimateId,
       discountMultiplier: 1,
-      labor: childItem.laborHours,
-      manufacturer: childItem.manufacturerName,
-      material: childItem.materialName,
       origin: Origin.Manual,
-      quantity: childItem.totalQuantity,
-      isAssembly: false,
-      assemblyItemQuantity: childItem.quantity,
-      laborTotal: 0,
-      netPrice: 0,
-      priceTotal: 0,
     };
   });
 };

@@ -5,7 +5,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
   selector: 'mep-assembly-quantity-cell-template',
   template: `
     <div
-      *dxTemplate="let cell of 'assemblyquantitycelltemplate'"
+      *dxTemplate="let cell of 'itemQuantityCellTemplate'"
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
       [ngClass]="{
@@ -18,7 +18,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AssemblyQuantityCellTemplateComponent extends BaseCellTemplateComponent {
+export class AssemblyItemQuantityCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
 }
