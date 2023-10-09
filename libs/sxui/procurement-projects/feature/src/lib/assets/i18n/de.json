@@ -43,7 +43,9 @@
       "requiredQuantity": "Erforderliche Menge",
       "orderedQuantity": "Bestellte Menge",
       "outstandingQuantity": "Ausstehende Menge",
-      "Order#": "Bestellnr.",
+      "Quote/Order#": "Zitat/Bestellnr #",
+      "ordersTooltip": "Number of orders",
+      "quotesTooltip": "Number of quotes",
       "orderButton": {
         "tooltipForNoItemSelected": "Um eine Bestellung zu erstellen, wählen Sie zuerst einen oder mehrere Artikel",
         "tooltipForNoSupplier": "To create an order, supplier pricing must be applied",

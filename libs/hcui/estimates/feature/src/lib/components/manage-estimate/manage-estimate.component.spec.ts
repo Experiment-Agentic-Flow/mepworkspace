@@ -1,17 +1,17 @@
 import { getDebugNode } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { ApplicationType, ContentLanguage, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { ContentLanguage, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
 import { using } from 'jasmine-test-cases';
 import { MockDirective } from 'ng-mocks';
@@ -289,11 +289,15 @@ describe('ManageEstimateComponent', () => {
       stateServiceStub.companySettings$ = of(<any>{
         region: 'US',
         industry: DiscriminatorIndustry.Electrical,
-        selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.HVAC],
+        selectedIndustries: [
+          DiscriminatorIndustry.Electrical,
+          DiscriminatorIndustry.Mechanical,
+          DiscriminatorIndustry.HVAC,
+        ],
       });
       stateServiceStub.isUkLicense$ = of(false);
       stateServiceStub.isCHLicense$ = of(false);
-      stateServiceStub.featureFlagData$ = of({TruEst_HVAC: false}) as any;
+      stateServiceStub.featureFlagData$ = of({ TruEst_HVAC: false }) as any;
 
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
@@ -310,11 +314,15 @@ describe('ManageEstimateComponent', () => {
       stateServiceStub.companySettings$ = of(<any>{
         region: 'US',
         industry: DiscriminatorIndustry.Electrical,
-        selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.HVAC],
+        selectedIndustries: [
+          DiscriminatorIndustry.Electrical,
+          DiscriminatorIndustry.Mechanical,
+          DiscriminatorIndustry.HVAC,
+        ],
       });
       stateServiceStub.isUkLicense$ = of(false);
       stateServiceStub.isCHLicense$ = of(false);
-      stateServiceStub.featureFlagData$ = of({TruEst_HVAC: true}) as any;
+      stateServiceStub.featureFlagData$ = of({ TruEst_HVAC: true }) as any;
 
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
@@ -384,7 +392,7 @@ describe('ManageEstimateComponent', () => {
         color: 'red',
         treeId: 'treeId',
         treeName: 'WorkBreakdown',
-        industry: DiscriminatorIndustry.Electrical
+        industry: DiscriminatorIndustry.Electrical,
       },
     ];
     const stateServiceStub = TestBed.inject(StateService);
@@ -431,7 +439,6 @@ describe('ManageEstimateComponent', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.isUkLicense$ = of(false);
       stateServiceStub.isCHLicense$ = of(false);
-      stateServiceStub.applicationId$ = of(ApplicationType.Mep);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       component.estimateViewModel = new HcuiEstimateViewModel('testUser');
@@ -1864,22 +1871,21 @@ describe('ManageEstimateComponent', () => {
             treeId: 'treeId1',
             treeName: 'WorkBreakdown',
             industry: DiscriminatorIndustry.Electrical,
-            region: expectedEstimateRegion
+            region: expectedEstimateRegion,
           },
           <any>{
             color: 'red',
             treeId: 'treeId2',
             treeName: 'WorkBreakdown',
             industry: expectedEstimateIndustry,
-            region: expectedEstimateRegion
-
+            region: expectedEstimateRegion,
           },
           <any>{
             color: 'red',
             treeId: 'treeId3',
             treeName: 'WorkBreakdown',
             industry: DiscriminatorIndustry.HVAC,
-            region: expectedEstimateRegion
+            region: expectedEstimateRegion,
           },
         ];
 
@@ -2719,19 +2725,6 @@ describe('ManageEstimateComponent', () => {
     });
   });
 
-  it('applicationId$ should return type of the application', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.applicationId$ = of(ApplicationType.Mep);
-
-    const fixture = TestBed.createComponent(ManageEstimateComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    stateService.applicationId$.subscribe((data) => {
-      expect(component.applicationId).toEqual(data);
-    });
-  });
-
   describe('allUserProjects', () => {
     it('should load all projects', () => {
       const expectedProjects: any[] = [
@@ -2763,9 +2756,6 @@ describe('ManageEstimateComponent', () => {
           modifiedBy: 'Ken Adams',
         },
       ];
-
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.applicationId$ = of(ApplicationType.Mep);
 
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
@@ -2805,9 +2795,6 @@ describe('ManageEstimateComponent', () => {
           modifiedBy: 'Ken Adams',
         },
       ];
-
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.applicationId$ = of(ApplicationType.Mep);
 
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
@@ -2866,12 +2853,6 @@ describe('ManageEstimateComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.estimateProjectSelector = <any>{
-        close() {},
-      };
-
-      fixture.detectChanges();
-
       component.onCreateNewProjectOptionClicked();
 
       expect(component.selectedProjectId).toBeUndefined();
@@ -2918,22 +2899,5 @@ describe('ManageEstimateComponent', () => {
       expect(component.setAllowedLaborUnits).toHaveBeenCalledWith(true);
       expect(component.currentLaborUnit).toEqual(LaborUnits.TrimbleLabor);
     });
-  });
-
-  it('MCAA token validation should happen based on the type of application', () => {
-    const fixture = TestBed.createComponent(ManageEstimateComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    component.applicationId = ApplicationType.Mep;
-    component.currentLaborUnit = LaborUnits.MCAALabor;
-    component.isNewEstimate = true;
-
-    expect(component.isEstimateDataFormInvalid()).toBeTruthy();
-
-    spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
-    component.applicationId = ApplicationType.LiveCount;
-
-    expect(component.isEstimateDataFormInvalid()).toBeFalsy();
   });
 });

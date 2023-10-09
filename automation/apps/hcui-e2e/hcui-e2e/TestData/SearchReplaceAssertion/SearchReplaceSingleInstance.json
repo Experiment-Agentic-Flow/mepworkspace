@@ -724,5 +724,33 @@
     "Drawing": "No drawing",
     "Length": "10.00",
     "Count": ""
+  },
+  // After replacing trade service iten with empty size item library item
+  {
+    "ItemDescription": "Aluminum Gray",
+    "CatalogNumber": "TP7102723",
+    "MeasureType": "Count Based",
+    "Quantity": "10.00",
+    "WorkBreakdown": "WBS",
+    "SizeOne": "",
+    "SizeTwo": "",
+    "SizeThree": "",
+    "Size": "",
+    "ItemType": "Cable",
+    "Manufacturer": "manufacturer",
+    "Price": "2,804.82",
+    "PriceUnit": "100",
+    "Labor": "0.500",
+    "LaborUnit": "1",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "2,804.82",
+    "TotalPrice": "280.48",
+    "TotalLabor": "5.000",
+    "Origin": "Manual",
+    "Source": "Item Library",
+    "Measure": "C",
+    "Drawing": "No drawing",
+    "Length": "",
+    "Count": "10.00"
   }
 ]

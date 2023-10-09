@@ -41,6 +41,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
     private EstimateLineItemData _reTakeoffCountBasedCustomItemAsLengthBased = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/RetakeoffCustomItemsData.json"))[2];
     private EstimateLineItemData _reTakeoffLengthBasedCustomItemAsCountBased = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/RetakeoffCustomItemsData.json"))[3];
     private EstimateLineItemData _reTakeoffLengthBasedCustomItemAsLengthBased = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/RetakeoffCustomItemsData.json"))[1];
+    private EstimateLineItemData _customItemWithEmptySize = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[8];
     private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
     private Spinners _spinner;
@@ -318,6 +319,13 @@ namespace hcui_e2e.Steps.TakeoffSteps
     public void WhenTheEstimatorSelectsTheCustomItemAndClickOnDeleteIcon()
     {
       _auditTrailHelper.DeleteItemFromAuditTrail(0);
+    }
+
+    [Given(@"the estimator creates and commits a empty size Custom item")]
+    public void GivenTheEstimatorCreatesAndCommitsAEmptySizeCustomItem()
+    {
+      _auditTrailPage.ClickCustomItemsLink();
+      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _customItemWithEmptySize);
     }
   }
 }

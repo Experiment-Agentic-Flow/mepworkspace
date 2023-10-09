@@ -841,6 +841,7 @@ describe('HvacStandards Reducer', () => {
     it('should set selectedProject', () => {
       const previousState: HvacStandardsState = <any>{
         selectedProject: null,
+        isSpinnerVisible:false
       };
 
       const projectId = 'projectId';
@@ -849,6 +850,7 @@ describe('HvacStandards Reducer', () => {
       const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
       expect(result.selectedProjectId).toEqual(projectId);
+      expect(result.isSpinnerVisible).toEqual(true);
     });
   });
 
