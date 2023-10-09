@@ -71,6 +71,5 @@ namespace analyticsPortal_e2e.Steps
         Assert.True(prime);
       }
     }
-
   }
 }

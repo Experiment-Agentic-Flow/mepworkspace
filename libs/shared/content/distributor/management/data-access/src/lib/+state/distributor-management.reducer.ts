@@ -1,13 +1,14 @@
 import { createReducer, on, Action } from '@ngrx/store';
 
 import * as DistributorManagementActions from './distributor-management.actions';
-import { MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { ErpVendorResponse, MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 export const DISTRIBUTOR_MANAGEMENT_FEATURE_KEY = 'distributorManagement';
 
 export interface MyDistributorsState {
   distributors: MyDistributor[];
   myDistributors: Paginated<MyDistributor>;
+  erpVendors: Paginated<ErpVendorResponse>;
 }
 
 export interface DistributorManagementPartialState {
@@ -16,7 +17,8 @@ export interface DistributorManagementPartialState {
 
 export const initialState: MyDistributorsState = {
   distributors: [],
-  myDistributors: undefined
+  myDistributors: undefined,
+  erpVendors: undefined
 };
 
 const reducer = createReducer(
@@ -27,6 +29,11 @@ const reducer = createReducer(
   on(DistributorManagementActions.loadMyDistributorsSuccess, (state, action) => ({
     ...state,
     myDistributors: action.payload,
+  })),
+  on(DistributorManagementActions.loadErpVendors, (state) => ({ ...state, erpVendors: undefined })),
+  on(DistributorManagementActions.loadErpVendorsSuccess, (state, action) => ({
+    ...state,
+    erpVendors: action.erpVendors
   })),
   on(DistributorManagementActions.distributorDeleted, (state, action) => ({
     ...state,
