@@ -1,0 +1,20 @@
+export class ToolbeltActionsNames {
+  static InitializeToolbeltAccordionGroups = (): string => '[Toolbelt] InitializeToolbeltAccordionGroups';
+
+  static InitializeToolbeltAccordionGroupsSuccess = (): string =>
+    '[Toolbelt] InitializeToolbeltAccordionGroups Success';
+
+  static InitializeSystemDef = (): string => '[Toolbelt] InitializeSystemDef';
+
+  static InitializeSystemDefSuccess = (): string => '[Toolbelt] InitializeSystemDef Success';
+
+  static InitializeHangerSpecifications = (): string => '[Toolbelt] InitializeHangerSpecifications';
+
+  static InitializeHangerSpecificationsSuccess = (): string => '[Toolbelt] InitializeHangerSpecifications Success';
+
+  static SetInfoDialogVisibleAction = (): string => '[Toolbelt] SetInfoDialogVisibleActon Success';
+
+  static ShowSysquePopupAction = (): string => '[Toolbelt] ShowSysquePopupAction Success';
+
+  
+}

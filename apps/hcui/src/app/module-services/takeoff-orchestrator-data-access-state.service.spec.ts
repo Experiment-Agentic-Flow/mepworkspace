@@ -8,8 +8,7 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 
 describe('TakeoffOrchestratorDataAccessStateService', () => {
-  const licenseFacadeStub = <any>{
-    featureDevRefactorTakeoff$: of(false),
+const licenseFacadeStub = <any>{
   };
 
   const estimatesFacadeStub = <any>{
@@ -53,17 +52,6 @@ describe('TakeoffOrchestratorDataAccessStateService', () => {
     const emits = [];
     const subject = TestBed.inject(TakeoffOrchestratorDataAccessStateService);
     subject.featureDevAutomaticFittingsPreview$.subscribe((e) => emits.push(e));
-
-    expect(emits[0]).toEqual(true);
-  });
-
-  it('should set "featureDevRefactorTakeoff$" to value of "featureDevRefactorTakeoff$" from the license facade', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureDevRefactorTakeoff$ = of(true);
-
-    const emits = [];
-    const subject = TestBed.inject(TakeoffOrchestratorDataAccessStateService);
-    subject.featureDevRefactorTakeoff$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual(true);
   });

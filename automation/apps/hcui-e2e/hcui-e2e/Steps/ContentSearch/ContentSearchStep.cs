@@ -44,6 +44,7 @@ namespace hcui_e2e.Steps.ContentSearch
     private EstimateLineItemData _lengthBasedTradeService = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
     private string quantity = "  10  ";
     private EstimateLineItemData ukContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[2];
+    private EstimateLineItemData _naElecNoSize = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[22];
 
     public ContenteSearchStep(AuditTrailPage auditTrailPage,
       CommonHelper commonHelper, ContentSearchPage contentSearchPage,
@@ -445,6 +446,24 @@ namespace hcui_e2e.Steps.ContentSearch
       _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyItemInGraphicalWithoutAnnotations();
     }
 
+    [Given(@"the estimator takeoff a Length only Assembly item in Graphical Takeoff without Annotations")]
+    public void GivenTheEstimatorTakeoffALengthOnlyAssemblyItemInGraphicalTakeoffWithoutAnnotations()
+    {
+      _commonHelper.CommonStepsToTakeoffALengthOnlyAssemblyItemInGraphicalWithoutAnnotations();
+    }
+
+    [Given(@"the estimator takeoff a Length and Count Assembly item in Graphical Takeoff without Annotations")]
+    public void GivenTheEstimatorTakeoffALengthAndCountAssemblyItemInGraphicalTakeoffWithoutAnnotations()
+    {
+      _commonHelper.CommonStepsToTakeoffALengthAndCountAssemblyItemInGraphicalWithoutAnnotations();
+    }
+
+    [Given(@"the estimator takeoff a Length based Trade Service item in Graphical Takeoff without Annotations")]
+    public void GivenTheEstimatorTakeoffALengthBasedTradeServiceItemInGraphicalTakeoffWithoutAnnotations()
+    {
+      _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemInGraphicalWithoutAnnotations();
+    }
+
     [When(@"the estimator takes off a count based Trade service item")]
     public void WhenTheEstimatorTakesOffACountBasedTradeServiceItem()
     {
@@ -496,6 +515,17 @@ namespace hcui_e2e.Steps.ContentSearch
     public void WhenTheUserCancelsAssemblyTakeOff()
     {
       _contentSearchHelper.CancelTakeoffContent(quantity, true);
+    }
+
+    [Given(@"the estimator takeoff no size trade service item")]
+    public void GivenTheEstimatorTakeoffNoSizeTradeServiceItem()
+    {
+      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
+      for (int i = 0; i < 2; i++)
+      {
+        _contentSearchHelper.SearchForContent(_naElecNoSize.Source, _naElecNoSize.CatalogNumber);
+        _contentSearchHelper.TakeoffContent(_naElecNoSize, _naElecNoSize.Quantity, true);
+      }
     }
 
     private void AssertHelper(EstimateLineItemData contentIndustry)

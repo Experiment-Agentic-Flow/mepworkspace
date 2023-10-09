@@ -5,17 +5,17 @@ const getContentListManagementState = createFeatureSelector<ContentListManagemen
   CONTENT_LIST_MANAGEMENT_FEATURE_KEY
 );
 
-const getContentLists = createSelector(getContentListManagementState, (state) => state.contentLists);
-const getSelectedContentList = createSelector(getContentListManagementState, (state) => state.selectedContentList);
-const getContentListLoadedStatus = createSelector(getContentListManagementState, (state) => state.contentListsLoaded);
+const getLists = createSelector(getContentListManagementState, (state) => state.lists);
+const getSelectedList = createSelector(getContentListManagementState, (state) => state.selectedList);
+const getListsLoadedStatus = createSelector(getContentListManagementState, (state) => state.listsLoaded);
 const getCategories = createSelector(getContentListManagementState, (state) => state.categories);
 const getItems = createSelector(getContentListManagementState, (state) => state.items);
 const getItemsLoadedStatus = createSelector(getContentListManagementState, (state) => state.itemsLoaded);
 
 export const contentListManagementQuery = {
-  getContentLists,
-  getSelectedContentList,
-  getContentListLoadedStatus,
+  getLists,
+  getSelectedList,
+  getListsLoadedStatus,
   getCategories,
   getItems,
   getItemsLoadedStatus,

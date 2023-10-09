@@ -2,11 +2,14 @@ using hcui_e2e.Helpers.Common;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.GraphicalTakeOff;
+using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
+using System;
+using System.Buffers.Text;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
@@ -25,7 +28,9 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     private Spinners _spinner;
     private WaitHelper _waitHelper;
 
-    private int index = 1;
+    private EstimateLineItemData _countBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
+    private EstimateLineItemData _lengthAndCountBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[8];
+    private EstimateLineItemData _lengthBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[7];
     private int lineItemRowindex = 0;
     private ToastMessage greenToastMessage_linkedItem = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"))[0];
     private ToastMessage greenToastMessage_unlinkedItem = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"))[1];
@@ -53,10 +58,22 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       CommonStepsToLinkAnnotation();
     }
 
-    [Then(@"the item is linked to the annotation")]
-    public void ThenTheCountOnlyAssemblyIsLinkedToTheAnnotation()
+    [Then(@"the count based item is linked to the annotation")]
+    public void ThenTheCountBasedItemIsLinkedToTheAnnotation()
     {
-      CommonStepsToVerifyALinkedItem();
+      CommonStepsToVerifyALinkedItem(_countBasedAssembly.MeasureType);
+    }
+
+    [Then(@"the length based item is linked to the annotation")]
+    public void ThenTheLengthBasedItemIsLinkedToTheAnnotation()
+    {
+      CommonStepsToVerifyALinkedItem(_lengthBasedAssembly.MeasureType);
+    }
+
+    [Then(@"the length and count based item is linked to the annotation")]
+    public void ThenTheLengthAndCountBasedItemIsLinkedToTheAnnotation()
+    {
+      CommonStepsToVerifyALinkedItem(_lengthAndCountBasedAssembly.MeasureType);
     }
 
     [When(@"the estimator unlink the annotation")]
@@ -96,7 +113,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }
 
-    private void CommonStepsToVerifyALinkedItem()
+    private void CommonStepsToVerifyALinkedItem(string measureType)
     {
       _auditTrailPage.VerifyGreenToastMessage(greenToastMessage_linkedItem.Message);
 
@@ -104,11 +121,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
 
       _linkAndUnlinkAnnotationPage.VerifyGreenLinkedBadgIsPresent();
 
-      string[] annotationCountList = _linkAndUnlinkAnnotationPage.ReturnTextFromTotalCount(index).Split(" of ");
-
-      foreach (string annotationCount in annotationCountList)
-
-        Assert.Equal(_auditTrailPage.ReturnTextForCount(lineItemRowindex).Trim('0', '.'), annotationCount);
+      VerifyDataInAnnotationDetailsPanel(measureType);
 
       _projectHelper.DeleteAllProjects();
     }
@@ -148,13 +161,63 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
 
       _linkAndUnlinkAnnotationPage.VerifyRedUnlinkedBadgIsPresent();
 
-      string[] annotationCountList = _linkAndUnlinkAnnotationPage.ReturnTextFromTotalCount(index).Split(" of ");
+      string[] annotationCountList = _linkAndUnlinkAnnotationPage.ReturnTextFromTotalValue(1).Split(" of ");
 
       foreach (string annotationCount in annotationCountList)
 
         Assert.Equal(_auditTrailPage.ReturnTextForCount(lineItemRowindex).Trim('0', '.'), annotationCount);
 
       _projectHelper.DeleteAllProjects();
+    }
+
+    private void VerifyCountDataInAnnotationDetailsPanel()
+    {
+      string[] annotationCountList = _linkAndUnlinkAnnotationPage.ReturnTextFromTotalValue(1).Split(" of ");
+
+      foreach (string annotationCount in annotationCountList)
+
+        Assert.Equal(_auditTrailPage.ReturnTextForCount(lineItemRowindex).Trim('0', '.'), annotationCount);
+    }
+
+    private void VerifyLengthDataInAnnotationDetailsPanel()
+    {
+      string[] TotalCountList = _linkAndUnlinkAnnotationPage.ReturnTextFromTotalValue(1).Split(" of ");
+
+      foreach (string count in TotalCountList)
+
+        Assert.Equal("2", count);
+
+      string[] TotalSegmentList = _linkAndUnlinkAnnotationPage.ReturnTextFromTotalValue(2).Split(" of ");
+
+      foreach (string segments in TotalSegmentList)
+
+        Assert.Equal("1", segments);
+
+      Assert.Equal(_auditTrailPage.ReturnTextForLength(lineItemRowindex), _linkAndUnlinkAnnotationPage.ReturnTextFromTotalValue(3).Split(" ft")[0]);
+    }
+
+    private void VerifyDataInAnnotationDetailsPanel(string measureType)
+    {
+      switch (measureType)
+      {
+        case "Count Based":
+
+          VerifyCountDataInAnnotationDetailsPanel();
+
+          break;
+
+        case "Length Based":
+
+        case "":
+
+          VerifyLengthDataInAnnotationDetailsPanel();
+
+          break;
+
+        default:
+
+          break;
+      }
     }
 
     #endregion Private Methods

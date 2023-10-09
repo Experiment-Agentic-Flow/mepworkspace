@@ -17,6 +17,7 @@ export abstract class StateService {
   abstract isCreateOrdersSuccess$: Observable<any>;
   abstract isCreateOrdersFailure$: Observable<any>;
   abstract isDigitalOrdersEnabled$: Observable<boolean>;
+  abstract isSendToERPEnabled$: Observable<boolean>;
   abstract orderSummaries$: Observable<Paginated<OrderSummaryResponse>>;
   abstract isCreateBomEnabled$: Observable<boolean>;
   abstract projectInfo$: Observable<ProjectInfo>;

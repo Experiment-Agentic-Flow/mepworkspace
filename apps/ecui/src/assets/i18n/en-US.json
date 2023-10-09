@@ -118,7 +118,7 @@
   },
   "labor": {
     "chooseCrew": "Choose Crew",
-    "chooseLabEqLabor": "Choose Labor Rate Table Fields",
+    "chooseLabEqLabor": "Choose Crew and Labor Rate Table Fields",
     "onlyCrewAssignabledMessage": "The below fields are not assigned to the Cost Library Item, but a Rate can be calculated.",
     "crew": "Labor Crew",
     "database": "Labor Database",
