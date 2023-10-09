@@ -21,6 +21,10 @@ import { AboutInfo } from '../models/about-info';
 import { Store } from '@ngrx/store';
 import { ToolBeltState } from '../+state/tool-belt.reducer';
 import { AboutDialogComponent } from '../components/workspace/about-dialog/about-dialog.component';
+import { SystemOptions } from '../models/system-options';
+import { SysqueSystemOptionsComponent } from '../sysque-system-options/sysque-system-options.component';
+import { RemoveSystem } from '../models/remove-system';
+import { RemoveSystemComponent } from '../remove-system/remove-system.component';
 
 const initialState = {
   toolItemGroups: [],
@@ -92,5 +96,62 @@ describe('ElectricalToolbelComponent', () => {
     component.showSysquePopup(event);
 
     expect(store.dispatch).toHaveBeenCalledWith(ShowSysquePopupAction({ sysquePopupConfig: sysquePopupConfig }));
+  });
+  
+  it('should create system create dialog', () => {
+    const sysquePopupConfig = new SysquePopupConfig();
+    const systemOptions = new SystemOptions();
+    systemOptions.buttonLabel = 'Create';
+    sysquePopupConfig.component = SysqueSystemOptionsComponent;
+    sysquePopupConfig.data = systemOptions;
+    sysquePopupConfig.dragEnabled = true;
+    sysquePopupConfig.visible = true;
+    sysquePopupConfig.width = 493;
+    sysquePopupConfig.height = 331;
+    sysquePopupConfig.componentTitle = "Create System";
+    sysquePopupConfig.hideOnOutsideClick = false;
+    sysquePopupConfig.showCloseButton = true;
+  
+    const result = component.createSystemCreateDialog(sysquePopupConfig);
+  
+    expect(result).toEqual(sysquePopupConfig);
+  });
+
+  it('should create rename system dialog', () => {
+    const sysquePopupConfig = new SysquePopupConfig();
+    const systemOptions = new SystemOptions();
+    systemOptions.buttonLabel = 'Apply';
+    sysquePopupConfig.component = SysqueSystemOptionsComponent;
+    sysquePopupConfig.data = systemOptions;
+    sysquePopupConfig.dragEnabled = true;
+    sysquePopupConfig.visible = true;
+    sysquePopupConfig.width = 493;
+    sysquePopupConfig.height = 331;
+    sysquePopupConfig.componentTitle = "Rename System";
+    sysquePopupConfig.hideOnOutsideClick = false;
+    sysquePopupConfig.showCloseButton = true;
+  
+    const result = component.createRenameSystemDialog(sysquePopupConfig);
+  
+    expect(result).toEqual(sysquePopupConfig);
+  });
+  
+  it('should create remove system dialog', () => {
+    const sysquePopupConfig = new SysquePopupConfig();
+    const removeSystem = new RemoveSystem();
+    removeSystem.msgSystemName = 'XYZ';
+    sysquePopupConfig.component = RemoveSystemComponent;
+    sysquePopupConfig.data = removeSystem;
+    sysquePopupConfig.dragEnabled = true;
+    sysquePopupConfig.visible = true;
+    sysquePopupConfig.width = 493;
+    sysquePopupConfig.height = 267;
+    sysquePopupConfig.componentTitle = 'Remove System';
+    sysquePopupConfig.hideOnOutsideClick = true;
+    sysquePopupConfig.showCloseButton = false;
+  
+    const result = component.createRemoveSystemDialog(sysquePopupConfig);
+  
+    expect(result).toEqual(sysquePopupConfig);
   });
 });
