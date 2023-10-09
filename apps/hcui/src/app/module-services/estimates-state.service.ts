@@ -16,7 +16,7 @@ import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { combineLatest, Observable, of } from 'rxjs';
+import { Observable, combineLatest } from 'rxjs';
 import { map, switchMap, takeWhile } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 
@@ -24,13 +24,11 @@ import { environment } from '../../environments/environment';
 export class EstimatesStateService extends StateService implements OnDestroy {
   alive = true;
   allDrawings$: Observable<Drawing[]>;
-  applicationId$: Observable<string>;
   isUkLicense$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
   featureMCAALabor$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   featureFlagData$: Observable<FeatureToggleData>;
-  hasProjectsFeatureOnLC$ = of(false);
   region$: Observable<Region>;
   industry$: Observable<DiscriminatorIndustry>;
   userName$: Observable<string>;
@@ -41,7 +39,6 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   estimateWbsReferenceTrees$: Observable<WbsReferenceData[]>;
   selectedProjectId$: Observable<string>;
   allUserProjects$: Observable<any>;
-  featureCreateJobs$: Observable<boolean> = of(false);
   selectedProject$: Observable<ProjectResponse>;
   featureDevBreadcrumbs$: Observable<boolean>;
 
@@ -76,10 +73,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
       map((data) => data.TruEst_DEV_Breadcrumbs || environment.features.showBreadcrumbs)
     );
 
-    this.estimateWbsReferenceTrees$ = combineLatest([
-      this.region$,
-      this.licenseFacade.featureProFixedWBS$,
-    ]).pipe(
+    this.estimateWbsReferenceTrees$ = combineLatest([this.region$, this.licenseFacade.featureProFixedWBS$]).pipe(
       takeWhile(() => this.alive),
       switchMap(([region, featureProFixedWBS]) => {
         let tier = Tier.Base;
@@ -91,7 +85,6 @@ export class EstimatesStateService extends StateService implements OnDestroy {
         return this.wbsFacade.getRegionalWbsReferenceDataByTier(region, tier);
       })
     );
-    this.applicationId$ = of(environment.applicationId);
   }
 
   setProjectId(projectId: string) {
