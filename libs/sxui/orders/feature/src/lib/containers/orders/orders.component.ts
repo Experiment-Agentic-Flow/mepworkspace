@@ -106,7 +106,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.route.queryParams
       .pipe(
         switchMap((params) => {
-          let orderIds = params['orderIds'];
+          let orderIds = params['ids'];
           if (!Array.isArray(orderIds)) {
             orderIds = !!orderIds ? [orderIds] : [];
           }

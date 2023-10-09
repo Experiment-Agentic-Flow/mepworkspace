@@ -15,7 +15,7 @@ import { OrderLineModel } from '@hcworkspace/sxui/procurement-projects/model';
     >
       <div class="container" *transloco="let t; read: 'procurementProjects.projectDetails'">
         <div #quote>
-          <div class="notification" *ngIf="getCountByPhaseType('quote', cell.data.orders) as quotesCount">
+          <div class="notification margin-right-12" *ngIf="getCountByPhaseType('quote', cell.data.orders) as quotesCount">
             <a data-test-field="quotesCount" class="number-notification" href="javascript:;" (click)="navigateByPhaseType('quote', cell.data.orders)"> {{ quotesCount }} </a>
             <img data-test-field="quoteIcon" class="icon-notification" src="assets/images/quote-notification.svg" />
           </div>

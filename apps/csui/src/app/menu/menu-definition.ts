@@ -33,15 +33,13 @@ export class MenuDefinition {
       ],
     };
   }
-
-  // not yet implemented
-  // projects(): Menu {
-  //   return {
-  //     id: 'menuProjects',
-  //     text: this.translocoService.translate('leftNavigation.projects'),
-  //     link: '/projects',
-  //     icon: 'icon-project.svg',
-  //     items: [],
-  //   };
-  // }
+  projects(): Menu {
+    return {
+      id: 'menuProjects',
+      text: this.translocoService.translate('leftNavigation.projects'),
+      link: '/projects',
+      icon: 'icon-project.svg',
+      items: [],
+    };
+  }
 }

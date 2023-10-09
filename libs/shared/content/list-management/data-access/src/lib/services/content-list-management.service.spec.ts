@@ -30,7 +30,7 @@ describe('ContentListManagementService', () => {
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(ContentListManagementService);
       const emits = [];
-      subject.loadContentLists(['Electrical']).subscribe((response) => emits.push(response));
+      subject.loadLists(['Electrical']).subscribe((response) => emits.push(response));
       const testRequest = httpTestingController.expectOne(
         `${config.listManagementURI}/contentlist/lists?categories=Electrical`
       );
@@ -48,7 +48,7 @@ describe('ContentListManagementService', () => {
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(ContentListManagementService);
       const emits = [];
-      subject.loadContentLists(['Electrical'], 'id').subscribe((response) => emits.push(response));
+      subject.loadLists(['Electrical'], 'id').subscribe((response) => emits.push(response));
       const testRequest = httpTestingController.expectOne(
         `${config.listManagementURI}/contentlist/lists?categories=Electrical&parentId=id`
       );

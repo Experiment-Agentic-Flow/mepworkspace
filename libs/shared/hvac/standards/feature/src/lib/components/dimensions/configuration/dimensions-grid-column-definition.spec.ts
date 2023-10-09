@@ -8,7 +8,9 @@ describe('DimensionsGridColumnDefinition', () => {
   let definitions: DimensionsGridColumnDefinition;
   const unitConversionServiceStub = <any>{
     isMetric: true,
-    convertToDisplay() { return 0.0 },
+    convertToDisplay() { return 0.0 },    
+    getDisplayMinLongSideDimension() { return 25 },
+    getDisplayMaxLongSideDimension() { return 9982 },
   };
 
   beforeEach(() => {
@@ -28,17 +30,6 @@ describe('DimensionsGridColumnDefinition', () => {
   it('should create', () => {
     expect(definitions).toBeTruthy();
   });
-
-  describe('get dimension', () => {
-    it('should get the column options for the dimension column', () => {
-      // TODO - this is just for coverage ATM
-      unitConversionServiceStub.isMetric = false;
-      definitions.shape = Shape.Round;
-
-      let dim = definitions.dimension;
-    });
-  });
-
 
   describe('gaugeLabel', () => {
     it('should get the value from rowData.gauge', () => {
@@ -66,7 +57,6 @@ describe('DimensionsGridColumnDefinition', () => {
         inputAttr: { class: 'right-align' },
         format: 'fixedPoint',
         mode: 'number',
-        pattern: '[^-]+',
         showSpinButtons: false,
         onKeyDown: jasmine.any(Function),        
       });
@@ -150,6 +140,20 @@ describe('DimensionsGridColumnDefinition', () => {
       };
       definitions.keyDownValidator(event);
       expect(event.event.preventDefault).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onDuplicateValidation', () => {
+    it('should call the event if event is set', () => {
+      definitions.onDimensionColumnDuplicateValidation = (event) => event.returnValue;
+      
+      const result = definitions.onDuplicateValidation({returnValue: false});
+      expect(result).toBe(false);
+    });
+
+    it('should return true if the event is not set', () => {      
+      const result = definitions.onDuplicateValidation({returnValue: false});
+      expect(result).toBe(true);
     });
   });
 });

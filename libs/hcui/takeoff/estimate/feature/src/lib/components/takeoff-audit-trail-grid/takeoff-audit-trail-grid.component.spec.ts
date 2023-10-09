@@ -559,7 +559,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
   });
 
-  describe('attachments audit trail item button', () => {
+  describe('edit audit trail assembly button', () => {
     it('should be visible while isEditAssemblyAfterTOEnabled is true', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
@@ -607,6 +607,56 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       expect(isVisible).toBeFalsy();
+    });
+
+    it('should disable the edit button if no rows have been selected', async () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+  
+      let disableEditButton = false;
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'editAssembly');
+      item.disableItem$.subscribe((disabled) => (disableEditButton = disabled));
+  
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: [] });
+  
+      expect(disableEditButton).toEqual(true);
+    });
+
+    it('should disable the edit button if the selected row is not an assembly', async () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+  
+      let disableEditButton = false;
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'editAssembly');
+      item.disableItem$.subscribe((disabled) => (disableEditButton = disabled));
+
+      let tooltip = "";
+      item.tooltipText$.subscribe((text) => (tooltip = text));
+
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', isAssembly: false }] });
+  
+      expect(disableEditButton).toEqual(true);
+      expect(tooltip).toEqual('en.estimateTakeoffFeature.disabledEditAssemblyButtonTooltip');
+    });
+
+    it('should enable the edit button if the selected row is an assembly', async () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+  
+      let disableEditButton = true;
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'editAssembly');
+      item.disableItem$.subscribe((disabled) => (disableEditButton = disabled));
+
+      let tooltip = "";
+      item.tooltipText$.subscribe((text) => (tooltip = text));
+
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', isAssembly: true }] });
+  
+      expect(disableEditButton).toEqual(false);
+      expect(tooltip).toEqual('en.estimateTakeoffFeature.editAssemblyButtonTooltip');
     });
   });
 

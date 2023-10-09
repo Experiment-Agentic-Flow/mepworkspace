@@ -360,4 +360,21 @@ describe('EstimateDataService', () => {
       expect(resultingEstimate).toEqual(expected);
     });
   });
+
+  describe('duplicateEstimate', () => {
+    it('should make a httpClient POST request with correct URL to duplicate estimate endpoint', () => {
+      const config = TestBed.inject(EstimatesConfig);
+      config.copyJobOrchestratorURI = 'http://service/copyjoborchestrator';
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(EstimateDataService);
+
+      const estimateId = '112';
+      subject.duplicateEstimate(estimateId).subscribe();
+
+      const requestResult = httpTestingController.expectOne(config.copyJobOrchestratorURI + '/copyjob/duplicate');
+      expect(requestResult.request.method).toEqual('POST');
+      expect(requestResult.request.body.correlationId).toBeDefined();
+      expect(requestResult.request.body.estimateId).toEqual(estimateId);
+    });
+  });
 });
