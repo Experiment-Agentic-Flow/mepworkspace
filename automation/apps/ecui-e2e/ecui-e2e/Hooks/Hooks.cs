@@ -2,7 +2,7 @@ using ecui_e2e.Helper.Common;
 using ecui_e2e.Helper.NavigationMenu;
 using ecui_e2e.Pages.Common;
 using ecui_e2e.Pages.CostLibraries;
-using ecui_e2e.Pages.NavigationMenu;
+using MEP.automation.navigation.Pages;
 using MEP.automation.authentication.Helper;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
