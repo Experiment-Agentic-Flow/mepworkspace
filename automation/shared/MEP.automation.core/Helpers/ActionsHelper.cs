@@ -267,7 +267,6 @@ namespace MEP.automation.core.Helpers
       var element = _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
       _actions.Reset();
       _actions.MoveToElement(element).Perform();
-      element.Click();
     }
 
     [Obsolete("Please use only By. No need to pass IWebElement")]
@@ -276,7 +275,6 @@ namespace MEP.automation.core.Helpers
       _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
       _actions.Reset();
       _actions.MoveToElement(elementName).Perform();
-      elementName.Click();
     }
 
     public void MoveToElementByIndex(By locator, int index, double maxWaitMs = Times.MINUTE)
@@ -286,7 +284,6 @@ namespace MEP.automation.core.Helpers
       _actions.Reset();
       IWebElement elementByIndex = element.ElementAt(index);
       _actions.MoveToElement(elementByIndex).Perform();
-      elementByIndex.Click();
     }
 
     public void MoveToLastElement(By locator, double maxWaitMs = Times.MINUTE)
@@ -296,7 +293,6 @@ namespace MEP.automation.core.Helpers
       _actions.Reset();
       IWebElement lastElement = elements.Last();
       _actions.MoveToElement(lastElement).Perform();
-      lastElement.Click();
     }
 
     public void PressDisconnectedShortcutKey()
