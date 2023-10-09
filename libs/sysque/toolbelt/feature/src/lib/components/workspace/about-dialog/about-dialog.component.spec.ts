@@ -4,12 +4,12 @@ import { DxButtonModule, DxPopupComponent } from 'devextreme-angular';
 import { provideMockStore } from '@ngrx/store/testing';
 import { Observable } from 'rxjs';
 import { Store } from '@ngrx/store';
-import { SysQuePopupComponent } from '../../../../../shared/ui/src/lib/components/sysque-popup/sysque-popup.component';
-import { SysQueSharedUiModule } from '../../../../../shared/ui/src/lib/sysque-shared-ui.module';
+import { SysQuePopupComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-popup/sysque-popup.component';
+import { SysQueSharedUiModule } from '../../../../../../../shared/ui/src/lib/sysque-shared-ui.module';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { toolGroupsData } from '../../../../data-access/src/lib/domain/data/tool-items.data';
-import { ToolBeltState } from '../+state/tool-belt.reducer';
-import { AboutInfo } from '../models/about-info';
+import { toolGroupsData } from '../../../../../../data-access/src/lib/domain/data/tool-items.data';
+import { ToolBeltState } from '../../../+state/tool-belt.reducer';
+import { AboutInfo } from '../../../models/about-info';
 
 describe('AboutDialogComponent', () => {
   let component: AboutDialogComponent;

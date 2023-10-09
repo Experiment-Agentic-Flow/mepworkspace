@@ -20,7 +20,7 @@ export class ManageJobComponent {
 
   jobForm: FormGroup<{
     name: FormControl<string>;
-    measurementUnits: FormControl<string>;
+    measurementSystem: FormControl<string>;
   }>;
 
   isSubmitted = false;
@@ -28,7 +28,7 @@ export class ManageJobComponent {
   constructor(private stateService: StateService) {
     this.jobForm = new FormGroup({
       name: new FormControl('', [Validators.required, this.whitespaceValidator]),
-      measurementUnits: new FormControl(this.MeasurementSystemKeys[0], [Validators.required]),
+      measurementSystem: new FormControl(this.MeasurementSystemKeys[0], [Validators.required]),
     });
   }
 

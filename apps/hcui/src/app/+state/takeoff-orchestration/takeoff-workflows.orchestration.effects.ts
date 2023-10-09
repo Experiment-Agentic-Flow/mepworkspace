@@ -59,12 +59,11 @@ export class TakeoffWorkflowsOrchestrationEffects {
       ofType(AutomaticFittingsActions.generateLineItemFittingsSuccess),
       withLatestFrom(
         this.licenseFacade.featureAutomaticFittings$,
-        this.annotationsFacade.currentAnnotation$,
-        this.licenseFacade.featureDevRefactorTakeoff$
+        this.annotationsFacade.currentAnnotation$
       ),
       filter(
-        ([_, featureAutomaticFittings, , isDevTakeoffRefactor]) =>
-          featureAutomaticFittings === true && !isDevTakeoffRefactor
+        ([_, featureAutomaticFittings]) =>
+          featureAutomaticFittings === true
       ),
       map(([action, _, annotationGroup]) => {
         const lineItemsToCreate = [action.estimateLineItem, ...action.automaticFittings];

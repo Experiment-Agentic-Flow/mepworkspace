@@ -54,11 +54,11 @@ namespace analyticsPortal_e2e.Hooks
         {
           outputHelper.WriteLine($"Logging in webdriver for : {scenarioContext.ScenarioInfo.Title} ");
           var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == scenarioRegionIndustry);
-          new Helper.CALoginHelper(webDriverManager, outputHelper).StartByClickingSigninButton();
+          new Helper.CALoginHelper(webDriverManager).StartByClickingSigninButton();
           new LoginHelper(webDriverManager).LoginToSite(
             login.UserName,
             login.Password);
-          new Helper.CALoginHelper(webDriverManager, outputHelper).WaitForLoginToFinish();
+          new Helper.CALoginHelper(webDriverManager).WaitForLoginToFinish();
           webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
         }
         else

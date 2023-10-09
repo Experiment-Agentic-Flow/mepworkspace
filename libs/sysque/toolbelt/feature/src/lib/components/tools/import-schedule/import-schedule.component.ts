@@ -1,5 +1,5 @@
 import { Component, OnInit, EventEmitter, Input, Output  } from '@angular/core';
-import { ImportScheduleInfo } from '../models/import-schedule-model';
+import { ImportScheduleInfo } from '../../../models/import-schedule-model';
 
 @Component({
   selector: 'sysque-import-schedule',
