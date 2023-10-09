@@ -28,7 +28,6 @@ namespace ecui_e2e.Steps.Projects
     private ProjectCreationWizardPage _projectCreationWizardPage;
     private WebDriverManager _webDriverManager;
     private ActionsHelper _actionsHelper;
-    private NavigationPanelPage _navigationPanelPage;
     private ScenarioContext _scenarioContext;
     private Project _project;
     private Project _projectExpected;
@@ -39,12 +38,11 @@ namespace ecui_e2e.Steps.Projects
     private SpinnerContainerPage _spinnerContainerPage;
     private RandomGeneratorHelper _randomGeneratorHelper;
     public ProjectCreationWizardStepDefinition(ProjectCreationWizardPage projectCreationWizardPage, Project project, Project projectExpected, UnitsComboBoxPage unitsComboBoxPage, SpinnerContainerPage spinnerContainerPage,
-          ProjectsHelper projectsHelper, MemoImageTab memoImageTab, WebDriverManager webDriverManager, ActionsHelper actionsHelper, NavigationPanelPage navigationPanelPage, ScenarioContext scenarioContext, BreadcrumbsPage breadcrumbsPage, RandomGeneratorHelper randomGeneratorHelper)
+          ProjectsHelper projectsHelper, MemoImageTab memoImageTab, WebDriverManager webDriverManager, ActionsHelper actionsHelper, ScenarioContext scenarioContext, BreadcrumbsPage breadcrumbsPage, RandomGeneratorHelper randomGeneratorHelper)
     {
       _projectCreationWizardPage = projectCreationWizardPage;
       _webDriverManager = webDriverManager;
       _actionsHelper = actionsHelper;
-      _navigationPanelPage = navigationPanelPage;
       _scenarioContext = scenarioContext;
       _project = project;
       _projectExpected = projectExpected;
