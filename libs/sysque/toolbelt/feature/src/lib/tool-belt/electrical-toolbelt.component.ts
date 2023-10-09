@@ -115,7 +115,6 @@ export class ElectricalToolbeltComponent {
     sysquePopupConfig.component = SysqueSystemOptionsComponent;
     const systemOptions = new SystemOptions();
     systemOptions.buttonLabel = 'Create';
-    //systemOptions.componentTitle = 'Create System';
     sysquePopupConfig.data = systemOptions;
     sysquePopupConfig.dragEnabled = true;
     sysquePopupConfig.visible = true;
@@ -132,7 +131,6 @@ export class ElectricalToolbeltComponent {
     sysquePopupConfig.component = SysqueSystemOptionsComponent;
     const systemOptions = new SystemOptions();
     systemOptions.buttonLabel = 'Apply';
-    //systemOptions.componentTitle = 'Rename System';
     sysquePopupConfig.data = systemOptions;
     sysquePopupConfig.dragEnabled = true;
     sysquePopupConfig.visible = true;
@@ -148,7 +146,6 @@ export class ElectricalToolbeltComponent {
   createRemoveSystemDialog(sysquePopupConfig: SysquePopupConfig): any {
     sysquePopupConfig.component = RemoveSystemComponent;
     const removeSystem = new RemoveSystem()
-    //removeSystem.componentTitle = 'Remove System';
     removeSystem.msgSystemName = 'XYZ';
     sysquePopupConfig.data = removeSystem;
     sysquePopupConfig.dragEnabled = true;

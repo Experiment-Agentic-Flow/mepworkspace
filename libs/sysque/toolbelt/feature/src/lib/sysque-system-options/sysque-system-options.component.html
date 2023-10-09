@@ -15,7 +15,7 @@
       <input
         type="text"
         [placeholder]="'System Name'"
-        [(ngModel)]="userInput"
+        [(ngModel)]="systemName"
         class="system-name-input"
         pattern="[a-zA-Z].*"
         (input)="onUserInputChanged()"
@@ -53,6 +53,7 @@
       class="system-button"
       [ngClass]="{ 'disabled-system-button': isCreatretButtonDisabled }"
       [disabled]="isCreatretButtonDisabled" 
+      (click)="createSystem()"
       text="{{data.buttonLabel}}" 
       >
       </dx-button

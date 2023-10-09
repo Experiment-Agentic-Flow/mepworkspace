@@ -19,7 +19,7 @@ export class SysqueSystemOptionsComponent implements OnInit {
   @Input() data : SystemOptions;  
   @Input() componentTitle: string;
   @Output() close = new EventEmitter();
-  userInput: string = '';
+  systemName: string = '';
   isCreatretButtonDisabled: boolean = true;
   warningMessage: string;
   alertHeight = 350;
@@ -42,7 +42,7 @@ export class SysqueSystemOptionsComponent implements OnInit {
   }
 
   validateCreateButton() {    
-    this.isCreatretButtonDisabled = !/^[a-zA-Z]/.test(this.userInput);
+    this.isCreatretButtonDisabled = !/^[a-zA-Z]/.test(this.systemName);
   }
 
   showAlert() {
@@ -57,7 +57,7 @@ export class SysqueSystemOptionsComponent implements OnInit {
 
   createSystem(){
     this.showAlert();
-    const requestResponse = this.messageHandler.sendRequest('OnSysqueSystemOptionsCommand', [this.userInput]);    
+    const requestResponse = this.messageHandler.sendRequest('OnSysqueSystemOptionsCommand', [this.systemName]);    
     this.hideAlert();
   }
 

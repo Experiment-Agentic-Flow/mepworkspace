@@ -9,7 +9,6 @@ import { DxButtonModule, DxPopupModule, DxSelectBoxModule, DxTemplateHost, DxTem
 describe('SysqueSystemOptionsComponent', () => {
   let component: SysqueSystemOptionsComponent;
   let fixture: ComponentFixture<SysqueSystemOptionsComponent>;
-  const componentTitle = "test Component Title"
   const buttonLabel =  "button label"
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -22,7 +21,6 @@ describe('SysqueSystemOptionsComponent', () => {
     component = fixture.componentInstance;
     const data = new SystemOptions();
     data.buttonLabel = buttonLabel;
-    //data.componentTitle = componentTitle
     component.data = data;
     fixture.detectChanges();
   });
@@ -32,7 +30,6 @@ describe('SysqueSystemOptionsComponent', () => {
     component = fixture.componentInstance;
     const data = new SystemOptions();
     data.buttonLabel = buttonLabel;
-    //data.componentTitle = componentTitle
     component.data = data;
     fixture.detectChanges();
   });
@@ -41,19 +38,14 @@ describe('SysqueSystemOptionsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should have a title', () => {
-    component.componentTitle = componentTitle;
-    expect(component.componentTitle).toBeDefined();
-  });
-
   it('should disable create button if user input does not start with a letter', () => {
-    component.userInput = '123';
+    component.systemName = '123';
     component.validateCreateButton();
     expect(component.isCreatretButtonDisabled).toBe(true);
   });
 
   it('should enable create button if user input starts with a letter', () => {
-    component.userInput = 'abc123';
+    component.systemName = 'abc123';
     component.validateCreateButton();
     expect(component.isCreatretButtonDisabled).toBe(false);
   });
@@ -72,7 +64,7 @@ describe('SysqueSystemOptionsComponent', () => {
 
   it('should send request when createSystem button is clicked', () => {    
      jest.spyOn(component.messageHandler, 'sendRequest');
-     component.userInput = 'abc';
+     component.systemName = 'abc';
      component.createSystem();
      expect(component.messageHandler.sendRequest).toHaveBeenCalledWith('OnSysqueSystemOptionsCommand', ['abc']);
    });
