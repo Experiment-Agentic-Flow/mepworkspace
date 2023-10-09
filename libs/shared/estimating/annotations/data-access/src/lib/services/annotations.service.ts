@@ -154,4 +154,9 @@ export class AnnotationsService {
       }
     );
   }
+
+  deleteAnnotationGroupsByItemIds(itemIds: string[]) {
+    return this.httpClient.delete(`${this.annotationsConfig.annotationsURI}/annotations/line-items`, { body: itemIds });
+  }
+
 }

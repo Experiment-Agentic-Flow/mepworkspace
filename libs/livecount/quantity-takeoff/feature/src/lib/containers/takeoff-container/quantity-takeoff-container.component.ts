@@ -105,7 +105,7 @@ export class TakeoffContainerComponent implements OnInit {
   private resetOnTakeoffFinished() {
     this.quantityTakeoffFacade.quantityTakeoffCancelled$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       if (this.quantitiesResolvedWithAnnotation) {
-        this.stateService.deleteAnnotationGroupByQuantityTakeoffId(this.estimateLineItemId);
+        this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds([this.estimateLineItemId]);
       }
       this.isNewTakeoffInProgress = false;
       this.stateService.resetCurrentTakeoff();
