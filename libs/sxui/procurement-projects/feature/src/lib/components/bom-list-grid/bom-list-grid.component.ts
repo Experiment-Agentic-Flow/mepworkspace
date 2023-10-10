@@ -95,15 +95,45 @@ export class BomListGridComponent implements OnInit, OnDestroy {
         }
       });
     }
-    console.log('glckjhgwkdgfiyouykdghjgwjgdfjygkhwdsfgjfjhwsdgchkjfjgsfchjjfcsjgfjhscjkhfgjhgfh');
 
-    this.projectsFacade.isDeleteBomSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.reloadGridOnDelete();
+    this.projectsFacade.isBomAssociatedWithOrder$.pipe(takeUntil(this.unsubscribe$)).subscribe(({ hasOrders }) => {
+      this.isLoading = false;
+
+      if (hasOrders) {
+        this.displayDeleteWarningDialog();
+      } else {
+        this.displayDeleteDialog()
+          .afterClosed$.pipe(takeUntil(this.unsubscribe$))
+          .subscribe((confirmed) => {
+            if (confirmed) {
+              this.projectsFacade.deleteBom(this.selectedBom.id);
+              this.isLoading = true;
+            }
+          });
+      }
     });
+    this.onDeleteBomSuccess();
 
     this.projectsFacade.selectedProjectId$.pipe(take(1)).subscribe((selectedProjectId) => {
       this.selectedProjectId = selectedProjectId;
+      console.log(selectedProjectId);
     });
+  }
+
+  onDeleteBomSuccess(): void {
+    this.projectsFacade.isDeleteBomSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.deleteBomFromGrid();
+    });
+  }
+
+  deleteBomFromGrid(): void {
+    this.projectsFacade.loadBoms(this.selectedProjectId);
+
+    this.mepGrid.dxGrid?.instance.refresh(true);
+
+    this.toastService.success(
+      this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBOMSuccessMessage`)
+    );
   }
 
   setupGridOptions(): void {
