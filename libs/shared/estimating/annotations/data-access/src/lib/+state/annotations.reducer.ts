@@ -65,6 +65,9 @@ import {
   updateCurrentAnnotationGroup,
   updateDescriptionsByTakeoffIdsSuccess,
   updateLinkedViewAnnotationSuccess,
+  deleteAnnotationGroupsByItemIds,
+  deleteAnnotationGroupsByItemIdsSuccess,
+  deleteAnnotationGroupsByItemIdsError,
 } from './annotations.actions';
 
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
@@ -333,7 +336,8 @@ export function annotationsReducer(
       break;
     }
 
-    case deleteAnnotationGroupByEstimateLineItemId.type: {
+    case deleteAnnotationGroupByEstimateLineItemId.type:
+    case deleteAnnotationGroupsByItemIds.type: {
       state = {
         ...state,
         isAnnotationGroupError: false,
@@ -341,7 +345,8 @@ export function annotationsReducer(
       };
       break;
     }
-    case deleteAnnotationGroupByEstimateLineItemIdError.type: {
+    case deleteAnnotationGroupByEstimateLineItemIdError.type:
+    case deleteAnnotationGroupsByItemIdsError.type: {
       state = {
         ...state,
         isAnnotationGroupError: true,
@@ -845,7 +850,31 @@ export function annotationsReducer(
       };
       break;
     }
+    case deleteAnnotationGroupsByItemIdsSuccess.type: {
+      let drawingId: string;
+
+      const listWithDeletedGroupRemoved = state.annotationGroups.filter((group) => {
+        if (Array.isArray(action.payload) && action.payload.includes(group.estimateLineItemId)) {
+          drawingId = group.multiPageId
+            ? undefined // if multi-page, it saved groups on other drawings
+            : group.drawingId;
+          return false;
+        }
+        return true;
+      });
+
+
+      const annotationsDeleted = buildAnnotationsDeleted(drawingId, listWithDeletedGroupRemoved);
+
+      state = {
+        ...state,
+        annotationGroups: [...listWithDeletedGroupRemoved],
+        isAnnotationGroupDeleted: true,
+        annotationsDeleted,
+      };
+      break;
   }
+}
   return state;
 }
 
