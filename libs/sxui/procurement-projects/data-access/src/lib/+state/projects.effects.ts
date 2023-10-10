@@ -145,6 +145,40 @@ export class SxuiProjectsEffects extends ProjectsEffects {
     )
   );
 
+  checkBomAssociationWithOrders$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SxuiProjectsActions.checkBomAssociationWithOrders),
+      switchMap((action) => {
+        return this.bomService.getBomLinesByBomId(action.bomId, 1, 100).pipe(
+          map((bomLines) => {
+            const isBomHasAssociatedOrders =
+              bomLines?.items.length && bomLines?.items.some((item) => item.orderLines.length >= 1);
+            return SxuiProjectsActions.setBomAssociationWithOrders({ hasOrders: isBomHasAssociatedOrders });
+          }),
+          catchError((error) => {
+            return of(SxuiProjectsActions.checkBomAssociationWithFailure({ errorMessage: error }));
+          })
+        );
+      })
+    )
+  );
+
+  deleteBom$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SxuiProjectsActions.deleteBom),
+      switchMap((action) => {
+        return this.bomService.deleteBom(action.bomId).pipe(
+          map((res) => {
+            console.log(res);
+            return SxuiProjectsActions.deleteBomSuccess();
+          }),
+          catchError((error) => {
+            return of(SxuiProjectsActions.deleteBomFailure({ errorMessage: error }));
+          })
+        );
+      })
+    )
+  );
 
   loadBomLines$ = createEffect(() =>
     this.actions$.pipe(
@@ -213,8 +247,6 @@ export class SxuiProjectsEffects extends ProjectsEffects {
             if(response.every(resp => resp.status === 204)) {
               return SxuiProjectsActions.deleteBomLinesSuccess({ bomLineIds: action.bomLineIds });
             }
-            const errorMessage = response.map(resp => resp.body).join(' ');
-            return SxuiProjectsActions.deleteBomLinesFailure({ errorMessage });
           }),
           catchError((error) => {
             return of(SxuiProjectsActions.deleteBomLinesFailure({ errorMessage: error }));
