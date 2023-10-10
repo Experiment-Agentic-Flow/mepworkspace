@@ -166,7 +166,13 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
          // this.gridConfig['window'];
          //this.selectedRow['count'].quantityTakeoffId
         if (this.hasAnnotation) {
-          this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds([this.selectedRow.id]);
+          const quantitiesWithAnnotation =
+          Object.values(this.selectedRow).filter(
+            (value) =>
+              value && typeof value === 'object' && value.hasOwnProperty('annotationId') && value['annotationId']
+          );
+          const quantityTakeoffId = quantitiesWithAnnotation.map(quantity => quantity.quantityTakeoffId);
+          this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds(quantityTakeoffId);
         }
 
         this.takeoffItems.reload().then(() => {
