@@ -15,18 +15,14 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import {
   BomService,
   SxuiProjectsActions,
-  SxuiProjectsFacade,
+  SxuiProjectsFacade
 } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-definition';
 import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { BomItemGridConfig } from './configuration/bom-item-grid.config';
-import { BomItemDeleteModalEnum, BomModel } from '@hcworkspace/sxui/procurement-projects/model';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { BomOrderCalculationService } from '../../services/bom-order-calculation.service';
-import { provideMockActions } from '@ngrx/effects/testing';
 import {
+  BomItemDeleteModalEnum,
   BomLineResponse,
   BomModel,
   CrossReference,
@@ -34,7 +30,7 @@ import {
   Pricing,
   Product,
   Supplier,
-  WorkBreakDown,
+  WorkBreakDown
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
