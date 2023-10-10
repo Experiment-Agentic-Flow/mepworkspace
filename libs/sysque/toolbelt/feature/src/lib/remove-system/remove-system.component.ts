@@ -30,7 +30,6 @@ export class RemoveSystemComponent {
   }
 
  removeSystem(){
-      const requestResponse = this.messageHandler.sendRequest('OnRemoveSystemCommand', [this.data.msgSystemName]); 
   }
 }
 
