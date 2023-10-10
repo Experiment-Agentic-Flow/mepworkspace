@@ -7,10 +7,10 @@ describe('FavouritesGridConfig', () => {
     const favouritesGridColumnDefinitionMock = {
         name:{
             dataField: 'name',
-        }, 
+        },
         industry: {
             dataField: 'industry',
-        }, 
+        },
         sortOrder:{
             dataField: 'sortOrder',
         }
@@ -34,8 +34,7 @@ describe('FavouritesGridConfig', () => {
   it('should provide the right columns to CustomItem grid for Uk', () => {
     const dataFields = [
       'name',
-      'industry',
-      'sortOrder'
+      'industry'
     ];
     const config = TestBed.inject(FavouritesGridConfig);
 
@@ -48,7 +47,7 @@ describe('FavouritesGridConfig', () => {
   it('should set the toolbarOptions to the default settings', () => {
     const config = TestBed.inject(FavouritesGridConfig);
 
-    expect(config.options.toolbarOptions.visible).toEqual(false);   
+    expect(config.options.toolbarOptions.visible).toEqual(false);
   });
-  
+
 });

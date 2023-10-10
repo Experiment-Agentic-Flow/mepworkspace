@@ -20,8 +20,9 @@
   "online": "Active",
   "offline": "Inactive",
   "ok": "OK",
-  "yes": "Yes",
-  "no": "No",
+  "okButton": "OK",
+  "yesButton": "Yes",
+  "noButton": "No",
   "move": "Move",
   "duplicate": "Duplicate",
   "default": "Default",
@@ -43,6 +44,8 @@
   "previousButton": "Previous",
   "true": "True",
   "false": "False",
+  "yes": "Yes",
+  "no": "No",
   "emptyArray": "(None)",
   "copyOf": "Copy of [[name]]",
   "copyCountOf": "Copy [[count]] of [[name]]",
@@ -118,7 +121,7 @@
   },
   "labor": {
     "chooseCrew": "Choose Crew",
-    "chooseLabEqLabor": "Choose Labor Rate Table Fields",
+    "chooseLabEqLabor": "Choose Crew and Labor Rate Table Fields",
     "onlyCrewAssignabledMessage": "The below fields are not assigned to the Cost Library Item, but a Rate can be calculated.",
     "crew": "Labor Crew",
     "database": "Labor Database",
@@ -904,8 +907,11 @@
     "messageToAddSort": "Click add Group/Sort to select the fields you want to sort/group your estimate by.",
     "placeholderToSelectWbs": "Select a field to sort on",
     "groupBy": "Group By",
-    "ascendingIcon": "Ascending",
-    "descendingIcon": "Descending",
+    "groupByTooltip": "Show Group By Headings",
+    "separators": "Separators",
+    "separatorsTooltip": "Show this number of Separators between Headings",
+    "ascendingIconTooltip": "Ascending",
+    "descendingIconTooltip": "Descending",
     "chipPanelTitle": "Grouping and Sorting:"
   },
   "filters": {
@@ -917,6 +923,13 @@
     "and": "AND",
     "or": "OR"
   },
+  "printOptions": {
+    "title": "Print Options",
+    "showGridlines": "Show gridlines",
+    "indentLevels": "Indent levels",
+    "includeGrandTotal": "Include Grand Total row",
+    "useSpreadsheetColors": "Use spreadsheet colors"        
+  },  
   "adjustmentMethod": {
     "none": "None",
     "multiply": "Multiply",
@@ -1127,12 +1140,7 @@
         "para": "The estimate you are looking for has been deleted."
       },
       "endAssembly": "End Assembly",
-      "printOption": {
-        "title": "Print Options",
-        "showGridlines": "Show gridlines on print:",
-        "okButton": "OK",
-        "cancelButton": "Cancel"
-      },
+
       "alternate": {
         "chooseWbs": "Choose an existing WBS Hierarchy that you would like to use as your Alternates, or click Create New.",
         "baseEstimate": "Base Estimate",

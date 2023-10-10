@@ -386,4 +386,21 @@ describe('AnnotationsService', () => {
       expect(req.request.method).toEqual('GET');
     });
   });
+
+  describe('deleteAnnotationGroupsByItemIds', () => {
+    it('should call the annotations service with the id to delete', () => {
+      const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
+      const uri = 'http://annotations.service/annotationservice';
+      config.annotationsURI = uri;
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
+
+      subject.deleteAnnotationGroupsByItemIds(['123456']).subscribe();
+
+      const req = httpTestingController.expectOne(uri + '/annotations/line-items');
+      expect(req.request.method).toEqual('DELETE');
+      expect(req.request.body).toEqual(['123456']);
+    });
+  });
 });

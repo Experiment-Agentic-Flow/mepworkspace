@@ -34,6 +34,7 @@ export class TakeoffOrchestratorFacade {
     const hub = {
       url: `${this.takeoffOrchestratorConfig.takeoffSagaHubConfig.url}?estimateId=${estimateId}&userId=${userId}`,
       hubName: this.takeoffOrchestratorConfig.takeoffSagaHubConfig.hubName,
+      automaticReconnect: true
     };
     this.store.dispatch(ngrxSignalr.createSignalRHub(hub));
   }
@@ -43,15 +44,6 @@ export class TakeoffOrchestratorFacade {
       url: `${this.takeoffOrchestratorConfig.takeoffSagaHubConfig.url}?estimateId=${estimateId}&userId=${userId}`,
       hubName: this.takeoffOrchestratorConfig.takeoffSagaHubConfig.hubName,
     };
-    const signalRHub = ngrxSignalr.findHub(hub);
-    signalRHub.off('CreateLineItemsAnnotationCompleted');
-    signalRHub.off('CreateLineItemsAnnotationError');
-    signalRHub.off('UnlinkLineItemAnnotationCompleted');
-    signalRHub.off('UnlinkLineItemAnnotationError');
-    signalRHub.off('LinkLineItemAnnotationCompleted');
-    signalRHub.off('LinkLineItemAnnotationError');
-    signalRHub.off('DeleteTakeoffCompleted');
-    signalRHub.off('DeleteTakeoffError');
     this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));
   }
 
@@ -65,7 +57,7 @@ export class TakeoffOrchestratorFacade {
     this.store.dispatch(TakeoffOrchestratorActions.unlinkLineItemAnnotation({ unlinkItem }));
   }
 
-  linkLineItemAnnotation(linkItem: { estimateLineItemId: string; annotationGroupId: string; count: number; length: number, estimateId: string }) {
+  linkLineItemAnnotation(linkItem: { estimateLineItemId: string; annotationGroupId: string; count: number; length: number, estimateId: string; itemDescription: string  }) {
     this.store.dispatch(TakeoffOrchestratorActions.linkLineItemAnnotation({ linkItem }));
   }
 

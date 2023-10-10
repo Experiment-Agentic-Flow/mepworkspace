@@ -87,7 +87,7 @@ export class MepGridViewsEffects {
       switchMap((action) => {
         return this.applicationSettingsGroupService.deleteApplicationSettingById(action.groupKey, action.id).pipe(
           switchMap((data) => {
-            return of(MepGridViewsActions.deleteMepGridViewSuccess({ isDeleted: data }));
+            return of(MepGridViewsActions.deleteMepGridViewSuccess({ deletedViewId: action.id }));
           }),
           catchError((error) => {
             return of(MepGridViewsActions.deleteMepGridViewFailure({ error }));
