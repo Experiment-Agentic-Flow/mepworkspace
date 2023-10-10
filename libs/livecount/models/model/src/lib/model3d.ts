@@ -3,6 +3,7 @@ export interface Model3D {
   projectId?: string;
   customerId?: string;
   estimateId: string;
+  connectFileId: string;
   name: string;
   thumbnailPath: string;
   createdDate: string;
@@ -14,3 +15,5 @@ export enum StatusType {
   InProgress,
   Complete,
 }
+
+export const MODEL_3D_ACCEPTED_FILE_EXTENSIONS = ['ifc', 'skp', 'rvt', 'tekla'];
