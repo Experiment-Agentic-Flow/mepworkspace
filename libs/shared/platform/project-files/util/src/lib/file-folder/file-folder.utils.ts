@@ -18,7 +18,7 @@ export function mapToConnectFileOrFolderItems(
   });
 }
 
-export function filterAndSortFoldersWithoutDrawings(allFoldersAndFiles: ConnectFileOrFolderItem[]) {
+export function excludeFilesAndEmptyFoldersAndSortByName(allFoldersAndFiles: ConnectFileOrFolderItem[]) {
   const filteredFolderItems: ConnectFileOrFolderItem[] = [];
 
   for (let fileFolderItem of allFoldersAndFiles) {
