@@ -28,7 +28,17 @@
       "lastUpdatedDate": "Last Updated",
       "noData": "No data",
       "dateFormat": "MM/dd/yyyy",
-      "createNewBom": "Create New BOM"
+      "createNewBom": "Create New BOM",
+      "deleteBom": "Delete BOM?",
+      "deleteBomTooltipText": "Delete BOM",
+      "cannotDeleteBOM": "BOM Cannot Be Deleted",
+      "deleteBomPermanently": "This will permanently delete this BOM",
+      "deleteBomWarning": "BOMs associated with a quote or order cannot be deleted",
+      "deleteBomSelectRow": "To delete a BOM, select a row first",
+      "deleteBOMSuccessMessage": "BOM was successfully deleted",
+      "cancel": "Cancel",
+      "yesDelete": "Yes, Delete",
+      "close": "Close"
     },
     "bomGrid": {
       "manufacturer": "Manufacturer",
@@ -129,10 +139,10 @@
   "accountProjectId": "Account Project ID",
   "erpJobCode": "ERP Job Code",
   "editProjectTooltip": "Edit Project",
-  "orders":"Orders",
-  "order":"Order",
-  "quotesAndOrders":"Quotes & Orders",
-  "quoteAndOrder":"Quote / Order",
+  "orders": "Orders",
+  "order": "Order",
+  "quotesAndOrders": "Quotes & Orders",
+  "quoteAndOrder": "Quote / Order",
   "createBomDialog": {
     "assignToPoject": "Assign to Project",
     "bomFormat": "BOM Format",
