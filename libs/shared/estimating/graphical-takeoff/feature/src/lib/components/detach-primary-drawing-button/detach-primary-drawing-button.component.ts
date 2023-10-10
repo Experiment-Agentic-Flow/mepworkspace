@@ -5,7 +5,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
-  selector: 'app-detach-primary-drawing-button',
+  selector: 'mep-detach-primary-drawing-button',
   templateUrl: './detach-primary-drawing-button.component.html',
   styleUrls: ['./detach-primary-drawing-button.component.scss'],
 })
