@@ -77,7 +77,6 @@ describe('AssemblyMapperService', () => {
 
     // Assert
     expect(result).toEqual({
-      assemblyItemId: result.assemblyItemId,
       assemblyType: assemblyContent.assemblyType,
       catalog: assemblyContent.catalog,
       description: assemblyContent.itemDescription,
@@ -142,7 +141,7 @@ describe('AssemblyMapperService', () => {
 
     // Assert
     expect(result).toEqual({
-      id: componentLine.id,
+      assemblyItemId: componentLine.id,
       catalog: componentLine.catalog,
       frequency: 0,
       itemDescription: componentLine.itemDescription,
