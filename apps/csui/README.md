@@ -8,6 +8,13 @@ The purpose of this application is to become the place where users can define th
 
 At this stage, the application focuses on the HVAC domain. The HVAC functionality is implemented in 'collaboration' with the [ShopDcs backend microservice](https://bitbucket.trimble.tools/projects/HVAC/repos/shopdcsservice/browse/README.MD).
 
+## Deployment URLs
+
+1. [dev](https://dev-csui.trimbleplatform.ninja/)
+1. [stg](https://stg-csui.trimbleplatform.ninja/)
+1. [prod](https://csui.trimbleplatform.com/)
+1. [prod-eu](https://csui-eu.trimbleplatform.com/)
+
 ## Concepts and glossary of terms
 
 The main terms are explained below and are also elaborated in [DataHub](https://datahub.mepdevops.com/glossaryNode/urn:li:glossaryNode:f89c1c9a-c45d-4847-9090-ba5412bc0abb/Contents?is_lineage_mode=false)
@@ -26,13 +33,19 @@ The main terms are explained below and are also elaborated in [DataHub](https://
 
 ## 2023.Q4
 
-[![2023.Q1](/apps/ctui/assets/2023.q1-demo.png)](https://drive.google.com/file/d/1Qw9ZYOoEhVEERiOYWOWS6GQlrxTp-kR3/view?usp=share_link)
+[Video link](https://drive.google.com/file/d/1eKANe89csjlDs8Idq6fasznVfbD4emDd/view?usp=drive_link)
+
+In the video the login process and main features are presented, with emphasis on the network calls. The link with the ShopDcs service is clearly highlighted.
 
 # Architecture
 
-The source code was designed to be usable as a standalone application (csui) or integrated in other products (e.g. hcui). That's why as much code and logic as possible is actually located in the [shared hvac folder](../../libs/shared/hvac/).
+The source code is designed to be usable as a standalone application (csui) or integrated in other products (e.g. hcui). That's why as much code and logic as possible is actually located in the [shared hvac folder](../../libs/shared/hvac/). Take a look on the readme files for those components, starting with the [hvac standards readme](../../libs/shared/hvac/standards/feature/README.md) and [hvac settings readme](../../libs/shared/hvac/hvac-settings/feature/README.md). In the application code itself we handle the login workflow and the top and side navigation bars.
 
 Besides the core platform services (authentication, authorization, licensing, feature flags, app settings etc) the code interacts with [Extended Projects Service](https://bitbucket.trimble.tools/projects/MP/repos/extendedprojectsservice/browse/README.md) for the project management feature and with [ShopDcs Service](https://bitbucket.trimble.tools/projects/HVAC/repos/shopdcsservice/browse/README.MD) for the HVAC features.
+
+## Connection with Trimble Connect projects
+
+With this feature the user can link project standards to a particular Trimble Connect project. Even though the list of projects that shows up is the list of projects the user has access to in Trimble Connect, the project standards themselves actually belong to the current company, so if a user has multiple companies (customerIds), he will only see the project standards for that company for a given project.
 
 # Code owners
 
