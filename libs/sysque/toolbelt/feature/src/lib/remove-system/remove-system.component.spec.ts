@@ -13,7 +13,7 @@ describe('RemoveSystemComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [RemoveSystemComponent, SysQuePopupComponent],
-      imports: [FormsModule],
+      imports: [FormsModule, DxPopupModule],
       providers: [DotNetRequestMessageService],
     }).compileComponents();
 
