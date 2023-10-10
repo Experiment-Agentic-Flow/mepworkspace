@@ -8,4 +8,3 @@ export * from './lib/services/saved-overlays.service';
 export * from './lib/services/tools.provider';
 export * from './lib/shared-estimating-graphical-takeoff-feature.module';
 export * from './lib/components/rename-drawing/rename-drawing.component';
-export * from './lib/primary-drawing-window.module';

@@ -131,7 +131,10 @@ import {
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
 import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
-import { ContractorIntegrationConfig, SharedContentDistributorManagementDataAccessModule } from '@hcworkspace/shared/content/distributor/management/data-access';
+import {
+  ContractorIntegrationConfig,
+  SharedContentDistributorManagementDataAccessModule,
+} from '@hcworkspace/shared/content/distributor/management/data-access';
 import {
   StateService as DistributorManagementFeatureStateServiceInterface,
   SharedContentDistributorManagementFeatureModule,
@@ -197,7 +200,10 @@ import {
 } from '@hcworkspace/shared/estimating/favorite-lists/feature';
 import { StateService as GraphicalTakeoffSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import {
+  SharedEstimatingGraphicalTakeoffFeatureModule,
+  StateService as SharedGraphicalTakeoffFeatureStateServiceInterface,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SharedEstimatingUtilitiesRegionsIndustriesModule } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import {
@@ -229,6 +235,7 @@ import {
 } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/takeoff/graphical/data-access';
+import { HcuiTakeoffGraphicalFeatureModule } from '@hcworkspace/takeoff/graphical/feature';
 import {
   HcuiTakeoffOrchestratorDataAccessModule,
   TakeoffOrchestratorDataAccessStateServiceInterface,
@@ -268,9 +275,9 @@ import { closeoutConfig } from './module-configs/closeout.config';
 import { contactsConfig } from './module-configs/contacts.config';
 import { contentDataConfig } from './module-configs/content-data.config';
 import { contentListManagementConfig } from './module-configs/content-list-management-data-access.config';
+import { contractorIntegrationConfig } from './module-configs/contractor-integration.config';
 import { discoveryDataAccessConfig } from './module-configs/discovery-data-access.config';
 import { distributorManagementConfig } from './module-configs/distributor-management.config';
-import { contractorIntegrationConfig }  from './module-configs/contractor-integration.config';
 import { distributorPricingDataAccessConfig } from './module-configs/distributor-pricing-data-access.config';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { estimateTakeoffConfig } from './module-configs/estimate-takeoff.config';
@@ -574,6 +581,8 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     SharedLegacyLoggerModule.forRoot(loggerConfig),
     HcuiLegacyContentDataModule.forRoot(contentDataConfig),
     SharedLegacyIpaddressModule.forRoot(ipAddressConfig),
+    HcuiTakeoffGraphicalFeatureModule,
+    SharedEstimatingGraphicalTakeoffFeatureModule,
     StoreModule.forRoot(reducers, {
       metaReducers,
       runtimeChecks: {
@@ -623,7 +632,10 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
     SharedEstimatingAttachmentsFeatureModule.forRoot(attachmentsConfig),
     SharedContentDistributorManagementFeatureModule,
-    SharedContentDistributorManagementDataAccessModule.forRoot(distributorManagementConfig, contractorIntegrationConfig),
+    SharedContentDistributorManagementDataAccessModule.forRoot(
+      distributorManagementConfig,
+      contractorIntegrationConfig
+    ),
     SharedLegacyUiModule,
     SharedApplicationLoginOrchestrationDataAccessModule,
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
