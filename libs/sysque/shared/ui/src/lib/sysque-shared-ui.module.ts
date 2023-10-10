@@ -1,13 +1,6 @@
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import {
-  DxPopupModule,
-  DxTextBoxModule,
-  DxDropDownBoxModule,
-  DxSelectBoxModule,
-  DxButtonModule,
-  DxTemplateModule,
-} from 'devextreme-angular';
+import { DxPopupModule, DxSelectBoxModule} from 'devextreme-angular';
 import { SysQuePopupComponent } from './components/sysque-popup/sysque-popup.component';
 import { FormsModule } from '@angular/forms';
 import { CanvasAlertComponent } from '../../../../../../libs/shared/estimating/annotations/feature/src/lib/components/canvas-alert/canvas-alert.component';
@@ -16,17 +9,10 @@ import { CanvasAlertComponent } from '../../../../../../libs/shared/estimating/a
   imports: [
     CommonModule,
     DxPopupModule,
-    DxTextBoxModule,
-    DxDropDownBoxModule,
-    DxButtonModule,
     DxSelectBoxModule,
     FormsModule,
-    DxTemplateModule,
     CommonModule,
-    DxButtonModule,
-    DxPopupModule,
-    DxTemplateModule,
-
+    DxPopupModule
   ],
   declarations: [SysQuePopupComponent, CanvasAlertComponent ],
   exports: [SysQuePopupComponent],
