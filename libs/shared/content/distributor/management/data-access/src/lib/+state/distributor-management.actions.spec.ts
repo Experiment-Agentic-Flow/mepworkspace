@@ -13,6 +13,18 @@ describe('Distributor Management Actions', () => {
     expect(DistributorManagementActions.loadMyDistributorsFailure.type).toEqual('[DistributorManagement] Load MyDistributors Failure');
   });
 
+  it('should return load erp vendors action', () => {
+    expect(DistributorManagementActions.loadErpVendors.type).toEqual('[Contractor Integration] Load Erp Vendors');
+  });
+
+  it('should return load erp vendors success action', () => {
+    expect(DistributorManagementActions.loadErpVendorsSuccess.type).toEqual('[Contractor Integration] Load Erp Vendors Success');
+  });
+
+  it('should return load erp vendors failure action', () => {
+    expect(DistributorManagementActions.loadErpVendorsFailure.type).toEqual('[Contractor Integration] Load Erp Vendors Failure');
+  });
+
   it('should return delete distributor action', () => {
     expect(DistributorManagementActions.distributorDeleted.type).toEqual('[DistributorManagement] Distributor Deleted');
   });
