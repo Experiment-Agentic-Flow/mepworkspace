@@ -5,13 +5,13 @@
 import { SysquePopupConfig } from "../models/sysque-popup-config";
 import { AboutDialogCreator, ImportScheduleDialogCreator, PopupDialogCreator } from "./popup-dialog.creator";
 import { PopupDialog } from "./popup-dialog.interface";
-import { GlabalConstants } from "../constants/global-constants";
+import { GlobalConstants } from "../constants/global-constants";
 
 export function createDialog(sysquePopupConfig: SysquePopupConfig, dialogName: string): PopupDialog {
 
     switch (dialogName) {
-        case GlabalConstants.ABOUT_ELECTRICAL_NAME_DIALOG: return create(new AboutDialogCreator(), sysquePopupConfig);
-        case GlabalConstants.IMPORT_SCHEDULE_NAME_DIALOG: return create(new ImportScheduleDialogCreator(), sysquePopupConfig);
+        case GlobalConstants.ABOUT_ELECTRICAL_NAME_DIALOG: return create(new AboutDialogCreator(), sysquePopupConfig);
+        case GlobalConstants.IMPORT_SCHEDULE_NAME_DIALOG: return create(new ImportScheduleDialogCreator(), sysquePopupConfig);
         default: return null;
     }
 }
