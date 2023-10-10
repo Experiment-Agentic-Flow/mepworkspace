@@ -48,6 +48,12 @@ export class ModelsService {
     );
   }
 
+  deleteModel(model3D: Model3D): Observable<TC.ServiceResponse<PSetResponse>> {
+    return this.httpClient.delete<TC.ServiceResponse<PSetResponse>>(
+      `${this.models3DConfig.psetsURI}psets/${model3D.id}/${model3D.projectId}/${model3D.estimateId}`
+    );
+  }
+
   private psetLibrary(id: string, accountId: string): CreateLibraryRequest {
     let payload: CreateLibraryRequest = {
       id: id,
