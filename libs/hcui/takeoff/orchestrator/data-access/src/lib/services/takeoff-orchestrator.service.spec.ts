@@ -110,7 +110,8 @@ describe('TakeoffOrchestratorService', () => {
         annotationGroupId: 'annotationGroupId1',
         estimateId: 'estId1',
         count: 3,
-        length: 0
+        length: 0,
+        itemDescription: 'itemDescription'
       };
 
       const config = TestBed.inject(TakeoffOrchestratorConfig);
