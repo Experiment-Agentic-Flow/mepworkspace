@@ -1,5 +1,4 @@
 import { Component, OnInit, EventEmitter, Input, Output } from '@angular/core';
-import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { SystemOptions } from '../models/system-options';
 
 @Component({
@@ -22,11 +21,10 @@ export class SysqueSystemOptionsComponent implements OnInit {
   systemName: string = '';
   isCreateButtonDisabled: boolean = true;
   warningMessage: string;
-  alertHeight = 350;
-  nonAlertHeight = 298;
+  alertHeight = 385;
+  nonAlertHeight = 331;
 
-  constructor(public messageHandler: DotNetRequestMessageService) 
-  {  }
+  constructor() { }
 
   ngOnInit() { }
   
@@ -34,8 +32,10 @@ export class SysqueSystemOptionsComponent implements OnInit {
     this.validateCreateButton();
   }
 
-  validateCreateButton() {    
+  validateCreateButton() {  
+    this.showAlert();  
     this.isCreateButtonDisabled = !/^[a-zA-Z]/.test(this.systemName);
+    this.hideAlert();
   }
 
   showAlert() {
@@ -49,9 +49,8 @@ export class SysqueSystemOptionsComponent implements OnInit {
   }
 
   createSystem(){
-    this.showAlert();
-    const requestResponse = this.messageHandler.sendRequest('OnSysqueSystemOptionsCommand', [this.systemName]);    
-    this.hideAlert();
+    //TODO: Need to implement the logic for create system 
+    this.closeWindow()
   }
 
   closeWindow() {

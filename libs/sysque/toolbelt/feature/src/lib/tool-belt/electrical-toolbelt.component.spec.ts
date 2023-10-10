@@ -155,8 +155,6 @@ describe('ElectricalToolbelComponent', () => {
     expect(result).toEqual(sysquePopupConfig);
   });
 
-
-
   it('should call createAboutSysQueDialog', () => {
     component.createAboutSysQueDialog = jest.fn();
     const spy = jest.spyOn(component, 'createAboutSysQueDialog')

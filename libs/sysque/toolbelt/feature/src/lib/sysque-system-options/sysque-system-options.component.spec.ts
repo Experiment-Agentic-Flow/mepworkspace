@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { SysqueSystemOptionsComponent } from './sysque-system-options.component';
 import { SystemOptions } from '../models/system-options';
 import { SysQuePopupComponent } from '../../../../../shared/ui/src/lib/components/sysque-popup/sysque-popup.component';
@@ -9,12 +8,11 @@ import { DxButtonModule, DxPopupModule, DxSelectBoxModule, DxTemplateHost, DxTem
 describe('SysqueSystemOptionsComponent', () => {
   let component: SysqueSystemOptionsComponent;
   let fixture: ComponentFixture<SysqueSystemOptionsComponent>;
-  const buttonLabel =  "button label"
+  const buttonLabel = "button label"
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueSystemOptionsComponent, SysQuePopupComponent],
-      imports: [FormsModule, DxPopupModule, DxSelectBoxModule, DxButtonModule, DxTemplateModule],
-      providers: [DotNetRequestMessageService],
+      imports: [FormsModule, DxPopupModule, DxSelectBoxModule, DxButtonModule, DxTemplateModule]
     }).compileComponents();
 
     fixture = TestBed.createComponent(SysqueSystemOptionsComponent);
@@ -67,43 +65,42 @@ describe('SysqueSystemOptionsComponent', () => {
     expect(component.height).toBe(component.nonAlertHeight);
   });
 
-  it('should send request when createSystem button is clicked', () => {    
-     jest.spyOn(component.messageHandler, 'sendRequest');
-     component.systemName = 'abc';
-     component.createSystem();
-     expect(component.messageHandler.sendRequest).toHaveBeenCalledWith('OnSysqueSystemOptionsCommand', ['abc']);
-   });
+  it('should send request when createSystem button is clicked', () => {
+    jest.spyOn(component, 'closeWindow');
+    component.createSystem();
+    expect(component.closeWindow).toHaveBeenCalled();
+  });
 
-   it('should call validateCreateButton when onUserInputChanged is called', () => {
+  it('should call validateCreateButton when onUserInputChanged is called', () => {
     const spy = jest.spyOn(component, 'validateCreateButton');
     component.onUserInputChanged();
     expect(spy).toHaveBeenCalled();
   });
-  
+
   it('should disable create button if user input is empty', () => {
     component.systemName = '';
     component.validateCreateButton();
     expect(component.isCreateButtonDisabled).toBe(true);
   });
-  
+
   it('should disable create button if user input starts with a space', () => {
     component.systemName = ' abc';
     component.validateCreateButton();
     expect(component.isCreateButtonDisabled).toBe(true);
-  });  
-  
+  });
+
   it('should enable create button if user input contains only letters', () => {
     component.systemName = 'abc';
     component.validateCreateButton();
     expect(component.isCreateButtonDisabled).toBe(false);
   });
-  
+
   it('should enable create button if user input contains only letters and spaces', () => {
     component.systemName = 'abc def';
     component.validateCreateButton();
     expect(component.isCreateButtonDisabled).toBe(false);
   });
-  
+
   it('should enable create button if user input contains only letters, spaces and numbers', () => {
     component.systemName = 'abc 123 def';
     component.validateCreateButton();

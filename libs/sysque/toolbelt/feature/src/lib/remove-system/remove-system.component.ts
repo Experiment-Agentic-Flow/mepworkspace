@@ -1,5 +1,4 @@
 import { Component, OnInit, EventEmitter, Input, Output } from '@angular/core';
-import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { RemoveSystem } from '../models/remove-system';
 
 @Component({
@@ -21,8 +20,7 @@ export class RemoveSystemComponent {
   isCreatretButtonDisabled: boolean = true;
   systemName: string = '';
   removeSystemName : RemoveSystem;
-  constructor(public messageHandler: DotNetRequestMessageService) 
-  {   }
+  constructor() { }
 
   closeWindow() {
     this.visible = false;
