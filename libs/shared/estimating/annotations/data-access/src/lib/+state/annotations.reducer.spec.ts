@@ -2670,7 +2670,7 @@ describe('Annotations Reducer', () => {
           {
             id: 'groupId1',
             estimateLineItemId: 'takeoffId1',
-            dataSharingConfigescription: 'itemDescription1',
+            description: 'itemDescription1',
             annotations: [
               { groupId: 'groupId1', takeoffId: 'takeoffId1' },
               { groupId: 'groupId1', takeoffId: 'takeoffId1' },
