@@ -9,7 +9,6 @@ import {
   TemplateRef,
   ViewChild,
 } from '@angular/core';
-import { Router } from '@angular/router';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { PopupType, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
@@ -18,7 +17,6 @@ import {
   AdderElevationPaneComponent,
   AnnotationFiltersService,
   CreateWorkspacePopupComponent,
-  DetachedWindowService,
   ScalesService,
 } from '@hcworkspace/shared/estimating/annotations/feature';
 import {
@@ -304,9 +302,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private toolsProvider: ToolsProvider,
     public annotationsFacade: AnnotationsFacade,
     public snackbarService: DrawingCanvasSnackbarService,
-    public stateService: StateService,
-    private router: Router,
-    private detachedWindowService: DetachedWindowService
+    public stateService: StateService
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
     this.renameCurrentDrawingToolId = this.toolsProvider.renameCurrentDrawing.id;

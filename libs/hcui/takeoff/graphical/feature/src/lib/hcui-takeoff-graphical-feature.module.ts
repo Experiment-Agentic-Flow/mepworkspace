@@ -20,6 +20,14 @@ import { AngularSplitModule } from 'angular-split';
 import { TakeoffBottomPanelComponent } from './components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { GraphicalTakeoffComponent } from './containers/graphical-takeoff/graphical-takeoff.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { Route, RouterModule } from '@angular/router';
+
+export const graphicalTakeoffRoutes: Route[] = [
+  {
+    path: '',
+    component: GraphicalTakeoffComponent,
+  },
+];
 
 @NgModule({
   imports: [
@@ -31,6 +39,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     SharedAnnotationsFeatureModule,
     SharedEstimatingGraphicalTakeoffFeatureModule,
     SharedUserInterfaceMepSliderPanelModule,
+    RouterModule.forChild(graphicalTakeoffRoutes),
     SharedLegacyUiModule,
     AngularSplitModule,
     HcuiTakeoffHvacFeatureModule,
@@ -43,7 +52,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [GraphicalTakeoffComponent, TakeoffBottomPanelComponent],
-  exports: [GraphicalTakeoffComponent],
+  exports: [RouterModule],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

@@ -37,7 +37,6 @@ import {
   drawingRoutes,
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { FavoriteListsContainerComponent } from '@hcworkspace/shared/estimating/favorite-lists/feature';
-import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { uiCommonRoutes } from '@hcworkspace/shared/legacy/ui-common';
 import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 import {
@@ -53,7 +52,6 @@ import {
   estimateTakeoffRoutes,
   scopeName as estimateTakeoffScope,
 } from '@hcworkspace/takeoff/estimate/feature';
-import { GraphicalTakeoffComponent } from '@hcworkspace/takeoff/graphical/feature';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
 import { menuType } from './menu/menu-type';
@@ -354,7 +352,8 @@ const appRoutes: Routes = [
   },
   {
     path: 'graphical-takeoff',
-    component: GraphicalTakeoffComponent,
+    loadChildren: () =>
+      import('@hcworkspace/takeoff/graphical/feature').then((m) => m.HcuiTakeoffGraphicalFeatureModule),
     canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard],
     data: {
       breadcrumb: {
@@ -380,7 +379,8 @@ const appRoutes: Routes = [
   },
   {
     path: 'primary-drawing',
-    component: MainGraphicalTakeoffComponent,
+    loadChildren: () =>
+      import('@hcworkspace/shared/estimating/graphical-takeoff/feature').then((m) => m.PrimaryDrawingWindowModule),
     data: {
       breadcrumb: { skip: true },
       topBarElements: {

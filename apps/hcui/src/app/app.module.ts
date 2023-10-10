@@ -200,10 +200,7 @@ import {
 } from '@hcworkspace/shared/estimating/favorite-lists/feature';
 import { StateService as GraphicalTakeoffSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import {
-  SharedEstimatingGraphicalTakeoffFeatureModule,
-  StateService as SharedGraphicalTakeoffFeatureStateServiceInterface,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SharedEstimatingUtilitiesRegionsIndustriesModule } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import {
@@ -235,7 +232,6 @@ import {
 } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/takeoff/graphical/data-access';
-import { HcuiTakeoffGraphicalFeatureModule } from '@hcworkspace/takeoff/graphical/feature';
 import {
   HcuiTakeoffOrchestratorDataAccessModule,
   TakeoffOrchestratorDataAccessStateServiceInterface,
@@ -581,8 +577,6 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     SharedLegacyLoggerModule.forRoot(loggerConfig),
     HcuiLegacyContentDataModule.forRoot(contentDataConfig),
     SharedLegacyIpaddressModule.forRoot(ipAddressConfig),
-    HcuiTakeoffGraphicalFeatureModule,
-    SharedEstimatingGraphicalTakeoffFeatureModule,
     StoreModule.forRoot(reducers, {
       metaReducers,
       runtimeChecks: {
