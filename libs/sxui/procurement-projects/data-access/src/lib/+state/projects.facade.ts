@@ -37,7 +37,6 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   isAddNewBomFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.addNewBomFailed));
   isAddNewBomLinesFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.addNewBomLinesFailure));
   isDeleteBomSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.deleteBomSuccess));
-  isDeleteBomFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.deleteBomFailure));
   isDeleteBomLinesSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.deleteBomLinesSuccess));
   isDeleteBomLinesFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.deleteBomLinesFailure));
 
