@@ -64,10 +64,7 @@ describe('MepDynamicFormComponent', () => {
               label: field.key.toString().toUpperCase(),
               defaultValue: field.props.defaultValue,
               maxIntegerDigits: 5,
-              numberFormat: {
-                type: "fixedPoint",
-                precision: 2
-            }
+              numberFormat: '#,###.##'
           });
         });
       })

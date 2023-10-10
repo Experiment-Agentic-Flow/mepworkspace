@@ -35,10 +35,7 @@ export class MepDynamicFormComponent{
             label: 'W1',
             defaultValue: 10,
             maxIntegerDigits: 5,
-            numberFormat: {
-              type: "fixedPoint",
-              precision: 2
-            }
+            numberFormat: '#,###.##',
           } as CustomNumberInput,
         },
         {
@@ -49,10 +46,7 @@ export class MepDynamicFormComponent{
             label: 'H1',
             defaultValue: 20,
             maxIntegerDigits: 5,
-            numberFormat: {
-              type: "fixedPoint",
-              precision: 2 //Will always show 2 decimal places
-            }
+            numberFormat: '#,###.##',
           } as CustomNumberInput,
         },
       ],
@@ -68,10 +62,7 @@ export class MepDynamicFormComponent{
             label: 'W2',
             defaultValue: 30,
             maxIntegerDigits: 5,
-            numberFormat: {
-              type: "fixedPoint",
-              precision: 2
-            }
+            numberFormat: '#,###.##',
           } as CustomNumberInput,
         },
         {
@@ -82,10 +73,7 @@ export class MepDynamicFormComponent{
             label: 'H2',
             defaultValue: 40,
             maxIntegerDigits: 5,
-            numberFormat: {
-              type: "fixedPoint",
-              precision: 2
-            }
+            numberFormat: '#,###.##',
           } as CustomNumberInput,
         },
       ],
@@ -101,10 +89,7 @@ export class MepDynamicFormComponent{
             label: 'L1',
             defaultValue: 50,
             maxIntegerDigits: 5,
-            numberFormat: {
-              type: "fixedPoint",
-              precision: 2
-            }
+            numberFormat: '#,###.##',
           } as CustomNumberInput,
         },
         {
@@ -115,10 +100,7 @@ export class MepDynamicFormComponent{
             label: 'L2',
             defaultValue: 60,
             maxIntegerDigits: 5,
-            numberFormat: {
-              type: "fixedPoint",
-              precision: 2
-            }
+            numberFormat: '#,###.##',
           } as CustomNumberInput,
         },
       ],
@@ -134,10 +116,7 @@ export class MepDynamicFormComponent{
             label: 'A2',
             defaultValue: 70,
             maxIntegerDigits: 5,
-            numberFormat: {
-              type: "fixedPoint",
-              precision: 2
-            }
+            numberFormat: '#,###.##',
           } as CustomNumberInput,
         },
         {
@@ -148,10 +127,7 @@ export class MepDynamicFormComponent{
             label: 'R',
             defaultValue: 80,
             maxIntegerDigits: 5,
-            numberFormat: {
-              type: "fixedPoint",
-              precision: 2
-            }
+            numberFormat: '#,###.##',
           } as CustomNumberInput,
         },
       ],
