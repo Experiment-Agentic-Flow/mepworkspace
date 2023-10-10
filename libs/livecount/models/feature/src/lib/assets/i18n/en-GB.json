@@ -27,7 +27,11 @@
     "uploadAreaMessageSplit": "...or ",
     "uploadAreaMessageBrowse": "browse",
     "uploadAreaMessageBottom": " to upload.",
-    "close": "Close"
+    "close": "Close",
+    "delete": "Delete",
+    "selectContextMenu": {
+      "all": "All"
+    }
   },
   "validations": {
     "modelNameRequiredMessage": "Model name is required"
