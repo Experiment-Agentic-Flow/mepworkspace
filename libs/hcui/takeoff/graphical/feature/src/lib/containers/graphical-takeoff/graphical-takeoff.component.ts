@@ -1,6 +1,12 @@
 import { Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { NavigationStart, Router } from '@angular/router';
 import { AssemblyType, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import {
+  AutomaticFittingsFacade,
+  AutomaticFittingsToggleFacade,
+} from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import {
   AnnotationGroup,
@@ -20,13 +26,6 @@ import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
-
-import { NavigationStart, Router } from '@angular/router';
-import {
-  AutomaticFittingsFacade,
-  AutomaticFittingsToggleFacade,
-} from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
-import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { GraphicalTakeoffFacade, StateService } from '@hcworkspace/takeoff/graphical/data-access';

@@ -288,7 +288,11 @@ describe('GraphicalTakeoffComponent', () => {
 
         tick();
 
-        expect(canvasManager.setTakeoffTool).toHaveBeenCalled(); // TODO: verify arguments
+        const expectedTakeoffTool = {
+          ...toolsProvider.lengthTakeoffAnnotation,
+          tool: { ...toolsProvider.lengthTakeoffAnnotation.tool, itemDescription: undefined },
+        };
+        expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, '12345');
       }));
     });
 
@@ -310,7 +314,11 @@ describe('GraphicalTakeoffComponent', () => {
 
         tick();
 
-        expect(canvasManager.setTakeoffTool).toHaveBeenCalled(); // TODO: verify arguments
+        const expectedTakeoffTool = {
+          ...toolsProvider.manualCountTakeoffAnnotation,
+          tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: undefined },
+        };
+        expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, '12345');
       }));
     });
 
