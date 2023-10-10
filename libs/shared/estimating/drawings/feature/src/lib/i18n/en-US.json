@@ -76,12 +76,6 @@
     "unmanagedDrawings": "Unmanaged Drawings",
     "upload": "Upload",
     "addDrawingsTo": "Add drawings from the Document Manager to",
-    "projectIsEmpty": {
-      "title": "There's nothing here",
-      "messageBeforeLink": "You can use the upload tab or go to the ",
-      "messageLink": "Document Manager",
-      "messageAfterLink": " to add files and folders."
-    },
     "uploadDrawingsTo": "Upload drawings to",
     "uploadMore": "Upload More",
     "uploadAreaMessageTop": "Drag files here",
