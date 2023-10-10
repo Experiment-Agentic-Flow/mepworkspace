@@ -27,7 +27,17 @@
       "createdBy": "Created By",
       "lastUpdatedDate": "Last Updated",
       "noData": "No data",
-      "dateFormat": "dd/MM/yyyy"
+      "dateFormat": "dd/MM/yyyy",
+      "deleteBom": "Delete BOM?",
+      "deleteBomTooltipText": "Delete BOM",
+      "cannotDeleteBOM": "BOM Cannot Be Deleted",
+      "deleteBomPermanently": "This will permanently delete this BOM",
+      "deleteBomWarning": "BOMs associated with a quote or order cannot be deleted",
+      "deleteBomSelectRow": "To delete a BOM, select a row first",
+      "deleteBOMSuccessMessage": "BOM was successfully deleted",
+      "cancel": "Cancel",
+      "yesDelete": "Yes, Delete",
+      "close": "Close"
     },
     "bomGrid": {
       "manufacturer": "Manufacturer",
