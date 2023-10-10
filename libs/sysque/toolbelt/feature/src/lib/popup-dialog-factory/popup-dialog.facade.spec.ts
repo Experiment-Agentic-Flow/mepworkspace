@@ -1,0 +1,34 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { createDialog } from './popup-dialog.facade';
+import { SysquePopupConfig } from '../models/sysque-popup-config';
+import { PopupDialog } from './popup-dialog.interface';
+import { GlabalConstants } from '../constants/global-constants';
+
+describe('createDialog', () => {
+  let sysquePopupConfig: SysquePopupConfig;
+
+  beforeEach(() => {
+    sysquePopupConfig = {} as SysquePopupConfig;
+  });
+
+  it('should create an instance of AboutDialog', () => {
+    const dialogName = GlabalConstants.ABOUT_ELECTRICAL_NAME_DIALOG;
+    const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
+    expect(popupDialog).not.toBeNull();
+  });
+
+  it('should create an instance of ImportScheduleDialog', () => {
+    const dialogName = GlabalConstants.IMPORT_SCHEDULE_NAME_DIALOG;
+    const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
+    expect(popupDialog).not.toBeNull();
+  });
+
+  it('should return null for an unknown dialog name', () => {
+    const dialogName = 'Unknown Dialog Name';
+    const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
+    expect(popupDialog).toBeNull();
+  });
+});

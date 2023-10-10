@@ -7,9 +7,9 @@ import { AboutDialogCreator, ImportScheduleDialogCreator, PopupDialogCreator } f
 import { PopupDialog } from "./popup-dialog.interface";
 import { GlabalConstants } from "../constants/global-constants";
 
-export function createDialog(sysquePopupConfig: SysquePopupConfig, dialogTitle: string): PopupDialog {
+export function createDialog(sysquePopupConfig: SysquePopupConfig, dialogName: string): PopupDialog {
 
-    switch (dialogTitle) {
+    switch (dialogName) {
         case GlabalConstants.ABOUT_ELECTRICAL_NAME_DIALOG: return create(new AboutDialogCreator(), sysquePopupConfig);
         case GlabalConstants.IMPORT_SCHEDULE_NAME_DIALOG: return create(new ImportScheduleDialogCreator(), sysquePopupConfig);
         default: return null;
