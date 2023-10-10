@@ -346,6 +346,20 @@ namespace MEP.automation.core.Helpers
       return list;
     }
 
+    public List<string> ReturnTextFromWebElementsCollection(By locator, double maxWaitMs = Times.MINUTE)
+    {
+      List<string> list = new List<string>();
+      IReadOnlyCollection<IWebElement> elements = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs);
+      foreach (var ele in elements)
+      {
+        if (ele.Displayed && ele.Enabled)
+        {
+          list.Add(ele.Text);
+        }
+      }
+      return list;
+    }
+
     [Obsolete("Please use only By. No need to pass IWebElement")]
     public List<string> ReturnAttributeValues(IReadOnlyCollection<IWebElement> elementNames, By locator, string attributeName, double maxWaitMs = Times.MINUTE)
     {
