@@ -7,9 +7,13 @@ import { MockComponent, MockService } from 'ng-mocks';
 
 import { BomListGridComponent } from './bom-list-grid.component';
 import { BomListGridConfig } from './configuration/bom-list-grid-config';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
-import { CreateBomSignalRReceiverService, SxuiProjectsEffects, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import {
+  CreateBomSignalRReceiverService,
+  SxuiProjectsEffects,
+  SxuiProjectsFacade
+} from '@hcworkspace/sxui/procurement-projects/data-access';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
@@ -54,6 +58,8 @@ describe('BomListGridComponent', () => {
     });
     const sxuiProjectsFacade: SxuiProjectsFacade = <any>{
       selectedProject$: of(<ProjectResponse>{}),
+      selectedProjectId$: EMPTY,
+      isDeleteBomSuccess$: EMPTY,
       boms$: EMPTY,
       loadBoms() { },
     };
