@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { AssemblyContentItem, AssemblyPriceLabor, CalculateAssemblyPriceLaborRequest } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { AssemblyItem, AssemblyPriceLabor, CalculateAssemblyPriceLaborRequest } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { Observable, of } from 'rxjs';
 import { AssemblyTakeoffConfig } from '../config/assembly-takeoff.config';
 
@@ -17,7 +17,7 @@ export class AssemblyTakeoffService {
   calculateLengthCountAssemblyPriceLabor(
     assemblyLength: number,
     assemblyCount: number,
-    assemblyItems: AssemblyContentItem[]
+    assemblyItems: AssemblyItem[]
   ): Observable<AssemblyPriceLabor> {
     if (!assemblyLength && !assemblyCount) {
       // TODO: Can remove this when the service call below handles zeros
