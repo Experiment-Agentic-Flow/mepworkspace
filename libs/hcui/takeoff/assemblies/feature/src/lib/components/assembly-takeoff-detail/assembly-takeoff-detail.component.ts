@@ -1,7 +1,7 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup } from '@angular/forms';
 import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyTakeoffDetailFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { AssemblyFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ContentCatalog } from '@hcworkspace/hcui/takeoff/core/model';
 import { Subject, of } from 'rxjs';
@@ -12,7 +12,7 @@ import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application
   selector: 'mep-assembly-takeoff-detail',
   templateUrl: './assembly-takeoff-detail.component.html',
   styleUrls: ['./assembly-takeoff-detail.component.scss'],
-  providers: [AssemblyTakeoffDetailFacade],
+  providers: [AssemblyFacade],
 })
 export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
@@ -21,16 +21,16 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   private estimateId: string = null;
   private catalog: string;
 
-  isCountDisabled$ = this.assemblyTakeoffDetailFacade.assemblyType$.pipe(
+  isCountDisabled$ = this.assemblyFacade.assemblyType$.pipe(
     map((assemblyType) => assemblyType === AssemblyType.Length)
   );
 
-  isLengthDisabled$ = this.assemblyTakeoffDetailFacade.assemblyType$.pipe(
+  isLengthDisabled$ = this.assemblyFacade.assemblyType$.pipe(
     map((assemblyType) => assemblyType === AssemblyType.Count)
   );
 
   constructor(
-    private assemblyTakeoffDetailFacade: AssemblyTakeoffDetailFacade,
+    private assemblyFacade: AssemblyFacade,
     private coreTakeoffFacade: CoreTakeoffFacade,
     private assemblyTakeoffService: AssemblyTakeoffService,
     private stateService: TakeoffAssembliesFeatureStateServiceInterface
@@ -43,7 +43,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
       this.estimateId = estimateId;
     });
 
-    this.assemblyTakeoffDetailFacade.assemblyCatalog$
+    this.assemblyFacade.assemblyCatalog$
       .pipe(
         filter((catalog) => !!catalog),
         takeUntil(this.isDestroyed$)
@@ -53,7 +53,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
         this.takeoffForm.controls.description.updateValueAndValidity();
       });
 
-    this.assemblyTakeoffDetailFacade.assemblyType$
+    this.assemblyFacade.assemblyType$
       .pipe(
         takeUntil(this.isDestroyed$),
         filter((assemblyType) => !!assemblyType)
@@ -95,11 +95,11 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   }
 
   countChanged(count) {
-    this.assemblyTakeoffDetailFacade.countChanged(count);
+    this.assemblyFacade.countChanged(count);
   }
 
   lengthChanged(length) {
-    this.assemblyTakeoffDetailFacade.lengthChanged(length);
+    this.assemblyFacade.lengthChanged(length);
   }
 
   private customAssemblyDescriptionUnique(control: AbstractControl) {
