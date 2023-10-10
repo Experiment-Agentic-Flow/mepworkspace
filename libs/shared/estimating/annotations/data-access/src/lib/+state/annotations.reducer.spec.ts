@@ -2812,6 +2812,70 @@ describe('Annotations Reducer', () => {
     });
   });
 
+  describe('deleteAnnotationGroupsByItemIdsSuccess', () => {
+    it('should remove the deleted annotation group with the passed in id when deleteAnnotationGroupsByItemIdsSuccess action is executed', () => {
+      const state = {
+        ...initialState,
+        annotationGroups: [
+          {
+            id: '111',
+            annotations: [],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: '999',
+          },
+          {
+            id: '156',
+            annotations: [],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: '123456',
+          },
+        ],
+        isAnnotationGroupDeleted: false,
+      } as AnnotationsState;
+
+      const action = annotationsActions.deleteAnnotationGroupsByItemIdsSuccess(['123456']);
+      const result: AnnotationsState = annotationsReducer(state, action);
+      expect(result).toBeDefined();
+      expect(result.annotationGroups).toEqual([
+        {
+          id: '111',
+          annotations: [],
+          drawingId: '222',
+          estimateId: '333',
+          estimateLineItemId: '999',
+        },
+      ]);
+      expect(result.isAnnotationGroupDeleted).toBe(true);
+      expect(result.annotationsDeleted).toEqual({ drawingId: '222', correlationId: 'new-guid' });
+    });
+
+    it('should not specify drawingId in annotationsDeleted if deleted group is multi-page', () => {
+      const state = {
+        ...initialState,
+        annotationGroups: [
+          {
+            id: 'test-groupId',
+            estimateLineItemId: 'test-takeoffId',
+            drawingId: 'test-drawingId',
+            multiPageId: 'test-multiPageId',
+          },
+        ] as AnnotationGroup[],
+      } as AnnotationsState;
+
+      const result = annotationsReducer(
+        state,
+        annotationsActions.deleteAnnotationGroupsByItemIdsSuccess(['test-takeoffId'])
+      );
+
+      expect(result.annotationsDeleted).toEqual({
+        drawingId: undefined,
+        correlationId: 'new-guid',
+      });
+    });
+  });
+
   /** Freezes given object and nested objects (useful in testing immutability). */
   function deepFreeze<T>(obj: T) {
     Object.values(obj).forEach((value) => Object.isFrozen(value) || deepFreeze(value));

@@ -42,11 +42,11 @@ export const quantityTakeoffReducer = combineReducers<QuantityTakeoffState>({
   quantityTakeoffManager: quantityTakeoffManagerReducer
 });
 
+//On panel cancel or close, we should not reset the state in order to clear the annotations created during the process using the quantityTakeoffId from state
+//This is not affecting any scenarios, as the panel will be destroyed eventually and that reset the state
 const clearStateActionTypes = [
   QuantityTakeoffPanelAction.quantityTakeoffPanelDestroyed.type,
   QuantityTakeoffAction.quantityTakeoffCommitSuccess.type,
-  //QuantityTakeoffPanelAction.quantityTakeoffPanelCancelled.type,
-  QuantityTakeoffPanelAction.quantityTakeoffPanelClosed.type,
 ] as string[];
 export const clearPanelRelatedFeatureState = <T>(reducer: ActionReducer<QuantityTakeoffState, Action>) => {
   return (state: QuantityTakeoffState, action: Action) => {

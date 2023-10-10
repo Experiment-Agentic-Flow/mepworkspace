@@ -848,22 +848,6 @@ export function annotationsReducer(
       };
       break;
     }
-    // case deleteAnnotationGroupsByItemIds.type: {
-    //   state = {
-    //     ...state,
-    //     isAnnotationGroupError: false,
-    //     isAnnotationGroupDeleted: false,
-    //   };
-    //   break;
-    // }
-    // case deleteAnnotationGroupsByItemIdsError.type: {
-    //   state = {
-    //     ...state,
-    //     isAnnotationGroupError: true,
-    //     isAnnotationGroupDeleted: false,
-    //   };
-    //   break;
-    // }
     case deleteAnnotationGroupsByItemIdsSuccess.type: {
       let drawingId: string;
 
