@@ -338,6 +338,18 @@ describe('ProjectsFacade', () => {
     });
   });
 
+  describe('deleteBomLines', () => {
+    it('should dispatch an action to deleteBomLines', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(SxuiProjectsFacade);
+
+      subject.deleteBomLines(['bom-line-id-1', 'bom-line-id-2']);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.deleteBomLines({ bomLineIds: ['bom-line-id-1', 'bom-line-id-2'] }));
+    });
+  });
+
   describe('Selected BOM', () => {
     it('should dispatch an action that BOM was selected', () => {
       const storeMock = TestBed.inject(Store);
@@ -524,6 +536,33 @@ describe('ProjectsFacade', () => {
       actions$.next(SxuiProjectsActions.addNewBomLinesFailure({ errorMessage: 'error' }));
 
       expect(emits[0]).toEqual(SxuiProjectsActions.addNewBomLinesFailure({ errorMessage: 'error' }));
+    });
+  });
+
+  describe('isDeleteBomLinesSuccess$', () => {
+    const bomLineIds = ['bom-line-id-1', 'bom-line-id-2', 'bom-line-id-3'];
+
+    it('should capture delete bom lines success action', () => {
+      const subject = TestBed.inject(SxuiProjectsFacade);
+      const emits = [];
+      subject.isDeleteBomLinesSuccess$.subscribe((success) => emits.push(success));
+
+      actions$.next(SxuiProjectsActions.deleteBomLinesSuccess({ bomLineIds }));
+
+      expect(emits[0]).toEqual(SxuiProjectsActions.deleteBomLinesSuccess({ bomLineIds }));
+    });
+  });
+
+  describe('isAddNewBomLinesFailure$', () => {
+
+    it('should capture add new bom lines failure action', () => {
+      const subject = TestBed.inject(SxuiProjectsFacade);
+      const emits = [];
+      subject.isDeleteBomLinesFailure$.subscribe((failure) => emits.push(failure));
+
+      actions$.next(SxuiProjectsActions.deleteBomLinesFailure({ errorMessage: 'error' }));
+
+      expect(emits[0]).toEqual(SxuiProjectsActions.deleteBomLinesFailure({ errorMessage: 'error' }));
     });
   });
 });
