@@ -45,7 +45,7 @@ export const quantityTakeoffReducer = combineReducers<QuantityTakeoffState>({
 const clearStateActionTypes = [
   QuantityTakeoffPanelAction.quantityTakeoffPanelDestroyed.type,
   QuantityTakeoffAction.quantityTakeoffCommitSuccess.type,
-  QuantityTakeoffPanelAction.quantityTakeoffPanelCancelled.type,
+  //QuantityTakeoffPanelAction.quantityTakeoffPanelCancelled.type,
   QuantityTakeoffPanelAction.quantityTakeoffPanelClosed.type,
 ] as string[];
 export const clearPanelRelatedFeatureState = <T>(reducer: ActionReducer<QuantityTakeoffState, Action>) => {
