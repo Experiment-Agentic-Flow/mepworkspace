@@ -4537,9 +4537,9 @@ describe('MainGraphicalTakeoffComponent', () => {
         groupCount: <any>{ countedLength: 12, countedCount: 0 },
         data: { objects: mockObject, options: { runEnded: false, isNew: false } },
       };
-      (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+      (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jasmine.Spy).and.returnValue({
         annotations: [],
-      });
+      } as AnnotationGroup);
 
       createComponent();
       const toggleQuantityPopupSpy = spyOn<any>(component, 'toggleQuantityPopup').and.callThrough();
@@ -4592,9 +4592,9 @@ describe('MainGraphicalTakeoffComponent', () => {
         groupCount: <any>{ countedLength: 12, countedCount: 0 },
         data: { objects: mockObject, options: { runEnded: false, isNew: false } },
       };
-      (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+      (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jasmine.Spy).and.returnValue({
         annotations: [],
-      });
+      } as AnnotationGroup);
       createComponent();
       component.quantityEventData = fakeEvent.data;
       component.isIsoQuantityHandled = true;
