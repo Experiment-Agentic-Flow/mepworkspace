@@ -3,7 +3,7 @@ import { ProjectsActions, ProjectsEffects, ProjectsService } from '@hcworkspace/
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { Observable, forkJoin, of } from 'rxjs';
+import { forkJoin, Observable, of } from 'rxjs';
 import { catchError, concatMap, map, mergeMap, switchMap } from 'rxjs/operators';
 import { BomService } from '../services/bom.service';
 import * as SxuiProjectsActions from './projects.actions';
@@ -87,6 +87,22 @@ export class SxuiProjectsEffects extends ProjectsEffects {
             return of(SxuiProjectsActions.loadErpProjectsFailure({ errorMessage: error }));
           })
         )
+      })
+    )
+  );
+
+  createNewBom$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SxuiProjectsActions.addNewBom),
+      switchMap((action) => {
+        return this.bomService.addNewBom(action.bom).pipe(
+          map(({ bomId }) => {
+            return SxuiProjectsActions.addNewBomSuccess({ bomId });
+          }),
+          catchError((error) => {
+            return of(SxuiProjectsActions.addNewBomFailed({ errorMessage: error }));
+          })
+        );
       })
     )
   );
