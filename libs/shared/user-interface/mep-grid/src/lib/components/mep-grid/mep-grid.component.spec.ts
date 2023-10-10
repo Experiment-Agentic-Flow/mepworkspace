@@ -596,13 +596,13 @@ describe('MEPGridComponent', () => {
       component.gridOptions.columns.push(column2);
 
       fixture.detectChanges();
-      
+
       const cellElement = document.createElement('div');
 
       const cellPreparedEventWrongType = { rowType: '', columnIndex: 0, cellElement: <any>cellElement } as CellPreparedEvent;
       const cellPreparedEventBadColumn = { rowType: 'header', columnIndex: 3, cellElement: <any>cellElement } as CellPreparedEvent;
       const cellPreparedEvent = { rowType: 'header', columnIndex: 1, cellElement: <any>cellElement } as CellPreparedEvent;
-      
+
       spyOn(cellElement, 'addEventListener');
 
       component.onCellPrepared(cellPreparedEventWrongType);
@@ -628,7 +628,7 @@ describe('MEPGridComponent', () => {
       spyOn(component, 'setElementTooltipFromColumn');
       component.mouseOverCellHandler(cellElement, column1);
       expect(component.setElementTooltipFromColumn).toHaveBeenCalled();
-    });       
+    });
 
     it('should setElementTooltipFromColumn', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
@@ -642,7 +642,7 @@ describe('MEPGridComponent', () => {
       component.setElementTooltipFromColumn(cellElement, undefined);
       tooltip = cellElement.getAttribute('title');
       expect(tooltip).toBeFalsy();
-      
+
       component.setElementTooltipFromColumn(cellElement, column1);
       tooltip = cellElement.getAttribute('title');
       expect(tooltip).toBe('caption1');
@@ -650,7 +650,7 @@ describe('MEPGridComponent', () => {
       component.setElementTooltipFromColumn(cellElement, column2);
       tooltip = cellElement.getAttribute('title');
       expect(tooltip).toBe('tooltip2');
-    }); 
+    });
   });
 
   describe('Summary read only cell', () => {
@@ -1134,7 +1134,7 @@ describe('MEPGridComponent', () => {
       expect(noDataPlaceholder).toBeNull();
     });
 
-    it('should ignore non-datsource change events', () => {
+    it('should ignore non-datasource change events', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       fixture.componentInstance.gridOptions = <any>{
         columns: [{}],
@@ -1150,6 +1150,7 @@ describe('MEPGridComponent', () => {
       };
 
       fixture.detectChanges();
+
       fixture.componentInstance.gridOptions.dataSource = [];
       fixture.componentInstance.dxGrid.onOptionChanged.emit(<any>{
         fullName: 'Other than datasource change',
@@ -1340,7 +1341,7 @@ describe('MEPGridComponent', () => {
     });
 
     describe('Reload', () => {
-      it('should show when the datasource is replaced with an empty datsource', () => {
+      it('should show when the datasource is replaced with an empty datasource', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         fixture.componentInstance.gridOptions = <any>{
           columns: [{}],
@@ -1353,7 +1354,9 @@ describe('MEPGridComponent', () => {
           toolbarOptions: { showColumnGrouping: false },
           filterRow: {},
         };
+
         fixture.detectChanges();
+
         fixture.componentInstance.gridOptions.dataSource = [];
         fixture.componentInstance.dxGrid.onOptionChanged.emit(<any>{
           fullName: 'dataSource',
@@ -1382,6 +1385,7 @@ describe('MEPGridComponent', () => {
           toolbarOptions: { showColumnGrouping: false },
           filterRow: {},
         };
+
         fixture.detectChanges();
         fixture.componentInstance.gridOptions.dataSource = [];
         fixture.componentInstance.dxGrid.onOptionChanged.emit(<any>{

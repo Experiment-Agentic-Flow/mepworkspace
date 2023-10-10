@@ -12,6 +12,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { By } from '@angular/platform-browser';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import {MEPAppliedResultFilterComponent } from '@hcworkspace/shared/user-interface/mep-applied-result-filter'; 
 
 describe('OrderListGridComponent', () => {
   let component: OrderListGridComponent;
@@ -77,7 +78,7 @@ describe('OrderListGridComponent', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), MEPAppliedResultFilterComponent],
       declarations: [OrderListGridComponent, MockComponent(MEPGridComponent), MockDirective(SpinnerDirective)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

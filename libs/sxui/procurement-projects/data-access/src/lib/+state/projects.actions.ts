@@ -73,6 +73,12 @@ export const addNewBomLinesFailure = createAction(
   props<{ errorMessage: any }>()
 );
 
+export const deleteBomLines = createAction('[Procurement Projects] Delete Bom Lines', props<{ bomLineIds: string[] }>());
+
+export const deleteBomLinesSuccess = createAction('[Procurement Projects] Delete Bom Lines Success', props<{ bomLineIds: string[] }>());
+
+export const deleteBomLinesFailure = createAction('[Procurement Projects] Delete Bom Lines Failure', props<{ errorMessage: any }>());
+
 export const bomSelected = createAction('[Procurement Projects] Bom Selected', (bom: BomModel) => ({ bom }));
 
 export const bomUnloaded = createAction('[Procurement Projects] Bom Unloaded');

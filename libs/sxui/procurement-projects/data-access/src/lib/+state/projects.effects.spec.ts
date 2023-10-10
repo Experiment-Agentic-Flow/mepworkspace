@@ -45,7 +45,7 @@ describe('ProjectsEffects', () => {
     fileName: '',
     batchStatus: '',
     uploadedUtc: '',
-    contentType: '',
+    contentType:''
   } as BomMetaData;
 
   const hubConnectionBuilderStub = <HubConnectionBuilder>{
@@ -91,46 +91,48 @@ describe('ProjectsEffects', () => {
           id: 'orderLine-id',
           isDeleted: false,
           orderId: 'order-id',
-          quantity: 1,
-        } as OrderLineModel,
+          quantity: 1
+        } as OrderLineModel
       ] as OrderLineModel[],
       pricing: {
         uomQuantity: 1,
         sourcePrice: 10,
         supplierPrice: 1000,
-        unitPrice: 1000,
+        unitPrice: 1000
       } as Pricing,
       product: {
         description: 'description',
         manufacturerName: 'manufacturer-name',
         type: 'type',
-        size: 'size',
+        size: 'size'
       } as Product,
       quantity: 20,
       references: [
         {
           source: 'source',
-          identifier: 'identifier',
-        } as CrossReference,
+          identifier: 'identifier'
+        } as CrossReference
       ] as CrossReference[],
       supplier: {
         id: 'supplier-id',
         name: 'supplier-name',
-        accountNumber: 'account-number',
+        accountNumber: 'account-number'
       } as Supplier,
       workBreakdown: {
         phase: 'phase',
-        costCode: 'costCode',
-      } as WorkBreakDown,
-    } as BomLineResponse;
+        costCode: 'costCode'
+      } as WorkBreakDown
+    } as BomLineResponse
 
     mockBomLines = {
       itemCount: 2,
-      items: [mockBomLine] as BomLineResponse[],
+      items: [
+        mockBomLine
+    ] as BomLineResponse[],
       pageNumber: 1,
       pageSize: 1,
       totalItems: 1,
-      totalPages: 1,
+      totalPages: 1
     } as Paginated<BomLineResponse>;
 
     mockErpProjectsResponse = {
@@ -139,18 +141,18 @@ describe('ProjectsEffects', () => {
         {
           id: 'erpProjectId-1',
           name: 'erpProjectName-1',
-          erpJobCode: 'erpProjectCode-1',
+          erpJobCode: 'erpProjectCode-1'
         },
         {
           id: 'erpProjectId-2',
           name: 'erpProjectName-2',
-          erpJobCode: 'erpProjectCode-2',
-        },
-      ] as ErpProjectResponse[],
+          erpJobCode: 'erpProjectCode-2'
+        }
+    ] as ErpProjectResponse[],
       pageNumber: 1,
       pageSize: 2,
       totalItems: 2,
-      totalPages: 1,
+      totalPages: 1
     } as Paginated<ErpProjectResponse>;
 
     const translocoServiceStub: TranslocoService = {
@@ -174,10 +176,10 @@ describe('ProjectsEffects', () => {
         { provide: ProfilesService, useFactory: () => MockService(ProfilesService) },
         { provide: BomService, useFactory: () => MockService(BomService) },
         { provide: BomConfig, useValue: {} },
-        { provide: JobContentsConfig, useValue: {} },
+        { provide: JobContentsConfig, useValue: {}},
         { provide: DistributorIntegrationService, useFactory: () => MockService(DistributorIntegrationService) },
         { provide: ContractorIntegrationService, useFactory: () => MockService(ContractorIntegrationService) },
-        { provide: CreateBomSignalRReceiverService, useFactory: () => MockService(CreateBomSignalRReceiverService) },
+        { provide: CreateBomSignalRReceiverService, useFactory: () => MockService(CreateBomSignalRReceiverService)},
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: SxuiProjectsFacade, useFactory: () => sxuiProjectsFacadeStub },
         {
@@ -232,7 +234,7 @@ describe('ProjectsEffects', () => {
         status: 200,
         statusText: 'OK',
         ok: true,
-        type: HttpEventType.Response,
+        type: HttpEventType.Response
       };
 
       service.getErpRegistrations = jasmine.createSpy('getErpRegistrations').and.returnValue(of(response));
@@ -251,7 +253,7 @@ describe('ProjectsEffects', () => {
         status: 204,
         statusText: 'NoContent',
         ok: false,
-        type: HttpEventType.Response,
+        type: HttpEventType.Response
       };
 
       service.getErpRegistrations = jasmine.createSpy('getErpRegistrations').and.returnValue(of(response));
@@ -261,9 +263,7 @@ describe('ProjectsEffects', () => {
       actions$.next(SxuiProjectsActions.loadErpRegistrations('distributorId', 'queryType'));
 
       expect(service.getErpRegistrations).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(
-        SxuiProjectsActions.loadErpRegistrationsFailure({ errorMessage: 'No ErpRegistrations were found' })
-      );
+      expect(result).toEqual(SxuiProjectsActions.loadErpRegistrationsFailure({ errorMessage: 'No ErpRegistrations were found' }));
     });
 
     it('should dispatch loadErpRegistrationsFailure action when error is thrown from getErpRegistrations() on the service', () => {
@@ -346,122 +346,105 @@ describe('ProjectsEffects', () => {
     it('should set cost code in metadata when present in request', () => {
       const bomService = TestBed.inject(BomService);
       const signalRService = TestBed.inject(CreateBomSignalRReceiverService);
-      const mockUploadResponse = {
-        metadata: mockMetaDataResonse,
-        fileUrn: '',
-        sharedUploadUrl: '',
-        metadataHeaderKey: '',
-      } as UploadBomFileResponse;
+      const mockUploadResponse =
+        {
+          metadata: mockMetaDataResonse,
+          fileUrn: '',
+          sharedUploadUrl: '',
+          metadataHeaderKey: ''
+        } as UploadBomFileResponse;
 
       bomService.getBomFileUploadUri = jasmine.createSpy('getBomFileUploadUri').and.returnValue(of(mockUploadResponse));
       signalRService.createBomRequest = new BehaviorSubject<string>('');
       signalRService.createBomRequest.next = jasmine.createSpy('next');
-      bomService.createBomDefinition = jasmine
-        .createSpy('createBomDefinition')
-        .and.returnValue(of({ bomDefinitionId: 'bc6cb418-236c-44b8-aef1-4da4826e42d3' }));
+      bomService.createBomDefinition = jasmine.createSpy('createBomDefinition').and.returnValue(of({ bomDefinitionId: 'bc6cb418-236c-44b8-aef1-4da4826e42d3' }));
       bomService.uploadBomFile = jasmine.createSpy('uploadBomFile').and.returnValue(of({}));
 
       let result;
       effects.createBomDefinition$.subscribe((action) => (result = action));
 
-      actions$.next(
-        SxuiProjectsActions.createBomDefinition(
-          {
-            createdByName: '',
-            sourceId: '',
-            applicationName: '',
-            projectId: '',
-            description: '',
-            name: '',
-            costCode: 'Cost Code',
-          },
-          new File([], ''),
-          JobContentsSource.Estimation
-        )
-      );
+      actions$.next(SxuiProjectsActions.createBomDefinition(
+        {
+          createdByName: '',
+          sourceId: '',
+          applicationName: '',
+          projectId: '',
+          description: '',
+          name: '',
+          costCode: 'Cost Code'
+        },
+        new File([], ''),
+        JobContentsSource.Estimation));
 
-      const mockMetadata = { ...mockUploadResponse.metadata, costCode: 'Cost Code' };
+        const mockMetadata = {...mockUploadResponse.metadata, costCode: 'Cost Code'}
 
-      expect(bomService.uploadBomFile).toHaveBeenCalledWith('', mockMetadata, new File([], ''));
+        expect(bomService.uploadBomFile).toHaveBeenCalledWith('', mockMetadata, new File([], ''))
     });
 
     it('should GET the file upload url, POST the bom definition, and PATCH the file upload', () => {
       const bomService = TestBed.inject(BomService);
       const signalRService = TestBed.inject(CreateBomSignalRReceiverService);
-      const mockUploadResponse = {
-        metadata: mockMetaDataResonse,
-        fileUrn: '',
-        sharedUploadUrl: '',
-        metadataHeaderKey: '',
-      } as UploadBomFileResponse;
+      const mockUploadResponse =
+        {
+          metadata: mockMetaDataResonse,
+          fileUrn: '',
+          sharedUploadUrl: '',
+          metadataHeaderKey: ''
+        } as UploadBomFileResponse;
 
       bomService.getBomFileUploadUri = jasmine.createSpy('getBomFileUploadUri').and.returnValue(of(mockUploadResponse));
       signalRService.createBomRequest = new BehaviorSubject<string>('');
       signalRService.createBomRequest.next = jasmine.createSpy('next');
-      bomService.createBomDefinition = jasmine
-        .createSpy('createBomDefinition')
-        .and.returnValue(of({ bomDefinitionId: 'bc6cb418-236c-44b8-aef1-4da4826e42d3' }));
+      bomService.createBomDefinition = jasmine.createSpy('createBomDefinition').and.returnValue(of({ bomDefinitionId: 'bc6cb418-236c-44b8-aef1-4da4826e42d3' }));
       bomService.uploadBomFile = jasmine.createSpy('uploadBomFile').and.returnValue(of({}));
 
       let result;
       effects.createBomDefinition$.subscribe((action) => (result = action));
 
-      actions$.next(
-        SxuiProjectsActions.createBomDefinition(
-          {
-            createdByName: '',
-            sourceId: '',
-            applicationName: '',
-            projectId: '',
-            description: '',
-            name: '',
-            costCode: '',
-          },
-          new File([], ''),
-          JobContentsSource.Estimation
-        )
-      );
+      actions$.next(SxuiProjectsActions.createBomDefinition(
+        {
+          createdByName: '',
+          sourceId: '',
+          applicationName: '',
+          projectId: '',
+          description: '',
+          name: '',
+          costCode: ''
+        },
+        new File([], ''),
+        JobContentsSource.Estimation));
 
       expect(bomService.getBomFileUploadUri).toHaveBeenCalledTimes(1);
       expect(bomService.createBomDefinition).toHaveBeenCalledTimes(1);
       expect(bomService.uploadBomFile).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(
-        SxuiProjectsActions.createBomDefinitionSuccess({ bomDefinitionId: 'bc6cb418-236c-44b8-aef1-4da4826e42d3' })
-      );
+      expect(result).toEqual(SxuiProjectsActions.createBomDefinitionSuccess({ bomDefinitionId: 'bc6cb418-236c-44b8-aef1-4da4826e42d3' }));
     });
 
     it('should GET the file upload url, then fail', () => {
       const bomService = TestBed.inject(BomService);
       const signalRService = TestBed.inject(CreateBomSignalRReceiverService);
 
-      bomService.getBomFileUploadUri = jasmine
-        .createSpy('getBomFileUploadUri')
-        .and.returnValue(throwError({ message: 'error' }));
+      bomService.getBomFileUploadUri = jasmine.createSpy('getBomFileUploadUri').and.returnValue(throwError({ message: 'error' }));
       signalRService.createBomRequest = new BehaviorSubject<string>('');
       signalRService.createBomRequest.next = jasmine.createSpy('next');
-      bomService.createBomDefinition = jasmine
-        .createSpy('createBomDefinition')
-        .and.returnValue(of({ bomDefinitionId: 'bc6cb418-236c-44b8-aef1-4da4826e42d3' }));
+      bomService.createBomDefinition = jasmine.createSpy('createBomDefinition').and.returnValue(of({ bomDefinitionId: 'bc6cb418-236c-44b8-aef1-4da4826e42d3' }));
       bomService.uploadBomFile = jasmine.createSpy('uploadBomFile').and.returnValue(of({}));
 
       let result;
       effects.createBomDefinition$.subscribe((action) => (result = action));
 
-      actions$.next(
-        SxuiProjectsActions.createBomDefinition(
-          {
-            createdByName: '',
-            sourceId: '',
-            applicationName: '',
-            projectId: '',
-            description: '',
-            name: '',
-            costCode: '',
-          },
-          new File([], ''),
-          JobContentsSource.Estimation
-        )
-      );
+      actions$.next(SxuiProjectsActions.createBomDefinition(
+        {
+          createdByName: '',
+          sourceId: '',
+          applicationName: '',
+          projectId: '',
+          description: '',
+          name: '',
+          costCode: ''
+        },
+        new File([], ''),
+        JobContentsSource.Estimation));
 
       expect(bomService.getBomFileUploadUri).toHaveBeenCalledTimes(1);
       expect(bomService.createBomDefinition).toHaveBeenCalledTimes(0);
@@ -505,7 +488,7 @@ describe('ProjectsEffects', () => {
           status: 204,
           statusText: 'No Content',
           ok: true,
-          type: HttpEventType.Response,
+          type: HttpEventType.Response
         } as HttpResponse<Object>;
 
         service.updateBomLine = jasmine.createSpy('updateBomLine').and.returnValue(of(response));
@@ -513,9 +496,7 @@ describe('ProjectsEffects', () => {
         let result;
         effects.updateBomLine$.subscribe((action) => (result = action));
 
-        actions$.next(
-          SxuiProjectsActions.updateBomLine({ bomLineId: 'id', operation: 'add', path: '/costCode', value: '123' })
-        );
+        actions$.next(SxuiProjectsActions.updateBomLine({ bomLineId: 'id', operation: 'add', path: '/costCode', value: '123' }));
 
         expect(service.updateBomLine).toHaveBeenCalledTimes(1);
         expect(result).toEqual(SxuiProjectsActions.updateBomLineSuccess());
@@ -528,7 +509,7 @@ describe('ProjectsEffects', () => {
           statusText: 'Unauthorized',
           ok: false,
           type: HttpEventType.Response,
-          body: 'Error' as any,
+          body: 'Error' as any
         } as HttpResponse<Object>;
 
         service.updateBomLine = jasmine.createSpy('updateBomLine').and.returnValue(of(response));
@@ -536,9 +517,7 @@ describe('ProjectsEffects', () => {
         let result;
         effects.updateBomLine$.subscribe((action) => (result = action));
 
-        actions$.next(
-          SxuiProjectsActions.updateBomLine({ bomLineId: 'id', operation: 'add', path: '/costCode', value: '123' })
-        );
+        actions$.next(SxuiProjectsActions.updateBomLine({ bomLineId: 'id', operation: 'add', path: '/costCode', value: '123' }));
 
         expect(service.updateBomLine).toHaveBeenCalledTimes(1);
         expect(result).toEqual(SxuiProjectsActions.updateBomLineFailure({ errorMessage: 'Error' }));
@@ -552,9 +531,7 @@ describe('ProjectsEffects', () => {
 
         let result;
         effects.updateBomLine$.subscribe((action) => (result = action));
-        actions$.next(
-          SxuiProjectsActions.updateBomLine({ bomLineId: 'id', operation: 'add', path: '/costCode', value: '123' })
-        );
+        actions$.next(SxuiProjectsActions.updateBomLine({ bomLineId: 'id', operation: 'add', path: '/costCode', value: '123' }));
 
         expect(service.updateBomLine).toHaveBeenCalledTimes(1);
         expect(result).toEqual(SxuiProjectsActions.updateBomLineFailure({ errorMessage: 'error' }));
@@ -569,16 +546,13 @@ describe('ProjectsEffects', () => {
         PriceQuantity: 123,
         ProductType: 'ProductType',
         Size: 'Size',
-        CrossReferences: [
-          {
-            Source: 'Topaz',
-            Identifier: '123',
-          },
-          {
-            Source: 'Topaz',
-            Identifier: '123',
-          },
-        ],
+        CrossReferences: [{
+          Source: 'Topaz',
+          Identifier: '123'
+        },{
+          Source: 'Topaz',
+          Identifier: '123'
+        }]
       } as BomLineInterface;
 
       it('should return an action when update bom components got success', () => {
@@ -587,7 +561,7 @@ describe('ProjectsEffects', () => {
           status: 201,
           statusText: 'No Content',
           ok: true,
-          type: HttpEventType.Response,
+          type: HttpEventType.Response
         } as HttpResponse<Object>;
 
         service.addNewBomLines = jasmine.createSpy('addNewBomLine').and.returnValue(of(response));
@@ -608,7 +582,7 @@ describe('ProjectsEffects', () => {
           statusText: 'Unauthorized',
           ok: false,
           type: HttpEventType.Response,
-          body: 'Error' as any,
+          body: 'Error' as any
         } as HttpResponse<Object>;
 
         service.addNewBomLines = jasmine.createSpy('addNewBomLine').and.returnValue(of(response));
@@ -635,6 +609,68 @@ describe('ProjectsEffects', () => {
         expect(service.addNewBomLines).toHaveBeenCalledTimes(1);
         expect(result).toEqual(SxuiProjectsActions.addNewBomLinesFailure({ errorMessage: 'error' }));
       });
+    });
+  });
+
+  describe('deleteBomLines', () => {
+    let bomLineIds;
+
+    it('should return an action when delete bom lines got success', () => {
+      bomLineIds = ['bom-line-id-1', 'bom-line-id-2', 'bom-line-id-3'];
+      const service = TestBed.inject(BomService);
+      const response = {
+        status: 204,
+        statusText: 'No Content',
+        ok: true,
+        type: HttpEventType.Response
+      } as HttpResponse<Object>;
+
+      service.deleteBomLine = jasmine.createSpy('deleteBomLine').and.returnValue(of(response));
+
+      let result;
+      effects.deleteBomLines$.subscribe((action) => (result = action));
+
+      actions$.next(SxuiProjectsActions.deleteBomLines({ bomLineIds }));
+
+      expect(service.deleteBomLine).toHaveBeenCalledTimes(3);
+      expect(result).toEqual(SxuiProjectsActions.deleteBomLinesSuccess({ bomLineIds }));
+    });
+
+    it('should return an action when update bom lines got failed', () => {
+      bomLineIds = ['bom-line-id-1'];
+      const service = TestBed.inject(BomService);
+      const response = {
+        status: 401,
+        statusText: 'Unauthorized',
+        ok: false,
+        type: HttpEventType.Response,
+        body: 'Error' as any
+      } as HttpResponse<Object>;
+
+      service.deleteBomLine = jasmine.createSpy('deleteBomLine').and.returnValue(of(response));
+
+      let result;
+      effects.deleteBomLines$.subscribe((action) => (result = action));
+
+      actions$.next(SxuiProjectsActions.deleteBomLines({ bomLineIds }));
+
+      expect(service.deleteBomLine).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(SxuiProjectsActions.deleteBomLinesFailure({ errorMessage: response.body }));
+    });
+
+    it('should dispatch deleteBomLinesFailure action when error is thrown from deleteBomLine() on the service ', () => {
+      bomLineIds = ['bom-line-id-1'];
+      const service = TestBed.inject(BomService);
+
+      service.deleteBomLine = jasmine.createSpy('deleteBomLine').and.returnValue(throwError('error'));
+      spyOn<any>(console, 'error');
+
+      let result;
+      effects.deleteBomLines$.subscribe((action) => (result = action));
+      actions$.next(SxuiProjectsActions.deleteBomLines({ bomLineIds }));
+
+      expect(service.deleteBomLine).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(SxuiProjectsActions.deleteBomLinesFailure({ errorMessage: 'error' }));
     });
   });
   describe('Create new bom from a search modal', () => {

@@ -19,19 +19,19 @@ describe('Projects Reducer', () => {
       {
         id: 'erpProjectId-1',
         name: 'erpProjectName-1',
-        erpJobCode: 'erpProjectCode-1',
+        erpJobCode: 'erpProjectCode-1'
       },
       {
         id: 'erpProjectId-2',
         name: 'erpProjectName-2',
-        erpJobCode: 'erpProjectCode-2',
-      },
-    ] as ErpProjectResponse[],
+        erpJobCode: 'erpProjectCode-2'
+      }
+  ] as ErpProjectResponse[],
     pageNumber: 1,
     pageSize: 2,
     totalItems: 2,
-    totalPages: 1,
-  } as Paginated<ErpProjectResponse>;
+    totalPages: 1
+  } as Paginated<ErpProjectResponse>
 
   const mockBomLine = {
     id: 'id',
@@ -43,46 +43,48 @@ describe('Projects Reducer', () => {
         id: 'orderLine-id',
         isDeleted: false,
         orderId: 'order-id',
-        quantity: 1,
-      } as OrderLineModel,
+        quantity: 1
+      } as OrderLineModel
     ] as OrderLineModel[],
     pricing: {
       uomQuantity: 1,
       sourcePrice: 10,
       supplierPrice: 1000,
-      unitPrice: 1000,
+      unitPrice: 1000
     } as Pricing,
     product: {
       description: 'description',
       manufacturerName: 'manufacturer-name',
       type: 'type',
-      size: 'size',
+      size: 'size'
     } as Product,
     quantity: 20,
     references: [
       {
         source: 'source',
-        identifier: 'identifier',
-      } as CrossReference,
+        identifier: 'identifier'
+      } as CrossReference
     ] as CrossReference[],
     supplier: {
       id: 'supplier-id',
       name: 'supplier-name',
-      accountNumber: 'account-number',
+      accountNumber: 'account-number'
     } as Supplier,
     workBreakdown: {
       phase: 'phase',
-      costCode: 'costCode',
-    } as WorkBreakDown,
-  } as BomLineResponse;
+      costCode: 'costCode'
+    } as WorkBreakDown
+  } as BomLineResponse
 
   const mockBomLines = {
     itemCount: 1,
-    items: [mockBomLine] as BomLineResponse[],
+    items: [
+      mockBomLine
+  ] as BomLineResponse[],
     pageNumber: 1,
     pageSize: 1,
     totalItems: 1,
-    totalPages: 1,
+    totalPages: 1
   } as Paginated<BomLineResponse>;
 
   describe('loadProjectMyDistributors ', () => {
@@ -108,8 +110,8 @@ describe('Projects Reducer', () => {
   describe('projectDistributorDeleted ', () => {
     it('Should delete distribuitor from state', () => {
       const distributors = [
-        { name: 'First Distributor', relationshipId: '1' },
-        { name: 'Second Distributor', relationshipId: '2' },
+        { name: 'First Distributor', relationshipId:'1' },
+        { name: 'Second Distributor', relationshipId:'2'},
       ] as any[];
       const initialState = {
         myDistributors: distributors,
@@ -120,7 +122,7 @@ describe('Projects Reducer', () => {
 
       // Assert
       expect(newState.myDistributors.length).toEqual(1);
-      expect(newState.myDistributors[0]).toEqual({ name: 'Second Distributor', relationshipId: '2' } as any);
+      expect(newState.myDistributors[0]).toEqual({ name: 'Second Distributor', relationshipId:'2' } as any);
     });
   });
 
@@ -160,7 +162,7 @@ describe('Projects Reducer', () => {
         selectedBom: undefined,
       };
 
-      const selectedBom = { name: 'selected-bom' } as any;
+      const selectedBom = { name: 'selected-bom'} as any;
       const action = SxuiProjectsActions.bomSelected(selectedBom);
       const result = reducer(initialState as any, action);
 
@@ -171,7 +173,7 @@ describe('Projects Reducer', () => {
   describe('Bom unloaded ', () => {
     it('Should set the selected bom to be null', () => {
       const initialState = {
-        selectedBom: { name: 'selected-bom' } as any,
+        selectedBom: { name: 'selected-bom'} as any,
       };
 
       const action = SxuiProjectsActions.bomUnloaded();
@@ -184,7 +186,7 @@ describe('Projects Reducer', () => {
   describe('load erpRegistrations', () => {
     it('should set state on loaderpRegistrationsSuccess', () => {
       const bomsResponse = [{ bomName: 'Test BOM' }] as any;
-      const selectedBom = { name: 'selected-bom' } as any;
+      const selectedBom = { name: 'selected-bom'} as any;
       const distributorsResponse = [
         { name: 'First Distributor', relationshipId: '1' },
         { name: 'Second Distributor', relationshipId: '2' },
@@ -193,7 +195,7 @@ describe('Projects Reducer', () => {
       const initialState = {
         boms: bomsResponse,
         selectedBom: selectedBom,
-        myDistributors: distributorsResponse,
+        myDistributors: distributorsResponse
       };
 
       const action = SxuiProjectsActions.loadErpRegistrationsSuccess();
@@ -205,10 +207,7 @@ describe('Projects Reducer', () => {
       expect(result.selectedBom).toEqual(selectedBom);
 
       expect(result.myDistributors.length).toEqual(distributorsResponse.length);
-      expect(result.myDistributors[1]).toEqual({
-        name: distributorsResponse[1].name,
-        relationshipId: distributorsResponse[1].relationshipId,
-      } as any);
+      expect(result.myDistributors[1]).toEqual({ name: distributorsResponse[1].name, relationshipId:distributorsResponse[1].relationshipId } as any);
     });
   });
 
@@ -252,7 +251,7 @@ describe('Projects Reducer', () => {
 
       const result = reducer(
         <SxuiProjectsState>{
-          bomLines: mockBomLines,
+          bomLines: mockBomLines
         },
         action
       );
@@ -277,6 +276,23 @@ describe('Projects Reducer', () => {
 
       expect(result.bomLines).toEqual(mockBomLines);
       expect(result.bomLines.items).toEqual(mockBomLines.items);
+    });
+  });
+
+
+  describe('delete bom lines', () => {
+    const bomLineIds = ['id'];
+
+    it('should delete order line by order line id', () => {
+      const action = SxuiProjectsActions.deleteBomLinesSuccess({ bomLineIds });
+
+      const result = reducer(
+        <SxuiProjectsState>{
+          bomLines: mockBomLines
+        },
+        action
+      );
+      expect(result.bomLines.items).toEqual([]);
     });
   });
 

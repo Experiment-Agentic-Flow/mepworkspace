@@ -237,7 +237,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.stateService.createdView$
       .pipe(
         takeUntil(this.unsubscribe$),
-        filter((createdView) => !!createdView)
+        filter((createdView) => !!createdView && createdView.id !== this.defaultView.id)
       )
       .subscribe((createdView) => {
         const message = this.translocoService.translate('quantityTakeoffFeature.views.viewSavedSuccessfully', {
@@ -249,7 +249,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       this.stateService.isGridViewUpdated$
       .pipe(
         takeUntil(this.unsubscribe$),
-        filter((updated) => updated)
+        filter((updated) => updated && !this.selectedView.isDefaultView)
       )
       .subscribe((updated) => {
         const message = this.translocoService.translate('quantityTakeoffFeature.views.viewUpdatedSuccessfully', {

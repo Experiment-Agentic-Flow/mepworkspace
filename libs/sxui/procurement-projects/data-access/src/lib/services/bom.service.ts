@@ -114,4 +114,10 @@ export class BomService {
       observe: 'response',
     });
   }
+  
+  deleteBomLine(bomLineId: string) {
+    return this.httpClient.delete(`${this.config.contentProcurementManagerURI}/v2/bomLines/${bomLineId}`,
+     { observe: 'response' }
+    );
+  }
 }

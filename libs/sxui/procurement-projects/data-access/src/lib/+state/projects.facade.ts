@@ -33,6 +33,8 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   isAddNewBomLinesSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.addNewBomLinesSuccess));
   isAddNewBomSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.addNewBomSuccess));
   isAddNewBomLinesFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.addNewBomLinesFailure));
+  isDeleteBomLinesSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.deleteBomLinesSuccess));
+  isDeleteBomLinesFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.deleteBomLinesFailure));
 
   constructor(
     protected store: Store<fromProjects.ProjectsPartialState>,
@@ -78,16 +80,12 @@ export class SxuiProjectsFacade extends ProjectsFacade {
     this.store.dispatch(SxuiProjectsActions.loadErpProjects({ pageNumber, pageSize }));
   }
 
-  createBomDefinition(
-    createBomDefinitionRequest: CreateBomDefinitionRequest,
-    fileName: File,
-    source: JobContentsSource
-  ) {
+  createBomDefinition(createBomDefinitionRequest: CreateBomDefinitionRequest, fileName: File, source: JobContentsSource){
     this.store.dispatch(SxuiProjectsActions.createBomDefinition(createBomDefinitionRequest, fileName, source));
   }
 
   loadBomLines(bomId: string, pageNumber: number, pageSize: number) {
-    this.store.dispatch(SxuiProjectsActions.loadBomLines({ bomId, pageNumber, pageSize }));
+    this.store.dispatch(SxuiProjectsActions.loadBomLines({bomId, pageNumber, pageSize }));
   }
 
   updateBomLine(bomLineId: string, operation: string, path: string, value: string) {
@@ -105,4 +103,9 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   addNewBom(bom: AddNewBomModel): void {
     this.store.dispatch(SxuiProjectsActions.addNewBom({ bom }));
   }
+
+  deleteBomLines(bomLineIds: string[]) {
+    this.store.dispatch(SxuiProjectsActions.deleteBomLines({ bomLineIds }));
+  }
+
 }

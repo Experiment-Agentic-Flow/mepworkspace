@@ -115,6 +115,8 @@
     "editDimensionError": "Failed to edit dimension.",
     "validationRangeErrorMessageRectangular": "Dimension value should be between {{minValue}} and {{maxValue}}.",
     "validationRangeErrorMessageRound": "Diameter value should be between {{minValue}} and {{maxValue}}.",
+    "validationUnicityErrorMessageRectangular": "Dimension needs to be unique.",
+    "validationUnicityErrorMessageRound": "Diameter needs to be unique.",
     "deleteDimensionError": "Failed to delete dimension.",
     "noDataGraphic": {
       "dimension": {
@@ -139,18 +141,6 @@
         "placeholder": {
           "rectangular": "Enter a dimension",
           "round": "Enter a diameter"
-        },
-        "validation":{
-          "rectangular": {
-            "unique": "Dimension needs to be unique",
-            "exceedsMax": "Dimension value exceeds allowed maximum value of",
-            "belowMin": "Dimension value is below allowed minimum value of"
-          },
-          "round": {
-            "unique": "Diameter needs to be unique",
-            "exceedsMax": "Diameter value exceeds allowed maximum value of",
-            "belowMin": "Diameter value is below allowed minimum value of"
-          }
         }
       },
       "gauge": {
