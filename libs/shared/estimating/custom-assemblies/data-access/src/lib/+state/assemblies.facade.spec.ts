@@ -308,7 +308,6 @@ describe('AssembliesFacade', () => {
       const subject = TestBed.inject(AssembliesFacade);
 
       const assemblyItem: AssemblyItem = {
-        assemblyItemId: 'id1',
         id: '1',
         topazId: '12',
         quantity: 1,
