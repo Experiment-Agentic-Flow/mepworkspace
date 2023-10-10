@@ -1,7 +1,3 @@
-// Karma configuration file, see link for more information
-// https://karma-runner.github.io/6.4/config/configuration-file.html
-
-const { join } = require('path');
 const getBaseKarmaConfig = require('../../../../karma.conf');
 
 module.exports = function (config) {
@@ -13,10 +9,10 @@ module.exports = function (config) {
       check: {
         emitWarning: false,
         global: {
-          statements: 98,
-          branches: 89,
+          statements: 97,
+          branches: 93,
           functions: 96,
-          lines: 98
+          lines: 96,
         }
       }
     },

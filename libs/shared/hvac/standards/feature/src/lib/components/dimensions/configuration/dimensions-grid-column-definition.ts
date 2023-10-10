@@ -1,4 +1,4 @@
-import { createColumnOptions, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createColumnOptions, createCustomRule, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { Injectable } from '@angular/core';
 import { featureScopeName } from '../../../transloco.scope';
@@ -13,6 +13,7 @@ export class DimensionsGridColumnDefinition {
      private unitConversionService: UnitConversionService) {}
 
   public shape: string;
+  public onDimensionColumnDuplicateValidation : (event: any) => boolean = undefined;
 
   get gauge() {
     return createColumnOptions({
@@ -41,10 +42,15 @@ export class DimensionsGridColumnDefinition {
       dataType: 'number',
       validationRules: [
         createRangeRule({
-          min: this.getMinLongSideDimension(),
-          max: this.getMaxLongSideDimension(),
-          message: this.getValidationErrorMessage(),
-        })
+          min: this.unitConversionService.getDisplayMinLongSideDimension(),
+          max: this.unitConversionService.getDisplayMaxLongSideDimension(),
+          message: this.getDimensionRangeValidationMessage(),
+        }),
+        createCustomRule({
+          type: 'custom',
+          message:  this.getDimensionUnicityValidationMessage(),
+          validationCallback: this.onDuplicateValidation.bind(this),
+        }),
       ],
       editorOptions: this.getDimensionEditorOptions(),
       customCellTemplate: {
@@ -54,20 +60,18 @@ export class DimensionsGridColumnDefinition {
     })
   }
 
-  private getValidationErrorMessage(): string {
+  private getDimensionRangeValidationMessage(): string {
     return this.shape === Shape[Shape.Rectangular] 
       ? this.translocoService.translate(`${featureScopeName}.dimensions.validationRangeErrorMessageRectangular`, 
-        { minValue: this.getMinLongSideDimension(), maxValue: this.getMaxLongSideDimension() })
+        { minValue: this.unitConversionService.getDisplayMinLongSideDimension(), maxValue: this.unitConversionService.getDisplayMaxLongSideDimension() })
       : this.translocoService.translate(`${featureScopeName}.dimensions.validationRangeErrorMessageRound`, 
-      { minValue: this.getMinLongSideDimension(), maxValue: this.getMaxLongSideDimension() })
+      { minValue: this.unitConversionService.getDisplayMinLongSideDimension(), maxValue: this.unitConversionService.getDisplayMaxLongSideDimension() })
   }
 
-  private getMinLongSideDimension() : number {
-    return Math.round(this.unitConversionService.isMetric ? UnitConversionService.minMetricDimensionLongSideValue : UnitConversionService.minImperialDimensionLongSideValue);
-  }
-
-  private getMaxLongSideDimension() : number {
-    return Math.round(this.unitConversionService.isMetric ? UnitConversionService.maxMetricDimensionLongSideValue : UnitConversionService.maxImperialDimensionLongSideValue);
+  private getDimensionUnicityValidationMessage(): string {
+    return this.shape === Shape[Shape.Rectangular] 
+      ? this.translocoService.translate(`${featureScopeName}.dimensions.validationUnicityErrorMessageRectangular`)
+      : this.translocoService.translate(`${featureScopeName}.dimensions.validationUnicityErrorMessageRound`);
   }
 
   private getGaugeCaption(): string {
@@ -92,7 +96,6 @@ export class DimensionsGridColumnDefinition {
       ...this.getDefaultEditorOptions(),
       format: 'fixedPoint',
       mode: 'number',
-      pattern: '[^-]+',
       showSpinButtons: false,
       onKeyDown: (event) => this.keyDownValidator(event)
     };
@@ -119,10 +122,13 @@ export class DimensionsGridColumnDefinition {
     if (!numbers.test(event.event.key)) {
       event.event.preventDefault();
     }
+  }
 
-    // TODO - it looks like - can still be pressed
-    if (event.event.key === "-") {
-      event.event.preventDefault();
+  onDuplicateValidation(event: any) : boolean {
+    if (this.onDimensionColumnDuplicateValidation) {
+      return this.onDimensionColumnDuplicateValidation(event);
     }
+
+    return true;
   }
 }

@@ -22,7 +22,12 @@
   </div>
 
   <div id="modalBody">
-    {{ ref?.data?.message }}
+    <div *ngIf="ref?.data?.icon" id="modalIcon" class="modal-icon">
+      <img [src]="ref?.data?.icon" id="modalIconImg" />
+    </div>
+    <div id="modalMessage" class="modal-message">
+      {{ ref?.data?.message }}
+    </div>
   </div>
 
   <div id="modalFooter">
@@ -35,7 +40,14 @@
     >
       {{ ref?.data?.secondaryButtonText }}
     </button>
-    <button #submitButton id="modalSubmit" type="button" class="btn btn-primary modal-button" [dialogClose]="true">
+    <button
+      #submitButton
+      id="modalSubmit"
+      type="button"
+      class="btn btn-primary modal-button"
+      [dialogClose]="true"
+      *ngIf="ref?.data?.primaryButtonText"
+    >
       {{ ref?.data?.primaryButtonText }}
     </button>
   </div>

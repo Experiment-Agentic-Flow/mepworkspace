@@ -14,8 +14,8 @@
   <hcworkspace-shift-segment (emitShiftValue)="emitShiftValue"></hcworkspace-shift-segment>
 
   <hcworkspace-rotate-segment [emitRotationValue]="emitRotationValue"></hcworkspace-rotate-segment>
- 
- 
+
+
   <div class="list-container">
     <dx-accordion itemTemplate="item" itemTitleTemplate="title" [dataSource]="toolItems">
       <div *dxTemplate="let data of 'title'">
@@ -31,7 +31,7 @@
       </div>
       <div *dxTemplate="let data of 'item'">
         <div class="toolbelt-list-item">
-          <dx-list [dataSource]="data.items"  (onItemClick)="showSysquePopup()">
+          <dx-list [dataSource]="data.items" (onItemClick)="showSysquePopup($event)">
             <div *dxTemplate="let item of 'item'">
               <div class="toolbelt-list-item">
                 <div style="margin-right: 5px">
