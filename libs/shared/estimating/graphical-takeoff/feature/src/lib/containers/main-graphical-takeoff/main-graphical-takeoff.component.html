@@ -8,8 +8,7 @@
     [isMultiPageRunPanelOpen]="isMultiPageRunInProgress$ | async"
   >
   </mep-drawing-tab>
-
-  <app-detach-primary-drawing-button [activeDrawing]="activeDrawing"></app-detach-primary-drawing-button>
+  <mep-detach-primary-drawing-button [activeDrawing]="activeDrawing"></mep-detach-primary-drawing-button>
 </div>
 <div id="canvas-toolbar" *transloco="let t; read: 'takeoff'">
   <mep-main-graphical-takeoff-toolbar
