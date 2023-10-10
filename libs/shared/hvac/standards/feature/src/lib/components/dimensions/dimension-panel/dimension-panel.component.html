@@ -21,7 +21,7 @@
     <form autocomplete="off" (ngSubmit)="onFormSubmit()" [formGroup]="dimensionForm">
       <div class="row">
         <div class="form-group col-md-6">
-          <label for="dimensionInput" class="theme-input-label theme-input-required-asterisk">{{
+          <label for="dimensionInput" class="theme-input-label theme-input-required-asterisk" [ngClass]="{'error': invalidDimension}">{{
             p('dimension.label.' + shape.toLowerCase())
           }}</label>
           <input
@@ -37,8 +37,9 @@
             (input)="checkEnableAddDimension()"
             [ngClass]="{'error': invalidDimension}"
           />
-        <div *ngIf="invalidDimension" class="text-danger" data-test="name-unique-error">
-          {{ p('dimension.validation.' + shape.toLowerCase() + '.' + invalidDimensionText)}} {{invalidDimensionValue}}.</div>
+          <div *ngIf="invalidDimension" class="text-danger" data-test="name-unique-error">
+            {{invalidDimensionText}}
+          </div>
         </div>
 
         <div class="form-group col-md-6">

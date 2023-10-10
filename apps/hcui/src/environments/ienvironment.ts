@@ -40,6 +40,7 @@ export interface IEnvironment {
   readonly copyJobOrchestratorURI: string;
   readonly coyJobSagaHubConfig: { hubName: string; url: string };
   readonly distributorManagementURI: string;
+  readonly contractorIntegrationURI: string;
   readonly distributorPricingURI: string;
   readonly drawingConvertServerlessURI: string;
   readonly trimbleConversionURI: string;
@@ -105,7 +106,6 @@ export interface IEnvironment {
 interface IEnvironmentFeatures {
   addersElevation: boolean;
   settings: boolean;
-  drawingLegend: boolean;
   symbolPoints: boolean;
   layerTemplates: boolean;
   autoCountTool: boolean;
@@ -163,6 +163,7 @@ export class IEnvironmentTest implements IEnvironment {
   copyJobOrchestratorURI = null;
   coyJobSagaHubConfig = null;
   distributorManagementURI = null;
+  contractorIntegrationURI = null;
   distributorPricingURI = null;
   drawingConvertServerlessURI = null;
   trimbleConversionURI = null;

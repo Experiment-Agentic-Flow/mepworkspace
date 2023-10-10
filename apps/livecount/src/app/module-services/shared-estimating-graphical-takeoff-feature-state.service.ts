@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -8,6 +7,7 @@ import { Count, MatchSelection } from '@hcworkspace/shared/estimating/autocount/
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import {
   CanvasSettings,
   KeyboardShortcuts,
@@ -56,9 +56,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   );
   enableDebugTool$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.LC_DebugTools || environment.features.debugTools)
-  );
-  enableLegend$ = this.licenseFacade.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_DrawingLegend || environment.features.drawingLegend)
   );
   enableMergeSplitAnnotations$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_MergeSplitAnnotations || environment.features.mergeSplit)
@@ -137,7 +134,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     private canvasStyleMapper: CanvasStyleMapper,
     private drawingsFacade: DrawingsFacade,
     private drawingService: DrawingsService,
-    private estimatesFacade: HcuiEstimatesFacade,
+    private estimatesFacade: EstimatesFacade,
     private layersFacade: LayersFacade,
     private licenseFacade: LicenseFacade,
     private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService,

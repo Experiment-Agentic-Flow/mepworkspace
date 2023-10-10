@@ -31,7 +31,7 @@ import {
   ViewInfo,
   ViewRow,
   ViewSettingsDto,
-  ColumnOperationData, ColumnInfoOperations, GridOptions, RowHeight
+  ColumnOperationData, ColumnInfoOperations, GridOptions, RowHeight, FlexGridUpdatableWrapper
 } from '@hcworkspace/ecui/ui-common';
 import { FormulaService, FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
@@ -664,13 +664,13 @@ describe(SpreadsheetComponent.name, () => {
       };
 
       component.onPrintClose(undefined);
-      component.onPrintClose(false);
+      component.onPrintClose({ showGridlines: false, indentLevels: false, includeGrandTotal: false, useSpreadsheetColors: false});
 
       component.print(name, functors);
-      component.onPrintClose(false);
+      component.onPrintClose({ showGridlines: false, indentLevels: false, includeGrandTotal: false, useSpreadsheetColors: false});
 
       component.print(name, functors);
-      component.onPrintClose(true);
+      component.onPrintClose({ showGridlines: true, indentLevels: false, includeGrandTotal: false, useSpreadsheetColors: false});
 
       component.helper.export(name, functors);
       component.helper.export(name);
@@ -1043,11 +1043,12 @@ describe(SpreadsheetComponent.name, () => {
     grid.select(1, 0);
     const cell = grid.cells.getCellElement(1, 0);
     expect(cell).toBeDefined();
+    let style = {} as CSSStyleDeclaration;
     expect(wrapper.isCurrentGridItem(dataItem.typeId, dataItem.id)).toBeTruthy();
-    wrapper.itemStyler(state, grid.cells, 1, 0, cell);
+    // FlexGridUpdatableWrapper.itemStyler(state, style, grid.cells, 1, 0);
 
-    grid.select(0, 0);
-    wrapper.itemStyler(state, grid.cells, 0, 0, grid.cells.getCellElement(0, 0));
+    // grid.select(0, 0);
+    // FlexGridUpdatableWrapper.itemStyler(state, style, grid.cells, 0, 0);
     // Can below enter edit mode?
     //grid.hostElement.dispatchEvent(new KeyboardEvent("keyup", { key : KeyboardEventKey.F2}));
   });

@@ -3,7 +3,7 @@ import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { ConnectLicense, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
@@ -12,7 +12,6 @@ export abstract class StateService {
   abstract featureMCAALabor$: Observable<boolean>;
   abstract isEUContent$: Observable<boolean>;
   abstract featureFlagData$: Observable<FeatureToggleData>;
-  abstract hasProjectsFeatureOnLC$: Observable<boolean>
   abstract region$: Observable<Region>;
   abstract mcaaAuthDetails$: Observable<McaaAuthDetails>;
   abstract isAuthenticated$: Observable<boolean>;
@@ -23,8 +22,6 @@ export abstract class StateService {
   abstract estimateWbsReferenceTrees$?: Observable<WbsReferenceData[]>;
   abstract selectedProjectId$: Observable<string>;
   abstract allUserProjects$: Observable<any>;
-  abstract featureCreateJobs$: Observable<boolean>;
-  abstract applicationId$: Observable<string>;
   abstract selectedProject$: Observable<ProjectResponse>;
   abstract featureDevBreadcrumbs$: Observable<boolean>;
   abstract userId$: Observable<string>;

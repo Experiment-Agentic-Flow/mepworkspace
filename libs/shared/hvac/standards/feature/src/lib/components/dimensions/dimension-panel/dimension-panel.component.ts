@@ -4,6 +4,8 @@ import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-acc
 import { CreateDimensionRequest, Shape, Dimension } from '@hcworkspace/shared/hvac/standards/model';
 import { take } from 'rxjs/operators';
 import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
+import { TranslocoService } from '@ngneat/transloco';
+import { featureScopeName } from '../../../transloco.scope';
 
 @Component({
   selector: 'mep-hvac-dimension-panel',
@@ -11,28 +13,29 @@ import { MeasurementType, UnitConversionService } from '../../../services/unit-c
   styleUrls: ['./dimension-panel.component.scss'],
 })
 export class DimensionPanelComponent implements OnInit {
-  @Input() shape: string;
-  @Input() existingDimensions: Dimension[];
+  @Input({ required: true }) shape: string;
+  @Input({ required: true }) existingDimensions: Dimension[];
 
   @Output() openPanelEvent = new EventEmitter();
   @Output() closePanelEvent = new EventEmitter();
 
-  public dimensionMin;
-  public dimensionMax;
+  private dimensionMin;
+  private dimensionMax;
 
   dimensionForm: FormGroup;
   isAddDimensionDisabled = true;
   invalidDimension = false;
   invalidDimensionText = '';
-  invalidDimensionValue;
   isDimensionsPanelVisible = false;
   gaugeList = [...Array(50).keys()].map((num) => num + 1);
 
-  constructor(private formBuilder: FormBuilder, private unitConversionService: UnitConversionService,
+  constructor(private formBuilder: FormBuilder, 
+    private unitConversionService: UnitConversionService,
+    private translocoService: TranslocoService,
     readonly hvacStandardsFacade: HvacStandardsFacade) {
 
-    this.dimensionMin = this.unitConversionService.isMetric ? UnitConversionService.minLongSideDimensionMetric : UnitConversionService.minLongSideDimensionImperial;
-    this.dimensionMax = this.unitConversionService.isMetric ? UnitConversionService.maxLongSideDimensionMetric : UnitConversionService.maxLongSideDimensionImperial;
+    this.dimensionMin = this.unitConversionService.getDisplayMinLongSideDimension();
+    this.dimensionMax = this.unitConversionService.getDisplayMaxLongSideDimension();
   }
 
   ngOnInit(): void {
@@ -87,22 +90,18 @@ export class DimensionPanelComponent implements OnInit {
     //Check if the dimension is between min and max depending on the measurement unit
     //Verify the uniqueness againts the other existing dimensions
     if (dimensionValue != null) {
-      if (dimensionValue < this.dimensionMin) {
-        this.invalidDimensionText = 'belowMin';
-        this.invalidDimensionValue = this.dimensionMin;
+      if (dimensionValue < this.dimensionMin || dimensionValue > this.dimensionMax) {
+        this.invalidDimensionText = this.getDimensionRangeValidationMessage(this.dimensionMin, this.dimensionMax);
         this.invalidDimension = true;
-      } else if (dimensionValue > this.dimensionMax) {
-        this.invalidDimensionText = 'exceedsMax';
-        this.invalidDimensionValue = this.dimensionMax;
+      } else if (this.existingDimensions.find((dimension) => dimension.shape === this.shape && dimension.longSideDimension === dimensionValue)) {
+        this.invalidDimensionText = this.getDimensionUnicityValidationMessage();
         this.invalidDimension = true;
-      } else if (this.existingDimensions?.some((dimension) => dimension.longSideDimension === dimensionValue)) {
-        this.invalidDimensionText = 'unique';
-        this.invalidDimension = true;
-        this.invalidDimensionValue = '';
       }
     }
 
-    this.isAddDimensionDisabled = this.dimensionForm.value.gauge <= 0 || this.invalidDimension;
+    this.isAddDimensionDisabled = this.dimensionForm.value.gauge <= 0 ||
+                                  this.dimensionForm.value.dimension == null ||
+                                  this.invalidDimension;
   }
 
   createFormObject(): FormGroup {
@@ -121,5 +120,19 @@ export class DimensionPanelComponent implements OnInit {
     }
 
     this.checkEnableAddDimension();
+  }
+
+  private getDimensionRangeValidationMessage(minValue: number, maxValue: number): string {
+    return this.shape === Shape[Shape.Rectangular] 
+      ? this.translocoService.translate(`${featureScopeName}.dimensions.validationRangeErrorMessageRectangular`, 
+        { minValue, maxValue })
+      : this.translocoService.translate(`${featureScopeName}.dimensions.validationRangeErrorMessageRound`, 
+      { minValue, maxValue })
+  }
+
+  private getDimensionUnicityValidationMessage(): string {
+    return this.shape === Shape[Shape.Rectangular] 
+      ? this.translocoService.translate(`${featureScopeName}.dimensions.validationUnicityErrorMessageRectangular`)
+      : this.translocoService.translate(`${featureScopeName}.dimensions.validationUnicityErrorMessageRound`);
   }
 }
