@@ -41,6 +41,6 @@ export class DetachPrimaryDrawingButtonComponent {
     );
 
     const detachedWindow = window.open(url, '_blank');
-    //detachedWindow['stateOptions'] = { activeDrawingId: drawingId, isPrimaryDrawingDetached: true };
+    detachedWindow['stateOptions'] = { activeDrawingId: drawingId, isPrimaryDrawingDetached: true };
   }
 }

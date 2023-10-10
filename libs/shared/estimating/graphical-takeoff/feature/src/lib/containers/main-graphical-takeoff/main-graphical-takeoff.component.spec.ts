@@ -1,7 +1,6 @@
 import { Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { Router } from '@angular/router';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { StateService as CanvasStateService } from '@hcworkspace/shared/canvas-framework/feature';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -21,7 +20,6 @@ import {
   CanvasAlertComponent,
   CreateWorkspacePopupComponent,
   DebugToolsPanelComponent,
-  DetachedWindowService,
   QuantityPopupComponent,
   ScaleChangeNotificationPopUpComponent,
   ScalesService,
@@ -152,8 +150,6 @@ describe('MainGraphicalTakeoffComponent', () => {
   let savedOverlaysService: SavedOverlaysService;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let autoRenameFacade: AutoRenameFacade;
-  let router: Router;
-  let detachedWindowService: DetachedWindowService;
 
   beforeEach(async () => {
     annotationSerializer = MockService(AnnotationSerializer);
@@ -171,12 +167,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     spyOn(multiWindowService, 'onMessage').and.returnValue(EMPTY as Observable<Message>);
 
     canvasCommandBuilder = MockService(CanvasCommandBuilder);
-
-    router = MockService(Router);
-    spyOnAllFunctions(router);
-
-    detachedWindowService = MockService(DetachedWindowService);
-    spyOnAllFunctions(detachedWindowService);
 
     stateService = MockService(StateService, {
       selectedEstimateId$: EMPTY,
@@ -284,7 +274,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       autoRenameDrawingEnabled$: EMPTY,
       deleteDrawingOverlay() {},
       getDrawingOverlays() {},
-      isPrimaryDrawingWindowDetachable$: of(false),
     });
 
     canvasStateService = <any>{
@@ -464,8 +453,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: SavedOverlaysService, useFactory: () => savedOverlaysService },
         { provide: SharedGraphicalTakeoffFacade, useFactory: () => sharedGraphicalTakeoffFacade },
         { provide: AutoRenameFacade, useFactory: () => autoRenameFacade },
-        { provide: Router, useValue: router },
-        { provide: DetachedWindowService, useValue: detachedWindowService },
       ],
     }).compileComponents();
 
@@ -5676,50 +5663,6 @@ describe('MainGraphicalTakeoffComponent', () => {
           .query(By.directive(RenameDrawingComponent))
           .injector.get(RenameDrawingComponent);
         expect(manualDrawingRename).not.toBeNull();
-      });
-    });
-  });
-
-  describe('detachPrimaryDrawingWindow', () => {
-    it('should exit function when primary drawing window is already detached', () => {
-      createComponent();
-      component.isPrimaryDrawingWindowDetached = true;
-      const windowOpenSpy = spyOn(window, 'open');
-
-      component.detachPrimaryDrawingWindow();
-
-      expect(windowOpenSpy).not.toHaveBeenCalled();
-    });
-
-    [undefined, {}].forEach((testData) => {
-      it(`should exit function when activeDrawing or it's Id are not set`, () => {
-        createComponent();
-        component.isPrimaryDrawingWindowDetached = false;
-        component.activeDrawing = testData as Drawing;
-        const windowOpenSpy = spyOn(window, 'open');
-
-        component.detachPrimaryDrawingWindow();
-
-        expect(component.isPrimaryDrawingWindowDetached).toBeTrue();
-        expect(windowOpenSpy).not.toHaveBeenCalled();
-      });
-    });
-
-    it('should exit function when primary drawing window is already detached', () => {
-      createComponent();
-      component.isPrimaryDrawingWindowDetached = false;
-      component.activeDrawing = {
-        id: 'activeDrawingId',
-      } as Drawing;
-      const detachedWindow = {} as Window;
-      const windowOpenSpy = spyOn(window, 'open').and.returnValue(detachedWindow);
-
-      component.detachPrimaryDrawingWindow();
-
-      expect(windowOpenSpy).toHaveBeenCalledTimes(1);
-      expect(detachedWindow['stateOptions']).toEqual({
-        activeDrawingId: 'activeDrawingId',
-        isPrimaryDrawingDetached: true,
       });
     });
   });
