@@ -115,6 +115,22 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     });
   }
 
+  onDeleteBomSuccess(): void {
+    this.projectsFacade.isDeleteBomSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.deleteBomFromGrid();
+    });
+  }
+
+  deleteBomFromGrid(): void {
+    this.projectsFacade.loadBoms(this.selectedProjectId);
+
+    this.mepGrid.dxGrid?.instance.refresh(true);
+
+    this.toastService.success(
+      this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBOMSuccessMessage`)
+    );
+  }
+
   setupGridOptions(): void {
     this.gridOptions = this.gridConfig.getGridOptions();
     this.gridOptions.editing.mode = 'cell';
