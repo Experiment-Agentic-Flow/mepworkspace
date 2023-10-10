@@ -107,11 +107,11 @@ describe('BomListGridComponent', () => {
     });
 
     const sxuiProjectsFacade: SxuiProjectsFacade = <any>{
-      selectedProject$: EMPTY,
+      selectedProject$: of(<ProjectResponse>{}),
       selectedProjectId$: EMPTY,
       isDeleteBomSuccess$: EMPTY,
       boms$: EMPTY,
-      loadBoms: EMPTY,
+      loadBoms() { },
     };
     const sxuiProjectsEffects: SxuiProjectsEffects = <any>{
 
