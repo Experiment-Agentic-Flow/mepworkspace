@@ -714,6 +714,7 @@ export function annotationsReducer(
 
           const annotationGroupClone = cloneDeep(annotationGroup);
           annotationGroupClone.estimateLineItemId = null;
+          annotationGroupClone.description = null;
 
           annotationGroupClone.annotations.forEach((annotation) => {
             annotation.takeoffId = null;
@@ -741,6 +742,7 @@ export function annotationsReducer(
 
       const linkedAnnotationGroupClone: AnnotationGroup<TakeoffAnnotation> = cloneDeep(linkedAnnotationGroup);
       linkedAnnotationGroupClone.estimateLineItemId = action.estimateLineItemId;
+      linkedAnnotationGroupClone.description = action.itemDescription;
 
       linkedAnnotationGroupClone.annotations.forEach((annotation) => {
         annotation.takeoffId = action.estimateLineItemId;
