@@ -178,7 +178,8 @@
     "enterErpJobCodeOnProjectPage": "Enter ERP Job Code on the Projects page"
   },
   "orderSelection": {
-    "orderNavigationLabel": "{{selectedOrderIndex}} de {{ordersCount}} commandes"
+    "orderNavigationLabel": "{{selectedIndex}} de {{count}} commandes",
+    "quoteNavigationLabel": "{{selectedIndex}} of {{count}} quotes"
   },
   "unsavedOrderChangesWarningDialog": {
     "title": "Modifications non sauvegardées",

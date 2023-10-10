@@ -1,0 +1,17 @@
+@import 'trimbleThemes/theme.scss';
+
+.add-from-file-tab {
+  display: flex;
+  border: 1px solid $col_neutral_gray_2;
+}
+
+#tree-view-container {
+  height: 385px;
+  width: 300px;
+  padding-left: 8px;
+}
+
+#file-list-container {
+  height: 385px;
+  width: 359px;
+}

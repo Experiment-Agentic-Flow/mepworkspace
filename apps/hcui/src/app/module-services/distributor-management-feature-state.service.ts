@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 
-import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { StateService } from '@hcworkspace/shared/content/distributor/management/feature';
 import { environment } from '../../environments/environment';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
@@ -12,6 +12,7 @@ export class DistributorManagementFeatureStateService extends StateService {
   companyName$: Observable<string>;
 
   isVendorCodeVisible$: Observable<boolean>;
+  isSendToERPEnabled$: Observable<boolean>;
 
   requestSupplierFromAddress: string;
   requestSupplierFromName: string;
@@ -20,10 +21,15 @@ export class DistributorManagementFeatureStateService extends StateService {
 
   countryCode$: Observable<string>;
 
-  constructor(private customerFacade: CustomerFacade, private applicationSettingsFacade: ApplicationSettingsFacade) {
+  constructor(
+    private customerFacade: CustomerFacade,
+    private applicationSettingsFacade: ApplicationSettingsFacade,
+    private licenseFacade: LicenseFacade
+  ) {
     super();
 
     this.isVendorCodeVisible$ = of(environment.features.showVendorCode);
+    this.isSendToERPEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_SendERP));
 
     this.companyName$ = this.customerFacade.selectedCustomer$.pipe(map((customer) => customer?.accountName));
 
