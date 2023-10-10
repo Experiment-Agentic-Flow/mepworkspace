@@ -1,62 +1,28 @@
-<sysque-popup
-  [visible]="visible"
-  [componentTitle]="componentTitle"
-  [width]="width"
-  [height]="height"
-  [dragEnabled]="dragEnabled"
-  [hideOnOutsideClick]="hideOnOutsideClick"
-  [showCloseButton]="showCloseButton"
-  (onHiding)="closeWindow()"
->
+<sysque-popup [visible]="visible" [componentTitle]="componentTitle" [width]="width" [height]="height"
+  [dragEnabled]="dragEnabled" [hideOnOutsideClick]="hideOnOutsideClick" [showCloseButton]="showCloseButton"
+  (onHiding)="closeWindow()">
   <div class="content-container">
-    <!--<div class="poupup-title">{{ data.componentTitle }}</div>-->
 
     <div class="system-name-container">
-      <input
-        type="text"
-        [placeholder]="'System Name'"
-        [(ngModel)]="systemName"
-        class="system-name-input"
-        pattern="[a-zA-Z].*"
-        (input)="onUserInputChanged()"
-      />
+      <input type="text" [placeholder]="'System Name'" [(ngModel)]="systemName" class="system-name-input"
+        pattern="[a-zA-Z].*" (input)="onUserInputChanged()" />
 
-      <!-- <dx-text-box value="" [placeholder]="'System Name'"
-    [showClearButton]="false" class="system-name-input"
-    pattern="[a-zA-Z].*" [(value)]="userInput"
-    (onOptionChanged)="onUserInputChanged($event)"
-    (onValueChanged)="onUserInputChanged($event)">
-    </dx-text-box> -->
     </div>
-    <dx-select-box
-      class="input-selectbox"
-      [items]="sysItems"
-      displayExpr="text"
-      [showClearButton]="true"
-      [placeholder]="'System Type'"
-    >
+    <dx-select-box class="input-selectbox" [items]="sysItems" displayExpr="text" [showClearButton]="true"
+      [placeholder]="'System Type'">
       <div *dxTemplate="let data of 'item'">
-      {{ data.text }}
-    </div>
+        {{ data.text }}
+      </div>
     </dx-select-box>
 
-    <mep-canvas-alert class="canvas-alert"
-      *ngIf="warningMessage"
-      [message]="warningMessage"
-      [closeButtonText]=""    >
-    <i class="ticons ticons-account_circle"></i>
+    <mep-canvas-alert class="canvas-alert" *ngIf="warningMessage" [message]="warningMessage" [closeButtonText]="">
+      <i class="ticons ticons-account_circle"></i>
     </mep-canvas-alert>
   </div>
 
   <div class="bottom-container">
-    <dx-button
-      class="system-button"
-      [ngClass]="{ 'disabled-system-button': isCreatretButtonDisabled }"
-      [disabled]="isCreatretButtonDisabled" 
-      (click)="createSystem()"
-      text="{{data.buttonLabel}}" 
-      >
-      </dx-button
-    >
+    <dx-button class="system-button" [ngClass]="{ 'disabled-system-button': isCreateButtonDisabled }"
+      [disabled]="isCreateButtonDisabled" (click)="createSystem()" text="{{data.buttonLabel}}">
+    </dx-button>
   </div>
 </sysque-popup>

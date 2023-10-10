@@ -41,13 +41,13 @@ describe('SysqueSystemOptionsComponent', () => {
   it('should disable create button if user input does not start with a letter', () => {
     component.systemName = '123';
     component.validateCreateButton();
-    expect(component.isCreatretButtonDisabled).toBe(true);
+    expect(component.isCreateButtonDisabled).toBe(true);
   });
 
   it('should enable create button if user input starts with a letter', () => {
     component.systemName = 'abc123';
     component.validateCreateButton();
-    expect(component.isCreatretButtonDisabled).toBe(false);
+    expect(component.isCreateButtonDisabled).toBe(false);
   });
 
   it('should show alert when showAlert is called', () => {
