@@ -85,7 +85,7 @@ describe('TakeoffItemGridComponent', () => {
     createdView$: EMPTY,
     isGridViewUpdated$: EMPTY,
 
-    deleteAnnotationGroupByQuantityTakeoffId: (takeoffId: string) => {},
+    deleteAnnotationGroupsByQuantityTakeoffIds: (takeoffIds: string[]) => {},
     setSelectedView(view: View) {},
     getAllMepGridViews: () => {},
     saveMepGridView: () => {},
@@ -680,9 +680,9 @@ describe('TakeoffItemGridComponent', () => {
   it('should delete annotation group when deleted takeoff item has annotation', () => {
     createComponent();
     stateService.selectedEstimateId$ = of(null);
-    const deleteAnnotationGroupSpy = spyOn(stateService, 'deleteAnnotationGroupByQuantityTakeoffId');
+    const deleteAnnotationGroupSpy = spyOn(stateService, 'deleteAnnotationGroupsByQuantityTakeoffIds');
 
-    const row = { id: '1', itemDescription: 'Test 1', itemType: 'window', count: { value: 1, annotationId: '1234' } };
+    const row = { id: '1', itemDescription: 'Test 1', itemType: 'window', count: { value: 1, annotationId: '1234', quantityTakeoffId: '1' } };
     quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
     quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(true);
 
@@ -697,7 +697,7 @@ describe('TakeoffItemGridComponent', () => {
     component.ngOnInit();
 
     expect(component.hasAnnotation).toBeTruthy();
-    expect(deleteAnnotationGroupSpy).toHaveBeenCalledWith(row.id);
+    expect(deleteAnnotationGroupSpy).toHaveBeenCalledWith(['1']);
   });
 
   it('should delete annotation group and show success toast when deleted takeoff item has no annotation', () => {
@@ -707,7 +707,7 @@ describe('TakeoffItemGridComponent', () => {
     const successSpy = spyOn(toastService, 'success');
 
     stateService.selectedEstimateId$ = of(null);
-    const deleteAnnotationGroupSpy = spyOn(stateService, 'deleteAnnotationGroupByQuantityTakeoffId');
+    const deleteAnnotationGroupSpy = spyOn(stateService, 'deleteAnnotationGroupsByQuantityTakeoffIds');
 
     const row = { id: '1', itemDescription: 'Test 1', itemType: 'window', count: { value: 1, annotationId: '1234' } };
     quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[]);

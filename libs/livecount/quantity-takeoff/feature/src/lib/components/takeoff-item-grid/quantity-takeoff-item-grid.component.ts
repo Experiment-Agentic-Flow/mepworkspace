@@ -163,16 +163,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
             (value) =>
               value && typeof value === 'object' && value.hasOwnProperty('annotationId') && value['annotationId']
           ).length >= 1;
-         // this.gridConfig['window'];
-         //this.selectedRow['count'].quantityTakeoffId
         if (this.hasAnnotation) {
-          const quantitiesWithAnnotation =
-          Object.values(this.selectedRow).filter(
-            (value) =>
-              value && typeof value === 'object' && value.hasOwnProperty('annotationId') && value['annotationId']
-          );
-          const quantityTakeoffId = quantitiesWithAnnotation.map(quantity => quantity.quantityTakeoffId);
-          this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds(quantityTakeoffId);
+          this.deleteTakeoffItemAnnotation();
         }
 
         this.takeoffItems.reload().then(() => {
@@ -271,6 +263,18 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     });
 
     window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
+  }
+
+  private deleteTakeoffItemAnnotation() {
+    const quantitiesWithAnnotation =
+      Object.values(this.selectedRow).filter(
+        (value) =>
+          value && typeof value === 'object' && value.hasOwnProperty('annotationId') && value['annotationId']
+      );
+    if (quantitiesWithAnnotation) {
+      const quantityTakeoffId = quantitiesWithAnnotation.map(quantity => quantity.quantityTakeoffId);
+      this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds(quantityTakeoffId);
+    }
   }
 
   ngAfterViewInit(): void {

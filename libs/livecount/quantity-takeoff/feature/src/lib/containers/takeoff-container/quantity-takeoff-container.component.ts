@@ -7,7 +7,7 @@ import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-t
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { distinctUntilChanged, filter, skipWhile, switchMap, take, takeLast, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { distinctUntilChanged, filter, skipWhile, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ColumnNames } from '../../components/takeoff-item-grid/configuration/takeoff-item-grid-config';
 import { CrudOperation, LegacyAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
@@ -106,7 +106,7 @@ export class TakeoffContainerComponent implements OnInit {
   private resetOnTakeoffFinished() {
     this.quantityTakeoffFacade.quantityTakeoffCancelled$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       if (this.quantitiesResolvedWithAnnotation) {
-        this.deleteAnnotationsForTakeoffItem();
+        this.deleteCancelledTakeoffItemAnnotations();
       }
       this.isNewTakeoffInProgress = false;
       this.stateService.resetCurrentTakeoff();
@@ -127,7 +127,7 @@ export class TakeoffContainerComponent implements OnInit {
       });
   }
 
-  private deleteAnnotationsForTakeoffItem() {
+  private deleteCancelledTakeoffItemAnnotations() {
     this.quantityTakeoffItemQuantitiesFacade.takeoffItemQuantitiesDetails$
       .pipe(take(1))
       .subscribe((takeoffQuantities) => {
@@ -136,8 +136,10 @@ export class TakeoffContainerComponent implements OnInit {
             (value) =>
               value && typeof value === 'object' && value.hasOwnProperty('annotationId') && value['annotationId']
           );
-        const quantityTakeoffId = quantitiesWithAnnotation.map(quantity => quantity.quantityTakeoffId);
-        this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds(quantityTakeoffId);
+          if(quantitiesWithAnnotation){
+            const quantityTakeoffId = quantitiesWithAnnotation.map(quantity => quantity.quantityTakeoffId);
+            this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds(quantityTakeoffId);
+          }
       });
 
   }
