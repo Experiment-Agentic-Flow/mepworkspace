@@ -135,6 +135,7 @@ describe('TakeoffItemGridComponent', () => {
     quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(undefined);
     stateService = TestBed.inject(StateService);
     stateService.selectedEstimateId$ = of('1');
+    stateService.selectedView$ = of({ id: 'default', name: 'Default', isDefaultView: true });
     fixture = TestBed.createComponent(TakeoffItemGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -845,9 +846,10 @@ describe('TakeoffItemGridComponent', () => {
     const toastService = TestBed.inject(MepToastService);
     const successSpy = spyOn(toastService, 'success');
 
-    component.selectedView = { id: 'view-id', name: 'view-name' };
+    const view = { id: 'view-id', name: 'view-name', isDefaultView: false };
     const stateService: StateService = TestBed.inject(StateService);
     stateService.isGridViewUpdated$ = of(true);
+    stateService.selectedView$ = of(view);
     const setIsGridUpdatedSpy = spyOn(stateService, 'setIsGridUpdated');
     component.ngOnInit();
 

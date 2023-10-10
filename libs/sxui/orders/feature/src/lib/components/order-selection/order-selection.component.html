@@ -6,20 +6,20 @@
     id="previousOrderSelection"
     type="button"
     class="btn btn-link previous-order-selection"
-    [disabled]="!(selectedOrderIndex > 0)"
-    (click)="onOrderSelected(selectedOrderIndex - 1)"
+    [disabled]="!(selectedIndex > 0)"
+    (click)="onOrderSelected(selectedIndex - 1)"
   >
     &lt;
   </button>
   <span id="orderNavigationLabel" class="order-navigation-label">
-    {{ t('orderNavigationLabel', { selectedOrderIndex: selectedOrderIndex + 1, ordersCount: orderIds.length }) }}
+    {{ t(isQuote ? 'quoteNavigationLabel' : 'orderNavigationLabel', { selectedIndex: selectedIndex + 1, count: ids.length })}}
   </span>
   <button
     id="nextOrderSelection"
     type="button"
     class="btn btn-link next-order-selection"
-    [disabled]="selectedOrderIndex + 1 >= orderIds.length"
-    (click)="onOrderSelected(selectedOrderIndex + 1)"
+    [disabled]="selectedIndex + 1 >= ids.length"
+    (click)="onOrderSelected(selectedIndex + 1)"
   >
     &gt;
   </button>

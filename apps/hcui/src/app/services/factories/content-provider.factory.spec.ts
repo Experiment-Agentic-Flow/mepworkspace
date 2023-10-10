@@ -50,7 +50,6 @@ describe('ContentProviderFactory ', () => {
       featureHvacIndustry$: of(false),
       featureTopazDiscoveryUK$: of(false),
       featureDevTopazDiscoveryNAMech$: of(false),
-      featureDevRefactorTakeoff$: of(false),
       license$: of(),
       featureDevWorkbenchDrilldowns$: of(false),
       featureDevUkAssemblies$: of(false),
@@ -432,7 +431,6 @@ describe('ContentProviderFactory ', () => {
       const buildingDataContentProvider = TestBed.inject(BuildingDataContentProvider);
       const itemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDevRefactorTakeoff$ = of(true);
       licenseFacade.isCHLicenseFlag$ = of(false);
       licenseFacade.isUkLicenseFlag$ = of(false);
       licenseFacade.featureDevTopazDiscoveryNAMech$ = of(false);
@@ -449,7 +447,6 @@ describe('ContentProviderFactory ', () => {
       const discoveryNAMechanicalProvider = TestBed.inject(DiscoveryNAMechanicalContentProvider);
       const itemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDevRefactorTakeoff$ = of(true);
       licenseFacade.isCHLicenseFlag$ = of(false);
       licenseFacade.isUkLicenseFlag$ = of(false);
       licenseFacade.featureDevTopazDiscoveryNAMech$ = of(true);
@@ -466,7 +463,6 @@ describe('ContentProviderFactory ', () => {
       const luckinsIghProvider = TestBed.inject(LuckinsIghContentProvider);
       const itemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDevRefactorTakeoff$ = of(true);
       licenseFacade.isCHLicenseFlag$ = of(true);
       licenseFacade.isUkLicenseFlag$ = of(false);
 
@@ -478,11 +474,10 @@ describe('ContentProviderFactory ', () => {
       expect(providers).toEqual([luckinsIghProvider, itemLibraryContentProvider]);
     });
 
-    it('should return Discovery UK and Item Library providers if the Takeoff Refactor feature is enabled for UK customers', () => {
+    it('should return Discovery UK and Item Library providers', () => {
       const discoveryProvider = TestBed.inject(DiscoveryUKElectricalContentProvider);
       const itemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDevRefactorTakeoff$ = of(true);
       licenseFacade.isCHLicenseFlag$ = of(false);
       licenseFacade.isUkLicenseFlag$ = of(true);
 
@@ -494,19 +489,6 @@ describe('ContentProviderFactory ', () => {
       expect(providers).toEqual([discoveryProvider, itemLibraryContentProvider]);
     });
 
-    it('should return no search providers if the Takeoff Refactor feature is NOT enabled', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDevRefactorTakeoff$ = of(false);
-      licenseFacade.isCHLicenseFlag$ = of(false);
-      licenseFacade.isUkLicenseFlag$ = of(false);
-
-      const subject = TestBed.inject(ContentProviderFactory);
-
-      let providers;
-      subject.libraryTakeoffProviders$.subscribe((configs) => (providers = configs));
-
-      expect(providers).toEqual([]);
-    });
   });
 
   describe('contentProviders$', () => {
