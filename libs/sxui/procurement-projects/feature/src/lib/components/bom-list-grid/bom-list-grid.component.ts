@@ -1,13 +1,13 @@
 import { CreateBomComponent } from './../create-bom/create-bom.component';
 import {
   defaultCustomButtonToolbarItem,
-  defaultDeleteToolbarItem,
+  defaultDeleteToolbarItem
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { Component, ComponentRef, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import {
   CreateBomSignalRReceiverService,
   SxuiProjectsEffects,
-  SxuiProjectsFacade,
+  SxuiProjectsFacade
 } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
@@ -94,6 +94,8 @@ export class BomListGridComponent implements OnInit, OnDestroy {
         }
       });
     }
+
+    this.onDeleteBomSuccess();
 
     this.projectsFacade.selectedProjectId$.pipe(take(1)).subscribe((selectedProjectId) => {
       this.selectedProjectId = selectedProjectId;
@@ -286,9 +288,5 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.dialog.closeAll()
     this.unsubscribe$.next();
-  }
-
-  private onBomRowDblClick(e: RowDblClickEvent<BomModel>) {
-    this.bomDblClick.emit(e.data);
   }
 }
