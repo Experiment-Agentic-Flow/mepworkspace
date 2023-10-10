@@ -70,7 +70,7 @@ export const deleteMepGridView = createAction(
 
 export const deleteMepGridViewSuccess = createAction(
   '[MepGridViews] Delete Mep Grid View Success',
-  props<{ isDeleted: boolean }>()
+  props<{ deletedViewId: string }>()
 );
 
 export const deleteMepGridViewFailure = createAction(
