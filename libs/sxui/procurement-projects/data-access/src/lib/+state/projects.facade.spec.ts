@@ -539,7 +539,7 @@ describe('ProjectsFacade', () => {
     });
   });
 
-  describe('isDeleteBomLinesSuccess$, isAddNewBomLinesFailure$', () => {
+  describe('isDeleteBomLinesSuccess$', () => {
     const bomLineIds = ['bom-line-id-1', 'bom-line-id-2', 'bom-line-id-3'];
 
     it('should capture delete bom lines success action', () => {
@@ -551,6 +551,9 @@ describe('ProjectsFacade', () => {
 
       expect(emits[0]).toEqual(SxuiProjectsActions.deleteBomLinesSuccess({ bomLineIds }));
     });
+  });
+
+  describe('isAddNewBomLinesFailure$', () => {
 
     it('should capture add new bom lines failure action', () => {
       const subject = TestBed.inject(SxuiProjectsFacade);

@@ -23,7 +23,7 @@
 
   <div id="modalBody">
     <div *ngIf="ref?.data?.icon" id="modalIcon" class="modal-icon">
-      <img [src]="ref?.data?.icon" /> 
+      <img [src]="ref?.data?.icon" id="modalIconImg" />
     </div>
     <div id="modalMessage" class="modal-message">
       {{ ref?.data?.message }}
@@ -40,11 +40,11 @@
     >
       {{ ref?.data?.secondaryButtonText }}
     </button>
-    <button 
-      #submitButton 
-      id="modalSubmit" 
-      type="button" 
-      class="btn btn-primary modal-button" 
+    <button
+      #submitButton
+      id="modalSubmit"
+      type="button"
+      class="btn btn-primary modal-button"
       [dialogClose]="true"
       *ngIf="ref?.data?.primaryButtonText"
     >
