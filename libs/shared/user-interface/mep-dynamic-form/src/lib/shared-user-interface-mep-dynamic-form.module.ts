@@ -16,6 +16,9 @@ import { DxNumberBoxModule } from 'devextreme-angular';
       // Register custom field wrapper components that house field types. 
       // Custom wrappers give us more control and how the fields are rendered e.g. layout, validation messages positioning etc.
       wrappers: [{ name: 'custom-wrapper', component: CustomFieldWrapperComponent }],
+      validationMessages: [
+        { name: 'required', message: 'This field is required' },
+      ],
      
       // Register custom field types. 
       // The name property acts as a key which when declared as part of the formlyFieldConfig is used to resolve the correct component and project it into the wrapper component specified.
