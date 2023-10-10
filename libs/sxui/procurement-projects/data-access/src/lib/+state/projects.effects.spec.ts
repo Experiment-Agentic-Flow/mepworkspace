@@ -686,6 +686,7 @@ describe('ProjectsEffects', () => {
       expect(result).toEqual(SxuiProjectsActions.deleteBomLinesFailure({ errorMessage: 'error' }));
     });
   });
+
   describe('Create new bom from a search modal', () => {
     const bomMock: AddNewBomModel = {
       projectId: 'test',
@@ -724,4 +725,44 @@ describe('ProjectsEffects', () => {
       expect(result).toEqual(SxuiProjectsActions.addNewBomFailed({ errorMessage: 'error' }));
     });
   });
+
+  describe('deleteBom', () => {
+    it('should return success action if Bom has been deleted', () => {
+      const bomId = 'testBomID'
+      const service = TestBed.inject(BomService);
+      const response = {
+        status: 204,
+        statusText: 'No Content',
+        ok: true,
+        type: HttpEventType.Response
+      } as HttpResponse<Object>;
+
+      service.deleteBom = jasmine.createSpy('deleteBom').and.returnValue(of(response));
+
+      let result;
+      effects.deleteBom$.subscribe((action) => (result = action));
+
+      actions$.next(SxuiProjectsActions.deleteBom({bomId}));
+
+      expect(service.deleteBom).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(SxuiProjectsActions.deleteBomSuccess());
+    });
+
+    it('should return failure action if Bom delete was failed', () => {
+      const bomId = 'testBomID'
+      const service = TestBed.inject(BomService);
+
+      service.deleteBom = jasmine.createSpy('deleteBom').and.returnValue(throwError('error'));
+      spyOn<any>(console, 'error');
+
+
+      let result;
+      effects.deleteBom$.subscribe((action) => (result = action));
+
+      actions$.next(SxuiProjectsActions.deleteBom({bomId}));
+
+      expect(service.deleteBom).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(SxuiProjectsActions.deleteBomFailure({ errorMessage: 'error' }));
+    });
+  })
 });

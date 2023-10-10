@@ -145,23 +145,6 @@ export class SxuiProjectsEffects extends ProjectsEffects {
     )
   );
 
-  deleteBom$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SxuiProjectsActions.deleteBom),
-      switchMap((action) => {
-        return this.bomService.deleteBom(action.bomId).pipe(
-          map((res) => {
-            console.log(res);
-            return SxuiProjectsActions.deleteBomSuccess();
-          }),
-          catchError((error) => {
-            return of(SxuiProjectsActions.deleteBomFailure({ errorMessage: error }));
-          })
-        );
-      })
-    )
-  );
-
   loadBomLines$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SxuiProjectsActions.loadBomLines),
@@ -234,6 +217,22 @@ export class SxuiProjectsEffects extends ProjectsEffects {
           }),
           catchError((error) => {
             return of(SxuiProjectsActions.deleteBomLinesFailure({ errorMessage: error }));
+          })
+        );
+      })
+    )
+  );
+
+  deleteBom$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SxuiProjectsActions.deleteBom),
+      switchMap((action) => {
+        return this.bomService.deleteBom(action.bomId).pipe(
+          map(() => {
+            return SxuiProjectsActions.deleteBomSuccess();
+          }),
+          catchError((error) => {
+            return of(SxuiProjectsActions.deleteBomFailure({ errorMessage: error }));
           })
         );
       })
