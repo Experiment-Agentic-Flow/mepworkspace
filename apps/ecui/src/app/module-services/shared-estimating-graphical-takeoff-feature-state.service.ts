@@ -95,8 +95,8 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     })
   );
   showVerticalLength$ = this.canvasSettings$.pipe(pluck('showVerticalLength'));
-  isPrimaryDrawingWindowDetachable$ = this.licenseFacade.featurePrimaryDrawingWindow$;
-  
+  isPrimaryDrawingWindowDetachable$ = of(false);
+
   canDeleteLinkedAnnotations = () => false;
   deleteDrawingOverlay = (drawingOverlayId: string) => {
     this.drawingsFacade.deleteDrawingOverlay(drawingOverlayId);
