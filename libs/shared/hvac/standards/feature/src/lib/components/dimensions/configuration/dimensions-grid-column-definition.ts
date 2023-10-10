@@ -9,11 +9,11 @@ import { Shape } from '@hcworkspace/shared/hvac/standards/model';
 @Injectable()
 export class DimensionsGridColumnDefinition {
 
-  constructor(private translocoService: TranslocoService, 
-     private unitConversionService: UnitConversionService) {}
+  constructor(private translocoService: TranslocoService,
+    private unitConversionService: UnitConversionService) { }
 
   public shape: string;
-  public onDimensionColumnDuplicateValidation : (event: any) => boolean = undefined;
+  public onDimensionColumnDuplicateValidation: (event: any) => boolean = undefined;
 
   get gauge() {
     return createColumnOptions({
@@ -40,6 +40,7 @@ export class DimensionsGridColumnDefinition {
       dataField: 'longSideDimension',
       name: 'dimension',
       dataType: 'number',
+
       validationRules: [
         createRangeRule({
           min: this.unitConversionService.getDisplayMinLongSideDimension(),
@@ -48,7 +49,7 @@ export class DimensionsGridColumnDefinition {
         }),
         createCustomRule({
           type: 'custom',
-          message:  this.getDimensionUnicityValidationMessage(),
+          message: this.getDimensionUnicityValidationMessage(),
           validationCallback: this.onDuplicateValidation.bind(this),
         }),
       ],
@@ -61,15 +62,15 @@ export class DimensionsGridColumnDefinition {
   }
 
   private getDimensionRangeValidationMessage(): string {
-    return this.shape === Shape[Shape.Rectangular] 
-      ? this.translocoService.translate(`${featureScopeName}.dimensions.validationRangeErrorMessageRectangular`, 
+    return this.shape === Shape[Shape.Rectangular]
+      ? this.translocoService.translate(`${featureScopeName}.dimensions.validationRangeErrorMessageRectangular`,
         { minValue: this.unitConversionService.getDisplayMinLongSideDimension(), maxValue: this.unitConversionService.getDisplayMaxLongSideDimension() })
-      : this.translocoService.translate(`${featureScopeName}.dimensions.validationRangeErrorMessageRound`, 
-      { minValue: this.unitConversionService.getDisplayMinLongSideDimension(), maxValue: this.unitConversionService.getDisplayMaxLongSideDimension() })
+      : this.translocoService.translate(`${featureScopeName}.dimensions.validationRangeErrorMessageRound`,
+        { minValue: this.unitConversionService.getDisplayMinLongSideDimension(), maxValue: this.unitConversionService.getDisplayMaxLongSideDimension() })
   }
 
   private getDimensionUnicityValidationMessage(): string {
-    return this.shape === Shape[Shape.Rectangular] 
+    return this.shape === Shape[Shape.Rectangular]
       ? this.translocoService.translate(`${featureScopeName}.dimensions.validationUnicityErrorMessageRectangular`)
       : this.translocoService.translate(`${featureScopeName}.dimensions.validationUnicityErrorMessageRound`);
   }
@@ -96,11 +97,12 @@ export class DimensionsGridColumnDefinition {
       ...this.getDefaultEditorOptions(),
       format: 'fixedPoint',
       mode: 'number',
+      // this min is set for not allowing user to add negative values
+      min: 0,
       showSpinButtons: false,
       onKeyDown: (event) => this.keyDownValidator(event)
     };
   }
-
   getLookupEditorOptions() {
     return {
       ...this.getDefaultEditorOptions(),
@@ -119,12 +121,12 @@ export class DimensionsGridColumnDefinition {
 
     // if the value has only one character but is not a number, do not allow the keypress to propagate
     const numbers = /[0-9]/;
-    if (!numbers.test(event.event.key)) {
+    if (!numbers.test(event.event.key) || event.event.key === "-") {
       event.event.preventDefault();
     }
   }
 
-  onDuplicateValidation(event: any) : boolean {
+  onDuplicateValidation(event: any): boolean {
     if (this.onDimensionColumnDuplicateValidation) {
       return this.onDimensionColumnDuplicateValidation(event);
     }
