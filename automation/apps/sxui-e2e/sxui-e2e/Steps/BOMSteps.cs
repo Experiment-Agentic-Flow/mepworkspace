@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using MEP.automation.core.Helpers;
 using MEP.automation.pricing.Helper;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
@@ -23,10 +24,11 @@ namespace sxui_e2e.Steps
     private PricingHelper _pricingHelper;
     private ProjectFields _projectFields;
     private ProjectHelper _projectHelper;
+    private WaitHelper _waitHelper;
     private ScenarioContext _scenarioContext;
     private int[] xyCoords = { 0, 0, 500, 0 };
 
-    public BOMSteps(BOMHelper bOMHelper, PricingHelper pricingHelper, ProjectHelper projectHelper, BOMDetailPage bomdetailPage, ScenarioContext scenarioContext)
+    public BOMSteps(BOMHelper bOMHelper, PricingHelper pricingHelper, ProjectHelper projectHelper, BOMDetailPage bomdetailPage, ScenarioContext scenarioContext, WaitHelper waitHelper)
     {
       _bOMHelper = bOMHelper;
       _projectHelper = projectHelper;
@@ -38,6 +40,7 @@ namespace sxui_e2e.Steps
       _bOMFieldsAutobid = _bOMCreationDataAll[1];
       _bomdetailPage = bomdetailPage;
       _scenarioContext = scenarioContext;
+      _waitHelper = waitHelper;
     }
 
     [Then(@"the BOM is created")]
@@ -68,6 +71,7 @@ namespace sxui_e2e.Steps
     {
       _projectHelper.CreateProject(_scenarioContext.ScenarioInfo.Title, _projectFields);
       _bOMHelper.CreateBOM(_bOMFieldsAccubidClassic);
+      _waitHelper.PowerNap("large");
     }
 
     [When(@"the user creates an Autobid BOM")]
@@ -75,6 +79,7 @@ namespace sxui_e2e.Steps
     {
       _projectHelper.CreateProject(_scenarioContext.ScenarioInfo.Title, _projectFields);
       _bOMHelper.CreateBOM(_bOMFieldsAutobid);
+      _waitHelper.PowerNap("large");
     }
   }
 }
