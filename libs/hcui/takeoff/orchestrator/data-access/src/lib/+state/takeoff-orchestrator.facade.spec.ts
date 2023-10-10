@@ -148,7 +148,8 @@ describe('Service: TakeoffOrchestrator', () => {
       count: 3,
       estimateId: 'estId1',
       estimateLineItemId: 'estimateLineItemId1',
-      length: 0
+      length: 0,
+      itemDescription: 'itemDescription'
     };
 
     subject.linkLineItemAnnotation(item);
