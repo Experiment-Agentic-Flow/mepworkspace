@@ -5,7 +5,7 @@
 import { createDialog } from './popup-dialog.facade';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
 import { PopupDialog } from './popup-dialog.interface';
-import { GlabalConstants } from '../constants/global-constants';
+import { GlobalConstants } from '../constants/global-constants';
 
 describe('createDialog', () => {
   let sysquePopupConfig: SysquePopupConfig;
@@ -15,13 +15,13 @@ describe('createDialog', () => {
   });
 
   it('should create an instance of AboutDialog', () => {
-    const dialogName = GlabalConstants.ABOUT_ELECTRICAL_NAME_DIALOG;
+    const dialogName = GlobalConstants.ABOUT_ELECTRICAL_NAME_DIALOG;
     const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
     expect(popupDialog).not.toBeNull();
   });
 
   it('should create an instance of ImportScheduleDialog', () => {
-    const dialogName = GlabalConstants.IMPORT_SCHEDULE_NAME_DIALOG;
+    const dialogName = GlobalConstants.IMPORT_SCHEDULE_NAME_DIALOG;
     const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
     expect(popupDialog).not.toBeNull();
   });
