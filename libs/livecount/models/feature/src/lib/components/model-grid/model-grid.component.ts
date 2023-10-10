@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ModelGridConfig } from './configuration/model-grid.config';
 import { TranslocoService } from '@ngneat/transloco';
@@ -6,20 +6,26 @@ import { featureScopeName } from '../../transloco.scope';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { Router } from '@angular/router';
+import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+
 @Component({
   selector: 'mep-model-grid',
   templateUrl: './model-grid.component.html',
   styleUrls: ['./model-grid.component.scss'],
 })
-export class ModelGridComponent implements OnInit {
+export class ModelGridComponent implements OnInit, AfterViewInit {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
 
   gridOptions: MEPGridOptions;
   selectAll = false;
   models:  Model3D[];
-
+  private readonly uploadButtonId = 'new-model-list-upload-button';
+  private readonly addModelsButtonId = 'add-models-button';
+  uploadButtonElement: HTMLElement;
+  isAddModelsModalVisible = false;
+  
   constructor(
-    private newModelsListGridConfig: ModelGridConfig,
+    private newModelListGridConfig: ModelGridConfig,
     private translocoService: TranslocoService,
     private modelsFacade: ModelsFacade,
     private router: Router
@@ -37,8 +43,16 @@ export class ModelGridComponent implements OnInit {
     });
   }
 
+  ngAfterViewInit(): void {
+    // we can only reference the upload button after mep-grid has registered
+    // its toolbar buttons in the AfterViewInit hook (see HON-22687)
+    setTimeout(() => {
+      this.uploadButtonElement = document.getElementById(this.uploadButtonId);
+    });
+  }
+
   private configureGridOptions() {
-    this.gridOptions = this.newModelsListGridConfig.getGridOptions();
+    this.gridOptions = this.newModelListGridConfig.getGridOptions();
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.mode = 'infinite';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
@@ -58,10 +72,24 @@ export class ModelGridComponent implements OnInit {
     };
     this.gridOptions.hoverStateEnabled = true;
     this.gridOptions.toolbarOptions.visible = true;
+
+    this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultCreateToolbarItem,
+        id: this.addModelsButtonId,
+        text: this.translocoService.translate(`${featureScopeName}.newModelList.addModels`),
+        itemClicked: () => this.toggleAddModelModal(),
+      },  
+    ];
+
     this.gridOptions.selection.selectionValueChanged = (e) => this.onHeaderCheckboxSelectionValueChanged(e);
     this.gridOptions.onSelectionChanged = (e) => this.onRowSelectionChanged(e);
     this.gridOptions.onRowUpdating = this.onRowUpdating;
     this.gridOptions.onCellClick = (event) => this.onCellClick(event);
+  }
+
+  toggleAddModelModal() {
+    this.isAddModelsModalVisible = !this.isAddModelsModalVisible;
   }
 
   onRowUpdating = (event) => {
@@ -106,8 +134,9 @@ export class ModelGridComponent implements OnInit {
   }
   onCellClick(e: any) {
     if (e.rowType === 'data' && e.column.dataField === 'thumbnailPath') {
-      this.modelsFacade.selectedModel(e.key);
-      this.router.navigate(['/quantity-takeoff/' + e.key]);
+      const model: Model3D = e.data;
+      this.modelsFacade.selectedModel(model.connectFileId);
+      this.router.navigate(['/quantity-takeoff/' + model.connectFileId]);
     }
   }
 }

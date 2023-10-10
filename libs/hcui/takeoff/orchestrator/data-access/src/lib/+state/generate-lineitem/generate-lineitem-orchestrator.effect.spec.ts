@@ -694,8 +694,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               priceTotal: 7.77,
               quantity: undefined,
               unitPrice: 4.7,
-              assemblyCount: undefined,
-              assemblyLength: undefined,
               children: null,
             },
             <any>{
