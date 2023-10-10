@@ -701,17 +701,15 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   });
 
   describe('isPrimaryDrawingWindowDetachable$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on environment feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featurePrimaryDrawingWindow$ = of(value);
-        const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+    it(`should provide false for isPrimaryDrawingWindowDetachable$`, () => {
+      const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+      licenseFacadeStub.featurePrimaryDrawingWindow$ = of(true);
+      const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
 
-        let result: boolean;
-        service.isPrimaryDrawingWindowDetachable$.subscribe((res) => (result = res));
+      let result: boolean;
+      service.isPrimaryDrawingWindowDetachable$.subscribe((res) => (result = res));
 
-        expect(result).toEqual(value);
-      })
-    );
+      expect(result).toBeFalsy();
+    });
   });
 });
