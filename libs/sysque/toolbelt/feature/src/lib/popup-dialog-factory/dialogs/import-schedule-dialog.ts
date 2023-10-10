@@ -8,7 +8,7 @@ import { SysquePopupConfig } from "../../models/sysque-popup-config";
 import { PopupDialog } from "../popup-dialog.interface";
 
 export class ImportScheduleDialog implements PopupDialog {
-    
+
     create(sysquePopupConfig: SysquePopupConfig): any {
         sysquePopupConfig.component = ImportScheduleComponent;
         sysquePopupConfig.data = new ImportScheduleInfo();
@@ -21,6 +21,5 @@ export class ImportScheduleDialog implements PopupDialog {
         sysquePopupConfig.componentTitle = "Import Schedule";
         sysquePopupConfig.hideOnOutsideClick = false;
         sysquePopupConfig.showCloseButton = true;
-
     }
 }
