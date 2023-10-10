@@ -34,7 +34,9 @@ describe('RemoveSystemComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should have a removeSystem object', () => {
-    expect(component.removeSystem).toBeDefined();
+  it('should remove system', () => {
+    jest.spyOn(component, 'closeWindow');
+    component.removeSystem();
+    expect(component.closeWindow).toHaveBeenCalled();
   });
 });
