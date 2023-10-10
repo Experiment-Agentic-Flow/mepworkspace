@@ -1,12 +1,13 @@
 import { CreateBomComponent } from './../create-bom/create-bom.component';
 import {
   defaultCustomButtonToolbarItem,
-  defaultDeleteToolbarItem
+  defaultDeleteToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { Component, ComponentRef, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import {
   CreateBomSignalRReceiverService,
-  SxuiProjectsFacade
+  SxuiProjectsEffects,
+  SxuiProjectsFacade,
 } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
@@ -111,6 +112,22 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     });
   }
 
+  onDeleteBomSuccess(): void {
+    this.projectsFacade.isDeleteBomSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.deleteBomFromGrid();
+    });
+  }
+
+  deleteBomFromGrid(): void {
+    this.projectsFacade.loadBoms(this.selectedProjectId);
+
+    this.mepGrid.dxGrid?.instance.refresh(true);
+
+    this.toastService.success(
+      this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBOMSuccessMessage`)
+    );
+  }
+
   setupGridOptions(): void {
     this.gridOptions = this.gridConfig.getGridOptions();
     this.gridOptions.editing.mode = 'cell';
@@ -128,6 +145,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   setupDatasource(): void {
     this.sxuiProjectsFacade.boms$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
       this.gridOptions.dataSource = response?.items;
+      this.isLoading = false;
     });
   }
 
@@ -234,11 +252,11 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   }
 
   onCreateNewBomClicked(): void {
-    this.dialogRef = this.dialog.open(CreateBomComponent, { closeButton: false, enableClose: false }) as DialogRef<
-      any,
-      any,
-      ComponentRef<CreateBomComponent>
-    >;
+    this.dialogRef = this.dialog.open(CreateBomComponent, { closeButton: false, enableClose: false }) as DialogRef<any, any, ComponentRef<CreateBomComponent>>;
+  }
+
+  private onBomRowDblClick(e: RowDblClickEvent<BomModel>) {
+    this.bomDblClick.emit(e.data);
   }
 
   public closeDialog() {
