@@ -4,7 +4,7 @@
 
 import { ViewState } from './view-state';
 import { ViewRec, ViewGroupRec, ViewRecGroupType } from './view-rec';
-import { ViewGroupRow } from "./view-row"
+import { GridCellType, ViewGroupRow, ViewRow } from "./view-row"
 import {
   ViewInfo,
   ViewSortInfo,
@@ -380,6 +380,14 @@ describe('ViewState', () => {
     viewState.queryDeleteSelection(false);
     //viewState.deleteSelection();
 
+  });
+
+  it('should updateCssStyleForCell',()=>{
+    let viewRow = new ViewRow({});
+    let column = new ViewColumnInfo("name", "Name", DataType.String);
+    let style = {} as CSSStyleDeclaration;
+    viewState.updateCssStyleForCell(style, GridCellType.Cell, viewRow, column);
+    expect(viewState.userChangedField(recs[0],'formulaId',false, false)).toBeFalsy();
   });
 
   it('Formula should be nullable',()=>{

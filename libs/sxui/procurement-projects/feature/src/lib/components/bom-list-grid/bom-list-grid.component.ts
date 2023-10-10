@@ -27,7 +27,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   @Output() bomDblClick = new EventEmitter<BomModel>();
 
   private readonly bomListGridTranslationKey = 'procurementProjects.projectDetails.bomListGrid';
-  private unsubscribe$ : Subject<void>;
+  private unsubscribe$: Subject<void>;
   gridOptions: MEPGridOptions;
   public dialogRef: DialogRef<any, any, ComponentRef<CreateBomComponent>>;
   private isCreateBomEnabled: boolean;
@@ -44,7 +44,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     private toastService: ToastService,
     private router: Router
   ) {
- }
+  }
 
   ngOnInit(): void {
     this.unsubscribe$ = new Subject<void>()
@@ -53,7 +53,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     this.stateService.isCreateBomEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((enabled) => {
       this.isCreateBomEnabled = enabled;
     });
-    if(this.isCreateBomEnabled){
+    if (this.isCreateBomEnabled) {
       this.setupToolbarOptions();
       this.signalRService.createBomSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((val) => {
         if (val) {
@@ -103,7 +103,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     });
   }
 
-  setupToolbarOptions(): void{
+  setupToolbarOptions(): void {
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [
       {
@@ -122,7 +122,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     this.router.navigate([`/bom/${id}`]);
   }
 
-  onCreateNewBomClicked(): void{
+  onCreateNewBomClicked(): void {
     this.dialogRef = this.dialog.open(CreateBomComponent, { closeButton: false, enableClose: false }) as DialogRef<any, any, ComponentRef<CreateBomComponent>>;
   }
 
@@ -135,6 +135,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.dialog.closeAll()
     this.unsubscribe$.next();
   }
 }

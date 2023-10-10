@@ -7,7 +7,7 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { projectsQuery } from '@hcworkspace/shared/platform/projects/data-access';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { filterAndSortFoldersWithoutDrawings, mapToConnectFileOrFolderItems } from '../services/drawing-folder.utils';
+import { excludeFilesAndEmptyFoldersAndSortByName, mapToConnectFileOrFolderItems } from '@hcworkspace/shared/platform/project-files/util';
 import { DRAWINGS_FEATURE_KEY, DrawingsState } from './drawings.reducer';
 import { UNSYNCED_DRAWINGS_FEATURE_KEY, UnSyncedDrawingsState } from './unsynced-drawings.reducer';
 
@@ -181,7 +181,7 @@ const getDrawingsFilesAndFolders = createSelector(
       (item) => item.type == FOLDER_TYPE || drawingsConnectFileIds?.includes(item.id)
     );
 
-    return filterAndSortFoldersWithoutDrawings(filteredItems);
+    return excludeFilesAndEmptyFoldersAndSortByName(filteredItems);
   }
 );
 

@@ -163,9 +163,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
             (value) =>
               value && typeof value === 'object' && value.hasOwnProperty('annotationId') && value['annotationId']
           ).length >= 1;
-
         if (this.hasAnnotation) {
-          this.stateService.deleteAnnotationGroupByQuantityTakeoffId(this.selectedRow.id);
+          this.deleteTakeoffItemAnnotation();
         }
 
         this.takeoffItems.reload().then(() => {
@@ -237,7 +236,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.stateService.createdView$
       .pipe(
         takeUntil(this.unsubscribe$),
-        filter((createdView) => !!createdView)
+        filter((createdView) => !!createdView && createdView.id !== this.defaultView.id)
       )
       .subscribe((createdView) => {
         const message = this.translocoService.translate('quantityTakeoffFeature.views.viewSavedSuccessfully', {
@@ -249,7 +248,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       this.stateService.isGridViewUpdated$
       .pipe(
         takeUntil(this.unsubscribe$),
-        filter((updated) => updated)
+        filter((updated) => updated && !this.selectedView.isDefaultView)
       )
       .subscribe((updated) => {
         const message = this.translocoService.translate('quantityTakeoffFeature.views.viewUpdatedSuccessfully', {
@@ -264,6 +263,18 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     });
 
     window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
+  }
+
+  private deleteTakeoffItemAnnotation() {
+    const quantitiesWithAnnotation =
+      Object.values(this.selectedRow).filter(
+        (value) =>
+          value && typeof value === 'object' && value.hasOwnProperty('annotationId') && value['annotationId']
+      );
+    if (quantitiesWithAnnotation) {
+      const quantityTakeoffId = quantitiesWithAnnotation.map(quantity => quantity.quantityTakeoffId);
+      this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds(quantityTakeoffId);
+    }
   }
 
   ngAfterViewInit(): void {
