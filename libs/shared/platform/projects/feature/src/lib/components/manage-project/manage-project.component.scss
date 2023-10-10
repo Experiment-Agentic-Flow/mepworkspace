@@ -149,3 +149,7 @@ textarea {
     }
   }
 }
+
+.hideComponent.mat-tab-group ::ng-deep .mat-tab-label {
+  display: none;
+}
