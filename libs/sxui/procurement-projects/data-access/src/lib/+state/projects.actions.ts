@@ -42,12 +42,6 @@ export const loadBomLines = createAction(
   props<{ bomId: string; pageNumber: number; pageSize?: number }>()
 );
 
-export const checkBomAssociationWithOrders = createAction('[Procurement Projects] Check Bom Association With Orders', props<{ bomId: string }>());
-
-export const checkBomAssociationWithFailure = createAction('[Procurement Projects] Check Bom Association With Orders Failure', props<{ errorMessage: any }>());
-
-export const setBomAssociationWithOrders = createAction('[Procurement Projects] Set Bom Association With Orders', props<{ hasOrders: boolean }>());
-
 export const deleteBom = createAction('[Procurement Projects] Delete Bom', props<{ bomId: string }>());
 
 export const deleteBomSuccess = createAction('[Procurement Projects] Delete Bom Success');
