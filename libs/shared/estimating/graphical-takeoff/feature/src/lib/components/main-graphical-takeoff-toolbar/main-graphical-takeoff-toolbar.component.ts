@@ -12,12 +12,12 @@ import {
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
+import { ScalesService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { COMMAND, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { takeUntil } from 'rxjs/operators';
-import { ScalesService } from '../../../../../../annotations/feature/src/lib/services/scales.service';
 import { StateService } from '../../application-services/state.service';
 import { LegendProcessor } from '../../services/legend.processor';
 import { ToolsService } from '../../services/tools.service';
