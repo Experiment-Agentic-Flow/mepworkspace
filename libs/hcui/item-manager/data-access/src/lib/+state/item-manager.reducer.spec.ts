@@ -232,21 +232,24 @@ describe('Item Manager Reducer', () => {
   });
 
   describe('Favorite Lists', () => {
-    it('should load favorite lists and set favoriteListsLoaded to true', () => {
+    it('should load favorite lists(user created lists first) and set favoriteListsLoaded to true', () => {
       let mockFavoriteLists = <any>[
         {
           id: '1001',
           name: 'List1',
+          isSeedData: true,
           industry: DiscriminatorIndustry.Electrical,
         },
         {
           id: '1002',
           name: 'List2',
+          isSeedData: false,
           industry: DiscriminatorIndustry.Mechanical,
         },
         {
           id: '1003',
           name: 'List3',
+          isSeedData: true,
           industry: DiscriminatorIndustry.Electrical,
         },
       ];
@@ -259,23 +262,33 @@ describe('Item Manager Reducer', () => {
       const newState = itemManagerReducer(initialState, initialAction);
 
       expect(newState.favoriteLists.length).toBe(mockFavoriteLists.length);
+      expect(newState.favoriteLists[0].isSeedData).toBe(false);
       expect(newState.favoriteListsLoaded).toEqual(true);
     });
 
-    it('should add new favorite list', () => {
+    it('should add new favorite list(a user created list will be first in the array)', () => {
       let initialState: ItemManagerState = <any>{
-        favoriteLists: [],
+        favoriteLists: [
+          {
+            id: '1001',
+            name: 'List1',
+            isSeedData: true,
+            industry: DiscriminatorIndustry.Electrical,
+          },
+        ],
       };
 
       let mockFavoriteList = <any>{
-        id: '1001',
-        name: 'List1',
+        id: '1002',
+        name: 'List2',
+        isSeedData: false,
         industry: DiscriminatorIndustry.Electrical,
       };
 
       const initialAction = ItemManagerActions.addFavoriteListSuccess(<any>mockFavoriteList);
       const newState = itemManagerReducer(initialState, initialAction);
-      expect(newState.favoriteLists.length).toBe(1);
+      expect(newState.favoriteLists.length).toBe(2);
+      expect(newState.favoriteLists[0].isSeedData).toBe(false);
     });
 
     it('should update an existing favorite list', () => {

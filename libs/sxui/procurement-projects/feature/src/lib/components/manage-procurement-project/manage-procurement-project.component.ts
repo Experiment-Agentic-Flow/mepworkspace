@@ -3,8 +3,9 @@ import { FormGroup } from '@angular/forms';
 import { ManageProcurementProjectService } from '../../services/manage-procurement-project.service';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { takeUntil } from 'rxjs/operators';
-import { Subject } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { ErpProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-manage-procurement-project',
@@ -14,6 +15,8 @@ import { ErpProjectResponse } from '@hcworkspace/sxui/procurement-projects/model
 export class ManageProcurementProjectComponent implements OnInit, OnDestroy {
   @Input() loadErpProjectsEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
 
+  isSendToERPEnabled$: Observable<boolean>;
+
   private unsubscribe = new Subject();
 
   projectForm: FormGroup;
@@ -21,14 +24,21 @@ export class ManageProcurementProjectComponent implements OnInit, OnDestroy {
 
   constructor(
     private manageProcurementProjectService: ManageProcurementProjectService,
-    private projectsFacade: SxuiProjectsFacade
-    ) {}
+    private projectsFacade: SxuiProjectsFacade,
+    private stateService: StateService,
+  ) {
+    this.isSendToERPEnabled$ = this.stateService.isSendToERPEnabled$;
+  }
 
   ngOnInit(): void {
     this.projectForm = this.manageProcurementProjectService.getProjectForm();
 
-    this.loadErpProjectsEvent.subscribe(() => {
-      this.loadAllErpProjects();
+    this.isSendToERPEnabled$.pipe(takeUntil(this.unsubscribe)).subscribe((isEnabled: boolean) => {
+      if (isEnabled) {
+        this.loadErpProjectsEvent.subscribe(() => {
+          this.loadAllErpProjects();
+        });
+      }
     });
   }
 
@@ -42,7 +52,7 @@ export class ManageProcurementProjectComponent implements OnInit, OnDestroy {
     }
   }
 
-  async loadErpProjectsByPage(pageNumber = 1): Promise<{erpProjects: ErpProjectResponse[], totalPages: number}> {
+  async loadErpProjectsByPage(pageNumber = 1): Promise<{ erpProjects: ErpProjectResponse[], totalPages: number }> {
     return new Promise((resolve) => {
       this.projectsFacade.loadErpProjects(pageNumber);
       this.projectsFacade.erpProjects$

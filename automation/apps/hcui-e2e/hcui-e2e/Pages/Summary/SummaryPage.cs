@@ -37,6 +37,7 @@ namespace hcui_e2e.Pages.Summary
     private By _byScrollbar = By.CssSelector("[class='dx-scrollable-scroll-content']");
     private By _byShowOnlyRowsWithNotification = By.Id("viewMenuItem-0");
     private By _bySizeString = By.CssSelector("[data-test-field='sizeString']");
+    private By _bySummaryNotificationText = By.CssSelector(".notifications-filter-applied");
     private By _bySupplier = By.CssSelector("[data-test-field='supplier']");
     private By _byTotalLaborColumnHeader = By.CssSelector("[data-test-header='laborTotal']");
     private By _byTotalPrice = By.CssSelector("[data-test-field='priceTotal']");
@@ -122,6 +123,7 @@ namespace hcui_e2e.Pages.Summary
     public string ReturnTextForQuotes(int index) => ActionsHelper.ReturnText(_byQuotes, index: index);
 
     public string ReturnTextForSizeString(int index) => ActionsHelper.ReturnText(_bySizeString, index: index);
+    public string ReturnTextForSummaryNotificationText() => ActionsHelper.ReturnText(_bySummaryNotificationText);
 
     public string ReturnTextForSupplier(int index) => ActionsHelper.ReturnText(_bySupplier, index: index);
 
