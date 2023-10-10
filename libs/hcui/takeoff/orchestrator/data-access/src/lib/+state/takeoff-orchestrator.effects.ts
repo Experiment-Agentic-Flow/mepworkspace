@@ -7,11 +7,10 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import {
   HubAction,
-  mergeMapHubToAction,
-  signalrConnected,
+  switchMapHubToAction,
   signalrDisconnected,
   signalrHubUnstarted,
-  startSignalRHub
+  startSignalRHub,
 } from 'ngrx-signalr-core';
 import { EMPTY, merge, of } from 'rxjs';
 import { catchError, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
@@ -20,8 +19,8 @@ import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 
 export const ngrxSignalr = {
-  mergeMapHubToAction,
-  startSignalRHub
+  switchMapHubToAction,
+  startSignalRHub,
 };
 
 @Injectable()
@@ -35,17 +34,10 @@ export class TakeoffOrchestratorEffects {
     private annotationsFacade: AnnotationsFacade
   ) {}
 
-  initRealtime$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(signalrHubUnstarted),
-      map((hub) => ngrxSignalr.startSignalRHub(hub))
-    )
-  );
-
   listenToTakeoffEvents$ = createEffect(() =>
     this.actionsHub$.pipe(
-      ofType(signalrConnected),
-      ngrxSignalr.mergeMapHubToAction(({ hub }) => {
+      ofType(signalrHubUnstarted),
+      ngrxSignalr.switchMapHubToAction(({ hub }) => {
         const onTakeoffCreated$ = hub
           .on<{ estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup }>(
             'CreateLineItemsAnnotationCompleted'
@@ -167,7 +159,8 @@ export class TakeoffOrchestratorEffects {
           onLinkAnnotationSuccess$,
           onLinkAnnotationFailed$,
           onDeleteTakeoffSuccess$,
-          onDeleteTakeoffError$
+          onDeleteTakeoffError$,
+          of(ngrxSignalr.startSignalRHub(hub))
         );
       })
     )

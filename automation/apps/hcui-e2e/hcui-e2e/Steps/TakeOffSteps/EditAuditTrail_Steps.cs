@@ -190,21 +190,21 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void ThenTheUpdatedCountOnlyAssemblyItemIsDisplayedInAuditTrail()
     {
       var _countOnlyAssemblyItem = auditTrailDataList[4];
-      _auditTrailHelper.CommonStepsToVerifyTheScaleChangeInAuditTrailGrid("length based Custom Item", _countOnlyAssemblyItem);
+      _auditTrailHelper.CommonStepsToVerifyTheScaleChangeInAuditTrailGrid("count only Assembly Item", _countOnlyAssemblyItem);
     }
 
     [Then(@"the updated length only Assembly item is displayed in audit trail")]
     public void ThenTheUpdatedLengthOnlyAssemblyItemIsDisplayedInAuditTrail()
     {
       var _lengthOnlyAssemblyItem = auditTrailDataList[5];
-      _auditTrailHelper.CommonStepsToVerifyTheScaleChangeInAuditTrailGrid("length based Custom Item", _lengthOnlyAssemblyItem);
+      _auditTrailHelper.CommonStepsToVerifyTheScaleChangeInAuditTrailGrid("length only Assembly Item", _lengthOnlyAssemblyItem);
     }
 
     [Then(@"the updated length and count only Assembly item is displayed in audit trail")]
     public void ThenTheUpdatedLengthAndCountAssemblyItemIsDisplayedInAuditTrail()
     {
       var _lengthAndCountAssemblyItem = auditTrailDataList[6];
-      _auditTrailHelper.CommonStepsToVerifyTheScaleChangeInAuditTrailGrid("length based Custom Item", _lengthAndCountAssemblyItem);
+      _auditTrailHelper.CommonStepsToVerifyTheScaleChangeInAuditTrailGrid("length and count based Assembly Item", _lengthAndCountAssemblyItem);
     }
 
     [Then(@"the updated count based Item Library is displayed audit trail")]

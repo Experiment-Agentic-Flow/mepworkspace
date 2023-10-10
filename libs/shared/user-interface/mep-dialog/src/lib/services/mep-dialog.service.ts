@@ -55,6 +55,7 @@ export class MepDialogService {
       data: {
         title: dialogOptions.title,
         message: dialogOptions.message,
+        icon: dialogOptions.icon,
         primaryButtonText: dialogOptions.primaryButtonText,
         secondaryButtonText: dialogOptions.secondaryButtonText,
         isCloseButtonDisabled: dialogOptions.isCloseDisabled,

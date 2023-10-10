@@ -22,7 +22,7 @@
     "defaultCollection": "@nx/angular",
     "cache": {
       "enabled": true,
-      "environment": "all",
+      "environment": "local",
       "path": "/tmp/angular"
     }
   },

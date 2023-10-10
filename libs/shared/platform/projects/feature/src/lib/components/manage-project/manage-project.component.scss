@@ -102,13 +102,9 @@ textarea {
   padding: 1px 8px 7px 0px;
 }
 
-:host ::ng-deep {
+::ng-deep {
   .dx-editor-outlined {
     border-radius: 2px !important;
-  }
-
-  .mat-tab-group {
-    margin-left: 10px !important;
   }
 
   .mat-ink-bar {
@@ -135,6 +131,21 @@ textarea {
   }
 }
 
-.hideComponent.mat-tab-group ::ng-deep .mat-tab-label {
-  display: none;
+:host ::ng-deep {
+  .ng-value-container {
+    padding-top: 2px !important;
+  }
+
+  .ng-value {
+    margin-bottom: 2px !important;
+  }
+
+  .mat-tab-header .mat-tab-label:last-child {
+    margin-left: auto;
+    justify-content: end;
+
+    .mat-tab-label-content {
+      color: #252A2E;
+    }
+  }
 }

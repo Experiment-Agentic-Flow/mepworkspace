@@ -1,7 +1,6 @@
 import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import {
-  ApplicationType,
   ContentLanguage,
   Discriminator,
   DiscriminatorIndustry,
@@ -10,18 +9,18 @@ import {
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
+import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { DRAFT, EstimateStatus, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { locale } from 'devextreme/localization';
 import cloneDeep from 'lodash/cloneDeep';
-import { combineLatest, Observable } from 'rxjs';
+import { Observable, combineLatest } from 'rxjs';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 
 @Component({
   selector: 'mep-manage-estimate',
@@ -36,9 +35,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   @Input() isProjectSelectionEnabled = false;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
   @ViewChild('estimateName') estimateNameInput: ElementRef;
-  @ViewChild('estimateProjectSelector') estimateProjectSelector;
 
-  applicationId: string;
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   isFeatureMCAALabour$: Observable<boolean>;
   featureFlags: FeatureToggleData;
@@ -90,7 +87,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateFacade.isActionResultSuccessfull$
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((isActionResultSuccessfull) => {
-        this.isPopUpVisible = isActionResultSuccessfull ? false : true;
+        this.isPopUpVisible = !isActionResultSuccessfull;
       });
     this.mcaaAuthDetails$ = this.estimateStateService.mcaaAuthDetails$;
     this.isFeatureMCAALabour$ = this.estimateStateService.featureMCAALabor$;
@@ -140,17 +137,10 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       this.setIsMechanicalNA(this.currentIndustry.type);
     });
 
-    this.estimateStateService.applicationId$.pipe(takeWhile(() => this.isAlive)).subscribe((applicationId) => {
-      this.applicationId = applicationId;
+    this.estimateStateService.allUserProjects$.pipe(takeWhile(() => this.isAlive)).subscribe((projects) => {
+      const projectsCopy = cloneDeep(projects);
+      this.projects = projectsCopy.sort((a, b) => a.name.localeCompare(b.name));
     });
-
-    // this condition will be removed when estimates feature is part of the shared module
-    if (this.applicationId === ApplicationType.Mep) {
-      this.estimateStateService.allUserProjects$.pipe(takeWhile(() => this.isAlive)).subscribe((projects) => {
-        const projectsCopy = cloneDeep(projects);
-        this.projects = projectsCopy.sort((a, b) => a.name.localeCompare(b.name));
-      });
-    }
 
     this.statuses = Object.entries(this.translocoService.translateObject('mepEstimates.status')).map(
       ([key, value]) => ({
@@ -437,11 +427,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       return true;
     }
     if (this.isNewEstimate) {
-      if (
-        this.applicationId === ApplicationType.Mep &&
-        this.currentLaborUnit === LaborUnits.MCAALabor &&
-        !this.isMCAAValid
-      ) {
+      if (this.currentLaborUnit === LaborUnits.MCAALabor && !this.isMCAAValid) {
         return true;
       }
     } else {

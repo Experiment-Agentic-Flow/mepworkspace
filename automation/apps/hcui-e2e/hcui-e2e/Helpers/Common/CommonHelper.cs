@@ -147,7 +147,7 @@ namespace hcui_e2e.Helpers.Common
 
     public void CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInFullscreen()
     {
-      _favoritesListsHelper.CommonMethodToCreateFavoriteList(_scenarioRegionIndustry, _favoritesListName);
+      _favoritesListsHelper.CommonMethodToCreateFavoriteList(_favoritesListName);
       _favoritesListsHelper.AddItemsToAFavoritesList(_scenarioRegionIndustry, _countBasedTradeServiceFavoriteItem);
       _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
       CommonStepsTillTakeOffWithoutDrawings();
@@ -211,7 +211,7 @@ namespace hcui_e2e.Helpers.Common
 
     public void CommonStepsToTakeoffALengthBasedTradeServiceItemFromFavoritesInFullscreen()
     {
-      _favoritesListsHelper.CommonMethodToCreateFavoriteList(_scenarioRegionIndustry, _favoritesListName);
+      _favoritesListsHelper.CommonMethodToCreateFavoriteList(_favoritesListName);
       _favoritesListsHelper.AddItemsToAFavoritesList(_scenarioRegionIndustry, _lengthBasedTradeServiceFavoriteItem);
       _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
       CommonStepsTillTakeOffWithoutDrawings();
@@ -244,6 +244,16 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToContextMenuCommit();
     }
 
+    public void CommonStepsToDrawInCanvasUsingCanvasToolLengthIcon()
+    {
+      int[] xyCoords = { 500, 373, 600, 250 };
+      _linkAndUnlinkAnnotationPage.ClickCanvasToolLengthIcon();
+      _waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _waitHelper.PowerNap("large");
+      CommonStepsToContextMenuCommit();
+    }
+
     public void CommonStepsToContextMenuCommit()
     {
       _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "commit");
@@ -268,9 +278,45 @@ namespace hcui_e2e.Helpers.Common
       _canvasSetupHelper.LaunchCanvasSetActualSize();
       _contentSearchHelper.SearchForAssemblyInGraphicalTakeOff(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
       _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
-      _contentSearchHelper.CommonStepsForTakeoffAssembly(_countBasedAssembly, quantity, true);
+      _contentSearchHelper.CommonStepsToEnterDataInTakeoffPanel(_countBasedAssembly, quantity, true);
       _contentSearchHelper.CommonStepsAfterTakeoffAssembly();
       CommonStepsToDrawInCanvasUsingCanvasToolCountIcon();
+    }
+
+    public void CommonStepsToTakeoffALengthOnlyAssemblyItemInGraphicalWithoutAnnotations()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _contentSearchHelper.SearchForAssemblyInGraphicalTakeOff(_lengthBasedAssembly.Source, _lengthBasedAssembly.SearchString);
+      _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+      _contentSearchHelper.CommonStepsToEnterDataInTakeoffPanel(_lengthBasedAssembly, quantity, true);
+      _contentSearchHelper.CommonStepsAfterTakeoffAssembly();
+      CommonStepsToDrawInCanvasUsingCanvasToolLengthIcon();
+    }
+
+    public void CommonStepsToTakeoffALengthAndCountAssemblyItemInGraphicalWithoutAnnotations()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _contentSearchHelper.SearchForAssemblyInGraphicalTakeOff(_lengthAndCountBasedAssembly.Source, _lengthAndCountBasedAssembly.SearchString);
+      _contentSearchHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+      _contentSearchHelper.CommonStepsToEnterDataInTakeoffPanel(_lengthAndCountBasedAssembly, quantity, true);
+      _contentSearchHelper.CommonStepsAfterTakeoffAssembly();
+      CommonStepsToDrawInCanvasUsingCanvasToolLengthIcon();
+    }
+
+    public void CommonStepsToTakeoffALengthBasedTradeServiceItemInGraphicalWithoutAnnotations()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _contentSearchHelper.SearchForLibraryInGraphicalTakeOff(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber);
+      _contentSearchHelper.TakeOffLibraryContentInGraphicalTakeOff();
+      _contentSearchHelper.CommonStepsToEnterDataInTakeoffPanel(_lengthBasedTradeService, quantity, true);
+      _contentSearchHelper.CommonStepsAfterTakeoffAssembly();
+      CommonStepsToDrawInCanvasUsingCanvasToolLengthIcon();
     }
 
     public void CommonStepsToTakeoffALengthOnlyAssemblyItemInGraphical()
@@ -363,7 +409,7 @@ namespace hcui_e2e.Helpers.Common
 
     public void CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInGraphical()
     {
-      _favoritesListsHelper.CommonMethodToCreateFavoriteList(_scenarioRegionIndustry, _favoritesListName);
+      _favoritesListsHelper.CommonMethodToCreateFavoriteList(_favoritesListName);
       _favoritesListsHelper.AddItemsToAFavoritesList(_scenarioRegionIndustry, _countBasedTradeServiceFavoriteItem);
       _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
       CommonStepsTillTakeOffWithDrawings();
@@ -376,7 +422,7 @@ namespace hcui_e2e.Helpers.Common
 
     public void CommonStepsToTakeoffALengthBasedTradeServiceItemFromFavoritesInGraphical()
     {
-      _favoritesListsHelper.CommonMethodToCreateFavoriteList(_scenarioRegionIndustry, _favoritesListName);
+      _favoritesListsHelper.CommonMethodToCreateFavoriteList(_favoritesListName);
       _favoritesListsHelper.AddItemsToAFavoritesList(_scenarioRegionIndustry, _lengthBasedTradeServiceFavoriteItem);
       _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
       CommonStepsTillTakeOffWithDrawings();

@@ -164,9 +164,9 @@ namespace hcui_e2e.Helpers.ItemLibrary
 
     public void WaitForAllThreeSpinnersToBeInvisible()
     {
-      _spinner.WaitForBigOrangerSpinnerToBeInvisible();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
     private void CommonStepsBeforeAddingAnItemList(string itemListName)

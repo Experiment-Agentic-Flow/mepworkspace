@@ -25,7 +25,6 @@ export const environment: IEnvironment = {
   features: {
     addersElevation: false,
     settings: true,
-    drawingLegend: false,
     symbolPoints: false,
     layerTemplates: false,
     autoCountTool: false,
@@ -127,6 +126,10 @@ export const environment: IEnvironment = {
   get distributorManagementURI() {
     return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor-relationship';
     //return "https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor-relationship";
+  },
+  get contractorIntegrationURI() {
+    return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contractor-integration/v3';
+    // return 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/contractor-integration/v3'
   },
   get distributorPricingURI() {
     return 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing';

@@ -70,6 +70,7 @@ describe('MepDialogService', () => {
         data: {
           title: options.title,
           message: options.message,
+          icon: undefined,
           primaryButtonText: options.primaryButtonText,
           secondaryButtonText: options.secondaryButtonText,
           isCloseButtonDisabled: options.isCloseDisabled,
@@ -94,6 +95,7 @@ describe('MepDialogService', () => {
         data: {
           title: translationKey + defaultDeleteConfirmationDialog.title,
           message: defaultDeleteConfirmationDialog.message,
+          icon: undefined,
           primaryButtonText: translationKey + defaultDeleteConfirmationDialog.primaryButtonText,
           secondaryButtonText: translationKey + defaultDeleteConfirmationDialog.secondaryButtonText,
           isCloseButtonDisabled: defaultDeleteConfirmationDialog.isCloseDisabled,
@@ -118,6 +120,7 @@ describe('MepDialogService', () => {
         data: {
           title: translationKey + defaultQuitEditingConfirmationDialog.title,
           message: translationKey + defaultQuitEditingConfirmationDialog.message,
+          icon: undefined,
           primaryButtonText: translationKey + defaultQuitEditingConfirmationDialog.primaryButtonText,
           secondaryButtonText: translationKey + defaultQuitEditingConfirmationDialog.secondaryButtonText,
           isCloseButtonDisabled: defaultQuitEditingConfirmationDialog.isCloseDisabled,
@@ -142,6 +145,7 @@ describe('MepDialogService', () => {
         data: {
           title: translationKey + defaultQuitCreatingConfirmationDialog.title,
           message: translationKey + defaultQuitCreatingConfirmationDialog.message,
+          icon: undefined,
           primaryButtonText: translationKey + defaultQuitCreatingConfirmationDialog.primaryButtonText,
           secondaryButtonText: translationKey + defaultQuitCreatingConfirmationDialog.secondaryButtonText,
           isCloseButtonDisabled: defaultQuitCreatingConfirmationDialog.isCloseDisabled,
@@ -166,6 +170,7 @@ describe('MepDialogService', () => {
         data: {
           title: translationKey + defaultCancelWarningConfirmationDialog.title,
           message: translationKey + defaultCancelWarningConfirmationDialog.message,
+          icon: undefined,
           primaryButtonText: translationKey + defaultCancelWarningConfirmationDialog.primaryButtonText,
           secondaryButtonText: translationKey + defaultCancelWarningConfirmationDialog.secondaryButtonText,
           isCloseButtonDisabled: defaultCancelWarningConfirmationDialog.isCloseDisabled,
