@@ -30,6 +30,8 @@ export class RemoveSystemComponent {
   }
 
  removeSystem(){
+  //TODO: Need to implement the logic for remove system
+  this.closeWindow()
   }
 }
 
