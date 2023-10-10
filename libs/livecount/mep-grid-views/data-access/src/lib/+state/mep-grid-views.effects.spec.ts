@@ -192,7 +192,7 @@ describe('MepGridViewsEffects', () => {
 
     it('should return deleteMepGridViewSuccess action when deleteApplicationSettingById succeeds', () => {
       const action = MepGridViewsActions.deleteMepGridView({ groupKey, id });
-      const completion = MepGridViewsActions.deleteMepGridViewSuccess({ isDeleted: true });
+      const completion = MepGridViewsActions.deleteMepGridViewSuccess({ deletedViewId: id });
 
       actions$ = hot('-a-|', { a: action });
       const serviceStub = TestBed.inject(ApplicationSettingsGroupService);

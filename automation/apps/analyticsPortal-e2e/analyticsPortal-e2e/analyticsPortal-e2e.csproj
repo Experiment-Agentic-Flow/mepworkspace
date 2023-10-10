@@ -16,6 +16,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <SpecFlowObsoleteCodeBehindFiles Remove="Features\Reports\LoadingReportsPage - Copy.feature.cs" />
     <SpecFlowObsoleteCodeBehindFiles Remove="Features\Reports\LoadingReportsPage.feature.cs" />
   </ItemGroup>
 

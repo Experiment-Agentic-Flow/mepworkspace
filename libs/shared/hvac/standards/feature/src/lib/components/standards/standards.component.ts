@@ -175,14 +175,16 @@ export class StandardsComponent implements OnInit, OnDestroy {
       });
 
     // this delay is used to ensure the value is not in conflict with the store
-    this.hvacStandardsFacade.isSpinnerVisible$.pipe(takeUntil(this.unsubscribe$), delay(5)).subscribe((isSpinnerVisible) => {
+    this.hvacStandardsFacade.isSpinnerVisible$.pipe(takeUntil(this.unsubscribe$)).subscribe((isSpinnerVisible) => {
       this.isSpinnerVisible = isSpinnerVisible;
     });
 
     this.projectsFacade.selectedProject$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((selectedProject) => {
-        this.selectedProjectName = selectedProject.name;
+        if (selectedProject) {
+          this.selectedProjectName = selectedProject.name;
+        }
       });
 
     this.setupBreadcrumbs();

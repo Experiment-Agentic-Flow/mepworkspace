@@ -6,7 +6,7 @@ import { createGridOptions, createToolbarOptions, MEPGridOptions } from '@hcwork
  * Wrapper class to inject the underlying grid view configuration
  **/
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class FavouritesGridConfig {
   options: MEPGridOptions;
@@ -14,7 +14,7 @@ export class FavouritesGridConfig {
   constructor(private columnDefinitions: FavouritesGridColumnDefinition) {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
-      toolbarOptions: createToolbarOptions()
+      toolbarOptions: createToolbarOptions(),
     });
   }
 
@@ -23,8 +23,7 @@ export class FavouritesGridConfig {
   }
 
   private getGridColumns() {
-    const { name, industry, sortOrder } = this.columnDefinitions;
-    return [name, industry, sortOrder];
-    
+    const { name, industry } = this.columnDefinitions;
+    return [name, industry];
   }
 }

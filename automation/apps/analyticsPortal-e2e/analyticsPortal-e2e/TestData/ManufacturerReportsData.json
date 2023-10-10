@@ -1,5 +1,5 @@
 {
-  "ItemSearchReport": {
+  "ItemSearch": {
     "Filters": [
       "",
       "Company",
@@ -21,7 +21,7 @@
       "Searches by Location"
     ]
   },
-  "ContentHealthReport": {
+  "ContentHealth": {
     "Filters": [
       "Commodity",
       "Type",
@@ -30,10 +30,10 @@
       "Product Code",
       "Product Description"
     ],
-    "Summary Statistics": [
+    "SummaryStatistics": [
       "Product Count",
       "Products with Image",
-      "Products with Price Update Within 180 Days",
+      "Days",
       "Products with Extended Description"
     ]
   }
