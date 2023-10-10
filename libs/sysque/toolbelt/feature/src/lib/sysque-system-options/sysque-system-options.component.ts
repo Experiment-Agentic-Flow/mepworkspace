@@ -20,7 +20,7 @@ export class SysqueSystemOptionsComponent implements OnInit {
   @Input() componentTitle: string;
   @Output() close = new EventEmitter();
   systemName: string = '';
-  isCreatretButtonDisabled: boolean = true;
+  isCreateButtonDisabled: boolean = true;
   warningMessage: string;
   alertHeight = 350;
   nonAlertHeight = 298;
@@ -29,20 +29,13 @@ export class SysqueSystemOptionsComponent implements OnInit {
   {  }
 
   ngOnInit() { }
-
-  /*onUserInputChanged(e:any) {
-    if(e.fullName=== "text"){
-      this.userInput = e.value;
-      this.validateCreateButton();
-    }  
-  }*/  
   
   onUserInputChanged() {
     this.validateCreateButton();
   }
 
   validateCreateButton() {    
-    this.isCreatretButtonDisabled = !/^[a-zA-Z]/.test(this.systemName);
+    this.isCreateButtonDisabled = !/^[a-zA-Z]/.test(this.systemName);
   }
 
   showAlert() {

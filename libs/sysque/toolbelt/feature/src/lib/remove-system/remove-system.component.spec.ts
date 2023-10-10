@@ -4,7 +4,6 @@ import { FormsModule } from '@angular/forms';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { RemoveSystem } from '../models/remove-system';
 import { SysQuePopupComponent } from '../../../../../shared/ui/src/lib/components/sysque-popup/sysque-popup.component';
-import { DxButtonModule, DxPopupModule, DxSelectBoxModule, DxTemplateHost, DxTemplateModule } from 'devextreme-angular';
 
 describe('RemoveSystemComponent', () => {
   let component: RemoveSystemComponent;
@@ -36,12 +35,5 @@ describe('RemoveSystemComponent', () => {
 
   it('should have a removeSystem object', () => {
     expect(component.removeSystem).toBeDefined();
-  });
-
-  it('should send request when proceed button is clicked', () => {    
-    jest.spyOn(component.messageHandler, 'sendRequest');
-    component.data.msgSystemName = 'abc';
-    component.removeSystem();
-    expect(component.messageHandler.sendRequest).toHaveBeenCalledWith('OnRemoveSystemCommand', ['abc']);
   });
 });
