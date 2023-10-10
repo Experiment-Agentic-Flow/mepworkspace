@@ -38,6 +38,11 @@ describe('SysqueSystemOptionsComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should close window', () => {
+    component.closeWindow();
+    expect(component.visible).toBeFalsy();
+  });
+
   it('should disable create button if user input does not start with a letter', () => {
     component.systemName = '123';
     component.validateCreateButton();
@@ -69,4 +74,39 @@ describe('SysqueSystemOptionsComponent', () => {
      expect(component.messageHandler.sendRequest).toHaveBeenCalledWith('OnSysqueSystemOptionsCommand', ['abc']);
    });
 
+   it('should call validateCreateButton when onUserInputChanged is called', () => {
+    const spy = jest.spyOn(component, 'validateCreateButton');
+    component.onUserInputChanged();
+    expect(spy).toHaveBeenCalled();
+  });
+  
+  it('should disable create button if user input is empty', () => {
+    component.systemName = '';
+    component.validateCreateButton();
+    expect(component.isCreateButtonDisabled).toBe(true);
+  });
+  
+  it('should disable create button if user input starts with a space', () => {
+    component.systemName = ' abc';
+    component.validateCreateButton();
+    expect(component.isCreateButtonDisabled).toBe(true);
+  });  
+  
+  it('should enable create button if user input contains only letters', () => {
+    component.systemName = 'abc';
+    component.validateCreateButton();
+    expect(component.isCreateButtonDisabled).toBe(false);
+  });
+  
+  it('should enable create button if user input contains only letters and spaces', () => {
+    component.systemName = 'abc def';
+    component.validateCreateButton();
+    expect(component.isCreateButtonDisabled).toBe(false);
+  });
+  
+  it('should enable create button if user input contains only letters, spaces and numbers', () => {
+    component.systemName = 'abc 123 def';
+    component.validateCreateButton();
+    expect(component.isCreateButtonDisabled).toBe(false);
+  });
 });
