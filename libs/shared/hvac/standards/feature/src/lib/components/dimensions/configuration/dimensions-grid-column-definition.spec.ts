@@ -57,6 +57,7 @@ describe('DimensionsGridColumnDefinition', () => {
         inputAttr: { class: 'right-align' },
         format: 'fixedPoint',
         mode: 'number',
+        min:0,
         showSpinButtons: false,
         onKeyDown: jasmine.any(Function),        
       });
