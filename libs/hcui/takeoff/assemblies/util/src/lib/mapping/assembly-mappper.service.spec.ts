@@ -48,6 +48,7 @@ describe('AssemblyMapperService', () => {
   
   const mockComponentLineItem = () => {
     const componentLineItem = {
+      id: 'id',
       catalog: 'catalog' as any,
       itemDescription: 'item-description',
       itemId: 'item-id',
@@ -76,6 +77,7 @@ describe('AssemblyMapperService', () => {
 
     // Assert
     expect(result).toEqual({
+      assemblyItemId: result.assemblyItemId,
       assemblyType: assemblyContent.assemblyType,
       catalog: assemblyContent.catalog,
       description: assemblyContent.itemDescription,
@@ -110,6 +112,7 @@ describe('AssemblyMapperService', () => {
     const result = subject.mapContentItemToAssemblyItem(assemblyItemContent);
 
     expect(result).toEqual({
+      assemblyItemId: result.assemblyItemId,
       catalog: assemblyItemContent.catalog,
       catalogNumber: assemblyItemContent.catalogNumber,
       frequency: assemblyItemContent.assemblyItemFrequency,
@@ -139,6 +142,7 @@ describe('AssemblyMapperService', () => {
 
     // Assert
     expect(result).toEqual({
+      id: componentLine.id,
       catalog: componentLine.catalog,
       frequency: 0,
       itemDescription: componentLine.itemDescription,
@@ -161,6 +165,7 @@ describe('AssemblyMapperService', () => {
     const subject = TestBed.inject(AssemblyMapperService);
     
     const assemblyItem : AssemblyItem = {
+      assemblyItemId: 'id',
       frequency: 10,
       quantity: 1,
       catalog: 'catalog',

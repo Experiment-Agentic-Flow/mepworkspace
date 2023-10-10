@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { Catalog, ContentItem } from '@hcworkspace/data-models/estimate-models';
 import { Assembly, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { Guid } from "guid-typescript";
 
 @Injectable({
   providedIn: 'root',
@@ -22,6 +23,7 @@ export class AssemblyMapperService {
 
   mapContentItemToAssemblyItem = (assemblyItemContent: ContentItem) => {
     const item: AssemblyItem = {
+      assemblyItemId: Guid.create().toString(),
       catalog: assemblyItemContent.catalog,
       catalogNumber: assemblyItemContent.catalogNumber,
       frequency: assemblyItemContent.assemblyItemFrequency,
@@ -45,6 +47,7 @@ export class AssemblyMapperService {
 
   mapLineItemToAssemblyItem = (lineItem: Partial<EstimateLineItem>) => {
     const assemblyItem: AssemblyItem = {
+      assemblyItemId: lineItem.id,
       catalog: lineItem.catalog,
       frequency: 0,
       itemDescription: lineItem.itemDescription,
@@ -67,6 +70,7 @@ export class AssemblyMapperService {
 
   mapAssemblyItemToLineItem = (assemblyItem: AssemblyItem) => {
     const lineItem: Partial<EstimateLineItem> = {
+      id: assemblyItem.assemblyItemId,
       assemblyItemFrequency: assemblyItem.frequency,
       assemblyItemQuantity: assemblyItem.quantity,
       catalog: assemblyItem.catalog as Catalog,
