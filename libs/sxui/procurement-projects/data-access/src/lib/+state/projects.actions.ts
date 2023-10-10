@@ -51,12 +51,6 @@ export const loadBomLines = createAction(
   props<{ bomId: string; pageNumber: number; pageSize?: number }>()
 );
 
-export const deleteBom = createAction('[Procurement Projects] Delete Bom', props<{ bomId: string }>());
-
-export const deleteBomSuccess = createAction('[Procurement Projects] Delete Bom Success');
-
-export const deleteBomFailure = createAction('[Procurement Projects] Delete Bom Failure', props<{ errorMessage: boolean }>());
-
 export const loadBomLinesSuccess = createAction(
   '[Procurement Projects] Load Bom Lines Success',
   props<{ bomLines: Paginated<BomLineResponse> }>()
@@ -162,3 +156,10 @@ export const searchOpenedFromBomPage = createAction(
   '[Procurement Projects] Search Opened From Bom Page',
   props<{ searchOpenedFromBomPage: boolean }>()
 );
+
+export const deleteBom = createAction('[Procurement Projects] Delete Bom', props<{ bomId: string }>());
+
+export const deleteBomSuccess = createAction('[Procurement Projects] Delete Bom Success');
+
+export const deleteBomFailure = createAction('[Procurement Projects] Delete Bom Failure', props<{ errorMessage: string }>());
+
