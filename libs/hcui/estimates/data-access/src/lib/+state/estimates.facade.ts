@@ -7,12 +7,11 @@ import * as HcuiEstimateActions from './estimates.actions';
 import * as fromEstimates from './estimates.reducer';
 import { hcuiEstimatesQuery } from './estimates.selectors';
 import { CopyJobOrchestratorConfig } from '../config/cpoyjob-orchestrator.config';
-import { createSignalRHub, findHub, stopSignalRHub } from 'ngrx-signalr-core';
+import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
 
 export const ngrxSignalr = {
   createSignalRHub,
-  stopSignalRHub,
-  findHub
+  stopSignalRHub
 };
 
 @Injectable()
@@ -60,7 +59,6 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
       url: `${this.copyJobOrchestratorConfig.coyJobSagaHubConfig.url}?userId=${userId}`,
       hubName: this.copyJobOrchestratorConfig.coyJobSagaHubConfig.hubName,
     };
-    const signalRHub = ngrxSignalr.findHub(hub);
     this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));
   }
 }

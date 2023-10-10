@@ -8,10 +8,10 @@ import { EMPTY, merge, of } from 'rxjs';
 import { catchError, map, mapTo, switchMap } from 'rxjs/operators';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
-import { HubAction, mergeMapHubToAction, signalrConnected, signalrDisconnected, signalrHubUnstarted, startSignalRHub } from 'ngrx-signalr-core';
+import { HubAction, signalrDisconnected, signalrHubUnstarted, startSignalRHub, switchMapHubToAction } from 'ngrx-signalr-core';
 
 export const ngrxSignalr = {
-  mergeMapHubToAction,
+  switchMapHubToAction,
   startSignalRHub
 };
 
@@ -50,30 +50,23 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     )
   );
 
-  initRealtime$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(signalrHubUnstarted),
-      map((hub) => ngrxSignalr.startSignalRHub(hub))
-    )
-  );
-
 
   listenToDuplicateEvents$ = createEffect(() =>
     this.actionsHub$.pipe(
-      ofType(signalrConnected),
-      ngrxSignalr.mergeMapHubToAction(({ hub }) => {
+      ofType(signalrHubUnstarted),
+      ngrxSignalr.switchMapHubToAction(({ hub }) => {
         const onDuplicateEstimateSuccess$ = hub
           .on<{ success: boolean; estimateId: string }>('DuplicateEstimateCompleted')
           .pipe(
             map((duplicateResult) => {
-              this.toastService.success(
-                "Estimate duplicated successfully"
-              );
+              this.toastService.success(this.translocoService.translate('mepEstimates.estimates.duplicateSuccess'));
             return HcuiEstimateActions.duplicateEstimateSuccess({ estimateId: duplicateResult.estimateId });
             })
           );
+
         return merge(
-          onDuplicateEstimateSuccess$
+          onDuplicateEstimateSuccess$,
+          of(ngrxSignalr.startSignalRHub(hub))
         );
       })
     )
