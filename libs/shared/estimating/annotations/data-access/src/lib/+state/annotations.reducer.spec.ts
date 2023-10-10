@@ -2529,6 +2529,7 @@ describe('Annotations Reducer', () => {
           {
             id: 'groupId1',
             estimateLineItemId: 'takeoffId1',
+            description: 'itemDescription1',
             annotations: [
               { groupId: 'groupId1', takeoffId: 'takeoffId1' },
               { groupId: 'groupId1', takeoffId: 'takeoffId1' },
@@ -2537,6 +2538,7 @@ describe('Annotations Reducer', () => {
           {
             id: 'groupId2',
             estimateLineItemId: 'takeoffId2',
+            description: 'itemDescription2',
             annotations: [
               { groupId: 'groupId2', takeoffId: 'takeoffId2' },
               { groupId: 'groupId2', takeoffId: 'takeoffId2' },
@@ -2545,6 +2547,7 @@ describe('Annotations Reducer', () => {
           {
             id: 'groupId3',
             estimateLineItemId: 'takeoffId2',
+            description: 'itemDescription3',
             annotations: [
               { groupId: 'groupId3', takeoffId: 'takeoffId2' },
               { groupId: 'groupId3', takeoffId: 'takeoffId2' },
@@ -2570,6 +2573,7 @@ describe('Annotations Reducer', () => {
 
       expect(result.annotationGroups[0]).toEqual(state.annotationGroups[0]);
       expect(result.annotationGroups[1].estimateLineItemId).toEqual(null);
+      expect(result.annotationGroups[1].description).toEqual(null);
       result.annotationGroups[1].annotations.forEach((annotation: TakeoffAnnotation) => {
         expect(annotation.takeoffId).toEqual(null);
       });
@@ -2594,6 +2598,7 @@ describe('Annotations Reducer', () => {
 
       expect(result.annotationGroups[0]).toEqual(state.annotationGroups[0]);
       expect(result.annotationGroups[1].estimateLineItemId).toEqual(null);
+      expect(result.annotationGroups[1].description).toEqual(null);
       result.annotationGroups[1].annotations.forEach((annotation: TakeoffAnnotation) => {
         expect(annotation.takeoffId).toEqual(null);
       });
@@ -2618,6 +2623,7 @@ describe('Annotations Reducer', () => {
 
       expect(result.annotationGroups[0]).toEqual(state.annotationGroups[0]);
       expect(result.annotationGroups[1].estimateLineItemId).toEqual(null);
+      expect(result.annotationGroups[1].description).toEqual(null);
       result.annotationGroups[1].annotations.forEach((annotation: TakeoffAnnotation) => {
         expect(annotation.takeoffId).toEqual(null);
       });
@@ -2653,15 +2659,18 @@ describe('Annotations Reducer', () => {
         id: '111',
         estimateLineItemId: '999',
         annotations: [{ takeoffId: '999' }, { takeoffId: '999' }],
+        itemDescription: 'itemDescription'
       };
 
       const action = annotationsActions.linkAnnotationSuccess(
         linkedAnnotationGroup.estimateLineItemId,
-        linkedAnnotationGroup.id
+        linkedAnnotationGroup.id,
+        linkedAnnotationGroup.itemDescription
       );
       const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result.annotationGroups[0].estimateLineItemId).toEqual(linkedAnnotationGroup.estimateLineItemId);
+      expect(result.annotationGroups[0].description).toBe('itemDescription');
       result.annotationGroups[0].annotations.forEach((annotation: TakeoffAnnotation) => {
         expect(annotation.takeoffId).toEqual(linkedAnnotationGroup.estimateLineItemId);
       });

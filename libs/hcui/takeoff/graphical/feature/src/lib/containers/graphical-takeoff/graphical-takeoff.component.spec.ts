@@ -1766,7 +1766,7 @@ describe('GraphicalTakeoffComponent', () => {
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
       component.selectedLineItemId = 'estimateLineItemId';
-
+      component.itemDescription = 'itemDescription';
       stateService.selectedAnnotationGroup$ = of(selectedAnnotationGroup);
       const linkLineItemAnnotationSpy = spyOn(stateService, 'linkLineItemAnnotation');
 
@@ -1779,6 +1779,7 @@ describe('GraphicalTakeoffComponent', () => {
         estimateId: selectedAnnotationGroup.estimateId,
         count: groupQuantities.countedCount,
         length: groupQuantities.countedLength,
+        itemDescription: 'itemDescription',
       });
     });
   });

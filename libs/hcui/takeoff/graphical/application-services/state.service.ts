@@ -44,5 +44,6 @@ export abstract class StateService {
     estimateId: string;
     count: number;
     length: number;
+    itemDescription: string;
   });
 }

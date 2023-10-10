@@ -17,7 +17,7 @@ import { DxTreeViewComponent } from 'devextreme-angular';
   styleUrls: ['./folders-tree-view.component.scss'],
 })
 export class FoldersTreeViewComponent implements OnChanges, AfterViewInit {
-  @Input() drawingsFilesOrFolders: ConnectFileOrFolderItem[];
+  @Input() filesOrFolders: ConnectFileOrFolderItem[];
   @Input() selectedFileIds: string[];
   @Input() selectedFolderId: string;
   @Input() showCheckboxes: boolean = true;
@@ -46,7 +46,7 @@ export class FoldersTreeViewComponent implements OnChanges, AfterViewInit {
       return;
     }
 
-    this.drawingsFilesOrFolders.forEach((fileOrFolder) => {
+    this.filesOrFolders.forEach((fileOrFolder) => {
       if (fileOrFolder.type !== FILE_TYPE) {
         return;
       }
