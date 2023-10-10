@@ -249,6 +249,7 @@ describe('AssemblyTakeoffReducer', () => {
       );
       expect(result.assemblyItems).toEqual([
         <any>{
+          assemblyItemId: 'id1',
           measureType: ItemMeasureType.Count,
           quantity: 1,
           itemId: '1',
@@ -455,7 +456,7 @@ describe('AssemblyTakeoffReducer', () => {
 
       const result = assemblyTakeoffReducer(
         testState,
-        AssemblyItemsAction.assemblyItemHowOftenChanged({ assemblyItemId: '1', frequency: 5 })
+        AssemblyItemsAction.assemblyItemHowOftenChanged({ assemblyItemId: 'id1', frequency: 5 })
       );
 
       expect(result.assemblyItems).toEqual([

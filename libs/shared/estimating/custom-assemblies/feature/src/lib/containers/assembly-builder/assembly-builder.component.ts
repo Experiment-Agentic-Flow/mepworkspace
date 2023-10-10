@@ -93,6 +93,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
           }
 
           const assemblyItem: AssemblyItem = {
+            assemblyItemId: 'id1',
             id: item.id,
             topazId: item.assemblyItemData.sourceId,
             quantity: item.assemblyItemData.quantity,
