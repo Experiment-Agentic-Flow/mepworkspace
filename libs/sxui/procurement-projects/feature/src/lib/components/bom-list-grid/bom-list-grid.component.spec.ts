@@ -1,19 +1,21 @@
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { StateService } from '../../application-services/state.service';
-import { DialogRef, DialogService } from '@ngneat/dialog';
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { DialogService } from '@ngneat/dialog';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent, MockService } from 'ng-mocks';
 
 import { BomListGridComponent } from './bom-list-grid.component';
 import { BomListGridConfig } from './configuration/bom-list-grid-config';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
-import { CreateBomSignalRReceiverService, SxuiProjectsEffects, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { BehaviorSubject, EMPTY, Observable, of, Subject } from 'rxjs';
+import {
+  CreateBomSignalRReceiverService,
+  SxuiProjectsEffects,
+  SxuiProjectsFacade
+} from '@hcworkspace/sxui/procurement-projects/data-access';
+import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { CreateBomComponent } from '../create-bom/create-bom.component';
-import { ComponentRef } from '@angular/core';
 
 describe('BomListGridComponent', () => {
   let component: BomListGridComponent;
@@ -32,6 +34,8 @@ describe('BomListGridComponent', () => {
     });
     const sxuiProjectsFacade: SxuiProjectsFacade = <any>{
       selectedProject$: of(<ProjectResponse>{}),
+      selectedProjectId$: EMPTY,
+      isDeleteBomSuccess$: EMPTY,
       boms$: EMPTY,
       loadBoms() { },
     };
