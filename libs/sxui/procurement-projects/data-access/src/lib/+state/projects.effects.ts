@@ -232,6 +232,8 @@ export class SxuiProjectsEffects extends ProjectsEffects {
             if(response.every(resp => resp.status === 204)) {
               return SxuiProjectsActions.deleteBomLinesSuccess({ bomLineIds: action.bomLineIds });
             }
+            const errorMessage = response.map(resp => resp.body).join(' ');
+            return SxuiProjectsActions.deleteBomLinesFailure({ errorMessage });
           }),
           catchError((error) => {
             return of(SxuiProjectsActions.deleteBomLinesFailure({ errorMessage: error }));
