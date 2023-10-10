@@ -280,8 +280,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isAutoCountSearchPopupShown: boolean;
   isRenameDrawingActive = false;
   renameCurrentDrawingToolId: string;
-  isPrimaryDrawingWindowDetached: boolean;
-  isPrimaryDrawingWindowDetachable$ = this.stateService.isPrimaryDrawingWindowDetachable$;
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
@@ -312,7 +310,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
     this.renameCurrentDrawingToolId = this.toolsProvider.renameCurrentDrawing.id;
-    this.isPrimaryDrawingWindowDetached = this.detachedWindowService.isPrimaryDrawingWindowDetached();
   }
 
   private handleAddersAndElevations() {
@@ -1918,26 +1915,5 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onShown() {
     this.isAutoCountSearchPopupShown = true;
-  }
-
-  detachPrimaryDrawingWindow() {
-    if (this.isPrimaryDrawingWindowDetached) {
-      return;
-    }
-    this.isPrimaryDrawingWindowDetached = !this.isPrimaryDrawingWindowDetached;
-    const drawingId = this.activeDrawing?.id;
-    if (!drawingId) {
-      return;
-    }
-    const url = this.router.serializeUrl(
-      this.router.createUrlTree(['/primary-drawing'], {
-        queryParams: {
-          drawingId,
-        },
-      })
-    );
-
-    const detachedWindow = window.open(url, '_blank');
-    detachedWindow['stateOptions'] = { activeDrawingId: drawingId, isPrimaryDrawingDetached: true };
   }
 }

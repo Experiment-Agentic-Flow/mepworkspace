@@ -9,22 +9,7 @@
   >
   </mep-drawing-tab>
 
-  <a *ngIf="isPrimaryDrawingWindowDetachable$ | async" (click)="detachPrimaryDrawingWindow()" target="_blank">
-    <i
-      class="ticons"
-      [ngClass]="{
-        'ticons-launch_new': !isPrimaryDrawingWindowDetached,
-        'ticons-launch_collapse': isPrimaryDrawingWindowDetached,
-      }"
-      id="detach-primary-dwg-window"
-    >
-    </i>
-    <dx-tooltip target="#detach-primary-dwg-window" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-      <span>{{
-        isPrimaryDrawingWindowDetached ? 'Combine with primary drawing window' : 'Open canvas in separate window'
-      }}</span>
-    </dx-tooltip>
-  </a>
+  <app-detach-primary-drawing-button [activeDrawing]="activeDrawing"></app-detach-primary-drawing-button>
 </div>
 <div id="canvas-toolbar" *transloco="let t; read: 'takeoff'">
   <mep-main-graphical-takeoff-toolbar

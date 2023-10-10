@@ -36,6 +36,7 @@ import { CanvasComponent } from './components/canvas/canvas.component';
 import { DrawingCompareSidePanelComponent } from './components/compare-drawing-side-panel/compare-drawing-side-panel.component';
 import { CompareDrawingsListComponent } from './components/compare-drawings-list/compare-drawings-list.component';
 import { CompareDrawingsToolbarComponent } from './components/compare-drawings-toolbar/compare-drawings-toolbar.component';
+import { DetachPrimaryDrawingButtonComponent } from './components/detach-primary-drawing-button/detach-primary-drawing-button.component';
 import { DetachedGraphicalTakeoffToolbarComponent } from './components/detached-graphical-takeoff-toolbar/detached-graphical-takeoff-toolbar.component';
 import { DrawingsListPanelComponent } from './components/drawings-list-panel/drawings-list-panel.component';
 import { ExportOverlayPopupComponent } from './components/export-overlay-popup/export-overlay-popup.component';
@@ -116,6 +117,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     OverlaySettingsComponent,
     RenameDrawingMenuComponent,
     RenameDrawingComponent,
+    DetachPrimaryDrawingButtonComponent,
   ],
   exports: [MainGraphicalTakeoffComponent, DetachedGraphicalTakeoffComponent, CompareDrawingsComponent],
   providers: [
