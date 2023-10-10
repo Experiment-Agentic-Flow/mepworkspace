@@ -94,6 +94,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   unsubscribe$ = new Subject();
   isDeleteTakeoffSagaEnabled = false;
   selectedLineItemId: string;
+  itemDescription: string;
   selectedAnnotationGroup: AnnotationGroup = null;
   unsubscribeAutomaticFittings$ = new Subject();
   automaticFittingsEnabled = false;
@@ -626,6 +627,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     isAnnotationDetailsPanelVisible: boolean;
   }) {
     this.selectedLineItemId = linkSnackBarDetails.lineItem.id;
+    this.itemDescription = linkSnackBarDetails.lineItem.itemDescription;
 
     if (linkSnackBarDetails.isOpen) {
       const lineItemType = this.getLineItemType(linkSnackBarDetails.lineItem);
@@ -666,6 +668,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       estimateId: this.selectedAnnotationGroup.estimateId,
       count: groupQuantities.countedCount,
       length: groupQuantities.countedLength,
+      itemDescription: this.itemDescription,
     });
   }
 
