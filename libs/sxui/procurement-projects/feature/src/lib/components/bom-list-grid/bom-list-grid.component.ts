@@ -1,13 +1,13 @@
 import { CreateBomComponent } from './../create-bom/create-bom.component';
 import {
   defaultCustomButtonToolbarItem,
-  defaultDeleteToolbarItem,
+  defaultDeleteToolbarItem
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { Component, ComponentRef, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import {
   CreateBomSignalRReceiverService,
   SxuiProjectsEffects,
-  SxuiProjectsFacade,
+  SxuiProjectsFacade
 } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
@@ -17,7 +17,7 @@ import { take, takeUntil } from 'rxjs/operators';
 import { BomListGridColumnDefinition } from './configuration/bom-list-grid-column-definition';
 import { BomListGridConfig } from './configuration/bom-list-grid-config';
 import { RowDblClickEvent } from 'devextreme/ui/data_grid';
-import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
+import { BomLineResponse, BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { DialogRef, DialogService } from '@ngneat/dialog';
 import { StateService } from '../../application-services/state.service';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -96,27 +96,10 @@ export class BomListGridComponent implements OnInit, OnDestroy {
       });
     }
 
-    this.projectsFacade.isBomAssociatedWithOrder$.pipe(takeUntil(this.unsubscribe$)).subscribe(({ hasOrders }) => {
-      this.isLoading = false;
-
-      if (hasOrders) {
-        this.displayDeleteWarningDialog();
-      } else {
-        this.displayDeleteDialog()
-          .afterClosed$.pipe(takeUntil(this.unsubscribe$))
-          .subscribe((confirmed) => {
-            if (confirmed) {
-              this.projectsFacade.deleteBom(this.selectedBom.id);
-              this.isLoading = true;
-            }
-          });
-      }
-    });
     this.onDeleteBomSuccess();
 
     this.projectsFacade.selectedProjectId$.pipe(take(1)).subscribe((selectedProjectId) => {
       this.selectedProjectId = selectedProjectId;
-      console.log(selectedProjectId);
     });
   }
 
@@ -182,8 +165,55 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   }
 
   checkBomAssociationWithOrders(): void {
+    this.loadAllBomLines(this.selectedBom?.id).then((bomLines) => {
+      const isBomHasAssociatedOrders =
+        bomLines.length && bomLines?.some((item) => item.orderLines.length >= 1);
+
+      if (isBomHasAssociatedOrders) {
+        this.displayDeleteWarningDialog();
+      } else {
+        this.displayDeleteDialog()
+          .afterClosed$.pipe(takeUntil(this.unsubscribe$))
+          .subscribe((confirmed) => {
+            if (confirmed) {
+              this.projectsFacade.deleteBom(this.selectedBom.id);
+              this.isLoading = true;
+            }
+          });
+      }
+    }).finally(() =>  this.isLoading = false)
+  }
+
+  async loadAllBomLines(bomId: string): Promise<BomLineResponse[]> {
     this.isLoading = true;
-    this.projectsFacade.checkBomAssociationWithOrders(this.selectedBom?.id);
+
+    let bomLines: BomLineResponse[] = [];
+
+    const response = await this.loadBomLinesByBomId(bomId);
+    bomLines = [...response.bomLines];
+
+    for (let index = 2; index <= response.totalPages; index++) {
+      this.isLoading = true;
+      const nextPageResponse = await this.loadBomLinesByBomId(bomId, index);
+      bomLines = bomLines.concat(nextPageResponse.bomLines);
+    }
+
+    return bomLines;
+  }
+
+  async loadBomLinesByBomId(
+    bomId: string,
+    pageNumber = 1,
+    pageSize = 100
+  ): Promise<{ bomLines: BomLineResponse[]; totalPages: number }> {
+    return new Promise((resolve) => {
+      this.projectsFacade.loadBomLines(bomId, pageNumber, pageSize);
+      this.projectsFacade.bomLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
+        if (response && response.items) {
+          resolve({ bomLines: response.items, totalPages: response.totalPages });
+        }
+      });
+    });
   }
 
   navigateToBOM(id: string) {
