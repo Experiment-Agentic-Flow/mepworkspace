@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-export class GlabalConstants {
+export class GlobalConstants {
 
     // dialogs names according to the tool-item.data.ts structure
     public static ABOUT_ELECTRICAL_NAME_DIALOG: string = 'About Electrical';
