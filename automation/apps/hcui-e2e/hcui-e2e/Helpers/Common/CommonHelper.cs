@@ -66,8 +66,6 @@ namespace hcui_e2e.Helpers.Common
     private TakeoffOptionsPage _takeoffOptionsPage;
     private WaitHelper _waitHelper;
     private LinkAndUnlinkAnnotationPage _linkAndUnlinkAnnotationPage;
-    public string createEstimateName = "CreateEstimateName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
-    public string estimateId = "estimateId" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
 
     public CommonHelper(AuditTrailPage auditTrailPage, CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasSetupHelper canvasSetupHelper, CustomItemHelper.CustomItemHelper customItemHelper,
