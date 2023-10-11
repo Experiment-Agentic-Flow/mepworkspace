@@ -13,11 +13,14 @@ import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DxPopupComponent } from 'devextreme-angular';
 import { AddModelsComponent } from '../add-models/add-models.component';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 describe('ModelGridComponent', () => {
   let component: ModelGridComponent;
   let fixture: ComponentFixture<ModelGridComponent>;
   let modelsFacade: ModelsFacade;
+  let mepDialogService: MepDialogService;
+
   const router: Router = <any>{
     navigate() {},
   };
@@ -70,8 +73,11 @@ describe('ModelGridComponent', () => {
       modelsLoaded$: of(true),
       modelsLoadError$: of(false),
       selectedConnectFileId$: of(''),
-      updateModel() {},
     });
+    spyOnAllFunctions(modelsFacade);
+
+    mepDialogService = MockService(MepDialogService);
+
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, RouterTestingModule],
       declarations: [
@@ -84,6 +90,7 @@ describe('ModelGridComponent', () => {
         { provide: ModelsFacade, useFactory: () => modelsFacade },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: Router, useFactory: () => router },
+        { provide: MepDialogService, useValue: mepDialogService },
       ],
     }).compileComponents();
 
@@ -105,7 +112,7 @@ describe('ModelGridComponent', () => {
           visible: true,
         }),
         stateStoring: jasmine.objectContaining({
-          type: 'localStorage',
+          type: 'custom',
           enabled: true,
         }),
         scrolling: jasmine.objectContaining({
@@ -137,6 +144,20 @@ describe('ModelGridComponent', () => {
       mepGrid.gridOptions.selection.selectionValueChanged({ value: false });
       expect(component.onHeaderCheckboxSelectionValueChanged).toHaveBeenCalledWith({ value: false });
     });
+
+    it('gridOptions.selection.menuItemClick() method should call its handler', () => {
+      createComponent();
+      spyOn(component, 'onMenuItemClick');
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid).toBeTruthy();
+
+      const mockEventData = <any>{ itemData: { menuType: 'All' } };
+      mepGrid.gridOptions.selection.menuItemClick(mockEventData);
+      expect(component.onMenuItemClick).toHaveBeenCalledWith(mockEventData);
+    });
+
     it('gridOptions.onSelectionChanged() method should call its handler', () => {
       createComponent();
       spyOn(component, 'onRowSelectionChanged');
@@ -149,6 +170,7 @@ describe('ModelGridComponent', () => {
       mepGrid.gridOptions.onSelectionChanged(mockEventData);
       expect(component.onRowSelectionChanged).toHaveBeenCalledWith(mockEventData);
     });
+
     it('gridOptions.onCellClick() method should call its handler', () => {
       createComponent();
       spyOn(component, 'onCellClick');
@@ -230,8 +252,6 @@ describe('ModelGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       expect(mepGrid).toBeTruthy();
 
-      const facadeSpy = spyOn(modelsFacade, 'updateModel');
-
       let model: Model3D = {
         id: '1',
         name: 'old Name',
@@ -257,7 +277,7 @@ describe('ModelGridComponent', () => {
         projectId: '1',
         connectFileId: 'connectFileId',
       };
-      expect(facadeSpy).toHaveBeenCalledWith(updatedModel);
+      expect(modelsFacade.updateModel).toHaveBeenCalledWith(updatedModel);
     });
 
     it('should update status on editing', () => {
@@ -265,8 +285,6 @@ describe('ModelGridComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       expect(mepGrid).toBeTruthy();
-
-      const facadeSpy = spyOn(modelsFacade, 'updateModel');
 
       let model: Model3D = {
         id: '1',
@@ -293,7 +311,7 @@ describe('ModelGridComponent', () => {
         projectId: '1',
         connectFileId: 'connectFileId',
       };
-      expect(facadeSpy).toHaveBeenCalledWith(updatedModel);
+      expect(modelsFacade.updateModel).toHaveBeenCalledWith(updatedModel);
     });
   });
 
@@ -350,5 +368,104 @@ describe('ModelGridComponent', () => {
     addModelsButton.itemClicked(undefined);
 
     expect(component.isAddModelsModalVisible).toEqual(true);
+  });
+
+  describe('Delete button', () => {
+    it('should disable the button when no models are selected', () => {
+      createComponent();
+
+      const deletebutton = component.gridOptions.toolbarOptions.items.find((i) => i.id === 'delete-models-button');
+
+      let expected: boolean;
+      deletebutton.disableItem$.subscribe((disabled) => (expected = disabled));
+      component.disableDeleteModel$.next(true);
+
+      expect(expected).toEqual(true);
+    });
+
+    it('should enable the button when models are selected', () => {
+      createComponent();
+
+      const deletebutton = component.gridOptions.toolbarOptions.items.find((i) => i.id === 'delete-models-button');
+
+      let expected: boolean;
+      deletebutton.disableItem$.subscribe((disabled) => (expected = disabled));
+      component.disableDeleteModel$.next(true);
+
+      expect(expected).toEqual(true);
+    });
+  });
+
+  describe('onMenuItemClick', () => {
+    it("menu type 'all' should call grid's selectAll method", () => {
+      createComponent();
+
+      const mockEventData = <any>{ itemData: { menuType: 'all' } };
+
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{
+          selectAll: jasmine.createSpy('selectAll'),
+        },
+      };
+      component.onMenuItemClick(mockEventData);
+      fixture.detectChanges();
+
+      expect(component.mepGrid.dxGrid.instance.selectAll).toHaveBeenCalled();
+    });
+
+    it('should not perform selectAll when mep grid is undefined', () => {
+      createComponent();
+
+      const mockEventData = <any>{ itemData: { menuType: 'all' } };
+      component.mepGrid = undefined;
+
+      component.onMenuItemClick(mockEventData);
+      fixture.detectChanges();
+
+      expect(component.selectAll).toBeFalsy();
+    });
+
+    it('should not perform selectAll when mep grid dxGrid is undefined', () => {
+      createComponent();
+
+      const mockEventData = <any>{ itemData: { menuType: 'all' } };
+      component.mepGrid.dxGrid = undefined;
+
+      component.onMenuItemClick(mockEventData);
+      fixture.detectChanges();
+
+      expect(component.selectAll).toBeFalsy();
+    });
+  });
+
+  it('should call deleteModels() by confirmation dialog on the delete model button click', () => {
+    const models: Model3D[] = [
+      {
+        id: 'id1',
+        name: '3DModel1',
+        thumbnailPath: 'model.png',
+        status: '1',
+        createdDate: '21/06/23',
+        estimateId: 'estimateId',
+        connectFileId: 'connectFileId',
+      },
+    ];
+
+    spyOn(mepDialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+
+    createComponent();
+
+    component.mepGrid.dxGrid = <any>{
+      instance: <any>{
+        deselectAll: jasmine.createSpy('deselectAll'),
+        getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue(models),
+      },
+    };
+
+    const deleteModelsButton = component.gridOptions.toolbarOptions.items.find((i) => i.id === 'delete-models-button');
+    deleteModelsButton.itemClicked(undefined);
+
+    expect(mepDialogService.deleteConfirmation).toHaveBeenCalled();
+    expect(modelsFacade.deleteModel).toHaveBeenCalledWith(models[0]);
   });
 });
