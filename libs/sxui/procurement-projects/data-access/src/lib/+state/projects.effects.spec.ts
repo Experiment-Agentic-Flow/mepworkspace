@@ -23,7 +23,8 @@ import {
   Supplier,
   UploadBomFileResponse,
   WorkBreakDown,
-  JobContentsSource
+  JobContentsSource,
+  UpdateBomLineRequest
  } from '@hcworkspace/sxui/procurement-projects/model';
 import { ContractorIntegrationService } from '../services/contractor-integration.service';
 import { BomConfig } from '../config/bomConfig';
@@ -480,8 +481,8 @@ describe('ProjectsEffects', () => {
       });
     });
 
-    describe('updateBomLine', () => {
-      it('should return an action when update bomLine got success', () => {
+    describe('updateBomLines', () => {
+      it('should return an action when update bomLines got success', () => {
         const service = TestBed.inject(BomService);
         const response = {
           status: 204,
@@ -490,18 +491,18 @@ describe('ProjectsEffects', () => {
           type: HttpEventType.Response
         } as HttpResponse<Object>;
 
-        service.updateBomLine = jasmine.createSpy('updateBomLine').and.returnValue(of(response));
+        service.updateBomLines = jasmine.createSpy('updateBomLines').and.returnValue(of(response));
 
         let result;
-        effects.updateBomLine$.subscribe((action) => (result = action));
+        effects.updateBomLines$.subscribe((action) => (result = action));
 
-        actions$.next(SxuiProjectsActions.updateBomLine({ bomLineId: 'id', operation: 'add', path: '/costCode', value: '123' }));
+        actions$.next(SxuiProjectsActions.updateBomLines({ bomLineId: 'id', operations: [{op: 'add', path: '/costCode', value: '123' }] as UpdateBomLineRequest[] }));
 
-        expect(service.updateBomLine).toHaveBeenCalledTimes(1);
-        expect(result).toEqual(SxuiProjectsActions.updateBomLineSuccess());
+        expect(service.updateBomLines).toHaveBeenCalledTimes(1);
+        expect(result).toEqual(SxuiProjectsActions.updateBomLinesSuccess());
       });
 
-      it('should return an action when update bomLine got failed', () => {
+      it('should return an action when update bomLines got failed', () => {
         const service = TestBed.inject(BomService);
         const response = {
           status: 401,
@@ -511,29 +512,29 @@ describe('ProjectsEffects', () => {
           body: 'Error' as any
         } as HttpResponse<Object>;
 
-        service.updateBomLine = jasmine.createSpy('updateBomLine').and.returnValue(of(response));
+        service.updateBomLines = jasmine.createSpy('updateBomLines').and.returnValue(of(response));
 
         let result;
-        effects.updateBomLine$.subscribe((action) => (result = action));
+        effects.updateBomLines$.subscribe((action) => (result = action));
 
-        actions$.next(SxuiProjectsActions.updateBomLine({ bomLineId: 'id', operation: 'add', path: '/costCode', value: '123' }));
+        actions$.next(SxuiProjectsActions.updateBomLines({ bomLineId: 'id',  operations: [{op: 'add', path: '/costCode', value: '123' }] as UpdateBomLineRequest[]  }));
 
-        expect(service.updateBomLine).toHaveBeenCalledTimes(1);
-        expect(result).toEqual(SxuiProjectsActions.updateBomLineFailure({ errorMessage: 'Error' }));
+        expect(service.updateBomLines).toHaveBeenCalledTimes(1);
+        expect(result).toEqual(SxuiProjectsActions.updateBomLinesFailure({ errorMessage: 'Error' }));
       });
 
-      it('should dispatch updateBomLineFailure action when error is thrown from updateBomLine() on the service ', () => {
+      it('should dispatch updateBomLinesFailure action when error is thrown from updateBomLines() on the service ', () => {
         const service = TestBed.inject(BomService);
 
-        service.updateBomLine = jasmine.createSpy('updateBomLine').and.returnValue(throwError('error'));
+        service.updateBomLines = jasmine.createSpy('updateBomLines').and.returnValue(throwError('error'));
         spyOn<any>(console, 'error');
 
         let result;
-        effects.updateBomLine$.subscribe((action) => (result = action));
-        actions$.next(SxuiProjectsActions.updateBomLine({ bomLineId: 'id', operation: 'add', path: '/costCode', value: '123' }));
+        effects.updateBomLines$.subscribe((action) => (result = action));
+        actions$.next(SxuiProjectsActions.updateBomLines({ bomLineId: 'id',  operations: [{op: 'add', path: '/costCode', value: '123' }] as UpdateBomLineRequest[]  }));
 
-        expect(service.updateBomLine).toHaveBeenCalledTimes(1);
-        expect(result).toEqual(SxuiProjectsActions.updateBomLineFailure({ errorMessage: 'error' }));
+        expect(service.updateBomLines).toHaveBeenCalledTimes(1);
+        expect(result).toEqual(SxuiProjectsActions.updateBomLinesFailure({ errorMessage: 'error' }));
       });
     });
 

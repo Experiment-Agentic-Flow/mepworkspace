@@ -83,6 +83,7 @@ const projectsReducer = createReducer(
   on(SxuiProjectsActions.selectedBomLines, (state, action) => ({
     ...state,
     selectedBomLines: action.selectedBomLines
+  })),
   on(SxuiProjectsActions.deleteBomLinesSuccess, (state, action) => ({
     ...state,
     bomLines: {

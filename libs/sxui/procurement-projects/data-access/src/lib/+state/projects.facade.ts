@@ -94,7 +94,7 @@ export class SxuiProjectsFacade extends ProjectsFacade {
     this.store.dispatch(SxuiProjectsActions.deleteBomLines({ bomLineIds }));
   }
 
-  selectedBomLines(selectedBomLines) {
+  selectedBomLines(selectedBomLines: string[]) {
     this.store.dispatch(SxuiProjectsActions.selectedBomLines({ selectedBomLines: selectedBomLines }))
   }
 }
