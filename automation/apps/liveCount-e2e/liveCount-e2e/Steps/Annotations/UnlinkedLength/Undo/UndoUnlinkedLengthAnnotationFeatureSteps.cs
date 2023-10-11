@@ -1,5 +1,4 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
@@ -16,61 +15,49 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Undo
   [Binding]
   internal class UndoUnlinkedLengthAnnotationFeatureSteps
   {
+    #region Private Variables
+
     private CanvasAnnotationHelper _canvasAnnotationHelper;
-
     private CanvasContextMenuHelper _canvasContextMenuHelper;
-
     private CanvasKeyboardShortcutsHelper _canvasKeyboardShortcutsHelper;
-
-    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
-
     private CanvasSetupHelper _canvasSetupHelper;
-
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
-
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
-
-    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-
     private WaitHelper _waitHelper;
 
-    //Annotation Properties Data
+    #endregion Private Variables
+
+    #region Data
+
+    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
     private AnnotationProperties annotationPropertiesImperial1Undo = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/UnlinkedLength/Undo/Imperial.json"))[0];
-
     private AnnotationProperties annotationPropertiesMetric1Undo = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/UnlinkedLength/Undo/Metric.json"))[0];
+    private CanvasCoordinates xy100CanvasCoordinates = coordinates[1];
+    private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
+    private CanvasCoordinates xy250CanvasCoordinates = coordinates[3];
+    private CanvasCoordinates xy300CanvasCoordinates = coordinates[4];
+    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
 
-    private CanvasCoordinates xy100CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[1];
-
-    private CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
-
-    private CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
-
-    private CanvasCoordinates xy300CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[4];
-
-    //Coordinate Data
-    private CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
+    #endregion Data
 
     public UndoUnlinkedLengthAnnotationFeatureSteps
       (
       CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasContextMenuHelper canvasContextMenuHelper,
       CanvasKeyboardShortcutsHelper canvasKeyboardShortcutsHelper,
-      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       CanvasSetupHelper canvasSetupHelper,
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
-      LeftHandNavigationPanelPage leftHandNavigationPanelPage,
+
       WaitHelper waitHelper
       )
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasKeyboardShortcutsHelper = canvasKeyboardShortcutsHelper;
-      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
-      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _waitHelper = waitHelper;
     }
 
