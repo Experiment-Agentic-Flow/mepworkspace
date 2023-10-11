@@ -15,6 +15,7 @@
           [dataSource] = "countries"
           [searchEnabled]="true"
           formControlName="country"
+          id="country"
           ngDefaultControl>
 
           <div *dxTemplate="let data of 'item'">
@@ -57,7 +58,7 @@
         <input
           #address1
           id="{{id}}Address1"
-          class="theme-input input-with-clear border-radius-2"
+          class="theme-input input-with-clear"
           name="address1"
           formControlName="address1"
           [placeholder]="t('placeholder.addressLine1')"/>
@@ -100,7 +101,7 @@
         <input
           #address2
           id="{{id}}Address2"
-          class="theme-input input-with-clear border-radius-2"
+          class="theme-input input-with-clear"
           name="address2"
           formControlName="address2"
           [placeholder]="t('placeholder.addressLine2')"/>
@@ -124,7 +125,7 @@
           <input
             #city
             id="{{id}}City"
-            class="theme-input input-with-clear border-radius-2"
+            class="theme-input input-with-clear"
             name="city"
             formControlName="city"
             [placeholder]="t('placeholder.city')"/>
@@ -177,6 +178,7 @@
                 [searchEnabled]="true"
                 (onSelectionChanged)="updateTextOfTooltip($event)"
                 formControlName="stateProvince"
+                id="state"
                 ngDefaultControl>
                 <dxo-drop-down-options [maxHeight]="300">
                 </dxo-drop-down-options>
@@ -215,7 +217,7 @@
             <input
               #postalCode
               id="{{id}}PostalCode"
-              class="theme-input input-with-clear border-radius-2 truncate"
+              class="theme-input input-with-clear truncate"
               name="postalCode"
               formControlName="postalCode"
               [placeholder]="t('placeholder.postalCode')"/>

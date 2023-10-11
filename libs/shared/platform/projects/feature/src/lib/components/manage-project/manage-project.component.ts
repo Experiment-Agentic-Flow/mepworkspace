@@ -65,23 +65,6 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
     this.stateService.isProjectAddressVisible$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
       this.isProjectAddressVisible = data;
     });
-
-    if (this.isProjectAddressVisible) {
-      this.matIconRegistry.addSvgIcon(
-        'project-details',
-        this.domSanitzer.bypassSecurityTrustResourceUrl('assets/icons/project-details.svg')
-      );
-
-      this.matIconRegistry.addSvgIcon(
-        'project-address',
-        this.domSanitzer.bypassSecurityTrustResourceUrl('assets/icons/project-address.svg')
-      );
-
-      this.matIconRegistry.addSvgIcon(
-        'project-team',
-        this.domSanitzer.bypassSecurityTrustResourceUrl('assets/icons/project-team.svg')
-      );
-    }
   }
 
   ngOnInit() {
