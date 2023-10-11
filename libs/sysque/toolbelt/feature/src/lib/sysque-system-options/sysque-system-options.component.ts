@@ -1,5 +1,6 @@
 import { Component, OnInit, EventEmitter, Input, Output } from '@angular/core';
 import { SystemOptions } from '../models/system-options';
+import { SystemShapes } from '../models/system-shapes';
 
 @Component({
   selector: 'sysque-system-options',
@@ -14,65 +15,59 @@ export class SysqueSystemOptionsComponent implements OnInit {
   @Input() height: number;
   @Input() dragEnabled: boolean;
   @Input() hideOnOutsideClick: boolean;
-  @Input() showCloseButton: boolean; 
-  @Input() data : SystemOptions;  
+  @Input() showCloseButton: boolean;
+  @Input() data: SystemOptions;
   @Input() componentTitle: string;
   @Output() close = new EventEmitter();
   systemName: string = '';
   isCreateButtonDisabled: boolean = true;
   warningMessage: string;
+  warningType: string;
   alertHeight = 385;
   nonAlertHeight = 331;
+  showOrNotShow = false;
 
   constructor() { }
 
   ngOnInit() { }
-  
+
   onUserInputChanged() {
     this.validateCreateButton();
   }
 
-  validateCreateButton() {  
-    this.showAlert();  
-    this.isCreateButtonDisabled = !/^[a-zA-Z]/.test(this.systemName);
-    this.hideAlert();
+  validateCreateButton() {   
+    this.isCreateButtonDisabled = !/^[a-zA-Z]/.test(this.systemName);    
+    if(this.isCreateButtonDisabled) {    
+      this.showAlert();
+    }
+    else{
+      this.hideAlert();
+    }
   }
 
-  showAlert() {
-    this.warningMessage = 'Alert Please enter a valid system name.';
+  showAlert() {   
+    this.showOrNotShow = true;
+    this.warningType = 'primary';
+    this.warningMessage = 'Name must start with alphabetic character.';
     this.height = this.alertHeight;
   }
 
   hideAlert() {
+    this.showOrNotShow = false;
+    this.warningType = '';
     this.warningMessage = '';
     this.height = this.nonAlertHeight;
   }
 
-  createSystem(){
+  createSystem() {
     //TODO: Need to implement the logic for create system 
     this.closeWindow()
   }
 
   closeWindow() {
     this.visible = false;
-    this.close.emit();    
+    this.close.emit();
   }
 
-  sysItems = 
-  [
-    {text:"Conduit",
-     value: 1},
-    {text:"FieldFabConduit",
-     value: 2},
-     {text:"Ladder Cable Tray",
-     value: 3},
-     {text:"Channel Cable Tray",
-     value: 4},
-     {text:"Wire Mesh Cable Tray",
-     value: 5},
-     {text:"Busway",
-     value: 6},
-     {text:"Wireway",
-     value: 7}
-    ];
-  }
+  sysItems = SystemShapes.getSystemShapes();
+}
