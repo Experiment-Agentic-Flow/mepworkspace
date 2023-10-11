@@ -12,4 +12,11 @@
     (hidden)="onPricingStatusHidden($event)"
   >
   </mep-pricing-status>
+
+  <mep-edit-bom-line-dialog
+    (close)="onCloseEditDialogPopup()"
+    (editCompleted)="opEditCompleted()"
+    [selectedItems]="selectedBomLinesCount"
+    [isPopUpVisible]="displayEditDialog">
+  </mep-edit-bom-line-dialog>
 </div>

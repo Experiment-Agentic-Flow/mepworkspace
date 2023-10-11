@@ -10,6 +10,7 @@ import { map } from 'rxjs/operators';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { UpdateBomLineRequest } from '@hcworkspace/sxui/procurement-projects/model';
 
 @Injectable({
   providedIn: 'root',
@@ -55,7 +56,7 @@ export class OrdersFeatureStateService extends StateService {
     this.sxuiProjectsFacade.loadErpRegistrations(distributorId, queryType);
   }
 
-  updateBomLine(bomLineId: string, operation: string, path: string, value: string) {
-    this.sxuiProjectsFacade.updateBomLine(bomLineId, operation, path, value);
+  updateBomLines(bomLineId: string, operations: UpdateBomLineRequest[]) {
+    this.sxuiProjectsFacade.updateBomLines(bomLineId, operations);
   }
 }

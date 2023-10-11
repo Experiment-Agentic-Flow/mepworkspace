@@ -2,7 +2,7 @@ import { ofType } from '@ngrx/effects';
 import { Component, OnInit, ViewChild, OnDestroy, Output, EventEmitter, Input } from '@angular/core';
 import { Router } from '@angular/router';
 import { SxuiProjectsActions, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { BomLineResponse, BomModel, SourceEnum } from '@hcworkspace/sxui/procurement-projects/model';
+import { BomLineResponse, BomModel, SourceEnum, UpdateBomLineRequest } from '@hcworkspace/sxui/procurement-projects/model';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import {
@@ -11,7 +11,7 @@ import {
   MEPGridComponent,
   MEPGridOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { defaultCustomButtonToolbarItem, defaultEditToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
@@ -54,6 +54,8 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject();
   isBusy = false;
   isGridLoadPanelDisabled = true;
+  displayEditDialog = false;
+  selectedBomLinesCount : number;
   private orderDialogContent: 'noSupplierSet' | 'someSupplierNotSet' = 'someSupplierNotSet';
   isDigitalOrdersEnabled: boolean;
   phaseType: string;
@@ -69,7 +71,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     private projectsFacade: SxuiProjectsFacade,
     private dialogService: MepDialogService,
     private bomOrderCalculationService: BomOrderCalculationService,
-    private actions$: Actions
+    private actions$: Actions,
   ) {
     this.projectsFacade.selectedProject$
       .pipe(takeUntil(this.unsubscribe$))
@@ -235,9 +237,11 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       const oldCostCode = event.oldData.costCode;
 
       if (newCostCode !== oldCostCode) {
-        this.projectsFacade.updateBomLine(bomLineId, 'add', '/costCode', newCostCode);
+        let operations = [{ op:'add', path:'/costCode', value: newCostCode }] as UpdateBomLineRequest[];
 
-        this.projectsFacade.isUpdatedBomLineSuccess$.pipe(take(1)).subscribe((_) => {
+        this.projectsFacade.updateBomLines(bomLineId, operations);
+
+        this.projectsFacade.isUpdatedBomLinesSuccess$.pipe(take(1)).subscribe((_) => {
           this.toastService.success(
             this.translocoService.translateObject('procurementProjects.updateBomLineSuccess'),
             null,
@@ -245,7 +249,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
           );
         });
 
-        this.projectsFacade.isUpdatedBomLineFailure$.pipe(take(1)).subscribe((_) => {
+        this.projectsFacade.isUpdatedBomLinesFailure$.pipe(take(1)).subscribe((_) => {
           this.toastService.error(
             this.translocoService.translateObject('procurementProjects.updateBomLineFailure'),
             null,
@@ -259,6 +263,31 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   private setupToolbarOptions() {
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultEditToolbarItem,
+        id: 'editBomLineButton',
+        templateCssClass: 'theme-button-secondary',
+        text: this.translocoService.translate(`${this.bomGridTranslationKey}.editButton.text`),
+        itemClicked: () => {
+          let selectedBomLineIds = this.selectedRows$.value.map((row) => row.id);
+
+          this.projectsFacade.selectedBomLines(selectedBomLineIds);
+          this.displayEditDialog = true;
+          this.selectedBomLinesCount = this.selectedRows$.value.length;
+        },
+        tooltipText$: this.selectedRows$
+          .asObservable()
+          .pipe(
+            map((rows) =>
+              this.translocoService.translate(
+                rows.length > 0
+                  ? `${this.bomGridTranslationKey}.editButton.text`
+                  : `${this.bomGridTranslationKey}.editButton.tooltip`
+              )
+            )
+          ),
+        disableItem$: this.selectedRows$.asObservable().pipe(map((rows) => rows.length === 0))
+      },
       {
         ...defaultCustomButtonToolbarItem,
         id: 'bom-get-supplier-prices',
@@ -381,6 +410,21 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         disableItem$: of(false)
       },
     ];
+  }
+
+  onCloseEditDialogPopup() {
+    this.displayEditDialog = false;
+  }
+
+  opEditCompleted() {
+    this.loadAllBomLines(this.selectedBom.id);
+
+    this.projectsFacade.bomLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
+      if (response && response.items) {
+        this.gridOptions.dataSource = this.mapResponse(response.items);
+      }
+    });
+    this.mepGrid.dxGrid.instance.deselectAll();
   }
 
   openSearchPage(): void {

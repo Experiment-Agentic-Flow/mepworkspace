@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ProjectsActions, ProjectsFacade, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
-import { BomMetaData, BomModel, CreateBomDefinitionRequest, JobContentsSource } from '@hcworkspace/sxui/procurement-projects/model';
+import { BomMetaData, BomModel, CreateBomDefinitionRequest, JobContentsSource, UpdateBomLineRequest } from '@hcworkspace/sxui/procurement-projects/model';
 import { Store } from '@ngrx/store';
 import { MyDistributor } from 'libs/shared/content/distributor/management/model/src/lib/my-distributor.model';
 import * as SxuiProjectsActions from './projects.actions';
@@ -26,12 +26,13 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   bomLines$ = this.store.select(projectsQuery.getBomLines);
   selectedBom$ = this.store.select(projectsQuery.getSelectedBom);
   erpProjects$ = this.store.select(projectsQuery.getErpProjects);
+  selectedBomLines$ = this.store.select(projectsQuery.getSelectedBomLines);
 
   isCreatedBomDefinitionFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.createBomDefinitionFailed));
   isLoadBomLinesSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadBomLinesSuccess));
   isLoadBomLinesFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadBomLinesFailure));
-  isUpdatedBomLineSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.updateBomLineSuccess));
-  isUpdatedBomLineFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.updateBomLineFailure));
+  isUpdatedBomLinesSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.updateBomLinesSuccess));
+  isUpdatedBomLinesFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.updateBomLinesFailure));
   isAddNewBomLinesSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.addNewBomLinesSuccess));
   isAddNewBomLinesFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.addNewBomLinesFailure));
 
@@ -79,11 +80,15 @@ export class SxuiProjectsFacade extends ProjectsFacade {
     this.store.dispatch(SxuiProjectsActions.loadBomLines({bomId, pageNumber, pageSize }));
   }
 
-  updateBomLine(bomLineId: string, operation: string, path: string, value: string) {
-    this.store.dispatch(SxuiProjectsActions.updateBomLine({ bomLineId, operation, path, value }));
+  updateBomLines(bomLineId: string, operations: UpdateBomLineRequest[]) {
+    this.store.dispatch(SxuiProjectsActions.updateBomLines({ bomLineId, operations }));
   }
 
   addNewBomLines(bomId: string, value: BomLineInterface[]) {
     this.store.dispatch(SxuiProjectsActions.addNewBomLines({ bomId, value }));
+  }
+
+  selectedBomLines(selectedBomLines) {
+    this.store.dispatch(SxuiProjectsActions.selectedBomLines({ selectedBomLines: selectedBomLines }))
   }
 }

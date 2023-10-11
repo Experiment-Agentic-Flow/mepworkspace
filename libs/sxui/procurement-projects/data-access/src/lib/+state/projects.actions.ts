@@ -1,4 +1,4 @@
-import { BomLineResponse, BomModel, CreateBomDefinitionRequest, ErpProjectResponse, JobContentsSource } from '@hcworkspace/sxui/procurement-projects/model';
+import { BomLineResponse, BomModel, CreateBomDefinitionRequest, ErpProjectResponse, JobContentsSource, UpdateBomLineRequest } from '@hcworkspace/sxui/procurement-projects/model';
 import { MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { createAction, props } from '@ngrx/store';
 import { BomLineInterface } from "@hcworkspace/sxui/search/feature";
@@ -11,6 +11,8 @@ export const loadProjectDistributors = createAction(
 export const deleteProjectDistributor = createAction('[Procurement Projects] Delete Distributor', (relationshipId: string) => ({
   relationshipId,
 }));
+
+export const selectedBomLines = createAction('[Procurement Projects] Get Selected Bom Lines', props<{ selectedBomLines: string[] }>());
 
 export const loadBom = createAction('[Procurement Projects] Load Bom', props<{ bomId: string }>());
 
@@ -33,11 +35,11 @@ export const loadBomLinesSuccess = createAction(
 
 export const loadBomLinesFailure = createAction('[Procurement Projects] Load Bom Lines Failure', props<{ errorMessage: any }>());
 
-export const updateBomLine = createAction('[Procurement Projects] Update Bom Line', props<{ bomLineId: string, operation: string, path: string, value: string }>());
+export const updateBomLines = createAction('[Procurement Projects] Update Bom Lines', props<{ bomLineId: string, operations: UpdateBomLineRequest[] }>());
 
-export const updateBomLineSuccess = createAction('[Procurement Projects] Update Bom Line Success');
+export const updateBomLinesSuccess = createAction('[Procurement Projects] Update Bom Lines Success');
 
-export const updateBomLineFailure = createAction('[Procurement Projects] Update Bom Line Failure', props<{ errorMessage: any }>());
+export const updateBomLinesFailure = createAction('[Procurement Projects] Update Bom Lines Failure', props<{ errorMessage: any }>());
 
 export const addNewBomLines = createAction('[Procurement Projects] Add New Bom Lines', props<{ bomId: string, value: BomLineInterface[] }>());
 
