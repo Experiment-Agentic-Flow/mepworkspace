@@ -1,0 +1,66 @@
+.toolbelt-container {
+    background-color: #f3f3f3;
+    margin-top: 20px;
+
+    .list-container {
+        margin-top: 20px;
+        background-color: #f3f3f3;
+
+    }
+
+    .toolbelt-list-header {
+        display: flex;
+    }
+
+    .toolbelt-list-item {
+        display: flex;
+
+    }
+
+    .title-label {
+        color: #252A2E;
+        font-size: 20px;
+        font-family: Segoe UI Variable;
+        font-weight: 600;
+        line-height: 28px;
+        word-wrap: break-word
+    }
+
+    .item-label {
+        color: rgba(0, 0, 0, 0.61);
+        font-size: 14px;
+        font-family: Segoe UI Variable;
+        font-weight: 400;
+        line-height: 20px;
+        word-wrap: break-word;
+        margin-left: 10px;
+        margin-top: 5px
+    }
+
+    ::ng-deep .dx-accordion-item-title::before {
+        float: right;
+        margin-right: 10px;
+    }
+
+    // ::ng-deep .dx-accordion-item-title {
+    //     padding: 6px 0px;
+    // }
+    ::ng-deep .dx-accordion-item {
+        overflow: hidden;
+        border: none;
+        border-top-color: #ddd;
+    }
+
+    ::ng-deep .dx-list-item {
+        border-top: none;
+    }
+
+    ::ng-deep .dx-accordion {
+        background-color: #f3f3f3;
+        color: #333;
+    }
+
+    // ::ng-deep .dx-accordion-item-opened>.dx-accordion-item-title {
+    //     background-color: rgb(201, 234, 248);
+    // }
+}

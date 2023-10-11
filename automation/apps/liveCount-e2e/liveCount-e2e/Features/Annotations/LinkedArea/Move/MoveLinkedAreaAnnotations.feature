@@ -3,25 +3,25 @@ Feature: Move Linked Area Annotation
 
 @moveLinkedArea
 Scenario: Move placed linked area annotation with default style and layer by point
-  Given the estimator for <regionIndustry> has logged in
+  Given the estimator for LcSelenium has logged in
   When the estimator upload a single page drawing and draws a linked area annotation on default layer with default style
   And the estimator moves a point from the area annotation to a new location
   Then the estimator validates moved annotation for linked area annotation drawn on default layer and style
 
-      Examples: 
-    | regionIndustry      | 
-    | LcSeleniumImperial  | 
-    | LcSeleniumMetric    |
+  Examples: 
+    | unitOfMeasure                | 
+    | Imperial (feet, inches)      | 
+    | Metric (centimeters, meters) |
 
 @moveLinkedArea
 Scenario: Move placed linked area annotation with custom style and custom layer by point
-  Given the estimator for <regionIndustry> has logged in
+  Given the estimator for LcSelenium has logged in
   When the estimator upload a single page drawing and draws a linked area annotation on custom layer with custom style 
   And the estimator moves a point from the area annotation to a new location
   Then the estimator validates moved annotation for linked area annotation drawn on custom layer and style
   And the estimator deletes the custom style
 
-      Examples: 
-    | regionIndustry      | 
-    | LcSeleniumImperial  | 
-    | LcSeleniumMetric    |
+  Examples: 
+    | unitOfMeasure                | 
+    | Imperial (feet, inches)      | 
+    | Metric (centimeters, meters) |

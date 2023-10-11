@@ -48,6 +48,7 @@ describe('TakeoffContainerComponent', () => {
 
   const quantityTakeoffItemQuantitiesFacadeStub = MockService(QuantityTakeoffItemQuantitiesFacade, {
     activeQuantityChanged$: EMPTY,
+    takeoffItemQuantitiesDetails$: EMPTY,
     resetQuantityValueByAnnotationId: () => {},
     perimeterUpdated: () => {},
     elementSurfaceAreaUpdated: () => {},
@@ -62,7 +63,7 @@ describe('TakeoffContainerComponent', () => {
     resetCurrentTakeoff: () => {},
     loadAnnotationsForDrawing: (drawingId: string) => {},
     saveAnnotationGroups: () => {},
-    deleteAnnotationGroupByQuantityTakeoffId: () => {},
+    deleteAnnotationGroupsByQuantityTakeoffIds: (takeoffIds: string[]) => {},
   });
 
   beforeEach(async () => {
@@ -123,17 +124,27 @@ describe('TakeoffContainerComponent', () => {
 
   it('should collapse bottom panel on side panel open', () => {
     createComponent();
-
+    const event = { element: { nativeElement: { id: "split area" } }};
+    component.splitArea = <any>[event];
+    component.splitComponent = {unit: 'percent'} as any;
+    
     component.onPanelOpenStateChange(true);
     expect(component.isSplitDisabled).toBeTrue();
     expect(component.isBottomPanelOpen).toBeFalse();
+    expect(component.splitComponent.unit).toEqual('pixel');
+    expect(component.bottomPanelSplitSize).toEqual(46);
   });
 
   it('should expand bottom panel on side panel close', () => {
     createComponent();
+    const event = { element: { nativeElement: { id: "split area" } }};
+    component.splitArea = <any>[event];
+    component.splitComponent = {unit: 'pixel'} as any;
+
     component.onPanelOpenStateChange(false);
     expect(component.isSplitDisabled).toBeFalse();
     expect(component.isBottomPanelOpen).toBeTrue();
+    expect(component.splitComponent.unit).toEqual('percent');
   });
 
   describe('onCanvasCallback', () => {
@@ -417,15 +428,16 @@ describe('TakeoffContainerComponent', () => {
     const quantityTakeoffFacade = TestBed.inject(QuantityTakeoffFacade);
     quantityTakeoffFacade.quantityTakeoffStarted$ = of(<any>{ id: 'ei-1' });
     quantityTakeoffFacade.quantityTakeoffCancelled$ = of(<any>{ id: '1' });
+    quantityTakeoffItemQuantitiesFacadeStub.takeoffItemQuantitiesDetails$ = of(<any>{count: { value: 1, annotationId: '1234', quantityTakeoffId: '1' }});
 
     const stateService = TestBed.inject(StateService);
-    let deleteAnnotationGroupByQuantityTakeoffIdSpy = spyOn(stateService, 'deleteAnnotationGroupByQuantityTakeoffId');
+    let deleteAnnotationGroupByQuantityTakeoffIdSpy = spyOn(stateService, 'deleteAnnotationGroupsByQuantityTakeoffIds');
 
     createComponent();
     component.quantitiesResolvedWithAnnotation = true;
     fixture.detectChanges();
 
-    expect(deleteAnnotationGroupByQuantityTakeoffIdSpy).toHaveBeenCalledWith('ei-1');
+    expect(deleteAnnotationGroupByQuantityTakeoffIdSpy).toHaveBeenCalledWith(['1']);
   });
   it('should set show3D on toggle', () => {
     createComponent();

@@ -1,17 +1,17 @@
  [
   {
-    "catalogNumber": "TP7102",
-    "searchKey": "Device Box 2-Gang 5-Hub 2@Top+2@Bottom+Back - Diecast Aluminum Gray",
-    "itemSource": "Trade Service"
+    "CatalogNumber": "TP7102",
+    "SearchString": "Device Box 2-Gang 5-Hub 2@Top+2@Bottom+Back - Diecast Aluminum Gray",
+    "ItemSource": "Trade Service"
   },
   {
-    "catalogNumber": "THHN-1/0-RED-STR-AL-1000R",
-    "searchKey": "Wire THHN - Aluminum Compact",
-    "itemSource": "Trade Service"
+    "CatalogNumber": "THHN-1\/0-RED-STR-AL-1000R",
+    "SearchString": "Wire THHN - Aluminum Compact",
+    "ItemSource": "Trade Service"
   },
   {
-    "catalogNumber": "TP7102723",
-    "searchKey": "Aluminum Gray",
-    "itemSource": "Item Library"
+    "CatalogNumber": "TP7102723",
+    "SearchString": "Aluminum Gray",
+    "ItemSource": "Item Library"
   }
  ]

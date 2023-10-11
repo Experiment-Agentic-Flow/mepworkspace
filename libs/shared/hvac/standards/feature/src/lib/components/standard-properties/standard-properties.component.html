@@ -1,9 +1,5 @@
-<div
-  id="standardProperties"
-  *transloco="let t; read: 'hvacStandards.standards.properties'"
-  [mepSpinner]="hvacStandardsFacade.isSpinnerVisible$ | async"
-  mepSpinnerSize="medium"
->
+<div id="standardProperties" *transloco="let t; read: 'hvacStandards.standards.properties'"
+  [mepSpinner]="hvacStandardsFacade.isSpinnerVisible$ | async" mepSpinnerSize="medium">
   <!-- I've opted to keep the code here for now in the ngIf so that it will break if the referenced code is not maintained -->
   <div id="propertiesViewContainer" *ngIf="isPropertiesViewVisible$ | async; else propertiesInfo">
     <as-split direction="vertical" unit="pixel" gutterSize="0">
@@ -12,11 +8,8 @@
           <dxi-item [template]="'generalPropertiesTemplate'" location="before"></dxi-item>
 
           <div *dxTemplate="let data of 'generalPropertiesTemplate'">
-            <a
-              id="generalPropertiesButton"
-              class="btn btn-light trimble-icon-anchor toolbar-button"
-              [class.active]="activeToolbarItem === toolbarOptions.GeneralProperties"
-            >
+            <a id="generalPropertiesButton" class="btn btn-light trimble-icon-anchor toolbar-button"
+              [class.active]="activeToolbarItem === toolbarOptions.GeneralProperties">
               <svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/icon-library.svg"></svg-icon>
               <span class="custom-item-icon-text toolbar-tab-text"> {{ t('generalProperties') }}</span>
             </a>

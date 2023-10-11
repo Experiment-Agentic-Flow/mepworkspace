@@ -2,13 +2,13 @@ import { Assembly, MeasureType, TopazItem } from '@hcworkspace/shared/estimating
 import { AssemblyItemData, AssetData, IAssetManager, Item } from '@trimble-creator/assembly';
 import { AssetManagerConfig } from '../config/assetmanager-config.service';
 import { Inject, Injectable } from '@angular/core';
-import { Subject, from, Observable, of } from 'rxjs';
+import { from, Observable, of, ReplaySubject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AssetManagerService {
-  private updatedItemsSubject = new Subject<Item[]>();
+  private updatedItemsSubject = new ReplaySubject<Item[]>(1);
   updatedItems$ = this.updatedItemsSubject.asObservable();
   assemblyIsSaved$ = this.assetManager.assemblySaved$;
 
@@ -16,14 +16,19 @@ export class AssetManagerService {
 
   createAssembly(): Observable<boolean> {
     this.assetManager.createAssembly();
+    this.assemblyItemsUpdated();
     return of(true);
   }
 
   // the subscribe should be done after createAssembly or openAssembly
-  assemblyItemsUpdated() {
+  private assemblyItemsUpdated() {
     this.assetManager.assemblyItemsUpdated((items) => {
       this.updatedItemsSubject.next(items);
     });
+  }
+
+  reset() {
+    this.updatedItemsSubject.next([]);
   }
 
   addItem(topazItem: TopazItem, accessToken: string): Observable<boolean> {
@@ -58,7 +63,6 @@ export class AssetManagerService {
     const assemblyData: AssetData = {
       assetName: name,
       parentFolderId: folderId,
-      userName,
       fileName,
     };
 
@@ -66,7 +70,9 @@ export class AssetManagerService {
   }
 
   openAssembly(id: string, accessToken: string) {
-    return from(this.assetManager.openAssembly(id, accessToken));
+    this.assetManager.openAssembly(id, accessToken);
+    this.assemblyItemsUpdated();
+    return of(true);
   }
 
   updateItem(id: string, measureType: MeasureType, quantity: number): Observable<boolean> {

@@ -1,0 +1,63 @@
+<div *ngIf="showParallelCables()">
+    <br>
+    <div class="table">
+        <!-- 1st row -->
+        <div class="row">
+            <!-- 1st column -->
+            <div class="col">
+                <label class="newLineAvailable">{{ getStringParallelCablesThisCircuit() }}</label>
+            </div>
+            <!-- 2nd column -->
+            <div class="col paddingLeft60px">
+                <!-- inner table of 2nd column -->
+                <div class="table">
+                    <!-- 1st row of 2nd column -->
+                    <div class="row">
+                        <!-- 1st column of 2nd column -->
+                        <div class="col">
+                            <label class="newLineAvailable marginRight10px">{{ getStringCablesInParallelConductorsPerPhase() }}</label>
+                        </div>
+                        <!-- 2nd column of 2nd column -->
+                        <div class="col verticalAlignMiddle">
+                            <input type="number" step="1" [(ngModel)]="parallelCablesSettings!.noInParallel"
+                                (change)="onUpdateNoInParallel()" [ngStyle]="{ 'background-color': isValidNoInParallel ? 'white' : 'pink' }"/>
+                        </div>
+                    </div>
+                </div>    
+            </div>
+        </div>
+        <div class="row" *ngIf="!isValidNoInParallel">
+            <!-- 1st column -->
+            <div class="col">
+            </div>
+            <!-- 2nd column -->
+            <div class="col paddingLeft60px validationError">
+                {{ numberValidationError(getStringNumberOfCablesInParallel(), false, '', parallelCablesSettingsOptions!.noInParallel) }}
+            </div>
+        </div>
+        <!-- 2nd row -->
+        <div class="row" *ngIf="showIsSpacedMoreThanTwo()">
+            <!-- 1st column -->
+            <div class="col">
+            </div>
+            <!-- 2nd column -->
+            <div class="col paddingLeft60px">
+                <!-- inner table of 2nd column -->
+                <div class="table">
+                    <!-- 1st row of 2nd column -->
+                    <div class="row">
+                        <!-- 1st column of 2nd column -->
+                        <div class="col verticalAlignMiddle">
+                            <input class="isSpacedMoreThanTwo" type="checkbox" [(ngModel)]="parallelCablesSettings!.isSpacedMoreThanTwo"
+                                id="isSpacedMoreThanTwo" (change)="onUpdateIsSpacedMoreThanTwo()"/>
+                        </div>
+                        <!-- 2nd column of 2nd column -->
+                        <div class="col">
+                            <label class="newLineAvailable" for="isSpacedMoreThanTwo">{{ getStringSpacedMoreThanTwoCableDiameterGroupingNotApplied() }}</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>      
+    </div>
+</div>

@@ -26,22 +26,12 @@ export const getIsTakeoffItemDeleted = createSelector(
   (state: QuantityTakeoffManagerState) => state.isTakeoffItemDeleted
 );
 
-export const getGridViews = createSelector(
+export const getCurrentGridState = createSelector(
   getQuantityTakeoffManagerState,
-  (state: QuantityTakeoffManagerState) => state.gridViews
+  (state: QuantityTakeoffManagerState) => state.currentGridState
 );
 
-export const getSelectedView = createSelector(
+export const getIsGridEdited = createSelector(
   getQuantityTakeoffManagerState,
-  (state: QuantityTakeoffManagerState) => state.selectedView
-)
-
-export const getGridState = createSelector(getQuantityTakeoffManagerState, (state: QuantityTakeoffManagerState) =>
-  state.gridViews.find((view) => view.id === state.selectedView.id)
-);
-
-export const getGridViewsHasDefaultView = createSelector(
-  getQuantityTakeoffManagerState,
-  (state: QuantityTakeoffManagerState) =>
-    !!state.gridViews.find((view) => view.id === 'default' && view?.gridConfig?.filterPanel)
+  (state: QuantityTakeoffManagerState) => state.isGridEdited
 );

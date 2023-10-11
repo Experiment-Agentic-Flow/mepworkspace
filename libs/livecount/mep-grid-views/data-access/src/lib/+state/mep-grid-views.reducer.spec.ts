@@ -1,0 +1,103 @@
+import { ViewsState, initialMepGridViewsState, mepGridViewsReducer } from './mep-grid-views.reducer';
+import * as MepGridViewsActions from './mep-grid-views.actions';
+import { View } from '@hcworkspace/livecount/mep-grid-views/model';
+
+describe('mepGridViewsReducer', () => {
+  const defaultView: View = { id: 'd-1', name: 'Default' };
+  const view1: View = { id: '1', name: 'View 1' };
+  const view2: View = { id: '2', name: 'View 2' };
+  const views: View[] = [defaultView, view1, view2];
+
+  it('should return the initial state', () => {
+    const action = {} as any;
+    const state = mepGridViewsReducer(undefined, action);
+
+    expect(state).toEqual(initialMepGridViewsState);
+  });
+
+  it('should toggle create view dialog', () => {
+    const action = MepGridViewsActions.showCreateViewDialog({ show: true });
+    const state = mepGridViewsReducer(initialMepGridViewsState, action);
+
+    expect(state.createViewPopupVisible).toBe(true);
+  });
+
+  it('should get all MEP grid views success', () => {
+    const action = MepGridViewsActions.getAllMepGridViewsSuccess({ views });
+    const state = mepGridViewsReducer(initialMepGridViewsState, action);
+
+    expect(state.views).toEqual(views);
+    expect(state.selectedView).toEqual(defaultView);
+  });
+
+  it('should save MEP grid view success', () => {
+    const newView: View = { id: '3', name: 'View 3' };
+    const action = MepGridViewsActions.saveMepGridViewSuccess({ view: newView });
+    const state = mepGridViewsReducer(initialMepGridViewsState, action);
+
+    expect(state.views).toEqual([newView]);
+    expect(state.selectedView).toEqual(newView);
+    expect(state.createdView).toEqual(newView);
+  });
+
+  it('should update MEP grid view success', () => {
+    const updatedView: View = { id: '2', name: 'Updated View 2' };
+    const action = MepGridViewsActions.updateMepGridViewSuccess({ view: updatedView });
+    const state = mepGridViewsReducer({ ...initialMepGridViewsState, views }, action);
+
+    expect(state.views).toEqual([defaultView, view1, updatedView]);
+    expect(state.selectedView).toEqual(updatedView);
+    expect(state.gridViewUpdated).toEqual(true);
+  });
+
+  it('should set selected view', () => {
+    const action = MepGridViewsActions.setSelectedView({ view: view2 });
+    const state = mepGridViewsReducer({ ...initialMepGridViewsState, views }, action);
+
+    expect(state.selectedView).toEqual(view2);
+  });
+
+  it('should check if application settings group exists', () => {
+    const action = MepGridViewsActions.checkIsApplicationSettingsGroupExists({groupKey:'groupKey'});
+    const state = mepGridViewsReducer(initialMepGridViewsState, action);
+
+    expect(state.isApplicationSettingsGroupExists).toBe(undefined);
+  });
+
+  it('should check if application settings group exists success', () => {
+    const action = MepGridViewsActions.checkIsApplicationSettingsGroupExistsSuccess({ isExists: true });
+    const state = mepGridViewsReducer(initialMepGridViewsState, action);
+
+    expect(state.isApplicationSettingsGroupExists).toBe(true);
+  });
+
+  it('should set view updated flag on updateMepGridView action', () => {
+    const action = MepGridViewsActions.updateMepGridView({groupKey: 'groupKey', id: '1', propertyPath: '', value: {}});
+    const state = mepGridViewsReducer({ ...initialMepGridViewsState }, action);
+
+    expect(state.gridViewUpdated).toEqual(false);
+  });
+
+  it('should set IsGridUpdatedFlag', () => {
+    const action = MepGridViewsActions.setIsGridUpdated({ isUpdated: true });
+    const state = mepGridViewsReducer({ ...initialMepGridViewsState, views }, action);
+
+    expect(state.gridViewUpdated).toEqual(true);
+  });
+
+  it('should set IsGridUpdated Flag to false on getAllMepGridViews action', () => {
+    const action = MepGridViewsActions.getAllMepGridViews({ groupKey: 'groupKey' });
+    const state = mepGridViewsReducer(initialMepGridViewsState, action);
+
+    expect(state.gridViewUpdated).toEqual(false);
+  });
+
+  it('should delete selected view and set selected view as default on delete view success', () => {
+    const action = MepGridViewsActions.deleteMepGridViewSuccess({ deletedViewId: view2.id });
+    const state = mepGridViewsReducer({ ...initialMepGridViewsState, views }, action);
+
+    expect(state.views.length).toEqual(2);
+    expect(state.selectedView).toEqual(defaultView);
+    expect(state.deletedView).toEqual(view2);
+  });
+});

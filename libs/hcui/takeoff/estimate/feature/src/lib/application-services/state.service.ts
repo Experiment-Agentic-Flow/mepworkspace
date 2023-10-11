@@ -32,11 +32,10 @@ export abstract class StateService {
   abstract selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   abstract isAssembliesTakeoffEnabled$: Observable<boolean>;
   abstract currentAnnotation$: Observable<AnnotationGroup>;
-  
+
   abstract hvacIndustryEnabled$: Observable<boolean>;
   abstract selectedProject$: Observable<ProjectResponse>;
   abstract featureDevBreadcrumbs$: Observable<boolean>;
-  abstract featureLinkUnlinkAnnotation$: Observable<boolean>;
   abstract featureLineItemAttachments$: Observable<boolean>;
   abstract featureTopazDiscoveryUK$: Observable<boolean>;
   abstract isUnlinkedSuccessfully$: Observable<boolean>;
@@ -46,6 +45,7 @@ export abstract class StateService {
   abstract selectedAnnotationGroup$: Observable<AnnotationGroup>;
   abstract unlinkErrorInformation$: Observable<{ errorMessage?: string; }>;
   abstract deleteErrorInformation$: Observable<{ errorMessage?: string; }>;
+  abstract featureEditAssemblyAfterTO$: Observable<boolean>;
 
   abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);

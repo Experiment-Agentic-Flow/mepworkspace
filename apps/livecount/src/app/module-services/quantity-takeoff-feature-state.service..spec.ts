@@ -7,12 +7,16 @@ import { EMPTY, of } from 'rxjs';
 import { CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 describe('QuantityTakeoffFeatureStateService', () => {
   let annotationsFacadeStub: AnnotationsFacade;
   let mepAuthenticateFacadeStub: MepAuthenticateFacade;
   let estimatesFacadeStub: EstimatesFacade;
   let drawingsFacadeStub: DrawingsFacade;
+  let mepGridViewsFacadeStub: MepGridViewsFacade;
+  let customerFacade: CustomerFacade;
 
   beforeEach(() => {
     annotationsFacadeStub = MockService(AnnotationsFacade);
@@ -32,6 +36,19 @@ describe('QuantityTakeoffFeatureStateService', () => {
       selectedId$: EMPTY,
     });
 
+    mepGridViewsFacadeStub = MockService(MepGridViewsFacade, {
+      views$: EMPTY,
+      selectedView$: EMPTY,
+      createdView$: EMPTY,
+      isApplicationSettingsGroupExists$: EMPTY,
+      isGridViewUpdated$: EMPTY,
+    });
+    spyOnAllFunctions(mepGridViewsFacadeStub);
+
+    customerFacade = MockService(CustomerFacade, {
+      selectedCustomerId$: EMPTY,
+    });
+
     TestBed.configureTestingModule({
       providers: [
         QuantityTakeoffFeatureStateService,
@@ -47,6 +64,14 @@ describe('QuantityTakeoffFeatureStateService', () => {
         {
           provide: DrawingsFacade,
           useFactory: () => drawingsFacadeStub,
+        },
+        {
+          provide: MepGridViewsFacade,
+          useValue: mepGridViewsFacadeStub,
+        },
+        {
+          provide: CustomerFacade,
+          useFactory: () => customerFacade,
         },
       ],
     });
@@ -92,6 +117,17 @@ describe('QuantityTakeoffFeatureStateService', () => {
     expect(result).toEqual('userId');
   });
 
+  it('should set viewSettingsGroupKey with the userId$ from MepAuthenticateFacade and customer id from customer facade', () => {
+    const mepAuthenticateFacade: MepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.userId$ = of('userId');
+
+    let customerFacade = TestBed.inject(CustomerFacade);
+    customerFacade.selectedCustomerId$ = of("123");
+
+    const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
+    expect(service.viewSettingsGroupKey).toEqual('123.livecount-next.userId.mepGridViews');
+  });
+
   it('should save annotation groups for quantity takeoff item', () => {
     const annotationGroups = [
       {
@@ -135,13 +171,13 @@ describe('QuantityTakeoffFeatureStateService', () => {
     expect(annotationsFacadeStub.saveAnnotationGroups).toHaveBeenCalledWith(annotationGroups);
   });
 
-  it('should delete annotation groups by quantity takeoff item id', () => {
+  it('should delete a list of annotation groups by quantity takeoff item id', () => {
     const quantityTakeoffId = 'q-1';
     const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
 
-    service.deleteAnnotationGroupByQuantityTakeoffId(quantityTakeoffId);
+    service.deleteAnnotationGroupsByQuantityTakeoffIds([quantityTakeoffId]);
 
-    expect(annotationsFacadeStub.deleteAnnotationGroupByEstimateLineItemId).toHaveBeenCalledWith(quantityTakeoffId);
+    expect(annotationsFacadeStub.deleteAnnotationGroupsByItemIds).toHaveBeenCalledWith([quantityTakeoffId]);
   });
 
   it('should set selectedEstimateId$ with the selectedEstimateId$ from EstimatesFacade', () => {
@@ -165,7 +201,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
 
     expect(result).toEqual('d-1');
   });
-  
+
   it('should set isAnnotationGroupDeleted$ from AnnotationsFacade', () => {
     const annotationsFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);
     annotationsFacade.isAnnotationGroupDeleted$ = of(true);
@@ -186,5 +222,63 @@ describe('QuantityTakeoffFeatureStateService', () => {
     service.isAnnotationGroupDeletionFailed$.subscribe((error) => (result = error));
 
     expect(result).toBeTruthy();
+  });
+
+  it('should get All Mep Grid Views from facade', () => {
+    const viewSettingsGroupKey = '123.livecount-next.userId.mepGridViews';
+    const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
+    service.viewSettingsGroupKey = viewSettingsGroupKey;
+
+    service.getAllMepGridViews();
+
+    expect(mepGridViewsFacadeStub.getAllMepGridViews).toHaveBeenCalledWith(viewSettingsGroupKey);
+  });
+
+  it('should save Mep Grid View', () => {
+    const viewSettingsGroupKey = '123.livecount-next.userId.mepGridViews';
+    const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
+    service.viewSettingsGroupKey = viewSettingsGroupKey;
+    const view = {id: '1', name: 'new view', gridConfig: []};
+
+    service.saveMepGridView(view);
+
+    expect(mepGridViewsFacadeStub.saveMepGridView).toHaveBeenCalledWith(viewSettingsGroupKey, view);
+  });
+
+  it('should update Mep Grid View', () => {
+    const viewSettingsGroupKey = '123.livecount-next.userId.mepGridViews';
+    const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
+    service.viewSettingsGroupKey = viewSettingsGroupKey;
+
+    service.updateMepGridView('1','', '');
+
+    expect(mepGridViewsFacadeStub.updateMepGridView).toHaveBeenCalledWith(viewSettingsGroupKey, '1', '', '');
+  });
+
+  it('should set Selected View', () => {
+    const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
+    const view = {id: '1', name: 'new view', gridConfig: []};
+
+    service.setSelectedView(view);
+
+    expect(mepGridViewsFacadeStub.setSelectedView).toHaveBeenCalledWith(view);
+  });
+
+  it('should check Application Settings whether the Group Exists', () => {
+    const viewSettingsGroupKey = '123.livecount-next.userId.mepGridViews';
+    const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
+    service.viewSettingsGroupKey = viewSettingsGroupKey;
+
+    service.checkApplicationSettingsGroupExists();
+
+    expect(mepGridViewsFacadeStub.checkApplicationSettingsGroupExists).toHaveBeenCalledWith(viewSettingsGroupKey);
+  });
+
+  it('should set Is Grid Updated Flag', () => {
+    const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
+
+    service.setIsGridUpdated(true);
+
+    expect(mepGridViewsFacadeStub.setIsGridUpdated).toHaveBeenCalledWith(true);
   });
 });

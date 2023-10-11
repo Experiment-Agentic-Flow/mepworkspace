@@ -27,36 +27,41 @@
   }
 
   .add-layers-container {
-    max-height: 275px;
-    overflow: auto;
-    &::-webkit-scrollbar {
-      width: 5px;
-    }
-    &::-webkit-scrollbar-thumb {
-      width: 5px;
-      background-color: $col_gray_11;
-      border-radius: 3px;
-    }
-
     .add-layers-table {
       display: flex;
       flex-direction: column;
+
+      .add-layers-table-body {
+        // add virtual scroll bar only when needed
+        max-height: 330px;
+        overflow-y: auto;
+        border-right: 1px solid $col_gray_15;
+
+        &::-webkit-scrollbar {
+          width: 6px;
+        }
+        &::-webkit-scrollbar-thumb {
+          width: 6px;
+          background-color: $col_gray_11;
+          border-radius: 3px;
+        }
+      }
 
       .add-layers-table-head,
       .add-layers-table-row {
         display: flex;
         border: 1px solid $col_gray_15;
         .layer-style-table-column {
-          #layer-style-selector {
+          .layer-style-selector {
             width: 100%;
           }
         }
         .layer-name-table-column,
         .layer-style-table-column {
-          flex: 1 1 auto;
+          flex: 1 1;
           justify-content: flex-start;
           border-right: 1px solid $col_gray_15;
-          padding: 0px 12px;
+          padding: 10px 12px;
         }
         .remove-layer-table-column {
           justify-content: center;
@@ -74,12 +79,19 @@
             }
           }
         }
+
+        .remove-layer-table-column-scrollbar {
+          min-width: 58px !important;
+          border-right: 1px solid $col_gray_15 !important;
+        }
+
         .layer-name-table-column,
         .layer-style-table-column,
         .remove-layer-table-column {
           display: flex;
-          align-items: center;
-          label {
+          flex-direction: column;
+          justify-content: center;
+          .column-title {
             color: $col_gray_15;
             font-size: 14px;
             font-weight: 600;
@@ -91,10 +103,11 @@
         height: 32px;
       }
       .add-layers-table-row {
-        height: 56px;
         border-top-width: 0px;
+        border-right: none;
       }
     }
+
     .btn-primary {
       background-color: $col_white;
       color: $col_blue;
@@ -108,8 +121,18 @@
 
   .buttons-section {
     display: flex;
-    justify-content: flex-end;
-    gap: 8px;
+    justify-content: space-between;
+
+    .add-layers-section {
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    .save-section {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
   }
 }
 

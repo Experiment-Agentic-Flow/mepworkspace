@@ -1,7 +1,7 @@
 import { AsyncValidator, AbstractControl, NG_ASYNC_VALIDATORS } from '@angular/forms';
 import { Injectable, Directive, forwardRef, Input, OnDestroy } from '@angular/core';
 import { delay, filter, map, switchMap, takeWhile } from 'rxjs/operators';
-import { EstimateLineItemSummaryService, SummaryFacade, StateService } from '@hcworkspace/hcui/summary/data-access';
+import { EstimateLineItemSummaryService, StateService } from '@hcworkspace/hcui/summary/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { of } from 'rxjs';
 
@@ -22,52 +22,23 @@ export class UniqueQuoteNameValidatorDirective implements AsyncValidator, OnDest
 
   alive = true;
   alreadyExists: string = null;
-  pricedItems;
   estimate: Estimate;
 
-  constructor(
-    private summaryFacade: SummaryFacade,
-    stateService: StateService,
-    private lineItemSummaryService: EstimateLineItemSummaryService
-  ) {
-    this.summaryFacade.summary$.pipe(takeWhile(() => this.alive)).subscribe((x) => {
-      this.pricedItems = x.pricedItems;
-    });
-
+  constructor(stateService: StateService, private lineItemSummaryService: EstimateLineItemSummaryService) {
     stateService.selectedEstimate$
       .pipe(takeWhile(() => this.alive))
       .subscribe((estimate) => (this.estimate = estimate));
   }
   validate(control: AbstractControl) {
-    // NEW way, using API
-    if (this.estimate.version >= 2) {
-      return of({ nonUniqueName: true }).pipe(
-        filter(() => !!control.value?.trim()),
-        delay(500),
-        switchMap((validationFailureResult) => {
-          return this.lineItemSummaryService
-            .quoteExists(this.estimate.id, control.value)
-            .pipe(map((quoteExists) => (quoteExists ? validationFailureResult : null)));
-        })
-      );
-    } else {
-      // OLD way, using state
-      const spySubject = this.subjectParam;
-      this.alreadyExists = null;
-      this.pricedItems.forEach((y) => {
-        if (y.vendorQuotes) {
-          y.vendorQuotes.forEach((z) => {
-            if (z) {
-              if (spySubject && z.subject === spySubject.value) {
-                this.alreadyExists = 'yes';
-              }
-            }
-          });
-        }
-      });
-
-      return of(this.alreadyExists ? { nonUniqueName: true } : null);
-    }
+    return of({ nonUniqueName: true }).pipe(
+      filter(() => !!control.value?.trim()),
+      delay(500),
+      switchMap((validationFailureResult) => {
+        return this.lineItemSummaryService
+          .quoteExists(this.estimate.id, control.value)
+          .pipe(map((quoteExists) => (quoteExists ? validationFailureResult : null)));
+      })
+    );
   }
 
   ngOnDestroy() {

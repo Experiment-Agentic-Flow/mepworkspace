@@ -7,6 +7,8 @@ namespace liveCount_e2e.TestData.Canvas
 
     public string threeSixteenthToOne { get; set; } //1/16" = 1'
 
+    public string oneSixteenthToOne { get; set; }
+
     // Metric Drawing Scales
     public string oneTo500 { get; set; } // 1cm : 500cm , 1cm : 5M
 

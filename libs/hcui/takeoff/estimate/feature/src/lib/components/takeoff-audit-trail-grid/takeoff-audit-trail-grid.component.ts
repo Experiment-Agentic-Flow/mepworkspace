@@ -19,11 +19,12 @@ import {
   defaultDeleteToolbarItem,
   MEPToolbarItem,
   defaultCustomButtonToolbarItem,
+  defaultEditToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 import * as $ from 'jquery';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
+import { BehaviorSubject, combineLatest, of, Subject } from 'rxjs';
 import { AssemblyType, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
@@ -66,11 +67,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   isDuplicateRowAuditTrail: boolean;
   isLineItemAttachmentsEnabled: boolean;
-  isLinkUnlinkAnnotationEnabled: boolean;
   isDeleteTakeoffSagaEnabled: boolean = false;
   private isSpinnerVisible = new BehaviorSubject<boolean>(false);
   isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
   unsubscribe$ = new Subject();
+  isEditAssemblyAfterTOEnabled = false;
 
   @Input() dataSource: DataSource;
   @Input() gridStoreKey = 'audit-trail-grid';
@@ -109,6 +110,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         component: this.mepGrid.dxGrid.instance,
       });
     };
+
+
   }
 
   private createGridOptions() {
@@ -168,6 +171,24 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private prepareGridToolBar() {
     this.gridOptions.toolbarOptions.items = [
       {
+        ...defaultEditToolbarItem,
+        id: 'editAssembly',
+        disableItem$: this.selectedRows
+          .asObservable()
+          .pipe(map((rows) => (rows.length == 0 || !rows[0].isAssembly))),
+        tooltipText$: this.selectedRows
+          .asObservable()
+          .pipe(
+            map((rows) =>
+                (rows.length == 0 || !rows[0].isAssembly)
+                ? this.translocoService.translate('estimateTakeoffFeature.disabledEditAssemblyButtonTooltip')
+                : this.translocoService.translate('estimateTakeoffFeature.editAssemblyButtonTooltip')
+            )
+          ),
+        itemClicked: (action: MEPToolbarItem) => { },
+        visible: this.isEditAssemblyAfterTOEnabled,
+      },
+      {
         ...defaultCustomButtonToolbarItem,
         id: 'link',
         disableItem$: this.selectedRows
@@ -185,7 +206,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         itemClicked: (action: MEPToolbarItem) => {
           this.linkAnnotation();
         },
-        visible: this.isLinkUnlinkAnnotationEnabled && this.hasGraphicalTakeoff === true,
+        visible: this.hasGraphicalTakeoff === true,
         imageSrc: 'assets/estimation/images/link.svg',
       },
       {
@@ -210,7 +231,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         itemClicked: (action: MEPToolbarItem) => {
           this.unlinkLineItemAnnotation();
         },
-        visible: this.isLinkUnlinkAnnotationEnabled && this.hasGraphicalTakeoff === true,
+        visible: this.hasGraphicalTakeoff === true,
         imageSrc: 'assets/estimation/images/link-off.svg',
       },
       {
@@ -321,8 +342,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.isLineItemAttachmentsEnabled = enabled;
     });
 
-    this.stateService.featureLinkUnlinkAnnotation$.pipe(take(1)).subscribe((enabled) => {
-      this.isLinkUnlinkAnnotationEnabled = enabled;
+    this.stateService.featureEditAssemblyAfterTO$.pipe(take(1)).subscribe((enabled) => {
+      this.isEditAssemblyAfterTOEnabled = enabled;
     });
 
     this.stateService.userId$
@@ -335,19 +356,18 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.prepareGridToolBar();
 
     combineLatest([
-      this.stateService.featureLinkUnlinkAnnotation$,
       this.stateService.isUnlinkedSuccessfully$,
       this.stateService.isLinkedSuccessfully$,
     ])
       .pipe(
         takeUntil(this.unsubscribe$),
         filter(
-          ([featureLinkUnlinkAnnotation, isUnlinkedSuccessfully, isLinkedSuccessfully]) =>
-            featureLinkUnlinkAnnotation && (isUnlinkedSuccessfully || isLinkedSuccessfully)
+          ([isUnlinkedSuccessfully, isLinkedSuccessfully]) =>
+            isUnlinkedSuccessfully || isLinkedSuccessfully
         ),
         withLatestFrom(this.stateService.selectedAnnotationGroup$)
       )
-      .subscribe(([[, isUnlinkedSuccessfully, isLinkedSuccessfully], selectedAnnotationGroup]) => {
+      .subscribe(([[isUnlinkedSuccessfully, isLinkedSuccessfully], selectedAnnotationGroup]) => {
         this.onToggleSpinner(false);
         this.refreshGrid();
         if (isUnlinkedSuccessfully) {
@@ -372,7 +392,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         }
       });
 
-    combineLatest([this.stateService.isDeleteTakeoffSagaEnabled$, this.stateService.isDeleteTakeoffSuccessfully$, this.stateService.deleteErrorInformation$])
+    combineLatest([this.stateService.isDeleteTakeoffSagaEnabled$,
+                   this.stateService.isDeleteTakeoffSuccessfully$,
+                   this.stateService.deleteErrorInformation$])
       .pipe(
         takeUntil(this.unsubscribe$),
         filter(
@@ -389,12 +411,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.isDeleteTakeoffSagaEnabled = enabled;
     });
 
-    combineLatest([this.stateService.featureLinkUnlinkAnnotation$, this.stateService.unlinkErrorInformation$])
+    combineLatest([this.stateService.unlinkErrorInformation$])
       .pipe(
         takeUntil(this.unsubscribe$),
         filter(
-          ([featureLinkUnlinkAnnotation, unlinkErrorInformation]) =>
-            featureLinkUnlinkAnnotation && unlinkErrorInformation?.errorMessage != null
+          ([unlinkErrorInformation]) =>
+            unlinkErrorInformation?.errorMessage != null
         )
       )
       .subscribe(() => {

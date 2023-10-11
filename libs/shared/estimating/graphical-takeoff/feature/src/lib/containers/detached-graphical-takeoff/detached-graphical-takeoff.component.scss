@@ -9,15 +9,11 @@
 }
 
 #takeoffMasterContainer {
-  height: calc(100vh - 73px);
+  height: calc(100vh - 118px);
   width: 100%;
   background-color: $col_white;
   position: relative;
   overflow-y: hidden;
-}
-
-.dynamic-height {
-  height: calc(100vh - 105px) !important;
 }
 
 .action-bar {

@@ -10,16 +10,21 @@ import { SummaryGridSwissConfig } from './summary-grid-swiss.config';
 describe('SummaryGridSwissConfig', () => {
   let currencySymbolSubject: ReplaySubject<string>;
   let userIdSubject: ReplaySubject<string>;
+  let selectedEstimateIdSubject: ReplaySubject<string>;
+
   beforeEach(() => {
     currencySymbolSubject = new ReplaySubject(1);
     userIdSubject = new ReplaySubject(1);
+    selectedEstimateIdSubject = new ReplaySubject(1);
 
-    const stateServiceStub = <any>{
+    const stateServiceStub = {
       currencySymbol$: currencySymbolSubject.asObservable(),
       userId$: userIdSubject.asObservable(),
       estimateWbsTrees$: of(<any>[]),
-      isSplitPriceLabourUnitEnabled$: of(false)
+      isSplitPriceLabourUnitEnabled$: of(false),
+      selectedEstimateId: selectedEstimateIdSubject.asObservable()
     };
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       providers: [
@@ -85,10 +90,12 @@ describe('SummaryGridSwissConfig', () => {
     });
   });
 
-  it('should provide a storage key for saving grid state that is unique to the user and summary grid', () => {
-    userIdSubject.next('user-id-1');
+  it('should provide a storage key for saving grid state that is unique to the user per estimate and summary grid', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.selectedEstimateId$ = of('estimate-id-1');
+    stateService.userId$ = of('user-id-1');
 
     const config = TestBed.inject(SummaryGridSwissConfig);
-    expect(config.options.stateStoring.storageKey).toEqual('summary-grid-user-state-user-id-1');
+    expect(config.options.stateStoring.storageKey).toEqual('summary-grid-user-state-user-id-1-estimateId-estimate-id-1');
   });
 });

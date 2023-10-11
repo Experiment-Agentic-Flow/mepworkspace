@@ -10,6 +10,7 @@ import { filter, take, takeWhile } from 'rxjs/operators';
 import { SummaryDrawingGroupingTemplateComponent } from '../templates/summary-drawing-grouping-template.component';
 import { SummaryWbsGroupingTemplateComponent } from '../templates/summary-wbs-grouping-template/summary-wbs-grouping-template.component';
 import { SummarySupplierGroupingTemplateComponent } from '../templates/summary-supplier-grouping-template.component';
+import { SummaryDescriptionCellTemplateComponent } from '../templates/summary-description-template/summary-description-template.component';
 
 @Injectable()
 export class SummaryGridColumnDefinition implements OnDestroy {
@@ -96,8 +97,8 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       dataField: 'itemDescription',
       caption: this.translocoService.translate('summary.grid.itemDescription'),
       customCellTemplate: {
-        templateName: 'summaryNotificationTemplate',
-        component: SummaryNotficationCellTemplateComponent,
+        templateName: 'summaryDescriptionTemplate',
+        component: SummaryDescriptionCellTemplateComponent,
       },
       width: 300,
       sortIndex: 1,

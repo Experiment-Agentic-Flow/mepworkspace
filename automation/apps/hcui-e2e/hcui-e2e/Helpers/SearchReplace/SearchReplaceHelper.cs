@@ -65,21 +65,21 @@ namespace hcui_e2e.Helpers.SearchReplace
       SelectCustomItem(lineItemRowIndex);
       ClickOnReplaceItemButton();
     }
-    public void SearchReplaceWithTradeServiceItemInAuditTrail(int itemToReplaceindex,Content.Content item, bool shouldReplaceMultipleInstance = false)
+    public void SearchReplaceWithTradeServiceItemInAuditTrail(int itemToReplaceindex, EstimateLineItemData item, bool shouldReplaceMultipleInstance = false)
     {
       NavigateToAuditTrailAndSelectAnItemToReplace(itemToReplaceindex);
       CheckSingleOrMultipleInstance(shouldReplaceMultipleInstance);
       SearchAndSelectTradeServiceItem(item);
       ClickOnReplaceItemButton();
     }
-    public void SearchReplaceWithItemLibraryItemInAuditTrail(int itemToReplaceindex, ItemLibrary.ItemLibrary item, bool shouldReplaceMultipleInstance = false)
+    public void SearchReplaceWithItemLibraryItemInAuditTrail(int itemToReplaceindex, EstimateLineItemData item, bool shouldReplaceMultipleInstance = false)
     {
       NavigateToAuditTrailAndSelectAnItemToReplace(itemToReplaceindex);
       CheckSingleOrMultipleInstance(shouldReplaceMultipleInstance);
       SearchAndSelectItemLibraryItem(item);
       ClickOnReplaceItemButton();
     }
-    public void SearchReplaceWithSecondItemLibraryItemInAuditTrail(int itemToReplaceindex, ItemLibrary.ItemLibrary item, bool shouldReplaceMultipleInstance = false)
+    public void SearchReplaceWithSecondItemLibraryItemInAuditTrail(int itemToReplaceindex, EstimateLineItemData item, bool shouldReplaceMultipleInstance = false)
     {
       NavigateToAuditTrailAndSelectAnItemToReplace(itemToReplaceindex);
       CheckSingleOrMultipleInstance(shouldReplaceMultipleInstance);
@@ -92,7 +92,7 @@ namespace hcui_e2e.Helpers.SearchReplace
       _searchAndReplacePage.WaitForCatalogNumberHeaderToBeVisible();
       _searchAndReplacePage.ClickOnLineItem(lineItemRowindex);
     }
-    public void SearchAndSelectTradeServiceItem(Content.Content item)
+    public void SearchAndSelectTradeServiceItem(EstimateLineItemData item)
     {
       FirstCommonStepsBeforeReplace(item.Source);
       _searchAndReplacePage.EnterDataInContentSourceSearchTextbox(item.CatalogNumber);
@@ -100,14 +100,14 @@ namespace hcui_e2e.Helpers.SearchReplace
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _searchAndReplacePage.ClickFirstDataRowTradeService();
     }
-    public void SearchAndSelectItemLibraryItem(ItemLibrary.ItemLibrary item)
+    public void SearchAndSelectItemLibraryItem(EstimateLineItemData item)
     {
       FirstCommonStepsBeforeReplace(item.Source);
       _searchAndReplacePage.ClickFirstItemListName();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _searchAndReplacePage.ClickFirstDataRow();
     }
-    public void SearchAndSelectSecondItemLibraryItem(ItemLibrary.ItemLibrary item)
+    public void SearchAndSelectSecondItemLibraryItem(EstimateLineItemData item)
     {
       FirstCommonStepsBeforeReplace(item.Source);
       _searchAndReplacePage.ClickSecondItemListName();

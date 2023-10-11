@@ -25,6 +25,7 @@ import { TabsModule } from 'ngx-bootstrap/tabs';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { InternalNotificationService } from '../services/internal-notification.service';
 import { MockInternalNotificationService } from '../../testing/mocks/mock-internal-notification.service';
+import { CustomerFeatureType } from '../models/customer-feature-type';
 
 describe('ReportsTabbedComponent', () => {
   let component: TabbedReportsComponent;
@@ -213,7 +214,7 @@ describe('ReportsTabbedComponent', () => {
       role: CustomerRole.manufacturer
     });
 
-    component.user.customerIsPremium = false;
+    component.user.customerFeatureType = CustomerFeatureType.basic;
     component.createTabs();
     component.routeChange('quotes');
     component.activeTab.report = null;

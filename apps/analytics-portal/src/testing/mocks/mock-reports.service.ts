@@ -58,10 +58,10 @@ export class MockReportsService {
   public getCommodities(): Observable<Paginated<string>> {
     return of({} as Paginated<string>);
   }
-
+/*
   public getAllReports(): Observable<ReportViewModel[]> {
     return of([]);
-  }
+  } */
 
   public getUrlForEmbedReport(): string {
     return `fake/url/for/getUrlForEmbedReport`;

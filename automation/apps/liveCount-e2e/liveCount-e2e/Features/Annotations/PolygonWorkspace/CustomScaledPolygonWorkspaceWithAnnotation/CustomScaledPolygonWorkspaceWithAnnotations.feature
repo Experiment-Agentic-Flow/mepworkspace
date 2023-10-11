@@ -96,7 +96,7 @@ Scenario: Apply custom scale to an existing polygon workspace which contains a d
   When the estimator draws a polygon workspace with default name and scale on default layer with default style
   And the estimator draws a dimension annotation within the placed polygon workspace
   And the estimator selects the existing polygon workspace and applies a custom <unitOfMeasure> scale
-  Then the estimator selects and validates the existing dimension annotation properties after custom <unitOfMeasure> scale applied
+  Then the estimator selects and validates the existing dimension annotation properties after custom "<unitOfMeasure>" scale applied
 
   Examples: 
     | regionIndustry | unitOfMeasure                | 

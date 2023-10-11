@@ -1,0 +1,16 @@
+<dx-popup
+    class="sysque-popup"
+    [(visible)]="visible"
+    [title]="applicationTitle"
+    [width]="width"
+    [height]="height"
+    [dragEnabled]="dragEnabled"
+    [hideOnOutsideClick]="hideOnOutsideClick"
+    [showCloseButton]="showCloseButton"
+    (onHiding)="onHiding.emit()"
+>
+    <div class="component-title">
+        <label>{{componentTitle}}</label>
+    </div>
+    <ng-content></ng-content>
+</dx-popup>

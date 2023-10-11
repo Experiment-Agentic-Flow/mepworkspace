@@ -1,5 +1,6 @@
 using hcui_e2e.Helpers.ItemLibrary;
 using hcui_e2e.Pages.ItemLibrary;
+using hcui_e2e.TestData;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
@@ -11,8 +12,8 @@ namespace hcui_e2e.Steps.ItemLibraryStageTestingSteps
   [Binding]
   public sealed class ItemLibraryStageTestingSteps
   {
-    private ItemLibrary _itemLibrary = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[0];
-    private ItemLibrary naElecItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
+    private EstimateLineItemData _itemLibrary = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[0];
+    private EstimateLineItemData naElecItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
     private ItemLibraryHelper _itemLibraryHelper;
     private ItemHelper _itemHelper;
     private ItemLibraryPage _itemLibraryPage;

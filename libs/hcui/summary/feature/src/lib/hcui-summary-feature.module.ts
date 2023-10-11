@@ -18,7 +18,6 @@ import {
   DxToolbarModule,
 } from 'devextreme-angular';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
-import { SummaryResolverService } from './services/summary-resolver.service';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -50,6 +49,8 @@ import { SendToProcurementComponent } from './components/send-to-procurement/sen
 import { featureScopeLoader, scopeName } from './transloco.scope';
 import { SummaryBreadcrumbResolver } from './services/summary-breadcrumb.resolver';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { SummaryDescriptionCellTemplateComponent } from './components/summary-grid/templates/summary-description-template/summary-description-template.component';
+import { SharedUserInterfaceMepItemInfoModule } from '@hcworkspace/shared/user-interface/mep-item-info';
 
 export const summaryRoutes: Route[] = [
   {
@@ -67,7 +68,6 @@ export const summaryRoutes: Route[] = [
       breadcrumbInformation: [{ key: 'summary', path: 'summary' }],
     },
     resolve: {
-      SummaryResolverService,
       breadcrumbData: SummaryBreadcrumbResolver,
     },
   },
@@ -131,6 +131,7 @@ export const summaryRoutes: Route[] = [
     SharedPlatformProjectsFeatureModule,
     SharedUserInterfaceMepDialogModule,
     SharedUserInterfaceMepSpinnerModule,
+    SharedUserInterfaceMepItemInfoModule
   ],
   declarations: [
     SummaryComponent,
@@ -145,6 +146,7 @@ export const summaryRoutes: Route[] = [
     SummaryDrawingGroupingTemplateComponent,
     SummaryWbsGroupingTemplateComponent,
     SummarySupplierGroupingTemplateComponent,
+    SummaryDescriptionCellTemplateComponent
   ],
   exports: [
     SummaryComponent,
@@ -156,7 +158,6 @@ export const summaryRoutes: Route[] = [
     SummarySupplierGroupingTemplateComponent,
   ],
   providers: [
-    SummaryResolverService,
     NotificationService,
     {
       provide: TRANSLOCO_SCOPE,
