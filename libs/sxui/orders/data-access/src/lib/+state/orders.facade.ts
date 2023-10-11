@@ -39,8 +39,8 @@ export class OrdersFacade {
   isSendOrderFailure$ = this.actions$.pipe(ofType(OrdersActions.sendOrderFailure));
   isLoadOrder$ = this.actions$.pipe(ofType(OrdersActions.loadOrder));
   isRecalculateOrderLineFailure$ = this.actions$.pipe(ofType(OrdersActions.orderLineRecalculateFailure));
-  isUpdatedBomLineSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.updateBomLineSuccess));
-  isUpdatedBomLineFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.updateBomLineFailure));
+  isUpdatedBomLinesSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.updateBomLinesSuccess));
+  isUpdatedBomLinesFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.updateBomLinesFailure));
   constructor(private store: Store, private actions$: Actions) {}
 
   createOrders(createOrdersRequest: CreateOrdersRequest) {

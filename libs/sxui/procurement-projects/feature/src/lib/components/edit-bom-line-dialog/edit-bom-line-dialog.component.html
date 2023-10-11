@@ -1,0 +1,80 @@
+<div *transloco="let t; read: 'procurementProjects.editBomLineDialog'">
+  <dx-popup
+    [width]="'auto'"
+    [height]="'auto'"
+    [dragEnabled]="false"
+    [hideOnOutsideClick]="false"
+    [visible]="isPopUpVisible"
+    title="{{ t('title') }}"
+    id="editBomDialog"
+    [showCloseButton]="false"
+    (onHidden)="closePopUp()"
+    [wrapperAttr]="{ class: 'edit-bom-line-dialog' }"
+  >
+    <div
+      id="editBomLinePopupContent"
+      *dxTemplate="let data of 'content'"
+      [mepSpinner]="showSpinner"
+      mepSpinnerSize="medium"
+    >
+      <span class="subTitle">{{ selectedItems }} {{ selectedItems === 1 ? t('selectedItem') : t('selectedItems') }}</span>
+
+      <dx-scroll-view [height]="'auto'" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="true">
+        <form [formGroup]="editBomLineForm" id="editBomLineForm" name="editBomLineForm" (ngSubmit)="onUpdateEvent($event)">
+          <div class="row">
+            <div class="edit-container">
+              <div class="col">
+                <div class="custom-input-wrapper">
+                  <div class="fx-layout-align-space-between-center">
+                    <label class="theme-input-label">{{ t('costCodeLabel') }}</label>
+                    <label class="theme-input-label">
+                      {{ editBomLineForm.get('costCode').value?.length || 0 }} / {{ COST_CODE_MAX_LENGTH }}</label>
+                  </div>
+
+                  <input
+                    #costCode
+                    id="costCode"
+                    class="theme-input"
+                    name="costCode"
+                    formControlName="costCode"
+                    [placeholder]="t('costCodePlaceholder')"
+                    maxlength="128"
+                  />
+                </div>
+
+                <div class="custom-input-wrapper">
+                  <label class="theme-input-label">{{ t('quantityLabel') }}</label>
+                  <input
+                    #quantity
+                    id="quantity"
+                    class="theme-input"
+                    name="quantity"
+                    formControlName="quantity"
+                    [placeholder]="t('quantityPlaceholder')"
+                    type="number"
+                    min="1"
+                    max="999999.99"
+                    step="0.01"
+                    (input)="decimalValidator($event)"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </dx-scroll-view>
+    </div>
+
+    <dxi-toolbar-item toolbar="bottom" location="after">
+      <button class="theme-button-secondary" id="btnCancel" (click)="closePopUp()">
+        {{ t('cancel') }}
+      </button>
+    </dxi-toolbar-item>
+
+    <dxi-toolbar-item toolbar="bottom" location="after">
+      <button class="theme-button-primary" id="btnEditProject" [disabled]="isDisabled" form="editBomLineForm" type="submit">
+        {{ t('save') }}
+      </button>
+    </dxi-toolbar-item>
+  </dx-popup>
+</div>

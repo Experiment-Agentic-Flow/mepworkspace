@@ -33,6 +33,7 @@ import { OrderItemsComponent } from '../../components/order-items/order-items.co
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { SxuiProjectsActions } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { Actions, ofType } from '@ngrx/effects';
+import { UpdateBomLineRequest } from '@hcworkspace/sxui/procurement-projects/model';
 
 @Component({
   selector: 'mep-orders',
@@ -448,17 +449,13 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       }
       else {
       orderLines.forEach((orderLine) =>{
-        this.stateService.updateBomLine(
-          orderLine.bomLineId,
-          'add',
-          '/supplierPrice',
-          orderLine.responsePricing.totalPrice.toString()
-        );
+        let operations = [{ op:'add', path:'/supplierPrice', value: orderLine.responsePricing.totalPrice.toString() }] as UpdateBomLineRequest[];
+        this.stateService.updateBomLines(orderLine.bomLineId, operations);
       });
      }
     });
 
-    this.ordersFacade.isUpdatedBomLineSuccess$.subscribe(() => {
+    this.ordersFacade.isUpdatedBomLinesSuccess$.subscribe(() => {
       countUpdateBomLine++;
 
       if(countUpdateBomLine === acceptedOrderLinesLength) {
@@ -467,7 +464,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       }
     });
 
-    this.ordersFacade.isUpdatedBomLineFailure$.pipe(
+    this.ordersFacade.isUpdatedBomLinesFailure$.pipe(
       takeUntil(this.unsubscribe$)).subscribe((_) => {
         this.toastService.error(this.translocoService.translateObject('orders.applyChanges.applyChangesFailure'), null, 1000);
     });
