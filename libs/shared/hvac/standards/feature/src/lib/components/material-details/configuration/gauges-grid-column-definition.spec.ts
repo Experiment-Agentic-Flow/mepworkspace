@@ -3,7 +3,7 @@ import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { GaugesGridColumnDefinition } from './gauges-grid-column-definition';
 import { StateService } from 'libs/shared/hvac/hvac-settings/feature/src/lib/application-services/state.service';
 import { of } from 'rxjs';
-import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
+import { UnitConversionService } from '../../../services/unit-conversion.service';
 import { ValidationRule } from 'devextreme/common';
 
 describe('GaugesGridColumnDefinition', () => {
@@ -43,7 +43,7 @@ describe('GaugesGridColumnDefinition', () => {
           expectedCaption: 'imperial (imperial/imperial)'
         },
       ];
-      
+
       const validRulesMetricWeight: ValidationRule[] = [
         {
           type: 'range',
@@ -118,6 +118,17 @@ describe('GaugesGridColumnDefinition', () => {
         expect(definitions.keyDownValidator).toHaveBeenCalledWith(event);
       });
 
+      it('should call pasteEvent when onPaste is triggered', () => {
+        const definitions = TestBed.inject(GaugesGridColumnDefinition);
+        const event = {};
+        spyOn(definitions, 'pasteEvent');
+
+        const options = definitions.weight.editorOptions;
+        options.onPaste(event);
+
+        expect(definitions.pasteEvent).toHaveBeenCalledWith(event);
+      });
+
     });
 
     describe('flat sheet price column', () => {
@@ -143,13 +154,13 @@ describe('GaugesGridColumnDefinition', () => {
           region: "UK"
         },
       ];
-            
+
       const validRulesMetricFlatSheetPrice: ValidationRule[] = [
         {
           type: 'range',
           min: 0.0,
           max: UnitConversionService.maxMetricFlatSheetPriceValue,
-          message:'hvacStandards.materials.validationErrorMessage999999.9999.'
+          message: 'hvacStandards.materials.validationErrorMessage999999.9999.'
         },
       ];
 
@@ -218,10 +229,21 @@ describe('GaugesGridColumnDefinition', () => {
         const definitions = TestBed.inject(GaugesGridColumnDefinition);
         spyOn(definitions, 'keyDownValidator');
 
-        const options = definitions.weight.editorOptions;
+        const options = definitions.flatSheetPrice.editorOptions;
         options.onKeyDown(event);
 
         expect(definitions.keyDownValidator).toHaveBeenCalledWith(event);
+      });
+
+      it('should call pasteEvent when onPaste is triggered', () => {
+        const definitions = TestBed.inject(GaugesGridColumnDefinition);
+        const event = {};
+        spyOn(definitions, 'pasteEvent');
+
+        const options = definitions.flatSheetPrice.editorOptions;
+        options.onPaste(event);
+
+        expect(definitions.pasteEvent).toHaveBeenCalledWith(event);
       });
 
     });
@@ -254,6 +276,43 @@ describe('GaugesGridColumnDefinition', () => {
       };
       definitions.keyDownValidator(event);
       expect(event.event.preventDefault).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('pasteEvent ', () => {
+    let definitions;
+
+    beforeEach(() => {
+      definitions = TestBed.inject(GaugesGridColumnDefinition);
+
+    });
+    [{ value: 'p', expectedValue: '0', previousValue:""}, { value: '12', expectedValue: '112',previousValue:"1" }, { value: '-12', expectedValue: '12',previousValue:"" }].forEach(testCase => {
+      it('should prevent keypress propagation for - key', () => {
+        const event = {
+          event:
+          {
+            originalEvent: {
+              preventDefault() { },
+
+              clipboardData: {
+
+                getData(value: string) { return testCase.value; }
+              },
+              target: {
+                selectionStart: 1,
+                value: testCase.previousValue,
+                selectionEnd: 5
+              }
+            }
+          }
+
+        };
+        spyOn(event.event.originalEvent, "preventDefault");
+
+        definitions.pasteEvent(event);
+
+        expect(event.event.originalEvent.target.value).toBe(testCase.expectedValue);
+      });
     });
   });
 });

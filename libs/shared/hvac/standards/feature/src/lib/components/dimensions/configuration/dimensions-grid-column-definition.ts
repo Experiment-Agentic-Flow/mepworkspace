@@ -5,6 +5,7 @@ import { featureScopeName } from '../../../transloco.scope';
 import { DimensionCellTemplateComponent } from '../templates/dimension-cell-template.component';
 import { UnitConversionService } from '../../../services/unit-conversion.service';
 import { Shape } from '@hcworkspace/shared/hvac/standards/model';
+import { delay } from 'rxjs/operators';
 
 @Injectable()
 export class DimensionsGridColumnDefinition {
@@ -40,7 +41,6 @@ export class DimensionsGridColumnDefinition {
       dataField: 'longSideDimension',
       name: 'dimension',
       dataType: 'number',
-
       validationRules: [
         createRangeRule({
           min: this.unitConversionService.getDisplayMinLongSideDimension(),
@@ -100,7 +100,8 @@ export class DimensionsGridColumnDefinition {
       // this min is set for not allowing user to add negative values
       min: 0,
       showSpinButtons: false,
-      onKeyDown: (event) => this.keyDownValidator(event)
+      onKeyDown: (event) => this.keyDownValidator(event),
+      onPaste: (event) => this.pasteEvent(event)
     };
   }
   getLookupEditorOptions() {
@@ -114,16 +115,30 @@ export class DimensionsGridColumnDefinition {
   }
 
   keyDownValidator(event) {
-    // if the 'key' value is longer than 1 character, it is a system key descriptor and should be fine
-    if (event.event.key.length > 1) {
-      return;
-    }
-
-    // if the value has only one character but is not a number, do not allow the keypress to propagate
-    const numbers = /[0-9]/;
-    if (!numbers.test(event.event.key) || event.event.key === "-") {
+    if (event.event.key === "-") {
       event.event.preventDefault();
     }
+  }
+
+  pasteEvent(event) {
+    event.event.originalEvent.preventDefault();
+    let modifiedText = event.event.originalEvent.clipboardData.getData('text').toString().replace(/[^0-9]/g, '')
+
+    const input = event.event.originalEvent.target as HTMLInputElement;
+    const currentPosition = input.selectionStart;
+    const currentValue = input.value;
+    const newValue = currentValue.substring(0, currentPosition) + modifiedText + currentValue.substring(input.selectionEnd);
+    
+    if (newValue) {
+      input.value = newValue;
+    } else {
+      //set default value
+      input.value = '0';
+    }
+
+    // Move the cursor to the end of the pasted text
+    input.selectionStart = currentPosition + modifiedText.length;
+    input.selectionEnd = currentPosition + modifiedText.length;
   }
 
   onDuplicateValidation(event: any): boolean {
