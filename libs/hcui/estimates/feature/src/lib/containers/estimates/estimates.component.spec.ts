@@ -36,6 +36,8 @@ describe('EstimatesComponent', () => {
       loadThumbNails(a) {},
       clearSelectedEstimate() {},
       selectEstimate(id: string) {},
+      disconnectDuplicateEstimateHub(){},
+      duplicateEstimateHubConnection: () => {},
     };
 
     const activatedRouteMock = <any>{
@@ -56,6 +58,7 @@ describe('EstimatesComponent', () => {
         TruEst_OpenFromProjectSight: true,
       }),
       featureDevBreadcrumbs$: EMPTY,
+      userId$: EMPTY,
       setProjectId() {},
     };
 
@@ -231,5 +234,38 @@ describe('EstimatesComponent', () => {
 
       expect(subject.featureDevBreadcrumbs).toEqual(testCase);
     });
+  });
+
+  it('should call duplicateEstimateHubConnection and set userId with stateService.userId$', () => {
+    const stateService = TestBed.inject(StateService);
+    const userId = 'UserId';
+    stateService.userId$ = of(userId);
+
+    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+    const duplicateHubConnectionSpy = spyOn(estimatesFacade, 'duplicateEstimateHubConnection');
+
+    const fixture = TestBed.createComponent(EstimatesComponent);
+    const subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(subject.userId).toEqual(userId);
+    expect(duplicateHubConnectionSpy).toHaveBeenCalledOnceWith(userId);
+  });
+
+  it('should call disconnectDuplicateEstimateHub with the userId', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const userId = 'userId1';
+    stateService.userId$ = of(userId);
+
+    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+    const disconnectDuplicateHubSpy = spyOn(estimatesFacade, 'disconnectDuplicateEstimateHub');
+
+    const fixture = TestBed.createComponent(EstimatesComponent);
+    const subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    subject.ngOnDestroy();
+
+    expect(disconnectDuplicateHubSpy).toHaveBeenCalledOnceWith(userId);
   });
 });

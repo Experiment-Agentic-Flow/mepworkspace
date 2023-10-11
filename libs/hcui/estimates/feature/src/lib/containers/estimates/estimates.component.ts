@@ -86,7 +86,6 @@ export class EstimatesComponent implements OnInit, OnDestroy {
         takeWhile(() => this.alive),
       )
       .subscribe((userId) => {
-        debugger
         this.userId = userId;
         this.estimatesFacade.duplicateEstimateHubConnection(userId);
       });
