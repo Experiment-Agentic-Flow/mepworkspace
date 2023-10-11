@@ -5,8 +5,16 @@ import { Component, Input, OnInit } from '@angular/core';
   templateUrl: './content-list-container.component.html',
   styleUrls: ['./content-list-container.component.scss'],
 })
-export class ContentListContainerComponent implements OnInit {
+export class ContentListContainerComponent {
   @Input() categories: string[];
+  openAddListItem = false;
 
-  ngOnInit() {}
+  onOpenAddListItem() {
+    this.openAddListItem = true;
+  }
+
+  onCloseAddListItem() {
+    this.openAddListItem = false;
+  }
+  
 }

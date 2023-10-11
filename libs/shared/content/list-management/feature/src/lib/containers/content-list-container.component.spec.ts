@@ -33,4 +33,25 @@ describe('ContentListContainerComponent', () => {
     initComponent();
     expect(component).toBeTruthy();
   });
+
+  it('should have openAddListItem set to false as default value', () => {
+    initComponent();
+    expect(component.openAddListItem).toBeFalse();
+  });
+
+  describe('onOpenAddListItem', () => {
+    it('should set openAddListItem to true', () => {
+      initComponent();
+      component.onOpenAddListItem();
+      expect(component.openAddListItem).toBeTrue();
+    });
+  });
+
+  describe('onCloseAddListItem', () => {
+    it('should set openAddListItem to false', () => {
+      initComponent();
+      component.onCloseAddListItem();
+      expect(component.openAddListItem).toBeFalse();
+    });
+  });
 });

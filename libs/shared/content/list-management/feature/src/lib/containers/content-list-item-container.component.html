@@ -1,0 +1,21 @@
+<div *ngIf="isOpen" class="add-list-item-container" (click)="clickOnOutsideOfSliderPanel($event)">
+  <div *transloco="let t; read: 'listManagement.contentListItemManagement'">
+    <mep-slider-panel
+      id="addListItemSlider"
+      direction="bottom"
+      [canTrapFocus]="true"
+      [isOpen]="true"
+      (close)="onClose()"
+      [panelHeight]="'82.8%'"
+      [panelWidth]="'100%'"
+      [showCloseBtn]="true"
+      [isHeaderHidden]="false"
+      [showMepBusy]="false"
+      [mepBusySize]="'medium'"
+    >
+      <ng-template #headerTitleTemplate>
+        <h2 class="title">{{ t('addItemsToList') }}</h2>
+      </ng-template>
+    </mep-slider-panel>
+  </div>
+</div>

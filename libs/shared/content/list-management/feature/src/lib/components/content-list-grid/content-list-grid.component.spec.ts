@@ -1,16 +1,43 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { ContentListGridComponent } from './content-list-grid.component';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { ContentListGridFacade } from '@hcworkspace/shared/content/list-management/data-access';
+import { ContentListGridConfig } from '../configuration/content-list-grid.config';
 
 describe('ContentListGridComponent', () => {
   let contentListGridFacade: ContentListGridFacade;
   let fixture: ComponentFixture<ContentListGridComponent>;
   let component: ContentListGridComponent;
+
+  const contentListGridConfigStub = {
+    getGridOptions() {
+      return {
+        editing: {
+          mode: '',
+          refreshMode: '',
+        },
+        scrolling: {
+          showScrollbar: '',
+          rowRenderingMode: '',
+          mode: '',
+        },
+        paging: {
+          pageSize: 0,
+        },
+        toolbarOptions: {
+          visible: false,
+          items: [],
+        },
+        remoteOperations: false,
+        wordWrapEnabled: false,
+        hoverStateEnabled: false,
+      };
+    },
+  };
 
   beforeEach(async () => {
     contentListGridFacade = MockService(ContentListGridFacade);
@@ -30,17 +57,20 @@ describe('ContentListGridComponent', () => {
           provide: ContentListGridFacade,
           useFactory: () => contentListGridFacade,
         },
+        { provide: ContentListGridConfig, useFactory: () => contentListGridConfigStub },
       ],
-    }).overrideComponent(ContentListGridComponent, {
-      set: {
-        providers: [
-          {
-            provide: ContentListGridFacade,
-            useFactory: () => contentListGridFacade,
-          },
-        ],
-      },
-    }).compileComponents();
+    })
+      .overrideComponent(ContentListGridComponent, {
+        set: {
+          providers: [
+            {
+              provide: ContentListGridFacade,
+              useFactory: () => contentListGridFacade,
+            },
+          ],
+        },
+      })
+      .compileComponents();
   });
 
   function initializeComponent() {
@@ -56,6 +86,28 @@ describe('ContentListGridComponent', () => {
   });
 
   describe('ngOnInit', () => {
+    describe('gridOptions configuration', () => {
+      it('should set gridOptions', () => {
+        const expectedGridOptions = TestBed.inject(ContentListGridConfig);
+
+        initializeComponent();
+
+        component.gridOptions.toolbarOptions.items = [];
+        expect(component.gridOptions).toEqual(jasmine.objectContaining(expectedGridOptions.getGridOptions()));
+      });
+
+      it('should configure the ToolBar on the Grid', () => {
+        initializeComponent();
+
+        expect(component.gridOptions.toolbarOptions.items[0]).toEqual(
+          jasmine.objectContaining({
+            template: 'createAction',
+            location: 'after',
+          })
+        );
+      });
+    });
+
     it('should set selectedListId', () => {
       const expectedContentList = {
         id: '1234',

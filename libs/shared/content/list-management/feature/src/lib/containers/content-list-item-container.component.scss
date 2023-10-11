@@ -1,0 +1,44 @@
+@import 'trimbleThemes/theme.scss';
+
+:host ::ng-deep .add-list-item-container {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: 0;
+  height: 100%;
+  z-index: 1600;
+  background-color: rgba($col_gray_8, 0.6);
+  & #addListItemSlider {
+    .takeoff-toolbar-container .takeoff-dx-toolbar {
+      padding-left: 0px;
+    }
+
+    #sidePanel {
+      width: 100% !important;
+      border-radius: 10px 10px 0 0;
+      bottom: 0px;
+
+      .header {
+        padding: 0 0 0 10px;
+        height: 42px;
+        border-radius: 10px 10px 0 0;
+        background-color: $col_gray_light;
+      }
+
+      #closePanel {
+        padding: 5px 5px 0 0;
+        font-size: 24px;
+        border-radius: 10px 10px 0 0;
+        background-color: $col_gray_light;
+      }
+
+      .title {
+        font-size: 18px;
+        color: $col_gray_8;
+        padding: 8px;
+        margin: 4px 0 0 0;
+      }
+    }
+  }
+}
