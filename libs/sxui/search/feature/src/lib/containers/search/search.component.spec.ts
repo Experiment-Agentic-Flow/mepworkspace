@@ -32,6 +32,10 @@ describe('SearchComponent', () => {
       return of(true);
     },
 
+    get isAddNewBomLinesFailure$() {
+      return of(false);
+    },
+
     get selectedProject$() {
       return of([]);
     },

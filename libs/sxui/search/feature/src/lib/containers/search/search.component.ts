@@ -8,6 +8,7 @@ import { featureScopeName } from '../../transloco.scope';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { Router } from '@angular/router';
 import { BomLineInterface } from './bom-line.interface';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({
   selector: 'mep-search',
@@ -23,6 +24,7 @@ export class SearchComponent implements OnInit, OnDestroy {
   selectedBomLines: BomLineInterface[] = [];
   searchOpenedFromBomPage: boolean;
   projectId: string;
+  readonly translationScopeSelector: string = 'sxuiSearchContentProvider';
 
   private translationScope: ProviderScope | undefined;
 
@@ -31,6 +33,7 @@ export class SearchComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
     private projectFacade: SxuiProjectsFacade,
+    private toastService: MepToastService,
     private router: Router
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
@@ -59,9 +62,13 @@ export class SearchComponent implements OnInit, OnDestroy {
       this.projectId = project.id;
     });
 
-    this.projectFacade.isAddNewBomLinesSuccess$.subscribe((isUpdateSuccess) => {
+    this.projectFacade.isAddNewBomLinesSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.router.navigate([`/bom/${this.bomId}`]);
     });
+
+    this.projectFacade.isAddNewBomLinesFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.toastService.error(this.translocoService.translate(`${this.translationScopeSelector}.search.addBomLineFailed`));
+    })
 
     this.projectFacade.searchOpenedFromBomPage$.pipe(takeUntil(this.unsubscribe$)).subscribe((opened) => {
       this.searchOpenedFromBomPage = opened;
