@@ -35,7 +35,7 @@ import { ImportScheduleComponent } from './components/tools/import-schedule/impo
     DxNumberBoxModule,
     DxPopupModule,
     DxFileUploaderModule,
-    FormsModule,
+    FormsModule
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   declarations: [
