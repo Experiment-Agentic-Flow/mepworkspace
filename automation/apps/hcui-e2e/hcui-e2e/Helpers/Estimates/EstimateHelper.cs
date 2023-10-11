@@ -111,9 +111,9 @@ namespace hcui_e2e.Helpers.Estimates
       _estimatesPage.WaitUntilPopUpInvisible();
     }
 
-    public void OpenEstimate(string estimateName)
+    public void OpenEstimate()
     {
-      _estimatesPage.EnterValueInFilterEstimatesTextbox(estimateName);
+      _estimatesPage.EnterValueInFilterEstimatesTextbox(_createEstimateData.Status);
       _estimatesPage.DoubleClickFirstEstimateDisplayed();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
@@ -132,32 +132,32 @@ namespace hcui_e2e.Helpers.Estimates
 
     #region Private Methods
 
-    private void CommonStepsToCreateAnEstimate
+    public void CommonStepsToCreateAnEstimate
     (CreateEstimateDataModel createEstimateData)
     {
       _waitHelper.PowerNap();
-      _estimatePopUpPage.EnterEstimateName(createEstimateData.estimateName = "CreateEstimateName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm"));
-      _estimatePopUpPage.EnterEstimateId(createEstimateData.estimateId = "estimateId" + "_" + DateTime.Now.ToString("yyyyMMddHHmm"));
+      _estimatePopUpPage.EnterEstimateName(createEstimateData.EstimateName = "CreateEstimateName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm"));
+      _estimatePopUpPage.EnterEstimateId(createEstimateData.EstimateId = "estimateId" + "_" + DateTime.Now.ToString("yyyyMMddHHmm"));
       _estimatePopUpPage.SelectStatus(createEstimateData.Status);
       createEstimateData.BidDateTime = DateTime.Today.ToString("MM/dd/yyyy");
       _estimatePopUpPage.EnterDataInSubmitByDateTimeTextbox(createEstimateData.BidDateTime);
-      if (createEstimateData.regionIndustry == "USMech" || createEstimateData.regionIndustry == "USElec" || createEstimateData.regionIndustry == "CAMech" || createEstimateData.regionIndustry == "CAElec")
+      if (createEstimateData.RegionIndustry == "USMech" || createEstimateData.RegionIndustry == "USElec" || createEstimateData.RegionIndustry == "CAMech" || createEstimateData.RegionIndustry == "CAElec")
       {
         _estimatePopUpPage.SelectLaborUnits(createEstimateData.LaborUnits);
         _estimatePopUpPage.SelectMeasurementUnits(createEstimateData.MeasurementUnits);
       }
     }
 
-    private void CommonStepsToEditAnEstimate
+    public void CommonStepsToEditAnEstimate
     (CreateEstimateDataModel editEstimateData)
     {
       _waitHelper.PowerNap();
-      _estimatePopUpPage.EnterEstimateName(editEstimateData.estimateName = "EditEstimateName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm"));
-      _estimatePopUpPage.EnterEstimateId(editEstimateData.estimateId = "estimateId" + "_" + DateTime.Now.ToString("yyyyMMddHHmm"));
+      _estimatePopUpPage.EnterEstimateName(editEstimateData.EstimateName = "EditEstimateName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm"));
+      _estimatePopUpPage.EnterEstimateId(editEstimateData.EstimateId = "estimateId" + "_" + DateTime.Now.ToString("yyyyMMddHHmm"));
       _estimatePopUpPage.SelectStatus(editEstimateData.Status);
       editEstimateData.BidDateTime = DateTime.Today.ToString("MM/dd/yyyy");
       _estimatePopUpPage.EnterDataInSubmitByDateTimeTextbox(editEstimateData.BidDateTime);
-      if (editEstimateData.regionIndustry == "USMech" || editEstimateData.regionIndustry == "USElec" || editEstimateData.regionIndustry == "CAMech" || editEstimateData.regionIndustry == "CAElec")
+      if (editEstimateData.RegionIndustry == "USMech" || editEstimateData.RegionIndustry == "USElec" || editEstimateData.RegionIndustry == "CAMech" || editEstimateData.RegionIndustry == "CAElec")
       {
         _estimatePopUpPage.SelectLaborUnits(editEstimateData.LaborUnits);
         _estimatePopUpPage.SelectMeasurementUnits(editEstimateData.MeasurementUnits);

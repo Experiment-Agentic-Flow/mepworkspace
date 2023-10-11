@@ -1,22 +1,22 @@
 [
   //Create a new estimate
   {
-    "bidDateTime": "",
-    "status": "Draft",
-    "laborUnits": "Trimble Labor",
-    "measurementUnits": "Imperial (feet, inches)",
-    "estimateId": "",
-    "estimateName": "",
-    "regionIndustry": ""
+    "BidDateTime": "",
+    "Status": "Draft",
+    "LaborUnits": "Trimble Labor",
+    "MeasurementUnits": "Imperial (feet, inches)",
+    "EstimateId": "",
+    "EstimateName": "",
+    "RegionIndustry": ""
   },
   // Edit an estimate
   {
-    "bidDateTime": "",
-    "status": "Won",
-    "laborUnits": "Trimble Labor",
-    "measurementUnits": "Metric (centimeters, meters)",
-    "estimateId": "",
-    "estimateName": "",
-    "regionIndustry": ""
+    "BidDateTime": "",
+    "Status": "Won",
+    "LaborUnits": "Trimble Labor",
+    "MeasurementUnits": "Metric (centimeters, meters)",
+    "EstimateId": "",
+    "EstimateName": "",
+    "RegionIndustry": ""
   }
 ]
