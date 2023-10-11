@@ -272,6 +272,7 @@ export class OrchestrationEffects {
         map((_) => {
           const error = this.translocoService.translate('takeoff.assemblyLibraryUnavailable');
           this.toastService.error('', 'toastError', 5000, [error]);
+          this.router.navigate(['/']);
         })
       ),
     { dispatch: false }
