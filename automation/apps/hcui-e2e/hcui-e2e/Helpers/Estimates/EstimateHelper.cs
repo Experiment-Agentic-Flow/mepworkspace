@@ -132,7 +132,7 @@ namespace hcui_e2e.Helpers.Estimates
 
     #region Private Methods
 
-    public void CommonStepsToCreateAnEstimate
+    private void CommonStepsToCreateAnEstimate
     (CreateEstimateDataModel createEstimateData)
     {
       _waitHelper.PowerNap();
@@ -148,7 +148,7 @@ namespace hcui_e2e.Helpers.Estimates
       }
     }
 
-    public void CommonStepsToEditAnEstimate
+    private void CommonStepsToEditAnEstimate
     (CreateEstimateDataModel editEstimateData)
     {
       _waitHelper.PowerNap();

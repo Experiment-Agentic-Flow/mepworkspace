@@ -1,17 +1,12 @@
-using hcui_e2e.Features.Estimate;
 using hcui_e2e.Helpers.Estimates;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.Estimates;
-using hcui_e2e.Pages.TakeoffOptions;
-using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
-using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Security.Policy;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -28,7 +23,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     private CreateEstimateDataModel _createEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/estimateData.json"))[0];
     private CreateEstimateDataModel _editEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/estimateData.json"))[1];
 
-    public EstimateFeatureSteps(EstimateHelper estimateHelper, EstimatesPage estimatesPage, ProjectHelper projectHelper, WaitHelper waitHelper,AuditTrailPage auditTrailPage)
+    public EstimateFeatureSteps(EstimateHelper estimateHelper, EstimatesPage estimatesPage, ProjectHelper projectHelper, WaitHelper waitHelper, AuditTrailPage auditTrailPage)
     {
       _estimateHelper = estimateHelper;
       _estimatesPage = estimatesPage;
