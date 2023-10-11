@@ -145,6 +145,33 @@ describe('ContentSearchComponent', () => {
     expect(options.api).toEqual(contentSearchService);
   });
 
+  describe('ngOninit', () => {
+    it('should set the currentSliderWidth from local storage', () => {
+      spyOn(localStorage, 'getItem').and.returnValue('500');
+      const testFixture = TestBed.createComponent(ContentSearchComponent);
+      component = testFixture.componentInstance;
+      component.currentSliderWidth = '100';
+      testFixture.detectChanges();
+
+      component.ngOnInit();
+
+      expect(component.currentSliderWidth).toEqual('500');
+      expect(localStorage.getItem).toHaveBeenCalledWith('mep-content-search-slider-width');
+    });
+
+    it('should set the currentSliderWidth to the default if not set in local storage', () => {
+      spyOn(localStorage, 'getItem').and.returnValue(null);
+      const testFixture = TestBed.createComponent(ContentSearchComponent);
+      component = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      component.ngOnInit();
+
+      expect(component.currentSliderWidth).toEqual('285');
+      expect(localStorage.getItem).toHaveBeenCalledWith('mep-content-search-slider-width');
+    });
+  });
+
   describe('Search Panel', () => {
     it('should display the search panel when keyword search is supported by the current provider', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade);
@@ -512,6 +539,21 @@ describe('ContentSearchComponent', () => {
 
       const sidePanel = testFixture.debugElement.query(By.css('.side-panel')).nativeElement as HTMLDivElement;
       expect(sidePanel.getAttribute('hidden')).toBeNull();
+    });
+  });
+
+  describe('onDragEnd', () => {
+    it('should set the currentSliderWidth and save the new size to local storage', () => {
+      spyOn(localStorage, 'setItem');
+      const testFixture = TestBed.createComponent(ContentSearchComponent);
+      component = testFixture.componentInstance;
+      component.currentSliderWidth = '100';
+      testFixture.detectChanges();
+
+      component.onDragEnd(<any>{ sizes: [500] });
+
+      expect(component.currentSliderWidth).toEqual('500');
+      expect(localStorage.setItem).toHaveBeenCalledWith('mep-content-search-slider-width', '500');
     });
   });
 });
