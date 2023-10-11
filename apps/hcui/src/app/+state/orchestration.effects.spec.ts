@@ -43,6 +43,7 @@ describe('Orchestration effects', () => {
   beforeEach(() => {
     const router: Router = <any>{
       navigate() {},
+      url: 'current url',
     };
 
     const licenseFacadeStub: LicenseFacade = <any>{
@@ -673,7 +674,7 @@ describe('Orchestration effects', () => {
           expect(toastService.error).toHaveBeenCalledWith('', 'toastError', 5000, [
             'en.takeoff.assemblyLibraryUnavailable',
           ]);
-          expect(router.navigate).toHaveBeenCalledWith(['/'])
+          expect(router.navigate).toHaveBeenCalledWith(['current url'])
         });
       }
     );
