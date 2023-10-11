@@ -8,6 +8,7 @@ import {
   LayerTemplate,
   LayerTemplateToCreate,
   LayerTemplateToUpdate,
+  LayerToImport,
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -1251,8 +1252,7 @@ describe('LayersEffects', () => {
       });
 
       expect(effects.loadLayerTemplateLayerNodes$).toBeObservable(expected);
-      expect(listNodesSpy).toHaveBeenCalledTimes(1);
-      expect(listNodesSpy).toHaveBeenCalledWith('layer-templates-forest-id', layerTemplateId, false);
+      expect(listNodesSpy).toHaveBeenCalledOnceWith('layer-templates-forest-id', layerTemplateId, false);
     }));
 
     it('should dispatch loadLayerTemplateLayerNodesFailure when response is not ok', fakeAsync(() => {
@@ -1273,8 +1273,7 @@ describe('LayersEffects', () => {
       });
 
       expect(effects.loadLayerTemplateLayerNodes$).toBeObservable(expected);
-      expect(listNodesSpy).toHaveBeenCalledTimes(1);
-      expect(listNodesSpy).toHaveBeenCalledWith('layer-templates-forest-id', layerTemplateId, false);
+      expect(listNodesSpy).toHaveBeenCalledOnceWith('layer-templates-forest-id', layerTemplateId, false);
       expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
     }));
 
@@ -1297,8 +1296,7 @@ describe('LayersEffects', () => {
 
       expect(emittedAction).toEqual(LayersActions.loadLayerTemplateLayerNodesFailure({ error: 'API Error' }));
 
-      expect(listNodesSpy).toHaveBeenCalledTimes(1);
-      expect(listNodesSpy).toHaveBeenCalledWith('layer-templates-forest-id', layerTemplateId, false);
+      expect(listNodesSpy).toHaveBeenCalledOnceWith('layer-templates-forest-id', layerTemplateId, false);
       expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
     }));
   });
@@ -1368,6 +1366,116 @@ describe('LayersEffects', () => {
       );
       expect(deleteTreeSpy).toHaveBeenCalledTimes(1);
       expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('importLayersFromLayerTemplate$', () => {
+    it('should dispatch importLayersFromLayerTemplateSuccess when response is ok', fakeAsync(() => {
+      const layerTemplateId = 'layer-template-id';
+      const nodesResponse: TC.NodeResponse[] = [
+        {
+          id: 'layerId-1',
+          forestId: 'forestId',
+          treeId: layerTemplateId,
+          name: 'layer 1',
+          metadata: { styleReferenceId: 'style-id-1' },
+          deleted: false,
+        } as TC.NodeResponse,
+      ];
+
+      const serviceResponse: TC.ServiceResponse<TC.OrgChangesetResponseInline> = {
+        data: { nodes: nodesResponse } as TC.OrgChangesetResponseInline,
+        response: { ok: true, status: 200, statusText: 'OK' } as Response,
+      } as TC.ServiceResponse<TC.OrgChangesetResponseInline>;
+      const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      const bulkUpdateNodesSpy = spyOn(service, 'bulkUpdateNodes').and.returnValue(of(serviceResponse));
+
+      const layersToImport: LayerToImport[] = [
+        {
+          name: 'layer name to import',
+          metadata: { styleReferenceId: 'style-id-1' },
+        },
+      ];
+      actions = hot('-a-|', {
+        a: LayersActions.importLayersFromLayerTemplate({ layersToImport }),
+      });
+
+      const importedLayers: LayerNode[] = nodesResponse.map((responseNode) => {
+        const { forestId, id, name: nodeName, treeId, deleted, metadata } = responseNode;
+        return { forestId, id, nodeName, treeId, deleted, metadata };
+      });
+      const expected = hot('-a-|', {
+        a: LayersActions.importLayersFromLayerTemplateSuccess({ importedLayers }),
+      });
+
+      expect(effects.importLayersFromLayerTemplate$).toBeObservable(expected);
+      expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
+    }));
+
+    it('should dispatch importLayersFromLayerTemplateFailure when response is not ok', fakeAsync(() => {
+      const serviceResponse: TC.ServiceResponse<TC.OrgChangesetResponseInline> = {
+        data: {},
+        response: { ok: false, status: 400, statusText: 'BAD_REQUEST' } as Response,
+      } as TC.ServiceResponse<TC.OrgChangesetResponseInline>;
+
+      const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      const bulkUpdateNodesSpy = spyOn(service, 'bulkUpdateNodes').and.returnValue(of(serviceResponse));
+
+      const layersToImport: LayerToImport[] = [
+        {
+          name: 'layer name to import',
+          metadata: { styleReferenceId: 'style-id-1' },
+        },
+      ];
+      actions = hot('-a-|', {
+        a: LayersActions.importLayersFromLayerTemplate({ layersToImport }),
+      });
+
+      const expected = hot('-a-|', {
+        a: LayersActions.importLayersFromLayerTemplateFailure({ error: 'BAD_REQUEST' }),
+      });
+
+      expect(effects.importLayersFromLayerTemplate$).toBeObservable(expected);
+      expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
+      expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
+    }));
+
+    it('should dispatch importLayersFromLayerTemplateFailure on API error', fakeAsync(() => {
+      const actionsSubject = new ReplaySubject<any>(1);
+      actions = actionsSubject.asObservable();
+
+      const layersToImport: LayerToImport[] = [
+        {
+          name: 'layer name to import',
+          metadata: { styleReferenceId: 'style-id-1' },
+        },
+      ];
+
+      const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      const bulkUpdateNodesSpy = spyOn(service, 'bulkUpdateNodes').and.returnValue(throwError('API Error'));
+
+      let emittedAction;
+      effects.importLayersFromLayerTemplate$.subscribe((action) => {
+        emittedAction = action;
+      });
+
+      actionsSubject.next(LayersActions.importLayersFromLayerTemplate({ layersToImport }));
+
+      tick(2000);
+
+      expect(emittedAction).toEqual(LayersActions.importLayersFromLayerTemplateFailure({ error: 'API Error' }));
+      expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
+      expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
+    }));
+  });
+
+  describe('importLayersFromLayerTemplateSuccess$', () => {
+    it('should dispatch loadLayerNodes', () => {
+      actions = hot('-a-|', { a: LayersActions.importLayersFromLayerTemplateSuccess({ importedLayers: [] }) });
+      const expected = hot('-a-|', {
+        a: LayersActions.loadLayerNodes(),
+      });
+      expect(effects.importLayersFromLayerTemplateSuccess$).toBeObservable(expected);
     });
   });
 });

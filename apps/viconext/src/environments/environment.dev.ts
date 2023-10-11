@@ -22,4 +22,5 @@ export const environment: IEnvironment = {
   annotationsStylesURI: 'https://dev-services.trimbleplatform.ninja/annotationsstyles',
   licenseURIv3: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
   licenseURIv4: 'https://dev-services.trimbleplatform.ninja/licenses/v4',
+  applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
 };

@@ -32,4 +32,13 @@ export class CableFacade {
   fetchedCableThermalSettingsOptions$ = this.store.pipe(select(CableSelectors.fetchedCableThermalSettingsOptions));
   fetchedCableNeutralSettingOptions$ = this.store.pipe(select(CableSelectors.fetchedCableNeutralSettingOptions));
   fetchedComplianceRulesOptions$ = this.store.pipe(select(CableSelectors.fetchedComplianceRulesOptions));
+  fetchedEarthFaultDisconnectionTimeOptions$ = this.store.pipe(select(CableSelectors.fetchedEarthFaultDisconnectionTimeOptions));
+  fetchedParallelCablesSettingsOptions$ = this.store.pipe(select(CableSelectors.fetchedParallelCablesSettingsOptions));
+
+  groupedCircuitsSettings$ = this.store.pipe(select(CableSelectors.groupedCircuitsSettings));
+  groupedCircuitsOptions$ = this.store.pipe(select(CableSelectors.groupedCircuitsOptions));
+
+  applyEnabled$ = this.store.pipe(select(CableSelectors.isApplyEnabled));
+  applying$= this.store.pipe(select(CableSelectors.isApplying));
+
 }

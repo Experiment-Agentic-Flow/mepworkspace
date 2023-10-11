@@ -132,7 +132,11 @@ export class OrderListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.totalOfItems`),
       dataField: 'totalQuantity',
       alignment: 'right',
-      name: 'totalOfItems'
+      name: 'totalOfItems',
+      customCellTemplate: {
+        templateName: 'orderTotalCostCellTemplate',
+        component: OrderTotalCostCellTemplateComponent
+      }
     });
   }
 

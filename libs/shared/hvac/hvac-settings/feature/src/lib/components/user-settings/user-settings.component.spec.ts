@@ -87,7 +87,7 @@ describe('UserSettingsComponent', () => {
       it('should navigate to root', () => {
         component.onUserSettingsFormSubmit(null);
 
-        expect(routeSpy).toHaveBeenCalledWith('/');
+        expect(routeSpy).toHaveBeenCalledWith('/home');
       });
     });
 
@@ -95,7 +95,7 @@ describe('UserSettingsComponent', () => {
       it('should navigate to root', () => {
         component.onUserSettingsFormCancel(null);
 
-        expect(routeSpy).toHaveBeenCalledWith('/');
+        expect(routeSpy).toHaveBeenCalledWith('/home');
       });
     });
   });

@@ -1,0 +1,11 @@
+<!-- Using a custom input allows us to apply any theming and configuration per our requirements -->
+<div class="inline">
+  <dx-number-box 
+    class="dimension-input" 
+    [format]="numberFormat"
+    [min]="0"
+    (onInput)="onInput($event)"
+    [value]="defaultValue"
+  >
+  </dx-number-box>
+</div>

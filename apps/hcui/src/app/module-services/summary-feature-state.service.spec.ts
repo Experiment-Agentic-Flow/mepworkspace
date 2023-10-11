@@ -3,7 +3,6 @@ import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model'
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { LuckinsFacade } from '@hcworkspace/hcui/legacy/luckinsmodule';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -39,18 +38,6 @@ describe('SummaryFeatureStateService', () => {
       selectedEstimate$: EMPTY,
       currency$: of('USD'),
       wbsTreeList$: EMPTY,
-    };
-
-    const luckinsFacadeStub = <any>{
-      datePriceUpdateAvailable$: EMPTY,
-      isPriceUpdatesAvailable$: EMPTY,
-      isPriceUpdateSuccess$: EMPTY,
-      isPriceUpdateFailed$: EMPTY,
-      isPriceUpdateUndefined$: EMPTY,
-      isPriceUpdatePending$: EMPTY,
-      checkForPriceUpdate() {},
-      cancelCheckForPriceUpdate() {},
-      applyPriceUpdate() {},
     };
 
     const drawingFacadeStub = <any>{
@@ -93,7 +80,6 @@ describe('SummaryFeatureStateService', () => {
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
-        { provide: LuckinsFacade, useFactory: () => luckinsFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: ContactsFacade, useFactoy: () => contactsFacadeStub },
         { provide: ContentViewTypeService, useFactory: () => contentViewTypeServiceStub },

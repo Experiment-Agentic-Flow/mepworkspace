@@ -1,0 +1,15 @@
+[
+  {
+    "QuoteOrderHeader": "Quote/Order #",
+    "SupplierHeader": "Supplier",
+    "TypeHeader": "Type",
+    "ProjectNameHeader": "Project Name",
+    "BOMNameHeader": "BOM Name",
+    "RequiredByDateHeader": "Required By Date",
+    "LastModifiedHeader": "Last Modified",
+    "TotalCostHeader": "Total Cost ($)",
+    "TotalQuantityHeader": "Total Quantity",
+    "ERPSyncStatusHeader": "ERP Sync Status",
+    "StatusHeader": "Status"
+  }
+]

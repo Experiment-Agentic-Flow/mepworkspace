@@ -38,10 +38,10 @@ describe('Layers Reducer', () => {
     using.cases(true, false).it(
       'toggleCreateLayerDialog set value as given',
       fakeAsync((value) => {
-        const state = { createLayerPopupVisible: !value };
+        const state = { isCreateOrEditLayerPopupVisible: !value };
         const result = reducer(<any>state, LayersActions.toggleCreateLayerDialog({ state: value }));
 
-        expect(result.createLayerPopupVisible).toBe(value);
+        expect(result.isCreateOrEditLayerPopupVisible).toBe(value);
       })
     );
 
@@ -49,7 +49,7 @@ describe('Layers Reducer', () => {
       const state = {
         layers: [],
         isLayerSaveInProgress: true,
-        createLayerPopupVisible: true,
+        isCreateOrEditLayerPopupVisible: true,
       };
 
       const newNode = <LayerNode>{
@@ -64,7 +64,7 @@ describe('Layers Reducer', () => {
 
       expect(result.layers).toEqual(expectedLayers);
       expect(result.isLayerSaveInProgress).toBeFalsy();
-      expect(result.createLayerPopupVisible).toBeFalsy();
+      expect(result.isCreateOrEditLayerPopupVisible).toBeFalsy();
     }));
 
     it('addLayerNode should isLayerSaveInProgress to true', fakeAsync(() => {
@@ -186,11 +186,11 @@ describe('Layers Reducer', () => {
       expect(result.layers).toEqual([]);
     }));
 
-    it('createLayerTreeSuccess should set treeLoaded as true, currentTree & createLayerPopupVisible as false', fakeAsync(() => {
+    it('createLayerTreeSuccess should set treeLoaded as true, currentTree & isCreateOrEditLayerPopupVisible as false', fakeAsync(() => {
       const state = {
         currentTree: null,
         treeLoaded: false,
-        createLayerPopupVisible: false,
+        isCreateOrEditLayerPopupVisible: false,
       };
       const treeInfo = <LayerTreeResponse>{
         forestId: 'forest-id',
@@ -209,11 +209,11 @@ describe('Layers Reducer', () => {
       expect(result.currentTree).toEqual(treeInfo);
     }));
 
-    it('checkAndCreateLayersTreeSuccess should set treeLoaded as true, currentTree & createLayerPopupVisible as false', fakeAsync(() => {
+    it('checkAndCreateLayersTreeSuccess should set treeLoaded as true, currentTree & isCreateOrEditLayerPopupVisible as false', fakeAsync(() => {
       const state = {
         currentTree: null,
         treeLoaded: false,
-        createLayerPopupVisible: false,
+        isCreateOrEditLayerPopupVisible: false,
       };
       const treeInfo = <LayerTreeResponse>{
         forestId: 'forest-id',
@@ -250,7 +250,7 @@ describe('Layers Reducer', () => {
         currentTree: treeInfo,
         treeLoaded: true,
         layers: [],
-        createLayerPopupVisible: true,
+        isCreateOrEditLayerPopupVisible: true,
         isLayerSaveInProgress: true,
         manageLayersVisible: true,
       };
@@ -262,7 +262,7 @@ describe('Layers Reducer', () => {
 
       expect(result.currentTree).toBeNull();
       expect(result.treeLoaded).toBeFalsy();
-      expect(result.createLayerPopupVisible).toBeFalsy();
+      expect(result.isCreateOrEditLayerPopupVisible).toBeFalsy();
       expect(result.isLayerSaveInProgress).toBeFalsy();
       expect(result.manageLayersVisible).toBeFalsy();
     }));
@@ -404,7 +404,7 @@ describe('Layers Reducer', () => {
         ],
         selectedLayerId: null,
         isLayerSaveInProgress: false,
-        createLayerPopupVisible: false,
+        isCreateOrEditLayerPopupVisible: false,
       };
       expect(result).toEqual(expected);
     }));
@@ -705,6 +705,16 @@ describe('Layers Reducer', () => {
         name: 'layer-template-2',
       } as LayerTemplate);
       expect(result.layerTemplates[1]).toBeUndefined();
+    });
+  });
+
+  describe('toggleImportLayerTemplateDialog', () => {
+    [true, false].forEach((storedValue) => {
+      it('should set isImportLayerTemplatePopupVisible as opposed value of what is stored in state', fakeAsync(() => {
+        const state = { isImportLayerTemplatePopupVisible: storedValue };
+        const result = reducer(<any>state, LayersActions.toggleImportLayerTemplateDialog());
+        expect(result.isImportLayerTemplatePopupVisible).toBe(!storedValue);
+      }));
     });
   });
 });

@@ -16,11 +16,12 @@ import { DxPopupModule, DxSelectBoxModule, DxTagBoxModule } from 'devextreme-ang
 import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
 import { AnnotationLayerComponent } from './components/annotation-layer/annotation-layer.component';
 import { CreateEditLayerTemplateComponent } from './components/create-edit-layer-template/create-edit-layer-template.component';
+import { ImportLayersFromLayerTemplateComponent } from './components/import-layer-templates/import-layers-from-layer-template.component';
 import { LayerSelectorComponent } from './components/layer-selector/layer-selector.component';
 import { LayerTemplatesComponent } from './components/layer-templates/layer-templates.component';
 import { ManageAnnotationLayerComponent } from './components/manage-annotation-layer/manage-annotation-layer.component';
 import { NewLayerComponent } from './components/new-layer/new-layer.component';
-import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { layersFeatureScopeName, overrideTranslations, scopeLoader } from './transloco.scope';
 
 @NgModule({
   imports: [
@@ -54,13 +55,14 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
     LayerSelectorComponent,
     LayerTemplatesComponent,
     CreateEditLayerTemplateComponent,
+    ImportLayersFromLayerTemplateComponent,
   ],
   exports: [AnnotationLayerComponent, LayerSelectorComponent, LayerTemplatesComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
       useValue: {
-        scope: scopeName,
+        scope: layersFeatureScopeName,
         loader: scopeLoader,
       },
       multi: true,

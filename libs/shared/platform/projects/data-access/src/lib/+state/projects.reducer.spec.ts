@@ -4,6 +4,19 @@ import * as ProjectsActions from './projects.actions';
 import { initialState, projectsReducer } from './projects.reducer';
 
 describe('Projects Reducer', () => {
+  describe('projectsEffectsInit', () => {
+    it('should set missing properties to initial state, but not ones that already have values', () => {
+      const action = ProjectsActions.projectsEffectsInit();
+
+      const oldState = { ...initialState, selectedProjectId: 'selected-project-id' };
+      delete oldState.filesAndFolders;
+      const newState = projectsReducer(oldState, action);
+
+      expect(newState.filesAndFolders).toEqual([]);
+      expect(newState.selectedProjectId).toEqual('selected-project-id');
+    });
+  });
+
   describe('loadProjectsSuccess', () => {
     it('should set projects with projects result', () => {
       const projectsResponse = [
@@ -341,11 +354,11 @@ describe('Projects Reducer', () => {
         address: 'address',
         city: 'city',
         country: 'country',
-        postalCode: 'postalCode'
+        postalCode: 'postalCode',
       } as AddressResponse;
 
       const action = ProjectsActions.loadAddressSuccess({
-        addressResponse: addressResponse
+        addressResponse: addressResponse,
       });
 
       const newState = projectsReducer(initialState, action);
@@ -355,7 +368,7 @@ describe('Projects Reducer', () => {
 
     it('should set address to undefined if returned undefined', () => {
       const action = ProjectsActions.loadAddressFailure({
-        errorMessage: 'error'
+        errorMessage: 'error',
       });
 
       const newState = projectsReducer(initialState, action);
@@ -367,7 +380,7 @@ describe('Projects Reducer', () => {
   describe('deleteAddressSuccess', () => {
     it('should set address to undefined when address was deleted', () => {
       const action = ProjectsActions.deleteAddressSuccess({
-        uuid: 'uuid'
+        uuid: 'uuid',
       });
 
       const newState = projectsReducer(initialState, action);

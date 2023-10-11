@@ -6,7 +6,7 @@ using vnui_e2e.Helper.TakeoffManager;
 using vnui_e2e.Models;
 using vnui_e2e.Pages.TakeoffManager;
 using vnui_e2e.TestData.AddTakeoffItemWithQuantitiesLinkedToAnnotations;
-using Xunit;
+using vnui_e2e.TestData.ItemTypesAndQuantities;
 
 namespace vnui_e2e.Steps.QuantityTakeoff.AddTakeoffItem
 {
@@ -21,9 +21,9 @@ namespace vnui_e2e.Steps.QuantityTakeoff.AddTakeoffItem
     private TakeoffItemConfig _takeoffItemConfig;
     private TakeoffItemDto _takeoffItemDataProvided;
     private TakeoffManagerTablePage _takeoffManagerTablePage;
-    private ItemTypes itemTypes = JsonConvert.DeserializeObject<ItemTypes>(File.ReadAllText(@"../../../TestData/AddTakeoffItemWithQuantitiesLinkedToAnnotations/ItemTypes.json"));
-    private Quantities quantities = JsonConvert.DeserializeObject<Quantities>(File.ReadAllText(@"../../../TestData/AddTakeoffItemWithQuantitiesLinkedToAnnotations/Quantities.json"));
-    private ItemTypeAndQuantitiesConfig itemTypeAndQuantitiesConfig = JsonConvert.DeserializeObject<ItemTypeAndQuantitiesConfig>(File.ReadAllText(@"../../../TestData/AddTakeoffItemWithQuantitiesLinkedToAnnotations/ItemTypeAndQuantitiesConfig.json"));
+    private ItemTypeAndQuantitiesConfig itemTypeAndQuantitiesConfig = JsonConvert.DeserializeObject<ItemTypeAndQuantitiesConfig>(File.ReadAllText(@"../../../TestData/ItemTypesAndQuantities/ItemTypeAndQuantitiesConfig.json"));
+    private ItemTypes itemTypes = JsonConvert.DeserializeObject<ItemTypes>(File.ReadAllText(@"../../../TestData/ItemTypesAndQuantities/ItemTypes.json"));
+    private Quantities quantities = JsonConvert.DeserializeObject<Quantities>(File.ReadAllText(@"../../../TestData/ItemTypesAndQuantities/Quantities.json"));
     private QuantitiesDerivedFromAnnotations quantitiesDerivedFromAnnotations = JsonConvert.DeserializeObject<QuantitiesDerivedFromAnnotations>(File.ReadAllText(@"../../../TestData/AddTakeoffItemWithQuantitiesLinkedToAnnotations/QuantitiesDerivedFromAnnotations.json"));
 
     public AddTakeoffItemWithQuantitiesLinkedToAnnotationsStepDefinitions(
@@ -40,6 +40,13 @@ namespace vnui_e2e.Steps.QuantityTakeoff.AddTakeoffItem
       _takeoffItemDataProvided = takeoffItemDataProvided;
       _takeoffManagerTablePage = takeoffManagerTablePage;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
+    }
+
+    [When(@"the estimator adds a Window based Takeoff Item with the Count quantity field linked to an annotation on the drawing")]
+    [Given(@"the estimator has added a Window based Takeoff Item with the Count quantity field linked to an annotation on the drawing")]
+    public void GivenTheEstimatorHasAddedAWindowBasedTakeoffItemWithTheCountQuantityFieldLinkedToAnAnnotationOnTheDrawing()
+    {
+      _takeoffHelper.AddNewTakeoffItemWithAQuantityFieldLinkedToAnnotationOnTheDrawing(itemTypes.Window, quantities.Count);
     }
 
     [Then(@"the new Takeoff Item should be added to the Takeoff Manager Table")]
@@ -61,7 +68,7 @@ namespace vnui_e2e.Steps.QuantityTakeoff.AddTakeoffItem
         List<string> quantitiesForTheGivenItemType = itemTypeAndQuantitiesConfig.ItemTypeQuantitiesMapping[itemType];
         foreach (var quantity in quantitiesForTheGivenItemType)
         {
-          decimal quantityGridCellValue = _takeoffManagerTablePage.GetQuantityGridCellValueByIndex(quantity, 0);
+          decimal quantityGridCellValue = _takeoffManagerTablePage.GetGridCellValueByIndex(quantity, 0);
           takeoffItemDataReturnedFromTakeoffManagerTable.Quantities.Add(quantity, quantityGridCellValue);
 
           if (!quantitiesDerivedFromAnnotations.Quantities.ContainsKey(quantity))
@@ -94,19 +101,19 @@ namespace vnui_e2e.Steps.QuantityTakeoff.AddTakeoffItem
       _takeoffHelper.LinkQuantitiesOfTheNewTakeoffItemToAnnotationsOnTheDrawing(_takeoffItemConfig.ItemTypeQuantitiesMapping[itemTypes.Window]);
     }
 
-    [When(@"the estimator links the Count quantity to an annotation on the drawing")]
-    public void WhenTheEstimatorLinksTheCountQuantityToAnAnnotationOnTheDrawing()
-    {
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _takeoffHelper.LinkQuantityOfTheNewTakeoffItemToAnnotationOnTheDrawing(quantities.Count);
-    }
-
     [Given(@"selected Window from the Item Type dropdown menu")]
     [When(@"selects Window from the Item Type dropdown menu")]
     public void WhenSelectsWindowFromTheItemTypeDropdownMenu()
     {
       _takeoffItemDataProvided.ItemType = itemTypes.Window;
       _newTakeoffItemSidePanelPage.SelectItemType(_takeoffItemDataProvided.ItemType);
+    }
+
+    [When(@"the estimator links the Count quantity to an annotation on the drawing")]
+    public void WhenTheEstimatorLinksTheCountQuantityToAnAnnotationOnTheDrawing()
+    {
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _takeoffHelper.LinkAQuantityOfTheNewTakeoffItemToAnnotationOnTheDrawing(quantities.Count);
     }
   }
 }

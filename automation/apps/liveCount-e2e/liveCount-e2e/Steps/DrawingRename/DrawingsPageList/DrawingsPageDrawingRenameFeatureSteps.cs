@@ -1,6 +1,6 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
-using liveCount_e2e.TestData.DrawingRename.Common;
+using liveCount_e2e.TestData.DrawingRename;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using MEP.automation.drawingUpload.Pages;
@@ -19,7 +19,7 @@ namespace liveCount_e2e.Steps.DrawingRename.DrawingsPageList
   public class DrawingsPageDrawingRenameFeatureSteps
   {
     // Common Test Data
-    Common drawingRenameCommon = JsonConvert.DeserializeObject<List<Common>>(File.ReadAllText(@"TestData/DrawingRename/Common/Common.json"))[0];
+    DrawingRenameData drawingRenameCommon = JsonConvert.DeserializeObject<List<DrawingRenameData>>(File.ReadAllText(@"TestData/DrawingRename/DrawingRenameData.json"))[0];
 
     private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;

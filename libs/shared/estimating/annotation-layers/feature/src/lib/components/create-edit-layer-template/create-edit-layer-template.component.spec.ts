@@ -1,5 +1,5 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormArray, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { AbstractControl, FormArray, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode, LayerTemplate } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { UniqueItemNameDirective } from '@hcworkspace/shared/legacy/ui';
@@ -37,10 +37,10 @@ describe('CreateEditLayerTemplateComponent', () => {
       ],
       declarations: [CreateEditLayerTemplateComponent, UniqueItemNameDirective],
       providers: [
-        { provide: TranslocoService },
         { provide: LayersFacade, useValue: layersFacade },
-        { provide: StateService, useValue: stateService },
+        { provide: TranslocoService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useValue: stateService },
       ],
     }).compileComponents();
   });
@@ -159,6 +159,61 @@ describe('CreateEditLayerTemplateComponent', () => {
 
       expect(warning).toEqual(null);
     });
+  });
+
+  describe('duplicate layer names validator', () => {
+    [
+      { control: null, expectedWarning: null, description: 'should return no warning when control is null' },
+      { control: undefined, expectedWarning: null, description: 'should return no warning when control is undefined' },
+      {
+        control: { value: undefined },
+        expectedWarning: null,
+        description: 'should return no warning when value is undefined',
+      },
+      {
+        control: { value: [] },
+        expectedWarning: null,
+        description: 'should return no warning when value is empty array',
+      },
+      {
+        control: { value: [undefined, null] },
+        expectedWarning: null,
+        description: 'should return no warning when value is array of falsy values',
+      },
+      {
+        control: { value: [{ layerName: '' }, { layerName: '' }] },
+        expectedWarning: null,
+        description: 'should return no warning when value is array of empty layer names',
+      },
+      {
+        control: { value: [{ layerName: 'example' }, { layerName: '' }] },
+        expectedWarning: null,
+        description: 'should return no warning when value is array that contains empty layer names',
+      },
+      {
+        control: { value: [{ layerName: 'example' }, { layerName: 'example2' }] },
+        expectedWarning: null,
+        description: 'should return no warning when value is array of unique layer names',
+      },
+      {
+        control: { value: [{ layerName: 'example' }, { layerName: 'example2' }, { layerName: 'example' }] },
+        expectedWarning: { hasDuplicateLayerNames: { duplicateIndexes: [2] } },
+        description: 'should return warning when value is array of duplicate layer names',
+      },
+      {
+        control: { value: [{ layerName: 'example' }, { layerName: 'example2' }, { layerName: 'eXamplE' }] },
+        expectedWarning: { hasDuplicateLayerNames: { duplicateIndexes: [2] } },
+        description: 'should return warning when value is array of duplicate layer names with different case',
+      },
+    ].forEach((testDouble) =>
+      it(testDouble.description, () => {
+        createComponent();
+
+        const warning = component.duplicateLayerNamesValidator(testDouble.control as AbstractControl);
+
+        expect(warning).toEqual(testDouble.expectedWarning);
+      })
+    );
   });
 
   describe('onClose', () => {
@@ -350,5 +405,29 @@ describe('CreateEditLayerTemplateComponent', () => {
       expect(component.layers.controls.length).toEqual(2);
       expect(component.layers.controls.find((control) => control.value.layerName === 'layerName1')).toEqual(undefined);
     });
+  });
+
+  describe('addLayerControl', () => {
+    it('should add layer control', () => {
+      createComponent().addLayerControl();
+
+      expect(component.layers.controls.length).toEqual(2);
+    });
+
+    it('should scroll down layers table', fakeAsync(() => {
+      createComponent();
+
+      const scrollToSpy = spyOn(component.layersTableBody.nativeElement, 'scrollTo');
+
+      tick(1);
+
+      scrollToSpy.calls.reset();
+
+      component.addLayerControl();
+
+      tick(1);
+
+      expect(scrollToSpy).toHaveBeenCalledOnceWith(0, component.layersTableBody.nativeElement.scrollHeight);
+    }));
   });
 });

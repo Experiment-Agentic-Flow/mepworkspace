@@ -26,11 +26,13 @@ export interface ViewCable {
   complianceRules?: ComplianceRule;
   deratingOverrides?: DeratingOverrides;
   cableThermalSettings?: CableThermalProperties;
-  earthFaultDisconnectionTime?: EarthFaultDisconnectionTime;
   inGroundProperties?: InGroundProperties;
   thermalInsulation?: CableThermalInsulation;
   size?: CableSize;
   cableNeutralSetting?: CableNeutral;
+  earthFaultDisconnectionTime?: EarthFaultDisconnectionTime;
+  parallelCablesSettings?: ParallelCablesSettings;
+  groupedCablesSettings? : GroupedCablesSettings;
 }
 
 export interface CableOptions {
@@ -46,6 +48,9 @@ export interface CableOptions {
   size?: CableSizeOptions;
   phase?: SelectionOptions<Phase>;
   cableNeutralSetting?: NeutralSizeConductorOptions;
+  earthFaultDisconnectionTime?: EarthFaultDisconnectionTimeOptions;
+  parallelCablesSettings?: ParallelCablesSettingsOptions;
+  groupedCableSettings?: GroupedCablesSettingsOptions;
 }
 
 export interface CableType {
@@ -238,6 +243,16 @@ export enum ReducedNeutral {
   Manual
 }
 
+export interface ParallelCablesSettings {
+  noInParallel: number;
+  isSpacedMoreThanTwo: boolean;
+}
+
+export interface GroupedCablesSettings {
+  noInGroup: number;
+  isSimultaneousOverload: boolean;
+}
+
 export interface CableTypeOptions {
   id: CableTypeSelectionOptions;
 }
@@ -345,6 +360,26 @@ export interface NeutralSizeConductorOptions {
   reducedNeutral: SelectionOptions<ReducedNeutral>;
   reducedNeutralSizeId: SelectionOptions<number>;
   showReducedNeutralSizeSettings: boolean;
+}
+
+export interface EarthFaultDisconnectionTimeOptions {
+  maxDisconnectionTimeMode: SelectionOptions<MaxDisconnectionTimeMode>;
+  disconnectionTime: SelectionOptions<number>;
+  autoDisconnectionTime: number;
+  autoDisconnectionTimeString: string;
+  earthFaultDisconnectionLimitInfo: string;
+}
+
+export interface ParallelCablesSettingsOptions {
+  noInParallel: NumberOptions;
+  isSpacedMoreThanTwo: BooleanOptions;
+}
+
+export interface GroupedCablesSettingsOptions {
+  noInGroup: NumberOptions;
+  isSimultaneousOverload: BooleanOptions;
+  showThermoSettingCableWarning: boolean;
+  thermoSettingCableWarningToolTip: string;
 }
 
 // Class used for the [FromBody] request of the GetCalculatedCd service.

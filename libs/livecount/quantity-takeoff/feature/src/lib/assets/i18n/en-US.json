@@ -106,9 +106,8 @@
   "views": {
     "label": "Views",
     "defaultView": "Default",
-    "viewOptions":"View Options",
-    "saveAs":"Save As",
-    "deleteView":"Delete View",
-    "edited":"Edited"
+    "edited":"Edited",
+    "viewSavedSuccessfully": "Your view \"{{viewName}}\" has been saved.",
+    "viewUpdatedSuccessfully": "Changes have been saved to \"{{viewName}}\" view."
   }
 }

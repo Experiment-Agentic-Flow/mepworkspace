@@ -63,7 +63,7 @@ describe('Distributor Pricing Reducer', () => {
               distributorId: '1',
             },
           ],
-          acceptMockAlternates: false,
+          includeAlternates: false,
         })
       );
 

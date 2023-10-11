@@ -18,11 +18,12 @@ import {
   ShopStandard,
   UiStandard,
   UpdateDimensionRequest,
-  UpdatePressureClassRequest,
-  UpdateStandardRequest,
+  ReplacePressureClassRequest,
+  UpdateStandard,
   CreateShopRequest,
   CreateShopResponse,
   ProjectStandardResponse,
+  UpdateGaugeRequest,
 } from '@hcworkspace/shared/hvac/standards/model';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
@@ -34,6 +35,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Guid } from 'guid-typescript';
+import { HvacStandardsFacade } from './hvac-standards.facade';
 
 @Component({ template: '' })
 class FakeComponent { }
@@ -56,16 +58,21 @@ describe('HvacStandardsEffects', () => {
       editStandard() { },
       getDimensions() { },
       editDimension() { },
+      editGauge() { },
       createPressureClass() { },
       deleteStandard() { },
       deletePressureClass() { },
       editPressureClass() { },
       deleteDimension() { },
       createDimension() { },
+      importShopStandards() { }
     };
+
     const routes: Routes = [{ path: 'apiError', component: FakeComponent }];
     const toastService: MepToastService = <any>{
       error() { },
+      success() { },
+      warning() { }
     };
 
     TestBed.configureTestingModule({
@@ -78,6 +85,7 @@ describe('HvacStandardsEffects', () => {
       ],
       providers: [
         HvacStandardsEffects,
+        HvacStandardsFacade,
         { provide: HvacStandardsConfig, useValue: {} },
         { provide: ShopDcsService, useFactory: () => shopDcsService },
         { provide: MepToastService, useFactory: () => toastService },
@@ -249,6 +257,54 @@ describe('HvacStandardsEffects', () => {
     });
   });
 
+  describe('editGauge$ effect', () => {
+    const gaugeId = 'gaugeId1';
+    const gauge: Gauge = {
+      id: 'gaugeId1',
+      cost: 1,
+      label: 16,
+      weight: 1.9999
+    };
+    const request: UpdateGaugeRequest = { ...gauge, cost: 2, weight: 18.01 };
+    it('should return editGuageSuccess with the edited gauge on success', () => {
+      actions$ = hot('a', { a: hvacStandardsActions.editGauge({ payload: { gaugeId, request } }) });
+
+      const shopDcsService = TestBed.inject(ShopDcsService);
+      const serviceSpy = spyOn(shopDcsService, 'editGauge').and.returnValue(of(gauge));
+
+      const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
+
+      expect(hvacStandardsEffects.editGauge$).toBeObservable(
+        hot('a', {
+          a: hvacStandardsActions.editGaugeSuccess({ payload: gauge }),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should return editGaugeFailure with the error message on failure', () => {
+      const toastServiceStub = TestBed.inject(MepToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      actions$ = hot('a', { a: hvacStandardsActions.editGauge({ payload: { gaugeId, request } }) });
+
+      const shopDcsService = TestBed.inject(ShopDcsService);
+      const serviceSpy = spyOn(shopDcsService, 'editGauge').and.returnValue(cold('#', {}, 'error!'));
+
+      const expectedError = { message: 'en.en.hvacStandards.materials.editGaugeError', error: 'error!' };
+
+      const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
+      expect(hvacStandardsEffects.editGauge$).toBeObservable(
+        hot('(a)', {
+          a: hvacStandardsActions.editGaugeFailure({ payload: expectedError }),
+        })
+      );
+
+      expect(serviceSpy).toHaveBeenCalled();
+      expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
+    });
+  });
+
   describe('createPressureClass$ effect', () => {
     const request: CreatePressureClassRequest = { standardId: 'standardId', name: 'Pressure Class Name 1' };
     const pressureClass: PressureClass = { id: 'pressureClassId1', name: 'Pressure Class Name 1' };
@@ -256,13 +312,13 @@ describe('HvacStandardsEffects', () => {
       actions$ = hot('a', { a: hvacStandardsActions.createPressureClass({ request }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'createPressureClass').and.returnValue(of(pressureClass));
+      const serviceSpy = spyOn(shopDcsService, 'createPressureClass').and.returnValue(of(pressureClass.id));
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 
       expect(hvacStandardsEffects.createPressureClass$).toBeObservable(
         hot('a', {
-          a: hvacStandardsActions.createPressureClassSuccess({ payload: pressureClass }),
+          a: hvacStandardsActions.createPressureClassSuccess({ pressureClass: pressureClass, standardId: request.standardId })
         })
       );
       expect(serviceSpy).toHaveBeenCalled();
@@ -296,17 +352,19 @@ describe('HvacStandardsEffects', () => {
 
   describe('editStandard$ effect', () => {
     const standardId = 'standardId';
-    const request: UpdateStandardRequest = {
+    const updateStandardModel: UpdateStandard = {
       name: 'Standard Name 1',
+      projectId: 'Dummy project id',
       pressureClasses: [{ name: 'pressureClass1', id: 'pressureClassId' }],
     };
     const standard: UiStandard = {
       id: standardId,
-      name: request.name,
-      pressureClasses: request.pressureClasses,
+      name: updateStandardModel.name,
+      projectId: updateStandardModel.projectId,
+      pressureClasses: updateStandardModel.pressureClasses,
     };
     it('should return editStandardSuccess with the edited standard on success', () => {
-      actions$ = hot('a', { a: hvacStandardsActions.editStandard({ payload: { standardId, request } }) });
+      actions$ = hot('a', { a: hvacStandardsActions.editStandard({ payload: { standardId, updateStandardModel } }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
       const serviceSpy = spyOn(shopDcsService, 'editStandard').and.returnValue(of(standard));
@@ -325,7 +383,7 @@ describe('HvacStandardsEffects', () => {
       const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
-      actions$ = hot('a', { a: hvacStandardsActions.editStandard({ payload: { standardId, request } }) });
+      actions$ = hot('a', { a: hvacStandardsActions.editStandard({ payload: { standardId, updateStandardModel } }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
       const serviceSpy = spyOn(shopDcsService, 'editStandard').and.returnValue(cold('#', {}, 'error!'));
@@ -683,6 +741,139 @@ describe('HvacStandardsEffects', () => {
     });
   });
 
+  describe('importShopStandards$', () => {
+    const shopId = 'Dummy shop id';
+    const projectId = 'Dummy project id';
+    const shopStandardsRequests: CreateStandardRequest[] = [
+      {
+        name: 'Standard 1',
+        projectId,
+        shopId
+      },
+      {
+        name: 'Standard 2',
+        projectId,
+        shopId
+      },
+    ];
+    const projectStandards: UiStandard[] = [
+      {
+        id: 'standardId1',
+        name: 'Standard 1',
+        pressureClasses: []
+      },
+      {
+        id: 'standardId2',
+        name: 'Standard 2',
+        pressureClasses: []
+      },
+    ];
+    const projectStandard2: UiStandard = { name: projectStandards[0].name + ' 1', id: projectStandards[0].id, pressureClasses: [] };
+
+    [
+      {
+        shopId: shopId,
+        projectId: projectId,
+        shopStandardsToImport: shopStandardsRequests,
+        shopStandardsImported: ["Dumy Standard 1", "Dumy Standard 2"],
+        projectStandards: projectStandards,
+        errorCalled: 0,
+        warnningCalled: 0,
+        successCalled: 1,
+      },
+      {
+        shopId: shopId,
+        projectId: projectId,
+        shopStandardsToImport: shopStandardsRequests,
+        shopStandardsImported: ["Dumy Standard 1", "Dumy Standard 2"],
+        projectStandards: [...projectStandards, projectStandard2],
+        errorCalled: 0,
+        warnningCalled: 0,
+        successCalled: 1
+      },
+      {
+        shopId: shopId,
+        projectId: projectId,
+        shopStandardsToImport: shopStandardsRequests,
+        shopStandardsImported: ["dummy standard id", null],
+        projectStandards: projectStandards,
+        errorCalled: 0,
+        warnningCalled: 1,
+        successCalled: 0,
+      }
+
+    ].forEach((testCase) => it('should return loadStandards', () => {
+      actions$ = hot('a', { a: hvacStandardsActions.importShopStandards({ shopId: testCase.shopId, projectId: testCase.projectId, shopStandardsToImport: shopStandardsRequests }) });
+
+      const shopDcsService = TestBed.inject(ShopDcsService);
+      const toastServiceStub = TestBed.inject(MepToastService);
+      const toastSuccessSpy = spyOn(toastServiceStub, 'success');
+      const toastErrorSpy = spyOn(toastServiceStub, 'error');
+      const toastWarningSpy = spyOn(toastServiceStub, 'warning');
+      const serviceSpyImportStandards = spyOn(shopDcsService, 'importShopStandards').and.returnValue(of(testCase.shopStandardsImported));
+      const facade = TestBed.inject(HvacStandardsFacade);
+      facade.standards$ = of(testCase.projectStandards);
+
+      const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
+
+      expect(hvacStandardsEffects.importShopStandards$).toBeObservable(
+        hot('a', {
+          a: hvacStandardsActions.loadStandards({
+            payload: {
+              projectId, shopId: testCase.shopId
+            }
+          })
+        })
+      );
+      expect(serviceSpyImportStandards).toHaveBeenCalled();
+      expect(toastSuccessSpy).toHaveBeenCalledTimes(testCase.successCalled);
+      expect(toastErrorSpy).toHaveBeenCalledTimes(testCase.errorCalled);
+      expect(toastWarningSpy).toHaveBeenCalledTimes(testCase.warnningCalled);
+    }));
+
+    it('should return importStandardsFailure with error toast', () => {
+      actions$ = hot('a', { a: hvacStandardsActions.importShopStandards({ shopId: shopId, projectId: projectId, shopStandardsToImport: shopStandardsRequests }) });
+
+      const shopDcsService = TestBed.inject(ShopDcsService);
+      const toastServiceStub = TestBed.inject(MepToastService);
+      const toastErrorSpy = spyOn(toastServiceStub, 'error');
+      const serviceSpyImportStandards = spyOn(shopDcsService, 'importShopStandards').and.returnValue(of([null, null]));
+      const facade = TestBed.inject(HvacStandardsFacade);
+      facade.standards$ = of(projectStandards);
+
+      const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
+
+      expect(hvacStandardsEffects.importShopStandards$).toBeObservable(
+        hot('a', {
+          a: hvacStandardsActions.importShopStandardsFailure()
+        })
+      );
+      expect(serviceSpyImportStandards).toHaveBeenCalled();
+      expect(toastErrorSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should return importStandardsFailure with the error message on failure', () => {
+      const toastServiceStub = TestBed.inject(MepToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+      actions$ = hot('a', { a: hvacStandardsActions.importShopStandards({ shopId, projectId, shopStandardsToImport: shopStandardsRequests }) });
+      const shopDcsService = TestBed.inject(ShopDcsService);
+      const serviceSpy = spyOn(shopDcsService, 'importShopStandards').and.returnValue(cold('#', {}, 'error!'));
+      const expectedError = { message: 'en.en.hvacStandards.standards.importStandardsError', error: 'error!' };
+      const facade = TestBed.inject(HvacStandardsFacade);
+      facade.standards$ = of([]);
+
+      const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
+
+      expect(hvacStandardsEffects.importShopStandards$).toBeObservable(
+        hot('(a)', {
+          a: hvacStandardsActions.importShopStandardsFailure(),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+      expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
+    })
+  });
+
   describe('loadPressureClasses$', () => {
     it('should return loadPressureClassesSuccess action when it is called', () => {
       const standardId = 'standardId';
@@ -732,7 +923,8 @@ describe('HvacStandardsEffects', () => {
   describe('deleteStandard$', () => {
     it('should return deleteStandardSuccess action when it is called', () => {
       const standardId = 'standardId';
-      actions$ = hot('a', { a: hvacStandardsActions.deleteStandard({ standardId }) });
+      const standard = { id: standardId } as UiStandard;
+      actions$ = hot('a', { a: hvacStandardsActions.deleteStandard({ standard }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
       const serviceSpy = spyOn(shopDcsService, 'deleteStandard').and.returnValue(of(standardId));
@@ -749,8 +941,9 @@ describe('HvacStandardsEffects', () => {
       const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
       const standardId = 'standardId';
+      const standard = { id: standardId } as UiStandard;
 
-      actions$ = hot('a', { a: hvacStandardsActions.deleteStandard({ standardId }) });
+      actions$ = hot('a', { a: hvacStandardsActions.deleteStandard({ standard }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
       const serviceSpy = spyOn(shopDcsService, 'deleteStandard').and.returnValue(cold('#', {}, 'error!'));
@@ -815,7 +1008,7 @@ describe('HvacStandardsEffects', () => {
   describe('editPressureClass$', () => {
     const pressureClassId = 'pressureClassId1';
     const pressureClass: PressureClass = { id: 'pressureClassId1', name: 'pressureClass1' };
-    const request: UpdatePressureClassRequest = { name: 'pressureClass2' };
+    const request: ReplacePressureClassRequest = { name: 'pressureClass2' };
     it('should return editPressureClassSuccess with the edited pressureClass on success', () => {
       actions$ = hot('a', { a: hvacStandardsActions.editPressureClass({ payload: { pressureClassId, request } }) });
 
@@ -901,19 +1094,19 @@ describe('HvacStandardsEffects', () => {
       id: 'dimensionId1',
       longSideDimension: 1,
       gaugeLabel: 1,
-      shape: 'Rectangular'
+      shape: Shape.Rectangular
     };
     const request: CreateDimensionRequest = {
       longSideDimension: 1,
       gaugeLabel: 1,
-      shape: 'Rectangular',
+      shape: Shape.Rectangular,
       pressureClassId: 'pressureClassId1'
     };
     it('should return createDimensionSuccess with the created dimension on success', () => {
       actions$ = hot('a', { a: hvacStandardsActions.createDimension({ request }) });
 
       const shopDcsService = TestBed.inject(ShopDcsService);
-      const serviceSpy = spyOn(shopDcsService, 'createDimension').and.returnValue(of(dimension));
+      const serviceSpy = spyOn(shopDcsService, 'createDimension').and.returnValue(of('dimensionId1'));
 
       const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
 

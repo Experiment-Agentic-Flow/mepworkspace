@@ -21,12 +21,11 @@ import { addOrRemoveReadOnlyCSS, MEPColumnOptions, rowSelectorColumn } from './o
 import { MEPTemplateDirective } from './templates/mep-template.directive';
 import { MEPGridOptions } from './options/grid-options';
 import * as $ from 'jquery';
-import dxDataGrid, { Column } from 'devextreme/ui/data_grid';
+import dxDataGrid, { CellPreparedEvent, Column } from 'devextreme/ui/data_grid';
 import DataSource from 'devextreme/data/data_source';
-import { BehaviorSubject, Observable, ReplaySubject, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { map, takeUntil, tap } from 'rxjs/operators';
 import { defaultCustomButtonToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { Properties } from 'devextreme/ui/toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { ColumnPickerItem } from '../column-picker/column-picker-item.model';
 import CustomStore from 'devextreme/data/custom_store';
@@ -102,12 +101,32 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.loadColumnGroupingState();
   }
 
+  // this code is based an an support example from the DevExtreme forum
+  onCellPrepared(event: CellPreparedEvent) {
+    if (event.rowType == 'header') {
+      if (this.gridOptions.showColumnHeaderTooltips && event.columnIndex < this.gridOptions?.columns?.length) {
+        event.cellElement.addEventListener('mouseover', (mouseEvent: MouseEvent) => this.mouseOverCellHandler(event.cellElement, this.gridOptions.columns[event.columnIndex]));
+      }
+    }
+  }
+
+  mouseOverCellHandler(cellElement: HTMLElement, column: MEPColumnOptions) {
+    const headerElement = cellElement.querySelector('.dx-datagrid-text-content');
+    this.setElementTooltipFromColumn(headerElement, column);
+  }
+
+  setElementTooltipFromColumn(element: Element, column: MEPColumnOptions) {
+    if (element && column) {
+      let tooltip = column.columnHeaderTooltip ?? column.caption;
+      element.setAttribute('title', tooltip);
+    }
+  }
+
   onSelectionChanged(event: { selectedRowKeys: string[]; selectedRowsData: any[] }) {
     if (event?.selectedRowKeys?.length) {
       this.isRowSelected = true;
       this.selectedRowEvent.emit(event.selectedRowsData);
-    }
-    else {
+    } else {
       this.isRowSelected = false;
     }
   }
@@ -238,7 +257,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   /**
    * Dynamically load any custom templates defined in the specified column options and set
    * the appropriate cellTemplate name to match that of the custom template.
-   **/
+   */
   private loadColumnsCellTemplates(
     columns: any[],
     customCellTemplates: { templateName: string; component: Type<any> }[]
@@ -269,7 +288,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   /**
    * Dynamically load any custom templates defined in the specified column options and set
    * the appropriate cellTemplate name to match that of the custom template.
-   **/
+   */
   private loadCustomCellTemplates(columns: MEPColumnOptions[]) {
     const customCellTemplates: { templateName: string; component: Type<any> }[] = [];
 

@@ -6,7 +6,7 @@ import { ConnectViewerConfig } from '../../config/connect-viewer.config';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 
-describe('Connect3DViewerComponent', () => {
+describe('ConnectViewerComponent', () => {
   let component: ConnectViewerComponent;
   let fixture: ComponentFixture<ConnectViewerComponent>;
   let stateService: ConnectViewerStateService;
@@ -44,7 +44,7 @@ describe('Connect3DViewerComponent', () => {
     stateService = MockService(ConnectViewerStateService, {
       accessToken$: of('testToken'),
       selectedProjectId$: of('connectProjectId'),
-      selectedModelId$: of('modelId'),
+      selectedConnectFileId$: of('connectFileId'),
       allModels$: of([]),
       selectedEstimateId$: of('estimateId'),
     });
@@ -92,6 +92,7 @@ describe('Connect3DViewerComponent', () => {
       {
         id: 'modelId',
         estimateId: 'estimateId',
+        connectFileId: 'connectFileId',
         name: 'name',
         thumbnailPath: 'thumbnailPath',
         createdDate: '1/1/21',

@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
-import { Material, UpdateMaterialRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { Material, ReplaceMaterialRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import {
   createToolbarItem,
@@ -150,7 +150,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
   }
 
   editMaterial(materialName: string): void {
-    const materialReplaceRequest = { name: materialName } as UpdateMaterialRequest;
+    const materialReplaceRequest : ReplaceMaterialRequest = { name: materialName };
     this.hvacStandardsFacade.editMaterial(this.selectedMaterialItem.id, materialReplaceRequest);
   }
 

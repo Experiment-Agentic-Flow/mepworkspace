@@ -1,0 +1,25 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { SysqueSelectBoxComponent } from './sysque-select-box.component';
+import { DxSelectBoxComponent, DxSelectBoxModule } from 'devextreme-angular';
+
+describe('SysqueSelectBoxComponent', () => {
+  let component: SysqueSelectBoxComponent;
+  let fixture: ComponentFixture<SysqueSelectBoxComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [DxSelectBoxModule],
+      declarations: [SysqueSelectBoxComponent, DxSelectBoxComponent],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(SysqueSelectBoxComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+
+});

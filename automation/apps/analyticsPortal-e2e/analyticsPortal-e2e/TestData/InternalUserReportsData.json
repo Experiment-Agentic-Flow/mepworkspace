@@ -1,0 +1,32 @@
+{
+  "TrimbleConstructionContent": {
+    "Filters": [
+      "",
+      "Manufacturer",
+      "Trade Discipline",
+      "Component Group",
+      "Product Class",
+      "Product Type",
+      "Catalog Number",
+      "Continent",
+      "Country",
+      "Pricing",
+      "Labor",
+      "Reference ID",
+      "Series Number",
+      "Openings Collection",
+      "Dimensions Collection",
+      "Materia Graph",
+      "TrimBIM",
+      "Contributor",
+      "Upc Code"
+    ],
+    "SummaryStatistics": [
+      "Construction Content Internal Sources",
+      "Topaz ID Count",
+      "Product Type Count",
+      "Manufacturer Count",
+      "Items Available in Topaz"
+    ]
+  }
+}

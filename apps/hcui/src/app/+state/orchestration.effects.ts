@@ -22,7 +22,6 @@ import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hc
 import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
 import {
-  ApplyPricingUpdateSuccess,
   EstimateLineItemPriceUpdate,
   EstimateLineItemSummaryService,
   SummaryActionTypes,
@@ -99,13 +98,6 @@ export class OrchestrationEffects {
         })
       ),
     { dispatch: false }
-  );
-
-  priceUpdateApplied$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SummaryActionTypes.ApplyPricingUpdateSuccess),
-      map((action: ApplyPricingUpdateSuccess) => EstimateActions.loadEstimate({ id: action.payload }))
-    )
   );
 
   loadContacts$ = createEffect(() =>
@@ -280,6 +272,7 @@ export class OrchestrationEffects {
         map((_) => {
           const error = this.translocoService.translate('takeoff.assemblyLibraryUnavailable');
           this.toastService.error('', 'toastError', 5000, [error]);
+          this.router.navigate([this.router.url]);
         })
       ),
     { dispatch: false }

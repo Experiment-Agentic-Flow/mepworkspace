@@ -59,7 +59,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   enableAutoCountTool$ = of(true);
   enableAutomateTakeoffTool$ = of(false);
   enableDebugTool$ = of(true);
-  enableLegend$ = of(true);
   enableMergeSplitAnnotations$ = of(true);
   enableMultiPageRuns$ = of(true);
   enableOrganizeDrawings$ = of(true);
@@ -72,7 +71,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     })
   );
   showVerticalLength$ = this.canvasSettings$.pipe(pluck('showVerticalLength'));
-  featureLinkUnlinkAnnotation$ = of(true);
   featureSaveOverlays$ = of(true);
   featureOverlaySettings$ = of(true);
   getDrawingOverlays = (estimateId: string) => {

@@ -1,3 +1,4 @@
+<!-- Set the margin-top to the white nav-bar fixed height (56px) -->
 <mep-slider-panel
   *transloco="let p; read: 'hvacStandards.dimensions.panel'"
   id="dimensionsPanel"
@@ -8,8 +9,8 @@
   [isHeaderHidden]="false"
   [isFooterHidden]="false"
   [panelWidth]="382"
-  [panelHeight]="'calc(100% - 40px)'"
-  [panelTopPosition]="'40px'"
+  [panelHeight]="'calc(100% - 56px)'" 
+  [panelTopPosition]="'56px'"
   [showCloseBtn]="true"
   (close)="this.closePanel()"
 >
@@ -20,21 +21,25 @@
     <form autocomplete="off" (ngSubmit)="onFormSubmit()" [formGroup]="dimensionForm">
       <div class="row">
         <div class="form-group col-md-6">
-          <label for="dimensionInput" class="theme-input-label theme-input-required-asterisk">{{
+          <label for="dimensionInput" class="theme-input-label theme-input-required-asterisk" [ngClass]="{'error': invalidDimension}">{{
             p('dimension.label.' + shape.toLowerCase())
           }}</label>
           <input
             tabindex="1"
-            min="1"
-            max="1000"
+            min="dimensionMin"
+            max="dimensionMax"
             type="number"
             id="dimensionInput"
             class="theme-input"
             formControlName="dimension"
             [placeholder]="p('dimension.placeholder.' + shape.toLowerCase())"
-            (keypress)="onDimensionKeypress($event)"
-            (input)="onDimensionChanged()"
+            (keypress)="onKeypressValidator($event)"
+            (input)="checkEnableAddDimension()"
+            [ngClass]="{'error': invalidDimension}"
           />
+          <div *ngIf="invalidDimension" class="text-danger" data-test="name-unique-error">
+            {{invalidDimensionText}}
+          </div>
         </div>
 
         <div class="form-group col-md-6">
@@ -43,6 +48,7 @@
           }}</label>
           <ng-select
             tabindex="2"
+            [multiple]="false"
             [clearable]="false"
             [searchable]="true"
             [items]="gaugeList"
@@ -52,6 +58,7 @@
             id="selectGauge"
             placeholder="{{ p('gauge.placeholder') }}"
             (change)="checkEnableAddDimension()"
+            (keydown)="onKeypressValidator($event)"
           >
           </ng-select>
         </div>

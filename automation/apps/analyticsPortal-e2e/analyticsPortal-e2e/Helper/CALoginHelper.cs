@@ -1,5 +1,5 @@
 using analyticsPortal_e2e.Pages;
-using MEP.automation.authentication.Helper;
+using analyticsPortal_e2e.Pages.Reports;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using Xunit.Abstractions;
@@ -14,12 +14,10 @@ namespace analyticsPortal_e2e.Helper
     private readonly HomePage _homePage;
     private readonly ReportsPage _reportsPage;
     private readonly AlertsPage _alertsPage;
-    private readonly TidPage _tidPage;
     private ITestOutputHelper _output;
-    private readonly LoginHelper _loginHelper;
     private WaitHelper _waitHelper;
 
-    public CALoginHelper(WebDriverManager webDriverManager, ITestOutputHelper output)
+    public CALoginHelper(WebDriverManager webDriverManager)
     {
       _webDriverManager = webDriverManager;
       _uICommonPage = new UICommonPage(_webDriverManager);
@@ -27,9 +25,6 @@ namespace analyticsPortal_e2e.Helper
       _homePage = new HomePage(_webDriverManager);
       _reportsPage = new ReportsPage(_webDriverManager);
       _alertsPage = new AlertsPage(_webDriverManager);
-      _tidPage = new TidPage(_webDriverManager);
-      _output = output;
-      _loginHelper = new LoginHelper(_webDriverManager);
       _waitHelper = new WaitHelper(_webDriverManager);
     }
 
@@ -75,6 +70,27 @@ namespace analyticsPortal_e2e.Helper
       else if (currentUrl.Contains("home"))
       {
         _homePage.WaitForHomePageContentToDisplay();
+      }
+      else if (currentUrl.Contains("alerts"))
+      {
+        _waitHelper.WaitUntilUrlContains("alerts");
+        _alertsPage.WaitForGettingAlertsModalToBeVisible();
+        _alertsPage.WaitForGettingAlertsModalToClose();
+      }
+
+      _uICommonPage.MenuBtnClickableWait();
+    }
+
+    public void WaitForPageRefreshNoModal()
+    {
+      string currentUrl = _webDriverManager.WebDriver.Url;
+      _webDriverManager.WebDriver.Navigate().Refresh();
+      _publicHomePage.WaitForSignInLogoToBeInvisible();
+      _waitHelper.WaitUntilUrlContains(currentUrl);
+
+      if (currentUrl.Contains("reports"))
+      {
+        _reportsPage.WaitForReportsPageTitleToDisplay();
       }
       else if (currentUrl.Contains("alerts"))
       {

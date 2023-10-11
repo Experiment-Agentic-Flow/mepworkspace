@@ -22,12 +22,10 @@ namespace sxui_e2e.Helper
       Assert.Equal(pricingResultsFields.PricingResultsQuantityColumnHeader, _pricingResultsPage.ReturnQuantityColumnHeader());
       Assert.Equal(pricingResultsFields.PricingResultsAcceptedPriceColumnHeader, _pricingResultsPage.ReturnAcceptedPriceColumnHeader());
       Assert.Equal(pricingResultsFields.PricingResultsBudgetColumnHeader, _pricingResultsPage.ReturnBudgetColumnHeader());
-
       Assert.Equal(pricingResultsFields.PricingResultsAcceptedPrice, _pricingResultsPage.ReturnAcceptedPrice());
-      Assert.Equal(pricingResultsFields.PricingResultsDistributorPrice, _pricingResultsPage.ReturnLowestPrice());
+      Assert.Equal(pricingResultsFields.PricingResultsDistributorPrice, _pricingResultsPage.ReturnLowestPriceDist1());
       Assert.Equal(pricingResultsFields.PricingResultsQuantity, _pricingResultsPage.ReturnQuantity());
       Assert.Equal(pricingResultsFields.PricingResultsSelectedCount, _pricingResultsPage.ReturnSelectedCount());
-
       Assert.Equal(pricingResultsFields.PricingResultsTotalBudget, _pricingResultsPage.ReturnTotalBudget());
       Assert.Equal(pricingResultsFields.PricingResultsTotalAcceptedPrice, _pricingResultsPage.ReturnTotalAcceptedPrice());
     }

@@ -1,7 +1,21 @@
 <div class="h-100" id="sxuiSearchContainer">
   <mep-content-search
-    id="searchItem"
-    data-test="search"
+    (searchReady)="onContentSearchReady($event)"
     [options]="contentSearchOptions"
+    data-test="search"
+    id="searchItem"
   ></mep-content-search>
+
+  <mep-add-item-to-bom-popup
+    (addNewItems)="addNewBomLinesFromPopup($event)"
+    (closePopup)="closeAddItemsPopup()"
+    (openAddBomPopupTrigger)="openAddBomPopup()"
+    [popupVisible]="isAddBomLinesPopupVisible"
+  ></mep-add-item-to-bom-popup>
+  <mep-add-bom-popup
+    (addNewBomWithItems)="addNewBomLinesFromPopup($event)"
+    (closeAddBomPopup)="closeAddBomPopup()"
+    [popupVisible]="isAddBomPopupVisible"
+    [projectId]="projectId"
+  ></mep-add-bom-popup>
 </div>

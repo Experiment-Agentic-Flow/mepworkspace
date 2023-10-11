@@ -673,6 +673,63 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
+  describe('graphicalTakeoffToolsDisabled$', () => {
+    it('should emit true if there is no selected drawing', (done) => {
+      (stateService.selectedDrawing$ as BehaviorSubject<Drawing>).next(null);
+      (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
+      activeCanvasService.reviewOnDrawingInProgress$ = of(false);
+
+      createComponent().graphicalTakeoffToolsDisabled$.subscribe((disabled) => {
+        expect(disabled).toBe(true);
+        done();
+      });
+    });
+
+    it('should emit true if selected drawing is not digital', (done) => {
+      (stateService.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+        id: 'test-drawing-id',
+        isDigitalDrawing: false,
+      } as Drawing);
+      (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
+      activeCanvasService.reviewOnDrawingInProgress$ = of(false);
+
+      createComponent().graphicalTakeoffToolsDisabled$.subscribe((disabled) => {
+        expect(disabled).toBe(true);
+        done();
+      });
+    });
+
+    it('should emit true if selected drawing is not loaded on canvas', (done) => {
+      (stateService.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+        id: 'test-drawing-id',
+        isDigitalDrawing: true,
+        imagePath: 'test-svg-path',
+        pngPath: 'test-png-path',
+      } as Drawing);
+      (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('not-test-drawing-id');
+      activeCanvasService.reviewOnDrawingInProgress$ = of(false);
+
+      createComponent().graphicalTakeoffToolsDisabled$.subscribe((disabled) => {
+        expect(disabled).toBe(true);
+        done();
+      });
+    });
+    it('should emit true if selected drawing is in review', (done) => {
+      (stateService.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+        id: 'test-drawing-id',
+        isDigitalDrawing: true,
+        imagePath: 'test-svg-path',
+        pngPath: 'test-png-path',
+      } as Drawing);
+      activeCanvasService.reviewOnDrawingInProgress$ = of(false);
+
+      createComponent().graphicalTakeoffToolsDisabled$.subscribe((disabled) => {
+        expect(disabled).toBe(true);
+        done();
+      });
+    });
+  });
+
   describe('canvasSettings$', () => {
     it('should set the mode for the adder-elevation pane', () => {
       stateService.canvasSettings$ = of(<any>{
@@ -4187,7 +4244,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       expect(stateService.selectDrawing).toHaveBeenCalled();
       expect(stateService.loadAllScales).toHaveBeenCalled();
-      expect(component.mainToolbar.openScaleSelector).toHaveBeenCalled();
     }));
 
     it('should set isScaleSet  to true when it having scale value in  onSelectedDrawingChanged() ', fakeAsync(() => {
@@ -4395,9 +4451,9 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('onContentReady', () => {
     const parameters = [
-      { input: 'autoCountSearchResultPopup', result: '0 16px' },
-      { input: 'autoCountRepeatSearchPopup', result: '0 16px' },
-      { input: 'autoCountSearchPatternPopup', result: '0' },
+      { input: 'autoCountSearchResultPopup', result: '0px 16px' },
+      { input: 'autoCountRepeatSearchPopup', result: '0px 16px' },
+      { input: 'autoCountSearchPatternPopup', result: '0px' },
     ];
     parameters.forEach((parameter) => {
       it(`should set padding for dx-popup with id="${parameter.input}"`, () => {
@@ -4405,7 +4461,9 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         const popup = fixture.debugElement.query(By.css('#' + parameter.input)).componentInstance as DxPopupComponent;
         const parentElement = document.createElement('div');
-        const contentElement = { style: { padding: undefined }, parentElement };
+        const contentElement = document.createElement('div');
+        parentElement.appendChild(contentElement);
+
         const args = {
           component: { _$content: [{ style: {} }], content: () => contentElement },
           element: { id: parameter.input },
@@ -4426,12 +4484,8 @@ describe('MainGraphicalTakeoffComponent', () => {
       parentElement.classList.add('dx-popup-normal');
       parentElement.style.overflow = undefined;
 
-      const contentElement = {
-        style: {
-          padding: undefined,
-        },
-        parentElement,
-      };
+      const contentElement = document.createElement('div');
+      parentElement.appendChild(contentElement);
 
       const args = {
         component: { _$content: [{ style: {} }], content: () => contentElement },
@@ -4442,7 +4496,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       expect(contentElement.parentElement.style.overflow).toEqual('visible');
       expect(contentElement.parentElement.classList.contains('dx-popup-normal')).toEqual(false);
-      expect(contentElement.style.padding).toEqual('0');
+      expect(contentElement.style.padding).toEqual('0px');
     });
 
     it('it should disable the native scrolling for the container of the dx-popup with id = autoCountSearchPatternPopup', () => {

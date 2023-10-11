@@ -214,4 +214,16 @@ describe('Service: OrdersFeatureStateService', () => {
        expect(sxuiProjectsFacade.loadErpRegistrations).toHaveBeenCalled();
     })
   });
+
+  describe('updateBomLine', () => {
+    it('should update bom line', () => {
+      const sxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
+      spyOn(sxuiProjectsFacade, 'updateBomLine');
+
+      const subject = TestBed.inject(OrdersFeatureStateService);
+      subject.updateBomLine('bom-id', 'add', '/path', '10');
+
+       expect(sxuiProjectsFacade.updateBomLine).toHaveBeenCalled();
+    })
+  });
 });

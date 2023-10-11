@@ -76,12 +76,6 @@
     "unmanagedDrawings": "Nicht verwaltete Zeichnungen",
     "upload": "Hochladen",
     "addDrawingsTo": "Fügen Sie Zeichnungen aus dem Dokumentenmanager zu",
-    "projectIsEmpty": {
-      "title": "[There's nothing here]",
-      "messageBeforeLink": "[You can use the upload tab or go to the ]",
-      "messageLink": "[Document Manager]",
-      "messageAfterLink": " [to add files and folders.]"
-    },
     "uploadDrawingsTo": "Laden Sie Zeichnungen zu",
     "uploadMore": "Lade mehr hoch",
     "uploadAreaMessageTop": "Dateien hierher ziehen",
@@ -118,6 +112,12 @@
     "cannotSetScaleMultipleDrawings": {
       "message": "Sie können den Massstab für die ausgewählte(n ) Zeichnung(en) nicht einstellen, weil es bereits Abnahmen oder Anmerkungen gibt, die eine oder mehreren der ausgewählten Zeichnungen zugeordnet sind. Bitte deselektiren Sie die Zeichnungen, die Anmerkungen enthalten, um den Massstab für mehrere Zeichnungen festzulegen",
       "OkButtonText": "OK"
+    },
+    "addDrawingsToNotInvitedProjectWarning": {
+      "title": "[No Access to Trimble Connect Project]",
+      "message": "[You are trying to add drawings to a job that has been linked to a Trimble Connect Project. You do currently not have permission to add files to this project.]",
+      "disclaimer": "[Please contact the project administrators to invite you to this project. When you have been invited to this project then you will be able to add drawings.]",
+      "OkButtonText": "Ok"
     }
   },
   "graphicalTakeoff": {

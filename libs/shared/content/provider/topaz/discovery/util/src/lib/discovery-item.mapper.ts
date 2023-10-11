@@ -69,7 +69,7 @@ const determinePriceLaborDetail = (
     )?.pricing;
 
     if (luckinsData && luckinsPricing) {
-      laborHours = +luckinsData.labor;
+      laborHours = isNaN(+luckinsData.labor) ? undefined : +luckinsData.labor;
       laborQuantity = luckinsPricing.uomQuantity;
       priceQuantity = luckinsPricing.uomQuantity;
       unitPrice = luckinsPricing.list;

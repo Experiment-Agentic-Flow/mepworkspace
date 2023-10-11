@@ -2,10 +2,11 @@ import { createReducer, on, Action } from '@ngrx/store';
 
 import * as CableActions from './cable.actions';
 import { CableEntity, CalculatedValues } from './cable.models';
+import { ButtonStatus } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 export const CABLE_FEATURE_KEY = 'cable';
 
-export interface CableState extends CableEntity {
+export interface CableState extends CableEntity, ButtonStatus {
   projectId?: string| undefined;
   cableId?: string | undefined;
   loaded: boolean; // has the Cable list been loaded
@@ -21,6 +22,8 @@ export interface CablePartialState {
 export const initialCableState: CableState = {
   // set initial required properties
   loaded: false,
+  isApplyEnabled: false,
+  isApplying: false
 };
 
 const reducer = createReducer(
@@ -413,6 +416,80 @@ on(CableActions.setCompliesTo5226204, (state, {compliesTo5226204}) => ({...state
     }
   })),
   
+on(CableActions.setMaxDisconnectionTimeMode, (state, {maxDisconnectionTimeMode}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        earthFaultDisconnectionTime: 
+        {...state.cableEntity?.currentState?.earthFaultDisconnectionTime!, maxDisconnectionTimeMode: maxDisconnectionTimeMode
+        }
+      }
+    }
+  })),
+
+on(CableActions.setDisconnectionTime, (state, {disconnectionTime}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        earthFaultDisconnectionTime: 
+        {...state.cableEntity?.currentState?.earthFaultDisconnectionTime!, disconnectionTime: disconnectionTime
+        }
+      }
+    }
+  })),
+
+on(CableActions.setNoInParallel, (state, {noInParallel}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        parallelCablesSettings: 
+        {...state.cableEntity?.currentState?.parallelCablesSettings!, noInParallel: noInParallel
+        }
+      }
+    }
+  })),
+
+on(CableActions.setIsSpacedMoreThanTwo, (state, {isSpacedMoreThanTwo}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        parallelCablesSettings: 
+        {...state.cableEntity?.currentState?.parallelCablesSettings!, isSpacedMoreThanTwo: isSpacedMoreThanTwo
+        }
+      }
+    }
+  })),
+  on(CableActions.setNoGroupedCircuits, (state, {noGroupedCircuits}) => ({...state, 
+    cableEntity: 
+      {...state.cableEntity,
+        currentState: 
+        {...state.cableEntity?.currentState, 
+          groupedCircuitsSettings: 
+          {...state.cableEntity?.currentState?.groupedCablesSettings!, noInGroup : noGroupedCircuits
+          }
+        }
+      }
+    })),
+  
+  on(CableActions.setLiableToSimOverload, (state, {isLiableToSimOverload}) => ({...state, 
+    cableEntity: 
+      {...state.cableEntity,
+        currentState: 
+        {...state.cableEntity?.currentState, 
+          groupedCircuitsSettings: 
+          {...state.cableEntity?.currentState?.groupedCablesSettings!, isSimultaneousOverload: isLiableToSimOverload
+          }
+        }
+      }
+    })),
+
+    on(CableActions.setApplyEnabled, (state, {isApplyEnabled}) => ({...state,isApplyEnabled : isApplyEnabled})),
+    on(CableActions.setApplyingStatus, (state, {isApplying}) => ({...state,isApplying : isApplying})),
+    
 );
 
 export function cableReducer(state: CableState | undefined, action: Action) {
