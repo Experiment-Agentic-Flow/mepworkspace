@@ -36,5 +36,5 @@ export abstract class StateService {
   abstract startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string });
   abstract createTakeoffHubConnection(estimateId: string, userId: string);
   abstract disconnectTakeoffHub(estimateId: string, userId: string);
-  abstract linkLineItemAnnotation(linkItem: { estimateLineItemId: string, annotationGroupId: string, estimateId: string, count: number, length: number });
+  abstract linkLineItemAnnotation(linkItem: { estimateLineItemId: string, annotationGroupId: string, estimateId: string, count: number, length: number, itemDescription: string });
 }

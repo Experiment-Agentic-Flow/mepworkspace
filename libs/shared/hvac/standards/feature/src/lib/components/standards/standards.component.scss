@@ -33,6 +33,12 @@ $dimension_offset: 64px;
   height: 100%;
   display: block;
 
+  & .dx-treeview-node-container:first-child {
+    & li[aria-label=" "] {
+      display: none;
+  }
+}
+
   #standardsTreeToolbar {
     width: 100%;
   }

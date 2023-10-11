@@ -10,11 +10,18 @@ import {
   ApplyPricingUpdateforEstimateLineItems,
   ApplyPricingUpdateforEstimateLineItemsSuccess,
   ApplyPricingUpdateforEstimateLineItemsError,
+  AlternateItemSelected,
+  GetReplacedItemDetailSuccess,
+  GetReplacedItemDetailError,
 } from './summary.actions';
-import { map, take, mergeMap, switchMap } from 'rxjs/operators';
-import { combineLatest } from 'rxjs';
+import { map, take, mergeMap, switchMap, catchError, withLatestFrom, delay } from 'rxjs/operators';
+import { combineLatest, of } from 'rxjs';
 import { EstimateLineItemSummaryService } from '../services/estimate-line-item-summary.service';
 import { SummaryFacade } from './summary.facade';
+import { summaryQuery } from './summary.selectors';
+import { Store } from '@ngrx/store';
+import { SummaryPartialState } from './summary.reducer';
+import { ReplacedItemDetail } from '../models/replaced-item-detail.model';
 
 @Injectable()
 export class SummaryEffects {
@@ -22,7 +29,8 @@ export class SummaryEffects {
     private actions$: Actions,
     private estimatesFacade: HcuiEstimatesFacade,
     private lineItemSummaryService: EstimateLineItemSummaryService,
-    private summaryFacade: SummaryFacade
+    private summaryFacade: SummaryFacade,
+    private store: Store<SummaryPartialState>
   ) {}
 
   loadSummaryNotifications$ = createEffect(() =>
@@ -70,6 +78,27 @@ export class SummaryEffects {
         onError: (action: ApplyPricingUpdateforEstimateLineItems, error) => {
           return new ApplyPricingUpdateforEstimateLineItemsError(error);
         },
+      })
+    )
+  );
+
+  getReplacedItemDetail$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SummaryActionTypes.AlternateItemSelected),
+      withLatestFrom(this.store.select(summaryQuery.getReplacedItemDetails)),
+      switchMap(([action, replacedItemDetails]: [AlternateItemSelected, ReplacedItemDetail[]]) => {
+        const replacedItemDetail = replacedItemDetails.find((item) => item.id === action.replacedId);
+
+        if (replacedItemDetail) {
+          return of(new GetReplacedItemDetailSuccess(replacedItemDetail));
+        }
+
+        return this.lineItemSummaryService.getReplacedItemDetail(action.replacedId).pipe(
+          map((data) => new GetReplacedItemDetailSuccess(data, true)),
+          catchError(() => {
+            return of(new GetReplacedItemDetailError());
+          })
+        );
       })
     )
   );

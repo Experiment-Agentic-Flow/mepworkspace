@@ -1,6 +1,6 @@
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { StateService } from '../../application-services/state.service';
-import { DialogService } from '@ngneat/dialog';
+import { DialogRef, DialogService } from '@ngneat/dialog';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -12,6 +12,8 @@ import { By } from '@angular/platform-browser';
 import { CreateBomSignalRReceiverService, SxuiProjectsEffects, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { BehaviorSubject, EMPTY, Observable, of, Subject } from 'rxjs';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { CreateBomComponent } from '../create-bom/create-bom.component';
+import { ComponentRef } from '@angular/core';
 
 describe('BomListGridComponent', () => {
   let component: BomListGridComponent;
@@ -31,13 +33,16 @@ describe('BomListGridComponent', () => {
     const sxuiProjectsFacade: SxuiProjectsFacade = <any>{
       selectedProject$: of(<ProjectResponse>{}),
       boms$: EMPTY,
-      loadBoms() {},
+      loadBoms() { },
     };
     const sxuiProjectsEffects: SxuiProjectsEffects = <any>{
 
     }
 
-    const dialogServiceStub = <any>{ open() {} };
+    const dialogServiceStub = <any>{
+      open() { },
+      closeAll() { }
+    };
 
     const signalRServiceStub = MockService(CreateBomSignalRReceiverService, {
       createBomRequest: new BehaviorSubject<string>('aaaa'),
@@ -57,8 +62,8 @@ describe('BomListGridComponent', () => {
       userId$: EMPTY,
       isDigitalOrdersEnabled$: of(false),
       isCreateBomEnabled$: of(true),
-      createOrders: () => {},
-      publishItemsForDistributorPricing: () => {}
+      createOrders: () => { },
+      publishItemsForDistributorPricing: () => { }
     })
 
     await TestBed.configureTestingModule({
@@ -157,5 +162,15 @@ describe('BomListGridComponent', () => {
       expect(component.closeDialog).toHaveBeenCalledTimes(0);
     });
 
+  });
+
+  it('should call closeAll on ngOnDestroy so all open dialogs are closed when paging changes', () => {
+    const dialogService = TestBed.inject(DialogService);
+
+    const dialogSpy = spyOn(dialogService, 'closeAll');
+
+    component.ngOnDestroy();
+
+    expect(dialogSpy).toHaveBeenCalled();
   });
 });

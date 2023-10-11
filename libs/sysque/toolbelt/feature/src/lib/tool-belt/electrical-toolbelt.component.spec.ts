@@ -17,10 +17,10 @@ import { ShiftAction } from '../models/shift-action';
 import { RotationDirection } from '../models/rotation-direction';
 import { ShowSysquePopupAction } from '../+state/toolbelt.actions';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
-import { AboutDialogComponent } from '../about-dialog/about-dialog.component';
 import { AboutInfo } from '../models/about-info';
 import { Store } from '@ngrx/store';
 import { ToolBeltState } from '../+state/tool-belt.reducer';
+import { AboutDialogComponent } from '../components/workspace/about-dialog/about-dialog.component';
 
 const initialState = {
   toolItemGroups: [],
@@ -84,8 +84,8 @@ describe('ElectricalToolbelComponent', () => {
     sysquePopupConfig.dragEnabled = true;
     sysquePopupConfig.visible = true;
     sysquePopupConfig.width = 700;
-    sysquePopupConfig.height = 700;
-    sysquePopupConfig.componentTitle = 'SysQue Electrical';
+    sysquePopupConfig.height = 570;
+    sysquePopupConfig.componentTitle = '';
     sysquePopupConfig.hideOnOutsideClick = false;
     sysquePopupConfig.showCloseButton = true;
     jest.spyOn(store, 'dispatch');
