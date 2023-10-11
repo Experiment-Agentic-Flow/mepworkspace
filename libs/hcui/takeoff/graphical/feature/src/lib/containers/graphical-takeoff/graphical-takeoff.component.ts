@@ -94,6 +94,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   unsubscribe$ = new Subject();
   isDeleteTakeoffSagaEnabled = false;
   selectedLineItemId: string;
+  itemDescription: string;
   selectedAnnotationGroup: AnnotationGroup = null;
   unsubscribeAutomaticFittings$ = new Subject();
   automaticFittingsEnabled = false;
@@ -139,8 +140,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
   }
   ngOnInit() {
-   
-    // Takeoff / Annotations orchestration streams. 
+
+    // Takeoff / Annotations orchestration streams.
     // Alternatively these could be handled via graphical orchestration effects rather than here within the container
     this.createRunOnTakeoffStarted();
     this.resetRunOnTakeoffMeasureChanged();
@@ -251,15 +252,14 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
 
     combineLatest([
-      this.stateService.featureLinkUnlinkAnnotation$,
       this.stateService.isLinkedSuccessfully$,
       this.stateService.linkErrorInformation$,
     ])
       .pipe(
         takeUntil(this.unsubscribe$),
         filter(
-          ([featureLinkUnlinkAnnotation, isLinkedSuccessfully, linkErrorInformation]) =>
-            featureLinkUnlinkAnnotation && (isLinkedSuccessfully || linkErrorInformation != null)
+          ([isLinkedSuccessfully, linkErrorInformation]) =>
+            isLinkedSuccessfully || linkErrorInformation != null
         )
       )
       .subscribe(() => {
@@ -323,6 +323,20 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.unsubscribeAutomaticFittings$.next();
         }
       });
+
+    this.coreTakeoffFacade.takeoffQuantityCleared$
+      .pipe(
+        withLatestFrom(
+          this.stateService.featureDevAutomaticFittingsPreview$,
+          this.automaticFittingsToggleFacade.isFittingGenerationEnabled$
+        ),
+        filter(
+          ([_, featureDevAutomaticFittingsPreview, isFittingGenerationEnabled]) =>
+            featureDevAutomaticFittingsPreview && !!isFittingGenerationEnabled && this.automaticFittingsEnabled
+        ),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => this.automaticFittingsFacade.clearSolutionsFromState());
   }
 
   private setupSaveAnnotations() {
@@ -539,7 +553,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data: any }) {
     switch (e.name) {
       case CANVAS_CALLBACK_NAME.endRunCallBack:
-          this.coreTakeoffFacade.commitTakeoff();
+        this.coreTakeoffFacade.commitTakeoff();
         break;
       case CANVAS_CALLBACK_NAME.cancelRunCallBack:
         // Checking for if the user has:
@@ -613,6 +627,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     isAnnotationDetailsPanelVisible: boolean;
   }) {
     this.selectedLineItemId = linkSnackBarDetails.lineItem.id;
+    this.itemDescription = linkSnackBarDetails.lineItem.itemDescription;
 
     if (linkSnackBarDetails.isOpen) {
       const lineItemType = this.getLineItemType(linkSnackBarDetails.lineItem);
@@ -653,6 +668,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       estimateId: this.selectedAnnotationGroup.estimateId,
       count: groupQuantities.countedCount,
       length: groupQuantities.countedLength,
+      itemDescription: this.itemDescription,
     });
   }
 
@@ -841,7 +857,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         const connector = previousAnnotation.annotations[length - 1] as LengthTakeoffCircleAnnotation;
         const line = previousAnnotation.annotations[length - 2] as LengthTakeoffLineAnnotation;
 
-        if (connector.counted && line.counted) {
+        if (connector?.counted && line?.counted) {
           this.automaticFittingsFacade.removeLastConnector();
         }
       });

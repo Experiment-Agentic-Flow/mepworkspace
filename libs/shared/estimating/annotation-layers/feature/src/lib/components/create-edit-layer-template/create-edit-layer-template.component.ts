@@ -1,5 +1,5 @@
-import { Component, Input, OnInit } from '@angular/core';
-import { AbstractControl, FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
+import { Component, ElementRef, Input, OnInit, ViewChild } from '@angular/core';
+import { AbstractControl, FormArray, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import {
   IndustryType,
@@ -13,7 +13,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { StateService } from '../../application-services/state.service';
-import { scopeName } from '../../transloco.scope';
+import { layersFeatureScopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-create-edit-layer-template',
@@ -22,6 +22,8 @@ import { scopeName } from '../../transloco.scope';
 })
 export class CreateEditLayerTemplateComponent implements OnInit {
   @Input() layerTemplate: LayerTemplate;
+
+  @ViewChild('layersTableBody') layersTableBody: ElementRef;
 
   layerTemplateForm: FormGroup<{
     name: FormControl<string>;
@@ -33,6 +35,7 @@ export class CreateEditLayerTemplateComponent implements OnInit {
   }>;
   industriesDataSource: DataSource;
   submitted = false;
+  isDisplayedScrollbarToLayersTableBody = false;
   layerTemplates$ = this.layersFacade.layerTemplates$;
   companyStyles$ = this.stateService.companyStyles$;
 
@@ -52,7 +55,7 @@ export class CreateEditLayerTemplateComponent implements OnInit {
       name: new FormControl(this.layerTemplate?.name ?? '', Validators.required),
       industries: new FormControl(this.layerTemplate?.industries ?? null, [this.industriesValidator.bind(this)]),
       description: new FormControl(this.layerTemplate?.description ?? ''),
-      layers: new FormArray([]),
+      layers: new FormArray([], this.duplicateLayerNamesValidator.bind(this)),
     });
 
     if (!this.layerTemplate) {
@@ -90,7 +93,7 @@ export class CreateEditLayerTemplateComponent implements OnInit {
     const industries = Object.keys(IndustryType).map((key) => {
       return {
         key: key,
-        value: this.transloco.translate(`${scopeName}.layerTemplates.${key.toLowerCase()}`),
+        value: this.transloco.translate(`${layersFeatureScopeName}.layerTemplates.${key.toLowerCase()}`),
       };
     });
 
@@ -108,6 +111,22 @@ export class CreateEditLayerTemplateComponent implements OnInit {
     return null;
   }
 
+  duplicateLayerNamesValidator(control: AbstractControl) {
+    const duplicateIndexes = [];
+    const layerNames = control?.value?.map((layer) => layer?.layerName?.toLowerCase());
+
+    layerNames?.forEach((layerName, index) => {
+      if (layerName && layerNames.indexOf(layerName) !== index) {
+        duplicateIndexes.push(index);
+      }
+    });
+
+    if (duplicateIndexes.length > 0) {
+      return { hasDuplicateLayerNames: { duplicateIndexes: duplicateIndexes } };
+    }
+    return null;
+  }
+
   addLayerControl() {
     this.layers.push(
       new FormGroup({
@@ -116,10 +135,15 @@ export class CreateEditLayerTemplateComponent implements OnInit {
         layerStyle: new FormControl(undefined),
       })
     );
+
+    this.layersTableScrollDown();
+    this.setScrollbarToLayersTableBody();
   }
 
   removeLayerControl(index: number) {
     this.layers.removeAt(index);
+
+    this.setScrollbarToLayersTableBody();
   }
 
   onClose() {
@@ -136,7 +160,9 @@ export class CreateEditLayerTemplateComponent implements OnInit {
     if (!this.layerTemplate) {
       const createLayersNodes: LayerNodeToCreate[] = this.layerTemplateForm.value.layers.map((layer, index) => {
         const createLayer: LayerNodeToCreate = {
-          nodeName: layer.layerName || `${this.transloco.translate(`${scopeName}.layerTemplates.layer`)} ${index + 1}`,
+          nodeName:
+            layer.layerName ||
+            `${this.transloco.translate(`${layersFeatureScopeName}.layerTemplates.layer`)} ${index + 1}`,
           metadata: { styleReferenceId: layer.layerStyle },
         };
         return createLayer;
@@ -153,7 +179,9 @@ export class CreateEditLayerTemplateComponent implements OnInit {
     } else {
       const changedLayerNodes: LayerNodeChange[] = this.layerTemplateForm.value.layers.map((layer, index) => {
         const changedLayer: LayerNodeChange = {
-          nodeName: layer.layerName || `${this.transloco.translate(`${scopeName}.layerTemplates.layer`)} ${index + 1}`,
+          nodeName:
+            layer.layerName ||
+            `${this.transloco.translate(`${layersFeatureScopeName}.layerTemplates.layer`)} ${index + 1}`,
           metadata: { styleReferenceId: layer.layerStyle },
         };
 
@@ -196,5 +224,18 @@ export class CreateEditLayerTemplateComponent implements OnInit {
   }
   get layers() {
     return this.layerTemplateForm.get('layers') as FormArray;
+  }
+
+  private layersTableScrollDown() {
+    setTimeout(() => {
+      this.layersTableBody.nativeElement.scrollTo(0, this.layersTableBody.nativeElement.scrollHeight);
+    }, 1);
+  }
+
+  private setScrollbarToLayersTableBody() {
+    setTimeout(() => {
+      this.isDisplayedScrollbarToLayersTableBody =
+        this.layersTableBody.nativeElement.scrollHeight > this.layersTableBody.nativeElement.clientHeight;
+    }, 1);
   }
 }

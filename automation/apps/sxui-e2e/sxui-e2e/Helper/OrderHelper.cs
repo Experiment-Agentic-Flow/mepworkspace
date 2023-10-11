@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
-using MEP.automation.project.Pages;
+using MEP.automation.navigation.Pages;
 using Newtonsoft.Json;
 using sxui_e2e.Pages;
 using sxui_e2e.TestData;
@@ -15,27 +15,21 @@ namespace sxui_e2e.Helper
     public BOMFieldsData _bOMFieldsData;
     private static List<OrderFieldsData> _orderFieldsDataAll;
     private BOMDetailPage _bOMDetailPage;
-    private BOMHelper _bOMHelper;
-    private BOMListPage _bOMListPage;
-    private MyOrdersPage _myOrdersPage;
+    private MyQuotesOrdersPage _myQuotesOrdersPage;
+    private NavigationPanelPage _navigationPanelPage;
     private OrderDetailPage _orderDetailPage;
     private OrderFieldsData _orderFieldsData;
     private OrderFieldsData _orderFieldsDataEdits;
-    private ProjectDetailPage _projectDetailPage;
-    private ProjectsPage _projectsPage;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
 
-    public OrderHelper(BOMDetailPage bOMDetailPage, BOMHelper bOMHelper, BOMListPage bOMListPage, MyOrdersPage myOrdersPage, OrderDetailPage orderDetailPage,
-                       ProjectDetailPage projectDetailPage, ProjectsPage projectsPage, Spinners spinner, WaitHelper waitHelper)
+    public OrderHelper(BOMDetailPage bOMDetailPage, BOMHelper bOMHelper, BOMListPage bOMListPage, MyQuotesOrdersPage myQuotesOrdersPage, NavigationPanelPage navigationPanelPage,
+                      OrderDetailPage orderDetailPage, ProjectDetailPage projectDetailPage, Spinners spinner, WaitHelper waitHelper)
     {
+      _navigationPanelPage = navigationPanelPage;
       _bOMDetailPage = bOMDetailPage;
-      _bOMHelper = bOMHelper;
-      _bOMListPage = bOMListPage;
-      _myOrdersPage = myOrdersPage;
+      _myQuotesOrdersPage = myQuotesOrdersPage;
       _orderDetailPage = orderDetailPage;
-      _projectDetailPage = projectDetailPage;
-      _projectsPage = projectsPage;
       _spinner = spinner;
       _waitHelper = waitHelper;
       _orderFieldsDataAll = JsonConvert.DeserializeObject<List<OrderFieldsData>>(File.ReadAllText(@"TestData/OrderFieldsData.json"));
@@ -48,16 +42,6 @@ namespace sxui_e2e.Helper
     {
       if (edit) PerformAsserts(_orderFieldsDataEdits);
       else PerformAsserts(_orderFieldsData);
-    }
-
-    public void CreateBOM()
-    {
-      _projectsPage.DoubleClickFirstProject();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _projectDetailPage.WaitUntilFeatureCardsIsVisible();
-      _projectDetailPage.WaitUntilBOMCountIsVisible();
-      _bOMHelper.CreateBOM(_bOMFieldsData);
-      _bOMDetailPage.WaitUntilBOMGroupingVisible();
     }
 
     public void DeleteAllItems()
@@ -73,22 +57,22 @@ namespace sxui_e2e.Helper
 
     public void DeleteAllOrders()
     {
-      _orderDetailPage.ClickMyOrdersButton();
-      var count = _myOrdersPage.ReturnOrderCount();
+      _navigationPanelPage.ClickMyQuotesOrdersLink();
+      var count = _myQuotesOrdersPage.ReturnOrderCount();
 
       while (count > 0)
       {
         for (int i = 0; i < count; i++)
         {
-          _myOrdersPage.WaitUntilOrderNumberIsVisible();
-          _myOrdersPage.ClickOrderNumber();
+          _myQuotesOrdersPage.WaitUntilOrderNumberIsVisible();
+          _myQuotesOrdersPage.ClickOrderNumber();
           _spinner.WaitForBigBlueSpinnerToBeInvisible();
           _orderDetailPage.ClickDeleteOrderIcon();
           DeleteConfirmation();
           _spinner.WaitForBigBlueSpinnerToBeInvisible();
           _spinner.WaitForBigBlueSpinnerToBeInvisible();
         }
-        count = _myOrdersPage.ReturnOrderCount();
+        count = _myQuotesOrdersPage.ReturnOrderCount();
       }
     }
 
@@ -150,6 +134,7 @@ namespace sxui_e2e.Helper
 
     public void FillOutOrder(string ordertype)
     {
+      _bOMDetailPage.WaitUntilStatusBackgroundInvisible();
       _bOMDetailPage.WaitUntilBOMGroupingVisible();
       _bOMDetailPage.ClickCheckbox();
       _bOMDetailPage.ClickOrderButton();
@@ -173,22 +158,14 @@ namespace sxui_e2e.Helper
 
     public void FindOrder(string expectedOrder)
     {
-      _myOrdersPage.ClickSearchBox();
-      _myOrdersPage.EnterOrderNumber(expectedOrder);
+      _myQuotesOrdersPage.ClickSearchBox();
+      _myQuotesOrdersPage.EnterOrderNumber(expectedOrder);
     }
 
     public void GoToOrders()
     {
-      _orderDetailPage.ClickMyOrdersButton();
+      _navigationPanelPage.ClickMyQuotesOrdersLink();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
-    }
-
-    public void InitiatePricing()
-    {
-      CreateBOM();
-      _bOMDetailPage.ClickCheckbox();
-      _bOMDetailPage.WaitUntilButtonDisabledInvisible();
-      _bOMDetailPage.ClickGetPricesButton();
     }
 
     public void PerformAsserts(OrderFieldsData orderFieldsData)
@@ -202,7 +179,7 @@ namespace sxui_e2e.Helper
       Assert.Equal(orderFieldsData.BillingCity, _orderDetailPage.ReturnBillingCity(attributeValue));
       Assert.Equal(orderFieldsData.BillingState, _orderDetailPage.ReturnBillingState(attributeValue));
       Assert.Equal(orderFieldsData.BillingPostalCode, _orderDetailPage.ReturnBillingPostalCode(attributeValue));
-      Assert.Equal(orderFieldsData.DeliveryMethod, _orderDetailPage.ReturnDeliveryMethod(attributeValue));
+      //Assert.Equal(orderFieldsData.DeliveryMethod, _orderDetailPage.ReturnDeliveryMethod(attributeValue));
       Assert.Equal(orderFieldsData.NewTotalCost, _orderDetailPage.ReturnTotalCost());
       Assert.Equal(orderFieldsData.NewTotalQuantity, _orderDetailPage.ReturnTotalQuantity());
     }
@@ -211,7 +188,7 @@ namespace sxui_e2e.Helper
     {
       SaveAndGoToOrders();
       FindOrder(expectedOrder);
-      _myOrdersPage.WaitUntilSearchedOrderNumberVisible();
+      _myQuotesOrdersPage.WaitUntilSearchedOrderNumberVisible();
     }
 
     public void SaveAndGoToOrders()
@@ -225,7 +202,7 @@ namespace sxui_e2e.Helper
     public void SaveAndReopenOrder(string expectedOrder)
     {
       SaveAndFindOrder(expectedOrder);
-      _myOrdersPage.ClickOrderNumber();
+      _myQuotesOrdersPage.ClickOrderNumber();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }
 

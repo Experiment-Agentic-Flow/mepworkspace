@@ -51,10 +51,18 @@
     "selectStyle": "Select Style",
     "removeLayer": "Remove Layer",
     "unableToDeleteLayer": "Unable to delete. You must have at least one layer.",
-    "editLayerTemplate": "Edit Layer Template"
+    "editLayerTemplate": "Edit Layer Template",
+    "duplicateLayerName": "Please enter a unique layer name"
   },
   "layerTemplatesToolbar": {
     "deleteButton": "[Delete]",
     "editButton": "[Edit]"
+  },
+  "importLayerTemplate": {
+    "importLayerTemplateTitle": "[Import Layer Template]",
+    "description": "[Choose a Layer template you wish to use for this job.]",
+    "templates": "[Templates]",
+    "cancel": "[Cancel]",
+    "import": "[Import]"
   }
 }

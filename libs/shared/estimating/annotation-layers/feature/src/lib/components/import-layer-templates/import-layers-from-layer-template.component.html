@@ -1,0 +1,26 @@
+<ng-container *transloco="let t; read: 'layersFeature.importLayerTemplate'">
+  <div>
+    <label class="description-label">{{ t('description') }}</label>
+  </div>
+  <div>
+    <label class="templates-label">{{ t('templates') }}</label>
+    <dx-select-box
+      [dataSource]="layersTemplates"
+      displayExpr="name"
+      valueExpr="id"
+      placeholder=""
+      (onValueChanged)="onLayerTemplateChanged($event)"
+      [dropDownOptions]="{ maxHeight: 200 }"
+    >
+    </dx-select-box>
+  </div>
+
+  <div class="buttons-section">
+    <button class="btn btn-secondary" (click)="onClose()">
+      {{ t('cancel') }}
+    </button>
+    <button class="btn btn-primary" [disabled]="!selectedLayerTemplate" (click)="onImportLayerTemplate()">
+      {{ t('import') }}
+    </button>
+  </div>
+</ng-container>

@@ -10,7 +10,6 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { StateService } from '../aplication-services/state.service';
-import { PricedItem, TakeoffSummary } from '@hcworkspace/hcui/summary/data-access';
 import { Bom } from '../models/bom.model';
 import { MockService } from 'ng-mocks';
 
@@ -31,9 +30,6 @@ describe('ExportEstimateEffects', () => {
     const stateServiceStub: StateService = MockService(StateService,{
       closeoutState$: of(<any>{}),
       allDrawings$: of(<any>{}),
-      getSummaryWithDrawings() {
-        return of(<any>{});
-      },
       getSummary() {
         return of(<any>{});
       },
@@ -122,38 +118,6 @@ describe('ExportEstimateEffects', () => {
       const subject: ExportEstimateEffects = TestBed.inject(ExportEstimateEffects);
       expect(subject.readExportEstimateTemplate$).toBeObservable(
         hot('a', { a: EstimateExportActions.ReadExportEstimateTemplateError({ error: 'error!' }) })
-      );
-    });
-
-    it('should emit an ExportEstimate action after getSummaryWithDrawings', () => {
-      const resource = <any>{};
-      const selectedEstimate = <Estimate>{ id: 'id' };
-      const takeoffSummary = <TakeoffSummary>{ pricedItems: <PricedItem[]>{} };
-      const bomList = <Bom[]>{};
-
-      const stateService: StateService = TestBed.inject(StateService);
-      spyOn(stateService, 'getSummaryWithDrawings').and.returnValue(of(takeoffSummary));
-
-      const estimateExportService = TestBed.inject(EstimateExportService);
-      spyOn(estimateExportService, 'getBomListSummary').and.returnValue(bomList);
-
-      const subject: ExportEstimateEffects = TestBed.inject(ExportEstimateEffects);
-
-      actions$ = hot('a', {
-        a: EstimateExportActions.GetSummaryInfo({
-          resource: resource,
-          selectedEstimate: selectedEstimate,
-        }),
-      });
-
-      expect(subject.getSummaryInfo$).toBeObservable(
-        hot('a', {
-          a: EstimateExportActions.ExportEstimate({
-            resource: resource,
-            selectedEstimate: selectedEstimate,
-            bomItems: bomList,
-          }),
-        })
       );
     });
 

@@ -1,13 +1,13 @@
-import { Component, OnInit, OnDestroy, Input } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { CreateCustomItemPanelFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { Observable, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { CreateCustomItemPanelFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 
 @Component({
   selector: 'mep-create-custom-item-panel',
   templateUrl: './create-custom-item-panel.component.html',
   styleUrls: ['./create-custom-item-panel.component.scss'],
-  providers: [CreateCustomItemPanelFacade]
+  providers: [CreateCustomItemPanelFacade],
 })
 export class CreateCustomItemPanelComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject();

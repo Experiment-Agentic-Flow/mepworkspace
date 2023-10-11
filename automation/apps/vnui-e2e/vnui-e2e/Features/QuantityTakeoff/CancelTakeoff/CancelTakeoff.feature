@@ -6,7 +6,7 @@ and any annotations I've drawn for that new Takeoff Item should be removed from 
 
 Scenario: Clicking on the Cancel button in the New Takeoff Item side panel should cancel Takeoff
   Given the <estimator> has logged in
-  And the estimator is on the graphical takeoff page
+  And the estimator is on the quantity takeoff page
   * the New Takeoff Item side panel is opened
   * the estimator has entered the takeoff item details
   When the estimator clicks the Cancel button
@@ -19,7 +19,7 @@ Scenario: Clicking on the Cancel button in the New Takeoff Item side panel shoul
 
  Scenario: Clicking on the Close icon in the New Takeoff Item side panel should cancel Takeoff
   Given the <estimator> has logged in
-  And the estimator is on the graphical takeoff page
+  And the estimator is on the quantity takeoff page
   * the New Takeoff Item side panel is opened
   * the estimator has entered the takeoff item details
   When the estimator clicks the close icon

@@ -8,9 +8,11 @@ import { of } from 'rxjs';
 import { Router } from '@angular/router';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
-import { CreateShopResponse, PressureClass, ProjectStandardResponse, Shop, ShopStandard, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
+import {
+  CreateShopResponse, Gauge, PressureClass, ProjectStandardResponse, ReplaceStandardResponse, Shop,
+  ShopStandard, UiStandard
+} from '@hcworkspace/shared/hvac/standards/model';
 import { Guid } from 'guid-typescript';
-
 @Injectable()
 export class HvacStandardsEffects {
   constructor(
@@ -18,8 +20,11 @@ export class HvacStandardsEffects {
     protected translocoService: TranslocoService,
     protected router: Router,
     protected shopDcsService: ShopDcsService,
-    protected toastService: MepToastService
+    protected toastService: MepToastService,
   ) { }
+
+  failedImportedStandards = 0;
+  successfullyImportedStandards = 0;
 
   createShop$ = createEffect(() =>
     this.actions$.pipe(
@@ -81,25 +86,48 @@ export class HvacStandardsEffects {
     )
   );
 
+  editGauge$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(hvacStandardsActions.editGauge),
+      switchMap((action) =>
+        this.shopDcsService.editGauge(action.payload.gaugeId, action.payload.request).pipe(
+          map((gauge: Gauge) => {
+
+            return hvacStandardsActions.editGaugeSuccess({ payload: gauge });
+          }),
+          catchError((error) => {
+            const innerError = this.createErrorMessage('hvacStandards.materials.editGaugeError', error);
+            this.showErrorNotification(innerError);
+            return of(hvacStandardsActions.editGaugeFailure({ payload: innerError }));
+          })
+        )
+      )
+    )
+  );
+
+
   editStandard$ = createEffect(() =>
     this.actions$.pipe(
       ofType(hvacStandardsActions.editStandard),
       switchMap((action) =>
-        this.shopDcsService.editStandard(action.payload.standardId, action.payload.request).pipe(
-          map((standard: ShopStandard) => {
-            var uiStandard: UiStandard = {
-              id: standard.id,
-              name: standard.name,
-              pressureClasses: action.payload.request.pressureClasses
-            };
-            return hvacStandardsActions.editStandardSuccess({ payload: uiStandard });
-          }),
-          catchError((error) => {
-            const innerError = this.createErrorMessage('hvacStandards.standards.editStandardError', error);
-            this.showErrorNotification(innerError);
-            return of(hvacStandardsActions.editStandardFailure({ payload: innerError }));
-          })
-        )
+        this.shopDcsService.editStandard(action.payload.standardId,
+          action.payload.updateStandardModel.projectId,
+          { name: action.payload.updateStandardModel.name }).pipe(
+            map((replaceStandardResponse: ReplaceStandardResponse) => {
+              var uiStandard: UiStandard = {
+                id: replaceStandardResponse.id,
+                name: replaceStandardResponse.name,
+                projectId: action.payload.updateStandardModel.projectId,
+                pressureClasses: action.payload.updateStandardModel.pressureClasses,
+              };
+              return hvacStandardsActions.editStandardSuccess({ payload: uiStandard });
+            }),
+            catchError((error) => {
+              const innerError = this.createErrorMessage('hvacStandards.standards.editStandardError', error);
+              this.showErrorNotification(innerError);
+              return of(hvacStandardsActions.editStandardFailure({ payload: innerError }));
+            })
+          )
       )
     )
   );
@@ -146,6 +174,26 @@ export class HvacStandardsEffects {
     )
   );
 
+  importShopStandards$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(hvacStandardsActions.importShopStandards),
+      switchMap((action) => {
+        return this.shopDcsService.importShopStandards(action.shopStandardsToImport).pipe(map(importedResults => {
+          let successImportedStandards = importedResults.filter(result => result !== null).length;
+          this.showImportToastMessage(importedResults.length - successImportedStandards, successImportedStandards);
+          if (successImportedStandards > 0) {
+            return hvacStandardsActions.loadStandards({ payload: { projectId: action.projectId, shopId: action.shopId } });
+          }
+          return hvacStandardsActions.importShopStandardsFailure();
+        }),
+          catchError((error) => {
+            const innerError = this.createErrorMessage('hvacStandards.standards.importStandardsError', error);
+            this.showErrorNotification(innerError);
+            return of(hvacStandardsActions.importShopStandardsFailure());
+          }
+          ))
+      })));
+
   loadStandards$ = createEffect(() =>
     this.actions$.pipe(
       ofType(hvacStandardsActions.loadStandards),
@@ -187,9 +235,9 @@ export class HvacStandardsEffects {
     this.actions$.pipe(
       ofType(hvacStandardsActions.deleteStandard),
       switchMap((action) => {
-        return this.shopDcsService.deleteStandard(action.standardId).pipe(
+        return this.shopDcsService.deleteStandard(action.standard).pipe(
           map(() => {
-            return hvacStandardsActions.deleteStandardSuccess({ standardId: action.standardId });
+            return hvacStandardsActions.deleteStandardSuccess({ standardId: action.standard.id });
           }),
           catchError((error) => {
             const innerError = this.createErrorMessage('hvacStandards.standards.deleteStandardError', error);
@@ -264,8 +312,13 @@ export class HvacStandardsEffects {
       ofType(hvacStandardsActions.createPressureClass),
       switchMap((action) =>
         this.shopDcsService.createPressureClass(action.request).pipe(
-          map((pressureClass) => {
-            return hvacStandardsActions.createPressureClassSuccess({ payload: pressureClass });
+          map((pressureClassId) => {
+            const newPressureClass: PressureClass = {
+              id: pressureClassId,
+              name: action.request.name
+            };
+            return hvacStandardsActions.createPressureClassSuccess(
+              { pressureClass: newPressureClass, standardId: action.request.standardId });
           }),
           catchError((error) => {
             const innerError = this.createErrorMessage(
@@ -345,8 +398,16 @@ export class HvacStandardsEffects {
       ofType(hvacStandardsActions.createDimension),
       switchMap((action) =>
         this.shopDcsService.createDimension(action.request).pipe(
-          map((dimension) => {
-            return hvacStandardsActions.createDimensionSuccess({ payload: dimension });
+          map((dimensionId) => {
+            return hvacStandardsActions.createDimensionSuccess(
+              {
+                payload: {
+                  id: dimensionId,
+                  longSideDimension: action.request.longSideDimension,
+                  gaugeLabel: action.request.gaugeLabel,
+                  shape: action.request.shape
+                }
+              });
           }),
           catchError((error) => {
             const innerError = this.createErrorMessage('hvacStandards.dimensions.createDimensionError', error);
@@ -381,7 +442,7 @@ export class HvacStandardsEffects {
           id: projectStandard.id,
           name: projectStandard.name,
           projectId: projectId,
-          // TODO temporary workaround to the standards treeview not having the pressure classes loaded
+          // Temporary workaround to the standards treeview not having the pressure classes loaded
           // when the page is opened. Load a dummy pressure class which will be replaced when the user
           // clicks on the standard or expands the node.
           pressureClasses: [{ id: Guid.create().toString(), name: " " }],
@@ -398,7 +459,7 @@ export class HvacStandardsEffects {
         standards.push({
           id: shopStandard.id,
           name: shopStandard.name,
-          // TODO temporary workaround to the standards treeview not having the pressure classes loaded
+          // Temporary workaround to the standards treeview not having the pressure classes loaded
           // when the page is opened. Load a dummy pressure class which will be replaced when the user
           // clicks on the standard or expands the node.
           pressureClasses: [{ id: Guid.create().toString(), name: " " }],
@@ -406,6 +467,22 @@ export class HvacStandardsEffects {
       });
       return hvacStandardsActions.loadStandardsSuccess({ standards });
     }
+  }
+
+  private showImportToastMessage(failedImportedStandards: number, successfullyImportedStandards: number) {
+
+    let successfullyMessage = this.translocoService.translateObject('hvacStandards.standards.importStandardsSuccessfully')
+    let failedMessage = this.translocoService.translateObject('hvacStandards.standards.importStandardsFailure')
+
+    if (failedImportedStandards === 0) {
+      this.toastService.success(`${successfullyImportedStandards} ${successfullyMessage} 0 ${failedMessage}`)
+      return;
+    }
+    if (successfullyImportedStandards === 0) {
+      this.toastService.error(`0 ${successfullyMessage} ${failedImportedStandards} ${failedMessage}`)
+      return;
+    }
+    this.toastService.warning(`${successfullyImportedStandards} ${successfullyMessage}  ${failedImportedStandards}  ${failedMessage}`)
   }
 
   private showLoadStandardsError(error) {

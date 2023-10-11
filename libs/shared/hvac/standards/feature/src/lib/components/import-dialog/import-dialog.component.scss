@@ -1,0 +1,206 @@
+@import 'trimbleThemes/theme.scss';
+
+// Not using :host here because it will "box" the style into this child dialog component
+::ng-deep .dx-edit-dialog .dx-popup-normal {
+
+  & .text-capitalize {
+    text-transform: capitalize;
+  }
+
+  & .dialog-label {
+    color: $col_gray_8;
+    height: 16px;
+
+    font-weight: 600;
+    font-size: 10px;
+    line-height: 15px;
+
+    letter-spacing: 0.005em;
+
+    &.theme-input-label.theme-input-required-asterisk.error {
+      color: $col_red;
+    }
+
+  }
+
+  & .dialog-tip {
+    color: $col_gray_8;
+    margin-bottom: 3px;
+    margin-top: 3px;
+    height: 16px;
+
+    font-weight: 400;
+    font-size: 10px;
+    line-height: 15px;
+    font-family: 'Open Sans';
+
+    letter-spacing: 0.005em;
+  }
+
+  & #dialogImportBody {
+    margin-top: -15px;
+    display: flex;
+    margin-bottom: $spacing-03; // 16px
+
+    & .form-group {
+      margin: 0;
+      width: 100%;
+
+      & .select-subgroup {
+        margin-top: $spacing-02; // 8px
+      }
+
+      & .import-drop-down {
+        width: 328px;
+        height: 32px;
+        margin-bottom: 8px;
+        border-radius: 2px;
+        border: 1 px solid $col_neutral_gray_0;
+        border-bottom: 1px solid $col_neutral_gray_6;
+
+        ::ng-deep .dx-placeholder {
+          color: $col_neutral_gray_2;
+          font-family: "Open Sans";
+          font-weight: 400;
+          font-size: 12px;
+          line-height: 18px;
+
+          letter-spacing: 0.005em;
+        }
+
+        ::ng-deep .dx-texteditor-input {
+          color: $col_trimble_gray;
+          font-family: "Open Sans";
+          font-weight: 400;
+          font-size: 12px;
+          line-height: 18px;
+
+          letter-spacing: 0.0025em;
+        }
+
+      }
+
+    }
+
+    ::ng-deep .dx-dropdowneditor.dx-dropdowneditor-active .dx-dropdowneditor-icon {
+      background-color: $col_white;
+    }
+
+    ::ng-deep .dx-dropdowneditor.dx-state-hover:not(.dx-custom-button-hover) .dx-dropdowneditor-icon {
+      background-color: $col_white;
+    }
+
+    ::ng-deep .dx-dropdowneditor.dx-state-active .dx-dropdowneditor-icon {
+      background-color: $col_white;
+    }
+  }
+
+  & #dialogFooter {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  & .dialog-button {
+    margin-left: $spacing-02; // 8px
+    height: 32px;
+    padding-top: 5px;
+  }
+
+  & button.btn.btn-primary.dialog-button:disabled {
+    background-color: $col_blue_light;
+    opacity: 0.5;
+  }
+
+  & .text-danger {
+    height: 0px;
+    font-size: 0.625rem;
+  }
+
+  #dialogInput,
+  .form-group>div:has(ng-select) {
+    // Apply max width if the select dropdown is hidden
+    max-width: 275px;
+
+    &.input-container.error {
+      border-bottom-color: $col_red;
+    }
+  }
+
+}
+
+#importTreeView {
+
+  max-height: 260px;
+
+  ::ng-deep .dx-scrollable-container {
+    max-height: 260px;
+  }
+
+  &::ng-deep {
+    .dx-checkbox.dx-state-hover {
+      .dx-checkbox-icon {
+        border: 1px solid #265a87 !important; // important is needed, if not will be overwritten by dx-state-focused
+      }
+    }
+
+    .dx-state-focused {
+      >.dx-checkbox {
+        .dx-checkbox-icon {
+          border: 1px solid #ddd;
+        }
+      }
+    }
+  }
+}
+
+::ng-deep .dx-checkbox-checked {
+  & .dx-checkbox-icon {
+    background-color: $col_trimble_blue_mid;
+    color: $col_white;
+  }
+}
+
+::ng-deep .dx-checkbox {
+  width: 18px;
+  height: 18px;
+
+  & .dx-checkbox-container {
+    width: 18px;
+    height: 18px;
+
+    & .dx-checkbox-icon {
+      width: 16px;
+      height: 16px;
+    }
+  }
+}
+
+::ng-deep .dx-item.dx-treeview-item {
+
+  background-color: inherit;
+
+  & .dx-item-content.dx-treeview-item-content {
+
+
+    & span {
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
+      display: block;
+      width: inherit;
+      font-size: 12px;
+      font-family: "Open Sans";
+      line-height: 18px;
+      letter-spacing: 0.0025em;
+    }
+  }
+}
+
+::ng-deep .dx-overlay-content.dx-popup-normal.dx-resizable.dx-popup-flex-height {
+  border-radius: 0;
+  padding: 0;
+}
+
+::ng-deep .dx-popup-content {
+  padding: 0;
+}

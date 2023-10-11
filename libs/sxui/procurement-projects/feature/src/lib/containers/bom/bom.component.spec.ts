@@ -105,7 +105,7 @@ describe('BomComponent', () => {
         bomItemGridComponent.createOrdersSuccess.emit(['1']);
 
         expect(router.navigate).toHaveBeenCalledWith(['/orders'], {
-          queryParams: Object({ orderIds: ['1'] }),
+          queryParams: Object({ ids: ['1'] }),
           state: {
             breadCrumbs: [
               {

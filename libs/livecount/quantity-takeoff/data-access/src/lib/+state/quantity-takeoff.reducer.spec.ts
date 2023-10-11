@@ -41,8 +41,6 @@ describe('TakeoffReducer', () => {
     [
       QuantityTakeoffPanelAction.quantityTakeoffPanelDestroyed,
       QuantityTakeoffAction.quantityTakeoffCommitSuccess,
-      QuantityTakeoffPanelAction.quantityTakeoffPanelCancelled,
-      QuantityTakeoffPanelAction.quantityTakeoffPanelClosed,
     ].forEach((clearAction) => {
       it(`should clear the state when clear state action ${clearAction.type} type is received`, () => {
         const populatedState = generatePopulateState(state);
@@ -68,7 +66,7 @@ describe('TakeoffReducer', () => {
     populatedState.id = { value: 'id' } as any;
     populatedState.quantityTakeoffItemDetails = { itemDescription: 'description', itemType: 1, isItemDescriptionUniqueError: false };
     populatedState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: true };
-    populatedState.quantityTakeoffManager = { selectedRowTakeoffItem: undefined, updatedItemType: undefined, isTakeoffManagerLoaded: false , isTakeoffItemDeleted: undefined, gridViews: [], selectedView: undefined }
+    populatedState.quantityTakeoffManager = { selectedRowTakeoffItem: undefined, updatedItemType: undefined, isTakeoffManagerLoaded: false , isTakeoffItemDeleted: undefined, currentGridState: undefined, isGridEdited: false }
 
     return populatedState;
   };

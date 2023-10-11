@@ -182,13 +182,23 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     distinctUntilChanged()
   );
 
-  navigationToolsDisabled$ = combineLatest([
+  private isDigitalDrawingLoaded$ = combineLatest([
     this.stateService.selectedDrawing$,
     this.activeCanvasService.loadedDrawingId$,
   ]).pipe(
     map(([selectedDrawing, loadedDrawingId]) => {
-      const disabled = !selectedDrawing || !selectedDrawing.isDigitalDrawing || selectedDrawing.id !== loadedDrawingId;
-      return disabled;
+      return selectedDrawing && selectedDrawing.isDigitalDrawing && selectedDrawing.id === loadedDrawingId;
+    })
+  );
+
+  navigationToolsDisabled$ = this.isDigitalDrawingLoaded$.pipe(map((loaded) => !loaded));
+
+  graphicalTakeoffToolsDisabled$ = combineLatest([
+    this.isDigitalDrawingLoaded$,
+    this.activeCanvasService.reviewOnDrawingInProgress$,
+  ]).pipe(
+    map(([isDigitalDrawingLoaded, reviewOnDrawingInProgress]) => {
+      return !isDigitalDrawingLoaded || reviewOnDrawingInProgress;
     })
   );
 
@@ -347,6 +357,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.prepareAutoRenameSnapshotAreaSelected();
     this.prepareAutoRenameSnapshotSelectionCancelled();
     this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(false);
+  }
+
+  ngAfterViewInit(): void {
+    this.openScaleSelectMenu();
   }
 
   getScalesData() {
@@ -765,11 +779,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.isScaleSet = !!selectedDrawing.scaleId && selectedDrawing.scaleId !== NOT_SET_SCALE_ID;
     this.isIsometric = !!selectedDrawing?.scaleId && selectedDrawing.scale?.scaleType === ScaleType.NoScale;
     //If the scale is not set on the drawing you have selected, then open the scale selector dropdown.
-    if (!this.isScaleSet) {
-      setTimeout(() => {
-        this.mainToolbar.openScaleSelector();
-      }, 5);
-    }
+    this.openScaleSelectMenu();
 
     this.cancelMerge();
     this.cancelSplit();
@@ -998,6 +1008,19 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     const scaleMultiplier = scale.drawingLength / scale.screenLength / imageDpiValue;
     return scale.drawingUoM?.isMetric ? scaleMultiplier * inchToCmFactorValue : scaleMultiplier;
+  }
+
+  private openScaleSelectMenu() {
+    this.graphicalTakeoffToolsDisabled$
+      .pipe(
+        filter((disabled) => !disabled && !this.isScaleSet),
+        take(1)
+      )
+      .subscribe(() => {
+        setTimeout(() => {
+          this.mainToolbar.openScaleSelector();
+        }, 5);
+      });
   }
 
   private focusCalibratePaneInput() {

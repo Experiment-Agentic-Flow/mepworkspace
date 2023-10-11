@@ -554,37 +554,6 @@ describe('LicenseFacade', () => {
     );
   });
 
-  it('featureDevRefactorTakeoff$ should return whether the current user has the TruEst_DEV_RefactorTakeoff feature flag', () => {
-    const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === licenseQuery.getFlagsData) {
-        return of(<FeatureToggleData>{ TruEst_DEV_RefactorTakeoff: true });
-      }
-    });
-    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-    const emits = [];
-    facade.featureDevRefactorTakeoff$.subscribe((data) => emits.push(data));
-
-    expect(emits).toEqual([true]);
-  });
-
-  [true, false].forEach((value) => {
-    it('featureLinkUnlinkAnnotation$ should return TruEst_LinkUnlinkAnnotation FF value', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === licenseQuery.getFlagsData) {
-          return of(<FeatureToggleData>{ TruEst_LinkUnlinkAnnotation: value });
-        }
-      });
-      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-      const emits = [];
-      facade.featureLinkUnlinkAnnotation$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([value]);
-    });
-  });
-
   [true, false].forEach((value) => {
     it('featureDeleteTakeoffSaga$ should return TruEst_Dev_DeleteTakeoff_Saga FF value', () => {
       spyOn(store, 'select').and.callFake((selector) => {
@@ -596,22 +565,6 @@ describe('LicenseFacade', () => {
 
       const emits = [];
       facade.featureDeleteTakeoffSaga$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([value]);
-    });
-  });
-
-  [true, false].forEach((value) => {
-    it('featureDevRefactorCustomTakeoff$ should return TruEst_DEV_RefactorCustomTakeoff FF value', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === licenseQuery.getFlagsData) {
-          return of(<FeatureToggleData>{ TruEst_DEV_RefactorCustomTakeoff: value });
-        }
-      });
-      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-      const emits = [];
-      facade.featureDevRefactorCustomTakeoff$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([value]);
     });
@@ -666,16 +619,32 @@ describe('LicenseFacade', () => {
   });
 
   [true, false].forEach((value) => {
-    it('featureDevAlternates$ should return TruEst_DEV_Alternates FF value', () => {
+    it('featureDuplicateEstimate$ should return TruEst_DEV_DuplicateEstimate FF value', () => {
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === licenseQuery.getFlagsData) {
-          return of(<FeatureToggleData>{ TruEst_DEV_Alternates: value });
+          return of(<FeatureToggleData>{ TruEst_DEV_DuplicateEstimate: value });
         }
       });
       const facade: LicenseFacade = TestBed.inject(LicenseFacade);
 
       const emits = [];
-      facade.featureDevAlternates$.subscribe((data) => emits.push(data));
+      facade.featureDuplicateEstimate$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([value]);
+    });
+  });
+
+  [true, false].forEach((value) => {
+    it('featureDevUkAssemblies$ should return TruEst_DEV_Assemblies_UK FF value', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.getFlagsData) {
+          return of(<FeatureToggleData>{ TruEst_DEV_Assemblies_UK: value });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+      const emits = [];
+      facade.featureDevUkAssemblies$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([value]);
     });

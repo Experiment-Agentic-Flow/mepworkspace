@@ -23,6 +23,6 @@ export class FlatSheetPriceCellTemplateComponent extends BaseCellTemplateCompone
   }
 
   public formatFlatSheetPrice = (value) => {
-   return this.unitConversionService.convertToDisplay(value, MeasurementType.UnitlessPerMass);
+   return this.unitConversionService.convertToLocaleNumberFormat(value, MeasurementType.UnitlessPerMass);
   };
 }

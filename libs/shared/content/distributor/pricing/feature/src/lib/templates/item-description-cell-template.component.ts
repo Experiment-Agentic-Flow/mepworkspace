@@ -14,16 +14,15 @@ import { ChangeDetectionStrategy, Component } from "@angular/core";
         *ngIf="cell.data.isAlternate"
         [attr.data-test-field] = "alternateIcon"
         src="assets/shared/images/alternate-item.svg"
-        (mouseenter)="onMouseEnter()"
-        (mouseleave)="onMouseLeave()"
+        (mouseenter)="onMouseEnter(cell)"
+        (mouseleave)="onMouseLeave(cell)"
       />
 
       {{ cell.data.itemDescription }}
     </div>
 
     <mep-alternate-dialog
-      *ngIf="cell.data.isAlternate"
-      [isDialogVisible]="isDialogVisible"
+      [isDialogVisible]="cell.data.dialogVisible"
       [alternateItem]="cell.data">
     </mep-alternate-dialog>
 
@@ -40,13 +39,11 @@ import { ChangeDetectionStrategy, Component } from "@angular/core";
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ItemDescriptionCellTemplateComponent {
-  isDialogVisible: boolean = false;
-
-  onMouseEnter(): void {
-    this.isDialogVisible = true;
+  onMouseEnter(cell: any): void {
+    cell.data.dialogVisible = true;
   }
 
-  onMouseLeave(): void {
-    this.isDialogVisible = false;
+  onMouseLeave(cell: any): void {
+    cell.data.dialogVisible = false;
   }
  }

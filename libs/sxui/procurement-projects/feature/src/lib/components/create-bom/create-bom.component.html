@@ -31,11 +31,11 @@
         <dx-select-box
           [inputAttr]="{id: 'inputAssignToProject'}"
           [elementAttr]="{id: 'dropDownAssignToProject'}"
-          placeholder="{{ t('createBomDialog.typeToFilterPlaceholder')}}"
           [dataSource]="projectDisplayList"
           formControlName="assignToProject"
           [searchEnabled]="true"
           [searchMode]= "'contains'"
+          class="custom-dropdown"
         >
           <div *dxTemplate="let data of 'item'">
             <div class="project-item" [attr.data-test-assign-project-select-item]="data">{{ data }}</div>
@@ -59,6 +59,7 @@
           [dataSource]="bomDisplayList"
           formControlName="bomFormat"
           placeholder=""
+          class="custom-dropdown"
         >
           <div *dxTemplate="let data of 'item'">
             <div class="bom-format-item" [attr.data-test-bom-format-select-item]="data">{{ data }}</div>
@@ -80,6 +81,7 @@
           formControlName="costCode"
           [disabled]="!costCodeRequired"
           placeholder=""
+          class="custom-dropdown"
         >
           <div *dxTemplate="let data of 'item'">
             <div class="cost-code-item" [attr.data-test-cost-code-select-item]="data">{{ data }}</div>
@@ -92,7 +94,6 @@
       <div class="fx-flex-100 margin-top-6">
         <div class="fx-layout-align-space-between-center no-padding">
           <label class="theme-input-label"
-            [class.theme-input-required-asterisk]="!createBomForm.get('bomDescription').value"
           >
             {{ t('projectDetails.bomListGrid.bomDescription')}}
           </label>

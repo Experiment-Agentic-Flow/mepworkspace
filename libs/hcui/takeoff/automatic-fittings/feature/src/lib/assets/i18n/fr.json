@@ -12,6 +12,7 @@
     "takeoffDetails": "Détails de la saisie",
     "description": "Description",
     "size": "Dimensions",
-    "quantity": "Quantité"
+    "quantity": "Quantité",
+    "noItems":"Pas de raccords générés"
   }
 }

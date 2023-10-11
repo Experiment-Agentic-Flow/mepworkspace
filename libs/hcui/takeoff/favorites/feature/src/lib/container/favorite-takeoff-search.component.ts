@@ -54,14 +54,7 @@ export class FavoriteTakeoffSearchComponent implements OnInit, OnDestroy {
       case Catalog.AssemblyLibrary:
         this.showLibraryItemPanel = false;
         this.showAssemblyPanel = true;
-
-        /*Workaround for solve intermittent issue https://jira.trimble.tools/browse/HON-23403.
-          SomeTime assembly details loaded before takeoff panel open causing the issue 
-          Created ticket https://jira.trimble.tools/browse/HON-23521 investigate and apply proper
-          solution and remove the setTimeout*/
-        setTimeout(() => {
-          this.assemblyTakeoffFacade.takeoffAssemblyContent(catalog, itemId);
-        });
+        this.assemblyTakeoffFacade.takeoffAssembly(catalog, itemId);
         break;
       case Catalog.Luckins:
         this.toastService.error(this.translocoService.translate('favoriteTakeoffFeature.addItem.luckinsError'));

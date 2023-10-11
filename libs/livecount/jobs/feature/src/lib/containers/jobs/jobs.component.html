@@ -1,12 +1,25 @@
 <div id="jobsContainer">
   <mep-estimate-grid
-    (copyEstimate)="onCopyEstimate($event)"
-  ></mep-estimate-grid>
+    [dataSource]="allEstimates"
+    [gridOptions]="gridOptions"
+    [hideCreateEstimateButton]="hideCreateEstimateButton"
+    [hideCopyEstimateButton]="hideCopyEstimateButton"
+    (createEstimateEvent)="onCreateEstimate()"
+    (copyEstimateEvent)="onCopyEstimate($event)"
+  >
+    <mep-manage-job
+      manageEstimateComponent
+      (close)="onCloseCreateJobPopup()"
+      [isPopUpVisible]="isCreateJobPopUpVisible"
+      [projectId]="projectId"
+    ></mep-manage-job>
+  </mep-estimate-grid>
+
   <mep-copy-job
-    (close)="onCloseCopyJobPopup($event)"    
+    (close)="onCloseCopyJobPopup($event)"
     [isVisible]="isCopyJobPopUpVisible"
-    [selectedEstimate]="selectedEstimate"    
-    >
+    [selectedEstimate]="selectedEstimate"
+  >
   </mep-copy-job>
 </div>
 

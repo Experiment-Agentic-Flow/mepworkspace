@@ -59,12 +59,11 @@ export class TakeoffWorkflowsOrchestrationEffects {
       ofType(AutomaticFittingsActions.generateLineItemFittingsSuccess),
       withLatestFrom(
         this.licenseFacade.featureAutomaticFittings$,
-        this.annotationsFacade.currentAnnotation$,
-        this.licenseFacade.featureDevRefactorTakeoff$
+        this.annotationsFacade.currentAnnotation$
       ),
       filter(
-        ([_, featureAutomaticFittings, , isDevTakeoffRefactor]) =>
-          featureAutomaticFittings === true && !isDevTakeoffRefactor
+        ([_, featureAutomaticFittings]) =>
+          featureAutomaticFittings === true
       ),
       map(([action, _, annotationGroup]) => {
         const lineItemsToCreate = [action.estimateLineItem, ...action.automaticFittings];
@@ -146,9 +145,7 @@ export class TakeoffWorkflowsOrchestrationEffects {
   unlinkAnnotation$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.unlinkLineItemAnnotationSuccess),
-      withLatestFrom(this.licenseFacade.featureLinkUnlinkAnnotation$),
-      filter(([_, isLinkUnlinkAnnotationEnabled]) => isLinkUnlinkAnnotationEnabled),
-      map(([action, _]) => {
+      map((action) => {
         return AnnotationsActions.unlinkAnnotationSuccess({
           unlinkTakeoffIds: [{ takeoffId: action.unlinkInformation.estimateLineItemId }],
         });
@@ -159,8 +156,6 @@ export class TakeoffWorkflowsOrchestrationEffects {
   unlinkLineItemAnnotationCompleted$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationsActions.unlinkAnnotationSuccess),
-      withLatestFrom(this.licenseFacade.featureLinkUnlinkAnnotation$),
-      filter(([_, isLinkUnlinkAnnotationEnabled]) => isLinkUnlinkAnnotationEnabled),
       map(() => {
         return TakeoffOrchestratorActions.unlinkLineItemAnnotationCompleted();
       })
@@ -170,12 +165,11 @@ export class TakeoffWorkflowsOrchestrationEffects {
   linkAnnotation$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.linkLineItemAnnotationSuccess),
-      withLatestFrom(this.licenseFacade.featureLinkUnlinkAnnotation$),
-      filter(([_, isLinkUnlinkAnnotationEnabled]) => isLinkUnlinkAnnotationEnabled),
-      map(([action, _]) => {
+      map((action) => {
         return AnnotationsActions.linkAnnotationSuccess(
           action.linkInformation.estimateLineItemId,
-          action.linkInformation.annotationGroupId
+          action.linkInformation.annotationGroupId,
+          action.linkInformation.itemDescription
         );
       })
     )
@@ -184,8 +178,6 @@ export class TakeoffWorkflowsOrchestrationEffects {
   linkLineItemAnnotationCompleted$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationsActions.linkAnnotationSuccess),
-      withLatestFrom(this.licenseFacade.featureLinkUnlinkAnnotation$),
-      filter(([_, isLinkUnlinkAnnotationEnabled]) => isLinkUnlinkAnnotationEnabled),
       map(() => {
         return TakeoffOrchestratorActions.linkLineItemAnnotationCompleted();
       })

@@ -171,7 +171,10 @@ export class OrderDetailsComponent implements OnInit {
 
         this.isOrderReadonly =
           this.order.isDigital &&
-          (this.order.status.value === OrderStatusEnum.Submitted || this.order.status.value === OrderStatusEnum.Resubmitted);
+          ( this.order.status.value === OrderStatusEnum.Submitted ||
+            this.order.status.value === OrderStatusEnum.Resubmitted ||
+            this.order.status.value === OrderStatusEnum.ChangesPending
+          );
 
         this.disableOrderFields();
 
@@ -381,6 +384,10 @@ export class OrderDetailsComponent implements OnInit {
     return (this.order.isDigital || !this.isDraft || this.orderForm.get('isEmailToSupplier').value) && this.orderForm.get('requiredByDate').errors?.required
   }
 
+  supplierHasValue(): boolean{
+    return ((this.order.supplierName === null || this.order.supplierName?.length === 0) && this.orderForm.get('isEmailToSupplier').value);
+  }
+
   ngOnDestroy() {
     this.unsubscribe$.next();
   }
@@ -419,7 +426,7 @@ export class OrderDetailsComponent implements OnInit {
       vendorCode: [null, [ERPFieldRequiredValidator]],
       erpJobCode: [null, [ERPFieldRequiredValidator, this.maxLenghtValidator.bind(this)]],
       internalNotes: null,
-      supplier: null
+      supplier: [[], [this.requiredValidator.bind(this)]],
     });
 
     this.orderForm.valueChanges
@@ -467,7 +474,7 @@ export class OrderDetailsComponent implements OnInit {
               order.status.value === OrderStatusEnum.ChangesPending ||  order.status.value === OrderStatusEnum.Submitted))
           )
         ),
-        tooltipText: this.translocoService.translate('orders.deleteOrderTooltip'),
+        tooltipText: this.translocoService.translate(this.isQuote? 'orders.deleteQuoteTooltip' : 'orders.deleteOrderTooltip'),
         itemClicked: () => {
           this.onDelete()
         },
@@ -482,8 +489,9 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   private validate() {
-    this.contactEmailsControl.updateValueAndValidity();
-    this.requiredByDateControl.updateValueAndValidity();
+      this.contactEmailsControl.updateValueAndValidity();
+      this.requiredByDateControl.updateValueAndValidity();
+      this.supplierControl.updateValueAndValidity();
   }
 
   private isFormValidationEnabled() {
@@ -529,6 +537,7 @@ export class OrderDetailsComponent implements OnInit {
       this.glCodeControl.disable();
       this.vendorCodeControl.disable();
       this.internalNotesControl.disable();
+      this.supplierControl.disable();
     }
   }
 

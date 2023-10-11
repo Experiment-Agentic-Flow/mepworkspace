@@ -104,16 +104,16 @@
 
   <div class="common-nav-button-area">
     <div class="common-apply-button-container">
-      <modus-button color="primary" (buttonClick)="saveSupply(projectId,supplyId, supply)" [disabled]="!loaded">
+
+      <button class="apply-button" style="width: 100%;" (click)="saveSupply(projectId,supplyId, supply)" [disabled]="!loaded">
         <span *ngIf="!loaded">
           <modus-spinner color="white" size=".5rem"></modus-spinner>
           &nbsp;Applying...
         </span>
 
         <span *ngIf="loaded">Apply</span>
-
-
-      </modus-button>
+      </button>
+     
     </div>
 
   </div>

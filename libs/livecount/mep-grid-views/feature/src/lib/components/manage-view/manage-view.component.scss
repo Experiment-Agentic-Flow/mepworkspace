@@ -1,0 +1,29 @@
+::ng-deep .create-view-dialog {
+    & .dx-overlay-content.dx-popup-normal.dx-resizable.dx-popup-inherit-height {
+      box-shadow: 2px 2px 8px rgba(54, 53, 69, 0.3);
+    }
+  
+    & .dx-item-content {
+      padding: 0;
+    }
+  
+    & .dx-popup-content {
+      padding: 0 16px;
+      font-size: 14px;
+      max-width: 385px;
+    }
+  
+    & .dx-toolbar {
+      padding-top: 0;
+    }
+  
+    & .dialog-buttons {
+      display: flex;
+      justify-content: flex-end;
+  
+      & .theme-button {
+        padding: 0 16px;
+        margin: 16px 0 0 8px;
+      }
+    }
+  }

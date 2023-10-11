@@ -13,7 +13,7 @@
   [showCloseButton]="true"
   (onHiding)="onCreateLayerTemplateCanceled()"
   [visible]="true"
-  [wrapperAttr]="{ class: 'style-dialog' }"
 >
+  <dxo-position at="center" my="center" [of]="'#centralContainer'" collision="fit"> </dxo-position>
   <mep-create-edit-layer-template [layerTemplate]="selectedLayerTemplate"></mep-create-edit-layer-template>
 </dx-popup>

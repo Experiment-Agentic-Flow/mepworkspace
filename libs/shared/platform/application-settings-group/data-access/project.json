@@ -1,0 +1,33 @@
+{
+  "name": "shared-platform-application-settings-group-data-access",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/platform/application-settings-group/data-access/src",
+  "prefix": "mep",
+  "tags": ["scope:shared", "type:data-access"],
+  "projectType": "library",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/platform/application-settings-group/data-access/**/*.ts",
+          "libs/shared/platform/application-settings-group/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "outputs": ["{workspaceRoot}/testreports/shared-platform-application-settings-group-data-access"],
+      "options": {
+        "main": "libs/shared/platform/application-settings-group/data-access/src/test.ts",
+        "tsConfig": "libs/shared/platform/application-settings-group/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/platform/application-settings-group/data-access/karma.conf.js"
+      }
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  }
+}

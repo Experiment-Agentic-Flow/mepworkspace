@@ -19,7 +19,7 @@
     </ng-template>
 
     <ng-template #panelContent *ngIf="isOpen">
-      <form autocomplete="off" id="takeoffPanelForm" [formGroup]="takeoffPanelForm">
+      <form autocomplete="off" id="takeoffPanelForm" [formGroup]="takeoffPanelForm" (ngSubmit)="onCommitButtonClicked()">
         <div id="detailsSection" class="template-container" *ngIf="detailsTemplate">
           <ng-container
             *ngTemplateOutlet="detailsTemplate.tRef; context: { $implicit: takeoffPanelForm }"
@@ -40,10 +40,10 @@
       <button
         id="submitButton"
         data-test-button="commit"
-        type="button"
+        type="submit"
         class="theme-button-primary submit-button"
         [disabled]="(isAnyFormControlInvalid$ | async)"
-        (click)="onCommitButtonClicked()"
+        form="takeoffPanelForm"
       >
         {{ t('commit') }}
       </button>

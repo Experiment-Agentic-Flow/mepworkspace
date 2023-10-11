@@ -79,7 +79,6 @@ describe('QunatityTakeoffItemDetailReducer', () => {
     });
   });
 
-  
   describe('itemDelete', () => {
     it('should set isTakeoffItemDeleted true', () => {
       state.isTakeoffItemDeleted = false;
@@ -96,38 +95,24 @@ describe('QunatityTakeoffItemDetailReducer', () => {
     });
   });
 
-  describe('generateDefaultView', () => {
-    it('should generate default view', () => {
-      const view = { id: 'view-id', name: 'view-name' };
-      state.gridViews = [];
-      state.selectedView = view;
+  describe('setCurrentGridState', () => {
+    it('should set current grid state', () => {
+      const gridState = { selectedRowKeys: [] };
       const result = quantityTakeoffManagerReducer(
         state,
-        quantityTakeoffManagerAction.generateDefaultView({ gridState: view })
+        quantityTakeoffManagerAction.setCurrentGridState({ gridState })
       );
 
-      expect(result.gridViews).toEqual([view]);
-    });
-
-    it('should generate default view with grid state', () => {
-      const view = { id: 'view-id', name: 'view-name' };
-      state.gridViews = [view];
-      state.selectedView = view;
-      const result = quantityTakeoffManagerReducer(
-        state,
-        quantityTakeoffManagerAction.generateDefaultView({ gridState: {selectedRowKeys: []} })
-      );
-
-      expect(result.gridViews).toEqual([{ id: 'view-id', name: 'view-name', gridConfig: {selectedRowKeys: []} }]);
+      expect(result.currentGridState).toEqual(gridState);
     });
   });
 
-  describe('setSelectedView', () => {
-    it('should set selected view', () => {
-      const view = { id: 'view-id', name: 'view-name' };
-      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.setSelectedView({ view }));
+  describe('setGridEdited', () => {
+    it('should set grid edited', () => {
+      const edited = true;
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.setGridEdited({ edited }));
 
-      expect(result.selectedView).toBe(view);
+      expect(result.isGridEdited).toBe(edited);
     });
   });
 });

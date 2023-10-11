@@ -4,19 +4,35 @@ import { ContentListTreeComponent } from './components/content-list-tree/content
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
-import { DxTreeListModule } from 'devextreme-angular';
+import { DxPopupModule, DxToolbarModule, DxTooltipModule, DxTreeListModule } from 'devextreme-angular';
 import { SharedContentListManagementDataAccessModule } from '@hcworkspace/shared/content/list-management/data-access';
-import { ContentListComponent } from './containers/content-list.component';
+import { ContentListContainerComponent } from './containers/content-list-container.component';
+import { ContentListGridComponent } from './components/content-list-grid/content-list-grid.component';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { AngularSplitModule } from 'angular-split';
+import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { ManageContentListComponent } from './components/content-list-tree/manage-content-list/manage-content-list.component';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @NgModule({
   imports: [
     CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
     SharedContentListManagementDataAccessModule,
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
     DxTreeListModule,
+    DxPopupModule,
+    DxTooltipModule,
+    DxToolbarModule,
+    SharedUserInterfaceMepGridModule,
+    SharedUserInterfaceMepToolbarModule,
+    SharedUserInterfaceMepSpinnerModule,
+    AngularSplitModule,
   ],
-  declarations: [ContentListTreeComponent, ContentListComponent],
+  declarations: [ContentListTreeComponent, ContentListContainerComponent, ContentListGridComponent, ManageContentListComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -24,6 +40,6 @@ import { ContentListComponent } from './containers/content-list.component';
       multi: true,
     },
   ],
-  exports: [ContentListTreeComponent, ContentListComponent],
+  exports: [ContentListTreeComponent, ContentListContainerComponent, ContentListGridComponent, ManageContentListComponent],
 })
 export class SharedContentListManagementFeatureModule {}

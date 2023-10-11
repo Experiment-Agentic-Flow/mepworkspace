@@ -7,7 +7,7 @@
     <div *ngIf="isResolutionOptionsVisible(cell)" class="resolution-buttons-wrapper">
       <div class="button-container">
         <button
-          id="btnDecline"
+          data-test-field="btnDecline"
           #declineButton
           [class.declined]="isResolutionDeclined(cell)"
           [class.gray-icon]="isResolutionAccepted(cell)"
@@ -22,7 +22,7 @@
       </div>
       <div class="button-container">
         <button
-          id="btnAccept"
+          data-test-field="btnAccept"
           #acceptButton
           [class.accepted]="isResolutionAccepted(cell)"
           [class.gray-icon]="isResolutionDeclined(cell)"

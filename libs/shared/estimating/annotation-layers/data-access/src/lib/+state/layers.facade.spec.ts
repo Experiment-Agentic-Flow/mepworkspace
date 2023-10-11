@@ -5,6 +5,7 @@ import {
   LayerTemplate,
   LayerTemplateToCreate,
   LayerTemplateToUpdate,
+  LayerToImport,
   LayerTreeResponse,
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { Store } from '@ngrx/store';
@@ -34,7 +35,7 @@ describe('LayersFacade', () => {
     ],
     treeLoaded: true,
     nodesLoaded: true,
-    createLayerPopupVisible: false,
+    isCreateOrEditLayerPopupVisible: false,
     isLayerSaveInProgress: false,
     manageLayersVisible: false,
     isLayerDeleteInProgress: false,
@@ -43,6 +44,7 @@ describe('LayersFacade', () => {
     customerLayerTemplateForestId: null,
     layerTemplates: [],
     isSaveTemplateDialogOpen: false,
+    isImportLayerTemplatePopupVisible: false,
   };
   let store: MockStore<LayersPartialState>;
 
@@ -200,7 +202,7 @@ describe('LayersFacade', () => {
   });
 
   describe('setLayerStyle', () => {
-    it('should dispatch a setlayerStyle action with layer name, layer id & style id', () => {
+    it('should dispatch a setLayerStyle action with layer name, layer id & style id', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(LayersFacade);
@@ -299,6 +301,34 @@ describe('LayersFacade', () => {
 
       const subject = TestBed.inject(LayersFacade);
       subject.deleteLayerTemplate(layerTemplateId);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+    });
+  });
+
+  describe('toggleImportLayerTemplateDialog', () => {
+    it('should dispatch the action toggleImportLayerTemplateDialog', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+      const action = LayersActions.toggleImportLayerTemplateDialog();
+
+      const subject = TestBed.inject(LayersFacade);
+      subject.toggleImportLayerTemplateDialog();
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+    });
+  });
+
+  describe('importLayerTemplate', () => {
+    it('should dispatch the action importLayerTemplate', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+
+      const layersToImport: LayerToImport[] = [{ name: 'Layer template', metadata: { styleReferenceId: 'style-id' } }];
+      const action = LayersActions.importLayersFromLayerTemplate({ layersToImport });
+
+      const subject = TestBed.inject(LayersFacade);
+      subject.importLayersFromLayerTemplate(layersToImport);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(action);
     });
