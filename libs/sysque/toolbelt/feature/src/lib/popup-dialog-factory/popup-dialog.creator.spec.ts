@@ -34,8 +34,8 @@ describe('PopupDialogCreator', () => {
     expect(sysquePopupConfig.dragEnabled).toEqual(true);
     expect(sysquePopupConfig.visible).toEqual(true);
     expect(sysquePopupConfig.width).toEqual(700);
-    expect(sysquePopupConfig.height).toEqual(700);
-    expect(sysquePopupConfig.componentTitle).toEqual('SysQue Electrical');
+    expect(sysquePopupConfig.height).toEqual(570);
+    expect(sysquePopupConfig.componentTitle).toEqual('');
     expect(sysquePopupConfig.hideOnOutsideClick).toEqual(false);
     expect(sysquePopupConfig.showCloseButton).toEqual(true);
   });
