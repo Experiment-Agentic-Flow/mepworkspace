@@ -1,6 +1,7 @@
 {
   "search": {
-    "addButton": "Add"
+    "addButton": "Add",
+    "addBomLineFailed": "Adding Bom Items Failed"
   },
   "resultFilters": {
     "componentName": "Size",
