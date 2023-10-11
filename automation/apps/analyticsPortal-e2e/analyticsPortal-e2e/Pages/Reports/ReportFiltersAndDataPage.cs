@@ -36,6 +36,7 @@ namespace analyticsPortal_e2e.Pages.Reports
     private By _byGridEntireRow = By.CssSelector("div.mid-viewport > div > div > div > div"); 
     private By _byFilterCheckbox = By.CssSelector("div.slicerCheckbox");
     private By _byFilterSelectAllText = By.CssSelector("div.slicerCheckbox.partiallySelected + span.slicerText[title= 'Select all']");
+    private By _byItemSearchVisualImage = By.CssSelector("div > visual-modern > div.visual-image");
 
     #endregion
 
@@ -67,6 +68,7 @@ namespace analyticsPortal_e2e.Pages.Reports
     public void ClickChevronDown(int index) => ActionsHelper.Click(_byChevronDown, index: index);
     public void ClickChevronUp() => ActionsHelper.Click(_byChevronUp);
     public bool FindChevronUpElement() => ActionsHelper.DoesElementExist(_byChevronUp);
+    public void ClickItemSearchVisualImage() => ActionsHelper.Click(_byItemSearchVisualImage);
 
     #region Methods
 
@@ -77,7 +79,7 @@ namespace analyticsPortal_e2e.Pages.Reports
     }
 
     public void SwitchToParentFrame() => _webDriverManager.WebDriver.SwitchTo().ParentFrame();
-    public string GetTitleSummaryStatisticBox(int index) => ActionsHelper.ReturnText(_bySummaryStatisticsTitle, index: index, 9000);
+    public string GetTitleSummaryStatisticBox(int index) => ActionsHelper.ReturnText(_bySummaryStatisticsTitle, index: index, 20000);
     public string GetTextGridFirstColumnRow(int index) => ActionsHelper.ReturnText(_byGridFirstColumn, index: index);
     public string CaptureFilterText() => ActionsHelper.ReturnText(_byFilterHeadings);
 

@@ -85,7 +85,7 @@ describe('TakeoffItemGridComponent', () => {
     createdView$: EMPTY,
     isGridViewUpdated$: EMPTY,
 
-    deleteAnnotationGroupByQuantityTakeoffId: (takeoffId: string) => {},
+    deleteAnnotationGroupsByQuantityTakeoffIds: (takeoffIds: string[]) => {},
     setSelectedView(view: View) {},
     getAllMepGridViews: () => {},
     saveMepGridView: () => {},
@@ -135,6 +135,7 @@ describe('TakeoffItemGridComponent', () => {
     quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(undefined);
     stateService = TestBed.inject(StateService);
     stateService.selectedEstimateId$ = of('1');
+    stateService.selectedView$ = of({ id: 'default', name: 'Default', isDefaultView: true });
     fixture = TestBed.createComponent(TakeoffItemGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -679,9 +680,9 @@ describe('TakeoffItemGridComponent', () => {
   it('should delete annotation group when deleted takeoff item has annotation', () => {
     createComponent();
     stateService.selectedEstimateId$ = of(null);
-    const deleteAnnotationGroupSpy = spyOn(stateService, 'deleteAnnotationGroupByQuantityTakeoffId');
+    const deleteAnnotationGroupSpy = spyOn(stateService, 'deleteAnnotationGroupsByQuantityTakeoffIds');
 
-    const row = { id: '1', itemDescription: 'Test 1', itemType: 'window', count: { value: 1, annotationId: '1234' } };
+    const row = { id: '1', itemDescription: 'Test 1', itemType: 'window', count: { value: 1, annotationId: '1234', quantityTakeoffId: '1' } };
     quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
     quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(true);
 
@@ -696,7 +697,7 @@ describe('TakeoffItemGridComponent', () => {
     component.ngOnInit();
 
     expect(component.hasAnnotation).toBeTruthy();
-    expect(deleteAnnotationGroupSpy).toHaveBeenCalledWith(row.id);
+    expect(deleteAnnotationGroupSpy).toHaveBeenCalledWith(['1']);
   });
 
   it('should delete annotation group and show success toast when deleted takeoff item has no annotation', () => {
@@ -706,7 +707,7 @@ describe('TakeoffItemGridComponent', () => {
     const successSpy = spyOn(toastService, 'success');
 
     stateService.selectedEstimateId$ = of(null);
-    const deleteAnnotationGroupSpy = spyOn(stateService, 'deleteAnnotationGroupByQuantityTakeoffId');
+    const deleteAnnotationGroupSpy = spyOn(stateService, 'deleteAnnotationGroupsByQuantityTakeoffIds');
 
     const row = { id: '1', itemDescription: 'Test 1', itemType: 'window', count: { value: 1, annotationId: '1234' } };
     quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[]);
@@ -845,9 +846,10 @@ describe('TakeoffItemGridComponent', () => {
     const toastService = TestBed.inject(MepToastService);
     const successSpy = spyOn(toastService, 'success');
 
-    component.selectedView = { id: 'view-id', name: 'view-name' };
+    const view = { id: 'view-id', name: 'view-name', isDefaultView: false };
     const stateService: StateService = TestBed.inject(StateService);
     stateService.isGridViewUpdated$ = of(true);
+    stateService.selectedView$ = of(view);
     const setIsGridUpdatedSpy = spyOn(stateService, 'setIsGridUpdated');
     component.ngOnInit();
 

@@ -18,6 +18,7 @@ export class QuantityTakeoffItemQuantitiesFacade {
   takeoffItemQuantitiesHeight$ = this.store.select(quantityTakeoffItemQuantitiesQuery.getItemQuantitiesHeight);
   takeoffItemQuantitiesPerimeter$ = this.store.select(quantityTakeoffItemQuantitiesQuery.getItemQuantitiesPerimeter);
   takeoffItemQuantitiesElementSurfaceArea$ = this.store.select(quantityTakeoffItemQuantitiesQuery.getItemQuantitiesElementSurfaceArea);
+  takeoffItemQuantitiesDetails$ = this.store.select(quantityTakeoffItemQuantitiesQuery.getQuantityTakeoffItemQuantities);
 
   updateQuantityTakeoffCount$: Observable<{ quantity: QuantityValue }>;
   updateQuantityTakeoffWidth$: Observable<{ quantity: QuantityValue }>;

@@ -1,5 +1,5 @@
 import { Model3D, PsetParams } from '@hcworkspace/livecount/models/model';
-import { Action, createAction, props } from '@ngrx/store';
+import { createAction, props } from '@ngrx/store';
 
 export enum ModelsActionTypes {
   LoadModels = '[Models] Load Models',
@@ -41,6 +41,5 @@ export const addModelError = createAction(ModelsActionTypes.addModelError, props
 export const updateModel = createAction(ModelsActionTypes.updateModel, props<{ model: Model3D }>());
 export const updateModelSuccess = createAction(ModelsActionTypes.updateModelSuccess, props<{ model: Model3D }>());
 export const updateModelError = createAction(ModelsActionTypes.updateModelError, props<{ error: any }>());
-export const selectedModel = createAction(ModelsActionTypes.selectedModel, props<{ modelId: string }>());
+export const selectedModel = createAction(ModelsActionTypes.selectedModel, props<{ connectFileId: string }>());
 export const clearSelectedModel = createAction(ModelsActionTypes.clearSelectedModel);
-

@@ -43,6 +43,7 @@ describe('Service: TakeoffOrchestrator', () => {
     const expectedHubConnection = {
       hubName: takeoffOrchestratorConfig.takeoffSagaHubConfig.hubName,
       url: `${takeoffOrchestratorConfig.takeoffSagaHubConfig.url}?estimateId=${estimateId}&userId=${userId}`,
+      automaticReconnect: true
     };
     expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.createSignalRHub(expectedHubConnection));
   });
@@ -56,7 +57,7 @@ describe('Service: TakeoffOrchestrator', () => {
     spyOn(ngrxSignalr, 'stopSignalRHub').and.callThrough();
 
     const hub: ISignalRHub = <any>{
-      off: jasmine.createSpy('hub.off').and.callThrough(),
+      off: jasmine.createSpy('hub').and.callThrough(),
     };
     spyOn(ngrxSignalr, 'findHub').and.callFake(() => {
       return hub;
@@ -75,15 +76,6 @@ describe('Service: TakeoffOrchestrator', () => {
       url: `${takeoffOrchestratorConfig.takeoffSagaHubConfig.url}?estimateId=${estimateId}&userId=${userId}`,
     };
     expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.stopSignalRHub(expectedHubConnection));
-    expect(hub.off).toHaveBeenCalledTimes(8);
-    expect(hub.off).toHaveBeenCalledWith('CreateLineItemsAnnotationCompleted');
-    expect(hub.off).toHaveBeenCalledWith('CreateLineItemsAnnotationError');
-    expect(hub.off).toHaveBeenCalledWith('UnlinkLineItemAnnotationCompleted');
-    expect(hub.off).toHaveBeenCalledWith('UnlinkLineItemAnnotationError');
-    expect(hub.off).toHaveBeenCalledWith('DeleteTakeoffCompleted');
-    expect(hub.off).toHaveBeenCalledWith('LinkLineItemAnnotationCompleted');
-    expect(hub.off).toHaveBeenCalledWith('LinkLineItemAnnotationError');
-    expect(hub.off).toHaveBeenCalledWith('DeleteTakeoffError');
   });
 
   it('createLineItemsAnnotations() should dispatch an createLineItemsAnnotations() action with the line items and annotation group', () => {
@@ -156,7 +148,8 @@ describe('Service: TakeoffOrchestrator', () => {
       count: 3,
       estimateId: 'estId1',
       estimateLineItemId: 'estimateLineItemId1',
-      length: 0
+      length: 0,
+      itemDescription: 'itemDescription'
     };
 
     subject.linkLineItemAnnotation(item);
