@@ -2847,4 +2847,36 @@ describe('AnnotationEffects', () => {
       );
     });
   });
+
+  describe('deleteAnnotationGroupsByItemIds$', () => {
+    it('should call deleteAnnotationGroupsByItemIds and dispatch deleteAnnotationGroupsByItemIdsSuccess() action when service result is valid', () => {
+      actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupsByItemIds(['lineItemId']) });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupsByItemIds').and.returnValue(
+        of(true)
+      );
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.deleteAnnotationGroupsByItemIds$).toBeObservable(
+        hot('a', { a: AnnotationsActions.deleteAnnotationGroupsByItemIdsSuccess(['lineItemId']) })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call deleteAnnotationGroupsByItemIds$ method and dispatch deleteAnnotationGroupsByItemIdsError when the service errors', () => {
+      actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupsByItemIds(['lineItemId']) });
+      annotationsService = TestBed.inject(AnnotationsService);
+
+      const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupsByItemIds').and.returnValue(
+        throwError('Delete annotations error')
+      );
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.deleteAnnotationGroupsByItemIds$).toBeObservable(
+        hot('a', { a: AnnotationsActions.deleteAnnotationGroupsByItemIdsError() })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+  });
 });

@@ -290,7 +290,7 @@ export const linkAnnotationGroup = createAction(
 
 export const linkAnnotationSuccess = createAction(
   '[Annotations] Link Annotation Success',
-  ( estimateLineItemId: string, annotationGroupId: string) => ({estimateLineItemId, annotationGroupId})
+  ( estimateLineItemId: string, annotationGroupId: string, itemDescription: string ) => ({estimateLineItemId, annotationGroupId, itemDescription})
 );
 
 export const unlinkTakeoffs = createAction(
@@ -408,6 +408,19 @@ export const unlinkAnnotationSuccess = createAction(
   (payload: { unlinkTakeoffIds: UnlinkTakeoffId[] }) => payload
 );
 
+export const deleteAnnotationGroupsByItemIds = createAction(
+  '[Annotations] Delete Annotation Groups By Item ids',
+  (payload: string[]) => ({ payload })
+);
+
+export const deleteAnnotationGroupsByItemIdsSuccess = createAction(
+  '[Annotations] Delete Annotation Groups By Item ids Success',
+  (payload: string[]) => ({ payload })
+);
+
+export const deleteAnnotationGroupsByItemIdsError = createAction(
+  '[Annotations] Delete Annotation Groups By Item ids Error');
+
 const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
@@ -500,6 +513,9 @@ const allAnnotationActions = union({
   updateCurrentAdderOrElevationValue,
   deleteTakeoffSuccess,
   unlinkAnnotationSuccess,
+  deleteAnnotationGroupsByItemIds,
+  deleteAnnotationGroupsByItemIdsSuccess,
+  deleteAnnotationGroupsByItemIdsError,
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;
