@@ -7,11 +7,19 @@ import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of } from 'rxjs';
 import * as HcuiEstimateActions from './estimates.actions';
-import { HcuiEstimatesFacade } from './estimates.facade';
+import { HcuiEstimatesFacade, ngrxSignalr } from './estimates.facade';
 import { EstimatesPartialState, HcuiEstimatesState } from './estimates.reducer';
 import { hcuiEstimatesQuery } from './estimates.selectors';
+import { CopyJobOrchestratorConfig } from '../config/cpoyjob-orchestrator.config';
 
 describe('HcuiEstimatesFacade', () => {
+  const copyJobOrchestratorConfigStub = {
+    coyJobSagaHubConfig:  {
+      url: 'test_url',
+      hubName: 'duplicateEstimateTest',
+    }
+  } as CopyJobOrchestratorConfig;
+
   beforeEach(() => {
     const initialState: HcuiEstimatesState = {
       estimateList: [
@@ -53,6 +61,7 @@ describe('HcuiEstimatesFacade', () => {
         provideMockStore({
           initialState,
         }),
+        { provide: CopyJobOrchestratorConfig, useFactory: () => copyJobOrchestratorConfigStub },
       ],
     });
   });
@@ -106,7 +115,6 @@ describe('HcuiEstimatesFacade', () => {
           version: 1,
         },
       ];
-
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === hcuiEstimatesQuery.getHasEstimatesWithoutAProject) {
           return of(estimates);
@@ -114,7 +122,7 @@ describe('HcuiEstimatesFacade', () => {
         return EMPTY;
       });
 
-      const subject = new HcuiEstimatesFacade(store);
+      const subject = TestBed.inject(HcuiEstimatesFacade);
       const emits = [];
 
       subject.hasEstimatesWithoutAProject$.subscribe((result) => {
@@ -134,8 +142,9 @@ describe('HcuiEstimatesFacade', () => {
         return EMPTY;
       });
 
-      const subject = new HcuiEstimatesFacade(store);
-      const emits = [];
+       const subject = TestBed.inject(HcuiEstimatesFacade);
+      
+       const emits = [];
 
       subject.hasEstimatesWithoutAProject$.subscribe((result) => {
         emits.push(result);
@@ -199,7 +208,7 @@ describe('HcuiEstimatesFacade', () => {
         return EMPTY;
       });
 
-      const subject = new HcuiEstimatesFacade(store);
+      const subject = TestBed.inject(HcuiEstimatesFacade);
       const emits = [];
 
       subject.hasEstimatesWithoutAProject$.subscribe((result) => {
@@ -220,7 +229,7 @@ describe('HcuiEstimatesFacade', () => {
         return EMPTY;
       });
 
-      const subject = new HcuiEstimatesFacade(store);
+      const subject = TestBed.inject(HcuiEstimatesFacade);
       const emits = [];
 
       subject.estimatesForProjectStatus$.subscribe((result) => {
@@ -251,7 +260,7 @@ describe('HcuiEstimatesFacade', () => {
         return EMPTY;
       });
 
-      const subject = new HcuiEstimatesFacade(store);
+      const subject = TestBed.inject(HcuiEstimatesFacade);
 
       const emits = [];
       subject.wbsTreeList$.subscribe((val) => {
@@ -277,7 +286,7 @@ describe('HcuiEstimatesFacade', () => {
         return EMPTY;
       });
 
-      const subject = new HcuiEstimatesFacade(store);
+      const subject = TestBed.inject(HcuiEstimatesFacade);
 
       const emits = [];
       subject.pendingEstimate$.subscribe((estimate) => {
@@ -299,7 +308,7 @@ describe('HcuiEstimatesFacade', () => {
         return EMPTY;
       });
 
-      const subject = new HcuiEstimatesFacade(store);
+      const subject = TestBed.inject(HcuiEstimatesFacade);
 
       const emits = [];
       subject.pendingEstimateMode$.subscribe((estimate) => {
@@ -315,7 +324,7 @@ describe('HcuiEstimatesFacade', () => {
       const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
       const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
 
-      const subject = new HcuiEstimatesFacade(store);
+      const subject = TestBed.inject(HcuiEstimatesFacade);
       subject.manageEstimateWithNewProject(<any>{ id: 'test' }, PendingEstimateMode.Create);
 
       expect(dispatchSpy).toHaveBeenCalledWith(
@@ -349,7 +358,7 @@ describe('HcuiEstimatesFacade', () => {
       return EMPTY;
     });
 
-    const subject = new HcuiEstimatesFacade(store);
+    const subject = TestBed.inject(HcuiEstimatesFacade);
 
     const emits = [];
     subject.duplicateEstimateInformation$.subscribe((result) => {
@@ -357,5 +366,49 @@ describe('HcuiEstimatesFacade', () => {
     });
 
     expect(emits[0]).toEqual(duplicateEstimateInformation);
+  });
+
+  it('duplicateEstimateHubConnection() should dispatch a createSignalRHub() action', () => {
+    const copyJobOrchestratorConfig: CopyJobOrchestratorConfig = TestBed.inject(CopyJobOrchestratorConfig);
+    copyJobOrchestratorConfig.coyJobSagaHubConfig = {
+      url: 'test_url',
+      hubName: 'createTakeoffTest',
+    };
+    spyOn(ngrxSignalr, 'createSignalRHub').and.callThrough();
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(HcuiEstimatesFacade);
+
+    const userId = 'userId112';
+    subject.duplicateEstimateHubConnection(userId);
+
+    const expectedHubConnection = {
+      hubName: copyJobOrchestratorConfig.coyJobSagaHubConfig.hubName,
+      url: `${copyJobOrchestratorConfig.coyJobSagaHubConfig.url}?userId=${userId}`,
+      automaticReconnect: true
+    };
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.createSignalRHub(expectedHubConnection));
+  });
+
+  it('disconnectDuplicateEstimateHub() should dispatch a stopSignalRHub() action and call off for events', () => {
+    const copyJobOrchestratorConfig: CopyJobOrchestratorConfig = TestBed.inject(CopyJobOrchestratorConfig);
+    copyJobOrchestratorConfig.coyJobSagaHubConfig = {
+      url: 'test_url',
+      hubName: 'createTakeoffTest',
+    };
+    spyOn(ngrxSignalr, 'stopSignalRHub').and.callThrough();
+
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(HcuiEstimatesFacade);
+
+    const userId = 'userId112';
+    subject.disconnectDuplicateEstimateHub(userId);
+
+    const expectedHubConnection = {
+      hubName: copyJobOrchestratorConfig.coyJobSagaHubConfig.hubName,
+      url: `${copyJobOrchestratorConfig.coyJobSagaHubConfig.url}?userId=${userId}`,
+    };
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.stopSignalRHub(expectedHubConnection));
   });
 });
