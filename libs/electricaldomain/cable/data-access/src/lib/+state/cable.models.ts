@@ -378,6 +378,8 @@ export interface ParallelCablesSettingsOptions {
 export interface GroupedCablesSettingsOptions {
   noInGroup: NumberOptions;
   isSimultaneousOverload: BooleanOptions;
+  showThermoSettingCableWarning: boolean;
+  thermoSettingCableWarningToolTip: string;
 }
 
 // Class used for the [FromBody] request of the GetCalculatedCd service.

@@ -2,7 +2,7 @@
     <br>
     <div class="table">
         <!-- 1st row -->
-        <div class="row" >
+        <div class="row">
             <!-- 1st column -->
             <div class="col">
                 <label style="white-space: pre-line">{{groupedCircuitLabel}}</label>
@@ -15,27 +15,35 @@
                     <div class="row">
                         <!-- 1st column of 2nd column-->
                         <div class="col">
-                            <label class="newLineAvailable marginRight10px">Total number of grouped circuits</label> 
+                            <label class="newLineAvailable marginRight10px">Total number of grouped circuits</label>
                         </div>
                         <!--2nd column of 2nd column -->
                         <div class="col verticalAlignMiddle">
                             <input type="number" #grpCkt step="1" [(ngModel)]="grp.settings!.noInGroup"
                                 (change)="onUpdateNoGroupedCkts(grpCkt.value, grp.opts!)"
                                 [ngStyle]="{ 'background-color': isGroupedCircuitNoValid ? 'white' : 'pink' }"
-                                min="grp.opts.noInGroup.minValue"
-                                value="grp.settings!.noInGroup"
-                                max="grp.opts.noInGroup.maxValue"/>
+                                min="grp.opts.noInGroup.minValue" value="grp.settings!.noInGroup"
+                                max="grp.opts.noInGroup.maxValue" />
+                        </div>
+                        <div class="col verticalAlignMiddle" style="padding-left: 20px;"
+                            *ngIf="grp.opts!.showThermoSettingCableWarning">
+                            <mat-icon class="warning"  matTooltip="{{grp.opts!.thermoSettingCableWarningToolTip}}" 
+                                matTooltipClass="large-tooltip">warning
+                            </mat-icon>
+                            
+                            <Label aria-placeholder="Test">Thermosetting cables in group!!</Label>
                         </div>
                     </div>
-                </div>    
+                </div>
             </div>
         </div>
-        
+
         <div class="row" *ngIf="!isGroupedCircuitNoValid">
             <div class="col">
             </div>
             <div class="col paddingLeft60px validationError">
-                No. of Grouped Circuits must be an integer {{grp.opts!.noInGroup!.minValue}} and {{grp.opts!.noInGroup!.maxValue}}
+                No. of Grouped Circuits must be an integer such that {{grp.opts!.noInGroup!.minValue}} &lt;= No. of
+                Grouped Circuits &lt;= {{grp.opts!.noInGroup!.maxValue}}!
             </div>
         </div>
         <!-- 2nd row -->
@@ -44,24 +52,27 @@
             <div class="col">
             </div>
             <!-- 2nd column -->
-            <div class="col paddingLeft60px" >
+            <div class="col paddingLeft60px">
                 <!-- inner table of 2nd column -->
                 <div class="table">
                     <!-- 1st row of 2nd column -->
                     <div class="row">
                         <!-- 1st column of 2nd column -->
                         <div class="col verticalAlignMiddle">
-                            <input class="isSimultaneousOverload" type="checkbox" [(ngModel)]="grp.settings!.isSimultaneousOverload"
-                                id="isLiableToSimOverloadId" #isSimultaneousOverload (change)="onUpdateLiableToSimOverload(isSimultaneousOverload.checked)"/>
+                            <input class="isSimultaneousOverload" type="checkbox"
+                                [(ngModel)]="grp.settings!.isSimultaneousOverload" id="isLiableToSimOverloadId"
+                                #isSimultaneousOverload
+                                (change)="onUpdateLiableToSimOverload(isSimultaneousOverload.checked)" />
                         </div>
                         <!-- 2nd column of 2nd column -->
                         <div class="col">
-                            <label class="newLineAvailable" for="isLiableToSimOverloadId">Liable to Simulataneous Overload</label>
+                            <label class="newLineAvailable" for="isLiableToSimOverloadId">Liable to Simulataneous
+                                Overload</label>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>    
-		
+        </div>
+
     </div>
 </div>
