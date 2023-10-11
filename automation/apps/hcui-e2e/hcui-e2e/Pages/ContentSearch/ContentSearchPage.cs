@@ -27,8 +27,7 @@ namespace hcui_e2e.Pages.ContentSearch
     private By _byEstimateTakeoffAuditTrail = By.Id("estimateTakeoffAuditTrail");
     private By _byFavoritesFirstItem = By.ClassName("dx-treelist-text-content");
     private By _byFavoritesTakeoff = By.Id("favoritesTakeoff");
-    private By _byFirstDataRowAssemblies = By.CssSelector(".search-results-panel .dx-datagrid-rowsview .dx-datagrid-table.dx-datagrid-table-fixed tr.dx-row.dx-data-row[aria-rowindex=\"1\"]");
-    private By _byFirstDataRowAssembliesName = By.CssSelector(".search-results-panel .dx-datagrid-rowsview .dx-datagrid-table.dx-datagrid-table-fixed tr.dx-row.dx-data-row[aria-rowindex=\"1\"] [data-test-field=\"name\"]");
+    private By _byFirstDataRowAssembliesName = By.CssSelector("[data-test-field='name']");
     private By _byFirstDataTestRow = By.CssSelector("[data-test-row=\"0\"]");
     private By _byFirstDataTestRowGraphicalAssembly = By.CssSelector("[data-test-field=\"name\"]");
     private By _byFirstDataTestRowGraphicalLibrary = By.CssSelector("[data-test-field=\"itemDescription\"]");
@@ -69,7 +68,7 @@ namespace hcui_e2e.Pages.ContentSearch
 
     public void ClickFirstDataRow() => ActionsHelper.Click(_byFirstDataTestRow);
 
-    public void ClickFirstDataRowForAssemblies() => ActionsHelper.Click(_byFirstDataRowAssemblies);
+    public void ClickFirstDataRowForAssemblies() => ActionsHelper.Click(_byFirstDataRowAssembliesName);
 
     public void ClickFirstDataRowForGraphicalAssembly() => ActionsHelper.Click(_byFirstDataTestRowGraphicalAssembly);
 
