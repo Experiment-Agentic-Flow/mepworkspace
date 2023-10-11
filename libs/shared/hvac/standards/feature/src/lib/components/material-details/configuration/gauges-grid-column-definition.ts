@@ -9,6 +9,7 @@ import { Region } from '@hcworkspace/data-models/estimate-models';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
+import { PropertiesConfigurationService } from '../../../services/properties-configuration.service';
 
 @Injectable()
 export class GaugesGridColumnDefinition implements OnDestroy {
@@ -19,7 +20,8 @@ export class GaugesGridColumnDefinition implements OnDestroy {
   constructor(
     private translocoService: TranslocoService,
     private readonly stateService: StateService,
-    private readonly unitConversionService: UnitConversionService) {
+    private readonly unitConversionService: UnitConversionService,
+    private readonly propertiesService: PropertiesConfigurationService) {
     this.stateService.region$.pipe(takeUntil(this.unsubscribe$)).subscribe(region => {
       this.currency = this.getCurrencySymbolBasedOnRegion(region);
     })
@@ -127,33 +129,9 @@ export class GaugesGridColumnDefinition implements OnDestroy {
       min: 0,
       precision: measurementType === MeasurementType.UnitlessPerMass ? 4 : 5,
       pattern: '[^-]+',
-      onKeyDown: (event) => this.keyDownValidator(event),
-      onPaste: (event) => this.pasteEvent(event)
+      onKeyDown: (event) => this.propertiesService.keyDownValidator(event),
+      onPaste: (event) => this.propertiesService.pasteEvent(event)
     };
-  }
-
-  keyDownValidator(event) {
-    if (event.event.key === "-") {
-      event.event.preventDefault();
-    }
-  }
-
-  pasteEvent(event) {
-    event.event.originalEvent.preventDefault();
-    let modifiedText = event.event.originalEvent.clipboardData.getData('text').toString().replace(/[^0-9]/g, '')
-
-    const input = event.event.originalEvent.target as HTMLInputElement;
-    const currentPosition = input.selectionStart;
-    const currentValue = input.value;
-    const newValue = currentValue.substring(0, currentPosition) + modifiedText + currentValue.substring(input.selectionEnd);
-    if (newValue) {
-      input.value = newValue;
-    } else {
-      input.value = '0';
-    }
-    // Move the cursor to the end of the pasted text
-    input.selectionStart = currentPosition + modifiedText.length;
-    input.selectionEnd = currentPosition + modifiedText.length;
   }
 
   // Will return the currency based on the region specified

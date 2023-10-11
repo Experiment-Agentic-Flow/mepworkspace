@@ -5,6 +5,7 @@ import { StateService } from 'libs/shared/hvac/hvac-settings/feature/src/lib/app
 import { of } from 'rxjs';
 import { UnitConversionService } from '../../../services/unit-conversion.service';
 import { ValidationRule } from 'devextreme/common';
+import { PropertiesConfigurationService } from '../../../services/properties-configuration.service';
 
 describe('GaugesGridColumnDefinition', () => {
   const unitConversionServiceStub = <any>{
@@ -15,6 +16,7 @@ describe('GaugesGridColumnDefinition', () => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [GaugesGridColumnDefinition,
+        PropertiesConfigurationService,
         {
           provide: StateService, useValue: {
             userSettings$: of({
@@ -110,23 +112,25 @@ describe('GaugesGridColumnDefinition', () => {
         const event = {};
 
         const definitions = TestBed.inject(GaugesGridColumnDefinition);
-        spyOn(definitions, 'keyDownValidator');
+        const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
+        spyOn(propertiesConfigS, 'keyDownValidator');
 
         const options = definitions.weight.editorOptions;
         options.onKeyDown(event);
 
-        expect(definitions.keyDownValidator).toHaveBeenCalledWith(event);
+        expect(propertiesConfigS.keyDownValidator).toHaveBeenCalledWith(event);
       });
 
       it('should call pasteEvent when onPaste is triggered', () => {
         const definitions = TestBed.inject(GaugesGridColumnDefinition);
         const event = {};
-        spyOn(definitions, 'pasteEvent');
+        const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
+        spyOn(propertiesConfigS, 'pasteEvent');
 
         const options = definitions.weight.editorOptions;
         options.onPaste(event);
 
-        expect(definitions.pasteEvent).toHaveBeenCalledWith(event);
+        expect(propertiesConfigS.pasteEvent).toHaveBeenCalledWith(event);
       });
 
     });
@@ -227,91 +231,25 @@ describe('GaugesGridColumnDefinition', () => {
         const event = {};
 
         const definitions = TestBed.inject(GaugesGridColumnDefinition);
-        spyOn(definitions, 'keyDownValidator');
+        const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
+        spyOn(propertiesConfigS, 'keyDownValidator');
 
         const options = definitions.flatSheetPrice.editorOptions;
         options.onKeyDown(event);
 
-        expect(definitions.keyDownValidator).toHaveBeenCalledWith(event);
+        expect(propertiesConfigS.keyDownValidator).toHaveBeenCalledWith(event);
       });
 
       it('should call pasteEvent when onPaste is triggered', () => {
         const definitions = TestBed.inject(GaugesGridColumnDefinition);
         const event = {};
-        spyOn(definitions, 'pasteEvent');
+        const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
+        spyOn(propertiesConfigS, 'pasteEvent');
 
         const options = definitions.flatSheetPrice.editorOptions;
         options.onPaste(event);
 
-        expect(definitions.pasteEvent).toHaveBeenCalledWith(event);
-      });
-
-    });
-  });
-
-  describe('keyDownValidator', () => {
-    let definitions;
-
-    beforeEach(() => {
-      definitions = TestBed.inject(GaugesGridColumnDefinition);
-
-    });
-    it('should prevent keypress propagation for - key', () => {
-      const event = {
-        event: {
-          key: '-',
-          preventDefault: jasmine.createSpy('preventDefault')
-        }
-      };
-      definitions.keyDownValidator(event);
-      expect(event.event.preventDefault).toHaveBeenCalled();
-    });
-
-    it('should not prevent keypress propagation for numeric keys', () => {
-      const event = {
-        event: {
-          key: '1',
-          preventDefault: jasmine.createSpy('preventDefault')
-        }
-      };
-      definitions.keyDownValidator(event);
-      expect(event.event.preventDefault).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('pasteEvent ', () => {
-    let definitions;
-
-    beforeEach(() => {
-      definitions = TestBed.inject(GaugesGridColumnDefinition);
-
-    });
-    [{ value: 'p', expectedValue: '0', previousValue:""}, { value: '12', expectedValue: '112',previousValue:"1" }, { value: '-12', expectedValue: '12',previousValue:"" }].forEach(testCase => {
-      it('should prevent keypress propagation for - key', () => {
-        const event = {
-          event:
-          {
-            originalEvent: {
-              preventDefault() { },
-
-              clipboardData: {
-
-                getData(value: string) { return testCase.value; }
-              },
-              target: {
-                selectionStart: 1,
-                value: testCase.previousValue,
-                selectionEnd: 5
-              }
-            }
-          }
-
-        };
-        spyOn(event.event.originalEvent, "preventDefault");
-
-        definitions.pasteEvent(event);
-
-        expect(event.event.originalEvent.target.value).toBe(testCase.expectedValue);
+        expect(propertiesConfigS.pasteEvent).toHaveBeenCalledWith(event);
       });
     });
   });

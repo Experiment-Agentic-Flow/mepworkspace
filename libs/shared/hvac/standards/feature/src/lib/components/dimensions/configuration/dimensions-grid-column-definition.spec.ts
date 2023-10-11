@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DimensionsGridColumnDefinition } from './dimensions-grid-column-definition';
 import { UnitConversionService } from '../../../services/unit-conversion.service';
+import { PropertiesConfigurationService } from '../../../services/properties-configuration.service';
 
 
 describe('DimensionsGridColumnDefinition', () => {
@@ -18,6 +19,7 @@ describe('DimensionsGridColumnDefinition', () => {
       imports: [TranslocoTestingModule],
       providers: [
         DimensionsGridColumnDefinition,
+        PropertiesConfigurationService,
         {
           provide: UnitConversionService,
           useFactory: () => unitConversionServiceStub,
@@ -65,23 +67,25 @@ describe('DimensionsGridColumnDefinition', () => {
     });
 
     it('should call keyDownValidator when onKeyDown is triggered', () => {
-      const event = {};
-      spyOn(definitions, 'keyDownValidator');
+      const event = {}; 
+      const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
+      spyOn(propertiesConfigS, 'keyDownValidator');
 
       const options = definitions.getDimensionEditorOptions();
       options.onKeyDown(event);
 
-      expect(definitions.keyDownValidator).toHaveBeenCalledWith(event);
+      expect(propertiesConfigS.keyDownValidator).toHaveBeenCalledWith(event);
     });
 
     it('should call pasteEvent when onPaste is triggered', () => {
       const event = {};
-      spyOn(definitions, 'pasteEvent');
+      const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
+      spyOn(propertiesConfigS, 'pasteEvent');
 
       const options = definitions.getDimensionEditorOptions();
       options.onPaste(event);
 
-      expect(definitions.pasteEvent).toHaveBeenCalledWith(event);
+      expect(propertiesConfigS.pasteEvent).toHaveBeenCalledWith(event);
     });
   });
 
@@ -100,49 +104,16 @@ describe('DimensionsGridColumnDefinition', () => {
 
     it('should call keyDownValidator when onKeyDown is triggered', () => {
       const event = {};
-      spyOn(definitions, 'keyDownValidator');
+      const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
+      spyOn(propertiesConfigS, 'keyDownValidator');
 
       const options = definitions.getLookupEditorOptions();
       options.onKeyDown(event);
 
-      expect(definitions.keyDownValidator).toHaveBeenCalledWith(event);
+      expect(propertiesConfigS.keyDownValidator).toHaveBeenCalledWith(event);
     });
   });
 
-  describe('keyDownValidator', () => {
-    it('should prevent keypress propagation for - key', () => {
-      const event = {
-        event: {
-          key: '-',
-          preventDefault: jasmine.createSpy('preventDefault')
-        }
-      };
-      definitions.keyDownValidator(event);
-      expect(event.event.preventDefault).toHaveBeenCalled();
-    });
-
-    it('should not prevent keypress propagation for numeric keys', () => {
-      const event = {
-        event: {
-          key: '1',
-          preventDefault: jasmine.createSpy('preventDefault')
-        }
-      };
-      definitions.keyDownValidator(event);
-      expect(event.event.preventDefault).not.toHaveBeenCalled();
-    });
-
-    it('should not prevent keypress propagation for system keys', () => {
-      const event = {
-        event: {
-          key: 'Enter',
-          preventDefault: jasmine.createSpy('preventDefault')
-        }
-      };
-      definitions.keyDownValidator(event);
-      expect(event.event.preventDefault).not.toHaveBeenCalled();
-    });
-  });
 
   describe('onDuplicateValidation', () => {
     it('should call the event if event is set', () => {
@@ -158,40 +129,4 @@ describe('DimensionsGridColumnDefinition', () => {
     });
   });
 
-  describe('pasteEvent ', () => {
-    let definitions;
-
-    beforeEach(() => {
-      definitions = TestBed.inject(DimensionsGridColumnDefinition);
-    });
-
-    [{ value: 'p', expectedValue: '0', previousValue: "" }, { value: '12', expectedValue: '112', previousValue: "1" }, { value: '-12', expectedValue: '12', previousValue: "" }].forEach(testCase => {
-      it('should prevent keypress propagation for - key', () => {
-        const event = {
-          event:
-          {
-            originalEvent: {
-              preventDefault() { },
-
-              clipboardData: {
-
-                getData(value: string) { return testCase.value; }
-              },
-              target: {
-                selectionStart: 1,
-                value: testCase.previousValue,
-                selectionEnd: 2
-              }
-            }
-          }
-
-        };
-        spyOn(event.event.originalEvent, "preventDefault");
-
-        definitions.pasteEvent(event);
-
-        expect(event.event.originalEvent.target.value).toBe(testCase.expectedValue);
-      });
-    });
-  });
 });
