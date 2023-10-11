@@ -101,16 +101,14 @@ describe('HcuiEstimatesEffects', () => {
   });
 
   describe('duplicateEstimate$', () => {
-    it('should call estimate data service and return duplicateEstimateSuccess if the duplicate is successfully', () => {
+    it('should call estimate data service and return EMPTY if the duplicate is successfully', () => {
       const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
       const subject = TestBed.inject(HcuiEstimatesEffects);
       const estimateId = '112';
       const serviceSpy = spyOn(serviceStub, 'duplicateEstimate').and.returnValue(of(<any>{}));
       actions$ = hot('a', { a: HcuiEstimateActions.duplicateEstimate({ estimateId: estimateId }) });
 
-      expect(subject.duplicateEstimate$).toBeObservable(
-        hot('a', { a: HcuiEstimateActions.duplicateEstimateSuccess({ estimateId: '' }) })
-      );
+      expect(subject.duplicateEstimate$).toBeObservable(cold(''));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 

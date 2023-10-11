@@ -57,6 +57,12 @@ describe('EstimatesStateService', () => {
       resetUsedWorkBreakdowns() {},
     };
 
+    const mepAuthenticateFacadeStub: MepAuthenticateFacade = <any>{
+      get userId$() {
+        return EMPTY;
+      }
+    }
+
     TestBed.configureTestingModule({
       providers: [
         EstimatesStateService,
@@ -70,6 +76,7 @@ describe('EstimatesStateService', () => {
         { provide: BuildingDataSearchService, useFactory: () => MockService(BuildingDataSearchService) },
         { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig },
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
       ],
     });
   });
@@ -249,5 +256,18 @@ describe('EstimatesStateService', () => {
 
       expect(emit[0]).toEqual(testCase);
     });
+  });
+
+  it('should set userId', () => {
+    const userId: string = 'userId';
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    spyOnProperty(mepAuthenticateFacade, 'userId$').and.returnValue(of(userId));
+
+    const stateService = TestBed.inject(EstimatesStateService);
+
+    let result: string;
+    stateService.userId$.subscribe((userId) => (result = userId));
+
+    expect(result).toEqual(userId);
   });
 });
