@@ -1,15 +1,15 @@
 import { systemSpecification } from "@hcworkspace/sysque/toolbelt/data-access";
 
-export class SystemShapes {
+export class SystemCategories {
     text: string;
     value: number;    
 
-    static getSystemShapes(): SystemShapes[] {
-    return sysItems as SystemShapes[];
+    static getSystemCategories(): SystemCategories[] {
+    return categories as SystemCategories[];
     }
 }
 
-const sysItems =
+const categories =
     [
         { text: "Conduit", value: 1 },
         { text: "FieldFabConduit", value: 2 },
