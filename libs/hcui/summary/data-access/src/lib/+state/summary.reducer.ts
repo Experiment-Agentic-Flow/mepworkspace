@@ -2,6 +2,7 @@ import { SummaryAction, SummaryActionTypes } from './summary.actions';
 import { ROUTER_NAVIGATED, RouterNavigatedAction } from '@ngrx/router-store';
 import { SummaryNotification } from '../models/summary-notification-model';
 import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
+import { ReplacedItemDetail } from '../models/replaced-item-detail.model';
 
 export const SUMMARY_FEATURE_KEY = 'summary';
 
@@ -16,6 +17,8 @@ export interface SummaryState {
   filterPricingUpdateItems: boolean;
   filterMissingPriceItems: boolean;
   filterMissingLaborItems: boolean;
+  replacedItemDetails: ReplacedItemDetail[];
+  selectedReplacedItemDetail: ReplacedItemDetail;
 }
 
 export interface SummaryPartialState {
@@ -33,6 +36,8 @@ export const initialState: SummaryState = {
   filterPricingUpdateItems: false,
   filterMissingPriceItems: false,
   filterMissingLaborItems: false,
+  replacedItemDetails: [],
+  selectedReplacedItemDetail: null,
 };
 
 export function summaryReducer(
@@ -166,6 +171,25 @@ export function summaryReducer(
       break;
     }
 
+    case SummaryActionTypes.AlternateItemSelected: {
+      state = {
+        ...state,
+        selectedReplacedItemDetail: null,
+      };
+      break;
+    }
+
+    case SummaryActionTypes.GetReplacedItemDetailSuccess: {
+      state = {
+        ...state,
+        replacedItemDetails: action.isNew
+          ? [...state.replacedItemDetails, action.replacedItemDetail]
+          : [...state.replacedItemDetails],
+        selectedReplacedItemDetail: action.replacedItemDetail,
+      };
+      break;
+    }
+
     case ROUTER_NAVIGATED: {
       state = {
         ...state,
@@ -174,6 +198,8 @@ export function summaryReducer(
         filterMissingLaborItems: false,
         filterMissingPriceItems: false,
         filterPricingUpdateItems: false,
+        replacedItemDetails: [],
+        selectedReplacedItemDetail: null,
       };
       break;
     }
