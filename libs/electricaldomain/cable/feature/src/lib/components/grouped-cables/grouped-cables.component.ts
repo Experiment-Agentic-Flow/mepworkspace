@@ -17,22 +17,16 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 })
 export class GroupedCablesComponent implements OnInit{
 
-  cable$ : Observable<ViewCable|null|undefined>;
   cableGroupedCircuitsSettings$ : Observable<GroupedCablesSettings|undefined>;
   cableGroupedCircuitsOptions$ : Observable<GroupedCablesSettingsOptions|undefined>;
   isGroupedCircuitNoValid = true;
   groupedCircuitLabel = "Grouping\n(with other circuits)"
 
   constructor(private readonly cableFacade: CableFacade, private readonly store: Store<CableEntity>) {
-    this.cable$ = {} as Observable<ViewCable>;
     this.cableGroupedCircuitsSettings$ = this.cableFacade.groupedCircuitsSettings$;
     this.cableGroupedCircuitsOptions$ = this.cableFacade.groupedCircuitsOptions$;
   }
   ngOnInit(): void {
-    if(this.cableFacade.fetchedCable$ !== null && this.cableFacade.fetchedCable$ !== undefined){
-      this.cable$ = this.cableFacade.fetchedCable$;
-    }
-
     this.cableGroupedCircuitsSettings$ = this.cableFacade.groupedCircuitsSettings$;
     this.cableGroupedCircuitsOptions$ = this.cableFacade.groupedCircuitsOptions$;
     //TODO: Check if the apply button should be enabled here when this approach is applied to other components.
