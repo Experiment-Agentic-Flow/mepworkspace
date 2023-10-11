@@ -50,7 +50,7 @@ namespace hcui_e2e.Pages.Estimates
       }
     }
 
-    public void ClickFirstEstimateDisplayed(string estimateName) => ActionsHelper.Click(_byEstimateName, index: 0);
+    public void ClickFirstEstimateDisplayed() => ActionsHelper.Click(_byEstimateName, index: 0);
 
     public void ClickYesDeleteButton() => ActionsHelper.Click(_byYesDeleteButton);
 
