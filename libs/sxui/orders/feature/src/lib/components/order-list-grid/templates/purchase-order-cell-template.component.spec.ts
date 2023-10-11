@@ -102,7 +102,7 @@ describe('PurchaseOrderCellTemplateComponent', () => {
     purchaseOrderNo.click();
 
     expect(navigateSpyOn.calls.all()[0].args[1]).toEqual({
-      queryParams: { orderIds: ['1'] },
+      queryParams: { ids: ['1'] },
       state: {
         breadCrumbs: [
           { name: 'projects', path: '/projects' },
@@ -142,7 +142,7 @@ describe('PurchaseOrderCellTemplateComponent', () => {
     purchaseOrderNo.click();
 
     expect(navigateSpyOn.calls.all()[0].args[1]).toEqual({
-      queryParams: { orderIds: ['1'] },
+      queryParams: { ids: ['1'] },
       state: {
         breadCrumbs: [{ name: 'My Quotes & Orders', path: '/orders/myquotesandorders' }],
       },

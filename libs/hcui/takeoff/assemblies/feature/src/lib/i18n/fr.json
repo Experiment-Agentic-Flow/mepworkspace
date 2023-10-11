@@ -11,12 +11,19 @@
     "listCannotBeEmpty": "La liste d'articles d'assemblage ne peut pas être vide",
     "selectRowToDelete": "Pour supprimer un article, sélectionnez d'abord une ligne",
     "addAssemblyItem": "Ajouter un article d'assemblage",
-    "description": "Description",
-    "size": "Dimensions",
-    "base": "Base",
-    "howMany": "Combien",
-    "howOften": "Fréquence",
-    "quantity": "Quantité",
+    "gridColumnCaptions": {
+      "description": "Description",
+      "size": "Dimensions",
+      "base": "Base",
+      "howMany": "Combien",
+      "howOften": "Fréquence",
+      "quantity": "Quantité"
+    },
+    "gridColumnTooltips": {
+      "base": "Valeur de saisie (longueur ou nombre) sur lequel le calcul de la «quantité» sera basé pour chaque article",
+      "howMany": "Nombre de pièces nécessaires pour chaque article dans l'assemblage",
+      "howOften": "Fréquence à laquelle la valeur «Combien / Nombre» doit être utilisée pour chaque article"
+    },
     "count": "Nombre",
     "length": "Longueur",
     "assemblyItemFrequencyValidationRangeMessage": "Cette valeur doit être un nombre supérieur à 0",

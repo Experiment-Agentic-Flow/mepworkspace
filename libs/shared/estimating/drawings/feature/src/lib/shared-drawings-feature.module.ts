@@ -33,7 +33,6 @@ import {
   DxTemplateModule,
   DxTextBoxModule,
   DxTooltipModule,
-  DxTreeViewModule,
 } from 'devextreme-angular';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { AddDrawingsComponent } from './components/add-drawings/add-drawings.component';
@@ -44,7 +43,7 @@ import { DrawingSelectionComponent } from './components/drawing-selection/drawin
 import { DrawingTabComponent } from './components/drawing-tab/drawing-tab.component';
 import { DropdownUtilitiesService } from './components/drawing-tab/dropdown-utilities.service';
 import { DrawingFolderOptionsComponent } from './components/drawings-folder-options/drawings-folder-options.component';
-import { FoldersTreeViewComponent } from './components/folders-tree-view/folders-tree-view.component';
+import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/platform/project-files/feature';
 import { TakeoffOptionsComponent } from './components/takeoff-options/takeoff-options.component';
 import { DrawingComponent } from './containers/drawing/drawing.component';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
@@ -76,7 +75,6 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     DxTemplateModule,
     DxTextBoxModule,
     DxTooltipModule,
-    DxTreeViewModule,
     NgbTooltipModule,
     NgSelectModule,
     SharedDrawingsUiModule,
@@ -96,6 +94,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
       },
     }),
     SharedUserInterfaceMepSpinnerModule,
+    SharedPlatformProjectFilesFeatureModule,
   ],
   declarations: [
     DrawingRotationComponent,
@@ -105,7 +104,6 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     DrawingComponent,
     TakeoffOptionsComponent,
     AddDrawingsComponent,
-    FoldersTreeViewComponent,
     ConnectDrawingsDropdownFoldersComponent,
     DrawingFolderOptionsComponent,
   ],
@@ -117,7 +115,6 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     DrawingComponent,
     TakeoffOptionsComponent,
     AddDrawingsComponent,
-    FoldersTreeViewComponent,
     ConnectDrawingsDropdownFoldersComponent,
   ],
   providers: [

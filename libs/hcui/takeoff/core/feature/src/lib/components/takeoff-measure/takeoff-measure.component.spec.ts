@@ -743,4 +743,18 @@ describe('TakeoffMeasureComponent', () => {
       });
     });
   });
+
+  it('ngAfterViewInit shoud be focus Count input when isFocused is true', fakeAsync(()=>{
+    const fixture = TestBed.createComponent(TakeoffMeasureComponent);
+    const component = fixture.componentInstance;
+    component.isFocused =true;
+    component.takeoffForm = new FormGroup({});
+    component.countInput = <any>{ instance: { focus() {} } };
+    const countFocusSpy = spyOn(component.countInput.instance, 'focus');
+    component.measureForm.controls.measureType.setValue(ItemMeasureType.Count);
+
+    component.ngAfterViewInit();
+    tick(1000);
+    expect(countFocusSpy).toHaveBeenCalled();
+  }));
 });

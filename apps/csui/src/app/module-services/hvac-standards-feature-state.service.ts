@@ -22,6 +22,6 @@ export class HvacStandardsFeatureStateService extends StateService {
     super();
 
     this.customer$ = this.customerFacade.customer$;
-    this.applicationSettings$ = this.applicationSettingsFacade.applicationSettings$; // TODO Might be needed for the region (for showing the currency)
+    this.applicationSettings$ = this.applicationSettingsFacade.applicationSettings$;
   }
 }

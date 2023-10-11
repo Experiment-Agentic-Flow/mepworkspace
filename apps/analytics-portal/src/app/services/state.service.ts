@@ -34,6 +34,7 @@ import { ErrorService } from './error.service';
 import { ModalService, ModalSize } from './modal.service';
 import { StorageService } from './storage.service';
 import { AccountViewModel } from '../models/responses/account-view-model';
+import { CustomerFeatureType } from '../models/customer-feature-type';
 
 @Injectable({
   providedIn: 'root'
@@ -363,7 +364,8 @@ public setSettingClaims(settingClaims: boolean) {
 
   public getDefaultRouterPath(): string {
     const role = this.customerService.getCustomerRoleFromString(this.currentUser.customerRole);
-    return role === CustomerRole.manufacturer && this.currentUser.customerIsPremium ? '/home' : environment.defaultRouterPath;
+    const isPremium = (this.currentUser.customerFeatureType === CustomerFeatureType.premium);
+    return role === CustomerRole.manufacturer && isPremium ? '/home' : environment.defaultRouterPath;
   }
 
   public setEffectiveRole(role: string){

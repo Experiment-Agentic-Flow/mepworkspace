@@ -29,5 +29,5 @@
   </div>
 </ng-template>
 <ng-template #viewMenus>
-  <mep-view-options></mep-view-options>
+  <mep-view-options (discardViewChanges)="updateGridState()" (saveViewChanges)="saveCurrentGridState()"></mep-view-options>
 </ng-template>

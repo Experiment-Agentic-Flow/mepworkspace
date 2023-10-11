@@ -13,6 +13,7 @@ import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 })
 export class CreateViewComponent implements OnInit {
   @Input() gridState: any;
+  @Input() groupInfo: string[];
 
   createViewForm: FormGroup;
   views: View[] = [];
@@ -36,7 +37,7 @@ export class CreateViewComponent implements OnInit {
         filter((views) => views.length > 0)
       )
       .subscribe((views) => {
-          this.views = views;
+        this.views = views;
       });
 
     this.stateService.viewSettingsGroupKey$
@@ -66,7 +67,12 @@ export class CreateViewComponent implements OnInit {
       return;
     }
 
-    const view: View = { id: null, name: this.createViewForm.value.name, gridConfig: this.gridState };
+    const view: View = {
+      id: null,
+      name: this.createViewForm.value.name,
+      gridConfig: this.gridState,
+      groupInfo: this.groupInfo,
+    };
 
     this.mepGridViewsFacade.saveMepGridView(this.viewSettingsGroupKey, view);
     this.mepGridViewsFacade.showCreateViewDialog(false);

@@ -1,7 +1,6 @@
 using hcui_e2e.Helpers.Summary;
 using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.Summary;
-using hcui_e2e.TestData.Summary;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using System.Collections.Generic;
@@ -35,13 +34,14 @@ namespace hcui_e2e.Steps.SummarySteps
     private ScenarioContext _scenarioContext;
     private WaitHelper _waitHelper;
 
-    private List<SummaryGridData> summaryDataList = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"));
-    private SummaryGridData EditNetPrice = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[20];
-    private SummaryGridData EditDiscountMultiplier = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[21];
-    private SummaryGridData EditLabor = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[22];
+    private List<EstimateLineItemData> summaryDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"));
+    private EstimateLineItemData EditNetPrice = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[21];
+    private EstimateLineItemData EditDiscountMultiplier = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[22];
+    private EstimateLineItemData EditLabor = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[23];
 
     private string _scenarioRegionIndustry;
     private int[] xyCoords = { 0, 0, 500, 0 };
+
     public SummarySteps(AssertHelper assertHelper, AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper, CommonHelper commonHelper, CustomItemHelper customItemHelper,
       NavigationMenuPage navigationMenuPage, ProjectHelper projectHelper, ScenarioContext scenarioContext, SummaryHelper summaryHelper,
       SummaryPage summaryPage, WaitHelper waitHelper)
@@ -85,91 +85,91 @@ namespace hcui_e2e.Steps.SummarySteps
     [Then(@"the count based Custom item is displayed in Summary grid")]
     public void ThenTheCountBasedCustomItemIsDisplayedInSummaryGrid()
     {
-      var _countBasedCustomItem = new List<SummaryGridData>() { summaryDataList[0] };
+      var _countBasedCustomItem = new List<EstimateLineItemData>() { summaryDataList[0] };
       _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("count based Custom Item", _countBasedCustomItem);
     }
 
     [Then(@"the count based Favorites item is displayed in Summary grid")]
     public void ThenTheCountBasedFavoritesItemIsDisplayedInSummaryGrid()
     {
-      var _countBasedFavoritesItem = new List<SummaryGridData>() { summaryDataList[6] };
+      var _countBasedFavoritesItem = new List<EstimateLineItemData>() { summaryDataList[6] };
       _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("count based Favorites Item", _countBasedFavoritesItem);
     }
 
     [Then(@"the count based Item Library item is displayed in Summary grid")]
     public void ThenTheCountBasedItemLibraryItemIsDisplayedInSummaryGrid()
     {
-      var _countBasedItemLibraryItem = new List<SummaryGridData>() { summaryDataList[4] };
+      var _countBasedItemLibraryItem = new List<EstimateLineItemData>() { summaryDataList[4] };
       _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("count based Item Library Item", _countBasedItemLibraryItem);
     }
 
     [Then(@"the count based Trade Service item is displayed in Summary grid")]
     public void ThenTheCountBasedTradeServiceItemIsDisplayedInSummaryGrid()
     {
-      var _countBasedTradeServiceItem = new List<SummaryGridData>() { summaryDataList[2] };
+      var _countBasedTradeServiceItem = new List<EstimateLineItemData>() { summaryDataList[2] };
       _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("count based Trade Service Item", _countBasedTradeServiceItem);
     }
 
     [Then(@"the count only Assembly item is displayed in Summary grid")]
     public void ThenTheCountOnlyAssemblyItemIsDisplayedInSummaryGrid()
     {
-      var _countOnlyAssemblyItem = new List<SummaryGridData>() { summaryDataList[8], summaryDataList[9], summaryDataList[10] };
+      var _countOnlyAssemblyItem = new List<EstimateLineItemData>() { summaryDataList[8], summaryDataList[9], summaryDataList[10] };
       _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("count only Assembly Item", _countOnlyAssemblyItem);
     }
 
     [Then(@"the length and count Assembly item is displayed in Summary grid")]
     public void ThenTheLengthAndCountAssemblyItemIsDisplayedInSummaryGrid()
     {
-      var _lengthAndCountAssemblyItem = new List<SummaryGridData>() { summaryDataList[14], summaryDataList[15], summaryDataList[16], summaryDataList[17], summaryDataList[18] };
+      var _lengthAndCountAssemblyItem = new List<EstimateLineItemData>() { summaryDataList[14], summaryDataList[15], summaryDataList[16], summaryDataList[17], summaryDataList[18] };
       _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("length and count Assembly Item", _lengthAndCountAssemblyItem);
     }
 
     [Then(@"the length based Custom item is displayed in Summary grid")]
     public void ThenTheLengthBasedCustomItemIsDisplayedInSummaryGrid()
     {
-      var _lengthBasedCustomItem = new List<SummaryGridData>() { summaryDataList[1] };
+      var _lengthBasedCustomItem = new List<EstimateLineItemData>() { summaryDataList[1] };
       _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("length based Custom Item", _lengthBasedCustomItem);
     }
 
     [Then(@"the length based Custom item with empty labor is displayed in Summary grid")]
     public void ThenTheLengthBasedCustomItemWithEmptyLaborIsDisplayedInSummaryGrid()
     {
-      var _lengthBasedCustomItemWithEmptyLabor = new List<SummaryGridData>() { summaryDataList[20] };
+      var _lengthBasedCustomItemWithEmptyLabor = new List<EstimateLineItemData>() { summaryDataList[20] };
       _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("length based Custom Item", _lengthBasedCustomItemWithEmptyLabor);
     }
 
     [Then(@"the length based Custom item with empty price is displayed in Summary grid")]
     public void ThenTheLengthBasedCustomItemWithEmptyPriceIsDisplayedInSummaryGrid()
     {
-      var _lengthBasedCustomItemWithEmptyPrice = new List<SummaryGridData>() { summaryDataList[19] };
+      var _lengthBasedCustomItemWithEmptyPrice = new List<EstimateLineItemData>() { summaryDataList[19] };
       _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("length based Custom Item", _lengthBasedCustomItemWithEmptyPrice);
     }
 
     [Then(@"the length based Favorites item is displayed in Summary grid")]
     public void ThenTheLengthBasedFavoritesItemIsDisplayedInSummaryGrid()
     {
-      var _lengthBasedFavoritesItem = new List<SummaryGridData>() { summaryDataList[7] };
+      var _lengthBasedFavoritesItem = new List<EstimateLineItemData>() { summaryDataList[7] };
       _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("length based Favorites Item", _lengthBasedFavoritesItem);
     }
 
     [Then(@"the length based Item Library item is displayed in Summary grid")]
     public void ThenTheLengthBasedItemLibraryItemIsDisplayedInSummaryGrid()
     {
-      var _lengthBasedItemLibraryItem = new List<SummaryGridData>() { summaryDataList[5] };
+      var _lengthBasedItemLibraryItem = new List<EstimateLineItemData>() { summaryDataList[5] };
       _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("length based Item Library Item", _lengthBasedItemLibraryItem);
     }
 
     [Then(@"the length based Trade Service item is displayed in Summary grid")]
     public void ThenTheLengthBasedTradeServiceItemIsDisplayedInSummaryGrid()
     {
-      var _lengthBasedTradeServiceItem = new List<SummaryGridData>() { summaryDataList[3] };
+      var _lengthBasedTradeServiceItem = new List<EstimateLineItemData>() { summaryDataList[3] };
       _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("length based Trade Service Item", _lengthBasedTradeServiceItem);
     }
 
     [Then(@"the length only Assembly item is displayed in Summary grid")]
     public void ThenTheLengthOnlyAssemblyItemIsDisplayedInSummaryGrid()
     {
-      var _lengthOnlyAssemblyItem = new List<SummaryGridData>() { summaryDataList[11], summaryDataList[12], summaryDataList[13] };
+      var _lengthOnlyAssemblyItem = new List<EstimateLineItemData>() { summaryDataList[11], summaryDataList[12], summaryDataList[13] };
       _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("length only Assembly Item", _lengthOnlyAssemblyItem);
     }
 
@@ -198,7 +198,6 @@ namespace hcui_e2e.Steps.SummarySteps
     {
       _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen();
       _navigationMenuPage.ClickSummaryLink();
-
     }
 
     [When(@"the estimator edits net price for the content search item")]
@@ -223,21 +222,35 @@ namespace hcui_e2e.Steps.SummarySteps
     public void ThenTheSummaryItemDetailsAfterEditingNetPriceForACountBasedTradeServiceItem()
     {
       _assertHelper.AssertHelper_SummaryGrid(EditNetPrice, 0);
-      _summaryHelper.VerifySummaryFooterPriceAndLabor(EditNetPrice.TotalLaborHrs, EditNetPrice.TotalPriceInFooter, false);
+      _summaryHelper.VerifySummaryFooterPriceAndLabor(EditNetPrice.TotalLabor, EditNetPrice.TotalPriceInFooter, false);
     }
 
     [Then(@"the correct Summary grid data and footer Price shown after editing discount multiplier for a count based trade service item")]
     public void ThenTheSummaryItemDetailsAfterEditingDiscountMultiplierForACountBasedTradeServiceItem()
     {
       _assertHelper.AssertHelper_SummaryGrid(EditDiscountMultiplier, 0);
-      _summaryHelper.VerifySummaryFooterPriceAndLabor(EditDiscountMultiplier.TotalLaborHrs, EditDiscountMultiplier.TotalPriceInFooter, false);
+      _summaryHelper.VerifySummaryFooterPriceAndLabor(EditDiscountMultiplier.TotalLabor, EditDiscountMultiplier.TotalPriceInFooter, false);
     }
 
     [Then(@"the correct Summary grid data and footer labor shown after editing labor for a count based trade service item")]
     public void ThenTheSummaryItemDetailsAfterEditingLaborForACountBasedTradeServiceItem()
     {
       _assertHelper.AssertHelper_SummaryGrid(EditLabor, 0);
-      _summaryHelper.VerifySummaryFooterPriceAndLabor(EditLabor.TotalLaborHrs, EditLabor.TotalPriceInFooter, false);
+      _summaryHelper.VerifySummaryFooterPriceAndLabor(EditLabor.TotalLabor, EditLabor.TotalPriceInFooter, false);
+    }
+
+    [Then(@"the correct text is displayed for price")]
+    public void ThenTheCorrectTextIsDisplayedForPrice()
+    {
+      Assert.Equal("Items filtered on 'Missing Price' Clear", _summaryPage.ReturnTextForSummaryNotificationText());
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"the correct text is displayed for labor")]
+    public void ThenTheCorrectTextIsDisplayedForLabor()
+    {
+      Assert.Equal("Items filtered on 'Missing Labor' Clear", _summaryPage.ReturnTextForSummaryNotificationText());
+      _projectHelper.DeleteAllProjects();
     }
   }
 }

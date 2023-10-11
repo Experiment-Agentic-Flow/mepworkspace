@@ -1,0 +1,10 @@
+[
+  //Green Toast Message after linked item to annotation
+  {
+    "Message": "Successfully linked item to annotation"
+  },
+  //Green Toast Message after unlinked item from annotation
+  {
+    "Message": "Successfully unlinked item from annotation"
+  }
+]

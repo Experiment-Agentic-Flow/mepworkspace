@@ -9,6 +9,7 @@ import Config from '../config/config';
 import { PdfLoader, RenderViewport } from '../utils/pdf-loader';
 import { PdfManager } from '../utils/pdf-manager';
 import { CanvasBackgroundManager } from './canvas-background.manager';
+import { RequestUtils } from '../utils/request-utils';
 
 describe('CanvasBackgroundManager', () => {
   let canvasBackgroundManager: CanvasBackgroundManager;
@@ -146,6 +147,40 @@ describe('CanvasBackgroundManager', () => {
             expect(ActiveCanvas.setBackgroundImageAsync).not.toHaveBeenCalled();
             expect(ActiveCanvas.applyImageOptions).not.toHaveBeenCalled();
             expect(pdfLoader.loadPdfV1).not.toHaveBeenCalled();
+          }));
+
+          it('should wait for render promises to complete with an identical background source', fakeAsync(async () => {
+            canvasBackgroundManager.preferredRenderingMode$ = of('pdf');
+
+            const backGroundSource = {
+              pngPath: 'test-png-path',
+              pdfPath: 'test-pdf-path',
+              rotation: 0,
+              transformMatrix: { a: 1, b: 2, c: 3, d: 5, tx: 6, ty: 7 },
+            };
+
+            const loaded1 = await canvasBackgroundManager.loadBackground(backGroundSource);
+            expect(loaded1).toBe(true);
+
+            const deferred1 = defer<void>();
+
+            const requestUtils = TestBed.inject(RequestUtils);
+            spyOn(requestUtils, 'waitHonorMostRecent').and.returnValue(deferred1.promise);
+
+            let backgroundResolved = false;
+            canvasBackgroundManager.loadBackground(backGroundSource).then(() => {
+              backgroundResolved = true;
+            });
+
+            tick();
+
+            expect(requestUtils.waitHonorMostRecent).toHaveBeenCalledWith('CanvasBackgroundManager.render.default');
+            expect(backgroundResolved).toBe(false);
+
+            deferred1.resolve();
+            tick();
+
+            expect(backgroundResolved).toBe(true);
           }));
 
           it('should return false if a subsequent request loaded a different source while PNG was rendering', fakeAsync(async () => {
@@ -327,7 +362,7 @@ describe('CanvasBackgroundManager', () => {
 
             let setCoordsSpy = jasmine.createSpy('setCoordsSpy');
             (pdfLoader.loadPdfV2 as jasmine.Spy).and.callFake((path, dpi, targetViewport, pageNumber) => {
-              pdfImage = { name: `${path}_${dpi}_${pageNumber}`, setCoords: setCoordsSpy as any} as fabric.Image;
+              pdfImage = { name: `${path}_${dpi}_${pageNumber}`, setCoords: setCoordsSpy as any } as fabric.Image;
               return Promise.resolve(pdfImage);
             });
           });
@@ -588,3 +623,13 @@ describe('CanvasBackgroundManager', () => {
     });
   });
 });
+
+function defer<T>() {
+  let resolve: (value: T | PromiseLike<T>) => void;
+  let reject: (reason?: any) => void;
+  const promise = new Promise<T>((_resolve, _reject) => {
+    resolve = _resolve;
+    reject = _reject;
+  });
+  return { resolve, reject, promise };
+}

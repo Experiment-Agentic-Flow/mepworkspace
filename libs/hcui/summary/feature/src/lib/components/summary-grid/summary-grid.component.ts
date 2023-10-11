@@ -274,6 +274,10 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   }
 
   exportDataGrid(areSelectedRows: boolean) {
+    /*https://jira.trimble.tools/browse/HON-23579 workaround to solve the issue. 
+    Temporarily disabling remoteOperations for filtering.*/
+    (this.mepGrid.dxGrid.remoteOperations as any).filtering = !areSelectedRows;
+
     const workbook = new Workbook();
     const worksheet = workbook.addWorksheet();
     // outlineLevelRow = 1 -> groups are collapsed
@@ -290,6 +294,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         selectedRowsOnly: areSelectedRows,
       })
       .then(() => {
+        (this.mepGrid.dxGrid.remoteOperations as any).filtering = true;
         worksheet.spliceRows(1, 0, [this.translocoService.translate('summary.grid.laborUnfactored')]);
         worksheet.getCell('A1').alignment = { horizontal: 'center' };
         worksheet.getCell('A1').font = { italic: true, bold: true };
@@ -519,7 +524,13 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     // config
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.filterRow.visible = true;
-    this.gridOptions.remoteOperations = true;
+    this.gridOptions.remoteOperations = {
+      filtering: true,
+      paging: true,
+      grouping: true,
+      sorting: true,
+      summary: true,
+    };
     this.gridOptions.scrolling = createScrollOptions({
       showScrollbar: 'onHover',
       mode: 'virtual',
@@ -710,9 +721,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       case Catalog.Custom:
         pricingItem.source = IdentifierSource.CATALOGNUMBER;
         pricingItem.identifier = item.catalogNumber;
-        break;
-      case Catalog.Luckins:
-        pricingItem.source = IdentifierSource.LUCKINS;
         break;
       case Catalog.BuildingData:
         pricingItem.source = IdentifierSource.BUILDINGDATA;

@@ -117,5 +117,10 @@
   "linkAnnotation": {
     "successLink": "Artikel erfolgreich mit Anmerkung verknüpft",
     "failedLink": "Artikel konnte nicht mit Anmerkung verknüpft werden"
+  },
+  "takeoffItemBasicDetail": {
+    "description": "Artikel Bezeichnung",
+    "catalogNumber": "Katalognummer",
+    "size": "Abmessung"
   }
 }

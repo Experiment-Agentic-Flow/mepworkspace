@@ -3,9 +3,10 @@ import * as MepGridViewsActions from './mep-grid-views.actions';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 
 describe('mepGridViewsReducer', () => {
+  const defaultView: View = { id: 'd-1', name: 'Default' };
   const view1: View = { id: '1', name: 'View 1' };
   const view2: View = { id: '2', name: 'View 2' };
-  const views: View[] = [view1, view2];
+  const views: View[] = [defaultView, view1, view2];
 
   it('should return the initial state', () => {
     const action = {} as any;
@@ -26,7 +27,7 @@ describe('mepGridViewsReducer', () => {
     const state = mepGridViewsReducer(initialMepGridViewsState, action);
 
     expect(state.views).toEqual(views);
-    expect(state.selectedView).toEqual(view1);
+    expect(state.selectedView).toEqual(defaultView);
   });
 
   it('should save MEP grid view success', () => {
@@ -44,8 +45,9 @@ describe('mepGridViewsReducer', () => {
     const action = MepGridViewsActions.updateMepGridViewSuccess({ view: updatedView });
     const state = mepGridViewsReducer({ ...initialMepGridViewsState, views }, action);
 
-    expect(state.views).toEqual([view1, updatedView]);
+    expect(state.views).toEqual([defaultView, view1, updatedView]);
     expect(state.selectedView).toEqual(updatedView);
+    expect(state.gridViewUpdated).toEqual(true);
   });
 
   it('should set selected view', () => {
@@ -67,5 +69,35 @@ describe('mepGridViewsReducer', () => {
     const state = mepGridViewsReducer(initialMepGridViewsState, action);
 
     expect(state.isApplicationSettingsGroupExists).toBe(true);
+  });
+
+  it('should set view updated flag on updateMepGridView action', () => {
+    const action = MepGridViewsActions.updateMepGridView({groupKey: 'groupKey', id: '1', propertyPath: '', value: {}});
+    const state = mepGridViewsReducer({ ...initialMepGridViewsState }, action);
+
+    expect(state.gridViewUpdated).toEqual(false);
+  });
+
+  it('should set IsGridUpdatedFlag', () => {
+    const action = MepGridViewsActions.setIsGridUpdated({ isUpdated: true });
+    const state = mepGridViewsReducer({ ...initialMepGridViewsState, views }, action);
+
+    expect(state.gridViewUpdated).toEqual(true);
+  });
+
+  it('should set IsGridUpdated Flag to false on getAllMepGridViews action', () => {
+    const action = MepGridViewsActions.getAllMepGridViews({ groupKey: 'groupKey' });
+    const state = mepGridViewsReducer(initialMepGridViewsState, action);
+
+    expect(state.gridViewUpdated).toEqual(false);
+  });
+
+  it('should delete selected view and set selected view as default on delete view success', () => {
+    const action = MepGridViewsActions.deleteMepGridViewSuccess({ deletedViewId: view2.id });
+    const state = mepGridViewsReducer({ ...initialMepGridViewsState, views }, action);
+
+    expect(state.views.length).toEqual(2);
+    expect(state.selectedView).toEqual(defaultView);
+    expect(state.deletedView).toEqual(view2);
   });
 });

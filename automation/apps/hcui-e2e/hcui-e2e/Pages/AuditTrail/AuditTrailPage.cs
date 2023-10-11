@@ -24,7 +24,7 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _byDeleteButton = By.CssSelector("#auditTrailGridToolbar #deleteButton");
     private By _byDiscountMultiplier = By.CssSelector("[data-test-field='discountMultiplier']");
     private By _byDrawing = By.CssSelector("[data-test-field='drawingId']");
-    private By _byGreenToastMessage = By.Id("dx-toast-message");
+    private By _byGreenToastMessage = By.Id("toastSuccess");
     private By _byInput = By.CssSelector("dx-number-box[id='unlinedCellText'] input[role='spinbutton']");
     private By _byItemDescription = By.CssSelector("[data-test-field='itemDescription']");
     private By _byLaborHrs = By.CssSelector("[data-test-field='labor']");
@@ -86,6 +86,7 @@ namespace hcui_e2e.Pages.AuditTrail
       ActionsHelper.SendKeys(_byInput, data + Keys.Enter);
       WaitHelper.PowerNap("large");
     }
+
     public void ClickWbsCell() => ActionsHelper.Click(_byWorkBreakdown);
 
     public void SelectWbs(string wbs)
@@ -144,6 +145,8 @@ namespace hcui_e2e.Pages.AuditTrail
     public void WaitForDeleteIconToBeClickableAndVisible() => WaitHelper.WaitUntilElementIsClickable(_byDeleteButton);
 
     public void WaitForGreenToastMessageToBeInVisible() => WaitHelper.WaitUntilElementIsInvisible(_byGreenToastMessage);
+
+    public void VerifyGreenToastMessage(string toastmessage) => WaitHelper.WaitUntilElementTextIsEqual(_byGreenToastMessage, toastmessage);
 
     public void WaitForItemDescriptionToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemDescription);
 

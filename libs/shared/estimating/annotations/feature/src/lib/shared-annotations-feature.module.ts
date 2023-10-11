@@ -49,6 +49,7 @@ import { DebugToolsPanelComponent } from './components/debug-tools-panel/debug-t
 import { QuantityPopupComponent } from './components/quantity-popup/quantity-popup.component';
 import { ScaleChangeNotificationPopUpComponent } from './components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { AnnotationDetailsStyleCreator } from './components/annotation-details-style-creator/annotation-details-style-creator.component';
 
 @NgModule({
   imports: [
@@ -106,6 +107,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     AnnotationColorComponent,
     AnnotationStyleInputsComponent,
     AnnotationFlyoutComponent,
+    AnnotationDetailsStyleCreator,
   ],
   exports: [
     CanvasAlertComponent,
@@ -122,6 +124,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     ScaleChangeNotificationPopUpComponent,
     AnnotationPropertiesComponent,
     AnnotationFiltersPanelComponent,
+    AnnotationDetailsStyleCreator,
   ],
   providers: [
     {

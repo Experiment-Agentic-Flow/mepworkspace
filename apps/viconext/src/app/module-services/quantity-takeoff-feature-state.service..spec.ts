@@ -22,6 +22,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
       views$: EMPTY,
       selectedView$: EMPTY,
       createdView$: EMPTY,
+      isGridViewUpdated$: EMPTY,
       isApplicationSettingsGroupExists$: EMPTY,
     });
     spyOnAllFunctions(mepGridViewsFacadeStub);
@@ -137,13 +138,13 @@ describe('QuantityTakeoffFeatureStateService', () => {
     expect(annotationsFacadeStub.saveAnnotationGroups).toHaveBeenCalledWith(annotationGroups);
   });
 
-  it('should delete annotation groups by quantity takeoff item id', () => {
+  it('should delete a list of annotation groups by quantity takeoff item id', () => {
     const quantityTakeoffId = 'q-1';
     const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
 
-    service.deleteAnnotationGroupByQuantityTakeoffId(quantityTakeoffId);
+    service.deleteAnnotationGroupsByQuantityTakeoffIds([quantityTakeoffId]);
 
-    expect(annotationsFacadeStub.deleteAnnotationGroupByEstimateLineItemId).toHaveBeenCalledWith(quantityTakeoffId);
+    expect(annotationsFacadeStub.deleteAnnotationGroupsByItemIds).toHaveBeenCalledWith([quantityTakeoffId]);
   });
 
   it('should set isAnnotationGroupDeleted$ from AnnotationsFacade', () => {
@@ -216,5 +217,13 @@ describe('QuantityTakeoffFeatureStateService', () => {
     service.checkApplicationSettingsGroupExists();
 
     expect(mepGridViewsFacadeStub.checkApplicationSettingsGroupExists).toHaveBeenCalledWith(viewSettingsGroupKey);
+  });
+
+  it('should set Is Grid Updated Flag', () => {
+    const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
+
+    service.setIsGridUpdated(true);
+
+    expect(mepGridViewsFacadeStub.setIsGridUpdated).toHaveBeenCalledWith(true);
   });
 });

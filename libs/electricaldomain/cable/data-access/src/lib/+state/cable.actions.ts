@@ -62,3 +62,5 @@ export const setCompliesTo5226202Or5226203 = createAction('[Set CompliesTo522620
 export const setCompliesTo5226204 = createAction('[Set CompliesTo5226204]', props<{compliesTo5226204: boolean}>());
 export const setMaxDisconnectionTimeMode = createAction('[Set Max Disconnection Time Mode]', props<{maxDisconnectionTimeMode: MaxDisconnectionTimeMode}>());
 export const setDisconnectionTime = createAction('[Set Disconnection Time]', props<{disconnectionTime: number}>());
+export const setNoInParallel = createAction('[Set No In Parallel]', props<{noInParallel: number}>());
+export const setIsSpacedMoreThanTwo = createAction('[Set Is Spaced More Than Two]', props<{isSpacedMoreThanTwo: boolean}>());

@@ -5,6 +5,8 @@
     "filterEstimates": "Filtrer les offres",
     "duplicate": "Dupliquer",
     "duplicateEstimate": "Dupliquer l'offre",
+    "copyButtonTooltip": "Dupliquer",
+    "disabledCopyButtonTooltip": "Pour dupliquer un article, sélectionnez d'abord une ligne",
     "delete": "Supprimer",
     "edit": "Modifier",
     "nameUsed": "Le nom est déjà utilisé. Entrer un nom d'offre unique.",

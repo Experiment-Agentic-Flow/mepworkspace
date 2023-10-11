@@ -120,6 +120,7 @@ describe('SearchComponent', () => {
       priceQuantity: 123,
       itemType: 'ProductType',
       size: 'Size',
+      id: '123'
     }
 
     fixture.componentInstance.bomId = '123'
@@ -132,8 +133,8 @@ describe('SearchComponent', () => {
       ProductType: item.itemType,
       Size: item.size,
       CrossReferences: [{
-        Source: 'Topaz',
-        Identifier: '123'
+        Source: 'CatalogNumber',
+        Identifier: 'Catalog'
       },{
         Source: 'Topaz',
         Identifier: '123'
@@ -165,6 +166,7 @@ describe('SearchComponent', () => {
           priceQuantity: 123,
           itemType: 'ProductType',
           size: 'Size',
+          id: '123'
         },
       ],
     };
@@ -176,6 +178,7 @@ describe('SearchComponent', () => {
       priceQuantity: 123,
       itemType: 'ProductType',
       size: 'Size',
+      id: '123'
     }
 
     const mapped = {
@@ -186,8 +189,8 @@ describe('SearchComponent', () => {
       ProductType: item.itemType,
       Size: item.size,
       CrossReferences: [{
-        Source: 'Topaz',
-        Identifier: '123'
+        Source: 'CatalogNumber',
+        Identifier: 'Catalog'
       },{
         Source: 'Topaz',
         Identifier: '123'
@@ -214,7 +217,7 @@ describe('SearchComponent', () => {
       ProductType: 'ProductType',
       Size: 'Size',
       CrossReferences: [{
-        Source: 'Topaz',
+        Source: 'Catalog',
         Identifier: '123'
       },{
         Source: 'Topaz',

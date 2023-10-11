@@ -1,7 +1,7 @@
 using hcui_e2e.Helpers.WBS;
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.CustomAssembly;
-
+using hcui_e2e.TestData;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
@@ -83,11 +83,11 @@ namespace hcui_e2e.Helpers.Content
     //To do : change the references to new SearchContent method
     public void SearchContent(string scenarioRegionIndustry, string contentSearchData, bool searchAssembly = false)
     {
-      Content naMechContent = JsonConvert.DeserializeObject<List<Content>>(contentSearchData)[0];
-      Content naElecContent = JsonConvert.DeserializeObject<List<Content>>(contentSearchData)[1];
-      Content ukContent = JsonConvert.DeserializeObject<List<Content>>(contentSearchData)[2];
-      Content chContent = JsonConvert.DeserializeObject<List<Content>>(contentSearchData)[3];
-      Content naElecAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(contentSearchData)[4];
+      EstimateLineItemData naMechContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(contentSearchData)[0];
+      EstimateLineItemData naElecContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(contentSearchData)[1];
+      EstimateLineItemData ukContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(contentSearchData)[2];
+      EstimateLineItemData chContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(contentSearchData)[3];
+      EstimateLineItemData naElecAssembliesContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(contentSearchData)[4];
 
       _waitHelper.WaitUntilUrlContains("audit-trail");
       _contentSearchPage.ClickLibraryLink();
@@ -135,7 +135,7 @@ namespace hcui_e2e.Helpers.Content
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
-    public void SearchContent(Content contentRegion, string scenarioRegionIndustry, bool searchAssembly = false)
+    public void SearchContent(EstimateLineItemData contentRegion, string scenarioRegionIndustry, bool searchAssembly = false)
     {
       _waitHelper.WaitUntilUrlContains("audit-trail");
       _contentSearchPage.ClickLibraryLink();
@@ -251,15 +251,15 @@ namespace hcui_e2e.Helpers.Content
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
-    public void TakeoffContent(Content content, string quantity, bool takeoffAssembly = false)
+    public void TakeoffContent(EstimateLineItemData content, string quantity, bool takeoffAssembly = false)
     {
       CommonStepsForTakeoffContent(content, quantity, takeoffAssembly);
       CommonStepsAfterTakeoffAssembly();
     }
 
-    public void TakeoffCustomAssembly(Content content, string quantity, bool takeoffAssembly = false)
+    public void TakeoffCustomAssembly(EstimateLineItemData content, string quantity, bool takeoffAssembly = false)
     {
-      CommonStepsForTakeoffAssembly(content, quantity, takeoffAssembly);
+      CommonStepsToEnterDataInTakeoffPanel(content, quantity, takeoffAssembly);
       CommonStepsAfterTakeoffAssembly();
     }
 
@@ -274,7 +274,7 @@ namespace hcui_e2e.Helpers.Content
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
-    public void CancelTakeoffContent(Content content, string quantity, bool takeoffAssembly = false)
+    public void CancelTakeoffContent(EstimateLineItemData content, string quantity, bool takeoffAssembly = false)
     {
       CommonStepsForTakeoffContent(content, quantity, takeoffAssembly);
       _contentSearchPage.ClickCancelButton();
@@ -287,7 +287,7 @@ namespace hcui_e2e.Helpers.Content
     // To do : change the references to new method
     private void CommonStepsForTakeoffContent(string quantity, bool takeoffAssembly = false)
     {
-      Content naElecAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
+      EstimateLineItemData naElecAssembliesContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
 
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _contentSearchPage.ClickFirstDataRow();
@@ -307,14 +307,14 @@ namespace hcui_e2e.Helpers.Content
       {
         _contentSearchPage.WaitForPriceFieldToBeVisible();
 
-        switch (naElecAssembliesContent.Measure)
+        switch (naElecAssembliesContent.MeasureType)
         {
-          case "C":
+          case "Count Based":
             _contentSearchPage.EnterDataInCountTextbox(quantity);
             _contentSearchPage.IsLengthQuantityTextBoxDisabled();
             break;
 
-          case "L":
+          case "Length Based":
             _contentSearchPage.EnterDataInLengthTextbox(quantity);
             _contentSearchPage.IsCountQuantityTextBoxDisabled();
             break;
@@ -331,7 +331,7 @@ namespace hcui_e2e.Helpers.Content
       }
     }
 
-    public void CommonStepsForTakeoffContent(Content content, string quantity, bool takeoffAssembly = false)
+    public void CommonStepsForTakeoffContent(EstimateLineItemData content, string quantity, bool takeoffAssembly = false)
     {
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _contentSearchPage.ClickFirstDataRow();
@@ -349,14 +349,14 @@ namespace hcui_e2e.Helpers.Content
       {
         _contentSearchPage.WaitForPriceFieldToBeVisible();
 
-        switch (content.Measure)
+        switch (content.MeasureType)
         {
-          case "C":
+          case "Count Based":
             _contentSearchPage.EnterDataInCountTextbox(quantity);
             _contentSearchPage.IsLengthQuantityTextBoxDisabled();
             break;
 
-          case "L":
+          case "Length Based":
             _contentSearchPage.EnterDataInLengthTextbox(quantity);
             _contentSearchPage.IsCountQuantityTextBoxDisabled();
             break;
@@ -408,14 +408,13 @@ namespace hcui_e2e.Helpers.Content
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _contentSearchPage.ClickAuditTrailLink();
-      _waitHelper.WaitUntilUrlContains("audit-trail");
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
-    public void CommonStepsForTakeoffAssembly(Content content, string quantity, bool takeoffAssembly = false)
+    public void CommonStepsToEnterDataInTakeoffPanel(EstimateLineItemData content, string quantity, bool takeoffAssembly = false)
     {
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _addAssemblyPage.WaitforAssemblyDescriptionToBeVisible();
 
       if (takeoffAssembly == false)
       {
@@ -427,14 +426,14 @@ namespace hcui_e2e.Helpers.Content
       {
         _contentSearchPage.WaitForPriceFieldToBeVisible();
 
-        switch (content.Measure)
+        switch (content.MeasureType)
         {
-          case "C":
+          case "Count Based":
             _contentSearchPage.EnterDataInCountTextbox(quantity);
             _contentSearchPage.IsLengthQuantityTextBoxDisabled();
             break;
 
-          case "L":
+          case "Length Based":
             _contentSearchPage.EnterDataInLengthTextbox(quantity);
             _contentSearchPage.IsCountQuantityTextBoxDisabled();
             break;

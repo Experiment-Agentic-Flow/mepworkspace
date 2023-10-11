@@ -18,7 +18,6 @@ import {
   DxToolbarModule,
 } from 'devextreme-angular';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
-import { SummaryResolverService } from './services/summary-resolver.service';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -67,7 +66,6 @@ export const summaryRoutes: Route[] = [
       breadcrumbInformation: [{ key: 'summary', path: 'summary' }],
     },
     resolve: {
-      SummaryResolverService,
       breadcrumbData: SummaryBreadcrumbResolver,
     },
   },
@@ -156,7 +154,6 @@ export const summaryRoutes: Route[] = [
     SummarySupplierGroupingTemplateComponent,
   ],
   providers: [
-    SummaryResolverService,
     NotificationService,
     {
       provide: TRANSLOCO_SCOPE,

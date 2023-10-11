@@ -53,15 +53,6 @@ describe('StandardPropertiesComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should call loadPressureClasses if selectedStandardId and selectedShopId are truthy', () => {
-      hvacFacade.selectedStandardId$ = of('standardId');
-      hvacFacade.selectedShopId$ = of('shopId');
-
-      component.ngOnInit();
-
-      expect(hvacFacade.loadPressureClasses).not.toHaveBeenCalled(); // TODO remove this when it is determined why it was needed
-    });
-
     it('should set component.standard when a standard is loaded', () => {
       const standardId = 'standardId';
       const standards = [{

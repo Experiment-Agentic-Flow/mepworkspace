@@ -1,22 +1,42 @@
 import { CommonModule } from '@angular/common';
-import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
+import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { NgModule } from '@angular/core';
-import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 import {
-  HcuiEstimatesFeatureModule,
-  StateService as EstimatesStateServiceInterface,
-} from '@hcworkspace/hcui/estimates/feature';
+  ConnectViewerFeatureModule,
+  ConnectViewerStateService as ConnectViewerFeatureStateServiceInterface,
+} from '@hcworkspace/livecount/connect-viewer/feature';
 import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/livecount/graphical-takeoff/feature';
 import { LivecountJobsDataAccessModule } from '@hcworkspace/livecount/jobs/data-access';
-import { StateService as JobsFeatureStateServiceInterface } from '@hcworkspace/livecount/jobs/feature';
+import {
+  StateService as JobsFeatureStateServiceInterface,
+  LivecountJobsFeatureModule,
+} from '@hcworkspace/livecount/jobs/feature';
+import { LivecountMepGridViewsDataAccessModule } from '@hcworkspace/livecount/mep-grid-views/data-access';
+import {
+  LivecountMepGridViewsFeatureModule,
+  StateService as LivecountMepGridViewsFeatureStateServiceInterface,
+} from '@hcworkspace/livecount/mep-grid-views/feature';
+import { LivecountModelsDataAccessModule } from '@hcworkspace/livecount/models/data-access';
+import {
+  LivecountModelsFeatureModule,
+  StateService as ModelsFeatureStateServiceInterface,
+} from '@hcworkspace/livecount/models/feature';
 import { LivecountProjectsFeatureModule } from '@hcworkspace/livecount/projects/feature';
+import {
+  QuantityTakeoffDataAccessModule,
+  StateService as QuantityTakeoffDataAccessStateServiceInterface,
+} from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import {
+  QuantityTakeoffFeatureModule,
+  StateService as QuantityTakeoffFeatureStateServiceInterface,
+} from '@hcworkspace/livecount/quantity-takeoff/feature';
 import {
   MepAuthenticateEffects,
   SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
-  SharedApplicationSettingsDataAccessModule,
   StateService as AppSettingsDataAccessStateServiceInterface,
+  SharedApplicationSettingsDataAccessModule,
 } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import { SharedApplicationGuardDataAccessModule } from '@hcworkspace/shared/application/guard/data-access';
@@ -31,21 +51,23 @@ import {
 } from '@hcworkspace/shared/application/navigation/feature';
 import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
 import {
-  LayersStateService as layersStateServiceInterface,
   SharedLayersDataAccessModule,
+  LayersStateService as layersStateServiceInterface,
 } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { SharedStylesDataAccessModule } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { StateService as SharedStylesFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import {
   SharedAnnotationsDataAccessModule,
-  StateService as SharedAnnonationsDataAccessStateServiceInterface,
+  StateService as SharedAnnotationsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/estimating/annotations/feature';
 import {
-  SharedEstimatingAttachmentsFeatureModule,
   StateService as AttachmentsStateServiceInterface,
+  SharedEstimatingAttachmentsFeatureModule,
 } from '@hcworkspace/shared/estimating/attachments/feature';
+import { SharedEstimatingAutoRenameDataAccessModule } from '@hcworkspace/shared/estimating/auto-rename/data-access';
+import { StateService as AutoRenameFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/autocount/feature';
 import { StateService as SharedQuickcountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/automate-takeoff/feature';
@@ -56,13 +78,13 @@ import {
   ViewsStateService as ViewsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import {
-  SharedDrawingsDataAccessModule,
   StateService as DrawingsDataAccessStateServiceInterface,
+  SharedDrawingsDataAccessModule,
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   DrawingsNavigationService,
-  SharedDrawingsFeatureModule,
   StateService as SharedDrawingsDataAccessStateServiceInterface,
+  SharedDrawingsFeatureModule,
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { StateService as SharedGraphicalTakeoffSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
@@ -78,18 +100,20 @@ import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcwork
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/shared/legacy/utils-common';
+import { SharedPlatformApplicationSettingsGroupDataAccessModule } from '@hcworkspace/shared/platform/application-settings-group/data-access';
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
-import { ProjectsConfig, ProfilesConfig } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProfilesConfig, ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
 import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/platform/projects/feature';
 import {
   SharedTermsOfServiceDataAccessModule,
   StateService as TermsStateServiceInterface,
 } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoConfig, TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoConfig, TranslocoModule } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreModule } from '@ngrx/store';
@@ -111,8 +135,11 @@ import { ApierrorComponent } from './apierror/apierror.component';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { annotationsConfig } from './module-configs/annotations.config';
+import { applicationSettingsGroupConfig } from './module-configs/application-settings-group-data-access.config';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { attachmentsConfig } from './module-configs/attachments.config';
+import { autoRenameConfig } from './module-configs/auto-rename-data-access.config';
+import { connectViewerConfig } from './module-configs/connect-viewer.config';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { estimatesConfig } from './module-configs/estimates.config';
 import { gainsightConfig } from './module-configs/gainsight.config';
@@ -122,10 +149,12 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
 import { mepLccAuthenticateDataAccessConfig } from './module-configs/mep-lcc-authenticate-data-access.config';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
+import { models3DConfig } from './module-configs/models-data-access.config';
 import { navigationConfig } from './module-configs/navigation.config';
 import { patternConfig } from './module-configs/pattern.config';
-import { projectsConfig } from './module-configs/projects.config';
 import { profilesConfig } from './module-configs/profiles.config';
+import { projectsConfig } from './module-configs/projects.config';
+import { quantityTakeoffConfig } from './module-configs/quantity-takeoff.config';
 import { scalesConfig } from './module-configs/scales.config';
 import { stylesConfig } from './module-configs/styles.config';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
@@ -136,15 +165,21 @@ import { viewsConfig } from './module-configs/views.config';
 import { ApplicationSettingsDataAccessStateService } from './module-services/application-settings-data-access-state.service';
 import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
 import { AttachmentsStateService } from './module-services/attachments-state.service';
+import { AutoRenameFeatureStateService } from './module-services/auto-rename-feature-state.service';
+import { ConnectViewerFeatureStateService } from './module-services/connect-viewer-feature-state.service';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
-import { EstimatesStateService } from './module-services/estimates-state.service';
 import { LayersStateApiService } from './module-services/layers-state.service';
+import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
 import { LiveCountGraphicalTakeoffStateService } from './module-services/livecount-graphical-takeoff-state.service';
 import { LivecountJobsFeatureStateService } from './module-services/livecount-jobs-feature-state.service';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { MepFeatureApiService } from './module-services/mep-feature-api.service';
 import { MepFeatureAuthService } from './module-services/mep-feature-auth.service';
+import { MepGridViewsFeatureStateService } from './module-services/mep-grid-views-feature-state.service';
+import { ModelsFeatureStateService } from './module-services/models-feature-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
+import { QuantityTakeoffDataAccessStateService } from './module-services/quantity-takeoff-data-access-state.service';
+import { QuantityTakeoffFeatureStateService } from './module-services/quantity-takeoff-feature-state.service';
 import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
@@ -152,7 +187,6 @@ import { SharedCanvasFrameworkFeatureStateService } from './module-services/shar
 import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
 import { SharedEstimatingGraphicalTakeoffDataAccessStateService } from './module-services/shared-estimating-graphical-takeoff-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
-import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './module-services/shared-graphical-takeoff-settings-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
 import { ProjectsSharedFeatureStateService } from './module-services/shared-projects-state.service';
@@ -162,45 +196,10 @@ import { SharedStylesFeatureStateService } from './module-services/shared-styles
 import { TermsStateService } from './module-services/terms-state.service';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
-import { estimateTranslations } from './override-translations/estimates/estimate-translations';
 import { JobsGuard } from './services/guards/jobs.guard';
 import { HttpInterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { SetJobComponent } from './set-job/set-job.component';
-import {
-  LivecountModelsFeatureModule,
-  StateService as ModelsFeatureStateServiceInterface,
-} from '@hcworkspace/livecount/models/feature';
-import { LivecountModelsDataAccessModule } from '@hcworkspace/livecount/models/data-access';
-import { ModelsFeatureStateService } from './module-services/models-feature-state.service';
-import { StateService as AutoRenameFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/auto-rename/feature';
-import { AutoRenameFeatureStateService } from './module-services/auto-rename-feature-state.service';
-import { SharedEstimatingAutoRenameDataAccessModule } from '@hcworkspace/shared/estimating/auto-rename/data-access';
-import { autoRenameConfig } from './module-configs/auto-rename-data-access.config';
-import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { models3DConfig } from './module-configs/models-data-access.config';
-import {
-  QuantityTakeoffDataAccessModule,
-  StateService as QuantityTakeoffDataAccessStateServiceInterface,
-} from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import {
-  QuantityTakeoffFeatureModule,
-  StateService as QuantityTakeoffFeatureStateServiceInterface,
-} from '@hcworkspace/livecount/quantity-takeoff/feature';
-import { quantityTakeoffConfig } from './module-configs/quantity-takeoff.config';
-import { QuantityTakeoffDataAccessStateService } from './module-services/quantity-takeoff-data-access-state.service';
-import { QuantityTakeoffFeatureStateService } from './module-services/quantity-takeoff-feature-state.service';
-import {
-  ConnectViewerFeatureModule,
-  ConnectViewerStateService as ConnectViewerFeatureStateServiceInterface,
-} from '@hcworkspace/livecount/connect-viewer/feature';
-import { ConnectViewerFeatureStateService } from './module-services/connect-viewer-feature-state.service';
-import { connectViewerConfig } from './module-configs/connect-viewer.config';
-import { LivecountMepGridViewsDataAccessModule } from '@hcworkspace/livecount/mep-grid-views/data-access';
-import { LivecountMepGridViewsFeatureModule, StateService as LivecountMepGridViewsFeatureStateServiceInterface } from '@hcworkspace/livecount/mep-grid-views/feature';
-import { MepGridViewsFeatureStateService } from './module-services/mep-grid-views-feature-state.service';
-import { SharedPlatformApplicationSettingsGroupDataAccessModule } from '@hcworkspace/shared/platform/application-settings-group/data-access';
-import { applicationSettingsGroupConfig } from './module-configs/application-settings-group-data-access.config';
 
 @NgModule({
   declarations: [AppComponent, SetJobComponent, ApierrorComponent],
@@ -219,7 +218,7 @@ import { applicationSettingsGroupConfig } from './module-configs/application-set
     }),
     SharedApplicationGuardDataAccessModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
-    HcuiEstimatesFeatureModule.overrideTranslations(estimateTranslations),
+    LivecountJobsFeatureModule,
     SharedDrawingsFeatureModule,
     FeatureToggleModule,
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
@@ -229,7 +228,6 @@ import { applicationSettingsGroupConfig } from './module-configs/application-set
     SharedAutocountDataAccessModule.forRoot(patternConfig),
     LivecountJobsDataAccessModule.forRoot(jobsConfig),
     HotkeyModule.forRoot(),
-    HcuiEstimatesDataAccessModule, // will need to use the shared data-access module once the feature part is shared as well
     SharedGainsightDataAccessModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig), //TODO: add config
     SharedLegacyLoggerModule.forRoot({} as any), //TODO: add config
@@ -276,7 +274,7 @@ import { applicationSettingsGroupConfig } from './module-configs/application-set
     SharedUserInterfaceMepSpinnerModule,
     QuantityTakeoffDataAccessModule.forRoot(quantityTakeoffConfig),
     QuantityTakeoffFeatureModule,
-    ConnectViewerFeatureModule.forRoot(connectViewerConfig),  
+    ConnectViewerFeatureModule.forRoot(connectViewerConfig),
     SharedPlatformApplicationSettingsGroupDataAccessModule.forRoot(applicationSettingsGroupConfig),
     LivecountMepGridViewsDataAccessModule,
     LivecountMepGridViewsFeatureModule,
@@ -294,7 +292,6 @@ import { applicationSettingsGroupConfig } from './module-configs/application-set
       useClass: HttpInterceptService,
       multi: true,
     },
-    { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
     { provide: GraphicalTakeoffStateServiceInterface, useExisting: LiveCountGraphicalTakeoffStateService },
     { provide: JobsFeatureStateServiceInterface, useExisting: LivecountJobsFeatureStateService },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
@@ -303,7 +300,7 @@ import { applicationSettingsGroupConfig } from './module-configs/application-set
     { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
     { provide: SharedAutocountFeatureStateServiceInterface, useExisting: SharedAutocountFeatureStateService },
     { provide: SharedQuickcountFeatureStateServiceInterface, useExisting: SharedQuickcountFeatureStateService },
-    { provide: SharedAnnonationsDataAccessStateServiceInterface, useExisting: SharedAnnotationsDataAccessStateService },
+    { provide: SharedAnnotationsDataAccessStateServiceInterface, useExisting: SharedAnnotationsDataAccessStateService },
     { provide: AttachmentsStateServiceInterface, useExisting: AttachmentsStateService },
     {
       provide: SharedCanvasFrameworkFeatureStateServiceInterface,
@@ -326,26 +323,11 @@ import { applicationSettingsGroupConfig } from './module-configs/application-set
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
     { provide: AppSettingsDataAccessStateServiceInterface, useExisting: ApplicationSettingsDataAccessStateService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
-    {
-      provide: NAVIGATION_STATE_SERVICE,
-      useExisting: NavigationStateService,
-    },
-    {
-      provide: EstimatesConfig,
-      useValue: estimatesConfig,
-    },
-    {
-      provide: ProjectsConfig,
-      useValue: projectsConfig,
-    },
-    {
-      provide: ProfilesConfig,
-      useValue: profilesConfig,
-    },
-    {
-      provide: GainsightConfigService,
-      useValue: gainsightConfig,
-    },
+    { provide: NAVIGATION_STATE_SERVICE, useExisting: NavigationStateService },
+    { provide: EstimatesConfig, useValue: estimatesConfig },
+    { provide: ProjectsConfig, useValue: projectsConfig },
+    { provide: ProfilesConfig, useValue: profilesConfig },
+    { provide: GainsightConfigService, useValue: gainsightConfig },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     {
       provide: ViewsDataAccessStateServiceInterface,
@@ -368,7 +350,7 @@ import { applicationSettingsGroupConfig } from './module-configs/application-set
     },
     LivecountConnectLicenseService,
     { provide: AutoRenameFeatureStateServiceInterface, useExisting: AutoRenameFeatureStateService },
-	{ provide: QuantityTakeoffDataAccessStateServiceInterface, useExisting: QuantityTakeoffDataAccessStateService },
+    { provide: QuantityTakeoffDataAccessStateServiceInterface, useExisting: QuantityTakeoffDataAccessStateService },
     { provide: QuantityTakeoffFeatureStateServiceInterface, useExisting: QuantityTakeoffFeatureStateService },
     { provide: ConnectViewerFeatureStateServiceInterface, useExisting: ConnectViewerFeatureStateService },
     { provide: LivecountMepGridViewsFeatureStateServiceInterface, useExisting: MepGridViewsFeatureStateService },

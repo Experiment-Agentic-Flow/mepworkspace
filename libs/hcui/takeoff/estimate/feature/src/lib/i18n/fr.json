@@ -27,6 +27,8 @@
   "linkButtonTooltip": "Associer un article à une annotation",
   "automaticBendUnlinkButtonToolTip": "Pour dissocier cet article, sélectionnez l'article de longueur correspondant",
   "disabledLinkButtonTooltip": "Pour associer un article à une annotation, sélectionnez un article non associé",
+  "editAssemblyButtonTooltip": "Modifier le assemblage",
+  "disabledEditAssemblyButtonTooltip": "Pour modifier un assemblage, sélectionnez d'abord une ligne",
   "takeoff": "Saisie",
   "grid": {
     "source": "Source",
@@ -125,5 +127,10 @@
   "linkAnnotation": {
     "successLink": "L'article a bien été associé à l'annotation",
     "failedLink": "Erreur lors de l'association de l'article à l'annotation"
+  },
+  "takeoffItemBasicDetail": {
+    "description": "Description de l'article",
+    "catalogNumber": "Référence catalogue",
+    "size": "Dimensions"
   }
 }

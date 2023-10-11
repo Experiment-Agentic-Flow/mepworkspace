@@ -507,6 +507,10 @@ export class AnnotationsEffects {
       ofType(AnnotationActions.annotationJobStyleChanged),
       withLatestFrom(this.stylesFacade.jobStyles$, this.annotationsFacade.selectedAnnotationGroup$),
       concatMap(([action, styles, selectedAnnotation]) => {
+        if (!selectedAnnotation) {
+          return EMPTY;
+        }
+
         const selectedStyle = styles.find((s) => s.id === action.selectedStyleId);
         const {
           lineColor: baseStroke,
@@ -890,6 +894,22 @@ export class AnnotationsEffects {
               this.translocoService.translate('sharedAnnotations.measurementSummary.toast.errorNotification')
             );
             return of(AnnotationActions.getMeasurementReportDataError());
+          })
+        );
+      })
+    )
+  );
+  
+  deleteAnnotationGroupsByItemIds$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.deleteAnnotationGroupsByItemIds),
+      concatMap((action) => {
+        return this.annotationsService.deleteAnnotationGroupsByItemIds(action.payload).pipe(
+          map(() => {
+            return AnnotationActions.deleteAnnotationGroupsByItemIdsSuccess(action.payload);
+          }),
+          catchError((_) => {
+            return of(AnnotationActions.deleteAnnotationGroupsByItemIdsError());
           })
         );
       })

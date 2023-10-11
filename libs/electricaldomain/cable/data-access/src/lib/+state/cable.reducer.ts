@@ -436,6 +436,30 @@ on(CableActions.setDisconnectionTime, (state, {disconnectionTime}) => ({...state
       }
     }
   })),
+
+on(CableActions.setNoInParallel, (state, {noInParallel}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        parallelCablesSettings: 
+        {...state.cableEntity?.currentState?.parallelCablesSettings!, noInParallel: noInParallel
+        }
+      }
+    }
+  })),
+
+on(CableActions.setIsSpacedMoreThanTwo, (state, {isSpacedMoreThanTwo}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        parallelCablesSettings: 
+        {...state.cableEntity?.currentState?.parallelCablesSettings!, isSpacedMoreThanTwo: isSpacedMoreThanTwo
+        }
+      }
+    }
+  })),
   
 );
 

@@ -1,5 +1,5 @@
 import { Component, Input, SimpleChange } from '@angular/core';
-import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, flush, tick } from '@angular/core/testing';
 import { Annotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing, LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import {
@@ -14,18 +14,18 @@ import {
   NextTakeoff,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
-  CanvasCallback,
-  CanvasCommand,
   CANVAS_CALLBACK_NAME,
   CANVAS_CALLBACK_TYPE,
   COMMAND,
+  CanvasCallback,
+  CanvasCommand,
   TOOL_CATEGORY,
   TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import FabricCanvasMock from 'libs/shared/estimating/graphical-takeoff/data-access/test/mocks/fabric-canvas-mock.spec';
 import { MockService } from 'ng-mocks';
-import { EMPTY, NEVER, of, Subject } from 'rxjs';
+import { EMPTY, NEVER, Subject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/clipboard/annotation.clipboard';
 import { LegendProcessor } from '../../services/legend.processor';
@@ -43,6 +43,7 @@ describe('CanvasComponent', () => {
 
   let calcCanvasSizeSpy: any;
   let setCanvasViewPortSpy: any;
+  let logrocketCanvasCaptureSpy: any;
   let toolsService: ToolsService;
   const polarSettings: PolarSettings = {
     angleInterval: 45,
@@ -132,6 +133,7 @@ describe('CanvasComponent', () => {
 
     setCanvasViewPortSpy = spyOn(component, 'setCanvasViewPort');
     calcCanvasSizeSpy = spyOn(component, 'calculateCanvasSize');
+    logrocketCanvasCaptureSpy = spyOn(component, 'logrocketCanvasCapture').and.callThrough();
     spyOn(component.dataChangedEvent, 'emit');
     spyOn(component.inputRequiredEvent, 'emit');
     spyOn(component.notificationEvent, 'emit');
@@ -415,30 +417,29 @@ describe('CanvasComponent', () => {
     });
 
     describe('next takeoff', () => {
-        it('should do nothing when detached window is used', fakeAsync(() => {
-          const nextTakeOff = { takeoffId: 'id1', isLinkToEstimatingStep: true } as NextTakeoff;
-          activeCanvasService.nextTakeoff$ = of(nextTakeOff);
-          activeCanvasService.takeoffEditingDisabled$ = of(false);
-          component.detachedMode = true;
+      it('should do nothing when detached window is used', fakeAsync(() => {
+        const nextTakeOff = { takeoffId: 'id1', isLinkToEstimatingStep: true } as NextTakeoff;
+        activeCanvasService.nextTakeoff$ = of(nextTakeOff);
+        activeCanvasService.takeoffEditingDisabled$ = of(false);
+        component.detachedMode = true;
 
-          component.ngOnInit();
-          tick();
-          fixture.detectChanges();
-          expect(component.canvasManager.resetAllAnnotationsSelectionBehavior).not.toHaveBeenCalled();
-        }));
+        component.ngOnInit();
+        tick();
+        fixture.detectChanges();
+        expect(component.canvasManager.resetAllAnnotationsSelectionBehavior).not.toHaveBeenCalled();
+      }));
 
-        it('should reset all annotations selection behavior when detached window is NOT used', fakeAsync(() => {
-          const nextTakeOff = { takeoffId: 'id1', isLinkToEstimatingStep: true } as NextTakeoff;
-          activeCanvasService.nextTakeoff$ = of(nextTakeOff);
-          activeCanvasService.takeoffEditingDisabled$ = of(false);
-          component.detachedMode = false;
+      it('should reset all annotations selection behavior when detached window is NOT used', fakeAsync(() => {
+        const nextTakeOff = { takeoffId: 'id1', isLinkToEstimatingStep: true } as NextTakeoff;
+        activeCanvasService.nextTakeoff$ = of(nextTakeOff);
+        activeCanvasService.takeoffEditingDisabled$ = of(false);
+        component.detachedMode = false;
 
-          component.ngOnInit();
-          tick();
-          fixture.detectChanges();
-          expect(component.canvasManager.resetAllAnnotationsSelectionBehavior).toHaveBeenCalled();
-        }));
-
+        component.ngOnInit();
+        tick();
+        fixture.detectChanges();
+        expect(component.canvasManager.resetAllAnnotationsSelectionBehavior).toHaveBeenCalled();
+      }));
     });
   });
 
@@ -543,6 +544,7 @@ describe('CanvasComponent', () => {
     component.callbackDelegate(callback);
     expect(component.notificationEvent.emit).toHaveBeenCalled();
     expect(setCanvasViewPortSpy).toHaveBeenCalled();
+    expect(logrocketCanvasCaptureSpy).toHaveBeenCalled();
   });
 
   it('should save legend position on drawingLoadedCallback', () => {
@@ -1115,5 +1117,58 @@ describe('CanvasComponent', () => {
     component.ngOnInit();
     fixture.detectChanges();
     expect(component.canvasManager.togglePointText).toHaveBeenCalledWith(true);
+  });
+
+  describe('logrocketCanvasCapture', () => {
+    it('should call logrocketCanvasCapture every second', fakeAsync(() => {
+      const spy = spyOn<any>(component, 'captureCanvasElements').and.callThrough();
+
+      component.logrocketCanvasCapture();
+      expect(spy).toHaveBeenCalledTimes(1); // It should be called once immediately
+
+      tick(1000);
+      expect(spy).toHaveBeenCalledTimes(2); // It should be called again after 1 second
+
+      tick(1000);
+      expect(spy).toHaveBeenCalledTimes(3); // It should be called again after another second
+
+      discardPeriodicTasks(); // Clear the interval after the test
+    }));
+
+    it('should create and draw on combined canvas and set imageToCapture src ', () => {
+      // Mock the canvas elements and their nativeElement properties
+      component.backgroundCanvasElement = { nativeElement: document.createElement('canvas') };
+      component.annotationCanvasElement = { nativeElement: document.createElement('canvas') };
+      component.foregroundCanvasElement = { nativeElement: document.createElement('canvas') };
+
+      const canvasSpy = spyOn(document, 'createElement').and.callThrough();
+      const drawImageSpy = spyOn<any>(CanvasRenderingContext2D.prototype, 'drawImage').and.callThrough();
+
+      // Mock the image element and its nativeElement property
+      const imageToCapture = new Image();
+      component.logRocketImageElement = { nativeElement: imageToCapture };
+
+      component.logrocketCanvasCapture();
+
+      expect(canvasSpy).toHaveBeenCalledWith('canvas');
+      expect(drawImageSpy).toHaveBeenCalledTimes(3);
+
+      // Check that the src of the image is set
+      expect(imageToCapture.src).toBeTruthy();
+      expect(imageToCapture.src).toContain('data:image/png;base64');
+    });
+
+    it("should not create and draw on combined canvas or set imageToCapture src if there's no background image available", () => {
+      // Mock the canvas elements and their nativeElement properties
+      component.backgroundCanvasElement = undefined;
+
+      const canvasSpy = spyOn(document, 'createElement').and.callThrough();
+      const drawImageSpy = spyOn<any>(CanvasRenderingContext2D.prototype, 'drawImage').and.callThrough();
+
+      component.logrocketCanvasCapture();
+
+      expect(canvasSpy).not.toHaveBeenCalled();
+      expect(drawImageSpy).not.toHaveBeenCalled();
+    });
   });
 });

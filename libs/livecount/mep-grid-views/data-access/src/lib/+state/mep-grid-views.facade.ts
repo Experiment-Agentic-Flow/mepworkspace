@@ -11,7 +11,9 @@ export class MepGridViewsFacade {
   views$ = this.store.select(MepGridViewsSelectors.getViews);
   selectedView$ = this.store.select(MepGridViewsSelectors.getSelectedView);
   createdView$ = this.store.select(MepGridViewsSelectors.getCreatedView);
+  isGridViewUpdated$ = this.store.select(MepGridViewsSelectors.isGridViewUpdated);
   isApplicationSettingsGroupExists$ = this.store.select(MepGridViewsSelectors.getIsApplicationSettingsGroupExists);
+  deletedView$ = this.store.select(MepGridViewsSelectors.getDeletedView);
 
   constructor(private store: Store<MepGridViewsPartialState>) {}
 
@@ -53,5 +55,9 @@ export class MepGridViewsFacade {
 
   checkApplicationSettingsGroupExists(groupKey: string) {
     this.store.dispatch(MepGridViewsActions.checkIsApplicationSettingsGroupExists({ groupKey }));
+  }
+
+  setIsGridUpdated(isUpdated: boolean){
+    this.store.dispatch(MepGridViewsActions.setIsGridUpdated({ isUpdated }));
   }
 }

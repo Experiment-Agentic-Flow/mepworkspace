@@ -64,10 +64,11 @@ const getAnnotationGroupType = createSelector(getSelectedAnnotationGroup, (selec
   return selectedGroup?.annotations[0].groupType;
 });
 
-const getSelectedAnnotationStyleId = createSelector(
-  getSelectedAnnotationGroup,
-  (state) => state?.annotations[0]?.styleId
-);
+const getSelectedAnnotationStyleId = createSelector(getSelectedAnnotationGroup, (state) => {
+  return state?.annotations[0]?.groupType === AnnotationGroupType.lineHighlighter
+    ? state?.annotations[1]?.styleId
+    : state?.annotations[0]?.styleId;
+});
 
 const getSelectedAnnotationLayerId = createSelector(
   getSelectedAnnotationGroup,
@@ -78,6 +79,13 @@ const getSelectedAnnotationIds = createSelector(getAnnotationsState, (state) => 
 
 const getSelectedAnnotationId = createSelector(getSelectedAnnotationIds, (selectedAnnotationIds) =>
   selectedAnnotationIds?.length > 0 ? selectedAnnotationIds[0] : null
+);
+
+const getSelectedAnnotation = createSelector(
+  getSelectedAnnotationGroup,
+  getSelectedAnnotationId,
+  (selectedAnnotationGroup, selectedAnnotationId) =>
+    selectedAnnotationGroup.annotations.find((annotation) => annotation.id === selectedAnnotationId)
 );
 
 const getSelectedCountAnnotations = createSelector(
@@ -128,7 +136,7 @@ const getSelectedGroupAdders = createSelector(getSelectedAnnotationGroup, (group
     return [];
   }
 
-  const adders: { value: number; count: number; }[] = [];
+  const adders: { value: number; count: number }[] = [];
   group.annotations.forEach((annotation) => {
     if (annotation.type !== AnnotationType.circle || !annotation.adder) {
       return;
@@ -293,6 +301,7 @@ export const annotationsQuery = {
   getSelectedAnnotationGroup,
   getSelectedAnnotationHasAdderOrElevation,
   getSelectedAnnotationId,
+  getSelectedAnnotation,
   getSelectedAnnotationIds,
   getSelectedAnnotationLayerId,
   getSelectedAnnotationsAdderElevation,

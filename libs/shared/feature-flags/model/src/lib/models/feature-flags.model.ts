@@ -14,7 +14,6 @@ export interface IFeatureToggle {
   TruEst_ProFixedWBS: boolean;
   TruEst_LC_AddersElevation: boolean;
   TruEst_LineItemAttachments: boolean;
-  TruEst_LC_DrawingLegend: boolean;
   TruEst_LC_SymbolPoints: boolean;
   CX_Distributor_Management: boolean;
   TruEst_LC_AutoCount: boolean;
@@ -49,28 +48,25 @@ export interface IFeatureToggle {
   CT_Access3DViewer: boolean;
   SX_DEV_CreateBOM: boolean;
   SX_DistributorPortal: boolean;
-  TruEst_DEV_RefactorTakeoff: boolean;
   TruEst_DEV_RefactorAssemblyTakeoff: boolean;
   LC_TrimbleConnectProjects: boolean;
   TruEst_DEV_Assemblies_UK: boolean;
   CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_DEV_TopazDiscoveryNAMech: boolean;
-  TruEst_LinkUnlinkAnnotation: boolean;
   TruEst_Dev_DeleteTakeoff_Saga: boolean;
-  TruEst_DEV_RefactorCustomTakeoff: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
   TruEst_LC_DEV_RecogniseDrawingNameOCR: boolean;
   TruEst_ImproveFinalPricing: boolean;
   TruEst_OverlaySettings: boolean;
   TruEst_DEV_WorkbenchDrilldowns: boolean;
   TruEst_DEV_Alternates: boolean;
-  TruEst_RefactorFavoriteTakeoff: boolean;
   TruEst_DEV_FavouritesNewUX: boolean;
   LiveCount_TakeoffManager: boolean;
   TruEst_DEV_AutomaticFittingsPreview: boolean;
   TruEst_LC_BranchLengthTakeoff: boolean;
   TruEst_Hvac_Dynamic_Forms: boolean;
   TruEst_DEV_EditAssemblyAfterTO: boolean;
+  TruEst_DEV_DuplicateEstimate: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -91,7 +87,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_ProFixedWBS: boolean;
   TruEst_LC_AddersElevation: boolean;
   TruEst_LineItemAttachments: boolean;
-  TruEst_LC_DrawingLegend: boolean;
   TruEst_LC_SymbolPoints: boolean;
   TruEst_LC_LayerTemplates: boolean;
   CX_Distributor_Management: boolean;
@@ -132,16 +127,13 @@ export class FeatureToggleData implements IFeatureToggle {
   SX_DEV_CreateBOM: boolean;
   SX_DistributorPortal: boolean;
   SX_SearchItemForBoms: boolean;
-  TruEst_DEV_RefactorTakeoff: boolean;
   TruEst_DEV_RefactorAssemblyTakeoff: boolean;
   LC_TrimbleConnectProjects: boolean;
   LC_TrimbleConnectProjects_OptOut: boolean;
   TruEst_DEV_Assemblies_UK: boolean;
   CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_DEV_TopazDiscoveryNAMech: boolean;
-  TruEst_LinkUnlinkAnnotation: boolean;
   TruEst_Dev_DeleteTakeoff_Saga: boolean;
-  TruEst_DEV_RefactorCustomTakeoff: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
   TruEst_LC_DEV_RecogniseDrawingNameOCR: boolean;
   TruEst_ImproveFinalPricing: boolean;
@@ -150,13 +142,13 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_WorkbenchDrilldowns: boolean;
   LiveCount_Models: boolean;
   TruEst_DEV_Alternates: boolean;
-  TruEst_RefactorFavoriteTakeoff: boolean;
   TruEst_DEV_FavouritesNewUX: boolean;
   LiveCount_TakeoffManager: boolean;
   TruEst_DEV_AutomaticFittingsPreview: boolean;
   TruEst_LC_BranchLengthTakeoff: boolean;
   TruEst_Hvac_Dynamic_Forms: boolean;
   TruEst_DEV_EditAssemblyAfterTO: boolean;
+  TruEst_DEV_DuplicateEstimate: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -177,7 +169,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_ProFixedWBS: false,
   TruEst_LC_AddersElevation: false,
   TruEst_LineItemAttachments: false,
-  TruEst_LC_DrawingLegend: false,
   TruEst_LC_SymbolPoints: false,
   TruEst_LC_LayerTemplates: false,
   CX_Distributor_Management: false,
@@ -218,16 +209,13 @@ export const initialFeatureData: FeatureToggleData = {
   SX_DEV_CreateBOM: false,
   SX_DistributorPortal: false,
   SX_SearchItemForBoms: false,
-  TruEst_DEV_RefactorTakeoff: false,
   TruEst_DEV_RefactorAssemblyTakeoff: false,
   LC_TrimbleConnectProjects: false,
   LC_TrimbleConnectProjects_OptOut: false,
   TruEst_DEV_Assemblies_UK: false,
   CSUI_ShowSiteUnderConstruction: false,
   TruEst_DEV_TopazDiscoveryNAMech: false,
-  TruEst_LinkUnlinkAnnotation: false,
   TruEst_Dev_DeleteTakeoff_Saga: false,
-  TruEst_DEV_RefactorCustomTakeoff: false,
   TruEst_LC_OrganizeDrawings: false,
   TruEst_LC_DEV_RecogniseDrawingNameOCR: false,
   TruEst_ImproveFinalPricing: false,
@@ -236,11 +224,11 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_WorkbenchDrilldowns: false,
   LiveCount_Models: false,
   TruEst_DEV_Alternates: false,
-  TruEst_RefactorFavoriteTakeoff: false,
   TruEst_DEV_FavouritesNewUX: false,
   LiveCount_TakeoffManager: false,
   TruEst_DEV_AutomaticFittingsPreview: false,
   TruEst_LC_BranchLengthTakeoff: false,
   TruEst_Hvac_Dynamic_Forms: false,
   TruEst_DEV_EditAssemblyAfterTO: false,
+  TruEst_DEV_DuplicateEstimate: false,
 };

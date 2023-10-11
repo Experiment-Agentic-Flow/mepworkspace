@@ -610,4 +610,66 @@ describe('ProjectsEffects', () => {
       });
     });
   });
+
+  describe('deleteBomLines', () => {
+    let bomLineIds;
+
+    it('should return an action when delete bom lines got success', () => {
+      bomLineIds = ['bom-line-id-1', 'bom-line-id-2', 'bom-line-id-3'];
+      const service = TestBed.inject(BomService);
+      const response = {
+        status: 204,
+        statusText: 'No Content',
+        ok: true,
+        type: HttpEventType.Response
+      } as HttpResponse<Object>;
+
+      service.deleteBomLine = jasmine.createSpy('deleteBomLine').and.returnValue(of(response));
+
+      let result;
+      effects.deleteBomLines$.subscribe((action) => (result = action));
+
+      actions$.next(SxuiProjectsActions.deleteBomLines({ bomLineIds }));
+
+      expect(service.deleteBomLine).toHaveBeenCalledTimes(3);
+      expect(result).toEqual(SxuiProjectsActions.deleteBomLinesSuccess({ bomLineIds }));
+    });
+
+    it('should return an action when update bom lines got failed', () => {
+      bomLineIds = ['bom-line-id-1'];
+      const service = TestBed.inject(BomService);
+      const response = {
+        status: 401,
+        statusText: 'Unauthorized',
+        ok: false,
+        type: HttpEventType.Response,
+        body: 'Error' as any
+      } as HttpResponse<Object>;
+
+      service.deleteBomLine = jasmine.createSpy('deleteBomLine').and.returnValue(of(response));
+
+      let result;
+      effects.deleteBomLines$.subscribe((action) => (result = action));
+
+      actions$.next(SxuiProjectsActions.deleteBomLines({ bomLineIds }));
+
+      expect(service.deleteBomLine).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(SxuiProjectsActions.deleteBomLinesFailure({ errorMessage: response.body }));
+    });
+
+    it('should dispatch deleteBomLinesFailure action when error is thrown from deleteBomLine() on the service ', () => {
+      bomLineIds = ['bom-line-id-1'];
+      const service = TestBed.inject(BomService);
+
+      service.deleteBomLine = jasmine.createSpy('deleteBomLine').and.returnValue(throwError('error'));
+      spyOn<any>(console, 'error');
+
+      let result;
+      effects.deleteBomLines$.subscribe((action) => (result = action));
+      actions$.next(SxuiProjectsActions.deleteBomLines({ bomLineIds }));
+
+      expect(service.deleteBomLine).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(SxuiProjectsActions.deleteBomLinesFailure({ errorMessage: 'error' }));
+    });
+  });
 });

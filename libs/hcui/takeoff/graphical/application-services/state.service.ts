@@ -22,7 +22,6 @@ export abstract class StateService {
   abstract hvacIndustryEnabled$: Observable<boolean>;
   abstract featureDevBreadcrumbs$: Observable<boolean>;
   abstract isDeleteTakeoffSagaEnabled$: Observable<boolean>;
-  abstract featureLinkUnlinkAnnotation$: Observable<boolean>;
   abstract isLinkedSuccessfully$: Observable<boolean>;
   abstract linkErrorInformation$: Observable<{ errorMessage?: string; }>;
   abstract selectedAnnotationGroup$: Observable<AnnotationGroup>;
@@ -38,5 +37,5 @@ export abstract class StateService {
   abstract startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string });
   abstract createTakeoffHubConnection(estimateId: string, userId: string);
   abstract disconnectTakeoffHub(estimateId: string, userId: string);
-  abstract linkLineItemAnnotation(linkItem: { estimateLineItemId: string, annotationGroupId: string, estimateId: string, count: number, length: number });
+  abstract linkLineItemAnnotation(linkItem: { estimateLineItemId: string, annotationGroupId: string, estimateId: string, count: number, length: number, itemDescription: string });
 }

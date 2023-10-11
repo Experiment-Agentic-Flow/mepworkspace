@@ -48,8 +48,8 @@ namespace sxui_e2e.Pages
     private By _byRequiredDateInput = By.Id("inputRequiredByDate");
     private By _byRowSelected = By.CssSelector(".dx-selection");
     private By _bySameAddressAsBilling = By.Id("sameAddressCheckbox");
-    private By _bySaveButton = By.Id("saveOrderButton");
-    private By _bySendOrderButton = By.Id("sendOrderButton");
+    private By _bySaveButton = By.Id("saveButton");
+    private By _bySendButton = By.Id("sendButton");
     private By _byTotalOrderCost = By.Id("totalCostValue");
     private By _byTotalOrderQuantity = By.Id("totalQuantityValue");
 
@@ -79,7 +79,7 @@ namespace sxui_e2e.Pages
 
     public void ClickSaveButton() => ActionsHelper.Click(_bySaveButton);
 
-    public void ClickSendOrderButton() => ActionsHelper.Click(_bySendOrderButton);
+    public void ClickSendOrderButton() => ActionsHelper.Click(_bySendButton);
 
     public void EnterBillingAddress1(string address1)
     {

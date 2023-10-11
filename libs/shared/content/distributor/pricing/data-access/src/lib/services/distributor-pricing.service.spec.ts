@@ -135,7 +135,7 @@ describe('DistributorPricingService', () => {
             id: '1',
           },
         ],
-        acceptMockAlternates: false,
+        includeAlternates: false,
       });
       expect(result).toEqual(<any>{});
     });

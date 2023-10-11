@@ -125,6 +125,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
     [Then(@"the estimator validates the unlinked three segment length Annotation Properties Side Panel for (.*)")]
     public void ThenIValidateTheUnlinkedThreeSegmentLengthAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
+      _waitHelper.PowerNap("medium");
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":

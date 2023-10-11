@@ -1,15 +1,17 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { map, take } from 'rxjs/operators';
+import { filter, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '@hcworkspace/hcui/summary/data-access';
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
+import { Subject, combineLatest } from 'rxjs';
 
 /**
  * Wrapper class to inject the underlying grid view configuration
  **/
 @Injectable()
-export class SummaryGridNaMechanicalConfig {
+export class SummaryGridNaMechanicalConfig implements OnDestroy{
   options: MEPGridOptions;
+  private unsubscribe$ = new Subject();
 
   constructor(private columnDefinitions: SummaryGridColumnDefinition, private stateService: StateService) {
     this.options = createGridOptions({
@@ -18,12 +20,16 @@ export class SummaryGridNaMechanicalConfig {
     this.stateService.currencySymbol$.pipe(take(1)).subscribe((symbol) => {
       this.options.currencySymbol = symbol;
     });
-    this.stateService.userId$
+
+    combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$])
       .pipe(
-        take(1),
-        map((userId) => `summary-grid-user-state-${userId}`)
+        takeUntil(this.unsubscribe$),
+        filter(([selectedEstimateId, userId]) => selectedEstimateId != null && userId != null)
       )
-      .subscribe((gridStorageKey) => (this.options.stateStoring.storageKey = gridStorageKey));
+      .subscribe(([selectedEstimateId, userId]) => {
+       const gridStorageKey =`summary-grid-user-state-${userId}-estimateId-${selectedEstimateId}`;
+       this.options.stateStoring.storageKey = gridStorageKey;
+      });
   }
 
   private getGridColumns() {
@@ -48,5 +54,9 @@ export class SummaryGridNaMechanicalConfig {
       this.columnDefinitions.laborTotal,
       ...this.columnDefinitions.workBreakdownExtendedColumns,
     ];
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
   }
 }

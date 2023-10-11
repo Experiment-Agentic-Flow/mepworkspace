@@ -1,13 +1,14 @@
 import { Action, ActionReducer, INIT, createReducer, on } from '@ngrx/store';
 import * as ContentListManagementActions from './content-list-management.actions';
 import { ContentList, ListItem } from '@hcworkspace/shared/content/list-management/model';
+import cloneDeep from 'lodash/cloneDeep';
 
 export const CONTENT_LIST_MANAGEMENT_FEATURE_KEY = 'contentListManagement';
 
 export interface ContentListManagementState {
-  contentLists: ContentList[];
-  selectedContentList: ContentList;
-  contentListsLoaded?: boolean;
+  lists: ContentList[];
+  selectedList: ContentList;
+  listsLoaded?: boolean;
   categories: string[];
   items: ListItem[];
   itemsLoaded?: boolean;
@@ -18,9 +19,9 @@ export interface ContentListManagementPartialState {
 }
 
 export const initialState: ContentListManagementState = {
-  contentLists: [],
-  selectedContentList: undefined,
-  contentListsLoaded: false,
+  lists: [],
+  selectedList: undefined,
+  listsLoaded: false,
   categories: [],
   items: [],
   itemsLoaded: false,
@@ -31,32 +32,40 @@ const contentListManagementReducer = createReducer(
   on(ContentListManagementActions.categoriesUpdated, (state, action) => ({
     ...state,
     categories: [...action.categories],
-    contentListsLoaded: false,
-    selectedContentList: undefined,
+    lists: [],
+    listsLoaded: false,
+    selectedList: undefined,
     items: [],
     itemsLoaded: false,
   })),
-  on(ContentListManagementActions.selectedContentListUpdated, (state, action) => ({
+  on(ContentListManagementActions.listSelected, (state, action) => ({
     ...state,
-    selectedContentList: action.selectedContentList,
+    selectedList: action.selectedList,
     itemsLoaded: false,
   })),
-  on(ContentListManagementActions.loadContentListsSuccess, (state, action) => ({
+  on(ContentListManagementActions.listsLoadedSuccess, (state, action) => ({
     ...state,
-    contentLists: [...action.loadedContentLists],
-    contentListsLoaded: true,
+    lists: [...state.lists, ...action.loadedLists],
+    listsLoaded: true,
   })),
-  on(ContentListManagementActions.loadContentListsFailure, (state) => ({
-    ...state,
-  })),
-  on(ContentListManagementActions.loadItemsSuccess, (state, action) => ({
+  on(ContentListManagementActions.listAddedSuccess, (state, action) => {
+    const updatedLists = cloneDeep(state.lists) as ContentList[];
+    updatedLists.push(action.list);
+
+    const parentIndex = updatedLists.findIndex((list) => list.id === action.list.parentId);
+    if (parentIndex !== -1) {
+      updatedLists[parentIndex].hasChildren = true;
+    }
+
+    return {
+      ...state,
+      lists: updatedLists,
+    };
+  }),
+  on(ContentListManagementActions.itemsLoadedSuccess, (state, action) => ({
     ...state,
     items: action.loadedItems,
     itemsLoaded: true,
-  })),
-  on(ContentListManagementActions.loadItemsFailure, (state) => ({
-    ...state,
-    items: [],
   }))
 );
 
