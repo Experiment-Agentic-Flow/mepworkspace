@@ -172,7 +172,7 @@ describe('AddBomPopupComponent', () => {
     }));
   });
 
-  describe('setAddBomItemsFormForm', () => {
+  describe('setAddBomItemsForm', () => {
     it('should create the form with bomName and bomDescription controls', () => {
       component.setAddBomItemsForm();
 

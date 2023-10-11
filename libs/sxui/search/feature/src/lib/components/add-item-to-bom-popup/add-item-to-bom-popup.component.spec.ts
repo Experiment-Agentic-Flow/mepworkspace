@@ -74,8 +74,8 @@ describe('AddItemToBomDialogComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call setAddBomItemsFormForm during ngOnInit', () => {
-    const spy = spyOn(component, 'setAddBomItemsFormForm');
+  it('should call setAddBomItemsForm during ngOnInit', () => {
+    const spy = spyOn(component, 'setAddBomItemsForm');
 
     component.ngOnInit();
 
@@ -225,22 +225,22 @@ describe('AddItemToBomDialogComponent', () => {
     }));
   });
 
-  describe('setAddBomItemsFormForm()', () => {
+  describe('setAddBomItemsForm()', () => {
     it('should create the form with assignedProject and selectBom controls', () => {
-      component.setAddBomItemsFormForm();
+      component.setAddBomItemsForm();
 
       expect(component.assignToProjectControl).toBeTruthy();
       expect(component.selectBomControl).toBeTruthy();
     });
 
     it('should make assignedProject control required', () => {
-      component.setAddBomItemsFormForm();
+      component.setAddBomItemsForm();
 
       expect(component.assignToProjectControl.hasError('required')).toBeTruthy();
     });
 
     it('should make selectBom control required', () => {
-      component.setAddBomItemsFormForm();
+      component.setAddBomItemsForm();
 
       expect(component.selectBomControl.hasError('required')).toBeTruthy();
     });
