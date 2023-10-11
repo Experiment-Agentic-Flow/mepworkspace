@@ -52,3 +52,9 @@
     margin: 0px;
     padding: auto;
 }
+
+.large-tooltip .mdc-tooltip__surface {
+  max-width: fit-content !important;
+  max-height: fit-content !important;
+  white-space: pre-line;
+}
