@@ -8,8 +8,8 @@
     "BillingCity": "Westminster",
     "BillingState": "Colorado",
     "BillingPostalCode": "80021",
-    "NewTotalCost": "$33,256.32",
-    "NewTotalQuantity": "2345",
+    "NewTotalCost": "$4,211.53",
+    "NewTotalQuantity": "2,852.00",
     "DeliveryMethod": "Delivery"
   },
   {
@@ -21,8 +21,8 @@
     "BillingCity": "Boulder",
     "BillingState": "Colorado",
     "BillingPostalCode": "80305",
-    "NewTotalCost": "$33,256.32",
-    "NewTotalQuantity": "100",
+    "NewTotalCost": "$4,213.41",
+    "NewTotalQuantity": "2,887.00",
     "DeliveryMethod": "Pickup"
   }
 ]

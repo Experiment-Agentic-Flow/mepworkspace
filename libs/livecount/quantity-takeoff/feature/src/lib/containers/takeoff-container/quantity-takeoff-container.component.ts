@@ -7,11 +7,12 @@ import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-t
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { distinctUntilChanged, filter, skipWhile, switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { distinctUntilChanged, filter, skipWhile, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ColumnNames } from '../../components/takeoff-item-grid/configuration/takeoff-item-grid-config';
 import { CrudOperation, LegacyAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Guid } from 'guid-typescript';
+import { QuantityTakeoffItemQuantities } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 @Component({
   selector: 'mep-quantity-takeoff-container',
@@ -47,7 +48,7 @@ export class TakeoffContainerComponent implements OnInit {
     private quantityTakeoffFacade: QuantityTakeoffFacade,
     private quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade,
     private stateService: StateService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.getLatestSplitSize();
@@ -105,7 +106,7 @@ export class TakeoffContainerComponent implements OnInit {
   private resetOnTakeoffFinished() {
     this.quantityTakeoffFacade.quantityTakeoffCancelled$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       if (this.quantitiesResolvedWithAnnotation) {
-        this.stateService.deleteAnnotationGroupByQuantityTakeoffId(this.estimateLineItemId);
+        this.deleteCancelledTakeoffItemAnnotations();
       }
       this.isNewTakeoffInProgress = false;
       this.stateService.resetCurrentTakeoff();
@@ -126,6 +127,23 @@ export class TakeoffContainerComponent implements OnInit {
       });
   }
 
+  private deleteCancelledTakeoffItemAnnotations() {
+    this.quantityTakeoffItemQuantitiesFacade.takeoffItemQuantitiesDetails$
+      .pipe(take(1))
+      .subscribe((takeoffQuantities) => {
+        const quantitiesWithAnnotation =
+          Object.values(takeoffQuantities).filter(
+            (value) =>
+              value && typeof value === 'object' && value.hasOwnProperty('annotationId') && value['annotationId']
+          );
+          if(quantitiesWithAnnotation){
+            const quantityTakeoffId = quantitiesWithAnnotation.map(quantity => quantity.quantityTakeoffId);
+            this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds(quantityTakeoffId);
+          }
+      });
+
+  }
+
   private updateTakeoffCountOnAnnotationDrawn() {
     this.stateService.currentAnnotation$
       .pipe(
@@ -139,7 +157,7 @@ export class TakeoffContainerComponent implements OnInit {
       )
       .subscribe((quantity: { countedCount }) => {
         if (this.activeQuantity.name === ColumnNames.count) {
-          this.quantityTakeoffFacade.updateQuantityTakeoffCount({quantityTakeoffId: this.activeQuantityTakeoffId, value: quantity.countedCount});
+          this.quantityTakeoffFacade.updateQuantityTakeoffCount({ quantityTakeoffId: this.activeQuantityTakeoffId, value: quantity.countedCount });
         }
       });
   }
@@ -157,9 +175,9 @@ export class TakeoffContainerComponent implements OnInit {
       )
       .subscribe((quantity: { countedLength }) => {
         if (this.activeQuantity.name === ColumnNames.width) {
-          this.quantityTakeoffFacade.updateQuantityTakeoffWidth({quantityTakeoffId: this.activeQuantityTakeoffId, value: quantity.countedLength});
+          this.quantityTakeoffFacade.updateQuantityTakeoffWidth({ quantityTakeoffId: this.activeQuantityTakeoffId, value: quantity.countedLength });
         } else if (this.activeQuantity.name === ColumnNames.height) {
-          this.quantityTakeoffFacade.updateQuantityTakeoffHeight({quantityTakeoffId: this.activeQuantityTakeoffId, value: quantity.countedLength});
+          this.quantityTakeoffFacade.updateQuantityTakeoffHeight({ quantityTakeoffId: this.activeQuantityTakeoffId, value: quantity.countedLength });
         }
       });
   }
