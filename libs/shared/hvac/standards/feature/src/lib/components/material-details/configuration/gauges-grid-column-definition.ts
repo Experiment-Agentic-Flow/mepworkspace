@@ -98,7 +98,7 @@ export class GaugesGridColumnDefinition implements OnDestroy {
         precision = 10;
         break;
     }
-    return this.translocoService.translate(`${featureScopeName}.materials.validationErrorMessage`,{ maxValue: maxValue.toPrecision(precision)});
+    return this.translocoService.translate(`${featureScopeName}.materials.validationErrorMessage`, { maxValue: maxValue.toPrecision(precision) });
   }
 
   private getWeightsCaption() {
@@ -128,6 +128,7 @@ export class GaugesGridColumnDefinition implements OnDestroy {
       precision: measurementType === MeasurementType.UnitlessPerMass ? 4 : 5,
       pattern: '[^-]+',
       onKeyDown: (event) => this.keyDownValidator(event),
+      onPaste: (event) => this.pasteEvent(event)
     };
   }
 
@@ -135,6 +136,24 @@ export class GaugesGridColumnDefinition implements OnDestroy {
     if (event.event.key === "-") {
       event.event.preventDefault();
     }
+  }
+
+  pasteEvent(event) {
+    event.event.originalEvent.preventDefault();
+    let modifiedText = event.event.originalEvent.clipboardData.getData('text').toString().replace(/[^0-9]/g, '')
+
+    const input = event.event.originalEvent.target as HTMLInputElement;
+    const currentPosition = input.selectionStart;
+    const currentValue = input.value;
+    const newValue = currentValue.substring(0, currentPosition) + modifiedText + currentValue.substring(input.selectionEnd);
+    if (newValue) {
+      input.value = newValue;
+    } else {
+      input.value = '0';
+    }
+    // Move the cursor to the end of the pasted text
+    input.selectionStart = currentPosition + modifiedText.length;
+    input.selectionEnd = currentPosition + modifiedText.length;
   }
 
   // Will return the currency based on the region specified

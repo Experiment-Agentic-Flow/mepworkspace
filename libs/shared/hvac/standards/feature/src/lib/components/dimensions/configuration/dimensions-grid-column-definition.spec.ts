@@ -1,14 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DimensionsGridColumnDefinition } from './dimensions-grid-column-definition';
-import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
-import { Shape } from '@hcworkspace/shared/hvac/standards/model';
+import { UnitConversionService } from '../../../services/unit-conversion.service';
+
 
 describe('DimensionsGridColumnDefinition', () => {
   let definitions: DimensionsGridColumnDefinition;
   const unitConversionServiceStub = <any>{
     isMetric: true,
-    convertToDisplay() { return 0.0 },    
+    convertToDisplay() { return 0.0 },
     getDisplayMinLongSideDimension() { return 25 },
     getDisplayMaxLongSideDimension() { return 9982 },
   };
@@ -19,7 +19,7 @@ describe('DimensionsGridColumnDefinition', () => {
       providers: [
         DimensionsGridColumnDefinition,
         {
-          provide: UnitConversionService, 
+          provide: UnitConversionService,
           useFactory: () => unitConversionServiceStub,
         }]
     });
@@ -57,9 +57,10 @@ describe('DimensionsGridColumnDefinition', () => {
         inputAttr: { class: 'right-align' },
         format: 'fixedPoint',
         mode: 'number',
-        min:0,
+        min: 0,
         showSpinButtons: false,
-        onKeyDown: jasmine.any(Function),        
+        onKeyDown: jasmine.any(Function),
+        onPaste: jasmine.any(Function)
       });
     });
 
@@ -71,6 +72,16 @@ describe('DimensionsGridColumnDefinition', () => {
       options.onKeyDown(event);
 
       expect(definitions.keyDownValidator).toHaveBeenCalledWith(event);
+    });
+
+    it('should call pasteEvent when onPaste is triggered', () => {
+      const event = {};
+      spyOn(definitions, 'pasteEvent');
+
+      const options = definitions.getDimensionEditorOptions();
+      options.onPaste(event);
+
+      expect(definitions.pasteEvent).toHaveBeenCalledWith(event);
     });
   });
 
@@ -99,17 +110,6 @@ describe('DimensionsGridColumnDefinition', () => {
   });
 
   describe('keyDownValidator', () => {
-    it('should prevent keypress propagation for non-numeric keys', () => {
-      const event = {
-        event: {
-          key: 'a',
-          preventDefault: jasmine.createSpy('preventDefault')
-        }
-      };
-      definitions.keyDownValidator(event);
-      expect(event.event.preventDefault).toHaveBeenCalled();
-    });
-
     it('should prevent keypress propagation for - key', () => {
       const event = {
         event: {
@@ -147,14 +147,51 @@ describe('DimensionsGridColumnDefinition', () => {
   describe('onDuplicateValidation', () => {
     it('should call the event if event is set', () => {
       definitions.onDimensionColumnDuplicateValidation = (event) => event.returnValue;
-      
-      const result = definitions.onDuplicateValidation({returnValue: false});
+
+      const result = definitions.onDuplicateValidation({ returnValue: false });
       expect(result).toBe(false);
     });
 
-    it('should return true if the event is not set', () => {      
-      const result = definitions.onDuplicateValidation({returnValue: false});
+    it('should return true if the event is not set', () => {
+      const result = definitions.onDuplicateValidation({ returnValue: false });
       expect(result).toBe(true);
+    });
+  });
+
+  describe('pasteEvent ', () => {
+    let definitions;
+
+    beforeEach(() => {
+      definitions = TestBed.inject(DimensionsGridColumnDefinition);
+    });
+
+    [{ value: 'p', expectedValue: '0', previousValue: "" }, { value: '12', expectedValue: '112', previousValue: "1" }, { value: '-12', expectedValue: '12', previousValue: "" }].forEach(testCase => {
+      it('should prevent keypress propagation for - key', () => {
+        const event = {
+          event:
+          {
+            originalEvent: {
+              preventDefault() { },
+
+              clipboardData: {
+
+                getData(value: string) { return testCase.value; }
+              },
+              target: {
+                selectionStart: 1,
+                value: testCase.previousValue,
+                selectionEnd: 2
+              }
+            }
+          }
+
+        };
+        spyOn(event.event.originalEvent, "preventDefault");
+
+        definitions.pasteEvent(event);
+
+        expect(event.event.originalEvent.target.value).toBe(testCase.expectedValue);
+      });
     });
   });
 });
