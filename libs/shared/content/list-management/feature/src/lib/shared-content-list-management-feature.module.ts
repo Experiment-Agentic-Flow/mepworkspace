@@ -14,6 +14,8 @@ import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-in
 import { ManageContentListComponent } from './components/content-list-tree/manage-content-list/manage-content-list.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { ContentListItemContainerComponent } from './containers/content-list-item-container.component';
 
 @NgModule({
   imports: [
@@ -30,9 +32,10 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepSpinnerModule,
+    SharedUserInterfaceMepSliderPanelModule,
     AngularSplitModule,
   ],
-  declarations: [ContentListTreeComponent, ContentListContainerComponent, ContentListGridComponent, ManageContentListComponent],
+  declarations: [ContentListTreeComponent, ContentListContainerComponent, ContentListGridComponent, ManageContentListComponent, ContentListItemContainerComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

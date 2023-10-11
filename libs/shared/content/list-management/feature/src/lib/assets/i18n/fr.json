@@ -10,7 +10,8 @@
     "noItems": "Le dossier sélectionné ne contient aucun élément",
     "noItemsDescription": "Sélectionnez un autre dossier pour voir vos éléments",
     "selectContentList": "Sélectionner un dossier",
-    "selectContentListDescription": "Sélectionnez un dossier sur la gauche pour voir vos éléments"
+    "selectContentListDescription": "Sélectionnez un dossier sur la gauche pour voir vos éléments",
+    "addItem": "Ajouter un item"
   },
   "contentListManagement": {
     "createNewList": "Créer une nouvelle liste",
@@ -22,5 +23,8 @@
     "createButton": "Créer",
     "noValueValidationMessage": "Le nom de la liste est obligatoire",
     "duplicateValueValidationMessage": "Un nom de liste unique est requis"
+  },
+  "contentListItemManagement": {
+    "addItemsToList": "Ajouter des éléments à la liste"
   }
 }
