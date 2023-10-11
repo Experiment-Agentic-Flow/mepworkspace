@@ -98,7 +98,8 @@ describe('ElectricalToolbelComponent', () => {
     expect(store.dispatch).toHaveBeenCalledWith(ShowSysquePopupAction({ sysquePopupConfig: sysquePopupConfig }));
   });
   
-  it('should create system create dialog', () => {
+  it('show Popup should dispatch ShowSysquePopupAction', () => {
+    const event = { itemData: { itemName: "Apply Equipment Details" } }; //Create System
     const sysquePopupConfig = new SysquePopupConfig();
     const systemOptions = new SystemOptions();
     systemOptions.buttonLabel = 'Create';
@@ -111,13 +112,14 @@ describe('ElectricalToolbelComponent', () => {
     sysquePopupConfig.componentTitle = "Create System";
     sysquePopupConfig.hideOnOutsideClick = false;
     sysquePopupConfig.showCloseButton = true;
-  
-    const result = component.createSystemCreateDialog(sysquePopupConfig);
-  
-    expect(result).toEqual(sysquePopupConfig);
+    jest.spyOn(store, 'dispatch');
+    component.showSysquePopup(event);
+
+    expect(store.dispatch).toHaveBeenCalledWith(ShowSysquePopupAction({ sysquePopupConfig: sysquePopupConfig }));    
   });
 
-  it('should create rename system dialog', () => {
+  it('show Popup should dispatch ShowSysquePopupAction', () => {
+    const event = { itemData: { itemName: "Code Checking" } }; //Rename System
     const sysquePopupConfig = new SysquePopupConfig();
     const systemOptions = new SystemOptions();
     systemOptions.buttonLabel = 'Apply';
@@ -130,13 +132,14 @@ describe('ElectricalToolbelComponent', () => {
     sysquePopupConfig.componentTitle = "Rename System";
     sysquePopupConfig.hideOnOutsideClick = false;
     sysquePopupConfig.showCloseButton = true;
-  
-    const result = component.createRenameSystemDialog(sysquePopupConfig);
-  
-    expect(result).toEqual(sysquePopupConfig);
+    jest.spyOn(store, 'dispatch');
+    component.showSysquePopup(event);
+
+    expect(store.dispatch).toHaveBeenCalledWith(ShowSysquePopupAction({ sysquePopupConfig: sysquePopupConfig }));
   });
   
-  it('should create remove system dialog', () => {
+  it('show Popup should dispatch ShowSysquePopupAction', () => {
+    const event = { itemData: { itemName: "Go To System" } }; //Remove System
     const sysquePopupConfig = new SysquePopupConfig();
     const removeSystem = new RemoveSystem();
     removeSystem.msgSystemName = 'XYZ';
@@ -149,49 +152,9 @@ describe('ElectricalToolbelComponent', () => {
     sysquePopupConfig.componentTitle = 'Remove System';
     sysquePopupConfig.hideOnOutsideClick = true;
     sysquePopupConfig.showCloseButton = false;
-  
-    const result = component.createRemoveSystemDialog(sysquePopupConfig);
-  
-    expect(result).toEqual(sysquePopupConfig);
-  });
-
-  it('should call createAboutSysQueDialog', () => {
-    component.createAboutSysQueDialog = jest.fn();
-    const spy = jest.spyOn(component, 'createAboutSysQueDialog')
-    const event = {itemData:{itemName:"About Electrical"}}
+    jest.spyOn(store, 'dispatch');
     component.showSysquePopup(event);
-    expect(spy).toHaveBeenCalled();
-  });
 
-  it('should call createImportScheduleDialog', () => {
-    component.createImportScheduleDialog = jest.fn();
-    const spy = jest.spyOn(component, 'createImportScheduleDialog')
-    const event = {itemData:{itemName:"Import Schedule"}}
-    component.showSysquePopup(event);
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it('should call createSystemCreateDialog', () => {
-    component.createSystemCreateDialog = jest.fn();
-    const spy = jest.spyOn(component, 'createSystemCreateDialog')
-    const event = {itemData:{itemName:"Apply Equipment Details"}}
-    component.showSysquePopup(event);
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it('should call createRenameSystemDialog', () => {
-    component.createRenameSystemDialog = jest.fn();
-    const spy = jest.spyOn(component, 'createRenameSystemDialog')
-    const event = {itemData:{itemName:"Code Checking"}}
-    component.showSysquePopup(event);
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it('should call createRemoveSystemDialog', () => {
-    component.createRemoveSystemDialog = jest.fn();
-    const spy = jest.spyOn(component, 'createRemoveSystemDialog')
-    const event = {itemData:{itemName:"Go To System"}}
-    component.showSysquePopup(event);
-    expect(spy).toHaveBeenCalled();
-  });
+    expect(store.dispatch).toHaveBeenCalledWith(ShowSysquePopupAction({ sysquePopupConfig: sysquePopupConfig }));
+  });  
 });
