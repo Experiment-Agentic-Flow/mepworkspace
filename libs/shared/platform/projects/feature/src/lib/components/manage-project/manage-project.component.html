@@ -33,7 +33,6 @@
             <mat-tab-group mat-align-tabs="left" [(selectedIndex)]="selectedTab" [ngClass]="{ hideComponent: !isProjectAddressVisible}">
               <mat-tab>
                 <ng-template mat-tab-label>
-                  <mat-icon *ngIf="isProjectAddressVisible" class="tab-icon" svgIcon="project-details"></mat-icon>
                   {{t('projects.tab.projectDetails')}}
                 </ng-template>
 
@@ -136,7 +135,6 @@
 
               <mat-tab>
                 <ng-template mat-tab-label>
-                  <mat-icon *ngIf="isProjectAddressVisible" class="tab-icon" svgIcon="project-address"></mat-icon>
                   {{t('projects.tab.projectAddress')}}
                 </ng-template>
 
@@ -154,16 +152,12 @@
             <div *ngIf="isProjectAddressVisible" class="separator"></div>
 
             <div *ngIf="isProjectAddressVisible" class="project-team-container margin-left-32" id="manageProjectSecondColumnAdditionalFieldsContainer">
-              <mat-tab-group mat-align-tabs="left" [ngClass]="{ hideComponent: !isProjectAddressVisible}">
-                <mat-tab>
-                  <ng-template mat-tab-label>
-                    <mat-icon *ngIf="isProjectAddressVisible" class="tab-icon" svgIcon="project-team"></mat-icon>
+              <header class="title">
+                <div class="projectTeam">
                     {{t('projects.tab.projectTeam')}}
-                  </ng-template>
-
+                </div>
                   <ng-content select="[manageProjectSecondColumnAdditionalFields]"></ng-content>
-                </mat-tab>
-              </mat-tab-group>
+                </header>
             </div>
           </div>
         </form>
