@@ -112,7 +112,13 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
 
             _flexGrid.formatItem.addHandler(
                 (s: FlexGrid, e: FormatItemEventArgs) => {
-                    this.itemStyler(this._viewState, e.panel, e.row, e.col, e.cell);
+                  const viewRow = this._viewState.viewTable?.getRowByIndex(e.row);
+                  const columnInfo = this._viewState.columns[e.col];                                    
+                  const cssStyle = {} as CSSStyleDeclaration;
+                  Object.assign(cssStyle, this.itemStyleInitialValues);
+         
+                  this._viewState.updateCssStyleForCell(cssStyle, e.panel.cellType, viewRow, columnInfo);
+                  Object.assign(e.cell.style, cssStyle);
                 });
 
             // _flexGrid.cellEditEnding.addHandler(

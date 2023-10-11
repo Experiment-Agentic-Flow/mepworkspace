@@ -48,7 +48,7 @@ describe('MepDynamicFormComponent', () => {
       expect(formlyForm.model).toBe(expectedModel);
     });
 
-    it('should set the fields on the formly form', () => {
+    it('should set the fields on the formly form and contain 4 fieldGroups of size 2', () => {
       const fixture = TestBed.createComponent(MepDynamicFormComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -57,6 +57,23 @@ describe('MepDynamicFormComponent', () => {
         .query(By.directive(FormlyForm))
         .injector.get(FormlyForm);
 
+      formlyForm.fields.forEach(fields => {
+        fields.fieldGroup.forEach(field => {
+          expect(field.props).toEqual({
+              id: field.key,
+              label: field.key.toString().toUpperCase(),
+              defaultValue: field.props.defaultValue,
+              maxIntegerDigits: 5,
+              numberFormat: '#,###.##'
+          });
+        });
+      })
+
+      expect(formlyForm.fields.length).toEqual(4);
+      expect(formlyForm.fields[0].fieldGroup.length).toEqual(2);
+      expect(formlyForm.fields[1].fieldGroup.length).toEqual(2);
+      expect(formlyForm.fields[2].fieldGroup.length).toEqual(2);
+      expect(formlyForm.fields[3].fieldGroup.length).toEqual(2);
       expect(formlyForm.fields).toBe(component.fields);
     });
 

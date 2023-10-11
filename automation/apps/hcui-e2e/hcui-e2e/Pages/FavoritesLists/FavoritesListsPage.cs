@@ -1,6 +1,5 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
-using MEP.automation.core.Pages;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
 
@@ -8,11 +7,8 @@ namespace hcui_e2e.Pages.FavoritesLists
 {
   public class FavoritesListsPage : BasePageModel
   {
-    private Spinners _spinner;
-
-    public FavoritesListsPage(WebDriverManager webDriverManager, Spinners spinner) : base(webDriverManager)
+    public FavoritesListsPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
-      _spinner = spinner;
     }
 
     #region By locators
@@ -38,9 +34,10 @@ namespace hcui_e2e.Pages.FavoritesLists
     private By _byManufacturer = By.CssSelector("[data-test-field='manufacturer']");
     private By _byMenuMyContent = By.Id("menuMycontent");
     private By _byModalCancel = By.Id("modalCancel");
+    private By _byModalCancelInTheDeleteItem = By.CssSelector("mep-custom-dialog #modalCancel");
     private By _byModalSubmit = By.Id("modalSubmit");
     private By _byMyContentMenuDownArrow = By.CssSelector(".menu-toggle-arrow.center.ticons.ticons-chevron_down");
-    private By _byName = By.CssSelector("[data-test-field='name']");
+    private By _byName = By.CssSelector("[data-seeded='false']");
     private By _byNoItemsMessage = By.Id("noItemsMessage");
     private By _bySize = By.CssSelector("[data-test-field='size']");
     private By _bySource = By.CssSelector("[data-test-field='source']");
@@ -50,10 +47,6 @@ namespace hcui_e2e.Pages.FavoritesLists
 
     #region Methods
 
-    public bool IsDeleteFavouriteListButtonEnabled() => ActionsHelper.IsElementEnabled(_byDeleteFavoriteList, Times.FIVE_SECONDS);
-
-    public bool IsMyContentMenuIsCollapsed() => ActionsHelper.IsElementDisplayed(_byMyContentMenuDownArrow);
-
     public string CatalogNumberDisplayed(int elementNo) => ActionsHelper.ReturnText(_byCatalogNumber, index: elementNo);
 
     public void ClearName() => ActionsHelper.Clear(_byFavouriteNameInput);
@@ -61,6 +54,8 @@ namespace hcui_e2e.Pages.FavoritesLists
     public void ClickAddItemsButton() => ActionsHelper.Click(_byAddItemsButton);
 
     public void ClickCancelButton() => ActionsHelper.Click(_byModalCancel);
+
+    public void ClickCancelButtonInTheDeleteItem() => ActionsHelper.Click(_byModalCancelInTheDeleteItem);
 
     public void ClickContentLanguageDropdown() => ActionsHelper.Click(_byFavouriteContentLanguageSelect);
 
@@ -78,23 +73,9 @@ namespace hcui_e2e.Pages.FavoritesLists
 
     public void ClickFavoriteItemAt(int index) => ActionsHelper.DoubleClick(_byCatalogNumber, index: index);
 
-    public void ClickFavoritesListsLink()
-    {
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _spinner.WaitForBigOrangerSpinnerToBeInvisible();
-      WaitHelper.WaitUntilElementExists(_byFavoritesLists);
-      ActionsHelper.MoveToElement(_byFavoritesLists);
-      NavigationHelper.ClickOnNavigationLink(_byFavoritesLists);
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _spinner.WaitForBigOrangerSpinnerToBeInvisible();
-      WaitHelper.WaitUntilUrlContains("favorites");
-    }
+    public void ClickFavoritesListsLink() => ActionsHelper.Click(_byFavoritesLists);
 
     public void ClickFirstInFavoritesList() => ActionsHelper.Click(_byCatalogNumber, index: 0);
-
-    public void ClickIndustySelect() => ActionsHelper.Click(_byFavouriteIndustrySelect);
-
-    public void ClickItemLibraryLink() => ActionsHelper.Click(_byItemLibrary);
 
     public void ClickMenuMyContent() => ActionsHelper.Click(_byMenuMyContent);
 
@@ -104,19 +85,17 @@ namespace hcui_e2e.Pages.FavoritesLists
     {
       try
       {
-        ActionsHelper.Click(By.CssSelector("[data-test-field='name']"), index: i);
+        ActionsHelper.Click(_byName, index: i);
         ActionsHelper.PressDownArrowKey();
       }
       catch (System.Exception)
       {
-        ActionsHelper.Click(By.CssSelector("[data-test-field='name']"), index: i);
+        ActionsHelper.Click(_byName, index: i);
         ActionsHelper.PressDownArrowKey();
       }
     }
 
     public void ClickSaveButton() => ActionsHelper.Click(_byModalSubmit);
-
-    public void ClickClosePanel() => ActionsHelper.Click(_byClosePanel);
 
     public void ClickTitleName(string title) => ActionsHelper.Click(By.CssSelector("[title='" + title + "']"));
 
@@ -138,6 +117,8 @@ namespace hcui_e2e.Pages.FavoritesLists
 
     public bool IsCreateButtonEnabled() => ActionsHelper.IsElementEnabled(_byModalSubmit, Times.FIVE_SECONDS);
 
+    public bool IsMyContentMenuIsCollapsed() => ActionsHelper.IsElementDisplayed(_byMyContentMenuDownArrow, Times.FIVE_SECONDS);
+
     public bool IsSaveButtonEnabled() => ActionsHelper.IsElementEnabled(_byModalSubmit, Times.FIVE_SECONDS);
 
     public bool IsUniqueWarningMessageDisplayed() => ActionsHelper.IsElementVisible(_byUniqueWarningMessage, Times.FIVE_SECONDS);
@@ -152,17 +133,11 @@ namespace hcui_e2e.Pages.FavoritesLists
 
     public string NoItemsMessageValue() => ActionsHelper.ReturnText(_byNoItemsMessage);
 
-    public void SelectContentLanguage(string contentlanguage)
-    {
-      ClickContentLanguageDropdown();
-      ActionsHelper.ClickOnEqualText(_byContentLanguage, contentlanguage);
-    }
-
-    public void SelectIndustry(string industry) => ActionsHelper.ClickOnEqualText(_byIndustryToSelect, industry);
-
     public string SizeDisplayed(int elementNo) => ActionsHelper.ReturnText(_bySize, elementNo);
 
     public string SourceDisplayed(int elementNo) => ActionsHelper.ReturnText(_bySource, elementNo);
+
+    public void WaitCatalogNumberExists() => WaitHelper.WaitUntilElementExists(_byCatalogNumber);
 
     public void WaitForCancelButtonToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byModalCancel);
 
@@ -185,8 +160,6 @@ namespace hcui_e2e.Pages.FavoritesLists
     public void WaitForNameToExist() => WaitHelper.WaitUntilElementExists(_byName);
 
     public void WaitForTitleNameToBeVisible(string title) => WaitHelper.WaitUntilElementIsVisible(By.CssSelector("[title='" + title + "']"));
-
-    public void WaitCatalogNumberExists() => WaitHelper.WaitUntilElementExists(_byCatalogNumber);
 
     public void WaitUntilNoItemsMessageIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoItemsMessage);
 
