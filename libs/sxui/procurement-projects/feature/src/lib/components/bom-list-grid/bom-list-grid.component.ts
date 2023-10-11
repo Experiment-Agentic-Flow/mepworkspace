@@ -95,28 +95,15 @@ export class BomListGridComponent implements OnInit, OnDestroy {
         }
       });
     }
+    console.log('glckjhgwkdgfiyouykdghjgwjgdfjygkhwdsfgjfjhwsdgchkjfjgsfchjjfcsjgfjhscjkhfgjhgfh');
 
-    this.onDeleteBomSuccess();
+    this.projectsFacade.isDeleteBomSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.reloadGridOnDelete();
+    });
 
     this.projectsFacade.selectedProjectId$.pipe(take(1)).subscribe((selectedProjectId) => {
       this.selectedProjectId = selectedProjectId;
     });
-  }
-
-  onDeleteBomSuccess(): void {
-    this.projectsFacade.isDeleteBomSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.deleteBomFromGrid();
-    });
-  }
-
-  deleteBomFromGrid(): void {
-    this.projectsFacade.loadBoms(this.selectedProjectId);
-
-    this.mepGrid.dxGrid?.instance.refresh(true);
-
-    this.toastService.success(
-      this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBOMSuccessMessage`)
-    );
   }
 
   setupGridOptions(): void {
