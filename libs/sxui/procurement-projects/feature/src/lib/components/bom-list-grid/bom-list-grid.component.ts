@@ -6,7 +6,6 @@ import {
 import { Component, ComponentRef, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import {
   CreateBomSignalRReceiverService,
-  SxuiProjectsEffects,
   SxuiProjectsFacade
 } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -53,7 +52,6 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private signalRService: CreateBomSignalRReceiverService,
     public projectsFacade: SxuiProjectsFacade,
-    public projetsEffects: SxuiProjectsEffects,
     private toastService: MepToastService,
     private router: Router
   ) {}
@@ -95,14 +93,13 @@ export class BomListGridComponent implements OnInit, OnDestroy {
         }
       });
     }
-    console.log('glckjhgwkdgfiyouykdghjgwjgdfjygkhwdsfgjfjhwsdgchkjfjgsfchjjfcsjgfjhscjkhfgjhgfh');
-
-    this.projectsFacade.isDeleteBomSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.reloadGridOnDelete();
-    });
 
     this.projectsFacade.selectedProjectId$.pipe(take(1)).subscribe((selectedProjectId) => {
       this.selectedProjectId = selectedProjectId;
+    });
+
+    this.projectsFacade.isDeleteBomSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.reloadGridOnDelete();
     });
   }
 
