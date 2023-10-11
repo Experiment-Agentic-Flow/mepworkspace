@@ -337,7 +337,11 @@ namespace hcui_e2e.Helpers.Content
       _contentSearchPage.ClickFirstDataRow();
       _contentSearchPage.ClickTakeoffButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-
+      if (_contentSearchPage.IsSelectSizeDropDownDisplayed())
+      {
+        _contentSearchPage.ClickSelectSizeDropdown();
+        _contentSearchPage.SelectSize(content.Size);
+      }
       if (takeoffAssembly == false)
       {
         _contentSearchPage.EnterDataInQuantityTextbox("0");
