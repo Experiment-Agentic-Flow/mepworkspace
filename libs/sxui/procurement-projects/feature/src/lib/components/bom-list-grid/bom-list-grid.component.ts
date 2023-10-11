@@ -20,9 +20,9 @@ import { RowDblClickEvent } from 'devextreme/ui/data_grid';
 import { BomLineResponse, BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { DialogRef, DialogService } from '@ngneat/dialog';
 import { StateService } from '../../application-services/state.service';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Router } from '@angular/router';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({
   selector: 'mep-sxui-bom-list-grid',
@@ -38,10 +38,10 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   toolbarDeleteItemDisabled$ = new BehaviorSubject(true);
   deleteTooltipText$ = new BehaviorSubject('');
   isLoading: boolean;
-  private readonly bomListGridTranslationKey = 'procurementProjects.projectDetails.bomListGrid';
+  selectedBom: BomModel;
+  readonly bomListGridTranslationKey = 'procurementProjects.projectDetails.bomListGrid';
   private unsubscribe$: Subject<void>;
   private isCreateBomEnabled: boolean;
-  private selectedBom: BomModel;
   private selectedProjectId: string;
 
   constructor(
@@ -54,7 +54,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     private signalRService: CreateBomSignalRReceiverService,
     public projectsFacade: SxuiProjectsFacade,
     public projetsEffects: SxuiProjectsEffects,
-    private toastService: ToastService,
+    private toastService: MepToastService,
     private router: Router
   ) {}
 
@@ -95,28 +95,15 @@ export class BomListGridComponent implements OnInit, OnDestroy {
         }
       });
     }
+    console.log('glckjhgwkdgfiyouykdghjgwjgdfjygkhwdsfgjfjhwsdgchkjfjgsfchjjfcsjgfjhscjkhfgjhgfh');
 
-    this.onDeleteBomSuccess();
+    this.projectsFacade.isDeleteBomSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.reloadGridOnDelete();
+    });
 
     this.projectsFacade.selectedProjectId$.pipe(take(1)).subscribe((selectedProjectId) => {
       this.selectedProjectId = selectedProjectId;
     });
-  }
-
-  onDeleteBomSuccess(): void {
-    this.projectsFacade.isDeleteBomSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.deleteBomFromGrid();
-    });
-  }
-
-  deleteBomFromGrid(): void {
-    this.projectsFacade.loadBoms(this.selectedProjectId);
-
-    this.mepGrid.dxGrid?.instance.refresh(true);
-
-    this.toastService.success(
-      this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBOMSuccessMessage`)
-    );
   }
 
   setupGridOptions(): void {
@@ -232,9 +219,14 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     this.dialogRef?.close();
   }
 
-  ngOnDestroy(): void {
-    this.dialog.closeAll()
-    this.unsubscribe$.next();
+  reloadGridOnDelete(): void {
+    this.projectsFacade.loadBoms(this.selectedProjectId);
+
+    this.mepGrid.dxGrid?.instance.refresh(true);
+
+    this.toastService.success(
+      this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBOMSuccessMessage`)
+    );
   }
 
   displayDeleteDialog() {
@@ -264,12 +256,17 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     return this.dialogService.customDialog(dialogOptions);
   }
 
-  onRowSelect(bom: BomModel): void {
+  onRowSelect(bom: BomModel[]): void {
     this.toolbarDeleteItemDisabled$.next(false);
     this.deleteTooltipText$.next(
       this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBomTooltipText`)
     );
     this.selectedBom = bom[0];
+  }
+
+  ngOnDestroy(): void {
+    this.dialog.closeAll()
+    this.unsubscribe$.next();
   }
 
   private onBomRowDblClick(e: RowDblClickEvent<BomModel>) {
