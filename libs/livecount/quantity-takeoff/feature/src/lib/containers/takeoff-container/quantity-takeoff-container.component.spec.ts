@@ -48,6 +48,7 @@ describe('TakeoffContainerComponent', () => {
 
   const quantityTakeoffItemQuantitiesFacadeStub = MockService(QuantityTakeoffItemQuantitiesFacade, {
     activeQuantityChanged$: EMPTY,
+    takeoffItemQuantitiesDetails$: EMPTY,
     resetQuantityValueByAnnotationId: () => {},
     perimeterUpdated: () => {},
     elementSurfaceAreaUpdated: () => {},
@@ -62,7 +63,7 @@ describe('TakeoffContainerComponent', () => {
     resetCurrentTakeoff: () => {},
     loadAnnotationsForDrawing: (drawingId: string) => {},
     saveAnnotationGroups: () => {},
-    deleteAnnotationGroupByQuantityTakeoffId: () => {},
+    deleteAnnotationGroupsByQuantityTakeoffIds: (takeoffIds: string[]) => {},
   });
 
   beforeEach(async () => {
@@ -427,15 +428,16 @@ describe('TakeoffContainerComponent', () => {
     const quantityTakeoffFacade = TestBed.inject(QuantityTakeoffFacade);
     quantityTakeoffFacade.quantityTakeoffStarted$ = of(<any>{ id: 'ei-1' });
     quantityTakeoffFacade.quantityTakeoffCancelled$ = of(<any>{ id: '1' });
+    quantityTakeoffItemQuantitiesFacadeStub.takeoffItemQuantitiesDetails$ = of(<any>{count: { value: 1, annotationId: '1234', quantityTakeoffId: '1' }});
 
     const stateService = TestBed.inject(StateService);
-    let deleteAnnotationGroupByQuantityTakeoffIdSpy = spyOn(stateService, 'deleteAnnotationGroupByQuantityTakeoffId');
+    let deleteAnnotationGroupByQuantityTakeoffIdSpy = spyOn(stateService, 'deleteAnnotationGroupsByQuantityTakeoffIds');
 
     createComponent();
     component.quantitiesResolvedWithAnnotation = true;
     fixture.detectChanges();
 
-    expect(deleteAnnotationGroupByQuantityTakeoffIdSpy).toHaveBeenCalledWith('ei-1');
+    expect(deleteAnnotationGroupByQuantityTakeoffIdSpy).toHaveBeenCalledWith(['1']);
   });
   it('should set show3D on toggle', () => {
     createComponent();

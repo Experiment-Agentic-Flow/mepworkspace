@@ -88,7 +88,7 @@
         "message": "Are you sure you want to delete the item(s)?"
       },
       "deleteBomLinesMessage": {
-        "success": "The bom item(s) was successfully deleted",
+        "success": "Successfully deleted BOM item(s)",
         "failure": "Error deleting BOM item(s)"
       },
       "operationNotAllowed": "Operation not allowed for items not matched",

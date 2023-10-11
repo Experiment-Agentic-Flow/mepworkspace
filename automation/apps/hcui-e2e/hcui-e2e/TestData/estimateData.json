@@ -1,21 +1,22 @@
-{
-  "bidDateTime": "12/12/2022",
-  "status": {
-    "won": "Won",
-    "lost": "Lost",
-    "draft": "Draft",
-    "submitted": "Submitted"
+[
+  //Create a new estimate
+  {
+    "BidDateTime": "",
+    "Status": "Draft",
+    "LaborUnits": "Trimble Labor",
+    "MeasurementUnits": "Imperial (feet, inches)",
+    "EstimateId": "",
+    "EstimateName": "",
+    "RegionIndustry": ""
   },
-  "contentLanguage": {
-    "french": "French (Switzerland)",
-    "german": "German (Switzerland)"
-  },
-  "laborUnits": {
-    "TrimbleLabor": "Trimble Labor",
-    "McaaLabor": "MCAA Labor"
-  },
-  "measurementUnits": {
-    "ImperialUnit": "Imperial (feet, inches)",
-    "MetricUnit": "Metric (centimeters, meters)"
+  // Edit an estimate
+  {
+    "BidDateTime": "",
+    "Status": "Won",
+    "LaborUnits": "Trimble Labor",
+    "MeasurementUnits": "Metric (centimeters, meters)",
+    "EstimateId": "",
+    "EstimateName": "",
+    "RegionIndustry": ""
   }
-  }
+]
