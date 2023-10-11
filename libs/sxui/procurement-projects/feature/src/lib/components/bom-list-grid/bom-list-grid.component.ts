@@ -54,6 +54,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     private signalRService: CreateBomSignalRReceiverService,
     public projectsFacade: SxuiProjectsFacade,
     private toastService: MepToastService,
+    public projetsEffects: SxuiProjectsEffects,
     private router: Router
   ) {}
 
@@ -112,22 +113,6 @@ export class BomListGridComponent implements OnInit, OnDestroy {
         this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBOMFailed`)
       );
     });
-  }
-
-  onDeleteBomSuccess(): void {
-    this.projectsFacade.isDeleteBomSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.deleteBomFromGrid();
-    });
-  }
-
-  deleteBomFromGrid(): void {
-    this.projectsFacade.loadBoms(this.selectedProjectId);
-
-    this.mepGrid.dxGrid?.instance.refresh(true);
-
-    this.toastService.success(
-      this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBOMSuccessMessage`)
-    );
   }
 
   setupGridOptions(): void {

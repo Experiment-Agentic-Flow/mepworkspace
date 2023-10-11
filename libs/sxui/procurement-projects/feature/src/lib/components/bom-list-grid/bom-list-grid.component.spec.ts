@@ -7,17 +7,25 @@ import { MockComponent, MockService } from 'ng-mocks';
 
 import { BomListGridComponent } from './bom-list-grid.component';
 import { BomListGridConfig } from './configuration/bom-list-grid-config';
-import { TRANSLOCO_CONFIG,TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
 import {
   CreateBomSignalRReceiverService,
   SxuiProjectsEffects,
-
   SxuiProjectsFacade
 } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { BomLineResponse, BomModel, OrderLineModel } from '@hcworkspace/sxui/procurement-projects/model';
+import {
+  BomLineResponse,
+  BomModel,
+  CrossReference,
+  OrderLineModel,
+  Pricing,
+  Product,
+  Supplier,
+  WorkBreakDown
+} from '@hcworkspace/sxui/procurement-projects/model';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import {
   defaultDialogOptions,
@@ -61,6 +69,59 @@ describe('BomListGridComponent', () => {
   } as Paginated<BomModel>;
 
   beforeEach(async () => {
+    translocoScopeKey = 'procurementProjects.projectDetails.bomListGrid';
+    mockBomLine = {
+      id: 'id',
+      catalog: 'catalog-1',
+      bomId: 'bomId',
+      lastUpdatedDate: new Date(),
+      orderLines: [
+        {
+          id: 'orderLine-id',
+          isDeleted: false,
+          orderId: 'order-id',
+          quantity: 1,
+        } as OrderLineModel,
+      ] as OrderLineModel[],
+      pricing: {
+        uomQuantity: 1,
+        sourcePrice: 10,
+        supplierPrice: 1000,
+        unitPrice: 1000,
+      } as Pricing,
+      product: {
+        description: 'description',
+        manufacturerName: 'manufacturer-name',
+        type: 'type',
+        size: 'size',
+      } as Product,
+      quantity: 20,
+      references: [
+        {
+          source: 'CatalogNumber',
+          identifier: 'identifier',
+        } as CrossReference,
+      ] as CrossReference[],
+      supplier: {
+        id: 'supplier-id',
+        name: 'supplier-name',
+        accountNumber: 'account-number',
+      } as Supplier,
+      workBreakdown: {
+        phase: 'phase',
+        costCode: 'costCode',
+      } as WorkBreakDown,
+    } as BomLineResponse;
+
+    mockBomLines = {
+      itemCount: 2,
+      items: [mockBomLine] as BomLineResponse[],
+      pageNumber: 1,
+      pageSize: 1,
+      totalItems: 1,
+      totalPages: 1,
+    } as Paginated<BomLineResponse>;
+
     translocoScopeKey = 'procurementProjects.projectDetails.bomListGrid';
     mockBomLine = {
       id: 'id',
@@ -129,11 +190,11 @@ describe('BomListGridComponent', () => {
 
     const dialogServiceStub = <any>{
       open() { },
-      closeAll() { }
+      closeAll() { },
     };
 
-    mepDialogServiceStub = {
-      customDialog: () => ({ afterClosed$: EMPTY })
+    const mepDialogServiceStub = <any>{
+      customDialog: () => ({ afterClosed$: EMPTY }),
     }
 
     const signalRServiceStub = MockService(CreateBomSignalRReceiverService, {
@@ -160,7 +221,7 @@ describe('BomListGridComponent', () => {
 
     const toastServiceStub = MockService(MepToastService, {
       success: () => {},
-      error: () => {}
+      error: () => {},
     });
 
     await TestBed.configureTestingModule({
