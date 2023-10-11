@@ -1,12 +1,10 @@
 import { TakeoffWorkflowsOrchestrationEffects } from './takeoff-workflows.orchestration.effects';
 import { inject, TestBed } from '@angular/core/testing';
-import { PriceLaborPayload, PriceLaborService } from '@hcworkspace/hcui/shared/feature';
 import * as AutomaticFittingsActions from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsFacade, AnnotationsState } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
@@ -40,9 +38,6 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
       license$: EMPTY,
       loaded$: EMPTY,
       get featureAutomaticFittings$() {
-        return EMPTY;
-      },
-      get featureDevRefactorTakeoff$() {
         return EMPTY;
       },
     };
