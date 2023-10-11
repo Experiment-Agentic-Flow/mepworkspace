@@ -129,11 +129,11 @@ describe('BomListGridComponent', () => {
     });
 
     const sxuiProjectsFacade: SxuiProjectsFacade = <any>{
-      selectedProject$: of(<ProjectResponse>{}),
+      selectedProject$: EMPTY,
+      selectedProjectId$: EMPTY,
       isDeleteBomSuccess$: EMPTY,
       boms$: EMPTY,
-      loadBoms() { },
-      selectedProjectId$: EMPTY,
+      loadBoms: EMPTY,
     };
     const sxuiProjectsEffects: SxuiProjectsEffects = <any>{
 
@@ -141,11 +141,11 @@ describe('BomListGridComponent', () => {
 
     const dialogServiceStub = <any>{
       open() { },
-      closeAll() { },
+      closeAll() { }
     };
 
     const mepDialogServiceStub = <any>{
-      customDialog: () => ({ afterClosed$: EMPTY }),
+      customDialog: () => ({ afterClosed$: EMPTY })
     }
 
     const signalRServiceStub = MockService(CreateBomSignalRReceiverService, {
@@ -172,7 +172,7 @@ describe('BomListGridComponent', () => {
 
     const toastServiceStub = MockService(MepToastService, {
       success: () => {},
-      error: () => {},
+      error: () => {}
     });
 
     await TestBed.configureTestingModule({
@@ -187,7 +187,7 @@ describe('BomListGridComponent', () => {
         { provide: MepDialogService, useFactory: () => mepDialogServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: CreateBomSignalRReceiverService, useFactory: () => signalRServiceStub },
-        { provide: MepToastService, useFactory: () => toastServiceStub },
+        { provide: MepToastService, useFactory: () => toastServiceStub }
       ],
     }).compileComponents();
   });
