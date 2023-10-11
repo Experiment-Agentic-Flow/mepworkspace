@@ -15,9 +15,9 @@
       </div>
     </dx-select-box>
 
-    <mep-canvas-alert class="canvas-alert" *ngIf="warningMessage" [message]="warningMessage" [closeButtonText]="">
-      <i class="ticons ticons-account_circle"></i>
-    </mep-canvas-alert>
+    <div style="margin-top: 20px;">
+      <modus-toast type={{warningType}} class="modus-alert" *ngIf="showOrNotShow">{{warningMessage}}</modus-toast>
+    </div>
   </div>
 
   <div class="bottom-container">

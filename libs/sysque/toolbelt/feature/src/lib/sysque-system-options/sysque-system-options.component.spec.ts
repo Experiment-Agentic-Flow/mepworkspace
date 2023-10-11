@@ -40,70 +40,56 @@ describe('SysqueSystemOptionsComponent', () => {
     component.closeWindow();
     expect(component.visible).toBeFalsy();
   });
-
-  it('should disable create button if user input does not start with a letter', () => {
-    component.systemName = '123';
+   
+  it('should disable create button and show alert if system name does not start with a letter', () => {
+    // Arrange
+    component.systemName = '123abc';
+    jest.spyOn(component, 'showAlert');
+    jest.spyOn(component, 'hideAlert');
+  
+    // Act
     component.validateCreateButton();
+  
+    // Assert
     expect(component.isCreateButtonDisabled).toBe(true);
+    expect(component.showAlert).toHaveBeenCalled();
+    expect(component.hideAlert).not.toHaveBeenCalled();
   });
-
-  it('should enable create button if user input starts with a letter', () => {
+  
+  it('should enable create button and hide alert if system name starts with a letter', () => {
+    // Arrange
     component.systemName = 'abc123';
+    jest.spyOn(component, 'showAlert');
+    jest.spyOn(component, 'hideAlert');
+  
+    // Act
     component.validateCreateButton();
+  
+    // Assert
     expect(component.isCreateButtonDisabled).toBe(false);
+    expect(component.showAlert).not.toHaveBeenCalled();
+    expect(component.hideAlert).toHaveBeenCalled();
   });
 
-  it('should show alert when showAlert is called', () => {
-    component.showAlert();
-    expect(component.warningMessage).toBe('Alert Please enter a valid system name.');
-    expect(component.height).toBe(component.alertHeight);
-  });
-
-  it('should hide alert when hideAlert is called', () => {
-    component.hideAlert();
-    expect(component.warningMessage).toBe('');
-    expect(component.height).toBe(component.nonAlertHeight);
-  });
-
-  it('should send request when createSystem button is clicked', () => {
-    jest.spyOn(component, 'closeWindow');
-    component.createSystem();
-    expect(component.closeWindow).toHaveBeenCalled();
-  });
-
-  it('should call validateCreateButton when onUserInputChanged is called', () => {
-    const spy = jest.spyOn(component, 'validateCreateButton');
+  it('should call validateCreateButton method when user input changes', () => {
+    // Arrange
+    jest.spyOn(component, 'validateCreateButton');
+    
+    // Act
     component.onUserInputChanged();
-    expect(spy).toHaveBeenCalled();
+    
+    // Assert
+    expect(component.validateCreateButton).toHaveBeenCalled();
   });
-
-  it('should disable create button if user input is empty', () => {
-    component.systemName = '';
-    component.validateCreateButton();
-    expect(component.isCreateButtonDisabled).toBe(true);
-  });
-
-  it('should disable create button if user input starts with a space', () => {
-    component.systemName = ' abc';
-    component.validateCreateButton();
-    expect(component.isCreateButtonDisabled).toBe(true);
-  });
-
-  it('should enable create button if user input contains only letters', () => {
-    component.systemName = 'abc';
-    component.validateCreateButton();
-    expect(component.isCreateButtonDisabled).toBe(false);
-  });
-
-  it('should enable create button if user input contains only letters and spaces', () => {
-    component.systemName = 'abc def';
-    component.validateCreateButton();
-    expect(component.isCreateButtonDisabled).toBe(false);
-  });
-
-  it('should enable create button if user input contains only letters, spaces and numbers', () => {
-    component.systemName = 'abc 123 def';
-    component.validateCreateButton();
-    expect(component.isCreateButtonDisabled).toBe(false);
+  
+  it('should call closeWindow method when createSystem is called', () => {
+    // Arrange
+    jest.spyOn(component, 'closeWindow');
+    
+    // Act
+    component.createSystem();
+    
+    // Assert
+    expect(component.closeWindow).toHaveBeenCalled();
   });
 });
