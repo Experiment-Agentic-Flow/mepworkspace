@@ -45,9 +45,6 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
       get featureDevRefactorTakeoff$() {
         return EMPTY;
       },
-      get featureDeleteTakeoffSaga$() {
-        return EMPTY;
-      },
     };
 
     TestBed.configureTestingModule({
@@ -375,9 +372,6 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
   });
 
   it('should return AnnotationsActions.deleteTakeoffSuccess when annotationGroupId is set on action payload for TakeoffOrchestratorActions.deleteTakeoffSuccess', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureDeleteTakeoffSaga$').and.returnValue(of(true));
-
     const deletedAnnotationGroupId = 'testid1';
     actions$ = hot('a', {
       a: TakeoffOrchestratorActions.deleteTakeoffSuccess({
@@ -395,9 +389,6 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
   });
 
   it('should return TakeoffOrchestratorActions.deleteTakeoffCompleted() when annotationGroupId is not set on action payload for TakeoffOrchestratorActions.deleteTakeoffSuccess', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureDeleteTakeoffSaga$').and.returnValue(of(true));
-
     actions$ = hot('a', {
       a: TakeoffOrchestratorActions.deleteTakeoffSuccess({
         deleteInformation: { success: true, annotationGroupId: null },
@@ -414,9 +405,6 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
   });
 
   it('should return TakeoffOrchestratorActions.deleteTakeoffCompleted on AnnotationsActions.deleteTakeoffSuccess', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureDeleteTakeoffSaga$').and.returnValue(of(true));
-
     const deletedAnnotationGroupId = 'testid1';
     actions$ = hot('a', {
       a: AnnotationsActions.deleteTakeoffSuccess(deletedAnnotationGroupId),
@@ -432,7 +420,6 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
   });
 
   it('should return linkAnnotationSuccess with annotationGroup on linkLineItemAnnotationSuccess', () => {
-
     actions$ = hot('a', {
       a: TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({
         linkInformation: {
@@ -455,7 +442,6 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
   });
 
   it('should return linkLineItemAnnotationCompleted on linkAnnotationSuccess', () => {
-
     const estimateLineItemId = 'estimateLineItemId';
     const annotationGroupId = 'annoationGroupId';
     actions$ = hot('a', {

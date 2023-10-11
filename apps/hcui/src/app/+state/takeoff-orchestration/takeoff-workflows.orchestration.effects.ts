@@ -17,7 +17,7 @@ export class TakeoffWorkflowsOrchestrationEffects {
     private actions$: Actions,
     private annotationsFacade: AnnotationsFacade,
     private licenseFacade: LicenseFacade,
-    private estimateTakeoffFacade: EstimateTakeoffFacade,
+    private estimateTakeoffFacade: EstimateTakeoffFacade
   ) {}
 
   createLineItemSuccess$ = createEffect(() =>
@@ -187,9 +187,7 @@ export class TakeoffWorkflowsOrchestrationEffects {
   deleteTakeoff$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.deleteTakeoffSuccess),
-      withLatestFrom(this.licenseFacade.featureDeleteTakeoffSaga$),
-      filter(([_, isDeleteTakeoffEnabled]) => isDeleteTakeoffEnabled),
-      map(([action, _]) => {
+      map((action) => {
         if (action.deleteInformation.annotationGroupId != null) {
           return AnnotationsActions.deleteTakeoffSuccess(action.deleteInformation.annotationGroupId);
         }
@@ -201,8 +199,6 @@ export class TakeoffWorkflowsOrchestrationEffects {
   deleteTakeoffCompleted$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationsActions.deleteTakeoffSuccess),
-      withLatestFrom(this.licenseFacade.featureDeleteTakeoffSaga$),
-      filter(([_, isDeleteTakeoffEnabled]) => isDeleteTakeoffEnabled),
       map(() => {
         return TakeoffOrchestratorActions.deleteTakeoffCompleted();
       })

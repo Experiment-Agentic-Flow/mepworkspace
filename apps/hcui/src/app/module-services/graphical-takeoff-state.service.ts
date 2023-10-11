@@ -43,7 +43,6 @@ export class GraphicalTakeoffStateService extends StateService {
   featureDevRefactorTakeoff$: Observable<boolean>;
   featureDevRefactorAssemblyTakeoff$: Observable<boolean>;
   companySettings$: Observable<CompanySettings>;
-  isDeleteTakeoffSagaEnabled$: Observable<boolean>;
   isLinkedSuccessfully$: Observable<boolean>;
   linkErrorInformation$: Observable<{ errorMessage?: string }>;
   isDeleteTakeoffSuccessfully$: Observable<boolean>;
@@ -112,7 +111,6 @@ export class GraphicalTakeoffStateService extends StateService {
 
     this.featureDevRefactorTakeoff$ = this.licenseFacade.featureDevRefactorTakeoff$;
     this.featureDevRefactorAssemblyTakeoff$ = this.licenseFacade.featureDevRefactorAssemblyTakeoff$;
-    this.isDeleteTakeoffSagaEnabled$ = this.licenseFacade.featureDeleteTakeoffSaga$;
     this.isLinkedSuccessfully$ = this.takeoffOrchestratorFacade.isLinkedSuccessfully$;
     this.linkErrorInformation$ = this.takeoffOrchestratorFacade.linkErrorInformation$;
     this.isDeleteTakeoffSuccessfully$ = this.takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$;
