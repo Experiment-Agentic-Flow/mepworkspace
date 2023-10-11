@@ -435,6 +435,7 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
           success: true,
           estimateLineItemId: 'estimateLineItemId',
           annotationGroupId: 'annoationGroupId',
+          itemDescription: 'itemDescription',
         },
       }),
     });
@@ -442,10 +443,11 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
     const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
     const estimateLineItemId = 'estimateLineItemId';
     const annotationGroupId = 'annoationGroupId';
+    const itemDescription = 'itemDescription';
 
     expect(effect.linkAnnotation$).toBeObservable(
       hot('a', {
-        a: AnnotationsActions.linkAnnotationSuccess(estimateLineItemId, annotationGroupId),
+        a: AnnotationsActions.linkAnnotationSuccess(estimateLineItemId, annotationGroupId, itemDescription),
       })
     );
   });
@@ -454,8 +456,10 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
 
     const estimateLineItemId = 'estimateLineItemId';
     const annotationGroupId = 'annoationGroupId';
+    const itemDescription = 'itemDescription';
+
     actions$ = hot('a', {
-      a: AnnotationsActions.linkAnnotationSuccess(estimateLineItemId, annotationGroupId),
+      a: AnnotationsActions.linkAnnotationSuccess(estimateLineItemId, annotationGroupId, itemDescription),
     });
 
     const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);

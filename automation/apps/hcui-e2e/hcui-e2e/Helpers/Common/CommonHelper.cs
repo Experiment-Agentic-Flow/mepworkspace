@@ -147,7 +147,7 @@ namespace hcui_e2e.Helpers.Common
 
     public void CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInFullscreen()
     {
-      _favoritesListsHelper.CommonMethodToCreateFavoriteList(_scenarioRegionIndustry, _favoritesListName);
+      _favoritesListsHelper.CommonMethodToCreateFavoriteList(_favoritesListName);
       _favoritesListsHelper.AddItemsToAFavoritesList(_scenarioRegionIndustry, _countBasedTradeServiceFavoriteItem);
       _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
       CommonStepsTillTakeOffWithoutDrawings();
@@ -211,7 +211,7 @@ namespace hcui_e2e.Helpers.Common
 
     public void CommonStepsToTakeoffALengthBasedTradeServiceItemFromFavoritesInFullscreen()
     {
-      _favoritesListsHelper.CommonMethodToCreateFavoriteList(_scenarioRegionIndustry, _favoritesListName);
+      _favoritesListsHelper.CommonMethodToCreateFavoriteList(_favoritesListName);
       _favoritesListsHelper.AddItemsToAFavoritesList(_scenarioRegionIndustry, _lengthBasedTradeServiceFavoriteItem);
       _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
       CommonStepsTillTakeOffWithoutDrawings();
@@ -409,7 +409,7 @@ namespace hcui_e2e.Helpers.Common
 
     public void CommonStepsToTakeoffACountBasedTradeServiceItemFromFavoritesInGraphical()
     {
-      _favoritesListsHelper.CommonMethodToCreateFavoriteList(_scenarioRegionIndustry, _favoritesListName);
+      _favoritesListsHelper.CommonMethodToCreateFavoriteList(_favoritesListName);
       _favoritesListsHelper.AddItemsToAFavoritesList(_scenarioRegionIndustry, _countBasedTradeServiceFavoriteItem);
       _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
       CommonStepsTillTakeOffWithDrawings();
@@ -422,7 +422,7 @@ namespace hcui_e2e.Helpers.Common
 
     public void CommonStepsToTakeoffALengthBasedTradeServiceItemFromFavoritesInGraphical()
     {
-      _favoritesListsHelper.CommonMethodToCreateFavoriteList(_scenarioRegionIndustry, _favoritesListName);
+      _favoritesListsHelper.CommonMethodToCreateFavoriteList(_favoritesListName);
       _favoritesListsHelper.AddItemsToAFavoritesList(_scenarioRegionIndustry, _lengthBasedTradeServiceFavoriteItem);
       _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
       CommonStepsTillTakeOffWithDrawings();

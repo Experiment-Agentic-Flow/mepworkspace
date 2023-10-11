@@ -117,14 +117,15 @@ describe('TakeoffOrchestrator Actions', () => {
             count: 3,
             estimateId: 'estimateId',
             estimateLineItemId: 'estimateLineItemId',
-            length: 0
+            length: 0,
+            itemDescription: 'itemDescription'
           },
         }).type
       ).toBe('[TakeoffOrchestrator] Link LineItem Annotation');
     });
 
     it('should return linkLineItemAnnotationSuccess action', () => {
-      expect(TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({ linkInformation: {  success: true,  estimateLineItemId: 'estimateLineItemId', annotationGroupId: 'annoationGroupId'} }).type).toBe(
+      expect(TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({ linkInformation: {  success: true,  estimateLineItemId: 'estimateLineItemId', annotationGroupId: 'annoationGroupId', itemDescription: 'itemDescription'} }).type).toBe(
         '[TakeoffOrchestrator] Link LineItem Annotation Success'
       );
     });
