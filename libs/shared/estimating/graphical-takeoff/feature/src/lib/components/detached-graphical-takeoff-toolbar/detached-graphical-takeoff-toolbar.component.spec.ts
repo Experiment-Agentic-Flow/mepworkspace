@@ -1,8 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ScalesService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ToolsService } from '../../services/tools.service';
 import { CanvasToolbarComponent } from '../canvas-toolbar/canvas-toolbar.component';
@@ -13,10 +14,15 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
   let fixture: ComponentFixture<DetachedGraphicalTakeoffToolbarComponent>;
   let stateService: StateService;
   let toolsService: ToolsService;
+  let scalesService: ScalesService;
 
   beforeEach(async () => {
-    stateService = MockService(StateService);
-    stateService.featureSaveOverlays$ = of(true);
+    scalesService = MockService(ScalesService, {
+      selectedScale$: EMPTY,
+    });
+    stateService = MockService(StateService, {
+      featureSaveOverlays$: of(true),
+    });
 
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
@@ -29,39 +35,46 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
       imports: [TranslocoTestingModule],
       declarations: [DetachedGraphicalTakeoffToolbarComponent, MockComponent(CanvasToolbarComponent)],
       providers: [
+        { provide: ScalesService, useValue: scalesService },
         { provide: StateService, useValue: stateService },
         { provide: ToolsService, useValue: toolsService },
       ],
     }).compileComponents();
   });
 
-  beforeEach(() => {
+  function createComponent() {
     fixture = TestBed.createComponent(DetachedGraphicalTakeoffToolbarComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
+
+    return component;
+  }
 
   describe('init', () => {
     it('should create', () => {
-      expect(component).toBeTruthy();
+      expect(createComponent()).toBeTruthy();
     });
 
     it('should have detached takeoff tools', () => {
+      createComponent();
       expect(component.takeoffTools).toContain({ id: 'takeoffToolId' } as CanvasCommand);
       expect(toolsService.getTakeoffTools).toHaveBeenCalledWith(true);
     });
 
     it('should have detached non-takeoff tools', () => {
+      createComponent();
       expect(component.nonTakeoffTools).toContain({ id: 'nonTakeoffToolId' } as CanvasCommand);
       expect(toolsService.getNonTakeoffTools).toHaveBeenCalledWith(true);
     });
 
     it('should have detached mode tools', () => {
+      createComponent();
       expect(component.modeTools).toContain({ id: 'modeToolId' } as CanvasCommand);
       expect(toolsService.getModeTools).toHaveBeenCalledWith(true);
     });
 
     it('should have detached shortcut tools', () => {
+      createComponent();
       expect(component.shortcutTools).toContain({ id: 'shortcutToolId' } as CanvasCommand);
       expect(toolsService.getShortcutTools).toHaveBeenCalledWith(true);
     });
@@ -69,6 +82,7 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
 
   describe('ngOnDestroy', () => {
     it('should unsubscribe from observable collections', () => {
+      createComponent();
       const unsubscribeSpy = spyOn(component.unsubscribe$, 'next');
 
       component.ngOnDestroy();
@@ -79,6 +93,8 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
 
   describe('onToolSelected()', () => {
     it('should emit toolSelected', () => {
+      createComponent();
+
       const toolSelectedSpy = spyOn(component.toolSelected, 'emit');
 
       const canvasCommand: CanvasCommand = { id: 'canvasCommandId' } as CanvasCommand;
