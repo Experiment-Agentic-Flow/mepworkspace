@@ -222,9 +222,12 @@ describe('ModelGridComponent', () => {
     it('should check the header checkbox if all rows are selected', () => {
       createComponent();
       const mockEvent = { selectedRowKeys: ['1'], component: { totalCount: () => 1 }, selectedRowsData: [] };
+
       component.onRowSelectionChanged(mockEvent);
       fixture.detectChanges();
+
       expect(component.selectAll).toBe(true);
+      component.disableDeleteModelsButton$.subscribe((disabled) => expect(disabled).toBe(false));
     });
 
     it('should uncheck the header checkbox if all rows are unselected', () => {
@@ -233,15 +236,20 @@ describe('ModelGridComponent', () => {
 
       component.onRowSelectionChanged(mockEvent);
       fixture.detectChanges();
+
       expect(component.selectAll).toBe(false);
+      component.disableDeleteModelsButton$.subscribe((disabled) => expect(disabled).toBe(true));
     });
 
     it('should set the header checkbox in a mixed mode if some rows are selected', () => {
       createComponent();
       const mockEvent = { selectedRowKeys: [1, 2], component: { totalCount: () => 5 }, selectedRowsData: [] };
+
       component.onRowSelectionChanged(mockEvent);
       fixture.detectChanges();
+
       expect(component.selectAll).toBe(undefined);
+      component.disableDeleteModelsButton$.subscribe((disabled) => expect(disabled).toBe(false));
     });
   });
 
@@ -378,7 +386,7 @@ describe('ModelGridComponent', () => {
 
       let expected: boolean;
       deletebutton.disableItem$.subscribe((disabled) => (expected = disabled));
-      component.disableDeleteModel$.next(true);
+      component.disableDeleteModelsButton$.next(true);
 
       expect(expected).toEqual(true);
     });
@@ -390,7 +398,7 @@ describe('ModelGridComponent', () => {
 
       let expected: boolean;
       deletebutton.disableItem$.subscribe((disabled) => (expected = disabled));
-      component.disableDeleteModel$.next(true);
+      component.disableDeleteModelsButton$.next(true);
 
       expect(expected).toEqual(true);
     });

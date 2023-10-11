@@ -26,7 +26,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
   private readonly deleteModelsButtonId = 'delete-models-button';
   uploadButtonElement: HTMLElement;
   isAddModelsModalVisible = false;
-  disableDeleteModel$ = new BehaviorSubject(true);
+  disableDeleteModelsButton$ = new BehaviorSubject(true);
 
   constructor(
     private newModelListGridConfig: ModelGridConfig,
@@ -90,7 +90,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
       {
         ...defaultDeleteToolbarItem,
         id: this.deleteModelsButtonId,
-        disableItem$: this.disableDeleteModel$,
+        disableItem$: this.disableDeleteModelsButton$,
         tooltipText: this.translocoService.translate(`${featureScopeName}.newModelList.delete`),
         itemClicked: (_) => this.deleteModels(),
       },
@@ -136,15 +136,13 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
   onRowSelectionChanged({ selectedRowKeys, component }: any) {
     if (selectedRowKeys.length === component.totalCount()) {
       this.selectAll = true; //sets the header checkbox in a checked mode
-      this.disableDeleteModel$.next(false);
     } else if (selectedRowKeys.length === 0) {
       this.selectAll = false; //sets the header checkbox in a unchecked mode
-      this.disableDeleteModel$.next(true);
     } else {
       this.selectAll = undefined; //sets the header checkbox in a 'mixed' mode.
-      this.disableDeleteModel$.next(false);
     }
-    this.disableDeleteModel$.next(this.selectAll === false);
+
+    this.disableDeleteModelsButton$.next(this.selectAll === false);
 
     // Angular change detection does not kick in when you simply change a property of a complex object bound to the grid's 'gridOptions' property.
     this.gridOptions = {
