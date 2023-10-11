@@ -11,7 +11,6 @@ import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngn
 import { By } from '@angular/platform-browser';
 import {
   CreateBomSignalRReceiverService,
-  SxuiProjectsEffects,
   SxuiProjectsFacade
 } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
