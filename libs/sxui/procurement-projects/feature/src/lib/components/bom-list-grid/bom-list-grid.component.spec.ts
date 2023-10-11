@@ -190,11 +190,11 @@ describe('BomListGridComponent', () => {
 
     const dialogServiceStub = <any>{
       open() { },
-      closeAll() { }
+      closeAll() { },
     };
 
     const mepDialogServiceStub = <any>{
-      customDialog: () => ({ afterClosed$: EMPTY })
+      customDialog: () => ({ afterClosed$: EMPTY }),
     }
 
     const signalRServiceStub = MockService(CreateBomSignalRReceiverService, {
