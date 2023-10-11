@@ -4,14 +4,15 @@ import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { FormBuilder } from '@angular/forms';
 import { of } from 'rxjs';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('AddBomPopupComponent', () => {
   let component: AddBomPopupComponent;
   let fixture: ComponentFixture<AddBomPopupComponent>;
   const formBuilder: FormBuilder = new FormBuilder();
+  let toastService: MepToastService;
 
   const mockedBom = {
     id: 'abc123',
@@ -37,6 +38,9 @@ describe('AddBomPopupComponent', () => {
     get isAddNewBomSuccess$() {
       return of({ bomId: mockedBom.id });
     },
+    get isAddNewBomFailure$() {
+      return of({ errorMessage: 'error' });
+    },
 
     get boms$() {
       return of([mockedBom]);
@@ -57,7 +61,7 @@ describe('AddBomPopupComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      imports: [TranslocoTestingModule],
       declarations: [AddBomPopupComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -71,6 +75,10 @@ describe('AddBomPopupComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(AddBomPopupComponent);
     component = fixture.componentInstance;
+    toastService = TestBed.inject(MepToastService);
+
+    spyOn(toastService, 'error');
+
     fixture.detectChanges();
   });
 
@@ -79,8 +87,8 @@ describe('AddBomPopupComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should call setAddBomItemsFormForm during ngOnInit', () => {
-      const spy = spyOn(component, 'setAddBomItemsFormForm');
+    it('should call setAddBomItemsForm during ngOnInit', () => {
+      const spy = spyOn(component, 'setAddBomItemsForm');
 
       component.ngOnInit();
 
@@ -166,20 +174,20 @@ describe('AddBomPopupComponent', () => {
 
   describe('setAddBomItemsFormForm', () => {
     it('should create the form with bomName and bomDescription controls', () => {
-      component.setAddBomItemsFormForm();
+      component.setAddBomItemsForm();
 
       expect(component.bomNameControl).toBeTruthy();
       expect(component.bomDescriptionControl).toBeTruthy();
     });
 
     it('should make bomName control required', () => {
-      component.setAddBomItemsFormForm();
+      component.setAddBomItemsForm();
 
       expect(component.bomNameControl.hasError('required')).toBeTruthy();
     });
 
     it('should not make bomDescription control required', () => {
-      component.setAddBomItemsFormForm();
+      component.setAddBomItemsForm();
 
       expect(component.bomDescriptionControl.hasError('required')).toBeFalsy();
     });

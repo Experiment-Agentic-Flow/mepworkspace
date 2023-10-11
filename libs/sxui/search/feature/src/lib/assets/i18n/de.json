@@ -25,6 +25,7 @@
     "add": "Add",
     "projectsListLabel": "Projects",
     "bomListLabel": "BOM",
-    "select": "Select..."
+    "select": "Select...",
+    "bomCreationFailed": "BOM creation failed"
   }
 }

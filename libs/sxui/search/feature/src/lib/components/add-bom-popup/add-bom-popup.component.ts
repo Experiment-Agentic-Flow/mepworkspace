@@ -3,7 +3,8 @@ import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms'
 import { Observable, Subject } from 'rxjs';
 import { AddNewBomModel, BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { environment } from '../../../../../../../../apps/sxui/src/environments/environment';
+import { TranslocoService } from '@ngneat/transloco';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({
   selector: 'mep-add-bom-popup',
@@ -17,7 +18,7 @@ export class AddBomPopupComponent implements OnInit {
   showSpinner = false;
   addNewBomForm: FormGroup;
   selectedBom: BomModel;
-  applicationName: string = environment.applicationName;
+  applicationName: string = 'SupplierXchange';
   DESCRIPTION_MAX_LENGTH = 100;
   boms$: Observable<BomModel[]>;
   bomId: string;
@@ -27,7 +28,11 @@ export class AddBomPopupComponent implements OnInit {
 
   private readonly unsubscribe$ = new Subject<void>();
 
-  constructor(private formBuilder: FormBuilder, private projectFacade: SxuiProjectsFacade) {
+  constructor(private formBuilder: FormBuilder,
+              private projectFacade: SxuiProjectsFacade,
+              private toastService: MepToastService,
+              private translocoService: TranslocoService
+  ) {
     this.boms$ = this.projectFacade.boms$;
   }
 
@@ -44,12 +49,16 @@ export class AddBomPopupComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.setAddBomItemsFormForm();
+    this.setAddBomItemsForm();
 
     this.projectFacade.isAddNewBomSuccess$.subscribe(({ bomId }) => {
       this.bomId = bomId;
       this.projectFacade.loadBoms(this.projectId);
     });
+
+    this.projectFacade.isAddNewBomFailure$.subscribe(() => {
+      this.toastService.error(this.translocoService.translate(`${this.translationBaseSelector}.bomCreationFailed`));
+    })
 
     this.boms$.subscribe((boms: BomModel[]) => {
       const bom = boms.find((bom) => bom.id === this.bomId);
@@ -82,7 +91,7 @@ export class AddBomPopupComponent implements OnInit {
     this.closeAddBomPopup.emit();
   }
 
-  setAddBomItemsFormForm() {
+  setAddBomItemsForm() {
     this.addNewBomForm = this.formBuilder.group({
       bomName: new FormControl(null, [Validators.required]),
       bomDescription: new FormControl(null),

@@ -7,7 +7,7 @@ import {
   BomModel,
   CreateBomDefinitionRequest,
   JobContentsSource,
-  UploadBomFileResponse,
+  UploadBomFileResponse
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { BomConfig } from '../config/bomConfig';
 import { JobContentsConfig } from '../config/job-contents.config';
@@ -30,7 +30,7 @@ export class BomService {
   }
 
   addNewBom(bom: AddNewBomModel) {
-    return this.httpClient.post<any>(`${this.config.contentProcurementManagerURI}/v2/boms`, bom);
+    return this.httpClient.post<{bomId: string}>(`${this.config.contentProcurementManagerURI}/v2/boms`, bom);
   }
 
   createBomDefinition(bomDefinition: CreateBomDefinitionRequest) {
@@ -114,7 +114,7 @@ export class BomService {
       observe: 'response',
     });
   }
-  
+
   deleteBomLine(bomLineId: string) {
     return this.httpClient.delete(`${this.config.contentProcurementManagerURI}/v2/bomLines/${bomLineId}`,
      { observe: 'response' }
