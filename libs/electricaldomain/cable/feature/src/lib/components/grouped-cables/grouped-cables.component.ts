@@ -4,12 +4,14 @@ import { CableEntity, CableFacade, GroupedCablesSettings, GroupedCablesSettingsO
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import { FormsModule } from '@angular/forms';
-import { isNumberValid,numberValidationError } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 @Component({
   selector: 'mep-grouped-cables',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule],
   templateUrl: './grouped-cables.component.html',
   styleUrls: ['./grouped-cables.component.scss', '../cable-parallel-cables/cable-parallel-cables.component.scss'],
 })
