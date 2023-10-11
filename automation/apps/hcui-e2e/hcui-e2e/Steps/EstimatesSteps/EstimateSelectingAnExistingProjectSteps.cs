@@ -19,8 +19,6 @@ namespace hcui_e2e.Features.Estimate
     private ProjectsPage _projectsPage;
     private WaitHelper _waitHelper;
 
-    // needs to be static so it can be used in EstimateFeatureSteps
-    public static string createEstimateName = "CreateEstimateName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     public string projectName = "ProjectName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
 
     public EstimateSelectingAnExistingProjectSteps(EstimateHelper estimateHelper, EstimatesPage estimatesPage, ProjectHelper projectHelper,
