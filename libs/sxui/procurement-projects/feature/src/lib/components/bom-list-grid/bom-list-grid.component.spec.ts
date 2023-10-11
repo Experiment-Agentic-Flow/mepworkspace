@@ -130,10 +130,10 @@ describe('BomListGridComponent', () => {
 
     const sxuiProjectsFacade: SxuiProjectsFacade = <any>{
       selectedProject$: of(<ProjectResponse>{}),
-      selectedProjectId$: EMPTY,
       isDeleteBomSuccess$: EMPTY,
       boms$: EMPTY,
       loadBoms() { },
+      selectedProjectId$: EMPTY,
     };
     const sxuiProjectsEffects: SxuiProjectsEffects = <any>{
 
@@ -141,11 +141,11 @@ describe('BomListGridComponent', () => {
 
     const dialogServiceStub = <any>{
       open() { },
-      closeAll() { }
+      closeAll() { },
     };
 
     const mepDialogServiceStub = <any>{
-      customDialog: () => ({ afterClosed$: EMPTY })
+      customDialog: () => ({ afterClosed$: EMPTY }),
     }
 
     const signalRServiceStub = MockService(CreateBomSignalRReceiverService, {
