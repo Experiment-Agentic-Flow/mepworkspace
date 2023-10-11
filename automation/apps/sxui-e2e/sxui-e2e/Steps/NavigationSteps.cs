@@ -1,9 +1,11 @@
 using System.Collections.Generic;
 using System.IO;
 using MEP.automation.core.Pages;
+using MEP.automation.navigation.Pages;
 using MEP.automation.project.Helper;
 using MEP.automation.project.Pages;
 using MEP.automation.project.TestData;
+using MEP.automation.suppliers.Pages;
 using Newtonsoft.Json;
 using sxui_e2e.Pages;
 using sxui_e2e.TestData;
@@ -23,7 +25,7 @@ namespace sxui_e2e.Steps
     private MyQuotesOrdersPage _myQuotesOrdersPage;
     private MySuppliersFields _mySuppliersFields;
     private MySuppliersPage _mySuppliersPage;
-    private NavigationPanel _navigationPanel;
+    private NavigationPanelPage _navigationPanelPage;
     private PriceFileProcessingFields _priceFileProcessingFields;
     private PriceFileProcessingPage _priceFileProcessingPage;
     private ProjectHelper _projectHelper;
@@ -38,13 +40,13 @@ namespace sxui_e2e.Steps
     private Spinners _spinners;
     private int[] xyCoords = { 0, 0, 500, 0 };
 
-    public NavigationSteps(MyQuotesOrdersPage myOrdersPage, NavigationPanel navigationPanel, JobAnalysisPage jobAnalysisPage,
+    public NavigationSteps(MyQuotesOrdersPage myOrdersPage, NavigationPanelPage navigationPanelPage, JobAnalysisPage jobAnalysisPage,
                           ProjectHelper projectHelper, ManageContractorsPage manageContractorsPage, ProjectsPage projectsPage,
                           SearchPage searchPage, Spinners spinners, QuotesOrdersPage quotesOrdersPage, PriceFileProcessingPage priceFileProcessingPage,
                           MyQuotesOrdersPage myQuotesOrdersPage, MySuppliersPage mySuppliersPage, SettingsPage settingsPage)
     {
       _searchPage = searchPage;
-      _navigationPanel = navigationPanel;
+      _navigationPanelPage = navigationPanelPage;
       _spinners = spinners;
       _myQuotesOrdersPage = myOrdersPage;
       _projectHelper = projectHelper;
@@ -196,7 +198,7 @@ namespace sxui_e2e.Steps
     public void WhenTheUserClicksTheJobAnalysisLink()
     {
       _projectsPage.IsProjectsPageVisible();
-      _navigationPanel.ClickJobAnalysisLink();
+      _navigationPanelPage.ClickJobAnalysisLink();
       _spinners.WaitForBigBlueSpinnerToBeInvisible();
     }
 
@@ -204,7 +206,7 @@ namespace sxui_e2e.Steps
     public void WhenTheUserClicksTheManageContractorsLink()
     {
       _projectsPage.IsProjectsPageVisible();
-      _navigationPanel.ClickManageContractorsLink();
+      _navigationPanelPage.ClickManageContractorsLink();
       _spinners.WaitForBigBlueSpinnerToBeInvisible();
     }
 
@@ -212,7 +214,7 @@ namespace sxui_e2e.Steps
     public void WhenTheUserClicksTheMyQuotesAndOrdersLink()
     {
       _projectsPage.IsProjectsPageVisible();
-      _navigationPanel.ClickMyQuotesOrdersLink();
+      _navigationPanelPage.ClickMyQuotesOrdersLink();
       _spinners.WaitForBigBlueSpinnerToBeInvisible();
     }
 
@@ -220,7 +222,7 @@ namespace sxui_e2e.Steps
     public void WhenTheUserClicksTheMySuppliersLink()
     {
       _projectsPage.IsProjectsPageVisible();
-      _navigationPanel.ClickMySuppliersLink();
+      _navigationPanelPage.ClickMySuppliersLink();
       _spinners.WaitForBigBlueSpinnerToBeInvisible();
     }
 
@@ -228,7 +230,7 @@ namespace sxui_e2e.Steps
     public void WhenTheUserClicksThePriceFileProcessingLink()
     {
       _projectsPage.IsProjectsPageVisible();
-      _navigationPanel.ClickPriceFileProcessingLink();
+      _navigationPanelPage.ClickPriceFileProcessingLink();
       _spinners.WaitForBigBlueSpinnerToBeInvisible();
     }
 
@@ -242,7 +244,7 @@ namespace sxui_e2e.Steps
     public void WhenTheUserClicksTheQuotesAndOrdersLink()
     {
       _projectsPage.IsProjectsPageVisible();
-      _navigationPanel.ClickQuotesOrdersLink();
+      _navigationPanelPage.ClickQuotesOrdersLink();
       _spinners.WaitForBigBlueSpinnerToBeInvisible();
     }
 
@@ -250,14 +252,14 @@ namespace sxui_e2e.Steps
     public void WhenTheUserClicksTheSearchLink()
     {
       _projectsPage.IsProjectsPageVisible();
-      _navigationPanel.ClickSearchLink();
+      _navigationPanelPage.ClickSearchLink();
     }
 
     [When(@"the user clicks the Settings link")]
     public void WhenTheUserClicksTheSettingsLink()
     {
       _projectsPage.IsProjectsPageVisible();
-      _navigationPanel.ClickSettingshLink();
+      _navigationPanelPage.ClickSettingshLink();
       _spinners.WaitForBigBlueSpinnerToBeInvisible();
     }
   }

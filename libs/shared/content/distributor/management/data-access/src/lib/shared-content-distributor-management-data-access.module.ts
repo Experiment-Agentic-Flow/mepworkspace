@@ -7,6 +7,7 @@ import * as fromDistributorManagement from './+state/distributor-management.redu
 import { DistributorManagementEffects } from './+state/distributor-management.effects';
 import { DistributorManagementFacade } from './+state/distributor-management.facade';
 import { DistributorManagementConfig } from './config/distributor-management.config';
+import { ContractorIntegrationConfig } from './config/contractor-integration.config';
 
 @NgModule({
   imports: [
@@ -23,11 +24,15 @@ import { DistributorManagementConfig } from './config/distributor-management.con
 })
 export class SharedContentDistributorManagementDataAccessModule {
   static forRoot(
-    config: DistributorManagementConfig
+    distributorConfig: DistributorManagementConfig,
+    contractorConfig: ContractorIntegrationConfig,
   ): ModuleWithProviders<SharedContentDistributorManagementDataAccessModule> {
     return {
       ngModule: SharedContentDistributorManagementDataAccessModule,
-      providers: [{ provide: DistributorManagementConfig, useValue: config }],
+      providers: [
+        { provide: DistributorManagementConfig, useValue: distributorConfig },
+        { provide: ContractorIntegrationConfig, useValue: contractorConfig }
+      ],
     };
   }
 }

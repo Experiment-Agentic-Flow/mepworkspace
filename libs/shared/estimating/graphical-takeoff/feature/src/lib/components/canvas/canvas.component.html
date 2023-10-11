@@ -1,17 +1,19 @@
-<div #canvasContainer id="canvasContainer" (onResize)="handleResize()" (mousemove)="onMouseMove($event)">
-  <div id="background-canvas-container" style="position: absolute; left: 0; top: 0">
-    <canvas id="backgroundCanvas"></canvas>
+<div id="canvasContainer" (onResize)="handleResize()" (mousemove)="onMouseMove($event)">
+  <div id="background-canvas-container" class="logRocket-hide" style="position: absolute; left: 0; top: 0">
+    <canvas #backgroundCanvas id="backgroundCanvas"></canvas>
   </div>
-  <div id="annotation-canvas-container" style="position: absolute; left: 0; top: 0">
-    <canvas id="annotationCanvas"></canvas>
+  <div id="annotation-canvas-container" class="logRocket-hide" style="position: absolute; left: 0; top: 0">
+    <canvas #annotationCanvas id="annotationCanvas"></canvas>
   </div>
   <div
     id="foreground-canvas-container"
+    class="logRocket-hide"
     style="position: absolute; left: 0; top: 0"
     [hidden]="!foregroundCanvasVisible"
   >
-    <canvas id="foregroundCanvas"></canvas>
+    <canvas #foregroundCanvas id="foregroundCanvas"></canvas>
   </div>
+  <img #logrocketCanvasImage id="logrocketCanvasImage" class="logRocket-canvas-capture" />
 </div>
 
 <div id="cross-hair" *ngIf="isCrosshairEnabled">

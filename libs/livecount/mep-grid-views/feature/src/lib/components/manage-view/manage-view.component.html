@@ -12,6 +12,7 @@
       [visible]="isPopupVisible$ | async"
       [wrapperAttr]="{ class: 'create-view-dialog' }"
     >
-      <mep-create-view [gridState]="gridState"></mep-create-view>
+    <mep-create-view [gridState]="gridState" [groupInfo]="groupInfo"></mep-create-view>
     </dx-popup>
   </div>
+    

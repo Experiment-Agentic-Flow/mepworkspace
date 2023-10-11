@@ -338,7 +338,7 @@ describe('Annotations Selectors', () => {
   });
 
   describe('getSelectedAnnotationStyleId', () => {
-    it('should return the selected annotation style id', () => {
+    it('should return the style id from the first annotation in the annotations list when annotation groupType is not lineHighlighter', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
@@ -347,7 +347,7 @@ describe('Annotations Selectors', () => {
             {
               id: '123',
               user: { id: 'id', name: 'test' },
-              annotations: [{ id: '1', styleId: 'style1' }],
+              annotations: [{ id: '1', styleId: 'style1', groupType: AnnotationGroupType.lengthTakeoff }],
             },
           ],
         },
@@ -355,6 +355,38 @@ describe('Annotations Selectors', () => {
 
       const result = annotationsQuery.getSelectedAnnotationStyleId(state);
       expect(result).toEqual(state[ANNOTATIONS_FEATURE_KEY].annotationGroups[0].annotations[0].styleId);
+    });
+
+    it('should return the style id from the second annotation in the annotations list when annotation groupType is lineHighlighter ', () => {
+      state = {
+        [ANNOTATIONS_FEATURE_KEY]: {
+          ...state[ANNOTATIONS_FEATURE_KEY],
+          selectedAnnotationGroupId: '123',
+          annotationGroups: <AnnotationGroup[]>[
+            {
+              id: '123',
+              user: { id: 'id', name: 'test' },
+              annotations: [
+                {
+                  id: '1',
+                  styleId: 'style1',
+                  groupType: AnnotationGroupType.lineHighlighter,
+                  type: AnnotationType.circle,
+                },
+                {
+                  id: '1',
+                  styleId: 'style1',
+                  groupType: AnnotationGroupType.lineHighlighter,
+                  type: AnnotationType.line,
+                },
+              ],
+            },
+          ],
+        },
+      };
+
+      const result = annotationsQuery.getSelectedAnnotationStyleId(state);
+      expect(result).toEqual(state[ANNOTATIONS_FEATURE_KEY].annotationGroups[0].annotations[1].styleId);
     });
 
     it('should return undefined if annotation id is null', () => {
@@ -985,6 +1017,38 @@ describe('Annotations Selectors', () => {
 
       const result = annotationsQuery.getSelectedAnnotationIds(state);
       expect(result).toEqual(['123', '456']);
+    });
+  });
+
+  describe('getSelectedAnnotation', () => {
+    it('should return the selected annotation', () => {
+      state = {
+        [ANNOTATIONS_FEATURE_KEY]: {
+          ...state[ANNOTATIONS_FEATURE_KEY],
+          selectedAnnotationGroupId: 'selected-annotation-group-id',
+          selectedAnnotationIds: ['selected-annotation-id'],
+          annotationGroups: <AnnotationGroup[]>[
+            {
+              id: 'selected-annotation-group-id',
+              annotations: [
+                <Annotation>{
+                  id: 'selected-annotation-id',
+                  type: AnnotationType.circle,
+                  elevation: 12,
+                  groupType: AnnotationGroupType.lengthTakeoff,
+                },
+              ],
+            },
+          ],
+        },
+      };
+
+      expect(annotationsQuery.getSelectedAnnotation(state)).toEqual({
+        id: 'selected-annotation-id',
+        type: AnnotationType.circle,
+        elevation: 12,
+        groupType: AnnotationGroupType.lengthTakeoff,
+      } as Annotation);
     });
   });
 

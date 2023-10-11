@@ -11,7 +11,6 @@ import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/m
 import * as ItemManagerActions from '@hcworkspace/hcui/item-manager/data-access';
 import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
 import {
-  ApplyPricingUpdateSuccess,
   EstimateLineItemPriceUpdate,
   EstimateLineItemSummaryService,
   LoadContacts as SummaryLoadContactsAction,
@@ -53,12 +52,6 @@ describe('Orchestration effects', () => {
       license$: EMPTY,
       loaded$: EMPTY,
       get featureAutomaticFittings$() {
-        return EMPTY;
-      },
-      get featureDevRefactorTakeoff$() {
-        return EMPTY;
-      },
-      get featureLinkUnlinkAnnotation$() {
         return EMPTY;
       },
       get featureDeleteTakeoffSaga$() {
@@ -250,14 +243,6 @@ describe('Orchestration effects', () => {
     getTestScheduler().flush();
 
     expect(router.navigate).toHaveBeenCalledWith(['drawings'], { state: { waitForResolver: true } });
-  });
-
-  it('should disptach an action to load the specified estimate after a price update has successfully been applied', () => {
-    actions$ = hot('a', { a: new ApplyPricingUpdateSuccess('estimate-id') });
-    const subject = TestBed.inject(OrchestrationEffects);
-    expect(subject.priceUpdateApplied$).toBeObservable(
-      hot('a', { a: EstimateActions.loadEstimate({ id: 'estimate-id' }) })
-    );
   });
 
   describe('api errors', () => {

@@ -222,5 +222,13 @@
     "noScale": "No Scale",
     "drawingHasAnnotations": "This drawing contains takeoff annotations",
     "detachedWindowTooltip": "Open in new tab"
+  },
+  "saveNewStyle": {
+    "saveAsNewStyle": "Save as New Style",
+    "jobStyleName": "Job Style Name",
+    "enterName": "Enter Name",
+    "cancel": "Cancel",
+    "saveChanges": "Save Changes",
+    "pleaseEnterAUniqueStyleName": "Please enter a unique style name"
   }
 }

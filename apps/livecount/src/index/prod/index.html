@@ -12,12 +12,12 @@
       http-equiv="Content-Security-Policy"
       content="
     default-src 'self';
-    script-src 'self' data: *.aptrinsic.com *.googletagmanager.com *.google-analytics.com *.lr-ingest.io *.newrelic.com *.nr-data.net 'unsafe-eval' 'unsafe-inline';
+    script-src 'self' data: *.aptrinsic.com *.googletagmanager.com *.google-analytics.com *.lr-ingest.io *.ingest-lr.com  *.newrelic.com *.nr-data.net 'unsafe-eval' 'unsafe-inline';
     style-src 'self' *.aptrinsic.com fonts.googleapis.com 'unsafe-inline';
     img-src 'self' data: *.aptrinsic.com storage.googleapis.com *.google-analytics.com *.livecount.cloud *.trimbleplatform.com *.ytimg.com;
     font-src 'self' fonts.gstatic.com;
     object-src 'self';
-    connect-src 'self' wss: *.google-analytics.com *.aptrinsic.com *.lr-ingest.io *.nr-data.net *.googleapis.com *.gstatic.com *.trimblecloud.com *.livecount.cloud *.amazonaws.com *.trimble.com *.trimbleplatform.com *.connect.trimble.com *.trimble.co.uk;
+    connect-src 'self' wss: *.google-analytics.com *.aptrinsic.com *.lr-ingest.io *.ingest-lr.com  *.nr-data.net *.googleapis.com *.gstatic.com *.trimblecloud.com *.livecount.cloud *.amazonaws.com *.trimble.com *.trimbleplatform.com *.connect.trimble.com *.trimble.co.uk;
     worker-src 'self' blob:;
     frame-src 'self' *.connect.trimble.com *.youtube.com;
     "

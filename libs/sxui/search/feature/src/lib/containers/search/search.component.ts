@@ -70,11 +70,11 @@ export class SearchComponent implements OnInit {
       ProductType: item.itemType,
       Size: item.size,
       CrossReferences: [{
-        Source: 'Topaz',
-        Identifier: this.bomId
+        Source: 'CatalogNumber',
+        Identifier: item.catalogNumber
       },{
         Source: 'Topaz',
-        Identifier: this.bomId
+        Identifier: item.id
       }]
     }
   }

@@ -19,7 +19,12 @@
     "defaultBase": "develop"
   },
   "cli": {
-    "defaultCollection": "@nx/angular"
+    "defaultCollection": "@nx/angular",
+    "cache": {
+      "enabled": true,
+      "environment": "local",
+      "path": "/tmp/angular"
+    }
   },
   "defaultProject": "hcui",
   "generators": {

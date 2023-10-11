@@ -660,6 +660,19 @@ describe('TakeoffReplaceItemComponent', () => {
       });
     });
 
+    it('should enable replace item button when selectedLineItem$ is defined and sizeString is empty string', () => {
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ id: 1, sizeString: '' });
+
+      const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+      fixture.componentInstance.isOpen = true;
+      fixture.detectChanges();
+
+      const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;
+
+      expect(replaceItem.disabled).toEqual(false);
+    });
+
     it('should enable replace item button when selectedLineItem$ is defined and size is selected', () => {
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.selectedLineItem$ = of(<any>{ id: 1, sizeString: '2' });

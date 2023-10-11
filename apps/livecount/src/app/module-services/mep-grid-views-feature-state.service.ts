@@ -11,6 +11,7 @@ import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-ac
 @Injectable({ providedIn: 'root' })
 export class MepGridViewsFeatureStateService extends StateService {
   viewSettingsGroupKey$: Observable<string>;
+  isGridEdited$: Observable<boolean>;
 
   constructor(
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
@@ -29,6 +30,8 @@ export class MepGridViewsFeatureStateService extends StateService {
         }
       })
     );
+
+    this.isGridEdited$ = this.quantityTakeoffManagerFacade.isGridEdited$;
   }
 
   setGridEdited(isGridEdited: boolean) {

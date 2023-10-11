@@ -33,7 +33,7 @@
   <div *ngIf="replacingId" style="width: 384px; margin-top: 10px; font-size: 14px" class="centerVertical pl-2">
     {{tl('replace')}} 
     <input type="checkbox" id="yes" class="mx-2" [(ngModel)]="yesReplace" click-on-enter (ngModelChange)="toggleReplace()"/>
-    {{translation.translate('yes')}}
+    {{translation.translate('yesButton')}}
   </div>
 
   <div *ngIf="showViewTypeComboBox" style="width: 384px; height: 87px; padding-top: 30px">

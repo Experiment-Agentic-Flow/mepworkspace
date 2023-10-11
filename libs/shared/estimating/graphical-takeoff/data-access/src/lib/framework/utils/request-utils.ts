@@ -9,6 +9,13 @@ export class RequestUtils {
     honorInProgress: new Map<string, Promise<any>>(),
   };
 
+  async waitHonorMostRecent(tag: string) {
+    const request = this.requestsByTag.honorMostRecent.get(tag);
+    if (request?.inProgress) {
+      await request.promise;
+    }
+  }
+
   /**
    * Honors the last given function regardless of the time it takes to resolve any launched request.
    *

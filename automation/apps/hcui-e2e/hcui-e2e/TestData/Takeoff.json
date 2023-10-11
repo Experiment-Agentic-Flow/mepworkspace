@@ -1,104 +1,104 @@
 [
   {
     "RegionIndustry": "CAElec",
-    "catalogNumber": "54C3-1-1/4",
-    "searchKey": "4\" Octagon Plaster Ring w/ Round Opening - Steel",
-    "size": "1-1/4\" D",
-    "itemType": "Plaster Rings",
-    "manufacturer": "ABB Steel City",
-    "itemSource": "Trade Service"
+    "CatalogNumber": "54C3-1-1\/4",
+    "SearchString": "4\" Octagon Plaster Ring w\/ Round Opening - Steel",
+    "Size": "1-1\/4\" D",
+    "ItemType": "Plaster Rings",
+    "Manufacturer": "ABB Steel City",
+    "ItemSource": "Trade Service"
   },
   {
     "RegionIndustry": "CAMech",
-    "catalogNumber": "",
-    "searchKey": "90 Sweep SocketxSocket",
-    "size": "",
-    "itemType": "Elbow",
-    "manufacturer": "Enfield",
-    "itemSource": "Trade Service"
+    "CatalogNumber": "",
+    "SearchString": "90 Sweep SocketxSocket",
+    "Size": "",
+    "ItemType": "Elbow",
+    "Manufacturer": "Enfield",
+    "ItemSource": "Trade Service"
   },
   {
     "RegionIndustry": "CHElec",
-    "catalogNumber": "2072556",
-    "searchKey": "Exhaust fitting",
-    "size": "",
-    "itemType": "",
-    "manufacturer": "Hoval AG",
-    "itemSource": "IGH"
+    "CatalogNumber": "2072556",
+    "SearchString": "Exhaust fitting",
+    "Size": "",
+    "ItemType": "",
+    "Manufacturer": "Hoval AG",
+    "ItemSource": "IGH"
   },
   {
     "RegionIndustry": "CHMech",
-    "catalogNumber": "001450035003505",
-    "searchKey": "E2045/35-100 Longueur: 3505 mm",
-    "size": "3505mm",
-    "itemType": "",
-    "manufacturer": "Zehnder Group Schweiz AG",
-    "itemSource": "IGH"
+    "CatalogNumber": "001450035003505",
+    "SearchString": "E2045\/35-100 Longueur: 3505 mm",
+    "Size": "3505mm",
+    "ItemType": "",
+    "Manufacturer": "Zehnder Group Schweiz AG",
+    "ItemSource": "IGH"
   },
   {
     "RegionIndustry": "UKElec",
-    "catalogNumber": "06630201000",
-    "searchKey": "SES 06630201000 Parallel Connector Blue",
-    "size": "4.5x25.5mm",
-    "itemType": "Connector",
-    "manufacturer": "SES Sterling Ltd",
-    "itemSource": "Luckins"
+    "CatalogNumber": "06630201000",
+    "SearchString": "SES 06630201000 Parallel Connector Blue",
+    "Size": "4.5x25.5mm",
+    "ItemType": "Connector",
+    "Manufacturer": "SES Sterling Ltd",
+    "ItemSource": "Luckins"
   },
   {
     "RegionIndustry": "UKMech",
-    "catalogNumber": "06630201000",
-    "searchKey": "SES 06630201000 Parallel Connector Blue",
-    "size": "4.5x25.5mm",
-    "itemType": "Connector",
-    "manufacturer": "SES Sterling Ltd",
-    "itemSource": "Luckins"
+    "CatalogNumber": "06630201000",
+    "SearchString": "SES 06630201000 Parallel Connector Blue",
+    "Size": "4.5x25.5mm",
+    "ItemType": "Connector",
+    "Manufacturer": "SES Sterling Ltd",
+    "ItemSource": "Luckins"
   },
   // Used in CommonHelper to takeoff a Count based Trade Service from Favorites
   // Used in FavoritesListsHelper to add Count based Trade Service item to Favorites List
   {
     "RegionIndustry": "USElec",
-    "catalogNumber": "54C3-1-1/4",
-    "searchKey": "4\" Octagon Plaster Ring w/ Round Opening - Steel",
-    "size": "1-1/4\" D",
-    "itemType": "4\" Octagon Steel Plaster Ring",
-    "manufacturer": "ABB Steel City",
-    "itemSource": "Trade Service"
+    "CatalogNumber": "54C3-1-1/4",
+    "SearchString": "4\" Octagon Plaster Ring w/ Round Opening - Steel",
+    "Size": "1-1/4\" D",
+    "ItemType": "4\" Octagon Steel Plaster Ring",
+    "Manufacturer": "ABB Steel City",
+    "ItemSource": "Trade Service"
   },
   {
     "RegionIndustry": "USMech",
-    "catalogNumber": "",
-    "searchKey": "90 Sweep SocketxSocket",
-    "size": "",
-    "itemType": "Elbow",
-    "manufacturer": "Enfield",
-    "itemSource": "Trade Service"
+    "CatalogNumber": "",
+    "SearchString": "90 Sweep SocketxSocket",
+    "Size": "",
+    "ItemType": "Elbow",
+    "Manufacturer": "Enfield",
+    "ItemSource": "Trade Service"
   },
   {
     "RegionIndustry": "USElec",
-    "catalogNumber": "",
-    "searchKey": "30A 600V Fusible Safety Switch NEMA 1",
-    "size": "",
-    "itemType": "Distribution",
-    "manufacturer": "",
-    "itemSource": "Trimble Assemblies"
+    "CatalogNumber": "",
+    "SearchString": "30A 600V Fusible Safety Switch NEMA 1",
+    "Size": "",
+    "ItemType": "Distribution",
+    "Manufacturer": "",
+    "ItemSource": "Trimble Assemblies"
   },
   {
     "RegionIndustry": "USElec",
-    "catalogNumber": "TP7102723",
-    "searchKey": "SES 06630201000 Parallel Connector Blue",
-    "size": "2xDx1/2",
-    "itemType": "item type",
-    "manufacturer": "manufacturer",
-    "itemSource": "Item Library"
+    "CatalogNumber": "TP7102723",
+    "SearchString": "SES 06630201000 Parallel Connector Blue",
+    "Size": "2xDx1\/2",
+    "ItemType": "item type",
+    "Manufacturer": "manufacturer",
+    "ItemSource": "Item Library"
   },
   // Used in CommonHelper to takeoff a Length based Trade Service from Favorites
   {
     "RegionIndustry": "USElec",
-    "catalogNumber": "THHN-2-RED-STR-AL-1000R",
-    "searchKey": "THHN-2-RED-STR-AL-1000R",
-    "size": "",
-    "itemType": "",
-    "manufacturer": "",
-    "itemSource": "Trade Service"
+    "CatalogNumber": "THHN-2-RED-STR-AL-1000R",
+    "SearchString": "THHN-2-RED-STR-AL-1000R",
+    "Size": "",
+    "ItemType": "",
+    "Manufacturer": "",
+    "ItemSource": "Trade Service"
   }
 ]

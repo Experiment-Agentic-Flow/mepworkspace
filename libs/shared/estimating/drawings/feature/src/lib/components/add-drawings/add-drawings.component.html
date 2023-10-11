@@ -21,54 +21,13 @@
         {{ t('newDrawingList.addDrawingsTo') }} <b>{{ selectedEstimateName }}</b
         >{{ t('newDrawingList.canSelectMoreFiles') }}
       </div>
-
-      <div class="add-from-file-tab">
-        <div id="tree-view-container">
-          <mep-tree-view-folders
-            [drawingsFilesOrFolders]="drawingsFilesOrFolders$ | async"
-            [selectedFileIds]="selectedFileIds$ | async"
-            [rootFolderId]="rootFolderId"
-            (onFolderIdActivated)="activateFolder($event)"
-            (onFolderSelected)="onFolderSelectionChanged($event)"
-          ></mep-tree-view-folders>
-        </div>
-        <div id="drawings-table">
-          <label id="all-drawings-label">
-            <input
-              id="all-drawings-checkbox"
-              type="checkbox"
-              [checked]="allActiveFilesSelected$ | async"
-              (change)="toggleActiveFilesSelection()"
-            />
-            {{ t('newDrawingList.drawingName') }}
-          </label>
-          <div id="drawings-file-view-container">
-            <dx-scroll-view *ngIf="!(projectIsEmpty$ | async)">
-              <div id="all-files" *ngFor="let file of activeFiles$ | async">
-                <label class="drawing-item-label">
-                  <input
-                    class="drawing-item-checkbox"
-                    type="checkbox"
-                    [checked]="file.selected"
-                    (change)="onFileSelectionChanged(file)"
-                  />
-                  {{ file.name }}
-                </label>
-              </div>
-            </dx-scroll-view>
-
-            <mep-infographic-compact
-              *ngIf="projectIsEmpty$ | async"
-              imgSrc="assets/estimation/images/icon-document-manager_blue.svg"
-              title="{{ t('newDrawingList.projectIsEmpty.title') }}"
-            >
-              {{ t('newDrawingList.projectIsEmpty.messageBeforeLink')
-              }}<a [routerLink]="documentManagerRouteLink">{{ t('newDrawingList.projectIsEmpty.messageLink') }}</a
-              >{{ t('newDrawingList.projectIsEmpty.messageAfterLink') }}
-            </mep-infographic-compact>
-          </div>
-        </div>
-      </div>
+      <mep-project-files-selector
+        [filesOrFolders]="drawingsFilesOrFolders$ | async"
+        [rootFolderId]="rootFolderId"
+        [fileName]="fileName"
+        [documentManagerRouteLink]="documentManagerRouteLink"
+        (selectionChanged)="onFileSelectionChanged($event)"
+      ></mep-project-files-selector>
       <div class="add-drawings-modal-buttons">
         <span id="selected-drawings-counter">
           {{ (selectedFileIds$ | async).length }} {{ t('newDrawingList.drawingsSelected') }}
@@ -176,4 +135,32 @@
       </div>
     </ng-container>
   </div>
+  <dx-popup
+    id="not-invited-to-project-dialog"
+    [height]="'auto'"
+    [width]="'550px'"
+    [dragEnabled]="false"
+    [shading]="true"
+    [hideOnOutsideClick]="true"
+    [showCloseButton]="true"
+    [showTitle]="true"
+    [title]="t('newDrawingList.addDrawingsToNotInvitedProjectWarning.title')"
+    [(visible)]="isNotInvitedToProjectDialogVisible"
+    (onHidden)="toggleNotInvitedToProjectDialog(false)"
+    [wrapperAttr]="{ id: 'not-invited-to-project-dialog-content' }"
+  >
+    <div *dxTemplate="let data of 'content'">
+      <div class="dialog-message">
+        {{ t('newDrawingList.addDrawingsToNotInvitedProjectWarning.message') }}
+      </div>
+      <div class="dialog-message">
+        {{ t('newDrawingList.addDrawingsToNotInvitedProjectWarning.disclaimer') }}
+      </div>
+      <div class="dialog-buttons">
+        <button class="theme-button-primary btn-primary" (click)="toggleNotInvitedToProjectDialog(false)">
+          {{ t('newDrawingList.addDrawingsToNotInvitedProjectWarning.OkButtonText') }}
+        </button>
+      </div>
+    </div>
+  </dx-popup>
 </div>

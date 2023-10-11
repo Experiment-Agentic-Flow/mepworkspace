@@ -165,6 +165,7 @@ export class AnnotationsFacade {
   selectedAnnotationStyleId$ = this.store.select(annotationsQuery.getSelectedAnnotationStyleId);
   selectedAnnotationLayerId$ = this.store.select(annotationsQuery.getSelectedAnnotationLayerId);
   selectedAnnotationId$ = this.store.select(annotationsQuery.getSelectedAnnotationId);
+  selectedAnnotation$ = this.store.select(annotationsQuery.getSelectedAnnotation);
   selectedAnnotationIds$ = this.store.select(annotationsQuery.getSelectedAnnotationIds);
   selectedCountAnnotations$ = this.store.select(annotationsQuery.getSelectedCountAnnotations);
   countedValueByAnnotationId$ = this.store.select(annotationsQuery.getCountedValueByAnnotationId);
@@ -231,7 +232,6 @@ export class AnnotationsFacade {
   deleteAnnotationGroupById(id: string) {
     this.store.dispatch(AnnotationActions.deleteAnnotationGroupById(id));
   }
-
   saveNonTakeoffAnnotations(annotationGroup: AnnotationGroup) {
     this.store.dispatch(AnnotationActions.saveNonTakeoffAnnotations(annotationGroup));
   }
@@ -398,5 +398,8 @@ export class AnnotationsFacade {
 
   updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number) {
     this.store.dispatch(AnnotationActions.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue));
+  }
+  deleteAnnotationGroupsByItemIds(itemIds: string[]) {
+    this.store.dispatch(AnnotationActions.deleteAnnotationGroupsByItemIds(itemIds));
   }
 }

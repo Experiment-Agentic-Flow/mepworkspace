@@ -198,18 +198,6 @@ describe('CoreTakeoffFacade', () => {
     });
   });
 
-  describe('commitTakeoffFailure', () => {
-    it('should dispatch takeoffCommitFailure action', () => {
-      const storeMock = TestBed.inject(MockStore);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
-
-      const subject = TestBed.inject(CoreTakeoffFacade);
-      subject.commitTakeoffFailure();
-
-      expect(storeMock.dispatch).toHaveBeenCalledWith(CoreTakeoffAction.takeoffCommitFailure());
-    });
-  });
-
   describe('catalogNumberUpdated', () => {
     it('should dispatch an action to update catalog number', () => {
       const storeMock = TestBed.inject(MockStore);

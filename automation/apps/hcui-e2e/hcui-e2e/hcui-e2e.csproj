@@ -28,6 +28,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <SpecFlowObsoleteCodeBehindFiles Remove="Features\GraphicalTakeoff\DeleteAnItemFromGraphicalTakeoff - Copy.feature.cs" />
     <SpecFlowObsoleteCodeBehindFiles Remove="Features\GraphicalTakeoff\GraphicalTakeOff_ContentSearch - Copy.feature.cs" />
   </ItemGroup>
 
@@ -40,7 +41,7 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.6.3" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
     <PackageReference Include="Selenium.WebDriver" Version="4.1.1" />
-    <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="116.0.5845.9600" />
+    <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="117.0.5938.14900" />
     <PackageReference Include="SpecFlow" Version="3.9.74" />
     <PackageReference Include="SpecFlow.Assist.Dynamic" Version="1.4.2" />
     <PackageReference Include="SpecFlow.Plus.LivingDocPlugin" Version="3.9.57" />
@@ -87,6 +88,9 @@
     <None Update="TestData\EditAuditTrail.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\GraphicalTakeOff\UpdateAuditTrail.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="TestData\GraphicalTakeOff\CustomItem.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
@@ -126,9 +130,16 @@
     <None Update="TestData\Summary\SummaryGridData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\ToastMessage.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
   <ItemGroup>
+    <SpecFlowFeatureFiles Update="Features\GraphicalTakeoff\LinkAnnotation.feature">
+      <Visible>$(UsingMicrosoftNETSdk)</Visible>
+      <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
+    </SpecFlowFeatureFiles>
     <SpecFlowFeatureFiles Update="Features\GraphicalTakeoff\GraphicalTakeOff_CustomItem.feature">
       <Visible>$(UsingMicrosoftNETSdk)</Visible>
       <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
@@ -144,6 +155,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Update="Features\GraphicalTakeoff\LinkAnnotation.feature.cs">
+      <DependentUpon>LinkAnnotation.feature</DependentUpon>
+    </Compile>
     <Compile Update="Features\GraphicalTakeoff\GraphicalTakeOff_CustomItem.feature.cs">
       <DependentUpon>GraphicalTakeOff_CustomItem.feature</DependentUpon>
     </Compile>
@@ -160,9 +174,6 @@
       <AutoGen>true</AutoGen>
     </Compile>
     <Compile Update="TestData\Summary\SummaryGridColumns.cs">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Compile>
-    <Compile Update="TestData\Summary\SummaryGridData.cs">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Compile>
   </ItemGroup>

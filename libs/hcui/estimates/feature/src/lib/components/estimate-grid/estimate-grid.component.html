@@ -1,53 +1,42 @@
-<ng-container *ngIf="estimates">
-  <div id="estimateViewContainer" class="estimate-view-container fx-layout-column fx-flex-fill" *transloco="let t; read: 'mepEstimates.estimates'">
-    <div id="createEstimateControl">
-      <mep-manage-estimate
-        (close)="onClosePopup()"
-        [isPopUpVisible]="isCreateEstimatePopUpVisible"
-        [estimateViewModel]="estimateViewModel"
-        [isNewEstimate]="isNewEstimate"
-        [projectId]="projectId"
-        [isProjectSelectionEnabled]="!isNewEstimate"
-      ></mep-manage-estimate>
-    </div>
+<ng-container>
+  <mep-estimate-grid
+    [dataSource]="allEstimates"
+    [gridOptions]="gridOptions"
+    [hideCreateEstimateButton]="hideCreateEstimateButton"
+    [hideEditEstimateButton]="hideEditEstimateButton"
+    [hideCopyEstimateButton]="hideCopyEstimateButton"
+    (rowDoubleClickEvent)="onRowDblClick($event)"
+    (createEstimateEvent)="onCreateEstimate()"
+    (editEstimateEvent)="onEditEstimate($event)"
+    (copyEstimateEvent)="onCopyEstimate($event)"
+  >
+    <mep-manage-estimate
+      manageEstimateComponent
+      (close)="onClosePopup()"
+      [isPopUpVisible]="isCreateEstimatePopUpVisible"
+      [estimateViewModel]="estimateViewModel"
+      [isNewEstimate]="isNewEstimate"
+      [projectId]="projectId"
+      [isProjectSelectionEnabled]="!isNewEstimate"
+    ></mep-manage-estimate>
 
-    <div class="fx-flex-fill" id="estimateGridContainer"  *ngIf="hasEstimates && ! noValidGuidForQueryParamId; else showNoItemsOrBadId">
-      <div class="estimate-grid-container mep-grid mep-grid-list">
-        <mep-grid id="estimateGrid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"> </mep-grid>
-      </div>
-    </div>
-
-    <ng-template #showNoItemsOrBadId>
-      <ng-container *ngIf="!noValidGuidForQueryParamId">
-        <mep-toolbar
-          id="estimatesActionToolBar"
-          [toolbarItems]="toolbarItems"
-          [toolbarHeight]="50"
-          (actionItemClicked)="onActionItemClicked($event)"
-        >
-        </mep-toolbar>
-        <div id="centeredMessageCardContainer">
-          <div id="centeredSadFaceMessageCard"> <!-- someday use a better image, sadface feels like an error and this is not an error --> 
-            <div id="centeredMessage">
-              {{ t('grid.noDataText') }}
-            </div>
-          </div>
-        </div>
-      </ng-container>
-      <ng-container *ngIf="noValidGuidForQueryParamId"> 
-        <div id="centeredMessageCardContainer">
-          <div id="centeredSadFaceMessageCard">
-            <div id="centeredMessage">
+    <ng-template #displayMessage *ngIf="noValidGuidForQueryParamId">
+      <ng-container *transloco="let t; read: 'mepEstimates.estimates'">
+        <div class="centeredMessageCardContainer">
+          <div class="centeredSadFaceMessageCard">
+            <div class="centeredMessage">
               {{ t('grid.externalInvokeNoValidGuidMessage') }}
             </div>
           </div>
         </div>
       </ng-container>
     </ng-template>
+  </mep-estimate-grid>
 
-    <div class="fx-flex-1 fx-layout-align-start-center">
-    </div>
-
+  <div *ngIf="isDuplicateEstimateFeatureEnabled" id="duplicateEstimateControl">
+    <mep-duplicate-estimate
+      (close)="onClosePopup()"
+      [isPopUpVisible]="isDuplicateEstimatePopUpVisible"
+    ></mep-duplicate-estimate>
   </div>
-
 </ng-container>

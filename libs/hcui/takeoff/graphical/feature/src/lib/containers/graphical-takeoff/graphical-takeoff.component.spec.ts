@@ -97,7 +97,6 @@ describe('GraphicalTakeoffComponent', () => {
       hvacIndustryEnabled$: of(false),
       featureDevBreadcrumbs$: of(false),
       isDeleteTakeoffSagaEnabled$: of(false),
-      featureLinkUnlinkAnnotation$: of(false),
       isLinkedSuccessfully$: of(false),
       isAutoRenameSnapshotPanelOpen$: EMPTY,
       selectedAnnotationGroup$: of(<any>{}),
@@ -422,7 +421,6 @@ describe('GraphicalTakeoffComponent', () => {
       it('should ignore annotation quantities until a positive value is receieved', () => {
         const quantitySubject = new BehaviorSubject<any>(undefined);
         const stateService = TestBed.inject(StateService);
-        
         stateService.currentAnnotation$ = of({ id: 'annotation-group-A' } as any);
         stateService.currentAnnotationQuantities$ = quantitySubject.asObservable();
 
@@ -441,7 +439,6 @@ describe('GraphicalTakeoffComponent', () => {
         const quantitySubject = new BehaviorSubject<any>({ countedCount: 0 });
 
         const stateService = TestBed.inject(StateService);
-        
         stateService.currentAnnotation$ = of({ id: 'annotation-group-A' } as any);
         stateService.currentAnnotationQuantities$ = quantitySubject.asObservable();
 
@@ -463,7 +460,6 @@ describe('GraphicalTakeoffComponent', () => {
         const quantitySubject = new BehaviorSubject<any>(undefined);
 
         const stateService = TestBed.inject(StateService);
-        
         stateService.currentAnnotation$ = annotationsSubject.asObservable();
         stateService.currentAnnotationQuantities$ = quantitySubject.asObservable();
 
@@ -481,7 +477,6 @@ describe('GraphicalTakeoffComponent', () => {
         const quantitySubject = new BehaviorSubject<any>(undefined);
 
         const stateService = TestBed.inject(StateService);
-        
         stateService.currentAnnotation$ = of({ id: 'annotation-group-A' } as any);
         stateService.currentAnnotationQuantities$ = quantitySubject.asObservable();
 
@@ -501,7 +496,6 @@ describe('GraphicalTakeoffComponent', () => {
         const quantitySubject = new BehaviorSubject<any>({ countedLength: 0 });
 
         const stateService = TestBed.inject(StateService);
-        
         stateService.currentAnnotation$ = of({ id: 'annotation-group-A' } as any);
         stateService.currentAnnotationQuantities$ = quantitySubject.asObservable();
 
@@ -523,7 +517,6 @@ describe('GraphicalTakeoffComponent', () => {
         const quantitySubject = new BehaviorSubject<any>(undefined);
 
         const stateService = TestBed.inject(StateService);
-        
         stateService.currentAnnotation$ = annotationsSubject.asObservable();
         stateService.currentAnnotationQuantities$ = quantitySubject.asObservable();
 
@@ -1840,9 +1833,8 @@ describe('GraphicalTakeoffComponent', () => {
         linkErrorInformation: { errorMessage: 'error' },
       },
     ].forEach((testCase) => {
-      it('should stop the spinner when featureLinkUnlinkAnnotation$ and isLinkedSuccessfully$ or linkErrorInformation$', () => {
+      it('should stop the spinner when isLinkedSuccessfully$ or linkErrorInformation$', () => {
         const stateService = TestBed.inject(StateService);
-        stateService.featureLinkUnlinkAnnotation$ = of(true);
         stateService.isLinkedSuccessfully$ = of(testCase.isLinkedSuccessfully);
         stateService.linkErrorInformation$ = of(testCase.linkErrorInformation);
 
@@ -1872,6 +1864,7 @@ describe('GraphicalTakeoffComponent', () => {
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
       component.selectedLineItemId = 'estimateLineItemId';
+      component.itemDescription = 'itemDescription';
       const stateService = TestBed.inject(StateService);
       stateService.selectedAnnotationGroup$ = of(selectedAnnotationGroup);
       const linkLineItemAnnotationSpy = spyOn(stateService, 'linkLineItemAnnotation');
@@ -1885,6 +1878,7 @@ describe('GraphicalTakeoffComponent', () => {
         estimateId: selectedAnnotationGroup.estimateId,
         count: groupQuantities.countedCount,
         length: groupQuantities.countedLength,
+        itemDescription: 'itemDescription',
       });
     });
   });
@@ -2213,7 +2207,6 @@ describe('GraphicalTakeoffComponent', () => {
   describe('automatic fittings preview', () => {
     it('should set automaticFittingsEnabled to true and clear solutions from state when the automatic fittings process is enabled from the toggle and the measure type is length when takeoff started', () => {
       const stateService = TestBed.inject(StateService);
-      
       stateService.featureAutomaticFittings$ = of(true);
       stateService.featureDevAutomaticFittingsPreview$ = of(true);
       stateService.currentAnnotation$ = of(<any>{});
@@ -2236,7 +2229,6 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should set automaticFittingsEnabled to true and clear solutions from state when the automatic fittings process is enabled and measure type changes to length', () => {
       const stateService = TestBed.inject(StateService);
-      
       stateService.featureAutomaticFittings$ = of(true);
       stateService.featureDevAutomaticFittingsPreview$ = of(true);
       stateService.currentAnnotation$ = of(<any>{});
@@ -2260,7 +2252,6 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should set automaticFittingsEnabled to false and unsubscribe AF events when the automatic fittings process is disabled from the toggle', () => {
       const stateService = TestBed.inject(StateService);
-      
       stateService.featureAutomaticFittings$ = of(true);
       stateService.featureDevAutomaticFittingsPreview$ = of(true);
       stateService.currentAnnotation$ = of(<any>{});
@@ -2281,7 +2272,6 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should set automaticFittingsEnabled to false and unsubscribe AF events when the automatic fittings process is disabled on changing measure type to count', () => {
       const stateService = TestBed.inject(StateService);
-      
       stateService.featureAutomaticFittings$ = of(true);
       stateService.featureDevAutomaticFittingsPreview$ = of(true);
       stateService.currentAnnotation$ = of(<any>{});
@@ -2345,7 +2335,6 @@ describe('GraphicalTakeoffComponent', () => {
         it('should call addConnector with the last circle and line drawn when the automatic fittings process is enabled and both are counted elements', () => {
           const currentAnnotationSubject = new Subject<AnnotationGroup<Annotation>>();
           const stateService = TestBed.inject(StateService);
-          
           stateService.featureAutomaticFittings$ = of(true);
           stateService.featureDevAutomaticFittingsPreview$ = of(true);
           stateService.currentAnnotation$ = currentAnnotationSubject.asObservable();
@@ -2419,7 +2408,6 @@ describe('GraphicalTakeoffComponent', () => {
         it('should not call addConnector when the automatic fittings process is enabled and one of the drawn elements is not counted', () => {
           const currentAnnotationSubject = new Subject<AnnotationGroup<Annotation>>();
           const stateService = TestBed.inject(StateService);
-          
           stateService.featureAutomaticFittings$ = of(true);
           stateService.featureDevAutomaticFittingsPreview$ = of(true);
           stateService.currentAnnotation$ = currentAnnotationSubject.asObservable();
@@ -2488,7 +2476,6 @@ describe('GraphicalTakeoffComponent', () => {
         it('should call removeLastConnector on undo of a line segment when the automatic fittings process is enabled and undone elements are counted', () => {
           const currentAnnotationSubject = new Subject<AnnotationGroup<Annotation>>();
           const stateService = TestBed.inject(StateService);
-          
           stateService.featureAutomaticFittings$ = of(true);
           stateService.featureDevAutomaticFittingsPreview$ = of(true);
           stateService.currentAnnotation$ = currentAnnotationSubject.asObservable();
@@ -2549,7 +2536,58 @@ describe('GraphicalTakeoffComponent', () => {
         it('should not call removeLastConnector when the automatic fittings process is enabled but one of the undone elements is not counted', () => {
           const currentAnnotationSubject = new Subject<AnnotationGroup<Annotation>>();
           const stateService = TestBed.inject(StateService);
-          
+          stateService.featureAutomaticFittings$ = of(true);
+          stateService.featureDevAutomaticFittingsPreview$ = of(true);
+          stateService.currentAnnotation$ = currentAnnotationSubject.asObservable();
+
+          const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
+          automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);
+
+          const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
+          const removeLastConnectorSpy = spyOn(automaticFittingsFacade, 'removeLastConnector');
+
+          const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+          fixture.componentInstance;
+          fixture.detectChanges();
+
+          takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length });
+
+          currentAnnotationSubject.next(testCase.previous);
+          currentAnnotationSubject.next(testCase.current);
+
+          expect(removeLastConnectorSpy).not.toHaveBeenCalled();
+        });
+      });
+
+      [
+        {
+          previous: <any>{
+            id: '3',
+            description: 'description',
+            annotations: [<any>{ id: '11', connectionIds: [<any>{ lineId: '12' }] }],
+          },
+          current: <any>{
+            id: '3',
+            description: 'description',
+            annotations: [],
+          },
+        },
+        {
+          previous: <any>{
+            id: '2',
+            description: 'description',
+            annotations: [],
+          },
+          current: <any>{
+            id: '2',
+            description: 'description',
+            annotations: [],
+          },
+        },
+      ].forEach((testCase) => {
+        it('should not call removeLastConnector when the automatic fittings process is enabled but one of the undone elements is undefined', () => {
+          const currentAnnotationSubject = new Subject<AnnotationGroup<Annotation>>();
+          const stateService = TestBed.inject(StateService);
           stateService.featureAutomaticFittings$ = of(true);
           stateService.featureDevAutomaticFittingsPreview$ = of(true);
           stateService.currentAnnotation$ = currentAnnotationSubject.asObservable();
@@ -2576,7 +2614,6 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should unsubscribe AF events when takeoffFinished$ emits and automaticFittingsEnabled is true', () => {
       const stateService = TestBed.inject(StateService);
-      
       stateService.featureAutomaticFittings$ = of(true);
       stateService.featureDevAutomaticFittingsPreview$ = of(true);
       stateService.currentAnnotation$ = of(<any>{});
@@ -2594,6 +2631,28 @@ describe('GraphicalTakeoffComponent', () => {
 
       takeoffFinishedSubject.next();
       expect(unsubscribeAutomaticFittingsSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should clear solutions from state when the quantity is cleared, the automatic fittings process is enabled and solutions are generated', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.featureAutomaticFittings$ = of(true);
+      stateService.featureDevAutomaticFittingsPreview$ = of(true);
+      stateService.currentAnnotation$ = of(<any>{});
+
+      const automaticFittingsToggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
+      automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);
+
+      const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
+      const clearSolutionsFromStateSpy = spyOn(automaticFittingsFacade, 'clearSolutionsFromState');
+
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.automaticFittingsEnabled = true;
+      takeoffQtyClearedSubject.next()
+
+      expect(clearSolutionsFromStateSpy).toHaveBeenCalledTimes(1);
     });
   });
 });

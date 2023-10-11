@@ -55,14 +55,14 @@
       <div class="add-layers-table" formArrayName="layers">
         <div class="add-layers-table-head">
           <div class="layer-name-table-column">
-            <label>{{ t('layerName') }}</label>
+            <label class="column-title">{{ t('layerName') }}</label>
           </div>
           <div class="layer-style-table-column">
-            <label>{{ t('defaultStyle') }}</label>
+            <label class="column-title">{{ t('defaultStyle') }}</label>
           </div>
           <div class="remove-layer-table-column"></div>
         </div>
-        <div class="add-layers-table-body">
+        <div #layersTableBody class="add-layers-table-body">
           <div class="add-layers-table-row" *ngFor="let layer of layers.controls; let i = index" [formGroupName]="i">
             <div class="layer-name-table-column">
               <input
@@ -72,6 +72,12 @@
                 formControlName="layerName"
                 trim="blur"
               />
+              <label
+                class="theme-input-error-message"
+                *ngIf="this.submitted && layers.errors?.hasDuplicateLayerNames?.duplicateIndexes.includes(i)"
+              >
+                {{ t('duplicateLayerName') }}
+              </label>
             </div>
             <div class="layer-style-table-column">
               <dx-select-box
@@ -85,7 +91,10 @@
               >
               </dx-select-box>
             </div>
-            <div class="remove-layer-table-column">
+            <div
+              class="remove-layer-table-column"
+              [ngClass]="{ 'remove-layer-table-column-scrollbar': isDisplayedScrollbarToLayersTableBody }"
+            >
               <button
                 class="remove-layer-button ticons ticons-trash_outline"
                 [disabled]="layers.controls.length < 2"

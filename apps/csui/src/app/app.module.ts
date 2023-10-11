@@ -145,7 +145,6 @@ import { ProjectsService, ProjectsConfig, ProfilesConfig } from '@hcworkspace/sh
     SharedHvacStandardsFeatureModule,
     SharedHvacStandardsDataAccessModule.forRoot(hvacStandardsConfig),
     AppRoutingModule,
-    RouterModule.forRoot([], {}),
     StoreModule.forRoot(reducers, {
       metaReducers,
       runtimeChecks: {

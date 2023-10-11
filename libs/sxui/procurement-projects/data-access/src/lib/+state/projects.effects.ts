@@ -2,9 +2,9 @@ import { Injectable } from '@angular/core';
 import { ProjectsActions, ProjectsEffects, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
-import { Actions, act, createEffect, ofType } from '@ngrx/effects';
-import { Observable, of } from 'rxjs';
-import { catchError, map, mergeMap, switchMap } from 'rxjs/operators';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { Observable, forkJoin, of } from 'rxjs';
+import { catchError, concatMap, map, mergeMap, switchMap } from 'rxjs/operators';
 import { BomService } from '../services/bom.service';
 import * as SxuiProjectsActions from './projects.actions';
 import { SxuiProjectsFacade } from './projects.facade';
@@ -166,7 +166,7 @@ export class SxuiProjectsEffects extends ProjectsEffects {
   updateBomLine$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SxuiProjectsActions.updateBomLine),
-      switchMap((action) => {
+      concatMap((action) => {
         return this.bomService.updateBomLine(action.bomLineId, action.operation, action.path, action.value).pipe(
           map((response) => {
             if(response.status === 204) {
@@ -199,6 +199,28 @@ export class SxuiProjectsEffects extends ProjectsEffects {
             return of(SxuiProjectsActions.addNewBomLinesFailure({ errorMessage: error }));
           })
         )
+      })
+    )
+  );
+
+  deleteBomLines$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SxuiProjectsActions.deleteBomLines),
+      concatMap((action) => {
+        const requests = [];
+        action.bomLineIds.forEach(id => requests.push(this.bomService.deleteBomLine(id)));
+        return forkJoin(requests).pipe(
+          map((response: any) => {
+            if(response.every(resp => resp.status === 204)) {
+              return SxuiProjectsActions.deleteBomLinesSuccess({ bomLineIds: action.bomLineIds });
+            }
+            const errorMessage = response.map(resp => resp.body).join(' ');
+            return SxuiProjectsActions.deleteBomLinesFailure({ errorMessage });
+          }),
+          catchError((error) => {
+            return of(SxuiProjectsActions.deleteBomLinesFailure({ errorMessage: error }));
+          })
+        );
       })
     )
   );

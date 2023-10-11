@@ -16,8 +16,6 @@ import {
   DxListModule,
   DxSelectBoxModule,
   DxTemplateModule,
-  DxMenuModule,
-  DxButtonModule,
   DxPopupModule,
 } from 'devextreme-angular';
 import { TakeoffPanelComponent } from './components/takeoff-panel/quantity-takeoff-panel.component';
@@ -39,7 +37,6 @@ import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { customItemTypeGroupingTemplateComponent } from './components/takeoff-item-grid/templates/custom-group-template/custom-item-type-group-template.component';
 import { ConnectViewerFeatureModule } from '@hcworkspace/livecount/connect-viewer/feature';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
-import { ViewOptionsComponent } from './components/view-options/view-options.component';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { LivecountMepGridViewsFeatureModule } from '@hcworkspace/livecount/mep-grid-views/feature';
@@ -60,12 +57,10 @@ export const takeoffRoutes: Route[] = [
     DxDataGridModule,
     DxNumberBoxModule,
     DxDropDownBoxModule,
-    DxMenuModule,
     DxListModule,
     DxPopupModule,
     DxSelectBoxModule,
     DxTemplateModule,
-    DxButtonModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepSliderPanelModule,
     HcuiSharedLegacyUiModule,
@@ -100,7 +95,6 @@ export const takeoffRoutes: Route[] = [
     CellValidationComponent,
     CellValidationEditTemplateComponent,
     customItemTypeGroupingTemplateComponent,
-    ViewOptionsComponent,
   ],
   providers: [
     {

@@ -12,6 +12,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private readonly Actions _actions;
     private readonly WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
+
     public GraphicalTakeoffAutoCountPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
       _webDriverManager = WebDriverManager;
@@ -89,12 +90,23 @@ namespace MEP.automation.graphicalTakeoff.Pages
     {
       MoveSlider(_byCustomRotationStartSlider, By.CssSelector("[aria-valuenow='" + customRotationStartValue + "']"));
     }
+
     public void MoveIntervalDegreesSliderToValue(int intervalSliderValue)
     {
       MoveSlider(_byIntervalSlider, By.CssSelector("[aria-valuenow='" + intervalSliderValue + "']"));
     }
 
-    public string ReturnTextAutoCountSearchCount(int index) => ActionsHelper.ReturnText(_byAutoCountSidePanelPrimarySearchCount, index: index);
+    public string ReturnTextAutoCountSearchCount(int index)
+    {
+      try
+      {
+        return ActionsHelper.ReturnText(_byAutoCountSidePanelPrimarySearchCount, index: index);
+      }
+      catch (StaleElementReferenceException)
+      {
+        return ActionsHelper.ReturnText(_byAutoCountSidePanelPrimarySearchCount, index: index);
+      }
+    }
 
     public string ReturnTextAutoCountSearchName(int index)
     {
@@ -102,7 +114,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
       {
         return ActionsHelper.ReturnText(_byAutoCountSidePanelPrimarySearchName, index: index);
       }
-      catch (System.Exception)
+      catch (StaleElementReferenceException)
       {
         return ActionsHelper.ReturnText(_byAutoCountSidePanelPrimarySearchName, index: index);
       }
@@ -135,13 +147,13 @@ namespace MEP.automation.graphicalTakeoff.Pages
           _actions.SendKeys(Keys.ArrowRight).Perform();
         }
 
-        
         if (i == 99)
         {
           throw new Exception($"The slider could not be moved to the appropriate location!");
         }
       }
     }
+
     #endregion Methods
   }
 }

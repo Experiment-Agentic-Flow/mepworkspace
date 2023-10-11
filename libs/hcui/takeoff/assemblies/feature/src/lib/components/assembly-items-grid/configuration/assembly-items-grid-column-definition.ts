@@ -3,7 +3,7 @@ import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { createColumnOptions, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { AssemblyQuantityCellTemplateComponent } from '@hcworkspace/hcui/takeoff/assemblies/ui';
+import { AssemblyItemQuantityCellTemplateComponent } from '@hcworkspace/hcui/takeoff/assemblies/ui';
 import { AssemblyItemFrequencyCellTemplateComponent } from '@hcworkspace/hcui/takeoff/assemblies/ui';
 
 @Injectable({
@@ -19,7 +19,7 @@ export class AssemblyItemsGridDefinition {
     allowSorting: false,
     allowReordering: false,
     dataField: 'itemDescription',
-    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.description'),
+    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.description'),
     width: '34%',
   });
 
@@ -30,7 +30,7 @@ export class AssemblyItemsGridDefinition {
     allowSorting: false,
     allowReordering: false,
     dataField: 'size',
-    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.size'),
+    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.size'),
     width: '12%',
   });
 
@@ -40,7 +40,8 @@ export class AssemblyItemsGridDefinition {
     allowResizing: false,
     allowSorting: false,
     allowReordering: false,
-    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.base'),
+    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.base'),
+    columnHeaderTooltip: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnTooltips.base'),
     dataField: 'measureType',
     calculateDisplayValue: this.baseCalculateDisplayValue.bind(this),
     width: '12%',
@@ -61,11 +62,12 @@ export class AssemblyItemsGridDefinition {
     allowResizing: false,
     allowSorting: false,
     allowReordering: false,
-    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.howMany'),
+    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.howMany'),
+    columnHeaderTooltip: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnTooltips.howMany'),
     dataField: 'quantity',
     customCellTemplate: {
-      templateName: 'assemblyquantitycelltemplate',
-      component: AssemblyQuantityCellTemplateComponent,
+      templateName: 'itemQuantityCellTemplate',
+      component: AssemblyItemQuantityCellTemplateComponent,
     },
     width: '15%',
     editorOptions: { format: '#0.00', step: 0 },
@@ -86,10 +88,11 @@ export class AssemblyItemsGridDefinition {
     allowResizing: false,
     allowSorting: false,
     allowReordering: false,
-    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.howOften'),
-    dataField: 'assemblyItemFrequency',
+    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.howOften'),
+    columnHeaderTooltip: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnTooltips.howOften'),
+    dataField: 'frequency',
     customCellTemplate: {
-      templateName: 'assemblyitemfrequencycelltemplate',
+      templateName: 'itemFrequencyCellTemplate',
       component: AssemblyItemFrequencyCellTemplateComponent,
     },
     width: '15%',
@@ -111,7 +114,7 @@ export class AssemblyItemsGridDefinition {
     allowResizing: false,
     allowSorting: false,
     allowReordering: false,
-    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.quantity'),
+    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.quantity'),
     cellTemplate: 'precisionOneCell',
     dataField: 'totalQuantity',
     width: '12%',

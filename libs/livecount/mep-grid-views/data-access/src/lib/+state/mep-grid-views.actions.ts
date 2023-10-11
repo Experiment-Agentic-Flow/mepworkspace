@@ -70,7 +70,7 @@ export const deleteMepGridView = createAction(
 
 export const deleteMepGridViewSuccess = createAction(
   '[MepGridViews] Delete Mep Grid View Success',
-  props<{ isDeleted: boolean }>()
+  props<{ deletedViewId: string }>()
 );
 
 export const deleteMepGridViewFailure = createAction(
@@ -97,3 +97,9 @@ export const checkIsApplicationSettingsGroupExistsFailure = createAction(
   '[MepGridViews] Check Is Application Settings Group Exists Failure',
   props<{ error: any }>()
 );
+
+export const setIsGridUpdated = createAction(
+  '[MepGridViews] Set IsGridUpdated',
+  props<{ isUpdated: boolean }>()
+);
+

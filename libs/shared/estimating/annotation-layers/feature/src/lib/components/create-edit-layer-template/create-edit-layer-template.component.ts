@@ -1,5 +1,5 @@
-import { Component, Input, OnInit } from '@angular/core';
-import { AbstractControl, FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
+import { Component, ElementRef, Input, OnInit, ViewChild } from '@angular/core';
+import { AbstractControl, FormArray, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import {
   IndustryType,
@@ -23,6 +23,8 @@ import { layersFeatureScopeName } from '../../transloco.scope';
 export class CreateEditLayerTemplateComponent implements OnInit {
   @Input() layerTemplate: LayerTemplate;
 
+  @ViewChild('layersTableBody') layersTableBody: ElementRef;
+
   layerTemplateForm: FormGroup<{
     name: FormControl<string>;
     industries: FormControl<string[]>;
@@ -33,6 +35,7 @@ export class CreateEditLayerTemplateComponent implements OnInit {
   }>;
   industriesDataSource: DataSource;
   submitted = false;
+  isDisplayedScrollbarToLayersTableBody = false;
   layerTemplates$ = this.layersFacade.layerTemplates$;
   companyStyles$ = this.stateService.companyStyles$;
 
@@ -52,7 +55,7 @@ export class CreateEditLayerTemplateComponent implements OnInit {
       name: new FormControl(this.layerTemplate?.name ?? '', Validators.required),
       industries: new FormControl(this.layerTemplate?.industries ?? null, [this.industriesValidator.bind(this)]),
       description: new FormControl(this.layerTemplate?.description ?? ''),
-      layers: new FormArray([]),
+      layers: new FormArray([], this.duplicateLayerNamesValidator.bind(this)),
     });
 
     if (!this.layerTemplate) {
@@ -108,6 +111,22 @@ export class CreateEditLayerTemplateComponent implements OnInit {
     return null;
   }
 
+  duplicateLayerNamesValidator(control: AbstractControl) {
+    const duplicateIndexes = [];
+    const layerNames = control?.value?.map((layer) => layer?.layerName?.toLowerCase());
+
+    layerNames?.forEach((layerName, index) => {
+      if (layerName && layerNames.indexOf(layerName) !== index) {
+        duplicateIndexes.push(index);
+      }
+    });
+
+    if (duplicateIndexes.length > 0) {
+      return { hasDuplicateLayerNames: { duplicateIndexes: duplicateIndexes } };
+    }
+    return null;
+  }
+
   addLayerControl() {
     this.layers.push(
       new FormGroup({
@@ -117,13 +136,14 @@ export class CreateEditLayerTemplateComponent implements OnInit {
       })
     );
 
-    setTimeout(() => {
-      this.layersTableScrollDown();
-    }, 100);
+    this.layersTableScrollDown();
+    this.setScrollbarToLayersTableBody();
   }
 
   removeLayerControl(index: number) {
     this.layers.removeAt(index);
+
+    this.setScrollbarToLayersTableBody();
   }
 
   onClose() {
@@ -207,10 +227,15 @@ export class CreateEditLayerTemplateComponent implements OnInit {
   }
 
   private layersTableScrollDown() {
-    const bodyTable = document.getElementsByClassName('add-layers-table-body').item(0);
+    setTimeout(() => {
+      this.layersTableBody.nativeElement.scrollTo(0, this.layersTableBody.nativeElement.scrollHeight);
+    }, 1);
+  }
 
-    if (bodyTable) {
-      bodyTable.scrollTo(0, bodyTable.scrollHeight);
-    }
+  private setScrollbarToLayersTableBody() {
+    setTimeout(() => {
+      this.isDisplayedScrollbarToLayersTableBody =
+        this.layersTableBody.nativeElement.scrollHeight > this.layersTableBody.nativeElement.clientHeight;
+    }, 1);
   }
 }

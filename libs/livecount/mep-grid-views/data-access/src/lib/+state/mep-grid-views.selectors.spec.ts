@@ -1,5 +1,5 @@
 import { MepGridViewsPartialState, initialMepGridViewsState } from './mep-grid-views.reducer';
-import { isPopupVisible, getViews, getSelectedView, getSelectedViewGridConfig, getIsApplicationSettingsGroupExists, getCreatedView } from './mep-grid-views.selectors';
+import { isPopupVisible, getViews, getSelectedView, getSelectedViewGridConfig, getIsApplicationSettingsGroupExists, getCreatedView, isGridViewUpdated, getDeletedView } from './mep-grid-views.selectors';
 
 describe('MepGridViews Selectors', () => {
   let state: MepGridViewsPartialState;
@@ -16,6 +16,7 @@ describe('MepGridViews Selectors', () => {
         createdView: { id: '1', name: 'View 1', gridConfig: { columns: [], filters: [] } },
         createViewPopupVisible: false,
         isApplicationSettingsGroupExists: true,
+        gridViewUpdated: false
       }   
     };
   });
@@ -48,5 +49,15 @@ describe('MepGridViews Selectors', () => {
   it('should select getIsApplicationSettingsGroupExists', () => {
     const result = getIsApplicationSettingsGroupExists(state);
     expect(result).toEqual(true);
+  });
+
+  it('should get isGridViewUpdated flag', () => {
+    const result = isGridViewUpdated(state);
+    expect(result).toBeFalsy();
+  });
+
+  it('should select getDeletedView', () => {
+    const result = getDeletedView(state);
+    expect(result).toEqual(state.mepGridViews.deletedView);
   });
 });

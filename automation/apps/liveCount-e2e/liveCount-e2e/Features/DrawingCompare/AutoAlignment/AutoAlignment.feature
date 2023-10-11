@@ -6,6 +6,7 @@ Scenario: Perform a Drawing Compare with Auto Alignment and verify compare compl
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads a multi page drawing and sets <unitOfMeasure> scale
+  And the estimator launches takeoff
   When the estimator performs a drawing compare with auto alignment
   Then the estimator validates the first drawing used in compare obtains _old prefix
 

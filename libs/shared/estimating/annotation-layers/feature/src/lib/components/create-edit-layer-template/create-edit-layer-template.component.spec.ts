@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { FormArray, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { AbstractControl, FormArray, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode, LayerTemplate } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { UniqueItemNameDirective } from '@hcworkspace/shared/legacy/ui';
@@ -159,6 +159,61 @@ describe('CreateEditLayerTemplateComponent', () => {
 
       expect(warning).toEqual(null);
     });
+  });
+
+  describe('duplicate layer names validator', () => {
+    [
+      { control: null, expectedWarning: null, description: 'should return no warning when control is null' },
+      { control: undefined, expectedWarning: null, description: 'should return no warning when control is undefined' },
+      {
+        control: { value: undefined },
+        expectedWarning: null,
+        description: 'should return no warning when value is undefined',
+      },
+      {
+        control: { value: [] },
+        expectedWarning: null,
+        description: 'should return no warning when value is empty array',
+      },
+      {
+        control: { value: [undefined, null] },
+        expectedWarning: null,
+        description: 'should return no warning when value is array of falsy values',
+      },
+      {
+        control: { value: [{ layerName: '' }, { layerName: '' }] },
+        expectedWarning: null,
+        description: 'should return no warning when value is array of empty layer names',
+      },
+      {
+        control: { value: [{ layerName: 'example' }, { layerName: '' }] },
+        expectedWarning: null,
+        description: 'should return no warning when value is array that contains empty layer names',
+      },
+      {
+        control: { value: [{ layerName: 'example' }, { layerName: 'example2' }] },
+        expectedWarning: null,
+        description: 'should return no warning when value is array of unique layer names',
+      },
+      {
+        control: { value: [{ layerName: 'example' }, { layerName: 'example2' }, { layerName: 'example' }] },
+        expectedWarning: { hasDuplicateLayerNames: { duplicateIndexes: [2] } },
+        description: 'should return warning when value is array of duplicate layer names',
+      },
+      {
+        control: { value: [{ layerName: 'example' }, { layerName: 'example2' }, { layerName: 'eXamplE' }] },
+        expectedWarning: { hasDuplicateLayerNames: { duplicateIndexes: [2] } },
+        description: 'should return warning when value is array of duplicate layer names with different case',
+      },
+    ].forEach((testDouble) =>
+      it(testDouble.description, () => {
+        createComponent();
+
+        const warning = component.duplicateLayerNamesValidator(testDouble.control as AbstractControl);
+
+        expect(warning).toEqual(testDouble.expectedWarning);
+      })
+    );
   });
 
   describe('onClose', () => {
@@ -360,30 +415,19 @@ describe('CreateEditLayerTemplateComponent', () => {
     });
 
     it('should scroll down layers table', fakeAsync(() => {
-      const bodyTable: HTMLElement = document.createElement('div');
-      const scrollToSpy = spyOn(bodyTable, 'scrollTo');
-
-      const htmlCollection: HTMLCollectionOf<Element> = {
-        item: (index: number) => {},
-      } as HTMLCollectionOf<Element>;
-      const htmlCollectionItemSpy = spyOn(htmlCollection, 'item').and.returnValue(bodyTable);
-      const getElementsByClassNameSpy = spyOn(document, 'getElementsByClassName').and.returnValue(htmlCollection);
-
       createComponent();
 
-      tick(100);
+      const scrollToSpy = spyOn(component.layersTableBody.nativeElement, 'scrollTo');
 
-      getElementsByClassNameSpy.calls.reset();
-      htmlCollectionItemSpy.calls.reset();
+      tick(1);
+
       scrollToSpy.calls.reset();
 
       component.addLayerControl();
 
-      tick(100);
+      tick(1);
 
-      expect(getElementsByClassNameSpy).toHaveBeenCalledOnceWith('add-layers-table-body');
-      expect(htmlCollectionItemSpy).toHaveBeenCalledOnceWith(0);
-      expect(scrollToSpy).toHaveBeenCalledOnceWith(0, bodyTable.scrollHeight);
+      expect(scrollToSpy).toHaveBeenCalledOnceWith(0, component.layersTableBody.nativeElement.scrollHeight);
     }));
   });
 });

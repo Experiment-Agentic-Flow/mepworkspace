@@ -3,7 +3,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AutoFittingsComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import {
   MEPFormTemplateDirective,
   TakeoffLaborComponent,
@@ -12,7 +11,6 @@ import {
 } from '@hcworkspace/hcui/takeoff/core/feature';
 import { CreateCustomItemPanelFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
-import { MepGridItemsUpdateMonitor, UPDATE_STATUS } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -27,16 +25,8 @@ describe('CreateCustomItemPanelComponent', () => {
   let stateServiceStub = MockService(StateService, {
     currencySymbol$: of('USD'),
   });
-  let gridItemsUpdateMonitor: MepGridItemsUpdateMonitor;
-  let coreTakeoffFacade: CoreTakeoffFacade;
 
   beforeEach(() => {
-    gridItemsUpdateMonitor = MockService(MepGridItemsUpdateMonitor);
-    spyOnAllFunctions(gridItemsUpdateMonitor);
-    gridItemsUpdateMonitor.updateStatusItemsGrid$ = of();
-    coreTakeoffFacade = MockService(CoreTakeoffFacade);
-    spyOnAllFunctions(coreTakeoffFacade);
-
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -53,8 +43,6 @@ describe('CreateCustomItemPanelComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useValue: () => stateServiceStub },
-        { provide: MepGridItemsUpdateMonitor, useValue: gridItemsUpdateMonitor },
-        { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
       ],
     }).compileComponents();
 
@@ -89,25 +77,6 @@ describe('CreateCustomItemPanelComponent', () => {
       expect(currency).toEqual(expectedCurrency);
       done();
     });
-  });
-
-  it('should not commit when updateStatusItemsGrid=UPDATE_STATUS.updateFailure(item has been edited with invalid value)', () => {
-    gridItemsUpdateMonitor.updateStatusItemsGrid$ = of(UPDATE_STATUS.updateFailure);
-
-    initComponent();
-
-    expect(coreTakeoffFacade.commitTakeoffFailure).toHaveBeenCalledTimes(1);
-    expect(gridItemsUpdateMonitor.setUpdateStatusItemsGrid).toHaveBeenCalledOnceWith(UPDATE_STATUS.none);
-  });
-
-  it('should commit when updateStatusItemsGrid=UPDATE_STATUS.updateCompleted(item has been edited successfully and the editing is finalized)', () => {
-    gridItemsUpdateMonitor.updateStatusItemsGrid$ = of(UPDATE_STATUS.updateCompleted);
-    const takeoffCommittedSpy = spyOn(customItemsPanelFacade, 'takeoffCommitted');
-
-    initComponent();
-
-    expect(takeoffCommittedSpy).toHaveBeenCalledTimes(1);
-    expect(gridItemsUpdateMonitor.setUpdateStatusItemsGrid).toHaveBeenCalledOnceWith(UPDATE_STATUS.none);
   });
 
   describe('AutoFittingsComponent', () => {
@@ -196,9 +165,11 @@ describe('CreateCustomItemPanelComponent', () => {
     it('should call takeoffCommitted()', () => {
       initComponent();
 
+      const facade = TestBed.inject(CreateCustomItemPanelFacade);
+      const takeoffCommittedSpy = spyOn(facade, 'takeoffCommitted');
       component.onTakeoffCommitted();
 
-      expect(gridItemsUpdateMonitor.setUpdateStatusItemsGrid).toHaveBeenCalledOnceWith(UPDATE_STATUS.updateNeeded);
+      expect(takeoffCommittedSpy).toHaveBeenCalled();
     });
   });
 });

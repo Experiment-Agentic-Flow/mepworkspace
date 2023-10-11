@@ -27,6 +27,8 @@
   "automaticBendUnlinkButtonToolTip": "To unlink this item, select the related length item",
   "linkButtonTooltip": "Link item to annotation",
   "disabledLinkButtonTooltip": "To link item to annotation, select an unlinked item",
+  "editAssemblyButtonTooltip": "Edit assembly",
+  "disabledEditAssemblyButtonTooltip": "To edit an assembly, select a row first",
   "takeoff": "Takeoff",
   "grid": {
     "source": "Source",
@@ -117,5 +119,10 @@
   "linkAnnotation": {
     "successLink": "Successfully linked item to annotation",
     "failedLink": "Failed to link item to annotation"
+  },
+  "takeoffItemBasicDetail": {
+    "description": "Item Description",
+    "catalogNumber": "Catalogue Number",
+    "size": "Size"
   }
 }

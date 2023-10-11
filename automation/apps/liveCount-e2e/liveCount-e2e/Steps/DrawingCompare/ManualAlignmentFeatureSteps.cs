@@ -36,19 +36,22 @@ namespace liveCount_e2e.Steps.DrawingCompare
       _waitHelper = waitHelper;
     }
 
-    [When(@"the estimator performs a drawing compare with manual alignment")]
-    public void WhenTheEstimatorPerformsADrawingCompareWithManualAlignment()
+    [Given(@"the estimator launches takeoff")]
+    public void GivenTheEstimatorLaunchesTakeoff()
     {
       _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _drawingCompareHelper.PerformBasicDrawingCompareAutoManualAlignment("manualAlignment");
     }
 
     [When(@"the estimator selects the annotation on resulting manual compare to drawing")]
     public void ThenTheEstimatorSwitchesToTheFirstDrawingUsedInManualCompare()
     {
-      int[] xyCoords = {200,200};
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+    }
+
+    [When(@"the estimator performs a drawing compare with manual alignment")]
+    public void WhenTheEstimatorPerformsADrawingCompareWithManualAlignment()
+    {
+      _drawingCompareHelper.PerformBasicDrawingCompareAutoManualAlignment("manualAlignment");
     }
   }
 }
