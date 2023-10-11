@@ -16,7 +16,8 @@ import {
   Product,
   Supplier,
   WorkBreakDown,
-  JobContentsSource
+  JobContentsSource,
+  UpdateBomLineRequest
  } from '@hcworkspace/sxui/procurement-projects/model';
 import { Paginated } from '@hcworkspace/sxui/orders/model';
 import { BomLineInterface } from "@hcworkspace/sxui/search/feature";
@@ -241,8 +242,8 @@ describe('BomService', () => {
     });
   });
 
-  describe('updateBomLine', () => {
-    it('should update bomLine', () => {
+  describe('updateBomLines', () => {
+    it('should update bomLines', () => {
       const config: BomConfig = TestBed.inject(BomConfig);
         const bomLineId = '1';
         const newCostCode = 'newValue';
@@ -254,7 +255,8 @@ describe('BomService', () => {
         const results = [];
         mockBomLines.items[0].workBreakdown.costCode = newCostCode;
 
-        subject.updateBomLine(bomLineId, 'add', '/costCode', newCostCode).subscribe((result) => results.push(result));
+        const operations = [{op: 'add', path: '/costCode', value: newCostCode }] as UpdateBomLineRequest[]
+        subject.updateBomLines(bomLineId, operations).subscribe((result) => results.push(result));
 
         const request = httpTestingController.expectOne(`http://contentprocurementmanager/v2/bomLines/${bomLineId}`);
         request.flush(true);

@@ -87,16 +87,16 @@ describe('Projects Actions', () => {
     expect(fromProjects.loadBomLinesFailure.type).toBe('[Procurement Projects] Load Bom Lines Failure');
   });
 
-  it('should return updateBomLine action', () => {
-    expect(fromProjects.updateBomLine.type).toBe('[Procurement Projects] Update Bom Line');
+  it('should return updateBomLines action', () => {
+    expect(fromProjects.updateBomLines.type).toBe('[Procurement Projects] Update Bom Lines');
   });
 
-  it('should return updateBomLineSuccess action', () => {
-    expect(fromProjects.updateBomLineSuccess.type).toBe('[Procurement Projects] Update Bom Line Success');
+  it('should return updateBomLinesSuccess action', () => {
+    expect(fromProjects.updateBomLinesSuccess.type).toBe('[Procurement Projects] Update Bom Lines Success');
   });
 
-  it('should return updateBomLineFailure action', () => {
-    expect(fromProjects.updateBomLineFailure.type).toBe('[Procurement Projects] Update Bom Line Failure');
+  it('should return updateBomLinesFailure action', () => {
+    expect(fromProjects.updateBomLinesFailure.type).toBe('[Procurement Projects] Update Bom Lines Failure');
   });
 
   it('should return addNewBomLines action', () => {
@@ -121,5 +121,9 @@ describe('Projects Actions', () => {
 
   it('should return deleteBomLinesFailure action', () => {
     expect(fromProjects.deleteBomLinesFailure.type).toBe('[Procurement Projects] Delete Bom Lines Failure');
+  });
+
+  it('should return selectedBomLines action', () => {
+    expect(fromProjects.selectedBomLines.type).toBe('[Procurement Projects] Get Selected Bom Lines');
   });
 });

@@ -10,7 +10,8 @@ import {
   Product,
   Supplier,
   WorkBreakDown,
-  JobContentsSource
+  JobContentsSource,
+  UpdateBomLineRequest
  } from '@hcworkspace/sxui/procurement-projects/model';
 import { Distributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { Store } from '@ngrx/store';
@@ -300,14 +301,30 @@ describe('ProjectsFacade', () => {
     });
   });
 
-  describe('updateBomLine', () => {
-    it('should dispatch an action to updateBomLine', () => {
+  describe('updateBomLines', () => {
+    it('should dispatch an action to updateBomLines', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(SxuiProjectsFacade);
-      subject.updateBomLine('bomLineId', 'add', '/path', '123');
+      const operations =  [{op: 'add', path: '/costCode', value: '123' }] as UpdateBomLineRequest[];
+      subject.updateBomLines('bomLineId', operations);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.updateBomLine({ bomLineId: 'bomLineId', operation: 'add', path: '/path', value: '123' }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.updateBomLines(
+        { bomLineId: 'bomLineId',
+          operations: [{op: 'add', path: '/costCode', value: '123' }] as UpdateBomLineRequest[]
+        }));
+    });
+  });
+
+  describe('selectedBomLines', () => {
+    it('should dispatch an action to selectedBomLines', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(SxuiProjectsFacade);
+      subject.selectedBomLines(['id-1', 'id-2']);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.selectedBomLines({ selectedBomLines: ['id-1', 'id-2'] }));
     });
   });
 
@@ -491,27 +508,27 @@ describe('ProjectsFacade', () => {
     });
   });
 
-  describe('isUpdatedBomLineSuccess$', () => {
+  describe('isUpdatedBomLinesSuccess$', () => {
     it('should capture BOM updated success action', () => {
       const subject = TestBed.inject(SxuiProjectsFacade);
       const emits = [];
-      subject.isUpdatedBomLineSuccess$.subscribe((success) => emits.push(success));
+      subject.isUpdatedBomLinesSuccess$.subscribe((success) => emits.push(success));
 
-      actions$.next(SxuiProjectsActions.updateBomLineSuccess());
+      actions$.next(SxuiProjectsActions.updateBomLinesSuccess());
 
-      expect(emits[0]).toEqual(SxuiProjectsActions.updateBomLineSuccess());
+      expect(emits[0]).toEqual(SxuiProjectsActions.updateBomLinesSuccess());
     });
   });
 
-  describe('isUpdatedBomLineFailure$', () => {
+  describe('isUpdatedBomLinesFailure$', () => {
     it('should capture BOM update failure action', () => {
       const subject = TestBed.inject(SxuiProjectsFacade);
       const emits = [];
-      subject.isUpdatedBomLineFailure$.subscribe((failure) => emits.push(failure));
+      subject.isUpdatedBomLinesFailure$.subscribe((failure) => emits.push(failure));
 
-      actions$.next(SxuiProjectsActions.updateBomLineFailure({ errorMessage: 'error' }));
+      actions$.next(SxuiProjectsActions.updateBomLinesFailure({ errorMessage: 'error' }));
 
-      expect(emits[0]).toEqual(SxuiProjectsActions.updateBomLineFailure({ errorMessage: 'error' }));
+      expect(emits[0]).toEqual(SxuiProjectsActions.updateBomLinesFailure({ errorMessage: 'error' }));
     });
   });
 
