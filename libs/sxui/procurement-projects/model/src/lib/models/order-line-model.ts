@@ -3,4 +3,5 @@ export interface OrderLineModel {
     isDeleted: boolean;
     orderId: string;
     quantity: number;
+    phaseType: string;
 }

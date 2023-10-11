@@ -91,7 +91,40 @@ describe('DropdownUtilitiesService', () => {
       listener({ target: htmlElementContainer });
 
       result.remove();
+      tick();
       expect(window.removeEventListener).toHaveBeenCalledOnceWith('click', listener);
+    }));
+
+    it('should remove the event listener even after being requested before it was added', fakeAsync(() => {
+      const htmlElementContainer = document.createElement('body');
+      document.body.appendChild(htmlElementContainer);
+      const insideHtmlElement = document.createElement('div');
+      htmlElementContainer.append(insideHtmlElement);
+      const callback = jasmine.createSpy();
+
+      const result = service.listenToOutsideClick(() => insideHtmlElement, callback);
+
+      result.remove();
+      tick(); // add eventListener is called after tick
+
+      const listener = (window.addEventListener as jasmine.Spy).calls.mostRecent().args[1];
+      expect(window.removeEventListener).toHaveBeenCalledOnceWith('click', listener);
+      expect(window.addEventListener).toHaveBeenCalledBefore(window.removeEventListener);
+    }));
+
+    it('should call callback when html element is undefined', fakeAsync(() => {
+      const htmlElementContainer = document.createElement('body');
+      document.body.appendChild(htmlElementContainer);
+      const insideHtmlElement = document.createElement('div');
+      htmlElementContainer.append(insideHtmlElement);
+      const callback = jasmine.createSpy();
+
+      service.listenToOutsideClick(() => undefined, callback);
+
+      tick();
+      const listener = (window.addEventListener as jasmine.Spy).calls.mostRecent().args[1];
+      listener({ target: htmlElementContainer });
+      expect(callback).toHaveBeenCalled();
     }));
   });
 });

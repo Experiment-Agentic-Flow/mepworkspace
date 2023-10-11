@@ -1,6 +1,6 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { AssemblyContentItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
@@ -13,7 +13,7 @@ import { defaultAddToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/sh
 import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { BehaviorSubject, Observable, ReplaySubject, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 
@@ -21,6 +21,7 @@ import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid
   selector: 'mep-assembly-items',
   templateUrl: './assembly-items-grid.component.html',
   styleUrls: ['./assembly-items-grid.component.scss'],
+  providers: [AssemblyItemsFacade]
 })
 export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
@@ -32,7 +33,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   unsubscribe$ = new Subject();
   itemArrayStore: ArrayStore;
   itemsLoaded = false;
-  private selectedRow = new BehaviorSubject<AssemblyContentItem>(undefined);
+  private selectedRow = new BehaviorSubject<AssemblyItem>(undefined);
   selectedRow$ = this.selectedRow.asObservable();
 
   constructor(
@@ -55,6 +56,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
         this.columnDefinitions.howOften,
         this.columnDefinitions.totalQuantity,
       ],
+      showColumnHeaderTooltips: true,
       dataSource: new DataSource({ store: this.itemArrayStore, reshapeOnPush: true }),
     });
 
@@ -114,7 +116,6 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
         let tooltipText = '';
         if (row) {
           if ((<any>this.mepGrid.dxGrid.dataSource).length < 2) {
-            //Assembly item list cannot be empty
             tooltipText = this.translocoService.translate(
               'assembliesTakeoffFeature.assemblyItems.assemblyItemListCannotBeEmpty'
             );
@@ -131,12 +132,12 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
 
     if (change) {
       e.cancel = true;
-      if (Object.keys(change.data).includes('assemblyItemFrequency')) {
-        this.assemblyItemsFacade.itemsFrequencyChanged(change.key.itemId, change.data.assemblyItemFrequency);
-      } else if (Object.keys(change.data).includes('quantity')) {
-        this.assemblyItemsFacade.itemsCountChanged(change.key.itemId, change.data.quantity);
+      if (Object.keys(change.data).includes(this.columnDefinitions.howOften.dataField)) {
+        this.assemblyItemsFacade.itemFrequencyChanged(change.key.itemId, change.data.frequency);
+      } else if (Object.keys(change.data).includes(this.columnDefinitions.howMany.dataField)) {
+        this.assemblyItemsFacade.itemCountChanged(change.key.itemId, change.data.quantity);
       } else if (change.data.measureType) {
-        this.assemblyItemsFacade.measureTypeChanged(change.key.itemId, change.data.measureType);
+        this.assemblyItemsFacade.itemMeasureTypeChanged(change.key.itemId, change.data.measureType);
       }
     }
   }
@@ -145,7 +146,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     const deleteDialog = this.dialogService.deleteConfirmation();
     deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
-        this.assemblyItemsFacade.assemblyItemDeleted(itemId);
+        this.assemblyItemsFacade.itemDeleted(itemId);
         this.selectedRow.next(undefined);
       }
     });

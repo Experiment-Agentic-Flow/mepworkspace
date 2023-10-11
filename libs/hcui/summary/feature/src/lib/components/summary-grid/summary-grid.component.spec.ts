@@ -226,7 +226,13 @@ describe('SummaryGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      expect(mepGrid.gridOptions.remoteOperations).toBeTruthy();
+      expect(mepGrid.gridOptions.remoteOperations).toEqual({
+        filtering: true,
+        grouping: true,
+        paging: true,
+        sorting: true,
+        summary: true,
+      });
     });
 
     it('should use selectedEstimateId to create the custom store for the summary datagrid', () => {
@@ -934,42 +940,6 @@ describe('SummaryGridComponent', () => {
       });
 
       expect(result.visible).toBeFalsy();
-    });
-  });
-
-  describe('Alternate item Notifications', () => {
-    it('should show icon on item description when item is an alternate', () => {
-      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
-      columnDefinition.itemDescription.dataField = 'itemDescription';
-
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
-        column: { dataField: columnDefinition.itemDescription.dataField },
-        data: {
-          replacedId: 'replaced-id-1',
-        },
-      });
-
-      expect(result.visible).toEqual(true);
-    });
-
-    it('should not show icon on item description when item is not an alternate', () => {
-      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
-      columnDefinition.itemDescription.dataField = 'itemDescription';
-
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
-        column: { dataField: columnDefinition.itemDescription.dataField },
-        data: {},
-      });
-
-      expect(result.visible).toEqual(false);
     });
   });
 
@@ -1865,7 +1835,7 @@ describe('SummaryGridComponent', () => {
           },
           {
             item: { itemId: 'luckins-001', catalog: Catalog.Luckins, priceLaborUnitDisplayValue: '' },
-            expected: { identifier: 'luckins-001', source: IdentifierSource.LUCKINS },
+            expected: { identifier: 'luckins-001', source: IdentifierSource.TOPAZID },
           },
           {
             item: { itemId: 'topaz-001', catalog: Catalog.TopazNaElectrical, priceLaborUnitDisplayValue: '' },
@@ -2467,7 +2437,7 @@ describe('SummaryGridComponent', () => {
         const fixture = TestBed.createComponent(SummaryGridComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
-        component.mepGrid.dxGrid = <any>{ instance: {} };
+        component.mepGrid.dxGrid = <any>{ instance: {}, remoteOperations: { filtering: true } };
 
         const saveAsSpy = spyOn(component.fileSaver, 'saveAs');
         const exportDataGridSpy = spyOn(component.excelExporter, 'exportDataGrid').and.returnValue(

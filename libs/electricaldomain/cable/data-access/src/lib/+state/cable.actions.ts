@@ -1,6 +1,6 @@
 import { createAction, props } from '@ngrx/store';
 import { CableEntity, ViewCable, CableType, CableEuroClassification, EuroClass, CableEuroClassificationOptions, InstallationMethod, CableLength,
-    CableConfig, ReducedNeutral } from './cable.models';
+    CableConfig, ReducedNeutral, MaxDisconnectionTimeMode } from './cable.models';
 import { ApplyResponse, Phase } from '../../../../../common/data-access/src/lib/common.models';
 
 export const getCableOptions = createAction('[Get Cable Options]', props<{projectId: string, cableId: string}>());
@@ -60,3 +60,13 @@ export const setReducedNeutralSizeId = createAction('[Set Reduced Neutral Size I
 export const setCompliesTo5226201Or5226204 = createAction('[Set CompliesTo5226201Or5226204]', props<{compliesTo5226201Or5226204: boolean}>());
 export const setCompliesTo5226202Or5226203 = createAction('[Set CompliesTo5226202Or5226203]', props<{compliesTo5226202Or5226203: boolean}>());
 export const setCompliesTo5226204 = createAction('[Set CompliesTo5226204]', props<{compliesTo5226204: boolean}>());
+export const setMaxDisconnectionTimeMode = createAction('[Set Max Disconnection Time Mode]', props<{maxDisconnectionTimeMode: MaxDisconnectionTimeMode}>());
+export const setDisconnectionTime = createAction('[Set Disconnection Time]', props<{disconnectionTime: number}>());
+export const setNoInParallel = createAction('[Set No In Parallel]', props<{noInParallel: number}>());
+export const setIsSpacedMoreThanTwo = createAction('[Set Is Spaced More Than Two]', props<{isSpacedMoreThanTwo: boolean}>());
+
+export const setNoGroupedCircuits = createAction('[Set No. of Grouped Circuits]', props<{noGroupedCircuits: number}>());
+export const setLiableToSimOverload = createAction('[Set Liable to Simulated Overload]', props<{isLiableToSimOverload: boolean}>());
+
+export const setApplyEnabled = createAction('[Enable Apply button]', props<{isApplyEnabled: boolean}>());
+export const setApplyingStatus = createAction('[Enable Applying]', props<{isApplying: boolean}>());

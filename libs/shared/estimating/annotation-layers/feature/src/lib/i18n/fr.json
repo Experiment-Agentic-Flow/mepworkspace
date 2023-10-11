@@ -51,10 +51,18 @@
     "selectStyle": "Sélectionnez le style",
     "removeLayer": "Supprimer le calque",
     "unableToDeleteLayer": "Impossible de supprimer. Vous devez avoir au moins une couche.",
-    "editLayerTemplate": "Modifier le modèle de calque"
+    "editLayerTemplate": "Modifier le modèle de calque",
+    "duplicateLayerName": "Veuillez entrer un nom de calque unique"
   },
   "layerTemplatesToolbar": {
     "deleteButton": "Supprimer",
     "editButton": "Modifier"
+  },
+  "importLayerTemplate": {
+    "importLayerTemplateTitle": "Importer un modèle de calque",
+    "description": "Choisissez un modèle de calque que vous souhaitez utiliser pour ce travail.",
+    "templates": "Modèles",
+    "cancel": "Annuler",
+    "import": "Importer"
   }
 }

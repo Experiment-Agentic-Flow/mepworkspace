@@ -193,7 +193,37 @@ describe('DrawingTabComponent', () => {
       callback();
 
       expect(component.isDropdownOpen).toBe(false);
-      expect(component.toggleMenu).toHaveBeenCalled();
+      expect(component.onCloseDrawingSelect).toHaveBeenCalled();
+      expect(listener.remove).toHaveBeenCalled();
+    });
+
+    it('should keep dropdown closed when callback is called', () => {
+      createComponent();
+
+      const nativeElement = document.createElement('div');
+      component.dropdownContent = { nativeElement };
+      component.isDropdownOpen = false;
+      const listener = { remove: () => {} };
+      spyOn(listener, 'remove');
+      spyOn(component, 'onCloseDrawingSelect');
+      (dropdownUtilitiesService.listenToOutsideClick as jasmine.Spy).and.returnValue(listener);
+
+      component.toggleMenu();
+
+      expect(component.isDropdownOpen).toBe(true);
+      expect(dropdownUtilitiesService.listenToOutsideClick).toHaveBeenCalled();
+      const [getElement, callback] = (dropdownUtilitiesService.listenToOutsideClick as jasmine.Spy).calls.argsFor(0);
+      expect(getElement()).toBe(component.dropdownContent.nativeElement);
+
+      component.toggleMenu();
+
+      expect(component.isDropdownOpen).toBe(false);
+      expect(component.onCloseDrawingSelect).toHaveBeenCalled();
+      expect(listener.remove).toHaveBeenCalled();
+
+      callback();
+
+      expect(component.isDropdownOpen).toBe(false);
       expect(component.onCloseDrawingSelect).toHaveBeenCalled();
       expect(listener.remove).toHaveBeenCalled();
     });

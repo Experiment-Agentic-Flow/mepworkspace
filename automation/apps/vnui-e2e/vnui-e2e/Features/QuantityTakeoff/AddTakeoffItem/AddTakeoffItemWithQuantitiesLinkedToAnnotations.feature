@@ -5,7 +5,7 @@ As an estimator, I want to add new Takeoff Items so that I can link the Takeoff 
 @Smoke
 Scenario: Add new Takeoff Item with the Takeoff Quantities linked to annotations on the drawing
   Given the <estimator> has logged in
-  And the estimator is on the graphical takeoff page
+  And the estimator is on the quantity takeoff page
   When the estimator clicks the Add Takeoff button
   And enters the Item Description
   * selects Window from the Item Type dropdown menu

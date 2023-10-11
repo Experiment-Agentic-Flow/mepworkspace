@@ -1,5 +1,6 @@
 using hcui_e2e.Pages.FavoritesLists;
 using hcui_e2e.Pages.ItemLibrary;
+using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Pages;
@@ -67,7 +68,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _itemLibraryPage.WaitForItemListToBeVisible();
     }
 
-    public void CreateMultipleItemLists(string itemListName1, string itemListName2, ItemLibrary item1, ItemLibrary item2, bool firstItemquantityIs = false, bool secondItemquantityIs = false)
+    public void CreateMultipleItemLists(string itemListName1, string itemListName2, EstimateLineItemData item1, EstimateLineItemData item2, bool firstItemquantityIs = false, bool secondItemquantityIs = false)
     {
       DeleteAllFolders();
       DeleteAllItemLists();
@@ -145,7 +146,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
 
     public void FirstCommonStepsBeforeAddEditDeleteMyContent()
     {
-      WaitForAllThreeSpinnersToBeInvisible();
+      _spinner.WaitForBackgroundSpinnerToBeInvisible();
       _itemLibraryPage.ClickMenuProjects();
       _waitHelper.WaitUntilUrlContains("projects");
       _projectsPage.WaitUntilCreateButtonVisible();
@@ -158,14 +159,14 @@ namespace hcui_e2e.Helpers.ItemLibrary
       }
       _itemLibraryPage.ClickItemLibrary();
       _waitHelper.WaitUntilUrlContains("mycontent");
-      WaitForAllThreeSpinnersToBeInvisible();
+      _spinner.WaitForBackgroundSpinnerToBeInvisible();
     }
 
     public void WaitForAllThreeSpinnersToBeInvisible()
     {
-      _spinner.WaitForBigOrangerSpinnerToBeInvisible();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
     private void CommonStepsBeforeAddingAnItemList(string itemListName)

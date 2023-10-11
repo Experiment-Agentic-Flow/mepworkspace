@@ -6,7 +6,6 @@ import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/summary/data-access';
-import { LuckinsFacade } from '@hcworkspace/hcui/legacy/luckinsmodule';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { ContactsFacade } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
@@ -58,7 +57,6 @@ export class SummaryFeatureStateService extends StateService {
     licenseFacade: LicenseFacade,
     customerFacade: CustomerFacade,
     private contactsFacade: ContactsFacade,
-    private luckinsFacade: LuckinsFacade,
     private drawingFacade: DrawingsFacade,
     contentViewTypeService: ContentViewTypeService,
     private distributorPricingFacade: DistributorPricingFacade,

@@ -1,4 +1,9 @@
-<div class="button-holder" [class.vertical]="stackVertical" *transloco="let t; read: 'drawingsFeature.takeoff'">
+<div
+  class="button-holder canvas-toolbar-controls"
+  [ngClass]="{ 'toolbar-disabled': !canRotate }"
+  [class.vertical]="stackVertical"
+  *transloco="let t; read: 'drawingsFeature.takeoff'"
+>
   <div id="btnRotateLeftHolder" [title]="canRotate ? t('footer.rotateLeft') : t('footer.unableToRotate')">
     <button
       [ngClass]="{ 'btn-disabled': !canRotate }"
@@ -8,7 +13,7 @@
       (keyup)="$event.preventDefault(); $event.stopPropagation()"
       (click)="onRotationChanged(-90)"
     >
-    <svg-icon class="canvas-toolbar-svg-icon" src="\assets\estimation\images\rotate-left.svg"></svg-icon>
+      <svg-icon class="canvas-toolbar-svg-icon" src="\assets\estimation\images\rotate-left.svg"></svg-icon>
     </button>
   </div>
   <div id="btnRotateRightHolder" [title]="canRotate ? t('footer.rotateRight') : t('footer.unableToRotate')">
@@ -20,7 +25,7 @@
       (keyup)="$event.preventDefault(); $event.stopPropagation()"
       (click)="onRotationChanged(90)"
     >
-    <svg-icon class="canvas-toolbar-svg-icon" src="\assets\estimation\images\rotate-right.svg"></svg-icon>
+      <svg-icon class="canvas-toolbar-svg-icon" src="\assets\estimation\images\rotate-right.svg"></svg-icon>
     </button>
   </div>
 </div>

@@ -5,7 +5,7 @@ using TechTalk.SpecFlow;
 using vnui_e2e.Helper.TakeoffManager;
 using vnui_e2e.Models;
 using vnui_e2e.Pages.TakeoffManager;
-using vnui_e2e.TestData.AddTakeoffItemWithQuantitiesLinkedToAnnotations;
+using vnui_e2e.TestData.ItemTypesAndQuantities;
 
 namespace vnui_e2e.Steps.QuantityTakeoff.AddTakeoffItem
 {
@@ -17,7 +17,7 @@ namespace vnui_e2e.Steps.QuantityTakeoff.AddTakeoffItem
     private TakeoffHelper _takeoffHelper;
     private TakeoffItemDto? _takeoffItemDataJson;
     private TakeoffManagerTablePage _takeoffManagerTablePage;
-    private ItemTypeAndQuantitiesConfig itemTypeAndQuantitiesConfig = JsonConvert.DeserializeObject<ItemTypeAndQuantitiesConfig>(File.ReadAllText(@"../../../TestData/AddTakeoffItemWithQuantitiesLinkedToAnnotations/ItemTypeAndQuantitiesConfig.json"));
+    private ItemTypeAndQuantitiesConfig itemTypeAndQuantitiesConfig = JsonConvert.DeserializeObject<ItemTypeAndQuantitiesConfig>(File.ReadAllText(@"../../../TestData/ItemTypesAndQuantities/ItemTypeAndQuantitiesConfig.json"));
 
     public AddTakeoffItemWithManuallyEnteredQuantityValuesStepDefinitions(TakeoffManagerTablePage takeoffManagerTablePage, NewTakeoffItemSidePanelPage newTakeoffItemSidePanelPage, TakeoffHelper takeoffHelper, WebDriverManager driverManager)
     {
@@ -27,6 +27,15 @@ namespace vnui_e2e.Steps.QuantityTakeoff.AddTakeoffItem
       _driverManager = driverManager;
 
       _takeoffItemDataJson = JsonConvert.DeserializeObject<TakeoffItemDto>(File.ReadAllText(@"../../../TestData/AddTakeoffItemWithManuallyEnteredQuantityValues/NewTakeoffItemData.json"));
+    }
+
+    [Given(@"the estimator has added a Window based Takeoff Item with manually entered quantity values")]
+    public void GivenTheEstimatorHasAddedAWindowBasedTakeoffItemWithManuallyEnteredQuantityValues()
+    {
+      if (_takeoffItemDataJson != null)
+      {
+        _takeoffHelper.AddNewTakeoffItemWithManuallyEnteredQuantityValues(_takeoffItemDataJson);
+      }
     }
 
     [Then(@"the takeoff item should be added to the Takeoff Manager Table")]
@@ -44,7 +53,7 @@ namespace vnui_e2e.Steps.QuantityTakeoff.AddTakeoffItem
           List<string> quantitiesForTheGivenItemType = itemTypeAndQuantitiesConfig.ItemTypeQuantitiesMapping[_takeoffItemDataJson.ItemType];
           foreach (var quantity in quantitiesForTheGivenItemType)
           {
-            decimal quantityGridCellValue = _takeoffManagerTablePage.GetQuantityGridCellValueByIndex(quantity, 0);
+            decimal quantityGridCellValue = _takeoffManagerTablePage.GetGridCellValueByIndex(quantity, 0);
             takeoffItemDataReturnedFromTakeoffManagerTable.Quantities.Add(quantity, quantityGridCellValue);
           }
 

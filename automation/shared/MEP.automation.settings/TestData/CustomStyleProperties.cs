@@ -1,7 +1,8 @@
 namespace MEP.automation.settings.TestData
 {
-  class CustomStyleProperties
+  public class CustomStyleProperties
   {
+    public string duplicateCompanyStyleName { get; set; }
     public string highlighterWidth { get; set; }
     public string industry { get; set; }
     public string linePattern { get; set; }

@@ -36,9 +36,7 @@ Scenario: Draw Polygon Workspace on Primary Window and Sync to Secondary Drawing
   @secondaryDrawingWindow 
 Scenario: Draw Unlinked Area on Primary Window and Sync to Secondary Drawing Window
   Given the estimator for <regionIndustry> has logged in
-  And the estimator creates a new <unitOfMeasure> job
-  And the estimator uploads the drawing and set <unitOfMeasure> scale
-  When the estimator draws an unlinked area annotation on default layer with default style
+  When the estimator upload a single page drawing and draws an unlinked area annotation on default layer with default style
   And the estimator launches a secondary drawing window from the canvas drawing dropdown
   And the estimator switches focus to secondary drawing window
   Then the estimator validates the context menu is shown on detached window for synced annotation
@@ -68,12 +66,10 @@ Scenario: Draw Rectangle on Primary Window and Sync to Secondary Drawing Window
   @secondaryDrawingWindow 
 Scenario: Draw Dimension on Primary Window and Sync to Secondary Drawing Window
   Given the estimator for <regionIndustry> has logged in
-  And the estimator creates a new <unitOfMeasure> job
-  And the estimator uploads the drawing and set <unitOfMeasure> scale
-  When the estimator draws a dimension annotation on default layer with default style
+  When the estimator upload a single page drawing and draws a dimension annotation on default layer with default style
   And the estimator launches a secondary drawing window from the canvas drawing dropdown
   And the estimator switches focus to secondary drawing window
-  Then the estimator validates the context menu is shown on detached window for synced annotation
+  Then the estimator validates the context menu is shown on detached window for synced dimension annotation
   
 
        Examples: 
@@ -89,7 +85,7 @@ Scenario: Draw Unlinked Length on Primary Window and Sync to Secondary Drawing W
   When the estimator draws three segment unlinked length annotation on default layer with default style 
   And the estimator launches a secondary drawing window from the canvas drawing dropdown
   And the estimator switches focus to secondary drawing window
-  Then the estimator validates the context menu is shown on detached window for synced annotation
+  Then the estimator validates the context menu is shown on detached window for synced unlinked length annotation
   
 
        Examples: 
@@ -105,7 +101,7 @@ Scenario: Draw Unlinked Manual Count on Primary Window and Sync to Secondary Dra
   When the estimator draws a five point unlinked manual count annotation on default layer with default style
   And the estimator launches a secondary drawing window from the canvas drawing dropdown
   And the estimator switches focus to secondary drawing window
-  Then the estimator validates the context menu is shown on detached window for synced annotation
+  Then the estimator validates the context menu is shown on detached window for synced unlinked manual count annotation
   
 
        Examples: 
@@ -137,7 +133,7 @@ Scenario: Draw Note on Primary Window and Sync to Secondary Drawing Window
   When the estimator draws a note annotation on default layer with default style
   And the estimator launches a secondary drawing window from the canvas drawing dropdown
   And the estimator switches focus to secondary drawing window
-  Then the estimator validates the context menu is shown on detached window for synced annotation
+  Then the estimator validates the context menu is shown on detached window for synced note annotation
   
 
        Examples: 
@@ -153,7 +149,7 @@ Scenario: Draw Line Highlighter on Primary Window and Sync to Secondary Drawing 
   When the estimator draws a line highlighter annotation on default layer with default style
   And the estimator launches a secondary drawing window from the canvas drawing dropdown
   And the estimator switches focus to secondary drawing window
-  Then the estimator validates the context menu is shown on detached window for synced annotation
+  Then the estimator validates the context menu is shown on detached window for synced line highlighter annotation
   
 
        Examples: 
@@ -169,7 +165,7 @@ Scenario: Draw Freehand Highlighter on Primary Window and Sync to Secondary Draw
   When the estimator draws a freehand highlighter annotation on default layer with default style
   And the estimator launches a secondary drawing window from the canvas drawing dropdown
   And the estimator switches focus to secondary drawing window
-  Then the estimator validates the context menu is shown on detached window for synced annotation
+  Then the estimator validates the context menu is shown on detached window for synced freehand highlighter annotation
   
 
        Examples: 

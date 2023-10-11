@@ -49,7 +49,7 @@ describe('LoginOrchestrationEffects', () => {
     actions$ = hot('a',  { a: new SetToken({token: 'dummyToken'} as any) });
 
     expect(subject.setToken$).toBeObservable(actions$);
-    expect(routerSpy).toHaveBeenCalledWith(['']);
+    expect(routerSpy).toHaveBeenCalledWith(['projects']);
   });
 
   describe('sendGainSightInfo', () => {

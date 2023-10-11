@@ -43,11 +43,16 @@
       "requiredQuantity": "Quantité requise",
       "orderedQuantity": "Quantité commandée",
       "outstandingQuantity": "Quantité en souffrance",
-      "Order#": "N° de bon de commande",
+      "Quote/Order#": "N° de bon de citation/commande",
+      "ordersTooltip": "Number of orders",
+      "quotesTooltip": "Number of quotes",
       "orderButton": {
         "tooltipForNoItemSelected": "Pour créer une commande, sélectionnez d'abord un ou plusieurs article(s)",
         "tooltipForNoSupplier": "To create an order, supplier pricing must be applied",
         "text": "Commande"
+      },
+      "addNewButton": {
+        "text": "Ajouter de nouveaux éléments"
       },
       "quoteButton": {
         "tooltipForNoItemSelected": "To create a quote, select an item(s) first",
@@ -60,6 +65,31 @@
         "priceUpdateSuccessMessage": "Les prix ont été mis à jour",
         "priceUpdateFailedMessage": "Erreur lors de l'application des mises à jour de prix. Veuillez réessayer",
         "userDefinedPriceTooltip": "Prix du fournisseur défini par l'utilisateur"
+      },
+      "deleteBomLinesButton": {
+        "tooltipForNoItemSelected": "Select an item(s) to remove it from the BOM",
+        "text": "Remove item(s) from BOM"
+      },
+      "deleteBomLinesDialogForbidden": {
+        "close": "Close",
+        "title": "Selected Item(s) Cannot Be Deleted",
+        "message": "Items associated with a quote or order cannot be deleted."
+      },
+      "deleteBomLinesDialogRestricted": {
+        "continue": "Continue",
+        "cancel": "Cancel",
+        "title": "Some Selected Items Cannot Be Deleted",
+        "message": "Items associated with a quote or order will not be deleted."
+      },
+      "deleteBomLinesDialogAllowed": {
+        "delete": "Yes, Delete",
+        "cancel": "Cancel",
+        "title": "Delete Item(s)",
+        "message": "Are you sure you want to delete the item(s)?"
+      },
+      "deleteBomLinesMessage": {
+        "success": "Successfully deleted BOM item(s)",
+        "failure": "Error deleting BOM item(s)"
       },
       "operationNotAllowed": "Operation not allowed for items not matched",
       "createOrdersFailure": "Une erreur s'est produite lors de la création de la ou des commandes, veuillez réessayer",
