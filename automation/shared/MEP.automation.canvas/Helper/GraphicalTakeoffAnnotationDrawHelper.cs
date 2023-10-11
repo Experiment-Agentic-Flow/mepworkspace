@@ -4,6 +4,7 @@ using MEP.automation.graphicalTakeoff.Pages;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 using System;
+using Xunit.Sdk;
 
 namespace MEP.automation.graphicalTakeoff.Helper
 {
@@ -14,6 +15,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasKeyboardShortcutsHelper _canvasKeyboardShortcutsHelper;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
+    private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
 
     public GraphicalTakeoffAnnotationDrawHelper(WebDriverManager webDriverManager)
@@ -24,6 +26,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _canvasContextMenuHelper = new CanvasContextMenuHelper(_webDriverManager);
       _canvasKeyboardShortcutsHelper = new CanvasKeyboardShortcutsHelper(_webDriverManager);
       _actionsHelper = new ActionsHelper(_webDriverManager);
+      _waitHelper = new WaitHelper(_webDriverManager);
     }
 
     public void DrawAnyBasicAnnotation(string annotationType, string drawType, int[] xyCoords)
@@ -79,7 +82,9 @@ namespace MEP.automation.graphicalTakeoff.Helper
     {
       _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("UnlinkedLength");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _waitHelper.PowerNap("medium");
       _canvasKeyboardShortcutsHelper.ToggleVerticalTakeoffShortcut();
+      _waitHelper.PowerNap("medium");
       _graphicalTakeoffAnnotationPage.ClickVerticalLengthTextField();
       _graphicalTakeoffAnnotationPage.SendKeysVerticalLengthTextField(verticalLengthValue);
       _graphicalTakeoffAnnotationPage.ClickVerticalLengthCommitButton();
