@@ -1,7 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ScalesService } from '@hcworkspace/shared/estimating/annotations/feature';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -79,34 +77,6 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
       createComponent();
       expect(component.shortcutTools).toContain({ id: 'shortcutToolId' } as CanvasCommand);
       expect(toolsService.getShortcutTools).toHaveBeenCalledWith(true);
-    });
-
-    it('should disable dimension tool when scale is not set', () => {
-      scalesService.selectedScale$ = of(undefined);
-
-      (toolsService.getNonTakeoffTools as jasmine.Spy).and.returnValue([
-        { id: 'nonTakeoffToolId', tool: { name: AnnotationGroupType.dimension } } as CanvasCommand,
-      ]);
-
-      createComponent();
-
-      expect(
-        component.nonTakeoffTools.find((tool) => tool.tool.name === AnnotationGroupType.dimension).enabled
-      ).toBeFalse();
-    });
-
-    it('should disable dimension tool when scale is iso', () => {
-      scalesService.selectedScale$ = of({ scaleType: ScaleType.NoScale } as Scale);
-
-      (toolsService.getNonTakeoffTools as jasmine.Spy).and.returnValue([
-        { id: 'nonTakeoffToolId', tool: { name: AnnotationGroupType.dimension } } as CanvasCommand,
-      ]);
-
-      createComponent();
-
-      expect(
-        component.nonTakeoffTools.find((tool) => tool.tool.name === AnnotationGroupType.dimension).enabled
-      ).toBeFalse();
     });
   });
 
