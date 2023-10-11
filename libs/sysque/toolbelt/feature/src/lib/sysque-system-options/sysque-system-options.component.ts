@@ -1,6 +1,6 @@
 import { Component, OnInit, EventEmitter, Input, Output } from '@angular/core';
 import { SystemOptions } from '../models/system-options';
-import { SystemShapes } from '../models/system-shapes';
+import { SystemCategories } from '../models/system-categories';
 
 @Component({
   selector: 'sysque-system-options',
@@ -69,5 +69,5 @@ export class SysqueSystemOptionsComponent implements OnInit {
     this.close.emit();
   }
 
-  sysItems = SystemShapes.getSystemShapes();
+  categories = SystemCategories.getSystemCategories();
 }
