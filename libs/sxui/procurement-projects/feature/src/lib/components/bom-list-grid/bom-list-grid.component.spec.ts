@@ -1,7 +1,7 @@
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { StateService } from '../../application-services/state.service';
 import { DialogService } from '@ngneat/dialog';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent, MockService } from 'ng-mocks';
 
@@ -11,7 +11,6 @@ import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngn
 import { By } from '@angular/platform-browser';
 import {
   CreateBomSignalRReceiverService,
-  SxuiProjectsEffects,
   SxuiProjectsFacade
 } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
@@ -113,9 +112,6 @@ describe('BomListGridComponent', () => {
       loadBoms() { },
       selectedProjectId$: EMPTY,
     };
-    const sxuiProjectsEffects: SxuiProjectsEffects = <any>{
-
-    }
 
     const dialogServiceStub = <any>{
       open() { },
@@ -160,7 +156,6 @@ describe('BomListGridComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: BomListGridConfig, useFactory: () => gridConfigStub },
         { provide: SxuiProjectsFacade, useFactory: () => sxuiProjectsFacade },
-        { provide: SxuiProjectsEffects, useFactory: () => sxuiProjectsEffects },
         { provide: DialogService, useFactory: () => dialogServiceStub },
         { provide: MepDialogService, useFactory: () => mepDialogServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
@@ -316,5 +311,30 @@ describe('BomListGridComponent', () => {
         dialogMinHeight: defaultDialogOptions.dialogMinHeight,
       } as MEPDialogOptions);
     });
+  })
+
+  describe('reloadGridOnDelete', () => {
+    it('should call reloadGridOnDelete once BOM was successfully delete', fakeAsync(() => {
+      const sxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
+      sxuiProjectsFacade.selectedProjectId$ = of('id');
+      sxuiProjectsFacade.isDeleteBomSuccess$ = of();
+      const loadBomsSpy = spyOn(sxuiProjectsFacade, 'loadBoms');
+      const toastService = TestBed.inject(MepToastService);
+      toastService.success = jasmine.createSpy('success');
+
+      fixture.componentInstance.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            refresh: jasmine.createSpy('refresh'),
+          },
+        },
+      };
+
+      component.reloadGridOnDelete();
+
+      expect(loadBomsSpy).toHaveBeenCalled();
+      expect( fixture.componentInstance.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+      expect(toastService.success).toHaveBeenCalledWith(`en.${translocoScopeKey}.deleteBOMSuccessMessage`);
+    }));
   })
 });
