@@ -21,7 +21,6 @@ namespace hcui_e2e.Steps.EstimatesSteps
   public class EstimateFeatureSteps
   {
     private EstimateHelper _estimateHelper;
-    private EstimateHelper _estimateSetUp;
     private EstimatesPage _estimatesPage;
     private ProjectHelper _projectHelper;
     private WaitHelper _waitHelper;
@@ -32,7 +31,6 @@ namespace hcui_e2e.Steps.EstimatesSteps
     public EstimateFeatureSteps(EstimateHelper estimateHelper, EstimatesPage estimatesPage, ProjectHelper projectHelper, WaitHelper waitHelper,AuditTrailPage auditTrailPage)
     {
       _estimateHelper = estimateHelper;
-      _estimateSetUp = estimateHelper;
       _estimatesPage = estimatesPage;
       _projectHelper = projectHelper;
       _waitHelper = waitHelper;
