@@ -238,5 +238,19 @@ namespace hcui_e2e.Steps.SummarySteps
       _assertHelper.AssertHelper_SummaryGrid(EditLabor, 0);
       _summaryHelper.VerifySummaryFooterPriceAndLabor(EditLabor.TotalLabor, EditLabor.TotalPriceInFooter, false);
     }
+
+    [Then(@"the correct text is displayed for price")]
+    public void ThenTheCorrectTextIsDisplayedForPrice()
+    {
+      Assert.Equal("Items filtered on 'Missing Price' Clear", _summaryPage.ReturnTextForSummaryNotificationText());
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"the correct text is displayed for labor")]
+    public void ThenTheCorrectTextIsDisplayedForLabor()
+    {
+      Assert.Equal("Items filtered on 'Missing Labor' Clear", _summaryPage.ReturnTextForSummaryNotificationText());
+      _projectHelper.DeleteAllProjects();
+    }
   }
 }

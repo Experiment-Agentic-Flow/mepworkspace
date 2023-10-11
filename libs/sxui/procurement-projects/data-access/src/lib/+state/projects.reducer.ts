@@ -83,6 +83,14 @@ const projectsReducer = createReducer(
   on(SxuiProjectsActions.selectedBomLines, (state, action) => ({
     ...state,
     selectedBomLines: action.selectedBomLines
+  on(SxuiProjectsActions.deleteBomLinesSuccess, (state, action) => ({
+    ...state,
+    bomLines: {
+      ...state.bomLines,
+      itemCount: state.bomLines.itemCount - action.bomLineIds.length,
+      totalItems: state.bomLines.totalItems - action.bomLineIds.length,
+      items: state.bomLines.items.filter((bomLine) => !action.bomLineIds.includes(bomLine.id))
+    } as Paginated<BomLineResponse>
   }))
 );
 

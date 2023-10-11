@@ -20,5 +20,11 @@
     "discardChanges": "Discard Changes",
     "alertMessage": "Are you sure you wish to discard changes made to '{{viewName}}' view? This cannot be undone.",
     "cancel": "Cancel"
+  },
+  "deleteDialog":{
+    "deleteView": "Delete View",
+    "alertMessage": "Are you sure you wish to delete '{{viewName}}' view? This cannot be undone.",
+    "cancel": "Cancel",
+    "viewDeleted": "Your view '{{viewName}}' has been deleted."
   }
 }
