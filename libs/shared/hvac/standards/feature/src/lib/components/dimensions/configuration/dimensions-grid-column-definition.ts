@@ -6,12 +6,14 @@ import { DimensionCellTemplateComponent } from '../templates/dimension-cell-temp
 import { UnitConversionService } from '../../../services/unit-conversion.service';
 import { Shape } from '@hcworkspace/shared/hvac/standards/model';
 import { delay } from 'rxjs/operators';
+import { PropertiesConfigurationService } from '../../../services/properties-configuration.service';
 
 @Injectable()
 export class DimensionsGridColumnDefinition {
 
   constructor(private translocoService: TranslocoService,
-    private unitConversionService: UnitConversionService) { }
+    private unitConversionService: UnitConversionService,
+    private readonly properiesConfigurationService: PropertiesConfigurationService) { }
 
   public shape: string;
   public onDimensionColumnDuplicateValidation: (event: any) => boolean = undefined;
@@ -100,8 +102,8 @@ export class DimensionsGridColumnDefinition {
       // this min is set for not allowing user to add negative values
       min: 0,
       showSpinButtons: false,
-      onKeyDown: (event) => this.keyDownValidator(event),
-      onPaste: (event) => this.pasteEvent(event)
+      onKeyDown: (event) => this.properiesConfigurationService.keyDownValidator(event),
+      onPaste: (event) => this.properiesConfigurationService.pasteEvent(event)
     };
   }
   getLookupEditorOptions() {
@@ -110,37 +112,10 @@ export class DimensionsGridColumnDefinition {
       showDataBeforeSearch: true,
       searchTimeout: 0,
       placeholder: '',
-      onKeyDown: (event) => this.keyDownValidator(event),
+      onKeyDown: (event) => this.properiesConfigurationService.keyDownValidator(event),
     };
   }
-
-  keyDownValidator(event) {
-    if (event.event.key === "-") {
-      event.event.preventDefault();
-    }
-  }
-
-  pasteEvent(event) {
-    event.event.originalEvent.preventDefault();
-    let modifiedText = event.event.originalEvent.clipboardData.getData('text').toString().replace(/[^0-9]/g, '')
-
-    const input = event.event.originalEvent.target as HTMLInputElement;
-    const currentPosition = input.selectionStart;
-    const currentValue = input.value;
-    const newValue = currentValue.substring(0, currentPosition) + modifiedText + currentValue.substring(input.selectionEnd);
-    
-    if (newValue) {
-      input.value = newValue;
-    } else {
-      //set default value
-      input.value = '0';
-    }
-
-    // Move the cursor to the end of the pasted text
-    input.selectionStart = currentPosition + modifiedText.length;
-    input.selectionEnd = currentPosition + modifiedText.length;
-  }
-
+  
   onDuplicateValidation(event: any): boolean {
     if (this.onDimensionColumnDuplicateValidation) {
       return this.onDimensionColumnDuplicateValidation(event);
