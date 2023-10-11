@@ -1,15 +1,11 @@
 import { Component, Input } from '@angular/core';
-
 import { Store } from '@ngrx/store';
-import { AboutDialogComponent } from '../about-dialog/about-dialog.component';
 import { ToolGroup } from '../models/tool-item-group';
 import { RotationDirection } from '../models/rotation-direction';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
-import { AboutInfo } from '../models/about-info';
 import { ShiftAction } from '../models/shift-action';
 import { ShowSysquePopupAction } from '../+state/toolbelt.actions';
-import { ImportScheduleInfo } from '../models/import-schedule-model';
-import { ImportScheduleComponent } from '../import-schedule/import-schedule.component';
+import { createDialog } from '../popup-dialog-factory/popup-dialog.facade';
 
 @Component({
   selector: 'hcworkspace-electrical-toolbelt',
@@ -17,79 +13,36 @@ import { ImportScheduleComponent } from '../import-schedule/import-schedule.comp
   styleUrls: ['./electrical-toolbelt.component.scss'],
 })
 export class ElectricalToolbeltComponent {
-    @Input() toolItems: ToolGroup[];
-    rotationValue: number;
-    rotationDirection: RotationDirection;
-    shiftAction: ShiftAction;
-    infoDialogVisible=false;
-    myValue: string;
-    constructor(private store: Store) { }
+  @Input() toolItems: ToolGroup[];
+  rotationValue: number;
+  rotationDirection: RotationDirection;
+  shiftAction: ShiftAction;
+  infoDialogVisible = false;
+  itemName: string;
+  constructor(private store: Store) { }
 
-    emitRotationValue(value: number, direction: RotationDirection):void{
-      //todo
-      this.rotationValue = value;
-      this.rotationDirection = direction;
-      console.log(`Rotation value: ${value} --- Rotation direction: ${direction}` );
+  emitRotationValue(value: number, direction: RotationDirection): void {
+    //todo
+    this.rotationValue = value;
+    this.rotationDirection = direction;
+    console.log(`Rotation value: ${value} --- Rotation direction: ${direction}`);
+  }
+
+  emitShiftValue(shiftAction: ShiftAction) {
+    //todo
+    this.shiftAction = shiftAction;
+    console.log(`Shift value: ${JSON.stringify(shiftAction)} `);
+  }
+
+  showSysquePopup(event: any) {
+    this.itemName = event.itemData.itemName;
+    console.log(this.itemName);
+    let sysquePopupConfig = new SysquePopupConfig();
+
+    let dialog = createDialog(sysquePopupConfig, this.itemName);
+    if (dialog === null) {
+      return;
     }
-
-    emitShiftValue( shiftAction :ShiftAction){
-      //todo
-      this.shiftAction = shiftAction;
-      console.log(`Shift value: ${JSON.stringify(shiftAction)} ` );
-     }
-
-     showSysquePopup(event: any){
-      this.myValue = event.itemData.itemName;
-      console.log(this.myValue);
-      let sysquePopupConfig = new SysquePopupConfig();
-      switch(this.myValue){
-        case "About Electrical":
-          {
-            this.createAboutSysQueDialog(sysquePopupConfig);
-            break;
-          }
-        case "Import Schedule":
-        {
-          this.createImportScheduleDialog(sysquePopupConfig);
-          break;
-        }
-      }
-     
-      this.store.dispatch(ShowSysquePopupAction({sysquePopupConfig: sysquePopupConfig}));
-     }
-
-     createImportScheduleDialog(sysquePopupConfig:SysquePopupConfig) : any{
-      sysquePopupConfig.component = ImportScheduleComponent;
-          sysquePopupConfig.data = new ImportScheduleInfo();
-          (sysquePopupConfig.data as ImportScheduleInfo).scheduleName = "Schedule name";
-          (sysquePopupConfig.data as ImportScheduleInfo).buttonName = "Import";
-          sysquePopupConfig.dragEnabled = true;
-            sysquePopupConfig.visible = true;
-            sysquePopupConfig.width = 493;
-            sysquePopupConfig.height = 298;
-            sysquePopupConfig.componentTitle = "Import Schedule";
-            sysquePopupConfig.hideOnOutsideClick = false;
-            sysquePopupConfig.showCloseButton = true;
-
-      return sysquePopupConfig;
-     }
-
-     createAboutSysQueDialog(sysquePopupConfig:SysquePopupConfig) : any{
-      sysquePopupConfig.component = AboutDialogComponent;
-      sysquePopupConfig.data= new AboutInfo();
-      (sysquePopupConfig.data as AboutInfo).companyName = "Trimble Inc";
-      (sysquePopupConfig.data as AboutInfo).productName = "SysQue Electrical";
-      (sysquePopupConfig.data as AboutInfo).version = "1.0.2";
-      (sysquePopupConfig.data as AboutInfo).copyrights = "© Copyright 2023, Trimble Inc.";
-      (sysquePopupConfig.data as AboutInfo).useremail = "dummyuser@trimble.com";
-      sysquePopupConfig.dragEnabled = true;
-      sysquePopupConfig.visible = true;
-      sysquePopupConfig.width = 700;
-      sysquePopupConfig.height = 700;
-      sysquePopupConfig.componentTitle = "SysQue Electrical";
-      sysquePopupConfig.hideOnOutsideClick = false;
-      sysquePopupConfig.showCloseButton = true;
-
-      return sysquePopupConfig;
-     }
+    this.store.dispatch(ShowSysquePopupAction({ sysquePopupConfig: sysquePopupConfig }));
+  }
 }

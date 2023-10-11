@@ -33,12 +33,20 @@ namespace vnui_e2e.Pages.TakeoffManager
     private By _byItemTypeSelected = By.CssSelector("table[style='table-layout: fixed;'] tbody tr td[class='item-type-class dx-hidden-cell'] div");
     private By _byItemTypeTextInputCell = By.CssSelector("table[style='table-layout: fixed;'] tbody tr td[class='item-type-class dx-editor-cell dx-hidden-cell'] div dx-select-box div div div input");
     private By _byToastMessage = By.CssSelector("[class= \"dx-toast-message\"]");
+    private By _byViewSelectorDropdown = By.CssSelector("div[id='selectView'] div div ng-select");
+    private By _byViewSelectorDropdownOptions = By.CssSelector("div[class*='ng-option ng-option-']");
+    private By _byColumnPickerButton = By.Id("columnPicker");
+    private By _byColumnPickerPopover = By.CssSelector("div[data-test='itemsContainer']");
+    private By _byFixedColumnHeaderNames = By.CssSelector("table[class='dx-datagrid-table dx-datagrid-table-fixed dx-pointer-events-none'] tbody tr td[class*='dx-datagrid-action dx-cell-focus-disabled']  div div");
+    private By _byScrollableColumnHeaderNames = By.CssSelector("table[class='dx-datagrid-table dx-datagrid-table-fixed'] tbody tr td[class*='dx-datagrid-action dx-cell-focus-disabled']  div div");
 
     #endregion By Elements
 
     #region Methods
 
     public void ClickAddTakeoffButton() => ActionsHelper.Click(_byAddTakeoffButton);
+
+    public void ClickColumnPickerButton() => ActionsHelper.Click(_byColumnPickerButton);
 
     public void ClickDeleteButton() => ActionsHelper.Click(_byDeleteButton);
 
@@ -63,6 +71,8 @@ namespace vnui_e2e.Pages.TakeoffManager
     }
 
     public void ClickTakeoffItemDescriptionCellByIndex(int index) => ActionsHelper.Click(_byItemDescriptionCell, index);
+
+    public void ClickViewSelectorDropdown() => ActionsHelper.Click(_byViewSelectorDropdown);
 
     public void EditTakeoffItemDescription(string description, int index)
     {
@@ -110,17 +120,34 @@ namespace vnui_e2e.Pages.TakeoffManager
 
     public string ReturnItemTypeSelectedByIndex(int index) => ActionsHelper.ReturnAttributeValue(_byItemTypeSelected, "title", index);
 
+    public List<string> ReturnListOfColumnHeaderNames()
+    {
+      var fixedColumnHeaderNames = ActionsHelper.ReturnTextFromWebElementsCollection(_byFixedColumnHeaderNames);
+      var scrollableColumnHeaderNames = ActionsHelper.ReturnTextFromWebElementsCollection(_byScrollableColumnHeaderNames);
+      return fixedColumnHeaderNames.Concat(scrollableColumnHeaderNames).ToList();
+    }
+
     public List<string> ReturnListOfTakeoffItemDescription() => ActionsHelper.ReturnAttributeValueFromACollectionOfWebElements(_byItemDescriptionCell, "title");
 
     public string ReturnTakeoffItemDescriptionByIndex(int index) => ActionsHelper.ReturnAttributeValue(_byItemDescriptionCell, "title", index);
 
     public string ReturnToastMessage() => ActionsHelper.ReturnText(_byToastMessage);
 
+    public void SelectDefaultViewFromViewSelectorDropdown()
+    {
+      ClickViewSelectorDropdown();
+      ActionsHelper.Click(_byViewSelectorDropdownOptions, 0);
+    }
+
     public void SelectFirstItemInTheTakeoffManagerTable() => ActionsHelper.Click(_byItemGrabber);
 
     public void WaitForInvisibilityOfToastMessage() => WaitHelper.WaitUntilElementIsInvisible(_byToastMessage);
 
     public void WaitForVisibilityOfToastMessage() => WaitHelper.WaitUntilElementIsVisible(_byToastMessage);
+
+    public void WaitUntilColumnPickerPopoverIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byColumnPickerPopover);
+
+    public void WaitUntilColumnPickerPopoverIsInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byColumnPickerPopover);
 
     #endregion Methods
   }

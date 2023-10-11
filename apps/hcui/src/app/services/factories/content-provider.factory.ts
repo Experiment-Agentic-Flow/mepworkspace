@@ -91,8 +91,7 @@ export class ContentProviderFactory {
       this.licenseFacade.featureTopazDiscoveryUK$,
       this.licenseFacade.featureDevTopazDiscoveryNAMech$,
       this.licenseFacade.isCHLicenseFlag$,
-      this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
-      this.licenseFacade.featureDevRefactorTakeoff$,
+      this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate))
     ]).pipe(
       takeUntil(this.unsubscribe$),
       map(
@@ -101,12 +100,8 @@ export class ContentProviderFactory {
           isTopazDiscoveryUKEnabled,
           isTopazDiscoveryNAMechEnabled,
           isCHLicense,
-          selectedEstimate,
-          isRefactorTakeoffEnabled,
-        ]: [boolean, boolean, boolean, boolean, Estimate, boolean]) => {
-          if (!isRefactorTakeoffEnabled) {
-            return [];
-          }
+          selectedEstimate
+        ]: [boolean, boolean, boolean, boolean, Estimate]) => {
           return this.getContentProviders(
             isUKLicense,
             isTopazDiscoveryUKEnabled,

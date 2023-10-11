@@ -41,8 +41,6 @@ describe('TakeoffReducer', () => {
     [
       QuantityTakeoffPanelAction.quantityTakeoffPanelDestroyed,
       QuantityTakeoffAction.quantityTakeoffCommitSuccess,
-      QuantityTakeoffPanelAction.quantityTakeoffPanelCancelled,
-      QuantityTakeoffPanelAction.quantityTakeoffPanelClosed,
     ].forEach((clearAction) => {
       it(`should clear the state when clear state action ${clearAction.type} type is received`, () => {
         const populatedState = generatePopulateState(state);

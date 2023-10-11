@@ -608,6 +608,7 @@ describe('GraphicalTakeoffStateService', () => {
       annotationGroupId: 'annotationGroupId1',
       count: 3,
       length: 0,
+      itemDescription: "itemDescription",
     };
 
     const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
