@@ -25,6 +25,7 @@
     flex: 0 0 285px;
     flex-direction: column;
     background-color: $col_neutral_gray_light;
+    height: 100%;
 
     .search-panel {
       border-bottom: 1px solid $col_gray_3;
@@ -42,6 +43,7 @@
     flex: 1;
     flex-direction: column;
     overflow: hidden;
+    height: 100%;
 
     .action-panel,
     .applied-result-filter-panel {

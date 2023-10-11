@@ -2062,8 +2062,11 @@ describe('ManageEstimateComponent', () => {
     });
 
     it('should have whitespace validator on empty name in form control', fakeAsync(() => {
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: DiscriminatorIndustry.Mechanical });
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
+
       fixture.detectChanges();
       component.estimateForm.setValue({
         id: '1',
