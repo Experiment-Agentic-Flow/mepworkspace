@@ -3,7 +3,10 @@ import { By } from '@angular/platform-browser';
 import { NavigationStart, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AssemblyType, DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { AutomaticFittingsFacade, AutomaticFittingsToggleFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
+import {
+  AutomaticFittingsFacade,
+  AutomaticFittingsToggleFacade,
+} from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
@@ -36,7 +39,7 @@ import {
   CanvasCommand,
   COMMAND,
   TOOL_CATEGORY,
-  TOOL_TYPE
+  TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
@@ -96,7 +99,6 @@ describe('GraphicalTakeoffComponent', () => {
       userName$: of('test user'),
       hvacIndustryEnabled$: of(false),
       featureDevBreadcrumbs$: of(false),
-      isDeleteTakeoffSagaEnabled$: of(false),
       isLinkedSuccessfully$: of(false),
       isAutoRenameSnapshotPanelOpen$: EMPTY,
       selectedAnnotationGroup$: of(<any>{}),
@@ -114,7 +116,7 @@ describe('GraphicalTakeoffComponent', () => {
       get deleteErrorInformation$() {
         return EMPTY;
       },
-      featureDevAutomaticFittingsPreview$: of(false)
+      featureDevAutomaticFittingsPreview$: of(false),
     });
 
     const graphicalTakeoffFacadeStub = MockService(GraphicalTakeoffFacade, {
@@ -205,11 +207,11 @@ describe('GraphicalTakeoffComponent', () => {
     const automaticFittingsFacadeStub = MockService(AutomaticFittingsFacade, {
       clearSolutionsFromState() {},
       addConnector() {},
-      removeLastConnector() {}
+      removeLastConnector() {},
     });
 
     const automaticFittingsToggleFacadeStub = MockService(AutomaticFittingsToggleFacade, {
-      isFittingGenerationEnabled$: of(false)
+      isFittingGenerationEnabled$: of(false),
     });
 
     await TestBed.configureTestingModule({
@@ -818,46 +820,6 @@ describe('GraphicalTakeoffComponent', () => {
       expect(graphicalTakeoffFacade.deleteTakeoff).toHaveBeenCalledWith('1', 'Item Description');
     });
 
-    it('should delete takeoff when related canvas deleted', () => {
-      const mainGraphicalTakeoffComponent = fixture.debugElement
-        .query(By.directive(MainGraphicalTakeoffComponent))
-        .injector.get(MainGraphicalTakeoffComponent);
-      mainGraphicalTakeoffComponent.canvasAnnotationsDeleted.emit({ itemId: '1', itemDescription: 'Item Description' });
-
-      expect(graphicalTakeoffFacade.deleteTakeoff).toHaveBeenCalledWith('1', 'Item Description');
-    });
-
-    it('should not delete takeoff when canvas with null item id been deleted', () => {
-      const mainGraphicalTakeoffComponent = fixture.debugElement
-        .query(By.directive(MainGraphicalTakeoffComponent))
-        .injector.get(MainGraphicalTakeoffComponent);
-      mainGraphicalTakeoffComponent.canvasAnnotationsDeleted.emit({});
-
-      expect(graphicalTakeoffFacade.deleteTakeoff).not.toHaveBeenCalled();
-    });
-
-    it('should delete line items by annotation group when related canvas deleted and automatic fittings', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.featureAutomaticFittings$ = of(true);
-
-      graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
-      spyOn(graphicalTakeoffFacade, 'deleteLineItemsByAnnotationGroup');
-      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const mainGraphicalTakeoffComponent = fixture.debugElement
-        .query(By.directive(MainGraphicalTakeoffComponent))
-        .injector.get(MainGraphicalTakeoffComponent);
-      mainGraphicalTakeoffComponent.canvasAnnotationsDeleted.emit({
-        itemId: '1',
-        itemDescription: 'Item Description',
-        takeoffIdsToDelete: ['1', '2'],
-      });
-
-      expect(graphicalTakeoffFacade.deleteLineItemsByAnnotationGroup).toHaveBeenCalledWith(['1', '2'], '1');
-    });
-
     it('should delete line items by annotation group when main item with annotation is deleted from audit trail', () => {
       const stateService = TestBed.inject(StateService);
       stateService.featureAutomaticFittings$ = of(true);
@@ -1212,7 +1174,6 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
-
   describe('Auto Rename Panel', () => {
     it('should call closeBottomPanel and set isBottomPanelOpen$ with true when the auto rename panel is open', () => {
       const stateService = TestBed.inject(StateService);
@@ -1497,22 +1458,8 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
-  [true, false].forEach((flagValue) => {
-    it('should set isDeleteTakeoffSagaEnabled with the value of isDeleteTakeoffSagaEnabled$ from state', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isDeleteTakeoffSagaEnabled$ = of(flagValue);
-
-      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(component.isDeleteTakeoffSagaEnabled).toEqual(flagValue);
-    });
-  });
-
-  it('should call startDeleteTakeoff and start the spinner when isDeleteTakeoffSagaEnabled is true on onCanvasAnnotationsDeleted', () => {
+  it('should call startDeleteTakeoff and start the spinner on onCanvasAnnotationsDeleted', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    stateService.isDeleteTakeoffSagaEnabled$ = of(true);
     const expectedEstimateId = 'est_id1';
     stateService.selectedEstimateId$ = of(expectedEstimateId);
     const startDeleteTakeoffSpy = spyOn(stateService, 'startDeleteTakeoff');
@@ -1984,10 +1931,9 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
-  it('should stop the spinner when isDeleteTakeoffSagaEnabled$ and isDeleteTakeoffSuccessfully$ are true', () => {
+  it('should stop the spinner when isDeleteTakeoffSuccessfully$ is true', () => {
     const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
     const stateService = TestBed.inject(StateService);
-    stateService.isDeleteTakeoffSagaEnabled$ = of(true);
     spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(undefined));
     spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(true));
 
@@ -2001,31 +1947,23 @@ describe('GraphicalTakeoffComponent', () => {
     expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(false);
   });
 
-  [
-    { isDeleteTakeoffSagaEnabled: false, isDeleteTakeoffSuccessfully: true },
-    { isDeleteTakeoffSagaEnabled: true, isDeleteTakeoffSuccessfully: false },
-    { isDeleteTakeoffSagaEnabled: false, isDeleteTakeoffSuccessfully: false },
-  ].forEach((item) => {
-    it('should not stop the spinner when isDeleteTakeoffSagaEnabled$ or isDeleteTakeoffSuccessfully$ are false', () => {
-      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      const stateService = TestBed.inject(StateService);
-      stateService.isDeleteTakeoffSagaEnabled$ = of(item.isDeleteTakeoffSagaEnabled);
-      spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(undefined));
-      spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(item.isDeleteTakeoffSuccessfully));
-
-      const component = fixture.componentInstance;
-      const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
-
-      fixture.detectChanges();
-
-      expect(onToggleSpinnerSpy).not.toHaveBeenCalled();
-    });
-  });
-
-  it('should stop the spinner when isDeleteTakeoffSagaEnabled$ is true and deleteErrorInformation$ is defined', () => {
+  it('should not stop the spinner when isDeleteTakeoffSuccessfully$ is false', () => {
     const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
     const stateService = TestBed.inject(StateService);
-    stateService.isDeleteTakeoffSagaEnabled$ = of(true);
+    spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(undefined));
+    spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(false));
+
+    const component = fixture.componentInstance;
+    const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
+
+    fixture.detectChanges();
+
+    expect(onToggleSpinnerSpy).not.toHaveBeenCalled();
+  });
+
+  it('should stop the spinner when deleteErrorInformation$ is defined', () => {
+    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    const stateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(undefined));
     spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of({ errorMessage: 'error on delete' }));
 
@@ -2040,16 +1978,15 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   [
-    { isDeleteTakeoffSagaEnabled: true, deleteErrorInformation: { errorMessage: null } },
-    { isDeleteTakeoffSagaEnabled: true, deleteErrorInformation: { errorMessage: undefined } },
-    { isDeleteTakeoffSagaEnabled: true, deleteErrorInformation: undefined },
-    { isDeleteTakeoffSagaEnabled: true, deleteErrorInformation: null },
-    { isDeleteTakeoffSagaEnabled: false, deleteErrorInformation: { errorMessage: undefined } },
+    { deleteErrorInformation: { errorMessage: null } },
+    { deleteErrorInformation: { errorMessage: undefined } },
+    { deleteErrorInformation: undefined },
+    { deleteErrorInformation: null },
+    { deleteErrorInformation: { errorMessage: undefined } },
   ].forEach((item) => {
-    it(`should not call refreshGrid and stop the spinner when isDeleteTakeoffSagaEnabled$ is ${item.isDeleteTakeoffSagaEnabled} and deleteErrorInformation$ is undefined`, () => {
+    it(`should not call refreshGrid and stop the spinner when deleteErrorInformation$ is undefined`, () => {
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const stateService = TestBed.inject(StateService);
-      stateService.isDeleteTakeoffSagaEnabled$ = of(item.isDeleteTakeoffSagaEnabled);
       spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(undefined));
       spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(item.deleteErrorInformation));
 
@@ -2062,10 +1999,9 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
-  it('should not call refreshGrid and stop the spinner when isDeleteTakeoffSagaEnabled$ is false and deleteErrorInformation$ is defined', () => {
+  it('should call refreshGrid and stop the spinner when deleteErrorInformation$ is defined', () => {
     const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
     const stateService = TestBed.inject(StateService);
-    stateService.isDeleteTakeoffSagaEnabled$ = of(false);
     spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(undefined));
     spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of({ errorMessage: 'error on delete' }));
 
@@ -2074,7 +2010,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     fixture.detectChanges();
 
-    expect(onToggleSpinnerSpy).not.toHaveBeenCalled();
+    expect(onToggleSpinnerSpy).toHaveBeenCalled();
   });
 
   describe('setDetailWhenIsLinkToEstimateStep()', () => {
@@ -2219,7 +2155,7 @@ describe('GraphicalTakeoffComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length});
+      takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Length });
 
       expect(component.automaticFittingsEnabled).toEqual(true);
       expect(clearSolutionsFromStateSpy).toHaveBeenCalledTimes(1);
@@ -2241,7 +2177,7 @@ describe('GraphicalTakeoffComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Count});
+      takeoffSubject.next(<any>{ id: '1', measureType: ItemMeasureType.Count });
       measureTypeChangedSubject.next({ measureType: ItemMeasureType.Length });
 
       expect(component.automaticFittingsEnabled).toEqual(true);
@@ -2648,7 +2584,7 @@ describe('GraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       component.automaticFittingsEnabled = true;
-      takeoffQtyClearedSubject.next()
+      takeoffQtyClearedSubject.next();
 
       expect(clearSolutionsFromStateSpy).toHaveBeenCalledTimes(1);
     });

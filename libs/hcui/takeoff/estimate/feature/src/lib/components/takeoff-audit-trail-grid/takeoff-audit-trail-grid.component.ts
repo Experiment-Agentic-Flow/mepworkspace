@@ -67,7 +67,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   isDuplicateRowAuditTrail: boolean;
   isLineItemAttachmentsEnabled: boolean;
-  isDeleteTakeoffSagaEnabled: boolean = false;
   private isSpinnerVisible = new BehaviorSubject<boolean>(false);
   isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
   unsubscribe$ = new Subject();
@@ -392,14 +391,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         }
       });
 
-    combineLatest([this.stateService.isDeleteTakeoffSagaEnabled$,
+    combineLatest([
                    this.stateService.isDeleteTakeoffSuccessfully$,
                    this.stateService.deleteErrorInformation$])
       .pipe(
         takeUntil(this.unsubscribe$),
         filter(
-          ([isDeleteTakeoffSagaEnabled, isDeleteTakeoffSuccessfully, deleteErrorInformation]) =>
-            isDeleteTakeoffSagaEnabled && (isDeleteTakeoffSuccessfully || deleteErrorInformation?.errorMessage != null)
+          ([ isDeleteTakeoffSuccessfully, deleteErrorInformation]) =>
+            isDeleteTakeoffSuccessfully || deleteErrorInformation?.errorMessage != null
         )
       )
       .subscribe(() => {
@@ -407,9 +406,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         this.onToggleSpinner(false);
       });
 
-    this.stateService.isDeleteTakeoffSagaEnabled$.pipe(take(1)).subscribe((enabled) => {
-      this.isDeleteTakeoffSagaEnabled = enabled;
-    });
 
     combineLatest([this.stateService.unlinkErrorInformation$])
       .pipe(
@@ -479,7 +475,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const selectedRowsData = dxGridInstance.getSelectedRowsData();
 
     const estimateLineItem = selectedRowsData[0] as EstimateLineItem;
-    if (this.isDeleteTakeoffSagaEnabled && !estimateLineItem.isAutomaticFitting) {
+    if (!estimateLineItem.isAutomaticFitting) {
       this.stateService.startDeleteTakeoff({
         estimateLineItemId: estimateLineItem.id,
         annotationGroupId: estimateLineItem.annotationGroupId,
