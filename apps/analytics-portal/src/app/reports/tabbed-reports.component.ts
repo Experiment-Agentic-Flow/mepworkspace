@@ -325,7 +325,7 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
    * element: The html element where the tab's report will be displayed.
    */
   public createManufacturerTabs() {
-    // Content Health is always enabled for all users personas and feature types
+    //Content Health is always enabled for all user types
     this.reportTabs = [
       {
         title: 'Content Health',
@@ -337,10 +337,18 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
         dormant: null,
       },
     ];
+
+
     var enabled = this.enabledReportSetup.filter((x) => x.featuretypes.includes(this.user.customerFeatureType.toLowerCase()));
     var disabled = this.disabledReportSetup.filter((x) => x.featuretypes.includes(this.user.customerFeatureType.toLowerCase()))
-    this.reportTabs = this.reportTabs.concat(enabled).concat(disabled);
 
+    if (this.user.customerFeatureType === CustomerFeatureType.premium) {
+      this.reportTabs = this.reportTabs.concat(enabled);
+    } else if (this.user.customerFeatureType === CustomerFeatureType.advertiser) {
+      this.reportTabs = this.reportTabs.concat(enabled);
+    } else {
+      this.reportTabs = this.reportTabs.concat(enabled).concat(disabled);
+    }
   }
 
   public createContractorTabs() {
