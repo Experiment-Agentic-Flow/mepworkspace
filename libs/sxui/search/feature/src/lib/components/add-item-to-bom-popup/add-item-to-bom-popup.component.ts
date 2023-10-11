@@ -50,7 +50,7 @@ export class AddItemToBomPopupComponent implements OnDestroy {
   }
 
   ngOnInit(): void {
-    this.setAddBomItemsFormForm();
+    this.setAddBomItemsForm();
 
     this.projectFacade.allUserProjects$.pipe(take(1)).subscribe((projects) => {
       this.projectList = projects;
@@ -100,7 +100,7 @@ export class AddItemToBomPopupComponent implements OnDestroy {
     this.openAddBomPopupTrigger.emit();
   }
 
-  setAddBomItemsFormForm() {
+  setAddBomItemsForm() {
     this.addBomItemsForm = this.formBuilder.group({
       assignedProject: new FormControl(null, [Validators.required]),
       selectBom: new FormControl(null, [Validators.required]),
