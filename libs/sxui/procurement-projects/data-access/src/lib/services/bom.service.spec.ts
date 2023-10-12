@@ -9,18 +9,19 @@ import * as $ from 'jquery';
 import CustomStore from 'devextreme/data/custom_store';
 import { JobContentsConfig } from '../config/job-contents.config';
 import {
+  AddNewBomModel,
   BomLineResponse,
   CrossReference,
+  JobContentsSource,
   OrderLineModel,
   Pricing,
   Product,
   Supplier,
   WorkBreakDown,
-  JobContentsSource,
   UpdateBomLineRequest
- } from '@hcworkspace/sxui/procurement-projects/model';
+} from '@hcworkspace/sxui/procurement-projects/model';
 import { Paginated } from '@hcworkspace/sxui/orders/model';
-import { BomLineInterface } from "@hcworkspace/sxui/search/feature";
+import { BomLineInterface } from '@hcworkspace/sxui/search/feature';
 
 describe('BomService', () => {
   const getStore = (options: any) => {
@@ -185,7 +186,6 @@ describe('BomService', () => {
 
     ['file.csv','file.xls','file.xlsx', 'file.txt', 'file.json'].forEach((testCase) => {
       it('should call endpoint to upload bom', () => {
-
         const bomService = TestBed.inject(BomService);
 
         bomService.uploadBomFile('url', {
@@ -213,7 +213,17 @@ describe('BomService', () => {
 
       const bomService = TestBed.inject(BomService);
 
-      bomService.createBomDefinition({createdByName: '', sourceId: '', applicationName: '', projectId: '', description: '', name: '', costCode: ''}).subscribe();
+      bomService
+        .createBomDefinition({
+          createdByName: '',
+          sourceId: '',
+          applicationName: '',
+          projectId: '',
+          description: '',
+          name: '',
+          costCode: '',
+        })
+        .subscribe();
 
       const httpTestingController = TestBed.inject(HttpTestingController);
       const req = httpTestingController.expectOne('http://contentprocurementmanager/v2/bomdefinitions');
@@ -301,6 +311,27 @@ describe('BomService', () => {
       expect(results[0]).toBeTruthy();
       expect(request.request.method).toEqual('POST');
       expect(request.request.url).toEqual(`http://contentprocurementmanager/v2/bomLines/${bomId}`);
+    });
+  });
+
+  describe('addNewBom', () => {
+    it('should call endpoint to add new bom', () => {
+      const config: BomConfig = TestBed.inject(BomConfig);
+      config.contentProcurementManagerURI = 'http://contentprocurementmanager';
+
+      const bomService = TestBed.inject(BomService);
+      const mockedBom: AddNewBomModel = {
+        applicationName: 'testNamwe',
+        projectId: 'testId',
+        name: 'testName',
+        description: '',
+      };
+
+      bomService.addNewBom(mockedBom).subscribe();
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const req = httpTestingController.expectOne('http://contentprocurementmanager/v2/boms');
+      expect(req.request.method).toEqual('POST');
     });
   });
 

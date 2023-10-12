@@ -12,26 +12,27 @@ import { SxuiProjectsEffects } from './projects.effects';
 import { SxuiProjectsFacade } from './projects.facade';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import {
+  AddNewBomModel,
   BomLineResponse,
   BomMetaData,
   BomModel,
   CrossReference,
   ErpProjectResponse,
+  JobContentsSource,
   OrderLineModel,
   Pricing,
   Product,
   Supplier,
   UploadBomFileResponse,
   WorkBreakDown,
-  JobContentsSource,
   UpdateBomLineRequest
- } from '@hcworkspace/sxui/procurement-projects/model';
+} from '@hcworkspace/sxui/procurement-projects/model';
 import { ContractorIntegrationService } from '../services/contractor-integration.service';
 import { BomConfig } from '../config/bomConfig';
 import { JobContentsConfig } from '../config/job-contents.config';
-import { HubConnectionBuilder, HubConnection, LogLevel } from '@microsoft/signalr';
+import { HubConnection, HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
 import { CreateBomSignalRReceiverService } from '../services/create-bom-signalr-receiver.service';
-import { BomLineInterface } from "@hcworkspace/sxui/search/feature";
+import { BomLineInterface } from '@hcworkspace/sxui/search/feature';
 
 describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -671,6 +672,44 @@ describe('ProjectsEffects', () => {
 
       expect(service.deleteBomLine).toHaveBeenCalledTimes(1);
       expect(result).toEqual(SxuiProjectsActions.deleteBomLinesFailure({ errorMessage: 'error' }));
+    });
+  });
+  describe('Create new bom from a search modal', () => {
+    const bomMock: AddNewBomModel = {
+      projectId: 'test',
+      applicationName: 'testApplicationName',
+      name: 'testName',
+      description: '',
+    };
+    const bomIdMock = 'testId';
+
+    it('should return an action when add new bom components got success', () => {
+      const service = TestBed.inject(BomService);
+
+      service.addNewBom = jasmine.createSpy('addNewBom').and.returnValue(of({ bomId: bomIdMock }));
+
+      let result;
+      effects.createNewBom$.subscribe((action) => (result = action));
+
+      actions$.next(SxuiProjectsActions.addNewBom({ bom: bomMock }));
+
+      expect(service.addNewBom).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(SxuiProjectsActions.addNewBomSuccess({ bomId: bomIdMock }));
+    });
+
+    it('should dispatch addNewBomFailed action when error is thrown from addNewBom() on the service ', () => {
+      const service = TestBed.inject(BomService);
+
+      service.addNewBom = jasmine.createSpy('addNewBom').and.returnValue(throwError('error'));
+      spyOn<any>(console, 'error');
+
+      let result;
+      effects.createNewBom$.subscribe((action) => (result = action));
+
+      actions$.next(SxuiProjectsActions.addNewBom({ bom: bomMock }));
+
+      expect(service.addNewBom).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(SxuiProjectsActions.addNewBomFailed({ errorMessage: 'error' }));
     });
   });
 });

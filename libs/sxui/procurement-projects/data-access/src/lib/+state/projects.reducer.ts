@@ -15,9 +15,10 @@ export interface SxuiProjectsState extends ProjectsState {
   myDistributors: MyDistributor[];
   boms: BomModel[];
   bom: BomModel;
-  bomLines: Paginated<BomLineResponse>,
+  bomLines: Paginated<BomLineResponse>;
   selectedBom: BomModel;
   erpProjects: Paginated<ErpProjectResponse>;
+  searchOpenedFromBomPage: boolean;
   selectedBomLines: string[];
 }
 
@@ -33,6 +34,7 @@ export const initialState: SxuiProjectsState = {
   bom: undefined,
   selectedBom: undefined,
   erpProjects: undefined,
+  searchOpenedFromBomPage: false,
   selectedBomLines: []
 };
 
@@ -68,17 +70,21 @@ const projectsReducer = createReducer(
     selectedBom: null,
   })),
   on(SxuiProjectsActions.loadErpRegistrationsSuccess, (state) => ({
-    ...state
+    ...state,
   })),
   on(SxuiProjectsActions.loadErpProjects, (state) => ({ ...state, erpProjects: undefined })),
   on(SxuiProjectsActions.loadErpProjectsSuccess, (state, action) => ({
     ...state,
-    erpProjects: action.erpProjects
+    erpProjects: action.erpProjects,
   })),
   on(SxuiProjectsActions.loadBomLines, (state) => ({ ...state, bomLines: undefined })),
   on(SxuiProjectsActions.loadBomLinesSuccess, (state, action) => ({
     ...state,
-    bomLines: action.bomLines
+    bomLines: action.bomLines,
+  })),
+  on(SxuiProjectsActions.searchOpenedFromBomPage, (state, action) => ({
+    ...state,
+    searchOpenedFromBomPage: action.searchOpenedFromBomPage,
   })),
   on(SxuiProjectsActions.selectedBomLines, (state, action) => ({
     ...state,
@@ -105,6 +111,7 @@ export const reducer = (state: SxuiProjectsState | undefined, action: Action) =>
     bomLines: state.bomLines,
     selectedBom: state.selectedBom,
     erpProjects: state.erpProjects,
+    searchOpenedFromBomPage: state.searchOpenedFromBomPage,
     selectedBomLines: state.selectedBomLines
   };
   return projectsReducer(sxuiProjectState, action);
