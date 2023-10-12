@@ -334,73 +334,73 @@ describe('FavoritesSearchAdapter', () => {
     });
   });
 
-  //#region TruEst_DEV_FavouritesNewUX set on true
-  describe('loadFilterCategories()', () => {
-    using
-      .cases('Electrical', 'Mechanical')
-      .it('should return favorite lists that matches the industry of the selected estimate', (industry) => {
-        const mockFavorite = <any>{ id: 'abc123', description: 'favetyfave', industry: industry };
-        const mockFavorite2 = <any>{ id: 'def456', description: 'flavetyflave', industry: industry };
-        const mockFavoriteList = [mockFavorite, mockFavorite2];
-        const mockSelectedEstimate = <any>{ industry: industry };
+  describe('Results Filtering', () => {
+    it('should be configured to not support results filtering', () => {
+      const subject = TestBed.inject(FavoritesSearchAdapter);
+      expect(subject.resultsFilteringSupported).toEqual(false);
+    });
+  });
 
-        const contentListManagementServiceStub = TestBed.inject(ContentListManagementService);
-        const listsSpy = spyOn(contentListManagementServiceStub, 'loadLists').and.returnValue(of(mockFavoriteList));
+  describe('TruEst_DEV_FavouritesNewUX ON', () => {
+    describe('loadFilterCategories()', () => {
+      ['Electrical', 'Mechanical'].forEach((industry) => {
+        it('should return favorite lists that matches the industry of the selected estimate', () => {
+          const mockFavorite = <any>{ id: 'abc123', description: 'favetyfave', industry: industry };
+          const mockFavorite2 = <any>{ id: 'def456', description: 'flavetyflave', industry: industry };
+          const mockFavoriteList = [mockFavorite, mockFavorite2];
+          const mockSelectedEstimate = <any>{ industry: industry };
+
+          const contentListManagementServiceStub = TestBed.inject(ContentListManagementService);
+          const listsSpy = spyOn(contentListManagementServiceStub, 'loadLists').and.returnValue(of(mockFavoriteList));
+
+          const stateServiceStub = TestBed.inject(StateService);
+          stateServiceStub.selectedEstimate$ = of(mockSelectedEstimate);
+
+          const licenseFacade = TestBed.inject(LicenseFacade);
+          licenseFacade.featureDevFavouritesNewUX$ = of(true);
+
+          const subject = TestBed.inject(FavoritesSearchAdapter);
+
+          let emits = [];
+
+          subject.loadFilterCategories().subscribe((results) => (emits = results));
+
+          expect(listsSpy).toHaveBeenCalled();
+          expect(emits.length).toEqual(2);
+          expect(emits[0].filterKey).toEqual('abc123');
+          expect(emits[1].filterKey).toEqual('def456');
+        });
+      });
+    });
+
+    describe('loadFilterSubCategories()', () => {
+      it('should return an empty list', () => {
+        const mockFavorite = <any>{
+          id: 'def456',
+          description: 'flavetyflave',
+          industry: 'Electrical',
+          parentId: 'abc123',
+        };
+        const mockSelectedEstimate = <any>{ industry: 'Electrical' };
 
         const stateServiceStub = TestBed.inject(StateService);
         stateServiceStub.selectedEstimate$ = of(mockSelectedEstimate);
+
+        const contentListManagementServiceStub = TestBed.inject(ContentListManagementService);
+        const listsSpy = spyOn(contentListManagementServiceStub, 'loadLists').and.returnValue(of([mockFavorite]));
 
         const licenseFacade = TestBed.inject(LicenseFacade);
         licenseFacade.featureDevFavouritesNewUX$ = of(true);
 
         const subject = TestBed.inject(FavoritesSearchAdapter);
-
         let emits = [];
 
-        subject.loadFilterCategories().subscribe((results) => (emits = results));
+        subject.loadFilterSubCategories('abc123', '').subscribe((results) => (emits = results));
 
         expect(listsSpy).toHaveBeenCalled();
-        expect(emits.length).toEqual(2);
-        expect(emits[0].filterKey).toEqual('abc123');
-        expect(emits[1].filterKey).toEqual('def456');
+        expect(emits.length).toEqual(1);
+        expect(emits[0].filterKey).toEqual('def456');
       });
-  });
-
-  describe('loadFilterSubCategories()', () => {
-    it('should return an empty list', () => {
-      const mockFavorite = <any>{
-        id: 'def456',
-        description: 'flavetyflave',
-        industry: 'Electrical',
-        parentId: 'abc123',
-      };
-      const mockSelectedEstimate = <any>{ industry: 'Electrical' };
-
-      const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.selectedEstimate$ = of(mockSelectedEstimate);
-
-      const contentListManagementServiceStub = TestBed.inject(ContentListManagementService);
-      const listsSpy = spyOn(contentListManagementServiceStub, 'loadLists').and.returnValue(of([mockFavorite]));
-
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDevFavouritesNewUX$ = of(true);
-
-      const subject = TestBed.inject(FavoritesSearchAdapter);
-      let emits = [];
-
-      subject.loadFilterSubCategories('abc123', '').subscribe((results) => (emits = results));
-
-      expect(listsSpy).toHaveBeenCalled();
-      expect(emits.length).toEqual(1);
-      expect(emits[0].filterKey).toEqual('def456');
-    });
-  });
-  //#endregion
-
-  describe('Results Filtering', () => {
-    it('should be configured to not support results filtering', () => {
-      const subject = TestBed.inject(FavoritesSearchAdapter);
-      expect(subject.resultsFilteringSupported).toEqual(false);
     });
   });
 });
