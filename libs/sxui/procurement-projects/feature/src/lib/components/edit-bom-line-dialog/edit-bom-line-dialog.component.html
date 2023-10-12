@@ -17,7 +17,7 @@
       [mepSpinner]="showSpinner"
       mepSpinnerSize="medium"
     >
-      <span class="subTitle">{{ selectedItems }} {{ selectedItems === 1 ? t('selectedItem') : t('selectedItems') }}</span>
+      <span class="subtitle">{{ selectedItems }} {{ selectedItems === 1 ? t('selectedItem') : t('selectedItems') }}</span>
 
       <dx-scroll-view [height]="'auto'" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="true">
         <form [formGroup]="editBomLineForm" id="editBomLineForm" name="editBomLineForm" (ngSubmit)="onUpdateEvent($event)">
