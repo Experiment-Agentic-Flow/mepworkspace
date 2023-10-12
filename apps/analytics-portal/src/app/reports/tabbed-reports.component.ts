@@ -338,14 +338,14 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
       },
     ];
 
-
+    this.user.customerFeatureType = CustomerFeatureType.advertisement
     var enabled = this.enabledReportSetup.filter((x) => x.featuretypes.includes(this.user.customerFeatureType.toLowerCase()));
     var disabled = this.disabledReportSetup.filter((x) => x.featuretypes.includes(this.user.customerFeatureType.toLowerCase()))
 
     if (this.user.customerFeatureType === CustomerFeatureType.premium) {
       this.reportTabs = this.reportTabs.concat(enabled);
     } else if (this.user.customerFeatureType === CustomerFeatureType.advertisement) {
-      this.reportTabs = this.reportTabs.concat(enabled);
+      this.reportTabs = enabled;
     } else {
       this.reportTabs = this.reportTabs.concat(enabled).concat(disabled);
     }
