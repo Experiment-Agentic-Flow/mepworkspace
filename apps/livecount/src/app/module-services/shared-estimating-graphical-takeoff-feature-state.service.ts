@@ -16,7 +16,7 @@ import {
 import { CanvasStyleMapper } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { Observable, combineLatest } from 'rxjs';
+import { Observable, combineLatest, of } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
@@ -56,9 +56,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   );
   enableDebugTool$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.LC_DebugTools || environment.features.debugTools)
-  );
-  enableLegend$ = this.licenseFacade.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_DrawingLegend || environment.features.drawingLegend)
   );
   enableMergeSplitAnnotations$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_MergeSplitAnnotations || environment.features.mergeSplit)
@@ -101,6 +98,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     })
   );
   showVerticalLength$ = this.canvasSettings$.pipe(pluck('showVerticalLength'));
+  isPrimaryDrawingWindowDetachable$ = of(false);
 
   canDeleteLinkedAnnotations = () => false;
   deleteDrawingOverlay = (drawingOverlayId: string) => {

@@ -58,6 +58,10 @@
         "tooltipForNoItemSelected": "To create a quote, select an item(s) first",
         "text": "Quote"
       },
+      "editButton": {
+        "tooltip": "To edit a bom line, select an item(s) first",
+        "text": "Edit"
+      },
       "pricing": {
         "getPrice": "Preise erhalten",
         "selectToGetPrice": "Um Preise zu erhalten, wählen Sie zuerst einen oder mehrere Artikel",
@@ -65,6 +69,31 @@
         "priceUpdateSuccessMessage": "Die Preise wurden aktualisiert",
         "priceUpdateFailedMessage": "Preisaktualisierungen konnten nicht angewendet, bitte versuchen Sie es erneut",
         "userDefinedPriceTooltip": "Lieferantenpreis festgelegt durch Benutzer"
+      },
+      "deleteBomLinesButton": {
+        "tooltipForNoItemSelected": "Select an item(s) to remove it from the BOM",
+        "text": "Remove item(s) from BOM"
+      },
+      "deleteBomLinesDialogForbidden": {
+        "close": "Close",
+        "title": "Selected Item(s) Cannot Be Deleted",
+        "message": "Items associated with a quote or order cannot be deleted."
+      },
+      "deleteBomLinesDialogRestricted": {
+        "continue": "Continue",
+        "cancel": "Cancel",
+        "title": "Some Selected Items Cannot Be Deleted",
+        "message": "Items associated with a quote or order will not be deleted."
+      },
+      "deleteBomLinesDialogAllowed": {
+        "delete": "Yes, Delete",
+        "cancel": "Cancel",
+        "title": "Delete Item(s)",
+        "message": "Are you sure you want to delete the item(s)?"
+      },
+      "deleteBomLinesMessage": {
+        "success": "Successfully deleted BOM item(s)",
+        "failure": "Error deleting BOM item(s)"
       },
       "operationNotAllowed": "Operation not allowed for items not matched",
       "createOrdersFailure": "Bei der Erstellung der Bestellung(en) ist ein Fehler aufgetreten; bitte versuchen Sie es erneut.",
@@ -133,8 +162,21 @@
     "state": "State / Province"
   },
   "createBomFailure": "The BOM {{bomName}} was not successfully created",
+  "updateBomLinesSuccess": "The bom lines were successfully updated",
+  "updateBomLinesFailure": "Failed to update the bom lines",
   "updateBomLineSuccess": "The bom line was successfully updated",
   "updateBomLineFailure": "Failed to update the bom line",
   "loadBomLinesFailure": "Failed to load bom lines",
-  "notMatched": "Items not matched"
+  "notMatched": "Items not matched",
+  "editBomLineDialog": {
+    "title": "Edit BOM Item(s)",
+    "costCodeLabel": "Cost Code",
+    "quantityLabel": "Quantity",
+    "costCodePlaceholder": "Enter Cost Code",
+    "quantityPlaceholder": "Enter Quantity",
+    "selectedItem": "item selected for bulk edit",
+    "selectedItems": "items selected for bulk edit",
+    "save":"Save",
+    "cancel":"Cancel"
+  }
 }

@@ -10,6 +10,7 @@ import { hot } from 'jasmine-marbles/es6';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { UpdateBomLineRequest } from '@hcworkspace/sxui/procurement-projects/model';
 
 describe('Service: OrdersFeatureStateService', () => {
   beforeEach(() => {
@@ -221,7 +222,8 @@ describe('Service: OrdersFeatureStateService', () => {
       spyOn(sxuiProjectsFacade, 'updateBomLine');
 
       const subject = TestBed.inject(OrdersFeatureStateService);
-      subject.updateBomLine('bom-id', 'add', '/path', '10');
+      const operations =  [{op: 'add', path: '/costCode', value: '123' }] as UpdateBomLineRequest[];
+      subject.updateBomLine('bom-id', operations);
 
        expect(sxuiProjectsFacade.updateBomLine).toHaveBeenCalled();
     })

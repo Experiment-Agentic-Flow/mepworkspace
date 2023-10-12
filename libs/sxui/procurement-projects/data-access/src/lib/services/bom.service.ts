@@ -1,20 +1,20 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import {
+  AddNewBomModel,
   BomLineResponse,
   BomMetaData,
   BomModel,
   CreateBomDefinitionRequest,
   JobContentsSource,
+  UpdateBomLineRequest,
   UploadBomFileResponse
 } from '@hcworkspace/sxui/procurement-projects/model';
-import { Store } from '@ngrx/store';
-import { ProjectsPartialState } from '@hcworkspace/shared/platform/projects/data-access';
 import { BomConfig } from '../config/bomConfig';
 import { JobContentsConfig } from '../config/job-contents.config';
 import { Observable } from 'rxjs';
 import { Paginated } from '@hcworkspace/sxui/orders/model';
-import { BomLineInterface } from "@hcworkspace/sxui/search/feature";
+import { BomLineInterface } from '@hcworkspace/sxui/search/feature';
 
 @Injectable({
   providedIn: 'root',
@@ -23,15 +23,18 @@ export class BomService {
   constructor(
     private httpClient: HttpClient,
     private config: BomConfig,
-    private jobContentsConfig: JobContentsConfig,
-    private store: Store<ProjectsPartialState>
+    private jobContentsConfig: JobContentsConfig
   ) {}
 
   getBom(bomId: string) {
     return this.httpClient.get<BomModel>(`${this.config.contentProcurementManagerURI}/v2/boms/${bomId}`);
   }
 
-  createBomDefinition(bomDefinition: CreateBomDefinitionRequest){
+  addNewBom(bom: AddNewBomModel) {
+    return this.httpClient.post<{bomId: string}>(`${this.config.contentProcurementManagerURI}/v2/boms`, bom);
+  }
+
+  createBomDefinition(bomDefinition: CreateBomDefinitionRequest) {
     return this.httpClient.post<string>(`${this.config.contentProcurementManagerURI}/v2/bomdefinitions`, bomDefinition);
   }
 
@@ -44,18 +47,21 @@ export class BomService {
   }
 
   getBomFileUploadUri(applicationName: string, source: JobContentsSource): Observable<UploadBomFileResponse> {
-    const uri = source === JobContentsSource.Estimation
-      ? this.jobContentsConfig.jobContentURI
-      : this.jobContentsConfig.modelItemURI;
-    var request = this.httpClient.get<UploadBomFileResponse>(`${uri.trim()}/UploadRequest?application-name=${applicationName}`);
+    const uri =
+      source === JobContentsSource.Estimation
+        ? this.jobContentsConfig.jobContentURI
+        : this.jobContentsConfig.modelItemURI;
+    var request = this.httpClient.get<UploadBomFileResponse>(
+      `${uri.trim()}/UploadRequest?application-name=${applicationName}`
+    );
     return request;
   }
 
   uploadBomFile(url: string, metadata: BomMetaData, file: File) {
     var contentType = '';
-    var fileName = file.name.toLowerCase()
+    var fileName = file.name.toLowerCase();
 
-    switch(true) {
+    switch (true) {
       case fileName.includes('.csv'): {
         contentType = 'text/csv';
         break;
@@ -73,7 +79,7 @@ export class BomService {
         break;
       }
       default: {
-        contentType = 'application/json'
+        contentType = 'application/json';
       }
     }
 
@@ -83,8 +89,8 @@ export class BomService {
         'x-ms-meta-filedata': JSON.stringify(metadata),
         'content-type': contentType,
         // Azure blob upload needs Authorization header removed
-        'noAuthorization': 'true'
-      }
+        noAuthorization: 'true',
+      },
     });
   }
 
@@ -96,17 +102,22 @@ export class BomService {
     return this.httpClient.get<Paginated<BomLineResponse>>(url);
   }
 
-  updateBomLine(bomLineId: string, operation: string, path: string, value: string) {
+  updateBomLine(bomLineId: string, operations: UpdateBomLineRequest[]) {
     return this.httpClient.patch(`${this.config.contentProcurementManagerURI}/v2/bomLines/${bomLineId}`,
-      [ { op: operation, path: path, value: value } ],
+      operations,
       { observe: 'response' }
     );
   }
 
   addNewBomLines(value: BomLineInterface[], id: string) {
-    return this.httpClient.post(`${this.config.contentProcurementManagerURI}/v2/bomLines/${id}`,
-      value,
-      { observe: 'response' }
+    return this.httpClient.post(`${this.config.contentProcurementManagerURI}/v2/bomLines/${id}`, value, {
+      observe: 'response',
+    });
+  }
+
+  deleteBomLine(bomLineId: string) {
+    return this.httpClient.delete(`${this.config.contentProcurementManagerURI}/v2/bomLines/${bomLineId}`,
+     { observe: 'response' }
     );
   }
 }

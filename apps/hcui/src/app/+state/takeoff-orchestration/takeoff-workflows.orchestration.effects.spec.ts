@@ -42,9 +42,6 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
       get featureAutomaticFittings$() {
         return EMPTY;
       },
-      get featureDevRefactorTakeoff$() {
-        return EMPTY;
-      },
       get featureDeleteTakeoffSaga$() {
         return EMPTY;
       },
@@ -190,7 +187,6 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
     it('should dispatch createLineItemsAnnotations action with the automatic fittings lineItems and the annotationGroup', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       spyOnProperty(licenseFacade, 'featureAutomaticFittings$').and.returnValue(of(true));
-      spyOnProperty(licenseFacade, 'featureDevRefactorTakeoff$').and.returnValue(of(false));
 
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const currentAnnotationGroup = {
@@ -439,6 +435,7 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
           success: true,
           estimateLineItemId: 'estimateLineItemId',
           annotationGroupId: 'annoationGroupId',
+          itemDescription: 'itemDescription',
         },
       }),
     });
@@ -446,10 +443,11 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
     const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
     const estimateLineItemId = 'estimateLineItemId';
     const annotationGroupId = 'annoationGroupId';
+    const itemDescription = 'itemDescription';
 
     expect(effect.linkAnnotation$).toBeObservable(
       hot('a', {
-        a: AnnotationsActions.linkAnnotationSuccess(estimateLineItemId, annotationGroupId),
+        a: AnnotationsActions.linkAnnotationSuccess(estimateLineItemId, annotationGroupId, itemDescription),
       })
     );
   });
@@ -458,8 +456,10 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
 
     const estimateLineItemId = 'estimateLineItemId';
     const annotationGroupId = 'annoationGroupId';
+    const itemDescription = 'itemDescription';
+
     actions$ = hot('a', {
-      a: AnnotationsActions.linkAnnotationSuccess(estimateLineItemId, annotationGroupId),
+      a: AnnotationsActions.linkAnnotationSuccess(estimateLineItemId, annotationGroupId, itemDescription),
     });
 
     const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);

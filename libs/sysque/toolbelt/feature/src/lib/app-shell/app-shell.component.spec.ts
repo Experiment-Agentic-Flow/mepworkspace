@@ -13,7 +13,6 @@ import { toolGroupsData } from '../../../../../toolbelt/data-access/src/lib/doma
 import { InitializeHangerSpecifications, InitializeSystemDef, InitializeToolbeltAccordionGroups, ShowSysquePopupAction } from '../+state/toolbelt.actions';
 import { SysquePopupAdDirective } from './sysque-popup-adDirective';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
-import { AboutDialogComponent } from '../about-dialog/about-dialog.component';
 
 
 const initialState = {

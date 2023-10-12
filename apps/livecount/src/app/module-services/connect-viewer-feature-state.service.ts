@@ -11,7 +11,7 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 export class ConnectViewerFeatureStateService extends ConnectViewerStateService {
   accessToken$: Observable<string>;
   selectedProjectId$: Observable<string> = this.projectsFacade.selectedProjectId$;
-  selectedModelId$: Observable<string> = this.modelsFacade.selectedModelId$;
+  selectedConnectFileId$: Observable<string> = this.modelsFacade.selectedConnectFileId$;
   allModels$: Observable<Model3D[]> = this.modelsFacade.models$;
   selectedEstimateId$: Observable<string> = this.estimatesFacade.selectedEstimateId$;
   constructor(

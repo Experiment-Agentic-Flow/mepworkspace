@@ -65,4 +65,21 @@
   text-align: left;
   color: $col_trimble_gray;
   overflow-wrap: break-word;
+
+  .modal-icon, .modal-message {
+    display: inline-block;
+    vertical-align: top;
+  }
+
+  .modal-icon {
+    img {
+      width: 48px;
+      height: 48px;
+    }
+    width: 20%;
+  }
+
+  .modal-message {
+    width: 80%;
+  }
 }
