@@ -59,7 +59,9 @@ namespace sxui_e2e.Steps
       Assert.Equal(_bOMResults.ExpectedManufacturer, _bomdetailPage.ReturnManufacturerName());
       Assert.Equal(_bOMResults.ExpectedCatalogNumber, _bomdetailPage.ReturnCatalogNumber());
       Assert.Equal(_bOMResults.ExpectedDescription, _bomdetailPage.ReturnItemDescription());
+      _waitHelper.PowerNap("large");
       _bomdetailPage.MoveScrollbarToRight(xyCoords);
+      _waitHelper.PowerNap("large");
       Assert.Equal(_bOMResults.ExpectedRequiredQuantity, _bomdetailPage.ReturnRequiredQuantity());
       Assert.Equal(_bOMResults.ExpectedOrderedQuantity, _bomdetailPage.ReturnOrderedQuantity());
       Assert.Equal(_bOMResults.ExpectedOutstandingQuantity, _bomdetailPage.ReturnOutstandingQuantity());
