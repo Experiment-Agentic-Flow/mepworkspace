@@ -34,4 +34,8 @@ export class ModelsFacade {
   clearSelectedModel() {
     this.store.dispatch(ModelsActions.clearSelectedModel());
   }
+
+  deleteModel(model: Model3D) {
+    this.store.dispatch(ModelsActions.deleteModel({ model }));
+  }
 }
