@@ -28,9 +28,6 @@ namespace analyticsPortal_e2e.Pages
     private By _byAlertsButton = By.Id("navLinkAlerts");
     private By _byForecastButton = By.Id("navLinkForecast");
     private By _byHelpButton = By.Id("navLinkHelp");                        
-    private By _byProfileButton = By.CssSelector("#headerButtonProfile > a");
-    private By _byProfileEmailAddress = By.CssSelector("div.modal-body > div.body-text:nth-child(2)");
-    private By _byProfileCancelButton = By.CssSelector("button.btn.btn-outline-dark");
     private By _byLogoutButton = By.CssSelector("#headerButtonLogout > a");
     private By _byAlertsIcon = By.Id("navIconAlerts");
     private By _byHomeIcon = By.Id("navIconHome");
@@ -38,6 +35,8 @@ namespace analyticsPortal_e2e.Pages
     private By _byForecastIcon = By.Id("navIconForecast");
     private By _byHelpIcon = By.Id("navIconHelp");
     private By _byMainSidebar = By.Id("mainSidebar");
+    private By _byChooseCustomerButton = By.Id("headerParentCustomerName");
+    private By _byMyProfileButton = By.Id("headerButtonProfile");
 
     #endregion
 
@@ -50,9 +49,8 @@ namespace analyticsPortal_e2e.Pages
     public void ClickForecastButton() => ActionsHelper.Click(_byForecastIcon);
     public void ClickHelpButton() => ActionsHelper.Click(_byHelpIcon);
     public void ClickLogoutButton() => ActionsHelper.Click(_byLogoutButton);
-    public void ClickMyProfile() => ActionsHelper.Click(_byProfileButton);
-    public string GetMyProfileEmailAddress() => ActionsHelper.ReturnText(_byProfileEmailAddress);
-    public void ClickMyProfileCancelButton() => ActionsHelper.Click(_byProfileCancelButton);
+    public void ClickMyProfile() => ActionsHelper.Click(_byMyProfileButton);
+    public void ClickChooseCustomer() => ActionsHelper.Click(_byChooseCustomerButton);
     public string GetCurrentUrl() => ActionsHelper.GetUrl();
     public void ClickMainSidebar() => ActionsHelper.Click(_byMainSidebar);
 

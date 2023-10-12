@@ -4,19 +4,62 @@ Feature: MyProfile Modal
 
 
 @MyProfile
-Scenario: Display MyProfile information for each User role
+Scenario: Display Choose Customer information for each User role
  Given the user '<UserRole>' has logged in
- When User opens the MyProfile modal
+ When User opens the Choose Customer modal
  Then Profile information for this User is displayed
 
      Examples:
-	 | UserRole         |
-   | Internal         | 
-	 | Manufacturer     | 
-	 | Contractor       |
+	 | UserRole           |
+   | InternalUser       | 
+	 | Manufacturer       |
+   | ManufacturerBasic  | 
+	 | Contractor         |
 
 
-@Ignore
+@MyProfile
+Scenario: Display MyProfile information for each User role
+ Given the user '<UserRole>' has logged in
+ When User opens the My Profile modal
+ Then Profile information for this User is displayed   
+
+     Examples:
+	 | UserRole           |
+   | InternalUser       | 
+	 | Manufacturer       |
+   | ManufacturerBasic  | 
+	 | Contractor         |
+
+
+@MyProfile
+Scenario: Open Choose Customer and switch to affiliate customer
+ Given the user '<UserRole>' has logged in
+ When User opens the Choose Customer modal
+ And User selects an Affiliate company
+ Then Reports page displays reports for the selected company
+ # Then Profile information for this User is displayed    # see step definition
+
+     Examples:
+	 | UserRole           |
+	 | Manufacturer       |
+   | ManufacturerBasic  | 
+	 | Contractor         |
+
+
+@MyProfile
+Scenario: Open My Profile and switch to affiliate customer
+ Given the user '<UserRole>' has logged in
+ When User opens the My Profile modal
+ And User clicks Choose Customer button and selects an Affiliate company
+ Then Reports page displays reports for the selected company
+
+     Examples:
+	 | UserRole           |
+	 | Manufacturer       |
+   | ManufacturerBasic  | 
+	 | Contractor         |
+
+
 @MyProfile
  Scenario: Edit MyProfile for each User role
   Given the user '<UserRole>' has logged in
@@ -25,13 +68,13 @@ Scenario: Display MyProfile information for each User role
   Then Updated information is displayed in MyProfile
   
      Examples:
-	 | UserRole         |
-   | Internal         | 
-	 | Manufacturer     | 
-	 | Contractor       |
+	 | UserRole           |
+   | InternalUser       | 
+	 | Manufacturer       |
+   | ManufacturerBasic  | 
+	 | Contractor         |
 
 
-@Ignore
 @MyProfile
  Scenario: Edit MyProfile - Check Cancel/no change operation
   Given the user '<UserRole>' has logged in
@@ -40,10 +83,11 @@ Scenario: Display MyProfile information for each User role
   Then Verify no change to user-editable fields in MyProfile
 
     Examples:
-	 | UserRole         | 
- 	 | Internal         | 
-	 | Manufacturer     | 
-	 | Contractor       |
+	 | UserRole           |
+   | InternalUser       | 
+	 | Manufacturer       |
+   | ManufacturerBasic  | 
+	 | Contractor         |
 
 
 @Ignore
@@ -55,8 +99,8 @@ Scenario: Display MyProfile information for each User role
   Then Default report settings are displayed on Choose A Company tab
 
     Examples:
-	 | UserRole |
-	 | Internal |
+	 | UserRole      |
+	 | InternalUser  |
 
 
 @Ignore
@@ -70,7 +114,7 @@ Scenario: Display MyProfile information for each User role
 
     Examples:
 	 | UserRole         | 
- 	 | Internal         |
+ 	 | InternalUser     |
 
 
 @Ignore
@@ -83,8 +127,8 @@ Scenario: Display MyProfile information for each User role
   Then Report settings are updated on Choose a Company tab
 
     Examples:
-	 | UserRole         | 
- 	 | Internal         |
+	 | UserRole        | 
+ 	 | InternalUser    |
 
 
 @Ignore
@@ -97,8 +141,8 @@ Scenario: Display MyProfile information for each User role
   Then Report settings are updated on Choose a Company tab
 
     Examples:
-	 | UserRole         |
-   | Internal         |
+	 | UserRole        |
+   | InternalUser    |
 
 
 @Ignore
@@ -111,8 +155,8 @@ Scenario: Display MyProfile information for each User role
   Then Report settings are updated on Choose a Company tab
 
     Examples:
-	 | UserRole         | 
- 	 | Internal         |
+	 | UserRole        | 
+ 	 | InternalUser    |
 
 
 @Ignore
@@ -127,5 +171,5 @@ Scenario: Display MyProfile information for each User role
   Then Verify no change to Report settings on Choose a Company tab
 
     Examples:
-	 | UserRole         | 
- 	 | Internal         |
+	 | UserRole        | 
+ 	 | InternalUser    |
