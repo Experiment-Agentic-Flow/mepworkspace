@@ -2,12 +2,20 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MepDynamicFormComponent } from './components/mep-dynamic-form/mep-dynamic-form.component';
 import { FormlyBootstrapModule } from '@ngx-formly/bootstrap';
-import { FormlyModule } from '@ngx-formly/core';
+import { FormlyFieldConfig, FormlyModule } from '@ngx-formly/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { CustomNumberInputFieldTypeComponent } from './components/field-types/number-input/number-input.component';
 import { CustomFieldWrapperComponent } from './components/field-wrappers/custom-wrapper/custom-wrapper.component';
 import { DxNumberBoxModule } from 'devextreme-angular';
 
+
+export function minValidationMessage(error: any, field: FormlyFieldConfig) {
+  return `${field.props.label} must be greater than or equal to ${field.props.min}`;
+}
+
+export function maxValidationMessage(error: any, field: FormlyFieldConfig) {
+  return `${field.props.label} must be less than or equal to ${field.props.max}`;
+}
 @NgModule({
   imports: [
     CommonModule,
@@ -18,6 +26,8 @@ import { DxNumberBoxModule } from 'devextreme-angular';
       wrappers: [{ name: 'custom-wrapper', component: CustomFieldWrapperComponent }],
       validationMessages: [
         { name: 'required', message: 'This field is required' },
+        { name: 'min', message: minValidationMessage },
+        { name: 'max', message: maxValidationMessage },
       ],
      
       // Register custom field types. 
