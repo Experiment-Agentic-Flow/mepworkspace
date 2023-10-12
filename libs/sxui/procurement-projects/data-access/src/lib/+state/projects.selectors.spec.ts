@@ -10,7 +10,7 @@ import {
   Product,
   Supplier,
   WorkBreakDown,
- } from '@hcworkspace/sxui/procurement-projects/model';
+} from '@hcworkspace/sxui/procurement-projects/model';
 
 describe('SxuiProjects Selectors', () => {
   let storeState: any = null;
@@ -29,48 +29,46 @@ describe('SxuiProjects Selectors', () => {
           id: 'orderLine-id',
           isDeleted: false,
           orderId: 'order-id',
-          quantity: 1
-        } as OrderLineModel
+          quantity: 1,
+        } as OrderLineModel,
       ] as OrderLineModel[],
       pricing: {
         uomQuantity: 1,
         sourcePrice: 10,
         supplierPrice: 1000,
-        unitPrice: 1000
+        unitPrice: 1000,
       } as Pricing,
       product: {
         description: 'description',
         manufacturerName: 'manufacturer-name',
         type: 'type',
-        size: 'size'
+        size: 'size',
       } as Product,
       quantity: 20,
       references: [
         {
           source: 'source',
-          identifier: 'identifier'
-        } as CrossReference
+          identifier: 'identifier',
+        } as CrossReference,
       ] as CrossReference[],
       supplier: {
         id: 'supplier-id',
         name: 'supplier-name',
-        accountNumber: 'account-number'
+        accountNumber: 'account-number',
       } as Supplier,
       workBreakdown: {
         phase: 'phase',
-        costCode: 'costCode'
-      } as WorkBreakDown
-    } as BomLineResponse
+        costCode: 'costCode',
+      } as WorkBreakDown,
+    } as BomLineResponse;
 
     mockBomLines = {
       itemCount: 2,
-      items: [
-        mockBomLine
-    ] as BomLineResponse[],
+      items: [mockBomLine] as BomLineResponse[],
       pageNumber: 1,
       pageSize: 1,
       totalItems: 1,
-      totalPages: 1
+      totalPages: 1,
     } as Paginated<BomLineResponse>;
 
     mockErpProjectsResponse = {
@@ -79,18 +77,18 @@ describe('SxuiProjects Selectors', () => {
         {
           id: 'erpProjectId-1',
           name: 'erpProjectName-1',
-          erpJobCode: 'erpProjectCode-1'
+          erpJobCode: 'erpProjectCode-1',
         },
         {
           id: 'erpProjectId-2',
           name: 'erpProjectName-2',
-          erpJobCode: 'erpProjectCode-2'
-        }
-    ] as ErpProjectResponse[],
+          erpJobCode: 'erpProjectCode-2',
+        },
+      ] as ErpProjectResponse[],
       pageNumber: 1,
       pageSize: 2,
       totalItems: 2,
-      totalPages: 1
+      totalPages: 1,
     } as Paginated<ErpProjectResponse>;
 
     storeState = {
@@ -98,6 +96,7 @@ describe('SxuiProjects Selectors', () => {
         myDistributors: [],
         bomList: [],
         selectedBom: undefined,
+        searchOpenedFromBomPage: false,
       },
     };
   });
@@ -192,6 +191,13 @@ describe('SxuiProjects Selectors', () => {
     expect(result.items).toEqual(mockBomLines.items);
   });
 
+  it('getSearchOpenedFromState() should return the opened page from BOM state', () => {
+    storeState.projects = mockBomLines;
+    const result = projectsQuery.getSearchOpenedFromState(storeState);
+
+    expect(result).toEqual(storeState.projects.searchOpenedFromBomPage);
+  });
+  
   it('getSelectedBomLines () should return the selectedBomLines', () => {
     storeState.projects.selectedBomLines = ['id-1', 'id-2'];
     const result = projectsQuery.getSelectedBomLines(storeState);
