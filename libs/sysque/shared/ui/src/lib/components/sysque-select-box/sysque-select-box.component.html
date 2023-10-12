@@ -1,17 +1,23 @@
 <dx-select-box 
   *ngIf="!key" 
+  width="{{width}}"
+  height="{{height}}"
   [items]="data"
+  (onValueChanged)="onValueChanged($event)"
+
   placeholder="{{placeholder}}">
   <div *dxTemplate="let data of 'dropDownButton'">
     <img
-    alt="Custom icon"
-    src="assets/img/chevron-down-med.svg"
-    class="custom-select-system-icon"
+      alt="Custom icon"
+      src="assets/img/chevron-down-med.svg"
+      class="custom-select-system-icon"
     />
   </div>
 </dx-select-box>
 
 <dx-select-box
+  width="{{width}}"
+  height="{{height}}"
   *ngIf="key"
   displayExpr="{{key}}"
   valueExpr="{{key}}"
@@ -20,6 +26,7 @@
   [showClearButton]="showClearButton"
   [(value)]="value"
   placeholder="{{placeholder}}"
+  (onValueChanged)="onValueChanged($event)"
 >
 <div *dxTemplate="let data of 'dropDownButton'">
   <img
