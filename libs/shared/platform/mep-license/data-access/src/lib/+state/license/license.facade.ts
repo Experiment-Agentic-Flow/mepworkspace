@@ -41,9 +41,6 @@ export class LicenseFacade {
   featureHvacIndustry$ = this.featureFlagData$.pipe(map((data) => data.TruEst_HVAC));
   featureDevNodeSolver$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_NodeSolver));
   featureDevBreadcrumbs$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_Breadcrumbs));
-  featureDevRefactorAssemblyTakeoff$ = this.featureFlagData$.pipe(
-    map((data) => data.TruEst_DEV_RefactorAssemblyTakeoff)
-  );
   featureDeleteTakeoffSaga$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Dev_DeleteTakeoff_Saga));
   featureImproveFinalPricing$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ImproveFinalPricing));
   featureOverlaySettings$ = this.featureFlagData$.pipe(map((data) => data.TruEst_OverlaySettings));
