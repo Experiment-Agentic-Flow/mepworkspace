@@ -41,8 +41,6 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
       })
     );
 
-    this.hasBreadcrumbs$ = this.stateService.featureDevBreadcrumbs$;
-
     this.showAssembliesTakeoff$ = combineLatest([
       this.stateService.isAssembliesTakeoffEnabled$,
       this.stateService.selectedEstimate$,

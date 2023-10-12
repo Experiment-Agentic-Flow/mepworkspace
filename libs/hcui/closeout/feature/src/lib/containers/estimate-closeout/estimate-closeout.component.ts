@@ -70,8 +70,6 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
       this.closeoutFacade.loadLaborDetailFromLineItem(selectedEstimateId);
     });
 
-    this.featureDevBreadcrumbsEnabled$ = this.stateService.featureDevBreadcrumbs$;
-
     combineLatest([
       this.closeoutFacade.lineItemTotalLabor$,
       this.closeoutFacade.lineItemTotalPrice$,

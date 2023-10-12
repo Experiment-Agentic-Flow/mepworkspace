@@ -19,7 +19,6 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   projectId: string;
   queryParamsEstimateId: string;
   autoCreateEstimateMode = false;
-  featureDevBreadcrumbs = false;
 
   constructor(
     private estimatesFacade: HcuiEstimatesFacade,
@@ -43,10 +42,6 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     this.route.queryParams.pipe(take(1)).subscribe((params) => {
       this.queryParamsEstimateId = params['id'];
     });
-
-    this.estimateStateService.featureDevBreadcrumbs$
-      .pipe(take(1))
-      .subscribe((featureDevBreadcrumbs) => {this.featureDevBreadcrumbs = featureDevBreadcrumbs});
   }
 
   ngOnInit() {

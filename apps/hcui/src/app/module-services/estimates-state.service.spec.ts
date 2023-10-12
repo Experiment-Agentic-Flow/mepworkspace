@@ -237,17 +237,4 @@ describe('EstimatesStateService', () => {
 
     expect(result).toEqual(projectResponse);
   });
-
-  [true, false].forEach((testCase) => {
-    it('should set featureDevBreadcrumbs$', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of({ TruEst_DEV_Breadcrumbs: testCase } as FeatureToggleData);
-      const subject: EstimatesStateService = TestBed.inject(EstimatesStateService);
-
-      const emit = [];
-      subject.featureDevBreadcrumbs$.subscribe((result) => emit.push(result));
-
-      expect(emit[0]).toEqual(testCase);
-    });
-  });
 });
