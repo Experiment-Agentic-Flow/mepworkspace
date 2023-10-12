@@ -39,9 +39,9 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   isLoading: boolean;
   selectedBom: BomModel;
   readonly bomListGridTranslationKey = 'procurementProjects.projectDetails.bomListGrid';
+  selectedProjectId: string;
   private unsubscribe$: Subject<void>;
   private isCreateBomEnabled: boolean;
-  private selectedProjectId: string;
 
   constructor(
     private gridConfig: BomListGridConfig,
@@ -131,6 +131,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
+        id: 'deleteBom',
         hideItem$: of(false),
         disableItem$: this.toolbarDeleteItemDisabled$,
         itemClicked: () => this.checkBomAssociationWithOrders(),
@@ -181,8 +182,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
       const nextPageResponse = await this.loadBomLinesByBomId(bomId, index);
       bomLines = bomLines.concat(nextPageResponse.bomLines);
     }
-
-    return bomLines;
+    return bomLines || [];
   }
 
   async loadBomLinesByBomId(
@@ -192,7 +192,13 @@ export class BomListGridComponent implements OnInit, OnDestroy {
   ): Promise<{ bomLines: BomLineResponse[]; totalPages: number }> {
     return new Promise((resolve) => {
       this.projectsFacade.loadBomLines(bomId, pageNumber, pageSize);
+
       this.projectsFacade.bomLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
+
+        if(response === null) {
+          resolve({ bomLines: [], totalPages: 0 });
+        }
+
         if (response && response.items) {
           resolve({ bomLines: response.items, totalPages: response.totalPages });
         }

@@ -745,7 +745,7 @@ describe('ProjectsEffects', () => {
       actions$.next(SxuiProjectsActions.deleteBom({bomId}));
 
       expect(service.deleteBom).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(SxuiProjectsActions.deleteBomSuccess());
+      expect(result).toEqual(SxuiProjectsActions.deleteBomSuccess({bomId}));
     });
 
     it('should return failure action if Bom delete was failed', () => {
