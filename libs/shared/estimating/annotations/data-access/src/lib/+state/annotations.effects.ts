@@ -796,6 +796,22 @@ export class AnnotationsEffects {
       })
     )
   );
+  
+  deleteAnnotationGroupsByItemIds$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.deleteAnnotationGroupsByItemIds),
+      concatMap((action) => {
+        return this.annotationsService.deleteAnnotationGroupsByItemIds(action.payload).pipe(
+          map(() => {
+            return AnnotationActions.deleteAnnotationGroupsByItemIdsSuccess(action.payload);
+          }),
+          catchError((_) => {
+            return of(AnnotationActions.deleteAnnotationGroupsByItemIdsError());
+          })
+        );
+      })
+    )
+  );
 
   private buildExcelFileName(estimateName: string) {
     var currentDate = format(new Date(), 'yyyyMMdd');

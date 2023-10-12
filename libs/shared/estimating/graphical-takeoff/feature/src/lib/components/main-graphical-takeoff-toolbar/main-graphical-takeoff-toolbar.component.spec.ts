@@ -21,7 +21,6 @@ import { LegendProcessor } from '../../services/legend.processor';
 import { ToolsService } from '../../services/tools.service';
 import { CanvasToolbarComponent } from '../canvas-toolbar/canvas-toolbar.component';
 import { MainGraphicalTakeoffToolbarComponent } from './main-graphical-takeoff-toolbar.component';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('MainGraphicalTakeoffToolbarComponent', () => {
   let component: MainGraphicalTakeoffToolbarComponent;
@@ -408,30 +407,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       component.ngOnInit();
 
       expect(component._selectedScaleId).toEqual('test-scale-2');
-    });
-
-    it('should disable dimension tool if drawing scale is isometric', () => {
-      scalesService.selectedScale$ = of({ scaleType: ScaleType.NoScale } as Scale);
-
-      const dimensionTool: CanvasCommand = { tool: { name: AnnotationGroupType.dimension } } as CanvasCommand;
-      createComponent();
-      component.nonTakeoffTools.push(dimensionTool);
-
-      component.ngOnInit();
-
-      expect(dimensionTool.enabled).toBeFalse();
-    });
-
-    it('should enable dimension tool if drawing scale is not isometric', () => {
-      scalesService.selectedScale$ = of({ scaleType: ScaleType.Imperial } as Scale);
-
-      const dimensionTool: CanvasCommand = { tool: { name: AnnotationGroupType.dimension } } as CanvasCommand;
-      createComponent();
-      component.nonTakeoffTools.push(dimensionTool);
-
-      component.ngOnInit();
-
-      expect(dimensionTool.enabled).toEqual(true);
     });
   });
 

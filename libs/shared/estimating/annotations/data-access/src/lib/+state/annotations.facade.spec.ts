@@ -1159,6 +1159,18 @@ describe('AnnotationsFacade', () => {
     });
   });
 
+  describe('deleteAnnotationGroupsByItemIds', () => {
+    it('should dispatch an action to delete the list of annotations group by its id', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.deleteAnnotationGroupsByItemIds(['123456']);
+
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.deleteAnnotationGroupsByItemIds(['123456']));
+    });
+  });
+
   function expectObservableNotToEmit<T>(observable: Observable<T>) {
     observable.subscribe((result) => {
       throw `Expected observable not to emit, but it emitted ${JSON.stringify(result)}`;

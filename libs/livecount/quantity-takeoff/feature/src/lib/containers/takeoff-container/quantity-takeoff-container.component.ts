@@ -12,7 +12,7 @@ import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { filter, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ColumnNames } from '../../components/takeoff-item-grid/configuration/takeoff-item-grid-config';
 
@@ -106,7 +106,7 @@ export class TakeoffContainerComponent implements OnInit {
   private resetOnTakeoffFinished() {
     this.quantityTakeoffFacade.quantityTakeoffCancelled$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       if (this.quantitiesResolvedWithAnnotation) {
-        this.stateService.deleteAnnotationGroupByQuantityTakeoffId(this.estimateLineItemId);
+        this.deleteCancelledTakeoffItemAnnotations();
       }
       this.isNewTakeoffInProgress = false;
       this.canvasManager.cancelRun(true);
@@ -124,6 +124,20 @@ export class TakeoffContainerComponent implements OnInit {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((isPanelOpen: boolean) => {
         this.onPanelOpenStateChange(isPanelOpen);
+      });
+  }
+
+  private deleteCancelledTakeoffItemAnnotations() {
+    this.quantityTakeoffItemQuantitiesFacade.takeoffItemQuantitiesDetails$
+      .pipe(take(1))
+      .subscribe((takeoffQuantities) => {
+        const quantitiesWithAnnotation = Object.values(takeoffQuantities).filter(
+          (value) => value && typeof value === 'object' && value.hasOwnProperty('annotationId') && value['annotationId']
+        );
+        if (quantitiesWithAnnotation) {
+          const quantityTakeoffId = quantitiesWithAnnotation.map((quantity) => quantity.quantityTakeoffId);
+          this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds(quantityTakeoffId);
+        }
       });
   }
 

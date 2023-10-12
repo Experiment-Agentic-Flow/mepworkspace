@@ -11,9 +11,14 @@ import {
 import { CrudOperation, LegacyAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { MainGraphicalTakeoffComponent, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { CANVAS_CALLBACK_NAME, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  MainGraphicalTakeoffComponent,
+  StateService as SharedGraphicalTakeoffFeatureStateService,
+  ToolsProvider,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -21,8 +26,6 @@ import { StateService } from '../../application-services/state.service';
 import { ColumnNames } from '../../components/takeoff-item-grid/configuration/takeoff-item-grid-config';
 import { TakeoffManagerOverviewComponent } from '../takeoff-manager-overview/quantity-takeoff-manager-overview.component';
 import { TakeoffContainerComponent } from './quantity-takeoff-container.component';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { StateService as SharedGraphicalTakeoffFeatureStateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 
 describe('TakeoffContainerComponent', () => {
   let canvasManager: CanvasManager;
@@ -55,6 +58,7 @@ describe('TakeoffContainerComponent', () => {
 
     quantityTakeoffItemQuantitiesFacade = MockService(QuantityTakeoffItemQuantitiesFacade, {
       activeQuantityChanged$: EMPTY,
+      takeoffItemQuantitiesDetails$: EMPTY,
     });
     spyOnAllFunctions(quantityTakeoffItemQuantitiesFacade);
 
@@ -65,7 +69,7 @@ describe('TakeoffContainerComponent', () => {
       currentAnnotationLinkedQty$: EMPTY,
       loadAnnotationsForDrawing: jasmine.createSpy(),
       saveAnnotationGroups: jasmine.createSpy(),
-      deleteAnnotationGroupByQuantityTakeoffId: jasmine.createSpy(),
+      deleteAnnotationGroupsByQuantityTakeoffIds: jasmine.createSpy(),
     });
 
     await TestBed.configureTestingModule({
@@ -399,12 +403,15 @@ describe('TakeoffContainerComponent', () => {
     const quantityTakeoffFacade = TestBed.inject(QuantityTakeoffFacade);
     quantityTakeoffFacade.quantityTakeoffStarted$ = of(<any>{ id: 'ei-1' });
     quantityTakeoffFacade.quantityTakeoffCancelled$ = of(<any>{ id: '1' });
+    quantityTakeoffItemQuantitiesFacade.takeoffItemQuantitiesDetails$ = of(<any>{
+      count: { value: 1, annotationId: '1234', quantityTakeoffId: '1' },
+    });
 
     createComponent();
     component.quantitiesResolvedWithAnnotation = true;
     fixture.detectChanges();
 
-    expect(stateService.deleteAnnotationGroupByQuantityTakeoffId).toHaveBeenCalledWith('ei-1');
+    expect(stateService.deleteAnnotationGroupsByQuantityTakeoffIds).toHaveBeenCalledWith(['1']);
   });
 
   it('should set show3D on toggle', () => {

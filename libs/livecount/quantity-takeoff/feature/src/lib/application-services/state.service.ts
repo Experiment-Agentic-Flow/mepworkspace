@@ -20,7 +20,7 @@ export abstract class StateService {
 
   abstract loadAnnotationsForDrawing(drawingId: string);
   abstract saveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]);
-  abstract deleteAnnotationGroupByQuantityTakeoffId(quantityTakeoffId: string);
+  abstract deleteAnnotationGroupsByQuantityTakeoffIds(quantityTakeoffIds: string[]);
 
   abstract loadSelectedViewGridConfig;
   abstract showCreateViewDialog(show: boolean);
