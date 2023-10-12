@@ -15,7 +15,7 @@ export interface AssemblyItem {
     measureType: ItemMeasureType;
     priceQuantity: number;
     quantity: number;
-    quantityManuallyChanged?: boolean
+    quantityManuallyChanged?: boolean;
     size?: string;
     totalQuantity: number;
     unitPrice: number;

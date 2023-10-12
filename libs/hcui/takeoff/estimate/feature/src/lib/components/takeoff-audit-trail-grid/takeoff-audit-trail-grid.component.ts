@@ -37,6 +37,8 @@ import { TakeoffAuditTrailGridExtensionMethods } from './configuration/takeoff-a
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import cloneDeep from 'lodash/cloneDeep';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { Assembly } from '@hcworkspace/hcui/takeoff/assemblies/model';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -96,6 +98,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private translocoService: TranslocoService,
     private toastService: ToastService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
+    private assemblyTakeoffFacade: AssemblyTakeoffFacade,
     private auditTrailGridColumnDefinition: TakeoffAuditTrailGridColumnDefinition
   ) {
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
@@ -185,7 +188,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
                 : this.translocoService.translate('estimateTakeoffFeature.editAssemblyButtonTooltip')
             )
           ),
-        itemClicked: (action: MEPToolbarItem) => { },
+        itemClicked: (action: MEPToolbarItem) => {
+          this.assemblyTakeoffFacade.assemblySelectedForEdit(this.selectedRows.value[0]);
+        },
         visible: this.isEditAssemblyAfterTOEnabled,
       },
       {

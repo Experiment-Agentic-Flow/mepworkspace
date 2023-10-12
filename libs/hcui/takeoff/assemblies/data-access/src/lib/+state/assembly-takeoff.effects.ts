@@ -7,13 +7,16 @@ import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/dat
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { catchError, debounceTime, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, debounceTime, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { AssemblyTakeoffDataAccessStateServiceInterface } from '../application-services/state.service';
 import { AssemblyTakeoffService } from '../services/assembly-takeoff.service';
 import * as AssemblyItemAction from './assembly-items/assembly-items.actions';
 import * as SharedAssemblyTakeoffAction from './shared/assembly-takeoff.actions';
 import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
 import * as AssemblyAction from './assembly/assembly.actions';
+import { AssemblyTakeoffAction } from '../..';
+import { EstimateLineItemService } from '@hcworkspace/takeoff/estimate/data-access';
+import { Assembly, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 
 @Injectable()
 export class AssemblyTakeoffEffects {
@@ -22,6 +25,7 @@ export class AssemblyTakeoffEffects {
     private stateService: AssemblyTakeoffDataAccessStateServiceInterface,
     private assemblyTakeoffService: AssemblyTakeoffService,
     private assemblyMapperService: AssemblyMapperService,
+    private estimateItemService: EstimateLineItemService,
     private store: Store
   ) {}
 
@@ -85,6 +89,73 @@ export class AssemblyTakeoffEffects {
           },
         })
       )
+    )
+  );
+
+  private mapEstimateLineItemToAssembly(item: EstimateLineItem): Assembly {
+    return {
+      assemblyType: item.assemblyType,
+      catalog: item.catalog,
+      description: item.itemDescription,
+      itemId: item.itemId,
+      items: [],
+      measureType: item.measureType,
+    }
+  }
+  
+  private mapEstimateLineItemToAssemblyItem(item: EstimateLineItem): AssemblyItem {
+    return {
+      catalog: item.catalog,
+      catalogNumber: item.catalogNumber,
+      frequency: item.assemblyItemFrequency,
+      frequencyManuallyChanged: false, //???
+      itemDescription: item.itemDescription,
+      itemId: item.itemId, //??? id or itemId
+      itemType: item.itemType,
+      laborHours: item.laborTotal,
+      laborQuantity: item.laborQuantity,
+      manufacturer: item.manufacturer,
+      material: item.material,
+      measureType: item.measureType,
+      priceQuantity: item.priceQuantity,
+      quantity: item.quantity, //??? quantity or totalQuantity
+      quantityManuallyChanged: false, //???
+      size: item.sizeString,
+      totalQuantity: item.quantity, //??? quantity or totalQuantity
+      unitPrice: item.unitPrice,
+    }
+  }
+
+  private mapEstimateLineItemsToAssemblyContentItems(content: EstimateLineItem[]): AssemblyItem[] {
+    const assemblyItems: AssemblyItem[] = content.map((item) => {
+      return this.mapEstimateLineItemToAssemblyItem(item);
+    });
+  
+    return assemblyItems;
+  }
+
+  loadAssemblyForEdit$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyTakeoffAction.assemblySelectedForEdit), 
+      concatMap((action) =>
+        this.estimateItemService.getAssemblyContents(action.assembly.estimateId, action.assembly.id).pipe(
+          map((content) => {
+            const assemblyContent = this.mapEstimateLineItemToAssembly(action.assembly);
+            assemblyContent.items = this.mapEstimateLineItemsToAssemblyContentItems(content);
+            return AssemblyAction.assemblyLoaded({ assembly: assemblyContent });
+          }),
+          catchError((error) => {
+            return of(CoreTakeoffAction.contentLoadingFailure({ error }));
+          })
+        )
+      )
+    )
+  );
+
+  assemblyLoadedForEdit$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyTakeoffAction.assemblySelectedForEdit), 
+      map((action) => CoreTakeoffAction.assemblyLoadedForEdit())
     )
   );
 
