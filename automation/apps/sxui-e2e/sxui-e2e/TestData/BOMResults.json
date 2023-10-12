@@ -1,18 +1,8 @@
 [
   {
-    "ItemRequiredQuantity": "2345",
     "ItemExpectedNumberOfOrders": "1",
-    "ItemLesserQuantity": "2295",
-    "ItemGreaterQuantity": "2445",
     "ItemLesserExpectedOutstandingQuantity": "50",
-    "ProjectName": "Accubid Classic Project",
-    "Name": "Accubid Classic BOM",
-    "Format": "Accubid Classic",
-    "CostCode": "Sort Code 3",
-    "Description": "This is a test BOM",
     "ExpectedNumberOfItems": 9,
-    "Folder": "TestData",
-    "FileName": "Accubid_Classic_Nine_Items.csv",
     "ExpectedManufacturer": "Arlington",
     "ExpectedCatalogNumber": "SG38",
     "ExpectedDescription": "Flex / AC-90 / MC Connector Saddle Type",
