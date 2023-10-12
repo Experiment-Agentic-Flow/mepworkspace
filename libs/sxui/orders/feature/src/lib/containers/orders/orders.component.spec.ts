@@ -40,8 +40,8 @@ describe('OrdersComponent', () => {
   let mockOrderLineResponse: Paginated<OrderLineResponse>;
   let actions$: Subject<any>;
   let mockOrderLinesResponse: Paginated<OrderLineResponse>;
-  let isUpdatedBomLinesSuccessSubject: Subject<any>;
-  let isUpdatedBomLinesFailureSubject: Subject<any>;
+  let isUpdatedBomLineSuccessSubject: Subject<any>;
+  let isUpdatedBomLineFailureSubject: Subject<any>;
   let mockOrder: OrderResponse;
   let mockAddress: CivicAddress;
   let mockErp: ErpSync;
@@ -49,8 +49,8 @@ describe('OrdersComponent', () => {
   beforeEach(waitForAsync(() => {
     actions$ = new Subject();
 
-    isUpdatedBomLinesSuccessSubject = new Subject();
-    isUpdatedBomLinesFailureSubject = new Subject();
+    isUpdatedBomLineSuccessSubject = new Subject();
+    isUpdatedBomLineFailureSubject = new Subject();
 
     mockAddress = {
       address1: 'address-1',
@@ -206,8 +206,8 @@ describe('OrdersComponent', () => {
       loadOrdersByOrderIds: () => {},
     });
 
-    ordersFacadeStub.isUpdatedBomLineSuccess$ = isUpdatedBomLinesSuccessSubject.asObservable();
-    ordersFacadeStub.isUpdatedBomLineFailure$ = isUpdatedBomLinesFailureSubject.asObservable();
+    ordersFacadeStub.isUpdatedBomLineSuccess$ = isUpdatedBomLineSuccessSubject.asObservable();
+    ordersFacadeStub.isUpdatedBomLineFailure$ = isUpdatedBomLineFailureSubject.asObservable();
 
     const stateServiceStub = MockService(StateService, {
       selectedCustomer$: EMPTY,
@@ -2235,8 +2235,8 @@ describe('OrdersComponent', () => {
       const applyChangesButton = component.ordersToolbarItems.find((x) => x.id === 'applyChangesButton');
       applyChangesButton.itemClicked({});
 
-      isUpdatedBomLinesSuccessSubject.next(true);
-      isUpdatedBomLinesFailureSubject.next(false);
+      isUpdatedBomLineSuccessSubject.next(true);
+      isUpdatedBomLineFailureSubject.next(false);
 
       fixture.detectChanges();
 
@@ -2266,7 +2266,7 @@ describe('OrdersComponent', () => {
       const applyChangesButton = component.ordersToolbarItems.find((x) => x.id === 'applyChangesButton');
       applyChangesButton.itemClicked({});
 
-      isUpdatedBomLinesFailureSubject.next(true);
+      isUpdatedBomLineFailureSubject.next(true);
 
       fixture.detectChanges();
 

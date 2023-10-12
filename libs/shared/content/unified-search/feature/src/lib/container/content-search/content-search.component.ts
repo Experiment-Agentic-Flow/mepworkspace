@@ -16,6 +16,7 @@ import {
 import { EventPublisherService } from '../../services/event-publisher.service';
 import { ContentSearchService } from '../../services/content-search.service';
 import { ContentSearchEventKeys } from '../../models/events/content-search-event-keys';
+import { IOutputData } from 'angular-split';
 
 @Component({
   selector: 'mep-content-search',
@@ -45,6 +46,10 @@ export class ContentSearchComponent implements OnInit {
   showAppliedFilterPanel$: Observable<boolean>;
   isResultFilterPanelOpen$: Observable<boolean>;
   isFeatureScopeAdded = false;
+  minSliderWidth = '285';
+  maxSliderWidth = '855';
+  currentSliderWidth = '285';
+  localStorageName = 'mep-content-search-slider-width';
 
   constructor(
     private contentSearchService: ContentSearchService,
@@ -73,6 +78,7 @@ export class ContentSearchComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.currentSliderWidth = localStorage.getItem(this.localStorageName) ?? this.currentSliderWidth;
     this.scopeService.addFeatureScope([this.searchEffects, this.filterEffects, this.resultFilterEffects]);
     this.contentSearchService.addSearchProviders(this.options.providers, this.options.selectedProviderKey);
     this.isFeatureScopeAdded = true;
@@ -108,5 +114,10 @@ export class ContentSearchComponent implements OnInit {
           data: selectedResults,
         });
       });
+  }
+
+  onDragEnd(e: IOutputData) {
+    this.currentSliderWidth = e.sizes[0].toString();
+    localStorage.setItem(this.localStorageName, this.currentSliderWidth);
   }
 }

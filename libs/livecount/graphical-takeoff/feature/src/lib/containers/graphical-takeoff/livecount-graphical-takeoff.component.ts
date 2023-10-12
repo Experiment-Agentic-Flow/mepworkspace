@@ -1,19 +1,18 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Subject } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { takeUntil } from 'rxjs/operators';
-import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 
 @Component({
   selector: 'mep-lc-graphical-takeoff',
-  templateUrl: './live-count-graphical-takeoff.component.html',
-  styleUrls: ['./live-count-graphical-takeoff.component.scss'],
+  templateUrl: './livecount-graphical-takeoff.component.html',
+  styleUrls: ['./livecount-graphical-takeoff.component.scss'],
 })
 export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly unsubscribe = new Subject();
@@ -23,16 +22,14 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
-    private stateService: StateService,
-    private navigationFacade: NavigationFacade,
     private annotationsFacade: AnnotationsFacade,
-    private toastService: ToastService,
+    private canvasManager: CanvasManager,
+    private navigationFacade: NavigationFacade,
     private snackbarService: DrawingCanvasSnackbarService,
+    private toastService: ToastService
   ) {}
 
   ngOnInit(): void {
-    this.stateService.cancelCurrentTakeoff();
-
     this.activeCanvasService.nextTakeoff$.pipe(takeUntil(this.unsubscribe)).subscribe((nextTakeoff) => {
       if (nextTakeoff) {
         if (nextTakeoff.isLinkToEstimatingStep) {
@@ -49,10 +46,6 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data: any }) {
     switch (e.name) {
-      case CANVAS_CALLBACK_NAME.cancelRunCallBack: {
-        this.annotationsFacade.cancelRun();
-        break;
-      }
       case CANVAS_CALLBACK_NAME.endRunCallBack: {
         this.saveAnnotationGroup(e.data);
         break;
@@ -100,7 +93,7 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onCancelCurrentTakeoff() {
-    this.stateService.cancelCurrentTakeoff();
+    this.canvasManager.cancelRun(false);
   }
 
   ngOnDestroy(): void {

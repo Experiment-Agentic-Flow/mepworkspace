@@ -1,3 +1,4 @@
+import { ReplacedItemDetail } from '../models/replaced-item-detail.model';
 import { SummaryState, SUMMARY_FEATURE_KEY } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
 
@@ -17,6 +18,8 @@ describe('Summary Selectors', () => {
         filterMissingPriceItems: false,
         filterMissingLaborItems: false,
         summaryGridLoaded: false,
+        replacedItemDetails: [],
+        selectedReplacedItemDetail: null,
       },
     };
   });
@@ -113,7 +116,7 @@ describe('Summary Selectors', () => {
   });
 
   describe('getPriceUpdateEstimateLineItemsIsCompleted', () => {
-    it("should return price update estimate line items are completed", () => {
+    it('should return price update estimate line items are completed', () => {
       const result = summaryQuery.getPriceUpdateEstimateLineItemsIsCompleted(storeState);
 
       expect(result).toEqual(false);
@@ -121,7 +124,7 @@ describe('Summary Selectors', () => {
   });
 
   describe('getArePricingUpdateItemsFiltered', () => {
-    it("should return pricing update items are filtered", () => {
+    it('should return pricing update items are filtered', () => {
       const result = summaryQuery.getArePricingUpdateItemsFiltered(storeState);
 
       expect(result).toEqual(false);
@@ -129,7 +132,7 @@ describe('Summary Selectors', () => {
   });
 
   describe('getAreMissingPriceItemsFiltered', () => {
-    it("should return missing price items are filtered", () => {
+    it('should return missing price items are filtered', () => {
       const result = summaryQuery.getAreMissingPriceItemsFiltered(storeState);
 
       expect(result).toEqual(false);
@@ -137,10 +140,31 @@ describe('Summary Selectors', () => {
   });
 
   describe('getAreMissingLaborItemsFiltered', () => {
-    it("should return missing labor items are filtered", () => {
+    it('should return missing labor items are filtered', () => {
       const result = summaryQuery.getAreMissingLaborItemsFiltered(storeState);
 
       expect(result).toEqual(false);
+    });
+  });
+
+  describe('getReplacedItemDetails', () => {
+    it('should return replaced item details', () => {
+      const result = summaryQuery.getReplacedItemDetails(storeState);
+
+      expect(result).toEqual([]);
+    });
+  });
+
+  describe('getSelectedReplacedItemDetail', () => {
+    it('should return selected replaced item detail', () => {
+      const state = {
+        summary: {
+          selectedReplacedItemDetail: { id: '1' },
+        },
+      };
+      const result = summaryQuery.getSelectedReplacedItemDetail(state);
+
+      expect(result).toEqual({ id: '1' } as ReplacedItemDetail);
     });
   });
 });
