@@ -4,16 +4,28 @@ import { ModelsState, initialState, modelsReducer } from './models.reducer';
 
 describe('Models Reducer', () => {
   let psetParams: PsetParams = { estimateId: 'estimateId', projectId: 'projectId', customerId: 'customerId' };
+  const models = <any>[ { id: '123', name: 'model', estimateId: 'estimateId' } ]
 
   describe('valid models Actions', () => {
     it('should set modelsLoaded as true', () => {
-      const state = { modelsLoaded: true, modelsLoadError: 'error' };
+      const state = { modelsLoaded: true, modelsLoadError: 'error', modelsList: models };
       const action = ModelsActions.loadModels({ psetParams });
       const result: ModelsState = modelsReducer(<any>state, action);
 
       expect(result.modelsLoaded).toBe(false);
       expect(result.modelsLoadError).toBeUndefined();
     });
+
+    it('should set selectedConnectFileId as undefined if current estimate is different from previous estimate', () => {
+      const state = { modelsLoaded: true, modelsLoadError: 'error', modelsList: [] };
+      const action = ModelsActions.loadModels({ psetParams });
+      const result: ModelsState = modelsReducer(<any>state, action);
+
+      expect(result.selectedConnectFileId).toBeUndefined();
+      expect(result.modelsLoaded).toBe(false);
+      expect(result.modelsLoadError).toBeUndefined();
+    });
+
     it('should return list of models', () => {
       const models: Model3D[] = [
         {
@@ -23,6 +35,7 @@ describe('Models Reducer', () => {
           status: '1',
           createdDate: '21/06/23',
           estimateId: 'estimateId',
+          connectFileId: 'connectFileId',
         },
       ];
       const action = ModelsActions.modelsLoaded({ models: models });
@@ -65,17 +78,34 @@ describe('Models Reducer', () => {
       const result: ModelsState = modelsReducer(<any>state, action);
       expect(result.psetDefinitionCreated).toBe(false);
     });
-    it('should set selectedModelId', () => {
-      const state = { selectedModelId: undefined };
-      const action = ModelsActions.selectedModel({ modelId: 'modelId' });
+    it('should set selectedConnectFileId', () => {
+      const state = { selectedConnectFileId: undefined };
+      const action = ModelsActions.selectedModel({ connectFileId: 'connectFileId' });
       const result: ModelsState = modelsReducer(<any>state, action);
-      expect(result.selectedModelId).toBe('modelId');
+      expect(result.selectedConnectFileId).toBe('connectFileId');
     });
-    it('should clear clearSelectedModelId', () => {
-      const state = { selectedModelId: 'modelId' };
+    it('should clear clearselectedConnectFileId', () => {
+      const state = { selectedConnectFileId: 'connectFileId' };
       const action = ModelsActions.clearSelectedModel();
       const result: ModelsState = modelsReducer(<any>state, action);
-      expect(result.selectedModelId).toBe(undefined);
+      expect(result.selectedConnectFileId).toBe(undefined);
+    });
+
+    it('should set modelsList', () => {
+      const state = { modelsList: [] };
+      const model = <any>[ { id: '123', name: 'model' } ]
+      const action = ModelsActions.addModelSuccess({ model });
+      const result: ModelsState = modelsReducer(<any>state, action);
+
+      expect(result.modelsList.length).toBe(1);
+    });
+
+    it('should remove deleted model from modelsList', () => {
+      const state = { modelsList: models };
+      const action = ModelsActions.deleteModelSuccess({ modelId: models[0].id });
+      const result: ModelsState = modelsReducer(<any>state, action);
+
+      expect(result.modelsList.length).toBe(0);
     });
   });
 });

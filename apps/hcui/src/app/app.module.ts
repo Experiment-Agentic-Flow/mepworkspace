@@ -131,7 +131,10 @@ import {
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
 import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
-import { SharedContentDistributorManagementDataAccessModule } from '@hcworkspace/shared/content/distributor/management/data-access';
+import {
+  ContractorIntegrationConfig,
+  SharedContentDistributorManagementDataAccessModule,
+} from '@hcworkspace/shared/content/distributor/management/data-access';
 import {
   StateService as DistributorManagementFeatureStateServiceInterface,
   SharedContentDistributorManagementFeatureModule,
@@ -268,6 +271,7 @@ import { closeoutConfig } from './module-configs/closeout.config';
 import { contactsConfig } from './module-configs/contacts.config';
 import { contentDataConfig } from './module-configs/content-data.config';
 import { contentListManagementConfig } from './module-configs/content-list-management-data-access.config';
+import { contractorIntegrationConfig } from './module-configs/contractor-integration.config';
 import { discoveryDataAccessConfig } from './module-configs/discovery-data-access.config';
 import { distributorManagementConfig } from './module-configs/distributor-management.config';
 import { distributorPricingDataAccessConfig } from './module-configs/distributor-pricing-data-access.config';
@@ -499,6 +503,10 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
       useValue: profilesConfig,
     },
     {
+      provide: ContractorIntegrationConfig,
+      useValue: contractorIntegrationConfig,
+    },
+    {
       provide: MepEmailConfig,
       useValue: mepEmailConfig,
     },
@@ -618,7 +626,10 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
     SharedEstimatingAttachmentsFeatureModule.forRoot(attachmentsConfig),
     SharedContentDistributorManagementFeatureModule,
-    SharedContentDistributorManagementDataAccessModule.forRoot(distributorManagementConfig),
+    SharedContentDistributorManagementDataAccessModule.forRoot(
+      distributorManagementConfig,
+      contractorIntegrationConfig
+    ),
     SharedLegacyUiModule,
     SharedApplicationLoginOrchestrationDataAccessModule,
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),

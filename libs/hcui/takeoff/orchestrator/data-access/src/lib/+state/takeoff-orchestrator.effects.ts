@@ -6,12 +6,11 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import {
-  createReconnectEffect,
   HubAction,
-  SIGNALR_DISCONNECTED,
-  SIGNALR_HUB_UNSTARTED,
-  startSignalRHub,
   switchMapHubToAction,
+  signalrDisconnected,
+  signalrHubUnstarted,
+  startSignalRHub,
 } from 'ngrx-signalr-core';
 import { EMPTY, merge, of } from 'rxjs';
 import { catchError, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
@@ -22,7 +21,6 @@ import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphica
 export const ngrxSignalr = {
   switchMapHubToAction,
   startSignalRHub,
-  createReconnectEffect,
 };
 
 @Injectable()
@@ -38,7 +36,7 @@ export class TakeoffOrchestratorEffects {
 
   listenToTakeoffEvents$ = createEffect(() =>
     this.actionsHub$.pipe(
-      ofType(SIGNALR_HUB_UNSTARTED),
+      ofType(signalrHubUnstarted),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
         const onTakeoffCreated$ = hub
           .on<{ estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup }>(
@@ -105,7 +103,7 @@ export class TakeoffOrchestratorEffects {
         );
 
         const onLinkAnnotationSuccess$ = hub
-          .on<{ success: boolean; estimateLineItemId: string; annotationGroupId: string }>(
+          .on<{ success: boolean; estimateLineItemId: string; annotationGroupId: string; itemDescription: string  }>(
             'LinkLineItemAnnotationCompleted'
           )
           .pipe(
@@ -323,12 +321,10 @@ export class TakeoffOrchestratorEffects {
 
   hubDisconnected$ = createEffect(() =>
     this.actionsHub$.pipe(
-      ofType(SIGNALR_DISCONNECTED),
+      ofType(signalrDisconnected),
       map(() => {
         return TakeoffOrchestratorActions.takeoffOrchestratorDisconnected();
       })
     )
   );
-
-  whenDisconnected$ = ngrxSignalr.createReconnectEffect(this.actionsHub$);
 }

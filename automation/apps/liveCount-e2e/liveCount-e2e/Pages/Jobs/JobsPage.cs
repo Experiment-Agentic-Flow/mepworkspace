@@ -16,7 +16,7 @@ namespace liveCount_e2e.Pages.Jobs
     private By _byAllJobsDisplayed = By.CssSelector("[data-test-field=\"name\"]");
     private By _byCreateJobButton = By.Id("createEstimate");
     private By _byDeleteJobButton = By.Id("deleteEstimate");
-    private By _byNoItemsCard = By.Id("noItemsCard");
+    private By _byNoItemsCard = By.CssSelector(".centeredMessage");
     private By _JobRows = By.CssSelector("[data-test-field=\"name\"]");
 
     #endregion;

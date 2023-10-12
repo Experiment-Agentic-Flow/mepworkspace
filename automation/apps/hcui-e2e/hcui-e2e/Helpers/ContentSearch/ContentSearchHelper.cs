@@ -56,6 +56,12 @@ namespace hcui_e2e.Helpers.Content
       CommonStepsToSearchForAssemblies(contentSource, searchString);
     }
 
+    public void DrilldownForAssembly()
+    {
+      _waitHelper.WaitUntilUrlContains("audit-trail");
+      CommonStepsToDrilldownForAssemblies();
+    }
+
     public void SearchForAssemblyFromCustomItem(string contentSource, string searchString)
     {
       _waitHelper.WaitUntilUrlContains("custom-item");
@@ -259,7 +265,7 @@ namespace hcui_e2e.Helpers.Content
 
     public void TakeoffCustomAssembly(EstimateLineItemData content, string quantity, bool takeoffAssembly = false)
     {
-      CommonStepsForTakeoffAssembly(content, quantity, takeoffAssembly);
+      CommonStepsToEnterDataInTakeoffPanel(content, quantity, takeoffAssembly);
       CommonStepsAfterTakeoffAssembly();
     }
 
@@ -393,6 +399,19 @@ namespace hcui_e2e.Helpers.Content
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
+    public void CommonStepsToDrilldownForAssemblies()
+    {
+      _contentSearchPage.ClickAssembliesLink();
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff/assembly/assemblytakeoff");
+      _contentSearchPage.ClickRow1Drilldown();
+      _contentSearchPage.ClickRow2Drilldown();
+      _contentSearchPage.ClickRow3Drilldown();
+      _contentSearchPage.ClickFirstDataRowForAssemblies();
+      _contentSearchPage.ClickTakeoffButton();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _addAssemblyPage.WaitforAssemblyDescriptionToBeVisible();
+    }
+
     public void CommonStepsBeforeTakeoffAssembly()
     {
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
@@ -411,7 +430,7 @@ namespace hcui_e2e.Helpers.Content
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
-    public void CommonStepsForTakeoffAssembly(EstimateLineItemData content, string quantity, bool takeoffAssembly = false)
+    public void CommonStepsToEnterDataInTakeoffPanel(EstimateLineItemData content, string quantity, bool takeoffAssembly = false)
     {
       _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();

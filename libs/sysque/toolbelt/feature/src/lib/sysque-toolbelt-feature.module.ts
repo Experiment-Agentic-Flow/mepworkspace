@@ -3,27 +3,36 @@ import { CommonModule } from '@angular/common';
 import {
   DxAccordionModule,
   DxButtonModule,
+  DxDropDownBoxModule,
   DxFileUploaderModule,
   DxListModule,
   DxNumberBoxModule,
   DxPopupModule,
+  DxSelectBoxModule,
   DxSwitchModule,
   DxTemplateHost,
+  DxTemplateModule,
 } from 'devextreme-angular';
 import { ShiftSegmentComponent } from './shift-segment/shift-segment.component';
 import { SwitchWithLabelVComponent } from './switch-with-label-v/switch-with-label-v.component';
 import { DxoLabelModule } from 'devextreme-angular/ui/nested';
 import { RotateSegmentComponent } from './rotate-segment/rotate-segment.component';
-import { AboutDialogComponent } from './about-dialog/about-dialog.component';
-import { SysQuePopupComponent } from '../../../../shared/ui/src/lib/components/sysque-popup/sysque-popup.component';
-import { SysqueSelectBoxComponent } from '../../../../shared/ui/src/lib/components/sysque-select-box/sysque-select-box.component';
+import { SysQueSharedUiModule } from '../../../../shared/ui/src/lib/sysque-shared-ui.module';
 import { ElectricalToolbeltComponent } from './tool-belt/electrical-toolbelt.component';
 import { AppShellComponent } from './app-shell/app-shell.component';
-import { SelectSystemComponent } from './select-system/select-system.component';
 import { SysquePopupAdDirective } from './app-shell/sysque-popup-adDirective';
-import { ImportScheduleComponent } from './import-schedule/import-schedule.component';
-import { ImportScheduleInfo } from './models/import-schedule-model';
+import { SysqueSystemOptionsComponent } from './sysque-system-options/sysque-system-options.component';
+import { RemoveSystemComponent } from './remove-system/remove-system.component';
 import { FormsModule } from '@angular/forms';
+import { AboutDialogComponent } from './components/workspace/about-dialog/about-dialog.component';
+import { ImportScheduleComponent } from './components/tools/import-schedule/import-schedule.component';
+import { SystemPanelFrameComponent } from './components/system-panel-frame/system-panel-frame.component';
+import { CableTraySystemComponent } from './components/system-options/cable-tray-system/cable-tray-system.component';
+import { SelectSystemComponent } from './components/select-system/select-system.component';
+import { PanelSystemComponent } from './components/system-options/panel-system/panel-system.component';
+import { CategoryScopeComponent } from './components/category-scope/category-scope.component';
+import { SysqueCheckBoxContainerComponent } from 'libs/sysque/shared/ui/src/lib/components/sysque-check-box-container/sysque-check-box-container.component';
+import { RootPathSelectorComponent } from './components/root-path-selector/root-path-selector.component';
 
 @NgModule({
   imports: [
@@ -35,22 +44,34 @@ import { FormsModule } from '@angular/forms';
     DxAccordionModule,
     DxNumberBoxModule,
     DxPopupModule,
+    DxTemplateModule,
+    FormsModule,
+    DxSelectBoxModule,
     DxFileUploaderModule,
     FormsModule,
+    DxTemplateModule,
+    SysQueSharedUiModule,
+    DxDropDownBoxModule,
+    DxSelectBoxModule,
   ],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   declarations: [
     ShiftSegmentComponent,
     SwitchWithLabelVComponent,
     ElectricalToolbeltComponent,
     RotateSegmentComponent,
     AboutDialogComponent,
-    SysQuePopupComponent,
     AppShellComponent,
     SelectSystemComponent,
-    SysqueSelectBoxComponent,
     SysquePopupAdDirective,
-    ImportScheduleComponent  
+    ImportScheduleComponent,
+    SystemPanelFrameComponent,
+    CableTraySystemComponent,
+    PanelSystemComponent,
+    CategoryScopeComponent,
+    RootPathSelectorComponent,
+    
+    SysqueSystemOptionsComponent,
+    RemoveSystemComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -61,7 +82,13 @@ import { FormsModule } from '@angular/forms';
     AppShellComponent,
     SelectSystemComponent,
     SysquePopupAdDirective,
-    ImportScheduleComponent
+    ImportScheduleComponent,
+    CategoryScopeComponent,
+    PanelSystemComponent,
+    CableTraySystemComponent,
+    SysqueSystemOptionsComponent,
+    RemoveSystemComponent
   ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SysqueToolbeltFeatureModule {}

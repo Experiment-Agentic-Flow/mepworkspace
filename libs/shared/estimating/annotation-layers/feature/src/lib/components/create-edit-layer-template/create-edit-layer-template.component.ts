@@ -1,5 +1,5 @@
 import { Component, ElementRef, Input, OnInit, ViewChild } from '@angular/core';
-import { AbstractControl, FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormArray, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import {
   IndustryType,
@@ -55,7 +55,7 @@ export class CreateEditLayerTemplateComponent implements OnInit {
       name: new FormControl(this.layerTemplate?.name ?? '', Validators.required),
       industries: new FormControl(this.layerTemplate?.industries ?? null, [this.industriesValidator.bind(this)]),
       description: new FormControl(this.layerTemplate?.description ?? ''),
-      layers: new FormArray([]),
+      layers: new FormArray([], this.duplicateLayerNamesValidator.bind(this)),
     });
 
     if (!this.layerTemplate) {
@@ -108,6 +108,22 @@ export class CreateEditLayerTemplateComponent implements OnInit {
       return { required: true };
     }
 
+    return null;
+  }
+
+  duplicateLayerNamesValidator(control: AbstractControl) {
+    const duplicateIndexes = [];
+    const layerNames = control?.value?.map((layer) => layer?.layerName?.toLowerCase());
+
+    layerNames?.forEach((layerName, index) => {
+      if (layerName && layerNames.indexOf(layerName) !== index) {
+        duplicateIndexes.push(index);
+      }
+    });
+
+    if (duplicateIndexes.length > 0) {
+      return { hasDuplicateLayerNames: { duplicateIndexes: duplicateIndexes } };
+    }
     return null;
   }
 

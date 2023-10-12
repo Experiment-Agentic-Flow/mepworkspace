@@ -41,7 +41,6 @@ export class LicenseFacade {
   featureHvacIndustry$ = this.featureFlagData$.pipe(map((data) => data.TruEst_HVAC));
   featureDevNodeSolver$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_NodeSolver));
   featureDevBreadcrumbs$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_Breadcrumbs));
-  featureDevRefactorTakeoff$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_RefactorTakeoff));
   featureDevRefactorAssemblyTakeoff$ = this.featureFlagData$.pipe(
     map((data) => data.TruEst_DEV_RefactorAssemblyTakeoff)
   );
@@ -56,6 +55,7 @@ export class LicenseFacade {
   featureDevEditAssemblyAfterTO$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_EditAssemblyAfterTO));
   featureDuplicateEstimate$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_DuplicateEstimate));
   featureDevUkAssemblies$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_Assemblies_UK));
+  featurePrimaryDrawingWindow$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_2DTakeoffCanvasSeparateWindow));
   featureDevFavouritesNewUX$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_FavouritesNewUX));
 
   constructor(private store: Store<fromLicense.LicensePartialState>) {}

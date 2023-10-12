@@ -87,6 +87,7 @@ namespace liveCount_e2e.Steps.CanvasDrawingList
     [Then(@"the estimator validates the drawing has annotation icon is present")]
     public void ThenTheEstimatorValidatesTheDrawingHasAnnotationIconIsPresent()
     {
+      _canvasLeftHandNavigationToolbarPage.ClickCanvasDrawingsList();
       Assert.True(_canvasLeftHandNavigationToolbarPage.IsVisibleDrawingHasAnnotationsIcon());
     }
 

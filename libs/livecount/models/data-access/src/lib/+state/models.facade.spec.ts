@@ -31,6 +31,7 @@ describe('ModelsFacade', () => {
           status: '1',
           createdDate: '21/06/23',
           estimateId: 'estimateid',
+          connectFileId: 'connectFileId',
         },
       ];
       const storeMock = TestBed.inject(MockStore);
@@ -55,40 +56,17 @@ describe('ModelsFacade', () => {
     });
   });
 
-  describe('loadestimateModels', () => {
+  describe('loadModels', () => {
     it('should dispatch a loadModels action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const estimateId = 'estimateId';
       const dispatchSpy = spyOn(storeMock, 'dispatch');
-      storeMock.overrideSelector(ModelsQuery.getAllModels, [
-        {
-          estimateId,
-        } as Model3D,
-      ]);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
-
       const subject = TestBed.inject(ModelsFacade);
+
       let psetParams: PsetParams = { estimateId: 'estimateId', projectId: 'projectId', customerId: 'customerId' };
-      subject.loadEstimateModels(psetParams);
-      expect(storeMock.dispatch).toHaveBeenCalledWith(ModelsAction.loadModels({ psetParams }));
-      expect(storeMock.dispatch).not.toHaveBeenCalledWith(ModelsAction.clearSelectedModel());
-    });
-    it('should dispatch a loadModels action and clear selected Model action', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const estimateId = 'estimateId';
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
-      storeMock.overrideSelector(ModelsQuery.getAllModels, [
-        {
-          estimateId,
-        } as Model3D,
-      ]);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
+      subject.loadModels(psetParams);
 
-      const subject = TestBed.inject(ModelsFacade);
-      let psetParams: PsetParams = { estimateId: 'estimateIdNew', projectId: 'projectId', customerId: 'customerId' };
-      subject.loadEstimateModels(psetParams);
-      expect(storeMock.dispatch).toHaveBeenCalledWith(ModelsAction.loadModels({ psetParams }));
-      expect(storeMock.dispatch).toHaveBeenCalledWith(ModelsAction.clearSelectedModel());
+      const action = dispatchSpy.calls.first().args[0];
+      expect(action).toEqual(ModelsAction.loadModels({ psetParams }));
     });
   });
 
@@ -106,6 +84,7 @@ describe('ModelsFacade', () => {
         thumbnailPath: '',
         customerId: '1',
         projectId: '1',
+        connectFileId: '1',
       };
       subject.addModel(model);
       const action = dispatchSpy.calls.first().args[0];
@@ -127,6 +106,7 @@ describe('ModelsFacade', () => {
         thumbnailPath: '',
         customerId: '1',
         projectId: '1',
+        connectFileId: '1',
       };
       subject.updateModel(model);
       const action = dispatchSpy.calls.first().args[0];
@@ -147,10 +127,11 @@ describe('ModelsFacade', () => {
         thumbnailPath: '',
         customerId: '1',
         projectId: '1',
+        connectFileId: '1',
       };
       subject.selectedModel(model.id);
       const action = dispatchSpy.calls.first().args[0];
-      expect(action).toEqual(ModelsAction.selectedModel({ modelId: model.id }));
+      expect(action).toEqual(ModelsAction.selectedModel({ connectFileId: model.connectFileId }));
     });
   });
   describe('clearSelectedModel', () => {
@@ -161,6 +142,28 @@ describe('ModelsFacade', () => {
       subject.clearSelectedModel();
       const action = dispatchSpy.calls.first().args[0];
       expect(action).toEqual(ModelsAction.clearSelectedModel());
+    });
+  });
+
+  describe('deleteModel', () => {
+    it('should dispatch a deleteModel action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(ModelsFacade);
+      let model: Model3D = {
+        id: '1',
+        name: 'Name',
+        status: '1',
+        createdDate: '',
+        estimateId: '1',
+        thumbnailPath: '',
+        customerId: '1',
+        projectId: '1',
+        connectFileId: '1',
+      };
+      subject.deleteModel(model);
+      const action = dispatchSpy.calls.first().args[0];
+      expect(action).toEqual(ModelsAction.deleteModel({ model }));
     });
   });
 });

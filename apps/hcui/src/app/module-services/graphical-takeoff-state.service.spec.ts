@@ -28,6 +28,7 @@ describe('GraphicalTakeoffStateService', () => {
   };
 
   let assembliesFacade: AssembliesFacade;
+  let annotationsFacade: AnnotationsFacade;
 
   beforeEach(() => {
     const estimatesFacadeStub = {
@@ -49,24 +50,14 @@ describe('GraphicalTakeoffStateService', () => {
       selectedEstimateIndustry$: EMPTY,
     };
 
-    const annotationsFacade = {
-      currentAnnotation$: of(),
-      deleteAnnotationGroupByEstimateLineItemId(item) {},
-      get flattenedAnnotations$() {
-        return of({ objects: [{ id: '1234' }] });
-      },
+    annotationsFacade = MockService(AnnotationsFacade, {
+      currentAnnotation$: of() as any,
       get annotationGroups$() {
-        return of({ objects: [{ id: '1234' }] });
+        return of({ objects: [{ id: '1234' }] } as any);
       },
-      persistAnnotation(item) {},
-      updateAnnotationGroup(annotationGroup: any) {},
       isAnnotationGroupUpdated$: of(false),
       isAnnotationGroupError$: of(false),
-      deleteAnnotationGroupById() {},
-      cancelTakeoff() {},
-      clearActiveCanvasCommand() {},
-      createAnnotationGroup(payload: any) {},
-    };
+    });
 
     const estimateLineItemService = {
       createEstimateLineItemFromCatalog(estimateLineItemCreationConfig: EstimateLineItemCreationConfig) {},
@@ -163,26 +154,6 @@ describe('GraphicalTakeoffStateService', () => {
   it('should be created', () => {
     const subject = TestBed.inject(GraphicalTakeoffStateService);
     expect(subject).toBeTruthy();
-  });
-
-  it('should cancel current takeoff', () => {
-    const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    spyOn(annotationsFacade, 'cancelTakeoff');
-    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-
-    service.cancelCurrentTakeoff();
-
-    expect(annotationsFacade.cancelTakeoff).toHaveBeenCalled();
-  });
-
-  it('should create annotation group', () => {
-    const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    spyOn(annotationsFacade, 'createAnnotationGroup');
-    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-
-    service.createAnnotationGroup({ groupId: '1' });
-
-    expect(annotationsFacade.createAnnotationGroup).toHaveBeenCalledWith({ groupId: '1' });
   });
 
   it('should clear selected line item', () => {
@@ -621,6 +592,7 @@ describe('GraphicalTakeoffStateService', () => {
       annotationGroupId: 'annotationGroupId1',
       count: 3,
       length: 0,
+      itemDescription: "itemDescription",
     };
 
     const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
