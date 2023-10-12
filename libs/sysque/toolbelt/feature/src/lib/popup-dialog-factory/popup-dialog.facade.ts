@@ -3,7 +3,7 @@
  */
 
 import { SysquePopupConfig } from "../models/sysque-popup-config";
-import { AboutDialogCreator, ImportScheduleDialogCreator, PopupDialogCreator } from "./popup-dialog.creator";
+import { AboutDialogCreator, ImportScheduleDialogCreator, PopupDialogCreator, CreateSystemDialogCreator,RenameSystemDialogCreator, RemoveSystemDialogCreator} from "./popup-dialog.creator";
 import { PopupDialog } from "./popup-dialog.interface";
 import { GlobalConstants } from "../constants/global-constants";
 
@@ -12,6 +12,9 @@ export function createDialog(sysquePopupConfig: SysquePopupConfig, dialogName: s
     switch (dialogName) {
         case GlobalConstants.ABOUT_ELECTRICAL_NAME_DIALOG: return create(new AboutDialogCreator(), sysquePopupConfig);
         case GlobalConstants.IMPORT_SCHEDULE_NAME_DIALOG: return create(new ImportScheduleDialogCreator(), sysquePopupConfig);
+        case GlobalConstants.CREATE_SYSTEM_NAME_DIALOG: return create(new CreateSystemDialogCreator(), sysquePopupConfig);
+        case GlobalConstants.RENAME_SYSTEM_NAME_DIALOG: return create(new RenameSystemDialogCreator(), sysquePopupConfig);
+        case GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG: return create(new RemoveSystemDialogCreator(), sysquePopupConfig);
         default: return null;
     }
 }
