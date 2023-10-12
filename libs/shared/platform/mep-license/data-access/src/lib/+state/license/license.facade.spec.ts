@@ -675,7 +675,7 @@ describe('LicenseFacade', () => {
       const facade: LicenseFacade = TestBed.inject(LicenseFacade);
 
       const emits = [];
-      facade.featureDevUkAssemblies$.subscribe((data) => emits.push(data));
+      facade.featureDevFavouritesNewUX$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([value]);
     });
