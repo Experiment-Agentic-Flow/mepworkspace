@@ -32,6 +32,7 @@ export interface ViewCable {
   cableNeutralSetting?: CableNeutral;
   earthFaultDisconnectionTime?: EarthFaultDisconnectionTime;
   parallelCablesSettings?: ParallelCablesSettings;
+  groupedCablesSettings? : GroupedCablesSettings;
 }
 
 export interface CableOptions {
@@ -49,6 +50,7 @@ export interface CableOptions {
   cableNeutralSetting?: NeutralSizeConductorOptions;
   earthFaultDisconnectionTime?: EarthFaultDisconnectionTimeOptions;
   parallelCablesSettings?: ParallelCablesSettingsOptions;
+  groupedCableSettings?: GroupedCablesSettingsOptions;
 }
 
 export interface CableType {
@@ -246,6 +248,11 @@ export interface ParallelCablesSettings {
   isSpacedMoreThanTwo: boolean;
 }
 
+export interface GroupedCablesSettings {
+  noInGroup: number;
+  isSimultaneousOverload: boolean;
+}
+
 export interface CableTypeOptions {
   id: CableTypeSelectionOptions;
 }
@@ -366,6 +373,13 @@ export interface EarthFaultDisconnectionTimeOptions {
 export interface ParallelCablesSettingsOptions {
   noInParallel: NumberOptions;
   isSpacedMoreThanTwo: BooleanOptions;
+}
+
+export interface GroupedCablesSettingsOptions {
+  noInGroup: NumberOptions;
+  isSimultaneousOverload: BooleanOptions;
+  showThermoSettingCableWarning: boolean;
+  thermoSettingCableWarningToolTip: string;
 }
 
 // Class used for the [FromBody] request of the GetCalculatedCd service.
