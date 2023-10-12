@@ -11,7 +11,6 @@ import {
   DxSwitchModule,
   DxTemplateHost,
   DxTemplateModule,
-  DxSelectBoxModule,
   DxScrollViewModule
  
 } from 'devextreme-angular';

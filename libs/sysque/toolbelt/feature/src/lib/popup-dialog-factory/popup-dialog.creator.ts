@@ -50,7 +50,6 @@ export class RemoveSystemDialogCreator extends PopupDialogCreator {
         return new RemoveSystemDialog().create(sysquePopupConfig as SysquePopupConfig);
     }
 }
-}
 //Create an instance for PanelDataDialog
 export class PanelDataDialogCreator extends PopupDialogCreator {
     
