@@ -169,7 +169,7 @@ export class SxuiProjectsEffects extends ProjectsEffects {
     this.actions$.pipe(
       ofType(SxuiProjectsActions.updateBomLine),
       concatMap((action) => {
-        return this.bomService.updateBomLine(action.bomLineId, action.operation, action.path, action.value).pipe(
+        return this.bomService.updateBomLine(action.bomLineId, action.operations).pipe(
           map((response) => {
             if(response.status === 204) {
               return SxuiProjectsActions.updateBomLineSuccess();
