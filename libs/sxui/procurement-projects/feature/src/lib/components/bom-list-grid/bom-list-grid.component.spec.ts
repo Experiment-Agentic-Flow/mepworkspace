@@ -464,7 +464,7 @@ describe('BomListGridComponent', () => {
       expect(deleteBomSpy).toHaveBeenCalled()
     }));
 
-    it('should call delete action when no', fakeAsync(() => {
+    it('should call delete BOM action', fakeAsync(() => {
       projectsFacade.bomLines$ = of({items: [mockBomLineWithoutOrderLines], totalPages: 1});
       spyOn(component, 'loadAllBomLines').and.returnValue(Promise.resolve([mockBomLineWithoutOrderLines]));
 
