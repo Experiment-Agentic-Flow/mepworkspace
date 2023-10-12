@@ -15,16 +15,7 @@ import {
 } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import {
-  BomLineResponse,
-  BomModel,
-  CrossReference,
-  OrderLineModel,
-  Pricing,
-  Product,
-  Supplier,
-  WorkBreakDown
-} from '@hcworkspace/sxui/procurement-projects/model';
+import { BomLineResponse, BomModel, OrderLineModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import {
   defaultDialogOptions,
@@ -82,44 +73,35 @@ describe('BomListGridComponent', () => {
           quantity: 1,
         } as OrderLineModel,
       ] as OrderLineModel[],
-      pricing: {
-        uomQuantity: 1,
-        sourcePrice: 10,
-        supplierPrice: 1000,
-        unitPrice: 1000,
-      } as Pricing,
-      product: {
-        description: 'description',
-        manufacturerName: 'manufacturer-name',
-        type: 'type',
-        size: 'size',
-      } as Product,
-      quantity: 20,
-      references: [
-        {
-          source: 'CatalogNumber',
-          identifier: 'identifier',
-        } as CrossReference,
-      ] as CrossReference[],
-      supplier: {
-        id: 'supplier-id',
-        name: 'supplier-name',
-        accountNumber: 'account-number',
-      } as Supplier,
-      workBreakdown: {
-        phase: 'phase',
-        costCode: 'costCode',
-      } as WorkBreakDown,
+    } as BomLineResponse;
+
+    mockBomLineWithoutOrderLines = {
+      id: 'id',
+      catalog: 'catalog-1',
+      bomId: 'bomId',
+      lastUpdatedDate: new Date(),
+      orderLines: [],
     } as BomLineResponse;
 
     mockBomLines = {
-      itemCount: 2,
+      itemCount: 1,
       items: [mockBomLine] as BomLineResponse[],
       pageNumber: 1,
       pageSize: 1,
       totalItems: 1,
       totalPages: 1,
     } as Paginated<BomLineResponse>;
+
+    mockedBom = {
+      id: 'abc123',
+      projectId: 'project123',
+      name: 'Dummy Name',
+      description: 'Dummy Description',
+      applicationName: 'Dummy App',
+      createDate: new Date(),
+      createdBy: 'Dummy User',
+      lastUpdatedDate: new Date(),
+    };
 
     translocoScopeKey = 'procurementProjects.projectDetails.bomListGrid';
     mockBomLine = {
@@ -192,7 +174,7 @@ describe('BomListGridComponent', () => {
       closeAll() { }
     };
 
-    const mepDialogServiceStub = <any>{
+    mepDialogServiceStub = {
       customDialog: () => ({ afterClosed$: EMPTY })
     }
 
