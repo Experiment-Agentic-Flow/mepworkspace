@@ -1,8 +1,11 @@
 <hcworkspace-sysque-select-box
-    [data]="data"
+    [data]="systemDef$ | async"
     [key]="key"
     [disabled]="disabled"
     [showClearButton]="showClearButton"
     [placeholder]="placeholder"
+    [width]="width"
+    [height]="height"
+    (valueChanged)="onValueChanged($event)"
   
 ></hcworkspace-sysque-select-box>
