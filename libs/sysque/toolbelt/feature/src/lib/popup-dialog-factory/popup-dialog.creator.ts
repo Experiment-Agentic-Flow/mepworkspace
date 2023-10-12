@@ -5,6 +5,7 @@
 import { SysquePopupConfig } from "../models/sysque-popup-config";
 import { AboutDialog } from "./dialogs/about-dialog";
 import { ImportScheduleDialog } from "./dialogs/import-schedule-dialog";
+import { PanelDialog } from "./dialogs/paneldata-dialog";
 import { PopupDialog } from "./popup-dialog.interface";
 import { CreateSystemDialog } from "./dialogs/create-system-dialog";
 import { RenameSystemDialog } from "./dialogs/rename-system-dialog";
@@ -47,5 +48,12 @@ export class RenameSystemDialogCreator extends PopupDialogCreator {
 export class RemoveSystemDialogCreator extends PopupDialogCreator {
     public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
         return new RemoveSystemDialog().create(sysquePopupConfig as SysquePopupConfig);
+    }
+}
+//Create an instance for PanelDataDialog
+export class PanelDataDialogCreator extends PopupDialogCreator {
+    
+    public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
+       return new PanelDialog().create(sysquePopupConfig as SysquePopupConfig);
     }
 }
