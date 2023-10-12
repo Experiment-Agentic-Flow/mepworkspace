@@ -15,6 +15,7 @@ import { DxTemplateModule } from 'devextreme-angular';
       DxTemplateModule,
       BrowserModule, 
       RouterModule.forRoot(appRoutes), 
+      DxTemplateModule,
       StoreModule.forRoot( {},
         { runtimeChecks:{
           strictActionImmutability: false,
