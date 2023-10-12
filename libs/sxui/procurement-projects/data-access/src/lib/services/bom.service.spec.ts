@@ -252,8 +252,8 @@ describe('BomService', () => {
     });
   });
 
-  describe('updateBomLines', () => {
-    it('should update bomLines', () => {
+  describe('updateBomLine', () => {
+    it('should update bomLine', () => {
       const config: BomConfig = TestBed.inject(BomConfig);
         const bomLineId = '1';
         const newCostCode = 'newValue';
@@ -266,7 +266,7 @@ describe('BomService', () => {
         mockBomLines.items[0].workBreakdown.costCode = newCostCode;
 
         const operations = [{op: 'add', path: '/costCode', value: newCostCode }] as UpdateBomLineRequest[]
-        subject.updateBomLines(bomLineId, operations).subscribe((result) => results.push(result));
+        subject.updateBomLine(bomLineId, operations).subscribe((result) => results.push(result));
 
         const request = httpTestingController.expectOne(`http://contentprocurementmanager/v2/bomLines/${bomLineId}`);
         request.flush(true);

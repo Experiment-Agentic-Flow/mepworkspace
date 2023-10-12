@@ -67,11 +67,11 @@ export class EditBomLineDialogComponent implements OnInit, OnDestroy {
 
         let operations: UpdateBomLineRequest[] = [...costCodeOp, ...quantityOp];
 
-        this.projectsFacade.updateBomLines(selectedBomLine, operations);
+        this.projectsFacade.updateBomLine(selectedBomLine, operations);
       });
     });
 
-    this.projectsFacade.isUpdatedBomLinesSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
+    this.projectsFacade.isUpdatedBomLineSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
       updateBomLineCount++;
 
       if (updateBomLineCount === selectedItemCount) {
@@ -90,7 +90,7 @@ export class EditBomLineDialogComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.projectsFacade.isUpdatedBomLinesFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
+    this.projectsFacade.isUpdatedBomLineFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
       this.showSpinner = false;
       this.toastService.error(
         this.translocoService.translateObject(

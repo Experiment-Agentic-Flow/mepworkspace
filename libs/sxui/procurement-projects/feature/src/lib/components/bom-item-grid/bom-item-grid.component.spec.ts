@@ -158,8 +158,8 @@ describe('BomGridComponent', () => {
       bomLines$: EMPTY,
       isLoadBomLinesSuccess$: EMPTY,
       isLoadBomLinesFailure$: EMPTY,
-      isUpdatedBomLinesSuccess$: EMPTY,
-      isUpdatedBomLinesFailure$: EMPTY,
+      isUpdatedBomLineSuccess$: EMPTY,
+      isUpdatedBomLineFailure$: EMPTY,
       isDeleteBomLinesSuccess$: EMPTY,
       isDeleteBomLinesFailure$: EMPTY,
     });
@@ -2727,12 +2727,12 @@ describe('BomGridComponent', () => {
 
       projectsFacade = TestBed.inject(SxuiProjectsFacade);
       spyOn(projectsFacade, 'loadBomLines');
-      spyOn(projectsFacade, 'updateBomLines');
+      spyOn(projectsFacade, 'updateBomLine');
 
       projectsFacade.isLoadBomLinesSuccess$ = isLoadBomLinesSuccessSubject.asObservable();
       projectsFacade.isLoadBomLinesFailure$ = isLoadBomLinesFailureSubject.asObservable();
-      projectsFacade.isUpdatedBomLinesSuccess$ = isUpdatedBomLinesSuccessSubject.asObservable();
-      projectsFacade.isUpdatedBomLinesFailure$ = isUpdatedBomLinesFailureSubject.asObservable();
+      projectsFacade.isUpdatedBomLineSuccess$ = isUpdatedBomLinesSuccessSubject.asObservable();
+      projectsFacade.isUpdatedBomLineFailure$ = isUpdatedBomLinesFailureSubject.asObservable();
     });
 
     it('should get bomLines from server and populate grid', () => {
@@ -2801,7 +2801,7 @@ describe('BomGridComponent', () => {
       mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
       isUpdatedBomLinesSuccessSubject.next(true);
 
-      expect(projectsFacade.updateBomLines).toHaveBeenCalled();
+      expect(projectsFacade.updateBomLine).toHaveBeenCalled();
       expect(toastService.success).toHaveBeenCalledWith('The bomLine was updated', null, 1000);
     });
 
@@ -2818,7 +2818,7 @@ describe('BomGridComponent', () => {
 
       isUpdatedBomLinesFailureSubject.next(true);
 
-      expect(projectsFacade.updateBomLines).toHaveBeenCalled();
+      expect(projectsFacade.updateBomLine).toHaveBeenCalled();
       expect(toastService.error).toHaveBeenCalledWith('The bomLine was not updated', null, 1000);
     });
 
@@ -2833,7 +2833,7 @@ describe('BomGridComponent', () => {
 
       isUpdatedBomLinesFailureSubject.next(true);
 
-      expect(projectsFacade.updateBomLines).not.toHaveBeenCalled();
+      expect(projectsFacade.updateBomLine).not.toHaveBeenCalled();
     });
   });
 

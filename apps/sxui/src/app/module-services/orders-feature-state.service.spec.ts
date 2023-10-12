@@ -216,16 +216,16 @@ describe('Service: OrdersFeatureStateService', () => {
     })
   });
 
-  describe('updateBomLines', () => {
-    it('should update bom lines', () => {
+  describe('updateBomLine', () => {
+    it('should update bom line', () => {
       const sxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
-      spyOn(sxuiProjectsFacade, 'updateBomLines');
+      spyOn(sxuiProjectsFacade, 'updateBomLine');
 
       const subject = TestBed.inject(OrdersFeatureStateService);
       const operations =  [{op: 'add', path: '/costCode', value: '123' }] as UpdateBomLineRequest[];
-      subject.updateBomLines('bom-id', operations);
+      subject.updateBomLine('bom-id', operations);
 
-       expect(sxuiProjectsFacade.updateBomLines).toHaveBeenCalled();
+       expect(sxuiProjectsFacade.updateBomLine).toHaveBeenCalled();
     })
   });
 });

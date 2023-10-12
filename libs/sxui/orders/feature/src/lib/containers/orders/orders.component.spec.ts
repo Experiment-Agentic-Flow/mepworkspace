@@ -40,8 +40,8 @@ describe('OrdersComponent', () => {
   let mockOrderLineResponse: Paginated<OrderLineResponse>;
   let actions$: Subject<any>;
   let mockOrderLinesResponse: Paginated<OrderLineResponse>;
-  let isUpdatedBomLinesSuccessSubject: Subject<any>;
-  let isUpdatedBomLinesFailureSubject: Subject<any>;
+  let isUpdatedBomLineSuccessSubject: Subject<any>;
+  let isUpdatedBomLineFailureSubject: Subject<any>;
   let mockOrder: OrderResponse;
   let mockAddress: CivicAddress;
   let mockErp: ErpSync;
@@ -49,8 +49,8 @@ describe('OrdersComponent', () => {
   beforeEach(waitForAsync(() => {
     actions$ = new Subject();
 
-    isUpdatedBomLinesSuccessSubject = new Subject();
-    isUpdatedBomLinesFailureSubject = new Subject();
+    isUpdatedBomLineSuccessSubject = new Subject();
+    isUpdatedBomLineFailureSubject = new Subject();
 
     mockAddress = {
       address1: 'address-1',
@@ -195,8 +195,8 @@ describe('OrdersComponent', () => {
       isSaveOrderFailure$: EMPTY,
       isSendOrderSuccess$: EMPTY,
       isSendOrderFailure$: EMPTY,
-      isUpdatedBomLinesSuccess$: EMPTY,
-      isUpdatedBomLinesFailure$: EMPTY,
+      isUpdatedBomLineSuccess$: EMPTY,
+      isUpdatedBomLineFailure$: EMPTY,
       orderSelected: () => {},
       deleteOrder: () => {},
       deleteOrderLine: () => {},
@@ -206,15 +206,15 @@ describe('OrdersComponent', () => {
       loadOrdersByOrderIds: () => {},
     });
 
-    ordersFacadeStub.isUpdatedBomLinesSuccess$ = isUpdatedBomLinesSuccessSubject.asObservable();
-    ordersFacadeStub.isUpdatedBomLinesFailure$ = isUpdatedBomLinesFailureSubject.asObservable();
+    ordersFacadeStub.isUpdatedBomLineSuccess$ = isUpdatedBomLineSuccessSubject.asObservable();
+    ordersFacadeStub.isUpdatedBomLineFailure$ = isUpdatedBomLineFailureSubject.asObservable();
 
     const stateServiceStub = MockService(StateService, {
       selectedCustomer$: EMPTY,
       sessionToken$: EMPTY,
       selectedProject$: EMPTY,
       loadErpRegistrations: () => {},
-      updateBomLines: () => {},
+      updateBomLine: () => {},
     });
 
     const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
@@ -2226,7 +2226,7 @@ describe('OrdersComponent', () => {
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
       const stateService = TestBed.inject(StateService);
-      spyOn(stateService, 'updateBomLines').and.callThrough();
+      spyOn(stateService, 'updateBomLine').and.callThrough();
 
       mockTranslateObject('orders.applyChanges.applyChangesSuccess', 'Changes successfully applied');
       initComponent();
@@ -2235,12 +2235,12 @@ describe('OrdersComponent', () => {
       const applyChangesButton = component.ordersToolbarItems.find((x) => x.id === 'applyChangesButton');
       applyChangesButton.itemClicked({});
 
-      isUpdatedBomLinesSuccessSubject.next(true);
-      isUpdatedBomLinesFailureSubject.next(false);
+      isUpdatedBomLineSuccessSubject.next(true);
+      isUpdatedBomLineFailureSubject.next(false);
 
       fixture.detectChanges();
 
-      expect(stateService.updateBomLines).toHaveBeenCalled();
+      expect(stateService.updateBomLine).toHaveBeenCalled();
       expect(toastService.success).toHaveBeenCalledWith('Changes successfully applied', null, 1000);
       expect(router.navigate).toHaveBeenCalledWith([`/bom/1`]);
   });
@@ -2266,7 +2266,7 @@ describe('OrdersComponent', () => {
       const applyChangesButton = component.ordersToolbarItems.find((x) => x.id === 'applyChangesButton');
       applyChangesButton.itemClicked({});
 
-      isUpdatedBomLinesFailureSubject.next(true);
+      isUpdatedBomLineFailureSubject.next(true);
 
       fixture.detectChanges();
 

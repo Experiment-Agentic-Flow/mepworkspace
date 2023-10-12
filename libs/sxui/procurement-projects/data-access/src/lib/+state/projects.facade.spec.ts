@@ -302,15 +302,15 @@ describe('ProjectsFacade', () => {
     });
   });
 
-  describe('updateBomLines', () => {
-    it('should dispatch an action to updateBomLines', () => {
+  describe('updateBomLine', () => {
+    it('should dispatch an action to updateBomLine', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(SxuiProjectsFacade);
       const operations =  [{op: 'add', path: '/costCode', value: '123' }] as UpdateBomLineRequest[];
-      subject.updateBomLines('bomLineId', operations);
+      subject.updateBomLine('bomLineId', operations);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.updateBomLines(
+      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.updateBomLine(
         { bomLineId: 'bomLineId',
           operations: [{op: 'add', path: '/costCode', value: '123' }] as UpdateBomLineRequest[]
         }));
@@ -509,27 +509,27 @@ describe('ProjectsFacade', () => {
     });
   });
 
-  describe('isUpdatedBomLinesSuccess$', () => {
+  describe('isUpdatedBomLineSuccess$', () => {
     it('should capture BOM updated success action', () => {
       const subject = TestBed.inject(SxuiProjectsFacade);
       const emits = [];
-      subject.isUpdatedBomLinesSuccess$.subscribe((success) => emits.push(success));
+      subject.isUpdatedBomLineSuccess$.subscribe((success) => emits.push(success));
 
-      actions$.next(SxuiProjectsActions.updateBomLinesSuccess());
+      actions$.next(SxuiProjectsActions.updateBomLineSuccess());
 
-      expect(emits[0]).toEqual(SxuiProjectsActions.updateBomLinesSuccess());
+      expect(emits[0]).toEqual(SxuiProjectsActions.updateBomLineSuccess());
     });
   });
 
-  describe('isUpdatedBomLinesFailure$', () => {
+  describe('isUpdatedBomLineFailure$', () => {
     it('should capture BOM update failure action', () => {
       const subject = TestBed.inject(SxuiProjectsFacade);
       const emits = [];
-      subject.isUpdatedBomLinesFailure$.subscribe((failure) => emits.push(failure));
+      subject.isUpdatedBomLineFailure$.subscribe((failure) => emits.push(failure));
 
-      actions$.next(SxuiProjectsActions.updateBomLinesFailure({ errorMessage: 'error' }));
+      actions$.next(SxuiProjectsActions.updateBomLineFailure({ errorMessage: 'error' }));
 
-      expect(emits[0]).toEqual(SxuiProjectsActions.updateBomLinesFailure({ errorMessage: 'error' }));
+      expect(emits[0]).toEqual(SxuiProjectsActions.updateBomLineFailure({ errorMessage: 'error' }));
     });
   });
 
