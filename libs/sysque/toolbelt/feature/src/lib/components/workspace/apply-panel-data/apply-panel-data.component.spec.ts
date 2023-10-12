@@ -25,6 +25,7 @@ describe('ApplyPanelDataComponent', () => {
         getcircuitdata: () => of([{ project: "project1", panel: "panel1", circuitName: "circuit1", ischecked: false, id: 1 }]),
 
         getpaneldata: () => of([{ project: "project1", panel: "panel1", id: 1 }]),
+        getprojectdata: () => of([{ project: "project1", id: 1 }]),
 
       })],
 

@@ -36,6 +36,7 @@ export class ApplyPanelDataComponent {
 
   constructor(paneldataservice: PanelDataService) {
     this.panelservice = paneldataservice;
+    this.panelservice.getprojectdata().subscribe(projList => this.projdata = projList);
   }
 
   closeWindow() {

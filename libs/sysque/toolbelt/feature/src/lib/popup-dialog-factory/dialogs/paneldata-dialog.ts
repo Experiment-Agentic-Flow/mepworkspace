@@ -14,8 +14,6 @@ export class PanelDialog implements PopupDialog {
     sysquePopupConfig.data = new projectlist();
     (sysquePopupConfig.data as projectlist[]) = [{ project: "project1", id: 1 }, { project: "project2", id: 2 }, { project: "project3", id: 3 }];
     sysquePopupConfig.component.data = sysquePopupConfig.data
-    console.log("paneldata");
-    console.log(sysquePopupConfig.data);
     sysquePopupConfig.dragEnabled = true;
     sysquePopupConfig.visible = true;
     sysquePopupConfig.width = 650;
