@@ -5,6 +5,7 @@ import {
   CreateBomDefinitionRequest,
   ErpProjectResponse,
   JobContentsSource,
+  UpdateBomLineRequest
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { createAction, props } from '@ngrx/store';
@@ -21,6 +22,8 @@ export const deleteProjectDistributor = createAction(
     relationshipId,
   })
 );
+
+export const selectedBomLines = createAction('[Procurement Projects] Get Selected Bom Lines', props<{ selectedBomLines: string[] }>());
 
 export const loadBom = createAction('[Procurement Projects] Load Bom', props<{ bomId: string }>());
 
@@ -51,7 +54,7 @@ export const loadBomLinesFailure = createAction(
 
 export const updateBomLine = createAction(
   '[Procurement Projects] Update Bom Line',
-  props<{ bomLineId: string; operation: string; path: string; value: string }>()
+  props<{ bomLineId: string; operations: UpdateBomLineRequest[] }>()
 );
 
 export const updateBomLineSuccess = createAction('[Procurement Projects] Update Bom Line Success');

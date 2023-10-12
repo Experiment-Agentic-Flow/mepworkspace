@@ -197,4 +197,11 @@ describe('SxuiProjects Selectors', () => {
 
     expect(result).toEqual(storeState.projects.searchOpenedFromBomPage);
   });
+  
+  it('getSelectedBomLines () should return the selectedBomLines', () => {
+    storeState.projects.selectedBomLines = ['id-1', 'id-2'];
+    const result = projectsQuery.getSelectedBomLines(storeState);
+
+    expect(result).toEqual(['id-1', 'id-2']);
+  });
 });
