@@ -30,8 +30,6 @@ export class ImportScheduleDialogCreator extends PopupDialogCreator {
 export class PanelDataDialogCreator extends PopupDialogCreator {
     
     public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
-        console.log("PanelDataDialogCreator");
-        console.log(sysquePopupConfig as SysquePopupConfig);
-        return new PanelDialog().create(sysquePopupConfig as SysquePopupConfig);
+       return new PanelDialog().create(sysquePopupConfig as SysquePopupConfig);
     }
 }
