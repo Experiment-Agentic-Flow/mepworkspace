@@ -240,6 +240,7 @@ describe('BomListGridComponent', () => {
 
   describe('Grid options', () => {
     it('should set the grid dataSource', () => {
+      const boms = <any>[{ name: 'Bom 1' }, { name: 'Bom 2' }];
       const sxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
       sxuiProjectsFacade.boms$ = of(mockBoms);
       sxuiProjectsFacade.selectedProject$ = of(<ProjectResponse>{ name: 'test-project' });
