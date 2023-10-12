@@ -338,7 +338,6 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
       },
     ];
 
-    this.user.customerFeatureType = CustomerFeatureType.advertisement
     var enabled = this.enabledReportSetup.filter((x) => x.featuretypes.includes(this.user.customerFeatureType.toLowerCase()));
     var disabled = this.disabledReportSetup.filter((x) => x.featuretypes.includes(this.user.customerFeatureType.toLowerCase()))
 
