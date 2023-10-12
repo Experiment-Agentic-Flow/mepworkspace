@@ -7,8 +7,10 @@ import {
   DxListModule,
   DxNumberBoxModule,
   DxPopupModule,
+  DxSelectBoxModule,
   DxSwitchModule,
   DxTemplateHost,
+  DxTemplateModule,
   DxSelectBoxModule,
   DxScrollViewModule
  
@@ -23,6 +25,8 @@ import { ElectricalToolbeltComponent } from './tool-belt/electrical-toolbelt.com
 import { AppShellComponent } from './app-shell/app-shell.component';
 import { SelectSystemComponent } from './select-system/select-system.component';
 import { SysquePopupAdDirective } from './app-shell/sysque-popup-adDirective';
+import { SysqueSystemOptionsComponent } from './sysque-system-options/sysque-system-options.component';
+import { RemoveSystemComponent } from './remove-system/remove-system.component';
 import { FormsModule } from '@angular/forms';
 import { AboutDialogComponent } from './components/workspace/about-dialog/about-dialog.component';
 import { ImportScheduleComponent } from './components/tools/import-schedule/import-schedule.component';
@@ -38,9 +42,10 @@ import { ApplyPanelDataComponent } from './components/workspace/apply-panel-data
     DxAccordionModule,
     DxNumberBoxModule,
     DxPopupModule,
-    DxFileUploaderModule,
+    DxTemplateModule,
     FormsModule,
     DxSelectBoxModule,
+    DxFileUploaderModule,
     DxScrollViewModule
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -57,6 +62,9 @@ import { ApplyPanelDataComponent } from './components/workspace/apply-panel-data
     SysquePopupAdDirective,
     ImportScheduleComponent,
     ApplyPanelDataComponent,
+    ImportScheduleComponent,
+    SysqueSystemOptionsComponent,
+    RemoveSystemComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -68,6 +76,9 @@ import { ApplyPanelDataComponent } from './components/workspace/apply-panel-data
     SelectSystemComponent,
     SysquePopupAdDirective,
     ImportScheduleComponent,
+    ImportScheduleComponent,
+    SysqueSystemOptionsComponent,
+    RemoveSystemComponent
   ],
 })
 export class SysqueToolbeltFeatureModule {}

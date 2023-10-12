@@ -280,4 +280,9 @@ export enum RegulatoryAuthority{
     UKAMD2
 }
 
+export interface ButtonStatus{
+    isApplyEnabled: boolean;
+    isApplying: boolean;
+}
+
 export const accessTokenConstant = 'accessToken';

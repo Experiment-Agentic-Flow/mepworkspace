@@ -28,32 +28,36 @@ const getPriceUpdateEstimateLineItems = createSelector(
 
 const getPriceUpdateEstimateLineItemsInProgress = createSelector(
   getSummaryState,
-  (state: SummaryState) => (state.priceUpdateEstimateLineItemsInProgress)
+  (state: SummaryState) => state.priceUpdateEstimateLineItemsInProgress
 );
 
 const getPriceUpdateEstimateLineItemsIsCompleted = createSelector(
   getSummaryState,
-  (state: SummaryState) => (state.priceUpdateEstimateLineItemsCompleted)
+  (state: SummaryState) => state.priceUpdateEstimateLineItemsCompleted
 );
 
 const getArePricingUpdateItemsFiltered = createSelector(
   getSummaryState,
-  (state: SummaryState) => (state.filterPricingUpdateItems)
+  (state: SummaryState) => state.filterPricingUpdateItems
 );
 
 const getAreMissingPriceItemsFiltered = createSelector(
   getSummaryState,
-  (state: SummaryState) => (state.filterMissingPriceItems)
+  (state: SummaryState) => state.filterMissingPriceItems
 );
 
 const getAreMissingLaborItemsFiltered = createSelector(
   getSummaryState,
-  (state: SummaryState) => (state.filterMissingLaborItems)
+  (state: SummaryState) => state.filterMissingLaborItems
 );
 
-const getSummaryGridLoaded = createSelector(
+const getSummaryGridLoaded = createSelector(getSummaryState, (state: SummaryState) => state.summaryGridLoaded);
+
+const getReplacedItemDetails = createSelector(getSummaryState, (state: SummaryState) => state.replacedItemDetails);
+
+const getSelectedReplacedItemDetail = createSelector(
   getSummaryState,
-  (state: SummaryState) => state.summaryGridLoaded
+  (state: SummaryState) => state.selectedReplacedItemDetail
 );
 
 export const summaryQuery = {
@@ -66,5 +70,7 @@ export const summaryQuery = {
   getArePricingUpdateItemsFiltered,
   getAreMissingPriceItemsFiltered,
   getAreMissingLaborItemsFiltered,
-  getSummaryGridLoaded
+  getSummaryGridLoaded,
+  getReplacedItemDetails,
+  getSelectedReplacedItemDetail,
 };

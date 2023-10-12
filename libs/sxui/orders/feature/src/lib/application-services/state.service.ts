@@ -3,6 +3,7 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { UpdateBomLineRequest } from '@hcworkspace/sxui/procurement-projects/model';
 
 export abstract class StateService {
   abstract selectedProject$: Observable<ProjectResponse>;
@@ -16,5 +17,5 @@ export abstract class StateService {
   abstract getProject(projectId: string);
   abstract loadMyDistributors();
   abstract loadErpRegistrations(distributorId: string, queryType: string);
-  abstract updateBomLine(bomLineId: string, operation: string, path: string, value: string);
+  abstract updateBomLine(bomLineId: string, operations: UpdateBomLineRequest[]);
 }

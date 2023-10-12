@@ -1,6 +1,6 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import {
   ActionType,
   AnnotationGroup,
@@ -12,19 +12,12 @@ import {
   TakeOffIdsByDrawingId,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import {
-  CanvasCommand,
-  COMMAND,
-  ToolStyle,
-  TOOL_CATEGORY,
-  TOOL_TYPE,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { StoreModule } from '@ngrx/store';
@@ -64,50 +57,6 @@ describe('AnnotationEffects', () => {
   const annotationsFacade = {
     currentAnnotation$: of(<AnnotationGroup>{}),
     selectedAnnotationGroup$: of(),
-  };
-
-  const mockCancelRunCommand = <CanvasCommand>{
-    id: 'id', // single use commands need a guid so we can remove them easily after execution
-    type: TOOL_TYPE.simple,
-    command: COMMAND.cancelRun,
-    commandArgs: 'args',
-    category: TOOL_CATEGORY.singleUseCommand,
-    name: 'name',
-    enabled: true,
-  };
-  const mockStyle: ToolStyle = {
-    baseFill: '',
-    baseStroke: '',
-    baseVertexStroke: '',
-    strokeWidth: 3,
-    highlighterColor: '',
-    highlighterWidth: 7,
-    pointText: '',
-    layerId: '',
-    label: '',
-    styleId: '',
-    linePattern: LinePatternProvider.getLinePatternFromLinePatternType(LinePatternType.Solid),
-  };
-
-  const mockStartRunCommand = <CanvasCommand>{
-    id: 'id', // single use commands need a guid so we can remove them easily after execution
-    type: TOOL_TYPE.simple,
-    command: COMMAND.changeTool,
-    commandArgs: 'args',
-    category: TOOL_CATEGORY.singleUseCommand,
-    name: 'name',
-    enabled: true,
-    tool: { style: mockStyle },
-  };
-
-  const mockEndRunCommand = <CanvasCommand>{
-    id: 'id', // single use commands need a guid so we can remove them easily after execution
-    type: TOOL_TYPE.simple,
-    command: COMMAND.endRun,
-    commandArgs: 'args',
-    category: TOOL_CATEGORY.singleUseCommand,
-    name: 'name',
-    enabled: true,
   };
 
   const drawingFacadeStub = {
@@ -1375,58 +1324,6 @@ describe('AnnotationEffects', () => {
       expect(toastService.error).toHaveBeenCalledWith('en.sharedAnnotationsDataAccess.failedToSaveAnnotations');
       expect(emittedAction).toEqual(AnnotationsActions.saveNonTakeoffAnnotationsError());
     }));
-  });
-
-  describe('createAnnotationGroup$', () => {
-    it('should start the current takeoff', () => {
-      spyOn(canvasCommandBuilder, 'buildCommand').and.returnValue(of(mockStartRunCommand));
-      actions$ = hot('-a-|', { a: AnnotationsActions.createAnnotationGroup({}) });
-
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-      expect(annotationsEffects.createAnnotationGroup$).toBeObservable(
-        hot('-a-|', { a: AnnotationsActions.setActiveCanvasCommand(mockStartRunCommand) })
-      );
-    });
-  });
-
-  describe('cancelTakeoff$', () => {
-    it('should cancel the current takeoff', () => {
-      spyOn(canvasCommandBuilder, 'buildCommand').and.returnValue(of(mockCancelRunCommand));
-      actions$ = hot('-a-|', { a: AnnotationsActions.cancelTakeoff() });
-
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-      expect(annotationsEffects.cancelTakeoff$).toBeObservable(
-        hot('-a-|', { a: AnnotationsActions.setActiveCanvasCommand(mockCancelRunCommand) })
-      );
-    });
-  });
-
-  describe('resetTakeoff$', () => {
-    it('should reset the current takeoff', () => {
-      spyOn(canvasCommandBuilder, 'buildCommand').and.returnValue(of(mockCancelRunCommand));
-      actions$ = hot('-a-|', { a: AnnotationsActions.resetCurrentTakeoff() });
-
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-      expect(annotationsEffects.resetCurrentTakeoff$).toBeObservable(
-        hot('-a-|', { a: AnnotationsActions.setActiveCanvasCommand(mockCancelRunCommand) })
-      );
-    });
-  });
-
-  describe('endRun$', () => {
-    it('should dispatch end run command upon save annotation success', () => {
-      spyOn(canvasCommandBuilder, 'buildCommand').and.returnValue(of(mockEndRunCommand));
-      actions$ = hot('-a-|', { a: AnnotationsActions.saveAnnotationGroupSuccess(<AnnotationGroup>{}) });
-
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-      expect(annotationsEffects.endRun$).toBeObservable(
-        hot('-a-|', { a: AnnotationsActions.setActiveCanvasCommand(mockEndRunCommand) })
-      );
-    });
   });
 
   describe('updateAnnotationGroup$', () => {
