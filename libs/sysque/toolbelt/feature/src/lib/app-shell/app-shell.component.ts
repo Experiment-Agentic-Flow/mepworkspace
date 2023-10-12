@@ -56,7 +56,6 @@ export class AppShellComponent implements OnInit {
       compRef.instance['showCloseButton'] = config.showCloseButton;
       compRef.instance['componentTitle'] = config.componentTitle;
       compRef.instance['visible'] = config.visible;
-      compRef.instance['visible'] = true;
       compRef.instance['close'].subscribe(() => {
         this.store.dispatch(ShowSysquePopupAction({ sysquePopupConfig: null }));
       });

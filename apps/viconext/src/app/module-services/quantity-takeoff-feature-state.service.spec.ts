@@ -52,22 +52,6 @@ describe('QuantityTakeoffFeatureStateService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should create annotation group', () => {
-    const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
-
-    service.createAnnotationGroup({ groupId: '1' });
-
-    expect(annotationsFacadeStub.createAnnotationGroup).toHaveBeenCalledWith({ groupId: '1' });
-  });
-
-  it('should reset current takeoff', () => {
-    const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
-
-    service.resetCurrentTakeoff();
-
-    expect(annotationsFacadeStub.resetCurrentTakeoff).toHaveBeenCalled();
-  });
-
   it('should load annotations for drawing', () => {
     const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
 

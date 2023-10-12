@@ -22,6 +22,7 @@ import { CustomerRole } from '../../../../../src/app/models/customer-role';
 import { CustomerService } from '../../../../../src/app/services/customer.service';
 import { StateService } from '../../../../../src/app/services/state.service';
 import { environment } from '../../../../environments/environment';
+import { CustomerFeatureType } from '../../../models/customer-feature-type';
 
 @Component({
   selector: 'app-authenticated-nav',
@@ -32,6 +33,7 @@ export class AuthenticatedNavComponent implements OnInit, OnDestroy {
   @Output() sidebarOpenEvent = new EventEmitter<boolean>();
   public isElligibleCustomerRoleAlerts = false;
   public isElligibleForecastCustomer = false;
+  public isElligibleHomeCustomer = true; //all expect Manufacturer:Adevertisers customers have a home page
 
 
   public subscriptions: Subscription[] = [];
@@ -41,8 +43,12 @@ export class AuthenticatedNavComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     const customerRole = this.customerService.getCustomerRoleFromString(this.stateService.currentUser.customerRole);
 
-    if (customerRole === CustomerRole.manufacturer) {
+    if (customerRole === CustomerRole.manufacturer && this.stateService.currentUser.customerFeatureType.toUpperCase() !== CustomerFeatureType.advertiser) {
       this.isElligibleCustomerRoleAlerts = true;
+    }
+
+    if (customerRole === CustomerRole.manufacturer && this.stateService.currentUser.customerFeatureType.toUpperCase() === CustomerFeatureType.advertiser) {
+      this.isElligibleHomeCustomer = false;
     }
 
     if (customerRole === CustomerRole.internal) {

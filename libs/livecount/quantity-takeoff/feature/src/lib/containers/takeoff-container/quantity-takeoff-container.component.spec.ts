@@ -4,13 +4,21 @@ import {
   QuantityTakeoffItemQuantitiesFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import {
-  AnnotationGroup,
-  CrudOperation,
-  LegacyAnnotationGroup,
-} from '@hcworkspace/shared/estimating/annotations/model';
-import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+  QuantityAnnotationType,
+  QuantityTakeoffItem,
+  QuantityTakeoffItemType,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
+import { CrudOperation, LegacyAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  MainGraphicalTakeoffComponent,
+  StateService as SharedGraphicalTakeoffFeatureStateService,
+  ToolsProvider,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -18,56 +26,58 @@ import { StateService } from '../../application-services/state.service';
 import { ColumnNames } from '../../components/takeoff-item-grid/configuration/takeoff-item-grid-config';
 import { TakeoffManagerOverviewComponent } from '../takeoff-manager-overview/quantity-takeoff-manager-overview.component';
 import { TakeoffContainerComponent } from './quantity-takeoff-container.component';
-import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { Guid } from 'guid-typescript';
 
 describe('TakeoffContainerComponent', () => {
+  let canvasManager: CanvasManager;
+  let quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade;
+  let stateService: StateService;
+  let quantityTakeoffFacade: QuantityTakeoffFacade;
+
   let component: TakeoffContainerComponent;
   let fixture: ComponentFixture<TakeoffContainerComponent>;
 
-  const newItem = {
-    id: '1',
-    itemDescription: 'desc',
-    itemType: QuantityTakeoffItemType.manual,
-    estimateId: '1',
-  };
-
-  const takeoffFacade = MockService(QuantityTakeoffFacade, {
-    quantityTakeoffStarted$: EMPTY,
-    quantityTakeoffCommitted$: EMPTY,
-    quantityTakeoffCancelled$: EMPTY,
-    quantityTakeoffItem$: of(newItem),
-    quantityTakeoffPanelOpened$: of(false),
-    cancelQuantityTakeoff: () => {},
-    quantityResolved: () => {},
-    updateQuantityTakeoffCount: () => {},
-    updateQuantityTakeoffWidth: () => {},
-    updateQuantityTakeoffHeight: () => {},
-    updateQuantityTakeoffPerimeter: () => {},
-    updateQuantityTakeoffElementSurfaceArea: () => {},
-  });
-
-  const quantityTakeoffItemQuantitiesFacadeStub = MockService(QuantityTakeoffItemQuantitiesFacade, {
-    activeQuantityChanged$: EMPTY,
-    takeoffItemQuantitiesDetails$: EMPTY,
-    resetQuantityValueByAnnotationId: () => {},
-    perimeterUpdated: () => {},
-    elementSurfaceAreaUpdated: () => {},
-  });
-
-  const stateServiceStub = MockService(StateService, {
-    selectedEstimateId$: EMPTY,
-    activeDrawingId$: EMPTY,
-    currentAnnotation$: EMPTY,
-    currentAnnotationQuantities$: EMPTY,
-    createAnnotationGroup: () => {},
-    resetCurrentTakeoff: () => {},
-    loadAnnotationsForDrawing: (drawingId: string) => {},
-    saveAnnotationGroups: () => {},
-    deleteAnnotationGroupsByQuantityTakeoffIds: (takeoffIds: string[]) => {},
-  });
-
   beforeEach(async () => {
+    const newItem = {
+      id: '1',
+      itemDescription: 'desc',
+      itemType: QuantityTakeoffItemType.manual,
+      estimateId: '1',
+    };
+
+    canvasManager = MockService(CanvasManager);
+    spyOnAllFunctions(canvasManager);
+
+    quantityTakeoffFacade = MockService(QuantityTakeoffFacade, {
+      quantityTakeoffStarted$: EMPTY,
+      quantityTakeoffCommitted$: EMPTY,
+      quantityTakeoffCancelled$: EMPTY,
+      quantityTakeoffItem$: of(newItem),
+      quantityTakeoffPanelOpened$: of(false),
+    });
+    spyOnAllFunctions(quantityTakeoffFacade);
+
+    quantityTakeoffItemQuantitiesFacade = MockService(QuantityTakeoffItemQuantitiesFacade, {
+      activeQuantityChanged$: EMPTY,
+      takeoffItemQuantitiesDetails$: EMPTY,
+    });
+    spyOnAllFunctions(quantityTakeoffItemQuantitiesFacade);
+
+    stateService = MockService(StateService, {
+      selectedEstimateId$: EMPTY,
+      activeDrawingId$: EMPTY,
+      currentAnnotation$: EMPTY,
+      currentAnnotationLinkedQty$: EMPTY,
+      loadAnnotationsForDrawing: jasmine.createSpy(),
+      saveAnnotationGroups: jasmine.createSpy(),
+      deleteAnnotationGroupsByQuantityTakeoffIds: jasmine.createSpy(),
+    });
+
+    let guidIndex = 0;
+    spyOn(Guid, 'create').and.callFake(() => ({ toString: () => `new-guid-${++guidIndex}` } as Guid));
+
     await TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
       declarations: [
         TakeoffContainerComponent,
         MockComponent(TakeoffManagerOverviewComponent),
@@ -76,9 +86,11 @@ describe('TakeoffContainerComponent', () => {
         MockDirective(SplitAreaDirective),
       ],
       providers: [
-        { provide: QuantityTakeoffFacade, useFactory: () => takeoffFacade },
-        { provide: QuantityTakeoffItemQuantitiesFacade, useFactory: () => quantityTakeoffItemQuantitiesFacadeStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: CanvasManager, useValue: canvasManager },
+        { provide: QuantityTakeoffFacade, useValue: quantityTakeoffFacade },
+        { provide: QuantityTakeoffItemQuantitiesFacade, useValue: quantityTakeoffItemQuantitiesFacade },
+        { provide: StateService, useValue: stateService },
+        { provide: SharedGraphicalTakeoffFeatureStateService, useValue: {} },
       ],
     }).compileComponents();
   });
@@ -124,10 +136,10 @@ describe('TakeoffContainerComponent', () => {
 
   it('should collapse bottom panel on side panel open', () => {
     createComponent();
-    const event = { element: { nativeElement: { id: "split area" } }};
+    const event = { element: { nativeElement: { id: 'split area' } } };
     component.splitArea = <any>[event];
-    component.splitComponent = {unit: 'percent'} as any;
-    
+    component.splitComponent = { unit: 'percent' } as any;
+
     component.onPanelOpenStateChange(true);
     expect(component.isSplitDisabled).toBeTrue();
     expect(component.isBottomPanelOpen).toBeFalse();
@@ -137,9 +149,9 @@ describe('TakeoffContainerComponent', () => {
 
   it('should expand bottom panel on side panel close', () => {
     createComponent();
-    const event = { element: { nativeElement: { id: "split area" } }};
+    const event = { element: { nativeElement: { id: 'split area' } } };
     component.splitArea = <any>[event];
-    component.splitComponent = {unit: 'pixel'} as any;
+    component.splitComponent = { unit: 'pixel' } as any;
 
     component.onPanelOpenStateChange(false);
     expect(component.isSplitDisabled).toBeFalse();
@@ -148,91 +160,78 @@ describe('TakeoffContainerComponent', () => {
   });
 
   describe('onCanvasCallback', () => {
-    it('should quantity to be resolved when the callback is endRunCallback', () => {
-      const annotationGroup = {
-        id: 'id1',
-        drawingId: 'drawingId',
-        estimateId: 'estimateId',
-        estimateLineItemId: null,
-        measureType: null,
-        annotations: [<any>{ id: 'test', area: 11 }],
-        user: {
-          id: 'def43',
-          name: 'potter',
-        },
-      };
-      const stateService = TestBed.inject(StateService);
-      let saveAnnotationGroupsSpy = spyOn(stateService, 'saveAnnotationGroups');
+    describe('endRunCallback', () => {
+      it('should resolve quantity', () => {
+        const annotationGroup = {
+          id: 'id1',
+          drawingId: 'drawingId',
+          estimateId: 'estimateId',
+          estimateLineItemId: null,
+          measureType: null,
+          annotations: [<any>{ id: 'test', area: 11 }],
+          user: {
+            id: 'def43',
+            name: 'potter',
+          },
+        };
 
-      const takeoffFacade = TestBed.inject(QuantityTakeoffFacade);
-      spyOn(takeoffFacade, 'quantityResolved');
+        createComponent();
+        const updateTakeoffWithAreaAnnotationSpy = spyOn(component, 'updateTakeoffWithAreaAnnotation');
+        component.activeQuantity = { name: ColumnNames.perimeter, annotationType: QuantityAnnotationType.area };
 
-      createComponent();
-      const updateTakeoffWithAreaAnnotationSpy = spyOn(component, 'updateTakeoffWithAreaAnnotation');
-      component.activeQuantity = { name: ColumnNames.perimeter, annotationType: 'area' };
+        component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.endRunCallBack, data: annotationGroup });
 
-      component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.endRunCallBack, data: annotationGroup });
-
-      expect(updateTakeoffWithAreaAnnotationSpy).toHaveBeenCalledWith(annotationGroup);
-      expect(saveAnnotationGroupsSpy).toHaveBeenCalledWith([
-        { annotationGroup, crudOperation: CrudOperation.save, actionType: null },
-      ]);
-      expect(component.quantitiesResolvedWithAnnotation).toBeTruthy();
-      expect(takeoffFacade.quantityResolved).toHaveBeenCalledWith(ColumnNames.perimeter);
+        expect(updateTakeoffWithAreaAnnotationSpy).toHaveBeenCalledWith(annotationGroup);
+        expect(stateService.saveAnnotationGroups).toHaveBeenCalledWith([
+          { annotationGroup, crudOperation: CrudOperation.save, actionType: null },
+        ]);
+        expect(component.quantitiesResolvedWithAnnotation).toBeTruthy();
+        expect(quantityTakeoffFacade.quantityResolved).toHaveBeenCalledWith(ColumnNames.perimeter);
+      });
     });
 
-    it('should reset quantity value when the callback is cancelRunCallBack with incomplete annotation drawn', () => {
-      const annotationGroupId = 'ag-id';
-      const quantityTakeoffItemQuantitiesFacade = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-      spyOn(quantityTakeoffItemQuantitiesFacade, 'resetQuantityValueByAnnotationId');
+    describe('cancelRunCallBack', () => {
+      it('should reset quantity value when cancelling with incomplete annotation drawn', () => {
+        const annotationGroupId = 'ag-id';
 
-      createComponent();
-      component.onCanvasCallback({
-        name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
-        data: { groupId: annotationGroupId, isExternal: null },
+        createComponent();
+        component.onCanvasCallback({
+          name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
+          data: { groupId: annotationGroupId, isExternal: true },
+        });
+
+        expect(quantityTakeoffItemQuantitiesFacade.resetQuantityValueByAnnotationId).toHaveBeenCalledWith(
+          annotationGroupId
+        );
       });
 
-      expect(quantityTakeoffItemQuantitiesFacade.resetQuantityValueByAnnotationId).toHaveBeenCalledWith(
-        annotationGroupId
-      );
-    });
+      it('should cancel quantity takeoff when cancelling by undo', () => {
+        const annotationGroupId = 'ag-id';
 
-    it('should cancel quantity takeoff when the callback is cancelRunCallBack with undo cancel', () => {
-      const annotationGroupId = 'ag-id';
-      const quantityTakeoffItemQuantitiesFacade = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-      spyOn(quantityTakeoffItemQuantitiesFacade, 'resetQuantityValueByAnnotationId');
+        createComponent();
+        component.isNewTakeoffInProgress = true;
+        component.activeQuantityChanged = false;
+        component.onCanvasCallback({
+          name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
+          data: { groupId: annotationGroupId, isExternal: false },
+        });
 
-      const quantityTakeoffFacade = TestBed.inject(QuantityTakeoffFacade);
-      spyOn(quantityTakeoffFacade, 'cancelQuantityTakeoff');
-
-      createComponent();
-      component.isNewTakeoffInProgress = true;
-      component.activeQuantityChanged = false;
-      component.onCanvasCallback({
-        name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
-        data: { groupId: annotationGroupId, isExternal: false },
+        expect(quantityTakeoffFacade.cancelQuantityTakeoff).toHaveBeenCalled();
       });
 
-      expect(quantityTakeoffItemQuantitiesFacade.resetQuantityValueByAnnotationId).toHaveBeenCalledWith(
-        annotationGroupId
-      );
-      expect(quantityTakeoffFacade.cancelQuantityTakeoff).toHaveBeenCalled();
-    });
+      it('should cancel quantity takeoff when cancelling with escape key', () => {
+        const annotationGroupId = 'ag-id';
 
-    it('should cancel quantity takeoff when the callback is cancelRunCallBack with esc key', () => {
-      const annotationGroupId = 'ag-id';
-      const quantityTakeoffFacade = TestBed.inject(QuantityTakeoffFacade);
-      spyOn(quantityTakeoffFacade, 'cancelQuantityTakeoff');
+        createComponent();
+        component.isNewTakeoffInProgress = true;
+        component.activeQuantityChanged = false;
+        component.onCanvasCallback({
+          name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
+          data: { groupId: annotationGroupId, isExternal: undefined },
+        });
 
-      createComponent();
-      component.isNewTakeoffInProgress = true;
-      component.activeQuantityChanged = false;
-      component.onCanvasCallback({
-        name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
-        data: { groupId: annotationGroupId, isExternal: undefined },
+        expect(quantityTakeoffFacade.cancelQuantityTakeoff).toHaveBeenCalled();
       });
-
-      expect(quantityTakeoffFacade.cancelQuantityTakeoff).toHaveBeenCalled();
     });
   });
 
@@ -257,168 +256,153 @@ describe('TakeoffContainerComponent', () => {
   });
 
   it('should reset current takeoff when quantity takeoff has started', () => {
-    const quantityTakeoffFacade = TestBed.inject(QuantityTakeoffFacade);
     quantityTakeoffFacade.quantityTakeoffStarted$ = of(<any>{ id: 'ei-1' });
-
-    const stateService = TestBed.inject(StateService);
-    let resetCurrentTakeoffSpy = spyOn(stateService, 'resetCurrentTakeoff');
 
     createComponent();
     fixture.detectChanges();
 
-    expect(resetCurrentTakeoffSpy).toHaveBeenCalled();
+    expect(canvasManager.cancelRun).toHaveBeenCalledWith(true);
   });
 
-  it('should create annotation group when quantity has changed', fakeAsync(() => {
-    const takeoffItemId = '1';
-    const description = 'new';
-    const quantityTakeoffFacade = TestBed.inject(QuantityTakeoffFacade);
-    quantityTakeoffFacade.quantityTakeoffItem$ = of(<any>{ id: takeoffItemId, itemDescription: description });
-
-    const quantityTakeoffItemQuantitiesFacade = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-    quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ = of({ name: 'count', annotationType: 'count' });
+  it('should set takeoff tool when quantity has changed', fakeAsync(() => {
+    const quantityTakeoffItem = {
+      id: 'qti-id',
+      itemDescription: 'QTI Description',
+    } as QuantityTakeoffItem;
+    quantityTakeoffFacade.quantityTakeoffItem$ = of(quantityTakeoffItem);
+    quantityTakeoffFacade.quantityTakeoffStarted$ = of(quantityTakeoffItem);
+    quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ = of({
+      name: 'count',
+      annotationType: QuantityAnnotationType.count,
+    });
 
     createComponent();
-
-    const stateService = TestBed.inject(StateService);
-    let resetCurrentTakeoffSpy = spyOn(stateService, 'resetCurrentTakeoff');
-    let createAnnotationGroupSpy = spyOn(stateService, 'createAnnotationGroup');
-
     fixture.detectChanges();
     tick();
 
-    expect(component.activeQuantity).toEqual({ name: 'count', annotationType: 'count' });
-    expect(resetCurrentTakeoffSpy).toHaveBeenCalled();
-    expect(createAnnotationGroupSpy).toHaveBeenCalled();
+    expect(component.activeQuantity).toEqual({ name: 'count', annotationType: QuantityAnnotationType.count });
+    const toolsProvider = TestBed.inject(ToolsProvider);
+    const expectedTakeoffTool = {
+      ...toolsProvider.manualCountTakeoffAnnotation,
+      tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'QTI Description' },
+    };
+    expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, 'new-guid-1');
   }));
 
   it('should reset current takeoff when quantity takeoff has cancelled', () => {
-    const quantityTakeoffFacade = TestBed.inject(QuantityTakeoffFacade);
     quantityTakeoffFacade.quantityTakeoffCancelled$ = of(<any>{ id: '1' });
-
-    const stateService = TestBed.inject(StateService);
-    let resetCurrentTakeoffSpy = spyOn(stateService, 'resetCurrentTakeoff');
 
     createComponent();
     fixture.detectChanges();
 
     expect(component.isNewTakeoffInProgress).toBeFalsy();
     expect(component.estimateLineItemId).toBeUndefined();
-    expect(resetCurrentTakeoffSpy).toHaveBeenCalled();
+    expect(canvasManager.cancelRun).toHaveBeenCalledWith(true);
     expect(component.quantitiesResolvedWithAnnotation).toBeFalsy();
   });
 
   it('should reset current takeoff when quantity takeoff has committed', () => {
-    const quantityTakeoffFacade = TestBed.inject(QuantityTakeoffFacade);
     quantityTakeoffFacade.quantityTakeoffCommitted$ = of(<any>{ id: '1' });
-
-    const stateService = TestBed.inject(StateService);
-    let resetCurrentTakeoffSpy = spyOn(stateService, 'resetCurrentTakeoff');
 
     createComponent();
     fixture.detectChanges();
 
     expect(component.isNewTakeoffInProgress).toBeFalsy();
-    expect(resetCurrentTakeoffSpy).toHaveBeenCalled();
+    expect(canvasManager.cancelRun).toHaveBeenCalledWith(true);
     expect(component.quantitiesResolvedWithAnnotation).toBeFalsy();
   });
 
   it('should update takeoff count value with current annotation quantities counted count value', () => {
-    const quantity = { countedCount: 1 };
+    const quantity = { countedCount: 1 } as Quantities;
     const stateService = TestBed.inject(StateService);
     stateService.currentAnnotation$ = of(<any>{ id: '1' });
-    stateService.currentAnnotationQuantities$ = of(quantity);
-
-    const takeoffFacade = TestBed.inject(QuantityTakeoffFacade);
-    spyOn(takeoffFacade, 'updateQuantityTakeoffCount');
+    stateService.currentAnnotationLinkedQty$ = of(quantity);
+    quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ = of({
+      name: 'count',
+      annotationType: QuantityAnnotationType.count,
+    });
 
     createComponent();
-    component.activeQuantity = { name: ColumnNames.count, annotationType: 'count' };
-    component.activeQuantityTakeoffId = '1';
     fixture.detectChanges();
 
-    expect(takeoffFacade.updateQuantityTakeoffCount).toHaveBeenCalled();
+    expect(quantityTakeoffFacade.updateQuantityTakeoffCount).toHaveBeenCalled();
   });
 
   it('should update takeoff width value with current annotation quantities counted count length', () => {
-    const quantity = { countedLength: 1 };
+    const quantity = { countedLength: 1 } as Quantities;
     const stateService = TestBed.inject(StateService);
     stateService.currentAnnotation$ = of(<any>{ id: '1' });
-    stateService.currentAnnotationQuantities$ = of(quantity);
-
-    const quantityTakeoffItemQuantitiesFacade = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-    quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ = of(undefined);
-
-    const takeoffFacade = TestBed.inject(QuantityTakeoffFacade);
-    spyOn(takeoffFacade, 'updateQuantityTakeoffWidth');
+    stateService.currentAnnotationLinkedQty$ = of(quantity);
+    quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ = of({
+      name: ColumnNames.width,
+      annotationType: QuantityAnnotationType.length,
+    });
 
     createComponent();
-    component.activeQuantity = { name: ColumnNames.width, annotationType: 'length' };
-    component.activeQuantityTakeoffId = '1';
     fixture.detectChanges();
 
-    expect(takeoffFacade.updateQuantityTakeoffWidth).toHaveBeenCalledWith({ quantityTakeoffId: '1', value: 1 });
+    expect(quantityTakeoffFacade.updateQuantityTakeoffWidth).toHaveBeenCalledWith({
+      quantityTakeoffId: 'new-guid-1',
+      value: 1,
+    });
   });
 
   it('should update takeoff height value with current annotation quantities counted count length', () => {
-    const quantity = { countedLength: 1 };
+    const quantity = { countedLength: 1 } as Quantities;
     const stateService = TestBed.inject(StateService);
     stateService.currentAnnotation$ = of(<any>{ id: '1' });
-    stateService.currentAnnotationQuantities$ = of(quantity);
-
-    const quantityTakeoffItemQuantitiesFacade = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-    quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ = of(undefined);
-
-    const takeoffFacade = TestBed.inject(QuantityTakeoffFacade);
-    spyOn(takeoffFacade, 'updateQuantityTakeoffHeight');
+    stateService.currentAnnotationLinkedQty$ = of(quantity);
+    quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ = of({
+      name: ColumnNames.height,
+      annotationType: QuantityAnnotationType.length,
+    });
 
     createComponent();
-    component.activeQuantity = { name: ColumnNames.height, annotationType: 'length' };
-    component.activeQuantityTakeoffId = '1';
     fixture.detectChanges();
 
-    expect(takeoffFacade.updateQuantityTakeoffHeight).toHaveBeenCalledWith({ quantityTakeoffId: '1', value: 1 });
+    expect(quantityTakeoffFacade.updateQuantityTakeoffHeight).toHaveBeenCalledWith({
+      quantityTakeoffId: 'new-guid-1',
+      value: 1,
+    });
   });
 
   it('should update takeoff perimeter value when annotation updated', () => {
-    const quantityTakeoffItemQuantitiesFacade = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-    spyOn(quantityTakeoffItemQuantitiesFacade, 'perimeterUpdated');
+    quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ = of({
+      name: ColumnNames.perimeter,
+      annotationType: QuantityAnnotationType.area,
+    });
     createComponent();
+    fixture.detectChanges();
 
     const annotationGroup = {
       id: 'annotationgroup-id',
       annotations: [{ length: 12 }],
     } as LegacyAnnotationGroup;
-    component.activeQuantity = { name: ColumnNames.perimeter, annotationType: 'area' };
-    component.activeQuantityTakeoffId = '1';
     component.updateTakeoffWithAreaAnnotation(annotationGroup);
 
-    fixture.detectChanges();
-
-    expect(quantityTakeoffItemQuantitiesFacadeStub.perimeterUpdated).toHaveBeenCalledWith({
-      quantityTakeoffId: '1', 
+    expect(quantityTakeoffItemQuantitiesFacade.perimeterUpdated).toHaveBeenCalledWith({
+      quantityTakeoffId: 'new-guid-1',
       value: 12,
       annotationId: annotationGroup.id,
     });
   });
 
   it('should update takeoff element surface area value when annotation updated', () => {
-    const quantityTakeoffItemQuantitiesFacade = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-    spyOn(quantityTakeoffItemQuantitiesFacade, 'elementSurfaceAreaUpdated');
+    quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ = of({
+      name: ColumnNames.elementSurfaceArea,
+      annotationType: QuantityAnnotationType.area,
+    });
     createComponent();
+    fixture.detectChanges();
 
     const annotationGroup = {
       id: 'annotationgroup-id',
       annotations: [{ area: 33 }],
     } as LegacyAnnotationGroup;
-    component.activeQuantity = { name: ColumnNames.elementSurfaceArea, annotationType: 'area' };
-    component.activeQuantityTakeoffId = '1';
     component.updateTakeoffWithAreaAnnotation(annotationGroup);
 
-    fixture.detectChanges();
-
-    expect(quantityTakeoffItemQuantitiesFacadeStub.elementSurfaceAreaUpdated).toHaveBeenCalledWith({
-      quantityTakeoffId: '1',
+    expect(quantityTakeoffItemQuantitiesFacade.elementSurfaceAreaUpdated).toHaveBeenCalledWith({
+      quantityTakeoffId: 'new-guid-1',
       value: 33,
       annotationId: annotationGroup.id,
     });
@@ -428,24 +412,24 @@ describe('TakeoffContainerComponent', () => {
     const quantityTakeoffFacade = TestBed.inject(QuantityTakeoffFacade);
     quantityTakeoffFacade.quantityTakeoffStarted$ = of(<any>{ id: 'ei-1' });
     quantityTakeoffFacade.quantityTakeoffCancelled$ = of(<any>{ id: '1' });
-    quantityTakeoffItemQuantitiesFacadeStub.takeoffItemQuantitiesDetails$ = of(<any>{count: { value: 1, annotationId: '1234', quantityTakeoffId: '1' }});
-
-    const stateService = TestBed.inject(StateService);
-    let deleteAnnotationGroupByQuantityTakeoffIdSpy = spyOn(stateService, 'deleteAnnotationGroupsByQuantityTakeoffIds');
+    quantityTakeoffItemQuantitiesFacade.takeoffItemQuantitiesDetails$ = of(<any>{
+      count: { value: 1, annotationId: '1234', quantityTakeoffId: '1' },
+    });
 
     createComponent();
     component.quantitiesResolvedWithAnnotation = true;
     fixture.detectChanges();
 
-    expect(deleteAnnotationGroupByQuantityTakeoffIdSpy).toHaveBeenCalledWith(['1']);
+    expect(stateService.deleteAnnotationGroupsByQuantityTakeoffIds).toHaveBeenCalledWith(['1']);
   });
+
   it('should set show3D on toggle', () => {
     createComponent();
     component.show3DViewer = false;
     component.toShow3DViewer(true);
     expect(component.show3DViewer).toBeTrue();
   });
-  
+
   it('should emit selected Takeoff Id From Grid', () => {
     createComponent();
     let spy = spyOn(component.selectedTakeoffId$, 'next');

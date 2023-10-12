@@ -23,9 +23,11 @@ namespace hcui_e2e.Pages.ContentSearch
     private By _byContentSearchInput = By.Id("contentSearchInput");
     private By _byContentSources = By.Id("content-sources");
     private By _byCountTxtBox = By.CssSelector("#countInput > div > div.dx-texteditor-input-container > input");
+    private By _byDescription = By.Id("itemDescriptionTextArea");
     private By _byEstimateTakeoffAuditTrail = By.Id("estimateTakeoffAuditTrail");
     private By _byFavoritesFirstItem = By.ClassName("dx-treelist-text-content");
     private By _byFavoritesTakeoff = By.Id("favoritesTakeoff");
+    private By _byFirstDataRowAssembliesName = By.CssSelector("[data-test-field='name']");
     private By _byFirstDataTestRow = By.CssSelector("[data-test-row=\"0\"]");
     private By _byFirstDataTestRowGraphicalAssembly = By.CssSelector("[data-test-field=\"name\"]");
     private By _byFirstDataTestRowGraphicalLibrary = By.CssSelector("[data-test-field=\"itemDescription\"]");
@@ -36,20 +38,15 @@ namespace hcui_e2e.Pages.ContentSearch
     private By _byPriceField = By.CssSelector("[data-test-field=\"price\"]");
     private By _byQuantityTextbox = By.CssSelector("dx-number-box[data-test-field='quantity'] > div > div.dx-texteditor-input-container > input");
     private By _bySearchButton = By.Id("btnSearch");
+    private By _bySelectRow1Drilldown = By.CssSelector("[aria-rowindex='1']");
+    private By _bySelectRow2Drilldown = By.CssSelector("[aria-rowindex='2']");
+    private By _bySelectRow3Drilldown = By.CssSelector("[aria-level='3'][aria-rowindex='3']");
     private By _bySubmitButton = By.Id("submitButton");
     private By _byTakeoffButton = By.Id("add-search-item");
 
     #endregion By locators
 
     #region methods
-
-    public bool IsCountQuantityTextBoxDisabled() => ActionsHelper.IsElementEnabled(_byCountTxtBox, Times.FIVE_SECONDS);
-
-    public bool IsCountQuantityTextBoxEnabled() => ActionsHelper.IsElementEnabled(_byCountTxtBox, Times.FIVE_SECONDS);
-
-    public bool IsLengthQuantityTextBoxDisabled() => ActionsHelper.IsElementEnabled(_byLengthTxtBox, Times.FIVE_SECONDS);
-
-    public bool IsLengthQuantityTextBoxEnabled() => ActionsHelper.IsElementEnabled(_byLengthTxtBox, Times.FIVE_SECONDS);
 
     public void ClickAssembliesLink() => ActionsHelper.Click(_byAssemblyLink);
 
@@ -71,6 +68,8 @@ namespace hcui_e2e.Pages.ContentSearch
 
     public void ClickFirstDataRow() => ActionsHelper.Click(_byFirstDataTestRow);
 
+    public void ClickFirstDataRowForAssemblies() => ActionsHelper.Click(_byFirstDataRowAssembliesName);
+
     public void ClickFirstDataRowForGraphicalAssembly() => ActionsHelper.Click(_byFirstDataTestRowGraphicalAssembly);
 
     public void ClickFirstDataRowForGraphicalLibrary() => ActionsHelper.Click(_byFirstDataTestRowGraphicalLibrary);
@@ -80,6 +79,12 @@ namespace hcui_e2e.Pages.ContentSearch
     public void ClickFirstItemListName() => ActionsHelper.Click(_byFirstItemListName);
 
     public void ClickLibraryLink() => ActionsHelper.Click(_byLibraryLink);
+
+    public void ClickRow1Drilldown() => ActionsHelper.Click(_bySelectRow1Drilldown);
+
+    public void ClickRow2Drilldown() => ActionsHelper.Click(_bySelectRow2Drilldown);
+
+    public void ClickRow3Drilldown() => ActionsHelper.Click(_bySelectRow3Drilldown);
 
     public void ClickSearchButton() => ActionsHelper.Click(_bySearchButton);
 
@@ -99,6 +104,18 @@ namespace hcui_e2e.Pages.ContentSearch
     public void EnterDataInLengthTextbox(string data) => ActionsHelper.SendKeys(_byLengthTxtBox, data);
 
     public void EnterDataInQuantityTextbox(string data) => ActionsHelper.SendKeys(_byQuantityTextbox, data);
+
+    public bool IsCountQuantityTextBoxDisabled() => ActionsHelper.IsElementEnabled(_byCountTxtBox, Times.FIVE_SECONDS);
+
+    public bool IsCountQuantityTextBoxEnabled() => ActionsHelper.IsElementEnabled(_byCountTxtBox, Times.FIVE_SECONDS);
+
+    public bool IsLengthQuantityTextBoxDisabled() => ActionsHelper.IsElementEnabled(_byLengthTxtBox, Times.FIVE_SECONDS);
+
+    public bool IsLengthQuantityTextBoxEnabled() => ActionsHelper.IsElementEnabled(_byLengthTxtBox, Times.FIVE_SECONDS);
+
+    public string ReturnTextForAssemblyDescription() => ActionsHelper.ReturnAttributeValue(_byDescription, "title");
+
+    public string ReturnTextForAssemblyName() => ActionsHelper.ReturnText(_byFirstDataRowAssembliesName);
 
     public void SelectAssemblySource(string contentSource) => ActionsHelper.ClickOnEqualText(_byAllAssemblySourcesDisplayed, contentSource);
 
