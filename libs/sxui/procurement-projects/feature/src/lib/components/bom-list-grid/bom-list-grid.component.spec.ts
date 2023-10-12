@@ -485,7 +485,7 @@ describe('BomListGridComponent', () => {
       expect(deleteBomSpy).toHaveBeenCalled()
     }));
 
-    it('should call delete BOM action', fakeAsync(() => {
+    it('should call delete BOM action ', fakeAsync(() => {
       projectsFacade.bomLines$ = of({items: [mockBomLineWithoutOrderLines], totalPages: 1});
       spyOn(component, 'loadAllBomLines').and.returnValue(Promise.resolve([mockBomLineWithoutOrderLines]));
 
@@ -494,13 +494,5 @@ describe('BomListGridComponent', () => {
 
       expect(deleteBomSpy).toHaveBeenCalled()
     }));
-
-
   });
-
-  describe('closeDialog', () => {
-    it('should close request connection dialog when the user cancels form', () => {
-
-    });
-  })
 });
