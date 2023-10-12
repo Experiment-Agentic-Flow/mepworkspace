@@ -426,10 +426,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         }
         return this.showMissingValueCellNotification(cell);
       }
-
-      case this.summaryGridColumnDefinition.itemDescription.dataField: {
-        return this.showAlternateItemCellNotification(cell);
-      }
     }
   };
 
@@ -460,15 +456,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       iconImageUrl: './assets/images/net-price-cell-notification.svg',
       tooltip: this.translocoService.translateObject('newSummary.notifications.summaryNetPriceTooltip'),
       visible: true,
-    });
-  }
-
-  private showAlternateItemCellNotification(cell: any) {
-    return createMEPCellNotification({
-      iconMode: 'image',
-      iconImageUrl: './assets/shared/images/alternate-item.svg',
-      tooltip: this.translocoService.translateObject('newSummary.notifications.alternateItemTooltip'),
-      visible: cell.data.replacedId != null,
     });
   }
 
