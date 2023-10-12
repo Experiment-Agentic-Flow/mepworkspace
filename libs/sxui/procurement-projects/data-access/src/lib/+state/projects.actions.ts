@@ -52,15 +52,15 @@ export const loadBomLinesFailure = createAction(
   props<{ errorMessage: any }>()
 );
 
-export const updateBomLines = createAction(
-  '[Procurement Projects] Update Bom Lines',
+export const updateBomLine = createAction(
+  '[Procurement Projects] Update Bom Line',
   props<{ bomLineId: string; operations: UpdateBomLineRequest[] }>()
 );
 
-export const updateBomLinesSuccess = createAction('[Procurement Projects] Update Bom Lines Success');
+export const updateBomLineSuccess = createAction('[Procurement Projects] Update Bom Line Success');
 
-export const updateBomLinesFailure = createAction(
-  '[Procurement Projects] Update Bom Lines Failure',
+export const updateBomLineFailure = createAction(
+  '[Procurement Projects] Update Bom Line Failure',
   props<{ errorMessage: any }>()
 );
 

@@ -450,12 +450,12 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       else {
       orderLines.forEach((orderLine) =>{
         let operations = [{ op:'add', path:'/supplierPrice', value: orderLine.responsePricing.totalPrice.toString() }] as UpdateBomLineRequest[];
-        this.stateService.updateBomLines(orderLine.bomLineId, operations);
+        this.stateService.updateBomLine(orderLine.bomLineId, operations);
       });
      }
     });
 
-    this.ordersFacade.isUpdatedBomLinesSuccess$.subscribe(() => {
+    this.ordersFacade.isUpdatedBomLineSuccess$.subscribe(() => {
       countUpdateBomLine++;
 
       if(countUpdateBomLine === acceptedOrderLinesLength) {
@@ -464,7 +464,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       }
     });
 
-    this.ordersFacade.isUpdatedBomLinesFailure$.pipe(
+    this.ordersFacade.isUpdatedBomLineFailure$.pipe(
       takeUntil(this.unsubscribe$)).subscribe((_) => {
         this.toastService.error(this.translocoService.translateObject('orders.applyChanges.applyChangesFailure'), null, 1000);
     });

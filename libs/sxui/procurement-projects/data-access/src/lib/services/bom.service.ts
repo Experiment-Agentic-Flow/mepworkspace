@@ -102,7 +102,7 @@ export class BomService {
     return this.httpClient.get<Paginated<BomLineResponse>>(url);
   }
 
-  updateBomLines(bomLineId: string, operations: UpdateBomLineRequest[]) {
+  updateBomLine(bomLineId: string, operations: UpdateBomLineRequest[]) {
     return this.httpClient.patch(`${this.config.contentProcurementManagerURI}/v2/bomLines/${bomLineId}`,
       operations,
       { observe: 'response' }

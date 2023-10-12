@@ -30,8 +30,8 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   isCreatedBomDefinitionFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.createBomDefinitionFailed));
   isLoadBomLinesSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadBomLinesSuccess));
   isLoadBomLinesFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadBomLinesFailure));
-  isUpdatedBomLinesSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.updateBomLinesSuccess));
-  isUpdatedBomLinesFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.updateBomLinesFailure));
+  isUpdatedBomLineSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.updateBomLineSuccess));
+  isUpdatedBomLineFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.updateBomLineFailure));
   isAddNewBomLinesSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.addNewBomLinesSuccess));
   isAddNewBomSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.addNewBomSuccess));
   isAddNewBomFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.addNewBomFailed));
@@ -91,8 +91,8 @@ export class SxuiProjectsFacade extends ProjectsFacade {
     this.store.dispatch(SxuiProjectsActions.loadBomLines({bomId, pageNumber, pageSize }));
   }
 
-  updateBomLines(bomLineId: string, operations: UpdateBomLineRequest[]) {
-    this.store.dispatch(SxuiProjectsActions.updateBomLines({ bomLineId, operations }));
+  updateBomLine(bomLineId: string, operations: UpdateBomLineRequest[]) {
+    this.store.dispatch(SxuiProjectsActions.updateBomLine({ bomLineId, operations }));
   }
 
   addNewBomLines(bomId: string, value: BomLineInterface[]) {

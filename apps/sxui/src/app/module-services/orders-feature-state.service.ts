@@ -56,7 +56,7 @@ export class OrdersFeatureStateService extends StateService {
     this.sxuiProjectsFacade.loadErpRegistrations(distributorId, queryType);
   }
 
-  updateBomLines(bomLineId: string, operations: UpdateBomLineRequest[]) {
-    this.sxuiProjectsFacade.updateBomLines(bomLineId, operations);
+  updateBomLine(bomLineId: string, operations: UpdateBomLineRequest[]) {
+    this.sxuiProjectsFacade.updateBomLine(bomLineId, operations);
   }
 }

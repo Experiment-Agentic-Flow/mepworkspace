@@ -16,10 +16,10 @@ describe('EditBomLineDialog', () => {
 
   beforeEach(waitForAsync(() => {
     const projectsFacadeStub = MockService(SxuiProjectsFacade, {
-      isUpdatedBomLinesSuccess$: EMPTY,
-      isUpdatedBomLinesFailure$: EMPTY,
+      isUpdatedBomLineSuccess$: EMPTY,
+      isUpdatedBomLineFailure$: EMPTY,
       selectedBomLines$: EMPTY,
-      updateBomLines: () => {}
+      updateBomLine: () => {}
     });
 
     const toastServiceStub = MockService(MepToastService, {
@@ -183,22 +183,22 @@ describe('EditBomLineDialog', () => {
   describe('OnUpdateEvent', () => {
     let projectsFacade: SxuiProjectsFacade;
     let toastService: MepToastService;
-    let isUpdatedBomLinesSuccess: Subject<any>;
-    let isUpdatedBomLinesFailure: Subject<any>;
+    let isUpdatedBomLineSuccess: Subject<any>;
+    let isUpdatedBomLineFailure: Subject<any>;
     let translocoService: TranslocoService;
 
     beforeEach(() => {
       translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translateObject');
 
-      isUpdatedBomLinesSuccess = new Subject();
-      isUpdatedBomLinesFailure = new Subject();
+      isUpdatedBomLineSuccess = new Subject();
+      isUpdatedBomLineFailure = new Subject();
 
       projectsFacade = TestBed.inject(SxuiProjectsFacade);
-      spyOn(projectsFacade, 'updateBomLines');
+      spyOn(projectsFacade, 'updateBomLine');
 
-      projectsFacade.isUpdatedBomLinesSuccess$ = isUpdatedBomLinesSuccess.asObservable();
-      projectsFacade.isUpdatedBomLinesFailure$ = isUpdatedBomLinesFailure.asObservable();
+      projectsFacade.isUpdatedBomLineSuccess$ = isUpdatedBomLineSuccess.asObservable();
+      projectsFacade.isUpdatedBomLineFailure$ = isUpdatedBomLineFailure.asObservable();
 
       projectsFacade.selectedBomLines$ = of(['id-1']);
 
@@ -224,11 +224,11 @@ describe('EditBomLineDialog', () => {
       fixture.detectChanges();
       component.onUpdateEvent();
 
-      isUpdatedBomLinesSuccess.next(true);
-      isUpdatedBomLinesSuccess.next(true);
+      isUpdatedBomLineSuccess.next(true);
+      isUpdatedBomLineSuccess.next(true);
 
       expect(component.showSpinner).toEqual(false);
-      expect(projectsFacade.updateBomLines).toHaveBeenCalled();
+      expect(projectsFacade.updateBomLine).toHaveBeenCalled();
       expect(component.close.emit).toHaveBeenCalled();
       expect(component.editCompleted.emit).toHaveBeenCalled();
       expect(component.costCodeControl.value).toEqual(null);
@@ -243,11 +243,11 @@ describe('EditBomLineDialog', () => {
       fixture.detectChanges();
       component.onUpdateEvent();
 
-      isUpdatedBomLinesFailure.next(true);
-      isUpdatedBomLinesFailure.next(true);
+      isUpdatedBomLineFailure.next(true);
+      isUpdatedBomLineFailure.next(true);
 
       expect(component.showSpinner).toEqual(false);
-      expect(projectsFacade.updateBomLines).toHaveBeenCalled();
+      expect(projectsFacade.updateBomLine).toHaveBeenCalled();
       expect(component.close.emit).not.toHaveBeenCalled();
       expect(component.editCompleted.emit).not.toHaveBeenCalled();
       expect(component.costCodeControl.value).toEqual('cost-code-value');
@@ -259,10 +259,10 @@ describe('EditBomLineDialog', () => {
       mockTranslateObject('procurementProjects.updateBomLineSuccess', 'The bom line was updated');
 
       component.onUpdateEvent();
-      isUpdatedBomLinesSuccess.next(true);
+      isUpdatedBomLineSuccess.next(true);
 
       expect(component.showSpinner).toEqual(false);
-      expect(projectsFacade.updateBomLines).toHaveBeenCalled();
+      expect(projectsFacade.updateBomLine).toHaveBeenCalled();
       expect(component.close.emit).toHaveBeenCalled();
       expect(component.editCompleted.emit).toHaveBeenCalled();
       expect(component.costCodeControl.value).toEqual(null);
@@ -275,9 +275,9 @@ describe('EditBomLineDialog', () => {
 
       component.quantityControl.setValue('');
       component.onUpdateEvent();
-      isUpdatedBomLinesSuccess.next(true);
+      isUpdatedBomLineSuccess.next(true);
 
-      expect(projectsFacade.updateBomLines).toHaveBeenCalled();
+      expect(projectsFacade.updateBomLine).toHaveBeenCalled();
       expect(component.showSpinner).toEqual(false);
       expect(component.close.emit).toHaveBeenCalled();
       expect(component.editCompleted.emit).toHaveBeenCalled();
@@ -291,10 +291,10 @@ describe('EditBomLineDialog', () => {
 
       component.costCodeControl.setValue('');
       component.onUpdateEvent();
-      isUpdatedBomLinesSuccess.next(true);
+      isUpdatedBomLineSuccess.next(true);
 
       expect(component.showSpinner).toEqual(false);
-      expect(projectsFacade.updateBomLines).toHaveBeenCalled();
+      expect(projectsFacade.updateBomLine).toHaveBeenCalled();
       expect(component.close.emit).toHaveBeenCalled();
       expect(component.editCompleted.emit).toHaveBeenCalled();
       expect(component.costCodeControl.value).toEqual(null);
@@ -309,9 +309,9 @@ describe('EditBomLineDialog', () => {
       component.quantityControl.setValue('quantity-value');
       component.onUpdateEvent();
 
-      isUpdatedBomLinesFailure.next(true);
+      isUpdatedBomLineFailure.next(true);
 
-      expect(projectsFacade.updateBomLines).toHaveBeenCalled();
+      expect(projectsFacade.updateBomLine).toHaveBeenCalled();
       expect(component.showSpinner).toEqual(false);
       expect(component.close.emit).not.toHaveBeenCalled();
       expect(component.editCompleted.emit).not.toHaveBeenCalled();

@@ -308,9 +308,9 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       if (newCostCode !== oldCostCode) {
         let operations = [{ op:'add', path:'/costCode', value: newCostCode }] as UpdateBomLineRequest[];
 
-        this.projectsFacade.updateBomLines(bomLineId, operations);
+        this.projectsFacade.updateBomLine(bomLineId, operations);
 
-        this.projectsFacade.isUpdatedBomLinesSuccess$.pipe(take(1)).subscribe((_) => {
+        this.projectsFacade.isUpdatedBomLineSuccess$.pipe(take(1)).subscribe((_) => {
           this.toastService.success(
             this.translocoService.translateObject('procurementProjects.updateBomLineSuccess'),
             null,
@@ -318,7 +318,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
           );
         });
 
-        this.projectsFacade.isUpdatedBomLinesFailure$.pipe(take(1)).subscribe((_) => {
+        this.projectsFacade.isUpdatedBomLineFailure$.pipe(take(1)).subscribe((_) => {
           this.toastService.error(
             this.translocoService.translateObject('procurementProjects.updateBomLineFailure'),
             null,
