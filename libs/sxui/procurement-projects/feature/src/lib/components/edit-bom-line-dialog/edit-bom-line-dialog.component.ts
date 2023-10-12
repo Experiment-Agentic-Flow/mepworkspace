@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { UpdateBomLineRequest } from '@hcworkspace/sxui/procurement-projects/model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -16,7 +16,7 @@ export class EditBomLineDialogComponent implements OnInit, OnDestroy {
   @Input() isPopUpVisible: boolean;
   @Input() selectedItems: number;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
-  @Output() editCompleted = new EventEmitter<{ isSuccess: boolean }>();
+  @Output() editCompleted: EventEmitter<boolean> = new EventEmitter();
 
   private unsubscribe$ = new Subject();
   COST_CODE_MAX_LENGTH = 128;
@@ -36,7 +36,7 @@ export class EditBomLineDialogComponent implements OnInit, OnDestroy {
     private formBuilder: FormBuilder,
     private projectsFacade: SxuiProjectsFacade,
     private translocoService: TranslocoService,
-    private toastService: ToastService
+    private toastService: MepToastService
   ) {}
 
   ngOnInit() {
@@ -55,8 +55,8 @@ export class EditBomLineDialogComponent implements OnInit, OnDestroy {
   }
 
   onUpdateEvent() {
-    var updateBomLineCount = 0;
-    var selectedItemCount = 0;
+    let updateBomLineCount = 0;
+    let selectedItemCount = 0;
     this.showSpinner = true;
 
     this.projectsFacade.selectedBomLines$.pipe(take(1)).subscribe((selectedBomLines) => {
@@ -79,7 +79,7 @@ export class EditBomLineDialogComponent implements OnInit, OnDestroy {
         this.closePopUp();
         this.editCompleted.emit();
         this.toastService.success(
-          this.translocoService.translate(
+          this.translocoService.translateObject(
             selectedItemCount > 1
               ? 'procurementProjects.updateBomLinesSuccess'
               : 'procurementProjects.updateBomLineSuccess'
@@ -93,7 +93,7 @@ export class EditBomLineDialogComponent implements OnInit, OnDestroy {
     this.projectsFacade.isUpdatedBomLinesFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
       this.showSpinner = false;
       this.toastService.error(
-        this.translocoService.translate(
+        this.translocoService.translateObject(
           selectedItemCount > 1
             ? 'procurementProjects.updateBomLinesFailure'
             : 'procurementProjects.updateBomLineFailure'
@@ -118,27 +118,14 @@ export class EditBomLineDialogComponent implements OnInit, OnDestroy {
   }
 
   decimalValidator(event: any) {
-    let value = event.target.value;
+    let [integerPart, decimalPart] = event.target.value.split('.');
 
-    const parts = value.split('.');
-    const maxBefore = 6;
-    const maxAfter = 2;
+    integerPart = integerPart?.substr(0, 6);
+    decimalPart = decimalPart?.substr(0, 2);
 
-    if (parts[0] && parts[0].length > maxBefore) {
-      parts[0] = parts[0].substr(0, maxBefore);
-    }
+    const value = decimalPart ? `${integerPart}.${decimalPart}` : integerPart;
 
-    if (parts[1] && parts[1].length > maxAfter) {
-      parts[1] = parts[1].substr(0, maxAfter);
-    }
-
-    value = parts.join('.');
-
-    if (value === '0') {
-      this.quantityControl.setValue(undefined);
-    } else {
-      this.quantityControl.setValue(value);
-    }
+    this.quantityControl.setValue(value === '0' ? undefined : value);
   }
 
   ngOnDestroy() {

@@ -195,8 +195,8 @@ describe('OrdersComponent', () => {
       isSaveOrderFailure$: EMPTY,
       isSendOrderSuccess$: EMPTY,
       isSendOrderFailure$: EMPTY,
-      isUpdatedBomLineSuccess$: EMPTY,
-      isUpdatedBomLineFailure$: EMPTY,
+      isUpdatedBomLinesSuccess$: EMPTY,
+      isUpdatedBomLinesFailure$: EMPTY,
       orderSelected: () => {},
       deleteOrder: () => {},
       deleteOrderLine: () => {},
@@ -206,15 +206,15 @@ describe('OrdersComponent', () => {
       loadOrdersByOrderIds: () => {},
     });
 
-    ordersFacadeStub.isUpdatedBomLineSuccess$ = isUpdatedBomLinesSuccessSubject.asObservable();
-    ordersFacadeStub.isUpdatedBomLineFailure$ = isUpdatedBomLinesFailureSubject.asObservable();
+    ordersFacadeStub.isUpdatedBomLinesSuccess$ = isUpdatedBomLinesSuccessSubject.asObservable();
+    ordersFacadeStub.isUpdatedBomLinesFailure$ = isUpdatedBomLinesFailureSubject.asObservable();
 
     const stateServiceStub = MockService(StateService, {
       selectedCustomer$: EMPTY,
       sessionToken$: EMPTY,
       selectedProject$: EMPTY,
       loadErpRegistrations: () => {},
-      updateBomLine: () => {},
+      updateBomLines: () => {},
     });
 
     const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
@@ -2226,7 +2226,7 @@ describe('OrdersComponent', () => {
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
       const stateService = TestBed.inject(StateService);
-      spyOn(stateService, 'updateBomLine').and.callThrough();
+      spyOn(stateService, 'updateBomLines').and.callThrough();
 
       mockTranslateObject('orders.applyChanges.applyChangesSuccess', 'Changes successfully applied');
       initComponent();
@@ -2240,7 +2240,7 @@ describe('OrdersComponent', () => {
 
       fixture.detectChanges();
 
-      expect(stateService.updateBomLine).toHaveBeenCalled();
+      expect(stateService.updateBomLines).toHaveBeenCalled();
       expect(toastService.success).toHaveBeenCalledWith('Changes successfully applied', null, 1000);
       expect(router.navigate).toHaveBeenCalledWith([`/bom/1`]);
   });
