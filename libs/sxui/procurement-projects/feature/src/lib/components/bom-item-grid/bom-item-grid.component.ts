@@ -522,12 +522,12 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   private displayErrorMessage() {
     this.toastService.error(this.translocoService.translateObject(`${this.bomGridTranslationKey}.deleteBomLinesMessage.failure`));
   }
-  
+
   onCloseEditDialogPopup() {
     this.displayEditDialog = false;
   }
 
-  opEditCompleted() {
+  onEditCompleted() {
     this.loadAllBomLines(this.selectedBom.id);
 
     this.projectsFacade.bomLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
@@ -535,7 +535,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
         this.gridOptions.dataSource = this.mapResponse(response.items);
       }
     });
-    this.mepGrid.dxGrid.instance.deselectAll();
+    this.mepGrid.dxGrid?.instance.deselectAll();
   }
 
   openSearchPage(): void {

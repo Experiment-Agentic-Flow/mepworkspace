@@ -37,6 +37,7 @@ import {
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { Pricing as OrderPricing, PhaseTypeEnum } from '@hcworkspace/sxui/orders/model';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { EditBomLineDialogComponent } from '../edit-bom-line-dialog/edit-bom-line-dialog.component';
 
 describe('BomGridComponent', () => {
   let actions$: Subject<any>;
@@ -156,8 +157,8 @@ describe('BomGridComponent', () => {
       bomLines$: EMPTY,
       isLoadBomLinesSuccess$: EMPTY,
       isLoadBomLinesFailure$: EMPTY,
-      isUpdatedBomLineSuccess$: EMPTY,
-      isUpdatedBomLineFailure$: EMPTY,
+      isUpdatedBomLinesSuccess$: EMPTY,
+      isUpdatedBomLinesFailure$: EMPTY,
       isDeleteBomLinesSuccess$: EMPTY,
       isDeleteBomLinesFailure$: EMPTY,
     });
@@ -196,6 +197,7 @@ describe('BomGridComponent', () => {
         MockComponent(MEPGridComponent),
         MockDirective(SpinnerDirective),
         MockComponent(PricingStatusComponent),
+        MockComponent(EditBomLineDialogComponent)
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -1200,6 +1202,86 @@ describe('BomGridComponent', () => {
         '123',
         jasmine.anything()
       );
+    });
+  });
+
+  describe('Edit bomLine button', () => {
+    let fixture: ComponentFixture<BomItemGridComponent>;
+    let editBomLineToolbarItem: MEPToolbarItem;
+    let projectsFacade: SxuiProjectsFacade;
+
+    beforeEach(() => {
+      projectsFacade = TestBed.inject(SxuiProjectsFacade);
+      spyOn(projectsFacade, 'loadBomLines');
+      spyOn(projectsFacade, 'selectedBomLines');
+
+      projectsFacade.selectedBom$ = of(<BomModel>{ id: '123', name: 'bom-name-1' });
+      projectsFacade.selectedBomLines$ = of(['id-1']);
+
+      fixture = TestBed.createComponent(BomItemGridComponent);
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
+      fixture.detectChanges();
+      editBomLineToolbarItem = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+        (i) => i.id === 'editBomLineButton'
+      );
+    });
+
+    it('should disable edit bomLine button if no row selected from the grid', () => {
+      let emit: boolean;
+      editBomLineToolbarItem.disableItem$.subscribe((result) => (emit = result));
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: undefined } as any);
+
+      expect(emit).toEqual(true);
+    });
+
+    it('should enable edti bomLine button if at least one item is selected in the grid', () => {
+      let emit: boolean;
+      editBomLineToolbarItem.disableItem$.subscribe((result) => (emit = result));
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
+        selectedRowsData: [{ id: 1, componentId: 'componentId' }],
+      } as any);
+
+      expect(emit).toEqual(false);
+    });
+
+    it('should show disabled tooltip text of edit bomLine button if no row selected from the grid', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+      editBomLineToolbarItem.tooltipText$.subscribe();
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: undefined } as any);
+
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        'procurementProjects.projectDetails.bomGrid.editButton.tooltip'
+      );
+    });
+
+    it('should show disabled tooltip text of edit bomLine button if at least one items is selected', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate');
+      editBomLineToolbarItem.tooltipText$.subscribe();
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
+        selectedRowsData: [{ id: 1, catalog: 'Custom' }],
+      } as any);
+
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        'procurementProjects.projectDetails.bomGrid.editButton.text'
+      );
+    });
+
+    it('should set displayEditDialog and selectedBomLinesCount when the edit button was clicked', () => {
+      fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
+        selectedRowsData: [{ id: 1, bomId: '123', componentId: 'componentId' }],
+      } as any);
+
+      component = fixture.componentInstance;
+      component.selectedBom = { name: 'BomName', id: 'BomId' } as BomModel;
+
+      editBomLineToolbarItem.itemClicked({});
+
+      expect(component.displayEditDialog).toEqual(true);
+      expect(component.selectedBomLinesCount).toEqual(1);
+      expect(projectsFacade.selectedBomLines).toHaveBeenCalled();
     });
   });
 
@@ -2629,12 +2711,12 @@ describe('BomGridComponent', () => {
 
       projectsFacade = TestBed.inject(SxuiProjectsFacade);
       spyOn(projectsFacade, 'loadBomLines');
-      spyOn(projectsFacade, 'updateBomLine');
+      spyOn(projectsFacade, 'updateBomLines');
 
       projectsFacade.isLoadBomLinesSuccess$ = isLoadBomLinesSuccessSubject.asObservable();
       projectsFacade.isLoadBomLinesFailure$ = isLoadBomLinesFailureSubject.asObservable();
-      projectsFacade.isUpdatedBomLineSuccess$ = isUpdatedBomLinesSuccessSubject.asObservable();
-      projectsFacade.isUpdatedBomLineFailure$ = isUpdatedBomLinesFailureSubject.asObservable();
+      projectsFacade.isUpdatedBomLinesSuccess$ = isUpdatedBomLinesSuccessSubject.asObservable();
+      projectsFacade.isUpdatedBomLinesFailure$ = isUpdatedBomLinesFailureSubject.asObservable();
     });
 
     it('should get bomLines from server and populate grid', () => {
@@ -2703,7 +2785,7 @@ describe('BomGridComponent', () => {
       mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
       isUpdatedBomLinesSuccessSubject.next(true);
 
-      expect(projectsFacade.updateBomLine).toHaveBeenCalled();
+      expect(projectsFacade.updateBomLines).toHaveBeenCalled();
       expect(toastService.success).toHaveBeenCalledWith('The bomLine was updated', null, 1000);
     });
 
@@ -2720,7 +2802,7 @@ describe('BomGridComponent', () => {
 
       isUpdatedBomLinesFailureSubject.next(true);
 
-      expect(projectsFacade.updateBomLine).toHaveBeenCalled();
+      expect(projectsFacade.updateBomLines).toHaveBeenCalled();
       expect(toastService.error).toHaveBeenCalledWith('The bomLine was not updated', null, 1000);
     });
 
@@ -2735,7 +2817,43 @@ describe('BomGridComponent', () => {
 
       isUpdatedBomLinesFailureSubject.next(true);
 
-      expect(projectsFacade.updateBomLine).not.toHaveBeenCalled();
+      expect(projectsFacade.updateBomLines).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onCloseEditDialogPopup', () => {
+    it('should set the displayEditDialog to false when dialog is close', () => {
+      const fixture = TestBed.createComponent(BomItemGridComponent);
+      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
+      const component = fixture.componentInstance;
+
+      component.selectedBom = { name: 'BomName', id: '1' } as BomModel;
+      projectsFacade.bomLines$ = of(mockBomLines);
+
+      fixture.detectChanges();
+      component.onCloseEditDialogPopup();
+
+      expect(component.displayEditDialog).toEqual(false);
+    });
+  });
+
+  describe('onEditCompleted', () => {
+    it('should load again the bomLines when the update finished', () => {
+      const fixture = TestBed.createComponent(BomItemGridComponent);
+      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const component = fixture.componentInstance;
+
+      component.selectedBom = { name: 'BomName', id: '1' } as BomModel;
+      projectsFacade.bomLines$ = of(mockBomLines);
+      spyOn(projectsFacade, 'loadBomLines');
+
+      fixture.detectChanges();
+      component.onEditCompleted();
+
+      expect(projectsFacade.loadBomLines).toHaveBeenCalled();
+      expect(mepGrid.gridOptions.dataSource).not.toBeNull();
     });
   });
 });

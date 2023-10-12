@@ -1,4 +1,4 @@
-<div *transloco="let t; read: 'procurementProjects.editBomLineDialog'">
+<div *transloco="let t; read:'procurementProjects.editBomLineDialog'">
   <dx-popup
     [width]="'auto'"
     [height]="'auto'"
@@ -6,7 +6,7 @@
     [hideOnOutsideClick]="false"
     [visible]="isPopUpVisible"
     title="{{ t('title') }}"
-    id="editBomDialog"
+    id="editBomLineDialog"
     [showCloseButton]="false"
     (onHidden)="closePopUp()"
     [wrapperAttr]="{ class: 'edit-bom-line-dialog' }"
