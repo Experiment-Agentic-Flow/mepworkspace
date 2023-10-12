@@ -1,9 +1,12 @@
 using System.Collections.Generic;
 using System.IO;
+using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.pricing.Helper;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
+using OpenQA.Selenium;
+using OpenQA.Selenium.Chrome;
 using sxui_e2e.Helper;
 using sxui_e2e.Pages;
 using sxui_e2e.TestData;
@@ -27,8 +30,11 @@ namespace sxui_e2e.Steps
     private WaitHelper _waitHelper;
     private ScenarioContext _scenarioContext;
     private int[] xyCoords = { 0, 0, 500, 0 };
+    private WebDriverManager _webDriverManager;
 
-    public BOMSteps(BOMHelper bOMHelper, PricingHelper pricingHelper, ProjectHelper projectHelper, BOMDetailPage bomdetailPage, ScenarioContext scenarioContext, WaitHelper waitHelper)
+
+    public BOMSteps(BOMHelper bOMHelper, PricingHelper pricingHelper, ProjectHelper projectHelper, BOMDetailPage bomdetailPage,
+                    ScenarioContext scenarioContext, WebDriverManager webDriverManager, WaitHelper waitHelper)
     {
       _bOMHelper = bOMHelper;
       _projectHelper = projectHelper;
@@ -41,11 +47,12 @@ namespace sxui_e2e.Steps
       _bomdetailPage = bomdetailPage;
       _scenarioContext = scenarioContext;
       _waitHelper = waitHelper;
+      _webDriverManager = webDriverManager;
     }
 
     [Then(@"the BOM is created")]
     public void ThenTheBOMIsCreated()
-    {
+    {     
       Assert.Equal(_bOMResults.ExpectedNumberOfItems, _bomdetailPage.ReturnItemCount());
       Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bomdetailPage.ReturnBOMName());
       Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bomdetailPage.ReturnProjectName());
@@ -71,6 +78,7 @@ namespace sxui_e2e.Steps
     {
       _projectHelper.CreateProject(_scenarioContext.ScenarioInfo.Title, _projectFields);
       _bOMHelper.CreateBOM(_bOMFieldsAccubidClassic);
+      _webDriverManager.WebDriver.Manage().Window.Maximize();
       _waitHelper.PowerNap("large");
     }
 
@@ -79,6 +87,7 @@ namespace sxui_e2e.Steps
     {
       _projectHelper.CreateProject(_scenarioContext.ScenarioInfo.Title, _projectFields);
       _bOMHelper.CreateBOM(_bOMFieldsAutobid);
+      _webDriverManager.WebDriver.Manage().Window.Maximize();
       _waitHelper.PowerNap("large");
     }
   }
