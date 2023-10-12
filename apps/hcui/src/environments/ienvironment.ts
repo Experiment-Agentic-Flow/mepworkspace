@@ -37,7 +37,9 @@ export interface IEnvironment {
   readonly consumerURI: string;
   readonly contactsURI: string;
   readonly contentPricingSignalrURI: string;
+  readonly copyJobOrchestratorURI: string;
   readonly distributorManagementURI: string;
+  readonly contractorIntegrationURI: string;
   readonly distributorPricingURI: string;
   readonly drawingConvertServerlessURI: string;
   readonly trimbleConversionURI: string;
@@ -68,6 +70,7 @@ export interface IEnvironment {
   readonly lmpURI: string;
   readonly loggerURI: string;
   readonly logoutUrl: string;
+  readonly listManagementURI: string;
   readonly luckinsURI: string;
   readonly luckinsURIv2: string;
   readonly measurementReportURI: string;
@@ -77,7 +80,6 @@ export interface IEnvironment {
   readonly organizerURI: string;
   readonly pricingUpdateURI: string;
   readonly scalesURI: string;
-  readonly sitesURI: string;
   readonly symbolPointsURI: string;
   readonly summaryV2_URI: string;
   readonly takeoffOrchestratorURI: string;
@@ -103,11 +105,8 @@ export interface IEnvironment {
 interface IEnvironmentFeatures {
   addersElevation: boolean;
   settings: boolean;
-  drawingLegend: boolean;
   symbolPoints: boolean;
   layerTemplates: boolean;
-  manualCountTool: boolean;
-  lengthTool: boolean;
   autoCountTool: boolean;
   automateTakeoffTool: boolean;
   areaTool: boolean;
@@ -115,7 +114,6 @@ interface IEnvironmentFeatures {
   multiPageRuns: boolean;
   debugTools: boolean;
   craftTableAssemblyTakeoff: boolean;
-  measurementSummary: boolean;
   showBreadcrumbs: boolean;
   useLicenseV4: LicenseV4Using;
   organizeDrawings: boolean;
@@ -161,7 +159,9 @@ export class IEnvironmentTest implements IEnvironment {
   consumerURI = null;
   contactsURI = null;
   contentPricingSignalrURI = null;
+  copyJobOrchestratorURI = null;
   distributorManagementURI = null;
+  contractorIntegrationURI = null;
   distributorPricingURI = null;
   drawingConvertServerlessURI = null;
   trimbleConversionURI = null;
@@ -187,6 +187,7 @@ export class IEnvironmentTest implements IEnvironment {
   lmpURI = null;
   loggerURI = null;
   logoutUrl = null;
+  listManagementURI = null;
   luckinsURI = null;
   luckinsURIv2 = null;
   measurementReportURI = null;
@@ -196,7 +197,6 @@ export class IEnvironmentTest implements IEnvironment {
   organizerURI = null;
   pricingUpdateURI = null;
   scalesURI = null;
-  sitesURI = null;
   symbolPointsURI = null;
   summaryV2_URI = null;
   takeoffOrchestratorURI = null;

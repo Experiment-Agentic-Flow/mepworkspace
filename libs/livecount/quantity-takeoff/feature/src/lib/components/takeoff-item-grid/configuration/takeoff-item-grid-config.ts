@@ -40,6 +40,8 @@ export class TakeoffItemGridConfig {
   wall = [ColumnNames.count, ColumnNames.length, ColumnNames.netVolume, ColumnNames.topSurfaceArea, ColumnNames.endsSurfaceArea, ColumnNames.netReferenceSideSurfaceArea, ColumnNames.netOppositeReferenceSideSurfaceArea, ColumnNames.referenceSideOpeningSurfaceArea, ColumnNames.oppositeReferenceSideOpeningSurfaceArea]
   window = [ColumnNames.count, ColumnNames.width, ColumnNames.height, ColumnNames.perimeter, ColumnNames.elementSurfaceArea]
 
+  validEditOperations = [ValidEditOperations.filtering, ValidEditOperations.grouping, ValidEditOperations.orderChange, ValidEditOperations.resizing, ValidEditOperations.sorting];
+
   constructor(private columnDefinitions: TakeoffItemGridColumnDefinition, private stateService: StateService) {
     const gridColumns = this.getGridColumns();
     this.options = createGridOptions({
@@ -164,4 +166,12 @@ export enum ColumnNames {
   sideSurfaceArea = "sideSurfaceArea",
   verticalMullions = "verticalMullions",
   horizontalMullions = "horizontalMullions",
+}
+
+export enum ValidEditOperations {
+  grouping = "groupIndex",  
+  sorting = "sortOrder",  
+  filtering = "filterValue",  
+  orderChange = "visibleIndex",  
+  resizing = "width",    
 }

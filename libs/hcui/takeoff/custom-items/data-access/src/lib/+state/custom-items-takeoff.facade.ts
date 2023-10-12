@@ -12,10 +12,12 @@ import { Actions, ofType } from '@ngrx/effects';
 export class CustomItemsTakeoffFacade {
   contentCatalog$: Observable<string>;
   replaceItem$: Observable<EstimateLineItem>;
+  contentSize$: Observable<string>;
 
   constructor(private store: Store<CustomItemsTakeoffPartialState>, private actions$: Actions) {
     this.contentCatalog$ = this.store.select(CustomItemsTakeoffSelectors.getContentCatalog);
     this.replaceItem$ = this.actions$.pipe(ofType(CustomItemsTakeoffSearchActions.initiateReplaceItem));
+    this.contentSize$ = this.store.select(CustomItemsTakeoffSelectors.getContentSize);
   }
 
   loadCustomItems() {

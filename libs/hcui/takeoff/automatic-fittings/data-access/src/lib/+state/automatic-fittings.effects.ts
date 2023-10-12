@@ -176,7 +176,7 @@ export class AutomaticFittingsEffects {
           }
         });
 
-        this.annotationsFacade.updateCurrentAnnotationGroup(currentAnnotationCopy);
+        this.annotationsFacade.setCurrentAnnotationGroup(currentAnnotationCopy);
         return AutomaticFittingsActions.generateLineItemFittingsSuccess({
           estimateLineItem: action.estimateLineItem,
           automaticFittings: action.automaticFittings,
@@ -238,9 +238,15 @@ export class AutomaticFittingsEffects {
           action.lineSegments.firstLine,
           action.lineSegments.secondLine
         );
-        const lineItemFittingSolution = this.automaticFittingsSolverService.getLineItemBendSolution(bendAngle, action.groupInformation.id, action.connectorId, <EstimateLineItem>{ itemDescription: action.groupInformation.description });
+        const partialLineItemFittingSolution = this.automaticFittingsSolverService.getLineItemPartialSolution(
+          bendAngle,
+          action.groupInformation.id,
+          action.connectorId
+        );
 
-        return AutomaticFittingsActions.generateCustomSolutionSuccess({ lineItemFittingSolution: lineItemFittingSolution });
+        return AutomaticFittingsActions.generateCustomSolutionSuccess({
+          partialLineItemFittingSolution: partialLineItemFittingSolution,
+        });
       })
     )
   );

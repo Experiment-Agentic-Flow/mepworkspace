@@ -3,9 +3,7 @@ import { Observable } from "rxjs";
 import { HttpClient } from '@angular/common/http';
 import { CableDataAccessConfig } from "../config/cable.config";
 import { CableEntity, ViewCable, EuroClass, CableEuroClassificationOptions, CdCalculationRequest, CsCalculationRequest,
-    CiCalculationRequest, 
-    CaCalculationRequest,
-    CtgCalculationRequest} from "../+state/cable.models";
+    CiCalculationRequest, CaCalculationRequest} from "../+state/cable.models";
 import { ApplyResponse } from '../../../../../common/data-access/src/lib/common.models';
 
 const CABLE_ENDPOINT = 'cable';
@@ -69,10 +67,10 @@ getCalculatedCa(caCalculationRequest: CaCalculationRequest): Observable<number |
     return this.httpClient.post<number | undefined>(url, caCalculationRequest);
 }
 
-getCalculatedCtg(ctgCalculationRequest: CtgCalculationRequest): Observable<number | undefined>{
+getCalculatedCtg(caCalculationRequest: CaCalculationRequest): Observable<number | undefined>{
     console.log('%cGetCalculatedCtg URL:', 'background: black; color: Orange');
     var url = `${this.env.cableLogic_URI}/${CALC_ENDPOINT}/getCalculatedCtg`;
-    return this.httpClient.post<number | undefined>(url, ctgCalculationRequest);
+    return this.httpClient.post<number | undefined>(url, caCalculationRequest);
 }
 
 }

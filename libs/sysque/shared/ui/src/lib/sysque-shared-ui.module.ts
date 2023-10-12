@@ -1,0 +1,22 @@
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { DxPopupComponent, DxPopupModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
+import { SysQuePopupComponent } from './components/sysque-popup/sysque-popup.component';
+import { SysqueSelectBoxComponent } from './components/sysque-select-box/sysque-select-box.component';
+import { SysqueCheckBoxContainerComponent } from './components/sysque-check-box-container/sysque-check-box-container.component';
+import { FormsModule } from '@angular/forms';
+import { CanvasAlertComponent } from '../../../../../../libs/shared/estimating/annotations/feature/src/lib/components/canvas-alert/canvas-alert.component';
+
+@NgModule({
+  imports: [CommonModule, DxPopupModule, DxSelectBoxModule, FormsModule, CommonModule, DxPopupModule,DxTemplateModule],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  declarations: [
+    SysQuePopupComponent,
+    SysqueSelectBoxComponent,
+    SysqueSelectBoxComponent,
+    SysqueCheckBoxContainerComponent,
+    CanvasAlertComponent
+  ],
+  exports: [SysQuePopupComponent, DxPopupComponent, SysqueSelectBoxComponent, SysqueCheckBoxContainerComponent],
+})
+export class SysQueSharedUiModule {}

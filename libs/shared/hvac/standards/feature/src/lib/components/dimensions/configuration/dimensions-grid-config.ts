@@ -6,13 +6,14 @@ import { DimensionsGridColumnDefinition } from "./dimensions-grid-column-definit
 export class DimensionsGridConfig {
   constructor(private columnDefinitions: DimensionsGridColumnDefinition) { }
 
-  getGridOptions = (shape: string): MEPGridOptions =>
+  getGridOptions = (shape: string, onDimensionColumnDuplicateValidation: (event: any) => boolean): MEPGridOptions =>
     createGridOptions({
-      columns: this.getGridColumns(shape)
+      columns: this.getGridColumns(shape, onDimensionColumnDuplicateValidation)
     });
 
-  private getGridColumns(shape: string): MEPColumnOptions[] {
+  private getGridColumns(shape: string, onDimensionColumnDuplicateValidation: (event: any) => boolean): MEPColumnOptions[] {
     this.columnDefinitions.shape = shape;
+    this.columnDefinitions.onDimensionColumnDuplicateValidation = onDimensionColumnDuplicateValidation;
     return [
       this.columnDefinitions.dimension,
       this.columnDefinitions.gauge,

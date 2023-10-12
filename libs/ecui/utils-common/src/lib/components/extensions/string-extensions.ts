@@ -33,6 +33,7 @@ interface String {
   removeDiacritics(): string;
   toIdentifier(): string;
   toTitleCase(): string;
+  replaceAll(replace: string, withNewString: string): string;
 }
 
 interface StringConstructor {
@@ -238,6 +239,32 @@ String.prototype.toIdentifier = function() {
   }
 
   return identifier;
+};
+
+String.prototype.replaceAll = function(fromStr, toStr){
+  // If a regex pattern
+  if (Object.prototype.toString.call(fromStr).toLowerCase() === '[object regexp]') {
+    return this.replace(fromStr, toStr);
+  }
+
+ // If a string
+ if (typeof this === "string")   {
+    let replaceResult = this as string;
+    let appendTo = "";
+
+    while (replaceResult.includes(fromStr)) {
+      let index = replaceResult.indexOf(fromStr);
+      appendTo += replaceResult.substring(0, index);
+      appendTo += toStr;
+      replaceResult = replaceResult.substring(index + fromStr.length);
+    }
+
+    appendTo += replaceResult;
+
+    return appendTo;
+  }
+
+  return this.toString();
 };
 
 String.prototype.toTitleCase = function() {

@@ -1,18 +1,10 @@
 {
   "name": "shared-estimating-annotation-layers-model",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/annotation-layers/model/src",
   "prefix": "mep",
   "targets": {
-    "lint": {
-      "executor": "@angular-eslint/builder:lint",
-      "options": {
-        "lintFilePatterns": [
-          "libs/shared/estimating/annotation-layers/model/**/*.ts",
-          "libs/shared/estimating/annotation-layers/model/**/*.html"
-        ]
-      }
-    },
     "test": {
       "executor": "@angular-devkit/build-angular:karma",
       "options": {
@@ -20,9 +12,8 @@
         "tsConfig": "libs/shared/estimating/annotation-layers/model/tsconfig.spec.json",
         "karmaConfig": "libs/shared/estimating/annotation-layers/model/karma.conf.js"
       },
-      "outputs": ["testreports/shared-estimating-annotation-layers-model"]
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-annotation-layers-model"]
     }
   },
-  "generators": { "@schematics/angular:component": { "style": "scss" } },
   "tags": ["scope:shared", "type:model"]
 }

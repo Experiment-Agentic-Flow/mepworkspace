@@ -1,0 +1,85 @@
+<div *transloco="let t; read: 'listManagement.contentListManagement'" class="manage-list-container">
+  <dx-popup
+    id="manageListPopUp"
+    [width]="400"
+    [height]="'auto'"
+    [(visible)]="isPopupVisible"
+    [dragEnabled]="false"
+    [showCloseButton]="false"
+    [hideOnOutsideClick]="false"
+    [tabIndex]="-1"
+    title="{{ t('createNewList') }}"
+    [wrapperAttr]="{ class: 'manage-list-dialog' }"
+    (onHiding)="closePopUp($event)"
+  >
+    <dxi-toolbar-item toolbar="top" location="after">
+      <button id="closeManageListPopUp" type="button" class="btn close-icon-holder" (click)="closePopUp()">
+        <i #closeIconBtn class="ticons ticons-content_close"></i>
+      </button>
+      <dx-tooltip
+        [target]="closeIconBtn"
+        position="top"
+        showEvent="dxhoverstart"
+        hideEvent="dxhoverend"
+        [hideOnOutsideClick]="false"
+      >
+        <div *dxTemplate="let data of 'content'">
+          <p>{{ t('closeTooltip') }}</p>
+        </div>
+      </dx-tooltip>
+    </dxi-toolbar-item>
+
+    <div *dxTemplate="let data of 'content'">
+      <form [formGroup]="manageListForm" id="manageListForm" (ngSubmit)="onSubmit()" (keydown.enter)="onSubmit()">
+        <div class="form-group">
+          <label class="theme-input-label theme-input-required-asterisk">{{ t('listDescriptionLabel') }}</label>
+          <input
+            #listDescription
+            id="listDescription"
+            class="theme-input input-with-clear"
+            [class.invalid]="manageListForm.get('listDescription').errors && isSubmitted"
+            name="listDescription"
+            formControlName="listDescription"
+            [placeholder]="t('listDescriptionPlaceholder')"
+          />
+          <label
+            class="theme-input-error-message"
+            *ngIf="manageListForm.get('listDescription').errors?.isEmpty && isSubmitted"
+          >
+            {{ t('noValueValidationMessage') }}
+          </label>
+          <label
+            class="theme-input-error-message"
+            *ngIf="manageListForm.get('listDescription').errors?.listExits && isSubmitted"
+          >
+            {{ t('duplicateValueValidationMessage') }}
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-container">
+            <input
+              #addTopLevelList
+              id="addTopLevelList"
+              name="addTopLevelList"
+              formControlName="addTopLevelList"
+              type="checkbox"
+            />
+            <span> {{ t('addTopLevelListLabel') }}</span>
+          </label>
+        </div>
+      </form>
+    </div>
+    <dxi-toolbar-item toolbar="bottom" location="after">
+      <button class="theme-button-secondary" id="btnCancelNewList" (click)="closePopUp()">
+        {{ t('cancelButton') }}
+      </button>
+    </dxi-toolbar-item>
+
+    <dxi-toolbar-item toolbar="bottom" location="after">
+      <button class="theme-button-primary" id="btnCreateList" form="manageListForm" type="submit">
+        {{ t('createButton') }}
+      </button>
+    </dxi-toolbar-item>
+  </dx-popup>
+</div>

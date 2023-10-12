@@ -1,11 +1,10 @@
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { TestBed, tick } from '@angular/core/testing';
-import { Worksheet, Workbook } from 'exceljs';
+import { TestBed } from '@angular/core/testing';
+import { Workbook } from 'exceljs';
 import { StateService } from '../aplication-services/state.service';
 import { of } from 'rxjs';
-import { PricedItem } from '@hcworkspace/hcui/summary/data-access';
 import { Bom } from '../models/bom.model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { EstimateExportService } from './estimate-export.service';
@@ -138,87 +137,8 @@ describe('EstimateExportService', () => {
     });
   });
 
-  describe('getBomListSummaryV1()', () => {
-    it('should get bom list for summary V1', () => {
-      const pricedItems: PricedItem[] = [
-        <any>{
-          itemType: 'testTestTesttestTestTesttestTestTest',
-          catalogueNumber: 'testTestTesttestTestTesttestTestTest',
-          itemDescription: 'testTestTesttestTestTesttestTestTest',
-          size: 'testTestTesttestTestTesttestTestTest',
-          manufacturer: 'testTestTesttestTestTesttestTestTest',
-          vendor: 'testTestTesttestTestTesttestTestTest',
-          quantity: 1,
-          price: 0,
-          discountMultiplier: 1,
-          netPrice: 0,
-          pricePerUnit: '0',
-          laborHours: 1,
-          laborFactor: 1,
-        },
-        {
-          itemType: 'test',
-          catalogueNumber: 'test',
-          itemDescription: 'test',
-          size: 'test',
-          manufacturer: 'test',
-          vendor: 'test',
-          quantity: 1,
-          price: 1,
-          discountMultiplier: 1,
-          netPrice: 1,
-          pricePerUnit: 'test',
-          laborHours: 1,
-          laborFactor: 1,
-        },
-      ];
-
-      const bomList: Bom[] = [
-        {
-          itemType: 'testTestTesttestTestTesttestTestTest',
-          catalogNumber: 'testTestTesttestTestTesttestTestTest',
-          itemDescription: 'testTestTesttestTestTesttestTestTest',
-          size: 'testTestTesttestTestTesttestTestTest',
-          manufacturer: 'testTestTesttestTestTesttestTestTest',
-          supplier: 'testTestTesttestTestTesttestTestTest',
-          quantity: 1,
-          price: 0,
-          discountMultiplier: null,
-          netPrice: 0,
-          priceQuantity: 0,
-          laborQuantity: 0,
-          labor: 1,
-          totalLabor: 1,
-          totalPrice: 0,
-        },
-        {
-          itemType: 'test',
-          catalogNumber: 'test',
-          itemDescription: 'test',
-          size: 'test',
-          manufacturer: 'test',
-          supplier: 'test',
-          quantity: 1,
-          price: 1,
-          discountMultiplier: 1,
-          netPrice: 1,
-          priceQuantity: NaN,
-          laborQuantity: NaN,
-          labor: 1,
-          totalLabor: 1,
-          totalPrice: 1,
-        },
-      ];
-
-      const estimateExportService = TestBed.inject(EstimateExportService);
-      const result = estimateExportService.getBomListSummaryV1(pricedItems);
-
-      expect(result).toEqual(bomList);
-    });
-  });
-
-  describe('getBomListSummaryV2()', () => {
-    it('should get bom list for summary V2', () => {
+  describe('getBomListSummary()', () => {
+    it('should get bom list for summary', () => {
       const estimateLineItems: EstimateLineItem[] = [
         <any>{
           itemType: 'testTestTesttestTestTesttestTestTest',
@@ -295,7 +215,7 @@ describe('EstimateExportService', () => {
       ];
 
       const estimateExportService = TestBed.inject(EstimateExportService);
-      const result = estimateExportService.getBomListSummaryV2(estimateLineItems);
+      const result = estimateExportService.getBomListSummary(estimateLineItems);
 
       expect(result).toEqual(bomList);
     });

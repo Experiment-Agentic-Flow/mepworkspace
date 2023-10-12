@@ -20,4 +20,5 @@ export const ROUTE_PATHS = {
   ATTACHMENTS: 'attachments',
   MANAGE_PROJECT: 'manage-project',
   QUANTITY_TAKEOFF: 'quantity-takeoff',
+  QUANTITY_TAKEOFF_3D_MODEL: 'quantity-takeoff/:modelId',
 };

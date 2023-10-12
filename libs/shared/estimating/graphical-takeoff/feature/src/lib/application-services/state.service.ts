@@ -17,12 +17,13 @@ export abstract class StateService {
   abstract activeLayerId$: Observable<string>;
   abstract activeStyleId$: Observable<string>;
   abstract allDrawings$: Observable<Drawing[]>;
-  abstract currentDrawings$: Observable<Drawing[]>;
   abstract allLayers$: Observable<LayerNode[]>;
   abstract allScales$: Observable<Scale[]>;
   abstract autoRenameDrawingEnabled$: Observable<boolean>;
+  abstract canBranchLengthTakeoff$: Observable<boolean>;
   abstract canvasSettings$: Observable<CanvasSettings>;
   abstract currentAdderOrElevationValue$: Observable<number>;
+  abstract currentDrawings$: Observable<Drawing[]>;
   abstract currentDrawingScale$: Observable<any>;
   abstract drawingOverlays$: Observable<DrawingOverlay[]>;
   abstract drawingsListFilterText$: Observable<string>;
@@ -31,16 +32,11 @@ export abstract class StateService {
   abstract enableAutoCountTool$: Observable<boolean>;
   abstract enableAutomateTakeoffTool$: Observable<boolean>;
   abstract enableDebugTool$: Observable<boolean>;
-  abstract enableLegend$: Observable<boolean>;
-  abstract enableLengthTool$: Observable<boolean>;
-  abstract enableManualCountTool$: Observable<boolean>;
   abstract enableMergeSplitAnnotations$: Observable<boolean>;
   abstract enableMultiPageRuns$: Observable<boolean>;
   abstract enableOrganizeDrawings$: Observable<boolean>;
-  abstract featureLinkUnlinkAnnotation$: Observable<boolean>;
-  abstract featureMeasurementSummary$: Observable<boolean>;
-  abstract featureSaveOverlays$: Observable<boolean>;
   abstract featureOverlaySettings$: Observable<boolean>;
+  abstract featureSaveOverlays$: Observable<boolean>;
   abstract isCountedUpdated$: Observable<boolean>;
   abstract isDrawingsLoaded$: Observable<boolean>;
   abstract keyboardShortcuts$: Observable<KeyboardShortcuts>;
@@ -54,6 +50,7 @@ export abstract class StateService {
   abstract showPointText$: Observable<string>;
   abstract showSegmentLength$: Observable<boolean>;
   abstract showVerticalLength$: Observable<string>;
+  abstract isPrimaryDrawingWindowDetachable$: Observable<boolean>;
 
   abstract canDeleteLinkedAnnotations();
   abstract deleteDrawingOverlay(drawingOverlayId: string);

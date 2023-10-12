@@ -16,11 +16,12 @@ namespace MEP.automation.pricing.Pages
     private By _byAcceptedPriceColumnHeader = By.CssSelector("[data-test-header='acceptedPrice']");
     private By _byApplySelectionsButton = By.Id("btnApplySelections");
     private By _byBudgetColumnHeader = By.CssSelector("[data-test-header='budget']");
-    private By _byItemDescription = By.CssSelector("[data-test-field='itemDescription']");
+    private By _byItemDescription = By.CssSelector("[data-test-field='Item Description']");
     private By _byItemDescriptionColumnHeader = By.CssSelector("[data-test-header='itemDescription']");
     private By _byItemDescriptionSearch = By.CssSelector(".dx-texteditor-input");
     private By _byItemQuantity = By.CssSelector("[data-test-field='quantity']");
-    private By _byLowestPrice = By.CssSelector("[data-test-field='Trimble Tech - XMEN Distributing 1 ($)']");
+    private By _byLowestPriceDist1 = By.CssSelector("[data-test-field='Trimble Tech - XMEN Distributing 1 ($)']");
+    private By _byLowestPriceDist2 = By.CssSelector("[data-test-field='Trimble Tech - XMEN Distributing 2 ($)']");
     private By _byLowestPriceIcon = By.CssSelector("img[src='assets/shared/images/lowest-price.svg']");
     private By _byPageHeader = By.Id("priceResultsTitle");
     private By _byPriceUnitColumnHeader = By.CssSelector("[data-test-header='uom']");
@@ -50,7 +51,9 @@ namespace MEP.automation.pricing.Pages
 
     public string ReturnDescriptionColumnHeader() => ActionsHelper.ReturnText(_byItemDescriptionColumnHeader);
 
-    public string ReturnLowestPrice() => ActionsHelper.ReturnText(_byLowestPrice);
+    public string ReturnLowestPriceDist1() => ActionsHelper.ReturnText(_byLowestPriceDist1);
+
+    public string ReturnLowestPriceDist2() => ActionsHelper.ReturnText(_byLowestPriceDist2);
 
     public string ReturnPageHeader() => ActionsHelper.ReturnText(_byPageHeader);
 
@@ -72,7 +75,9 @@ namespace MEP.automation.pricing.Pages
 
     public void WaitUntilLowestPriceIconVisible() => WaitHelper.WaitUntilElementIsVisible(_byLowestPriceIcon);
 
-    public void WaitUntilLowestPriceVisible() => WaitHelper.WaitUntilElementIsVisible(_byLowestPrice);
+    public void WaitUntilLowestPriceVisibleDist1() => WaitHelper.WaitUntilElementIsVisible(_byLowestPriceDist1);
+
+    public void WaitUntilLowestPriceVisibleDist2() => WaitHelper.WaitUntilElementIsVisible(_byLowestPriceDist2);
 
     public void WaitUntilStatusContainerInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byStatusContainer, 80000);
 

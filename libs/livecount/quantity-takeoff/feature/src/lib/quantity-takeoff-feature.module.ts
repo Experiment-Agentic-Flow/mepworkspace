@@ -16,6 +16,7 @@ import {
   DxListModule,
   DxSelectBoxModule,
   DxTemplateModule,
+  DxPopupModule,
 } from 'devextreme-angular';
 import { TakeoffPanelComponent } from './components/takeoff-panel/quantity-takeoff-panel.component';
 import { AddTakeoffItemDetailsComponent } from './components/add-takeoff-item-details/add-takeoff-item-details.component';
@@ -37,6 +38,8 @@ import { customItemTypeGroupingTemplateComponent } from './components/takeoff-it
 import { ConnectViewerFeatureModule } from '@hcworkspace/livecount/connect-viewer/feature';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { LivecountMepGridViewsFeatureModule } from '@hcworkspace/livecount/mep-grid-views/feature';
 
 export const takeoffRoutes: Route[] = [
   {
@@ -55,6 +58,7 @@ export const takeoffRoutes: Route[] = [
     DxNumberBoxModule,
     DxDropDownBoxModule,
     DxListModule,
+    DxPopupModule,
     DxSelectBoxModule,
     DxTemplateModule,
     SharedUserInterfaceMepGridModule,
@@ -77,6 +81,8 @@ export const takeoffRoutes: Route[] = [
     SharedAnnotationsFeatureModule,
     ConnectViewerFeatureModule,
     SharedUserInterfaceToggleButtonModule,
+    SharedUserInterfaceMepSpinnerModule,
+    LivecountMepGridViewsFeatureModule,
   ],
   declarations: [
     TakeoffManagerOverviewComponent,

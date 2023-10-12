@@ -2,11 +2,11 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as ModelsActions from './models.actions';
 import { ModelsService } from '../services/models.service';
-import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, map, switchMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { Model3D, PsetParams } from '@hcworkspace/livecount/models/model';
 
-@Injectable() //implements OnInitEffects
+@Injectable()
 export class ModelsEffects {
   loadModels$ = createEffect(() =>
     this.actions$.pipe(
@@ -49,6 +49,7 @@ export class ModelsEffects {
       })
     )
   );
+  
   createLibrarySuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ModelsActions.createLibrarySuccess),
@@ -75,26 +76,7 @@ export class ModelsEffects {
       })
     )
   );
-  //// This action should be removed when implementing add models
-  createDefinitionSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ModelsActions.createDefinitionSuccess),
-      switchMap((_action) => {
-        /** Mock Data to be removed**/
-        let model: Model3D = {
-          id: 'id1',
-          name: '3DModel1',
-          thumbnailPath: 'mode1.png',
-          status: '1',
-          createdDate: '21/06/23',
-          estimateId: _action.psetParams.estimateId,
-          projectId: _action.psetParams.projectId,
-          customerId: _action.psetParams.customerId,
-        };
-        return of(ModelsActions.addModel({ model }));
-      })
-    )
-  );
+
   addModel$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ModelsActions.addModel),
@@ -119,20 +101,6 @@ export class ModelsEffects {
     )
   );
 
-  addModelSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ModelsActions.addModelSuccess),
-      switchMap((_action) => {
-        let psetParams: PsetParams = {
-          estimateId: _action.model.estimateId,
-          projectId: _action.model.projectId,
-          customerId: _action.model.customerId,
-        };
-        return of(ModelsActions.loadModels({ psetParams }));
-      })
-    )
-  );
-
   updateModel$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ModelsActions.updateModel),
@@ -143,6 +111,23 @@ export class ModelsEffects {
           }),
           catchError((error) => {
             return of(ModelsActions.updateModelError(error));
+          })
+        );
+      })
+    )
+  );
+
+  deleteModel$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ModelsActions.deleteModel),
+      concatMap((_action) => {
+        return this.modelsService.deleteModel(_action.model).pipe(
+          map((psetResponse) => {
+            let model = psetResponse['props'] as Model3D;
+            return ModelsActions.deleteModelSuccess({ modelId: model.id });
+          }),
+          catchError((error) => {
+            return of(ModelsActions.deleteModelError(error));
           })
         );
       })

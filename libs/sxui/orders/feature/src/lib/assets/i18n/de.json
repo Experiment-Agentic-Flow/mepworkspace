@@ -1,11 +1,14 @@
 ﻿{
   "orderDetails": "Details zur Bestellung",
+  "quoteDetails": "Quote Details",
   "projectName": "Name des Projekts",
   "bomName": "Stücklistenname",
   "purchaseOrder": "Bestellnummer",
+  "quote": "Quote #",
   "supplier": "Lieferant",
   "account": "Konto-Nr.",
   "emailOrderToSupplier": "Bestellung per E-Mail an den Lieferanten",
+  "emailQuoteToSupplier": "Email quote to supplier",
   "contactEmail": "Kontakt E-Mail",
   "contactEmailPlaceholder": "E-Mail-Adresse(n) eingeben",
   "deliveryDetails": "Lieferdetails",
@@ -20,34 +23,79 @@
   "billingAddress": "Rechnungsadresse",
   "internalNotes": "Interne Notizen",
   "save": "Speichern",
+  "applyChanges": {
+    "applyChangesBtnLabel": "Apply Changes to BOM",
+    "disabledButtonTooltipApplyChanges": "Resolution Required to Apply Changes",
+    "applyChangesSuccess": "Changes successfully applied",
+    "applyChangesFailure": "Failed to apply pricing updates, please try again"
+  },
   "sendOrder": {
     "buttonLabel": "Bestellung senden",
     "enabledButtonTooltip": "Bestellung senden",
-    "disabledButtonTooltipWithoutEmailOrderToSupplier": "\"Bestellung per E-Mail an den Lieferanten\" muss eingestellt werden, um eine Bestellung zu senden",
+    "disabledButtonTooltipWithoutEmailToSupplier": "\"Bestellung per E-Mail an den Lieferanten\" muss eingestellt werden, um eine Bestellung zu senden",
     "disabledButtonTooltipNeedValidOrderDetails": "Zum Absenden einer Bestellung müssen gültige Bestelldaten eingegeben werden ",
-    "sendOrderSuccess": "Order was successfully sent and details saved",
-    "sendOrderFailure": "Die Bestellung konnte nicht versendet werden",
+    "sendSuccess": "Order was successfully sent and details saved",
+    "sendFailure": "Die Bestellung konnte nicht versendet werden",
     "emailTemplate": "Hello,<br><br>Congratulations! A purchase order confirmation request has been sent to you through Trimble's Supplier Xchange service from:<br><br>{{contractorName}}<br>{{contractorContactDetails}}<br><br>Here are the details of this request:<br><br>Request type: Purchase order<br>Project name: {{projectName}}<br>Response requested by: {{needByDate}}<br>Item count: {{numberOfItems}}<br>Purchase order ID: {{purchaseOrderId}}<br><br>To Respond to this request, fill out the column labeled “Response Price” in the attached spreadsheet and email it back to your customer.<br><br>If you have any further questions or are having difficulties, please contact Customer Care at (800) 701 - 6999 or at customercare@tradeservice.com.",
     "emailSubject": "Response Required: A Purchase Order Request Has Been Submitted through Supplier Xchange",
     "emailFromName": "From {{name}}",
-    "confirmOrderBtnLabel": "Bestellung bestätigen",
-    "confirmOrderSuccess": "Bestellung erfolgreich bestätigt",
-    "disabledButtonTooltipConfirmOrder": "Alle Änderungen des Lieferanten müssen vor der Auftragsbestätigung geklärt werden"
+    "confirmBtnLabel": "Bestellung bestätigen",
+    "confirmSuccess": "Bestellung erfolgreich bestätigt",
+    "disabledButtonTooltipConfirm": "Alle Änderungen des Lieferanten müssen vor der Auftragsbestätigung geklärt werden"
+  },
+  "sendQuote": {
+    "buttonLabel": "Send Quote",
+    "enabledButtonTooltip": "Send Quote",
+    "disabledButtonTooltipWithoutEmailToSupplier": "\"Email quote to supplier\" needs to be set to send a quote",
+    "disabledButtonTooltipNeedValidOrderDetails": "Valid quote details must be entered to send a quote",
+    "sendSuccess": "Quote was successfully sent and details saved",
+    "sendFailure": "Failed to send the quote",
+    "emailTemplate": "Hello,<br><br>Congratulations! A quote confirmation request has been sent to you through Trimble's Supplier Xchange service from:<br><br>{{contractorName}}<br>{{contractorContactDetails}}<br><br>Here are the details of this request:<br><br>Request type: Quote<br>Project name: {{projectName}}<br>Response requested by: {{needByDate}}<br>Item count: {{numberOfItems}}<br>Quote ID: {{purchaseOrderId}}<br><br>To Respond to this request, fill out the column labeled “Response Price” in the attached spreadsheet and email it back to your customer.<br><br>If you have any further questions or are having difficulties, please contact Customer Care at (800) 701 - 6999 or at customercare@tradeservice.com.",
+    "emailSubject": "Response Required: A Quote Request Has Been Submitted through Supplier Xchange",
+    "emailFromName": "From {{name}}",
+    "confirmBtnLabel": "Confirm Quote",
+    "confirmSuccess": "Quote successfully confirmed",
+    "disabledButtonTooltipConfirm": "All changes from supplier require a resolution before confirming the quote"
   },
   "return": "Zurück",
   "ordering": "Ordering",
+  "quoting": "Quoting",
   "deleteOrderTooltip": "Bestellung löschen",
+  "deleteQuoteTooltip": "Delete Quote",
   "deleteOrderSuccess": "Die Bestellung wurde erfolgreich gelöscht",
+  "deleteQuoteSuccess": "The quote was successfully deleted",
   "deleteOrderFailure": "Bestellung konnte nicht gelöscht werden",
+  "deleteQuoteFailure": "Failed to delete the quote",
   "orderNotSaved": "There are unsaved changes to the purchase order.",
+  "quoteNotSaved": "There are unsaved changes to the quote.",
   "deleteOrderConfirmation": {
     "title": "Bestellung löschen?",
     "message": "Dadurch wird diese Bestellung endgültig gelöscht",
     "continue": "Ja, löschen",
     "cancel": "Abbrechen"
   },
+  "deleteQuoteConfirmation": {
+    "title": "Delete Quote?",
+    "message": "This will permanently delete this quote",
+    "continue": "Yes, Delete",
+    "cancel": "Cancel"
+  },
+  "sendOrderConfirmation": {
+    "title": "Send Order",
+    "message": "Do you want to save changes and send order?",
+    "continue": "Yes",
+    "cancel": "Cancel"
+  },
+  "sendQuoteConfirmation": {
+    "title": "Send Quote",
+    "message": "Do you want to save changes and send quote?",
+    "continue": "Yes",
+    "cancel": "Cancel"
+  },
   "saveOrderSuccess": "Die Bestellung wurde erfolgreich gespeichert",
+  "saveQuoteSuccess": "The quote was successfully saved",
   "saveOrderFailure": "Die Bestellung konnte nicht gespeichert werden",
+  "saveQuoteFailure": "Failed to save the quote",
   "orderStatuses": {
     "draft": "In Bearbeitung",
     "submitted": "Abschicken",
@@ -58,10 +106,12 @@
     "resubmitted": "Erneut vorgelegt"
   },
   "orderItems": {
-    "title": "Artikel in Bestellung",
-    "subtitle": "Der Lieferant hat Änderungen an Ihrer angeforderten Bestellung.",
+    "orderTitle": "Artikel in Bestellung",
+    "quoteTitle": "Items in Quote",
+    "orderSubtitle": "Der Lieferant hat Änderungen an Ihrer angeforderten Bestellung.",
+    "quoteSubtitle": "The supplier has changes to your requested quote.",
     "sendToERP": "Sync to ERP",
-    "acceptAllChanges":"Alle Änderungen akzeptieren",
+    "acceptAllChanges": "Alle Änderungen akzeptieren",
     "itemDescription": "Artikel Bezeichnung",
     "size": "Abmessung",
     "price": "Preis ($)",
@@ -75,33 +125,40 @@
     "submittedQuantity": "Angegebene Menge",
     "supplierQuantity": "Lieferant Menge",
     "resolution": "Klärung",
-    "totalCost": "Gesamtkosten der Bestellung",
-    "totalQuantity": "Gesamtmenge der Bestellung",
+    "totalCost": "Gesamtkosten",
+    "totalQuantity": "Gesamtmenge",
     "quantityTooltip": "Die Menge muss grösser als 0 sein oder der Artikel muss entfernt werden",
     "noSupplierQuantityTooltip": "Der Lieferant kann diesen Artikel nicht liefern",
     "smallerSupplierQuantityTooltip": "Der Lieferant kann die angegebene Menge für diesen Artikel nicht liefern",
     "quantityRangeWarning": "Die Menge muss grösser als 0 sein",
-    "deleteIconTooltip": {
+    "deleteOrderIconTooltip": {
       "enabled": "Artikel aus der Bestellung entfernen",
       "disabled": "Wählen Sie einen Artikel aus, um ihn aus der Bestellung zu entfernen"
     },
-    "acceptIconTooltip":"Beantragte Änderung akzeptieren",
-    "declineIconTooltip":"Beantragte Änderung ablehnen",
-    "deleteConfirmation": {
+    "deleteQuoteIconTooltip": {
+      "enabled": "Remove item from quote",
+      "disabled": "Select an item to remove it from the quote"
+    },
+    "acceptIconTooltip": "Beantragte Änderung akzeptieren",
+    "declineIconTooltip": "Beantragte Änderung ablehnen",
+    "deleteOrderConfirmation": {
       "title": "Artikel entfernen?",
       "message": "Dadurch wird der Artikel aus der Bestellung entfernt.",
       "lastItemWarning": "PO will be deleted if all items are deleted, continue with delete?",
       "continue": "Ja, entfernen",
       "cancel": "Abbrechen"
     },
-    "sendConfirmation": {
-      "title": "Send Order",
-      "message": "Do you want to save changes and send order?",
-      "continue": "Yes",
+    "deleteQuoteConfirmation": {
+      "title": "Remove Item?",
+      "message": "This will remove the item from the quote.",
+      "lastItemWarning": "Quote will be deleted if all items are deleted, continue with delete?",
+      "continue": "Yes, Remove",
       "cancel": "Cancel"
     },
-    "deleteSuccess": "Der Artikel wurde erfolgreich aus der Bestellung entfernt",
-    "deleteFailure": "Der Artikel konnte nicht aus der Bestellung entfernt werden",
+    "deleteOrderSuccess": "Der Artikel wurde erfolgreich aus der Bestellung entfernt",
+    "deleteQuoteSuccess": "Successfully removed the item from the quote",
+    "deleteOrderFailure": "Der Artikel konnte nicht aus der Bestellung entfernt werden",
+    "deleteQuoteFailure": "The item could not be removed from the quote",
     "syncConfirmation": {
       "title": "Sync to your ERP?",
       "message": "Are you sure you want to sync to ERP? Once synced, you will no longer be able to make changes to this purchase order.",
@@ -121,13 +178,20 @@
     "enterErpJobCodeOnProjectPage": "Enter ERP Job Code on the Projects page"
   },
   "orderSelection": {
-    "orderNavigationLabel": "{{selectedOrderIndex}} von {{ordersCount}} Bestellungen"
+    "orderNavigationLabel": "{{selectedIndex}} von {{count}} Bestellungen",
+    "quoteNavigationLabel": "{{selectedIndex}} of {{count}} quotes"
   },
-  "unsavedChangesWarningDialog": {
+  "unsavedOrderChangesWarningDialog": {
     "title": "Nicht gespeicherte Änderungen",
     "message": "Es gibt ungespeicherte Änderungen an der Bestellung. Beim Fortfahren werden diese Änderungen verworfen.",
     "cancel": "Abbrechen",
     "continue": "Fortfahren"
+  },
+  "unsavedQuoteChangesWarningDialog": {
+    "title": "Unsaved Changes",
+    "message": "There are unsaved changes to the quote. Proceeding will discard these changes.",
+    "cancel": "Cancel",
+    "continue": "Proceed"
   },
   "orderListGrid": {
     "po#": "Quote/Order #",
@@ -147,20 +211,41 @@
   "projects": "Projekte",
   "orders": "Bestellungen",
   "quotesAndOrders": "Quotes & Orders",
-  "zeroQtyItemsDialog": {
+  "myQuotesAndOrders": "My Quotes & Orders",
+  "zeroQtyItemsOrderDialog": {
     "title": "Nullmengen-Positionen",
     "message": "Die Bestellung kann nicht gespeichert werden, wenn sie Positionen mit Nullmengen enthält. Bitte entfernen oder ändern Sie diese",
+    "ok": "OK"
+  },
+  "zeroQtyItemsQuoteDialog": {
+    "title": "Zero Quantity Items",
+    "message": "The quote can not be saved with zero quantity items included, please remove or amend them",
     "ok": "OK"
   },
   "requiredByDateWarning": "Es muss ein Benötigt-bis-Datum eingegeben werden",
   "requiredByDateFutureDateWarning": "Required By Date must be in the future",
   "shippingAddressWarning": "Es muss eine Lieferadresse angegeben werden",
   "billingAddressWarning": "Es muss eine Rechnungsadresse angegeben werden",
+  "supplierWarning": "A supplier must be entered",
   "search": "Suche",
   "glCode": "GL Code",
   "vendorCode": "Vendor Code",
   "erpJobCode": "ERP Job Code",
   "sameAddress": "Same address as billing",
   "orderDetailsTab": "Order Details",
-  "deliveryDetailsTab": "Delivery Details"
+  "quoteDetailsTab": "Quote Details",
+  "deliveryDetailsTab": "Delivery Details",
+  "convertToOrder": {
+    "buttonLabel": "Convert Quote to Order",
+    "noResolutionTooltip": "All changes must be resolved to convert to order",
+    "allDeclinedTooltip": "All resolutions are declined, please accept one or more resolutions"
+  },
+  "convertToOrderDialog": {
+    "continue": "Continue",
+    "cancel": "Cancel",
+    "title": "Convert to Order",
+    "message": "Items with a resolution of declined will be removed from the order"
+  },
+  "convertToOrderSuccess": "The quote {{number}} was successfully converted to order",
+  "convertToOrderFailure": "The quote {{number}} was not successfully converted to order"
 }

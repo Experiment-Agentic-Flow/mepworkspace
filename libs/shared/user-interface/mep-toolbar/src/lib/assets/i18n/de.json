@@ -1,0 +1,8 @@
+{
+  "templates": {
+    "deleteTagDisabled": "Wählen Sie zum Löschen eines Elements zuerst eine Zeile aus",
+    "deleteTagEnabled": "Löschen",
+    "editTagDisabled": "Wählen Sie zum Bearbeiten eines Elements zuerst eine Zeile aus",
+    "editTagEnabled": "Bearbeiten"
+  }
+}

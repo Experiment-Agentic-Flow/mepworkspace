@@ -129,6 +129,7 @@ namespace MEP.automation.drawingUpload.Helper
       _drawingsPage.MoveToFlyoutScaleByIndex(index);
       _waitHelper.PowerNap();
       _drawingsPage.ClickFlyoutScaleByIndex(index);
+      _waitHelper.PowerNap();
     }
 
     public void UploadAnyDrawing(string drawingFileName, FileExtension fileExtension)

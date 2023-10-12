@@ -111,12 +111,14 @@ export class ChooseCrewState {
     }
 
     setSelectedDatabase(database: LabEqDbDto) {
-        this.selectedDatabase = database;
-        this.crews = [];
+      const blankCrew = new LabEqCrewDto();
+
+      this.selectedDatabase = database;
+        this.crews = [blankCrew];
         this.rateTables = [];
 
         if (database) {
-            this.crews = this.allCrews.filter(crew => crew.databaseId === this.selectedDatabase.id);
+            this.crews = [blankCrew, ...this.allCrews.filter(crew => crew.databaseId === this.selectedDatabase.id)];
             this.rateTables = this.allRateTables.filter(rateTable => rateTable.databaseId === database.id);
         }
 

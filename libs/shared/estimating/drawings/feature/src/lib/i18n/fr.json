@@ -76,12 +76,6 @@
     "unmanagedDrawings": "Dessins non gérés",
     "upload": "Télécharger",
     "addDrawingsTo": "Ajoutez des dessins du gestionnaire de documents à",
-    "projectIsEmpty": {
-      "title": "Il n'y a rien ici",
-      "messageBeforeLink": "Vous pouvez utiliser l'onglet Télécharger ou accéder au ",
-      "messageLink": "Gestionnaire de documents",
-      "messageAfterLink": " pour ajouter des fichiers et des dossiers."
-    },
     "uploadDrawingsTo": "Téléchargez des dessins dans",
     "uploadMore": "Télécharger plus",
     "uploadAreaMessageTop": "Faites glisser les fichiers ici",
@@ -117,6 +111,12 @@
     "setScale": "Définir l'échelle",
     "cannotSetScaleMultipleDrawings": {
       "message": "Vous ne pouvez pas définir l'échelle pour le(s) dessin(s) sélectionné(s) car des annotations sont déjà associées à un ou plusieurs des dessins sélectionnés. Veuillez désélectionner les dessins qui contiennent des annotations afin de définir l'échelle pour plusieurs dessins",
+      "OkButtonText": "Ok"
+    },
+    "addDrawingsToNotInvitedProjectWarning": {
+      "title": "Aucun accès au projet Trimble Connect",
+      "message": "Vous essayez d'ajouter des dessins à un travail qui a été lié à un projet Trimble Connect. Vous n'êtes actuellement pas autorisé à ajouter des fichiers à ce projet.",
+      "disclaimer": "Veuillez contacter les administrateurs du projet pour vous inviter à ce projet. Lorsque vous aurez été invité à ce projet, vous pourrez alors ajouter des dessins.",
       "OkButtonText": "Ok"
     }
   },

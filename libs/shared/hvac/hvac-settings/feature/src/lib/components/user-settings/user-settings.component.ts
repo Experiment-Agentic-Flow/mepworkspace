@@ -35,11 +35,11 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
   onUserSettingsFormSubmit(event: any) {
     const measurementUnit = {measurementUnit: this.measurementUnit};
     this.stateService.saveUserSettings(measurementUnit);
-    this.router.navigateByUrl('/');
+    this.router.navigateByUrl('/home');
   }
 
   onUserSettingsFormCancel(event: any) {
-    this.router.navigateByUrl('/');
+    this.router.navigateByUrl('/home');
   }
 
   ngOnDestroy(): void {

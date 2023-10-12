@@ -117,11 +117,9 @@ export class CanvasManager {
         ? (image: fabric.Image) => {
             ActiveCanvas.removeImageColorFilters(image);
             ActiveCanvas.applyColorToImage(image, overlayColor);
-            ActiveCanvas.requestRenderAll();
           }
         : (image: fabric.Image) => {
             ActiveCanvas.removeImageColorFilters(image);
-            ActiveCanvas.requestRenderAll();
           };
     })
   );
@@ -501,7 +499,8 @@ export class CanvasManager {
       distinctUntilChanged<'pdf' | 'default'>()
     );
 
-    this.canvasBackgroundManager.afterImageLoadedCallback$ = this.backgroundFilterFunc$;
+    this.canvasBackgroundManager.viewport$ = ActiveCanvas.position$;
+    this.canvasBackgroundManager.afterDefaultImageLoadedCallback$ = this.backgroundFilterFunc$;
 
     this.activeCanvasService.setInitializedCanvasManager();
 
@@ -957,7 +956,7 @@ export class CanvasManager {
       takeoffId,
       command: { ...command },
       isLinkToEstimatingStep: false,
-      canDraw: true
+      canDraw: true,
     });
     this.changeTool(command);
   }
@@ -997,6 +996,7 @@ export class CanvasManager {
     if (tool.style) {
       this.changeToolProperties(tool.style);
     }
+    ActiveTool.properties.itemDescription = tool.itemDescription;
 
     if (tool.secondarySearchArea) {
       this.calculatePositionForSecondarySearchArea(tool.secondarySearchArea);

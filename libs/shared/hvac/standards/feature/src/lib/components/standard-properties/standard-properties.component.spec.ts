@@ -7,7 +7,7 @@ import { MockService } from 'ng-mocks';
 import { BehaviorSubject, Observable, of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { DxTemplateModule } from 'devextreme-angular';
-import { ShopStandard, ToolbarOptions } from '@hcworkspace/shared/hvac/standards/model';
+import { UiStandard, ToolbarOptions } from '@hcworkspace/shared/hvac/standards/model';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -26,7 +26,7 @@ describe('StandardPropertiesComponent', () => {
       spyOnAllFunctions(hvacFacade);
       hvacFacade.selectedStandardId$ = new Observable<string>();
       hvacFacade.selectedShopId$ = new Observable<string>();
-      hvacFacade.standards$ = new Observable<ShopStandard[]>();
+      hvacFacade.standards$ = new Observable<UiStandard[]>();
 
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule, TranslocoLocaleModule, DxTemplateModule],
@@ -42,8 +42,8 @@ describe('StandardPropertiesComponent', () => {
       component = fixture.componentInstance;
       component.standard = {
         id: 'standardId',
-        pressureClasses: [{ pressureClassId: 'pressureClassId', name: 'pressureClass' }]
-      } as ShopStandard;
+        pressureClasses: [{ id: 'pressureClassId', name: 'pressureClass' }]
+      } as UiStandard;
       fixture.detectChanges();
     })
   );
@@ -53,21 +53,12 @@ describe('StandardPropertiesComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should call loadStandard if selectedStandardId and selectedShopId are truthy', () => {
-      hvacFacade.selectedStandardId$ = of('standardId');
-      hvacFacade.selectedShopId$ = of('shopId');
-
-      component.ngOnInit();
-
-      expect(hvacFacade.loadStandard).toHaveBeenCalled();
-    });
-
     it('should set component.standard when a standard is loaded', () => {
       const standardId = 'standardId';
       const standards = [{
         id: standardId,
-        pressureClasses: [{ pressureClassId: 'pressureClassId', name: 'pressureClass' }]
-      }] as ShopStandard[];
+        pressureClasses: [{ id: 'pressureClassId', name: 'pressureClass' }]
+      }] as UiStandard[];
       const standardsSubject$ = new BehaviorSubject(null);
       component.standard = null;
       hvacFacade.selectedStandardId$ = of(standardId);
@@ -95,7 +86,7 @@ describe('StandardPropertiesComponent', () => {
 
   describe('hasPressureClasses', () => {
     it('should return true if pressureClasses is not empty', () => {
-      component.standard.pressureClasses = [{ pressureClassId: 'pressureClassId', name: 'pressureClass' }]
+      component.standard.pressureClasses = [{ id: 'pressureClassId', name: 'pressureClass' }]
 
       expect(component.hasPressureClasses).toBeTrue();
     });
@@ -123,8 +114,8 @@ describe('StandardPropertiesComponent', () => {
     it('should return true if standard is not null', () => {
       component.standard = {
         id: 'standardId',
-        pressureClasses: [{ pressureClassId: 'pressureClassId', name: 'pressureClass' }]
-      } as ShopStandard;
+        pressureClasses: [{ id: 'pressureClassId', name: 'pressureClass' }]
+      } as UiStandard;
 
       expect(component.hasStandard).toBeTrue();
     });

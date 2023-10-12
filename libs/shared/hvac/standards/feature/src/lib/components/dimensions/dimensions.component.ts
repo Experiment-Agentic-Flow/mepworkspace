@@ -9,6 +9,7 @@ import { DimensionsGridColumnDefinition } from './configuration/dimensions-grid-
 import { MEPToolbarItem, defaultAddToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { DimensionPanelComponent } from './dimension-panel/dimension-panel.component';
+import { MeasurementType, UnitConversionService } from '../../services/unit-conversion.service';
 
 @Component({
   selector: 'mep-hvac-standards-dimensions',
@@ -32,14 +33,14 @@ export class DimensionsComponent implements OnInit, OnDestroy {
   selectedDimensionId: string;
   dimensions: Dimension[];
   focusedCell: { row: number, column: number };
-  gauges = [...Array(40).keys()].map((num) => num + 1); // used to get gauges for 1..40
+  gauges = [...Array(50).keys()].map((num) => num + 1); // used to get gauges for 1..50
 
   constructor(
     readonly hvacStandardsFacade: HvacStandardsFacade,
     private readonly gridConfig: DimensionsGridConfig,
-    private readonly dialogService: MepDialogService
-  ) {
-  }
+    private readonly dialogService: MepDialogService,
+    private readonly unitConversionService: UnitConversionService
+  ) {}
 
   ngOnInit(): void {
     this.selectedPressureClassId = null;
@@ -67,16 +68,22 @@ export class DimensionsComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((dimensions) => {
         if (dimensions) {
+          let displayDimensions: Dimension[] = [];
+          dimensions.forEach(dimension => {
+            let displayDimension: Dimension = {
+              id: dimension.id,
+              gaugeLabel: dimension.gaugeLabel,
+              shape: dimension.shape,
+              longSideDimension: this.unitConversionService.convertToDisplay(dimension.longSideDimension, MeasurementType.Length),
+            };
+            displayDimensions.push(displayDimension);
+          });
+
           this.gridOptions.columns.find(column => column.name === 'gauge').lookup.dataSource = this.gauges;
 
-          // TODO - add validation so there cannot be duplicate dimensions
-          this.dimensions = dimensions.filter(dimension => {
+          this.dimensions = displayDimensions.filter(dimension => {
             return dimension.shape === this.shape;
-          }).map(dimension => {
-            // set the dimension's gauge to the 0th in the list if a valid one isn't already selected
-            dimension.gauge = this.gauges.find(gauge => gauge === dimension.gauge) ?? this.gauges[0];
-            return dimension;
-          }).sort((a, b) => a.dimension - b.dimension);
+          }).sort((a, b) => a.longSideDimension - b.longSideDimension);
 
           // if this.gridOptions.dataSource is set with empty array([]), gridOptions will crash and subsequent options cannot be set
           this.gridOptions.dataSource = this.dimensions && this.dimensions.length > 0 ? this.dimensions : null;
@@ -89,7 +96,7 @@ export class DimensionsComponent implements OnInit, OnDestroy {
   }
 
   private setupGridOptions(): void {
-    this.gridOptions = this.gridConfig.getGridOptions(this.shape);
+    this.gridOptions = this.gridConfig.getGridOptions(this.shape, this.onDimensionColumnDuplicateValidation.bind(this));
     this.gridOptions['editing'].mode = 'cell';
     this.gridOptions.wordWrapEnabled = true;
     this.gridOptions['scrolling'].showScrollbar = 'onHover';
@@ -99,7 +106,7 @@ export class DimensionsComponent implements OnInit, OnDestroy {
     this.gridOptions.showColumnLines = true;
     this.gridOptions.showRowLines = true;
     this.gridOptions.repaintChangesOnly = true;
-    this.gridOptions.keyExpr = 'dimensionId';
+    this.gridOptions.keyExpr = 'id';
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.onSaved = (event) => this.onSaved(event);
     this.gridOptions.onContentReady = (event) => this.onContentReady(event);
@@ -129,27 +136,27 @@ export class DimensionsComponent implements OnInit, OnDestroy {
 
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {
-         this.gridOptions.dataSource = this.dimensions.filter(dimension => dimension.dimensionId !== this.selectedDimensionId);
+         this.gridOptions.dataSource = this.dimensions.filter(dimension => dimension.id !== this.selectedDimensionId);
          this.hvacStandardsFacade.deleteDimension(this.selectedDimensionId);
         this.setSelectedDimensionId(null);
       }
     });
   }
 
-  setSelectedDimensionId(dimensionId) {
-    if (!dimensionId) {
+  setSelectedDimensionId(id) {
+    if (!id) {
       this.selectedDimensionId = null;
       this.toolbarItemDisabled$.next(true);
     }
     else {
-      this.selectedDimensionId = dimensionId;
+      this.selectedDimensionId = id;
       this.toolbarItemDisabled$.next(false);
     }
   }
 
   onSelectionChanged(event): void {
     if (event.selectedRowsData.length > 0) {
-      this.setSelectedDimensionId(event.selectedRowsData[0].dimensionId);
+      this.setSelectedDimensionId(event.selectedRowsData[0].id);
     }
     else {
       this.setSelectedDimensionId(null);
@@ -163,18 +170,20 @@ export class DimensionsComponent implements OnInit, OnDestroy {
   onSaved(event): void {
     const data = event?.changes?.[0]?.data;
     if (data) {
-      const dimension = this.dimensions.find(dimension => dimension.dimensionId === data.dimensionId);
+      const dimension = this.dimensions.find(dimension => dimension.id === data.id);
 
       if (data.gauges) {
-        dimension.gauge = event.changes[0].data.gauges;
+        // This is required since this.dimensions[n].gaugeLabel is a bit different than the data in the grid
+        dimension.gaugeLabel = data.gauges;
       }
 
       const updateDimensionRequest: UpdateDimensionRequest = {
-        dimension: dimension.dimension,
-        gauge: dimension.gauge
+        longSideDimension: this.unitConversionService.convertToSave(dimension.longSideDimension, MeasurementType.Length),
+        gaugeLabel: dimension.gaugeLabel,
+        shape: dimension.shape,
       };
 
-      this.hvacStandardsFacade.editDimension(dimension.dimensionId, updateDimensionRequest);
+      this.hvacStandardsFacade.editDimension(dimension.id, updateDimensionRequest);
     }
   }
 
@@ -197,6 +206,15 @@ export class DimensionsComponent implements OnInit, OnDestroy {
 
   onPanelClosed(): void {
     this.closePanelEvent.emit();
+  }
+
+  onDimensionColumnDuplicateValidation(event: any): boolean {
+    // Compare with the displayed values
+    if (this.dimensions.find(dimension => event.data.id != dimension.id && event.data.shape === dimension.shape && dimension.longSideDimension === event.value)) {
+      return false;
+    }
+    
+    return true;
   }
 
   ngOnDestroy(): void {

@@ -1,10 +1,10 @@
 import {
-    Assembly,
-    AssemblyFolder,
-    AssemblyItem,
-    MeasureType,
-    SplitterConfig,
-    TopazItem,
+  Assembly,
+  AssemblyFolder,
+  AssemblyItem,
+  MeasureType,
+  SplitterConfig,
+  TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -40,6 +40,7 @@ export const getRootFoldersSuccess = createAction(
   '[Assemblies] Get Root Folders Success',
   props<{ folders: AssemblyFolder[] }>()
 );
+export const getRootFoldersEmpty = createAction('[Assemblies] Get Root Folders Empty');
 export const getRootFoldersFailure = createAction('[Assemblies] Get Root Folders Failure', props<{ error: any }>());
 
 export const addAssemblyItemIn3D = createAction('[Assemblies] Add Assembly Item In 3D', props<{ item: TopazItem }>());

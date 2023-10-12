@@ -1,10 +1,32 @@
 {
   "search": {
-    "addButton": "Add"
+    "addButton": "Add",
+    "addBomLineFailed": "Adding Bom Items Failed"
   },
   "resultFilters": {
     "componentName": "Size",
     "manufacturerName": "Manufacturer",
     "productType": "Item Type"
+  },
+  "columns": {
+    "catalogNumber": "Catalog Number",
+    "itemDescription": "Item Description",
+    "itemType": "Item Type",
+    "laborHours": "Labor (Hours)",
+    "manufacturerName": "Manufacturer",
+    "size": "Size"
+  },
+  "addItemsToBom": {
+    "addItemsToBom": "Add Items to BOM",
+    "addNewBomTitle": "Add New BOM",
+    "addNewBomLabel":"BOM Name",
+    "bomDescriptionLabel": "Description",
+    "descriptionPlaceholder": "Please add a description",
+    "cancel": "Cancel",
+    "add": "Add",
+    "projectsListLabel": "Projects",
+    "bomListLabel": "BOM",
+    "select": "Select...",
+    "bomCreationFailed": "BOM creation failed"
   }
 }

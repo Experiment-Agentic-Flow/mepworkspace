@@ -22,6 +22,7 @@ import {
   OrderResponse,
   OrderStatusEnum,
   Paginated,
+  PhaseTypeEnum,
   ProgressStatusEnum,
   ResolutionEnum,
 } from '@hcworkspace/sxui/orders/model';
@@ -67,6 +68,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   erpStatusTooltip = '';
   erpDateDisplay = false;
   erpStatusFailed = false;
+  isQuote = false;
 
   readonly translationBaseSelector = 'orders.orderItems';
   readonly completedColor = '#006638';
@@ -126,6 +128,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         if (order.erpSync.status !== undefined) {
           this.initializeERPStatus(order);
         }
+        this.isQuote = order.phaseType === PhaseTypeEnum.Quote;
       });
   }
 
@@ -257,8 +260,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   private showSupplierQuantityCellNotification = (cell) => {
     let notification: MEPCellNotificationOptions = defaultMEPCellNotificationOptions;
 
-    const isSupplierQuantityExisting = cell.data.responsePricing.quantity > 0;
-    const isSupplierQuantitySmaller = cell.data.responsePricing.quantity < cell.data.requestPricing.quantity;
+    const isSupplierQuantityExisting = cell.data.responsePricing?.quantity > 0;
+    const isSupplierQuantitySmaller = cell.data.responsePricing?.quantity < cell.data.requestPricing.quantity;
 
     switch (true) {
       case !isSupplierQuantityExisting:
@@ -289,7 +292,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       `${this.translationBaseSelector}.supplierPriceDifferentTooltip`
     );
 
-    notification.visible = cell.data.responsePricing.totalPrice !== cell.data.requestPricing.totalPrice && cell.data.responsePricing.quantity > 0;
+    notification.visible = cell.data.responsePricing?.totalPrice !== cell.data.requestPricing.totalPrice && cell.data.responsePricing?.quantity > 0;
     return notification;
   };
 
@@ -366,7 +369,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
           .pipe(
             map((selectedRows) =>
               this.translocoService.translate(
-                `${this.translationBaseSelector}.deleteIconTooltip.${selectedRows.length > 0 ? 'enabled' : 'disabled'}`
+                `${this.translationBaseSelector}.${this.isQuote ? 'deleteQuoteIconTooltip': 'deleteOrderIconTooltip'}.${selectedRows.length > 0 ? 'enabled' : 'disabled'}`
               )
             )
           ),
@@ -395,20 +398,15 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   private deleteOrderLine(orderLineId: string) {
     let numberOfItems = this.orderLines.length;
+    const deleteConfirmationKey = `${this.translationBaseSelector}.${this.isQuote ? 'deleteQuoteConfirmation': 'deleteOrderConfirmation'}`;
 
-    const confirmationDialogTitle = this.translocoService.translate(
-      `${this.translationBaseSelector}.deleteConfirmation.title`
-    );
+    const confirmationDialogTitle = this.translocoService.translate(`${deleteConfirmationKey}.title`);
     const confirmationDialogMessage =
       numberOfItems > 1
-        ? this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.message`)
-        : this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.lastItemWarning`);
-    const confirmationDialogContinue = this.translocoService.translate(
-      `${this.translationBaseSelector}.deleteConfirmation.continue`
-    );
-    const confirmationDialogCancel = this.translocoService.translate(
-      `${this.translationBaseSelector}.deleteConfirmation.cancel`
-    );
+        ? this.translocoService.translate(`${deleteConfirmationKey}.message`)
+        : this.translocoService.translate(`${deleteConfirmationKey}.lastItemWarning`);
+    const confirmationDialogContinue = this.translocoService.translate(`${deleteConfirmationKey}.continue`);
+    const confirmationDialogCancel = this.translocoService.translate(`${deleteConfirmationKey}.cancel`);
 
     const dialogOptions = createDialogOptions({
       title: confirmationDialogTitle,
@@ -501,26 +499,26 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   private displaySuccessMessage() {
     this.toastService.success(
-      this.translocoService.translateObject(`${this.translationBaseSelector}.deleteSuccess`),
+      this.translocoService.translateObject(`${this.translationBaseSelector}.${this.isQuote ? 'deleteQuoteSuccess': 'deleteOrderSuccess'}`),
       null,
       750
     );
   }
 
   private displayErrorMessage() {
-    this.toastService.error(this.translocoService.translateObject(`${this.translationBaseSelector}.deleteFailure`));
+    this.toastService.error(this.translocoService.translateObject(`${this.translationBaseSelector}.${this.isQuote ? 'deleteQuoteFailure': 'deleteOrderFailure'}`));
   }
 
   private deleteOrder(selectedOrderId: string) {
     this.ordersFacade.deleteOrder(selectedOrderId);
 
     this.ordersFacade.isDeleteOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.toastService.success(this.translocoService.translateObject('orders.deleteOrderSuccess'), null, 800);
+      this.toastService.success(this.translocoService.translateObject(`orders.${this.isQuote ? 'deleteQuoteSuccess': 'deleteOrderSuccess'}`), null, 800);
       this.navigateToPreviousPage();
     });
 
     this.ordersFacade.isDeleteOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.toastService.error(this.translocoService.translateObject('orders.deleteOrderFailure'), null, 800);
+      this.toastService.error(this.translocoService.translateObject(`orders.${this.isQuote ? 'deleteQuoteFailure': 'deleteOrderFailure'}`), null, 800);
     });
   }
 
@@ -562,7 +560,9 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       this.stateService.isSendToERPEnabled$,
       this.ordersFacade.order$.pipe(
         map((order) => {
-          return order.erpSync.status?.value === ProgressStatusEnum.Failed || !order.erpSync.status?.value;
+          if(order && order.erpSync){
+            return order.erpSync.status?.value === ProgressStatusEnum.Failed || !order.erpSync.status?.value;
+          }
         })
       ),
     ]).pipe(map(([sendEnabled, orderHasSynced]) => sendEnabled && orderHasSynced));
@@ -572,7 +572,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     this.isAcceptAllChangesEnabled$ = combineLatest([
       this.ordersFacade.orderLines$.pipe(
         map((orderLines) =>
-          orderLines.items.some((orderLine) => this.isOrderLineWithChangesNeeded(orderLine) && !orderLine?.resolution)
+          orderLines.items.some((orderLine) => this.isOrderLineWithChangesNeeded(orderLine) && orderLine?.resolution === ResolutionEnum.NoAction)
         )
       ),
       this.ordersFacade.order$.pipe(
@@ -593,8 +593,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   private isOrderLineWithChangesNeeded(orderLine: OrderLineResponse): boolean {
     return (
-      (orderLine.responsePricing.totalPrice !== orderLine.requestPricing.totalPrice || orderLine.responsePricing.quantity !== orderLine.requestPricing.quantity) &&
-      orderLine.responsePricing.quantity > 0
+      (orderLine.responsePricing?.totalPrice !== orderLine.requestPricing.totalPrice || orderLine.responsePricing?.quantity !== orderLine.requestPricing.quantity) &&
+      orderLine.responsePricing?.quantity > 0
     );
   }
 

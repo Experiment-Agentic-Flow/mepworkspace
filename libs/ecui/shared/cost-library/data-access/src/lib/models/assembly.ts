@@ -24,7 +24,9 @@ export class AssemblyDto {
   note: string;
   imageId: string;
   imageName: string;
+  partNumber: string;
   originalId:string;
+  isDeleted: boolean;
   static clone(assembly: AssemblyDto): AssemblyDto {
     let newAssembly = new AssemblyDto();
     newAssembly = cloneDeep(assembly);

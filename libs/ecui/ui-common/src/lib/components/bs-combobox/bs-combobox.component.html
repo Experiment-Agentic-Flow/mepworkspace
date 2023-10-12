@@ -45,7 +45,7 @@
                     </div>
 
                     <!-- Right icon -->
-                    <div [style.color]="iconColor" [style.cursor]="!disabled? 'pointer' : ''" >
+                    <div [style.color]="iconColor" [style.cursor]="!disabled? 'pointer' : ''" (click)="onClickRightIcon($event)">
                         <img *ngIf="isSvgIcon" src="{{'../assets/images/' + icon}}" [style.width]="iconSize" [style.height]="iconSize"/>
                         <div *ngIf="!isSvgIcon" [style.font-size]="iconSize" class="centerVertical">
                             <i [ngClass]="'ticons ticons-' + icon"></i>

@@ -12,7 +12,7 @@ export interface AutomaticFittingsState {
   connectors: LengthTakeoffCircleAnnotation[];
   lineSegments: LengthTakeoffLineAnnotation[];
   connectorToSolve: LengthTakeoffCircleAnnotation;
-  fittingSolutions: EstimateLineItem[];
+  partialFittingSolutions: Partial<EstimateLineItem>[];
 }
 
 export interface AutomaticFittingsPartialState {
@@ -25,7 +25,7 @@ export const initialState: AutomaticFittingsState = {
   connectors: [],
   lineSegments: [],
   connectorToSolve: undefined,
-  fittingSolutions: []
+  partialFittingSolutions: []
 };
 
 const automaticFittingsReducer = createReducer(
@@ -59,7 +59,7 @@ const automaticFittingsReducer = createReducer(
       connectors: connectorsAfterUndo,
       lineSegments: state.lineSegments.slice(0, state.lineSegments.length - 1),
       connectorToSolve: connectorsAfterUndo[connectorsAfterUndo.length - 1],
-      fittingSolutions: state.fittingSolutions.slice(0, state.fittingSolutions.length-1)
+      partialFittingSolutions: state.partialFittingSolutions.slice(0, state.partialFittingSolutions.length-1)
     };
   }),
   on(AutomaticFittingsAction.setNextConnector, (state, action) => ({
@@ -71,11 +71,11 @@ const automaticFittingsReducer = createReducer(
     connectors: [],
     lineSegments: [],
     connectorToSolve: undefined,
-    fittingSolutions: []
+    partialFittingSolutions: []
   })),
   on(AutomaticFittingsAction.generateCustomSolutionSuccess, (state, action) => ({
     ...state,
-    fittingSolutions: [...state.fittingSolutions, action.lineItemFittingSolution]
+    partialFittingSolutions: [...state.partialFittingSolutions, action.partialLineItemFittingSolution]
   }))
 );
 

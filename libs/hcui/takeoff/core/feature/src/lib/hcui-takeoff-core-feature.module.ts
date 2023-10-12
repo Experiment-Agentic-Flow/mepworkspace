@@ -17,6 +17,8 @@ import { TakeoffPricingComponent } from './components/takeoff-pricing/takeoff-pr
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { TakeoffLaborComponent } from './components/takeoff-labor/takeoff-labor.component';
 import { TakeoffPricingAndLaborComponent } from './components/takeoff-pricing-and-labor/takeoff-pricing-and-labor.component';
+import { TakeoffSearchComponent } from './components/takeoff-search/takeoff-search.component';
+import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 
 @NgModule({
   imports: [
@@ -26,11 +28,12 @@ import { TakeoffPricingAndLaborComponent } from './components/takeoff-pricing-an
     SharedUserInterfaceMepSliderPanelModule,
     HcuiTakeoffCoreDataAccessModule,
     DxNumberBoxModule,
-    SharedLegacyUiModule,
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
     NgSelectModule,
     SharedUserInterfaceMepGridModule,
+    SharedContentUnifiedSearchFeatureModule,
+    SharedLegacyUiModule,
     HcuiSharedLegacyUiModule,
   ],
   declarations: [
@@ -39,7 +42,8 @@ import { TakeoffPricingAndLaborComponent } from './components/takeoff-pricing-an
     MEPFormTemplateDirective,
     TakeoffPricingComponent,
     TakeoffLaborComponent,
-    TakeoffPricingAndLaborComponent
+    TakeoffPricingAndLaborComponent,
+    TakeoffSearchComponent
   ],
   providers: [
     {
@@ -57,7 +61,8 @@ import { TakeoffPricingAndLaborComponent } from './components/takeoff-pricing-an
     MEPFormTemplateDirective,
     TakeoffPricingComponent,
     TakeoffLaborComponent,
-    TakeoffPricingAndLaborComponent
+    TakeoffPricingAndLaborComponent,
+    TakeoffSearchComponent
   ],
 })
 export class HcuiTakeoffCoreFeatureModule {}

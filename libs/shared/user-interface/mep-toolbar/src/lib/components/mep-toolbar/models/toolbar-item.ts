@@ -30,7 +30,7 @@ const defaultToolbarItem: MEPToolbarItem = {
   disableItem$: of(false),
   location: 'after',
   tooltipText$: of(undefined),
-  hideItem$: of(false)
+  hideItem$: of(false),
 };
 
 export const createToolbarItem = (item?: Partial<MEPToolbarItem>): MEPToolbarItem => {

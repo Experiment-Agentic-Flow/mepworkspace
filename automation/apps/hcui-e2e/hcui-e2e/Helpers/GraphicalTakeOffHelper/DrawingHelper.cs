@@ -25,5 +25,15 @@ namespace hcui_e2e.Helpers.DrawingHelper
       _waitHelper.PowerNap();
       _drawingsPage.ClickSpecificScaleInDropdown(drawingScale);
     }
+
+    public void ClickCanvasScaleDropdownSelectScale(int index, string drawingScale)
+    {
+      _waitHelper.PowerNap();
+      _drawingsPage.ClickCanvasScaleDropdownByIndex(index);
+      _waitHelper.PowerNap();
+      _drawingsPage.MoveDownCanvasScaleDropdown();
+      _waitHelper.PowerNap();
+      _drawingsPage.ClickSpecficCanvasScaleInDropdown(drawingScale);
+    }
   }
 }

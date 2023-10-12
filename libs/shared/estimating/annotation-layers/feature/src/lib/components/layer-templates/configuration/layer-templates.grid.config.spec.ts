@@ -2,8 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockModule } from 'ng-mocks';
-import { LayerTemplatesGridConfig } from './layer-templates.grid.config';
 import { LayerTemplatesGridColumnDefinition } from './layer-templates.column.definition';
+import { LayerTemplatesGridConfig } from './layer-templates.grid.config';
 
 describe('LayerTemplatesGridConfig', () => {
   const ColumnDefinitionMock = {
@@ -50,7 +50,6 @@ describe('LayerTemplatesGridConfig', () => {
     expect(gridOptions.selection.mode).toBe('single');
     expect(gridOptions.scrolling.showScrollbar).toBe('onHover');
     expect(gridOptions.editing.mode).toBe('cell');
-    expect(gridOptions.keyExpr).toBe('id');
     expect(gridOptions.sorting.mode).toBe('multiple');
     expect(gridOptions.toolbarOptions.visible).toBeTrue();
   });

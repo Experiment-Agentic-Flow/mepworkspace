@@ -20,6 +20,7 @@ import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular
 import { Router } from '@angular/router';
 import { StateService } from '../../../../../src/app/services/state.service';
 import { TermsOfServiceComponent } from '../../../../../src/app/shared/terms-of-service/terms-of-service.component';
+import { StorageService } from '../../../services/storage.service';
 
 @Component({
   selector: 'app-terms',
@@ -30,7 +31,9 @@ import { TermsOfServiceComponent } from '../../../../../src/app/shared/terms-of-
 export class TermsComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('terms') terms: TermsOfServiceComponent;
 
-  constructor(public stateService: StateService, public router: Router) {
+  constructor(public stateService: StateService,
+      public storageService: StorageService,
+     public router: Router) {
     this.stateService.setHideHeaderFooterAndNav(true);
   }
 
@@ -43,7 +46,12 @@ export class TermsComponent implements OnInit, OnDestroy, AfterViewInit {
     });
 
     this.terms.agreeEvent.subscribe(() => {
-      this.router.navigateByUrl(this.stateService.getDefaultRouterPath());
+      if(this.storageService.getRedirectUrl().indexOf('contractor') > 0){
+        this.router.navigateByUrl(this.storageService.getRedirectUrl());
+      }
+      else{
+        this.router.navigateByUrl(this.stateService.getDefaultRouterPath());
+      }
     });
   }
 

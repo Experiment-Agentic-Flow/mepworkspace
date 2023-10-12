@@ -2,16 +2,14 @@
   {
     // Scenario : Properties for creation of a custom Style
     "highlighterWidth": "5",
-    "industry":  "Electrical",
+    "industry": "Electrical",
     "linePattern": "Dashed",
     "pointSize": "5",
     "pointText": "LCN",
     "pointType": "Cross",
     "strokeWidth": "10",
     "styleName": "_LCN AUTO STYLE",
-    "transparencyTwentyPercent": 95
+    "transparencyTwentyPercent": 95,
+    "duplicateCompanyStyleName": "_DuplicatedCompanyStyle"
   }
 ]
-
-
-

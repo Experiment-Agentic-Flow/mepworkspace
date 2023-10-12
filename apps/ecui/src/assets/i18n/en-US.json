@@ -20,8 +20,9 @@
   "online": "Active",
   "offline": "Inactive",
   "ok": "OK",
-  "yes": "Yes",
-  "no": "No",
+  "okButton": "OK",
+  "yesButton": "Yes",
+  "noButton": "No",
   "move": "Move",
   "duplicate": "Duplicate",
   "default": "Default",
@@ -35,6 +36,7 @@
   "addButton": "Add",
   "search": "Search",
   "searchButton": "Search",
+  "clearButton": "Clear",
   "apply": "Apply",
   "selectAll": "Select All",
   "clearAll": "Clear All",
@@ -42,6 +44,8 @@
   "previousButton": "Previous",
   "true": "True",
   "false": "False",
+  "yes": "Yes",
+  "no": "No",
   "emptyArray": "(None)",
   "copyOf": "Copy of [[name]]",
   "copyCountOf": "Copy [[count]] of [[name]]",
@@ -78,10 +82,12 @@
     "moveDown": "Move Down"
   },
   "importOptions": {
+    "stepOne": "Step 1: Pick a file, then optionally check the Header Row checkbox",
+    "stepTwo": "Step 2: Set up how to map from the file to the data fields that you are trying to create",
     "importFileName": "Import File Name",
     "importFileHasAColumnHeaderRow": "Import File Has A Column Header Row",
-    "instructions": "Below on the left is a list of fields we detected from your import file. Select a <i>Column From Your Data</i> then double-click a <i>Field Label Option</i> from the list on the right, or select it and click the <i>Assign</i> '&lt;&lt;' button. This will be used while importing to map your data to the correct fields. Double-click an <i>Import Field Label</i> or select it and click the <i>Remove</i> '&gt;&gt;' button to unassign it.",
-    "codeFieldMandatory": "Item Code is mandatory field."
+    "instructions": "The list on the left maps <i>Columns from your data</i> detected in your import file to <i>Import into Fields</i>. Select a row in the left list, then select a <i>List of all Fields</i> row and click the <i>Assign</i> '&lt;&lt;' button (or double-click the row). This will create the mapping.  Select a row in the left list and click the <i>Remove</i> '&gt;&gt;' button (or double-click it) to unassign it.",
+    "importFieldsMandatory": "Missing mandatory fields: {{fieldNames}}"
   },
   "gridOptions": {
     "gridOptions": "Grid Options",
@@ -97,6 +103,13 @@
     "timeOverQuantity": "Time/Quantity",
     "quantityOverTime": "Quantity/Time"
   },
+  "find": {
+    "find": "Find",
+    "findNext": "Find Next",
+    "findPrevious": "Find Previous",
+    "matchCase": "Match Case",
+    "matchWholeWord": "Match Whole Word"
+  },
   "costItems": {
     "placeHolders": {
       "labEqDatabase": "Choose",
@@ -108,6 +121,8 @@
   },
   "labor": {
     "chooseCrew": "Choose Crew",
+    "chooseLabEqLabor": "Choose Crew and Labor Rate Table Fields",
+    "onlyCrewAssignabledMessage": "The below fields are not assigned to the Cost Library Item, but a Rate can be calculated.",
     "crew": "Labor Crew",
     "database": "Labor Database",
     "rateTable": "Labor Rate Table",
@@ -183,9 +198,9 @@
     },
     "import": {
       "importWBS": "Import WBS",
-      "columnsFromYourData": "Columns From Your Data",
-      "importFieldLabels": "Import Field Labels",
-      "fieldLabelOptions": "Field Label Options"
+      "columnsFromYourData": "Columns from your data",
+      "importFieldLabels": "Import into Fields",
+      "fieldLabelOptions": "List of all Fields"
     }
   },
   "createCostLibrary": {
@@ -507,11 +522,6 @@
     "filterCostType": "Cost Type",
     "memoPlaceholder": "Optional",
     "memo": "Memo",
-    "find": "Find",
-    "findNext": "Find Next",
-    "findPrevious": "Find Previous",
-    "matchCase": "Match Case",
-    "matchWholeWord": "Match Whole Word",
     "items": "Items",
     "assemblies": "Assemblies",
     "variables": {
@@ -520,9 +530,9 @@
     },
     "importItems": {
       "importCostLibraryItems": "Import Cost Library Items",
-      "columnsFromYourData": "Columns From Your Data",
-      "importFieldLabels": "Import Field Labels",
-      "fieldLabelOptions": "Field Label Options"
+      "columnsFromYourData": "Columns from your data",
+      "importFieldLabels": "Import into Fields",
+      "fieldLabelOptions": "List of all Fields"
     },
     "mergeLibrary": {
       "mergeCostLibrary": "Merge Cost Library",
@@ -568,6 +578,7 @@
       "unitTypeMisMatchErrorMessage": "The Cost Library Item \"{{CLItemDesc}}\" has a takeoff unit of \"{{CLItemUnit}}\" but the formula unit is \"{{newUnit}}\". You should update your formula to calculate a \"{{CLItemUnit}}\" value or a value with the same Unit Type as \"{{CLItemUnit}}\".",
       "generalTab": "General",
       "formulaTab": "Formula",
+      "formulaTestTab": "Test",
       "dimensional": "Dimensional",
       "emptyCard": {
         "noWbs1": "No WBS Assigned",
@@ -580,13 +591,12 @@
         "placeholderForEmptyState": "Detailed information and options related to your card selection will be displayed here"
       },
       "general": {
-        "chooseItemForAssembly": "Choose Item for Assembly",
         "normal": "Normal",
         "pick": "Pick",
-        "selectItem": "Select Item",
         "item": "Item",
-        "itemPlaceholder": "Choose",
-        "itemDescription": "Item Description",
+        "chooseMemberItem": "Choose an Item for this Member...",
+        "itemPlaceholder": "Choose an Item",
+        "itemDescription": "Member Description",
         "itemDescPlaceholder": "Enter a Description",
         "countTitle": "Number of this Member to add (Count)",
         "countType": "Count Type",
@@ -606,7 +616,7 @@
         "formula": "Formula"
       },
       "assemblyEditVariable": "Edit Formula Variable",
-      "unitSettingsTab": "Unit Settings",
+      "detailsTab": "Details",
       "unitsSettings": {
         "variableUnit": "Variable Unit",
         "minimum": "Minimum",
@@ -848,6 +858,7 @@
     "unknown": "Unknown"
   },
   "takeoffCalculator": {
+    "busyCalculatingTryAgain": "Calculation is not complete, please try again.",
     "calculating": "Calculating...",
     "loading": "Loading...",
     "definitionErrorLabel": "Error",
@@ -859,6 +870,7 @@
     "memberItemDeleted": "Selected Member Item '[[0]]' is deleted",
     "memberItemDeletedOnHeader": "Member Item(s) '[[0]]' of the Selected Assembly is deleted",
     "quantityResult": "Quantity Result",
+    "result": "Result",
     "passRemark": "Remark",
     "addButton": "Add",
     "subtractButton": "Subtract",
@@ -876,6 +888,11 @@
   },
   "insertColumns": {
     "title": "Select Fields to Insert",
+    "searchTextPlaceholder": "Search or explore available fields",
+    "applyButton": "Apply"
+  },
+  "repriceItems": {
+    "originalCostlibrary": "(Original Cost Library)",
     "repriceEstimateItemTitle": "Update Estimate Item Fields",
     "repriceCostLibraryItemTitle": "Update Cost Library Item Fields",
     "searchTextPlaceholder": "Search or explore available fields",
@@ -890,8 +907,11 @@
     "messageToAddSort": "Click add Group/Sort to select the fields you want to sort/group your estimate by.",
     "placeholderToSelectWbs": "Select a field to sort on",
     "groupBy": "Group By",
-    "ascendingIcon": "Ascending",
-    "descendingIcon": "Descending",
+    "groupByTooltip": "Show Group By Headings",
+    "separators": "Separators",
+    "separatorsTooltip": "Show this number of Separators between Headings",
+    "ascendingIconTooltip": "Ascending",
+    "descendingIconTooltip": "Descending",
     "chipPanelTitle": "Grouping and Sorting:"
   },
   "filters": {
@@ -903,6 +923,13 @@
     "and": "AND",
     "or": "OR"
   },
+  "printOptions": {
+    "title": "Print Options",
+    "showGridlines": "Show gridlines",
+    "indentLevels": "Indent levels",
+    "includeGrandTotal": "Include Grand Total row",
+    "useSpreadsheetColors": "Use spreadsheet colors"        
+  },  
   "adjustmentMethod": {
     "none": "None",
     "multiply": "Multiply",
@@ -928,37 +955,55 @@
     "numberOfPassesTitle": "Number of Passes: [[value]]",
     "numberOfOutofSyncPassesTitle": "Number of out-of-sync Passes: [[value]]",
     "currentPassTitle": "Current Pass: [[value]]",
-    "addPassSnackbar": "Created a Pass that added [[value]]",
-    "subtractPassSnackbar": "Created a Pass that subtracted [[value]]",
-    "replacePassSnackbar": "Replaced Pass [[value]]",
-    "removePassSnackbar": "Removed Pass [[value]]",
+    "addPassSnackbar": "Created a Pass that added {{value}}",
+    "subtractPassSnackbar": "Created a Pass that subtracted {{value}}",
+    "replacePassSnackbar": "Replaced Pass {{value}}",
+    "removePassSnackbar": "Removed Pass {{value}}",
     "enteredValueLabel": "Entered Value",
     "passReviewPrefix": "Pass Review",
     "header": "Passes - [[value]]"
   },
 
+  "addFromCostLibraryBrowser": {
+    "addItemToEstimate": "Add to Estimate",
+    "takeoffItemsTitle": "Takeoff Items ({{count}})",
+    "attributesTitle": "Assignments ({{count}})",
+    "addAttributeButton": "Add WBS",
+    "attributeWbsPlaceholder": "Select or search for a WBS",
+    "noItemsSelected": "No Items selected yet",
+    "noItemsMatchSearch": "No items match the search text",
+    "itemsSelectGuide": "Navigate through the WBS hierarchy to locate the appropriate Items",
+    "itemsSearchGuide": "Enter a search text that matches some Items and click Search",
+    "noAssembliesSelected": "No Assemblies selected yet",
+    "noAssembliesMatchSearch": "No Assemblies match the search text",
+    "assembliesSearchGuide": "Enter a search text that matches some Assemblies and click Search",
+    "assembliesSelectGuide": "Navigate through the WBS hierarchy to locate the appropriate Assemblies",
+    "noWbsItemsMatchSearch": "No WBS Items match the search text",
+    "noWbsItemsAvailable": "No WBS Items",
+    "duplicateItemTitle": "Duplicate Item",
+    "duplicateAssemblyTitle": "Duplicate Assembly",
+    "duplicateItemCount": "How many times would you like to duplicate this Item?",
+    "duplicateAssemblyCount": "How many times would you like to duplicate this Assembly?",        
+    "searchBarPlaceholderItems": "Search in Item Description or Code or Part Number, or WBS Item Name or Code",
+    "searchBarPlaceholderAssemblies": "Search in Assembly Name or Code or Part Number, or WBS Item Name or Code",
+    "clearButtonTooltip": "Clear the search text and results",
+    "searchResultsLabel": "Search Results",    
+    "itemCountLabel": "Item count: {{count}}",
+    "assemblyCountLabel": "Assembly count: {{count}}",
+    "assembliesRadioButton": "Assemblies",
+    "itemsRadioButton": "Items",
+    "chooseItemForAssembly": "Choose Item for Assembly",    
+    "browseLabel": "Browse:",
+    "costLibrary": "Cost Library:",
+    "organizedBy": "Organized By:",
+    "noWbsAvailable": "No WBS available",
+    "none": "None"
+  },
+
   "estimates": {
     "estimate": {
-      "addEstimateItem": {
-        "addItemToEstimate": "Add to Estimate",
-        "takeoffItems": "Takeoff Items ({{count}})",
-        "attributes": "Assignments ({{count}})",
-        "addAttribute": "Add WBS",
-        "attributeWbsPlaceHolder": "Select or search for a WBS",
-        "noItemsSelected": "No items selected yet!",
-        "itemsSelectGuide": "Navigate through your cost library hierarchy to locate the appropriate items",
-        "noItemsAvailable": "No items available!",
-        "duplicateItemLabel": "How many times would you like to duplicate this item?",
-        "searchBarPlaceholder": "Search on Item Description, WBS Heading, Item, or Assembly # (min 3 char)",
-        "assemblies": "Assemblies",
-        "items": "Items",
-        "browseLabel": "Browse:",
-        "costLibrary": "Cost Library:",
-        "organizedBy": "Organized By:",
-        "noWbsAvailable": "No WBS available",
-        "none": "None"
-      },
-      "addItemsButton": "Add",
+      "addItemsFromCostLibraryButton": "Add Items from Cost Library",
+      "addItemsFromCostLibraryTooltip": "Add Items or Assemblies from Cost Library to Estimate",
       "manageTotalsPage": {
         "defaultNetCostsName": "Net Costs",
         "defaultGrandTotalName": "Grand Total",
@@ -1095,12 +1140,7 @@
         "para": "The estimate you are looking for has been deleted."
       },
       "endAssembly": "End Assembly",
-      "printOption": {
-        "title": "Print Options",
-        "showGridlines": "Show gridlines on print:",
-        "okButton": "OK",
-        "cancelButton": "Cancel"
-      },
+
       "alternate": {
         "chooseWbs": "Choose an existing WBS Hierarchy that you would like to use as your Alternates, or click Create New.",
         "baseEstimate": "Base Estimate",
@@ -1205,10 +1245,14 @@
       "untitled": "Estimate"
     },
     "takeoffItem": {
-      "placeHolder": "Enter a description",
+      "enterItemDescriptionPlaceholder": "Enter a description for Item",
+      "enterAssemblyNamePlaceholder": "Enter a description for Assembly Header",
       "duplicateItemTooltip": "Duplicate Item",
+      "duplicateAssemblyTooltip": "Duplicate Assembly",
       "deleteItemTooltip": "Delete Item",
-      "editItemTooltip": "Edit Item Description"
+      "deleteAssemblyTooltip": "Delete Assembly",      
+      "editItemDescriptionTooltip": "Edit description for Item",
+      "editAssemblyDescriptionTooltip": "Edit description for Assembly Header"
     },
     "views": {
       "twineViews": {
@@ -1652,6 +1696,7 @@
       "spreadsheetRowCell.ClipboardPaste.Cell": "Paste Cell",
       "spreadsheetRowCell.ClipboardPaste.Cells": "Paste Cells",
       "spreadsheetRowCell.ClipboardPasteInsert": "Paste Insert",
+      "spreadsheetRowCell.AddNew": "Add New Item",
       "spreadsheetRowCell.Delete": "Delete",
       "spreadsheetRowCell.Filldown": "Fill Down",
       "spreadsheetRowCell.Refresh": "Refresh",
@@ -1674,7 +1719,7 @@
     },
     "tooltips": {
       "spreadsheetRowCell.Delete": "Delete selected cells or rows",
-      "estimate.AddEstimateItems": "Add Items or Assemblies to Estimate",
+      "estimate.AddEstimateItems": "Add Items or Assemblies from Cost Library to Estimate",
       "estimate.ManageTotalsPageItems": "Manage Totals Page Items"
     },
     "placeholders": {

@@ -23,7 +23,6 @@ Scenario: Draw length annotation by Add to Run using shortcut key
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws three segment unlinked length annotation on default layer with default style 
   And the estimator activates add to run by shortcut key
-  And the estimator draws additional segment
   Then the estimator validates the Annotation Properties Side Panel for <unitOfMeasure> unlinked length increased by add to run 
 
        Examples: 

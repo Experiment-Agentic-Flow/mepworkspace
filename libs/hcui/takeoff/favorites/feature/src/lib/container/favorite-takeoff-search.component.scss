@@ -1,6 +1,7 @@
 @import 'trimbleThemes/theme.scss';
 
 #favoriteTakeoffContainer {
+  height: 100%;
   width: 100%;
   overflow: hidden;
   display: flex;
@@ -9,19 +10,5 @@
   #favoritesTakeoffSearch {
     flex: 1;
     overflow: hidden;
-  }
-}
-
-// Resolve search overrides: https://jira.trimble.tools/browse/HON-22634
-:host ::ng-deep #favoriteTakeoffContainer {
-  #header-container {
-    border-left: 1px solid $col_gray_2;
-    border-right: 1px solid $col_gray_2;
-    max-height: 48px;
-  }
-
-  #searchPanelView,
-  #action-panel-view {
-    padding: 8px;
   }
 }

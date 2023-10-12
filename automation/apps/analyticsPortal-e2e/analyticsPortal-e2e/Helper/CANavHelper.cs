@@ -1,7 +1,14 @@
 using analyticsPortal_e2e.Pages;
+using analyticsPortal_e2e.Pages.Reports;
+using Mep.Platform.Extensions.DotNet;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
+using System.Collections;
+using System.Linq;
+using System.Security.Policy;
+using System.Text.RegularExpressions;
+using TechTalk.SpecFlow;
 using Xunit.Abstractions;
 
 namespace analyticsPortal_e2e.Helper
@@ -10,9 +17,12 @@ namespace analyticsPortal_e2e.Helper
   {
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
+    private readonly ScenarioContext _scenarioContext;
+    private string testRole;
     private readonly UICommonPage _uICommonPage;
     private readonly HomePage _homePage;
     private readonly ReportsPage _reportsPage;
+    private readonly ReportFiltersAndDataPage _mfgReportsPage;
     private readonly ContactsPage _contactsPage;
     private readonly AlertsPage _alertsPage;
     private readonly ForecastPage _forecastPage;
@@ -21,13 +31,17 @@ namespace analyticsPortal_e2e.Helper
     private readonly DataHelper _dataHelper;
     private CALoginHelper _caLoginHelper;
 
-    public CANavHelper(WebDriverManager webDriverManager, ITestOutputHelper output)
+    public CANavHelper(WebDriverManager webDriverManager, ScenarioContext scenarioContext, ITestOutputHelper output)
     {
       _webDriverManager = webDriverManager;
       _waitHelper = new WaitHelper(_webDriverManager);
+      _scenarioContext = scenarioContext;
+      testRole = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+      _caLoginHelper = new CALoginHelper(_webDriverManager);
       _uICommonPage = new UICommonPage(_webDriverManager);
       _homePage = new HomePage(_webDriverManager);
       _reportsPage = new ReportsPage(_webDriverManager);
+      _mfgReportsPage = new ReportFiltersAndDataPage(_webDriverManager);
       _contactsPage = new ContactsPage(_webDriverManager);
       _alertsPage = new AlertsPage(_webDriverManager);
       _forecastPage = new ForecastPage(_webDriverManager);
@@ -151,7 +165,6 @@ namespace analyticsPortal_e2e.Helper
           _output.WriteLine("~~~~VerifyPageLoaded() Invalid case");
           break;
       }
-
       return result;
     }
 
@@ -238,110 +251,134 @@ namespace analyticsPortal_e2e.Helper
 
     public bool VerifyTabLoaded(string tabName)
     {
-      bool result = false;
-      string textActiveTab2 = _reportsPage.TextOnActiveTab();
-      result = _reportsPage.IsTabDisplayed(tabName);
-      _output.WriteLine(" --- VerifyTabLoaded= {0},  Active tabName= {1}", result, tabName);
-
-      return result;
+      return _reportsPage.IsTabDisplayed(tabName);
     }
 
     public void ClickReportTab(string nextTab)
     {
-      if (nextTab == "Estimates")                                 // text only, no Loading Data modal
+      string reportUrl = Regex.Replace(nextTab, @"\s", "").ToLowerStart();  // remove white-space and make first letter lower-case
+
+      switch (nextTab)
       {
-        _reportsPage.ClickReportTab("reportsTabEstimates");
-        _waitHelper.WaitUntilUrlContains(nextTab.ToLower());
+        case "Content Health":
+          _reportsPage.ClickReportTab("reportsTabContentHealth");
+          _waitHelper.WaitUntilUrlContains(reportUrl);
+          break;
+        case "Estimates":                                              // no Report, Loading Data modal does not open
+          _reportsPage.ClickReportTab("reportsTabEstimates");
+          _waitHelper.WaitUntilUrlContains(reportUrl);
+          return;
+        case "Item Search":
+          _reportsPage.ClickItemSearchReportTab();
+          _waitHelper.WaitUntilUrlContains(reportUrl);
+          break;
+        case "Purchase Requests":
+          _reportsPage.ClickReportTab("reportsTabPurchaseRequests");
+          _waitHelper.WaitUntilUrlContains(reportUrl);
+          break;
+        case "Trimble Construction Content":                                    // start of Internal User report tabs
+          _reportsPage.ClickReportTab("reportsTabTrimbleConstructionContent");
+          _waitHelper.WaitUntilUrlContains(reportUrl);
+          break;
+        case "Trimble Components":
+          _reportsPage.ClickReportTab("reportsTabTrimbleComponents");
+          _waitHelper.WaitUntilUrlContains("trimbleComponents");
+          break;
+        case "Price History":
+          _reportsPage.ClickReportTab("reportsTabPriceHistory");
+          _waitHelper.WaitUntilUrlContains(reportUrl);
+          break;
+        case "Account Utility":
+          _reportsPage.ClickReportTab("reportsTabAccountUtility");
+          _waitHelper.WaitUntilUrlContains(reportUrl);
+          break;
+        case "Site Analytics":
+          _reportsPage.ClickReportTab("reportsTabSiteAnalytics");
+          _waitHelper.WaitUntilUrlContains(reportUrl);
+          break;
+        case "Login Data":
+          _reportsPage.ClickReportTab("reportsTabLoginData");
+          _waitHelper.WaitUntilUrlContains(reportUrl);
+          break;
+        case "Sysque Activity":
+          _reportsPage.ClickReportTab("reportsTabSysqueActivity");
+          _waitHelper.WaitUntilUrlContains(reportUrl);
+          break;
+        case "Raw Contribution":
+          _reportsPage.ClickReportTab("reportsTabRawContribution");
+          _waitHelper.WaitUntilUrlContains(reportUrl);
+          break;
+        case "Manufacturer Gap Analysis":
+          _reportsPage.ClickReportTab("reportsTabManufacturersGap");
+          _waitHelper.WaitUntilUrlContains("manufacturersGap");
+          break;
+        case "Manufacturer Segmentation":
+          _reportsPage.ClickReportTab("reportsTabManufacturerSegmentation");
+          _waitHelper.WaitUntilUrlContains(reportUrl);
+          break;
+        case "TC1 Seller Map":
+          _reportsPage.ClickReportTab("reportsTabSellerMap");
+          _waitHelper.WaitUntilUrlContains("sellerMap");
+          break;
+        case "Mepcontent":                                                // start of Contractor report tab
+          _reportsPage.ClickReportTab("reportsTabMepContent");
+          _waitHelper.WaitUntilUrlContains(reportUrl);
+          break;
+        case "Fabshop":
+          _reportsPage.ClickReportTab("reportsTabFabShop");
+          _waitHelper.WaitUntilUrlContains("fabShop");
+          break;
+        //Single-word tabs:  sysque, qbr, ads, downloads, quotes, models
+        default:
+          _reportsPage.ClickReportTab("reportsTab" + nextTab);
+          _waitHelper.WaitUntilUrlContains(nextTab);
+          break;
       }
-      else
-      {
-        switch (nextTab)
-        {
-          case "Content Health":
-            _reportsPage.ClickReportTab("reportsTabContentHealth");
-            _waitHelper.WaitUntilUrlContains("contentHealth");
-            break;
-          case "Item Search":
-            _reportsPage.ClickItemSearchReportTab();
-            _waitHelper.WaitUntilUrlContains("itemSearch");
-            break;
-          case "Trimble Construction Content":
-            _reportsPage.ClickReportTab("reportsTabTrimbleConstructionContent");
-            _waitHelper.WaitUntilUrlContains("trimbleConstructionContent");
-            break;
-          case "Trimble Components":
-            _reportsPage.ClickReportTab("reportsTabTrimbleComponents");
-            _waitHelper.WaitUntilUrlContains("trimbleComponents");
-            break;
-          case "Account Utility":
-            _reportsPage.ClickReportTab("reportsTabAccountUtility");
-            _waitHelper.WaitUntilUrlContains("accountUtility");
-            break;
-          case "Site Analytics":
-            _reportsPage.ClickReportTab("reportsTabSiteAnalytics");
-            _waitHelper.WaitUntilUrlContains("siteAnalytics");
-            break;
-          case "Login Data":
-            _reportsPage.ClickReportTab("reportsTabLoginData");
-            _waitHelper.WaitUntilUrlContains("loginData");
-            break;
-          case "Sysque Activity":
-            _reportsPage.ClickReportTab("reportsTabSysqueActivity");
-            _waitHelper.WaitUntilUrlContains("sysqueActivity");
-            break;
-          case "Raw Contribution":
-            _reportsPage.ClickReportTab("reportsTabRawContribution");
-            _waitHelper.WaitUntilUrlContains("rawContribution");
-            break;
-          case "Manufacturer Gap Analysis":
-            _reportsPage.ClickReportTab("reportsTabManufacturersGap");
-            _waitHelper.WaitUntilUrlContains("manufacturersGap");
-            break;
-          case "Manufacturer Segmentation":
-            _reportsPage.ClickReportTab("reportsTabManufacturerSegmentation");
-            _waitHelper.WaitUntilUrlContains("manufacturerSegmentation");
-            break;
-          case "Mepcontent":
-            _reportsPage.ClickReportTab("reportsTabMepContent");
-            _waitHelper.WaitUntilUrlContains("mepContent");
-            break;
-          case "Fabshop":
-            _reportsPage.ClickReportTab("reportsTabFabShop");
-            _waitHelper.WaitUntilUrlContains("fabShop");
-            break;
-          case "Purchase Requests":
-            _reportsPage.ClickReportTab("reportsTabPurchaseRequests");
-            _waitHelper.WaitUntilUrlContains("purchaseRequests");
-            break;
-          //Single-word tabs:  sysque, mepcontent, fabshop, qbr, ads, downloads, quotes, models
-          default:
-            _reportsPage.ClickReportTab("reportsTab" + nextTab);
-            _waitHelper.WaitUntilUrlContains(nextTab);
-            break;
-        }
-        _reportsPage.WaitForLoadingDataModalToBeVisible();
-        _reportsPage.WaitForLoadingDataModalToClose();
-      }
+      _reportsPage.WaitForLoadingDataModalToBeVisible();
+      _reportsPage.WaitForLoadingDataModalToClose();
       _waitHelper.PowerNap("small");
     }
 
+    // Navigate to Reports page -if not on Reports page; Navigate to first tab and refresh if on Reports page. Return correct iFrame value in all cases
     public int ReportsPageRefresh(string reportName)
     {
       int iFrameIndex = 1;
-      if (_webDriverManager.WebDriver.Url.Contains("reports"))
+      bool refreshCount = false;
+      bool navigateCount = false;
+      string url = _webDriverManager.WebDriver.Url;
+
+      if (url.Contains("reports"))
       {
-        _caLoginHelper = new CALoginHelper(_webDriverManager, _output);
-        _caLoginHelper.WaitForPageToRefresh();
-        if (!_webDriverManager.WebDriver.Url.Contains("reports/" + reportName)) ClickReportTab(reportName);
+        if (_scenarioContext.Get<int>("Sequence") != 1)
+        {
+          if (testRole == "ManufacturerBasic"  && !url.Contains("contentHealth")) _caLoginHelper.WaitForPageRefreshNoModal();
+          else _caLoginHelper.WaitForPageToRefresh();
+          refreshCount = true;
+        }
+
+        if (!url.Contains("reports/" + reportName.ToLowerStart()))
+        {
+          ClickReportTab(reportName);
+          if (url.Contains("contentHealth")) navigateCount = true;
+        }
         iFrameIndex = 0;
       }
-      else
+      else if (reportName == "TrimbleConstructionContent" || reportName == "ContentHealth")
       {
         NavigateToPage("ReportsMFG");
+        iFrameIndex = 0;
+      }
+
+      else
+      {
+        _output.WriteLine("&&&&&&  ELSE() block; not REPORTS page, Nav to REPORTS page, then to correct tab. URL= {0}, reportName= {1}", url, reportName);
+        NavigateToPage("ReportsMFG");
+        navigateCount = true;
         ClickReportTab(reportName);
       }
+      if (navigateCount && refreshCount) iFrameIndex = 1;
+
       return iFrameIndex;
     }
-
   }
 }

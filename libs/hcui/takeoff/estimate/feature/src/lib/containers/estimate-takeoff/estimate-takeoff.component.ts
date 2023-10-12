@@ -1,11 +1,11 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { combineLatest, Observable, Subject } from 'rxjs';
-import { filter, map, take, takeUntil } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
+import { Observable, Subject, combineLatest } from 'rxjs';
+import { filter, map, takeUntil } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-estimate-takeoff',
@@ -23,7 +23,11 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
   showAssembliesTakeoff$: Observable<boolean>;
   hasBreadcrumbs$: Observable<boolean>;
 
-  constructor(private router: Router, private stateService: StateService, private customItemTakeoffFacade: CustomItemsTakeoffFacade) {}
+  constructor(
+    private router: Router,
+    private stateService: StateService,
+    private customItemTakeoffFacade: CustomItemsTakeoffFacade
+  ) {}
 
   ngOnInit() {
     this.showHvacTakeoff$ = combineLatest([
@@ -79,8 +83,8 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
         this.activeToolbarItem = ToolbarOptions.Search;
         break;
       case 'custom-items':
-          this.activeToolbarItem = ToolbarOptions.CustomItem;
-          break;
+        this.activeToolbarItem = ToolbarOptions.CustomItem;
+        break;
 
       default:
         this.activeToolbarItem = <ToolbarOptions>lastUrlPath;
@@ -88,23 +92,11 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onTakeoffToolbarSearch() {
-    this.stateService.featureDevRefactorTakeoff$.pipe(take(1)).subscribe((featureDevRefactorTakeoff) => {
-      if (featureDevRefactorTakeoff) {
-        this.router.navigateByUrl(`${this.URL_ROOT}/library/library-takeoff`);
-      } else {
-        this.router.navigateByUrl(`${this.URL_ROOT}/search`);
-      }
-    });
+    this.router.navigateByUrl(`${this.URL_ROOT}/library/library-takeoff`);
   }
 
   onTakeoffToolbarCustomItem() {
-    this.stateService.featureDevRefactorCustomTakeoff$.pipe(take(1)).subscribe((featureDevRefactorCustomTakeoff) => {
-      if (featureDevRefactorCustomTakeoff) {
-        this.router.navigateByUrl(`${this.URL_ROOT}/custom-items/customtakeoff`);
-      } else {
-        this.router.navigateByUrl(`${this.URL_ROOT}/custom-item`);
-      }
-    });
+    this.router.navigateByUrl(`${this.URL_ROOT}/custom-items/customtakeoff`);
   }
 
   onTakeoffToolbarAuditTrail() {
@@ -112,13 +104,7 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onTakeOffToolbarFavoritesTakeoff() {
-    this.stateService.featureRefactorFavoriteTakeoff$.pipe(take(1)).subscribe((favoriteTakeoffRefactor) => {
-      if (favoriteTakeoffRefactor) {
-        this.router.navigateByUrl(`${this.URL_ROOT}/favorite/favorite-takeoff`);
-      } else {
-        this.router.navigateByUrl(`${this.URL_ROOT}/favorites`);
-      }
-    });
+    this.router.navigateByUrl(`${this.URL_ROOT}/favorite/favorite-takeoff`);
   }
 
   onTakeoffToolbarHvac() {
@@ -126,15 +112,7 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onTakeoffToolbarAssembliesTakeoff() {
-    this.stateService.featureDevRefactorAssemblyTakeoff$
-      .pipe(take(1))
-      .subscribe((featureDevRefactorAssemblyTakeoff) => {
-        if (featureDevRefactorAssemblyTakeoff) {
-          this.router.navigateByUrl(`${this.URL_ROOT}/assembly/assemblytakeoff`);
-        } else {
-          this.router.navigateByUrl(`${this.URL_ROOT}/assemblies`);
-        }
-      });
+    this.router.navigateByUrl(`${this.URL_ROOT}/assembly/assemblytakeoff`);
   }
 
   onReplacementSuccess() {

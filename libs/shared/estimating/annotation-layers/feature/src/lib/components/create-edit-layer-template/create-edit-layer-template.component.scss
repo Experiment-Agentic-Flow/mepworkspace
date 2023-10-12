@@ -1,24 +1,138 @@
+@import 'trimbleThemes/theme.scss';
+
 .form-container {
   display: flex;
   justify-content: space-between;
   flex-direction: column;
   gap: 16px;
 
-  .inputs-container {
+  .inputs-container,
+  .add-layers-container {
     display: flex;
     flex-direction: column;
     gap: 8px;
+  }
 
+  .inputs-container {
     .description-input {
       height: 100px;
       resize: none;
     }
   }
 
+  .layers-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: $col_black;
+  }
+
+  .add-layers-container {
+    .add-layers-table {
+      display: flex;
+      flex-direction: column;
+
+      .add-layers-table-body {
+        // add virtual scroll bar only when needed
+        max-height: 330px;
+        overflow-y: auto;
+        border-right: 1px solid $col_gray_15;
+
+        &::-webkit-scrollbar {
+          width: 6px;
+        }
+        &::-webkit-scrollbar-thumb {
+          width: 6px;
+          background-color: $col_gray_11;
+          border-radius: 3px;
+        }
+      }
+
+      .add-layers-table-head,
+      .add-layers-table-row {
+        display: flex;
+        border: 1px solid $col_gray_15;
+        .layer-style-table-column {
+          .layer-style-selector {
+            width: 100%;
+          }
+        }
+        .layer-name-table-column,
+        .layer-style-table-column {
+          flex: 1 1;
+          justify-content: flex-start;
+          border-right: 1px solid $col_gray_15;
+          padding: 10px 12px;
+        }
+        .remove-layer-table-column {
+          justify-content: center;
+          min-width: 64px;
+          .remove-layer-button {
+            border: 0;
+            background-color: unset;
+            &:disabled {
+              opacity: 0.5;
+            }
+            &:focus,
+            &:focus-visible {
+              border: 0;
+              outline: 0;
+            }
+          }
+        }
+
+        .remove-layer-table-column-scrollbar {
+          min-width: 58px !important;
+          border-right: 1px solid $col_gray_15 !important;
+        }
+
+        .layer-name-table-column,
+        .layer-style-table-column,
+        .remove-layer-table-column {
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          .column-title {
+            color: $col_gray_15;
+            font-size: 14px;
+            font-weight: 600;
+          }
+        }
+      }
+      .add-layers-table-head {
+        background-color: $col_gray_17;
+        height: 32px;
+      }
+      .add-layers-table-row {
+        border-top-width: 0px;
+        border-right: none;
+      }
+    }
+
+    .btn-primary {
+      background-color: $col_white;
+      color: $col_blue;
+      border: 1px solid $col_blue;
+      border-radius: 2px;
+      &:hover:enabled {
+        color: $col_blue_light;
+      }
+    }
+  }
+
   .buttons-section {
     display: flex;
-    justify-content: flex-end;
-    gap: 8px;
+    justify-content: space-between;
+
+    .add-layers-section {
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    .save-section {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
   }
 }
 

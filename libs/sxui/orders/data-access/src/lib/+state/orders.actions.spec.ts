@@ -144,4 +144,16 @@ describe('Orders Actions', () => {
   it('should return Order Lines Details Changed action', () => {
     expect(OrdersActions.orderLinesDetailsChanged.type).toEqual('[Orders] Order Lines Details Changed');
   });
+
+  it('should return save order lines action', () => {
+    expect(OrdersActions.saveOrderLines.type).toEqual('[Orders] Save Order Lines');
+  });
+
+  it('should return save order lines success action', () => {
+    expect(OrdersActions.saveOrderLinesSuccess.type).toEqual('[Orders] Save Order Lines Success');
+  });
+
+  it('should return save orders lines failure action', () => {
+    expect(OrdersActions.saveOrderLinesFailure.type).toEqual('[Orders] Save Order Lines Failure');
+  });
 });

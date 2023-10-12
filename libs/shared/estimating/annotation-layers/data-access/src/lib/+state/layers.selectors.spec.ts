@@ -58,7 +58,7 @@ describe('Layers Selectors', () => {
         ],
         treeLoaded: true,
         nodesLoaded: true,
-        createLayerPopupVisible: false,
+        isCreateOrEditLayerPopupVisible: false,
         manageLayersVisible: false,
         isLayerSaveInProgress: false,
         isLayerDeleteInProgress: false,
@@ -67,6 +67,7 @@ describe('Layers Selectors', () => {
         customerLayerTemplateForestId: 'customer_layer_template_forest',
         layerTemplates: <LayerTemplate[]>[{ name: 'Layer Template 1' }, { name: 'Layer Template 2' }],
         isSaveTemplateDialogOpen: false,
+        isImportLayerTemplatePopupVisible: false,
       },
     };
   });
@@ -82,7 +83,7 @@ describe('Layers Selectors', () => {
       expect(result).toEqual('customer_layer_tree');
     });
 
-    it('getCurrentTree() should return the current estiamte tree id', () => {
+    it('getCurrentTree() should return the current estimate tree id', () => {
       const result = layersQuery.getCurrentTree(storeState);
       const expected = <LayerTreeResponse>{
         forestId: 'f-id',
@@ -141,8 +142,8 @@ describe('Layers Selectors', () => {
       expect(result).toEqual(expected);
     });
 
-    it('isPopupVisible() should return current state of create layer popup dialog', () => {
-      const result = layersQuery.isPopupVisible(storeState);
+    it('isCreateOrEditLayerPopupVisible() should return current state of create layer popup dialog', () => {
+      const result = layersQuery.isCreateOrEditLayerPopupVisible(storeState);
       expect(result).toEqual(false);
     });
 
@@ -240,6 +241,10 @@ describe('Layers Selectors', () => {
 
     it('getCreateEditLayerTemplateDialogOpenState() should return the current opening state for create/edit layer template dialog', () => {
       const result = layersQuery.getIsSaveTemplateDialogOpen(storeState);
+      expect(result).toBeFalse();
+    });
+    it('isImportLayerTemplatePopupVisible() should return the current opening state for import layer template dialog', () => {
+      const result = layersQuery.isImportLayerTemplatePopupVisible(storeState);
       expect(result).toBeFalse();
     });
   });

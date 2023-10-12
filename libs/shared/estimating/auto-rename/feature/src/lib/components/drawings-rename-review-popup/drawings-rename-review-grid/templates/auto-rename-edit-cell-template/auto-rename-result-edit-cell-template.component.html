@@ -1,0 +1,72 @@
+<div
+  *dxTemplate="let cell of 'autoRenameResultEditCellTemplateComponent'"
+  [attr.data-test-row]="cell.rowIndex"
+  [attr.data-test-field]="cell.column.name"
+  [title]="cell.value"
+>
+  <div class="auto-rename-wrapper" *transloco="let t; read: 'sharedAutoRenameFeature.drawingsRenameReview'">
+    <form [formGroup]="renameDrawingForm" class="rename-drawing-form">
+      <div>
+        <div>
+          <input
+            #drawingName
+            id="drawingName"
+            type="text"
+            class="theme-input input-with-clear"
+            [ngModel]="
+              cell.data.extractedDrawingName === '' ? cell.data.originalDrawingName : cell.data.extractedDrawingName
+            "
+            [class.invalid]="renameDrawingForm.get('drawingName').errors"
+            formControlName="drawingName"
+          />
+          <label class="theme-input-error-message" *ngIf="renameDrawingForm.get('drawingName').errors?.isEmpty">
+            {{ t('grid.noValueValidationMessage') }}
+          </label>
+          <label class="theme-input-error-message" *ngIf="renameDrawingForm.get('drawingName').errors?.nameExists">
+            {{ t('grid.duplicateValueValidationMessage') }}
+          </label>
+        </div>
+      </div>
+    </form>
+    <div id="buttonSection">
+      <div>
+        <button #saveButton id="saveButton" type="submit" class="theme-input-icon" (click)="onSaveButtonClicked(cell)">
+          <i class="ticons ticons-check_circle_outline"></i>
+        </button>
+      </div>
+      <dx-tooltip
+        [target]="saveButton"
+        position="top"
+        showEvent="dxhoverstart"
+        hideEvent="dxhoverend"
+        [hideOnOutsideClick]="false"
+      >
+        <div *dxTemplate="let data of 'content'">
+          <p>{{ t('grid.saveEditTooltip') }}</p>
+        </div>
+      </dx-tooltip>
+      <div>
+        <button
+          #cancelButton
+          id="cancelButton"
+          type="button"
+          class="theme-input-icon"
+          (click)="onCancelButtonClicked(cell)"
+        >
+          <i class="ticons ticons-cancel_outline"></i>
+        </button>
+      </div>
+      <dx-tooltip
+        [target]="cancelButton"
+        position="top"
+        showEvent="dxhoverstart"
+        hideEvent="dxhoverend"
+        [hideOnOutsideClick]="false"
+      >
+        <div *dxTemplate="let data of 'content'">
+          <p>{{ t('grid.cancelEditTooltip') }}</p>
+        </div>
+      </dx-tooltip>
+    </div>
+  </div>
+</div>

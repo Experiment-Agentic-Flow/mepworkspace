@@ -6,6 +6,7 @@ import { LicenseFacade } from "@hcworkspace/shared/platform/mep-license/data-acc
 import { TranslocoService } from "@ngneat/transloco";
 import { Subject } from "rxjs";
 import { take, takeUntil } from "rxjs/operators";
+import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 
 @Component({
   selector: "twineworkspace-labeqdb-crew-container",
@@ -57,7 +58,7 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
 
   ngOnInit(): void {
     this.labEqDbsFacade.allTrades$.pipe(takeUntil(this.unsubscribe)).subscribe((allTrades) => {
-      this.allTrades = allTrades;
+      this.allTrades = allTrades.sort((a,b) => FieldUtils.compareCodeAndName(a, b));
       this.filterTrades();
     });
 

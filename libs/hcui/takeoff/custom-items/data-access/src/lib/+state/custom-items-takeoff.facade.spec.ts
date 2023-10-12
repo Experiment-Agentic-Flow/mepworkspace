@@ -109,4 +109,20 @@ describe('CustomItemsTakeoffFacade', () => {
 
     expect(emits[0]).toEqual({ ...expected, type: '[Custom Items Takeoff Search] Initiate Replace Item' });
   });
+
+  it('contentSize$ should return sizeString value', () => {
+    const expected = '3x4';
+    const getContentSizeSpy = spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === CustomItemsTakeoffSelectors.getContentSize) {
+        return of(expected);
+      }
+    });
+    const subject = TestBed.inject(CustomItemsTakeoffFacade);
+
+    const emits = [];
+    subject.contentSize$.subscribe((contentSize) => emits.push(contentSize));
+
+    expect(emits[0]).toEqual(expected);
+    expect(getContentSizeSpy).toHaveBeenCalled();
+  });
 });

@@ -1608,6 +1608,6 @@ describe(CostLibraryComponent.name, () => {
     component.showCostLibraryItemsImportModal();
     expect(spy).toHaveBeenCalled();
     expect(loadImportFieldsSpy).toHaveBeenCalled();
-    expect(component.costLibraryItemsImportOptions.mappedFieldNames ).toEqual([]);
+    expect(component.costLibraryItemsImportOptions.mappedItems.length).toBe(0);
   });
 });

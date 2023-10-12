@@ -115,7 +115,7 @@ describe('AutomaticFittings Reducer', () => {
       connectors: currentConnectors,
       lineSegments: currentLineSegments,
       connectorToSolve: currentConnectors[1],
-      fittingSolutions: fittingSolutions
+      partialFittingSolutions: fittingSolutions
     };
 
     const result = reducer(state, AutomaticFittingsActions.removeLastConnector());
@@ -128,7 +128,7 @@ describe('AutomaticFittings Reducer', () => {
     expect(result.connectors).toEqual(expectedConnectors);
     expect(result.lineSegments).toEqual(expectedLineSegments);
     expect(result.connectorToSolve).toEqual(expectedConnectorToSolve);
-    expect(result.fittingSolutions).toEqual(expectedFittingSolutions);
+    expect(result.partialFittingSolutions).toEqual(expectedFittingSolutions);
   });
 
   it('should remove the connectors, lineSegments, fittingSolutions and connectorToSolve on clearSolutions', () => {
@@ -139,7 +139,7 @@ describe('AutomaticFittings Reducer', () => {
       connectors: currentConnectors,
       lineSegments: currentLineSegments,
       connectorToSolve: currentConnectors[1],
-      fittingSolutions: [<EstimateLineItem>{ id: '12' }]
+      partialFittingSolutions: [<EstimateLineItem>{ id: '12' }]
     };
 
     const result = reducer(state, AutomaticFittingsActions.clearSolutions());
@@ -147,19 +147,19 @@ describe('AutomaticFittings Reducer', () => {
     expect(result.connectors).toEqual([]);
     expect(result.lineSegments).toEqual([]);
     expect(result.connectorToSolve).toEqual(undefined);
-    expect(result.fittingSolutions).toEqual([]);
+    expect(result.partialFittingSolutions).toEqual([]);
   });
 
   it('should set fittingSolutions on generateCustomSolutionSuccess', () => {
     const fittingSolutions = [<EstimateLineItem>{ id: '1' }];
     const state = <AutomaticFittingsState>{
       ...initialState,
-      fittingSolutions: fittingSolutions,
+      partialFittingSolutions: fittingSolutions,
     };
 
     const expectedLineItemFittingSolution = <any>{ id: '12' };
-    const result = reducer(state, AutomaticFittingsActions.generateCustomSolutionSuccess({ lineItemFittingSolution: expectedLineItemFittingSolution }));
+    const result = reducer(state, AutomaticFittingsActions.generateCustomSolutionSuccess({ partialLineItemFittingSolution: expectedLineItemFittingSolution }));
 
-    expect(result.fittingSolutions).toEqual([...fittingSolutions, expectedLineItemFittingSolution]);
+    expect(result.partialFittingSolutions).toEqual([...fittingSolutions, expectedLineItemFittingSolution]);
   });
 });

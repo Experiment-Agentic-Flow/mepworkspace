@@ -1,4 +1,5 @@
 using MEP.automation.core;
+using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Pages;
 
 namespace MEP.automation.graphicalTakeoff.Helper
@@ -7,6 +8,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
   {
     private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+    private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
 
     public SecondaryDrawingWindowHelper(WebDriverManager webDriverManager)
@@ -14,6 +16,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _webDriverManager = webDriverManager;
       _canvasDrawingDropdownPage = new CanvasDrawingDropdownPage(webDriverManager);
       _canvasLeftHandNavigationToolbarPage = new CanvasLeftHandNavigationToolbarPage(webDriverManager);
+      _waitHelper = new WaitHelper(webDriverManager);
     }
 
     public void CloseOpenSecondaryDrawingTabs()
@@ -30,6 +33,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
     public void LaunchSecondaryDrawingWindowByIndexFromCanvasDrawingDropdown()
     {
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
+      _waitHelper.PowerNap("medium");
       _canvasDrawingDropdownPage.ClickDrawingDropdownSecondaryDrawingWindowButton();
     }
 

@@ -84,6 +84,7 @@ import { ForecastComponent } from './forecast/forecast.component';
 import { ForecastSelectionComponent } from './forecast/selection/forecast-selection.component';
 import { ForecastReportComponent } from './forecast/report/forecast-report.component';
 import { ContractorReportsComponent } from './reports/contractor-reports.component';
+import { CustomerSelectComponent } from './reports/contractor/customer-select.component';
 
 @NgModule({
   declarations: [
@@ -96,6 +97,7 @@ import { ContractorReportsComponent } from './reports/contractor-reports.compone
     ProfileComponent,
     TabbedReportsComponent,
     ContractorReportsComponent,
+    CustomerSelectComponent,
     SpinnerComponent,
     SuccessMessageComponent,
     TermsComponent,

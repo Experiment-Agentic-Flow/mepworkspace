@@ -162,6 +162,18 @@ const routes: Routes = [
     },
   },
   {
+    path: ROUTE_PATHS.QUANTITY_TAKEOFF_3D_MODEL,
+    loadChildren: () =>
+      import('@hcworkspace/livecount/quantity-takeoff/feature').then((m) => m.QuantityTakeoffFeatureModule),
+    canActivate: [MepAuthenticateGuard, AccessGuard, JobsGuard, FeatureFlagGuard],
+    data: {
+      jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
+      menuType: menuType.jobs,
+      menuItemIds: ['menuQuantityTakeoff'],
+      featureFlagGuard: { name: 'LiveCount_TakeoffManager', redirectTo: ROUTE_PATHS.JOBS, useDefaultRedirect: false },
+    },
+  },
+  {
     path: ROUTE_PATHS.MANAGE_PROJECT,
     component: ManageProjectComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard],
@@ -300,8 +312,8 @@ const routes: Routes = [
   providers: [RedirectGuard],
   declarations: [RedirectGuard],
   imports: [
-    BrowserModule,
-    RouterModule.forRoot(routes, { paramsInheritanceStrategy: 'always' }),
+   BrowserModule, 
+   RouterModule.forRoot(routes, { paramsInheritanceStrategy: 'always' }),
   ],
   exports: [RouterModule],
 })

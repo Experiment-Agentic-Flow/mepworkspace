@@ -14,6 +14,9 @@ namespace analyticsPortal_e2e.TestData
   partial class ReportsDataRoot
   {
     public ReportsPageData ReportsPageTabs { get; set; }
-    public ReportsPageData ItemSearchReport { get; set; }
+    public ReportsPageData ReportsPageUrls { get; set; }
+    public ReportsPageData ItemSearch { get; set; }
+    public ReportsPageData TrimbleConstructionContent { get; set; }
+    public ReportsPageData ContentHealth { get; set; }
   }
 }

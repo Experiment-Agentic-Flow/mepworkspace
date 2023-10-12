@@ -10,4 +10,7 @@ export class UpdateOrderRequest {
   billing: CivicAddress;
   internalNotes: string;
   erpSync: ErpSync;
+  supplierId: string;
+  supplierName: string;
+  isDigital: boolean;
 }

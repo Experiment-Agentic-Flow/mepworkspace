@@ -1,0 +1,53 @@
+<div
+  #summaryDescriptionTemplate
+  *dxTemplate="let cell of 'summaryDescriptionTemplate'"
+  [attr.data-test-row]="cell.rowIndex"
+  [attr.data-test-field]="cell.column.dataField"
+>
+  <div class="summary-description-container">
+    <div *ngIf="!!cell.data.replacedId" #summaryDescriptionAlternateIcon class="summary-description-alternate-icon">
+      <img src="./assets/shared/images/alternate-item.svg" />
+
+      <dx-tooltip
+        [target]="summaryDescriptionAlternateIcon"
+        position="bottom"
+        showEvent="dxhoverstart"
+        hideEvent="dxhoverend"
+      >
+        <div *dxTemplate="let data of 'content'">
+          {{ 'summaryFeature.grid.alternateItemTooltip' | transloco }}
+        </div>
+      </dx-tooltip>
+    </div>
+    <div
+      class="summary-description-text text-truncate"
+      (click)="onDescriptionClick(cell.data.replacedId)"
+      [style.cursor]="!!cell.data.replacedId ? 'pointer' : 'default'"
+      [title]="cell.text"
+    >
+      {{ cell.text }}
+
+      <dx-popup
+        height="auto"
+        [width]="ORIGINAL_ITEM_DETAILS_POPUP_WIDTH"
+        *ngIf="!!activeReplacedId && activeReplacedId === cell.data.replacedId"
+        [hideOnOutsideClick]="true"
+        (onHidden)="onSummaryOriginalItemDetailsPopupClose()"
+        [position]="{ at: 'left bottom', my: 'left top', of: summaryDescriptionTemplate }"
+        [shading]="false"
+        [showCloseButton]="false"
+        [showTitle]="false"
+        [visible]="true"
+        [wrapperAttr]="{
+          class: 'summary-original-item-details-popup'
+        }"
+      >
+        <mep-item-info
+          [title]="'summaryFeature.grid.originalItem.title' | transloco"
+          [items]="summaryOriginalItemDetails$ | async"
+          (closeClick)="onSummaryOriginalItemDetailsPopupClose()"
+        ></mep-item-info>
+      </dx-popup>
+    </div>
+  </div>
+</div>

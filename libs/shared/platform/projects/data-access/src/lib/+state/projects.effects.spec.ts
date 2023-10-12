@@ -51,16 +51,19 @@ describe('ProjectsEffects', () => {
     });
   });
 
-  it('should be created', () => {
-    effects = TestBed.inject(ProjectsEffects);
-    expect(effects).toBeTruthy();
+  describe('ngrxOnInitEffects', () => {
+    it('should return an action of projectsEffectsInit type', () => {
+      effects = TestBed.inject(ProjectsEffects);
+      const result = effects.ngrxOnInitEffects();
+
+      expect(result.type).toEqual(ProjectsActions.projectsEffectsInit.type);
+    });
   });
 
   describe('loadProjects$', () => {
     const mockProject1 = { id: 'proj1', name: 'Project 1', license: { accounts: [{ accountId: 'abc42' }] } };
     const mockProject2 = { id: 'proj2', name: 'Project 2', license: { accounts: [{ accountId: 'abc43' }] } };
     const mockProject3 = { id: 'proj3', name: 'Project 3', license: { accounts: [{ accountId: 'abc42' }] } };
-    const mockProject4 = { id: 'proj4', name: 'Project 4' };
 
     it('should fetch all projects for the user (regardless of company) and the users roles and map the user Roles into the projects list and dispatch loadProjectsSuccess', () => {
       const service = TestBed.inject(ProjectsService);
@@ -127,7 +130,6 @@ describe('ProjectsEffects', () => {
     it('should dispatch loadProjectsError action when error is thrown from getAllProjects on the service ', () => {
       effects = TestBed.inject(ProjectsEffects);
       const service = TestBed.inject(ProjectsService);
-      const projectsData = [{ name: 'Project 1' }];
       service.getAllProjects = jasmine.createSpy('getAllProjects').and.returnValue(throwError('error'));
       service.getCurrentUserRoleForAllProjects = jasmine.createSpy('getCurrentUserRoleForAllProjects').and.returnValue(
         of([
@@ -152,7 +154,6 @@ describe('ProjectsEffects', () => {
     it('should dispatch loadProjectsError action when error is thrown from getCurrentUserRoleForAllProjects on the service ', () => {
       effects = TestBed.inject(ProjectsEffects);
       const service = TestBed.inject(ProjectsService);
-      const projectsData = [{ name: 'Project 1' }];
       service.getAllProjects = jasmine
         .createSpy('getAllProjects')
         .and.returnValue(of([mockProject1, mockProject2, mockProject3]));
@@ -175,7 +176,6 @@ describe('ProjectsEffects', () => {
     it('should dispatch loadProjectsError action when error is thrown from both service calls', () => {
       effects = TestBed.inject(ProjectsEffects);
       const service = TestBed.inject(ProjectsService);
-      const projectsData = [{ name: 'Project 1' }];
       service.getAllProjects = jasmine.createSpy('getAllProjects').and.returnValue(throwError('error'));
       service.getCurrentUserRoleForAllProjects = jasmine
         .createSpy('getCurrentUserRoleForAllProjects')
@@ -286,7 +286,6 @@ describe('ProjectsEffects', () => {
     it('should dispatch setCustomersConnectLicenseIdFailure action when error is thrown from service ', () => {
       effects = TestBed.inject(ProjectsEffects);
       const service = TestBed.inject(ProjectsService);
-      const projectsData = [{ name: 'Project 1' }];
       service.getConnectLicenses = jasmine.createSpy('getUsersConnectLicenses').and.returnValue(throwError('failed'));
       let result;
       effects.setCustomersConnectLicenseId$.subscribe((action) => (result = action));
@@ -405,7 +404,6 @@ describe('ProjectsEffects', () => {
     it('should dispatch createProjectError action when error is thrown from service ', () => {
       effects = TestBed.inject(ProjectsEffects);
       const service = TestBed.inject(ProjectsService);
-      const projectsData = [{ name: 'Project 1' }];
       service.createProject = jasmine.createSpy('createProject').and.returnValue(throwError('error'));
       let result;
       effects.createProject$.subscribe((action) => (result = action));
@@ -739,7 +737,7 @@ describe('ProjectsEffects', () => {
       );
 
       effects = TestBed.inject(ProjectsEffects);
-      effects.getFilesAndFolders$.subscribe((result) => {
+      effects.getFilesAndFolders$.subscribe(() => {
         expect(service.getFilesAndFolders).toHaveBeenCalledOnceWith('selected-project-id');
         done();
       });

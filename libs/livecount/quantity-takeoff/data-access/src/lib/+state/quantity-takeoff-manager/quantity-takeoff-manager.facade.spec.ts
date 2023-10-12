@@ -110,46 +110,30 @@ describe('QuantityTakeoffManagerFacade', () => {
     });
   });
 
-  describe('generateDefaultView', () => {
-    it('should dispatch generateDefaultView action', () => {
+  describe('setCurrentGridState', () => {
+    it('should dispatch setCurrentGridState action', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
       const gridState = { id: 'default', name: 'Default', gridConfig: { filterPanel: true } };
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.generateDefaultView(gridState);
+      subject.setCurrentGridState(gridState);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.generateDefaultView({ gridState }));
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.setCurrentGridState({ gridState }));
     });
   });
 
-  describe('setSelectedView', () => {
-    it('should dispatch setSelectedView action', () => {
+  describe('setGridEdited', () => {
+    it('should dispatch setGridEdited action', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
-
-      const view = { id: 'default', name: 'Default' };
+      const edited = true;
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.setSelectedView(view);
+      subject.setGridEdited(edited);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.setSelectedView({ view }));
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.setGridEdited({ edited }));
     });
-  });
-
-  describe('loadView', () => {
-    it('should load view from state', fakeAsync(() => {
-      const gridState = { id: 'default', name: 'Default', gridConfig: { filterPanel: true } };
-      const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(QuantityTakeoffManagerSelector.getGridState, gridState);
-
-      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-
-      subject.loadView().then(function (result) {
-        expect(result).toBe(gridState);
-        tick();
-      });
-    }));
   });
 });

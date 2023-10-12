@@ -12,6 +12,7 @@
     .action-items {
       display: flex;
       height: 100%;
+      min-height: 39px;
       justify-content: flex-end;
     }
     .action-item {

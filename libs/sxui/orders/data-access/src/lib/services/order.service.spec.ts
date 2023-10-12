@@ -10,6 +10,7 @@ import {
   OrderStatusEnum,
   Paginated,
   ProgressStatusEnum,
+  ResolutionEnum,
 } from '@hcworkspace/sxui/orders/model';
 import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
 import { OrderService } from './order.service';
@@ -91,6 +92,7 @@ describe('OrderService', () => {
       manufacturerName: 'manufacturer-name-1',
       orderId: 'order-id-1',
       size: 'size-1',
+      resolution: ResolutionEnum.Accepted,
       requestPricing: {
         currency: 'USD',
         unitPrice: 10,

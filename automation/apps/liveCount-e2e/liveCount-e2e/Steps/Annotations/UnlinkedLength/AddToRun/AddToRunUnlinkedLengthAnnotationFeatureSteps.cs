@@ -1,4 +1,5 @@
 using liveCount_e2e.TestData;
+using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
@@ -11,24 +12,32 @@ using Xunit;
 namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.AddToRun
 {
   [Binding]
-  class AddToRunUnlinkedLengthAnnotationFeatureSteps
+  internal class AddToRunUnlinkedLengthAnnotationFeatureSteps
   {
-    //Coordinate Data
-    CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
-    CanvasCoordinates xy150CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[5];
-    CanvasCoordinates xy300CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[4];
+    private CanvasAnnotationHelper _canvasAnnotationHelper;
+
+    private CanvasContextMenuHelper _canvasContextMenuHelper;
+
+    private CanvasKeyboardShortcutsHelper _canvasKeyboardShortcutsHelper;
+
+    private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
+
+    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+
+    private WaitHelper _waitHelper;
 
     //Annotation Properties Data - Imperial
-    AnnotationProperties annotationPropertiesImperialUnlinkedLengthAddToRun1Segment = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/UnlinkedLength/AddToRun/Imperial.json"))[0];
+    private AnnotationProperties annotationPropertiesImperialUnlinkedLengthAddToRun1Segment = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/UnlinkedLength/AddToRun/Imperial.json"))[0];
 
     //Annotation Properties Data - Metric
-    AnnotationProperties annotationPropertiesMetricUnlinkedLengthAddToRun1Segment = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/UnlinkedLength/AddToRun/Metric.json"))[0];
+    private AnnotationProperties annotationPropertiesMetricUnlinkedLengthAddToRun1Segment = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/UnlinkedLength/AddToRun/Metric.json"))[0];
 
-    private CanvasAnnotationHelper _canvasAnnotationHelper;
-    private CanvasContextMenuHelper _canvasContextMenuHelper;
-    private CanvasKeyboardShortcutsHelper _canvasKeyboardShortcutsHelper;
-    private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
-    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    private CanvasCoordinates xy150CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[5];
+
+    private CanvasCoordinates xy300CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[4];
+
+    //Coordinate Data
+    private CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
 
     public AddToRunUnlinkedLengthAnnotationFeatureSteps
      (
@@ -36,7 +45,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.AddToRun
      CanvasContextMenuHelper canvasContextMenuHelper,
      CanvasKeyboardShortcutsHelper canvasKeyboardShortcutsHelper,
      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
-     GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage
+     GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
+     WaitHelper waitHelper
      )
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
@@ -44,36 +54,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.AddToRun
       _canvasKeyboardShortcutsHelper = canvasKeyboardShortcutsHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+      _waitHelper = waitHelper;
     }
-
-    [When(@"the estimator activates add to run by context menu")]
-    public void WhenTheEstimatorActivatesAddToRunByContextMenu()
-    {
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy150CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "addToRun");
-    }
-
-    [When(@"the estimator draws additional segment")]
-    public void WhenTheEstimatorDrawsAdditionalSegment()
-    {
-      int[] xyCoords = {
-        xy300CanvasCoordinates.xCoord,
-        xy150CanvasCoordinates.yCoord,
-      };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-    }
-
-    [When(@"the estimator draws additional segment and remains in draw operation")]
-    public void WhenTheEstimatorDrawsAdditionalSegmentAndRemainsInDrawOperation()
-    {
-      int[] xyCoords = {
-        xy300CanvasCoordinates.xCoord,
-        xy150CanvasCoordinates.yCoord,
-      };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-    }
-
 
     [Then(@"the estimator validates the Annotation Properties Side Panel for (.*) unlinked length increased by add to run")]
     public void ThenTheEstimatorValidatesTheAnnotationPropertiesSidePanelForUnlinkedLengthIncreasedByAddToRun(string unitOfMeasure)
@@ -108,6 +90,12 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.AddToRun
       }
     }
 
+    [When(@"the estimator activates add to run by context menu")]
+    public void WhenTheEstimatorActivatesAddToRunByContextMenu()
+    {
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy150CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "addToRun");
+    }
+
     [When(@"the estimator activates add to run by shortcut key")]
     public void WhenTheEstimatorActivatesAddToRunByShortcutKey()
     {
@@ -122,10 +110,37 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.AddToRun
         xy85CanvasCoordinates.yCoord,
       };
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords2);
+      _waitHelper.PowerNap("medium");
       _canvasKeyboardShortcutsHelper.AddToRunDefaultKeyboardShortcut();
+      _waitHelper.PowerNap("medium");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      _waitHelper.PowerNap("medium");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords2);
+      _waitHelper.PowerNap("medium");
+    }
+
+    [When(@"the estimator draws additional segment")]
+    public void WhenTheEstimatorDrawsAdditionalSegment()
+    {
+      int[] xyCoords = {
+        xy300CanvasCoordinates.xCoord,
+        xy150CanvasCoordinates.yCoord,
+      };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _waitHelper.PowerNap("medium");
+    }
+
+    [When(@"the estimator draws additional segment and remains in draw operation")]
+    public void WhenTheEstimatorDrawsAdditionalSegmentAndRemainsInDrawOperation()
+    {
+      int[] xyCoords = {
+        xy300CanvasCoordinates.xCoord,
+        xy150CanvasCoordinates.yCoord,
+      };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
   }
 }

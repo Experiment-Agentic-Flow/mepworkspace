@@ -58,9 +58,9 @@ export const environment = {
   */
 
   // Web Service Urls (When running services on localhast)
-  //reportServiceUrl: 'http://localhost:2502/',
+  // reportServiceUrl: 'http://localhost:2502/',
   // notificationServiceUrl: 'http://localhost:43839/',
-  //userServiceUrl: 'http://localhost:42951/',
+  // userServiceUrl: 'http://localhost:42951/',
   // customerListUrl: 'https://stg-services.trimbleplatform.ninja/licenses/Customer/list'
 
   // Web Service Urls (Dev Environment)
@@ -142,7 +142,8 @@ export const environment = {
       rawContribution: '6b17438a-d868-4041-b0e2-5f3e8e5f94bb',
       manufacturersGap: '5dbe19d1-76bd-43e7-a266-638c8466b1e9',
       manufacturerSegmentation: 'fd39d9ce-8c89-4c52-8d7d-b3357659cd3f',
-      qbr: 'b07f5360-253c-4ce7-a9cf-bde129a0e190'
+      qbr: 'b07f5360-253c-4ce7-a9cf-bde129a0e190',
+      sellerMap: 'f2b11782-d022-4c3b-8ffc-50a1f717d06d'
     }
   }
 };

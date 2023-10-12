@@ -5,8 +5,6 @@ using MEP.automation.core.Helpers;
 using MEP.automation.pricing.Helper;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
-using OpenQA.Selenium;
-using OpenQA.Selenium.Chrome;
 using sxui_e2e.Helper;
 using sxui_e2e.Pages;
 using sxui_e2e.TestData;
@@ -28,7 +26,7 @@ namespace sxui_e2e.Steps
     private ProjectFields _projectFields;
     private ProjectHelper _projectHelper;
     private WaitHelper _waitHelper;
-    private ScenarioContext _scenarioContext;
+    private ScenarioContext _scenarioContext;    
     private int[] xyCoords = { 0, 0, 500, 0 };
     private WebDriverManager _webDriverManager;
 

@@ -34,7 +34,7 @@ describe('PricingResultsGridConfig', () => {
   });
 
   it('should add base columns by default', () => {
-    const dataFields = ['itemDescription', 'size', 'uom', 'quantity', 'acceptedPrice', 'budget'];
+    const dataFields = ['groupAlternate','itemDescription', 'size', 'uom', 'quantity', 'acceptedPrice', 'budget'];
     const config = TestBed.inject(PricingResultsGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
@@ -45,11 +45,12 @@ describe('PricingResultsGridConfig', () => {
 
   [
     {
-      dataFields: ['itemDescription', 'size', 'uom', 'quantity', '1', '2', 'acceptedPrice', 'budget'],
+      dataFields: ['groupAlternate','itemDescription', 'size', 'uom', 'quantity', '1', '2', 'acceptedPrice', 'budget'],
       isDistributorStockVisible: false,
     },
     {
       dataFields: [
+        'groupAlternate',
         'itemDescription',
         'size',
         'uom',
@@ -97,8 +98,8 @@ describe('PricingResultsGridConfig', () => {
 
       config.getGridOptions([{ distributorId: '1', name: 'distributor1' }] as any, testCase.isDistributorStockVisible);
 
-      expect(config.options.columns[4].caption).toEqual('distributor1 ($)');
-      expect(config.options.columns[4].dataField).toEqual('1');
+      expect(config.options.columns[5].caption).toEqual('distributor1 ($)');
+      expect(config.options.columns[5].dataField).toEqual('1');
     });
   });
   [{ isDistributorStockVisible: false }, { isDistributorStockVisible: true }].forEach((testCase) => {
@@ -113,12 +114,12 @@ describe('PricingResultsGridConfig', () => {
 
       config.getGridOptions([{ distributorId: '1', name: 'distributor1' }] as any, testCase.isDistributorStockVisible);
 
-      expect(config.options.columns[4].caption).toEqual('distributor1');
-      expect(config.options.columns[4].dataField).toEqual('1');
+      expect(config.options.columns[5].caption).toEqual('distributor1');
+      expect(config.options.columns[5].dataField).toEqual('1');
     });
   });
   it('should add distributor column in alphabatical order', () => {
-    const dataFields = ['itemDescription', 'size', 'uom', 'quantity', '4', '1', '3', '2', 'acceptedPrice', 'budget'];
+    const dataFields = ['groupAlternate','itemDescription', 'size', 'uom', 'quantity', '4', '1', '3', '2', 'acceptedPrice', 'budget'];
     const config = TestBed.inject(PricingResultsGridConfig);
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = () => {
@@ -147,7 +148,7 @@ describe('PricingResultsGridConfig', () => {
       return <any>'$';
     };
     const config = TestBed.inject(PricingResultsGridConfig);
-    const expectedNoOfColumns = 10;
+    const expectedNoOfColumns = 11;
 
     config.getGridOptions(
       [
@@ -157,17 +158,17 @@ describe('PricingResultsGridConfig', () => {
       true
     );
 
-    expect(config.options.columns[4].caption).toEqual('distributor1');
-    expect(config.options.columns[4].dataField).toEqual('1');
+    expect(config.options.columns[5].caption).toEqual('distributor1');
+    expect(config.options.columns[5].dataField).toEqual('1');
 
-    expect(config.options.columns[5].caption).toEqual('distributor1 Stock');
-    expect(config.options.columns[5].dataField).toEqual('1 stock');
+    expect(config.options.columns[6].caption).toEqual('distributor1 Stock');
+    expect(config.options.columns[6].dataField).toEqual('1 stock');
 
-    expect(config.options.columns[6].caption).toEqual('distributor2');
-    expect(config.options.columns[6].dataField).toEqual('2');
+    expect(config.options.columns[7].caption).toEqual('distributor2');
+    expect(config.options.columns[7].dataField).toEqual('2');
 
-    expect(config.options.columns[7].caption).toEqual('distributor2 Stock');
-    expect(config.options.columns[7].dataField).toEqual('2 stock');
+    expect(config.options.columns[8].caption).toEqual('distributor2 Stock');
+    expect(config.options.columns[8].dataField).toEqual('2 stock');
 
     expect(config.options.columns.length).toEqual(expectedNoOfColumns);
   });
@@ -180,7 +181,7 @@ describe('PricingResultsGridConfig', () => {
       return <any>'$';
     };
     const config = TestBed.inject(PricingResultsGridConfig);
-    const expectedNoOfColumns = 8;
+    const expectedNoOfColumns = 9;
 
     config.getGridOptions(
       [
@@ -190,11 +191,11 @@ describe('PricingResultsGridConfig', () => {
       false
     );
 
-    expect(config.options.columns[4].caption).toEqual('distributor1');
-    expect(config.options.columns[4].dataField).toEqual('1');
+    expect(config.options.columns[5].caption).toEqual('distributor1');
+    expect(config.options.columns[5].dataField).toEqual('1');
 
-    expect(config.options.columns[5].caption).toEqual('distributor2');
-    expect(config.options.columns[5].dataField).toEqual('2');
+    expect(config.options.columns[6].caption).toEqual('distributor2');
+    expect(config.options.columns[6].dataField).toEqual('2');
 
     expect(config.options.columns.length).toEqual(expectedNoOfColumns);
   });
@@ -207,7 +208,7 @@ describe('PricingResultsGridConfig', () => {
       return <any>'$';
     };
     const config = TestBed.inject(PricingResultsGridConfig);
-    const expectedNoOfColumns = 10;
+    const expectedNoOfColumns = 11;
 
     config.getGridOptions(
       [
@@ -217,17 +218,17 @@ describe('PricingResultsGridConfig', () => {
       true
     );
 
-    expect(config.options.columns[4].caption).toEqual('distributor1 ($)');
-    expect(config.options.columns[4].dataField).toEqual('1');
+    expect(config.options.columns[5].caption).toEqual('distributor1 ($)');
+    expect(config.options.columns[5].dataField).toEqual('1');
 
-    expect(config.options.columns[5].caption).toEqual('distributor1 Stock');
-    expect(config.options.columns[5].dataField).toEqual('1 stock');
+    expect(config.options.columns[6].caption).toEqual('distributor1 Stock');
+    expect(config.options.columns[6].dataField).toEqual('1 stock');
 
-    expect(config.options.columns[6].caption).toEqual('distributor2 ($)');
-    expect(config.options.columns[6].dataField).toEqual('2');
+    expect(config.options.columns[7].caption).toEqual('distributor2 ($)');
+    expect(config.options.columns[7].dataField).toEqual('2');
 
-    expect(config.options.columns[7].caption).toEqual('distributor2 Stock');
-    expect(config.options.columns[7].dataField).toEqual('2 stock');
+    expect(config.options.columns[8].caption).toEqual('distributor2 Stock');
+    expect(config.options.columns[8].dataField).toEqual('2 stock');
 
     expect(config.options.columns.length).toEqual(expectedNoOfColumns);
   });
@@ -240,7 +241,7 @@ describe('PricingResultsGridConfig', () => {
       return <any>'$';
     };
     const config = TestBed.inject(PricingResultsGridConfig);
-    const expectedNoOfColumns = 8;
+    const expectedNoOfColumns = 9;
 
     config.getGridOptions(
       [
@@ -250,11 +251,11 @@ describe('PricingResultsGridConfig', () => {
       false
     );
 
-    expect(config.options.columns[4].caption).toEqual('distributor1');
-    expect(config.options.columns[4].dataField).toEqual('1');
+    expect(config.options.columns[5].caption).toEqual('distributor1');
+    expect(config.options.columns[5].dataField).toEqual('1');
 
-    expect(config.options.columns[5].caption).toEqual('distributor2');
-    expect(config.options.columns[5].dataField).toEqual('2');
+    expect(config.options.columns[6].caption).toEqual('distributor2');
+    expect(config.options.columns[6].dataField).toEqual('2');
 
     expect(config.options.columns.length).toEqual(expectedNoOfColumns);
   });

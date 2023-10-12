@@ -29,6 +29,7 @@ import {
   OrderResponse,
   OrderStatusEnum,
   Paginated,
+  PhaseTypeEnum,
   Pricing,
   ProgressStatusEnum,
   ResolutionEnum
@@ -574,14 +575,20 @@ describe('OrderItemsComponent', () => {
     let deleteButton: MEPToolbarItem;
 
     [
-      { order: { isDigital: false, status: { value: OrderStatusEnum.Resubmitted } } as OrderResponse },
-      { order: { isDigital: false, status: { value: OrderStatusEnum.ChangesPending } } as OrderResponse },
-      { order: { isDigital: false, status: { value: OrderStatusEnum.Submitted } } as OrderResponse },
-      { order: { isDigital: false, status: { value: OrderStatusEnum.Declined } } as OrderResponse },
-      { order: { isDigital: false, status: { value: OrderStatusEnum.Draft } } as OrderResponse },
-      { order: { isDigital: false, status: { value: OrderStatusEnum.Ordered } } as OrderResponse },
+      { order: { isDigital: false, status: { value: OrderStatusEnum.Resubmitted }, phaseType: PhaseTypeEnum.Order } as OrderResponse },
+      { order: { isDigital: false, status: { value: OrderStatusEnum.ChangesPending }, phaseType: PhaseTypeEnum.Order } as OrderResponse },
+      { order: { isDigital: false, status: { value: OrderStatusEnum.Submitted }, phaseType: PhaseTypeEnum.Order } as OrderResponse },
+      { order: { isDigital: false, status: { value: OrderStatusEnum.Declined }, phaseType: PhaseTypeEnum.Order } as OrderResponse },
+      { order: { isDigital: false, status: { value: OrderStatusEnum.Draft }, phaseType: PhaseTypeEnum.Order } as OrderResponse },
+      { order: { isDigital: false, status: { value: OrderStatusEnum.Ordered }, phaseType: PhaseTypeEnum.Order } as OrderResponse },
+      { order: { isDigital: false, status: { value: OrderStatusEnum.Resubmitted }, phaseType: PhaseTypeEnum.Quote } as OrderResponse },
+      { order: { isDigital: false, status: { value: OrderStatusEnum.ChangesPending }, phaseType: PhaseTypeEnum.Quote } as OrderResponse },
+      { order: { isDigital: false, status: { value: OrderStatusEnum.Submitted }, phaseType: PhaseTypeEnum.Quote } as OrderResponse },
+      { order: { isDigital: false, status: { value: OrderStatusEnum.Declined }, phaseType: PhaseTypeEnum.Quote } as OrderResponse },
+      { order: { isDigital: false, status: { value: OrderStatusEnum.Draft }, phaseType: PhaseTypeEnum.Quote } as OrderResponse },
+      { order: { isDigital: false, status: { value: OrderStatusEnum.Ordered }, phaseType: PhaseTypeEnum.Quote } as OrderResponse },
     ].forEach((testData) => {
-      it(`should be visible the deleteItem button if the order has ${testData.order.status} status and is not digital`, () => {
+      it(`should be visible the deleteItem button if the ${testData.order.phaseType} has ${testData.order.status} status and is not digital`, () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.order$ = of(testData.order);
 
@@ -601,11 +608,14 @@ describe('OrderItemsComponent', () => {
     });
 
     [
-      { order: { isDigital: true, status: { value: OrderStatusEnum.Resubmitted } } as OrderResponse },
-      { order: { isDigital: true, status: { value: OrderStatusEnum.ChangesPending } } as OrderResponse },
-      { order: { isDigital: true, status: { value: OrderStatusEnum.Submitted } } as OrderResponse },
+      { order: { isDigital: true, status: { value: OrderStatusEnum.Resubmitted }, phaseType: PhaseTypeEnum.Order } as OrderResponse },
+      { order: { isDigital: true, status: { value: OrderStatusEnum.ChangesPending }, phaseType: PhaseTypeEnum.Order } as OrderResponse },
+      { order: { isDigital: true, status: { value: OrderStatusEnum.Submitted }, phaseType: PhaseTypeEnum.Order } as OrderResponse },
+      { order: { isDigital: true, status: { value: OrderStatusEnum.Resubmitted }, phaseType: PhaseTypeEnum.Quote } as OrderResponse },
+      { order: { isDigital: true, status: { value: OrderStatusEnum.ChangesPending }, phaseType: PhaseTypeEnum.Quote } as OrderResponse },
+      { order: { isDigital: true, status: { value: OrderStatusEnum.Submitted }, phaseType: PhaseTypeEnum.Quote } as OrderResponse },
     ].forEach((testData) => {
-      it(`should not be visible the deleteItem button if the order has ${testData.order.status} status and is digital`, () => {
+      it(`should not be visible the deleteItem button if the ${testData.order.phaseType} has ${testData.order.status} status and is digital`, () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.order$ = of(testData.order);
 
@@ -645,200 +655,208 @@ describe('OrderItemsComponent', () => {
       deleteButton.disableItem$.subscribe((value) => expect(value).toBeFalsy());
     });
 
-    it('should display disabled tooltip when button is disabled', () => {
-      const transloco = TestBed.inject(TranslocoService);
-      spyOn(transloco, 'translate');
-
-      deleteButton.tooltipText$.subscribe();
-      component.selectedRows$.next([]);
-
-      expect(transloco.translate).toHaveBeenCalledWith('orders.orderItems.deleteIconTooltip.disabled');
-    });
-
-    it('should display enabled tooltip when button is enabled', () => {
-      const transloco = TestBed.inject(TranslocoService);
-      spyOn(transloco, 'translate');
-
-      deleteButton.tooltipText$.subscribe();
-      component.selectedRows$.next([<OrderLineResponse>{ id: '1' }]);
-
-      expect(transloco.translate).toHaveBeenCalledWith('orders.orderItems.deleteIconTooltip.enabled');
-    });
-
-    describe('delete order line', () => {
-      let ordersFacade: OrdersFacade;
-      let toastService: MepToastService;
-      let dialogConfirmation: Subject<boolean>;
-      let dialogService: MepDialogService;
-      let translocoService: TranslocoService;
-      let isDeleteOrderSuccess: Subject<any>;
-      let isDeleteOrderFailure: Subject<any>;
-      let isDeleteOrderLineSuccess: Subject<any>;
-      let isDeleteOrderLineFailure: Subject<any>;
-
-      beforeEach(() => {
-        translocoService = TestBed.inject(TranslocoService);
-        spyOn(translocoService, 'translateObject')
-          .withArgs('orders.orderItems.deleteSuccess' as any)
-          .and.returnValue(<any>'Successfully removed the item from the order');
-
-        isDeleteOrderSuccess = new Subject();
-        isDeleteOrderFailure = new Subject();
-        isDeleteOrderLineSuccess = new Subject();
-        isDeleteOrderLineFailure = new Subject();
-
-        toastService = TestBed.inject(MepToastService);
-        spyOn(toastService, 'success');
-        spyOn(toastService, 'error');
-
-        ordersFacade = TestBed.inject(OrdersFacade);
-        spyOn(ordersFacade, 'deleteOrderLine');
-        spyOn(ordersFacade, 'deleteOrder');
-
-        ordersFacade.isDeleteOrderSuccess$ = isDeleteOrderSuccess.asObservable();
-        ordersFacade.isDeleteOrderFailure$ = isDeleteOrderFailure.asObservable();
-        ordersFacade.isDeleteOrderLineSuccess$ = isDeleteOrderLineSuccess.asObservable();
-        ordersFacade.isDeleteOrderLineFailure$ = isDeleteOrderLineFailure.asObservable();
-
-        dialogConfirmation = new Subject<boolean>();
-        dialogService = TestBed.inject(MepDialogService);
-        spyOn(dialogService, 'customDialog').and.returnValue({
-          afterClosed$: dialogConfirmation.asObservable(),
-        });
-
-        component.order = mockOrder;
-        component.orderLines = mockOrderLines.items;
-
+    [PhaseTypeEnum.Order, PhaseTypeEnum.Quote].forEach((phaseType) => {
+      it('should display disabled tooltip when button is disabled', () => {
+        const transloco = TestBed.inject(TranslocoService);
+        spyOn(transloco, 'translate');
+  
+        deleteButton.tooltipText$.subscribe();
+        component.isQuote = phaseType === PhaseTypeEnum.Quote ? true : false;
+        component.selectedRows$.next([]);
+  
+        expect(transloco.translate).toHaveBeenCalledWith(`orders.orderItems.delete${phaseType}IconTooltip.disabled`);
+      });
+  
+      it('should display enabled tooltip when button is enabled', () => {
+        const transloco = TestBed.inject(TranslocoService);
+        spyOn(transloco, 'translate');
+  
+        deleteButton.tooltipText$.subscribe();
+        component.isQuote = phaseType === PhaseTypeEnum.Quote ? true : false;
         component.selectedRows$.next([<OrderLineResponse>{ id: '1' }]);
-        deleteButton.itemClicked({});
+  
+        expect(transloco.translate).toHaveBeenCalledWith(`orders.orderItems.delete${phaseType}IconTooltip.enabled`);
       });
-
-      it('should display a delete confirmation dialog', () => {
-        const translationKey = `en.${component.translationBaseSelector}.deleteConfirmation.`;
-        expect(dialogService.customDialog).toHaveBeenCalledWith({
-          title: translationKey + 'title',
-          message: translationKey + 'message',
-          primaryButtonText: translationKey + 'continue',
-          secondaryButtonText: translationKey + 'cancel',
-          isCloseDisabled: defaultDialogOptions.isCloseDisabled,
-          dialogHeight: defaultDialogOptions.dialogHeight,
-          dialogMinHeight: defaultDialogOptions.dialogMinHeight,
-          dialogWidth: defaultDialogOptions.dialogWidth,
-        } as MEPDialogOptions);
-      });
-
-      it('should display a delete confirmation dialog which contains a custom warning message', () => {
-        component.orderLines = mockOrderLine.items;
-        deleteButton.itemClicked({});
-        expect(dialogService.customDialog).toHaveBeenCalledWith({
-          title: `en.${component.translationBaseSelector}.deleteConfirmation.title`,
-          message: `en.${component.translationBaseSelector}.deleteConfirmation.lastItemWarning`,
-          primaryButtonText: `en.${component.translationBaseSelector}.deleteConfirmation.continue`,
-          secondaryButtonText: `en.${component.translationBaseSelector}.deleteConfirmation.cancel`,
-          isCloseDisabled: defaultDialogOptions.isCloseDisabled,
-          dialogHeight: defaultDialogOptions.dialogHeight,
-          dialogMinHeight: defaultDialogOptions.dialogMinHeight,
-          dialogWidth: defaultDialogOptions.dialogWidth,
-        } as MEPDialogOptions);
-      });
-
-      describe('Delete confirmation when order has multiple line items', () => {
+    });
+    
+    [PhaseTypeEnum.Order, PhaseTypeEnum.Quote].forEach((phaseType) => {
+      describe('delete line item', () => {
+        let ordersFacade: OrdersFacade;
+        let toastService: MepToastService;
+        let dialogConfirmation: Subject<boolean>;
+        let dialogService: MepDialogService;
+        let translocoService: TranslocoService;
+        let isDeleteOrderSuccess: Subject<any>;
+        let isDeleteOrderFailure: Subject<any>;
+        let isDeleteOrderLineSuccess: Subject<any>;
+        let isDeleteOrderLineFailure: Subject<any>;
+  
         beforeEach(() => {
-          dialogConfirmation.next(true);
+          translocoService = TestBed.inject(TranslocoService);
+          spyOn(translocoService, 'translateObject')
+            .withArgs(`orders.orderItems.delete${phaseType}Success` as any)
+            .and.returnValue(<any>`Successfully removed the item from the ${phaseType.toLowerCase}`);
+  
+          isDeleteOrderSuccess = new Subject();
+          isDeleteOrderFailure = new Subject();
+          isDeleteOrderLineSuccess = new Subject();
+          isDeleteOrderLineFailure = new Subject();
+  
+          toastService = TestBed.inject(MepToastService);
+          spyOn(toastService, 'success');
+          spyOn(toastService, 'error');
+  
+          ordersFacade = TestBed.inject(OrdersFacade);
+          spyOn(ordersFacade, 'deleteOrderLine');
+          spyOn(ordersFacade, 'deleteOrder');
+  
+          ordersFacade.isDeleteOrderSuccess$ = isDeleteOrderSuccess.asObservable();
+          ordersFacade.isDeleteOrderFailure$ = isDeleteOrderFailure.asObservable();
+          ordersFacade.isDeleteOrderLineSuccess$ = isDeleteOrderLineSuccess.asObservable();
+          ordersFacade.isDeleteOrderLineFailure$ = isDeleteOrderLineFailure.asObservable();
+  
+          dialogConfirmation = new Subject<boolean>();
+          dialogService = TestBed.inject(MepDialogService);
+          spyOn(dialogService, 'customDialog').and.returnValue({
+            afterClosed$: dialogConfirmation.asObservable(),
+          });
+  
+          component.order = {...mockOrder, phaseType: phaseType } as OrderResponse;
+          component.isQuote = phaseType === PhaseTypeEnum.Quote ? true : false;
+          component.orderLines = mockOrderLines.items;
+  
+          component.selectedRows$.next([<OrderLineResponse>{ id: '1' }]);
+          deleteButton.itemClicked({});
         });
-
-        it('should delete the order line', () => {
+  
+        it('should display a delete confirmation dialog', () => {
+          const translationKey = `en.${component.translationBaseSelector}.delete${phaseType}Confirmation.`;
+          expect(dialogService.customDialog).toHaveBeenCalledWith({
+            title: translationKey + 'title',
+            message: translationKey + 'message',
+            primaryButtonText: translationKey + 'continue',
+            secondaryButtonText: translationKey + 'cancel',
+            isCloseDisabled: defaultDialogOptions.isCloseDisabled,
+            dialogHeight: defaultDialogOptions.dialogHeight,
+            dialogMinHeight: defaultDialogOptions.dialogMinHeight,
+            dialogWidth: defaultDialogOptions.dialogWidth,
+          } as MEPDialogOptions);
+        });
+  
+        it('should display a delete confirmation dialog which contains a custom warning message', () => {
+          component.orderLines = mockOrderLine.items;
+          deleteButton.itemClicked({});
+          expect(dialogService.customDialog).toHaveBeenCalledWith({
+            title: `en.${component.translationBaseSelector}.delete${phaseType}Confirmation.title`,
+            message: `en.${component.translationBaseSelector}.delete${phaseType}Confirmation.lastItemWarning`,
+            primaryButtonText: `en.${component.translationBaseSelector}.delete${phaseType}Confirmation.continue`,
+            secondaryButtonText: `en.${component.translationBaseSelector}.delete${phaseType}Confirmation.cancel`,
+            isCloseDisabled: defaultDialogOptions.isCloseDisabled,
+            dialogHeight: defaultDialogOptions.dialogHeight,
+            dialogMinHeight: defaultDialogOptions.dialogMinHeight,
+            dialogWidth: defaultDialogOptions.dialogWidth,
+          } as MEPDialogOptions);
+        });
+  
+        describe(`Delete confirmation when ${phaseType} has multiple line items`, () => {
+          beforeEach(() => {
+            dialogConfirmation.next(true);
+          });
+  
+          it('should delete line item', () => {
+            expect(ordersFacade.deleteOrderLine).toHaveBeenCalledWith('1');
+          });
+  
+          it('should display a success toast message when line item was successfully deleted', () => {
+            isDeleteOrderLineSuccess.next(true);
+            expect(toastService.success).toHaveBeenCalledWith(`Successfully removed the item from the ${phaseType.toLowerCase}`, null, 750);
+          });
+  
+          it('should display a error toast message when line item wasn`t successfully deleted', () => {
+            translocoService.translateObject = jasmine
+              .createSpy('translateObject')
+              .and.returnValue(<any>`The item could not be removed from the ${phaseType.toLowerCase}`);
+  
+            isDeleteOrderLineFailure.next(true);
+  
+            expect(toastService.error).toHaveBeenCalledWith(`The item could not be removed from the ${phaseType.toLowerCase}`);
+          });
+        });
+  
+        it(`should delete the last item of ${phaseType.toLowerCase} and ${phaseType.toLowerCase}`, () => {
+          component.orderLines = mockOrderLine.items;
+          deleteButton.itemClicked({});
+          dialogConfirmation.next(true);
+  
+          isDeleteOrderLineSuccess.next(true);
+  
           expect(ordersFacade.deleteOrderLine).toHaveBeenCalledWith('1');
         });
-
-        it('should display a success toast message when order line was successfully deleted', () => {
-          isDeleteOrderLineSuccess.next(true);
-          expect(toastService.success).toHaveBeenCalledWith('Successfully removed the item from the order', null, 750);
+  
+        describe('delete cancelled', () => {
+          beforeEach(() => {
+            dialogConfirmation.next(false);
+          });
+  
+          it('should not delete the line', () => {
+            expect(ordersFacade.deleteOrderLine).not.toHaveBeenCalled();
+          });
+  
+          it('should not display toast message', () => {
+            expect(toastService.success).not.toHaveBeenCalled();
+          });
         });
+      });
 
-        it('should display a error toast message when order line wasn`t successfully deleted', () => {
+      describe('delete order', () => {
+        let ordersFacade: OrdersFacade;
+        let toastService: MepToastService;
+        let translocoService: TranslocoService;
+        let isDeleteOrderSuccess: Subject<any>;
+        let isDeleteOrderFailure: Subject<any>;
+  
+        beforeEach(() => {
+          translocoService = TestBed.inject(TranslocoService);
+  
+          isDeleteOrderSuccess = new Subject();
+          isDeleteOrderFailure = new Subject();
+  
+          toastService = TestBed.inject(MepToastService);
+          spyOn(toastService, 'success');
+          spyOn(toastService, 'error');
+  
+          ordersFacade = TestBed.inject(OrdersFacade);
+          spyOn(ordersFacade, 'deleteOrder');
+  
+          ordersFacade.isDeleteOrderSuccess$ = isDeleteOrderSuccess.asObservable();
+          ordersFacade.isDeleteOrderFailure$ = isDeleteOrderFailure.asObservable();
+  
+          component.order = {...mockOrder, phaseType: phaseType } as OrderResponse;
+          component.isQuote = phaseType === PhaseTypeEnum.Quote ? true : false;
+          component.orderLines = mockOrderLine.items;
+  
+          component['deleteOrder']('1');
+        });
+  
+        it(`should display a success toast message when ${phaseType.toLowerCase} was successfully deleted`, () => {
           translocoService.translateObject = jasmine
             .createSpy('translateObject')
-            .and.returnValue(<any>'The order line wasn`t successfully deleted');
-
-          isDeleteOrderLineFailure.next(true);
-
-          expect(toastService.error).toHaveBeenCalledWith('The order line wasn`t successfully deleted');
+            .and.returnValue(<any>`The ${phaseType.toLowerCase} was successfully deleted`);
+  
+          isDeleteOrderSuccess.next(true);
+  
+          expect(toastService.success).toHaveBeenCalledWith(`The ${phaseType.toLowerCase} was successfully deleted`, null, 800);
         });
-      });
-
-      it('should delete the last item of order and order', () => {
-        component.orderLines = mockOrderLine.items;
-        deleteButton.itemClicked({});
-        dialogConfirmation.next(true);
-
-        isDeleteOrderLineSuccess.next(true);
-
-        expect(ordersFacade.deleteOrderLine).toHaveBeenCalledWith('1');
-      });
-
-      describe('delete cancelled', () => {
-        beforeEach(() => {
-          dialogConfirmation.next(false);
+  
+        it(`should display an error toast message when ${phaseType.toLowerCase} was not successfully deleted`, () => {
+          translocoService.translateObject = jasmine
+            .createSpy('translateObject')
+            .and.returnValue(`Failed to delete the ${phaseType.toLowerCase}`);
+  
+          isDeleteOrderFailure.next(true);
+  
+          expect(toastService.error).toHaveBeenCalledWith(`Failed to delete the ${phaseType.toLowerCase}`, null, 800);
         });
-
-        it('should not delete the line', () => {
-          expect(ordersFacade.deleteOrderLine).not.toHaveBeenCalled();
-        });
-
-        it('should not display toast message', () => {
-          expect(toastService.success).not.toHaveBeenCalled();
-        });
-      });
-    });
-
-    describe('delete order', () => {
-      let ordersFacade: OrdersFacade;
-      let toastService: MepToastService;
-      let translocoService: TranslocoService;
-      let isDeleteOrderSuccess: Subject<any>;
-      let isDeleteOrderFailure: Subject<any>;
-
-      beforeEach(() => {
-        translocoService = TestBed.inject(TranslocoService);
-
-        isDeleteOrderSuccess = new Subject();
-        isDeleteOrderFailure = new Subject();
-
-        toastService = TestBed.inject(MepToastService);
-        spyOn(toastService, 'success');
-        spyOn(toastService, 'error');
-
-        ordersFacade = TestBed.inject(OrdersFacade);
-        spyOn(ordersFacade, 'deleteOrder');
-
-        ordersFacade.isDeleteOrderSuccess$ = isDeleteOrderSuccess.asObservable();
-        ordersFacade.isDeleteOrderFailure$ = isDeleteOrderFailure.asObservable();
-
-        component.order = mockOrder;
-        component.orderLines = mockOrderLine.items;
-
-        component['deleteOrder']('1');
-      });
-
-      it('should display a success toast message when order was successfully deleted', () => {
-        translocoService.translateObject = jasmine
-          .createSpy('translateObject')
-          .and.returnValue(<any>'The order was successfully deleted');
-
-        isDeleteOrderSuccess.next(true);
-
-        expect(toastService.success).toHaveBeenCalledWith('The order was successfully deleted', null, 800);
-      });
-
-      it('should display an error toast message when order wasn`t successfully deleted', () => {
-        translocoService.translateObject = jasmine
-          .createSpy('translateObject')
-          .and.returnValue('Failed to delete the order');
-
-        isDeleteOrderFailure.next(true);
-
-        expect(toastService.error).toHaveBeenCalledWith('Failed to delete the order', null, 800);
       });
     });
   });
@@ -1229,7 +1247,13 @@ describe('OrderItemsComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = of({ isDigital: true, status: { value: OrderStatusEnum.ChangesPending } } as OrderResponse);
       ordersFacade.orderLines$ = of({
-        items: [{ id: 'id-1', requestPricing: { quantity: 10, totalPrice: 10 } as Pricing, responsePricing: { quantity: 10, totalPrice: 0.5 } as Pricing }],
+        items: [
+          {
+            id: 'id-1', requestPricing: { quantity: 10, totalPrice: 10 } as Pricing,
+            responsePricing: { quantity: 10, totalPrice: 0.5 } as Pricing,
+            resolution: ResolutionEnum.NoAction
+          }
+        ],
       } as Paginated<OrderLineResponse>);
 
       const fixture = TestBed.createComponent(OrderItemsComponent);
@@ -1459,7 +1483,7 @@ describe('OrderItemsComponent', () => {
     it('should show total quantity of order', () => {
       const totalOrderQuantity = fixture.debugElement.query(By.css('#orderTotalQuantity .order-total-value'))
         .nativeElement as HTMLLabelElement;
-      expect(totalOrderQuantity.innerText).toEqual('30');
+      expect(totalOrderQuantity.innerText).toEqual('30.00');
     });
 
     it('should return zero if activeOrderLines have no items', () => {
@@ -1474,7 +1498,7 @@ describe('OrderItemsComponent', () => {
       const totalOrderQuantity = fixture.debugElement.query(By.css('#orderTotalQuantity .order-total-value'))
         .nativeElement as HTMLLabelElement;
 
-      expect(totalOrderQuantity.innerText).toEqual('0');
+      expect(totalOrderQuantity.innerText).toEqual('0.00');
     });
   });
 

@@ -6,7 +6,7 @@ import { ConnectViewerConfig } from '../../config/connect-viewer.config';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 
-describe('Connect3DViewerComponent', () => {
+describe('ConnectViewerComponent', () => {
   let component: ConnectViewerComponent;
   let fixture: ComponentFixture<ConnectViewerComponent>;
   let stateService: ConnectViewerStateService;
@@ -44,6 +44,9 @@ describe('Connect3DViewerComponent', () => {
     stateService = MockService(ConnectViewerStateService, {
       accessToken$: of('testToken'),
       selectedProjectId$: of('connectProjectId'),
+      selectedConnectFileId$: of('connectFileId'),
+      allModels$: of([]),
+      selectedEstimateId$: of('estimateId'),
     });
     spyOnAllFunctions(stateService);
     await TestBed.configureTestingModule({
@@ -80,6 +83,30 @@ describe('Connect3DViewerComponent', () => {
     expect(trimbleWorkspaceAPI.embed.init3DViewer).toHaveBeenCalledWith({
       projectId: 'connectProjectId',
       modelId: undefined,
+    });
+    expect(trimbleWorkspaceAPI.ui.setUI).toHaveBeenCalledWith({ name: 'DetailsPanel.ToDos', state: 'hidden' });
+    expect(trimbleWorkspaceAPI.ui.setUI).toHaveBeenCalledWith({ name: 'DetailsPanel.Clashes', state: 'hidden' });
+  }));
+  it('should set token and initialize 3D viewer on Trimble WorkspaceAPI with selected Model', fakeAsync(() => {
+    stateService.allModels$ = of([
+      {
+        id: 'modelId',
+        estimateId: 'estimateId',
+        connectFileId: 'connectFileId',
+        name: 'name',
+        thumbnailPath: 'thumbnailPath',
+        createdDate: '1/1/21',
+        status: '1',
+      },
+    ]);
+    fixture.detectChanges();
+    createComponent();
+    tick();
+    expect(workspaceAPI.connect).toHaveBeenCalled();
+    expect(trimbleWorkspaceAPI.embed.setTokens).toHaveBeenCalledWith({ accessToken: 'testToken' });
+    expect(trimbleWorkspaceAPI.embed.init3DViewer).toHaveBeenCalledWith({
+      projectId: 'connectProjectId',
+      modelId: component.modelId,
     });
     expect(trimbleWorkspaceAPI.ui.setUI).toHaveBeenCalledWith({ name: 'DetailsPanel.ToDos', state: 'hidden' });
     expect(trimbleWorkspaceAPI.ui.setUI).toHaveBeenCalledWith({ name: 'DetailsPanel.Clashes', state: 'hidden' });

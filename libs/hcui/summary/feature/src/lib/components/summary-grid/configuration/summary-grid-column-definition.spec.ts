@@ -10,6 +10,7 @@ import { StateService } from '@hcworkspace/hcui/summary/data-access';
 import { SummaryDrawingGroupingTemplateComponent } from '../templates/summary-drawing-grouping-template.component';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { SummarySupplierGroupingTemplateComponent } from '../templates/summary-supplier-grouping-template.component';
+import { SummaryDescriptionCellTemplateComponent } from '../templates/summary-description-template/summary-description-template.component';
 
 describe('SummaryGridColumnDefinition', () => {
   beforeEach(() => {
@@ -75,6 +76,10 @@ describe('SummaryGridColumnDefinition', () => {
           sortIndex: 1,
           sortOrder: 'asc',
           allowFiltering: true,
+          customCellTemplate: {
+            templateName: 'summaryDescriptionTemplate',
+            component: SummaryDescriptionCellTemplateComponent,
+          },
         },
       },
       {
@@ -324,8 +329,8 @@ describe('SummaryGridColumnDefinition', () => {
   });
 
   describe(`Add the currency on column's caption for Summary BOM`, () => {
-    ['unitPrice', 'netPrice', 'priceTotal'].forEach((propertyName)=>{
-      it(`should show currency symbol on ${propertyName} column caption`, () =>{
+    ['unitPrice', 'netPrice', 'priceTotal'].forEach((propertyName) => {
+      it(`should show currency symbol on ${propertyName} column caption`, () => {
         const currencySymbol = '$';
         const stateService = TestBed.inject(StateService);
         stateService.currencySymbol$ = of(currencySymbol);
@@ -334,9 +339,9 @@ describe('SummaryGridColumnDefinition', () => {
 
         const summaryGridColumnDefinition = TestBed.inject(SummaryGridColumnDefinition);
 
-        expect(summaryGridColumnDefinition[propertyName].caption).toEqual(`${propertyName} (${currencySymbol})`)
-      })
-    })
+        expect(summaryGridColumnDefinition[propertyName].caption).toEqual(`${propertyName} (${currencySymbol})`);
+      });
+    });
   });
 
   describe('workBreakdown columns', () => {
@@ -357,9 +362,13 @@ describe('SummaryGridColumnDefinition', () => {
         },
       ];
       const translocoService: TranslocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate').withArgs('workBreakdownStructure.treeNames.WorkBreakdown2').and.returnValue('System')
-      .withArgs('workBreakdownStructure.treeNames.WorkBreakdown3').and.returnValue('Phase')
-      .withArgs('workBreakdownStructure.treeNames.WorkBreakdown4').and.returnValue('Area');
+      spyOn(translocoService, 'translate')
+        .withArgs('workBreakdownStructure.treeNames.WorkBreakdown2')
+        .and.returnValue('System')
+        .withArgs('workBreakdownStructure.treeNames.WorkBreakdown3')
+        .and.returnValue('Phase')
+        .withArgs('workBreakdownStructure.treeNames.WorkBreakdown4')
+        .and.returnValue('Area');
 
       stateService.estimateWbsTrees$ = of(wbsTreeList);
 
@@ -401,5 +410,5 @@ describe('SummaryGridColumnDefinition', () => {
     definitions.ngOnDestroy();
 
     expect(definitions.isAlive).toBeFalsy();
-  }); 
+  });
 });

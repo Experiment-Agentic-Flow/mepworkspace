@@ -1,0 +1,7 @@
+@import 'trimbleThemes/theme.scss';
+
+.content-search-container {
+  display: flex;
+  background-color: $col_neutral_gray_light;
+  height: calc(100% - 40px);
+}

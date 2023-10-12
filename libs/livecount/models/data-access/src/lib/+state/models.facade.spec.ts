@@ -6,6 +6,7 @@ import { ModelsFacade } from './models.facade';
 import * as ModelsSelector from './models.selectors';
 import * as ModelsAction from './models.actions';
 import { Model3D, PsetParams } from '@hcworkspace/livecount/models/model';
+import { ModelsQuery } from './models.selectors';
 
 describe('ModelsFacade', () => {
   let actions$ = new ReplaySubject(1);
@@ -30,6 +31,7 @@ describe('ModelsFacade', () => {
           status: '1',
           createdDate: '21/06/23',
           estimateId: 'estimateid',
+          connectFileId: 'connectFileId',
         },
       ];
       const storeMock = TestBed.inject(MockStore);
@@ -54,13 +56,15 @@ describe('ModelsFacade', () => {
     });
   });
 
-  describe('loadestimateModels', () => {
+  describe('loadModels', () => {
     it('should dispatch a loadModels action', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(ModelsFacade);
+
       let psetParams: PsetParams = { estimateId: 'estimateId', projectId: 'projectId', customerId: 'customerId' };
-      subject.loadEstimateModels(psetParams);
+      subject.loadModels(psetParams);
+
       const action = dispatchSpy.calls.first().args[0];
       expect(action).toEqual(ModelsAction.loadModels({ psetParams }));
     });
@@ -71,7 +75,17 @@ describe('ModelsFacade', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(ModelsFacade);
-      let model: Model3D = { id: '1', name: "Name", status: '1', createdDate: "", estimateId: "1", thumbnailPath: "", customerId: '1', projectId: '1'};
+      let model: Model3D = {
+        id: '1',
+        name: 'Name',
+        status: '1',
+        createdDate: '',
+        estimateId: '1',
+        thumbnailPath: '',
+        customerId: '1',
+        projectId: '1',
+        connectFileId: '1',
+      };
       subject.addModel(model);
       const action = dispatchSpy.calls.first().args[0];
       expect(action).toEqual(ModelsAction.addModel({ model }));
@@ -83,10 +97,73 @@ describe('ModelsFacade', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(ModelsFacade);
-      let model: Model3D = { id: '1', name: "Name", status: '1', createdDate: "", estimateId: "1", thumbnailPath: "", customerId: '1', projectId: '1'};
+      let model: Model3D = {
+        id: '1',
+        name: 'Name',
+        status: '1',
+        createdDate: '',
+        estimateId: '1',
+        thumbnailPath: '',
+        customerId: '1',
+        projectId: '1',
+        connectFileId: '1',
+      };
       subject.updateModel(model);
       const action = dispatchSpy.calls.first().args[0];
       expect(action).toEqual(ModelsAction.updateModel({ model }));
+    });
+  });
+  describe('selectedModel', () => {
+    it('should dispatch a selectedModel action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(ModelsFacade);
+      let model: Model3D = {
+        id: '1',
+        name: 'Name',
+        status: '1',
+        createdDate: '',
+        estimateId: '1',
+        thumbnailPath: '',
+        customerId: '1',
+        projectId: '1',
+        connectFileId: '1',
+      };
+      subject.selectedModel(model.id);
+      const action = dispatchSpy.calls.first().args[0];
+      expect(action).toEqual(ModelsAction.selectedModel({ connectFileId: model.connectFileId }));
+    });
+  });
+  describe('clearSelectedModel', () => {
+    it('should dispatch a clearSelectedModel action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(ModelsFacade);
+      subject.clearSelectedModel();
+      const action = dispatchSpy.calls.first().args[0];
+      expect(action).toEqual(ModelsAction.clearSelectedModel());
+    });
+  });
+
+  describe('deleteModel', () => {
+    it('should dispatch a deleteModel action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(ModelsFacade);
+      let model: Model3D = {
+        id: '1',
+        name: 'Name',
+        status: '1',
+        createdDate: '',
+        estimateId: '1',
+        thumbnailPath: '',
+        customerId: '1',
+        projectId: '1',
+        connectFileId: '1',
+      };
+      subject.deleteModel(model);
+      const action = dispatchSpy.calls.first().args[0];
+      expect(action).toEqual(ModelsAction.deleteModel({ model }));
     });
   });
 });

@@ -1,6 +1,23 @@
 @Projects
 Feature: ProjectsFeature
 
+Scenario: Create Project pop up test
+	Given the estimator for <regionIndustry> has logged in
+  When the estimator clicks on Create Project button
+  Then a pop up dialogue is displayed
+  And Title of the pop up is "Create Project"
+
+	Examples:
+		| regionIndustry |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
+		| USElec         |
+#		| USMech         |
+
 Scenario: Create Project
 	Given the estimator for <regionIndustry> has logged in
 	When the estimator clicks on Create Project button and enters Project Name and clicks on Create button
@@ -105,3 +122,4 @@ Scenario: Cancel delete Project
 #		| UKMech         |
 		| USElec         |
 #		| USMech         |
+

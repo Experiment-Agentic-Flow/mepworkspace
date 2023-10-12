@@ -2,10 +2,11 @@ import { createReducer, on, Action } from '@ngrx/store';
 
 import * as CableActions from './cable.actions';
 import { CableEntity, CalculatedValues } from './cable.models';
+import { ButtonStatus } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 export const CABLE_FEATURE_KEY = 'cable';
 
-export interface CableState extends CableEntity {
+export interface CableState extends CableEntity, ButtonStatus {
   projectId?: string| undefined;
   cableId?: string | undefined;
   loaded: boolean; // has the Cable list been loaded
@@ -21,6 +22,8 @@ export interface CablePartialState {
 export const initialCableState: CableState = {
   // set initial required properties
   loaded: false,
+  isApplyEnabled: false,
+  isApplying: false
 };
 
 const reducer = createReducer(
@@ -272,6 +275,15 @@ on(CableActions.setConfiguration, (state, {configuration}) => ({...state,
     }
   })),
 
+on(CableActions.setPhase, (state, { phase }) => ({...state,
+  cableEntity:
+    {...state.cableEntity,
+      currentState:
+      {...state.cableEntity?.currentState, phase: phase
+      }
+    }
+  })),
+
 on(CableActions.setDistance, (state, {distance}) => ({...state, 
   cableEntity: 
     {...state.cableEntity,
@@ -332,6 +344,152 @@ on(CableActions.setSizeIsAuto, (state, {sizeIsAuto}) => ({...state,
     }
   })),
 
+on(CableActions.setReducedNeutral, (state, {reducedNeutral}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        cableNeutralSetting: 
+        {...state.cableEntity?.currentState?.cableNeutralSetting!, reducedNeutral: reducedNeutral
+        }
+      }
+    }
+  })),
+
+on(CableActions.setReducedNeutralSizeId, (state, {reducedNeutralSizeId}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        cableNeutralSetting: 
+        {...state.cableEntity?.currentState?.cableNeutralSetting!, reducedNeutralSizeId: reducedNeutralSizeId
+        }
+      }
+    }
+  })),
+
+on(CableActions.setCompliesTo5226201Or5226204, (state, {compliesTo5226201Or5226204}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        complianceRules: 
+        {...state.cableEntity?.currentState?.complianceRules!, 
+          concealedInCeilingsOrFloorsComplianceRule: 
+          {
+            ...state.cableEntity?.currentState?.complianceRules?.concealedInCeilingsOrFloorsComplianceRule!, compliesTo5226201Or5226204: compliesTo5226201Or5226204
+          }
+        }
+      }
+    }
+  })),
+
+on(CableActions.setCompliesTo5226202Or5226203, (state, {compliesTo5226202Or5226203}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        complianceRules: 
+        {...state.cableEntity?.currentState?.complianceRules!, 
+          concealedInWallsOrPartitionsComplianceRule: 
+          {
+            ...state.cableEntity?.currentState?.complianceRules?.concealedInWallsOrPartitionsComplianceRule!, compliesTo5226202Or5226203: compliesTo5226202Or5226203
+          }
+        }
+      }
+    }
+  })),
+
+on(CableActions.setCompliesTo5226204, (state, {compliesTo5226204}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        complianceRules: 
+        {...state.cableEntity?.currentState?.complianceRules!, 
+          concealedInWallsOrPartitionsComplianceRule: 
+          {
+            ...state.cableEntity?.currentState?.complianceRules?.concealedInWallsOrPartitionsComplianceRule!, compliesTo5226204: compliesTo5226204
+          }
+        }
+      }
+    }
+  })),
+  
+on(CableActions.setMaxDisconnectionTimeMode, (state, {maxDisconnectionTimeMode}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        earthFaultDisconnectionTime: 
+        {...state.cableEntity?.currentState?.earthFaultDisconnectionTime!, maxDisconnectionTimeMode: maxDisconnectionTimeMode
+        }
+      }
+    }
+  })),
+
+on(CableActions.setDisconnectionTime, (state, {disconnectionTime}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        earthFaultDisconnectionTime: 
+        {...state.cableEntity?.currentState?.earthFaultDisconnectionTime!, disconnectionTime: disconnectionTime
+        }
+      }
+    }
+  })),
+
+on(CableActions.setNoInParallel, (state, {noInParallel}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        parallelCablesSettings: 
+        {...state.cableEntity?.currentState?.parallelCablesSettings!, noInParallel: noInParallel
+        }
+      }
+    }
+  })),
+
+on(CableActions.setIsSpacedMoreThanTwo, (state, {isSpacedMoreThanTwo}) => ({...state, 
+  cableEntity: 
+    {...state.cableEntity,
+      currentState: 
+      {...state.cableEntity?.currentState, 
+        parallelCablesSettings: 
+        {...state.cableEntity?.currentState?.parallelCablesSettings!, isSpacedMoreThanTwo: isSpacedMoreThanTwo
+        }
+      }
+    }
+  })),
+  on(CableActions.setNoGroupedCircuits, (state, {noGroupedCircuits}) => ({...state, 
+    cableEntity: 
+      {...state.cableEntity,
+        currentState: 
+        {...state.cableEntity?.currentState, 
+          groupedCircuitsSettings: 
+          {...state.cableEntity?.currentState?.groupedCablesSettings!, noInGroup : noGroupedCircuits
+          }
+        }
+      }
+    })),
+  
+  on(CableActions.setLiableToSimOverload, (state, {isLiableToSimOverload}) => ({...state, 
+    cableEntity: 
+      {...state.cableEntity,
+        currentState: 
+        {...state.cableEntity?.currentState, 
+          groupedCircuitsSettings: 
+          {...state.cableEntity?.currentState?.groupedCablesSettings!, isSimultaneousOverload: isLiableToSimOverload
+          }
+        }
+      }
+    })),
+
+    on(CableActions.setApplyEnabled, (state, {isApplyEnabled}) => ({...state,isApplyEnabled : isApplyEnabled})),
+    on(CableActions.setApplyingStatus, (state, {isApplying}) => ({...state,isApplying : isApplying})),
+    
 );
 
 export function cableReducer(state: CableState | undefined, action: Action) {

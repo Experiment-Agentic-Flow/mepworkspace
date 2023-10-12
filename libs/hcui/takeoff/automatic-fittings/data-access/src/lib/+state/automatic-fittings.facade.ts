@@ -11,6 +11,7 @@ export class AutomaticFittingsFacade {
   nodeSolverResults$ = this.store.select(automaticFittingsQuery.getNodeSolverResults);
   connectorToSolve$ = this.store.select(automaticFittingsQuery.getConnectorToSolve);
   lineSegments$ = this.store.select(automaticFittingsQuery.getLineSegments);
+  fittingsSolutions$ = this.store.select(automaticFittingsQuery.getFittingsSolutions);
 
   constructor(private readonly store: Store) {}
 

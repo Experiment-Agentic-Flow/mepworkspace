@@ -30,7 +30,7 @@
 
 ::ng-deep .estimate-hidden-overflow {
   .dx-popup-content-scrollable {
-    overflow: hidden;
+    overflow: unset;
   }
 }
 

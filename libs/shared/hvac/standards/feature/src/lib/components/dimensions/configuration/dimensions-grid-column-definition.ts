@@ -1,15 +1,22 @@
-import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createColumnOptions, createCustomRule, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { Injectable } from '@angular/core';
 import { featureScopeName } from '../../../transloco.scope';
 import { DimensionCellTemplateComponent } from '../templates/dimension-cell-template.component';
+import { UnitConversionService } from '../../../services/unit-conversion.service';
+import { Shape } from '@hcworkspace/shared/hvac/standards/model';
+import { delay } from 'rxjs/operators';
+import { PropertiesConfigurationService } from '../../../services/properties-configuration.service';
 
 @Injectable()
 export class DimensionsGridColumnDefinition {
 
-  constructor(private translocoService: TranslocoService) { }
+  constructor(private translocoService: TranslocoService,
+    private unitConversionService: UnitConversionService,
+    private readonly properiesConfigurationService: PropertiesConfigurationService) { }
 
-  shape: string;
+  public shape: string;
+  public onDimensionColumnDuplicateValidation: (event: any) => boolean = undefined;
 
   get gauge() {
     return createColumnOptions({
@@ -19,8 +26,8 @@ export class DimensionsGridColumnDefinition {
       caption: this.getGaugeCaption(),
       dataField: 'gauges',
       name: 'gauge',
-      dataType: 'string',
-      calculateCellValue: (rowData) => rowData.gauge,
+      dataType: 'number',
+      calculateCellValue: (rowData) => rowData.gaugeLabel,
       showEditorAlways: true,
       lookup: { allowClearing: false },
       editorOptions: this.getLookupEditorOptions(),
@@ -33,15 +40,41 @@ export class DimensionsGridColumnDefinition {
       allowReordering: false,
       allowEditing: true,
       caption: this.getDimensionCaption(),
-      dataField: 'dimension',
+      dataField: 'longSideDimension',
       name: 'dimension',
       dataType: 'number',
+      validationRules: [
+        createRangeRule({
+          min: this.unitConversionService.getDisplayMinLongSideDimension(),
+          max: this.unitConversionService.getDisplayMaxLongSideDimension(),
+          message: this.getDimensionRangeValidationMessage(),
+        }),
+        createCustomRule({
+          type: 'custom',
+          message: this.getDimensionUnicityValidationMessage(),
+          validationCallback: this.onDuplicateValidation.bind(this),
+        }),
+      ],
       editorOptions: this.getDimensionEditorOptions(),
       customCellTemplate: {
         templateName: 'dimensionTemplate',
         component: DimensionCellTemplateComponent
       },
     })
+  }
+
+  private getDimensionRangeValidationMessage(): string {
+    return this.shape === Shape[Shape.Rectangular]
+      ? this.translocoService.translate(`${featureScopeName}.dimensions.validationRangeErrorMessageRectangular`,
+        { minValue: this.unitConversionService.getDisplayMinLongSideDimension(), maxValue: this.unitConversionService.getDisplayMaxLongSideDimension() })
+      : this.translocoService.translate(`${featureScopeName}.dimensions.validationRangeErrorMessageRound`,
+        { minValue: this.unitConversionService.getDisplayMinLongSideDimension(), maxValue: this.unitConversionService.getDisplayMaxLongSideDimension() })
+  }
+
+  private getDimensionUnicityValidationMessage(): string {
+    return this.shape === Shape[Shape.Rectangular]
+      ? this.translocoService.translate(`${featureScopeName}.dimensions.validationUnicityErrorMessageRectangular`)
+      : this.translocoService.translate(`${featureScopeName}.dimensions.validationUnicityErrorMessageRound`);
   }
 
   private getGaugeCaption(): string {
@@ -64,49 +97,30 @@ export class DimensionsGridColumnDefinition {
   getDimensionEditorOptions() {
     return {
       ...this.getDefaultEditorOptions(),
-      format: '###0',
-      pattern: '\d*',
-      max: 1000,
-      min: 1,
+      format: 'fixedPoint',
+      mode: 'number',
+      // this min is set for not allowing user to add negative values
+      min: 0,
       showSpinButtons: false,
-      onKeyDown: (event) => this.dimensionKeyDown(event),
-      onEditorPreparing: (event) => this.dimensionEditorPreparing(event),
+      onKeyDown: (event) => this.properiesConfigurationService.keyDownValidator(event),
+      onPaste: (event) => this.properiesConfigurationService.pasteEvent(event)
     };
   }
-
   getLookupEditorOptions() {
     return {
       ...this.getDefaultEditorOptions(),
       showDataBeforeSearch: true,
       searchTimeout: 0,
       placeholder: '',
+      onKeyDown: (event) => this.properiesConfigurationService.keyDownValidator(event),
     };
   }
-
-  dimensionKeyDown(event) {
-    // if the 'key' value is longer than 1 character, it is a system key descriptor and should be fine
-    if (event.event.key.length > 1) {
-      return;
+  
+  onDuplicateValidation(event: any): boolean {
+    if (this.onDimensionColumnDuplicateValidation) {
+      return this.onDimensionColumnDuplicateValidation(event);
     }
 
-    // if the value has only one character but is not a number, do not allow the keypress to propagate
-    const numbers = /[0-9]/;
-    if (!numbers.test(event.event.key)) {
-      event.event.preventDefault();
-    }
-  }
-
-  // the value changed event needs to be overwritten to disallow saving empty cells:
-  // https://supportcenter.devexpress.com/ticket/details/t537027/dxnumberbox-null-value
-  dimensionEditorPreparing(event): void {
-    // store the original value changed event so that we can call it later
-    const valueChangedEvent = event.editorOptions.onValueChanged;
-    event.editorOptions.onValueChanged = function (e) {
-      if (e.value === null) {
-        e.component.option('value', 1);
-      }
-      // call the original value changed event
-      valueChangedEvent(e);
-    }
+    return true;
   }
 }

@@ -1,54 +1,62 @@
-import { Component, Input, Output, EventEmitter, OnDestroy, OnInit, ViewChild } from '@angular/core';
+/* eslint-disable @typescript-eslint/no-inferrable-types */
+import { Component, Input, Output, EventEmitter, OnDestroy, OnInit, ViewChild, OnChanges } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
-import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
-//import { ListManagerComponent } from 'libs/ecui/ui-common/src/lib/components/list-manager/list-manager.component';
-import { ListManagerComponent, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService } from '@hcworkspace/ecui/ui-common';
+import { FieldInfoBase, FieldPath, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { KeyboardEventKey, ListManagerComponent } from '@hcworkspace/ecui/ui-common';
 
 export class ImportOptions {
   filename: string = "";
   textData: string; //the contents of the selected text data file
   hasColumnHeadings: boolean = false;
+
   columnHeadings: string[] = [];
-  mappedFieldNames: string[] = [];
-  availableFieldDisplayNames: string[] = [];
-  availableFieldNames: string[];
+  mappedItems: object[] = [];
+  availableItems: object[] = [];
+  keyPath = FieldPath.nameof<FieldInfoBase>("fieldName");
+  textPath = FieldPath.nameof<FieldInfoBase>("fieldDisplayName");
+
   file: File; //the file object from the file input element
   title: string;
   mapToListLabel: string;
   mappedLabel: string;
   availableListLabel: string;
+  mandatoryFieldNames: string[];
+
+  constructor(mandatoryFieldNames?: string[]) {
+    this.mandatoryFieldNames = mandatoryFieldNames;
+  }
 }
 
 @Component({
   // tslint:disable-next-line: component-selector
-  selector: 'import-popup',
-  templateUrl: './import-popup.component.html',
+  selector: "import-popup",
+  templateUrl: "./import-popup.component.html",
   styleUrls: [
-    './import-popup.component.scss',
-    '../modals/bs-modal.css'
+    "./import-popup.component.scss",
+    "../modals/bs-modal.css"
   ]
 })
-export class ImportPopupComponent implements OnInit, OnDestroy {
+export class ImportPopupComponent implements OnDestroy {
   @Input() importOptions = new ImportOptions();
   @Input() id = "import-popup";
 
   @Output() close = new EventEmitter<ImportOptions>();
 
-  @ViewChild('listmanager') listManager: ListManagerComponent;
+  @ViewChild("listmanager") listManager: ListManagerComponent;
 
   private translationLanguageChanged: TranslationLanguageChanged;
 
   showWarningMessage = false;
-  importText = "Import";
-  cancelText = "Cancel";
-  importFileNameText = "Import File Name";
-  chooseFileText = "Browse";
-  hasColumnHeadingsText = "My data has column headers";
-  instructions = "Below on the left is a list of fields we detected from your import file. " +
-                  "Select a <i>Column From Your Data</i> then double-click a <i>Field Label Option<i> from the list on the right, or select it " +
-                  "and click the Assign '&lt;&lt;' button. This will be used while importing to map your data to the correct fields. " +
-                  "Double-click an <i>Import Field Label</i> or select it and click the Remove '&gt;&gt;' button to unassign it.";
+  warningMessageKey = "importOptions.importFieldsMandatory";
+  warningMessageArgs = { fieldNames: ""};
+  importText: string;
+  cancelText: string;
+  importFileNameText: string;
+  chooseFileText: string;
+  hasColumnHeadingsText: string;
+  instructions: string;
+  stepOne: string;
+  stepTwo: string;
 
   constructor(public translation: TranslocoService) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
@@ -62,14 +70,12 @@ export class ImportPopupComponent implements OnInit, OnDestroy {
     this.importFileNameText = this.translation.translate("importOptions.importFileName");
     this.hasColumnHeadingsText = this.translation.translate("importOptions.importFileHasAColumnHeaderRow");
     this.instructions = this.translation.translate("importOptions.instructions");
+    this.stepOne = this.translation.translate("importOptions.stepOne");
+    this.stepTwo = this.translation.translate("importOptions.stepTwo");
   }
 
   languageChanged() {
     this.loadTranslations();
-  }
-
-  ngOnInit(): void {
-
   }
 
   ngOnDestroy() {
@@ -78,18 +84,41 @@ export class ImportPopupComponent implements OnInit, OnDestroy {
 
   get okDisabled() {
     let hasMapping = false;
-    this.importOptions.mappedFieldNames.forEach(mf => {if (mf) hasMapping = true;});
+    const keyPath = this.importOptions.keyPath;
+    this.importOptions.mappedItems.forEach(mf => {
+      if (mf && mf[keyPath]) 
+        hasMapping = true;
+      });
+
     return ! this.importOptions.filename || !hasMapping;
+  }
+
+  getMissingMandatoryFields(): string[] {
+    const keyPath = this.importOptions.keyPath;
+    const textPath = this.importOptions.textPath;
+    const missingMandatoryFields: string[] = [];
+    if (this.importOptions.mandatoryFieldNames?.length) {
+      this.importOptions.mandatoryFieldNames.forEach(fieldName => {
+        if ( ! this.importOptions.mappedItems?.find(item => item[keyPath] === fieldName)) {
+          const item = this.importOptions.availableItems.firstOrDefault(item => item[keyPath] === fieldName)
+          if (item)
+            missingMandatoryFields.push(item[textPath]);
+        }
+      });
+    }
+    
+    return missingMandatoryFields;
   }
 
   onOk() {
     if(!this.okDisabled) {
-      let hasCode = this.importOptions.mappedFieldNames?.find(field => field === "Code");
-      if(hasCode) {
+      const missingMandatoryFields = this.getMissingMandatoryFields();
+      if(missingMandatoryFields.length === 0) {
         this.showWarningMessage = false;
         this.close.emit(this.importOptions);
       } else {
         this.showWarningMessage = true;
+        this.warningMessageArgs = { fieldNames: missingMandatoryFields.join(",") }
       }
     }
   }
@@ -98,8 +127,8 @@ export class ImportPopupComponent implements OnInit, OnDestroy {
     this.close.emit(undefined);
   }
 
-  onValidateSelectedListItem() {
-    this.showWarningMessage = false;
+  onValidateMappedItems(mappedItems: object[]) {
+    // We could start complaining about manadatory fields earlier on here.
   }
   
   clickHasColumnHeadings(event: MouseEvent) {
@@ -149,13 +178,13 @@ export class ImportPopupComponent implements OnInit, OnDestroy {
         this.onCancel();
         break;
 
-      case '1': //set focus to list 1
+      case "1": //set focus to list 1
         var element = document.getElementById(this.listManager.id + "-list1");
         if (element)
           element.focus();
         break;
 
-      case '2': //set focus to list 2
+      case "2": //set focus to list 2
         var element = document.getElementById(this.listManager.id + "-list2");
         if (element)
           element.focus();
@@ -190,18 +219,4 @@ export class ImportPopupComponent implements OnInit, OnDestroy {
       fr.readAsText(file);
     }
   }
-
-  // static deepCopy<T>(source: T): T {
-  //   return Array.isArray(source)
-  //   ? source.map(item => this.deepCopy(item))
-  //   : source instanceof Date
-  //   ? new Date(source.getTime())
-  //   : source && typeof source === 'object'
-  //   ? Object.getOwnPropertyNames(source).reduce((o, prop) => {
-  //      Object.defineProperty(o, prop, Object.getOwnPropertyDescriptor(source, prop));
-  //      o[prop] = this.deepCopy(source[prop]);
-  //      return o;
-  //      }, Object.create(Object.getPrototypeOf(source)))
-  //   : source as T;
-  // }
 }

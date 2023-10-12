@@ -1,0 +1,8 @@
+<div
+  id="alternatesGrouping"
+  *dxTemplate="let cell of 'alternatesGroupTemplate'"
+  [attr.data-test-group-header]="cell.column.datafield"
+  [attr.data-test-group-value]="cell.key"
+>
+    {{ displayItemSummary(cell) }}
+</div>

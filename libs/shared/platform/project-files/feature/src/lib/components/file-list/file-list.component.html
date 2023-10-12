@@ -1,0 +1,35 @@
+<div id="files-table" *transloco="let t; read: 'projectFilesFeature'">
+  <label id="all-files-label">
+    <input
+      id="all-files-checkbox"
+      type="checkbox"
+      [checked]="allActiveFilesSelected"
+      (change)="toggleAllActiveFilesSelection()"
+    />
+    {{ fileName }}
+  </label>
+  <div id="file-view-container">
+    <dx-scroll-view *ngIf="!projectIsEmpty">
+      <div id="all-files" *ngFor="let file of activeFiles">
+        <label class="file-item-label">
+          <input
+            class="file-item-checkbox"
+            type="checkbox"
+            [checked]="file.selected"
+            (change)="fileSelectionChanged(file)"
+          />
+          {{ file.name }}
+        </label>
+      </div>
+    </dx-scroll-view>
+    <mep-infographic-compact
+      *ngIf="projectIsEmpty"
+      imgSrc="assets/estimation/images/icon-document-manager_blue.svg"
+      title="{{ t('newFileList.projectIsEmpty.title') }}"
+    >
+      {{ t('newFileList.projectIsEmpty.messageBeforeLink')
+      }}<a [routerLink]="documentManagerRouteLink">{{ t('newFileList.projectIsEmpty.messageLink') }}</a
+      >{{ t('newFileList.projectIsEmpty.messageAfterLink') }}
+    </mep-infographic-compact>
+  </div>
+</div>

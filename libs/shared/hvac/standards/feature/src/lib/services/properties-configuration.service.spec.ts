@@ -1,0 +1,78 @@
+import { TestBed } from '@angular/core/testing';
+
+import { PropertiesConfigurationService } from './properties-configuration.service';
+
+describe('PropertiesConfigurationService', () => {
+  let service: PropertiesConfigurationService;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(PropertiesConfigurationService);
+  });
+
+  describe('pasteEvent ', () => {
+    [{ value: 'p', expectedValue: '0', previousValue: "" }, { value: '12', expectedValue: '112', previousValue: "1" }, { value: '-12', expectedValue: '12', previousValue: "" }].forEach(testCase => {
+      it('should prevent keypress propagation for - key', () => {
+        const event = {
+          event:
+          {
+            originalEvent: {
+              preventDefault() { },
+
+              clipboardData: {
+
+                getData(value: string) { return testCase.value; }
+              },
+              target: {
+                selectionStart: 1,
+                value: testCase.previousValue,
+                selectionEnd: 2
+              }
+            }
+          }
+
+        };
+        spyOn(event.event.originalEvent, "preventDefault");
+
+        service.pasteEvent(event);
+
+        expect(event.event.originalEvent.target.value).toBe(testCase.expectedValue);
+      });
+    });
+  });
+
+  describe('keyDownValidator', () => {
+    it('should prevent keypress propagation for - key', () => {
+      const event = {
+        event: {
+          key: '-',
+          preventDefault: jasmine.createSpy('preventDefault')
+        }
+      };
+      service.keyDownValidator(event);
+      expect(event.event.preventDefault).toHaveBeenCalled();
+    });
+
+    it('should not prevent keypress propagation for numeric keys', () => {
+      const event = {
+        event: {
+          key: '1',
+          preventDefault: jasmine.createSpy('preventDefault')
+        }
+      };
+      service.keyDownValidator(event);
+      expect(event.event.preventDefault).not.toHaveBeenCalled();
+    });
+
+    it('should not prevent keypress propagation for system keys', () => {
+      const event = {
+        event: {
+          key: 'Enter',
+          preventDefault: jasmine.createSpy('preventDefault')
+        }
+      };
+      service.keyDownValidator(event);
+      expect(event.event.preventDefault).not.toHaveBeenCalled();
+    });
+  });
+});

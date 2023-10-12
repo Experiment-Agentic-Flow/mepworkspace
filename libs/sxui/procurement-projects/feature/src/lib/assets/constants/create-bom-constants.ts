@@ -17,7 +17,7 @@ export class CreateBomConstants {
         {displayName: 'Accubid Anywhere', applicationName: 'AccubidAnywhere', source: JobContentsSource.Estimation },
         {displayName: 'Accubid Classic', applicationName: 'AccubidClassic', source: JobContentsSource.Estimation },
         {displayName: 'Autobid', applicationName: 'Autobid', source: JobContentsSource.Estimation},
-        {displayName: 'Excel Estimating Download Template', applicationName: 'ExcelEstimatingDownloadTemplate', source: JobContentsSource.Estimation },
+        {displayName: 'Excel Estimate Template', applicationName: 'ExcelEstimateTemplate', source: JobContentsSource.Estimation },
         {displayName: 'Contract Master', applicationName: 'ContractMaster', source: JobContentsSource.Estimation},
         {displayName: 'Conest', applicationName: 'Conest', source: JobContentsSource.Estimation },
         {displayName: 'McCormick', applicationName: 'McCormick', source: JobContentsSource.Estimation },

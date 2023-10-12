@@ -7,7 +7,6 @@ import { DrawingsDataAccessConfig } from '@hcworkspace/shared/estimating/drawing
 import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
@@ -70,7 +69,6 @@ describe('SharedDrawingsStateService', () => {
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: AnnotationsFacade, useValue: {} },
-        { provide: GraphicalTakeoffFacade, useValue: {} },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
         { provide: ExportService, useValue: exportService },
@@ -142,18 +140,6 @@ describe('SharedDrawingsStateService', () => {
     subject.updateAnnotationsScale('ScaleId', scaleMultiplierRatio);
 
     expect(updateAnnotationsScaleSpy).toHaveBeenCalledWith('ScaleId', scaleMultiplierRatio);
-  });
-
-  it('Should call annotationsFacade.updateEstimateItemsScale ', () => {
-    const graphicalTakeoffFacadeStub = TestBed.inject(GraphicalTakeoffFacade) as GraphicalTakeoffFacade;
-    graphicalTakeoffFacadeStub.updateScale = () => {};
-
-    const updateEstimateItmesSpy = spyOn(graphicalTakeoffFacadeStub, 'updateScale');
-    const subject = TestBed.inject(SharedDrawingsStateService);
-    const scaleMultiplierRatio = 2.3333;
-    subject.updateEstimateItemsScale('ScaleId', scaleMultiplierRatio);
-
-    expect(updateEstimateItmesSpy).toHaveBeenCalledWith('ScaleId', scaleMultiplierRatio);
   });
 
   it('should clear auth session when we call clearSession()', () => {

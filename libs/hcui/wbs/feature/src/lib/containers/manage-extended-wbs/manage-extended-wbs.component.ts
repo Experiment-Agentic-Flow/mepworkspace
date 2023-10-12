@@ -351,15 +351,6 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
-        tooltipText$: this.selectedRowId
-          .asObservable()
-          .pipe(
-            map((row) =>
-              row != null
-                ? this.translocoService.translate('workBreakdownStructure.deleteTagEnabled')
-                : this.translocoService.translate('workBreakdownStructure.deleteTagDisabled')
-            )
-          ),
         disableItem$: this.selectedRowId.asObservable().pipe(map((row) => row == null)),
         itemClicked: () => this.deleteSelectedNode(),
       },

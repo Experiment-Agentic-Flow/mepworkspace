@@ -7,7 +7,9 @@ describe('Projects Actions', () => {
   });
 
   it('should return deleteProjectDistributor action', () => {
-    expect(fromProjects.deleteProjectDistributor('relationshipId').type).toBe('[Procurement Projects] Delete Distributor');
+    expect(fromProjects.deleteProjectDistributor('relationshipId').type).toBe(
+      '[Procurement Projects] Delete Distributor'
+    );
   });
 
   it('should return loadBoms action', () => {
@@ -19,19 +21,27 @@ describe('Projects Actions', () => {
   });
 
   it('should return loadBomsFailure action', () => {
-    expect(fromProjects.loadBomsFailure({ errorMessage: 'failure' }).type).toBe('[Procurement Projects] Load Boms Failure');
+    expect(fromProjects.loadBomsFailure({ errorMessage: 'failure' }).type).toBe(
+      '[Procurement Projects] Load Boms Failure'
+    );
   });
 
   it('should return loadErpRegistrations action', () => {
-    expect(fromProjects.loadErpRegistrations('distributorId','queryType').type).toBe('[Distributor Integration] Load Erp Registrations');
+    expect(fromProjects.loadErpRegistrations('distributorId', 'queryType').type).toBe(
+      '[Distributor Integration] Load Erp Registrations'
+    );
   });
 
   it('should return loadErpRegistrationsSuccess action', () => {
-    expect(fromProjects.loadErpRegistrationsSuccess().type).toBe('[Distributor Integration] Load Erp Registrations Success');
+    expect(fromProjects.loadErpRegistrationsSuccess().type).toBe(
+      '[Distributor Integration] Load Erp Registrations Success'
+    );
   });
 
   it('should return loadErpRegistrationsFailure action', () => {
-    expect(fromProjects.loadErpRegistrationsFailure({ errorMessage: 'failure' }).type).toBe('[Distributor Integration] Load Erp Registrations Failure');
+    expect(fromProjects.loadErpRegistrationsFailure({ errorMessage: 'failure' }).type).toBe(
+      '[Distributor Integration] Load Erp Registrations Failure'
+    );
   });
 
   it('should return loadBom action', () => {
@@ -97,5 +107,45 @@ describe('Projects Actions', () => {
 
   it('should return updateBomLineFailure action', () => {
     expect(fromProjects.updateBomLineFailure.type).toBe('[Procurement Projects] Update Bom Line Failure');
+  });
+
+  it('should return addNewBomLines action', () => {
+    expect(fromProjects.addNewBomLines.type).toBe('[Procurement Projects] Add New Bom Lines');
+  });
+
+  it('should return addNewBomLinesSuccess action', () => {
+    expect(fromProjects.addNewBomLinesSuccess.type).toBe('[Procurement Projects] Add New Bom Lines Success');
+  });
+
+  it('should return addNewBomLinesFailure action', () => {
+    expect(fromProjects.addNewBomLinesFailure.type).toBe('[Procurement Projects] Add New Bom Lines Failure');
+  });
+
+  it('should return deleteBomLines action', () => {
+    expect(fromProjects.deleteBomLines.type).toBe('[Procurement Projects] Delete Bom Lines');
+  });
+
+  it('should return deleteBomLinesSuccess action', () => {
+    expect(fromProjects.deleteBomLinesSuccess.type).toBe('[Procurement Projects] Delete Bom Lines Success');
+  });
+
+  it('should return deleteBomLinesFailure action', () => {
+    expect(fromProjects.deleteBomLinesFailure.type).toBe('[Procurement Projects] Delete Bom Lines Failure');
+  });
+
+  it('should return addNewBom action', () => {
+    expect(fromProjects.addNewBom.type).toBe('[Procurement Projects] Add New Bom');
+  });
+
+  it('should return addNewBomFailed action', () => {
+    expect(fromProjects.addNewBomFailed.type).toBe('[Procurement Projects] Add New Bom Failed');
+  });
+
+  it('should return addNewBomSuccess action', () => {
+    expect(fromProjects.addNewBomSuccess.type).toBe('[Procurement Projects] Add New Bom Success');
+  });
+
+  it('should return selectedBomLines action', () => {
+    expect(fromProjects.selectedBomLines.type).toBe('[Procurement Projects] Get Selected Bom Lines');
   });
 });

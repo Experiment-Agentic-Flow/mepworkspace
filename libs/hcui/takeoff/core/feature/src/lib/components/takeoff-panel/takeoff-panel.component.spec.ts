@@ -1,7 +1,6 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import {
-  AbstractControl,
   FormBuilder,
   FormControl,
   FormControlStatus,
@@ -13,10 +12,10 @@ import {
 import { By } from '@angular/platform-browser';
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
-import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockComponent, MockDirective, MockInstance, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, Subject, of } from 'rxjs';
 import { TakeoffMeasureComponent } from '../takeoff-measure/takeoff-measure.component';
 import { TakeoffPanelComponent } from './takeoff-panel.component';
@@ -97,7 +96,7 @@ describe('TakeoffPanelComponent', () => {
 
     expect(component).toBeTruthy();
   });
- 
+
   describe('detailsTemplate', () => {
     it('should return the details template', () => {
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
@@ -130,18 +129,6 @@ describe('TakeoffPanelComponent', () => {
       fixture.detectChanges();
 
       expect(component.isOpen).toEqual(true);
-    });
-
-    it('should subscribe to commit takeoff and submit the form when it emits', () => {
-      const fixture = TestBed.createComponent(TakeoffPanelComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.formGroupRef = <any>{ onSubmit() {} };
-      const onSubmitSpy = spyOn(component.formGroupRef, 'onSubmit');
-
-      commitTakeoffSubject.next();
-
-      expect(onSubmitSpy).toHaveBeenCalled();
     });
 
     it('should subscribe to cancel takeoff close the slider when it emits', () => {
@@ -213,69 +200,140 @@ describe('TakeoffPanelComponent', () => {
     });
   });
 
-  describe('Form Submitted', () => {
-    describe('Form valid', () => {
-      it('should notify that the panel has been comitted', () => {
-        const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
-        spyOn(takeoffPanelFacade, 'takeoffPanelCommitted');
+  describe('Commit Takeoff', () => {
+    const commitActions = [
+      (component: TakeoffPanelComponent) => component.onCommitButtonClicked(),
+      (component) => commitTakeoffSubject.next(),
+    ];
+    commitActions.forEach((commitAction) => {
+      describe('Form valid', () => {
+        it('should notify that the panel has been committed', () => {
+          const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
+          spyOn(takeoffPanelFacade, 'takeoffPanelCommitted');
 
-        const fixture = TestBed.createComponent(TakeoffPanelComponent);
-        const component = fixture.componentInstance;
-        spyOn(component.committed, 'emit');
+          const fixture = TestBed.createComponent(TakeoffPanelComponent);
+          const component = fixture.componentInstance;
+          fixture.detectChanges();
+          spyOnProperty(component.takeoffPanelForm, 'valid').and.returnValue(true);
+          spyOn(component.committed, 'emit');
+          fixture.detectChanges();
 
-        component.onFormSubmit();
+          // Act
+          commitAction(component);
 
-        expect(component.committed.emit).toHaveBeenCalled();
-        expect(takeoffPanelFacade.takeoffPanelCommitted).toHaveBeenCalled();
+          expect(component.committed.emit).toHaveBeenCalled();
+          expect(takeoffPanelFacade.takeoffPanelCommitted).toHaveBeenCalled();
+        });
+
+        it('should NOT revalidate all form controls', () => {
+          const { fixture, component, controls } = setupFixtureWithControls();
+          fixture.detectChanges();
+          spyOnProperty(component.takeoffPanelForm, 'valid').and.returnValue(true);
+
+          // Act
+          commitAction(component);
+
+          // Assert
+          controls.forEach((control) => {
+            expect(control.markAsTouched).not.toHaveBeenCalled();
+            expect(control.markAsDirty).not.toHaveBeenCalled();
+            expect(control.updateValueAndValidity).toHaveBeenCalledTimes(1);
+          });
+        });
       });
 
-      it('should NOT revalidate all form controls', () => {
-        const { component, controls } = setupFixtureWithControls();
+      describe('Form invalid', () => {
+        it('should NOT notify that the panel has been committed', () => {
+          const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
+          spyOn(takeoffPanelFacade, 'takeoffPanelCommitted');
 
-        // Act
-        component.onFormSubmit();
+          const fixture = TestBed.createComponent(TakeoffPanelComponent);
+          const component = fixture.componentInstance;
+          spyOnProperty(component.takeoffPanelForm, 'valid').and.returnValue(false);
 
-        // Assert
-        controls.forEach((control) => {
-          expect(control.markAsTouched).not.toHaveBeenCalled();
-          expect(control.markAsDirty).not.toHaveBeenCalled();
-          expect(control.updateValueAndValidity).not.toHaveBeenCalled();
+          spyOn(component.committed, 'emit');
+
+          // Act
+          commitAction(component);
+
+          // Assert
+          expect(component.committed.emit).not.toHaveBeenCalled();
+          expect(takeoffPanelFacade.takeoffPanelCommitted).not.toHaveBeenCalled();
+        });
+
+        it('should revalidate the entire form so that any validation error messages will be displayed', () => {
+          const { fixture, component, controls } = setupFixtureWithControls();
+          fixture.detectChanges();
+          spyOnProperty(component.takeoffPanelForm, 'valid').and.returnValue(false);
+
+          // Act
+          commitAction(component);
+
+          // Assert
+          controls.forEach((control) => {
+            expect(control.markAsTouched).toHaveBeenCalled();
+            expect(control.markAsDirty).toHaveBeenCalled();
+            expect(control.updateValueAndValidity).toHaveBeenCalled();
+          });
         });
       });
     });
 
-    describe('Form invalid', () => {
-      it('should NOT notify that the panel has been comitted', () => {
-        const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
-        spyOn(takeoffPanelFacade, 'takeoffPanelCommitted');
-
+    describe('Commit Button ', () => {
+      const commitButtonQuery = (fixture) =>
+        fixture.debugElement.query(By.css('#submitButton')).nativeElement as HTMLButtonElement;
+      it(`should be disabled by default`, () => {
         const fixture = TestBed.createComponent(TakeoffPanelComponent);
-        const component = fixture.componentInstance;
-        component.takeoffPanelForm.setErrors({ invalid: true });
+        fixture.detectChanges();
 
-        spyOn(component.committed, 'emit');
+        const commitButton = commitButtonQuery(fixture);
 
-        // Act
-        component.onFormSubmit();
-
-        // Assert
-        expect(component.committed.emit).not.toHaveBeenCalled();
-        expect(takeoffPanelFacade.takeoffPanelCommitted).not.toHaveBeenCalled();
+        expect(commitButton.disabled).toBeTrue();
       });
 
-      it('should revalidate the entire form so that any validation error messages will be displayed', () => {
-        const { component, controls } = setupFixtureWithControls();
-        component.takeoffPanelForm.setErrors({ invalid: true });
+      it(`should be disabled when the form status becomes INVALID`, () => {
+        const fixture = TestBed.createComponent(TakeoffPanelComponent);
+        fixture.detectChanges();
+        fixture.componentInstance.takeoffPanelForm.setErrors(null);
+        fixture.detectChanges();
 
         // Act
-        component.onFormSubmit();
+        fixture.componentInstance.takeoffPanelForm.setErrors({});
+        fixture.detectChanges();
+        const commitButton = commitButtonQuery(fixture);
 
         // Assert
-        controls.forEach((control) => {
-          expect(control.markAsTouched).toHaveBeenCalled();
-          expect(control.markAsDirty).toHaveBeenCalled();
-          expect(control.updateValueAndValidity).toHaveBeenCalled();
-        });
+        expect(commitButton.disabled).toBeTrue();
+      });
+
+      it(`should be enabled when the form status becomes VALID`, () => {
+        const fixture = TestBed.createComponent(TakeoffPanelComponent);
+        fixture.detectChanges();
+
+        // Act
+        fixture.componentInstance.takeoffPanelForm.setErrors(null);
+        fixture.detectChanges();
+        const commitButton = commitButtonQuery(fixture);
+
+        // Assert
+        expect(commitButton.disabled).toBeFalse();
+      });
+
+      it(`should NOT change disabled state while the form status is PENDING`, () => {
+        const statusChangeSubject = new BehaviorSubject<FormControlStatus>('VALID');
+        const formBuilder = TestBed.inject(FormBuilder);
+        const formGroup = MockService(FormGroup, { statusChanges: statusChangeSubject });
+        spyOn(formBuilder, 'group').and.returnValue(formGroup);
+
+        const fixture = TestBed.createComponent(TakeoffPanelComponent);
+        fixture.detectChanges();
+
+        // Act
+        statusChangeSubject.next('PENDING');
+        fixture.detectChanges();
+        let commitButton = commitButtonQuery(fixture);
+
+        expect(commitButton.disabled).toBeFalse();
       });
     });
   });
@@ -339,64 +397,6 @@ describe('TakeoffPanelComponent', () => {
         expect(control.markAsDirty).toHaveBeenCalled();
         expect(control.updateValueAndValidity).toHaveBeenCalled();
       });
-    });
-  });
-
-  describe('Commit Button ', () => {
-    const commitButtonQuery = (fixture) =>
-      fixture.debugElement.query(By.css('#submitButton')).nativeElement as HTMLButtonElement;
-    it(`should be disabled by default`, () => {
-      const fixture = TestBed.createComponent(TakeoffPanelComponent);
-      fixture.detectChanges();
-
-      const commitButton = commitButtonQuery(fixture);
-
-      expect(commitButton.disabled).toBeTrue();
-    });
-
-    it(`should be disabled when the form status becomes INVALID`, () => {
-      const fixture = TestBed.createComponent(TakeoffPanelComponent);
-      fixture.detectChanges();
-      fixture.componentInstance.takeoffPanelForm.setErrors(null);
-      fixture.detectChanges();
-
-      // Act
-      fixture.componentInstance.takeoffPanelForm.setErrors({});
-      fixture.detectChanges();
-      const commitButton = commitButtonQuery(fixture);
-
-      // Assert
-      expect(commitButton.disabled).toBeTrue();
-    });
-
-    it(`should be enabled when the form status becomes VALID`, () => {
-      const fixture = TestBed.createComponent(TakeoffPanelComponent);
-      fixture.detectChanges();
-
-      // Act
-      fixture.componentInstance.takeoffPanelForm.setErrors(null);
-      fixture.detectChanges();
-      const commitButton = commitButtonQuery(fixture);
-
-      // Assert
-      expect(commitButton.disabled).toBeFalse();
-    });
-
-    it(`should NOT change disabled state while the form status is PENDING`, () => {
-      const statusChangeSubject = new BehaviorSubject<FormControlStatus>('VALID');
-      const formBuilder = TestBed.inject(FormBuilder);
-      const formGroup = MockService(FormGroup, { statusChanges: statusChangeSubject });
-      spyOn(formBuilder, 'group').and.returnValue(formGroup);
-
-      const fixture = TestBed.createComponent(TakeoffPanelComponent);
-      fixture.detectChanges();
-
-      // Act
-      statusChangeSubject.next('PENDING');
-      fixture.detectChanges();
-      let commitButton = commitButtonQuery(fixture);
-
-      expect(commitButton.disabled).toBeFalse();
     });
   });
 });

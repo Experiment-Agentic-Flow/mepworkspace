@@ -42,6 +42,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   allLayers$ = this.layersFacade.layers$;
   allScales$ = this.drawingsFacade.allScales$;
   autoRenameDrawingEnabled$ = of(true);
+  canBranchLengthTakeoff$ = of(false);
   canDeleteLinkedAnnotations = () => false;
   canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
     map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
@@ -58,13 +59,9 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   enableAutoCountTool$ = of(true);
   enableAutomateTakeoffTool$ = of(false);
   enableDebugTool$ = of(true);
-  enableLengthTool$ = of(true);
-  enableManualCountTool$ = of(true);
-  enableLegend$ = of(true);
   enableMergeSplitAnnotations$ = of(true);
   enableMultiPageRuns$ = of(true);
   enableOrganizeDrawings$ = of(true);
-  featureMeasurementSummary$ = of(true);
   showSegmentLength$ = combineLatest([
     this.canvasSettings$.pipe(pluck('showSegmentLength')),
     this.drawingsFacade.selectedDrawing$.pipe(pluck('scale', 'scaleType')),
@@ -74,7 +71,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     })
   );
   showVerticalLength$ = this.canvasSettings$.pipe(pluck('showVerticalLength'));
-  featureLinkUnlinkAnnotation$ = of(true);
   featureSaveOverlays$ = of(true);
   featureOverlaySettings$ = of(true);
   getDrawingOverlays = (estimateId: string) => {

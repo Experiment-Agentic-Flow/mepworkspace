@@ -66,3 +66,6 @@ export const calcFaultLevelByTnSupply = createAction('[Calculate fault level by 
 export const calcFaultLevelByTnSupplySuccess = createAction('[Calculation/tnfaultlevels] Upd Success', props<{faultLevelResponse: FaultLevelsResponse}>());
 export const calcFaultLevelByTnSupplyFailure = createAction('[Calculation/tnfaultlevels] Upd Failure', props<{error: any}>());
 
+export const setSupplyName = createAction('[Set supply name]', props<{supplyName: string}>());
+export const setSupplyDesc = createAction('[Set supply desc]', props<{supplyDesc: string}>());
+

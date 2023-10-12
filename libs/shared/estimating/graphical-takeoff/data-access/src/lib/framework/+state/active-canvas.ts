@@ -7,14 +7,17 @@ import { BehaviorSubject } from 'rxjs';
 import Config from '../config/config';
 import Calculate from '../core/calculate';
 import { PositionSettings } from '../extensions/fabric.extensions.mep-canvas';
+import { map } from 'rxjs/operators';
 
 export default class ActiveCanvas {
   static backgroundCanvas: MepCanvas;
   static canvas: MepCanvas;
   static foregroundCanvas: MepCanvas;
 
-  private static zoomSubject = new BehaviorSubject(1);
-  static zoom$ = this.zoomSubject.asObservable();
+  private static _position$ = new BehaviorSubject({ scale: 1, x: 0, y: 0, width: 0, height: 0 });
+  static position$ = this._position$.asObservable();
+
+  static zoom$ = this.position$.pipe(map((position) => position.scale));
 
   static setPosition(settings: PositionSettings) {
     ActiveCanvas.backgroundCanvas.setPosition(settings);
@@ -31,7 +34,11 @@ export default class ActiveCanvas {
     ActiveCanvas.canvas.requestSetPosition(backgroundPosition);
     ActiveCanvas.foregroundCanvas.setPosition(backgroundPosition);
 
-    this.zoomSubject.next(backgroundPosition.scale);
+    this._position$.next({
+      ...backgroundPosition,
+      width: ActiveCanvas.backgroundCanvas.width,
+      height: ActiveCanvas.backgroundCanvas.height,
+    });
 
     ActiveCanvas.requestRenderAll();
   }
@@ -214,6 +221,15 @@ export default class ActiveCanvas {
     });
   }
 
+  static addImageToBackgroundCanvas(image: fabric.Image) {
+    ActiveCanvas.backgroundCanvas.add(image);
+  }
+
+  static removeObjectsFromBackgroundCanvas() {
+    const objectsToRemove = ActiveCanvas.backgroundCanvas.getObjects();
+    ActiveCanvas.backgroundCanvas.remove(...objectsToRemove);
+  }
+
   /**
    * Performs partial disposing of a fabric image to just remove textures created by applying filters.
    *
@@ -277,8 +293,9 @@ export default class ActiveCanvas {
       opacity: opacity,
     };
 
-    if (typeof opacity !== "number")
-      delete(imageOptions.opacity);
+    if (typeof opacity !== 'number') {
+      delete imageOptions.opacity;
+    }
 
     //Set here because the values are required when calculating the translations in applyTransfrom
     image.top = Config.DEFAULT_CENTER_TOP;

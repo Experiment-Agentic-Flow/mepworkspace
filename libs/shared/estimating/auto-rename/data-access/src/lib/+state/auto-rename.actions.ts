@@ -64,6 +64,11 @@ export const renameDrawingsSuccess = createAction('[AutoRename] Rename Drawings 
 
 export const renameDrawingsFailure = createAction('[AutoRename] Rename Drawings Failure');
 
+export const drawingNameOverwritten = createAction(
+  '[AutoRename] Drawing Name Overwritten',
+  props<{ drawing: DrawingRename; newDrawingName: string }>()
+);
+
 export const sheetNumberSnapshotAreaSelected = createAction('[AutoRename] Sheet Number Snapshot Area Selected');
 
 export const sheetNumberSnapshotEditSelectionClicked = createAction(

@@ -1,0 +1,133 @@
+import { TestBed } from '@angular/core/testing';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { ContentListManagementService } from './content-list-management.service';
+import { ContentListManagementConfig } from '../config/content-list-management.config';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+
+describe('ContentListManagementService', () => {
+  const config: ContentListManagementConfig = {
+    listManagementURI: '',
+  };
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [ContentListManagementService, { provide: ContentListManagementConfig, useValue: config }],
+    });
+  });
+
+  it('should be created', () => {
+    const contentListManagementService: ContentListManagementService = TestBed.inject(ContentListManagementService);
+    expect(contentListManagementService).toBeTruthy();
+  });
+
+  describe('loadContentLists', () => {
+    it('should call the specified URI with selected categories', () => {
+      const config = TestBed.inject(ContentListManagementConfig);
+      const uri = 'https://list-management-config';
+      config.listManagementURI = uri;
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(ContentListManagementService);
+      const emits = [];
+      subject.loadLists(['Electrical']).subscribe((response) => emits.push(response));
+      const testRequest = httpTestingController.expectOne(
+        `${config.listManagementURI}/contentlist/lists?categories=Electrical`
+      );
+      testRequest.flush({ data: {} });
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.body).toBeNull();
+    });
+
+    it('should call the specified URI with selected categories and parentId', () => {
+      const config = TestBed.inject(ContentListManagementConfig);
+      const uri = 'https://list-management-config';
+      config.listManagementURI = uri;
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(ContentListManagementService);
+      const emits = [];
+      subject.loadLists(['Electrical'], 'id').subscribe((response) => emits.push(response));
+      const testRequest = httpTestingController.expectOne(
+        `${config.listManagementURI}/contentlist/lists?categories=Electrical&parentId=id`
+      );
+      testRequest.flush({ data: {} });
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.body).toBeNull();
+    });
+  });
+
+  describe('checkListExists', () => {
+    it('should call the specified URI with selected description', () => {
+      const config = TestBed.inject(ContentListManagementConfig);
+      const uri = 'https://list-management-config';
+      config.listManagementURI = uri;
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(ContentListManagementService);
+      const emits = [];
+      subject.checkListExists('Electrical').subscribe((response) => emits.push(response));
+      const testRequest = httpTestingController.expectOne(
+        `${config.listManagementURI}/contentlist/listexists?description=Electrical`
+      );
+      testRequest.flush({ data: {} });
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.body).toBeNull();
+    });
+
+    it('should call the specified URI with selected description and parentId', () => {
+      const config = TestBed.inject(ContentListManagementConfig);
+      const uri = 'https://list-management-config';
+      config.listManagementURI = uri;
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(ContentListManagementService);
+      const emits = [];
+      subject.checkListExists('Electrical', 'id').subscribe((response) => emits.push(response));
+      const testRequest = httpTestingController.expectOne(
+        `${config.listManagementURI}/contentlist/listexists?description=Electrical&parentId=id`
+      );
+      testRequest.flush({ data: {} });
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.body).toBeNull();
+    });
+  });
+
+  describe('addContentList', () => {
+    it('should call the specified URI with selected categories and contentList', () => {
+      const config = TestBed.inject(ContentListManagementConfig);
+      const uri = 'https://list-management-config';
+      config.listManagementURI = uri;
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(ContentListManagementService);
+      const emits = [];
+      subject
+        .addContentList(['Electrical'], { parentId: 'id' } as ContentList)
+        .subscribe((response) => emits.push(response));
+      const testRequest = httpTestingController.expectOne(`${config.listManagementURI}/contentlist`);
+      testRequest.flush({ data: {} });
+
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.body).toEqual({
+        categories: ['Electrical'],
+        parentId: 'id',
+      });
+    });
+  });
+
+  describe('loadListItems', () => {
+    it('should get empty list for selected content list with no items', () => {
+      const contentListManagementService: ContentListManagementService = TestBed.inject(ContentListManagementService);
+
+      const result = [];
+      contentListManagementService.loadItems('id').subscribe((res) => result.push(res));
+
+      expect(result[0].length).toEqual(0);
+    });
+  });
+});

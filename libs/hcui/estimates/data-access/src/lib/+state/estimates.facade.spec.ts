@@ -326,4 +326,36 @@ describe('HcuiEstimatesFacade', () => {
       );
     });
   });
+
+  it('duplicateEstimate() should dispatch an duplicateEstimate() action with the estimate id', () => {
+    const storeMock = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(HcuiEstimatesFacade);
+    const estimateId = '112';
+
+    subject.duplicateEstimate(estimateId);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(HcuiEstimateActions.duplicateEstimate({ estimateId: estimateId }));
+  });
+
+  it('should provide the duplicateEstimateInformation from state', () => {
+    const duplicateEstimateInformation = { success: true };
+    const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === hcuiEstimatesQuery.getDuplicateEstimateInformation) {
+        return of(duplicateEstimateInformation);
+      }
+
+      return EMPTY;
+    });
+
+    const subject = new HcuiEstimatesFacade(store);
+
+    const emits = [];
+    subject.duplicateEstimateInformation$.subscribe((result) => {
+      emits.push(result);
+    });
+
+    expect(emits[0]).toEqual(duplicateEstimateInformation);
+  });
 });

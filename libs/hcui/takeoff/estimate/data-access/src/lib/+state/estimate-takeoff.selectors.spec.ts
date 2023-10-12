@@ -64,29 +64,10 @@ describe('EstimateTakeoff Selectors', () => {
     expect(result).toEqual(true);
   });
 
-  it("getEstimateItemToCreate() should return the value for lineItemToCreate'", () => {
-    const estimateItem: EstimateLineItem = <any>{
-      id: 'id',
-      itemDescription: 'itemDescription',
-    };
-    const storeState = { estimateTakeoff: { lineItemToCreate: estimateItem } };
-    const result = estimateTakeoffQuery.getEstimateItemToCreate(storeState);
-
-    expect(result).toEqual(estimateItem);
-  });
-
   it("getIsAuditTrailLoaded() should return the current 'isAuditTrailLoaded' status", () => {
     const storeState = { estimateTakeoff: { isAuditTrailLoaded: true } };
 
     const result = estimateTakeoffQuery.getIsAuditTrailLoaded(storeState);
-
-    expect(result).toBe(true);
-  });
-
-  it("getIsAutoFittingsToggled() should return the current 'isAutoFittingsToggled' status", () => {
-    const storeState = { estimateTakeoff: { isAutoFittingsToggled: true } };
-
-    const result = estimateTakeoffQuery.getIsAutoFittingsToggled(storeState);
 
     expect(result).toBe(true);
   });

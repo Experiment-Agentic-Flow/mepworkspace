@@ -4,7 +4,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { MeasureType, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
@@ -41,7 +41,7 @@ export class AssembliesEffects {
   constructor(
     private readonly actions$: Actions,
     private assetManagerService: AssetManagerService,
-    private toastService: ToastService,
+    private toastService: MepToastService,
     private translocoService: TranslocoService,
     private assembliesService: AssembliesService,
     private assembliesFacade: AssembliesFacade,
@@ -235,12 +235,11 @@ export class AssembliesEffects {
   searchForTopazItems$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.searchForTopazItems),
-      //can be change with switchMap when search for all topazIds in assembly
-      concatMap((action) => {
+      switchMap((action) => {
         return this.stateService.getItemsDetails(action.topazIds).pipe(
           map((items) => {
             const topazItems: TopazItem[] = items.map((item) => mapDiscoveryItemResponseToTopazItem(item));
-            return AssembliesActions.addTopazItem({ topazItems: topazItems });
+            return AssembliesActions.addTopazItem({ topazItems });
           }),
           catchError((error) => {
             this.toastService.error(error.message);
@@ -408,6 +407,15 @@ export class AssembliesEffects {
         )
       )
     )
+  );
+
+  clearInMemoryDatabaseSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AssembliesActions.clearInMemoryDatabaseSuccess),
+        tap(() => this.assetManagerService.reset())
+      ),
+    { dispatch: false }
   );
 
   getRootFolders$ = createEffect(() =>

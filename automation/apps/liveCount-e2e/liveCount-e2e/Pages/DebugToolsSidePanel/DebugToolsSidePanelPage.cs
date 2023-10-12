@@ -20,7 +20,7 @@ namespace liveCount_e2e.Pages.DebugToolsSidePanel
     private By _byLinkExistingTakeoffAnnotationButton = By.ClassName("theme-button-primary");
     private By _byTakeoffIdTextField = By.XPath("//*[@id=\"debugToolSidePanelContainer\"]//label[contains(.,'takeoffId:')]//input");
     private By _byTakeoffModeCombobox = By.CssSelector("[class=\"ng-option-label\"]");
-    private By _byTakeoffModeDropdown = By.ClassName("ng-arrow-wrapper");
+    private By _byTakeoffModeDropdown = By.CssSelector("#debugToolSidePanelContainer div.panel-content ng-select .ng-arrow-wrapper");
 
     #endregion By Locators
 
@@ -36,7 +36,7 @@ namespace liveCount_e2e.Pages.DebugToolsSidePanel
 
     public void ClickSpecificRecordTakeoffModeCombobox(string takeoffMode) => ActionsHelper.ClickOnEqualText(_byTakeoffModeCombobox, takeoffMode);
 
-    public void ClickTakeoffModeDropdown() => ActionsHelper.Click(_byTakeoffModeDropdown, index: 3);
+    public void ClickTakeoffModeDropdown() => ActionsHelper.Click(_byTakeoffModeDropdown);
 
     public void SendKeysTakeoffIdField(string takeoffId) => ActionsHelper.SendKeys(_byTakeoffIdTextField, takeoffId);
 

@@ -3,13 +3,12 @@
     #drawingTab
     *ngFor="let tab of tabs"
     [selectedDrawing]="activeDrawing"
-    [isDisabled]="isActiveTakeoff"
     (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
     [isMultiPageRunPanelOpen]="isMultiPageRunInProgress$ | async"
   >
   </mep-drawing-tab>
+  <mep-detach-primary-drawing-button [activeDrawing]="activeDrawing"></mep-detach-primary-drawing-button>
 </div>
-
 <div id="canvas-toolbar" *transloco="let t; read: 'takeoff'">
   <mep-main-graphical-takeoff-toolbar
     #mainToolbar
@@ -18,7 +17,7 @@
     [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
     [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
     [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing || isIsometricDrawingWithAnnotation"
-    [disabled]="isNoDrawing || isReviewOnDrawing || isCanvasToolbarDisabled"
+    [disabled]="graphicalTakeoffToolsDisabled$ | async"
     [isAutoCountResultsEnabled]="isAutoCountPanelOpen"
     [isAutomateTakeoffPanelOpen]="isAutomateTakeoffPanelOpen"
     (toolSelected)="onToolSelected($event)"
@@ -42,12 +41,13 @@
   </mep-adder-elevation-pane>
 </div>
 
-<dx-popup id="renameDrawingMenuDropdown"
+<dx-popup
+  id="renameDrawingMenuDropdown"
   height="auto"
   width="auto"
   #renameDrawingMenuDropdown
   *ngIf="showRenameCurrentDrawingForm"
-  container="#{{renameCurrentDrawingToolId}}"
+  container="#{{ renameCurrentDrawingToolId }}"
   [shading]="false"
   [showCloseButton]="false"
   [showTitle]="false"

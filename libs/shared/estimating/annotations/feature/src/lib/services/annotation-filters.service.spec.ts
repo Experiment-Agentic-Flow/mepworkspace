@@ -19,14 +19,9 @@ import { AnnotationFiltersService } from './annotation-filters.service';
 describe('AnnotationFiltersService', () => {
   let annotationFiltersService: AnnotationFiltersService;
   let annotationObjectInfo: AnnotationObjectInfo;
-  let stateService: StateService;
   let annotationsFacade: AnnotationsFacade;
 
   beforeEach(() => {
-    stateService = MockService(StateService);
-    stateService.enableUnlinkedFeature$ = new Subject<boolean>();
-    spyOnAllFunctions(stateService);
-
     annotationsFacade = MockService(AnnotationsFacade);
     spyOnAllFunctions(annotationsFacade);
     annotationsFacade.isEstimatingFilteringEnabled$ = new Subject<boolean>();
@@ -36,7 +31,6 @@ describe('AnnotationFiltersService', () => {
       providers: [
         { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: StateService, useFactory: () => stateService },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
       ],
     });
@@ -394,7 +388,6 @@ describe('AnnotationFiltersService', () => {
       });
 
       it('should preserve any existing state values for annotation types when is called without reset', (done) => {
-        (stateService.enableUnlinkedFeature$ as Subject<boolean>).next(true);
         const annotationFilterState: AnnotationFilterState = new AnnotationFilterState();
         annotationTypes[0].isChecked = false;
         annotationFilterState.annotationTypes = annotationTypes;
@@ -409,8 +402,6 @@ describe('AnnotationFiltersService', () => {
       });
 
       it('should set default values for annotation types when is called with reset', (done) => {
-        (stateService.enableUnlinkedFeature$ as Subject<boolean>).next(true);
-
         const expectedAnnotationTypes = annotationTypes.map((item) => ({ ...item }));
         const annotationFilterState: AnnotationFilterState = new AnnotationFilterState();
         annotationTypes[0].isChecked = false;
@@ -425,25 +416,10 @@ describe('AnnotationFiltersService', () => {
         });
       });
 
-      it('should not have `showUnlinked` annotation types if enableUnlinkedFeature is false', (done) => {
-        (stateService.enableUnlinkedFeature$ as Subject<boolean>).next(false);
-
-        annotationFiltersService.updateAnnotationFilterCategories(annotationGroups, null, true);
-
-        annotationFiltersService.baseFilters$.subscribe((item) => {
-          expect(item.annotationTypes.length).toEqual(2);
-          expect(item.annotationTypes).toContain(jasmine.objectContaining(showNonTakeoff));
-          expect(item.annotationTypes).not.toContain(jasmine.objectContaining(showUnlinked));
-          expect(item.annotationTypes).toContain(jasmine.objectContaining(showLinked));
-          done();
-        });
-      });
-
       it('should translate the annotation types', () => {
         const translocoService = TestBed.inject(TranslocoService);
         const translationSpy = spyOn(translocoService, 'translate');
 
-        (stateService.enableUnlinkedFeature$ as Subject<boolean>).next(true);
         annotationFiltersService.updateAnnotationFilterCategories(annotationGroups, null, true);
 
         expect(translationSpy).toHaveBeenCalledTimes(3);

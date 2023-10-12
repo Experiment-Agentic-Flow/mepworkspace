@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, EventEmitter, Input, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { AbstractControl, AbstractControlOptions, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, takeUntil, tap } from 'rxjs/operators';
@@ -13,7 +13,7 @@ import { DxNumberBoxComponent } from 'devextreme-angular';
   styleUrls: ['./takeoff-measure.component.scss'],
   providers: [TakeoffMeasureFacade]
 })
-export class TakeoffMeasureComponent implements OnInit, OnDestroy {
+export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit {
   @Input() takeoffForm: FormGroup;
   @Input() isMeasureTypeVisible = true;
   @Input() isCountDisabled = false;
@@ -21,6 +21,8 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
   @Input() minCountValue = 0;
   @Input() minLengthValue = 0;
   @Input() isMeasureTypeReadOnly = false;
+  @Input() isFocused = false;
+
   @Output() lengthChanged = new EventEmitter();
   @Output() countChanged = new EventEmitter();
 
@@ -210,5 +212,10 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
           this.measureForm.controls.length.enable(this.withoutEmit);
         }
       });
+  }
+  ngAfterViewInit(): void {
+    if (this.isFocused) {
+      this.focusQuantityInput();
+    }
   }
 }

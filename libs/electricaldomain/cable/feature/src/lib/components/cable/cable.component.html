@@ -1,5 +1,5 @@
 <ng-container *ngIf="isLoaded$ | async; else spinner">
-    <form>
+    <form class="marginLeft">
         <section id="general-section">
             <h3>General Section</h3>
             <div>
@@ -40,8 +40,8 @@
                 [configuration]="cable.configuration"
                 [configurationOptions]="configurationOptions">       
             </mep-cable-configuration>
-            <mep-cable-size-and-rating>
-            </mep-cable-size-and-rating>
+            <mep-cable-compliance-rule/>
+            <mep-cable-size-and-rating/>
             <mep-cable-distance
                 (isValid)="isValidDistance=$event">     
             </mep-cable-distance>
@@ -59,9 +59,17 @@
             </mep-cable-soil-thermal-resistivity>     
             <mep-cable-temperature (isValid)="isValidTemperature=$event">
             </mep-cable-temperature>
+            <mep-cable-neutral-conductor-sizing/>
+            <mep-cable-phase/>
+            <mep-cable-earth-fault-disconnection-limit/>
+            <mep-cable-parallel-cables
+                (isValid)="isValidParallelCables=$event">
+            </mep-cable-parallel-cables>
+            <mep-grouped-cables></mep-grouped-cables>
         </section>
         <br><br><br>
         <button type="button" (click)="saveCable(projectId, cableId, cable)" [disabled]="!isFormValid()">Save</button>
+        <br><br>
     </form>
 </ng-container>
 

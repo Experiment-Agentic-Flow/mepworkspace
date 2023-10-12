@@ -48,6 +48,10 @@ export interface UserAppSettingsAddItemsToEstimateBrowser {
   selectedCostLibraryId: string;
   selectedCostCenterId: string;
   selectedWbsHierarchyId: string;
+  browsingForAssemblies: boolean,
+  recentSearchTexts: string[];
+  searchMatchCase: boolean;
+  searchMatchWholeWord: boolean;
 }
 
 export interface UserAppSettingsCostLibraryItemsOrAssemblies {

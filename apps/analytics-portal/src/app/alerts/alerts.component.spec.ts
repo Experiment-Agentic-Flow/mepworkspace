@@ -20,6 +20,7 @@ import { MockErrorService } from '../../testing/mocks/mock-error.service';
 import { GetAlertViewModel } from 'apps/analytics-portal/src/app/models/get-alert-view-model';
 import { AlertSearchFiltersViewModel } from 'apps/analytics-portal/src/app/models/alert-search-filters-view-model';
 import { CustomerRole } from 'apps/analytics-portal/src/app/models/customer-role';
+import { CustomerFeatureType } from 'apps/analytics-portal/src/app/models/customer-feature-type';
 import { ResponseModel } from '../models/responses/response-model';
 import { InternalNotificationService } from '../services/internal-notification.service';
 import { MockInternalNotificationService } from '../../testing/mocks/mock-internal-notification.service';
@@ -157,7 +158,7 @@ describe('AlertsComponent', () => {
   });
 
   it('should not display alerts objects when customer is not premium', () => {
-    component.stateService.currentUser.customerIsPremium = false;
+    component.stateService.currentUser.customerFeatureType = CustomerFeatureType.premium;
     const getAlertsSpy = spyOn(component.alertsService, 'getAlerts').and.returnValue(of(null));
     const setAlertsSpy = spyOn(component.stateService, 'setAlerts');
     component.ngOnInit();

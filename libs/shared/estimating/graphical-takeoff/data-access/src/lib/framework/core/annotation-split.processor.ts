@@ -1,11 +1,7 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { ActionType } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
-import {
-  CANVAS_CALLBACK_NAME,
-  CANVAS_OBJECT_GROUP_TYPE,
-  CANVAS_OBJECT_TYPE,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject, Subscription } from 'rxjs';
@@ -58,27 +54,24 @@ export class AnnotationSplitProcessor implements OnDestroy {
     if (
       selectedAnnotationGroup.length >= 3 &&
       Boolean(selectedAnnotationGroup[0].takeoffId) &&
-      selectedAnnotationGroup[0].groupType === CANVAS_OBJECT_GROUP_TYPE.connectedLine
+      selectedAnnotationGroup[0].groupType === AnnotationGroupType.lengthTakeoff
     ) {
       CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.activateSplitModeCallback);
 
-      if (selectedObject.type === CANVAS_OBJECT_TYPE.line) {
-        const ids = selectedAnnotationGroup.map((x) => x.id);
+      if (selectedObject.type === AnnotationType.line) {
         // Add new potential split point to line
-        const newGroup = this.annotationAddPointProcessor.addPointToLine(
+        const { group: newGroup, addedPoint: newPoint } = this.annotationAddPointProcessor.addPointToLine(
           selectedAnnotationGroup,
           selectedObject,
-          event.canvasClickPoint,
-          false
+          event.canvasClickPoint
         );
 
         // Re-select the annotation group. This is required for the temporary point to display.
         this.utilities.clearSelection();
         this.utilities.selectObjectsByGroup(selectedObject.groupId);
-        const newPoint = newGroup.filter((x) => !ids.includes(x.id) && x.type === CANVAS_OBJECT_TYPE.circle)[0];
         this.temporaryPoint = newPoint;
         this.activateSplitMode(newPoint, newGroup);
-      } else if (selectedAnnotationGroup.length >= 5 && selectedObject.type === CANVAS_OBJECT_TYPE.circle) {
+      } else if (selectedAnnotationGroup.length >= 5 && selectedObject.type === AnnotationType.circle) {
         this.activateSplitMode(selectedObject, selectedAnnotationGroup);
       }
     } else {
@@ -134,7 +127,7 @@ export class AnnotationSplitProcessor implements OnDestroy {
     this.updateOrdinalValues(selectedAnnotationGroup);
 
     const line =
-      newGroup[newGroup.length - 1].type === CANVAS_OBJECT_TYPE.line
+      newGroup[newGroup.length - 1].type === AnnotationType.line
         ? newGroup[newGroup.length - 1]
         : newGroup[newGroup.length - 2];
 
@@ -190,7 +183,7 @@ export class AnnotationSplitProcessor implements OnDestroy {
       { group: newGroup, crudOperation: 'save' },
     ];
 
-    //Only save if there is both an original group that was split and a new group that denotes what anootations were split
+    // only save if there is both an original group that was split and a new group that denotes what annotations were split
     if (newGroup.length > 0) {
       this.dataSerializer.saveAnnotationGroups([...saveObjects], {
         isNew: false,
@@ -320,11 +313,10 @@ export class AnnotationSplitProcessor implements OnDestroy {
   }
 
   splitConnectedLineAtPointOnLine(line, annotationGroup, clickLocation) {
-    const groupWithNewPoint = this.annotationAddPointProcessor.addPointToLine(
+    const { group: groupWithNewPoint } = this.annotationAddPointProcessor.addPointToLine(
       annotationGroup,
       line,
-      clickLocation,
-      false
+      clickLocation
     );
 
     const lineIndex = groupWithNewPoint.indexOf(line);

@@ -920,7 +920,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         ) {
           this.estimateItemFacade.clearEstimateItemsState(); 
           this.setTakeoffCalculatorEstimateItem(estimateItem);
-          this.sendMultiWindowMessage('estimateItemSelected', estimateItem ? estimateItem.toDto() : undefined);
+
+          const estimateItemDto = this.getEstimateItemDtoWithChildItems(estimateItem);
+
+          this.sendMultiWindowMessage('estimateItemSelected', estimateItemDto);
         }
       //}
       //this.changeHelper.selectItem(estimateItem.id, EstimateItem.typeId);
@@ -944,6 +947,18 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
   }
 
+  getEstimateItemDtoWithChildItems(estimateItem: EstimateItem) {
+    let estimateItemDto;
+    if (estimateItem) {
+      estimateItemDto = estimateItem.toDto() as { childItems: object[]};
+      if (estimateItem.childItems?.length) {
+        estimateItemDto.childItems = estimateItem.childItems.map(child => child.toDto());
+      }
+    }
+    
+    return estimateItemDto;
+  }
+
   itemFieldChanged(id: string, fieldName: string, method: ChangeMethod) {
     
     if (this.takeoffCalculator) {
@@ -963,7 +978,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     if (!fieldName.startsWith(FieldPath.nameof<EstimateItem>("costItemsByCode")) && !fieldName.startsWith(FieldPath.nameof<EstimateItem>("wbsItemsByCode"))) {
       this.estimateItemFacade.selectEstimateItem(this.takeoffCalculatorEstimateItem);
-      this.sendMultiWindowMessage('estimateItemSelected', this.takeoffCalculatorEstimateItem ? this.takeoffCalculatorEstimateItem.toDto() : undefined);
+
+      const estimateItemDto = this.getEstimateItemDtoWithChildItems(this.takeoffCalculatorEstimateItem);
+      
+      this.sendMultiWindowMessage('estimateItemSelected', estimateItemDto);
     }
   }
 
@@ -1026,6 +1044,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       case "refresh":
         this.executeRefresh();
         break;
+      case "addNew":
+        this.executeAddNew();
+        break;      
       case "delete":
         this.executeDelete();
         break;
@@ -1392,10 +1413,14 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.estimate.labEqRateTableMembers.load(labEqRateTableMembers);
 
     if (this.chooseCrewComponent) {
+      const blankCrew = new LabEqCrewDto();
+
+      this.chooseCrewComponent.isCostLibraryAssignment = false;
+
       this.chooseCrewComponent.loadData(
         laborDatabases, 
         labEqTrades, 
-        labEqCrews, 
+        [blankCrew, ...labEqCrews], 
         laborRateTables, 
         labEqRateTableMembers);
     }
@@ -1887,7 +1912,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.unsubscribe.next();
     this.unsubscribe.complete();
 
-    this.translationLanguageChanged.destroy();
+    if (this.translationLanguageChanged) {
+      this.translationLanguageChanged.destroy();
+      this.translationLanguageChanged = undefined;
+    }
 
     // It's a singleton hence no need to undef
     /* if (this.transition) {
@@ -2217,10 +2245,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   focusedItemRowCallback(rowIndex: number, multiWindowServiceAdd: boolean) {
-    if ( ! multiWindowServiceAdd)
-      this.showSnackbar(this.translation.translate("estimates.snackbar.noAddedItemIsInView"), SnackbarEntryMessageType.Warning);
-    else if (rowIndex < 0)
+    if ( ! multiWindowServiceAdd) {
+      if (rowIndex < 0) {
+        this.showSnackbar(this.translation.translate("estimates.snackbar.noAddedItemIsInView"), SnackbarEntryMessageType.Warning);
+      }
+    } else if (rowIndex < 0) {
       this.sendMultiWindowMessage("estimateItemAddedNotVisible");
+    }
   }
 
   addedItemsCompleted(count: number) {
@@ -2266,8 +2297,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     data.paragraphs = [
       this.translation.translate("estimates.estimate.saveViewPara", { name: this.viewState.getViewInfo().name }),
     ];
-    data.cancelText = this.translation.translate("no");
-    data.okText = this.translation.translate("yes");
+    data.cancelText = this.translation.translate("noButton");
+    data.okText = this.translation.translate("yesButton");
     data.confirmText = "";
 
     this.confirmModal.init(data);
@@ -4095,6 +4126,24 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     //if (this.isClipboardDeleteEnabled) {
     if (this.queryDelete()) {
       executed = this.commandRouter.execute(SpreadsheetRowCellCommandNames.Delete);
+    }
+    //}
+
+    this.spreadSheetSelectionChanged();
+    return executed;
+  }
+
+  queryAddNew(reloadFromCommandState = false): boolean {
+    //return this.commandRouter.query(SpreadsheetRowCellCommandNames.Delete);
+    return this.queryCommand(SpreadsheetRowCellCommandNames.AddNew, reloadFromCommandState);
+  }
+
+  executeAddNew() {
+    let executed = false;
+    //To make sure delete key is not working when delete icon is in disabled state
+    //if (this.isClipboardDeleteEnabled) {
+    if (this.queryAddNew()) {
+      executed = this.commandRouter.execute(SpreadsheetRowCellCommandNames.AddNew);
     }
     //}
 

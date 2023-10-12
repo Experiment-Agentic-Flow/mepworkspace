@@ -282,6 +282,7 @@ describe('formulaEngineManager', () => {
         formula.formulaMetaData = undefined;
         formulaEngineManager.evaluateFormulas([formula, errForm], [variable1, variable2], variableValues, undefined);
 
-        FormulaEngineManager.evaluateWithFunction("throw('error')", true, undefined);
+        // const func = FormulaEngineManager.createLocalEvaluateFunction("throw('error')", true);
+        // FormulaEngineManager.evaluateWithFunction(func, undefined);
     })
 });

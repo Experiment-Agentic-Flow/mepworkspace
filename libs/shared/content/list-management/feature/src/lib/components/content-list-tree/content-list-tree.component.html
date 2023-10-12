@@ -1,0 +1,59 @@
+<mep-toolbar id="contentListTreeActionToolbar" [toolbarItems]="toolbarItems" [toolbarHeight]="50"></mep-toolbar>
+<div class="separator"></div>
+<mep-manage-content-list
+  [isPopupVisible]="isManageListPopUpVisible"
+  [parentList]="selectedList"
+  (addList)="onListAdded($event)"
+  (closePopup)="onClosePopup()"
+>
+</mep-manage-content-list>
+<dx-tree-list
+  #treeList
+  id="contentListTree"
+  [dataSource]="contentListTreeDataSource"
+  [noDataText]="noDataText"
+  keyExpr="id"
+  parentIdExpr="parentId"
+  hasItemsExpr="hasChildren"
+  [showColumnHeaders]="false"
+  [autoNavigateToFocusedRow]="true"
+  [(expandedRowKeys)]="expandedRowKeys"
+  focusedRowEnabled="true"
+  (onSelectionChanged)="onSelectionChanged($event)"
+  (onRowExpanded)="onRowExpanded($event)"
+>
+  <dxo-selection mode="single"></dxo-selection>
+  <dxi-column dataField="id" [visible]="false"></dxi-column>
+  <dxi-column dataField="parentId" [visible]="false"></dxi-column>
+  <dxi-column dataField="description" [visible]="true" cellTemplate="defaultCell"></dxi-column>
+  <dxi-column
+    dataField="_"
+    [visible]="true"
+    fixed="true"
+    fixedPosition="right"
+    width="20"
+    cellTemplate="selectedListCheckMarkCellTemplate"
+  ></dxi-column>
+  <dxo-load-panel [enabled]="false"> </dxo-load-panel>
+
+  <div *dxTemplate="let cell of 'selectedListCheckMarkCellTemplate'">
+    <i
+      *ngIf="isRowSelected(cell.key, cell.component)"
+      class="ticons ticons-check"
+      [attr.data-test-row]="cell.rowIndex"
+      [attr.data-test-id]="cell.data.id"
+      [attr.data-test-parentId]="cell.data.parentId"
+      [attr.data-test-description]="cell.data.description"
+    ></i>
+  </div>
+
+  <div
+    *dxTemplate="let cell of 'defaultCell'"
+    [attr.data-test-row]="cell.rowIndex"
+    [attr.data-test-id]="cell.data.id"
+    [attr.data-test-parentId]="cell.data.parentId"
+    [attr.data-test-field]="cell.column.dataField"
+  >
+    {{ cell.text }}
+  </div>
+</dx-tree-list>

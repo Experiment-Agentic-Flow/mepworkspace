@@ -1,4 +1,4 @@
-import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, createColumnOptions, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { Injectable, OnDestroy } from '@angular/core';
 import { WeightCellTemplateComponent } from '../templates/weight-cell-template.component';
@@ -6,23 +6,22 @@ import { featureScopeName } from '../../../transloco.scope';
 import { FlatSheetPriceCellTemplateComponent } from '../templates/flat-sheet-price-cell-template.component';
 import { StateService } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 import { Region } from '@hcworkspace/data-models/estimate-models';
-import { MaterialDetailsUtils } from '../material-details-utils';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
+import { PropertiesConfigurationService } from '../../../services/properties-configuration.service';
 
 @Injectable()
 export class GaugesGridColumnDefinition implements OnDestroy {
-
-  private isMetric: boolean;
   private currency: string;
   private readonly unsubscribe$ = new Subject();
+  gridComponent: MEPGridComponent;
 
-  constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService, private readonly stateService: StateService) {
-    this.stateService.userSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((settings) => {
-      this.isMetric = settings['measurementUnit'] === MaterialDetailsUtils.metricScaleUnit;
-    });
-
+  constructor(
+    private translocoService: TranslocoService,
+    private readonly stateService: StateService,
+    private readonly unitConversionService: UnitConversionService,
+    private readonly propertiesService: PropertiesConfigurationService) {
     this.stateService.region$.pipe(takeUntil(this.unsubscribe$)).subscribe(region => {
       this.currency = this.getCurrencySymbolBasedOnRegion(region);
     })
@@ -49,7 +48,14 @@ export class GaugesGridColumnDefinition implements OnDestroy {
       caption: this.getWeightsCaption(),
       dataField: 'weight',
       name: 'weight',
-      editorOptions: this.getEditorOptions(MaterialDetailsUtils.kgPerSqMeterToLbPerSqFootFactor),
+      validationRules: [
+        createRangeRule({
+          min: 0.0,
+          max: this.unitConversionService.isMetric ? UnitConversionService.maxMetricWeightValue : UnitConversionService.maxImperialWeightValue,
+          message: this.getValidationErrorMessage(MeasurementType.MassPerArea)
+        })
+      ],
+      editorOptions: this.getEditorOptions(MeasurementType.MassPerArea),
       customCellTemplate: {
         templateName: 'weightTemplate',
         component: WeightCellTemplateComponent
@@ -66,7 +72,14 @@ export class GaugesGridColumnDefinition implements OnDestroy {
       caption: this.getFlatSheetPriceCaption(),
       dataField: 'cost',
       name: 'cost',
-      editorOptions: this.getEditorOptions(MaterialDetailsUtils.lbToKgFactor),
+      validationRules: [
+        createRangeRule({
+          min: 0.0,
+          max: this.unitConversionService.isMetric ? UnitConversionService.maxMetricFlatSheetPriceValue : UnitConversionService.maxImperialFlatSheetPriceValue,
+          message: this.getValidationErrorMessage(MeasurementType.UnitlessPerMass)
+        })
+      ],
+      editorOptions: this.getEditorOptions(MeasurementType.UnitlessPerMass),
       customCellTemplate: {
         templateName: 'flatSheetPriceTemplate',
         component: FlatSheetPriceCellTemplateComponent
@@ -74,10 +87,26 @@ export class GaugesGridColumnDefinition implements OnDestroy {
     })
   }
 
+  private getValidationErrorMessage(measurementType: MeasurementType): string {
+    let maxValue = 0;
+    let precision = 0;
+    switch (measurementType) {
+      case MeasurementType.MassPerArea:
+        maxValue = this.unitConversionService.isMetric ? UnitConversionService.maxMetricWeightValue : UnitConversionService.maxImperialWeightValue;
+        precision = 11;
+        break;
+      case MeasurementType.UnitlessPerMass:
+        maxValue = this.unitConversionService.isMetric ? UnitConversionService.maxMetricFlatSheetPriceValue : UnitConversionService.maxImperialFlatSheetPriceValue;
+        precision = 10;
+        break;
+    }
+    return this.translocoService.translate(`${featureScopeName}.materials.validationErrorMessage`, { maxValue: maxValue.toPrecision(precision) });
+  }
+
   private getWeightsCaption() {
-    const weightUnitSymbol = this.isMetric ? this.translocoService.translate(`${featureScopeName}.materials.units.kilogram`)
+    const weightUnitSymbol = this.unitConversionService.isMetric ? this.translocoService.translate(`${featureScopeName}.materials.units.kilogram`)
       : this.translocoService.translate(`${featureScopeName}.materials.units.pound`);
-    const areaUnitSymbol = this.isMetric ? this.translocoService.translate(`${featureScopeName}.materials.units.squareMeter`)
+    const areaUnitSymbol = this.unitConversionService.isMetric ? this.translocoService.translate(`${featureScopeName}.materials.units.squareMeter`)
       : this.translocoService.translate(`${featureScopeName}.materials.units.squareFoot`);
 
     const caption = this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.weight`) + ' ' + `(${weightUnitSymbol}/${areaUnitSymbol})`;
@@ -85,8 +114,7 @@ export class GaugesGridColumnDefinition implements OnDestroy {
   }
 
   private getFlatSheetPriceCaption() {
-
-    const weightUnitSymbol = this.isMetric ? this.translocoService.translate(`${featureScopeName}.materials.units.kilogram`)
+    const weightUnitSymbol = this.unitConversionService.isMetric ? this.translocoService.translate(`${featureScopeName}.materials.units.kilogram`)
       : this.translocoService.translate(`${featureScopeName}.materials.units.pound`);
 
     const caption = this.translocoService.translate(`${featureScopeName}.materials.gaugesGrid.flatSheetPrice`)
@@ -94,28 +122,16 @@ export class GaugesGridColumnDefinition implements OnDestroy {
     return caption;
   }
 
-  private getEditorOptions(convertFactor: number) {
+  private getEditorOptions(measurementType: MeasurementType) {
     return {
-      format: '#,##0.####',
+      format: measurementType === MeasurementType.UnitlessPerMass ? '#,##0.####' : '#,##0.#####',
       mode: 'number',
-      precision: 5,
       min: 0,
-      max: 999999.9999,
+      precision: measurementType === MeasurementType.UnitlessPerMass ? 4 : 5,
       pattern: '[^-]+',
-      onChange: this.truncateValue,
-      onInitialized: (event) => this.updateInitialValue(event, convertFactor)
+      onKeyDown: (event) => this.propertiesService.keyDownValidator(event),
+      onPaste: (event) => this.propertiesService.pasteEvent(event)
     };
-  }
-
-  public truncateValue(event) {
-    const stringParts = String(event.event.target.value).split('.');
-    stringParts[0] = stringParts[0].replace(/\,+/g, '').slice(0, 6);
-    event.event.target.value = stringParts.join('.');
-  };
-
-  public updateInitialValue(event, tranformFactor) {
-    let oldValue = event.component.option("value");
-    event.component.option("value", MaterialDetailsUtils.convertMetricToImperial(this.translocoLocaleService, oldValue, tranformFactor, this.isMetric));
   }
 
   // Will return the currency based on the region specified

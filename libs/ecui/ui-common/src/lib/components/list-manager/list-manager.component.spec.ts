@@ -25,9 +25,9 @@ describe(ListManagerComponent.name, () => {
 
   function setupLists() {
     component.mapToItems = ["1", "2"];
-    component.mappedItems = ["Code", "Description"];
-    component.availableItems = ["one", "two", "three"];
-    component.originalAvailableItems = ["one", "two", "three"];
+    component.mappedItems = [{fieldName: "code", fieldDisplayName: "Code"}, {fieldName: "description", fieldDisplayName: "Description"}];
+    component.availableItems = [{fieldName: "one", fieldDisplayName: "One"}, {fieldName: "two", fieldDisplayName: "Two"}, {fieldName: "three", fieldDisplayName: "Three"}];
+    component.originalAvailableItems = [{fieldName: "one", fieldDisplayName: "One"}, {fieldName: "two", fieldDisplayName: "Two"}, {fieldName: "three", fieldDisplayName: "Three"}];
   }
 
   it('should create', () => {
@@ -89,30 +89,30 @@ describe(ListManagerComponent.name, () => {
     let event = new KeyboardEvent('keydown', {key: 'Enter'});
     list1.dispatchEvent(event);
     fixture.detectChanges();
-    expect(component.mappedItems[0]).toBe("one");
+    expect(component.mappedItems[0][component.keyPath]).toBe("one");
 
     event = new KeyboardEvent('keydown', {key: 'ArrowDown', ctrlKey: true});
     list1.dispatchEvent(event);
     fixture.detectChanges();
     expect(component.mappedItems[0]).toBeFalsy;
-    expect(component.mappedItems[1]).toBe("one");
+    expect(component.mappedItems[1][component.keyPath]).toBe("one");
 
     event = new KeyboardEvent('keydown', {key: 'ArrowDown', ctrlKey: true});
     list1.dispatchEvent(event);
     fixture.detectChanges();
     expect(component.mappedItems[0]).toBeFalsy; //no change because already at the bottom
-    expect(component.mappedItems[1]).toBe("one"); //no change because already at the bottom
+    expect(component.mappedItems[1][component.keyPath]).toBe("one"); //no change because already at the bottom
 
     event = new KeyboardEvent('keydown', {key: 'ArrowUp', ctrlKey: true});
     list1.dispatchEvent(event);
     fixture.detectChanges();
-    expect(component.mappedItems[0]).toBe("one");
+    expect(component.mappedItems[0][component.keyPath]).toBe("one");
     expect(component.mappedItems[1]).toBeFalsy;
 
     event = new KeyboardEvent('keydown', {key: 'ArrowUp', ctrlKey: true});
     list1.dispatchEvent(event);
     fixture.detectChanges();
-    expect(component.mappedItems[0]).toBe("one"); //no change because already at the top
+    expect(component.mappedItems[0][component.keyPath]).toBe("one"); //no change because already at the top
     expect(component.mappedItems[1]).toBeFalsy; //no change because already at the top
 
     event = new KeyboardEvent('keydown', {key: 'ArrowDown'});
@@ -128,7 +128,7 @@ describe(ListManagerComponent.name, () => {
     event = new KeyboardEvent('keydown', {key: 'Delete'});
     list1.dispatchEvent(event);
     fixture.detectChanges();
-    expect(component.mappedItems[component.selectedItemList1]).toBeUndefined();
+    expect(component.mappedItems[component.selectedItemList1][component.keyPath]).toBeFalsy();
     expect(component.availableItems.length).toBe(3);
 
     event = new KeyboardEvent('keydown', {key: 'z'});
@@ -145,7 +145,7 @@ describe(ListManagerComponent.name, () => {
     const event = new KeyboardEvent('keyup', {key: 'Enter'});
     list1.dispatchEvent(event);
     fixture.detectChanges();
-    expect(component.mappedItems[0]).toBe('Code');
+    expect(component.mappedItems[0][component.keyPath]).toBe("code");
 
     const eventz = new KeyboardEvent('keyup', {key: 'z'});
     list1.dispatchEvent(eventz);
@@ -175,8 +175,8 @@ describe(ListManagerComponent.name, () => {
     let event = new KeyboardEvent('keydown', {key: 'Enter'});
     list2.dispatchEvent(event);
     fixture.detectChanges();
-    expect(component.mappedItems[0]).toBe("one");
-    expect(component.availableItems[0]).toBe("two");
+    expect(component.mappedItems[0][component.keyPath]).toBe("one");
+    expect(component.availableItems[0][component.keyPath]).toBe("two");
     expect(component.availableItems.length).toBe(2);
 
     event = new KeyboardEvent('keydown', {key: 'ArrowDown'});
@@ -213,7 +213,7 @@ describe(ListManagerComponent.name, () => {
     const event = new KeyboardEvent('keyup', {key: 'Enter'});
     list2.dispatchEvent(event);
     fixture.detectChanges();
-    expect(component.mappedItems[0]).toBe('Code');
+    expect(component.mappedItems[0][component.keyPath]).toBe("code");
 
     const eventz = new KeyboardEvent('keyup', {key: 'z'});
     list2.dispatchEvent(eventz);
@@ -230,30 +230,31 @@ describe(ListManagerComponent.name, () => {
     let event = new MouseEvent('dblclick');
     item.dispatchEvent(event);
     fixture.detectChanges();
-    expect(component.mappedItems[0]).toBe("one");
+    expect(component.mappedItems[0][component.keyPath]).toBe("one");
 
+    component.selectedItemList1 = 0;
     item = fixture.nativeElement.querySelector("#list-manager-list1-item1");
     event = new MouseEvent('dblclick');
     item.dispatchEvent(event);
     fixture.detectChanges();
-    expect(component.mappedItems[0]).toBeFalsy();
+    expect(component.mappedItems[0][component.keyPath]).toBeFalsy();
   });
 
   it('should assign and remove buttons', waitForAsync(() => {
     setupLists();
     component.selectedItemList1 = 1;
     component.selectedItemList2 = 0;
-    
-    const spy = spyOn(component.selectedListItem, 'emit');
+
+    const spy = spyOn(component.validateMappedItems, "emit");
     component.onAssign();
-    expect(component.mappedItems[0]).toBe("Code");
+    expect(component.mappedItems[0][component.keyPath]).toBe("code");
     expect(component.availableItems.length).toBe(2);
-    expect(component.availableItems[0]).toBe('two');
+    expect(component.availableItems[0][component.keyPath]).toBe("two");
     expect(spy).toHaveBeenCalled();    
     fixture.detectChanges();
 
     component.onRemove();
-    expect(component.mappedItems[1]).toBeUndefined();
+    expect(component.mappedItems[1][component.keyPath]).toBeFalsy();
     expect(component.availableItems.length).toBe(3);
   }));
 });

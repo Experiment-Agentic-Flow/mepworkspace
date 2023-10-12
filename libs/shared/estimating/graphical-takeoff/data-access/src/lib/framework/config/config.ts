@@ -18,8 +18,6 @@ export default class Config {
 
   static readonly PNG_IMAGE_DPI = 150; // assuming PNG image used for pattern search uses this DPI
   static readonly SVG_IMAGE_DPI = 96;
-  //see https://mozilla.github.io/pdf.js/examples/#:~:text=size%20in%20pixels%28-,72DPI,-%29%20and%20initial%20rotation
-  static readonly DEFAULT_PDF_DPI = 72;
 
   static MAX_ZOOM_LEVEL = 5;
 
