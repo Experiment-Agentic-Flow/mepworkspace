@@ -13,6 +13,6 @@ export class CustomDialogComponent implements OnInit, AfterViewInit {
   ngOnInit(): void {}
 
   ngAfterViewInit(): void {
-    this.submitButton.nativeElement.focus();
+    this.submitButton?.nativeElement.focus();
   }
 }

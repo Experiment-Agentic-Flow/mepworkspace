@@ -1,24 +1,21 @@
 import { Injectable } from '@angular/core';
 import { ProjectsActions, ProjectsFacade, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
-import { BomMetaData, BomModel, CreateBomDefinitionRequest, JobContentsSource } from '@hcworkspace/sxui/procurement-projects/model';
+import {
+  AddNewBomModel,
+  BomModel,
+  CreateBomDefinitionRequest,
+  JobContentsSource
+} from '@hcworkspace/sxui/procurement-projects/model';
 import { Store } from '@ngrx/store';
 import { MyDistributor } from 'libs/shared/content/distributor/management/model/src/lib/my-distributor.model';
 import * as SxuiProjectsActions from './projects.actions';
 import * as fromProjects from './projects.reducer';
 import { projectsQuery } from './projects.selectors';
 import { Actions, ofType } from '@ngrx/effects';
-import { BomLineInterface } from "@hcworkspace/sxui/search/feature";
+import { BomLineInterface } from '@hcworkspace/sxui/search/feature';
 
 @Injectable()
 export class SxuiProjectsFacade extends ProjectsFacade {
-  constructor(
-    protected store: Store<fromProjects.ProjectsPartialState>,
-    protected actions$: Actions,
-    protected projectsService: ProjectsService
-  ) {
-    super(store, actions$, projectsService);
-  }
-
   myDistributors$ = this.store.select(projectsQuery.getMyDistributors);
   approvedDistributors$ = this.store.select(projectsQuery.getApprovedDistributors);
   boms$ = this.store.select(projectsQuery.getBoms);
@@ -26,6 +23,7 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   bomLines$ = this.store.select(projectsQuery.getBomLines);
   selectedBom$ = this.store.select(projectsQuery.getSelectedBom);
   erpProjects$ = this.store.select(projectsQuery.getErpProjects);
+  searchOpenedFromBomPage$ = this.store.select(projectsQuery.getSearchOpenedFromState);
 
   isCreatedBomDefinitionFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.createBomDefinitionFailed));
   isLoadBomLinesSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.loadBomLinesSuccess));
@@ -33,7 +31,19 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   isUpdatedBomLineSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.updateBomLineSuccess));
   isUpdatedBomLineFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.updateBomLineFailure));
   isAddNewBomLinesSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.addNewBomLinesSuccess));
+  isAddNewBomSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.addNewBomSuccess));
+  isAddNewBomFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.addNewBomFailed));
   isAddNewBomLinesFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.addNewBomLinesFailure));
+  isDeleteBomLinesSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.deleteBomLinesSuccess));
+  isDeleteBomLinesFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.deleteBomLinesFailure));
+
+  constructor(
+    protected store: Store<fromProjects.ProjectsPartialState>,
+    protected actions$: Actions,
+    protected projectsService: ProjectsService
+  ) {
+    super(store, actions$, projectsService);
+  }
 
   loadProjectDistributors(distributors: MyDistributor[]) {
     this.store.dispatch(SxuiProjectsActions.loadProjectDistributors(distributors));
@@ -86,4 +96,17 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   addNewBomLines(bomId: string, value: BomLineInterface[]) {
     this.store.dispatch(SxuiProjectsActions.addNewBomLines({ bomId, value }));
   }
+
+  openSearchPageFromBomItem(searchOpenedFromBomPage: boolean): void {
+    this.store.dispatch(SxuiProjectsActions.searchOpenedFromBomPage({ searchOpenedFromBomPage }));
+  }
+
+  addNewBom(bom: AddNewBomModel): void {
+    this.store.dispatch(SxuiProjectsActions.addNewBom({ bom }));
+  }
+
+  deleteBomLines(bomLineIds: string[]) {
+    this.store.dispatch(SxuiProjectsActions.deleteBomLines({ bomLineIds }));
+  }
+
 }
