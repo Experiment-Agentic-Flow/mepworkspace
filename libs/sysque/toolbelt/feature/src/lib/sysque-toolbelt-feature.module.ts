@@ -9,6 +9,9 @@ import {
   DxPopupModule,
   DxSwitchModule,
   DxTemplateHost,
+  DxSelectBoxModule,
+  DxScrollViewModule
+ 
 } from 'devextreme-angular';
 import { ShiftSegmentComponent } from './shift-segment/shift-segment.component';
 import { SwitchWithLabelVComponent } from './switch-with-label-v/switch-with-label-v.component';
@@ -23,6 +26,7 @@ import { SysquePopupAdDirective } from './app-shell/sysque-popup-adDirective';
 import { FormsModule } from '@angular/forms';
 import { AboutDialogComponent } from './components/workspace/about-dialog/about-dialog.component';
 import { ImportScheduleComponent } from './components/tools/import-schedule/import-schedule.component';
+import { ApplyPanelDataComponent } from './components/workspace/apply-panel-data/apply-panel-data.component';
 
 @NgModule({
   imports: [
@@ -35,7 +39,9 @@ import { ImportScheduleComponent } from './components/tools/import-schedule/impo
     DxNumberBoxModule,
     DxPopupModule,
     DxFileUploaderModule,
-    FormsModule
+    FormsModule,
+    DxSelectBoxModule,
+    DxScrollViewModule
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   declarations: [
@@ -49,7 +55,8 @@ import { ImportScheduleComponent } from './components/tools/import-schedule/impo
     SelectSystemComponent,
     SysqueSelectBoxComponent,
     SysquePopupAdDirective,
-    ImportScheduleComponent
+    ImportScheduleComponent,
+    ApplyPanelDataComponent,
   ],
   exports: [
     ShiftSegmentComponent,
@@ -60,7 +67,7 @@ import { ImportScheduleComponent } from './components/tools/import-schedule/impo
     AppShellComponent,
     SelectSystemComponent,
     SysquePopupAdDirective,
-    ImportScheduleComponent
+    ImportScheduleComponent,
   ],
 })
 export class SysqueToolbeltFeatureModule {}
