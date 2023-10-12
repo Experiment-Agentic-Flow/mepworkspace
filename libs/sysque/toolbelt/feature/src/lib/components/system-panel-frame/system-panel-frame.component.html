@@ -1,0 +1,26 @@
+<div class="s-panel-frame">
+  <div style="display: flex">
+    <hcworkspace-select-system (valueChanged)="onValueChanged($event)"></hcworkspace-select-system>
+    <div class="group-btn">
+      <modus-button button-style="borderless">
+        <img src="assets/img/Group.png" style="transform: rotate(-90deg)" />
+      </modus-button>
+    </div>
+  </div>
+
+  <modus-checkbox class="modus-checkbox-r" checked label="Hanger Needed?"></modus-checkbox>
+
+  <hcworkspace-panel-system *ngIf="isPanelSystem" [checkBoxConfigs]="checkBoxConfigs"></hcworkspace-panel-system>
+  <hcworkspace-cable-tray-system *ngIf="!isPanelSystem"></hcworkspace-cable-tray-system>
+
+  <div class="apply-container">
+    <div class="apply-section">Apply to Selection</div>
+
+    <div class="h-line"></div>
+  </div>
+
+  <hcworkspace-category-scope></hcworkspace-category-scope>
+
+
+  <hcworkspace-root-path-selector></hcworkspace-root-path-selector>
+</div>
