@@ -58,7 +58,7 @@ export class SpreadsheetHelper {
     }
 
     print(name: string, functors: IPrintExportFunctors = undefined) {
-        const options = { title: name }
+        const options = { title: name, copyCss: false }
         const doc = new PrintDocument(options);
 
         // Add CSS explicitly (since we can't use copyCss in jsfiddle)
