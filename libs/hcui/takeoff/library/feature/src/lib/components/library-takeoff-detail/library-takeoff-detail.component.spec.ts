@@ -147,4 +147,24 @@ describe('LibraryTakeoffDetailComponent', () => {
       });
     });
   });
+
+  describe('Takeoff Measure', () => {
+    it('should display takeoff measure component', () => {
+      const fixture = setupFixture();
+      const takeoffMeasureComponent = fixture.debugElement
+        .query(By.directive(TakeoffMeasureComponent))
+        .injector.get(TakeoffMeasureComponent);
+
+      expect(takeoffMeasureComponent).not.toBeNull();
+    });
+
+    it('should set isFocused on true for takeoff measure component', () => {
+      const fixture = setupFixture();
+      const takeoffMeasureComponent = fixture.debugElement
+        .query(By.directive(TakeoffMeasureComponent))
+        .injector.get(TakeoffMeasureComponent);
+
+      expect(takeoffMeasureComponent.isFocused).toBeTrue();
+    });
+  });
 });
