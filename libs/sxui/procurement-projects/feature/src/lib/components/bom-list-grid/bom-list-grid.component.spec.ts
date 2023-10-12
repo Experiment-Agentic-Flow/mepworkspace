@@ -1,7 +1,7 @@
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { StateService } from '../../application-services/state.service';
 import { DialogService } from '@ngneat/dialog';
-import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent, MockService } from 'ng-mocks';
 
@@ -37,6 +37,7 @@ describe('BomListGridComponent', () => {
   let component: BomListGridComponent;
   let fixture: ComponentFixture<BomListGridComponent>;
   let createBomToolbarItem: MEPToolbarItem;
+  let deleteBomToolbarItem: MEPToolbarItem;
   let mockBomLine: BomLineResponse;
   let mockBomLines: Paginated<BomLineResponse>;
   let translocoScopeKey: string;
@@ -129,19 +130,21 @@ describe('BomListGridComponent', () => {
 
     const sxuiProjectsFacade: SxuiProjectsFacade = <any>{
       selectedProject$: of(<ProjectResponse>{}),
-      isDeleteBomSuccess$: EMPTY,
+      isDeleteBomSuccess$: of(),
       boms$: EMPTY,
+      loadBoms: EMPTY,
+      deleteBom: () => {},
       loadBoms() { },
       selectedProjectId$: EMPTY,
     };
 
     const dialogServiceStub = <any>{
       open() { },
-      closeAll() { },
+      closeAll() { }
     };
 
     const mepDialogServiceStub = <any>{
-      customDialog: () => ({ afterClosed$: EMPTY }),
+      customDialog: () => ({ afterClosed$: EMPTY })
     }
 
     const signalRServiceStub = MockService(CreateBomSignalRReceiverService, {
@@ -194,6 +197,9 @@ describe('BomListGridComponent', () => {
 
     createBomToolbarItem = fixture.componentInstance.gridOptions.toolbarOptions.items.find(
       (i) => i.id === "createNewBom"
+    );
+    deleteBomToolbarItem = fixture.componentInstance.gridOptions.toolbarOptions.items.find(
+      (i) => i.id === "deleteBom"
     )
   });
 
@@ -357,5 +363,46 @@ describe('BomListGridComponent', () => {
       expect( fixture.componentInstance.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
       expect(toastService.success).toHaveBeenCalledWith(`en.${translocoScopeKey}.deleteBOMSuccessMessage`);
     }));
+  })
+
+  describe('selectedProjectId$ subscription', () => {
+    it('should set selectedProjectId on selectedProjectId$ trigger', () => {
+      const projId = 'id';
+      const sxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
+      sxuiProjectsFacade.selectedProjectId$ = of(projId);
+
+      component.ngOnInit();
+
+      expect(component.selectedProjectId).toEqual(projId);
+    });
+  });
+
+  describe('selectedProjectId$ subscription', () => {
+    it('should set selectedProjectId on selectedProjectId$ trigger', fakeAsync(() => {
+      let isDeleteBomSuccessSubject: Subject<any> = new Subject<any>;
+      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
+
+      projectsFacade.isDeleteBomSuccess$ = isDeleteBomSuccessSubject.asObservable();
+      const reloadSpy = spyOn(component, 'reloadGridOnDelete')
+      component.ngOnInit();
+      isDeleteBomSuccessSubject.next()
+      tick()
+      expect(reloadSpy).toHaveBeenCalled();
+    }));
+  });
+
+  describe('deleteBomToolbarItem', () => {
+    it('should handle delete bom click from the toolbar', () => {
+      spyOn(component, 'checkBomAssociationWithOrders')
+      deleteBomToolbarItem.itemClicked({});
+
+      fixture.detectChanges();
+
+      expect(component.checkBomAssociationWithOrders).toHaveBeenCalled();
+    })
+  })
+
+  describe('checkBomAssociationWithOrders', () => {
+    it('should handle delete bom click from the toolbar', () => {});
   })
 });

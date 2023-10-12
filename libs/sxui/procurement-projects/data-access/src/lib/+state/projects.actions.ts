@@ -159,7 +159,7 @@ export const searchOpenedFromBomPage = createAction(
 
 export const deleteBom = createAction('[Procurement Projects] Delete Bom', props<{ bomId: string }>());
 
-export const deleteBomSuccess = createAction('[Procurement Projects] Delete Bom Success');
+export const deleteBomSuccess = createAction('[Procurement Projects] Delete Bom Success', props<{bomId: string}>());
 
 export const deleteBomFailure = createAction('[Procurement Projects] Delete Bom Failure', props<{ errorMessage: string }>());
 
