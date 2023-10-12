@@ -25,6 +25,7 @@ import {
   Supplier,
   UploadBomFileResponse,
   WorkBreakDown,
+  UpdateBomLineRequest
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { ContractorIntegrationService } from '../services/contractor-integration.service';
 import { BomConfig } from '../config/bomConfig';
@@ -496,7 +497,7 @@ describe('ProjectsEffects', () => {
         let result;
         effects.updateBomLine$.subscribe((action) => (result = action));
 
-        actions$.next(SxuiProjectsActions.updateBomLine({ bomLineId: 'id', operation: 'add', path: '/costCode', value: '123' }));
+        actions$.next(SxuiProjectsActions.updateBomLine({ bomLineId: 'id', operations: [{op: 'add', path: '/costCode', value: '123' }] as UpdateBomLineRequest[] }));
 
         expect(service.updateBomLine).toHaveBeenCalledTimes(1);
         expect(result).toEqual(SxuiProjectsActions.updateBomLineSuccess());
@@ -517,7 +518,7 @@ describe('ProjectsEffects', () => {
         let result;
         effects.updateBomLine$.subscribe((action) => (result = action));
 
-        actions$.next(SxuiProjectsActions.updateBomLine({ bomLineId: 'id', operation: 'add', path: '/costCode', value: '123' }));
+        actions$.next(SxuiProjectsActions.updateBomLine({ bomLineId: 'id',  operations: [{op: 'add', path: '/costCode', value: '123' }] as UpdateBomLineRequest[]  }));
 
         expect(service.updateBomLine).toHaveBeenCalledTimes(1);
         expect(result).toEqual(SxuiProjectsActions.updateBomLineFailure({ errorMessage: 'Error' }));
@@ -531,7 +532,7 @@ describe('ProjectsEffects', () => {
 
         let result;
         effects.updateBomLine$.subscribe((action) => (result = action));
-        actions$.next(SxuiProjectsActions.updateBomLine({ bomLineId: 'id', operation: 'add', path: '/costCode', value: '123' }));
+        actions$.next(SxuiProjectsActions.updateBomLine({ bomLineId: 'id',  operations: [{op: 'add', path: '/costCode', value: '123' }] as UpdateBomLineRequest[]  }));
 
         expect(service.updateBomLine).toHaveBeenCalledTimes(1);
         expect(result).toEqual(SxuiProjectsActions.updateBomLineFailure({ errorMessage: 'error' }));
