@@ -58,25 +58,27 @@ describe('ViewOptionsComponent', () => {
     fixture.detectChanges();
   }
 
-  beforeEach(() => {
-    createComponent();
-  });
-
   it('should create', () => {
+    createComponent();
     expect(component).toBeTruthy();
   });
 
   it('should set menuItemsShown to true', () => {
+    createComponent();
     component.onSubmenuShown();
+
     expect(component.menuItemsShown).toBeTrue();
   });
 
   it('should set menuItemsShown to false', () => {
+    createComponent();
     component.onSubmenuHidden();
+
     expect(component.menuItemsShown).toBeFalse();
   });
 
   it('on Save as option Click', () => {
+    createComponent();
     component.onItemClick({ itemData: { id: component.optionsIds.saveAs } });
 
     expect(mepGridViewsFacade.showCreateViewDialog).toHaveBeenCalledWith(true);
@@ -119,7 +121,9 @@ describe('ViewOptionsComponent', () => {
   });
 
   it('on save changes option Click', () => {
+    createComponent();
     const saveViewChangesSpy = spyOn(component.saveViewChanges, 'emit');
+
     component.onItemClick({ itemData: { id: component.optionsIds.saveChanges } });
 
     expect(saveViewChangesSpy).toHaveBeenCalled();
