@@ -12,6 +12,8 @@ import {
   DxSwitchModule,
   DxTemplateHost,
   DxTemplateModule,
+  DxScrollViewModule
+ 
 } from 'devextreme-angular';
 import { ShiftSegmentComponent } from './shift-segment/shift-segment.component';
 import { SwitchWithLabelVComponent } from './switch-with-label-v/switch-with-label-v.component';
@@ -33,6 +35,7 @@ import { PanelSystemComponent } from './components/system-options/panel-system/p
 import { CategoryScopeComponent } from './components/category-scope/category-scope.component';
 import { SysqueCheckBoxContainerComponent } from 'libs/sysque/shared/ui/src/lib/components/sysque-check-box-container/sysque-check-box-container.component';
 import { RootPathSelectorComponent } from './components/root-path-selector/root-path-selector.component';
+import { ApplyPanelDataComponent } from './components/workspace/apply-panel-data/apply-panel-data.component';
 
 @NgModule({
   imports: [
@@ -48,8 +51,7 @@ import { RootPathSelectorComponent } from './components/root-path-selector/root-
     FormsModule,
     DxSelectBoxModule,
     DxFileUploaderModule,
-    FormsModule,
-    DxTemplateModule,
+    DxScrollViewModule,
     SysQueSharedUiModule,
     DxDropDownBoxModule,
     DxSelectBoxModule,
@@ -70,6 +72,8 @@ import { RootPathSelectorComponent } from './components/root-path-selector/root-
     CategoryScopeComponent,
     RootPathSelectorComponent,
     
+    ApplyPanelDataComponent,
+
     SysqueSystemOptionsComponent,
     RemoveSystemComponent
   ],
