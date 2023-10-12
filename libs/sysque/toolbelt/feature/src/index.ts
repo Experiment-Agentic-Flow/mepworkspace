@@ -14,3 +14,4 @@ export * from './lib/+state/tool-belt.selector';
 export * from './lib/+state/toolbelt.actions';
 export * from './lib/+state/toolbelt-effects';
 export * from './lib/+state/toolbelt.actions';
+export * from './lib/sysque-system-options/sysque-system-options.component';
