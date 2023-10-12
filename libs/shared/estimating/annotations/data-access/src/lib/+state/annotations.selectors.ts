@@ -51,11 +51,6 @@ export const getIsAnnotationScaleUpdated = createSelector(
 
 const getActiveCanvasCommand = createSelector(getAnnotationsState, (state: AnnotationsState) => state.activeCommand);
 
-const getIsTakeoffActive = createSelector(
-  getActiveCanvasCommand,
-  (state) => state !== null && state.command === COMMAND.changeTool && state.name === 'command: add takeoff'
-);
-
 const getSelectedAnnotationGroup = createSelector(getAnnotationsState, (state: AnnotationsState) => {
   return state.annotationGroups?.find((x) => x.id === state.selectedAnnotationGroupId);
 });
@@ -64,10 +59,11 @@ const getAnnotationGroupType = createSelector(getSelectedAnnotationGroup, (selec
   return selectedGroup?.annotations[0].groupType;
 });
 
-const getSelectedAnnotationStyleId = createSelector(
-  getSelectedAnnotationGroup,
-  (state) => state?.annotations[0]?.styleId
-);
+const getSelectedAnnotationStyleId = createSelector(getSelectedAnnotationGroup, (state) => {
+  return state?.annotations[0]?.groupType === AnnotationGroupType.lineHighlighter
+    ? state?.annotations[1]?.styleId
+    : state?.annotations[0]?.styleId;
+});
 
 const getSelectedAnnotationLayerId = createSelector(
   getSelectedAnnotationGroup,
@@ -76,8 +72,15 @@ const getSelectedAnnotationLayerId = createSelector(
 
 const getSelectedAnnotationIds = createSelector(getAnnotationsState, (state) => state.selectedAnnotationIds);
 
-const getSelectedAnnotationId = createSelector(getAnnotationsState, (state) =>
-  state.selectedAnnotationIds?.length > 0 ? state.selectedAnnotationIds[0] : null
+const getSelectedAnnotationId = createSelector(getSelectedAnnotationIds, (selectedAnnotationIds) =>
+  selectedAnnotationIds?.length > 0 ? selectedAnnotationIds[0] : null
+);
+
+const getSelectedAnnotation = createSelector(
+  getSelectedAnnotationGroup,
+  getSelectedAnnotationId,
+  (selectedAnnotationGroup, selectedAnnotationId) =>
+    selectedAnnotationGroup.annotations.find((annotation) => annotation.id === selectedAnnotationId)
 );
 
 const getSelectedCountAnnotations = createSelector(
@@ -117,6 +120,38 @@ const getSelectedConnectedLineCircleAnnotation = createSelector(
   }
 );
 
+const getSelectedGroupAdders = createSelector(getSelectedAnnotationGroup, (group) => {
+  if (!isLengthTakeoffGroup(group)) {
+    return [];
+  }
+
+  if (group.multiPageId) {
+    // Currently we don't have support for getting adder information for groups on the other drawings/pages, so we
+    // choose not to return any adder information (which is preferable to returning partial information, see HON-18543).
+    return [];
+  }
+
+  const adders: { value: number; count: number }[] = [];
+  group.annotations.forEach((annotation) => {
+    if (annotation.type !== AnnotationType.circle || !annotation.adder) {
+      return;
+    }
+
+    const value = annotation.adder;
+
+    const adder = adders.find((a) => a.value === value);
+    if (adder) {
+      adder.count++;
+    } else {
+      adders.push({
+        value,
+        count: 1,
+      });
+    }
+  });
+  return adders;
+});
+
 const getDrawingCompareMatrix = createSelector(getAnnotationsState, (state) => state.currentDrawingCompareMatrix);
 
 const getSelectedAnnotationHasAdderOrElevation = createSelector(
@@ -153,34 +188,24 @@ const getSelectedCircleAnnotations = createSelector(
   }
 );
 
-const getSelectedAnnotationsAdderElevation = createSelector(getAnnotationsState, (state) => {
-  const { annotationGroups, selectedAnnotationGroupId, selectedAnnotationIds } = state;
-  if (!annotationGroups.length || !selectedAnnotationGroupId || !selectedAnnotationIds.length) {
-    return [];
+const getSelectedAnnotationsAdderElevation = createSelector(
+  getSelectedAnnotationGroup,
+  getSelectedAnnotationIds,
+  (group, selectedAnnotationIds) => {
+    if (!isLengthTakeoffGroup(group) || !selectedAnnotationIds.length) {
+      return [];
+    }
+
+    const selectedAnnotations = group.annotations.filter((x) => selectedAnnotationIds.includes(x.id));
+    const everySelectedAnnotationIsCircle = selectedAnnotations.every((x) => x.type === AnnotationType.circle);
+    if (!everySelectedAnnotationIsCircle) {
+      return [];
+    }
+
+    const circles = selectedAnnotations as LengthTakeoffCircleAnnotation[];
+    return [...new Set(circles.map((a) => a.adder || a.elevation))];
   }
-  const group = state.annotationGroups.find((x) => x.id === state.selectedAnnotationGroupId);
-
-  if (!group) {
-    return [];
-  }
-
-  //selectedAnnotationIds should be of type 'circle'
-  const hasSelectedPoints = group.annotations
-    .filter((x) => selectedAnnotationIds.includes(x.id))
-    .every((x) => x.type === AnnotationType.circle);
-
-  if (group.annotations[0].groupType !== AnnotationGroupType.lengthTakeoff || !hasSelectedPoints) {
-    return [];
-  }
-
-  const annotations = group.annotations as LengthTakeoffCircleAnnotation[];
-
-  return [
-    ...new Set(
-      annotations.filter((a) => state.selectedAnnotationIds.includes(a.id)).map((a) => a.adder || a.elevation)
-    ),
-  ];
-});
+);
 
 const getSelectedAnnotationSegmentDetails = createSelector(
   getSelectedAnnotationGroup,
@@ -222,7 +247,7 @@ const getIsMeasurementReportInProgress = createSelector(
   (state) => state.isMeasurementReportInProgress
 );
 
-const getcurrentAdderOrElevationValue = createSelector(
+const getCurrentAdderOrElevationValue = createSelector(
   getAnnotationsState,
   (state) => state.currentAdderOrElevationValue
 );
@@ -241,38 +266,43 @@ function isCountedAnnotationGroup(
   );
 }
 
+function isLengthTakeoffGroup(group: AnnotationGroup): group is AnnotationGroup<LengthTakeoffAnnotation> {
+  const groupType = group?.annotations[0].groupType;
+  return groupType === AnnotationGroupType.lengthTakeoff;
+}
+
 export const annotationsQuery = {
-  getCurrentAnnotationGroup,
+  getActiveCanvasCommand,
   getAnnotationGroups,
-  getAnnotationsSaved,
+  getAnnotationGroupType,
   getAnnotationsDeleted,
-  getIsAnnotationGroupUpdated,
+  getAnnotationsSaved,
+  getCountedValueByAnnotationId,
+  getCurrentAdderOrElevationValue,
+  getCurrentAnnotationGroup,
+  getDrawingCompareMatrix,
+  getIsAnnotationDetailsPanelPinned,
   getIsAnnotationGroupDeleted,
   getIsAnnotationGroupError,
-  getActiveCanvasCommand,
-  getIsTakeoffActive,
+  getIsAnnotationGroupUpdated,
   getIsAnnotationScaleUpdated,
-  getAnnotationGroupType,
-  getSelectedAnnotationGroup,
-  getSelectedAnnotationStyleId,
-  getSelectedAnnotationLayerId,
-  getSelectedAnnotationId,
-  getSelectedAnnotationIds,
-  getCountedValueByAnnotationId,
-  getSelectedCountAnnotations,
-  getSelectedCircleAnnotations,
-  getSelectedConnectedLineCircleAnnotation,
-  getSelectedAnnotationHasAdderOrElevation,
-  getSelectedAnnotationsAdderElevation,
-  getDrawingCompareMatrix,
-  getSelectedAnnotationSegmentDetails,
+  getIsAutoAlignComplete,
   getIsCloneAndUnlinkAnnotationsComplete,
   getIsCloneAndUnlinkAnnotationsError,
-  getIsAnnotationDetailsPanelPinned,
-  getShowAnnotationDetailsPanel,
+  getIsDrawingAlignError,
   getIsEstimatingFilteringEnabled,
   getIsMeasurementReportInProgress,
-  getcurrentAdderOrElevationValue,
-  getIsAutoAlignComplete,
-  getIsDrawingAlignError,
+  getSelectedAnnotationGroup,
+  getSelectedAnnotationHasAdderOrElevation,
+  getSelectedAnnotationId,
+  getSelectedAnnotation,
+  getSelectedAnnotationIds,
+  getSelectedAnnotationLayerId,
+  getSelectedAnnotationsAdderElevation,
+  getSelectedAnnotationSegmentDetails,
+  getSelectedAnnotationStyleId,
+  getSelectedCircleAnnotations,
+  getSelectedCountAnnotations,
+  getSelectedGroupAdders,
+  getShowAnnotationDetailsPanel,
 };

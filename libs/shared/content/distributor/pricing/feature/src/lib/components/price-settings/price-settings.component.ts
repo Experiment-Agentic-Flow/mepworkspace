@@ -17,9 +17,8 @@ export class PriceSettingsComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   isBusy = false;
   selectedDistributors: Distributor[] = [];
-  private unsubscribe = new Subject();
+  private unsubscribe$ = new Subject();
   private rootRoutes: Breadcrumb[] = [];
-  private featureDevAlternates = false;
   isAlternatesEnable = false;
   isAlternatesVisible = false;
 
@@ -30,18 +29,17 @@ export class PriceSettingsComponent implements OnInit, OnDestroy {
   ) {
     stateService.startingBreadcrumb$.pipe(take(1)).subscribe((routes) => (this.rootRoutes = routes));
 
-    stateService.isAlternatesVisible$.pipe(take(1)).subscribe((isVisible) => {
+    stateService.isAlternatesVisible$.pipe(takeUntil(this.unsubscribe$)).subscribe((isVisible) => {
       this.isAlternatesVisible = isVisible;
+      this.distributorPricingFacade.displayAlternatesItems(isVisible);
 
-      if(isVisible)
+      if(isVisible) {
         this.isAlternatesEnable = true;
+      }
     });
   }
 
   ngOnInit(): void {
-    this.stateService.featureDevAlternates$
-      .pipe(take(1))
-      .subscribe((featureDevAlternates) => (this.featureDevAlternates = featureDevAlternates));
   }
 
   onDistributorsSelectionChanged = (event) => {
@@ -50,21 +48,22 @@ export class PriceSettingsComponent implements OnInit, OnDestroy {
 
   onSwitchValueClick(event) {
     this.isAlternatesEnable = event.value;
+    this.distributorPricingFacade.displayAlternatesItems(event.value);
   }
 
   onGetPrices() {
     this.isBusy = true;
-    this.distributorPricingFacade.publishDistributors(this.selectedDistributors, this.featureDevAlternates);
+    this.distributorPricingFacade.publishDistributors(this.selectedDistributors, this.isAlternatesEnable);
 
     this.distributorPricingFacade.isPublishDistributorsSuccess$
-      .pipe(take(1), takeUntil(this.unsubscribe))
+      .pipe(take(1), takeUntil(this.unsubscribe$))
       .subscribe(() => {
         this.isBusy = false;
         this.router.navigate([this.stateService.priceResultsRoute]);
       });
 
     this.distributorPricingFacade.isPublishDistributorsFailure$
-      .pipe(take(1), takeUntil(this.unsubscribe))
+      .pipe(take(1), takeUntil(this.unsubscribe$))
       .subscribe(() => {
         this.isBusy = false;
       });
@@ -75,6 +74,6 @@ export class PriceSettingsComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.unsubscribe.next();
+    this.unsubscribe$.next();
   }
 }

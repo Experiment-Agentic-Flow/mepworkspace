@@ -1,17 +1,15 @@
 import { Injectable } from '@angular/core';
-import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
-import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { filter, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import * as AutomaticFittingsActions from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
-import { PriceLaborPayload, PriceLaborService } from '@hcworkspace/hcui/shared/feature';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { filter, map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
 
 @Injectable()
 export class TakeoffWorkflowsOrchestrationEffects {
@@ -20,45 +18,7 @@ export class TakeoffWorkflowsOrchestrationEffects {
     private annotationsFacade: AnnotationsFacade,
     private licenseFacade: LicenseFacade,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
-    private drawingFacade: DrawingsFacade,
-    private priceLaborService: PriceLaborService
   ) {}
-
-  graphicalQuantityChanged$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateTakeoffActions.updateSelectedLineItemQuantity),
-      withLatestFrom(
-        this.estimateTakeoffFacade.selectedLineItem$,
-        this.drawingFacade.allDrawings$,
-        this.licenseFacade.featureServerSideCalculations$
-      ),
-      filter(([action, selectedEstimateLineItem, allDrawings, isServerSideCalculationsFeatureFlagEnabled]) => {
-        const hasDigitalDrawing = allDrawings?.some((d) => d.isDigitalDrawing);
-        return (
-          action.quantity &&
-          !selectedEstimateLineItem.isAssembly &&
-          hasDigitalDrawing &&
-          isServerSideCalculationsFeatureFlagEnabled
-        );
-      }),
-      switchMap(([action, selectedEstimateLineItem]) => {
-        return this.priceLaborService
-          .calculateTotalPriceLabor(
-            new PriceLaborPayload(
-              selectedEstimateLineItem.unitPrice,
-              selectedEstimateLineItem.labor,
-              selectedEstimateLineItem.quantity,
-              selectedEstimateLineItem.priceQuantity
-            )
-          )
-          .pipe(
-            map((response) => {
-              return EstimateTakeoffActions.graphicalQuantityChanged({ priceLaborQuantity: response });
-            })
-          );
-      })
-    )
-  );
 
   createLineItemSuccess$ = createEffect(() =>
     this.actions$.pipe(
@@ -99,12 +59,11 @@ export class TakeoffWorkflowsOrchestrationEffects {
       ofType(AutomaticFittingsActions.generateLineItemFittingsSuccess),
       withLatestFrom(
         this.licenseFacade.featureAutomaticFittings$,
-        this.annotationsFacade.currentAnnotation$,
-        this.licenseFacade.featureDevRefactorTakeoff$
+        this.annotationsFacade.currentAnnotation$
       ),
       filter(
-        ([_, featureAutomaticFittings, , isDevTakeoffRefactor]) =>
-          featureAutomaticFittings === true && !isDevTakeoffRefactor
+        ([_, featureAutomaticFittings]) =>
+          featureAutomaticFittings === true
       ),
       map(([action, _, annotationGroup]) => {
         const lineItemsToCreate = [action.estimateLineItem, ...action.automaticFittings];
@@ -186,9 +145,7 @@ export class TakeoffWorkflowsOrchestrationEffects {
   unlinkAnnotation$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.unlinkLineItemAnnotationSuccess),
-      withLatestFrom(this.licenseFacade.featureLinkUnlinkAnnotation$),
-      filter(([_, isLinkUnlinkAnnotationEnabled]) => isLinkUnlinkAnnotationEnabled),
-      map(([action, _]) => {
+      map((action) => {
         return AnnotationsActions.unlinkAnnotationSuccess({
           unlinkTakeoffIds: [{ takeoffId: action.unlinkInformation.estimateLineItemId }],
         });
@@ -199,8 +156,6 @@ export class TakeoffWorkflowsOrchestrationEffects {
   unlinkLineItemAnnotationCompleted$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationsActions.unlinkAnnotationSuccess),
-      withLatestFrom(this.licenseFacade.featureLinkUnlinkAnnotation$),
-      filter(([_, isLinkUnlinkAnnotationEnabled]) => isLinkUnlinkAnnotationEnabled),
       map(() => {
         return TakeoffOrchestratorActions.unlinkLineItemAnnotationCompleted();
       })
@@ -210,12 +165,11 @@ export class TakeoffWorkflowsOrchestrationEffects {
   linkAnnotation$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.linkLineItemAnnotationSuccess),
-      withLatestFrom(this.licenseFacade.featureLinkUnlinkAnnotation$),
-      filter(([_, isLinkUnlinkAnnotationEnabled]) => isLinkUnlinkAnnotationEnabled),
-      map(([action, _]) => {
+      map((action) => {
         return AnnotationsActions.linkAnnotationSuccess(
           action.linkInformation.estimateLineItemId,
-          action.linkInformation.annotationGroupId
+          action.linkInformation.annotationGroupId,
+          action.linkInformation.itemDescription
         );
       })
     )
@@ -224,8 +178,6 @@ export class TakeoffWorkflowsOrchestrationEffects {
   linkLineItemAnnotationCompleted$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationsActions.linkAnnotationSuccess),
-      withLatestFrom(this.licenseFacade.featureLinkUnlinkAnnotation$),
-      filter(([_, isLinkUnlinkAnnotationEnabled]) => isLinkUnlinkAnnotationEnabled),
       map(() => {
         return TakeoffOrchestratorActions.linkLineItemAnnotationCompleted();
       })

@@ -51,12 +51,6 @@ describe('CustomItemsTakeoffSearchComponent', () => {
       annotationGroupId: 'id'
     };
 
-    const stateServiceStub = MockService(StateService, {
-      selectedEstimateId$: EMPTY,
-      currencySymbol$: EMPTY,
-
-    });
-
     customItemsTakeoffSearchFacade = MockService(CustomItemsTakeoffSearchFacade);
     spyOnAllFunctions(customItemsTakeoffSearchFacade);
     customItemsTakeoffSearchFacade.isDisplayCreateCustomItemPanel$ = of(false);
@@ -69,8 +63,7 @@ describe('CustomItemsTakeoffSearchComponent', () => {
         MockComponent(CustomItemsTakeoffPanelComponent),
         MockComponent(CreateCustomItemPanelComponent),
       ],
-      // imports: [provideMockStore({ initialState })],
-      providers: [{ provide: StateService, useFactory: () => stateServiceStub }],
+      providers: [],
     }).compileComponents();
 
     TestBed.overrideProvider(CustomItemsTakeoffSearchFacade, { useFactory: () => customItemsTakeoffSearchFacade });
@@ -83,7 +76,6 @@ describe('CustomItemsTakeoffSearchComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
 
   describe('onTakeoffContentSelected', () => {
     it('should call takeoffContentSelected from customItemsTakeoffFacade with selected estimate line item', () => {
@@ -125,7 +117,7 @@ describe('CustomItemsTakeoffSearchComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    let createCustomItemPanel = fixture.debugElement
+    const createCustomItemPanel = fixture.debugElement
       .query(By.directive(CreateCustomItemPanelComponent))
       .injector.get(CreateCustomItemPanelComponent);
 
@@ -139,7 +131,7 @@ describe('CustomItemsTakeoffSearchComponent', () => {
 
     fixture.detectChanges();
 
-    let customItemsTakeoffPanelComponent = fixture.debugElement
+    const customItemsTakeoffPanelComponent = fixture.debugElement
       .query(By.directive(CustomItemsTakeoffPanelComponent))
       .injector.get(CustomItemsTakeoffPanelComponent);
 

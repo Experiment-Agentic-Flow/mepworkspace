@@ -2,14 +2,16 @@ import { Injectable, NgZone } from '@angular/core';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { fabric } from 'fabric';
 import { Observable, Subject, combineLatest, of } from 'rxjs';
-import { debounceTime, takeUntil } from 'rxjs/operators';
+import { debounceTime, take, takeUntil } from 'rxjs/operators';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
-import { PdfLoader } from '../utils/pdf-loader';
+import { PdfLoader, RenderViewport } from '../utils/pdf-loader';
 import { PdfManager } from '../utils/pdf-manager';
 import { RequestUtils } from '../utils/request-utils';
+import isEqual from 'lodash/isEqual';
 
-export const RENDER_REQUEST_TAG = 'CanvasBackgroundManager.render';
+export const DEFAULT_RENDER_REQUEST_TAG = 'CanvasBackgroundManager.render.default';
+export const PDF_RENDER_REQUEST_TAG = 'CanvasBackgroundManager.render.pdf';
 
 @Injectable({
   providedIn: 'root',
@@ -20,7 +22,7 @@ export class CanvasBackgroundManager {
   private cancelPreviousRender$ = new Subject<void>();
 
   private renderDefaultFunc: () => Promise<void>;
-  private renderPdfFunc: () => Promise<void>;
+  private renderPdfFuncGenerator: (viewport: RenderViewport) => () => Promise<void>;
 
   private static dpi = 96;
 
@@ -30,7 +32,9 @@ export class CanvasBackgroundManager {
 
   preferredRenderingMode$: Observable<'pdf' | 'default'>;
 
-  afterImageLoadedCallback$: Observable<(image: fabric.Image) => void>;
+  viewport$: Observable<RenderViewport>;
+
+  afterDefaultImageLoadedCallback$: Observable<(image: fabric.Image) => void>;
 
   constructor(
     private ngZone: NgZone,
@@ -44,12 +48,14 @@ export class CanvasBackgroundManager {
   reset() {
     this.loadedBackgroundSource = { rotation: 0 };
     this.preferredRenderingMode$ = of('default');
-    this.afterImageLoadedCallback$ = of(() => {});
+    this.viewport$ = of({ scale: 1, x: 0, y: 0, width: 0, height: 0 });
+    this.afterDefaultImageLoadedCallback$ = of(() => {});
     this.cancelPreviousRender$.next();
   }
 
   async loadBackground(source: BackgroundSource): Promise<boolean> {
     if (!this.isBackgroundSourceDifferent(source, this.loadedBackgroundSource)) {
+      await this.requestUtils.waitHonorMostRecent(DEFAULT_RENDER_REQUEST_TAG);
       return false;
     }
 
@@ -63,15 +69,24 @@ export class CanvasBackgroundManager {
       CanvasBackgroundManager.dpi = Config.PNG_IMAGE_DPI;
 
       this.setRenderPngAsDefaultFunc(source);
-      this.setRenderPdfFunc(source);
 
-      await this.requestUtils.honorMostRecent(RENDER_REQUEST_TAG, this.renderDefaultFunc);
+      // V2 of the pdf rendered does not (yet) support rotations and transformations, so we need to fallback to the old renderer
+      if (source.transformMatrix || source.rotation) {
+        this.setRenderPdfFuncV1(source);
+      } else {
+        const viewport = await this.viewport$.pipe(take(1)).toPromise();
+
+        this.setRenderPdfFuncV2(source, viewport);
+      }
+
+      await this.requestUtils.honorMostRecent(DEFAULT_RENDER_REQUEST_TAG, this.renderDefaultFunc);
 
       if (this.loadedBackgroundSource !== source) {
         return false;
       }
 
-      this.applyPreferredRenderingModeUntil(this.cancelPreviousRender$);
+      this.applyPdfRenderingModeUntil(this.cancelPreviousRender$);
+      this.applyDefaultRenderingModeUntil(this.cancelPreviousRender$);
     } else {
       if (source.svgPath) {
         this.setRenderSvgAsDefaultFunc(source);
@@ -83,13 +98,13 @@ export class CanvasBackgroundManager {
 
       this.resetRenderPdfFunc();
 
-      await this.requestUtils.honorMostRecent(RENDER_REQUEST_TAG, this.renderDefaultFunc);
+      await this.requestUtils.honorMostRecent(DEFAULT_RENDER_REQUEST_TAG, this.renderDefaultFunc);
 
       if (this.loadedBackgroundSource !== source) {
         return false;
       }
 
-      this.applyPreferredRenderingModeUntil(this.cancelPreviousRender$);
+      this.applyDefaultRenderingModeUntil(this.cancelPreviousRender$);
     }
 
     return true;
@@ -107,11 +122,26 @@ export class CanvasBackgroundManager {
     };
   }
 
-  private setRenderPdfFunc(source: BackgroundSource) {
+  private setRenderPdfFuncV1(source: BackgroundSource) {
+    const pdfImagePromise = this.generatePdfImageV1(source);
+
+    this.renderPdfFuncGenerator = () => {
+      return async () => {
+        const pdfImage = await pdfImagePromise;
+        if (pdfImage) {
+          ActiveCanvas.removeObjectsFromBackgroundCanvas();
+          ActiveCanvas.addImageToBackgroundCanvas(pdfImage);
+          pdfImage.setCoords();
+        }
+      };
+    };
+  }
+
+  private generatePdfImageV1(source: BackgroundSource) {
     // running outside Angular for improved performance (UI update is not necessary here)
-    const pdfImagePromise = this.ngZone.runOutsideAngular(async () => {
+    return this.ngZone.runOutsideAngular(async () => {
       // attempting to use same DPI as PNG conversions so annotations have the correct position
-      const pdfImage = await this.pdfLoader.loadPdf(source.pdfPath, Config.PNG_IMAGE_DPI);
+      const pdfImage = await this.pdfLoader.loadPdfV1(source.pdfPath, Config.PNG_IMAGE_DPI);
 
       if (pdfImage) {
         // `applyImageOptions` applies transform relative to the existing image scale, so we
@@ -122,28 +152,70 @@ export class CanvasBackgroundManager {
 
       return pdfImage;
     });
+  }
 
-    this.renderPdfFunc = async () => {
-      const pdfImage = await pdfImagePromise;
-      if (pdfImage) {
-        await ActiveCanvas.setBackgroundImageAsync(pdfImage);
+  private setRenderPdfFuncV2(source: BackgroundSource, initialViewport: RenderViewport) {
+    let lastViewport = initialViewport;
+    let pdfImagePromise = this.generatePdfImageV2(source, lastViewport);
+
+    this.renderPdfFuncGenerator = (viewport) => {
+      if (!isEqual(lastViewport, viewport)) {
+        pdfImagePromise = this.generatePdfImageV2(source, viewport);
+        lastViewport = viewport;
       }
+      return async () => {
+        const pdfImage = await pdfImagePromise;
+        if (pdfImage) {
+          ActiveCanvas.removeObjectsFromBackgroundCanvas();
+          ActiveCanvas.addImageToBackgroundCanvas(pdfImage);
+          pdfImage.setCoords();
+        }
+      };
     };
   }
 
-  private resetRenderPdfFunc() {
-    this.renderPdfFunc = undefined;
+  private generatePdfImageV2(source: BackgroundSource, viewport: RenderViewport) {
+    // running outside Angular for improved performance (UI update is not necessary here)
+    return this.ngZone.runOutsideAngular(async () => {
+      // attempting to use same DPI as PNG conversions so annotations have the correct position
+      const pdfImage = await this.pdfLoader.loadPdfV2(source.pdfPath, Config.PNG_IMAGE_DPI, viewport);
+
+      if (pdfImage) {
+        pdfImage.originX = 'left';
+        pdfImage.left = -viewport.x / viewport.scale;
+        pdfImage.originY = 'top';
+        pdfImage.top = -viewport.y / viewport.scale;
+      }
+
+      return pdfImage;
+    });
   }
 
-  private async applyPreferredRenderingModeUntil($cancellation: Observable<void>) {
-    combineLatest([this.preferredRenderingMode$, this.afterImageLoadedCallback$])
-      .pipe(takeUntil($cancellation), debounceTime(50))
-      .subscribe(async ([preferredRenderingMode, afterImageLoadedCallback]) => {
-        const renderFunc =
-          preferredRenderingMode === 'pdf' && this.renderPdfFunc ? this.renderPdfFunc : this.renderDefaultFunc;
+  private resetRenderPdfFunc() {
+    this.renderPdfFuncGenerator = undefined;
+  }
 
-        this.requestUtils.honorMostRecent(RENDER_REQUEST_TAG, renderFunc).then(() => {
-          afterImageLoadedCallback(ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image);
+  private async applyPdfRenderingModeUntil($cancellation: Observable<void>) {
+    combineLatest([this.preferredRenderingMode$, this.viewport$])
+      .pipe(takeUntil($cancellation), debounceTime(50))
+      .subscribe(async ([preferredRenderingMode, viewport]) => {
+        if (preferredRenderingMode === 'pdf') {
+          this.requestUtils.honorMostRecent(PDF_RENDER_REQUEST_TAG, this.renderPdfFuncGenerator(viewport)).then(() => {
+            ActiveCanvas.backgroundCanvas.requestRenderAll();
+          });
+        } else {
+          ActiveCanvas.removeObjectsFromBackgroundCanvas();
+        }
+      });
+  }
+
+  private async applyDefaultRenderingModeUntil($cancellation: Observable<void>) {
+    this.afterDefaultImageLoadedCallback$
+      .pipe(takeUntil($cancellation), debounceTime(50))
+      .subscribe(async (afterDefaultImageLoadedCallback) => {
+        this.requestUtils.honorMostRecent(DEFAULT_RENDER_REQUEST_TAG, this.renderDefaultFunc).then(() => {
+          afterDefaultImageLoadedCallback(ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image);
+          ActiveCanvas.backgroundCanvas.requestRenderAll();
         });
       });
   }

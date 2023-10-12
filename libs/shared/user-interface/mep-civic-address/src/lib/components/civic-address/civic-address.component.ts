@@ -20,6 +20,7 @@ export class CivicAddressComponent implements OnInit, OnDestroy {
   @Input() isDraft: boolean;
   @Input() isDigital: boolean;
   @Input() isRequired: boolean;
+  @Input() isQuote: boolean;
 
   @Input() sameAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
 
@@ -135,7 +136,7 @@ export class CivicAddressComponent implements OnInit, OnDestroy {
   }
 
   setupRequiredField() {
-    return this.isEmailToSupplierCheck || this.isSyncSubmitted || this.isDigital;
+    return (this.isEmailToSupplierCheck || this.isSyncSubmitted || this.isDigital) && !this.isQuote;
   }
 
   displayErrorMessage() {
@@ -161,12 +162,12 @@ export class CivicAddressComponent implements OnInit, OnDestroy {
 
   private setupForm() {
     this.civicAddressForm = this.formBuilder.group({
-      country: ['', this.getValidators([Validators.required, Validators.maxLength(128)])],
-      address1: ['', this.getValidators([Validators.required, Validators.maxLength(55)])],
+      country: ['', this.getValidators([this.requiredValidator.bind(this), Validators.maxLength(128)])],
+      address1: ['', this.getValidators([this.requiredValidator.bind(this), Validators.maxLength(55)])],
       address2: ['', this.getValidators([Validators.maxLength(55)])],
-      city: ['', this.getValidators([Validators.required, Validators.minLength(2), Validators.maxLength(30)])],
-      stateProvince: ['', this.getValidators([Validators.required])],
-      postalCode: ['', this.getValidators([Validators.required, Validators.minLength(5), Validators.maxLength(15)])],
+      city: ['', this.getValidators([this.requiredValidator.bind(this), Validators.minLength(2), Validators.maxLength(30)])],
+      stateProvince: ['', this.getValidators([this.requiredValidator.bind(this)])],
+      postalCode: ['', this.getValidators([this.requiredValidator.bind(this), Validators.minLength(5), Validators.maxLength(15)])]
     });
 
     this.countries = Countries.map(x => x.name);
@@ -265,5 +266,15 @@ export class CivicAddressComponent implements OnInit, OnDestroy {
         return null;
       }
     };
+  }
+
+  private requiredValidator(control: AbstractControl) {
+    const value = control?.value;
+    const isEmpty = !value || (typeof value === 'string' && value.trim() === '');
+
+    if (isEmpty && !this.isQuote) {
+      return { required: true };
+    }
+    return null;
   }
 }

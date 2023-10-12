@@ -6,6 +6,7 @@ import * as AutomaticFittingsActions from './automatic-fittings.actions';
 import * as AutomaticFittingsSelectors from './automatic-fittings.selectors';
 import { of } from 'rxjs';
 import { LengthTakeoffCircleAnnotation, LengthTakeoffLineAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('AutomaticFittingsFacade', () => {
   beforeEach(() => {
@@ -68,6 +69,25 @@ describe('AutomaticFittingsFacade', () => {
     subject.lineSegments$.subscribe((result) => emits.push(result));
 
     expect(emits[0]).toEqual(lineSegments);
+  });
+
+  it('fittingsSolutions$ should return the fittings solutions stored in state', () => {
+    const storeMock = TestBed.inject(Store);
+    const fittingsSolutions = <EstimateLineItem[]>[{ id: '1', itemDescription:'desc1' }, { id: '2',  itemDescription:'desc2' }];
+
+    spyOn(storeMock, 'select').and.callFake((selector) => {
+      if (selector === AutomaticFittingsSelectors.getFittingsSolutions) {
+        return of(fittingsSolutions);
+      }
+      return of([]);
+    });
+
+    const subject = TestBed.inject(AutomaticFittingsFacade);
+
+    const emits = [];
+    subject.fittingsSolutions$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toEqual(fittingsSolutions);
   });
 
   it('connectorToSolve$ should return the connector to solve stored in state', () => {

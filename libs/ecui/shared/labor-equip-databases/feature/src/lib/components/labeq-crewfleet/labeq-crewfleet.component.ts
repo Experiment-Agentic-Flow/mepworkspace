@@ -96,9 +96,9 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
   public statusbarEntryTextGetter = (columnInfo: ViewColumnInfo) => "";
   
   statusbarEntries: ViewColumnInfo[] = [
-    {label: "Total Crew Members", fieldName: this.prefixCrewMembers + "."  + FieldPath.nameof<LabEqCrewMemberRow>("totalCrewMembers"), format: "", dataType: DataType.Number} as ViewColumnInfo, 
-    {label: "Total Composite Rate", fieldName: this.prefixCompositeRate + "."  + FieldPath.nameof<LabEqCrewMemberRow>("totalCompositeRate"), format: "", dataType: DataType.Number} as ViewColumnInfo, 
-    {label: "Total Crew Rate", fieldName: this.prefixCrewRate + "."  + FieldPath.nameof<LabEqCrewMemberRow>("totalCrewRate"), format: "", dataType: DataType.Number} as ViewColumnInfo
+    {label: "Total Crew Members", fieldName: this.prefixCrewMembers + "."  + FieldPath.nameof<LabEqCrewMemberRow>("totalCrewMembers"), format: "V4:Z+", dataType: DataType.Number} as ViewColumnInfo, 
+    {label: "Total Composite Rate", fieldName: this.prefixCompositeRate + "."  + FieldPath.nameof<LabEqCrewMemberRow>("totalCompositeRate"), format: "C2:Z+", dataType: DataType.Number} as ViewColumnInfo, 
+    {label: "Total Crew Rate", fieldName: this.prefixCrewRate + "."  + FieldPath.nameof<LabEqCrewMemberRow>("totalCrewRate"), format: "C2:Z+", dataType: DataType.Number} as ViewColumnInfo
 ];  
   // this is just temporary
   get crewOrFleetCodeAndName(): string { return this.crewOrFleet ? (this.crewOrFleet.code + " " + this.crewOrFleet.name) : "";}
@@ -119,8 +119,7 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
 
     this.statusbarEntryTextGetter = (columnInfo: ViewColumnInfo) => {
-      let addPrefix = '$';
-      let text = addPrefix + 0;
+      let text = "";
       if (columnInfo) {
         const parts = columnInfo.fieldName.split(".");
         if (parts.length > 1) {
@@ -129,18 +128,18 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
 
             case this.prefixCrewMembers: {
               let totalCrewMembers = this.getTotalCrewMembers();
-              if(totalCrewMembers) {
-                text = addPrefix + FormatParse.getFormattedValueText(totalCrewMembers, columnInfo.format);                
-              }
+              //if(totalCrewMembers) {
+                text = FormatParse.getFormattedValueText(totalCrewMembers, columnInfo.format);                
+              //}
               break;
             }
 
             case this.prefixCrewRate: {
               if(this.memberRows.length > 0) {
                 let totalCrewRate = this.getTotalCrewRate();
-                if(totalCrewRate) {
-                  text = addPrefix + FormatParse.getFormattedValueText(totalCrewRate, columnInfo.format);
-                }
+                //if(totalCrewRate) {
+                  text = FormatParse.getFormattedValueText(totalCrewRate, columnInfo.format);
+                //}
               }
               break;
             }
@@ -150,9 +149,9 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
                 let totalCrewMembers = this.getTotalCrewMembers();
                 let totalCrewRate = this.getTotalCrewRate();
                 let totalCompositeRate = totalCrewRate / totalCrewMembers;
-                if(totalCompositeRate) {
-                  text = addPrefix + FormatParse.getFormattedValueText(totalCompositeRate, columnInfo.format);
-                }
+                //if(totalCompositeRate) {
+                  text = FormatParse.getFormattedValueText(totalCompositeRate, columnInfo.format);
+                //}
               }
               break;
             }
@@ -416,6 +415,19 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
       this.memberRows.push(newLabEqCrewMemberRow);
     }
 
+    // unless we support drag-reorder, there is no reason to not sort these rows
+    this.memberRows.sort((a,b) => {
+      let cmp = 0;
+      let aTrade = this.tradesOrPieces.firstOrDefault(elem => elem.id === a.tradeId);
+      let bTrade = this.tradesOrPieces.firstOrDefault(elem => elem.id === b.tradeId);
+      
+      if (aTrade && bTrade) {
+        cmp = FieldUtils.compareStrings(aTrade.code, bTrade.code);
+      }
+
+      return cmp;
+    });
+
     let quantityElementId = TableComponent.getTextInputId(newLabEqCrewMemberRow.id, 0);
     this.selectedRow = newLabEqCrewMemberRow;
 
@@ -537,8 +549,8 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
     columnInfos.push(this.createColumnInfo(FieldPath.nameof<LabEqCrewMemberRow>("quantity"), "", 20, DataType.Number));
     columnInfos.push(this.createColumnInfo(FieldPath.nameof<LabEqCrewMemberRow>("code"), "", 20, DataType.String));
     columnInfos.push(this.createColumnInfo(FieldPath.nameof<LabEqCrewMemberRow>("name"), "", 30, DataType.String));
-    columnInfos.push(this.createColumnInfo(FieldPath.nameof<LabEqCrewMemberRow>("memberRate"), "", 20, DataType.Number));
-    columnInfos.push(this.createColumnInfo(FieldPath.nameof<LabEqCrewMemberRow>("totalMembersRate"), "", 30, DataType.Number));
+    columnInfos.push(this.createColumnInfo(FieldPath.nameof<LabEqCrewMemberRow>("memberRate"), "", 20, DataType.Number, "C2"));
+    columnInfos.push(this.createColumnInfo(FieldPath.nameof<LabEqCrewMemberRow>("totalMembersRate"), "", 30, DataType.Number, "C2"));
 
     this.loadColumnLabels(columnInfos);
     return columnInfos;
@@ -549,9 +561,10 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
     label: string,
     width: number,
     dataType: DataType,
+    format?: string,
     maxLength?: number): SimpleColumnInfo {
     const align = dataType === DataType.Number ? "right" : "left";
-    const columnInfo = new SimpleColumnInfo(fieldName, label, dataType, width, align);
+    const columnInfo = new SimpleColumnInfo(fieldName, label, dataType, width, align, format);
 
     columnInfo.label = label;
     columnInfo.maxLengthOrValue = maxLength;

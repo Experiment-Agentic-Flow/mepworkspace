@@ -67,11 +67,8 @@ export interface IEnvironment {
 interface IEnvironmentFeatures {
   addersElevation: boolean;
   settings: boolean;
-  drawingLegend: boolean;
   symbolPoints: boolean;
   layerTemplates: boolean;
-  manualCountTool: boolean;
-  lengthTool: boolean;
   autoCountTool: boolean;
   automateTakeoffTool: boolean;
   areaTool: boolean;
@@ -81,7 +78,6 @@ interface IEnvironmentFeatures {
   debugTools: boolean;
   subJobs: boolean;
   craftTableAssemblyTakeoff: boolean;
-  measurementSummary: boolean;
   showBreadcrumbs: boolean;
   useLicenseV4: LicenseV4Using;
   organizeDrawings: boolean;

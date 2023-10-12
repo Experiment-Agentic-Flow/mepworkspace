@@ -11,7 +11,6 @@ import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/m
 import * as ItemManagerActions from '@hcworkspace/hcui/item-manager/data-access';
 import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
 import {
-  ApplyPricingUpdateSuccess,
   EstimateLineItemPriceUpdate,
   EstimateLineItemSummaryService,
   LoadContacts as SummaryLoadContactsAction,
@@ -44,6 +43,7 @@ describe('Orchestration effects', () => {
   beforeEach(() => {
     const router: Router = <any>{
       navigate() {},
+      url: 'current url',
     };
 
     const licenseFacadeStub: LicenseFacade = <any>{
@@ -53,12 +53,6 @@ describe('Orchestration effects', () => {
       license$: EMPTY,
       loaded$: EMPTY,
       get featureAutomaticFittings$() {
-        return EMPTY;
-      },
-      get featureDevRefactorTakeoff$() {
-        return EMPTY;
-      },
-      get featureLinkUnlinkAnnotation$() {
         return EMPTY;
       },
       get featureDeleteTakeoffSaga$() {
@@ -250,14 +244,6 @@ describe('Orchestration effects', () => {
     getTestScheduler().flush();
 
     expect(router.navigate).toHaveBeenCalledWith(['drawings'], { state: { waitForResolver: true } });
-  });
-
-  it('should disptach an action to load the specified estimate after a price update has successfully been applied', () => {
-    actions$ = hot('a', { a: new ApplyPricingUpdateSuccess('estimate-id') });
-    const subject = TestBed.inject(OrchestrationEffects);
-    expect(subject.priceUpdateApplied$).toBeObservable(
-      hot('a', { a: EstimateActions.loadEstimate({ id: 'estimate-id' }) })
-    );
   });
 
   describe('api errors', () => {
@@ -669,23 +655,28 @@ describe('Orchestration effects', () => {
   });
 
   describe('getRootFoldersFailure$', () => {
-    it('should call the toastService error', () => {
-      actions$ = hot('-a', {
-        a: AssembliesActions.getRootFoldersFailure({
-          error: 'error',
-        }),
-      });
-      const toastService = TestBed.inject(ToastService);
-      spyOn(toastService, 'error');
+    [AssembliesActions.getRootFoldersFailure({ error: 'error' }), AssembliesActions.getRootFoldersEmpty()].forEach(
+      (action) => {
+        it('should call the toastService error', () => {
+          const router = TestBed.inject(Router);
+          spyOn(router, 'navigate');
+          actions$ = hot('-a', {
+            a: action,
+          });
+          const toastService = TestBed.inject(ToastService);
+          spyOn(toastService, 'error');
 
-      const effect = TestBed.inject(OrchestrationEffects);
+          const effect = TestBed.inject(OrchestrationEffects);
 
-      effect.getRootFoldersFailure$.subscribe();
-      getTestScheduler().flush();
+          effect.getRootFoldersFailure$.subscribe();
+          getTestScheduler().flush();
 
-      expect(toastService.error).toHaveBeenCalledWith('', 'toastError', 5000, [
-        'en.takeoff.assemblyLibraryUnavailable',
-      ]);
-    });
+          expect(toastService.error).toHaveBeenCalledWith('', 'toastError', 5000, [
+            'en.takeoff.assemblyLibraryUnavailable',
+          ]);
+          expect(router.navigate).toHaveBeenCalledWith(['current url'])
+        });
+      }
+    );
   });
 });

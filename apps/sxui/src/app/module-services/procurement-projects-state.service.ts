@@ -35,6 +35,7 @@ export class ProcurementProjectsStateService extends StateService {
   isCreateBomEnabled$: Observable<boolean>;
   projectInfo$: Observable<ProjectInfo>;
   address$: Observable<AddressResponse>;
+  isSendToERPEnabled$: Observable<boolean>;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -60,6 +61,7 @@ export class ProcurementProjectsStateService extends StateService {
     this.projectInfo$ = this.ordersFacade.projectInfo$;
     this.isProjectAddressVisible$ = of(environment.features.isProjectAddressVisible);
     this.address$ = this.projectsFacade.address$;
+    this.isSendToERPEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_SendERP));
   }
 
   loadOrderSummariesByProjectId(projectId: string) {

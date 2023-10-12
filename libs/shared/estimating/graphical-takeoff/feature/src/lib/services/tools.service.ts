@@ -1,5 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { Annotation, AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
@@ -9,24 +9,14 @@ import { ToolsProvider } from './tools.provider';
   providedIn: 'root',
 })
 export class ToolsService implements OnDestroy {
-  private enableManualCountTool = false;
-  private enableLengthTool = false;
   private enableAutoCountTool = false;
   private enableAutomateTakeoff = false;
   private enableAreaTool = false;
-  private enableLegend = false;
   private enableDebugTool = false;
   private enableAddersAndElevations = false;
-  private isMeasurementSummary = false;
   alive = true;
 
   constructor(private toolsProvider: ToolsProvider, stateService: StateService) {
-    stateService.enableManualCountTool$.pipe(takeWhile(() => this.alive)).subscribe((enableManualCountTool) => {
-      this.enableManualCountTool = enableManualCountTool;
-    });
-    stateService.enableLengthTool$.pipe(takeWhile(() => this.alive)).subscribe((enableLengthTool) => {
-      this.enableLengthTool = enableLengthTool;
-    });
     stateService.enableAutoCountTool$.pipe(takeWhile(() => this.alive)).subscribe((enableAutoCountTool) => {
       this.enableAutoCountTool = enableAutoCountTool;
     });
@@ -36,17 +26,11 @@ export class ToolsService implements OnDestroy {
     stateService.enableAreaTool$.pipe(takeWhile(() => this.alive)).subscribe((enableAreaTool) => {
       this.enableAreaTool = enableAreaTool;
     });
-    stateService.enableLegend$.pipe(takeWhile(() => this.alive)).subscribe((enableLegend) => {
-      this.enableLegend = enableLegend;
-    });
     stateService.enableDebugTool$.pipe(takeWhile(() => this.alive)).subscribe((enableDebugTool) => {
       this.enableDebugTool = enableDebugTool;
     });
     stateService.enableAddersElevation$.pipe(takeWhile(() => this.alive)).subscribe((enableAddersElevation) => {
       this.enableAddersAndElevations = enableAddersElevation;
-    });
-    stateService.featureMeasurementSummary$.pipe(takeWhile(() => this.alive)).subscribe((featureMeasurementSummary) => {
-      this.isMeasurementSummary = featureMeasurementSummary;
     });
   }
 
@@ -80,8 +64,7 @@ export class ToolsService implements OnDestroy {
     tools.push(this.toolsProvider.arrowAnnotation);
     tools.push(this.toolsProvider.lineHighlighterAnnotation);
     tools.push(this.toolsProvider.freehandHighlighterAnnotation);
-
-    !detached && tools.push(this.toolsProvider.dimensionAnnotation);
+    tools.push(this.toolsProvider.dimensionAnnotation);
 
     !detached && tools.push(this.toolsProvider.linkedViewAnnotation);
 
@@ -106,12 +89,11 @@ export class ToolsService implements OnDestroy {
     if (this.enableAreaTool) {
       tools.push(this.toolsProvider.areaTakeoffAnnotation);
     }
-    if (this.enableLengthTool) {
-      tools.push(this.toolsProvider.lengthTakeoffAnnotation);
-    }
-    if (this.enableManualCountTool) {
-      tools.push(this.toolsProvider.manualCountTakeoffAnnotation);
-    }    
+
+    tools.push(this.toolsProvider.lengthTakeoffAnnotation);
+
+    tools.push(this.toolsProvider.manualCountTakeoffAnnotation);
+
     if (this.enableAutoCountTool) {
       !detached && tools.push(this.toolsProvider.autoCount);
     }
@@ -147,15 +129,21 @@ export class ToolsService implements OnDestroy {
     return tool;
   }
 
+  getAdditionFromPointTool(annotation: Annotation) {
+    const tool = this.getAdditionTool(annotation);
+    if (tool && /* branching from line not supported at the moment */ annotation.type === AnnotationType.circle) {
+      tool.tool.additionStartId = annotation.id;
+    }
+    return tool;
+  }
+
   /**
    * @param detached if true, excludes tools that cannot be used on a detached (secondary) window
    */
   getModeTools(detached = false): CanvasCommand[] {
     const tools: CanvasCommand[] = [];
 
-    if (this.enableLegend) {
-      !detached && tools.push(this.toolsProvider.legend);
-    }
+    !detached && tools.push(this.toolsProvider.legend);
     tools.push(this.toolsProvider.toggleAnnotations);
     tools.push(this.toolsProvider.pointText);
     tools.push(this.toolsProvider.crosshair);
@@ -198,10 +186,7 @@ export class ToolsService implements OnDestroy {
     const tools: CanvasCommand[] = [];
     tools.push(this.toolsProvider.drawingCompare);
     tools.push(this.toolsProvider.renameCurrentDrawing);
-
-    if (this.isMeasurementSummary) {
-      tools.push(this.toolsProvider.measurementSummary);
-    }
+    tools.push(this.toolsProvider.measurementSummary);
     tools.push(this.toolsProvider.downloadActiveDrawing);
 
     return tools;

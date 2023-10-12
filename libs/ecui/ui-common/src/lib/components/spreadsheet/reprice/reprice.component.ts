@@ -6,23 +6,24 @@ import {
   Input,
   OnInit,
   OnChanges,
+  OnDestroy,
   Output,
   ViewChild,
 } from '@angular/core';
 import { CostLibraryDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { DisplayCategory, FocusHelper } from '@hcworkspace/ecui/utils-common';
-import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { DisplayCategory, FocusHelper, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { FieldInfoHeaderMode, FieldInfoSelectionMode } from '../../field-list/field-list.model';
 import { TextInputLogic } from '../../textinput/logic/text-input-logic';
 import { RepriceMode } from './helpers/reprice-mode';
 import { RepriceDetails } from './helpers/RepriceEstimateItem';
+import { TranslocoService } from "@ngneat/transloco";
 
 @Component({
   selector: 'twineworkspace-reprice',
   templateUrl: './reprice.component.html',
   styleUrls: ['./reprice.component.scss'],
 })
-export class RepriceComponent implements OnInit, AfterViewChecked, OnChanges {
+export class RepriceComponent implements OnInit, AfterViewChecked, OnChanges, OnDestroy {
   @ViewChild('repriceContainer') repriceContainer: ElementRef;
   @Input() costLibraries: CostLibraryDto[] = [];
   @Output() close = new EventEmitter<{
@@ -37,17 +38,20 @@ export class RepriceComponent implements OnInit, AfterViewChecked, OnChanges {
   clearAll: boolean;
   costCenterId: string;
   searchTextLogic: TextInputLogic = new TextInputLogic();
-  searchTextMinLength: number = 1;
+  searchTextMinLength = 1;
   focusHelper: FocusHelper;
   itemRepriced: boolean;
   //repricedItemIds: string[] = [];
   //selectedItemIds: string[] = [];
-  originalCLId: string = 'Original_CL_ID';
-  originalCLName: string = 'Original Cost Library';
+  originalCLId = "Original_CL_ID";
+  originalCLName = "(Original Cost Library)";
   libraryId: string = this.originalCLId;
   repriceMode: RepriceMode;
+  private translationLanguageChanged: TranslationLanguageChanged;
+
+
   get rightIcon() {
-    return this.searchTextLogic.hasValue ? 'cancel' : '';
+    return this.searchTextLogic.hasValue ? "cancel" : "";
   }
 
   repriceItemDisplayCategories: DisplayCategory[];
@@ -67,14 +71,30 @@ export class RepriceComponent implements OnInit, AfterViewChecked, OnChanges {
   }
 
   ngOnChanges() {
-    const OriginalCl = { id: this.originalCLId, name: this.originalCLName, isOnline: true };
+    const originalCl = { id: this.originalCLId, name: this.originalCLName, isOnline: true };
     if (!this.costLibraries.firstOrDefault((x) => x.id === this.originalCLId)) {
-      this.costLibraries.unshift(OriginalCl);
+      this.costLibraries.unshift(originalCl);
     }
   }
 
-  constructor() {
+  constructor(private translation: TranslocoService) {
     this.focusHelper = new FocusHelper();
+
+    this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => {
+      this.originalCLName = this.translation.translate("repriceItems.originalCostlibrary");
+
+      const entry = this.costLibraries.firstOrDefault((x) => x.id === this.originalCLId);
+      if (entry) {
+        entry.name = this.originalCLName;
+      }
+    });
+  }
+
+  ngOnDestroy() {
+    if (this.translationLanguageChanged) {
+      this.translationLanguageChanged.destroy();
+      this.translationLanguageChanged = undefined;
+    }
   }
 
   ngAfterViewChecked() {
@@ -82,7 +102,7 @@ export class RepriceComponent implements OnInit, AfterViewChecked, OnChanges {
   }
 
   ngOnInit() {
-    this.searchTextLogic.setInitialValue('');
+    this.searchTextLogic.setInitialValue("");
     this.fieldNames = [];
   }
 
@@ -97,7 +117,7 @@ export class RepriceComponent implements OnInit, AfterViewChecked, OnChanges {
   }
 
   estimateCostLibraryChanged($event: string) {
-    let selectedValues = $event.split('@');
+    let selectedValues = $event.split("@");
     this.libraryId = selectedValues[0];
     this.costCenterId = selectedValues[1];
   }
@@ -125,7 +145,7 @@ export class RepriceComponent implements OnInit, AfterViewChecked, OnChanges {
   }
 
   focusout() {
-    const element = document.getElementById('estimateItemCostLibraries');
+    const element = document.getElementById("estimateItemCostLibraries");
     if (element) element.click();
   }
 
@@ -134,17 +154,15 @@ export class RepriceComponent implements OnInit, AfterViewChecked, OnChanges {
   }
 
   clearAndFocus() {
-    this.searchTextLogic.value = '';
+    this.searchTextLogic.value = "";
     this.searchTextLogic.clearError();
 
-    // Input has focus when clicking clear, so give time for focusout to finish
-    //FocusHelper.timeoutFocus('searchTextInput', 250);
-    this.focusHelper.requestFocusOnId('searchTextInput');
+    this.focusHelper.requestFocusOnId("searchTextInput");
   }
 
   onSearchedCount(value: number) {
     // Set error if applicable
-    this.searchTextLogic.errorCode = this.searchTextLogic.hasValue && value === 0 ? 'noMatchesFound' : '';
+    this.searchTextLogic.errorCode = this.searchTextLogic.hasValue && value === 0 ? "noMatchesFound" : "";
   }
 
   setToRepriceEstimateItemDetails(): RepriceDetails {

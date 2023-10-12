@@ -1,7 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { CanvasStyle } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { CanvasStyleMapper } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
@@ -18,6 +16,8 @@ import {
   PolarSettings,
   SegmentLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { CanvasStyleMapper } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { CanvasStyle } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
@@ -90,7 +90,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
           provide: SharedGraphicalTakeoffSettingsStateService,
           useValue: sharedGraphicalTakeoffSettingsStateService,
         },
-        {provide: DrawingsService, useValue: drawingsService },
+        { provide: DrawingsService, useValue: drawingsService },
       ],
     });
   });
@@ -267,52 +267,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     );
   });
 
-  describe('enableLengthTool$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        environment.features.lengthTool = false;
-        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_LengthAnnotation: value } });
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.enableLengthTool$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('enableManualCountTool$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
-        environment.features.manualCountTool = false;
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_ManualCountAnnotation: value } });
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.enableManualCountTool$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('enableLegend$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
-        environment.features.drawingLegend = false;
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_DrawingLegend: value } });
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.enableLegend$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on environment feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
-        environment.features.drawingLegend = value;
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_DrawingLegend: false } });
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.enableLegend$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   describe('enableMergeSplitAnnotations$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -345,17 +299,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_OrganizeDrawings: value } });
         const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
         expect(subject.enableOrganizeDrawings$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('featureMeasurementSummary$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_MeasurementSummary: value } });
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.featureMeasurementSummary$).toBeObservable(hot('a', { a: value }));
       })
     );
   });
@@ -753,5 +696,20 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     subject.checkDrawingNameExistance('drawingId', 'drawing1');
 
     expect(drawingNameExists).toHaveBeenCalledTimes(1);
+  });
+
+  describe('isPrimaryDrawingWindowDetachable$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on environment feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featurePrimaryDrawingWindow$ = of(value);
+        const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+
+        let result: boolean;
+        service.isPrimaryDrawingWindowDetachable$.subscribe((res) => (result = res));
+
+        expect(result).toEqual(value);
+      })
+    );
   });
 });

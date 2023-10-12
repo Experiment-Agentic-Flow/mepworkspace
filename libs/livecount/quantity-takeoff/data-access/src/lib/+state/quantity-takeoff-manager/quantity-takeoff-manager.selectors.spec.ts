@@ -12,7 +12,11 @@ import {
   initialTakeoffManagerState,
   quantityTakeoffManagerReducer,
 } from './quantity-takeoff-manager.reducer';
-import { QuantityTakeoffItem, QuantityTakeoffItemDetails, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  QuantityTakeoffItem,
+  QuantityTakeoffItemDetails,
+  QuantityTakeoffItemType,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 
 describe('Takeoff Labor Selectors', () => {
   let storeState: QuantityTakeoffPartialState;
@@ -86,40 +90,19 @@ describe('Takeoff Labor Selectors', () => {
     });
   });
 
-  describe('getGridViews', () => {
-    it('should return grid views from state', () => {
-      const result = quantityTakeoffManagerQuery.getGridViews(storeState);
+  describe('getCurrentGridState', () => {
+    it('should return current grid state', () => {
+      const result = quantityTakeoffManagerQuery.getCurrentGridState(storeState);
 
-      expect(result).toEqual(quantityTakeoffManagerState.gridViews);
+      expect(result).toEqual(quantityTakeoffManagerState.currentGridState);
     });
   });
 
-  describe('getSelectedView', () => {
-    it('should return selected view from state', () => {
-      const result = quantityTakeoffManagerQuery.getSelectedView(storeState);
+  describe('getIsGridEdited', () => {
+    it('should return is grid edited from state', () => {
+      const result = quantityTakeoffManagerQuery.getIsGridEdited(storeState);
 
-      expect(result).toEqual(quantityTakeoffManagerState.selectedView);
-    });
-  });
-
-  describe('getGridState', () => {
-    it('should return grid state from state', () => {
-      const view = { id: 'view-id', name: 'view-name' };
-      quantityTakeoffManagerState.gridViews = [view];
-      quantityTakeoffManagerState.selectedView = view;
-      const result = quantityTakeoffManagerQuery.getGridState(storeState);
-
-      expect(result).toEqual(view);
-    });
-  });
-
-  describe('getGridViewsHasDefaultView', () => {
-    it('should return true if grid views from state has default view', () => {
-      const view = { id: 'default', name: 'Default', gridConfig: { filterPanel: true } };
-      quantityTakeoffManagerState.gridViews = [view];
-      const result = quantityTakeoffManagerQuery.getGridViewsHasDefaultView(storeState);
-
-      expect(result).toBeTruthy;
+      expect(result).toEqual(quantityTakeoffManagerState.isGridEdited);
     });
   });
 });

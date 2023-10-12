@@ -37,7 +37,8 @@ describe('CreateBomComponent', () => {
   const mockProjectFacade = <any>{
     createBomDefinition: (bomDefinition: CreateBomDefinitionRequest, file: File) => {},
 
-    allUserProjects$: of([{name: 'Company Inc.', id: '1234'}])
+    allUserProjects$: of([{ name: 'Company Inc.', id: '1234' }]),
+    selectedProject$: of({ name: 'TestProject' }),
   };
 
   beforeEach(async() => {
@@ -128,6 +129,16 @@ describe('CreateBomComponent', () => {
 
     expect(formSpy).toHaveBeenCalled();
   })
+
+  it('should auto-select a value in the assignToPoject dropdown based on selectedProject', () => {
+    const selectedProject = { name: 'TestProject' };
+    let projectsFacade: SxuiProjectsFacade;
+    projectsFacade = TestBed.inject(SxuiProjectsFacade);
+
+    fixture.detectChanges();
+
+    expect(component.assignToProjectControl.value).toEqual(selectedProject.name);
+  });
 
   describe('OnSubmit', () => {
     let toastService: MepToastService;

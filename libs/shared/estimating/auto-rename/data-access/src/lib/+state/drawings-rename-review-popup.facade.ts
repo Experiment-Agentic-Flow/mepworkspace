@@ -29,4 +29,8 @@ export class DrawingsRenameReviewPopupFacade {
   renameDrawingsSelected(selectedRenameDrawings: Array<DrawingRename>) {
     this.store.dispatch(AutoRenameActions.renameDrawingsSelected({ selectedRenameDrawings }));
   }
+  
+  drawingNameOverwritten(drawing: DrawingRename, newDrawingName: string) {
+    this.store.dispatch(AutoRenameActions.drawingNameOverwritten({ drawing, newDrawingName }));
+  }
 }

@@ -14,7 +14,7 @@ describe('HcuiTakeoffEstimateFeatureModule', () => {
     expect(HcuiTakeoffEstimateFeatureModule).toBeDefined();
   });
 
-  ['favorites', 'favorite', 'search', 'audit-trail', 'assemblies', 'custom-item', 'hvac'].forEach((path) => {
+  ['favorite', 'audit-trail', 'library', 'assembly', 'custom-items', 'hvac'].forEach((path) => {
     it(`${path} path should NOT have a breadcrumb`, () => {
       const menuType = {
         estimates: 'Estimates',
@@ -22,17 +22,6 @@ describe('HcuiTakeoffEstimateFeatureModule', () => {
       const routes = estimateTakeoffRoutes(menuType)[0].children;
       const route = routes.find((route) => route.path === path);
       expect(route.data.breadcrumb.skip).toEqual(true);
-    });
-  });
-
-  describe('Favorite Takeoff', () => {
-    it('should guard against routing directly to favorite takeoff when the feature flag is not set', () => {
-      const routes = estimateTakeoffRoutes({ estimates: ''})[0].children;
-      const favoriteTakeoffRoute = routes.find((route) => route.path === 'favorite');
-
-
-      expect(favoriteTakeoffRoute.canActivate).toEqual([FeatureFlagGuard]);
-      expect(favoriteTakeoffRoute.data.featureFlagGuard.name).toEqual('TruEst_RefactorFavoriteTakeoff');
     });
   });
 });

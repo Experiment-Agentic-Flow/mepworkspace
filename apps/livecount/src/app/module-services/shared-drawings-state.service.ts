@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/drawings/feature';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -39,12 +39,12 @@ export class SharedDrawingsStateService extends StateService {
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
-    private estimatesFacade: HcuiEstimatesFacade,
+    private estimatesFacade: EstimatesFacade,
     private exportService: ExportService,
     private licenseFacade: LicenseFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private projectsFacade: ProjectsFacade,
-    private livecountConnectLicenseService: LivecountConnectLicenseService,
+    private livecountConnectLicenseService: LivecountConnectLicenseService
   ) {
     super();
     const environmentFeatures = environment.features;

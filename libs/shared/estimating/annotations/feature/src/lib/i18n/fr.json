@@ -59,6 +59,8 @@
     "totalSegments": "Total de segments",
     "area": "Zone",
     "perimeter": "Périmètre",
+    "adders": "Additionneurs",
+    "totalLengthWithoutAdders": "Longueur totale sans additionneurs",
     "includeInCount": "Inclure dans le nombre",
     "text": "Texte",
     "nameLabel": "Nom",
@@ -221,5 +223,13 @@
     "noScale": "Aucune échelle",
     "drawingHasAnnotations": "Ce dessin contient des annotations",
     "detachedWindowTooltip": "Ouvrir dans un nouvel onglet"
+  },
+  "saveNewStyle": {
+    "saveAsNewStyle": "Enregistrer comme nouveau style",
+    "jobStyleName": "Nom du style de travail",
+    "enterName": "Entrer un nom",
+    "cancel": "Annuler",
+    "saveChanges": "Enregistrer les changements",
+    "pleaseEnterAUniqueStyleName": "Veuillez entrer un nom de style unique"
   }
 }

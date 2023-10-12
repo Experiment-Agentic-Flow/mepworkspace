@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ModelsContainerComponent } from './models-container.component';
+import { ModelGridComponent } from '../../components/model-grid/model-grid.component';
+import { MockComponent } from 'ng-mocks';
 
 describe('ModelComponent', () => {
   let component: ModelsContainerComponent;
@@ -8,7 +10,9 @@ describe('ModelComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ModelsContainerComponent],
+      imports: [TranslocoTestingModule],
+      declarations: [ModelsContainerComponent, MockComponent(ModelGridComponent)],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ModelsContainerComponent);

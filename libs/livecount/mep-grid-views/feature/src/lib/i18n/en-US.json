@@ -1,0 +1,30 @@
+{
+  "views": {
+    "viewOptions":"View Options",
+    "saveAs":"Save As",
+    "deleteView":"Delete View",
+    "discardChanges":"Discard Changes",
+    "saveChanges": "Save Changes"
+  },
+  "manageView": {
+    "saveNewView": "Save New View"
+  },
+  "createView": {
+    "name": "View Name",
+    "enterName": "Enter View Name",
+    "nameRequired": "Name is required",
+    "saveView": "Save View",
+    "cancel": "Cancel"
+  },
+  "discardDialog":{
+    "discardChanges": "Discard Changes",
+    "alertMessage": "Are you sure you wish to discard changes made to '{{viewName}}' view? This cannot be undone.",
+    "cancel": "Cancel"
+  },
+  "deleteDialog":{
+    "deleteView": "Delete View",
+    "alertMessage": "Are you sure you wish to delete '{{viewName}}' view? This cannot be undone.",
+    "cancel": "Cancel",
+    "viewDeleted": "Your view '{{viewName}}' has been deleted."
+  }
+}

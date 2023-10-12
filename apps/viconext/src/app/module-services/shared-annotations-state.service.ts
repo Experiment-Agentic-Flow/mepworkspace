@@ -36,7 +36,6 @@ export class SharedAnnotationStateService extends StateService {
   activeDrawingScale$: Observable<Scale>;
   currentDrawingScale$: Observable<any>;
   enableAddersElevation$: Observable<boolean>;
-  enableUnlinkedFeature$: Observable<boolean>;
   featureSaveOverlays$: Observable<boolean>;
   canvasSettings$: Observable<CanvasSettings>;
   selectedSearchId$: Observable<string>;
@@ -97,7 +96,6 @@ export class SharedAnnotationStateService extends StateService {
     this.currentAdderOrElevationValue$ = this.annotationsFacade.currentAdderOrElevationValue$;
 
     this.enableAddersElevation$ = of(false);
-    this.enableUnlinkedFeature$ = of(false);
     this.featureSaveOverlays$ = of(false);
     // this.activeStyleId$ = combineLatest([this.layersFacade.activeLayer$, this.stylesFacade.activeStyleId$]).pipe(
     //   map(([layer, styleId]) => {

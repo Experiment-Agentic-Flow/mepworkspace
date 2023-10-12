@@ -1,6 +1,6 @@
 import { using } from 'jasmine-test-cases';
 import { hvacStandardsQuery } from './hvac-standards.selectors';
-import { Dimension, Gauge, Material, Shape, ShopStandard } from '@hcworkspace/shared/hvac/standards/model';
+import { Dimension, Gauge, Material, Shape, ShopStandard, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 
 describe('Hvac standards Selectors', () => {
   describe('getSelectedShopId', () => {
@@ -94,8 +94,8 @@ describe('Hvac standards Selectors', () => {
   describe('getDimensions', () => {
     it('should return the dimensions', () => {
       const dimensions: Dimension[] = [
-        { dimensionId: 'dimensionId1', dimension: 1, gauge: 16, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
-        { dimensionId: 'dimensionId2', dimension: 2, gauge: 16, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
+        { id: 'dimensionId1', longSideDimension: 1, gaugeLabel: 16, shape: Shape.Rectangular },
+        { id: 'dimensionId2', longSideDimension: 2, gaugeLabel: 16, shape: Shape.Rectangular },
       ];
       const storeState = {
         'hvac-standards': {
@@ -122,9 +122,9 @@ describe('Hvac standards Selectors', () => {
 
   describe('getStandards', () => {
     it('should return the standards', () => {
-      const standards: ShopStandard[] = [
-        { id: 'standardId1', name: 'Standard 1', pressureClasses: [{ name: 'pressureClass 1', pressureClassId: 'pressureClassId1' }] },
-        { id: 'standardId2', name: 'Standard 2', pressureClasses: [{ name: 'pressureClass 2', pressureClassId: 'pressureClassId2' }] },
+      const standards: UiStandard[] = [
+        { id: 'standardId1', name: 'Standard 1', pressureClasses: [{ name: 'pressureClass 1', id: 'pressureClassId1' }] },
+        { id: 'standardId2', name: 'Standard 2', pressureClasses: [{ name: 'pressureClass 2', id: 'pressureClassId2' }] },
       ];
       const storeState = {
         'hvac-standards': {

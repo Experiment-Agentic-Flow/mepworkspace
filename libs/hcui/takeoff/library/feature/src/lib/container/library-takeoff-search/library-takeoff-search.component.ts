@@ -1,10 +1,8 @@
-import { Component, Inject, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { LibraryTakeoffSearchFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
-import { featureScopeName as coreFeatureScopeName } from '@hcworkspace/hcui/takeoff/core/feature';
-import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
-import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { Subject } from 'rxjs';
-import { take, takeUntil } from 'rxjs/operators';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
+import { Observable, Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { HcuiTakeoffLibraryFeatureStateService } from '../../application-services/state.service';
 
 @Component({
@@ -15,37 +13,20 @@ import { HcuiTakeoffLibraryFeatureStateService } from '../../application-service
 })
 export class LibraryTakeoffSearchComponent implements OnInit, OnDestroy {
   @Input() isAutoFittingsEnabled = false;
-
-  contentSearchOptions = new ContentSearchOptions();
-
   unsubscribe$ = new Subject();
+  providerConfigs$: Observable<ContentSearchProviderConfig[]>;
 
   constructor(
     private stateService: HcuiTakeoffLibraryFeatureStateService,
-    private translocoService: TranslocoService,
-    private libraryTakeoffSearchFacade: LibraryTakeoffSearchFacade,
-    @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
-  ) {
-    const coreFeatureScope = scopes.find((x) => x.scope === coreFeatureScopeName);
-    this.translocoService
-      .selectTranslate('takeoff.addTakeoffButton', {}, coreFeatureScope)
-      .pipe(take(1))
-      .subscribe((translation) => (this.contentSearchOptions.actions.addSearchItem.text = translation));
-  }
+    private libraryTakeoffSearchFacade: LibraryTakeoffSearchFacade
+  ) {}
 
   ngOnInit() {
-    this.contentSearchOptions.actions.addSearchItem.text =
-      this.translocoService.translateObject('takeoff.addTakeoffButton');
-
-    this.stateService.searchProviderConfigs$.pipe(takeUntil(this.unsubscribe$)).subscribe((providers) => {
-      this.contentSearchOptions.providers = providers;
-    });
+    this.providerConfigs$ = this.stateService.searchProviderConfigs$.pipe(takeUntil(this.unsubscribe$));
   }
 
-  onContentSearchReady(options: ContentSearchOptions) {
-    options?.api?.events.searchItemsAdded$.subscribe((e) => {
-      this.libraryTakeoffSearchFacade.contentSelected(e.providerKey, e.data[0].id);
-    });
+  onTakeoffClicked(e: { providerKey: string; item: any }) {
+    this.libraryTakeoffSearchFacade.contentSelected(e.providerKey, e.item.id);
   }
 
   ngOnDestroy() {

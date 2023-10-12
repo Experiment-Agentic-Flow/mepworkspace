@@ -22,7 +22,6 @@ export abstract class StateService {
   abstract activeDrawingScale$: Observable<Scale>;
   abstract currentDrawingScale$: Observable<any>;
   abstract enableAddersElevation$: Observable<boolean>;
-  abstract enableUnlinkedFeature$: Observable<boolean>;
   abstract featureSaveOverlays$: Observable<boolean>;
   abstract canvasSettings$: Observable<CanvasSettings>;
   abstract selectedSearchId$: Observable<string>;

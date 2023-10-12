@@ -24,6 +24,7 @@ import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/clipboard/annotation.clipboard';
 import { ToolsService } from '../../services/tools.service';
 import { CanvasContextMenuComponent } from './canvas-context-menu.component';
+import { FabricLengthTakeoffAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 describe('CanvasContextMenuComponent', () => {
   let component: CanvasContextMenuComponent;
@@ -46,12 +47,13 @@ describe('CanvasContextMenuComponent', () => {
 
   beforeEach(() => {
     stateService = {
-      enableMergeSplitAnnotations$: of(true),
-      enableAddersElevation$: of(true),
-      enableMultiPageRuns$: of(true),
+      canBranchLengthTakeoff$: of(false),
       canvasSettings$: of({ verticalLength: 'Adder' }),
-      selectedDrawing$: of(),
+      enableAddersElevation$: of(true),
+      enableMergeSplitAnnotations$: of(true),
+      enableMultiPageRuns$: of(true),
       linkAnnotationGroup: jasmine.createSpy('stateService.linkAnnotationGroup') as any,
+      selectedDrawing$: of(),
     } as StateService;
 
     activeCanvasService = MockService(ActiveCanvasService);
@@ -107,15 +109,24 @@ describe('CanvasContextMenuComponent', () => {
         { provide: ToolsService, useValue: toolsService },
       ],
     }).compileComponents();
+  });
 
+  beforeEach(() => {
+    // making sure we don't reuse values from a previous test
+    fixture = undefined;
+    component = undefined;
+  });
+
+  function createComponent() {
     fixture = TestBed.createComponent(CanvasContextMenuComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
+    return component;
+  }
 
   describe('onShowing()', () => {
     it('should show nothing if e is falsy', () => {
-      component.onShowing(null);
+      createComponent().onShowing(null);
 
       expect(cursorProcessor.onContextMenu).not.toHaveBeenCalled();
     });
@@ -126,7 +137,7 @@ describe('CanvasContextMenuComponent', () => {
     });
 
     it('should show nothing if jQEvent is falsy', () => {
-      component.onShowing(e);
+      createComponent().onShowing(e);
 
       expect(cursorProcessor.onContextMenu).not.toHaveBeenCalled();
       expect(e.cancel).not.toBe(true);
@@ -138,7 +149,7 @@ describe('CanvasContextMenuComponent', () => {
       });
 
       it('should show nothing if contextInfo is falsy', () => {
-        component.onShowing(e);
+        createComponent().onShowing(e);
 
         expect(cursorProcessor.onContextMenu).toHaveBeenCalledWith(e.jQEvent);
         expect(component.items.length).toBe(0);
@@ -156,7 +167,7 @@ describe('CanvasContextMenuComponent', () => {
             (contextProcessor.canUndoInRun as any).and.returnValue(true);
             (contextProcessor.undoDisabled as any).and.returnValue(false);
 
-            component.onShowing(e);
+            createComponent().onShowing(e);
 
             const item = component.items.find((x) => x.id === 'undoInRunMenuItem');
             expect(item).toBeDefined();
@@ -171,7 +182,7 @@ describe('CanvasContextMenuComponent', () => {
             (contextProcessor.canUndoInRun as any).and.returnValue(true);
             (contextProcessor.undoDisabled as any).and.returnValue(true);
 
-            component.onShowing(e);
+            createComponent().onShowing(e);
 
             const item = component.items.find((x) => x.id === 'undoInRunMenuItem');
             expect(item).toBeDefined();
@@ -183,7 +194,7 @@ describe('CanvasContextMenuComponent', () => {
             (contextProcessor.canUndoInRun as any).and.returnValue(false);
             (contextProcessor.undoDisabled as any).and.returnValue(false);
 
-            component.onShowing(e);
+            createComponent().onShowing(e);
 
             const item = component.items.find((x) => x.id === 'undoInRunMenuItem');
             expect(item).not.toBeDefined();
@@ -196,7 +207,7 @@ describe('CanvasContextMenuComponent', () => {
             (contextProcessor.canNextInDrawingCompare as any).and.returnValue(true);
             (contextProcessor.nextDisabledInDrawingCompare as any).and.returnValue(false);
 
-            component.onShowing(e);
+            createComponent().onShowing(e);
 
             const item = component.items.find((x) => x.id === 'nextInDrawingCompareMenuItem');
             expect(item).toBeDefined();
@@ -211,7 +222,7 @@ describe('CanvasContextMenuComponent', () => {
             (contextProcessor.canNextInDrawingCompare as any).and.returnValue(true);
             (contextProcessor.nextDisabledInDrawingCompare as any).and.returnValue(true);
 
-            component.onShowing(e);
+            createComponent().onShowing(e);
 
             const item = component.items.find((x) => x.id === 'nextInDrawingCompareMenuItem');
             expect(item).toBeDefined();
@@ -223,7 +234,7 @@ describe('CanvasContextMenuComponent', () => {
             (contextProcessor.canNextInDrawingCompare as any).and.returnValue(false);
             (contextProcessor.nextDisabledInDrawingCompare as any).and.returnValue(false);
 
-            component.onShowing(e);
+            createComponent().onShowing(e);
 
             const item = component.items.find((x) => x.id === 'undoInRunMenuItem');
             expect(item).not.toBeDefined();
@@ -234,7 +245,7 @@ describe('CanvasContextMenuComponent', () => {
         it('should show commit item if run can be ended', () => {
           (contextProcessor.canEndRun as any).and.returnValue(true);
 
-          component.onShowing(e);
+          createComponent().onShowing(e);
 
           const item = component.items.find((x) => x.id === 'commitRunMenuItem');
           expect(item).toBeDefined();
@@ -246,9 +257,9 @@ describe('CanvasContextMenuComponent', () => {
 
         it('should show multi page run item if canMultiPageRun is true and isMultiPageRunsEnabled is true', () => {
           (contextProcessor.canMultiPageRun as any).and.returnValue(true);
-          component['isMultiPageRunsEnabled'] = true;
+          stateService.enableMultiPageRuns$ = of(true);
 
-          component.onShowing(e);
+          createComponent().onShowing(e);
 
           const item = component.items.find((x) => x.id === 'multiPageRunMenuItem');
           item.callback();
@@ -258,9 +269,9 @@ describe('CanvasContextMenuComponent', () => {
 
         it('should not show multi page run item if canMultiPageRun is true and isMultiPageRunsEnabled is false', () => {
           (contextProcessor.canMultiPageRun as any).and.returnValue(true);
-          component['isMultiPageRunsEnabled'] = false;
+          stateService.enableMultiPageRuns$ = of(false);
 
-          component.onShowing(e);
+          createComponent().onShowing(e);
 
           const item = component.items.find((x) => x.id === 'multiPageRunMenuItem');
           expect(item).not.toBeDefined();
@@ -271,6 +282,7 @@ describe('CanvasContextMenuComponent', () => {
             it('should show enable adders item if canToggleAddersAndElevations is true and adderElevationPaneOpen is false', () => {
               (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(true);
 
+              createComponent();
               component.adderElevationPaneOpen = false;
               component.onShowing(e);
 
@@ -285,7 +297,7 @@ describe('CanvasContextMenuComponent', () => {
             it('should not show adders item if canToggleAddersAndElevations is false', () => {
               (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(false);
 
-              component.onShowing(e);
+              createComponent().onShowing(e);
 
               const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
               expect(item).not.toBeDefined();
@@ -295,9 +307,9 @@ describe('CanvasContextMenuComponent', () => {
 
             it('should not show adders item if canToggleAddersAndElevations is true and isAddersAndElevationsEnabled is false', () => {
               (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(true);
-              component['isAddersAndElevationsEnabled'] = false;
+              stateService.enableAddersElevation$ = of(false);
 
-              component.onShowing(e);
+              createComponent().onShowing(e);
 
               const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
               expect(item).not.toBeDefined();
@@ -308,6 +320,7 @@ describe('CanvasContextMenuComponent', () => {
             it('should show disable adders item if canToggleAddersAndElevations is true and adderElevationPaneOpen is true', () => {
               (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(true);
 
+              createComponent();
               component.adderElevationPaneOpen = true;
               component.onShowing(e);
 
@@ -324,9 +337,7 @@ describe('CanvasContextMenuComponent', () => {
             beforeEach(() => {
               const stateServiceStub = TestBed.inject(StateService);
               stateServiceStub.canvasSettings$ = of(<any>{ verticalLength: 'Elevation' });
-              fixture = TestBed.createComponent(CanvasContextMenuComponent);
-              component = fixture.componentInstance;
-              fixture.detectChanges();
+              createComponent();
             });
 
             it('should show enable elevations menu-item if canToggleAddersAndElevations is true and adderElevationPaneOpen is false', () => {
@@ -390,9 +401,7 @@ describe('CanvasContextMenuComponent', () => {
               scale: { id: '123', scaleType: ScaleType.NoScale },
             });
 
-            fixture = TestBed.createComponent(CanvasContextMenuComponent);
-            component = fixture.componentInstance;
-            fixture.detectChanges();
+            createComponent();
 
             expect(component.isIsometric).toBeTruthy();
           });
@@ -400,18 +409,14 @@ describe('CanvasContextMenuComponent', () => {
             const stateServiceStub = TestBed.inject(StateService);
             stateServiceStub.selectedDrawing$ = of(<any>undefined);
 
-            fixture = TestBed.createComponent(CanvasContextMenuComponent);
-            component = fixture.componentInstance;
-            fixture.detectChanges();
+            createComponent();
             expect(component.isIsometric).toBeFalsy();
           });
           it('should return isIsometric as false when scale is undefined', () => {
             const stateServiceStub = TestBed.inject(StateService);
             stateServiceStub.selectedDrawing$ = of(<any>{ scaleId: '123', scale: undefined });
 
-            fixture = TestBed.createComponent(CanvasContextMenuComponent);
-            component = fixture.componentInstance;
-            fixture.detectChanges();
+            createComponent();
             expect(component.isIsometric).toBeFalsy();
           });
         });
@@ -419,7 +424,7 @@ describe('CanvasContextMenuComponent', () => {
         it('should show cancel item if run can be canceled', () => {
           (contextProcessor.canCancelRun as any).and.returnValue(true);
 
-          component.onShowing(e);
+          createComponent().onShowing(e);
 
           const item = component.items.find((x) => x.id === 'cancelRunMenuItem');
           expect(item).toBeDefined();
@@ -432,7 +437,7 @@ describe('CanvasContextMenuComponent', () => {
         it('should not show Copy item if is not selected object ', () => {
           (contextProcessor.canCopy as any).and.returnValue(false);
 
-          component.onShowing(e);
+          createComponent().onShowing(e);
 
           const item = component.items.find((x) => x.id === 'copyMenuItem');
           expect(item).toBeUndefined();
@@ -444,7 +449,7 @@ describe('CanvasContextMenuComponent', () => {
           (contextProcessor.canPaste as any).and.returnValue(true);
           (annotationClipboard.canPaste as any).and.returnValue(true);
 
-          component.onShowing(e);
+          createComponent().onShowing(e);
 
           const item = component.items.find((x) => x.id === 'pasteMenuItem');
           expect(item).toBeDefined();
@@ -458,7 +463,7 @@ describe('CanvasContextMenuComponent', () => {
           (contextProcessor.canPaste as any).and.returnValue(true);
           (annotationClipboard.canPaste as any).and.returnValue(false);
 
-          component.onShowing(e);
+          createComponent().onShowing(e);
 
           const item = component.items.find((x) => x.id === 'pasteMenuItem');
           expect(item).toBeUndefined();
@@ -477,7 +482,7 @@ describe('CanvasContextMenuComponent', () => {
             it('should show bring to front item if z order can be changed', () => {
               (contextProcessor.canChangeZOrder as any).and.returnValue(true);
 
-              component.onShowing(e);
+              createComponent().onShowing(e);
 
               const item = component.items.find((x) => x.id === 'annotationBringToFront');
               expect(item).toBeDefined();
@@ -490,7 +495,7 @@ describe('CanvasContextMenuComponent', () => {
             it('should show bring forward item if z order can be changed', () => {
               (contextProcessor.canChangeZOrder as any).and.returnValue(true);
 
-              component.onShowing(e);
+              createComponent().onShowing(e);
 
               const item = component.items.find((x) => x.id === 'annotationBringForward');
               expect(item).toBeDefined();
@@ -503,7 +508,7 @@ describe('CanvasContextMenuComponent', () => {
             it('should show send backward item if z order can be changed', () => {
               (contextProcessor.canChangeZOrder as any).and.returnValue(true);
 
-              component.onShowing(e);
+              createComponent().onShowing(e);
 
               const item = component.items.find((x) => x.id === 'annotationSendBackward');
               expect(item).toBeDefined();
@@ -516,7 +521,7 @@ describe('CanvasContextMenuComponent', () => {
             it('should show send to back item if z order can be changed', () => {
               (contextProcessor.canChangeZOrder as any).and.returnValue(true);
 
-              component.onShowing(e);
+              createComponent().onShowing(e);
 
               const item = component.items.find((x) => x.id === 'annotationSendToBack');
               expect(item).toBeDefined();
@@ -537,7 +542,7 @@ describe('CanvasContextMenuComponent', () => {
 
                 (contextProcessor.canToggleLock as any).and.returnValue(true);
 
-                component.onShowing(e);
+                createComponent().onShowing(e);
 
                 const item = component.items.find((x) => x.id === 'annotationWorkspace' + (locked ? 'Unlock' : 'Lock'));
                 expect(item).toBeDefined();
@@ -552,15 +557,35 @@ describe('CanvasContextMenuComponent', () => {
           });
 
           describe('Add to Run', () => {
-            it('should show the "Add to Run" item if the selected object support add to run', () => {
+            it('should show the old "Add to Run" item if the selected object support add to run, but does not support branching', () => {
               selectedObject.groupType = 'groupType';
               selectedObject.groupId = 'test-group-Id';
               (contextProcessor.canAddToRun as any).and.returnValue(true);
+              stateService.canBranchLengthTakeoff$ = of(false);
 
               const commandTool = <any>{ tool: { name: 'groupType' } };
               (toolsService.getAdditionTool as jasmine.Spy).and.returnValue(commandTool);
 
-              component.onShowing(e);
+              createComponent().onShowing(e);
+
+              const item = component.items.find((x) => x.id === 'addToRunMenuItem');
+              expect(item).toBeDefined();
+              expect(item.text).toBe('en.canvas.contextMenu.addToRun');
+
+              item.callback();
+              expect(canvasManager.changeTool).toHaveBeenCalledWith(commandTool);
+            });
+
+            it('should show the new "Add to Run" item if the selected object support add to run, and supports branching', () => {
+              selectedObject.groupType = 'groupType';
+              selectedObject.groupId = 'test-group-Id';
+              (contextProcessor.canAddToRun as any).and.returnValue(true);
+              stateService.canBranchLengthTakeoff$ = of(true);
+
+              const commandTool = <any>{ tool: { name: 'groupType' } };
+              (toolsService.getAdditionFromPointTool as jasmine.Spy).and.returnValue(commandTool);
+
+              createComponent().onShowing(e);
 
               const item = component.items.find((x) => x.id === 'addToRunMenuItem');
               expect(item).toBeDefined();
@@ -581,11 +606,7 @@ describe('CanvasContextMenuComponent', () => {
                 scale: { id: '123', scaleType: ScaleType.NoScale },
               });
 
-              fixture = TestBed.createComponent(CanvasContextMenuComponent);
-              component = fixture.componentInstance;
-              fixture.detectChanges();
-
-              component.onShowing(e);
+              createComponent().onShowing(e);
 
               const item = component.items.find((x) => x.id === 'addToRunMenuItem');
               expect(item).toBeDefined();
@@ -601,11 +622,7 @@ describe('CanvasContextMenuComponent', () => {
               const stateServiceStub = TestBed.inject(StateService);
               stateServiceStub.selectedDrawing$ = of(<any>undefined);
 
-              fixture = TestBed.createComponent(CanvasContextMenuComponent);
-              component = fixture.componentInstance;
-              fixture.detectChanges();
-
-              component.onShowing(e);
+              createComponent().onShowing(e);
 
               const item = component.items.find((x) => x.id === 'addToRunMenuItem');
               expect(item).toBeDefined();
@@ -618,7 +635,7 @@ describe('CanvasContextMenuComponent', () => {
 
               (toolsService.getAdditionTool as jasmine.Spy).and.returnValue(undefined);
 
-              component.onShowing(e);
+              createComponent().onShowing(e);
 
               const item = component.items.find((x) => x.id === 'addToRunMenuItem');
               expect(item).not.toBeDefined();
@@ -627,7 +644,7 @@ describe('CanvasContextMenuComponent', () => {
             it('should not show the "Add to Run" item if the selected object doesn\'t support add to run', () => {
               (contextProcessor.canAddToRun as any).and.returnValue(false);
 
-              component.onShowing(e);
+              createComponent().onShowing(e);
 
               const item = component.items.find((x) => x.id === 'addToRunMenuItem');
               expect(item).toBeUndefined();
@@ -644,7 +661,7 @@ describe('CanvasContextMenuComponent', () => {
               contextInfo.selectedObject.counted = false;
               (contextProcessor.canToggleIncludeInCount as any).and.returnValue(true);
 
-              component.onShowing(e);
+              createComponent().onShowing(e);
 
               const item = component.items.find((x) => x.id === 'includeInCountMenuItem');
               expect(item).toBeDefined();
@@ -664,7 +681,7 @@ describe('CanvasContextMenuComponent', () => {
               contextInfo.selectedObject.counted = true;
               (contextProcessor.canToggleIncludeInCount as any).and.returnValue(true);
 
-              component.onShowing(e);
+              createComponent().onShowing(e);
 
               const item = component.items.find((x) => x.id === 'includeInCountMenuItem');
               expect(item).toBeDefined();
@@ -685,7 +702,7 @@ describe('CanvasContextMenuComponent', () => {
               selectedObject.groupId = 'test-group-Id';
               (contextProcessor.canAddPointToLine as any).and.returnValue(true);
 
-              component.onShowing(e);
+              createComponent().onShowing(e);
 
               const item = component.items.find((x) => x.id === 'addPointMenuItem');
               expect(item).toBeDefined();
@@ -695,24 +712,28 @@ describe('CanvasContextMenuComponent', () => {
             it('should NOT show the "Add point" item if the selected object doesn\'t support add point', () => {
               (contextProcessor.canAddPointToLine as any).and.returnValue(false);
 
-              component.onShowing(e);
+              createComponent().onShowing(e);
 
               expect(component.items.some((x) => x.id === 'addPointMenuItem')).toBe(false);
             });
 
             it('should call addPointToLine passing in the contextInfo on addPointMenuItem when addPoint is chosen', () => {
               const point = { x: 1, y: 1 };
-              const group = [{ id: 'test' }];
+              const group = [{ id: 'test' }] as FabricLengthTakeoffAnnotation[];
               contextInfo.canvasClickPoint = point;
               contextInfo.group = group;
               (contextProcessor.canAddPointToLine as any).and.returnValue(true);
 
-              component.onShowing(e);
+              createComponent().onShowing(e);
 
               const item = component.items.find((x) => x.id === 'addPointMenuItem');
               item.callback();
 
-              expect(annotationAddPointProcessor.addPointToLine).toHaveBeenCalledWith(group, selectedObject, point);
+              expect(annotationAddPointProcessor.addPointToLineAndSave).toHaveBeenCalledWith(
+                group,
+                selectedObject,
+                point
+              );
             });
           });
 
@@ -722,7 +743,7 @@ describe('CanvasContextMenuComponent', () => {
               selectedObject.groupId = 'test-group-Id';
               (contextProcessor.canSplit as any).and.returnValue(true);
 
-              component.onShowing(e);
+              createComponent().onShowing(e);
 
               const item = component.items.find((x) => x.id === 'splitMenuItem');
               expect(item).toBeDefined();
@@ -732,7 +753,7 @@ describe('CanvasContextMenuComponent', () => {
             it('should NOT show the "Split" item if the selected object doesn\'t support split', () => {
               (contextProcessor.canSplit as any).and.returnValue(false);
 
-              component.onShowing(e);
+              createComponent().onShowing(e);
 
               expect(component.items.some((x) => x.id === 'splitMenuItem')).toBe(false);
             });
@@ -740,18 +761,16 @@ describe('CanvasContextMenuComponent', () => {
             it('should NOT show the "Split" item if the feature flag is not enabled', () => {
               const stateServiceStub = TestBed.inject(StateService);
               stateServiceStub.enableMergeSplitAnnotations$ = of(false);
-              const fixture = TestBed.createComponent(CanvasContextMenuComponent);
-              const component = fixture.componentInstance;
               (contextProcessor.canSplit as any).and.returnValue(true);
 
-              component.onShowing(e);
+              createComponent().onShowing(e);
 
               expect(component.items.some((x) => x.id === 'splitMenuItem')).toBe(false);
             });
             it('should call splitAnnotationGroup passing in the contextInfo on splitMenuItem when split is chosen', () => {
               (contextProcessor.canSplit as any).and.returnValue(true);
 
-              component.onShowing(e);
+              createComponent().onShowing(e);
 
               const item = component.items.find((x) => x.id === 'splitMenuItem');
               expect(item).toBeDefined();
@@ -770,7 +789,7 @@ describe('CanvasContextMenuComponent', () => {
             it('should show the "Merge" item if the selected object supports merge', () => {
               (contextProcessor.canMerge as any).and.returnValue(true);
 
-              component.onShowing(e);
+              createComponent().onShowing(e);
 
               const item = component.items.find((x) => x.id === 'mergeMenuItem');
               expect(item).toBeDefined();
@@ -780,7 +799,7 @@ describe('CanvasContextMenuComponent', () => {
             it('should NOT show the "Merge" item if the selected object doesn\'t support merge', () => {
               (contextProcessor.canMerge as any).and.returnValue(false);
 
-              component.onShowing(e);
+              createComponent().onShowing(e);
 
               expect(component.items.some((x) => x.id === 'mergeMenuItem')).toBe(false);
             });
@@ -788,11 +807,9 @@ describe('CanvasContextMenuComponent', () => {
             it('should NOT show the "Merge" item if the feature flag is not enabled', () => {
               const stateServiceStub = TestBed.inject(StateService);
               stateServiceStub.enableMergeSplitAnnotations$ = of(false);
-              const fixture = TestBed.createComponent(CanvasContextMenuComponent);
-              const component = fixture.componentInstance;
               (contextProcessor.canMerge as any).and.returnValue(true);
 
-              component.onShowing(e);
+              createComponent().onShowing(e);
 
               expect(component.items.some((x) => x.id === 'mergeMenuItem')).toBe(false);
             });
@@ -800,7 +817,7 @@ describe('CanvasContextMenuComponent', () => {
             it('should call activateMergeMode when merge is chosen', () => {
               (contextProcessor.canMerge as any).and.returnValue(true);
 
-              component.onShowing(e);
+              createComponent().onShowing(e);
               const item = component.items.find((x) => x.id === 'mergeMenuItem');
               item.callback();
 
@@ -812,7 +829,7 @@ describe('CanvasContextMenuComponent', () => {
             it('should not show the "Delete" item if the activeRun is in progress', () => {
               (contextProcessor.canDelete as any).and.returnValue(false);
 
-              component.onShowing(e);
+              createComponent().onShowing(e);
 
               const item = component.items.find((x) => x.id === 'deleteAnnotationMenuItem');
               expect(item).toBeUndefined();
@@ -823,7 +840,7 @@ describe('CanvasContextMenuComponent', () => {
             it('should show the "Delete" item if the activeRun is not in progress', () => {
               (contextProcessor.canDelete as any).and.returnValue(true);
 
-              component.onShowing(e);
+              createComponent().onShowing(e);
 
               const item = component.items.find((x) => x.id === 'deleteAnnotationMenuItem');
               expect(item).toBeDefined();
@@ -840,7 +857,7 @@ describe('CanvasContextMenuComponent', () => {
               (contextProcessor.canCopy as jasmine.Spy).and.returnValue(true);
               (annotationClipboard.canCopy as jasmine.Spy).and.returnValue(true);
 
-              component.onShowing(e);
+              createComponent().onShowing(e);
 
               const item = component.items.find((x) => x.id === 'copyMenuItem');
               expect(item).toBeDefined();
@@ -859,7 +876,7 @@ describe('CanvasContextMenuComponent', () => {
               (annotationClipboard.canCopy as jasmine.Spy).and.returnValue(false);
               (toolsService.getAdditionTool as jasmine.Spy).and.returnValue({});
 
-              component.onShowing(e);
+              createComponent().onShowing(e);
 
               const copyItem = component.items.find((x) => x.id === 'copyMenuItem');
               expect(copyItem).toBeDefined();
@@ -883,7 +900,7 @@ describe('CanvasContextMenuComponent', () => {
             it('should not show the "Paste" item if is selected object', () => {
               (contextProcessor.canPaste as any).and.returnValue(false);
 
-              component.onShowing(e);
+              createComponent().onShowing(e);
 
               const item = component.items.find((x) => x.id === 'pasteMenuItem');
               expect(item).toBeUndefined();
@@ -896,7 +913,7 @@ describe('CanvasContextMenuComponent', () => {
             it('should not show the "Link to Estimating" item if cannot link', () => {
               (contextProcessor.canLinkToEstimating as any).and.returnValue(false);
 
-              component.onShowing(e);
+              createComponent().onShowing(e);
 
               const item = component.items.find((x) => x.id === 'contextLinkToEstimating');
               expect(item).toBeUndefined();
@@ -909,7 +926,7 @@ describe('CanvasContextMenuComponent', () => {
                 takeoffId: 'test-takeoff-id',
               } as NextTakeoff);
 
-              component.onShowing(e);
+              createComponent().onShowing(e);
 
               const item = component.items.find((x) => x.id === 'contextLinkToEstimating');
               expect(item).toBeDefined();
@@ -924,7 +941,7 @@ describe('CanvasContextMenuComponent', () => {
             it('should not show the "Cancel" item if cannot cancel link step', () => {
               (contextProcessor.canCancelLinkToEstimating as any).and.returnValue(false);
 
-              component.onShowing(e);
+              createComponent().onShowing(e);
 
               const item = component.items.find((x) => x.id === 'cancelLinkToEstimating');
               expect(item).toBeUndefined();
@@ -933,7 +950,7 @@ describe('CanvasContextMenuComponent', () => {
             it('should show the "Cancel" item if cannot cancel link step', () => {
               (contextProcessor.canCancelLinkToEstimating as any).and.returnValue(true);
 
-              component.onShowing(e);
+              createComponent().onShowing(e);
 
               const item = component.items.find((x) => x.id === 'cancelLinkToEstimating');
               expect(item).toBeDefined();
@@ -952,7 +969,7 @@ describe('CanvasContextMenuComponent', () => {
   describe('onItemClick()', () => {
     it('should call the item callback', () => {
       const callback = jasmine.createSpy('callback');
-      component.onItemClick({
+      createComponent().onItemClick({
         itemData: {
           id: '',
           cssStyle: '',
@@ -964,7 +981,7 @@ describe('CanvasContextMenuComponent', () => {
     });
 
     it('should enable listening to canvas keyboard events', () => {
-      component.onItemClick({
+      createComponent().onItemClick({
         itemData: {
           id: '',
           cssStyle: '',

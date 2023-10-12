@@ -79,7 +79,7 @@ namespace liveCount_e2e.Steps.NamedViews
       _canvasLeftHandNavigationToolbarPage.ClickNamedViewsTextField();
       _canvasLeftHandNavigationToolbarPage.SendKeysNamedViewsTextField(namedViewCommonTestValues.namedView1);
       _canvasLeftHandNavigationToolbarPage.ClickNamedViewsSaveButton();
-      _waitHelper.PowerNap();
+      _waitHelper.PowerNap("large");
     }
 
     [When(@"the estimator launches takeoff")]
@@ -91,7 +91,7 @@ namespace liveCount_e2e.Steps.NamedViews
     [When(@"the estimator sets canvas view to Fit to Window")]
     public void WhenTheEstimatorSetsCanvasViewToFitToWindow()
     {
-      _canvasSetupHelper.LaunchCanvasSetFitToWindow();
+      _canvasLeftHandNavigationToolbarPage.ClickFitToWindowButton();
     }
   }
 }

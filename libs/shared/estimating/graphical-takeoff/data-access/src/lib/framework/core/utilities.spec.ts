@@ -1,8 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import {
-  AnnotationObjectInfo,
-  AnnotationsConstants,
-} from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
@@ -12,6 +9,7 @@ import {
   ConnectableLine,
   ConnectedObject,
   FabricDecoration,
+  FabricObjectWith,
   MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
@@ -93,7 +91,7 @@ describe('Utilities', () => {
         { provide: Connection, useValue: connection },
         { provide: Decoration, useValue: decoration },
         { provide: StateService, useValue: stateService },
-        { provide: ActiveCanvasService, useValue: activeCanvasService}
+        { provide: ActiveCanvasService, useValue: activeCanvasService },
       ],
     }).inject(Utilities);
   });
@@ -850,7 +848,14 @@ describe('Utilities', () => {
         }),
       } as any;
       stateService.canvasSettings$ = of({ showOutline: true, outlineColor: 'red', strokeWidth: 3 } as CanvasSettings);
-      utilities = new Utilities(annotationObjectInfo, annotationObjectStyler, connection, decoration, activeCanvasService, stateService);
+      utilities = new Utilities(
+        annotationObjectInfo,
+        annotationObjectStyler,
+        connection,
+        decoration,
+        activeCanvasService,
+        stateService
+      );
 
       utilities.setObjectSelectionBehavior(object);
 
@@ -867,7 +872,14 @@ describe('Utilities', () => {
         }),
       } as any;
       stateService.canvasSettings$ = of(null);
-      utilities = new Utilities(annotationObjectInfo, annotationObjectStyler, connection, decoration, activeCanvasService, stateService);
+      utilities = new Utilities(
+        annotationObjectInfo,
+        annotationObjectStyler,
+        connection,
+        decoration,
+        activeCanvasService,
+        stateService
+      );
 
       utilities.setObjectSelectionBehavior(object);
 
@@ -889,7 +901,14 @@ describe('Utilities', () => {
         strokeWidth: 4,
       } as CanvasSettings);
       const yellowCode = 'rgba(255, 190, 0, 0.8)';
-      utilities = new Utilities(annotationObjectInfo, annotationObjectStyler, connection, decoration, activeCanvasService, stateService);
+      utilities = new Utilities(
+        annotationObjectInfo,
+        annotationObjectStyler,
+        connection,
+        decoration,
+        activeCanvasService,
+        stateService
+      );
 
       utilities.setObjectSelectionBehavior(object);
 
@@ -1161,16 +1180,15 @@ describe('Utilities', () => {
 
   describe('cloneDistinct', () => {
     it('should call clone on the object', () => {
-      const obj = { clone: function () {} };
-      const objSpy = spyOn(obj, 'clone');
+      const obj = { clone: jasmine.createSpy('obj.clone') as any } as FabricObjectWith<'id'>;
 
       utilities.cloneDistinct(obj);
 
-      expect(objSpy).toHaveBeenCalled();
+      expect(obj.clone).toHaveBeenCalled();
     });
 
     it("should set the id of the result to 'test'", () => {
-      const obj = new fabric.Circle({ id: 'not-test' } as any);
+      const obj = new fabric.Circle({ id: 'not-test' } as any) as FabricObjectWith<'id'>;
       const utilSpy = spyOn(ObjectUtils, 'generateGuid').and.returnValue('test');
 
       const result = utilities.cloneDistinct(obj);
@@ -1379,7 +1397,7 @@ describe('Utilities', () => {
               name: AnnotationGroupType.lengthTakeoff,
             },
           },
-          canDraw: true
+          canDraw: true,
         } as NextTakeoff);
 
         utilities.setObjectSelectionBehavior(object);
@@ -1388,10 +1406,7 @@ describe('Utilities', () => {
       });
     });
 
-    [
-      { isLinkToEstimatingStep: true },
-      { isLinkToEstimatingStep: false },
-    ].forEach((testCase) => {
+    [{ isLinkToEstimatingStep: true }, { isLinkToEstimatingStep: false }].forEach((testCase) => {
       it(`should set selectable property with true when isLinkToEstimatingStep is ${testCase.isLinkToEstimatingStep} and the object can be linked with estimating `, () => {
         const object = {
           groupType: AnnotationGroupType.lengthTakeoff,
@@ -1406,7 +1421,7 @@ describe('Utilities', () => {
               name: AnnotationGroupType.lengthTakeoff,
             },
           },
-          canDraw: true
+          canDraw: true,
         } as NextTakeoff);
 
         utilities.setObjectSelectionBehavior(object);
@@ -1425,7 +1440,7 @@ describe('Utilities', () => {
           groupType: AnnotationGroupType.autoCountTakeoff,
           takeoffId: 'takeoffId',
           set: jasmine.createSpy('object.set'),
-          locked: false
+          locked: false,
         } as any;
 
         spyOnProperty(activeCanvasService, 'takeoffEditingEnabled').and.returnValue(testCase.takeoffEditing);
@@ -1436,17 +1451,14 @@ describe('Utilities', () => {
       });
     });
 
-    [
-      { takeoffEditing: true },
-      { takeoffEditing: false },
-    ].forEach((testCase) => {
+    [{ takeoffEditing: true }, { takeoffEditing: false }].forEach((testCase) => {
       it(`should set selectable property with true for object if the takeoffEditingEnabled is ${testCase.takeoffEditing} and the object is unlinked`, () => {
         const object = {
           isLinkToEstimatingStep: false,
           groupType: AnnotationGroupType.autoCountTakeoff,
           takeoffId: undefined,
           set: jasmine.createSpy('object.set'),
-          locked: false
+          locked: false,
         } as any;
 
         spyOnProperty(activeCanvasService, 'takeoffEditingEnabled').and.returnValue(testCase.takeoffEditing);

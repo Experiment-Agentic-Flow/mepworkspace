@@ -136,7 +136,7 @@ describe('BomBreadcrumbsService', () => {
     });
 
     it('should include order list link in the breadcrumb', () => {
-      expect(emits[2]).toEqual({ id: 'orderList', name: 'Orders', path: '/orders/orderlist' });
+      expect(emits[2]).toEqual({ id: 'orderList', name: 'Orders', path: '/orders/quoteandorderlist' });
     });
 
     it('should include selected bom details link in the breadcrumb', () => {

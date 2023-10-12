@@ -5,214 +5,224 @@ using MEP.automation.core.Values;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
-using MEP.automation.settings.Helper;
 using MEP.automation.settings.Pages;
+using liveCount_e2e.Helper;
+using liveCount_e2e.TestData.Dimension;
 using Newtonsoft.Json;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using TechTalk.SpecFlow;
-using Xunit;
 using System.Threading;
-using liveCount_e2e.Helper;
-using liveCount_e2e.TestData.GeneralDrawData;
-using liveCount_e2e.TestData.Dimension;
 
 namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
 {
   [Binding]
   class BasicDrawDimensionAnnotationFeatureSteps
   {
-    //Coordinate Data
-    CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
-    CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
 
+    #region Data
+
+    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
+    private static CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
+    private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
+
+    #endregion Data
+
+    #region Private Variables
+
+    private static List<DimensionData> _dimensionDataAll;
+    private static DimensionData _imperialDimensionData;
+    private static DimensionData _metricDimensionData;
+    private static DimensionData _customDimensionStyleData;
+    private static DimensionData _defaultDimensionStyleData;
+    private static DimensionData _expectedDimensionLengthData;
+    private static DimensionData _expectedDimensionStyleData;
+    private LC_AssertHelper _assertHelper;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
-    private CanvasLayerHelper _canvasLayerHelper;
-    private CanvasSetupHelper _canvasSetupHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+    private CanvasSetupHelper _canvasSetupHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
-    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private HeaderPage _headerPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-    private SettingsStyleHelper _settingsStyleHelper;
+    private bool _isMetric;
     private UserSettingsPage _userSettingsPage;
     private WaitHelper _waitHelper;
+
+    #endregion Private Variables
+
+    #region Constructor
 
     public BasicDrawDimensionAnnotationFeatureSteps
      (
      CanvasAnnotationHelper canvasAnnotationHelper,
-     CanvasLayerHelper canvasLayerHelper,
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
      CanvasSetupHelper canvasSetupHelper,
      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
      GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage,
-     GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
      HeaderPage headerpage,
+     LC_AssertHelper assertHelper,
      LeftHandNavigationPanelPage leftHandNavigationPanelPage,
-     SettingsStyleHelper settingsStyleHelper,
+     ScenarioContext scenarioContext,
      UserSettingsPage userSettingsPage,
      WaitHelper waitHelper
      )
     {
+      _assertHelper = assertHelper;
       _canvasAnnotationHelper = canvasAnnotationHelper;
-      _canvasLayerHelper = canvasLayerHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
-      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _headerPage = headerpage;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
-      _settingsStyleHelper = settingsStyleHelper;
+      _isMetric = scenarioContext.IsMetric();
       _userSettingsPage = userSettingsPage;
       _waitHelper = waitHelper;
+      _dimensionDataAll = JsonConvert.DeserializeObject<List<DimensionData>>(File.ReadAllText(@"TestData/Dimension/DimensionData.json"));
+      _imperialDimensionData = _dimensionDataAll[0];
+      _metricDimensionData = _dimensionDataAll[1];
+      _defaultDimensionStyleData = _dimensionDataAll[2];
+      _customDimensionStyleData = _dimensionDataAll[3];
     }
 
-    [When(@"the estimator draws a dimension annotation on default layer with default style")]
-    public void WhenTheEstimatorDrawsADimensionAnnotationOnDefaultLayerWithDefaultStyle()
+    #endregion Constructor
+
+    [When(@"the estimator upload a single page drawing and draws a dimension annotation on default layer with default style")]
+    public void WhenTheEstimatorUploadASinglePageDrawingAndDrawsADimensionAnnotationOnDefaultLayerWithDefaultStyle()
     {
-      int[] xyCoords = {
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      DrawDefaultDimension();
+    }
+
+    private void DrawDefaultDimension()
+    {
+      int[] xyCoords1 = {
         xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
+        xy85CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord
       };
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Dimension", "Click", xyCoords);
+
+      _expectedDimensionLengthData = _imperialDimensionData;
+      _expectedDimensionStyleData = _defaultDimensionStyleData;
+
+      if (_isMetric)
+      {
+        _expectedDimensionLengthData = _metricDimensionData;
+        _expectedDimensionStyleData = _defaultDimensionStyleData;
+      }
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Dimension", "Click", xyCoords1);
     }
 
-    [Then(@"the estimator validates the dimension annotation drawn on default layer and style via the Annotation Properties Side Panel for (.*)")]
-    public void ThenTheEstimatorValidatesTheDimensionAnnotationDrawnOnDefaultLayerAndStyleViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+    [When(@"the estimator uploads a multi page drawing and draws a dimension annotation on default layer with default style")]
+    public void WhenTheEstimatorUploadsAMultiPageDrawingAndDrawsADimensionAnnotationOnDefaultLayerWithDefaultStyle()
     {
-      var expectedDefaultDimensionData = DimensionDrawData.GetAnnotationPropertiesGeneralImperialMetricDimension();
-      var expectedDefaultData = GeneralDrawData.GetAnnotationPropertiesDefault();
+      _canvasSetupHelper.CreateJobUploadMultipleDrawings();
+      DrawDefaultDimension();
+    }
 
-      DimensionDrawData expectedDimensionDrawData;
-      switch (unitOfMeasure)
+    [Then(@"the estimator validates the dimension annotation drawn on default layer and style")]
+    public void ThenTheEstimatorValidatesTheDimensionAnnotationDrawnOnDefaultLayerAndStyle()
+    {
+      _assertHelper.DimensionAssertHelper(_expectedDimensionStyleData, _expectedDimensionLengthData.defaultTotalLength);
+    }
+
+    [When(@"the estimator upload a single page drawing and draws a dimension annotation on custom layer with custom style")]
+    public void WhenTheEstimatorUploadASinglePageDrawingAndDrawsADimensionAnnotationOnCustomLayerWithCustomStyle()
+    {
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      DrawCustomDimension();
+    }
+
+    private void DrawCustomDimension()
+    {
+      int[] xyCoords1 = {
+        85, 85,
+        85, 200
+      };
+
+      _expectedDimensionLengthData = _imperialDimensionData;
+      _expectedDimensionStyleData = _customDimensionStyleData;
+
+      if (_isMetric)
       {
-        case "Imperial (feet, inches)":
-          expectedDimensionDrawData = DimensionDrawData.GetAnnotationPropertiesImperialDimension();
-          break;
-
-        case "Metric (centimeters, meters)":
-          expectedDimensionDrawData = DimensionDrawData.GetAnnotationPropertiesMetriclDimension();
-          break;
-
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          return;
+        _expectedDimensionLengthData = _metricDimensionData;
+        _expectedDimensionStyleData = _customDimensionStyleData;
       }
 
-      Assert.Equal(expectedDefaultData.Style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(expectedDefaultData.Layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(expectedDefaultDimensionData.AnnotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-      Assert.Equal(expectedDefaultData.UserName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-      Assert.Equal(expectedDefaultData.LineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineColorValue());
-      Assert.Equal(expectedDefaultData.LineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
-      Assert.Equal(expectedDimensionDrawData.DefaultTotalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-
-    }
-
-    [When(@"the estimator draws a dimension annotation on custom layer with custom style")]
-    public void WhenTheEstimatorDrawsADimensionAnnotationOnCustomLayerWithCustomStyle()
-    {
-      int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
-      };
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
       _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Dimension", "Click", xyCoords);
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Dimension", "Click", xyCoords1);
     }
 
-    [Then(@"the estimator validates the dimension annotation drawn on custom layer and style via the Annotation Properties Side Panel for (.*)")]
-    public void ThenTheEstimatorValidatesTheDimensionAnnotationDrawnOnCustomLayerAndStyleViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+    [When(@"the estimator uploads a multiple page drawing and draws a dimension annotation on custom layer with custom style")]
+    public void WhenTheEstimatorUploadsAMultiplePageDrawingAndDrawsADimensionAnnotationOnCustomLayerWithCustomStyle()
     {
-      var expectedDefaultDimensionData = DimensionDrawData.GetAnnotationPropertiesGeneralImperialMetricDimension();
-      var expectedCustomData = GeneralDrawData.GetAnnotationPropertiesCustom();
-
-      DimensionDrawData expectedDimensionDrawData;
-      switch (unitOfMeasure)
-      {
-        case "Imperial (feet, inches)":
-          expectedDimensionDrawData = DimensionDrawData.GetAnnotationPropertiesImperialDimension();
-          break;
-
-        case "Metric (centimeters, meters)":
-          expectedDimensionDrawData = DimensionDrawData.GetAnnotationPropertiesMetriclDimension();
-          break;
-
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          return;
-      }
-
-      Assert.Equal(expectedCustomData.Style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(expectedCustomData.Layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(expectedDefaultDimensionData.AnnotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-      Assert.Equal(expectedCustomData.UserName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-      Assert.Equal(expectedCustomData.LineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineColorValue());
-      Assert.Equal(expectedCustomData.LineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
-      Assert.Equal(expectedDimensionDrawData.DefaultTotalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-
+      _canvasSetupHelper.CreateJobUploadMultipleDrawings();
+      DrawCustomDimension();
     }
 
-    [When(@"the estimator activates polar mode then draws a dimension annotation on default layer with default style")]
-    public void WhenTheEstimatorActivatesPolarModeThenDrawsADimensionAnnotationOnDefaultLayerWithDefaultStyle()
+    [When(@"the estimator selects the dimension annotation")]
+    public void WhenTheEstimatorSelectsTheDimensionAnnotation()
     {
-      int[] xyCoords = {
+      int[] xyCoords = { 85, 115 };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+    }
+
+    [Then(@"the estimator validates the dimension annotation drawn on custom layer and style")]
+    public void ThenTheEstimatorValidatesTheDimensionAnnotationDrawnOnCustomLayerAndStyle()
+    {
+      _assertHelper.DimensionAssertHelper(_expectedDimensionStyleData, _expectedDimensionLengthData.defaultTotalLength);
+    }
+
+    [When(@"the estimator upload a single page drawing, activates polar mode then draws a dimension annotation on default layer with default style")]
+    public void WhenTheEstimatorUploadASinglePageDrawingActivatesPolarModeThenDrawsADimensionAnnotationOnDefaultLayerWithDefaultStyle()
+    {
+      DrawDefaultDimensionPolarMode();
+    }
+
+    private void DrawDefaultDimensionPolarMode()
+    {
+      int[] xyCoords1 = {
         xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
         xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord
       };
+
+      _expectedDimensionLengthData = _imperialDimensionData;
+      _expectedDimensionStyleData = _defaultDimensionStyleData;
+
+      if (_isMetric)
+      {
+        _expectedDimensionLengthData = _metricDimensionData;
+        _expectedDimensionStyleData = _defaultDimensionStyleData;
+      }
+
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _leftHandNavigationPanelPage.ClickSettingsLink();
       _waitHelper.WaitUntilUrlContains("settings", Times.MINUTE);
       _userSettingsPage.ClickPolarAngleRadioButtonByIndex(5);
       Thread.Sleep(5000);
       _headerPage.ClickGoBackLink();
-      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
       _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
       _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Dimension", "Click", xyCoords);
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Dimension", "Click", xyCoords1);
+    }
+
+    [Then(@"the estimator validates the dimension annotation drawn with polar mode on default layer and style")]
+    public void ThenTheEstimatorValidatesTheDimensionAnnotationDrawnWithPolarModeOnDefaultLayerAndStyle()
+    {
+      _assertHelper.DimensionAssertHelper(_expectedDimensionStyleData, _expectedDimensionLengthData.polarModeTotalLength);
     }
 
     [When(@"the estimator selects the dimension annotation drawn with polar active")]
     public void WhenTheEstimatorSelectsTheDimensionAnnotationDrawnWithPolarActive()
     {
-      int[] xyCoords = {100, 85};
+      int[] xyCoords = { 100, 85 };
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-    }
-
-    [Then(@"the estimator validates the dimension annotation drawn with polar mode on default layer and style via the Annotation Properties Side Panel for (.*)")]
-    public void ThenTheEstimatorValidatesTheDimensionAnnotationDrawnWithPolarModeOnDefaultLayerAndStyleViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
-    {
-      var expectedDefaultDimensionData = DimensionDrawData.GetAnnotationPropertiesGeneralImperialMetricDimension();
-      var expectedDefaultData = GeneralDrawData.GetAnnotationPropertiesDefault();
-
-      DimensionDrawData expectedDimensionDrawData;
-      switch (unitOfMeasure)
-      {
-        case "Imperial (feet, inches)":
-          expectedDimensionDrawData = DimensionDrawData.GetAnnotationPropertiesImperialDimension();
-          break;
-
-        case "Metric (centimeters, meters)":
-          expectedDimensionDrawData = DimensionDrawData.GetAnnotationPropertiesMetriclDimension();
-          break;
-
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          return;
-      }
-
-      Assert.Equal(expectedDefaultData.Style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(expectedDefaultData.Layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(expectedDefaultDimensionData.AnnotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-      Assert.Equal(expectedDefaultData.UserName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-      Assert.Equal(expectedDefaultData.LineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineColorValue());
-      Assert.Equal(expectedDefaultData.LineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
-      Assert.Equal(expectedDefaultData.StrokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
-      Assert.Equal(expectedDimensionDrawData.PolarModeTotalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
     }
   }
 }

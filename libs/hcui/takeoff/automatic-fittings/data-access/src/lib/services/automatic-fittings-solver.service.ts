@@ -73,22 +73,39 @@ export class AutomaticFittingsSolverService {
     annotationId: string,
     estimateLineItem: EstimateLineItem
   ): EstimateLineItem {
-    let itemDescription = `${this.translocoService.translate(
-      'takeoffAutomaticFittings.automaticFittings.bend'
-    )} ${bendAngle} ${this.translocoService.translate('takeoffAutomaticFittings.automaticFittings.degree')} | ${
-      estimateLineItem.itemDescription
-    }`;
+    let lineItem: Partial<EstimateLineItem> = this.getLineItemPartialSolution(bendAngle, annotationGroupId, annotationId);
+    let itemDescription = lineItem.itemDescription.concat(` | ${estimateLineItem.itemDescription}`);
     if (estimateLineItem.sizeString) {
       itemDescription = itemDescription.concat(` | ${estimateLineItem?.sizeString}`);
     }
+    
+    lineItem.itemDescription = itemDescription;
+    lineItem.drawingId = estimateLineItem.drawingId;
+    lineItem.estimateId = estimateLineItem.estimateId;
+    lineItem.wbsMetadata = estimateLineItem.wbsMetadata;
+    lineItem.workBreakdown1 = estimateLineItem.workBreakdown1;
+    lineItem.workBreakdown2 = estimateLineItem.workBreakdown2;
+    lineItem.workBreakdown3 = estimateLineItem.workBreakdown3;
+    lineItem.workBreakdown4 = estimateLineItem.workBreakdown4;
+    
+    return lineItem as EstimateLineItem;
+  }
 
+  getLineItemPartialSolution(
+    bendAngle: number,
+    annotationGroupId: string,
+    annotationId: string,
+  ): Partial<EstimateLineItem> {
+
+    let itemDescription = `${this.translocoService.translate(
+      'takeoffAutomaticFittings.automaticFittings.bend'
+    )} ${bendAngle} ${this.translocoService.translate('takeoffAutomaticFittings.automaticFittings.degree')}`;
+    
     return {
       annotationGroupId: annotationGroupId,
       annotationId: annotationId,
       catalog: Catalog.Custom,
       discountMultiplier: 1,
-      drawingId: estimateLineItem.drawingId,
-      estimateId: estimateLineItem.estimateId,
       id: Guid.create().toString(),
       isAutomaticFitting: true,
       isAssembly: false,
@@ -108,12 +125,7 @@ export class AutomaticFittingsSolverService {
       quantity: 1,
       sizeString: null,
       sizes: [],
-      unitPrice: 0,
-      wbsMetadata: estimateLineItem.wbsMetadata,
-      workBreakdown1: estimateLineItem.workBreakdown1,
-      workBreakdown2: estimateLineItem.workBreakdown2,
-      workBreakdown3: estimateLineItem.workBreakdown3,
-      workBreakdown4: estimateLineItem.workBreakdown4,
+      unitPrice: 0
     };
   }
 

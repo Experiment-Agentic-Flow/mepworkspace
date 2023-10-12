@@ -1,8 +1,8 @@
 import { Shape } from "./shape.enum";
 
 export interface CreateDimensionRequest {
-  dimension: number;
-  gauge: number;
-  shape: Shape | string;
+  longSideDimension: number;
+  gaugeLabel: number;
+  shape: Shape;
   pressureClassId: string;
 }

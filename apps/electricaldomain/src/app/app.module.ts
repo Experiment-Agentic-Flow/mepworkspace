@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 
 import { AppComponent } from './app.component';
@@ -21,11 +21,13 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import * as env from '../environments/environment';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { ElectricaldomainCableDataAccessModule } from '@hcworkspace/electricaldomain/cable/data-access';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 @NgModule({
   declarations: [AppComponent],
   imports: [
-    BrowserModule,
+     BrowserModule,
+     BrowserAnimationsModule,
      RouterModule.forRoot(appRoutes, { initialNavigation: 'enabledBlocking' }),    
      ElectricaldomainSupplyDataAccessModule.forRoot(supplyConfig),
      ElectricaldomainControlpanelDataAccessModule.forRoot(projectConfig),
@@ -47,5 +49,6 @@ import { ElectricaldomainCableDataAccessModule } from '@hcworkspace/electricaldo
        {  provide: HTTP_INTERCEPTORS, useClass: ElectricalDomainAuthInterceptor, multi: true }
   ],
   bootstrap: [AppComponent],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class AppModule {}

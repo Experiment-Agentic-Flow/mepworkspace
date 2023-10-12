@@ -1,18 +1,18 @@
 import { Component, OnDestroy, ViewChild } from '@angular/core';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerTemplate } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   defaultCreateToolbarItem,
   defaultDeleteToolbarItem,
   defaultEditToolbarItem,
-  MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { of, Subject } from 'rxjs';
-import { map, take, takeUntil, tap } from 'rxjs/operators';
+import { BehaviorSubject, Subject } from 'rxjs';
+import { map, skip, take, takeUntil, tap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { scopeName } from '../../transloco.scope';
+import { layersFeatureScopeName } from '../../transloco.scope';
 import { LayerTemplatesGridConfig } from './configuration/layer-templates.grid.config';
 
 @Component({
@@ -27,9 +27,12 @@ export class LayerTemplatesComponent implements OnDestroy {
   userId: string;
   createEditPopupTitle: string;
   createEditLayerTemplateDialogOpenState$ = this.layersFacade.isSaveTemplateDialogOpen$;
+  selectedLayerTemplate: LayerTemplate;
   private unsubscribe$ = new Subject();
+  private selectedRowsBehaviorSubject = new BehaviorSubject<LayerTemplate>(null);
 
   constructor(
+    private dialogService: MepDialogService,
     private layersFacade: LayersFacade,
     private stateService: StateService,
     private translocoService: TranslocoService,
@@ -51,33 +54,34 @@ export class LayerTemplatesComponent implements OnDestroy {
     this.gridOptions.searchPanel = {
       visible: true,
       width: 240,
-      placeholder: this.translocoService.translate(`${scopeName}.layerTemplates.search`),
+      placeholder: this.translocoService.translate(`${layersFeatureScopeName}.layerTemplates.search`),
     };
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
         id: 'layer-templates-list-delete-button',
-        disableItem$: of(false),
-        tooltipText: this.translocoService.translate('deleteButton'),
-        itemClicked: (_) => {},
+        disableItem$: this.selectedRowsBehaviorSubject.pipe(map((selectedItem) => !selectedItem)),
+        tooltipText: this.translocoService.translate(`${layersFeatureScopeName}.layerTemplatesToolbar.deleteButton`),
+        itemClicked: () => this.onDeleteLayerTemplate(),
       },
       {
         ...defaultEditToolbarItem,
         id: 'layer-templates-list-edit-button',
-        disableItem$: of(false),
-        tooltipText: this.translocoService.translate('edit'),
-        itemClicked: (_) => {},
+        disableItem$: this.selectedRowsBehaviorSubject.pipe(map((selectedItem) => !selectedItem)),
+        tooltipText: this.translocoService.translate(`${layersFeatureScopeName}.layerTemplatesToolbar.editButton`),
+        itemClicked: () => this.editLayerTemplate(),
       },
       {
         ...defaultCreateToolbarItem,
         id: 'add-layer-template-button',
-        text: this.translocoService.translate(`${scopeName}.layerTemplates.newTemplate`),
-        itemClicked: () => {
-          this.createLayerTemplate();
-        },
+        text: this.translocoService.translate(`${layersFeatureScopeName}.layerTemplates.newTemplate`),
+        itemClicked: () => this.createLayerTemplate(),
       },
     ];
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
+    this.gridOptions.onSelectionChanged = (event) => {
+      this.selectedRowsBehaviorSubject.next((event.selectedRowsData || [])[0]);
+    };
 
     this.layersFacade.layerTemplates$.pipe(takeUntil(this.unsubscribe$)).subscribe((layerTemplates) => {
       this.gridOptions.dataSource = layerTemplates;
@@ -85,8 +89,33 @@ export class LayerTemplatesComponent implements OnDestroy {
   }
 
   private createLayerTemplate() {
-    this.createEditPopupTitle = this.translocoService.translate(`${scopeName}.layerTemplates.newLayerTemplate`);
+    this.selectedLayerTemplate = null;
+    this.createEditPopupTitle = this.translocoService.translate(
+      `${layersFeatureScopeName}.layerTemplates.newLayerTemplate`
+    );
     this.layersFacade.toggleSaveLayerTemplateDialog();
+  }
+
+  private editLayerTemplate() {
+    this.selectedLayerTemplate = this.selectedRowsBehaviorSubject.value;
+    this.createEditPopupTitle = this.translocoService.translate(
+      `${layersFeatureScopeName}.layerTemplates.editLayerTemplate`
+    );
+
+    //load layer nodes for selected layer template
+    if (!Array.isArray(this.selectedLayerTemplate.layers) || !(this.selectedLayerTemplate.layers.length > 0)) {
+      this.layersFacade.layerTemplates$
+        .pipe(takeUntil(this.unsubscribe$), skip(1), take(1))
+        .subscribe((layerTemplates) => {
+          const layerTemplate = layerTemplates.find((t) => t.id === this.selectedLayerTemplate.id);
+          this.selectedLayerTemplate = layerTemplate;
+          this.layersFacade.toggleSaveLayerTemplateDialog();
+        });
+
+      this.layersFacade.loadLayerTemplateLayerNodes(this.selectedLayerTemplate.id);
+    } else {
+      this.layersFacade.toggleSaveLayerTemplateDialog();
+    }
   }
 
   private onToolbarPreparing(e) {
@@ -96,8 +125,19 @@ export class LayerTemplatesComponent implements OnDestroy {
     items.unshift(items.splice(searchPanelIndex, 1)[0]);
   }
 
-  onCreateStyleCanceled() {
+  onCreateLayerTemplateCanceled() {
     this.layersFacade.toggleSaveLayerTemplateDialog();
+  }
+
+  private onDeleteLayerTemplate() {
+    this.selectedLayerTemplate = this.selectedRowsBehaviorSubject.value;
+
+    const deleteDialog = this.dialogService.deleteConfirmation();
+    deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
+      if (deleteConfirmed && this.selectedLayerTemplate) {
+        this.layersFacade.deleteLayerTemplate(this.selectedLayerTemplate.id);
+      }
+    });
   }
 
   ngOnDestroy() {

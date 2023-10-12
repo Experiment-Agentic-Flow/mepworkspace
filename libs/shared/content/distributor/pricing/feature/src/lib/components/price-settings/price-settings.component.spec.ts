@@ -29,8 +29,7 @@ describe('PriceSettingsComponent', () => {
     const stateServiceStub = MockService(StateService, {
       startingBreadcrumb$: of([]),
       isAlternatesVisible$: of(false),
-      priceResultsRoute: 'pricing-results',
-      featureDevAlternates$: EMPTY,
+      priceResultsRoute: 'pricing-results'
     });
 
     const routes: Routes = [
@@ -204,7 +203,7 @@ describe('PriceSettingsComponent', () => {
 
     it('should publish distributor with accepting alternates when get prices button clicked', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.featureDevAlternates$ = of(true);
+      stateService.isAlternatesVisible$ = of(true);
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
       const selectDistributorsSpy = spyOn(distributorPricingFacade, 'publishDistributors');
       const fixture = TestBed.createComponent(PriceSettingsComponent);

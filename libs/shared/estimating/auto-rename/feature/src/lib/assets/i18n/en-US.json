@@ -22,12 +22,17 @@
   },
   "drawingsRenameReview": {
     "cancel": "Cancel",
-    "instructionalText": "Review the following findings for your drawing rename search.",
+    "instructionalText": "Review the following findings for your drawing rename search. You can manually edit each drawing's name.",
     "renameDrawings": "Rename Drawings",
     "renameDrawingsFailure": "A problem occurred attempting to rename drawings",
     "renameDrawingsSuccess": "Drawing names updated successfully",
     "title": "Drawing Rename Review",
     "grid": {
+      "pencilTooltip": "Edit Proposed Name",
+      "saveEditTooltip": "Save Edit",
+      "cancelEditTooltip": "Cancel Edit",
+      "noValueValidationMessage": "A name must be entered",
+      "duplicateValueValidationMessage": "Duplicate name, please update",
       "originalName": "Original Name",
       "nameBasedOnSearch": "Name Based on Search",
       "nameNotDetected": "Name not detected"

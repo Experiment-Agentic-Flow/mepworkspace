@@ -11,18 +11,31 @@ export class ModelsFacade {
   models$ = this.store.pipe(select(ModelsQuery.getAllModels));
   modelsLoaded$ = this.store.pipe(select(ModelsQuery.getModelsLoaded));
   modelsLoadError$ = this.store.pipe(select(ModelsQuery.getModelsLoadError));
-  
-  loadEstimateModels(psetParams:PsetParams) {
+  selectedConnectFileId$ = this.store.select(ModelsQuery.getSelectedConnectFileId);
+
+  constructor(private store: Store<any>) {}
+
+  loadModels(psetParams: PsetParams) {
     this.store.dispatch(ModelsActions.loadModels({ psetParams }));
   }
 
-  addModel(model: Model3D){
+  addModel(model: Model3D) {
     this.store.dispatch(ModelsActions.addModel({ model }));
   }
 
-  updateModel(model: Model3D){
+  updateModel(model: Model3D) {
     this.store.dispatch(ModelsActions.updateModel({ model }));
   }
 
-  constructor(private store: Store<any>) {}
+  selectedModel(connectFileId: string) {
+    this.store.dispatch(ModelsActions.selectedModel({ connectFileId }));
+  }
+
+  clearSelectedModel() {
+    this.store.dispatch(ModelsActions.clearSelectedModel());
+  }
+
+  deleteModel(model: Model3D) {
+    this.store.dispatch(ModelsActions.deleteModel({ model }));
+  }
 }

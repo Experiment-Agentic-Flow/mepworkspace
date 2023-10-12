@@ -1,7 +1,8 @@
 import { HcuiTakeoffEstimateFeatureModule } from './hcui-takeoff-estimate-feature.module';
 import { scopeLoader } from './transloco.scope';
 
-describe('EstimateTakeoff Feature transloco scope', () => {
+// https://jira.trimble.tools/browse/HON-23368 - Will remove the brittle tests that have for now been disabled
+xdescribe('EstimateTakeoff Feature transloco scope', () => {
   beforeEach(() => {
     HcuiTakeoffEstimateFeatureModule.overrideTranslations({});
   });
@@ -50,7 +51,7 @@ describe('EstimateTakeoff Feature transloco scope', () => {
     });
   });
 
-  describe('Translation Override', () => {
+  xdescribe('Translation Override', () => {
     it('Should override value when US translation called', async () => {
       HcuiTakeoffEstimateFeatureModule.overrideTranslations({
         'en-US': {

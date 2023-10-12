@@ -73,7 +73,7 @@ describe('BomComponent', () => {
   });
 
   describe('Create Orders Success', () => {
-    ['/orders/myquotesandorders', '/orders/orderlist', 'testRoute'].forEach((route) => {
+    ['/orders/myquotesandorders', '/orders/quoteandorderlist', 'testRoute'].forEach((route) => {
       it('should navigate to the orders page when create orders got success', () => {
         router = TestBed.inject(Router);
         spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
@@ -83,12 +83,14 @@ describe('BomComponent', () => {
         });
         spyOn(router, 'navigate');
 
-        sessionStorage.setItem('previousRoute', JSON.stringify({route: route}));
+        sessionStorage.setItem('previousRoute', JSON.stringify({ route: route }));
         initComponent();
 
         const bomBreadcrumbsService = TestBed.inject(BomBreadcrumbsService);
         bomBreadcrumbsService.projectBreadCrumbs$ = of([{ id: 'test-id', name: 'selected-bom', path: '/bom' }]);
-        bomBreadcrumbsService.myQuotesAndOrdersBreadCrumbs$ = of([{ id: 'test-id', name: 'selected-bom', path: '/bom' }]);
+        bomBreadcrumbsService.myQuotesAndOrdersBreadCrumbs$ = of([
+          { id: 'test-id', name: 'selected-bom', path: '/bom' },
+        ]);
         bomBreadcrumbsService.orderListBreadCrumbs$ = of([{ id: 'test-id', name: 'selected-bom', path: '/bom' }]);
 
         fixture = TestBed.createComponent(BomComponent);
@@ -103,7 +105,7 @@ describe('BomComponent', () => {
         bomItemGridComponent.createOrdersSuccess.emit(['1']);
 
         expect(router.navigate).toHaveBeenCalledWith(['/orders'], {
-          queryParams: Object({ orderIds: ['1'] }),
+          queryParams: Object({ ids: ['1'] }),
           state: {
             breadCrumbs: [
               {

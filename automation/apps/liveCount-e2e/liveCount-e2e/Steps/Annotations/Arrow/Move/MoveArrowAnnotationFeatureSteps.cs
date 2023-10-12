@@ -1,7 +1,6 @@
 using liveCount_e2e.TestData.Arrow.BasicDraw;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
-using MEP.automation.graphicalTakeoff.TestData;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
@@ -13,11 +12,6 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.Move
   [Binding]
   internal class MoveArrowAnnotationFeatureSteps
   {
-    //Coordinate Data
-    CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
-    CanvasCoordinates xy100CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[1];
-    CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
-    CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
 
     //Annotation Properties Data - Imperial
     Imperial annotationPropertiesImperialDefaultLayerStyle = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/Arrow/BasicDraw/Imperial.json"))[0];
@@ -69,7 +63,7 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.Move
     }
 
     [Then(@"the estimator validates the arrow drawn on default layer and style via the Annotation Properties Side Panel for (.*) and (.*)")]
-    public void ThenTheEstimatorValidatesTheArrowAnnotationPropertiesSidePanelForImperialFeetInchesAndPoint(string unitOfMeasure, string point)
+    public void ThenTheEstimatorValidatesTheArrowAnnotationPropertiesSidePanelForAnd(string unitOfMeasure, string point)
     {
       switch (unitOfMeasure + "|" + point)
       {
@@ -128,7 +122,7 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.Move
     }
 
     [Then(@"the estimator validates the arrow drawn on custom layer and style via Annotation Properties Side Panel for (.*) and (.*)")]
-    public void ThenTheEstimatorValidatesTheArrowDrawnOnCustomLayerAndStyleViaAnnotationPropertiesSidePanelForImperialFeetInchesAndPoint(string unitOfMeasure, string point)
+    public void ThenTheEstimatorValidatesTheArrowDrawnOnCustomLayerAndStyleViaAnnotationPropertiesSidePanelForAnd(string unitOfMeasure, string point)
     {
       switch (unitOfMeasure + "|" + point)
       {

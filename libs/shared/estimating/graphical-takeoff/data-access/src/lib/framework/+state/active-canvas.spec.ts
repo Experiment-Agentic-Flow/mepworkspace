@@ -4,6 +4,7 @@ import { MepCanvas, IImageOptions } from 'fabric/fabric-impl';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import { PositionSettings } from '../extensions/fabric.extensions.mep-canvas';
 import ActiveCanvas from './active-canvas';
+import { take } from 'rxjs/operators';
 
 describe('Active Canvas', () => {
   beforeEach(() => {
@@ -32,6 +33,28 @@ describe('Active Canvas', () => {
       expect(ActiveCanvas.canvas.setPosition).not.toHaveBeenCalled();
       expect(ActiveCanvas.foregroundCanvas.requestSetPosition).not.toHaveBeenCalled();
       expect(ActiveCanvas.foregroundCanvas.setPosition).toHaveBeenCalledWith(settings);
+    });
+
+    it('should emit a new position value', (done) => {
+      const settings: PositionSettings = {
+        x: 100,
+        y: 150,
+        scale: 1 / 16,
+      };
+
+      (ActiveCanvas.backgroundCanvas.setPosition as jasmine.Spy).and.callFake(function () {
+        this.viewportTransform = [1 / 16, 0, 0, 0, 100, 150, 0];
+        this.width = 100;
+        this.height = 300;
+        return this;
+      });
+
+      ActiveCanvas.setPosition(settings);
+
+      ActiveCanvas.position$.pipe(take(1)).subscribe((value) => {
+        expect(value).toEqual({ ...settings, width: 100, height: 300 });
+        done();
+      });
     });
   });
 
@@ -396,15 +419,15 @@ describe('Active Canvas', () => {
       };
 
       spyOn(mockImage, 'applyFilters');
-      
+
       // Adding this spy breaks the test, removeImageColorFilters does not get called
       //spyOn(ActiveCanvas, 'removeImageColorFilters');
 
       ActiveCanvas.applyColorToImage(mockImage, '#aa123');
 
       expect(mockImage.applyFilters).toHaveBeenCalled();
-      //expect(ActiveCanvas.removeImageColorFilters).toHaveBeenCalled();      
-      
+      //expect(ActiveCanvas.removeImageColorFilters).toHaveBeenCalled();
+
       // Make sure the old color was removed
       expect(mockImage.filters.length).toBe(1);
 
@@ -795,6 +818,34 @@ describe('Active Canvas', () => {
       const result = await ActiveCanvas.setBackgroundImageAsync('test-url');
 
       expect(result).toBe(testImage);
+    });
+  });
+
+  describe('addImageToBackgroundCanvas', () => {
+    it('should add image as object on background canvas', () => {
+      const imageToLoad = {
+        opacity: 1,
+        name: ImageName.original,
+        top: 200,
+        left: 500,
+        originX: 'center',
+        originY: 'center',
+      } as fabric.Image;
+
+      ActiveCanvas.addImageToBackgroundCanvas(imageToLoad);
+
+      expect(ActiveCanvas.backgroundCanvas.add).toHaveBeenCalledWith(imageToLoad);
+    });
+  });
+
+  describe('removeObjectsFromBackgroundCanvas', () => {
+    it('should remove all objects from the background canvas', () => {
+      const objects = [{ name: 'someObjectName' }, { name: 'anotherObjectname' }] as fabric.Object[];
+      (ActiveCanvas.backgroundCanvas.getObjects as jasmine.Spy).and.returnValue([...objects] as fabric.Object[]);
+
+      ActiveCanvas.removeObjectsFromBackgroundCanvas();
+
+      expect(ActiveCanvas.backgroundCanvas.remove).toHaveBeenCalledWith(...objects);
     });
   });
 

@@ -1,0 +1,71 @@
+<div *ngIf="complianceRulesOptions !== undefined &&
+    complianceRulesOptions.concealedInCeilingsOrFloorsComplianceRule !== undefined && 
+    complianceRulesOptions.concealedInCeilingsOrFloorsComplianceRule.compliesTo5226201Or5226204 !== undefined && 
+    complianceRulesOptions.concealedInWallsOrPartitionsComplianceRule !== undefined && 
+    complianceRulesOptions.concealedInWallsOrPartitionsComplianceRule.compliesTo5226202Or5226203 !== undefined && 
+    complianceRulesOptions.concealedInWallsOrPartitionsComplianceRule.compliesTo5226204 !== undefined &&
+    (isConcealedInCeiling() || isConcealedInWall())">
+    <br>
+    
+    <div class="table">
+        <!-- 1st row -->
+        <div class="row">
+            <!-- 1st column -->
+            <div class="col">
+                <label>Concealed Cables</label>
+                <mat-icon class="information"
+                    [matTooltip]="concealedCablesTooltipText" matTooltipPosition="above" matTooltipClass="custom-tooltip">info
+                </mat-icon><link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+            </div>
+            <!-- 2nd column -->
+            <div class="col"
+                *ngIf="isConcealedInCeiling()">
+                &nbsp;
+                <input type="checkbox" [(ngModel)]="complianceRules!.concealedInCeilingsOrFloorsComplianceRule.compliesTo5226201Or5226204"
+                    id="CompliesTo5226201Or5226204" name="CompliesTo5226201Or5226204" (change)="onUpdateCompliesTo5226201Or5226204()"/>
+                <label for="CompliesTo5226201Or5226204">Complies with Regulation 522.6.201 and/or 522.6.204</label>
+            </div>
+            <!-- 2nd column -->
+            <div class="col"
+                *ngIf="isConcealedInWall()">
+                &nbsp;
+                <input type="checkbox" [(ngModel)]="complianceRules!.concealedInWallsOrPartitionsComplianceRule.compliesTo5226202Or5226203"
+                    id="CompliesTo5226202Or5226203" name="CompliesTo5226202Or5226203" (change)="onUpdateCompliesTo5226202Or5226203()"/>
+                <label for="CompliesTo5226202Or5226203">Complies with Regulation 522.6.202 and/or 522.6.203</label>
+            </div>
+        </div>
+        <!-- 2nd row -->
+        <div class="row"
+            *ngIf="isConcealedInWall()">
+            <!-- 1st column -->
+            <div class="col"></div>
+            <!-- 2nd column -->
+            <div class="colWarning">
+                <mat-icon class="warning">report_problem
+                </mat-icon>30mA RCD Required<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+            </div>
+        </div>
+        <!-- 3rd row -->
+        <div class="row"
+            *ngIf="isConcealedInWall()">
+            <!-- 1st column -->
+            <div class="col"></div>
+            <!-- 2nd column -->
+            <div class="col">
+                &nbsp;
+                <input type="checkbox" [(ngModel)]="complianceRules!.concealedInWallsOrPartitionsComplianceRule.compliesTo5226204"
+                    id="CompliesTo5226204" name="CompliesTo5226204" (change)="onUpdateCompliesTo5226204()"/>
+                <label for="CompliesTo5226204">Complies with Regulation 522.6.204</label>
+            </div>
+        </div>
+        <!-- 4th row -->
+        <div class="row">
+            <!-- 1st column -->
+            <div class="col"></div>
+            <!-- 2nd column -->
+            <div class="colCompliantResult">
+                <label [ngClass]="{'resultCompliant': isCompliant, 'resultNonCompliant': !isCompliant}">{{isCompliantDisplayText()}}</label>
+            </div>
+        </div>
+    </div>
+</div>

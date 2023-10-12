@@ -1,13 +1,6 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import {
-  EquipmentResolverService,
-  GeneralExpenseResolverService,
-  LaborResolverService,
-  SubResolverService,
-  closeoutRoutes,
-  estimateCloseoutRoutes,
-} from '@hcworkspace/hcui/closeout/feature';
+import { estimateCloseoutRoutes } from '@hcworkspace/hcui/closeout/feature';
 import {
   EstimatesComponent,
   EstimatesGuard,
@@ -18,13 +11,13 @@ import {
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
 import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
+import { ProjectNameBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 import {
   MepAuthenticateGuard,
   MepLoginAuthenticateGuard,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { contactsFeatureRoutes } from '@hcworkspace/shared-platform-mep-contacts-feature';
-import { sharedSitesFeatureRoutes } from '@hcworkspace/shared-platform-mep-sites-feature';
 import { AccessGuard, FeatureGuard } from '@hcworkspace/shared/application/guard/data-access';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
@@ -64,7 +57,6 @@ import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.
 import { menuType } from './menu/menu-type';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
 import { DistributorsGuard } from './services/guards/distributors.guard';
-import { ProjectNameBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -386,6 +378,21 @@ const appRoutes: Routes = [
     },
   },
   {
+    path: 'primary-drawing',
+    loadChildren: () =>
+      import('@hcworkspace/shared/estimating/graphical-takeoff/feature').then((m) => m.PrimaryDrawingWindowModule),
+    data: {
+      breadcrumb: { skip: true },
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      } as TopBarElements,
+      isSidebarShown: false,
+    },
+  },
+  {
     path: 'summary',
     loadChildren: () => import('@hcworkspace/hcui/summary/feature').then((m) => m.HcuiSummaryFeatureModule),
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
@@ -420,23 +427,6 @@ const appRoutes: Routes = [
       breadcrumb: { skip: true },
       estimatesGuard: { redirectTo: 'estimates' },
       menuType: menuType.estimates,
-    },
-  },
-  {
-    path: 'closeout',
-    children: [...closeoutRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
-    resolve: {
-      equipments: EquipmentResolverService,
-      generalexpenses: GeneralExpenseResolverService,
-      labors: LaborResolverService,
-      subs: SubResolverService,
-    },
-    data: {
-      breadcrumb: { skip: true },
-      estimatesGuard: { redirectTo: 'estimates' },
-      menuType: menuType.estimates,
-      menuItemIds: ['menuCloseout'],
     },
   },
   {
@@ -484,17 +474,6 @@ const appRoutes: Routes = [
     },
   },
   {
-    path: 'sites',
-    children: [...sharedSitesFeatureRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard],
-    data: {
-      breadcrumb: { skip: true },
-      menuType: menuType.home,
-      menuItemIds: ['menuSites'],
-      shouldChangeExpanded: true,
-    },
-  },
-  {
     path: 'settings',
     loadChildren: () =>
       import('@hcworkspace/shared/estimating/graphical-takeoff-settings-feature').then(
@@ -533,9 +512,7 @@ const appRoutes: Routes = [
 @NgModule({
   providers: [RedirectGuard, EstimatesGuard],
   declarations: [RedirectGuard],
-  imports: [
-    RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' }),
-  ],
+  imports: [RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' })],
   exports: [RouterModule],
 })
 export class AppRoutingModule {}

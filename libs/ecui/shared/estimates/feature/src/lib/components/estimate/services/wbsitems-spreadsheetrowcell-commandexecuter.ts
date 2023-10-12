@@ -43,7 +43,7 @@ export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExe
       const rows = this.viewState.getSelectedRows();
       const columns = this.viewState.columns;
       const selection = this.viewState.getSelection().ranges[0];
-      const fieldName = selection?.column1 > -1? columns[selection.column1].fieldName : undefined;
+      const fieldName = selection?.column1 > -1? columns[selection?.column1].fieldName : undefined;
 
       if (allow) {
           allow = 

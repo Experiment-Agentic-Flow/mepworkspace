@@ -1,7 +1,7 @@
 import { createAction, props } from '@ngrx/store';
 import { CableEntity, ViewCable, CableType, CableEuroClassification, EuroClass, CableEuroClassificationOptions, InstallationMethod, CableLength,
-    CableConfig } from './cable.models';
-import { ApplyResponse } from '../../../../../common/data-access/src/lib/common.models';
+    CableConfig, ReducedNeutral, MaxDisconnectionTimeMode } from './cable.models';
+import { ApplyResponse, Phase } from '../../../../../common/data-access/src/lib/common.models';
 
 export const getCableOptions = createAction('[Get Cable Options]', props<{projectId: string, cableId: string}>());
 export const getCableOptionsSuccess = createAction('[Get Cable Options] Success', props<{projectId: string, cableId: string, cable: CableEntity}>());
@@ -46,6 +46,7 @@ export const setSoilThermalResistivity = createAction('[Set Soil Thermal Resisti
 export const setOverrideCs = createAction('[Set Override Cs]', props<{overrideCs: number}>());
 export const setShouldOverrideCs = createAction('[Set Should Override Cs]', props<{ shouldOverrideCs: boolean }>());
 export const setConfiguration = createAction('[Set Configuration]', props<{ configuration: CableConfig }>());
+export const setPhase = createAction('[Set Phase]', props<{ phase: Phase }>());
 export const setDistance = createAction('[Set Distance]', props<{distance: number}>());
 export const setOverrideCi = createAction('[Set Override Ci]', props<{overrideCi: number}>());
 export const setShouldOverrideCi = createAction('[Set Should Override Ci]', props<{shouldOverrideCi: boolean}>());
@@ -54,3 +55,18 @@ export const setSizeIsAuto = createAction('[Set Size IsAuto]', props<{sizeIsAuto
 export const setTemperature = createAction('[Set Temperature]', props<{temperature: number}>());
 export const setOverrideCa = createAction('[Set Override Ca]', props<{overrideCa: number}>());
 export const setShouldOverrideCa = createAction('[Set Should Override Ca]', props<{shouldOverrideCa: boolean}>());
+export const setReducedNeutral = createAction('[Set Reduced Neutral]', props<{reducedNeutral: ReducedNeutral}>());
+export const setReducedNeutralSizeId = createAction('[Set Reduced Neutral Size Id]', props<{reducedNeutralSizeId: number}>());
+export const setCompliesTo5226201Or5226204 = createAction('[Set CompliesTo5226201Or5226204]', props<{compliesTo5226201Or5226204: boolean}>());
+export const setCompliesTo5226202Or5226203 = createAction('[Set CompliesTo5226202Or5226203]', props<{compliesTo5226202Or5226203: boolean}>());
+export const setCompliesTo5226204 = createAction('[Set CompliesTo5226204]', props<{compliesTo5226204: boolean}>());
+export const setMaxDisconnectionTimeMode = createAction('[Set Max Disconnection Time Mode]', props<{maxDisconnectionTimeMode: MaxDisconnectionTimeMode}>());
+export const setDisconnectionTime = createAction('[Set Disconnection Time]', props<{disconnectionTime: number}>());
+export const setNoInParallel = createAction('[Set No In Parallel]', props<{noInParallel: number}>());
+export const setIsSpacedMoreThanTwo = createAction('[Set Is Spaced More Than Two]', props<{isSpacedMoreThanTwo: boolean}>());
+
+export const setNoGroupedCircuits = createAction('[Set No. of Grouped Circuits]', props<{noGroupedCircuits: number}>());
+export const setLiableToSimOverload = createAction('[Set Liable to Simulated Overload]', props<{isLiableToSimOverload: boolean}>());
+
+export const setApplyEnabled = createAction('[Enable Apply button]', props<{isApplyEnabled: boolean}>());
+export const setApplyingStatus = createAction('[Enable Applying]', props<{isApplying: boolean}>());

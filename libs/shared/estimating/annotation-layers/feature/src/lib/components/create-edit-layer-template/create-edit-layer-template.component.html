@@ -50,13 +50,77 @@
       </div>
     </div>
 
+    <label class="layers-label">{{ t('layers') }}</label>
+    <div class="add-layers-container">
+      <div class="add-layers-table" formArrayName="layers">
+        <div class="add-layers-table-head">
+          <div class="layer-name-table-column">
+            <label class="column-title">{{ t('layerName') }}</label>
+          </div>
+          <div class="layer-style-table-column">
+            <label class="column-title">{{ t('defaultStyle') }}</label>
+          </div>
+          <div class="remove-layer-table-column"></div>
+        </div>
+        <div #layersTableBody class="add-layers-table-body">
+          <div class="add-layers-table-row" *ngFor="let layer of layers.controls; let i = index" [formGroupName]="i">
+            <div class="layer-name-table-column">
+              <input
+                type="text"
+                class="theme-input"
+                [placeholder]="t('layer') + ' ' + (i + 1)"
+                formControlName="layerName"
+                trim="blur"
+              />
+              <label
+                class="theme-input-error-message"
+                *ngIf="this.submitted && layers.errors?.hasDuplicateLayerNames?.duplicateIndexes.includes(i)"
+              >
+                {{ t('duplicateLayerName') }}
+              </label>
+            </div>
+            <div class="layer-style-table-column">
+              <dx-select-box
+                [dataSource]="companyStyles$ | async"
+                formControlName="layerStyle"
+                placeholder="{{ t('selectStyle') }}"
+                displayExpr="name"
+                valueExpr="id"
+                [dropDownOptions]="{ maxHeight: 200 }"
+                [elementAttr]="{ class: 'layer-style-selector' }"
+              >
+              </dx-select-box>
+            </div>
+            <div
+              class="remove-layer-table-column"
+              [ngClass]="{ 'remove-layer-table-column-scrollbar': isDisplayedScrollbarToLayersTableBody }"
+            >
+              <button
+                class="remove-layer-button ticons ticons-trash_outline"
+                [disabled]="layers.controls.length < 2"
+                (click)="removeLayerControl(i)"
+                [title]="layers.controls.length < 2 ? t('unableToDeleteLayer') : t('removeLayer')"
+              ></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
     <div class="buttons-section">
-      <button class="btn btn-secondary" (click)="onClose()">
-        {{ t('cancel') }}
-      </button>
-      <button class="btn btn-primary" (click)="onSaveLayerTemplate()">
-        {{ t('saveLayerTemplate') }}
-      </button>
+      <div class="add-layers-section">
+        <button class="btn btn-primary" (click)="addLayerControl()">
+          {{ t('addLayer') }}
+        </button>
+      </div>
+
+      <div class="save-section">
+        <button class="btn btn-secondary" (click)="onClose()">
+          {{ t('cancel') }}
+        </button>
+        <button class="btn btn-primary" (click)="onSaveLayerTemplate()">
+          {{ t('saveLayerTemplate') }}
+        </button>
+      </div>
     </div>
   </div>
 </form>

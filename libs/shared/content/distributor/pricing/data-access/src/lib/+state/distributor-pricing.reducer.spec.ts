@@ -10,6 +10,7 @@ describe('Distributor Pricing Reducer', () => {
       pricingRequestId: undefined,
       selectedDistributors: [],
       isApplyingPrices: false,
+      displayAlternatesItems: false
     };
   });
 
@@ -62,7 +63,7 @@ describe('Distributor Pricing Reducer', () => {
               distributorId: '1',
             },
           ],
-          acceptMockAlternates: false,
+          includeAlternates: false,
         })
       );
 
@@ -104,6 +105,18 @@ describe('Distributor Pricing Reducer', () => {
       );
 
       expect(newState.isApplyingPrices).toBeTruthy();
+    });
+  });
+
+
+  describe('displayAlternatesItems', () => {
+    it('should set displayAlternatesItems', () => {
+      const newState = distributorPricingReducer(
+        { ...initialState, displayAlternatesItems: false },
+        DistributorPricingActions.displayAlternatesItems({displayItems: true})
+      );
+
+      expect(newState.displayAlternatesItems).toBeTruthy();
     });
   });
 });

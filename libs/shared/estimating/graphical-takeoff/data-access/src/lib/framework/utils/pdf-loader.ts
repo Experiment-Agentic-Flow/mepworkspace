@@ -1,11 +1,20 @@
 import { Injectable } from '@angular/core';
 import * as pdfjsLib from 'pdfjs-dist';
-import { PDFDocumentLoadingTask, PDFPageProxy } from 'pdfjs-dist';
+import { PDFDocumentLoadingTask, PDFPageProxy, RenderTask } from 'pdfjs-dist';
+import { RenderParameters } from 'pdfjs-dist/types/src/display/api';
 import Config from '../config/config';
 
 export const libs = {
   pdfjsLib,
 };
+
+export interface RenderViewport {
+  scale: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
 
 @Injectable({
   providedIn: 'root',
@@ -13,6 +22,7 @@ export const libs = {
 export class PdfLoader {
   static readonly FIRST_PAGE_NUMBER = 1;
   private readonly MAX_ZOOM_DIMENSION = { height: 10800, width: 15266 };
+  private readonly DEFAULT_PDF_DPI = 72;
 
   private readonly cachedPdfPage = {
     url: '',
@@ -54,14 +64,55 @@ export class PdfLoader {
     return pagePromise;
   }
 
-  public async loadPdf(
+  private _renderTask: RenderTask;
+
+  public loadPdfV2(
     pdfFilePath: string,
     dpi: number,
+    targetViewport: RenderViewport,
     pageNumber = PdfLoader.FIRST_PAGE_NUMBER
   ): Promise<fabric.Image> {
-    try {
-      const page: PDFPageProxy = await this.getPdfPage(pdfFilePath, pageNumber);
+    return this.withPdfPage(pdfFilePath, pageNumber, async (page) => {
+      const DPI_SCALE = dpi / this.DEFAULT_PDF_DPI;
+      const scale = targetViewport.scale * DPI_SCALE;
 
+      const { width, height } = page.getViewport({ scale });
+
+      const legacyOffsetX = Config.DEFAULT_CENTER_LEFT * targetViewport.scale; // TODO: calculating legacy offset can be moved outside this method, it's not the responsibility of the pdf loader
+      const offsetXFromCenterToTopLeft = -width / 2 + legacyOffsetX;
+      const offsetX = offsetXFromCenterToTopLeft + targetViewport.x;
+
+      const legacyOffsetY = Config.DEFAULT_CENTER_TOP * targetViewport.scale; // TODO: calculating legacy offset can be moved outside this method, it's not the responsibility of the pdf loader
+      const offsetYFromCenterToTopLeft = -height / 2 + legacyOffsetY;
+      const offsetY = offsetYFromCenterToTopLeft + targetViewport.y;
+
+      const viewport = page.getViewport({ scale, offsetX, offsetY });
+
+      const canvas = document.createElement('canvas');
+      canvas.width = targetViewport.width;
+      canvas.height = targetViewport.height;
+
+      const canvasContext = canvas.getContext('2d');
+      canvasContext.imageSmoothingEnabled = true;
+
+      const renderContext: RenderParameters = {
+        canvasContext,
+        viewport,
+      };
+      this._renderTask = page.render(renderContext);
+      await this._renderTask.promise;
+
+      const image = new fabric.Image(canvas as any);
+
+      const fabricImageScale = 1 / targetViewport.scale;
+      image.scale(fabricImageScale);
+
+      return image;
+    });
+  }
+
+  public loadPdfV1(pdfFilePath: string, dpi: number, pageNumber = PdfLoader.FIRST_PAGE_NUMBER): Promise<fabric.Image> {
+    return this.withPdfPage(pdfFilePath, pageNumber, async (page) => {
       let zoom_Level = this.getMaxZoomLevel(page);
       // we create a image from PDf file with MAX zoom
       // the image will be resize below in code (var fabricImageScale and image.scale(fabricImageScale);)
@@ -78,12 +129,13 @@ export class PdfLoader {
         canvasContext,
         viewport,
       };
-      await page.render(renderContext).promise;
+      this._renderTask = page.render(renderContext);
+      await this._renderTask.promise;
 
       const image = new fabric.Image(canvas as any);
 
       // we MUST set the size of image depending on DPI so annotations have the correct position
-      const DPI_SCALE = dpi / Config.DEFAULT_PDF_DPI;
+      const DPI_SCALE = dpi / this.DEFAULT_PDF_DPI;
 
       // we created a image zoom_Level larger (see: page.getViewport({ scale: zoom_Level });)
       // to have a unitary size we must divide it with MAX_ZOOM_LEVEL
@@ -91,6 +143,18 @@ export class PdfLoader {
       image.scale(fabricImageScale);
 
       return image;
+    });
+  }
+
+  private async withPdfPage<T>(
+    pdfFilePath: string,
+    pageNumber: number,
+    callback: (page: PDFPageProxy) => T | Promise<T>
+  ) {
+    try {
+      this._renderTask?.cancel();
+      const page: PDFPageProxy = await this.getPdfPage(pdfFilePath, pageNumber);
+      return await callback(page);
     } catch (err) {
       if (
         typeof err?.message === 'string' &&

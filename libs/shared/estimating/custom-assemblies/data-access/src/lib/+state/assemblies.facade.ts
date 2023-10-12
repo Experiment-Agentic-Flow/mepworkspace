@@ -46,6 +46,10 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.loadFolders({ parentFolderId }));
   }
 
+  loadFoldersEmpty() {
+    this.store.dispatch(AssembliesActions.getRootFoldersEmpty());
+  }
+
   createFolder(newFolderName: string, parentFolderId: string) {
     this.store.dispatch(AssembliesActions.createFolder({ newFolderName, parentFolderId }));
   }

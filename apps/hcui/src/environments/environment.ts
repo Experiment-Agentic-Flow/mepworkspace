@@ -25,11 +25,8 @@ export const environment: IEnvironment = {
   features: {
     addersElevation: false,
     settings: true,
-    drawingLegend: false,
     symbolPoints: false,
     layerTemplates: false,
-    manualCountTool: false,
-    lengthTool: false,
     autoCountTool: false,
     automateTakeoffTool: false,
     areaTool: false,
@@ -37,7 +34,6 @@ export const environment: IEnvironment = {
     multiPageRuns: false,
     debugTools: false,
     craftTableAssemblyTakeoff: false,
-    measurementSummary: false,
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,
@@ -116,9 +112,17 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/contentpricingsignalrhub';
     //return 'http://localhost:60015/contentpricingmanager/contentpricingsignalrhub';
   },
+  get copyJobOrchestratorURI() {
+    return 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators';
+    //return 'https://localhost:59445/copyjoborchestrators'
+  },
   get distributorManagementURI() {
     return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor-relationship';
     //return "https://cloud.stage.api.trimblecloud.com/supplier-xchange/distributor-relationship";
+  },
+  get contractorIntegrationURI() {
+    return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/contractor-integration/v3';
+    // return 'https://cloud.stage.api.trimblecloud.com/supplier-xchange/contractor-integration/v3'
   },
   get distributorPricingURI() {
     return 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing';
@@ -213,6 +217,10 @@ export const environment: IEnvironment = {
   get logoutUrl() {
     return 'https://stage.id.trimblecloud.com/oauth/logout';
   },
+  get listManagementURI() {
+    return 'https://dev-services.trimbleplatform.ninja/contentlistmanager';
+    // return "https://localhost:57296/contentlistmanager";
+  },
   get luckinsURI() {
     return 'https://dev-services.trimbleplatform.ninja/luckinsservice';
     //return "http://localhost:59792/luckinsservice";
@@ -245,10 +253,6 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/drawings/scales';
     //return 'http://localhost:29791/drawings/scales';
   },
-  get sitesURI() {
-    return 'https://dev-services.trimbleplatform.ninja/sites/site';
-    //return "http://localhost:47000/sites/site";
-  },
   get symbolPointsURI() {
     return 'https://dev-services.trimbleplatform.ninja/symbolpoint';
   },
@@ -258,14 +262,14 @@ export const environment: IEnvironment = {
   },
   get takeoffOrchestratorURI() {
     return 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/takeofforchestrator';
-    //return 'http://localhost:57947/takeofforchestrators/takeofforchestrator';
+    //return 'https://localhost:57947/takeofforchestrators/takeofforchestrator';
   },
   get takeoffSagaHubConfig() {
     return {
       hubName: 'TakeoffHub',
       url: 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/takeoffhub',
     };
-    //return { hubName: 'TakeoffHub', url: 'http://localhost:57947/takeofforchestrators/takeoffhub' };
+    //return { hubName: 'TakeoffHub', url: 'https://localhost:57947/takeofforchestrators/takeoffhub' };
   },
   get termsURI() {
     return 'https://dev-services.trimbleplatform.ninja/termsofservices';

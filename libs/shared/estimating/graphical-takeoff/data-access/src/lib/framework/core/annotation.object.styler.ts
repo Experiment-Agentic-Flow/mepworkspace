@@ -88,7 +88,10 @@ export class AnnotationObjectStyler {
         objectStyles.stroke = this.convertHexToRGBA(objectStyles.stroke, StyleConstants.STYLE_OPTIONS.unlinkedOpacity);
         objectStyles.fill = this.convertHexToRGBA(objectStyles.fill, StyleConstants.STYLE_OPTIONS.unlinkedOpacity);
       }
-    } else if (obj.groupType.toLowerCase().includes(AnnotationGroupType.freehandHighlighter)) {
+    } else if (
+      obj.groupType === AnnotationGroupType.freehandHighlighter ||
+      obj.groupType === AnnotationGroupType.lineHighlighter
+    ) {
       objectStyles.strokeDashArray = null;
       if (obj.type === AnnotationType.circle) {
         objectStyles.fill = objectStyles.stroke;

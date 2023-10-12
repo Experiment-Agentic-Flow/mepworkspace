@@ -42,8 +42,7 @@ const routes: Routes = [
     canActivate: [AuthenticationGuard],
     children:[{path: ':tab', component: TabbedReportsComponent}]
   },
-  { path: 'contractor/:name', component: ContractorReportsComponent,
-    canActivate: [AuthenticationGuard]
+  { path: 'contractor/:name', component: ContractorReportsComponent
   },
   { path: 'forecast', component: ForecastComponent,
     canActivate: [AuthenticationGuard]

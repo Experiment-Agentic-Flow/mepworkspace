@@ -1,10 +1,6 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { MaterialDetailsUtils } from '../material-details-utils';
-import { StateService } from 'libs/shared/hvac/hvac-settings/feature/src/lib/application-services/state.service';
-import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
 
 @Component({
   selector: 'mep-flat-sheet-price-cell-template',
@@ -18,27 +14,15 @@ import { takeUntil } from 'rxjs/operators';
     </div>
   `,
 })
-export class FlatSheetPriceCellTemplateComponent extends BaseCellTemplateComponent implements OnInit, OnDestroy {
+export class FlatSheetPriceCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
-  private isMetric: boolean;
-  private readonly unsubscribe$ = new Subject();
 
-  constructor(private translocoLocaleService: TranslocoLocaleService, private readonly stateService: StateService) {
+  constructor(private readonly unitConversionService: UnitConversionService) {
     super();
   }
 
-  ngOnInit() {
-    this.stateService.userSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((settings) => {
-      this.isMetric = settings['measurementUnit'] === MaterialDetailsUtils.metricScaleUnit;
-    })
-  }
-
   public formatFlatSheetPrice = (value) => {
-   return MaterialDetailsUtils.convertMetricToImperial(this.translocoLocaleService, value, MaterialDetailsUtils.lbToKgFactor, this.isMetric);
+   return this.unitConversionService.convertToLocaleNumberFormat(value, MeasurementType.UnitlessPerMass);
   };
-
-  ngOnDestroy(): void {
-    this.unsubscribe$.next(false);
-  }
 }

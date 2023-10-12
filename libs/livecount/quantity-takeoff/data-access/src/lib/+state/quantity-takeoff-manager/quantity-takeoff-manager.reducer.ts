@@ -1,15 +1,14 @@
-import { createFeatureSelector, createReducer, on } from '@ngrx/store';
+import { createReducer, on } from '@ngrx/store';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
-import { QuantityTakeoffItem, View } from '@hcworkspace/livecount/quantity-takeoff/model';
-import cloneDeep from 'lodash/cloneDeep';
+import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 export interface QuantityTakeoffManagerState {
   selectedRowTakeoffItem: QuantityTakeoffItem;
   updatedItemType: string;
   isTakeoffManagerLoaded: boolean;
   isTakeoffItemDeleted: boolean;
-  gridViews: any;
-  selectedView: View;
+  currentGridState: any;
+  isGridEdited: boolean;
 }
 
 export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
@@ -17,8 +16,8 @@ export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
   updatedItemType: undefined,
   isTakeoffManagerLoaded: false,
   isTakeoffItemDeleted: undefined,
-  gridViews: [],
-  selectedView: undefined,
+  currentGridState: undefined,
+  isGridEdited: false,
 };
 
 export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManagerState>(
@@ -56,24 +55,12 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
     ...state,
     isTakeoffItemDeleted: false,
   })),
-  on(quantityTakeoffManagerAction.generateDefaultView, (state, action) => {
-    const gridViews = cloneDeep(state.gridViews);
-    const defaultView = state.selectedView;
-    const indexOfGridView = gridViews.findIndex((v) => v.id === defaultView.id);
-
-    if (indexOfGridView < 0) {
-      gridViews.push(defaultView);
-    } else {
-      gridViews[indexOfGridView] = { ...defaultView, gridConfig: action.gridState };
-    }
-
-    return {
-      ...state,
-      gridViews,
-    };
-  }),
-  on(quantityTakeoffManagerAction.setSelectedView, (state, action) => ({
+  on(quantityTakeoffManagerAction.setCurrentGridState, (state, action) => ({
     ...state,
-    selectedView: action.view
-  }))
+    currentGridState: action.gridState
+  })),
+  on(quantityTakeoffManagerAction.setGridEdited, (state, action) => ({
+    ...state,
+    isGridEdited: action.edited
+  })),
 );

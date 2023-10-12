@@ -10,7 +10,7 @@ import {
   QuoteCreateRequestModel,
   StateService,
   SummaryDataAccessConfig,
-  SummaryFacade
+  SummaryFacade,
 } from '@hcworkspace/hcui/summary/data-access';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -36,8 +36,6 @@ import { SummaryGridConfigFactory } from './configuration/summary-grid-config-fa
 import { SummaryGridComponent } from './summary-grid.component';
 
 describe('SummaryGridComponent', () => {
-  let cases;
-
   const mockGridOptions = () => {
     return {
       editing: {},
@@ -117,6 +115,7 @@ describe('SummaryGridComponent', () => {
       labor: {},
       netPrice: {},
       workBreakdownExtendedColumns: [],
+      itemDescription: {},
     });
 
     const gridConfigFactoryStub = MockService(SummaryGridConfigFactory, {
@@ -227,7 +226,13 @@ describe('SummaryGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      expect(mepGrid.gridOptions.remoteOperations).toBeTruthy();
+      expect(mepGrid.gridOptions.remoteOperations).toEqual({
+        filtering: true,
+        grouping: true,
+        paging: true,
+        sorting: true,
+        summary: true,
+      });
     });
 
     it('should use selectedEstimateId to create the custom store for the summary datagrid', () => {
@@ -1705,7 +1710,6 @@ describe('SummaryGridComponent', () => {
       expect(emit).toEqual(false);
     });
 
-
     it('should disable get prices button if all the selected items are custom items in the grid', () => {
       let emit: boolean;
       getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
@@ -1778,7 +1782,7 @@ describe('SummaryGridComponent', () => {
       });
 
       describe('Pricing Item Mapping', () => {
-        cases = [
+        [
           {
             item: {
               itemDescription: 'description',
@@ -1820,7 +1824,7 @@ describe('SummaryGridComponent', () => {
           });
         });
 
-        cases = [
+        [
           {
             item: { itemId: 'bd-001', catalog: Catalog.BuildingData, priceLaborUnitDisplayValue: '' },
             expected: { identifier: 'bd-001', source: IdentifierSource.BUILDINGDATA },
@@ -1831,7 +1835,7 @@ describe('SummaryGridComponent', () => {
           },
           {
             item: { itemId: 'luckins-001', catalog: Catalog.Luckins, priceLaborUnitDisplayValue: '' },
-            expected: { identifier: 'luckins-001', source: IdentifierSource.LUCKINS },
+            expected: { identifier: 'luckins-001', source: IdentifierSource.TOPAZID },
           },
           {
             item: { itemId: 'topaz-001', catalog: Catalog.TopazNaElectrical, priceLaborUnitDisplayValue: '' },
@@ -2433,7 +2437,7 @@ describe('SummaryGridComponent', () => {
         const fixture = TestBed.createComponent(SummaryGridComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
-        component.mepGrid.dxGrid = <any>{ instance: {} };
+        component.mepGrid.dxGrid = <any>{ instance: {}, remoteOperations: { filtering: true } };
 
         const saveAsSpy = spyOn(component.fileSaver, 'saveAs');
         const exportDataGridSpy = spyOn(component.excelExporter, 'exportDataGrid').and.returnValue(

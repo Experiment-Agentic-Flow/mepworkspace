@@ -1,13 +1,29 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DimensionsGridColumnDefinition } from './dimensions-grid-column-definition';
+import { UnitConversionService } from '../../../services/unit-conversion.service';
+import { PropertiesConfigurationService } from '../../../services/properties-configuration.service';
+
 
 describe('DimensionsGridColumnDefinition', () => {
   let definitions: DimensionsGridColumnDefinition;
+  const unitConversionServiceStub = <any>{
+    isMetric: true,
+    convertToDisplay() { return 0.0 },
+    getDisplayMinLongSideDimension() { return 25 },
+    getDisplayMaxLongSideDimension() { return 9982 },
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      providers: [DimensionsGridColumnDefinition],
+      providers: [
+        DimensionsGridColumnDefinition,
+        PropertiesConfigurationService,
+        {
+          provide: UnitConversionService,
+          useFactory: () => unitConversionServiceStub,
+        }]
     });
     definitions = TestBed.inject(DimensionsGridColumnDefinition);
 
@@ -17,11 +33,11 @@ describe('DimensionsGridColumnDefinition', () => {
     expect(definitions).toBeTruthy();
   });
 
-  describe('gauge', () => {
+  describe('gaugeLabel', () => {
     it('should get the value from rowData.gauge', () => {
-      const gauge = '16';
+      const gaugeLabel = '16';
 
-      expect(definitions['gauge'].calculateCellValue({ gauge })).toEqual(gauge);
+      expect(definitions['gauge'].calculateCellValue({ gaugeLabel })).toEqual(gaugeLabel);
     });
   });
 
@@ -41,34 +57,35 @@ describe('DimensionsGridColumnDefinition', () => {
       expect(options).toEqual({
         elementAttr: { class: 'right-align' },
         inputAttr: { class: 'right-align' },
-        format: '###0',
-        pattern: '\d*',
-        max: 1000,
-        min: 1,
+        format: 'fixedPoint',
+        mode: 'number',
+        min: 0,
         showSpinButtons: false,
         onKeyDown: jasmine.any(Function),
-        onEditorPreparing: jasmine.any(Function)
+        onPaste: jasmine.any(Function)
       });
     });
 
-    it('should call dimensionKeyDown when onKeyDown is triggered', () => {
-      const event = {};
-      spyOn(definitions, 'dimensionKeyDown');
+    it('should call keyDownValidator when onKeyDown is triggered', () => {
+      const event = {}; 
+      const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
+      spyOn(propertiesConfigS, 'keyDownValidator');
 
       const options = definitions.getDimensionEditorOptions();
       options.onKeyDown(event);
 
-      expect(definitions.dimensionKeyDown).toHaveBeenCalledWith(event);
+      expect(propertiesConfigS.keyDownValidator).toHaveBeenCalledWith(event);
     });
 
-    it('should call dimensionEditorPreparing when onEditorPreparing is triggered', () => {
+    it('should call pasteEvent when onPaste is triggered', () => {
       const event = {};
-      spyOn(definitions, 'dimensionEditorPreparing');
+      const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
+      spyOn(propertiesConfigS, 'pasteEvent');
 
       const options = definitions.getDimensionEditorOptions();
-      options.onEditorPreparing(event);
+      options.onPaste(event);
 
-      expect(definitions.dimensionEditorPreparing).toHaveBeenCalledWith(event);
+      expect(propertiesConfigS.pasteEvent).toHaveBeenCalledWith(event);
     });
   });
 
@@ -80,61 +97,36 @@ describe('DimensionsGridColumnDefinition', () => {
         inputAttr: { class: 'right-align' },
         showDataBeforeSearch: true,
         searchTimeout: 0,
-        placeholder: ''
+        placeholder: '',
+        onKeyDown: jasmine.any(Function)
       });
     });
-  });
 
-  describe('dimensionKeyDown', () => {
-    it('should prevent keypress propagation for non-numeric keys', () => {
-      const event = {
-        event: {
-          key: 'a',
-          preventDefault: jasmine.createSpy('preventDefault')
-        }
-      };
-      definitions.dimensionKeyDown(event);
-      expect(event.event.preventDefault).toHaveBeenCalled();
-    });
+    it('should call keyDownValidator when onKeyDown is triggered', () => {
+      const event = {};
+      const propertiesConfigS = TestBed.inject(PropertiesConfigurationService);
+      spyOn(propertiesConfigS, 'keyDownValidator');
 
-    it('should not prevent keypress propagation for numeric keys', () => {
-      const event = {
-        event: {
-          key: '1',
-          preventDefault: jasmine.createSpy('preventDefault')
-        }
-      };
-      definitions.dimensionKeyDown(event);
-      expect(event.event.preventDefault).not.toHaveBeenCalled();
-    });
+      const options = definitions.getLookupEditorOptions();
+      options.onKeyDown(event);
 
-    it('should not prevent keypress propagation for system keys', () => {
-      const event = {
-        event: {
-          key: 'Enter',
-          preventDefault: jasmine.createSpy('preventDefault')
-        }
-      };
-      definitions.dimensionKeyDown(event);
-      expect(event.event.preventDefault).not.toHaveBeenCalled();
+      expect(propertiesConfigS.keyDownValidator).toHaveBeenCalledWith(event);
     });
   });
 
-  describe('dimensionEditorPreparing', () => {
-    it('should modify value changed event to disallow saving empty cells', () => {
-      const event = {
-        editorOptions: {
-          onValueChanged: jasmine.createSpy('onValueChanged')
-        }
-      };
-      definitions.dimensionEditorPreparing(event);
-      expect(event.editorOptions.onValueChanged).toEqual(jasmine.any(Function));
 
-      // Simulate the value changed event
-      const e = { value: null, component: { option: jasmine.createSpy('option') } };
-      event.editorOptions.onValueChanged(e);
+  describe('onDuplicateValidation', () => {
+    it('should call the event if event is set', () => {
+      definitions.onDimensionColumnDuplicateValidation = (event) => event.returnValue;
 
-      expect(e.component.option).toHaveBeenCalledWith('value', 1);
+      const result = definitions.onDuplicateValidation({ returnValue: false });
+      expect(result).toBe(false);
+    });
+
+    it('should return true if the event is not set', () => {
+      const result = definitions.onDuplicateValidation({ returnValue: false });
+      expect(result).toBe(true);
     });
   });
+
 });

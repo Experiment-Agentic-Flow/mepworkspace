@@ -22,7 +22,7 @@ namespace sxui_e2e.Steps
     private BOMHelper _bOMHelper;
     private BOMResults _bOMResults;
     private Messages _messages;
-    private MyOrdersPage _myOrdersPage;
+    private MyQuotesOrdersPage _myQuotesOrdersPage;
     private OrderDetailPage _orderDetailPage;
     private OrderHelper _orderHelper;
     private PricingHelper _pricingHelper;
@@ -31,12 +31,12 @@ namespace sxui_e2e.Steps
     private ScenarioContext _scenarioContext;
     private string expectedOrder;
 
-    public OrderSteps(MyOrdersPage myOrdersPage, OrderDetailPage orderDetailPage, OrderHelper orderHelper, ProjectHelper projectHelper, BOMHelper bOMHelper,
-                      PricingHelper pricingHelper, BOMDetailPage bomdetailPage, ScenarioContext scenarioContext)
+    public OrderSteps(BOMHelper bOMHelper, MyQuotesOrdersPage myQuotesOrdersPage, OrderDetailPage orderDetailPage, OrderHelper orderHelper, PricingHelper pricingHelper,
+                      BOMDetailPage bomdetailPage, ProjectHelper projectHelper, PricingAssertHelper pricingAssertHelper, ScenarioContext scenarioContext)
     {
       _projectHelper = projectHelper;
       _bOMHelper = bOMHelper;
-      _myOrdersPage = myOrdersPage;
+      _myQuotesOrdersPage = myQuotesOrdersPage;
       _orderDetailPage = orderDetailPage;
       _orderHelper = orderHelper;
       _pricingHelper = pricingHelper;
@@ -111,7 +111,7 @@ namespace sxui_e2e.Steps
     [Then(@"the order is deleted")]
     public void ThenTheOrderIsDeleted()
     {
-      Assert.Equal(_messages.NoDataMessage, _myOrdersPage.ReturnNoDataMessage());
+      Assert.Equal(_messages.NoDataMessage, _myQuotesOrdersPage.ReturnNoDataMessage());
     }
 
     [Then(@"the order is edited")]

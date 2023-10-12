@@ -1,6 +1,8 @@
 /* You can add global styles to this file, and also import other style files */
-@import '~@angular/material/prebuilt-themes/pink-bluegrey.css';
-
+@import '~@angular/material/prebuilt-themes/indigo-pink.css';
+@import "../../../node_modules/@trimbleinc/modus-bootstrap/scss/components/trimble-colors";
+@import "../../../node_modules/@trimble-oss/modus-web-components/dist/collection/components/modus-text-input/modus-text-input.css";
+@import '../../../assets/shared/icons/trimble-icons.scss';
 .mat-progress-spinner circle, .mat-spinner circle {
     stroke: #2A79FF;
 }
@@ -45,3 +47,14 @@
       margin-bottom:auto;
       margin-top: 200px;
   }
+
+  body {
+    margin: 0px;
+    padding: auto;
+}
+
+.large-tooltip .mdc-tooltip__surface {
+  max-width: fit-content !important;
+  max-height: fit-content !important;
+  white-space: pre-line;
+}

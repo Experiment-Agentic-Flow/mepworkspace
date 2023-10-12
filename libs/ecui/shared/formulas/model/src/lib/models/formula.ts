@@ -27,6 +27,7 @@ export class FormulaMetaData {
     constructor(initOpt?: string | FormulaMetaData) {
         this.isProcedure = false;
         this.hasDefinitionError = false;
+        this.isAutoFormula = false;
         this.variablesUsed = [];
         this.formulasUsed = [];
         this.errors = [];
@@ -45,8 +46,6 @@ export class FormulaMetaData {
                         this.errors = obj.errors;
                     if (obj.hasDefinitionError !== undefined)
                         this.hasDefinitionError = obj.hasDefinitionError;
-                    if (obj["isExpression"] !== undefined) // deprecated
-                        this.isProcedure = obj["isExpression"] === false;
                     if (obj.isProcedure !== undefined) {
                         this.isProcedure = obj.isProcedure === true;
                     }
@@ -115,7 +114,7 @@ export class FormulaMetaData {
             if (definition.indexOf(v.name) >= 0) {
                 formulaMetaData.variablesUsed.push(v.name);
                 while (definition.indexOf(v.name) >= 0)
-                    definition = definition.replace(v.name, "[[@@v@@]]");
+                    definition = definition.replaceAll(v.name, "[[@@v@@]]");
             }
         });
 
@@ -125,7 +124,7 @@ export class FormulaMetaData {
                 if (definition.match(name + "\s*\(")) {
                     formulaMetaData.formulasUsed.push(name);
                     while (definition.match(name + "\s*\("))
-                        definition = definition.replace(name, "[[@f@]]");
+                        definition = definition.replaceAll(name, "[[@f@]]");
                 }
             });
         }
@@ -176,15 +175,18 @@ export class Formula {
     formulaDefinition: string;
     formulaMetaData: FormulaMetaData;
     isDeleted: boolean;
-
+    isNew: boolean;    
+    
     constructor() {
         this.id = "";
         this.name = "";
         this.variables = [];
         this.unit = "";
         this.formulaDefinition = "";
+        this.formulaMetaData = new FormulaMetaData();
         this.isDeleted = false;
-    }
+        this.isNew = false;
+      }
 
     static fromDto(dto: FormulaDto): Formula {
         const formula = new Formula();
@@ -214,14 +216,15 @@ export class Formula {
         return formula;
     }
 
-    static toDto(formula:Formula): FormulaDto {
+    static toDto(formula: Formula): FormulaDto {
         const dto = new FormulaDto();
-        Object.assign(dto, formula);
 
-        // tslint:disable-next-line: triple-equals
-        if (dto.unit == undefined)
-            dto.unit = "";
-
+        dto.id = formula.id;
+        dto.name = formula.name;
+        dto.unit = formula.unit ?? "";
+        dto.variables = formula.variables;
+        dto.formulaDefinition = formula.formulaDefinition;
+        dto.isDeleted = formula.isDeleted;
         dto.formulaMetaData = FormulaMetaData.forDto(formula.formulaMetaData);
 
         return dto;

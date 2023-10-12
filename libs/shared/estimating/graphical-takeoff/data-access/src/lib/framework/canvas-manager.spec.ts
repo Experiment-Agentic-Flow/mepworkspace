@@ -190,8 +190,6 @@ describe('CanvasManager', () => {
     drawingCompareProcessor = MockService(DrawingCompareProcessor);
     spyOnAllFunctions(drawingCompareProcessor);
 
-
-
     fabricExtensionsService = MockService(FabricExtensionsService);
     spyOnAllFunctions(fabricExtensionsService);
 
@@ -448,6 +446,12 @@ describe('CanvasManager', () => {
       ]);
     });
 
+    it('should set canvasBackgroundManager viewport', () => {
+      canvasManager.init(initOptions);
+
+      expect(canvasBackgroundManager.viewport$).toBe(ActiveCanvas.position$);
+    });
+
     it('should set PolarUtils.polarCountEnabled', () => {
       [null, undefined, false, true].forEach((testCase) => {
         canvasManager.init({
@@ -638,7 +642,7 @@ describe('CanvasManager', () => {
         isLinkToEstimatingStep: false,
         takeoffId: 'test-takeoff-id',
         command,
-        canDraw: true
+        canDraw: true,
       });
       spyOn(canvasManager, 'setTakeoffTool');
 
@@ -657,7 +661,7 @@ describe('CanvasManager', () => {
         isLinkToEstimatingStep: true,
         takeoffId: 'test-takeoff-id',
         command,
-        canDraw: true
+        canDraw: true,
       });
       spyOn(canvasManager, 'setTakeoffTool');
 
@@ -692,7 +696,7 @@ describe('CanvasManager', () => {
           },
         },
         isLinkToEstimatingStep: false,
-        canDraw: true
+        canDraw: true,
       } as NextTakeoff);
       expect(canvasManager.changeTool).toHaveBeenCalledWith(command);
     });
@@ -804,6 +808,16 @@ describe('CanvasManager', () => {
       canvasManager.changeTool({ tool: { style } } as CanvasCommand);
       expect(canvasManager.changeToolProperties).toHaveBeenCalledWith(style as Partial<ToolStyle>);
     });
+
+    it('should set item description', () => {
+      ActiveTool.tool.itemDescription = undefined;
+
+      canvasManager.changeTool({ tool: { itemDescription: 'Test Description' } } as CanvasCommand);
+      expect(ActiveTool.tool.itemDescription).toBe('Test Description');
+
+      canvasManager.changeTool({ tool: {} } as CanvasCommand);
+      expect(ActiveTool.tool.itemDescription).toBeUndefined();
+    })
 
     it('should NOT change tool properties if NOT given a style', () => {
       canvasManager.changeTool({ tool: {} } as CanvasCommand);
@@ -1367,13 +1381,12 @@ describe('CanvasManager', () => {
         0.65
       );
 
-      const afterImageLoadedCallback = await canvasBackgroundManager.afterImageLoadedCallback$
+      const afterImageLoadedCallback = await canvasBackgroundManager.afterDefaultImageLoadedCallback$
         .pipe(take(1))
         .toPromise();
       afterImageLoadedCallback(backgroundImage);
       expect(ActiveCanvas.removeImageColorFilters).toHaveBeenCalledWith(backgroundImage);
       expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, '#id8946');
-      expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
     });
 
     it('should load overlay with inverted matrix if requested', async () => {
@@ -1429,13 +1442,12 @@ describe('CanvasManager', () => {
         0.77
       );
 
-      const afterImageLoadedCallback = await canvasBackgroundManager.afterImageLoadedCallback$
+      const afterImageLoadedCallback = await canvasBackgroundManager.afterDefaultImageLoadedCallback$
         .pipe(take(1))
         .toPromise();
       afterImageLoadedCallback(backgroundImage);
       expect(ActiveCanvas.removeImageColorFilters).toHaveBeenCalledWith(backgroundImage);
       expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, '#id8946');
-      expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
     });
 
     it('should load the overlay image but use the default colors if colors arent set', async () => {
@@ -1475,12 +1487,11 @@ describe('CanvasManager', () => {
         0.65
       );
 
-      const afterImageLoadedCallback = await canvasBackgroundManager.afterImageLoadedCallback$
+      const afterImageLoadedCallback = await canvasBackgroundManager.afterDefaultImageLoadedCallback$
         .pipe(take(1))
         .toPromise();
       afterImageLoadedCallback(backgroundImage);
       expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, '#A10000');
-      expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
     });
   });
 
@@ -1515,7 +1526,7 @@ describe('CanvasManager', () => {
       const preferredRenderingMode = await canvasBackgroundManager.preferredRenderingMode$.pipe(take(1)).toPromise();
       expect(preferredRenderingMode).toBe('pdf');
 
-      const afterImageLoadedCallback = await canvasBackgroundManager.afterImageLoadedCallback$
+      const afterImageLoadedCallback = await canvasBackgroundManager.afterDefaultImageLoadedCallback$
         .pipe(take(1))
         .toPromise();
       afterImageLoadedCallback({} as fabric.Image);

@@ -1,0 +1,47 @@
+@import 'trimbleThemes/theme.scss';
+
+#create-style-title-popup-id {
+  font-size: 12px;
+  font-family: 'Open Sans', sans-serif;
+  margin: $spacing-02 0;
+}
+
+#create-style-input-popup-id {
+  width: 100%;
+  height: 32px;
+  border: 1px solid $col_neutral_gray_0;
+  border-radius: 2px;
+  padding: $spacing-02;
+  &:focus {
+    outline: none;
+    border-bottom: 2px solid $col_gray_5;
+  }
+}
+
+#duplicate-name-error-message-id {
+  margin-top: 8px;
+  font-size: 10px;
+  color: #da212c;
+  font-weight: 600;
+}
+
+.dialog-buttons {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: $spacing-03;
+  gap: $spacing-03;
+}
+
+.button-common{
+  padding: $spacing-02;
+}
+
+.save-as-new-style {
+  background-color: $col_white;
+  color: $col_blue;
+  border: 1px solid $col_blue;
+  border-radius: 2px;
+  &:hover:enabled {
+    color: $col_blue_light;
+  }
+}

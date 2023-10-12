@@ -84,6 +84,14 @@ describe('AssembliesFacade', () => {
     expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.loadFolders({ parentFolderId: expectedParentId }));
   });
 
+  it('loadFoldersEmpty should dispatch a getRootFoldersEmpty action', () => {
+    const subject = TestBed.inject(AssembliesFacade);
+
+    subject.loadFoldersEmpty();
+
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.getRootFoldersEmpty());
+  });
+
   describe('createFolder', () => {
     it(`should dispatch a createFolder action`, () => {
       const subject = TestBed.inject(AssembliesFacade);

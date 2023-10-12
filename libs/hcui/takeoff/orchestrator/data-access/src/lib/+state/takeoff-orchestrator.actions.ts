@@ -74,12 +74,13 @@ export const linkLineItemAnnotation = createAction(
     count: number,
     estimateId: string,
     estimateLineItemId: string,
-    length: number } }>()
+    length: number,
+    itemDescription: string } }>()
 );
 
 export const linkLineItemAnnotationSuccess = createAction(
   '[TakeoffOrchestrator] Link LineItem Annotation Success',
-  props<{ linkInformation: { success: boolean;  estimateLineItemId: string; annotationGroupId: string}; }>()
+  props<{ linkInformation: { success: boolean;  estimateLineItemId: string; annotationGroupId: string; itemDescription: string }; }>()
 );
 
 export const linkLineItemAnnotationFailed = createAction(

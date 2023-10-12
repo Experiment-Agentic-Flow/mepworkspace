@@ -311,7 +311,6 @@
     "companySettings": "Paramètres de l'enterprise",
     "graphicalTakeoffSettings": "Paramètres de relevé de quantités graphique",
     "contacts": "Contacts",
-    "sites": "Sites",
     "manageAccount": "Gérer mon compte",
     "setMcaaToken": "Ajouter le token MCAA",
     "updateMcaaToken": "Mettre à jour le token MCAA",
@@ -716,7 +715,7 @@
       "noScaleSet": "Aucune échelle définie",
       "calibrateDrawing": "Calibrer le dessin"
     },
-    "assemblyLibraryUnavailable":"[Assembly Library is temporarily unavailable. <b>Work can continue in the rest of Estimation MEP</b>]"
+    "assemblyLibraryUnavailable": "[Assembly Library is temporarily unavailable. <b>Work can continue in the rest of Estimation MEP</b>]"
   },
   "breakdownFactoring": {
     "definingBreakdowns": "Définir les groupes",
@@ -935,47 +934,6 @@
     "countryPlaceholder": "Entrer un pays",
     "noCountriesFound": "Aucun pays trouvé"
   },
-  "sites": {
-    "title": "Sites",
-    "createNew": "Créer un site",
-    "noSite": "Il n'y a aucun site à afficher. Créez un site en appuyant sur le bouton \"Créer un site\".",
-    "createNewSite": "Créer un nouveau site",
-    "siteNameColumn": "Nom",
-    "backToSites": "Revenir aux sites",
-    "delete": "Supprimer",
-    "save": "Enregistrer",
-    "editSite": "Modifier le site",
-    "create": "Créer",
-    "cancel": "Annuler",
-    "discard": "Ignorer",
-    "discardChanges": "Ignorer les modifications",
-    "discardChangesWarningMessage": "Voulez-vous vraiment annuler les modifications ?",
-    "siteDetails": "Détails du Site",
-    "siteName": "Nom du Site",
-    "siteNameRequired": "Le nom du site est requis",
-    "address": "Adresse",
-    "addressLine1": "Ligne d'adresse 1",
-    "addressLine2": "Ligne d'adresse 2",
-    "city": "Ville",
-    "stateProvince": "État / Province / Région",
-    "postalCode": "CP / Code postal",
-    "country": "Pays",
-    "siteNamePlaceholder": "Entrer le nom du site",
-    "failedLoadSites": "Erreur lors du chargement des sites",
-    "failedSaveSite": "Erreur lors de l'enregistrement du site",
-    "failedDeleteSite": "Erreur lors de la suppression du site",
-    "deleteSite": "Supprimer le site",
-    "warningDelete": "Voulez-vous vraiment supprimer ce site?",
-    "noSitesFound": "Aucun site trouvé",
-    "typeToFilterOrEnter": "Taper pour filtrer",
-    "sitesPanel": {
-      "panelTitleForCreate": "Créer un site",
-      "panelTitleForEdit": "Modifier le site",
-      "cancelButton": "Annuler",
-      "createButton": "Créer",
-      "saveButton": "Enregistrer"
-    }
-  },
   "country-select": {
     "countryPlaceholder": "Entrer un pays",
     "noCountriesFound": "Aucun pays trouvé"
@@ -1007,8 +965,6 @@
   "workBreakdownStructure": {
     "addTag": "Ajouter une étiquette",
     "deleteTag": "Supprimer une étiquette",
-    "deleteTagDisabled": "Pour supprimer un article, sélectionnez d'abord une ligne",
-    "deleteTagEnabled": "Supprimer l'article",
     "tagName": "Nom de l'étiquette",
     "treeNames": {
       "Work Breakdown": "Subdivision",
@@ -1346,7 +1302,6 @@
     "favoriteLists": "Listes préférées",
     "myDistributors": "Mes Fournisseurs",
     "contacts": "Contacts",
-    "sites": "Sites",
     "attachments": "Gestionnaire de documents",
     "projects": "Projets"
   },

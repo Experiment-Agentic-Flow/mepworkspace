@@ -6,7 +6,7 @@ import { SupplyEntity } from './supply.models';
 export const SUPPLY_FEATURE_KEY = 'supply';
 
 export interface SupplyState extends SupplyEntity {
-  projectId?: string| undefined; //ProjectId
+  projectId?: string | undefined; //ProjectId
   supplyId?: string | undefined; // which Supply record has been selected;
   loaded: boolean; // has the Supply list been loaded
   error?: string | null; // last known error (if any)
@@ -24,62 +24,78 @@ export const initialSupplyState: SupplyState = {
 
 const reducer = createReducer(
   initialSupplyState,
-  on(SupplyActions.initPage, (state) => ({...state, loaded: false, error: null})),
-  on(SupplyActions.initializeSupply,(state) => ({...state, loaded: false, error: null})),
-  on(SupplyActions.initializeSupplySuccess,(state, {projectId, supplyId, supply}) =>({...state, 
-                                                                    loaded: true, 
-                                                                    projectId: projectId, 
-                                                                    supplyId: supplyId,                                                                 
-                                                                    supplyEntity: supply})),
-  on(SupplyActions.initializeSupplyFailure, (state, {error}) => ({...state, error: error, loaded: true})),
-  on(SupplyActions.updateSupplyOptions, (state) => ({...state, loaded: false, error: null}) ),
-  on(SupplyActions.updateSupplyOptionsSuccess,(state, {supply}) =>({...state, 
+  on(SupplyActions.initPage, (state) => ({ ...state, loaded: false, error: null })),
+  on(SupplyActions.initializeSupply, (state) => ({ ...state, loaded: false, error: null })),
+  on(SupplyActions.initializeSupplySuccess, (state, { projectId, supplyId, supply }) => ({
+    ...state,
     loaded: true,
-    supplyEntity: supply})),
-on(SupplyActions.updateSupplyOptionsFailure, (state, {error}) => ({...state, error : error, loaded: true})),
+    projectId: projectId,
+    supplyId: supplyId,
+    supplyEntity: supply
+  })),
+  on(SupplyActions.initializeSupplyFailure, (state, { error }) => ({ ...state, error: error, loaded: true })),
+  on(SupplyActions.updateSupplyOptions, (state) => ({ ...state, loaded: false, error: null })),
+  on(SupplyActions.updateSupplyOptionsSuccess, (state, { supply }) => ({
+    ...state,
+    loaded: true,
+    supplyEntity: supply
+  })),
+  on(SupplyActions.updateSupplyOptionsFailure, (state, { error }) => ({ ...state, error: error, loaded: true })),
 
-on(SupplyActions.updateSupply, (state) => ({...state, loaded: false, error: null}) ),
-on(SupplyActions.updateSupplySuccess,(state, {applyResponse}) =>({...state, 
-  loaded: true, 
-  applySuccess: applyResponse.success,
-  applyErrors: applyResponse.errors})),
-on(SupplyActions.updateSupplyFailure, (state, {error}) => ({...state, error: error, loaded: true})),
+  on(SupplyActions.updateSupply, (state) => ({ ...state, loaded: false, error: null })),
+  on(SupplyActions.updateSupplySuccess, (state, { applyResponse }) => ({
+    ...state,
+    loaded: true,
+    applySuccess: applyResponse.success,
+    applyErrors: applyResponse.errors
+  })),
+  on(SupplyActions.updateSupplyFailure, (state, { error }) => ({ ...state, error: error, loaded: true })),
 
-on(SupplyActions.update1PhaseVoltage, (state) => ({...state, loaded: false, error: null}) ),
-on(SupplyActions.update1PhaseVoltageSuccess,(state, {voltage}) =>({...state, 
-  loaded: true, 
-  supplyEntity: 
-    {...state.supplyEntity, 
-      currentState : 
-      {...state.supplyEntity?.currentState, nominalSinglePhaseVoltage: voltage
+  on(SupplyActions.update1PhaseVoltage, (state) => ({ ...state, loaded: false, error: null })),
+  on(SupplyActions.update1PhaseVoltageSuccess, (state, { voltage }) => ({
+    ...state,
+    loaded: true,
+    supplyEntity:
+    {
+      ...state.supplyEntity,
+      currentState:
+      {
+        ...state.supplyEntity?.currentState, nominalSinglePhaseVoltage: voltage
       }
     }
   })),
-on(SupplyActions.update1PhaseVoltageFailure, (state, {error}) => ({...state, error, loaded: true})),
+  on(SupplyActions.update1PhaseVoltageFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
-on(SupplyActions.update3PhaseVoltage, (state) => ({...state, loaded: false, error: null}) ),
-on(SupplyActions.update3PhaseVoltageSuccess,(state, {voltage}) =>({...state, 
-  loaded: true, 
-  supplyEntity: 
-    {...state.supplyEntity, 
-      currentState : 
-        {...state.supplyEntity?.currentState, nominalThreePhaseVoltage: voltage
-        }
+  on(SupplyActions.update3PhaseVoltage, (state) => ({ ...state, loaded: false, error: null })),
+  on(SupplyActions.update3PhaseVoltageSuccess, (state, { voltage }) => ({
+    ...state,
+    loaded: true,
+    supplyEntity:
+    {
+      ...state.supplyEntity,
+      currentState:
+      {
+        ...state.supplyEntity?.currentState, nominalThreePhaseVoltage: voltage
+      }
     }
   })),
-on(SupplyActions.update3PhaseVoltageFailure, (state, {error}) => ({...state, error, loaded: true})),
+  on(SupplyActions.update3PhaseVoltageFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
-on(SupplyActions.getFaultLevels, (state) => ({...state, loaded: false, error: null}) ),
-on(SupplyActions.getFaultLevelsSuccess,(state, {typeOfFaultLevel, faultLevels}) =>{
-  if(typeOfFaultLevel === "Phase"){
-    return ({...state, 
-      loaded: true,
-      supplyEntity: 
-        {...state.supplyEntity, 
-          currentState: 
-          {...state.supplyEntity?.currentState,
+  on(SupplyActions.getFaultLevels, (state) => ({ ...state, loaded: false, error: null })),
+  on(SupplyActions.getFaultLevelsSuccess, (state, { typeOfFaultLevel, faultLevels }) => {
+    if (typeOfFaultLevel === "Phase") {
+      return ({
+        ...state,
+        loaded: true,
+        supplyEntity:
+        {
+          ...state.supplyEntity,
+          currentState:
+          {
+            ...state.supplyEntity?.currentState,
             phaseFaultLevels:
-            {...state.supplyEntity?.currentState?.phaseFaultLevels!, 
+            {
+              ...state.supplyEntity?.currentState?.phaseFaultLevels!,
               faultCurrent: faultLevels.faultCurrent,
               powerFactor: faultLevels.powerFactor,
               ze: faultLevels.ze,
@@ -89,16 +105,20 @@ on(SupplyActions.getFaultLevelsSuccess,(state, {typeOfFaultLevel, faultLevels}) 
           }
         }
       });
-  }
-  else if(typeOfFaultLevel === "Earth"){
-    return ({...state, 
-      loaded: true,
-      supplyEntity: 
-        {...state.supplyEntity, 
-          currentState: 
-          {...state.supplyEntity?.currentState,
+    }
+    else if (typeOfFaultLevel === "Earth") {
+      return ({
+        ...state,
+        loaded: true,
+        supplyEntity:
+        {
+          ...state.supplyEntity,
+          currentState:
+          {
+            ...state.supplyEntity?.currentState,
             earthFaultLevels:
-            {...state.supplyEntity?.currentState?.earthFaultLevels!, 
+            {
+              ...state.supplyEntity?.currentState?.earthFaultLevels!,
               faultCurrent: faultLevels.faultCurrent,
               powerFactor: faultLevels.powerFactor,
               ze: faultLevels.ze,
@@ -108,287 +128,389 @@ on(SupplyActions.getFaultLevelsSuccess,(state, {typeOfFaultLevel, faultLevels}) 
           }
         }
       });
-  }
-  return state;
-}),
-on(SupplyActions.getFaultLevelsFailure, (state, {error}) => ({...state, error, loaded: true})),
+    }
+    return state;
+  }),
+  on(SupplyActions.getFaultLevelsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
-on(SupplyActions.setPhase,(state, {phase}) =>({...state, 
-  supplyEntity: 
-    {...state.supplyEntity, 
-      currentState: 
-      {...state.supplyEntity?.currentState, phase: phase
+  on(SupplyActions.setPhase, (state, { phase }) => ({
+    ...state,
+    supplyEntity:
+    {
+      ...state.supplyEntity,
+      currentState:
+      {
+        ...state.supplyEntity?.currentState, phase: phase
       }
     }
   })),
 
-on(SupplyActions.setFrequency,(state, {frequency}) =>({...state, 
-  supplyEntity: 
-    {...state.supplyEntity, 
-      currentState: 
-      {...state.supplyEntity?.currentState, frequency: frequency
+  on(SupplyActions.setFrequency, (state, { frequency }) => ({
+    ...state,
+    supplyEntity:
+    {
+      ...state.supplyEntity,
+      currentState:
+      {
+        ...state.supplyEntity?.currentState, frequency: frequency
       }
     }
   })),
 
-on(SupplyActions.set3PhaseVoltage,(state, {voltage}) =>({...state, 
-  supplyEntity: 
-    {...state.supplyEntity, 
-      currentState: 
-      {...state.supplyEntity?.currentState, nominalThreePhaseVoltage: voltage
-      }
-    }
-  })),
-  
-on(SupplyActions.set1PhaseVoltage,(state, {voltage}) =>({...state, 
-  supplyEntity: 
-    {...state.supplyEntity, 
-      currentState: 
-      {...state.supplyEntity?.currentState, nominalSinglePhaseVoltage: voltage
-      }
-    }
-  })),  
-
-on(SupplyActions.setPhaseConductorSizingMode,(state, {phaseConductorSizingMode}) =>({...state, 
-  supplyEntity: 
-    {...state.supplyEntity, 
-      currentState: 
-      {...state.supplyEntity?.currentState, phaseConductorSizingMode: phaseConductorSizingMode
+  on(SupplyActions.set3PhaseVoltage, (state, { voltage }) => ({
+    ...state,
+    supplyEntity:
+    {
+      ...state.supplyEntity,
+      currentState:
+      {
+        ...state.supplyEntity?.currentState, nominalThreePhaseVoltage: voltage
       }
     }
   })),
 
-on(SupplyActions.setNumberInParallel,(state, {numberInParallel}) =>({...state, 
-  supplyEntity: 
-    {...state.supplyEntity, 
-      currentState: 
-      {...state.supplyEntity?.currentState, numberInParallel: numberInParallel
+  on(SupplyActions.set1PhaseVoltage, (state, { voltage }) => ({
+    ...state,
+    supplyEntity:
+    {
+      ...state.supplyEntity,
+      currentState:
+      {
+        ...state.supplyEntity?.currentState, nominalSinglePhaseVoltage: voltage
       }
     }
   })),
 
-on(SupplyActions.setSystemEarthing,(state, {systemEarthing}) =>({...state, 
-  supplyEntity: 
-    {...state.supplyEntity, 
-      currentState: 
-      {...state.supplyEntity?.currentState, systemEarthing: systemEarthing
+  on(SupplyActions.setPhaseConductorSizingMode, (state, { phaseConductorSizingMode }) => ({
+    ...state,
+    supplyEntity:
+    {
+      ...state.supplyEntity,
+      currentState:
+      {
+        ...state.supplyEntity?.currentState, phaseConductorSizingMode: phaseConductorSizingMode
       }
     }
   })),
 
-on(SupplyActions.setProtectiveEquipotentialBonding,(state, {protectiveEquipotentialBonding}) =>({...state, 
-  supplyEntity: 
-    {...state.supplyEntity, 
-      currentState: 
-      {...state.supplyEntity?.currentState,
+  on(SupplyActions.setNumberInParallel, (state, { numberInParallel }) => ({
+    ...state,
+    supplyEntity:
+    {
+      ...state.supplyEntity,
+      currentState:
+      {
+        ...state.supplyEntity?.currentState, numberInParallel: numberInParallel
+      }
+    }
+  })),
+
+  on(SupplyActions.setSystemEarthing, (state, { systemEarthing }) => ({
+    ...state,
+    supplyEntity:
+    {
+      ...state.supplyEntity,
+      currentState:
+      {
+        ...state.supplyEntity?.currentState, systemEarthing: systemEarthing
+      }
+    }
+  })),
+
+  on(SupplyActions.setProtectiveEquipotentialBonding, (state, { protectiveEquipotentialBonding }) => ({
+    ...state,
+    supplyEntity:
+    {
+      ...state.supplyEntity,
+      currentState:
+      {
+        ...state.supplyEntity?.currentState,
         ttEarthingSettings:
-        {...state.supplyEntity?.currentState?.ttEarthingSettings!, protectiveEquipotentialBonding: protectiveEquipotentialBonding
+        {
+          ...state.supplyEntity?.currentState?.ttEarthingSettings!, protectiveEquipotentialBonding: protectiveEquipotentialBonding
         }
       }
     }
   })),
 
-  on(SupplyActions.setVoltageDropSettings,(state, {voltageDropSettings}) =>({...state, 
-    supplyEntity: 
-      {...state.supplyEntity, 
-        currentState: 
-        {...state.supplyEntity?.currentState, voltageDropSettings: voltageDropSettings
-        }
+  on(SupplyActions.setVoltageDropSettings, (state, { voltageDropSettings }) => ({
+    ...state,
+    supplyEntity:
+    {
+      ...state.supplyEntity,
+      currentState:
+      {
+        ...state.supplyEntity?.currentState, voltageDropSettings: voltageDropSettings
       }
-    })),
-    
-  on(SupplyActions.setFaultLevelFaultCurrent,(state, {typeOfFaultLevel, faultLevelFaultCurrent}) =>{
-    if(typeOfFaultLevel === "Phase"){
-      return ({...state, 
-        supplyEntity: 
-          {...state.supplyEntity, 
-            currentState: 
-            {...state.supplyEntity?.currentState,
-              phaseFaultLevels:
-              {...state.supplyEntity?.currentState?.phaseFaultLevels!, faultCurrent: faultLevelFaultCurrent
-              }
-            }
-          }
-        });
     }
-    else if(typeOfFaultLevel === "Earth"){
-      return ({...state, 
-        supplyEntity: 
-          {...state.supplyEntity, 
-            currentState: 
-            {...state.supplyEntity?.currentState,
-              earthFaultLevels:
-              {...state.supplyEntity?.currentState?.earthFaultLevels!, faultCurrent: faultLevelFaultCurrent
-              }
-            }
-          }
-        });
-    }
-    return state;
-  }),
+  })),
 
-  on(SupplyActions.setFaultLevelPowerFactor,(state, {typeOfFaultLevel, faultLevelPowerFactor}) =>{
-    if(typeOfFaultLevel === "Phase"){
-      return ({...state, 
-        supplyEntity: 
-          {...state.supplyEntity, 
-            currentState: 
-            {...state.supplyEntity?.currentState,
-              phaseFaultLevels:
-              {...state.supplyEntity?.currentState?.phaseFaultLevels!, powerFactor: faultLevelPowerFactor
-              }
+  on(SupplyActions.setFaultLevelFaultCurrent, (state, { typeOfFaultLevel, faultLevelFaultCurrent }) => {
+    if (typeOfFaultLevel === "Phase") {
+      return ({
+        ...state,
+        supplyEntity:
+        {
+          ...state.supplyEntity,
+          currentState:
+          {
+            ...state.supplyEntity?.currentState,
+            phaseFaultLevels:
+            {
+              ...state.supplyEntity?.currentState?.phaseFaultLevels!, faultCurrent: faultLevelFaultCurrent
             }
           }
-        });
-    }
-    else if(typeOfFaultLevel === "Earth"){
-      return ({...state, 
-        supplyEntity: 
-          {...state.supplyEntity, 
-            currentState: 
-            {...state.supplyEntity?.currentState,
-              earthFaultLevels:
-              {...state.supplyEntity?.currentState?.earthFaultLevels!, powerFactor: faultLevelPowerFactor
-              }
-            }
-          }
-        });
-    }
-    return state;
-  }),
-
-  on(SupplyActions.setFaultLevelZe,(state, {typeOfFaultLevel, faultLevelZe}) =>{
-    if(typeOfFaultLevel === "Phase"){
-      return ({...state, 
-        supplyEntity: 
-          {...state.supplyEntity, 
-            currentState: 
-            {...state.supplyEntity?.currentState,
-              phaseFaultLevels:
-              {...state.supplyEntity?.currentState?.phaseFaultLevels!, ze: faultLevelZe
-              }
-            }
-          }
-        });
-    }
-    else if(typeOfFaultLevel === "Earth"){
-      return ({...state, 
-        supplyEntity: 
-          {...state.supplyEntity, 
-            currentState: 
-            {...state.supplyEntity?.currentState,
-              earthFaultLevels:
-              {...state.supplyEntity?.currentState?.earthFaultLevels!, ze: faultLevelZe
-              }
-            }
-          }
-        });
-    }
-    return state;
-  }),
-
-  on(SupplyActions.setFaultLevelRe,(state, {typeOfFaultLevel, faultLevelRe}) =>{
-    if(typeOfFaultLevel === "Phase"){
-      return ({...state, 
-        supplyEntity: 
-          {...state.supplyEntity, 
-            currentState: 
-            {...state.supplyEntity?.currentState,
-              phaseFaultLevels:
-              {...state.supplyEntity?.currentState?.phaseFaultLevels!, re: faultLevelRe
-              }
-            }
-          }
-        });
-    }
-    else if(typeOfFaultLevel === "Earth"){
-      return ({...state, 
-        supplyEntity: 
-          {...state.supplyEntity, 
-            currentState: 
-            {...state.supplyEntity?.currentState,
-              earthFaultLevels:
-              {...state.supplyEntity?.currentState?.earthFaultLevels!, re: faultLevelRe
-              }
-            }
-          }
-        });
-    }
-    return state;
-  }),
-
-  on(SupplyActions.setFaultLevelXe,(state, {typeOfFaultLevel, faultLevelXe}) =>{
-    if(typeOfFaultLevel === "Phase"){
-      return ({...state, 
-        supplyEntity: 
-          {...state.supplyEntity, 
-            currentState: 
-            {...state.supplyEntity?.currentState,
-              phaseFaultLevels:
-              {...state.supplyEntity?.currentState?.phaseFaultLevels!, xe: faultLevelXe
-              }
-            }
-          }
-        });
-    }
-    else if(typeOfFaultLevel === "Earth"){
-      return ({...state, 
-        supplyEntity: 
-          {...state.supplyEntity, 
-            currentState: 
-            {...state.supplyEntity?.currentState,
-              earthFaultLevels:
-              {...state.supplyEntity?.currentState?.earthFaultLevels!, xe: faultLevelXe
-              }
-            }
-          }
-        });
-    }
-    return state;
-  }),
-
-  on(SupplyActions.setTnEarthingSettings,(state, {tnEarthingSettings}) =>({...state, 
-    supplyEntity: 
-      {...state.supplyEntity, 
-        currentState: 
-        {...state.supplyEntity?.currentState, tnEarthingSettings: tnEarthingSettings
         }
+      });
+    }
+    else if (typeOfFaultLevel === "Earth") {
+      return ({
+        ...state,
+        supplyEntity:
+        {
+          ...state.supplyEntity,
+          currentState:
+          {
+            ...state.supplyEntity?.currentState,
+            earthFaultLevels:
+            {
+              ...state.supplyEntity?.currentState?.earthFaultLevels!, faultCurrent: faultLevelFaultCurrent
+            }
+          }
+        }
+      });
+    }
+    return state;
+  }),
+
+  on(SupplyActions.setFaultLevelPowerFactor, (state, { typeOfFaultLevel, faultLevelPowerFactor }) => {
+    if (typeOfFaultLevel === "Phase") {
+      return ({
+        ...state,
+        supplyEntity:
+        {
+          ...state.supplyEntity,
+          currentState:
+          {
+            ...state.supplyEntity?.currentState,
+            phaseFaultLevels:
+            {
+              ...state.supplyEntity?.currentState?.phaseFaultLevels!, powerFactor: faultLevelPowerFactor
+            }
+          }
+        }
+      });
+    }
+    else if (typeOfFaultLevel === "Earth") {
+      return ({
+        ...state,
+        supplyEntity:
+        {
+          ...state.supplyEntity,
+          currentState:
+          {
+            ...state.supplyEntity?.currentState,
+            earthFaultLevels:
+            {
+              ...state.supplyEntity?.currentState?.earthFaultLevels!, powerFactor: faultLevelPowerFactor
+            }
+          }
+        }
+      });
+    }
+    return state;
+  }),
+
+  on(SupplyActions.setFaultLevelZe, (state, { typeOfFaultLevel, faultLevelZe }) => {
+    if (typeOfFaultLevel === "Phase") {
+      return ({
+        ...state,
+        supplyEntity:
+        {
+          ...state.supplyEntity,
+          currentState:
+          {
+            ...state.supplyEntity?.currentState,
+            phaseFaultLevels:
+            {
+              ...state.supplyEntity?.currentState?.phaseFaultLevels!, ze: faultLevelZe
+            }
+          }
+        }
+      });
+    }
+    else if (typeOfFaultLevel === "Earth") {
+      return ({
+        ...state,
+        supplyEntity:
+        {
+          ...state.supplyEntity,
+          currentState:
+          {
+            ...state.supplyEntity?.currentState,
+            earthFaultLevels:
+            {
+              ...state.supplyEntity?.currentState?.earthFaultLevels!, ze: faultLevelZe
+            }
+          }
+        }
+      });
+    }
+    return state;
+  }),
+
+  on(SupplyActions.setFaultLevelRe, (state, { typeOfFaultLevel, faultLevelRe }) => {
+    if (typeOfFaultLevel === "Phase") {
+      return ({
+        ...state,
+        supplyEntity:
+        {
+          ...state.supplyEntity,
+          currentState:
+          {
+            ...state.supplyEntity?.currentState,
+            phaseFaultLevels:
+            {
+              ...state.supplyEntity?.currentState?.phaseFaultLevels!, re: faultLevelRe
+            }
+          }
+        }
+      });
+    }
+    else if (typeOfFaultLevel === "Earth") {
+      return ({
+        ...state,
+        supplyEntity:
+        {
+          ...state.supplyEntity,
+          currentState:
+          {
+            ...state.supplyEntity?.currentState,
+            earthFaultLevels:
+            {
+              ...state.supplyEntity?.currentState?.earthFaultLevels!, re: faultLevelRe
+            }
+          }
+        }
+      });
+    }
+    return state;
+  }),
+
+  on(SupplyActions.setFaultLevelXe, (state, { typeOfFaultLevel, faultLevelXe }) => {
+    if (typeOfFaultLevel === "Phase") {
+      return ({
+        ...state,
+        supplyEntity:
+        {
+          ...state.supplyEntity,
+          currentState:
+          {
+            ...state.supplyEntity?.currentState,
+            phaseFaultLevels:
+            {
+              ...state.supplyEntity?.currentState?.phaseFaultLevels!, xe: faultLevelXe
+            }
+          }
+        }
+      });
+    }
+    else if (typeOfFaultLevel === "Earth") {
+      return ({
+        ...state,
+        supplyEntity:
+        {
+          ...state.supplyEntity,
+          currentState:
+          {
+            ...state.supplyEntity?.currentState,
+            earthFaultLevels:
+            {
+              ...state.supplyEntity?.currentState?.earthFaultLevels!, xe: faultLevelXe
+            }
+          }
+        }
+      });
+    }
+    return state;
+  }),
+
+  on(SupplyActions.setTnEarthingSettings, (state, { tnEarthingSettings }) => ({
+    ...state,
+    supplyEntity:
+    {
+      ...state.supplyEntity,
+      currentState:
+      {
+        ...state.supplyEntity?.currentState, tnEarthingSettings: tnEarthingSettings
       }
+    }
+  })),
+
+  on(SupplyActions.fetchTnEarthingSettingsOptions, (state) => (
+    {
+      ...state,
+      loaded: false,
+      error: null
     })),
 
-    on(SupplyActions.fetchTnEarthingSettingsOptions, (state) => (
-      {...state, 
-      loaded: false, 
-      error: null})),
+  on(SupplyActions.fetchTnEarthingSettingsOptionsSuccess, (state, { tnEarthingSettingsOptions }) => ({
+    ...state,
+    loaded: true,
+    supplyEntity:
+    {
+      ...state.supplyEntity,
+      options:
+      {
+        ...state.supplyEntity?.options!,
+        tnEarthingSettings: tnEarthingSettingsOptions
+      }
+    }
+  })),
 
-    on(SupplyActions.fetchTnEarthingSettingsOptionsSuccess,(state, {tnEarthingSettingsOptions}) =>({...state, 
-      loaded: true, 
-      supplyEntity: 
-        {...state.supplyEntity, 
-          options: 
-          {...state.supplyEntity?.options!, 
-            tnEarthingSettings: tnEarthingSettingsOptions
-          }
-        }
-      })),
+  on(SupplyActions.fetchTnEarthingSettingsOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
-    on(SupplyActions.fetchTnEarthingSettingsOptionsFailure, (state, {error}) => ({...state, error, loaded: true})),
+  on(SupplyActions.calcFaultLevelByTnSupply, (state) => ({ ...state, loaded: false, error: null })),
 
-    on(SupplyActions.calcFaultLevelByTnSupply, (state) => ({...state, loaded: false, error: null}) ),
+  on(SupplyActions.calcFaultLevelByTnSupplySuccess, (state, { faultLevelResponse }) => ({
+    ...state,
+    loaded: true,
+    supplyEntity:
+    {
+      ...state.supplyEntity,
+      currentState:
+      {
+        ...state.supplyEntity?.currentState,
+        earthFaultLevels: faultLevelResponse.earthFaultLevels!,
+        phaseFaultLevels: faultLevelResponse.phaseFaultLevels!
+      }
+    }
+  })),
 
-    on(SupplyActions.calcFaultLevelByTnSupplySuccess,(state, {faultLevelResponse}) =>({...state, 
-      loaded: true, 
-      supplyEntity: 
-        {...state.supplyEntity, 
-          currentState: 
-          {...state.supplyEntity?.currentState, 
-            earthFaultLevels: faultLevelResponse.earthFaultLevels!,
-            phaseFaultLevels: faultLevelResponse.phaseFaultLevels!
-          }
-        }
-      })),
+  on(SupplyActions.calcFaultLevelByTnSupplyFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
-    on(SupplyActions.calcFaultLevelByTnSupplyFailure, (state, {error}) => ({...state, error, loaded: true})),
+  on(SupplyActions.setSupplyName, (state, { supplyName }) =>
+  ({
+    ...state,
+    supplyEntity: {
+      ...state.supplyEntity,
+      currentState: {
+        ...state.supplyEntity?.currentState,
+        name: supplyName,
+      }
+    }
+  })),
+
+  on(SupplyActions.setSupplyDesc, (state, { supplyDesc }) => ({
+    ...state,
+    supplyEntity: {
+      ...state.supplyEntity,
+      currentState: {
+        ...state.supplyEntity?.currentState,
+        description: supplyDesc
+      }
+    }
+  }))
 );
 
 export function supplyReducer(state: SupplyState | undefined, action: Action) {

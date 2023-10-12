@@ -4,6 +4,8 @@ import { PricingResultsGridColumnDefinition } from './pricing-results-grid-colum
 import { StateService } from '../../../application-services/state.service';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
+import { AlternatesGroupingTemplateComponent } from '../templates/alternates-grouping-template.component';
+import { ItemDescriptionCellTemplateComponent } from '../../../templates/item-description-cell-template.component';
 
 const stateServiceStub = MockService(StateService, {
   isCurrencySymbolVisible$: EMPTY,
@@ -23,10 +25,27 @@ describe('PricingResultsGridColumnDefinition', () => {
   describe('configure pricing results grid columns', () => {
     const cases = [
       {
+        propertyName: 'groupAlternate',
+        expected: {
+          dataField: 'groupAlternate',
+          sortOrder: 'desc',
+          groupIndex: 99,
+          allowGrouping: true,
+          customGroupCellTemplate: {
+            templateName: 'alternatesGroupTemplate',
+            component: AlternatesGroupingTemplateComponent,
+          }
+        }
+      },
+      {
         propertyName: 'itemDescription',
         expected: {
           dataField: 'itemDescription',
-          width: 300,
+          width: 400,
+          customCellTemplate: {
+            templateName: 'itemDescriptionTemplate',
+            component: ItemDescriptionCellTemplateComponent,
+          }
         },
       },
       {

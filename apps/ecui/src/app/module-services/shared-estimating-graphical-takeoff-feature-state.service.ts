@@ -35,6 +35,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   allLayers$ = this.layersFacade.layers$;
   allScales$ = this.drawingsFacade.allScales$;
   autoRenameDrawingEnabled$ = this.licenseFacade.featureDevAutoRenameDrawing$;
+  canBranchLengthTakeoff$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_BranchLengthTakeoff));
   canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
     map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
   );
@@ -55,15 +56,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     map((data) => data.TruEst_LC_2DCanvas_AutomateTakeoff || environment.features.automateTakeoffTool)
   );
   enableDebugTool$ = of(environment.features.debugTools);
-  enableLegend$ = this.licenseFacade.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_DrawingLegend || environment.features.drawingLegend)
-  );
-  enableLengthTool$ = this.licenseFacade.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_LengthAnnotation || environment.features.lengthTool)
-  );
-  enableManualCountTool$ = this.licenseFacade.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_ManualCountAnnotation || environment.features.manualCountTool)
-  );
   enableMergeSplitAnnotations$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_MergeSplitAnnotations || environment.features.mergeSplit)
   );
@@ -71,9 +63,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     map((data) => data.TruEst_LC_MultiPageRuns || environment.features.multiPageRuns)
   );
   enableOrganizeDrawings$ = of(false);
-  featureMeasurementSummary$ = this.licenseFacade.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_MeasurementSummary || environment.features.measurementSummary)
-  );
   featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SaveOverlays));
   featureOverlaySettings$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_OverlaySettings));
   isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
@@ -106,7 +95,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     })
   );
   showVerticalLength$ = this.canvasSettings$.pipe(pluck('showVerticalLength'));
-  featureLinkUnlinkAnnotation$ = this.licenseFacade.featureLinkUnlinkAnnotation$;
+  isPrimaryDrawingWindowDetachable$ = of(false);
 
   canDeleteLinkedAnnotations = () => false;
   deleteDrawingOverlay = (drawingOverlayId: string) => {

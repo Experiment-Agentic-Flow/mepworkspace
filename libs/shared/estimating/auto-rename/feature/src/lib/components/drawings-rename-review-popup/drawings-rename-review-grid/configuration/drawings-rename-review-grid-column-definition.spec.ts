@@ -2,7 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 import { DrawingsRenameReviewGridColumnDefinition } from './drawings-rename-review-grid-column-definition';
-import { NameNotDetectedNotificationCellTemplate } from '../templates/name-not-detected-notification-cell-template.component';
+import { AutoRenameResultEditCellTemplateComponent } from '../templates/auto-rename-edit-cell-template/auto-rename-result-edit-cell-template.component';
+import { AutoRenameResultCellTemplateComponent } from '../templates/auto-rename-cell-template/auto-rename-result-cell-template.component';
 
 describe('DrawingsRenameReviewGridColumnDefinition', () => {
   beforeEach(() => {
@@ -27,8 +28,12 @@ describe('DrawingsRenameReviewGridColumnDefinition', () => {
           dataField: 'extractedDrawingName',
           width: '50%',
           customCellTemplate: {
-            component: NameNotDetectedNotificationCellTemplate,
-            templateName: 'nameNotDetectedNotificationCellTemplate',
+            component: AutoRenameResultCellTemplateComponent,
+            templateName: 'autoRenameResultCellTemplateComponent',
+          },
+          customEditCellTemplate: {
+            component: AutoRenameResultEditCellTemplateComponent,
+            templateName: 'autoRenameResultEditCellTemplateComponent',
           },
         },
       },

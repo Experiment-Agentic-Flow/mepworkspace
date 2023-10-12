@@ -62,13 +62,18 @@
                   <ng-content select="[manageProjectFirstColumnAdditionalFieldsUnderProjectName]"></ng-content>
 
                   <div class="form-group">
-                    <label class="theme-input-label">{{ t('projects.projectDescription') }} </label>
+                    <div class="fx-layout-align-space-between-center">
+                      <label class="theme-input-label margin-bottom-10">{{ t('projects.projectDescription') }} </label>
+                      <label class="theme-input-label margin-top-8">
+                        {{ projectForm.get('projectDescription').value?.length || 0 }} / {{ PROJECT_DESCRIPTION_MAX_LENGTH }}</label>
+                    </div>
                     <textarea
                       id="projectDescription"
                       class="theme-input"
                       name="projectDescription"
                       formControlName="projectDescription"
                       [placeholder]="t('projects.projectDescriptionPlaceholder')"
+                      maxlength="{{ PROJECT_DESCRIPTION_MAX_LENGTH }}"
                     >
                     </textarea>
                   </div>

@@ -10,14 +10,6 @@ import { TakeoffLaborGridColumnDefinition } from './configuration/takeoff-labor-
 import { TakeoffLaborComponent } from './takeoff-labor.component';
 
 describe('TakeoffLaborComponent', () => {
-  const columnDefinitionsStub = {
-    labor: {},
-    laborQuantity: {
-      caption: '',
-    },
-    laborTotal: {},
-  };
-
   const takeoffLaborSubject = new BehaviorSubject({
     labor: 38.79,
     laborQuantity: 9,
@@ -50,8 +42,6 @@ describe('TakeoffLaborComponent', () => {
       })
       .compileComponents();
   }));
-
-  beforeEach(() => {});
 
   it('should create', () => {
     const fixture = TestBed.createComponent(TakeoffLaborComponent);

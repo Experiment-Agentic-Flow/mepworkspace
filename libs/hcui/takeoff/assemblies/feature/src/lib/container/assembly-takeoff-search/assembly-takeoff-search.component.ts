@@ -1,46 +1,30 @@
-import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
-import { AssemblyTakeoffSearchFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { featureScopeName as coreFeatureScopeName } from '@hcworkspace/hcui/takeoff/core/feature';
-import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
-import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { Subject } from 'rxjs';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
+import { Observable, Subject } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
-
 @Component({
   selector: 'mep-assembly-takeoff',
   templateUrl: './assembly-takeoff-search.component.html',
   styleUrls: ['./assembly-takeoff-search.component.scss'],
-  providers: [AssemblyTakeoffSearchFacade],
+  providers: [AssemblyFacade],
 })
 export class AssemblyTakeoffSearchComponent implements OnInit, OnDestroy {
-  contentSearchOptions = new ContentSearchOptions();
-
+  providerConfigs$: Observable<ContentSearchProviderConfig[]>;
   unsubscribe$ = new Subject();
 
   constructor(
     private stateService: TakeoffAssembliesFeatureStateServiceInterface,
-    private translocoService: TranslocoService,
-    private assemblyTakeoffSearchFacade: AssemblyTakeoffSearchFacade,
-    @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
-  ) {
-    const featureScope = scopes.find((x) => x.scope === coreFeatureScopeName);
-    this.translocoService
-      .selectTranslate('takeoff.addTakeoffButton', {}, featureScope)
-      .pipe(take(1))
-      .subscribe((translation) => (this.contentSearchOptions.actions.addSearchItem.text = translation));
-  }
+    private assemblyFacade: AssemblyFacade
+  ) {}
 
   ngOnInit() {
-    this.stateService.searchProviderConfigs$.pipe(take(1)).subscribe((providerConfigs) => {
-      this.contentSearchOptions.providers = providerConfigs;
-    });
+    this.providerConfigs$ = this.stateService.searchProviderConfigs$.pipe(take(1));
   }
 
-  onContentSearchReady(options: ContentSearchOptions) {
-    options?.api?.events.searchItemsAdded$.subscribe((e) => {
-      this.assemblyTakeoffSearchFacade.contentSelected(e.providerKey, e.data[0].id);
-    });
+  onTakeoffClicked(e) {
+    this.assemblyFacade.assemblySelectedForTakeoff(e.providerKey, e.item.id);
   }
 
   ngOnDestroy() {

@@ -1,5 +1,5 @@
 import { SimpleChange, SimpleChanges } from '@angular/core';
-import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -8,11 +8,7 @@ import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ActiveCanvasService, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import {
-  CanvasCommand,
-  CANVAS_OBJECT_GROUP_TYPE,
-  COMMAND,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { COMMAND, CanvasCommand, CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
@@ -113,7 +109,10 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
-    (toolsService.getWorkspaceTools as jasmine.Spy).and.returnValue([{ id: 'workspace-tool' } as CanvasCommand]);
+    (toolsService.getWorkspaceTools as jasmine.Spy).and.returnValue([
+      { id: 'workspace-tool1', tool: { name: 'workspaceTool1Name' } } as CanvasCommand,
+      { id: 'workspace-tool2', tool: { name: 'workspaceTool2Name' } } as CanvasCommand,
+    ]);
     (toolsService.getTakeoffTools as jasmine.Spy).and.returnValue([{ id: 'takeoff-tool' } as CanvasCommand]);
     (toolsService.getNonTakeoffTools as jasmine.Spy).and.returnValue([{ id: 'non-takeoff-tool' } as CanvasCommand]);
     (toolsService.getModeTools as jasmine.Spy).and.returnValue([{ id: 'mode-tool' } as CanvasCommand]);
@@ -144,21 +143,35 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
   });
 
   beforeEach(() => {
+    component = undefined;
+    fixture = undefined;
+  });
+
+  function createComponent() {
     fixture = TestBed.createComponent(MainGraphicalTakeoffToolbarComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
+    return component;
+  }
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(createComponent()).toBeTruthy();
   });
 
   it('should initialize component', () => {
-    expect(component.shortcutToolsReadOnlyExceptCommands).toEqual([COMMAND.nextDrawing, COMMAND.previousDrawing]);
+    expect(createComponent().shortcutToolsReadOnlyExceptCommands).toEqual([
+      COMMAND.nextDrawing,
+      COMMAND.previousDrawing,
+    ]);
   });
 
   it('should initialize tools', () => {
-    expect(component.workspaceTools).toEqual([{ id: 'workspace-tool', enabled: true } as CanvasCommand]);
+    createComponent();
+
+    expect(component.workspaceTools).toEqual([
+      { id: 'workspace-tool1', tool: { name: 'workspaceTool1Name' }, enabled: true, state: false } as CanvasCommand,
+      { id: 'workspace-tool2', tool: { name: 'workspaceTool2Name' }, enabled: true, state: false } as CanvasCommand,
+    ]);
     expect(component.takeoffTools).toEqual([{ id: 'takeoff-tool' } as CanvasCommand]);
     expect(component.nonTakeoffTools).toEqual([{ id: 'non-takeoff-tool' } as CanvasCommand]);
     expect(component.modeTools).toEqual([{ id: 'mode-tool' } as CanvasCommand]);
@@ -167,7 +180,31 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     expect(component.shortcutTools).toEqual([{ id: 'shortcut-tool' } as CanvasCommand]);
   });
 
+  it("should set workspace tools's state based on active tool", () => {
+    const activeTool$ = new BehaviorSubject<CanvasTool>(undefined);
+    activeCanvasService.activeTool$ = activeTool$;
+
+    createComponent();
+
+    const workspaceTool1 = component.workspaceTools[0];
+    const workspaceTool2 = component.workspaceTools[1];
+
+    expect(workspaceTool1.state).toBeFalse();
+    expect(workspaceTool2.state).toBeFalse();
+
+    activeTool$.next({ name: 'workspaceTool1Name' });
+
+    expect(workspaceTool1.state).toBeTrue();
+    expect(workspaceTool2.state).toBeFalse();
+
+    activeTool$.next({ name: 'workspaceTool2Name' });
+
+    expect(workspaceTool1.state).toBeFalse();
+    expect(workspaceTool2.state).toBeTrue();
+  });
+
   it('should emit toolSelected event when onToolSelected() is called', () => {
+    createComponent();
     const toolsSelectedSpy = spyOn(component.toolSelected, 'emit');
     component.onToolSelected(null);
     fixture.detectChanges();
@@ -176,6 +213,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
   });
 
   it('should emit scaleChanged event when onScaleChanged() is called', () => {
+    createComponent();
     const scaleChangedSpy = spyOn(component.scaleChanged, 'emit');
     component.activeDrawing = { scale: {} };
     component.onScaleChanged(null);
@@ -184,28 +222,18 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     expect(scaleChangedSpy).toHaveBeenCalled();
   });
 
-  it('should open the scale dropdown by default when the scale is not set', fakeAsync(() => {
-    scalesService.selectedScale$ = of(null);
-
-    const scaleSelectorDropDown: NgSelectComponent = component.scaleSelector;
-    const scaleElementSpy = spyOn(scaleSelectorDropDown, 'open').and.callThrough();
-    component.ngOnInit();
-    flush();
-    fixture.detectChanges();
-    expect(scaleElementSpy).toHaveBeenCalled();
-  }));
-
   it('should not open the scale dropdown by default when the scale is set', fakeAsync(() => {
+    createComponent();
     component._selectedScaleId = 'test-scale-1';
     const scaleSelectorDropDown: NgSelectComponent = component.scaleSelector;
     const scaleElementSpy = spyOn(scaleSelectorDropDown, 'open').and.callThrough();
-    component.ngOnInit();
     flush();
     fixture.detectChanges();
     expect(scaleElementSpy).not.toHaveBeenCalled();
   }));
 
   it('should emit calibrateClickedEvent event when onCalibrateClicked() is called and should call scaleSelector.close', () => {
+    createComponent();
     const scaleSpy = spyOn(component.scaleSelector, 'close');
     const calibrateSpy = spyOn(component.calibrateClickedEvent, 'emit');
     component.onCalibrateClicked(null);
@@ -216,6 +244,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
   });
 
   it('should call scaleSelector.open when openScaleSelector() is called if isScaleSelectorDisabled is false', () => {
+    createComponent();
     const scaleSpy = spyOn(component.scaleSelector, 'open');
     component.openScaleSelector();
     fixture.detectChanges();
@@ -224,6 +253,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
   });
 
   it('should not call scaleSelector.open when openScaleSelector() is called if isScaleSelectorDisabled is true', () => {
+    createComponent();
     component.isScaleSelectorDisabled = true;
     component.openScaleSelector();
     fixture.detectChanges();
@@ -233,6 +263,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
   it('openStyleSelector should open StyleSelector', () => {
     const styleSelectorComponent = jasmine.createSpyObj('StyleSelectorComponent', ['openStyleSelector']);
+    createComponent();
     component.styleSelector = styleSelectorComponent;
     component.openStyleSelector();
     fixture.detectChanges();
@@ -242,6 +273,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
   it('openLayerSelector should open LayerSelector', () => {
     const layerSelectorComponent = jasmine.createSpyObj('LayerSelectorComponent', ['openLayerSelector']);
+    createComponent();
     component.layerSelector = layerSelectorComponent;
     component.openLayerSelector();
     fixture.detectChanges();
@@ -254,7 +286,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       const stateService = TestBed.inject(StateService);
       const layer = { id: 'layer-id', metadata: { styleReferenceId: '1' } } as LayerNode;
 
-      component.setActiveLayerAndStyle(layer);
+      createComponent().setActiveLayerAndStyle(layer);
       expect(stateService.setActiveLayer).toHaveBeenCalledWith('layer-id');
     });
 
@@ -262,7 +294,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       const stateService = TestBed.inject(StateService);
       const layer = { id: 'layer-id', metadata: { styleReferenceId: 'style-id' } } as LayerNode;
 
-      component.setActiveLayerAndStyle(layer);
+      createComponent().setActiveLayerAndStyle(layer);
       expect(stateService.setActiveStyle).toHaveBeenCalledWith('style-id');
     });
 
@@ -270,13 +302,14 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       const stateService = TestBed.inject(StateService);
       const layer = { id: '1', metadata: { styleReferenceId: null } } as LayerNode;
 
-      component.setActiveLayerAndStyle(layer);
+      createComponent().setActiveLayerAndStyle(layer);
       expect(stateService.setActiveStyle).not.toHaveBeenCalled();
     });
   });
 
   describe('onScaleSelectorClosed', () => {
     it('should not be focused on input anymore after select a scale from dropdown', () => {
+      createComponent();
       const blurSpy = spyOn(component.scaleSelector, 'blur');
 
       component.onScaleSelectorClosed();
@@ -296,6 +329,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
         } as CanvasCommand;
         const otherTool: CanvasCommand = { id: 'other-tool', command: COMMAND.changeTool } as CanvasCommand;
 
+        createComponent();
         component.drawingTools = [drawingCompareTool, otherTool];
 
         activeCanvasService.takeoffEditingDisabled$ = of(takeoffEditingDisabled);
@@ -311,7 +345,9 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
         expect(component.takeoffEditingDisabled).toEqual(takeoffEditingDisabled);
       });
     });
+
     it('should set legend tool state based on whether legend is active for the selected drawing', () => {
+      createComponent();
       const legendTool = { command: COMMAND.toggleLegend, state: false } as CanvasCommand;
       const differentTool = { command: COMMAND.togglePointText, state: false } as CanvasCommand;
       component.modeTools = [differentTool];
@@ -343,6 +379,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     });
 
     it('should set _selectedScale for scalesService.selectedScale$', () => {
+      createComponent();
       component._selectedScaleId = null;
 
       scalesService.selectedScale$ = of({ id: 'test-scale' } as Scale);
@@ -353,6 +390,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     });
 
     it('should set _selectedScale for scalesService.selectedScale$ is empty', () => {
+      createComponent();
       component._selectedScaleId = null;
       scalesService.selectedScale$ = of(null);
 
@@ -362,34 +400,13 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     });
 
     it('should set _selectedScale when scalesService.selectedScale$ is changed', () => {
+      createComponent();
       component._selectedScaleId = 'test-scale-1';
       scalesService.selectedScale$ = of({ id: 'test-scale-2' } as Scale);
 
       component.ngOnInit();
 
       expect(component._selectedScaleId).toEqual('test-scale-2');
-    });
-
-    it('should disable dimension tool if drawing scale is isometric', () => {
-      scalesService.selectedScale$ = of({ scaleType: ScaleType.NoScale } as Scale);
-
-      const dimensionTool: CanvasCommand = { tool: { name: CANVAS_OBJECT_GROUP_TYPE.dimensionLine } } as CanvasCommand;
-      component.nonTakeoffTools.push(dimensionTool);
-
-      component.ngOnInit();
-
-      expect(dimensionTool.enabled).toBeFalse();
-    });
-
-    it('should enable dimension tool if drawing scale is not isometric', () => {
-      scalesService.selectedScale$ = of({ scaleType: ScaleType.Imperial } as Scale);
-
-      const dimensionTool: CanvasCommand = { tool: { name: CANVAS_OBJECT_GROUP_TYPE.dimensionLine } } as CanvasCommand;
-      component.nonTakeoffTools.push(dimensionTool);
-
-      component.ngOnInit();
-
-      expect(dimensionTool.enabled).toEqual(true);
     });
   });
 
@@ -398,6 +415,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       it(`should change state = ${testCase} of toggleAutoCountResults tool when isAutoCountResultsEnabled = ${testCase}`, () => {
         const toggleAutoCountTool: CanvasCommand = { command: COMMAND.toggleAutoCountResults } as CanvasCommand;
 
+        createComponent();
         component.takeoffTools = [toggleAutoCountTool];
 
         const changes: SimpleChanges = {
@@ -416,6 +434,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
           command: COMMAND.toggleAutomateTakeoffPanel,
         } as CanvasCommand;
 
+        createComponent();
         component.takeoffTools = [toggleAutomateTakeoffTool];
 
         const changes: SimpleChanges = {
@@ -432,6 +451,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       it(`should change state = ${testCase} of debug tool when isDebugToolsEnabled = ${testCase}`, () => {
         const debugTool: CanvasCommand = { command: COMMAND.toggleDebugTools } as CanvasCommand;
 
+        createComponent();
         component.debugTools = [debugTool];
 
         const changes: SimpleChanges = {
@@ -448,6 +468,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       it(`should change state = ${testCase} of rename drawing tool when isRenameDrawingEnabled = ${testCase}`, () => {
         const renameDrawingTool: CanvasCommand = { command: COMMAND.renameCurrentDrawing } as CanvasCommand;
 
+        createComponent();
         component.drawingTools = [renameDrawingTool];
 
         const changes: SimpleChanges = {

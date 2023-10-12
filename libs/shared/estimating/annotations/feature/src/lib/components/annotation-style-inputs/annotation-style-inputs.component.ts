@@ -318,7 +318,7 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
         let selectedAnnotation = selectedAnnotations[0];
 
         // we have multi selection on canvas
-        if (selectedAnnotations.length > 1) {
+        if (selectedAnnotations.length > 0) {
           if (
             selectedAnnotation.groupType === AnnotationGroupType.lineHighlighter &&
             selectedAnnotation.type === AnnotationType.circle

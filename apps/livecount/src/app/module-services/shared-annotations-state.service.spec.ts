@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -63,7 +62,7 @@ describe('SharedAnnotationStateService', () => {
         SharedAnnotationStateService,
         { provide: AutocountFacade, useValue: autocountFacade },
         { provide: DrawingsFacade, useValue: drawingFacade },
-        { provide: HcuiEstimatesFacade, useValue: estimatesFacade },
+        { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: LayersFacade, useValue: layersFacade },
         { provide: LicenseFacade, useValue: licenseFacade },
         { provide: MepAuthenticateFacade, useValue: {} },
@@ -154,26 +153,6 @@ describe('SharedAnnotationStateService', () => {
     );
   });
 
-  describe('enableUnlinkedFeature$', () => {
-    [
-      [true, true],
-      [true, false],
-      [false, true],
-      [false, false],
-    ].forEach((value) =>
-      it(`should provide value (${value[0] || value[1]}) based on feature flag`, () => {
-        environment.features.manualCountTool = false;
-        environment.features.lengthTool = false;
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', {
-          a: { TruEst_LC_ManualCountAnnotation: value[0], TruEst_LC_LengthAnnotation: value[1] },
-        });
-        const subject = TestBed.inject(SharedAnnotationStateService);
-        expect(subject.enableUnlinkedFeature$).toBeObservable(hot('a', { a: value[0] || value[1] }));
-      })
-    );
-  });
-
   it('should call saveCalibratedDrawingScale on the drawingsFacade when saveCalibratedDrawingScale is called', () => {
     const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
     drawingFacadeStub.saveCalibratedDrawingScale = () => {};
@@ -213,8 +192,8 @@ describe('SharedAnnotationStateService', () => {
     it('should return only Imperial Scales when US Scale system is selected', () => {
       const scalesFacadeStub = TestBed.inject(ScalesFacade);
       scalesFacadeStub.scales$ = mockScales;
-      const estimatesFacadeStub = TestBed.inject(HcuiEstimatesFacade);
-      estimatesFacadeStub.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
+      const estimatesFacade = TestBed.inject(EstimatesFacade);
+      estimatesFacade.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
 
       const subject = TestBed.inject(SharedAnnotationStateService);
 
@@ -239,8 +218,8 @@ describe('SharedAnnotationStateService', () => {
       const scalesFacadeStub = TestBed.inject(ScalesFacade);
       scalesFacadeStub.scales$ = mockScales;
 
-      const estimatesFacadeStub = TestBed.inject(HcuiEstimatesFacade);
-      estimatesFacadeStub.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.MetricScale);
+      const estimatesFacade = TestBed.inject(EstimatesFacade);
+      estimatesFacade.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.MetricScale);
 
       const subject = TestBed.inject(SharedAnnotationStateService);
 
@@ -356,8 +335,8 @@ describe('SharedAnnotationStateService', () => {
       id: 'id',
       name: 'name',
     };
-    const estimatesFacadeStub = TestBed.inject(HcuiEstimatesFacade);
-    estimatesFacadeStub.selectedEstimate$ = of(estimate);
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    estimatesFacade.selectedEstimate$ = of(estimate);
 
     const subject = TestBed.inject(SharedAnnotationStateService);
 

@@ -1,9 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { ActionType, ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { ActionType, AnnotationGroupType, ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
 import {
-  CanvasTool,
   CANVAS_CALLBACK_NAME,
+  CanvasTool,
+  FabricLengthTakeoffCircleAnnotation,
+  FabricLengthTakeoffLineAnnotation,
   ObjectConnection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
@@ -21,8 +22,6 @@ import Selector from './selector';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
 import WorkspaceUtil from './utilities.workspace';
-
-const { GROUP_TYPE } = AnnotationsConstants;
 
 describe('AnnotationDeleteProcessor', () => {
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
@@ -69,7 +68,6 @@ describe('AnnotationDeleteProcessor', () => {
     spyOn(CallbackInvoker, 'invoke');
     spyOn(CallbackInvoker, 'invokeData');
 
-    // TODO: test without connection call through
     spyOn(Connection, 'disconnect').and.callThrough();
 
     destroySpy = spyOn(ObjectUtils, 'destroy');
@@ -86,11 +84,6 @@ describe('AnnotationDeleteProcessor', () => {
           provide: AnnotationReverter,
           useValue: annotationReverter,
         },
-        // TODO: test without connection call through
-        // {
-        //   provide: Connection,
-        //   useValue: connection,
-        // },
         {
           provide: DataSerializer,
           useValue: dataSerializer,
@@ -216,7 +209,7 @@ describe('AnnotationDeleteProcessor', () => {
       it('should call deleteLinkedView if the groupType is linkedView', () => {
         const linkedViewObject = {
           groupId: '123',
-          groupType: GROUP_TYPE.linkedView,
+          groupType: AnnotationGroupType.linkedView,
         };
 
         spyOn(annotationDeleteProcessor, 'deleteLinkedView').and.returnValue(true);
@@ -228,13 +221,13 @@ describe('AnnotationDeleteProcessor', () => {
       it('should not call saveObjects if the groupType is linkedView', () => {
         const linkedViewObject = {
           groupId: '123',
-          groupType: GROUP_TYPE.linkedView,
+          groupType: AnnotationGroupType.linkedView,
         };
 
         spyResults.Selector.getObjectGroup = [
           {
             groupId: '123',
-            groupType: GROUP_TYPE.linkedView,
+            groupType: AnnotationGroupType.linkedView,
           },
         ];
         spyOn(annotationDeleteProcessor, 'deleteLinkedView').and.returnValue(true);
@@ -616,7 +609,6 @@ describe('AnnotationDeleteProcessor', () => {
           ).toEqual(true);
           // disconnected line should persist
           const updatedGroup = connectedLine.filter((o) => o.id !== objectToDelete.id && o.id !== nextLine.id);
-          // console.log(updatedGroup.map(o => o.type + ' ' + o.counted));
           expect(updatedGroup[1].counted).toBe(true);
           expect(updatedGroup[3].counted).toBe(false);
           expect(updatedGroup[5].counted).toBe(true);
@@ -723,6 +715,88 @@ describe('AnnotationDeleteProcessor', () => {
         });
       });
 
+      describe('if a circle has 3 or more connections', () => {
+        it('happy', () => {
+          // deleting X...
+          //         C
+          //         |
+          //         |
+          //         |
+          //         |
+          // A-------X----B
+          //         |
+          //         |
+          //         |
+          //         |
+          //         D
+          //
+          // ...should result:
+          //         C
+          //          \
+          //           \
+          //            \
+          //             \
+          // A------------B
+          //             /
+          //            /
+          //           /
+          //          /
+          //         D
+
+          // ARRANGE
+          const horizontalRun = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(3, { idPrefix: 'horizontal-' });
+          const pointA = horizontalRun[0] as FabricLengthTakeoffCircleAnnotation;
+          const lineAX = horizontalRun[1] as FabricLengthTakeoffLineAnnotation;
+          const pointX = horizontalRun[2] as FabricLengthTakeoffCircleAnnotation;
+          const lineXB = horizontalRun[3] as FabricLengthTakeoffLineAnnotation;
+          const pointB = horizontalRun[4] as FabricLengthTakeoffCircleAnnotation;
+
+          const verticalRun = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(3, { idPrefix: 'vertical-' });
+          const pointC = verticalRun[0] as FabricLengthTakeoffCircleAnnotation;
+          const lineCX = verticalRun[1] as FabricLengthTakeoffLineAnnotation;
+          const lineDX = verticalRun[3] as FabricLengthTakeoffLineAnnotation;
+          const pointD = verticalRun[4] as FabricLengthTakeoffCircleAnnotation;
+
+          pointC.connectionIds = [{ attach: 'end', lineId: lineCX.id }];
+          pointC.connections = [{ attach: 'end', line: lineCX }];
+          pointX.connectionIds.push({ attach: 'start', lineId: lineCX.id });
+          pointX.connections.push({ attach: 'start', line: lineCX });
+
+          pointD.connectionIds = [{ attach: 'end', lineId: lineDX.id }];
+          pointD.connections = [{ attach: 'end', line: lineDX }];
+          pointX.connectionIds.push({ attach: 'start', lineId: lineDX.id });
+          pointX.connections.push({ attach: 'start', line: lineDX });
+
+          spyResults.Selector.getObjectGroup = [pointA, lineAX, pointX, lineXB, pointB, lineCX, pointC, lineDX, pointD];
+          (ObjectUtils.destroy as jasmine.Spy).and.callFake((obj) => {
+            obj && delete obj.canvas;
+            const group = spyResults.Selector.getObjectGroup;
+            const index = group.indexOf(obj);
+            if (index >= 0) {
+              group.splice(index, 1);
+            }
+          });
+
+          // ACT
+          const result = annotationDeleteProcessor.deleteObject(pointX);
+          expect(result).toBeTrue();
+
+          // ASSERT
+          expect(dataSerializer.saveObjects).toHaveBeenCalled();
+          const objectsToSave = (dataSerializer.saveObjects as jasmine.Spy).calls.mostRecent().args[0];
+          expect(objectsToSave.length).toBe(7);
+          expect(objectsToSave).toEqual([pointA, lineAX, pointB, lineCX, pointC, lineDX, pointD]);
+          expect(pointA.connections).toEqual([{ attach: 'start', line: lineAX }]);
+          expect(pointB.connections).toEqual([
+            { attach: 'end', line: lineAX },
+            { attach: 'start', line: lineCX },
+            { attach: 'start', line: lineDX },
+          ]);
+          expect(pointC.connections).toEqual([{ attach: 'end', line: lineCX }]);
+          expect(pointD.connections).toEqual([{ attach: 'end', line: lineDX }]);
+        });
+      });
+
       it('should delete end circle with an invalid connection', () => {
         // 07 Oct 2021: when saving connectedLine by committing takeoff from side panel, the last circle
         // incorrectly retains a connection to the line in progress which was never placed or saved. This
@@ -819,7 +893,7 @@ describe('AnnotationDeleteProcessor', () => {
       const linkedViewObject = {
         groupId: '123',
         drawingId: 'DRAW_123',
-        groupType: GROUP_TYPE.linkedView,
+        groupType: AnnotationGroupType.linkedView,
         linkedView: {
           linkedViewPartnerDrawingId: 'DRAW_234',
           linkedViewPartnerGroupId: 'GRP_567',
@@ -845,7 +919,7 @@ describe('AnnotationDeleteProcessor', () => {
     it('should destroy the linkedView partner and the selected link annotation if both on the same drawing', () => {
       const linkedViewObject = {
         groupId: '123',
-        groupType: GROUP_TYPE.linkedView,
+        groupType: AnnotationGroupType.linkedView,
         drawingId: 'DRAW_123',
         linkedView: {
           linkedViewPartnerDrawingId: 'DRAW_123',
@@ -854,7 +928,7 @@ describe('AnnotationDeleteProcessor', () => {
       };
       const linkViewPartner = {
         groupId: 'GRP_567',
-        groupType: GROUP_TYPE.linkedView,
+        groupType: AnnotationGroupType.linkedView,
         drawingId: 'DRAW_123',
         linkedView: {
           linkedViewPartnerDrawingId: 'DRAW_123',
@@ -885,7 +959,7 @@ describe('AnnotationDeleteProcessor', () => {
       const linkedViewObject = {
         groupId: '123',
         drawingId: 'DRAW_123',
-        groupType: GROUP_TYPE.linkedView,
+        groupType: AnnotationGroupType.linkedView,
         linkedView: {
           linkedViewPartnerDrawingId: 'DRAW_234',
           linkedViewPartnerGroupId: 'GRP_567',
@@ -894,7 +968,7 @@ describe('AnnotationDeleteProcessor', () => {
 
       const linkViewPartner = {
         groupId: 'GRP_567',
-        groupType: GROUP_TYPE.linkedView,
+        groupType: AnnotationGroupType.linkedView,
         drawingId: 'DRAW_567',
         linkedView: {
           linkedViewPartnerDrawingId: 'DRAW_123',

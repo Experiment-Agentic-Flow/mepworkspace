@@ -138,6 +138,25 @@ const reducer = createReducer(
     ...state,
     isRenameDrawingsInProgress: false,
   })),
+  on(AutoRenameActions.drawingNameOverwritten, (state, action) => {
+    const renameDrawings = state.renameDrawings.map((renameDrawing) => {
+      if (renameDrawing.id === action.drawing.id) {
+        return { ...renameDrawing, extractedDrawingName: action.newDrawingName };
+      }
+      return renameDrawing;
+    });
+    const selectedRenameDrawings = state.selectedRenameDrawings.map((selectedRenameDrawing) => {
+      if (selectedRenameDrawing.id === action.drawing.id) {
+        return { ...selectedRenameDrawing, extractedDrawingName: action.newDrawingName };
+      }
+      return selectedRenameDrawing;
+    });
+    return {
+      ...state,
+      renameDrawings,
+      selectedRenameDrawings,
+    };
+  }),
   on(AutoRenameActions.renameDrawingsSelected, (state, action) => ({
     ...state,
     selectedRenameDrawings: action.selectedRenameDrawings,

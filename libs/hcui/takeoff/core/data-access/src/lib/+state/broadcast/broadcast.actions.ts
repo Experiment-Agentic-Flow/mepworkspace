@@ -31,6 +31,7 @@ export const takeoffPriceQuantityChanged = createAction(
 export const takeoffPriceCleared = createAction('[Core Takeoff Broadcast] Price Cleared');
 
 export const takeoffPriceQuantityCleared = createAction('[Core Takeoff Broadcast] Price Quantity Cleared');
+
 export const takeoffLaborChanged = createAction(
   '[Core Takeoff Broadcast] Takeoff Labor Changed',
   props<{ updatedValue: number }>()

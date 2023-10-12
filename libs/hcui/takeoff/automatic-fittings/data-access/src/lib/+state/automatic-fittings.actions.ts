@@ -72,6 +72,6 @@ export const generateCustomSolution = createAction(
 );
 export const generateCustomSolutionSuccess = createAction(
   '[Automatic Fittings] Generate Custom Solution Success',
-  props<{ lineItemFittingSolution: EstimateLineItem }>()
+  props<{ partialLineItemFittingSolution: Partial<EstimateLineItem> }>()
 );
 export const generateNodeSolverSolution = createAction('[Automatic Fittings] Generate Node Solver Solution');

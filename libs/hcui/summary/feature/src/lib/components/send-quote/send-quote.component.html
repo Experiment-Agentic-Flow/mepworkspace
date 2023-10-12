@@ -1,45 +1,79 @@
-<form id="send-quote-content" #submitQuoteForm="ngForm" name="submitQuoteForm" (keydown.enter)="$event.preventDefault()"
-  [ngClass]="{ 'not-shown' : !showSendQuotePanel, 'submitted' : submitQuoteForm.submitted }" (submit)="submitForm(submitQuoteForm)">
+<form
+  id="send-quote-content"
+  #submitQuoteForm="ngForm"
+  name="submitQuoteForm"
+  (keydown.enter)="$event.preventDefault()"
+  [ngClass]="{ 'not-shown': !showSendQuotePanel, submitted: submitQuoteForm.submitted }"
+  (submit)="submitForm(submitQuoteForm)"
+>
   <!--pencil edit with a default value makes no sense for uniue values on the subject, enforcing uniqueness w/directive-->
-  <div #sendQuoteTitle class="send-quote-header" *transloco="let t; read:'summary.sendQuote'">
+  <div #sendQuoteTitle class="send-quote-header" *transloco="let t; read: 'summary.sendQuote'">
     <div class="send-quote-title" [hidden]="editingSubject">
-      {{sendQuoteModel.subject}}
+      {{ sendQuoteModel.subject }}
       <i class="ticons ticons-edit" id="edit-send-quote-title" (click)="startEditSubject()"></i>
     </div>
 
     <div [hidden]="!editingSubject" class="send-quote-title-edit-holder">
-      <input id="send-quote-title-edit" required [(ngModel)]="sendQuoteModel.subject" name="send-quote-title"
+      <input
+        id="send-quote-title-edit"
+        required
+        [(ngModel)]="sendQuoteModel.subject"
+        name="send-quote-title"
         [placeholder]="t('quoteName')"
-        (focusin)="startEditSubject()" (focusout)="endEditSubject()" (keyup.enter)="endEditSubject()"
-        type="text" #sendQuoteTitleEdit="ngModel" [mepUniqueQuoteName]="sendQuoteTitleEdit" />
-      <div class="theme-input-error-message" *ngIf="(sendQuoteTitleEdit.invalid)">
+        (focusin)="startEditSubject()"
+        (focusout)="endEditSubject()"
+        (keyup.enter)="endEditSubject()"
+        type="text"
+        #sendQuoteTitleEdit="ngModel"
+        [mepUniqueQuoteName]="sendQuoteTitleEdit"
+      />
+      <div class="theme-input-error-message" *ngIf="sendQuoteTitleEdit.invalid">
         <div *ngIf="sendQuoteTitleEdit.errors.required && (!sendQuoteTitleEdit.pristine || submitQuoteForm.submitted)">
-          {{t('quoteNameRequired')}}
+          {{ t('quoteNameRequired') }}
         </div>
         <div *ngIf="!sendQuoteTitleEdit.errors.required && sendQuoteTitleEdit.errors.nonUniqueName">
-          {{t('quoteNameExists')}}
+          {{ t('quoteNameExists') }}
         </div>
       </div>
     </div>
   </div>
-  <div class="send-quote-scrollable" *transloco="let t; read:'summary.sendQuote'">
+  <div class="send-quote-scrollable" *transloco="let t; read: 'summary.sendQuote'">
     <div class="estimator-info">
-      <div class="field-label">{{t('estimatorName')}}</div>
-      <input id="estimator-name" type="text" class="theme-input" [(ngModel)]="sendQuoteModel.fromName"
-        required maxlength="255" name="estimator-name" #estimatorname="ngModel" (blur)="nameChanged($event)"/>
+      <div class="field-label">{{ t('estimatorName') }}</div>
+      <input
+        id="estimator-name"
+        type="text"
+        class="theme-input"
+        [(ngModel)]="sendQuoteModel.fromName"
+        required
+        maxlength="255"
+        name="estimator-name"
+        #estimatorname="ngModel"
+        (blur)="nameChanged($event)"
+      />
       <div class="theme-input-error-message" *ngIf="estimatorname.invalid && submitQuoteForm.submitted">
-        {{t('estimatorNameRequired')}}
+        {{ t('estimatorNameRequired') }}
       </div>
 
-      <div class="field-label">{{t('estimatorEmail')}}</div>
-      <input id="estimator-email" type="text" class="theme-input" [(ngModel)]="sendQuoteModel.fromAddress"
-        required email maxlength="255" name="estimator-email" #estimatoremail="ngModel" (blur)="emailChanged($event)"/>
+      <div class="field-label">{{ t('estimatorEmail') }}</div>
+      <input
+        id="estimator-email"
+        type="text"
+        class="theme-input"
+        [(ngModel)]="sendQuoteModel.fromAddress"
+        required
+        email
+        maxlength="255"
+        name="estimator-email"
+        #estimatoremail="ngModel"
+        (blur)="emailChanged($event)"
+      />
       <div class="theme-input-error-message" *ngIf="estimatoremail.invalid && submitQuoteForm.submitted">
         <div *ngIf="estimatoremail.errors.required">
-          {{t('estimatorEmailRequired')}}
+          {{ t('estimatorEmailRequired') }}
         </div>
         <div *ngIf="!estimatoremail.errors.required && estimatoremail.errors.email">
-          {{t('estimatorEmailInvalid')}}
+          {{ t('estimatorEmailInvalid') }}
         </div>
       </div>
     </div>
@@ -56,11 +90,11 @@
     </div>
 
     <div class="send-options">
-      <div class="field-label">{{t('send')}}</div>
+      <div class="field-label">{{ t('send') }}</div>
 
       <div class="selected-items-count">
-        <div class="num-items">{{numSelected == 1 ? "1 " + t('row') : numSelected + " " + t('rows')}}</div>
-        <div class="num-items-wording">{{t('selectedForQuote')}}</div>
+        <div class="num-items">{{ numSelected == 1 ? '1 ' + t('row') : numSelected + ' ' + t('rows') }}</div>
+        <div class="num-items-wording">{{ t('selectedForQuote') }}</div>
       </div>
 
       <!-- <div class="file-type-options">
@@ -74,44 +108,72 @@
     </div>
 
     <div class="message-holder">
-      <div class="field-label">{{t('message')}}</div>
-      <textarea id="send-quote-message" name="send-quote-message" [(ngModel)]="sendQuoteModel.htmlContent"
-        (keyup)="textAreaKeyUp($event)" maxlength="5000"></textarea>
+      <div class="field-label">{{ t('message') }}</div>
+      <textarea
+        id="send-quote-message"
+        name="send-quote-message"
+        [(ngModel)]="sendQuoteModel.htmlContent"
+        (keyup)="textAreaKeyUp($event)"
+        maxlength="5000"
+      ></textarea>
       <div class="theme-input-error-message" *ngIf="isQuoteMessageInvalid">
-        {{t('noMessageError')}}
+        {{ t('noMessageError') }}
       </div>
     </div>
 
     <div class="additional-attachments">
-      <label for="send-quote-files">
-        <i class="ticons ticons-attach_file"></i> {{t('additionalAttachments')}}
-      </label>
-      <input id="send-quote-files" name="send-quote-files" class="upload-multiple" type="file" multiple
-        (change)="uploadedFilesChange($event)" #additionalAttachmentUpload />
+      <label for="send-quote-files"> <i class="ticons ticons-attach_file"></i> {{ t('additionalAttachments') }} </label>
+      <input
+        id="send-quote-files"
+        name="send-quote-files"
+        class="upload-multiple"
+        type="file"
+        multiple
+        (change)="uploadedFilesChange($event)"
+        #additionalAttachmentUpload
+      />
       <div *ngFor="let attachment of sendQuoteModel.attachments; let i = index">
         <div class="additional-attachment">
-          <span title="{{attachment.fileName}}">{{attachment.fileName}}</span>
+          <span title="{{ attachment.fileName }}">{{ attachment.fileName }}</span>
           <i class="ticons ticons-trash_outline" (click)="deleteAttachment(i)"></i>
         </div>
         <div class="theme-input-error-message" *ngIf="attachedFiles[i] && checkFileSizeLimit(attachedFiles[i]) > 10">
-          {{t('singleFileTooLarge', { fileSizeMB: checkFileSizeLimit(attachedFiles[i]).toFixed(2) } )}}
+          {{ t('singleFileTooLarge', { fileSizeMB: checkFileSizeLimit(attachedFiles[i]).toFixed(2) }) }}
           <!-- File too large: Max file size is 10MB. This file is {{checkFileSizeLimit(attachedFiles[i]).toFixed(2)}}MB -->
         </div>
       </div>
       <div class="theme-input-error-message" *ngIf="allFilesUnderLimit() && totalFileSizeMB > 25">
-        {{t('totalFilesTooLarge', { totalFileSizeMB: totalFileSizeMB.toFixed(2)}) }}
+        {{ t('totalFilesTooLarge', { totalFileSizeMB: totalFileSizeMB.toFixed(2) }) }}
         <!-- Maximum combined attachment size is 25 MB. Current total is {{totalFileSizeMB.toFixed(2)}}MB -->
       </div>
-      <div class="theme-input-error-message" *ngIf="allFilesUnderLimit() && totalFileSizeMB <= 25 && sendQuoteModel.attachments.length > maxNumAttachments">
-        {{t('tooManyAttachments', { maximum: maxNumAttachments })}}
+      <div
+        class="theme-input-error-message"
+        *ngIf="allFilesUnderLimit() && totalFileSizeMB <= 25 && sendQuoteModel.attachments.length > maxNumAttachments"
+      >
+        {{ t('tooManyAttachments', { maximum: maxNumAttachments }) }}
       </div>
     </div>
   </div>
 
-  <div class="send-quote-buttons" *transloco="let t; read:'summary.sendQuote'">
-    <button type="button" id="cancel-send-quote-button" name="cancel-send-quote-button" class="theme-button-secondary"
-      (click)="cancelSendQuote()">{{t('cancel')}}</button>
-    <button type="submit" id="confirm-send-quote-button" name="confirm-send-quote-button" class="theme-button-primary" [disabled]="numSelected < 1">{{t('sendQuote')}}</button>
+  <div class="send-quote-buttons" *transloco="let t; read: 'summary.sendQuote'">
+    <button
+      type="button"
+      id="cancel-send-quote-button"
+      name="cancel-send-quote-button"
+      class="theme-button-secondary"
+      (click)="cancelSendQuote()"
+    >
+      {{ t('cancel') }}
+    </button>
+    <button
+      type="submit"
+      id="confirm-send-quote-button"
+      name="confirm-send-quote-button"
+      class="theme-button-primary"
+      [disabled]="numSelected < 1"
+    >
+      {{ t('sendQuote') }}
+    </button>
   </div>
 
   <mep-contacts-panel
@@ -123,6 +185,7 @@
     [selectedContact]="selectedContactForPanel"
     (closeContactsPanel)="onCloseContactsPanel()"
     (saveContact)="onSaveContact($event)"
-    (contactChanged)="onFormContactChanged($event)">
+    (contactChanged)="onFormContactChanged($event)"
+  >
   </mep-contacts-panel>
 </form>

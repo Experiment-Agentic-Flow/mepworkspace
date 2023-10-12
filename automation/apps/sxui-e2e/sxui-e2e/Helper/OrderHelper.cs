@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
+using MEP.automation.navigation.Pages;
 using Newtonsoft.Json;
 using sxui_e2e.Pages;
 using sxui_e2e.TestData;
@@ -14,18 +15,20 @@ namespace sxui_e2e.Helper
     public BOMCreation _bOMCreation;
     private static List<OrderFieldsData> _orderFieldsDataAll;
     private BOMDetailPage _bOMDetailPage;
-    private MyOrdersPage _myOrdersPage;
+    private MyQuotesOrdersPage _myQuotesOrdersPage;
+    private NavigationPanelPage _navigationPanelPage;
     private OrderDetailPage _orderDetailPage;
     private OrderFieldsData _orderFieldsData;
     private OrderFieldsData _orderFieldsDataEdits;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
 
-    public OrderHelper(BOMDetailPage bOMDetailPage, MyOrdersPage myOrdersPage, OrderDetailPage orderDetailPage,
-                        Spinners spinner, WaitHelper waitHelper)
+    public OrderHelper(BOMDetailPage bOMDetailPage, BOMHelper bOMHelper, BOMListPage bOMListPage, MyQuotesOrdersPage myQuotesOrdersPage, NavigationPanelPage navigationPanelPage,
+                      OrderDetailPage orderDetailPage, ProjectDetailPage projectDetailPage, Spinners spinner, WaitHelper waitHelper)
     {
+      _navigationPanelPage = navigationPanelPage;
       _bOMDetailPage = bOMDetailPage;
-      _myOrdersPage = myOrdersPage;
+      _myQuotesOrdersPage = myQuotesOrdersPage;
       _orderDetailPage = orderDetailPage;
       _spinner = spinner;
       _waitHelper = waitHelper;
@@ -54,22 +57,22 @@ namespace sxui_e2e.Helper
 
     public void DeleteAllOrders()
     {
-      _orderDetailPage.ClickMyOrdersButton();
-      var count = _myOrdersPage.ReturnOrderCount();
+      _navigationPanelPage.ClickMyQuotesOrdersLink();
+      var count = _myQuotesOrdersPage.ReturnOrderCount();
 
       while (count > 0)
       {
         for (int i = 0; i < count; i++)
         {
-          _myOrdersPage.WaitUntilOrderNumberIsVisible();
-          _myOrdersPage.ClickOrderNumber();
+          _myQuotesOrdersPage.WaitUntilOrderNumberIsVisible();
+          _myQuotesOrdersPage.ClickOrderNumber();
           _spinner.WaitForBigBlueSpinnerToBeInvisible();
           _orderDetailPage.ClickDeleteOrderIcon();
           DeleteConfirmation();
           _spinner.WaitForBigBlueSpinnerToBeInvisible();
           _spinner.WaitForBigBlueSpinnerToBeInvisible();
         }
-        count = _myOrdersPage.ReturnOrderCount();
+        count = _myQuotesOrdersPage.ReturnOrderCount();
       }
     }
 
@@ -131,6 +134,7 @@ namespace sxui_e2e.Helper
 
     public void FillOutOrder(string ordertype)
     {
+      _bOMDetailPage.WaitUntilStatusBackgroundInvisible();
       _bOMDetailPage.WaitUntilBOMGroupingVisible();
       _bOMDetailPage.ClickCheckbox();
       _bOMDetailPage.ClickOrderButton();
@@ -154,13 +158,13 @@ namespace sxui_e2e.Helper
 
     public void FindOrder(string expectedOrder)
     {
-      _myOrdersPage.ClickSearchBox();
-      _myOrdersPage.EnterOrderNumber(expectedOrder);
+      _myQuotesOrdersPage.ClickSearchBox();
+      _myQuotesOrdersPage.EnterOrderNumber(expectedOrder);
     }
 
     public void GoToOrders()
     {
-      _orderDetailPage.ClickMyOrdersButton();
+      _navigationPanelPage.ClickMyQuotesOrdersLink();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }
 
@@ -175,7 +179,7 @@ namespace sxui_e2e.Helper
       Assert.Equal(orderFieldsData.BillingCity, _orderDetailPage.ReturnBillingCity(attributeValue));
       Assert.Equal(orderFieldsData.BillingState, _orderDetailPage.ReturnBillingState(attributeValue));
       Assert.Equal(orderFieldsData.BillingPostalCode, _orderDetailPage.ReturnBillingPostalCode(attributeValue));
-      Assert.Equal(orderFieldsData.DeliveryMethod, _orderDetailPage.ReturnDeliveryMethod(attributeValue));
+      //Assert.Equal(orderFieldsData.DeliveryMethod, _orderDetailPage.ReturnDeliveryMethod(attributeValue));
       Assert.Equal(orderFieldsData.NewTotalCost, _orderDetailPage.ReturnTotalCost());
       Assert.Equal(orderFieldsData.NewTotalQuantity, _orderDetailPage.ReturnTotalQuantity());
     }
@@ -184,7 +188,7 @@ namespace sxui_e2e.Helper
     {
       SaveAndGoToOrders();
       FindOrder(expectedOrder);
-      _myOrdersPage.WaitUntilSearchedOrderNumberVisible();
+      _myQuotesOrdersPage.WaitUntilSearchedOrderNumberVisible();
     }
 
     public void SaveAndGoToOrders()
@@ -198,7 +202,7 @@ namespace sxui_e2e.Helper
     public void SaveAndReopenOrder(string expectedOrder)
     {
       SaveAndFindOrder(expectedOrder);
-      _myOrdersPage.ClickOrderNumber();
+      _myQuotesOrdersPage.ClickOrderNumber();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }
 

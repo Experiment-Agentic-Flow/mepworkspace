@@ -33,11 +33,6 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
       },
     };
 
-    const drawingFacadeStub: DrawingsFacade = <any>{
-      selectedDrawing$: of(),
-      allDrawings$: of([]),
-    };
-
     const licenseFacadeStub: LicenseFacade = <any>{
       get featureFlagData$() {
         return EMPTY;
@@ -47,19 +42,9 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
       get featureAutomaticFittings$() {
         return EMPTY;
       },
-      get featureDevRefactorTakeoff$() {
-        return EMPTY;
-      },
-      get featureLinkUnlinkAnnotation$() {
-        return EMPTY;
-      },
       get featureDeleteTakeoffSaga$() {
         return EMPTY;
       },
-    };
-
-    const priceLaborServiceStub = <any>{
-      calculateTotalPriceLabor(payload: PriceLaborPayload) {},
     };
 
     TestBed.configureTestingModule({
@@ -68,8 +53,6 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
         TakeoffWorkflowsOrchestrationEffects,
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
-        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
-        { provide: PriceLaborService, useFactory: () => priceLaborServiceStub },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
         provideMockActions(() => actions$),
       ],
@@ -82,75 +65,6 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
       expect(service).toBeTruthy();
     }
   ));
-
-  describe('graphicalQuantityChanged$', () => {
-    it('should calculate total price and labor for the selected line item when the quantity is changed and estimate has drawings', () => {
-      const priceLaborService = TestBed.inject(PriceLaborService);
-      const lineItemFacade = TestBed.inject(EstimateTakeoffFacade);
-      const drawingsFacade = <any>TestBed.inject(DrawingsFacade);
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      const response = { totalPrice: 10, totalLabor: 20 };
-      priceLaborService.calculateTotalPriceLabor = jasmine
-        .createSpy('calculateTotalPriceLabor')
-        .and.returnValue(of(response));
-      lineItemFacade.selectedLineItem$ = of(<EstimateLineItem>{
-        unitPrice: 10,
-        labor: 20,
-        priceQuantity: 5,
-        quantity: 3,
-        isAssembly: false,
-      });
-      drawingsFacade.allDrawings$ = of([
-        { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
-        { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
-        { id: 'noDrawingId', name: 'No drawing', order: 1000000, isDigitalDrawing: true },
-      ]);
-      licenseFacade.featureServerSideCalculations$ = of(true);
-
-      actions$ = hot('a', { a: EstimateTakeoffActions.updateSelectedLineItemQuantity({ quantity: 3 }) });
-
-      const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
-
-      expect(effect.graphicalQuantityChanged$).toBeObservable(
-        hot('a', { a: EstimateTakeoffActions.graphicalQuantityChanged({ priceLaborQuantity: response }) })
-      );
-
-      expect(priceLaborService.calculateTotalPriceLabor).toHaveBeenCalled();
-    });
-
-    it('should not calculate total price and labor if ServerSideCalculationsFeatureFlag is off', () => {
-      const priceLaborService = TestBed.inject(PriceLaborService);
-      const lineItemFacade = TestBed.inject(EstimateTakeoffFacade);
-      const drawingsFacade = <any>TestBed.inject(DrawingsFacade);
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      const response = { totalPrice: 10, totalLabor: 20 };
-      priceLaborService.calculateTotalPriceLabor = jasmine
-        .createSpy('calculateTotalPriceLabor')
-        .and.returnValue(of(response));
-      lineItemFacade.selectedLineItem$ = of(<EstimateLineItem>{
-        unitPrice: 10,
-        labor: 20,
-        quantity: 3,
-        priceQuantity: 5,
-        isAssembly: false,
-      });
-      drawingsFacade.allDrawings$ = of([
-        { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
-        { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
-        { id: 'noDrawingId', name: 'No drawing', order: 1000000, isDigitalDrawing: true },
-      ]);
-      licenseFacade.featureServerSideCalculations$ = of(false);
-
-      actions$ = hot('a', { a: EstimateTakeoffActions.updateSelectedLineItemQuantity({ quantity: 3 }) });
-
-      const subject = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
-
-      subject.graphicalQuantityChanged$.subscribe();
-      getTestScheduler().flush();
-
-      expect(priceLaborService.calculateTotalPriceLabor).not.toHaveBeenCalled();
-    });
-  });
 
   describe('CreateEstimate$', () => {
     it('should dispatch [Wbs] Set Last Used WorkBreakdowns on [EstimateTakeoff] Create Line Item Success', () => {
@@ -273,7 +187,6 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
     it('should dispatch createLineItemsAnnotations action with the automatic fittings lineItems and the annotationGroup', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       spyOnProperty(licenseFacade, 'featureAutomaticFittings$').and.returnValue(of(true));
-      spyOnProperty(licenseFacade, 'featureDevRefactorTakeoff$').and.returnValue(of(false));
 
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const currentAnnotationGroup = {
@@ -418,9 +331,8 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
     });
   });
 
-  it('should return unlinkAnnotationSuccess with the unlinkTakeoffIds list on unlinkLineItemAnnotationSuccess when isLinkUnlinkAnnotationEnabled is true', () => {
+  it('should return unlinkAnnotationSuccess with the unlinkTakeoffIds list on unlinkLineItemAnnotationSuccess', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
 
     const estimateLineItemId = 'estimateLineItemId';
     actions$ = hot('a', {
@@ -444,10 +356,7 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
     );
   });
 
-  it('should return unlinkLineItemAnnotationCompleted on unlinkAnnotationSuccess when isLinkUnlinkAnnotationEnabled is true', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
-
+  it('should return unlinkLineItemAnnotationCompleted on unlinkAnnotationSuccess', () => {
     actions$ = hot('a', {
       a: AnnotationsActions.unlinkAnnotationSuccess({ unlinkTakeoffIds: [] }),
     });
@@ -518,9 +427,7 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
     );
   });
 
-  it('should return linkAnnotationSuccess with annotationGroup on linkLineItemAnnotationSuccess when isLinkUnlinkAnnotationEnabled is true', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
+  it('should return linkAnnotationSuccess with annotationGroup on linkLineItemAnnotationSuccess', () => {
 
     actions$ = hot('a', {
       a: TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({
@@ -528,6 +435,7 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
           success: true,
           estimateLineItemId: 'estimateLineItemId',
           annotationGroupId: 'annoationGroupId',
+          itemDescription: 'itemDescription',
         },
       }),
     });
@@ -535,22 +443,23 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
     const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
     const estimateLineItemId = 'estimateLineItemId';
     const annotationGroupId = 'annoationGroupId';
+    const itemDescription = 'itemDescription';
 
     expect(effect.linkAnnotation$).toBeObservable(
       hot('a', {
-        a: AnnotationsActions.linkAnnotationSuccess(estimateLineItemId, annotationGroupId),
+        a: AnnotationsActions.linkAnnotationSuccess(estimateLineItemId, annotationGroupId, itemDescription),
       })
     );
   });
 
-  it('should return linkLineItemAnnotationCompleted on linkAnnotationSuccess when isLinkUnlinkAnnotationEnabled is true', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
+  it('should return linkLineItemAnnotationCompleted on linkAnnotationSuccess', () => {
 
     const estimateLineItemId = 'estimateLineItemId';
     const annotationGroupId = 'annoationGroupId';
+    const itemDescription = 'itemDescription';
+
     actions$ = hot('a', {
-      a: AnnotationsActions.linkAnnotationSuccess(estimateLineItemId, annotationGroupId),
+      a: AnnotationsActions.linkAnnotationSuccess(estimateLineItemId, annotationGroupId, itemDescription),
     });
 
     const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);

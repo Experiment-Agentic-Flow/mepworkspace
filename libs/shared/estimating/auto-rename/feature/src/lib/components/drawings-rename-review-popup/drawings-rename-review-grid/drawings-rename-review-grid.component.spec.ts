@@ -1,10 +1,12 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, of, throwError } from 'rxjs';
+import { AbstractControl } from '@angular/forms';
 
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DrawingsRenameReviewPopupFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
+import { StateService } from '../../../application-services/state.service';
 
 import { DrawingsRenameReviewGridComponent } from './drawings-rename-review-grid.component';
 import { DrawingsRenameReviewGridConfig } from './configuration/drawings-rename-review-grid.config';
@@ -27,6 +29,11 @@ describe('DrawingsRenameReviewGridComponent', () => {
       selectedRenameDrawings$: EMPTY,
     });
 
+    const stateServiceStub = MockService(StateService, {
+      checkDrawingNameExistence: () => EMPTY,
+      estimateId$: of('estimate-id'),
+    });
+
     TestBed.configureTestingModule({
       declarations: [DrawingsRenameReviewGridComponent, MockComponent(MEPGridComponent)],
       providers: [
@@ -37,6 +44,10 @@ describe('DrawingsRenameReviewGridComponent', () => {
         {
           provide: DrawingsRenameReviewPopupFacade,
           useFactory: () => drawingsRenameReviewPopupFacadeStub,
+        },
+        {
+          provide: StateService,
+          useFactory: () => stateServiceStub,
         },
       ],
     })
@@ -576,6 +587,207 @@ describe('DrawingsRenameReviewGridComponent', () => {
           originalDrawingName: 'original-drawing-name-4',
         },
       ]);
+    });
+  });
+
+  describe('Extension Methods', () => {
+    describe('Unique Drawing Name Validator', () => {
+      it('should return null if name is unique', (done) => {
+        const stateService = TestBed.inject(StateService);
+        spyOn(stateService, 'checkDrawingNameExistence').and.returnValue(of(false));
+        const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
+        drawingsRenameReviewPopupFacade.renameDrawings$ = of([
+          {
+            id: 'id-1',
+            extractedDrawingName: 'extracted-drawing-name-1',
+            originalDrawingName: 'original-drawing-name-1',
+          },
+          {
+            id: 'id-2',
+            extractedDrawingName: 'extracted-drawing-name-2',
+            originalDrawingName: 'original-drawing-name-2',
+          },
+        ]);
+
+        const fixture = TestBed.createComponent(DrawingsRenameReviewGridComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        const editCellEvent: any = {
+          data: {
+            id: 'id-1',
+            extractedDrawingName: 'extracted-drawing-name-1',
+            originalDrawingName: 'original-drawing-name-1',
+          },
+        };
+        mepGrid.gridOptions.onEditingStart(editCellEvent);
+
+        const control = { value: 'NewName' } as AbstractControl;
+
+        component.uniqueNameValidator(control).subscribe((result) => {
+          expect(result).toBeNull();
+          done();
+        });
+      });
+
+      it('should return error if name is found in auto rename results', (done) => {
+        const stateService = TestBed.inject(StateService);
+        spyOn(stateService, 'checkDrawingNameExistence').and.returnValue(of(false));
+        const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
+        drawingsRenameReviewPopupFacade.renameDrawings$ = of([
+          {
+            id: 'id-1',
+            extractedDrawingName: 'extracted-drawing-name-1',
+            originalDrawingName: 'original-drawing-name-1',
+          },
+          {
+            id: 'id-2',
+            extractedDrawingName: 'extracted-drawing-name-2',
+            originalDrawingName: 'original-drawing-name-2',
+          },
+        ]);
+
+        const fixture = TestBed.createComponent(DrawingsRenameReviewGridComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        const editCellEvent: any = {
+          data: {
+            id: 'id-1',
+            extractedDrawingName: 'extracted-drawing-name-1',
+            originalDrawingName: 'original-drawing-name-1',
+          },
+        };
+        mepGrid.gridOptions.onEditingStart(editCellEvent);
+
+        const control = { value: 'extracted-drawing-name-2' } as AbstractControl;
+
+        component.uniqueNameValidator(control).subscribe((result) => {
+          expect(result).toEqual({ nameExists: true });
+          done();
+        });
+      });
+
+      it('should return error if name is found in auto rename results', (done) => {
+        const stateService = TestBed.inject(StateService);
+        spyOn(stateService, 'checkDrawingNameExistence').and.returnValue(of(true));
+        const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
+        drawingsRenameReviewPopupFacade.renameDrawings$ = of([
+          {
+            id: 'id-1',
+            extractedDrawingName: 'extracted-drawing-name-1',
+            originalDrawingName: 'original-drawing-name-1',
+          },
+          {
+            id: 'id-2',
+            extractedDrawingName: 'extracted-drawing-name-2',
+            originalDrawingName: 'original-drawing-name-2',
+          },
+        ]);
+
+        const fixture = TestBed.createComponent(DrawingsRenameReviewGridComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        const editCellEvent: any = {
+          data: {
+            id: 'id-1',
+            extractedDrawingName: 'extracted-drawing-name-1',
+            originalDrawingName: 'original-drawing-name-1',
+          },
+        };
+        mepGrid.gridOptions.onEditingStart(editCellEvent);
+
+        const control = { value: 'newName' } as AbstractControl;
+
+        component.uniqueNameValidator(control).subscribe((result) => {
+          expect(result).toEqual({ nameExists: true });
+          done();
+        });
+      });
+
+      it('should handle service error', (done) => {
+        const stateService = TestBed.inject(StateService);
+        spyOn(stateService, 'checkDrawingNameExistence').and.returnValue(throwError('Service error'));
+        const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
+        drawingsRenameReviewPopupFacade.renameDrawings$ = of([
+          {
+            id: 'id-1',
+            extractedDrawingName: 'extracted-drawing-name-1',
+            originalDrawingName: 'original-drawing-name-1',
+          },
+          {
+            id: 'id-2',
+            extractedDrawingName: 'extracted-drawing-name-2',
+            originalDrawingName: 'original-drawing-name-2',
+          },
+        ]);
+
+        const fixture = TestBed.createComponent(DrawingsRenameReviewGridComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        const editCellEvent: any = {
+          data: {
+            id: 'id-1',
+            extractedDrawingName: 'extracted-drawing-name-1',
+            originalDrawingName: 'original-drawing-name-1',
+          },
+        };
+        mepGrid.gridOptions.onEditingStart(editCellEvent);
+
+        const control = { value: 'newName' } as AbstractControl;
+
+        component.uniqueNameValidator(control).subscribe((result) => {
+          expect(result).toBeNull();
+          done();
+        });
+      });
+    });
+
+    describe('Save Drawing Name', () => {
+      it('should dispatch an event when new drawing name is saved', () => {
+        const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
+        spyOn(drawingsRenameReviewPopupFacade, 'drawingNameOverwritten');
+        const fixture = TestBed.createComponent(DrawingsRenameReviewGridComponent);
+        const component = fixture.componentInstance;
+        component.mepGrid = <any>{
+          dxGrid: {
+            instance: {
+              cellValue: jasmine.createSpy('cellValue'),
+            },
+          },
+        };
+
+        fixture.detectChanges();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        const editCellEvent: any = {
+          rowIndex: 0,
+          data: {
+            id: 'id-1',
+            extractedDrawingName: 'extracted-drawing-name-1',
+            originalDrawingName: 'original-drawing-name-1',
+          },
+        };
+        mepGrid.gridOptions.onEditingStart(editCellEvent);
+
+        component.saveNewDrawingName(editCellEvent, 'newName');
+
+        expect(drawingsRenameReviewPopupFacade.drawingNameOverwritten).toHaveBeenCalledWith(
+          editCellEvent.data,
+          'newName'
+        );
+        expect(component.mepGrid.dxGrid.instance.cellValue).toHaveBeenCalledWith(
+          0,
+          'extractedDrawingName' as any,
+          'newName'
+        );
+      });
     });
   });
 });

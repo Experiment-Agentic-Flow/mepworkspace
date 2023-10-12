@@ -9,12 +9,14 @@ export interface CanvasTool {
   takeoffId?: string;
   groupId?: string;
   isAddition?: boolean;
+  additionStartId?: string;
   continuedRun?: boolean;
   runInfo?: MultiPageRunInfo;
   secondarySearchArea?: SecondarySearchArea;
   pointStyleSVG?: string;
   drawingCompare?: boolean;
   paused?: boolean;
+  itemDescription?: string;
   style?: Partial<ToolStyle>;
   step?: number;
   scalePage?: boolean;

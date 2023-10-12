@@ -29,7 +29,7 @@ describe('AutomaticFittingsEffects', () => {
   beforeEach(() => {
     const annotationsFacadeStub = {
       currentAnnotations$: of(),
-      updateCurrentAnnotationGroup(annotation) {},
+      setCurrentAnnotationGroup(annotation) {},
     };
 
     const automaticFittingsFacadeStub = {
@@ -441,7 +441,7 @@ describe('AutomaticFittingsEffects', () => {
     stateServiceStub.userName$ = of(userName);
 
     annotationsFacade.currentAnnotation$ = of(currentAnnotation);
-    const updateCurrentAnnotationSpy = spyOn(annotationsFacade, 'updateCurrentAnnotationGroup');
+    const updateCurrentAnnotationSpy = spyOn(annotationsFacade, 'setCurrentAnnotationGroup');
 
     const automaticFittings = [
       <EstimateLineItem>{ id: 'afIdentifier1', itemDescription: 'Bend 90', annotationId: '123' },
@@ -498,7 +498,7 @@ describe('AutomaticFittingsEffects', () => {
     stateServiceStub.userName$ = of(userName);
 
     annotationsFacade.currentAnnotation$ = of(currentAnnotation);
-    const updateCurrentAnnotationSpy = spyOn(annotationsFacade, 'updateCurrentAnnotationGroup');
+    const updateCurrentAnnotationSpy = spyOn(annotationsFacade, 'setCurrentAnnotationGroup');
 
     const automaticFittings = [
       <EstimateLineItem>{ id: 'afIdentifier1', itemDescription: 'Bend 90', annotationId: '125' },
@@ -690,9 +690,9 @@ describe('AutomaticFittingsEffects', () => {
       };
 
       const automaticFittingsSolverService = TestBed.inject(AutomaticFittingsSolverService);
-      const getLineItemBendSolutionSpy = spyOn(
+      const getLineItemPartialSolutionSpy = spyOn(
         automaticFittingsSolverService,
-        'getLineItemBendSolution'
+        'getLineItemPartialSolution'
       ).and.returnValue(lineItemBendSolution);
       const getBendAngleSpy = spyOn(automaticFittingsSolverService, 'getBendAngle').and.returnValue(45);
 
@@ -713,14 +713,12 @@ describe('AutomaticFittingsEffects', () => {
       expect(effects.generateCustomSolution$).toBeObservable(
         hot('(a)', {
           a: AutomaticFittingsActions.generateCustomSolutionSuccess({
-            lineItemFittingSolution: lineItemBendSolution,
+            partialLineItemFittingSolution: lineItemBendSolution,
           }),
         })
       );
       expect(getBendAngleSpy).toHaveBeenCalledOnceWith(lineSegments.firstLine, lineSegments.secondLine);
-      expect(getLineItemBendSolutionSpy).toHaveBeenCalledOnceWith(45, groupInformation.id, connectorId, <
-        EstimateLineItem
-      >{ itemDescription: groupInformation.description });
+      expect(getLineItemPartialSolutionSpy).toHaveBeenCalledOnceWith(45, groupInformation.id, connectorId);
     });
   });
 });
