@@ -3,8 +3,8 @@
  */
 
 import { SysquePopupConfig } from "../models/sysque-popup-config";
-import { AboutDialogCreator, ImportScheduleDialogCreator, PopupDialogCreator, CreateSystemDialogCreator,RenameSystemDialogCreator, RemoveSystemDialogCreator} from "./popup-dialog.creator";
-import { AboutDialogCreator, ImportScheduleDialogCreator, PanelDataDialogCreator, PopupDialogCreator } from "./popup-dialog.creator";
+import { AboutDialogCreator, ImportScheduleDialogCreator, PopupDialogCreator, CreateSystemDialogCreator,RenameSystemDialogCreator, RemoveSystemDialogCreator,PanelDataDialogCreator} from "./popup-dialog.creator";
+
 import { PopupDialog } from "./popup-dialog.interface";
 import { GlobalConstants } from "../constants/global-constants";
 
