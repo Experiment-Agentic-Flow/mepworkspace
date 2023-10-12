@@ -14,6 +14,7 @@ import { FavoriteViewModel } from '@hcworkspace/hcui/item-manager/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Injectable({ providedIn: 'root' })
 export class FavoritesSearchAdapter implements ContentSearchAdapter {
@@ -29,7 +30,7 @@ export class FavoritesSearchAdapter implements ContentSearchAdapter {
     private stateService: StateService,
     private licenseFacade: LicenseFacade
   ) {
-    this.licenseFacade.featureDevFavouritesNewUX$.pipe(take(1)).subscribe((featureFlag) => {
+    this.licenseFacade.featureDevFavouritesNewUX$.pipe(takeUntilDestroyed()).subscribe((featureFlag) => {
       this.favouritesNewUXEnabled = featureFlag;
     });
   }
