@@ -79,7 +79,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   estimateLineItem: EstimateLineItem;
   userId: string;
   username: string;
-  featureDevBreadcrumbs: boolean;
   unsubscribe$ = new Subject();
   isDeleteTakeoffSagaEnabled = false;
   selectedLineItemId: string;
@@ -220,10 +219,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.userId = userId;
         this.username = username;
       });
-
-    this.stateService.featureDevBreadcrumbs$
-      .pipe(take(1))
-      .subscribe((featureDevBreadcrumbs) => (this.featureDevBreadcrumbs = featureDevBreadcrumbs));
 
     this.stateService.isDeleteTakeoffSagaEnabled$
       .pipe(take(1))
