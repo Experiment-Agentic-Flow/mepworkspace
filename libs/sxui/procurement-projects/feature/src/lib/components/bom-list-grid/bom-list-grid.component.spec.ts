@@ -193,110 +193,6 @@ describe('BomListGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('checkBomAssociationWithOrders', () => {
-    let projectsFacade;
-    let deleteBomSpy;
-    let deleteBomButton;
-
-    beforeEach(() => {
-      projectsFacade = TestBed.inject(SxuiProjectsFacade);
-      spyOn(projectsFacade, 'loadBomLines');
-
-      fixture = TestBed.createComponent(BomListGridComponent);
-      component = fixture.componentInstance;
-      component.selectedBom = mockedBom
-
-      fixture.detectChanges();
-      deleteBomButton = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
-        (i) => i.id === 'deleteBom'
-      );
-    })
-
-    it('should handle delete bom click  and trigger checkBomAssociationWithOrders method', fakeAsync(() => {
-      projectsFacade.bomLines$ = of(mockBomLines);
-
-      const checkSpy = spyOn(component, 'checkBomAssociationWithOrders')
-
-      deleteBomButton.itemClicked({})
-      tick(100)
-
-      expect(checkSpy).toHaveBeenCalled();
-    }));
-
-    it('should handle delete bom click  and display warning dialog if some bom lines has orders', fakeAsync(() => {
-      projectsFacade.bomLines$ = of(mockBomLines);
-      spyOn(component, 'loadAllBomLines').and.returnValue(Promise.resolve([mockBomLine]));
-      spyOn(component, 'displayDeleteWarningDialog');
-
-      component.checkBomAssociationWithOrders();
-      tick()
-      expect(component.loadAllBomLines).toHaveBeenCalledWith(mockedBom.id);
-      expect(component.displayDeleteWarningDialog).toHaveBeenCalled();
-    }));
-
-    it('should handle delete bom click  and display delete dialog and delete dialog', fakeAsync(() => {
-      deleteBomSpy = spyOn(projectsFacade, 'deleteBom')
-      projectsFacade.bomLines$ = of(mockBomLineWithoutOrderLines);
-      spyOn(component, 'loadAllBomLines').and.returnValue(Promise.resolve([mockBomLineWithoutOrderLines]));
-
-      spyOn(component, 'displayDeleteDialog').and.returnValue({
-        afterClosed$: of(true),
-      });
-
-      component.checkBomAssociationWithOrders();
-      tick()
-
-      expect(component.displayDeleteDialog).toHaveBeenCalled()
-      expect(deleteBomSpy).toHaveBeenCalled()
-    }));
-
-    it('should call loadBomLinesByBomId on loadAllBomLines call only ones', fakeAsync(() => {
-      projectsFacade.bomLines$ = of(mockBomLineWithoutOrderLines);
-      spyOn(component, 'loadBomLinesByBomId').and.returnValue(Promise.resolve({totalPages: 1, bomLines: [mockBomLineWithoutOrderLines]}));
-
-      spyOn(component, 'displayDeleteDialog').and.returnValue({
-        afterClosed$: of(true),
-      });
-
-      component.loadAllBomLines(component.selectedBom.id);
-      tick(100)
-
-      expect(component.isLoading).toBeTruthy();
-      expect(component.loadBomLinesByBomId).toHaveBeenCalledWith(component.selectedBom.id);
-    }));
-
-    it('should call loadAllBomLines and loadBomLinesByBomId call multiple times based on totalPages value', fakeAsync(() => {
-      projectsFacade.bomLines$ = of(mockBomLineWithoutOrderLines);
-      spyOn(component, 'loadBomLinesByBomId').and.returnValue(Promise.resolve({totalPages: 2, bomLines: [mockBomLineWithoutOrderLines]}));
-
-      spyOn(component, 'displayDeleteDialog').and.returnValue({
-        afterClosed$: of(true),
-      });
-
-      component.loadAllBomLines(component.selectedBom.id);
-      tick(100)
-
-      expect(component.isLoading).toBeTruthy();
-      expect(component.loadBomLinesByBomId).toHaveBeenCalledTimes(2);
-    }));
-
-    it('should call delete action if there is no BOM Lines for the BOM', fakeAsync(() => {
-      projectsFacade.bomLines$ = of(null);
-      spyOn(component, 'loadAllBomLines').and.returnValue(Promise.resolve([]));
-
-      component.loadBomLinesByBomId(component.selectedBom.id);
-      tick(100)
-
-      expect(deleteBomSpy).toHaveBeenCalled()
-    }));
-  });
-
-  describe('closeDialog', () => {
-    it('should close request connection dialog when the user cancels form', () => {
-
-    });
-  })
-
   describe('Grid options', () => {
     it('should set the grid dataSource', () => {
       const sxuiProjectsFacade = TestBed.inject(SxuiProjectsFacade);
@@ -490,5 +386,121 @@ describe('BomListGridComponent', () => {
 
       expect(component.checkBomAssociationWithOrders).toHaveBeenCalled();
     })
+  });
+
+  describe('checkBomAssociationWithOrders', () => {
+    let projectsFacade;
+    let deleteBomSpy;
+    let deleteBomButton;
+
+    beforeEach(() => {
+      projectsFacade = TestBed.inject(SxuiProjectsFacade);
+      spyOn(projectsFacade, 'loadBomLines');
+
+      fixture = TestBed.createComponent(BomListGridComponent);
+      component = fixture.componentInstance;
+      component.selectedBom = mockedBom
+
+      fixture.detectChanges();
+      deleteBomButton = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+        (i) => i.id === 'deleteBom'
+      );
+    })
+
+    it('should handle delete bom click  and trigger checkBomAssociationWithOrders method', fakeAsync(() => {
+      projectsFacade.bomLines$ = of(mockBomLines);
+
+      const checkSpy = spyOn(component, 'checkBomAssociationWithOrders')
+
+      deleteBomButton.itemClicked({})
+      tick(100)
+
+      expect(checkSpy).toHaveBeenCalled();
+    }));
+
+    it('should handle delete bom click  and display warning dialog if some bom lines has orders', fakeAsync(() => {
+      projectsFacade.bomLines$ = of(mockBomLines);
+      spyOn(component, 'loadAllBomLines').and.returnValue(Promise.resolve([mockBomLine]));
+      spyOn(component, 'displayDeleteWarningDialog');
+
+      component.checkBomAssociationWithOrders();
+      tick()
+      expect(component.loadAllBomLines).toHaveBeenCalledWith(mockedBom.id);
+      expect(component.displayDeleteWarningDialog).toHaveBeenCalled();
+    }));
+
+    it('should handle delete bom click  and display delete dialog and delete dialog', fakeAsync(() => {
+      deleteBomSpy = spyOn(projectsFacade, 'deleteBom')
+      projectsFacade.bomLines$ = of(mockBomLineWithoutOrderLines);
+      spyOn(component, 'loadAllBomLines').and.returnValue(Promise.resolve([mockBomLineWithoutOrderLines]));
+
+      spyOn(component, 'displayDeleteDialog').and.returnValue({
+        afterClosed$: of(true),
+      });
+
+      component.checkBomAssociationWithOrders();
+      tick()
+
+      expect(component.displayDeleteDialog).toHaveBeenCalled()
+      expect(deleteBomSpy).toHaveBeenCalled()
+    }));
+
+    it('should call loadBomLinesByBomId on loadAllBomLines call only ones', fakeAsync(() => {
+      projectsFacade.bomLines$ = of(mockBomLineWithoutOrderLines);
+      spyOn(component, 'loadBomLinesByBomId').and.returnValue(Promise.resolve({totalPages: 1, bomLines: [mockBomLineWithoutOrderLines]}));
+
+      spyOn(component, 'displayDeleteDialog').and.returnValue({
+        afterClosed$: of(true),
+      });
+
+      component.loadAllBomLines(component.selectedBom.id);
+      tick(100)
+
+      expect(component.isLoading).toBeTruthy();
+      expect(component.loadBomLinesByBomId).toHaveBeenCalledWith(component.selectedBom.id);
+    }));
+
+    it('should call loadAllBomLines and loadBomLinesByBomId call multiple times based on totalPages value', fakeAsync(() => {
+      projectsFacade.bomLines$ = of(mockBomLineWithoutOrderLines);
+      spyOn(component, 'loadBomLinesByBomId').and.returnValue(Promise.resolve({totalPages: 2, bomLines: [mockBomLineWithoutOrderLines]}));
+
+      spyOn(component, 'displayDeleteDialog').and.returnValue({
+        afterClosed$: of(true),
+      });
+
+      component.loadAllBomLines(component.selectedBom.id);
+      tick(100)
+
+      expect(component.isLoading).toBeTruthy();
+      expect(component.loadBomLinesByBomId).toHaveBeenCalledTimes(2);
+    }));
+
+    it('should call delete action if there is no BOM Lines for the BOM', fakeAsync(() => {
+      projectsFacade.bomLines$ = of(null);
+      spyOn(component, 'loadAllBomLines').and.returnValue(Promise.resolve([]));
+
+      component.loadBomLinesByBomId(component.selectedBom.id);
+      tick(100)
+
+      expect(deleteBomSpy).toHaveBeenCalled()
+    }));
+
+    it('should call delete action when no', fakeAsync(() => {
+      projectsFacade.bomLines$ = of({items: [mockBomLineWithoutOrderLines], totalPages: 1});
+      spyOn(component, 'loadAllBomLines').and.returnValue(Promise.resolve([mockBomLineWithoutOrderLines]));
+
+      component.loadBomLinesByBomId(component.selectedBom.id);
+      tick(100)
+
+      expect(deleteBomSpy).toHaveBeenCalled()
+    }));
+
+
+  });
+
+  describe('closeDialog', () => {
+    it('should close request connection dialog when the user cancels form', () => {
+
+    });
   })
 });
