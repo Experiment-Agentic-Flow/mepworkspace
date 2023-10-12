@@ -37,7 +37,7 @@ export class TakeoffContainerComponent implements OnInit {
   selectedEstimateId = null;
   selectedDrawingId = null;
   activeQuantity: { name: string; annotationType: QuantityAnnotationType };
-  activeQuantityTakeoffId: string;
+  private activeQuantityTakeoffId: string;
   isAnnotationTypeChanged: boolean;
   estimateLineItemId = null;
   activeQuantityChanged = false;
@@ -184,7 +184,7 @@ export class TakeoffContainerComponent implements OnInit {
     const takeoffTool = this.getTakeoffToolFromQuantityAnnotationType(this.activeQuantity.annotationType);
     takeoffTool.tool.itemDescription = itemDescription;
 
-    this.canvasManager.setTakeoffTool(takeoffTool, this.estimateLineItemId);
+    this.canvasManager.setTakeoffTool(takeoffTool, this.activeQuantityTakeoffId);
   }
 
   private getTakeoffToolFromQuantityAnnotationType(annotationType: QuantityAnnotationType) {
@@ -260,13 +260,7 @@ export class TakeoffContainerComponent implements OnInit {
     }
   }
 
-  private saveAnnotationGroup(group: LegacyAnnotationGroup) {
-    let annotationGroup = group;
-    annotationGroup.estimateLineItemId = this.activeQuantityTakeoffId;
-    annotationGroup.annotations.forEach((annotation) => {
-      annotation.takeoffId = this.activeQuantityTakeoffId;
-    });
-
+  private saveAnnotationGroup(annotationGroup: LegacyAnnotationGroup) {
     this.stateService.saveAnnotationGroups([{ annotationGroup, crudOperation: CrudOperation.save, actionType: null }]);
   }
 

@@ -26,6 +26,7 @@ import { StateService } from '../../application-services/state.service';
 import { ColumnNames } from '../../components/takeoff-item-grid/configuration/takeoff-item-grid-config';
 import { TakeoffManagerOverviewComponent } from '../takeoff-manager-overview/quantity-takeoff-manager-overview.component';
 import { TakeoffContainerComponent } from './quantity-takeoff-container.component';
+import { Guid } from 'guid-typescript';
 
 describe('TakeoffContainerComponent', () => {
   let canvasManager: CanvasManager;
@@ -71,6 +72,9 @@ describe('TakeoffContainerComponent', () => {
       saveAnnotationGroups: jasmine.createSpy(),
       deleteAnnotationGroupsByQuantityTakeoffIds: jasmine.createSpy(),
     });
+
+    let guidIndex = 0;
+    spyOn(Guid, 'create').and.callFake(() => ({ toString: () => `new-guid-${++guidIndex}` } as Guid));
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -282,7 +286,7 @@ describe('TakeoffContainerComponent', () => {
       ...toolsProvider.manualCountTakeoffAnnotation,
       tool: { ...toolsProvider.manualCountTakeoffAnnotation.tool, itemDescription: 'QTI Description' },
     };
-    expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, 'qti-id');
+    expect(canvasManager.setTakeoffTool).toHaveBeenCalledWith(expectedTakeoffTool, 'new-guid-1');
   }));
 
   it('should reset current takeoff when quantity takeoff has cancelled', () => {
@@ -313,10 +317,12 @@ describe('TakeoffContainerComponent', () => {
     const stateService = TestBed.inject(StateService);
     stateService.currentAnnotation$ = of(<any>{ id: '1' });
     stateService.currentAnnotationLinkedQty$ = of(quantity);
+    quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ = of({
+      name: 'count',
+      annotationType: QuantityAnnotationType.count,
+    });
 
     createComponent();
-    component.activeQuantity = { name: ColumnNames.count, annotationType: QuantityAnnotationType.count };
-    component.activeQuantityTakeoffId = '1';
     fixture.detectChanges();
 
     expect(quantityTakeoffFacade.updateQuantityTakeoffCount).toHaveBeenCalled();
@@ -327,16 +333,18 @@ describe('TakeoffContainerComponent', () => {
     const stateService = TestBed.inject(StateService);
     stateService.currentAnnotation$ = of(<any>{ id: '1' });
     stateService.currentAnnotationLinkedQty$ = of(quantity);
-
-    const quantityTakeoffItemQuantitiesFacade = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-    quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ = of(undefined);
+    quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ = of({
+      name: ColumnNames.width,
+      annotationType: QuantityAnnotationType.length,
+    });
 
     createComponent();
-    component.activeQuantity = { name: ColumnNames.width, annotationType: QuantityAnnotationType.length };
-    component.activeQuantityTakeoffId = '1';
     fixture.detectChanges();
 
-    expect(quantityTakeoffFacade.updateQuantityTakeoffWidth).toHaveBeenCalledWith({ quantityTakeoffId: '1', value: 1 });
+    expect(quantityTakeoffFacade.updateQuantityTakeoffWidth).toHaveBeenCalledWith({
+      quantityTakeoffId: 'new-guid-1',
+      value: 1,
+    });
   });
 
   it('should update takeoff height value with current annotation quantities counted count length', () => {
@@ -344,56 +352,57 @@ describe('TakeoffContainerComponent', () => {
     const stateService = TestBed.inject(StateService);
     stateService.currentAnnotation$ = of(<any>{ id: '1' });
     stateService.currentAnnotationLinkedQty$ = of(quantity);
-
-    const quantityTakeoffItemQuantitiesFacade = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-    quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ = of(undefined);
+    quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ = of({
+      name: ColumnNames.height,
+      annotationType: QuantityAnnotationType.length,
+    });
 
     createComponent();
-    component.activeQuantity = { name: ColumnNames.height, annotationType: QuantityAnnotationType.length };
-    component.activeQuantityTakeoffId = '1';
     fixture.detectChanges();
 
     expect(quantityTakeoffFacade.updateQuantityTakeoffHeight).toHaveBeenCalledWith({
-      quantityTakeoffId: '1',
+      quantityTakeoffId: 'new-guid-1',
       value: 1,
     });
   });
 
   it('should update takeoff perimeter value when annotation updated', () => {
+    quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ = of({
+      name: ColumnNames.perimeter,
+      annotationType: QuantityAnnotationType.area,
+    });
     createComponent();
+    fixture.detectChanges();
 
     const annotationGroup = {
       id: 'annotationgroup-id',
       annotations: [{ length: 12 }],
     } as LegacyAnnotationGroup;
-    component.activeQuantity = { name: ColumnNames.perimeter, annotationType: QuantityAnnotationType.area };
-    component.activeQuantityTakeoffId = '1';
     component.updateTakeoffWithAreaAnnotation(annotationGroup);
 
-    fixture.detectChanges();
-
     expect(quantityTakeoffItemQuantitiesFacade.perimeterUpdated).toHaveBeenCalledWith({
-      quantityTakeoffId: '1',
+      quantityTakeoffId: 'new-guid-1',
       value: 12,
       annotationId: annotationGroup.id,
     });
   });
 
   it('should update takeoff element surface area value when annotation updated', () => {
+    quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ = of({
+      name: ColumnNames.elementSurfaceArea,
+      annotationType: QuantityAnnotationType.area,
+    });
     createComponent();
+    fixture.detectChanges();
 
     const annotationGroup = {
       id: 'annotationgroup-id',
       annotations: [{ area: 33 }],
     } as LegacyAnnotationGroup;
-    component.activeQuantity = { name: ColumnNames.elementSurfaceArea, annotationType: QuantityAnnotationType.area };
-    component.activeQuantityTakeoffId = '1';
     component.updateTakeoffWithAreaAnnotation(annotationGroup);
 
-    fixture.detectChanges();
-
     expect(quantityTakeoffItemQuantitiesFacade.elementSurfaceAreaUpdated).toHaveBeenCalledWith({
-      quantityTakeoffId: '1',
+      quantityTakeoffId: 'new-guid-1',
       value: 33,
       annotationId: annotationGroup.id,
     });
