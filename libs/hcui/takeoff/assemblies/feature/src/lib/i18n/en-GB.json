@@ -5,6 +5,9 @@
     "laborColumnCaption": "Labour per Unit",
     "assemblyDescriptionNotUnique": "Assembly Description must be unique"
   },
+  "editAssemblyPanel": {
+    "editAssembly": "Edit Assembly"
+  },
   "assemblyItems": {
     "header": "Details",
     "noItems": "No assembly items found",

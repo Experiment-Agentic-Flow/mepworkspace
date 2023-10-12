@@ -37,6 +37,8 @@ export const contentLoadingFailure = createAction(
   props<{ error: any }>()
 );
 
+export const assemblyLoadedForEdit = createAction('[Core Takeoff] Assembly Loaded For Edit');
+
 export const takeoffCommitSuccess = createAction('[Core Takeoff] Takeoff Commit Success');
 
 export const takeoffCommitFailure = createAction('[Core Takeoff] Takeoff Commit Failure');

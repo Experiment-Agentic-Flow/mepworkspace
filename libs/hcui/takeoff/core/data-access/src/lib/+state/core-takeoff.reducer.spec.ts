@@ -58,6 +58,15 @@ describe('CoreTakeoffReducer', () => {
     });
   });
 
+  describe('assemblyLoadedForEdit reducer', () => {
+    it('should show the edit assembly panel', () => {
+      const result = coreTakeoffReducer(state, CoreTakeoffAction.assemblyLoadedForEdit());
+
+      expect(result.takeoffPanel.isTakeoffPanelBusy).toBeFalse();
+      expect(result.takeoffPanel.isTakeoffPanelOpen).toBeTrue();
+    });
+  });
+
   describe('Metareducer clearFeatureState', () => {
     [
       TakeoffPanelAction.panelDestroyed,
