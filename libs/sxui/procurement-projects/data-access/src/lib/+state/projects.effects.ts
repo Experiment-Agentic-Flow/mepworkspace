@@ -250,7 +250,7 @@ export class SxuiProjectsEffects extends ProjectsEffects {
       switchMap((action) => {
         return this.bomService.deleteBom(action.bomId).pipe(
           map(() => {
-            return SxuiProjectsActions.deleteBomSuccess();
+            return SxuiProjectsActions.deleteBomSuccess({ bomId: action.bomId });
           }),
           catchError((error) => {
             return of(SxuiProjectsActions.deleteBomFailure({ errorMessage: error }));
