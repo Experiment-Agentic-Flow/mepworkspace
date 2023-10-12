@@ -46,8 +46,6 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   @Output() createOrdersFailure = new EventEmitter();
   gridOptions: MEPGridOptions;
   selectedRows$ = new BehaviorSubject<any[]>([]);
-  isBusy = false;
-  isGridLoadPanelDisabled = true;
   isDigitalOrdersEnabled: boolean;
   phaseType: string;
   private readonly bomGridTranslationKey = 'procurementProjects.projectDetails.bomGrid';
@@ -616,10 +614,6 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       }
     });
     this.mepGrid.dxGrid?.instance.deselectAll();
-  }
-
-  openSearchPage(): void {
-    this.router.navigate(['/search'])
   }
 
   private mapOrderItemsFromSelectedRows(itemsWithComponentId) {
