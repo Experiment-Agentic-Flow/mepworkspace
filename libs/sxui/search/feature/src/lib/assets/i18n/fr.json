@@ -14,5 +14,18 @@
     "laborHours": "Main d'oeuvre (Heures)",
     "manufacturer": "Fabricant",
     "size": "Dimension"
+  },
+  "addItemsToBom": {
+    "addItemsToBom": "Add Items to BOM",
+    "addNewBomTitle": "Add New Bom",
+    "addNewBomLabel":"BOM Name",
+    "bomDescriptionLabel": "Description",
+    "descriptionPlaceholder": "Please add a description",
+    "cancel": "Cancel",
+    "add": "Add",
+    "projectsListLabel": "Projects",
+    "bomListLabel": "BOM",
+    "select": "Select...",
+    "bomCreationFailed": "BOM creation failed"
   }
 }
