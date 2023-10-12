@@ -15,16 +15,7 @@ import {
 } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import {
-  BomLineResponse,
-  BomModel,
-  CrossReference,
-  OrderLineModel,
-  Pricing,
-  Product,
-  Supplier,
-  WorkBreakDown
-} from '@hcworkspace/sxui/procurement-projects/model';
+import { BomLineResponse, BomModel, OrderLineModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import {
   defaultDialogOptions,
@@ -39,8 +30,11 @@ describe('BomListGridComponent', () => {
   let createBomToolbarItem: MEPToolbarItem;
   let deleteBomToolbarItem: MEPToolbarItem;
   let mockBomLine: BomLineResponse;
+  let mockBomLineWithoutOrderLines: BomLineResponse;
   let mockBomLines: Paginated<BomLineResponse>;
+  let mockedBom: BomModel;
   let translocoScopeKey: string;
+  let mepDialogServiceStub;
 
   const mockBom1 = {
     id: '1',
@@ -79,44 +73,35 @@ describe('BomListGridComponent', () => {
           quantity: 1,
         } as OrderLineModel,
       ] as OrderLineModel[],
-      pricing: {
-        uomQuantity: 1,
-        sourcePrice: 10,
-        supplierPrice: 1000,
-        unitPrice: 1000,
-      } as Pricing,
-      product: {
-        description: 'description',
-        manufacturerName: 'manufacturer-name',
-        type: 'type',
-        size: 'size',
-      } as Product,
-      quantity: 20,
-      references: [
-        {
-          source: 'CatalogNumber',
-          identifier: 'identifier',
-        } as CrossReference,
-      ] as CrossReference[],
-      supplier: {
-        id: 'supplier-id',
-        name: 'supplier-name',
-        accountNumber: 'account-number',
-      } as Supplier,
-      workBreakdown: {
-        phase: 'phase',
-        costCode: 'costCode',
-      } as WorkBreakDown,
+    } as BomLineResponse;
+
+    mockBomLineWithoutOrderLines = {
+      id: 'id',
+      catalog: 'catalog-1',
+      bomId: 'bomId',
+      lastUpdatedDate: new Date(),
+      orderLines: [],
     } as BomLineResponse;
 
     mockBomLines = {
-      itemCount: 2,
+      itemCount: 1,
       items: [mockBomLine] as BomLineResponse[],
       pageNumber: 1,
       pageSize: 1,
       totalItems: 1,
       totalPages: 1,
     } as Paginated<BomLineResponse>;
+
+    mockedBom = {
+      id: 'abc123',
+      projectId: 'project123',
+      name: 'Dummy Name',
+      description: 'Dummy Description',
+      applicationName: 'Dummy App',
+      createDate: new Date(),
+      createdBy: 'Dummy User',
+      lastUpdatedDate: new Date(),
+    };
 
     const mockGridOptions = <MEPGridOptions>{
       columns: [{ dataField: 'name' }, { dataField: 'description' }],
@@ -129,13 +114,14 @@ describe('BomListGridComponent', () => {
     });
 
     const sxuiProjectsFacade: SxuiProjectsFacade = <any>{
-      selectedProject$: of(<ProjectResponse>{}),
+      selectedProject$: EMPTY,
+      selectedProjectId$: EMPTY,
       isDeleteBomSuccess$: of(),
+      isDeleteBomLinesSuccess$: EMPTY,
       boms$: EMPTY,
       loadBoms: EMPTY,
       deleteBom: () => {},
-      loadBoms() { },
-      selectedProjectId$: EMPTY,
+      loadBomLines: () => {}
     };
 
     const dialogServiceStub = <any>{
@@ -143,7 +129,7 @@ describe('BomListGridComponent', () => {
       closeAll() { }
     };
 
-    const mepDialogServiceStub = <any>{
+    mepDialogServiceStub = {
       customDialog: () => ({ afterClosed$: EMPTY })
     }
 
@@ -205,6 +191,64 @@ describe('BomListGridComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('checkBomAssociationWithOrders', () => {
+    let projectsFacade;
+    let deleteBomSpy;
+    let deleteBomButton;
+
+    beforeEach(() => {
+      projectsFacade = TestBed.inject(SxuiProjectsFacade);
+      spyOn(projectsFacade, 'loadBomLines');
+
+      fixture = TestBed.createComponent(BomListGridComponent);
+      component = fixture.componentInstance;
+      component.selectedBom = mockedBom
+
+      fixture.detectChanges();
+      deleteBomButton = fixture.componentInstance.mepGrid.gridOptions.toolbarOptions.items.find(
+        (i) => i.id === 'deleteBom'
+      );
+    })
+
+    it('should handle delete bom click  and trigger checkBomAssociationWithOrders method', fakeAsync(() => {
+      projectsFacade.bomLines$ = of(mockBomLines);
+
+      const checkSpy = spyOn(component, 'checkBomAssociationWithOrders')
+
+      deleteBomButton.itemClicked({})
+      tick(100)
+
+      expect(checkSpy).toHaveBeenCalled();
+    }));
+
+    it('should handle delete bom click  and display warning dialog if some bom lines has orders', fakeAsync(() => {
+      projectsFacade.bomLines$ = of(mockBomLines);
+      spyOn(component, 'loadAllBomLines').and.returnValue(Promise.resolve([mockBomLine]));
+      spyOn(component, 'displayDeleteWarningDialog');
+
+      component.checkBomAssociationWithOrders();
+      tick()
+      expect(component.loadAllBomLines).toHaveBeenCalledWith(mockedBom.id);
+      expect(component.displayDeleteWarningDialog).toHaveBeenCalled();
+    }));
+
+    it('should handle delete bom click  and display dialog', fakeAsync(() => {
+      deleteBomSpy = spyOn(projectsFacade, 'deleteBom')
+      projectsFacade.bomLines$ = of(mockBomLineWithoutOrderLines);
+      spyOn(component, 'loadAllBomLines').and.returnValue(Promise.resolve([mockBomLineWithoutOrderLines]));
+
+      spyOn(component, 'displayDeleteDialog').and.returnValue({
+        afterClosed$: of(true),
+      });
+
+      component.checkBomAssociationWithOrders();
+      tick()
+
+      expect(component.displayDeleteDialog).toHaveBeenCalled()
+      expect(deleteBomSpy).toHaveBeenCalled()
+    }));
   });
 
   describe('Grid options', () => {
@@ -400,9 +444,5 @@ describe('BomListGridComponent', () => {
 
       expect(component.checkBomAssociationWithOrders).toHaveBeenCalled();
     })
-  })
-
-  describe('checkBomAssociationWithOrders', () => {
-    it('should handle delete bom click from the toolbar', () => {});
   })
 });
