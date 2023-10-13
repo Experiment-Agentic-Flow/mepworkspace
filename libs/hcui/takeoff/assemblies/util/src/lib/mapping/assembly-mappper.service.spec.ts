@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { AssemblyMapperService } from './assembly-mapper.service';
 import { AssemblyType, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { EstimateLineItem } from "@hcworkspace/takeoff/estimate/model";
 
 describe('AssemblyMapperService', () => {
   beforeEach(() => {
@@ -161,6 +162,40 @@ describe('AssemblyMapperService', () => {
       unitPrice: componentLine.unitPrice,
     });
   });
+
+  it('should map a line item to an assembly item from Custom Item', () => {
+    const subject = TestBed.inject(AssemblyMapperService);
+    
+    const componentLine = mockComponentLineItem();
+
+    // make this look like custom item
+    componentLine.id = <any>[componentLine.id];
+
+    // Act
+    const result = subject.mapLineItemToAssemblyItem(componentLine);
+
+    // Assert
+    expect(result).toEqual({
+      estimateLineItemId: componentLine.id[0],
+      assemblyItemId: result.assemblyItemId,
+      catalog: componentLine.catalog,
+      frequency: 0,
+      itemDescription: componentLine.itemDescription,
+      itemId: componentLine.itemId,
+      itemType: componentLine.itemType,
+      laborHours: componentLine.labor,
+      laborQuantity: componentLine.laborQuantity,
+      manufacturer: componentLine.manufacturer,
+      material: componentLine.material,
+      measureType: componentLine.measureType,
+      priceQuantity: componentLine.priceQuantity,
+      quantity: 0,
+      size: componentLine.sizeString,
+      totalQuantity: 0,
+      unitPrice: componentLine.unitPrice,
+    });
+  });
+  
 
   it('should map an assembly item to a line item', () => {
     const subject = TestBed.inject(AssemblyMapperService);
