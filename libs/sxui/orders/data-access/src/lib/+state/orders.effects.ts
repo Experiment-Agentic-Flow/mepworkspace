@@ -56,8 +56,11 @@ export class OrdersEffects {
           map((_) => {
             return OrdersActions.syncOrderSuccess({ order: action.order });
           }),
-          catchError(() => {
-            return of(OrdersActions.syncOrderFailure());
+          catchError((response) => {
+            const errors: Object = response.error.errors;
+            const reason = errors[Object.keys(errors)[0]][0];
+
+            return of(OrdersActions.syncOrderFailure({ reason: reason }));
           })
         );
       })
