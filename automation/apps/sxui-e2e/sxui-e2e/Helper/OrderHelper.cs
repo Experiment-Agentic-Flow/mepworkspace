@@ -12,7 +12,7 @@ namespace sxui_e2e.Helper
 {
   public class OrderHelper
   {
-    public BOMFieldsData _bOMFieldsData;
+    public BOMCreation _bOMCreation;
     private static List<OrderFieldsData> _orderFieldsDataAll;
     private BOMDetailPage _bOMDetailPage;
     private MyQuotesOrdersPage _myQuotesOrdersPage;
@@ -35,7 +35,7 @@ namespace sxui_e2e.Helper
       _orderFieldsDataAll = JsonConvert.DeserializeObject<List<OrderFieldsData>>(File.ReadAllText(@"TestData/OrderFieldsData.json"));
       _orderFieldsData = _orderFieldsDataAll[0];
       _orderFieldsDataEdits = _orderFieldsDataAll[1];
-      _bOMFieldsData = JsonConvert.DeserializeObject<List<BOMFieldsData>>(File.ReadAllText(@"TestData/BOMFieldsData.json"))[0];
+      _bOMCreation = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMCreation.json"))[0];
     }
 
     public void AssertOrderDetails(bool edit = false)
@@ -93,8 +93,8 @@ namespace sxui_e2e.Helper
 
     public void EditItemQuantity(string value)
     {
-      if (value == "greater") EnterQuantity(_bOMFieldsData.ItemGreaterQuantity);
-      else EnterQuantity(_bOMFieldsData.ItemLesserQuantity);
+      if (value == "greater") EnterQuantity(_bOMCreation.ItemGreaterQuantity);
+      else EnterQuantity(_bOMCreation.ItemLesserQuantity);
       SendOrder();
       _orderDetailPage.ClickBreadcrumbBom();
     }
