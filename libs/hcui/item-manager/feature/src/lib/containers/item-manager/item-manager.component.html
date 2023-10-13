@@ -9,35 +9,6 @@
       <mep-breadcrumb [breadcrumbList]="breadCrumbs$ | async"></mep-breadcrumb>
     </div>
 
-    <ng-container *ngIf="isItemLibraryActive">
-      <button
-        *ngIf="selectedItemId$ | async"
-        id="editNameButton"
-        class="theme-button-secondary action-bar-button"
-        (click)="editButtonClick()"
-        lang="{{ browserLang }}"
-      >
-        {{ t('editName') }}
-      </button>
-      <button
-        *ngIf="selectedItemId$ | async"
-        id="deleteButton"
-        class="theme-button-danger action-bar-button"
-        (click)="deleteButtonClick()"
-      >
-        {{ t('delete') }}
-      </button>
-    </ng-container>
-
-    <mep-toolbar
-      *ngIf="isFavoritesActive"
-      id="actionToolBar"
-      [toolbarItems]="activeComponent.toolbarItems"
-      [toolbarHeight]="55"
-      (actionItemClicked)="onActionItemClicked($event)"
-    >
-    </mep-toolbar>
-
     <ng-container class="dropdown" *ngIf="isItemLibraryActive">
       <button
         class="btn btn-primary action-bar-button"
@@ -55,16 +26,6 @@
         <a id="addNewItemListOption" class="dropdown-item" (click)="addNewClicked('itemList')">{{ t('itemList') }}</a>
       </div>
     </ng-container>
-  </div>
-
-  <div *ngIf="isItemListActive" id="searchAndButtonsContainer">
-    <mep-toolbar
-      id="actionToolBar"
-      [toolbarItems]="activeComponent.toolbarItems"
-      [toolbarHeight]="50"
-      (actionItemClicked)="onActionItemClicked($event)"
-    >
-    </mep-toolbar>
   </div>
 
   <div class="item-manager-content" [ngClass]="{ 'item-manager-content-item-list': isItemListActive }">
