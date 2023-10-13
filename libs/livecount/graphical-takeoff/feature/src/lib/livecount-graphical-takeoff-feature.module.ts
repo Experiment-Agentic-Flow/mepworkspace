@@ -4,7 +4,7 @@ import { Route, RouterModule } from '@angular/router';
 import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/estimating/annotations/feature';
 import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { LiveCountGraphicalTakeoffComponent } from './containers/graphical-takeoff/live-count-graphical-takeoff.component';
+import { LiveCountGraphicalTakeoffComponent } from './containers/graphical-takeoff/livecount-graphical-takeoff.component';
 import { LinkTakeoffComponent } from './containers/link-takeoff/link-takeoff.component';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';

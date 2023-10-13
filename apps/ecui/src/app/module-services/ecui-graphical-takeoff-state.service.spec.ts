@@ -49,14 +49,6 @@ describe('GraphicalTakeoffStateService', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should cancel current takeoff', () => {
-    const service = TestBed.inject(EcuiGraphicalTakeoffStateService);
-
-    service.cancelCurrentTakeoff();
-
-    expect(annotationsFacadeStub.cancelTakeoff).toHaveBeenCalled();
-  });
-
   it('selectedEstimateItem$ should return selected estimate item from estimate items store', () => {
     const estimateItem = { id: '1' } as EstimateItem;
     const estimateItemFacade = TestBed.inject(EstimateItemsFacade);

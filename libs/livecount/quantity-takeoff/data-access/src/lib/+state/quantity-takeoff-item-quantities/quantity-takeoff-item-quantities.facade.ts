@@ -3,7 +3,7 @@ import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import * as quantityTakeoffItemQuantitiesAction from './quantity-takeoff-item-quantities.actions';
 import * as quantityTakeoffItemQuantitiesQuery from './quantity-takeoff-item-quantities.selectors';
-import { QuantityValue } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityAnnotationType, QuantityValue } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Observable } from 'rxjs';
 import * as QuantityTakeoffAction from '../quantity-takeoff.actions';
 
@@ -66,7 +66,7 @@ export class QuantityTakeoffItemQuantitiesFacade {
     this.store.dispatch(quantityTakeoffItemQuantitiesAction.clearState());
   }
   
-  setActiveQuantity(name: string, annotationType: string) {
+  setActiveQuantity(name: string, annotationType: QuantityAnnotationType) {
     this.store.dispatch(
       quantityTakeoffItemQuantitiesAction.setActiveQuantity({ quantity: { name, annotationType } })
     );
