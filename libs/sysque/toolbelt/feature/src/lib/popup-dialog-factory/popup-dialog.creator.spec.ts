@@ -4,11 +4,12 @@
 
 import { ImportScheduleComponent } from '../components/tools/import-schedule/import-schedule.component';
 import { AboutDialogComponent } from '../components/workspace/about-dialog/about-dialog.component';
+import { ApplyPanelDataComponent } from '../components/workspace/apply-panel-data/apply-panel-data.component';
 import { ConfigurationLocationComponent } from '../components/workspace/configuration-location/configuration-location.component';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
 import { RemoveSystemComponent } from '../remove-system/remove-system.component';
 import { SysqueSystemOptionsComponent } from '../sysque-system-options/sysque-system-options.component';
-import { AboutDialogCreator, CreateSystemDialogCreator, RemoveSystemDialogCreator,RenameSystemDialogCreator, ImportScheduleDialogCreator, PopupDialogCreator, ConfigurationLocationDialogCreator } from './popup-dialog.creator';
+import { AboutDialogCreator, CreateSystemDialogCreator, RemoveSystemDialogCreator,RenameSystemDialogCreator, ImportScheduleDialogCreator, PopupDialogCreator, ConfigurationLocationDialogCreator, PanelDataDialogCreator } from './popup-dialog.creator';
 
 
 describe('PopupDialogCreator', () => {
@@ -19,6 +20,7 @@ describe('PopupDialogCreator', () => {
   let renameSystemDialogCreator: PopupDialogCreator;
   let removeSystemDialogCreator: PopupDialogCreator;
   let configurationLocationDialogCreator: PopupDialogCreator;
+  let panelDataDialogCreator: PopupDialogCreator;
 
   beforeEach(() => {
     aboutDialogCreator = new AboutDialogCreator();
@@ -27,6 +29,7 @@ describe('PopupDialogCreator', () => {
     renameSystemDialogCreator = new RenameSystemDialogCreator();
     removeSystemDialogCreator = new RemoveSystemDialogCreator();
     configurationLocationDialogCreator = new ConfigurationLocationDialogCreator();
+    panelDataDialogCreator = new PanelDataDialogCreator();
     sysquePopupConfig = {} as SysquePopupConfig;
   });
 
@@ -58,6 +61,11 @@ describe('PopupDialogCreator', () => {
   it('should create an instance of RemoveSystemDialog', () => {
     removeSystemDialogCreator.createDialog(sysquePopupConfig);
     expect(sysquePopupConfig.component).toEqual(RemoveSystemComponent);
+  });
+
+  it('should create an instance of PanelDataDialog', () => {
+    panelDataDialogCreator.createDialog(sysquePopupConfig);
+    expect(sysquePopupConfig.component).toEqual(ApplyPanelDataComponent);
   });
 
   it('should set the correct properties for SysquePopupConfig', () => {

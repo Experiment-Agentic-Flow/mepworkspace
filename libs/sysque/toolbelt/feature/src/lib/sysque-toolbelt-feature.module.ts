@@ -10,7 +10,6 @@ import {
   DxPopupModule,
   DxSelectBoxModule,
   DxSwitchModule,
-  DxTemplateHost,
   DxTemplateModule,
   DxScrollViewModule
  
