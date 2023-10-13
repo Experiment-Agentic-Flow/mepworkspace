@@ -78,7 +78,7 @@ libs/hcui/takeoff/estimate/	                                        @@Quantum @@
 libs/hcui/takeoff/hvac                                              @@Phoenix
 libs/hcui/takeoff/custom-items/	                                    @@Beethoven
 libs/hcui/estimates/	                                            @@Beethoven
-libs/hcui/takeoff/graphical/	                                    @@Phoenix
+libs/hcui/takeoff/graphical/	                                    @@Willow @@Quantum @@Phoenix
 libs/hcui/item-manager/	                                            @@Phoenix
 libs/hcui/legacy/	                                                @@EstimationGroup
 libs/hcui/mcaa/	                                                    @@EstimationGroup

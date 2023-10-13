@@ -74,9 +74,8 @@ export class AddItemToBomPopupComponent implements OnDestroy {
   }
 
   getBomsByProjectId(): void {
-    this.showSpinner = true;
-
     if (this.assignedProjectId) {
+      this.showSpinner = true;
       this.projectFacade.selectProject(this.assignedProjectId);
       this.projectFacade.loadBoms(this.assignedProjectId);
     }

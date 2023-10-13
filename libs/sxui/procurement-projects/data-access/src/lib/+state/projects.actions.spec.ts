@@ -144,4 +144,8 @@ describe('Projects Actions', () => {
   it('should return addNewBomSuccess action', () => {
     expect(fromProjects.addNewBomSuccess.type).toBe('[Procurement Projects] Add New Bom Success');
   });
+
+  it('should return selectedBomLines action', () => {
+    expect(fromProjects.selectedBomLines.type).toBe('[Procurement Projects] Get Selected Bom Lines');
+  });
 });

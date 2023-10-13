@@ -12,6 +12,7 @@ import {
   Product,
   Supplier,
   WorkBreakDown,
+  UpdateBomLineRequest
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { Distributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { Store } from '@ngrx/store';
@@ -306,9 +307,25 @@ describe('ProjectsFacade', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(SxuiProjectsFacade);
-      subject.updateBomLine('bomLineId', 'add', '/path', '123');
+      const operations =  [{op: 'add', path: '/costCode', value: '123' }] as UpdateBomLineRequest[];
+      subject.updateBomLine('bomLineId', operations);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.updateBomLine({ bomLineId: 'bomLineId', operation: 'add', path: '/path', value: '123' }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.updateBomLine(
+        { bomLineId: 'bomLineId',
+          operations: [{op: 'add', path: '/costCode', value: '123' }] as UpdateBomLineRequest[]
+        }));
+    });
+  });
+
+  describe('selectedBomLines', () => {
+    it('should dispatch an action to selectedBomLines', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(SxuiProjectsFacade);
+      subject.selectedBomLines(['id-1', 'id-2']);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(SxuiProjectsActions.selectedBomLines({ selectedBomLines: ['id-1', 'id-2'] }));
     });
   });
 

@@ -112,7 +112,6 @@ describe('Annotations Selectors', () => {
   describe('getCurrentAnnotationGroup', () => {
     it('should return the current annotation', () => {
       const mockCurrentAnnotation = {
-        measureType: 'length',
         annotations: [
           { type: 'line', length: 25 },
           { type: 'line', length: 75 },
@@ -201,36 +200,6 @@ describe('Annotations Selectors', () => {
       state[ANNOTATIONS_FEATURE_KEY].activeCommand = activeCommand;
       const results = annotationsQuery.getActiveCanvasCommand(state);
       expect(results).toBe(activeCommand);
-    });
-  });
-
-  describe('getIsTakeoffActive', () => {
-    it('should return true if the activeCommand is add takeoff', () => {
-      state[ANNOTATIONS_FEATURE_KEY].activeCommand = <CanvasCommand>{
-        command: COMMAND.changeTool,
-        name: 'command: add takeoff',
-      };
-      const result = annotationsQuery.getIsTakeoffActive(state);
-      expect(result).toBe(true);
-    });
-  });
-
-  describe('getIsTakeoffActive', () => {
-    it('should return false if the activeCommand is not add takeoff', () => {
-      state[ANNOTATIONS_FEATURE_KEY].activeCommand = <CanvasCommand>{
-        command: COMMAND.changeTool,
-        name: 'command: NOT ADD TAKEOFF',
-      };
-      const result = annotationsQuery.getIsTakeoffActive(state);
-      expect(result).toBe(false);
-    });
-  });
-
-  describe('getIsTakeoffActive', () => {
-    it('should return false if the activeCommand is not set', () => {
-      state[ANNOTATIONS_FEATURE_KEY].activeCommand = null;
-      const result = annotationsQuery.getIsTakeoffActive(state);
-      expect(result).toBe(false);
     });
   });
 

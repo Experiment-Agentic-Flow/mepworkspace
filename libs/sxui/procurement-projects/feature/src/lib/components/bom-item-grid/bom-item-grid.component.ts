@@ -7,6 +7,7 @@ import {
   BomLineResponse,
   BomModel,
   SourceEnum,
+  UpdateBomLineRequest
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
@@ -16,7 +17,7 @@ import {
   MEPGridComponent,
   MEPGridOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { defaultCustomButtonToolbarItem, defaultEditToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
@@ -45,8 +46,6 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   @Output() createOrdersFailure = new EventEmitter();
   gridOptions: MEPGridOptions;
   selectedRows$ = new BehaviorSubject<any[]>([]);
-  isBusy = false;
-  isGridLoadPanelDisabled = true;
   isDigitalOrdersEnabled: boolean;
   phaseType: string;
   private readonly bomGridTranslationKey = 'procurementProjects.projectDetails.bomGrid';
@@ -58,6 +57,10 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   private applicationName = this.stateService.applicationName;
   private selectedProject: ProjectResponse;
   private unsubscribe$ = new Subject();
+  isBusy = false;
+  isGridLoadPanelDisabled = true;
+  displayEditDialog = false;
+  selectedBomLinesCount : number;
   private orderDialogContent: 'noSupplierSet' | 'someSupplierNotSet' = 'someSupplierNotSet';
   private canDeleteBomLines: BomItemDeleteModalEnum = BomItemDeleteModalEnum.Forbidden;
 
@@ -72,7 +75,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     private projectsFacade: SxuiProjectsFacade,
     private dialogService: MepDialogService,
     private bomOrderCalculationService: BomOrderCalculationService,
-    private actions$: Actions
+    private actions$: Actions,
   ) {
     this.projectsFacade.selectedProject$
       .pipe(takeUntil(this.unsubscribe$))
@@ -303,7 +306,9 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       const oldCostCode = event.oldData.costCode;
 
       if (newCostCode !== oldCostCode) {
-        this.projectsFacade.updateBomLine(bomLineId, 'add', '/costCode', newCostCode);
+        let operations = [{ op:'add', path:'/costCode', value: newCostCode }] as UpdateBomLineRequest[];
+
+        this.projectsFacade.updateBomLine(bomLineId, operations);
 
         this.projectsFacade.isUpdatedBomLineSuccess$.pipe(take(1)).subscribe((_) => {
           this.toastService.success(
@@ -345,6 +350,31 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
             )
           ),
         disableItem$: this.selectedRows$.pipe(map((rows) => !rows.length)),
+      },
+      {
+        ...defaultEditToolbarItem,
+        id: 'editBomLineButton',
+        templateCssClass: 'theme-button-secondary',
+        text: this.translocoService.translate(`${this.bomGridTranslationKey}.editButton.text`),
+        itemClicked: () => {
+          let selectedBomLineIds = this.selectedRows$.value.map((row) => row.id);
+
+          this.projectsFacade.selectedBomLines(selectedBomLineIds);
+          this.displayEditDialog = true;
+          this.selectedBomLinesCount = this.selectedRows$.value.length;
+        },
+        tooltipText$: this.selectedRows$
+          .asObservable()
+          .pipe(
+            map((rows) =>
+              this.translocoService.translate(
+                rows.length > 0
+                  ? `${this.bomGridTranslationKey}.editButton.text`
+                  : `${this.bomGridTranslationKey}.editButton.tooltip`
+              )
+            )
+          ),
+        disableItem$: this.selectedRows$.asObservable().pipe(map((rows) => rows.length === 0))
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -568,9 +598,22 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   }
 
   private displayErrorMessage() {
-    this.toastService.error(
-      this.translocoService.translateObject(`${this.bomGridTranslationKey}.deleteBomLinesMessage.failure`)
-    );
+    this.toastService.error(this.translocoService.translateObject(`${this.bomGridTranslationKey}.deleteBomLinesMessage.failure`));
+  }
+
+  onCloseEditDialogPopup() {
+    this.displayEditDialog = false;
+  }
+
+  onEditCompleted() {
+    this.loadAllBomLines(this.selectedBom.id);
+
+    this.projectsFacade.bomLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
+      if (response && response.items) {
+        this.gridOptions.dataSource = this.mapResponse(response.items);
+      }
+    });
+    this.mepGrid.dxGrid?.instance.deselectAll();
   }
 
   private mapOrderItemsFromSelectedRows(itemsWithComponentId) {

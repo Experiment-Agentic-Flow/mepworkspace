@@ -7,6 +7,7 @@ import {
   BomModel,
   CreateBomDefinitionRequest,
   JobContentsSource,
+  UpdateBomLineRequest,
   UploadBomFileResponse
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { BomConfig } from '../config/bomConfig';
@@ -101,10 +102,9 @@ export class BomService {
     return this.httpClient.get<Paginated<BomLineResponse>>(url);
   }
 
-  updateBomLine(bomLineId: string, operation: string, path: string, value: string) {
-    return this.httpClient.patch(
-      `${this.config.contentProcurementManagerURI}/v2/bomLines/${bomLineId}`,
-      [{ op: operation, path: path, value: value }],
+  updateBomLine(bomLineId: string, operations: UpdateBomLineRequest[]) {
+    return this.httpClient.patch(`${this.config.contentProcurementManagerURI}/v2/bomLines/${bomLineId}`,
+      operations,
       { observe: 'response' }
     );
   }

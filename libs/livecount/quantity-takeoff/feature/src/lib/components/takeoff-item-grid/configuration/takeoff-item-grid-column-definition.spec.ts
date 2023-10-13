@@ -116,11 +116,11 @@ describe('TakeoffItemGridColumnDefinition', () => {
     it('should return the translated value for the item type',() => {
       const transloco = TestBed.inject(TranslocoService);
       transloco.translate = <T>() => {
-        return <any>'Cable Tray';
+        return <any>'Curtain Wall';
       };
-      const result = columnDefinition.itemTypeDisplayValue('cableTray');
+      const result = columnDefinition.itemTypeDisplayValue('curtainWall');
 
-      expect(result).toEqual('Cable Tray');
+      expect(result).toEqual('Curtain Wall');
     })
   });
 });
