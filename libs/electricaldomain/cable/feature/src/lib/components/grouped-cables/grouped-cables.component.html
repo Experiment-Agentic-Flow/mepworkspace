@@ -1,6 +1,6 @@
 <div *ngIf="{settings: cableGroupedCircuitsSettings$ | async, opts : cableGroupedCircuitsOptions$ | async } as grp">
     <br>
-    <div class="table" *ngIF="grp.opts! != null && grp.settings! != null">
+    <div class="table" *ngIf="grp.opts! != null && grp.settings! != null">
         <!-- 1st row -->
         <div class="row">
             <!-- 1st column -->
