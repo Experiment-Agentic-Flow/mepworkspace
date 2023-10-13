@@ -331,7 +331,7 @@ describe('OrdersEffects', () => {
       const error = {
         error: {
           errors: {
-            'error': ['Sync order failed']
+            'error': ["Sync order failed because 'Identifier' is incorrect"]
           }
         }
       } as any;
@@ -350,7 +350,7 @@ describe('OrdersEffects', () => {
         })
       );
 
-      expect(emits[0]).toEqual(OrdersActions.syncOrderFailure({ reason: 'Sync order failed' }));
+      expect(emits[0]).toEqual(OrdersActions.syncOrderFailure({ reason: "Sync order failed because 'Catalog Number' is incorrect" }));
     });
   });
 
