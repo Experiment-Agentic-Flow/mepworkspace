@@ -4,6 +4,7 @@ using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using Xunit;
+using Xunit.Sdk;
 
 namespace hcui_e2e.Helpers.FavoritesLists
 {
@@ -396,11 +397,11 @@ namespace hcui_e2e.Helpers.FavoritesLists
 
     private void CommonStepsToSelectItemsToAFavoritesList(EstimateLineItemData searchItem)
     {
+      _waitHelper.WaitUntilUrlContains("favorites");
       _favoritesListsPage.ClickAddItemsButton();
       _favoritesListsPage.WaitForClosePanelToBeVisible();
       _addItemsPage.WaitForBeginYourSearchIconToBeVisible();
-      _addItemsPage.WaitForContentSourcesToBeVisible();
-      _waitHelper.WaitUntilUrlContains("favorites");
+      _addItemsPage.MoveToContentSourcesDropdownArrow();
       _addItemsPage.ClickContentSourcesDropdownArrow();
       _addItemsPage.WaitForContentSearchInputToBeClickable();
       _addItemsPage.SelectContentSource(searchItem.ItemSource);

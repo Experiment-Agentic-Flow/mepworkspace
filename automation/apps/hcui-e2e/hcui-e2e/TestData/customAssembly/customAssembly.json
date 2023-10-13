@@ -56,9 +56,9 @@
     "Drawing": "No drawing",
     "Labor": "0.955",
     "MeasureType": "",
-    "NetPrice": "54.04",
+    "NetPrice": "46.15",
     "Origin": "Manual",
-    "Price": "54.04",
+    "Price": "46.15",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Quantity": "10.00",
@@ -68,7 +68,7 @@
     "Size": "",
     "Source": "Custom Assembly",
     "TotalLabor": "9.547",
-    "TotalPrice": "540.42",
+    "TotalPrice": "461.49",
     "WorkBreakdown": "WBS"
   },
   //Count Assembly
@@ -80,9 +80,9 @@
     "Drawing": "No drawing",
     "Labor": "2.040",
     "MeasureType": "Count Based",
-    "NetPrice": "796.65",
+    "NetPrice": "545.38",
     "Origin": "Manual",
-    "Price": "796.65",
+    "Price": "545.38",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Quantity": "10.00",
@@ -91,7 +91,7 @@
     "Size": "",
     "Source": "Custom Assembly",
     "TotalLabor": "20.400",
-    "TotalPrice": "7,966.51",
+    "TotalPrice": "5,453.80",
     "WorkBreakdown": "WBS"
   },
   //Custom LnC assembly
@@ -150,9 +150,9 @@
     "Drawing": "No drawing",
     "Labor": "0.584",
     "MeasureType": "",
-    "NetPrice": "153.19",
+    "NetPrice": "155.40",
     "Origin": "Manual",
-    "Price": "153.19",
+    "Price": "155.40",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Quantity": "10.00",
@@ -162,7 +162,7 @@
     "Size": "",
     "Source": "Custom Assembly",
     "TotalLabor": "5.840",
-    "TotalPrice": "1,531.92",
+    "TotalPrice": "1,553.98",
     "WorkBreakdown": "WBS"
   },
   //Custom LnC Assembly
@@ -198,9 +198,9 @@
     "Drawing": "No drawing",
     "Labor": "1.551",
     "MeasureType": "",
-    "NetPrice": "772.43",
+    "NetPrice": "521.16",
     "Origin": "Manual",
-    "Price": "772.43",
+    "Price": "521.16",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Quantity": "10.00",
@@ -210,7 +210,7 @@
     "Size": "",
     "Source": "Custom Assembly",
     "TotalLabor": "15.512",
-    "TotalPrice": "7,724.34",
+    "TotalPrice": "5,211.63",
     "WorkBreakdown": "WBS"
   },
   //Custom Length Only assembly
@@ -222,9 +222,9 @@
     "Drawing": "No drawing",
     "Labor": "0.095",
     "MeasureType": "Length Based",
-    "NetPrice": "128.97",
+    "NetPrice": "131.18",
     "Origin": "Manual",
-    "Price": "128.97",
+    "Price": "131.18",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Quantity": "10.00",
@@ -233,7 +233,7 @@
     "Size": "",
     "Source": "Custom Assembly",
     "TotalLabor": "0.952",
-    "TotalPrice": "1,289.75",
+    "TotalPrice": "1,311.81",
     "WorkBreakdown": "WBS"
   },
   //Custom LnC Assembly
@@ -245,9 +245,9 @@
     "Drawing": "No drawing",
     "Labor": "0.466",
     "MeasureType": "",
-    "NetPrice": "29.82",
+    "NetPrice": "21.93",
     "Origin": "Manual",
-    "Price": "29.82",
+    "Price": "21.93",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Quantity": "10.00",
@@ -257,7 +257,7 @@
     "Size": "",
     "Source": "Custom Assembly",
     "TotalLabor": "4.659",
-    "TotalPrice": "298.25",
+    "TotalPrice": "219.32",
     "WorkBreakdown": "WBS"
   },
   // Length Only assembly
@@ -340,9 +340,9 @@
     "Drawing": "No drawing",
     "Labor": "2.040",
     "MeasureType": "Count Based",
-    "NetPrice": "799.23",
+    "NetPrice": "547.96",
     "Origin": "Manual",
-    "Price": "799.23",
+    "Price": "547.96",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Quantity": "10.00",
@@ -351,7 +351,7 @@
     "Size": "",
     "Source": "Custom Assembly",
     "TotalLabor": "20.400",
-    "TotalPrice": "7,992.29",
+    "TotalPrice": "5,479.58",
     "WorkBreakdown": "WBS"
   }
 ]
