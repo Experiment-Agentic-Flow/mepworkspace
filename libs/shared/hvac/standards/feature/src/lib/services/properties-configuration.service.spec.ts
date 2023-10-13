@@ -1,17 +1,31 @@
 import { TestBed } from '@angular/core/testing';
 
 import { PropertiesConfigurationService } from './properties-configuration.service';
+import { MeasurementType, UnitConversionService } from './unit-conversion.service';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('PropertiesConfigurationService', () => {
   let service: PropertiesConfigurationService;
-
+  const unitConversionServiceStub = <any>{
+    isMetric: true,
+    convertToLocaleNumberFormat(value) { return value },
+  };
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
+      providers: [{
+        provide: UnitConversionService,
+        useFactory: () => unitConversionServiceStub,
+      }]
+    });
     service = TestBed.inject(PropertiesConfigurationService);
   });
 
   describe('pasteEvent ', () => {
-    [{ value: 'p', expectedValue: '0', previousValue: "" }, { value: '12', expectedValue: '112', previousValue: "1" }, { value: '-12', expectedValue: '12', previousValue: "" }].forEach(testCase => {
+    [{ value: 'p', expectedValue: '0', previousValue: "" },
+    { value: '12', expectedValue: '112', previousValue: "1" },
+    { value: '12.22', expectedValue: '12.22', previousValue: "" },
+    { value: '-12', expectedValue: '12', previousValue: "" }].forEach(testCase => {
       it('should prevent keypress propagation for - key', () => {
         const event = {
           event:
@@ -34,7 +48,7 @@ describe('PropertiesConfigurationService', () => {
         };
         spyOn(event.event.originalEvent, "preventDefault");
 
-        service.pasteEvent(event);
+        service.pasteEvent(event, MeasurementType.MassPerArea, /[^0-9.]/g);
 
         expect(event.event.originalEvent.target.value).toBe(testCase.expectedValue);
       });
