@@ -113,15 +113,15 @@ export const environment: IEnvironment = {
     //return 'http://localhost:60015/contentpricingmanager/contentpricingsignalrhub';
   },
   get copyJobOrchestratorURI() {
-    //return 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators';
-    return 'https://localhost:59445/copyjoborchestrators'
+    return 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators';
+    //return 'https://localhost:59445/copyjoborchestrators'
   },
   get coyJobSagaHubConfig() {
-    // return {
-    //   hubName: 'DuplicateHub',
-    //   url: 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators/duplicatehub',
-    // };
-    return { hubName: 'DuplicateHub', url: 'https://localhost:59445/copyjoborchestrators/duplicatehub' };
+    return {
+      hubName: 'DuplicateHub',
+      url: 'https://dev-services.trimbleplatform.ninja/copyjoborchestrators/duplicatehub',
+    };
+    //return { hubName: 'DuplicateHub', url: 'https://localhost:59445/copyjoborchestrators/duplicatehub' };
   },
   get distributorManagementURI() {
     return 'https://cloud.dev.api.trimblecloud.com/supplier-xchange/distributor-relationship';
