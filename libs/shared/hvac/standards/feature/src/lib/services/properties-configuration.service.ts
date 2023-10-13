@@ -9,9 +9,9 @@ export class PropertiesConfigurationService {
 
   constructor(private readonly unitConversionService: UnitConversionService) { }
 
-  public pasteEvent(event, measurementType: MeasurementType, comparasionRegex: RegExp) {
+  public pasteEvent(event, measurementType: MeasurementType, validValuesRegExp: RegExp) {
     event.event.originalEvent.preventDefault();
-    let modifiedText = event.event.originalEvent.clipboardData.getData('text').toString().replace(comparasionRegex, '')
+    let modifiedText = event.event.originalEvent.clipboardData.getData('text').toString().replace(validValuesRegExp, '')
 
     const input = event.event.originalEvent.target as HTMLInputElement;
     const currentPosition = input.selectionStart;
