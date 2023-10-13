@@ -4,7 +4,6 @@ using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using Xunit;
-using Xunit.Sdk;
 
 namespace hcui_e2e.Helpers.FavoritesLists
 {
