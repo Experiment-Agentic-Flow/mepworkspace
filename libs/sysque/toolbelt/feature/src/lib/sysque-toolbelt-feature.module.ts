@@ -10,7 +10,6 @@ import {
   DxPopupModule,
   DxSelectBoxModule,
   DxSwitchModule,
-  DxTemplateHost,
   DxTemplateModule,
   DxScrollViewModule
  
@@ -35,10 +34,6 @@ import { PanelSystemComponent } from './components/system-options/panel-system/p
 import { CategoryScopeComponent } from './components/category-scope/category-scope.component';
 import { RootPathSelectorComponent } from './components/root-path-selector/root-path-selector.component';
 import { ApplyPanelDataComponent } from './components/workspace/apply-panel-data/apply-panel-data.component';
-import { ConfigurationLocationComponent } from './components/workspace/configuration-location/configuration-location.component';
-import { ConfigurationLocationInfo } from './models/configuration-location-model';
-import { SysqueAlertComponent } from './../../../../shared/ui/src/lib/components/sysque-alert/sysque-alert.component';
-import { SysQuePopupComponent } from './../../../../shared/ui/src/lib/components/sysque-popup/sysque-popup.component';
 
 @NgModule({
   imports: [
@@ -74,13 +69,9 @@ import { SysQuePopupComponent } from './../../../../shared/ui/src/lib/components
     PanelSystemComponent,
     CategoryScopeComponent,
     RootPathSelectorComponent,
-    ConfigurationLocationComponent,
-    ConfigurationLocationInfo,
     ApplyPanelDataComponent,
     SysqueSystemOptionsComponent,
-    RemoveSystemComponent,
-    SysqueAlertComponent,
-    SysQuePopupComponent
+    RemoveSystemComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -96,10 +87,7 @@ import { SysQuePopupComponent } from './../../../../shared/ui/src/lib/components
     PanelSystemComponent,
     CableTraySystemComponent,
     SysqueSystemOptionsComponent,
-    RemoveSystemComponent,
-    ConfigurationLocationComponent,
-    SysqueAlertComponent,
-    SysQuePopupComponent
+    RemoveSystemComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
