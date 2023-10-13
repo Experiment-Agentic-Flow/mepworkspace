@@ -148,24 +148,6 @@ export class SxuiProjectsEffects extends ProjectsEffects {
     )
   );
 
-  checkBomAssociationWithOrders$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SxuiProjectsActions.checkBomAssociationWithOrders),
-      switchMap((action) => {
-        return this.bomService.getBomLinesByBomId(action.bomId, 1, 100).pipe(
-          map((bomLines) => {
-            const isBomHasAssociatedOrders =
-              bomLines?.items.length && bomLines?.items.some((item) => item.orderLines.length >= 1);
-            return SxuiProjectsActions.setBomAssociationWithOrders({ hasOrders: isBomHasAssociatedOrders });
-          }),
-          catchError((error) => {
-            return of(SxuiProjectsActions.checkBomAssociationWithFailure({ errorMessage: error }));
-          })
-        );
-      })
-    )
-  );
-
   loadBomLines$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SxuiProjectsActions.loadBomLines),
