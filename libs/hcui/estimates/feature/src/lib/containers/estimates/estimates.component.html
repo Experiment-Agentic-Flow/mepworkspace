@@ -1,4 +1,4 @@
-<div id="estimatesContainer">
+<div id="estimatesContainer" [ngClass]="{ hasBreadcrumbs: true }">
   <mep-hcui-estimate-grid *ngIf="isAuthenticated$ | async"></mep-hcui-estimate-grid>
 
   <div class="logout-container" *ngIf="!(isAuthenticated$ | async)">
