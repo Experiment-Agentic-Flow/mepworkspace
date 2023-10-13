@@ -27,7 +27,7 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
   isOnFinalPricing = false;
   selectedEstimate: Estimate;
   selectedEstimateId: string;
-  featureDevBreadcrumbsEnabled$: Observable<boolean>;
+  isActiveDevBreadcrumbsEnabled$: Observable<boolean>;
 
   private _finalPricingPayloadModel: FinalPricingPayloadModel;
 

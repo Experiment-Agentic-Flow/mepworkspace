@@ -55,7 +55,7 @@ describe('EstimatesComponent', () => {
       featureFlagData$: of({
         TruEst_OpenFromProjectSight: true,
       }),
-      featureDevBreadcrumbs$: EMPTY,
+      isActiveDevBreadcrumbs$: EMPTY,
       setProjectId() {},
     };
 
@@ -218,18 +218,5 @@ describe('EstimatesComponent', () => {
     fixture.detectChanges();
     expect(component.projectId).toBe('test');
     expect(stateServiceStub.setProjectId).not.toHaveBeenCalled();
-  });
-
-  [true, false].forEach((testCase) => {
-    it('should set featureDevBreadcrumbs with stateService.featureDevBreadcrumbs$', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.featureDevBreadcrumbs$ = of(testCase);
-
-      const fixture = TestBed.createComponent(EstimatesComponent);
-      const subject = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(subject.featureDevBreadcrumbs).toEqual(testCase);
-    });
   });
 });
