@@ -99,5 +99,13 @@ describe('Models Reducer', () => {
 
       expect(result.modelsList.length).toBe(1);
     });
+
+    it('should remove deleted model from modelsList', () => {
+      const state = { modelsList: models };
+      const action = ModelsActions.deleteModelSuccess({ modelId: models[0].id });
+      const result: ModelsState = modelsReducer(<any>state, action);
+
+      expect(result.modelsList.length).toBe(0);
+    });
   });
 });

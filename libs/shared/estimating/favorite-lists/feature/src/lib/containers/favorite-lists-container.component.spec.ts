@@ -16,6 +16,7 @@ describe('FavoriteListsContainerComponent', () => {
   beforeEach(waitForAsync(() => {
     stateService = MockService(StateService, {
       applicationSettings$: EMPTY,
+      hvacFeatureEnabled$: of(false),
     });
 
     favoriteListsFacade = MockService(FavoriteListsFacade);
@@ -49,24 +50,41 @@ describe('FavoriteListsContainerComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set availableIndustries and categories', () => {
-    const expectedIndustries = [
-      DiscriminatorIndustry.Electrical,
-      DiscriminatorIndustry.Mechanical,
-    ] as DiscriminatorIndustry[];
-    const applicationSettings = new ApplicationSettings();
-    applicationSettings.selectedIndustries = expectedIndustries;
-    stateService.applicationSettings$ = of(applicationSettings);
+  [
+    {
+      hvacFeatureEnabled: true,
+      expectedIndustries: [
+        DiscriminatorIndustry.Electrical,
+        DiscriminatorIndustry.Mechanical,
+        DiscriminatorIndustry.HVAC,
+      ],
+    },
+    {
+      hvacFeatureEnabled: false,
+      expectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
+    },
+  ].forEach(({ hvacFeatureEnabled, expectedIndustries }) =>
+    it('should set availableIndustries and categories', () => {
+      const availableIndustries = [
+        DiscriminatorIndustry.Electrical,
+        DiscriminatorIndustry.Mechanical,
+        DiscriminatorIndustry.HVAC,
+      ] as DiscriminatorIndustry[];
+      const applicationSettings = new ApplicationSettings();
+      applicationSettings.selectedIndustries = availableIndustries;
+      stateService.applicationSettings$ = of(applicationSettings);
+      stateService.hvacFeatureEnabled$ = of(hvacFeatureEnabled);
 
-    const favoriteListsFacade = TestBed.inject(FavoriteListsFacade);
-    favoriteListsFacade.activeIndustry$ = of(DiscriminatorIndustry.Electrical);
-    initComponent();
+      const favoriteListsFacade = TestBed.inject(FavoriteListsFacade);
+      favoriteListsFacade.activeIndustry$ = of(DiscriminatorIndustry.Electrical);
+      initComponent();
 
-    expect(component.availableIndustries).toEqual(expectedIndustries);
+      expect(component.availableIndustries).toEqual(expectedIndustries);
 
-    const expectedCategories = ['Favorites', 'Electrical'];
-    expect(component.categories).toEqual(expectedCategories);
-  });
+      const expectedCategories = ['Favorites', 'Electrical'];
+      expect(component.categories).toEqual(expectedCategories);
+    })
+  );
 
   it('should  update the activeIndustry with the selected industry', () => {
     const favoriteListsFacade = TestBed.inject(FavoriteListsFacade);

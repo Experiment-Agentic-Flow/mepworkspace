@@ -24,7 +24,7 @@ describe('QuantityTakeoffManagerFacade', () => {
 
   describe('selectedRowItem$', () => {
     it('should provide the selected row from state', () => {
-      const expectedResult = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.manual } as QuantityTakeoffItem;
+      const expectedResult = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.other } as QuantityTakeoffItem;
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(QuantityTakeoffManagerSelector.getSelectedRowItem, expectedResult);
 
@@ -38,7 +38,7 @@ describe('QuantityTakeoffManagerFacade', () => {
 
   describe('getUpdatedItemType$', () => {
     it('should provide the updated Item type from state', () => {
-      const expectedResult = QuantityTakeoffItemType.manual;
+      const expectedResult = QuantityTakeoffItemType.other;
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(QuantityTakeoffManagerSelector.getUpdatedItemType, expectedResult);
 
@@ -54,7 +54,7 @@ describe('QuantityTakeoffManagerFacade', () => {
     it('should update Selected row', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
-      const row = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.manual } as QuantityTakeoffItem;
+      const row = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.other } as QuantityTakeoffItem;
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
       subject.rowSelected(row);
@@ -69,9 +69,9 @@ describe('QuantityTakeoffManagerFacade', () => {
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.itemTypeUpdated(QuantityTakeoffItemType.manual);
+      subject.itemTypeUpdated(QuantityTakeoffItemType.other);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.itemTypeUpdated({ value: QuantityTakeoffItemType.manual }));
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.itemTypeUpdated({ value: QuantityTakeoffItemType.other }));
     });
   });
 

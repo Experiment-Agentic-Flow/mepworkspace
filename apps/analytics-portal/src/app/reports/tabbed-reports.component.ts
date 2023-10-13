@@ -68,7 +68,7 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
       element: null,
       tooltip: 'View the performance and engagement of your ads',
       dormant: null,
-      featuretypes: ['premium','advertiser'],
+      featuretypes: ['premium','advertisement'],
     },
     {
       title: 'Item Search',
@@ -78,7 +78,7 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
       element: null,
       tooltip: 'See who and what type of content your customers are searching',
       dormant: null,
-      featuretypes: ['premium', 'advertiser'],
+      featuretypes: ['premium', 'advertisement'],
     },
     {
       title: 'Downloads',
@@ -171,7 +171,7 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
       element: null,
       tooltip: 'Requires Premium',
       dormant: null,
-      featuretypes: ['basic', 'advertiser'],
+      featuretypes: ['basic', 'advertisement'],
     },
     {
       title: 'Estimates',
@@ -183,7 +183,7 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
       element: null,
       tooltip: 'Requires Premium',
       dormant: null,
-      featuretypes: ['basic', 'advertiser'],
+      featuretypes: ['basic', 'advertisement'],
     },
     {
       title: 'Quotes',
@@ -195,7 +195,7 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
       element: null,
       tooltip: 'Requires Premium',
       dormant: null,
-      featuretypes: ['basic', 'advertiser'],
+      featuretypes: ['basic', 'advertisement'],
     },
     {
       title: 'Purchase Requests',
@@ -205,7 +205,7 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
       element: null,
       tooltip: 'Requires Premium',
       dormant: null,
-      featuretypes: ['basic', 'advertiser'],
+      featuretypes: ['basic', 'advertisement'],
     },
     {
       title: 'Models',
@@ -217,7 +217,7 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
       element: null,
       tooltip: 'Requires Premium',
       dormant: null,
-      featuretypes: ['basic', 'advertiser'],
+      featuretypes: ['basic', 'advertisement'],
     },
   ];
 
@@ -338,14 +338,13 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
       },
     ];
 
-
     var enabled = this.enabledReportSetup.filter((x) => x.featuretypes.includes(this.user.customerFeatureType.toLowerCase()));
     var disabled = this.disabledReportSetup.filter((x) => x.featuretypes.includes(this.user.customerFeatureType.toLowerCase()))
 
     if (this.user.customerFeatureType === CustomerFeatureType.premium) {
       this.reportTabs = this.reportTabs.concat(enabled);
-    } else if (this.user.customerFeatureType === CustomerFeatureType.advertiser) {
-      this.reportTabs = this.reportTabs.concat(enabled);
+    } else if (this.user.customerFeatureType === CustomerFeatureType.advertisement) {
+      this.reportTabs = enabled;
     } else {
       this.reportTabs = this.reportTabs.concat(enabled).concat(disabled);
     }

@@ -1,0 +1,18 @@
+<div style="align-self: stretch; height: 147px; padding-left: 30px; flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 14px; display: flex; width:400px">
+    <div style="padding-top: 1px; padding-left: 3px; flex-direction: column; justify-content: flex-start; align-items: flex-start; display: flex">
+        <div style="color: rgba(0, 0, 0, 0.90); font-size: 14px; font-family: Segoe UI Variable; font-weight: 400; line-height: 20px; word-wrap: break-word">Circuit Names</div>
+    </div>
+    <div style="align-self: stretch; justify-content: flex-start; align-items: flex-start; display: inline-flex;  overflow-y: auto;">
+        <div style="flex: 1 1 0; height: 112px; justify-content: flex-start; align-items: flex-start; gap: 8px; display: flex; flex-wrap: wrap;">
+            
+            <div *ngFor="let item of  data" >
+                <modus-checkbox
+                    checked="{{item.checked}}"   
+                    (checkboxClick)="onCheckBoxClicked(item)"   
+                    label="{{item.label}}" >
+                </modus-checkbox>
+            </div>
+        </div>
+      
+    </div>
+</div>

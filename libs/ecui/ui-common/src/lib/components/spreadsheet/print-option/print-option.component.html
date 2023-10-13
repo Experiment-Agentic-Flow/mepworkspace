@@ -2,34 +2,26 @@
     <div id="print-title" class="modal-title">{{tl('printOptions.title')}}</div>
 
     <div class="row" style="margin-top: 6px;">
-      <div class="centerVertical choose-item" style="margin-top: 5px">
-        <custom-checkbox id="showGridlines" [checked]="printOptions.showGridlines" 
-        (onCheckbox)="toggleShowGridlines()">
-        </custom-checkbox>
+      <div class="centerVertical choose-item" style="margin-top: 5px; cursor: pointer" (click)="toggleShowGridlines()">
+        <custom-checkbox id="showGridlines" [checked]="printOptions.showGridlines"></custom-checkbox>
         {{tl('printOptions.showGridlines')}}
       </div>
     </div>
     <div class="row" style="margin-top: 6px;">
-      <div class="centerVertical choose-item" style="margin-top: 5px">
-        <custom-checkbox id="indentLevels" [checked]="printOptions.indentLevels" 
-        (onCheckbox)="toggleIndentLevels()">
-        </custom-checkbox>
+      <div class="centerVertical choose-item" style="margin-top: 5px; cursor: pointer" (click)="toggleIndentLevels()">
+        <custom-checkbox id="indentLevels" [checked]="printOptions.indentLevels"></custom-checkbox>
         {{tl('printOptions.indentLevels')}}
       </div>
     </div>
     <div class="row" style="margin-top: 6px;">
-      <div class="centerVertical choose-item" style="margin-top: 5px">
-        <custom-checkbox id="includeGrandTotal" [checked]="printOptions.includeGrandTotal" 
-        (onCheckbox)="toggleIncludeGrandTotal()">
-        </custom-checkbox>
+      <div class="centerVertical choose-item" style="margin-top: 5px; cursor: pointer" (click)="toggleIncludeGrandTotal()">
+        <custom-checkbox id="includeGrandTotal" [checked]="printOptions.includeGrandTotal"></custom-checkbox>
         {{tl('printOptions.includeGrandTotal')}}
       </div>
     </div>
     <div class="row" style="margin-top: 6px;">
-      <div class="centerVertical choose-item" style="margin-top: 5px">
-        <custom-checkbox id="useSpreadsheetColors" [checked]="printOptions.useSpreadsheetColors" 
-        (onCheckbox)="toggleUseSpreadsheetColors()">
-        </custom-checkbox>
+      <div class="centerVertical choose-item" style="margin-top: 5px; cursor: pointer" (click)="toggleUseSpreadsheetColors()">
+        <custom-checkbox id="useSpreadsheetColors" [checked]="printOptions.useSpreadsheetColors"></custom-checkbox>
         {{tl('printOptions.useSpreadsheetColors')}}
       </div>
     </div>

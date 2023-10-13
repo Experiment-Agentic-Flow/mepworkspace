@@ -33,12 +33,10 @@ export class ElectricalToolbeltComponent {
     this.shiftAction = shiftAction;
     console.log(`Shift value: ${JSON.stringify(shiftAction)} `);
   }
-
+    
   showSysquePopup(event: any) {
     this.itemName = event.itemData.itemName;
-    console.log(this.itemName);
     let sysquePopupConfig = new SysquePopupConfig();
-
     let dialog = createDialog(sysquePopupConfig, this.itemName);
     if (dialog === null) {
       return;
