@@ -6,7 +6,7 @@
     "assemblyDescriptionNotUnique": "La description de l'assemblage doit être unique"
   },
   "editAssemblyPanel": {
-    "editAssembly": "french Edit Assembly"
+    "editAssembly": "Modifier un assemblage de métré"
   },
   "assemblyItems": {
     "header": "Détails",

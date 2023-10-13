@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Catalog, ContentItem } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { Assembly, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
@@ -22,6 +22,7 @@ export class AssemblyMapperService {
 
   mapContentItemToAssemblyItem = (assemblyItemContent: ContentItem) => {
     const item: AssemblyItem = {
+      id: undefined, //doesn't have an id yet until it is taken off
       catalog: assemblyItemContent.catalog,
       catalogNumber: assemblyItemContent.catalogNumber,
       frequency: assemblyItemContent.assemblyItemFrequency,
@@ -45,6 +46,7 @@ export class AssemblyMapperService {
 
   mapLineItemToAssemblyItem = (lineItem: Partial<EstimateLineItem>) => {
     const assemblyItem: AssemblyItem = {
+      id: lineItem.id,
       catalog: lineItem.catalog,
       frequency: 0,
       itemDescription: lineItem.itemDescription,
@@ -87,4 +89,71 @@ export class AssemblyMapperService {
 
     return lineItem
   };
+
+
+  mapEstimateLineItemToAssembly(item: EstimateLineItem, content: EstimateLineItem[]): Assembly {
+    return {
+      assemblyType: item.assemblyType,
+      catalog: item.catalog,
+      description: item.itemDescription,
+      itemId: item.itemId,
+      items: this.mapEstimateLineItemsToAssemblyContentItems(content, item.assemblyCount, item.assemblyLength),
+      measureType: item.measureType,
+    }
+  }
+  
+  private mapEstimateLineItemToAssemblyItem(item: EstimateLineItem, assemblyCount: number, assemblyLength: number): AssemblyItem {
+    let totalQuantity = 0;
+
+    if (! item.assemblyItemFrequency) {
+      // fix up old items
+      let factor = 0;
+      let assemblyQuantity = 0;
+      totalQuantity = 0;
+      if (item.measureType === ItemMeasureType.Count) {
+        factor = item.quantity / assemblyCount;
+        assemblyQuantity = assemblyCount;
+      } else if (item.measureType === ItemMeasureType.Length) {
+        factor = item.quantity / assemblyLength;
+        assemblyQuantity = assemblyLength;
+      }
+
+      if (factor && assemblyQuantity) {
+        item.assemblyItemFrequency = 1;
+        item.quantity = factor;
+        totalQuantity = assemblyQuantity * factor;
+      }
+    }
+
+    return {
+      id: item.id,
+      catalog: item.catalog,
+      catalogNumber: item.catalogNumber,
+      frequency: item.assemblyItemFrequency ? item.assemblyItemFrequency : 1, //TODO: howOften
+      frequencyManuallyChanged: false, //???
+      itemDescription: item.itemDescription,
+      itemId: item.itemId,
+      itemType: item.itemType,
+      laborHours: item.laborTotal,
+      laborQuantity: item.laborQuantity,
+      manufacturer: item.manufacturer,
+      material: item.material,
+      measureType: item.measureType,
+      priceQuantity: item.priceQuantity,
+      quantity: item.quantity, //TODO: howMany
+      quantityManuallyChanged: false, //???
+      size: item.sizeString,
+      totalQuantity: totalQuantity ? totalQuantity : 0, //??? Gets calculated
+      unitPrice: item.unitPrice,
+    }
+  }
+
+  private mapEstimateLineItemsToAssemblyContentItems(content: EstimateLineItem[], assemblyCount: number, assemblyLength: number): AssemblyItem[] {
+    const assemblyItems: AssemblyItem[] = content.map((item) => {
+      return this.mapEstimateLineItemToAssemblyItem(item, assemblyCount, assemblyLength);
+    });
+  
+    return assemblyItems;
+  }
+
 }

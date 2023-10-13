@@ -6,7 +6,7 @@
     "assemblyDescriptionNotUnique": "Assembly Description must be unique"
   },
   "editAssemblyPanel": {
-    "editAssembly": "Edit Assembly"
+    "editAssembly": "Edit Takeoff Assembly"
   },
   "assemblyItems": {
     "header": "Details",
