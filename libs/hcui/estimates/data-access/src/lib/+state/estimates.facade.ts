@@ -6,7 +6,7 @@ import { Store } from '@ngrx/store';
 import * as HcuiEstimateActions from './estimates.actions';
 import * as fromEstimates from './estimates.reducer';
 import { hcuiEstimatesQuery } from './estimates.selectors';
-import { CopyJobOrchestratorConfig } from '../config/cpoyjob-orchestrator.config';
+import { CopyJobOrchestratorConfig } from '../config/copyjob-orchestrator.config';
 import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
 
 export const ngrxSignalr = {

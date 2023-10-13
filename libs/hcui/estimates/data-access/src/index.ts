@@ -6,4 +6,4 @@ export * from './lib/+state/estimates.actions';
 export * from './lib/+state/estimates.facade';
 export * from './lib/+state/estimates.selectors';
 export * from './lib/+state/estimates.reducer';
-export * from './lib/config/cpoyjob-orchestrator.config';
+export * from './lib/config/copyjob-orchestrator.config';

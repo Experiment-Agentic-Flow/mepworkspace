@@ -50,7 +50,6 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     )
   );
 
-
   listenToDuplicateEvents$ = createEffect(() =>
     this.actionsHub$.pipe(
       ofType(signalrHubUnstarted),
