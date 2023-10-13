@@ -36,7 +36,6 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   isAddNewBomSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.addNewBomSuccess));
   isAddNewBomFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.addNewBomFailed));
   isAddNewBomLinesFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.addNewBomLinesFailure));
-  isBomAssociatedWithOrder$ = this.actions$.pipe(ofType(SxuiProjectsActions.setBomAssociationWithOrders));
   isDeleteBomSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.deleteBomSuccess));
   isDeleteBomLinesSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.deleteBomLinesSuccess));
   isDeleteBomLinesFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.deleteBomLinesFailure));
@@ -115,10 +114,6 @@ export class SxuiProjectsFacade extends ProjectsFacade {
 
   selectedBomLines(selectedBomLines: string[]) {
     this.store.dispatch(SxuiProjectsActions.selectedBomLines({ selectedBomLines: selectedBomLines }))
-  }
-
-  checkBomAssociationWithOrders(bomId: string) {
-    this.store.dispatch(SxuiProjectsActions.checkBomAssociationWithOrders({ bomId: bomId }));
   }
 
   deleteBom(bomId: string) {
