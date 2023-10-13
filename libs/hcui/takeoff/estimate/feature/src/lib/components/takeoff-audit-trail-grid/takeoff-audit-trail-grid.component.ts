@@ -641,20 +641,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     return [quantityToDisplay, isReadOnlyCell, showAnnotation];
   }
 
-  private deleteSuccess(itemDescription: string) {
-    this.estimateTakeoffFacade.isLineItemDeleted$
-      .pipe(
-        first((success) => success),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(() => {
-        this.toastService.createToast(
-          this.translocoService.translate('estimateTakeoffFeature.deleteItem.successDelete', { itemDescription }),
-          'success'
-        );
-      });
-  }
-
   onToggleSpinner(value: boolean) {
     this.isSpinnerVisible.next(value);
   }
