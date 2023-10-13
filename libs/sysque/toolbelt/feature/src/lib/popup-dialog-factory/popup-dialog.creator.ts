@@ -10,6 +10,7 @@ import { PopupDialog } from "./popup-dialog.interface";
 import { CreateSystemDialog } from "./dialogs/create-system-dialog";
 import { RenameSystemDialog } from "./dialogs/rename-system-dialog";
 import { RemoveSystemDialog } from "./dialogs/remove-system-dialog";
+import { ConfigurationLocationDialog } from "./dialogs/configuration-location-dialog";
 
 export abstract class PopupDialogCreator {
   
@@ -50,10 +51,19 @@ export class RemoveSystemDialogCreator extends PopupDialogCreator {
         return new RemoveSystemDialog().create(sysquePopupConfig as SysquePopupConfig);
     }
 }
+
 //Create an instance for PanelDataDialog
 export class PanelDataDialogCreator extends PopupDialogCreator {
     
     public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
        return new PanelDialog().create(sysquePopupConfig as SysquePopupConfig);
+    }
+}
+
+//Create an instance for PanelDataDialog
+export class ConfigurationLocationDialogCreator extends PopupDialogCreator {
+    
+    public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
+       return new ConfigurationLocationDialog().create(sysquePopupConfig as SysquePopupConfig);
     }
 }
