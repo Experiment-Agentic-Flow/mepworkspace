@@ -123,7 +123,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     const estimateTakeoffFacadeStub = <any>{
       isAuditTrailLoaded$: EMPTY,
-      isLineItemDeleted$: EMPTY,
       deleteLineItem() {},
     };
 
