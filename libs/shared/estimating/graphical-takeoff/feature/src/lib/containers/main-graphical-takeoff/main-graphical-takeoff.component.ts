@@ -222,6 +222,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Input() isAnnotationPropertiesVisible: boolean = true;
   @Input() isCanvasToolbarDisabled: boolean = false;
   @Input() drawingViewToolbarPosition = 'center';
+  @Input() disableGraphicalTakeoff = true;
 
   public isDeleteTakeoffDialogVisible = false;
   public takeoffIdToDelete: string = null;

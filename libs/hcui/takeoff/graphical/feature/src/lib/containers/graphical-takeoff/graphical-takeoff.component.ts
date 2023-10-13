@@ -87,6 +87,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   selectedAnnotationGroup: AnnotationGroup = null;
   unsubscribeAutomaticFittings$ = new Subject();
   automaticFittingsEnabled = false;
+  disableGraphicalTakeoff = false;
   //measure type used for AF code
   measureTypeChanged$ = new BehaviorSubject<{ measureType: ItemMeasureType }>(undefined);
 
