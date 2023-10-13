@@ -188,7 +188,7 @@ describe('QuantityTakeoffService', () => {
     const service: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
     let result = service.getItemTypes();
 
-    expect(result.length).toBe(29);
+    expect(result.length).toBe(16);
   });
 
   it('should make a service call to add takeoff item', () => {
@@ -196,7 +196,7 @@ describe('QuantityTakeoffService', () => {
       id: Guid.create().toString(),
       estimateId: '1',
       itemDescription: 'item desc',
-      itemType: QuantityTakeoffItemType.manual,
+      itemType: QuantityTakeoffItemType.other,
     } as QuantityTakeoffItem;
 
     const config = TestBed.inject(QuantityTakeoffConfig);

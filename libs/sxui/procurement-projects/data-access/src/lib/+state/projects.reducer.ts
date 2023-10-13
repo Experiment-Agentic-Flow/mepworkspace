@@ -19,6 +19,7 @@ export interface SxuiProjectsState extends ProjectsState {
   selectedBom: BomModel;
   erpProjects: Paginated<ErpProjectResponse>;
   searchOpenedFromBomPage: boolean;
+  selectedBomLines: string[];
 }
 
 export interface ProjectsPartialState {
@@ -34,6 +35,7 @@ export const initialState: SxuiProjectsState = {
   selectedBom: undefined,
   erpProjects: undefined,
   searchOpenedFromBomPage: false,
+  selectedBomLines: []
 };
 
 const projectsReducer = createReducer(
@@ -84,6 +86,10 @@ const projectsReducer = createReducer(
     ...state,
     searchOpenedFromBomPage: action.searchOpenedFromBomPage,
   })),
+  on(SxuiProjectsActions.selectedBomLines, (state, action) => ({
+    ...state,
+    selectedBomLines: action.selectedBomLines
+  })),
   on(SxuiProjectsActions.deleteBomLinesSuccess, (state, action) => ({
     ...state,
     bomLines: {
@@ -106,6 +112,7 @@ export const reducer = (state: SxuiProjectsState | undefined, action: Action) =>
     selectedBom: state.selectedBom,
     erpProjects: state.erpProjects,
     searchOpenedFromBomPage: state.searchOpenedFromBomPage,
+    selectedBomLines: state.selectedBomLines
   };
   return projectsReducer(sxuiProjectState, action);
 };
