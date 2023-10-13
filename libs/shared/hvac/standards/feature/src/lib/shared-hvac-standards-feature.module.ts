@@ -55,6 +55,7 @@ import { EffectsModule } from '@ngrx/effects';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { ImportDialogComponent } from './components/import-dialog/import-dialog.component';
 import { UnitConversionService } from './services/unit-conversion.service';
+import { PropertiesConfigurationService } from './services/properties-configuration.service';
 
 @NgModule({
   imports: [
@@ -122,7 +123,8 @@ import { UnitConversionService } from './services/unit-conversion.service';
       useValue: { scope: featureScopeName, loader: featureScopeLoader },
       multi: true,
     },
-    UnitConversionService
+    UnitConversionService, 
+    PropertiesConfigurationService
   ],
 })
 export class SharedHvacStandardsFeatureModule { }

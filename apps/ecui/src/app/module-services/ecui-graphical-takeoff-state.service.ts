@@ -24,7 +24,6 @@ export class EcuiGraphicalTakeoffStateService extends StateService {
   selectedEstimateItem$: Observable<EstimateItem>;
   selectedEstimate$: Observable<{ id: string; name: string }>;
 
-  cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
   selectEstimateItem = (estimateItem: EstimateItem) => this.estimateItemFacade.selectEstimateItem(estimateItem);
 
   constructor(

@@ -21,5 +21,11 @@ describe('SysqueSelectBoxComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should emit', () => {
+    const spy = jest.spyOn(component.valueChanged, 'emit');
+    component.onValueChanged(null);
+    expect(spy).lastCalledWith(null);
+  });
+
 
 });
