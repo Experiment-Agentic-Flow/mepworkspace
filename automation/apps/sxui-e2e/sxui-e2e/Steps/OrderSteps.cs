@@ -17,9 +17,10 @@ namespace sxui_e2e.Steps
     public int previousItemCount;
 
     private static List<ProjectFields> _projectFieldsDataAll;
+    private BOMCreation _bOMCreation;
     private BOMDetailPage _bomdetailPage;
-    private BOMFieldsData _bOMFieldsData;
     private BOMHelper _bOMHelper;
+    private BOMResults _bOMResults;
     private Messages _messages;
     private MyQuotesOrdersPage _myQuotesOrdersPage;
     private OrderDetailPage _orderDetailPage;
@@ -40,8 +41,9 @@ namespace sxui_e2e.Steps
       _orderHelper = orderHelper;
       _pricingHelper = pricingHelper;
       _bomdetailPage = bomdetailPage;
-      _bOMFieldsData = JsonConvert.DeserializeObject<List<BOMFieldsData>>(File.ReadAllText(@"TestData/BOMFieldsData.json"))[0];
+      _bOMCreation = JsonConvert.DeserializeObject<List<BOMCreation>>(File.ReadAllText(@"TestData/BOMCreation.json"))[0];
       _messages = JsonConvert.DeserializeObject<List<Messages>>(File.ReadAllText(@"TestData/Messages.json"))[0];
+      _bOMResults = JsonConvert.DeserializeObject<List<BOMResults>>(File.ReadAllText(@"TestData/BOMResults.json"))[0];
       _projectFieldsDataAll = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"TestData/ProjectFieldsData.json"));
       _projectFields = _projectFieldsDataAll[0];
       _scenarioContext = scenarioContext;
@@ -59,10 +61,10 @@ namespace sxui_e2e.Steps
     [Then(@"BOM greater quantities are accurate")]
     public void ThenBOMGreaterQuantitiesAreAccurate()
     {
-      Assert.Equal(_bOMFieldsData.ItemRequiredQuantity, _bomdetailPage.ReturnRequiredQuantity());
-      Assert.Equal(_bOMFieldsData.ItemGreaterQuantity, _bomdetailPage.ReturnOrderedQuantity());
+      Assert.Equal(_bOMResults.ExpectedRequiredQuantity, _bomdetailPage.ReturnRequiredQuantity());
+      Assert.Equal(_bOMCreation.ItemGreaterQuantity, _bomdetailPage.ReturnOrderedQuantity());
       Assert.Equal("0", _bomdetailPage.ReturnOutstandingQuantity());
-      Assert.Equal(_bOMFieldsData.ItemExpectedNumberOfOrders, _bomdetailPage.ReturnNumberOfOrders());
+      Assert.Equal(_bOMResults.ItemExpectedNumberOfOrders, _bomdetailPage.ReturnNumberOfOrders());
 
       //_orderHelper.DeleteAllOrders();
     }
@@ -70,10 +72,10 @@ namespace sxui_e2e.Steps
     [Then(@"BOM lesser quantities are accurate")]
     public void ThenBOMLesserQuantitiesAreAccurate()
     {
-      Assert.Equal(_bOMFieldsData.ItemRequiredQuantity, _bomdetailPage.ReturnRequiredQuantity());
-      Assert.Equal(_bOMFieldsData.ItemLesserQuantity, _bomdetailPage.ReturnOrderedQuantity());
-      Assert.Equal(_bOMFieldsData.ItemLesserExpectedOutstandingQuantity, _bomdetailPage.ReturnOutstandingQuantity());
-      Assert.Equal(_bOMFieldsData.ItemExpectedNumberOfOrders, _bomdetailPage.ReturnNumberOfOrders());
+      Assert.Equal(_bOMResults.ExpectedRequiredQuantity, _bomdetailPage.ReturnRequiredQuantity());
+      Assert.Equal(_bOMCreation.ItemLesserQuantity, _bomdetailPage.ReturnOrderedQuantity());
+      Assert.Equal(_bOMResults.ItemLesserExpectedOutstandingQuantity, _bomdetailPage.ReturnOutstandingQuantity());
+      Assert.Equal(_bOMResults.ItemExpectedNumberOfOrders, _bomdetailPage.ReturnNumberOfOrders());
 
       //_orderHelper.DeleteAllOrders();
     }

@@ -1,14 +1,19 @@
+import { QuantityAnnotationType, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import cloneDeep from 'lodash/cloneDeep';
+import { initialDetailState } from './quantity-takeoff-item-detail/quantity-takeoff-item-detail.reducer';
+import { initialQuantitiesState } from './quantity-takeoff-item-quantities/quantity-takeoff-item-quantities.reducer';
 import { initialPanelState } from './quantity-takeoff-panel/quantity-takeoff-panel.reducer';
 import {
+  QUANTITY_TAKEOFF_FEATURE_KEY,
   QuantityTakeoffPartialState,
   QuantityTakeoffState,
-  QUANTITY_TAKEOFF_FEATURE_KEY,
 } from './quantity-takeoff.reducer';
-import { initialDetailState } from './quantity-takeoff-item-detail/quantity-takeoff-item-detail.reducer';
-import { getQuantityTakeoffState, getQuantityTakeoffIdState, getQuantityTakeoff, getPanelState } from './quantity-takeoff.selectors';
-import { initialQuantitiesState } from './quantity-takeoff-item-quantities/quantity-takeoff-item-quantities.reducer';
-import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  getPanelState,
+  getQuantityTakeoff,
+  getQuantityTakeoffIdState,
+  getQuantityTakeoffState,
+} from './quantity-takeoff.selectors';
 
 describe('Takeoff Selectors', () => {
   let storeState: QuantityTakeoffPartialState;
@@ -31,7 +36,7 @@ describe('Takeoff Selectors', () => {
       featureState.id.value = 'id';
       featureState.quantityTakeoffItemDetails = {
         itemDescription: 'item 1',
-        itemType: QuantityTakeoffItemType.manual,
+        itemType: QuantityTakeoffItemType.other,
         isItemDescriptionUniqueError: false,
       };
       featureState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: false };
@@ -41,7 +46,7 @@ describe('Takeoff Selectors', () => {
         height: { quantityTakeoffId: '1', value: 3, annotationId: '3' },
         perimeter: { quantityTakeoffId: '1', value: 4, annotationId: '4' },
         width: { quantityTakeoffId: '1', value: 5, annotationId: '5' },
-        activeQuantity: { name: 'count', annotationType: 'count'},
+        activeQuantity: { name: 'count', annotationType: QuantityAnnotationType.count },
         inActiveQuantityName: 'length',
       };
 
@@ -55,7 +60,7 @@ describe('Takeoff Selectors', () => {
       featureState.id.value = 'id';
       featureState.quantityTakeoffItemDetails = {
         itemDescription: 'item 1',
-        itemType: QuantityTakeoffItemType.manual,
+        itemType: QuantityTakeoffItemType.other,
         isItemDescriptionUniqueError: false,
       };
       featureState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: false };
@@ -65,7 +70,7 @@ describe('Takeoff Selectors', () => {
         height: { quantityTakeoffId: '1', value: 3, annotationId: '3' },
         perimeter: { quantityTakeoffId: '1', value: 4, annotationId: '4' },
         width: { quantityTakeoffId: '1', value: 5, annotationId: '5' },
-        activeQuantity: { name: 'count', annotationType: 'count'},
+        activeQuantity: { name: 'count', annotationType: QuantityAnnotationType.count },
         inActiveQuantityName: 'length',
       };
 
@@ -75,7 +80,7 @@ describe('Takeoff Selectors', () => {
         itemDescription: featureState.quantityTakeoffItemDetails.itemDescription,
         itemType: featureState.quantityTakeoffItemDetails.itemType,
         ...featureState.quantityTakeoffItemQuantities,
-        estimateId: undefined
+        estimateId: undefined,
       });
     });
   });
@@ -85,7 +90,7 @@ describe('Takeoff Selectors', () => {
       featureState.id.value = 'id';
       featureState.quantityTakeoffItemDetails = {
         itemDescription: 'item 1',
-        itemType: QuantityTakeoffItemType.manual,
+        itemType: QuantityTakeoffItemType.other,
         isItemDescriptionUniqueError: false,
       };
       featureState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: false };
@@ -95,7 +100,7 @@ describe('Takeoff Selectors', () => {
         height: { quantityTakeoffId: '1', value: 3, annotationId: '3' },
         perimeter: { quantityTakeoffId: '1', value: 4, annotationId: '4' },
         width: { quantityTakeoffId: '1', value: 5, annotationId: '5' },
-        activeQuantity: { name: 'count', annotationType: 'count'},
+        activeQuantity: { name: 'count', annotationType: QuantityAnnotationType.count },
         inActiveQuantityName: 'length',
       };
 
@@ -104,7 +109,6 @@ describe('Takeoff Selectors', () => {
     });
   });
 
-  
   describe('getPanelState', () => {
     it('should return the panel state', () => {
       featureState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: false };
