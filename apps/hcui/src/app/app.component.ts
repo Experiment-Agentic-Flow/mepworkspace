@@ -24,7 +24,7 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 })
 export class AppComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
-  featureDevBreadcrumbs: boolean;
+  isActiveDevBreadcrumbs: boolean;
   constructor(
     private estimatesFacade: EstimatesFacade,
     private projectsFacade: ProjectsFacade,

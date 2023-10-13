@@ -15,7 +15,6 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 describe('SummaryComponent', () => {
   const stateServiceStub = MockService(StateService, {
     selectedEstimate$: EMPTY,
-    featureDevBreadcrumbs$: EMPTY,
     closeContactsPanel() {},
   });
 
@@ -56,80 +55,54 @@ describe('SummaryComponent', () => {
         const component = fixture.componentInstance;
         component.onQuoteContactFormChanged(false);
         fixture.detectChanges();
-  
+
         const result = component.canDeactivate();
-  
+
         expect(result).toEqual(true);
       }));
-  
+
       it('should return true if cannotDeactivate flag is true and discard changes confirmation button is pressed', fakeAsync(() => {
         const fixture = TestBed.createComponent(SummaryComponent);
         const dialogService = TestBed.inject(MepDialogService);
         const component = fixture.componentInstance;
-  
+
         component.onQuoteContactFormChanged(true);
         fixture.detectChanges();
-  
+
         const confirmSpy = spyOn(dialogService, 'quitCreatingConfirmation').and.returnValue({
           afterClosed$: of(true),
         });
-  
+
         const result$ = component.canDeactivate() as Observable<boolean>;
         tick(1000);
-  
+
         expect(confirmSpy).toHaveBeenCalled();
         result$.subscribe((result) => {
           fixture.detectChanges();
           expect(result).toBeTruthy();
         });
       }));
-  
+
       it('should return false if cannotDeactivate flag is true and cancel changes confirmation button is pressed', fakeAsync(() => {
         const fixture = TestBed.createComponent(SummaryComponent);
         const dialogService = TestBed.inject(MepDialogService);
         const component = fixture.componentInstance;
         component.onQuoteContactFormChanged(true);
         fixture.detectChanges();
-  
+
         const confirmSpy = spyOn(dialogService, 'quitCreatingConfirmation').and.returnValue({
           afterClosed$: of(false),
         });
-  
+
         const result$ = component.canDeactivate() as Observable<boolean>;
         tick(1000);
-  
+
         expect(confirmSpy).toHaveBeenCalled();
         result$.subscribe((result) => {
           fixture.detectChanges();
           expect(result).toBeFalsy();
         });
       }));
-    });
-  }); 
-
-  describe('breadcrumbs', () => {
-    it('summary-container should not have hasBreadcrumbs class if featureDevBreadcrumbs is false', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.featureDevBreadcrumbs$ = of(false);
-
-      const fixture = TestBed.createComponent(SummaryComponent);
-      fixture.detectChanges();
-
-      const container = fixture.debugElement.query(By.css('.hasBreadcrumbs'));
-
-      expect(container).toBeNull();
-    });
-
-    it('summary-container should have hasBreadcrumbs class if featureDevBreadcrumbs is true', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.featureDevBreadcrumbs$ = of(true);
-
-      const fixture = TestBed.createComponent(SummaryComponent);
-      fixture.detectChanges();
-
-      const container = fixture.debugElement.query(By.css('.hasBreadcrumbs')).nativeElement as HTMLDivElement;
-
-      expect(container).toBeDefined();
     });
   });
 
@@ -152,11 +125,11 @@ describe('SummaryComponent', () => {
         fixture.detectChanges();
 
         const loadNotificationsSpy = spyOn(summaryFacade, 'loadSummaryNotifications');
-  
+
         const mockSummaryGrid = fixture.debugElement.query(By.directive(SummaryGridComponent))
           .componentInstance as SummaryGridComponent;
         mockSummaryGrid.emptyValueChanged.emit(lineItemProp);
-  
+
         expect(loadNotificationsSpy).toHaveBeenCalledTimes(1);
       });
     });

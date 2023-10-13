@@ -103,7 +103,6 @@ describe('GraphicalTakeoffComponent', () => {
       userId$: of('12343'),
       userName$: of('test user'),
       hvacIndustryEnabled$: of(false),
-      featureDevBreadcrumbs$: of(false),
       isDeleteTakeoffSagaEnabled$: of(false),
       isLinkedSuccessfully$: of(false),
       isAutoRenameSnapshotPanelOpen$: EMPTY,
@@ -1409,18 +1408,6 @@ describe('GraphicalTakeoffComponent', () => {
 
     expect(component.username).toEqual('user test');
     expect(component.userId).toEqual('userId1');
-  });
-
-  [true, false].forEach((testcase) => {
-    it('should set featureDevBreadcrumbs$ with stateService.featureDevBreadcrumbs$', () => {
-      stateService.featureDevBreadcrumbs$ = of(testcase);
-
-      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      const subject = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(subject.featureDevBreadcrumbs).toEqual(testcase);
-    });
   });
 
   [true, false].forEach((flagValue) => {
