@@ -56,6 +56,7 @@ describe('EstimatesComponent', () => {
       selectedProjectId$: of(),
       featureFlagData$: of({
         TruEst_OpenFromProjectSight: true,
+        TruEst_DEV_DuplicateEstimate: false
       }),
       featureDevBreadcrumbs$: EMPTY,
       userId$: EMPTY,
@@ -236,10 +237,13 @@ describe('EstimatesComponent', () => {
     });
   });
 
-  it('should call duplicateEstimateHubConnection and set userId with stateService.userId$', () => {
+  it('should call duplicateEstimateHubConnection and set userId with stateService.userId$ when TruEst_DEV_DuplicateEstimate is true', () => {
     const stateService = TestBed.inject(StateService);
     const userId = 'UserId';
     stateService.userId$ = of(userId);
+    stateService.featureFlagData$ = of({
+      TruEst_DEV_DuplicateEstimate: true,
+    } as FeatureToggleData);
 
     const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     const duplicateHubConnectionSpy = spyOn(estimatesFacade, 'duplicateEstimateHubConnection');
@@ -252,10 +256,30 @@ describe('EstimatesComponent', () => {
     expect(duplicateHubConnectionSpy).toHaveBeenCalledOnceWith(userId);
   });
 
-  it('should call disconnectDuplicateEstimateHub with the userId', () => {
+  it('should call duplicateEstimateHubConnection when TruEst_DEV_DuplicateEstimate is false', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.featureFlagData$ = of({
+      TruEst_DEV_DuplicateEstimate: false,
+    } as FeatureToggleData);
+
+    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+    const duplicateHubConnectionSpy = spyOn(estimatesFacade, 'duplicateEstimateHubConnection');
+
+    const fixture = TestBed.createComponent(EstimatesComponent);
+    fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(duplicateHubConnectionSpy).not.toHaveBeenCalled();
+  });
+
+
+  it('should call disconnectDuplicateEstimateHub with the userId when TruEst_DEV_DuplicateEstimate is true', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const userId = 'userId1';
     stateService.userId$ = of(userId);
+    stateService.featureFlagData$ = of({
+      TruEst_DEV_DuplicateEstimate: true,
+    } as FeatureToggleData);
 
     const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     const disconnectDuplicateHubSpy = spyOn(estimatesFacade, 'disconnectDuplicateEstimateHub');
@@ -267,5 +291,23 @@ describe('EstimatesComponent', () => {
     subject.ngOnDestroy();
 
     expect(disconnectDuplicateHubSpy).toHaveBeenCalledOnceWith(userId);
+  });
+
+  it('should not call disconnectDuplicateEstimateHub when TruEst_DEV_DuplicateEstimate is true', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureFlagData$ = of({
+      TruEst_DEV_DuplicateEstimate: true,
+    } as FeatureToggleData);
+
+    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+    const disconnectDuplicateHubSpy = spyOn(estimatesFacade, 'disconnectDuplicateEstimateHub');
+
+    const fixture = TestBed.createComponent(EstimatesComponent);
+    const subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    subject.ngOnDestroy();
+
+    expect(disconnectDuplicateHubSpy).not.toHaveBeenCalled();
   });
 });

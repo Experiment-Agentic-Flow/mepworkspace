@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { Observable } from 'rxjs';
+import { Observable, combineLatest } from 'rxjs';
 import { filter, take, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
@@ -21,6 +21,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   autoCreateEstimateMode = false;
   featureDevBreadcrumbs = false;
   userId: string;
+  featureDuplicateEstimate: boolean;
 
   constructor(
     private estimatesFacade: HcuiEstimatesFacade,
@@ -81,18 +82,24 @@ export class EstimatesComponent implements OnInit, OnDestroy {
         }
       });
 
-      this.estimateStateService.userId$
+      combineLatest([this.estimateStateService.userId$, this.estimateStateService.featureFlagData$])
       .pipe(
         takeWhile(() => this.alive),
       )
-      .subscribe((userId) => {
+      .subscribe(([userId, ffData]) => {
         this.userId = userId;
-        this.estimatesFacade.duplicateEstimateHubConnection(userId);
+        this.featureDuplicateEstimate = ffData.TruEst_DEV_DuplicateEstimate;
+
+        if(this.featureDuplicateEstimate){
+          this.estimatesFacade.duplicateEstimateHubConnection(userId);
+        }
       });
   }
 
   ngOnDestroy() {
-    this.estimatesFacade.disconnectDuplicateEstimateHub(this.userId);
+    if(this.featureDuplicateEstimate){
+      this.estimatesFacade.disconnectDuplicateEstimateHub(this.userId);
+    }
     this.alive = false;
   }
 }
