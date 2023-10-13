@@ -11,8 +11,8 @@ import {
   Pricing,
   Product,
   Supplier,
-  WorkBreakDown,
-  UpdateBomLineRequest
+  UpdateBomLineRequest,
+  WorkBreakDown
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { Distributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { Store } from '@ngrx/store';
@@ -664,9 +664,9 @@ describe('ProjectsFacade', () => {
       const emits = [];
       subject.isDeleteBomSuccess$.subscribe((success) => emits.push(success));
 
-      actions$.next(SxuiProjectsActions.deleteBomSuccess());
+      actions$.next(SxuiProjectsActions.deleteBomSuccess({bomId: 'testId'}));
 
-      expect(emits[0]).toEqual(SxuiProjectsActions.deleteBomSuccess());
+      expect(emits[0]).toEqual(SxuiProjectsActions.deleteBomSuccess({bomId: 'testId'}));
     });
   });
 
