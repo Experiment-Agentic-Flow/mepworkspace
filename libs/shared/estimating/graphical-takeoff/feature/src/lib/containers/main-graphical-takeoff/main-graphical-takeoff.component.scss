@@ -184,3 +184,14 @@
   position: relative;
   top: 23%;
 }
+
+#overlay {
+  position: absolute;    
+  width:100%;
+  height: calc(100% - 89px);
+  background-color: gray;
+  top: 89px;
+  padding: 10px;
+  opacity: .8;
+  z-index: 1000;
+}
