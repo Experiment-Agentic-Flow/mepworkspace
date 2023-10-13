@@ -10,7 +10,7 @@ import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade, ngrxSignalr } from './estimates.facade';
 import { EstimatesPartialState, HcuiEstimatesState } from './estimates.reducer';
 import { hcuiEstimatesQuery } from './estimates.selectors';
-import { CopyJobOrchestratorConfig } from '../config/cpoyjob-orchestrator.config';
+import { CopyJobOrchestratorConfig } from '../config/copyjob-orchestrator.config';
 
 describe('HcuiEstimatesFacade', () => {
   const copyJobOrchestratorConfigStub = {
