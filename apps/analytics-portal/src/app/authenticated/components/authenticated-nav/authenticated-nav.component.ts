@@ -43,11 +43,11 @@ export class AuthenticatedNavComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     const customerRole = this.customerService.getCustomerRoleFromString(this.stateService.currentUser.customerRole);
 
-    if (customerRole === CustomerRole.manufacturer && this.stateService.currentUser.customerFeatureType.toUpperCase() !== CustomerFeatureType.advertiser) {
+    if (customerRole === CustomerRole.manufacturer && this.stateService.currentUser.customerFeatureType.toUpperCase() !== CustomerFeatureType.advertisement) {
       this.isElligibleCustomerRoleAlerts = true;
     }
 
-    if (customerRole === CustomerRole.manufacturer && this.stateService.currentUser.customerFeatureType.toUpperCase() === CustomerFeatureType.advertiser) {
+    if (customerRole === CustomerRole.manufacturer && this.stateService.currentUser.customerFeatureType.toUpperCase() === CustomerFeatureType.advertisement) {
       this.isElligibleHomeCustomer = false;
     }
 

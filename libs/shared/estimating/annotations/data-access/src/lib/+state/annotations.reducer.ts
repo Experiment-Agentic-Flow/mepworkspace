@@ -1,4 +1,3 @@
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import {
   Annotation,
   AnnotationGroup,
@@ -8,6 +7,7 @@ import {
   TakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Guid } from 'guid-typescript';
 import cloneDeep from 'lodash/cloneDeep';
 import {
@@ -15,14 +15,11 @@ import {
   annotationsError,
   automaticallyAlignDrawingsError,
   automaticallyAlignDrawingsSuccess,
-  cancelRun,
-  cancelTakeoff,
   clearActiveCanvasCommand,
   clearSelectedAnnotations,
   cloneAndUnlinkAnnotations,
   cloneAndUnlinkAnnotationsError,
   cloneAndUnlinkAnnotationsSuccess,
-  createAnnotationGroup,
   deleteAnnotationGroupByEstimateLineItemId,
   deleteAnnotationGroupByEstimateLineItemIdError,
   deleteAnnotationGroupByEstimateLineItemIdSuccess,
@@ -40,11 +37,10 @@ import {
   manuallyAlignDrawingsSuccess,
   mergeSaveAnnotationGroupsSuccess,
   pinAnnotationDetailsPanel,
-  resetCurrentTakeoff,
+  resetCurrentAnnotationGroup,
   resetDrawingCompareMatrix,
   saveAnnotationGroupBySagaSuccess,
   saveAnnotationGroupsSuccess,
-  saveAnnotationGroupSuccess,
   saveLinkedViewAnnotationsSuccess,
   saveNonTakeoffAnnotationsSuccess,
   setActiveCanvasCommand,
@@ -62,7 +58,7 @@ import {
   updateAnnotationScaleFailure,
   updateAnnotationScaleSuccess,
   updateCurrentAdderOrElevationValue,
-  updateCurrentAnnotationGroup,
+  setCurrentAnnotationGroup,
   updateDescriptionsByTakeoffIdsSuccess,
   updateLinkedViewAnnotationSuccess,
   deleteAnnotationGroupsByItemIds,
@@ -73,7 +69,7 @@ import {
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
 export interface AnnotationsState {
   annotationGroups: AnnotationGroup[];
-  currentAnnotation: AnnotationGroup & { measureType: unknown };
+  currentAnnotation: AnnotationGroup;
   isAnnotationGroupUpdated: boolean;
   isAnnotationGroupDeleted: boolean;
   isAnnotationGroupError: boolean;
@@ -152,22 +148,8 @@ export function annotationsReducer(
   action: AnnotationActionsUnion
 ): AnnotationsState {
   switch (action.type) {
-    case createAnnotationGroup.type: {
-      const currentAnnotation: AnnotationsState['currentAnnotation'] = {
-        id: action.payload.id || Guid.create().toString(),
-        annotations: [],
-        drawingId: action.payload.drawingId,
-        estimateId: action.payload.estimateId,
-        estimateLineItemId: action.payload.estimateLineItemId,
-        measureType: action.payload.measureType,
-        description: action.payload.description,
-        user: { ...action.payload.user },
-      };
-      state = { ...state, currentAnnotation };
-      break;
-    }
-    case updateCurrentAnnotationGroup.type: {
-      state = { ...state, currentAnnotation: { ...state.currentAnnotation, ...action.payload } };
+    case setCurrentAnnotationGroup.type: {
+      state = { ...state, currentAnnotation: action.group };
       break;
     }
 
@@ -179,15 +161,12 @@ export function annotationsReducer(
       break;
     }
 
-    case cancelRun.type:
-    case cancelTakeoff.type:
-    case resetCurrentTakeoff.type: {
+    case resetCurrentAnnotationGroup.type: {
       state = { ...state, currentAnnotation: null };
       break;
     }
 
-    case saveAnnotationGroupBySagaSuccess.type:
-    case saveAnnotationGroupSuccess.type: {
+    case saveAnnotationGroupBySagaSuccess.type: {
       state = {
         ...state,
         annotationGroups: [...state.annotationGroups, action.payload],

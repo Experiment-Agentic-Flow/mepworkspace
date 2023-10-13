@@ -144,4 +144,26 @@ describe('ModelsFacade', () => {
       expect(action).toEqual(ModelsAction.clearSelectedModel());
     });
   });
+
+  describe('deleteModel', () => {
+    it('should dispatch a deleteModel action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(ModelsFacade);
+      let model: Model3D = {
+        id: '1',
+        name: 'Name',
+        status: '1',
+        createdDate: '',
+        estimateId: '1',
+        thumbnailPath: '',
+        customerId: '1',
+        projectId: '1',
+        connectFileId: '1',
+      };
+      subject.deleteModel(model);
+      const action = dispatchSpy.calls.first().args[0];
+      expect(action).toEqual(ModelsAction.deleteModel({ model }));
+    });
+  });
 });
