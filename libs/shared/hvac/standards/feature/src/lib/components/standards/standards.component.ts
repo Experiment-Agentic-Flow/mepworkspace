@@ -75,6 +75,8 @@ export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecke
     this.importDialogHandler = new ImportDialogHandler(hvacStandardsFacade, translocoService, this.isImportDialogVisible$);
   }
 
+  //This is required to check for binding changes in the tree-view DataSource
+  //If missing it will throw errors in development mode
   ngAfterContentChecked() {
     this.cdref.detectChanges();
   }
